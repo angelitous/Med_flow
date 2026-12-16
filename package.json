@@ -1,0 +1,1 @@
+{"name":"medflow","version":"0.1.2","private":true,"type":"module","description":"Clinical operations, documentation and patient-safety workflow platform","scripts":{"test":"node --test"},"engines":{"node":">=20"}}
