@@ -23,7 +23,7 @@ import {
 } from "../../src/capture-media/capture-media-repository.js";
 import { createIdentifierKeyring } from "../../src/patient-administration/identifier-tokenization.js";
 import { createIdentityMatchCase, adjudicateIdentityMatchCase } from "../../src/patient-administration/identity-reconciliation-repository.js";
-import { startWorkflowForEncounter, listWorkflowTasks, getWorkflowInstance, claimWorkflowTask, transitionWorkflowTask } from "../../src/workflow/workflow-repository.js";
+import { startWorkflowForEncounter, listWorkflowTasks, getWorkflowInstance, claimWorkflowTask, transitionWorkflowTask, advanceWorkflowStage } from "../../src/workflow/workflow-repository.js";
 import { sha256Canonical } from "../../src/integration/domain-events.js";
 
 const adminUrl = process.env.MEDFLOW_TEST_ADMIN_DATABASE_URL;
@@ -105,7 +105,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       [tenantA, facilityA, facilityA2, tenantB, issuer, subject, facilityB]
     );
     for (const tenantId of [tenantA, tenantB]) {
-      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign", "patient.identity.match", "patient.identity.adjudicate", "capture.import.create", "capture.import.read", "capture.import.review", "capture.media.create", "capture.media.read", "capture.media.review", "capture.media.delete", "capture.media.reconcile", "capture.media.retention", "workflow.definition.read", "workflow.instance.start", "workflow.instance.read", "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate"]) {
+      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign", "patient.identity.match", "patient.identity.adjudicate", "capture.import.create", "capture.import.read", "capture.import.review", "capture.media.create", "capture.media.read", "capture.media.review", "capture.media.delete", "capture.media.reconcile", "capture.media.retention", "workflow.definition.read", "workflow.instance.start", "workflow.instance.read", "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate", "workflow.stage.advance"]) {
         await admin.query(
           `INSERT INTO identity.role_permission_grants (
              tenant_id, role_code, permission_code, purpose_code, policy_version,
@@ -169,17 +169,49 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const workflowTaskReadContext = await resolve(tenantA, facilityA, "workflow.task.read");
     const workflowTaskClaimContext = await resolve(tenantA, facilityA, "workflow.task.claim");
     const workflowTaskUpdateContext = await resolve(tenantA, facilityA, "workflow.task.update");
+    const workflowStageAdvanceContext = await resolve(tenantA, facilityA, "workflow.stage.advance");
+    const admissionSafetyPolicy = {
+      version: "hospital-core-safety/1.0.0",
+      approvedBy: "synthetic-governance-reviewer",
+      approvedAt: "2026-12-17T10:00:00Z",
+      hooks: {
+        identity: "warn", allergy: "warn", diagnostic: "warn", deterioration: "warn",
+        medication: "warn", consent: "warn", handoff: "warn", discharge: "warn",
+        follow_up: "warn", supervision: "warn"
+      }
+    };
+    const admissionSafetyPolicyHash = sha256Canonical(admissionSafetyPolicy);
+    await admin.query(
+      `INSERT INTO workflow.safety_policy_versions (
+         tenant_id, facility_id, purpose_code, safety_policy_code, version, status,
+         policy, policy_sha256, approved_by_issuer, approved_by_subject, approved_at,
+         created_by_issuer, created_by_subject
+       ) VALUES ($1, $2, 'treatment', 'hospital-core', 1, 'approved', $3::jsonb, $4, $5, $6, now(), $5, $6)`,
+      [tenantA, facilityA, JSON.stringify(admissionSafetyPolicy), admissionSafetyPolicyHash, issuer, subject]
+    );
     const admissionPathwayDefinition = {
       pathway_id: "patient-journey-core",
       version: "1.0.0",
       initial_stage: "identity_resolution",
-      stages: [{
-        id: "identity_resolution",
-        owner: "integration_clinician",
-        title: "Review patient identity evidence",
-        automation_class: "B",
-        requires_evidence: true
-      }]
+      safety_policy_code: "hospital-core",
+      safety_policy_version: 1,
+      transitions: [{ from: "identity_resolution", to: "encounter_registration" }],
+      stages: [
+        {
+          id: "identity_resolution",
+          owner: "integration_clinician",
+          title: "Review patient identity evidence",
+          automation_class: "B",
+          requires_evidence: true
+        },
+        {
+          id: "encounter_registration",
+          owner: "integration_clinician",
+          title: "Complete admission registration",
+          automation_class: "B",
+          requires_evidence: false
+        }
+      ]
     };
     const admissionPathwayHash = sha256Canonical(admissionPathwayDefinition);
     await admin.query(
@@ -322,6 +354,41 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     });
     assert.equal(workflowDetail.tasks.length, 1);
     assert.equal(workflowDetail.tasks[0].evidence_refs.length, 1);
+    assert.equal(workflowDetail.instance.safety_policy_code, "hospital-core");
+    assert.equal(workflowDetail.instance.safety_policy_version, 1);
+    const stageAdvanceKey = randomUUID();
+    const stageAdvance = await advanceWorkflowStage(app, workflowStageAdvanceContext, {
+      instanceId: workflowStarted.instance.id,
+      targetStage: "encounter_registration",
+      expectedVersion: workflowDetail.instance.record_version,
+      reasonCode: "identity_reviewed",
+      idempotencyKey: stageAdvanceKey,
+      correlationId: randomUUID()
+    });
+    assert.equal(stageAdvance.advanced, true);
+    assert.equal(stageAdvance.next_task.stage_id, "encounter_registration");
+    assert.ok(stageAdvance.safety_findings.some(item =>
+      item.hook === "identity" && item.status === "unknown" && item.action === "warn"
+    ));
+    assert.ok(stageAdvance.safety_findings.some(item =>
+      item.hook === "diagnostic" && item.status === "unknown"
+    ));
+    const stageAdvanceReplay = await advanceWorkflowStage(app, workflowStageAdvanceContext, {
+      instanceId: workflowStarted.instance.id,
+      targetStage: "encounter_registration",
+      expectedVersion: workflowDetail.instance.record_version,
+      reasonCode: "identity_reviewed",
+      idempotencyKey: stageAdvanceKey,
+      correlationId: randomUUID()
+    });
+    assert.equal(stageAdvanceReplay.replayed, true);
+    const workflowAfterAdvance = await getWorkflowInstance(app, workflowReadContext, {
+      instanceId: workflowStarted.instance.id, correlationId: randomUUID()
+    });
+    assert.equal(workflowAfterAdvance.instance.current_stage, "encounter_registration");
+    assert.equal(workflowAfterAdvance.stage_transitions.length, 1);
+    assert.equal(workflowAfterAdvance.safety_evaluations.length, 1);
+    assert.equal(workflowAfterAdvance.tasks.length, 2);
 
     // Persisted Capture vertical slice: synthetic candidates are linked to opaque Core IDs,
     // remain separate from the patient master, and require field-level human review.
