@@ -131,3 +131,10 @@ The core now exposes facility-scoped encounter lifecycle and bed operations:
 Bed occupancy is derived from active assignment records. Unique partial indexes prevent double allocation; transfer/release, audit, idempotency and outbox publication are transactionally coupled. Bed inventory provisioning remains an institution-controlled operation, not a public clinical endpoint.
 
 See [Hospital Core ADT vertical slice](docs/engineering/hospital-core-adt-vertical-slice.md) for API semantics, permissions, RLS boundaries and verification scope.
+
+
+### Interfaz de admisión con autollenado
+
+La vista **Flujo de pacientes** incorpora un primer formulario de admisión asistida: selecciona un registro pendiente, recupera automáticamente los datos ya presentes en el padrón DEMO, muestra la procedencia de cada campo, permite capturar tipo/procedencia/cama y exige revisión humana antes de confirmar. La disponibilidad de cama se limita al servicio del episodio.
+
+Esta experiencia usa exclusivamente el endpoint de demostración `/api/admissions` y memoria volátil; no es un conector HIS/EHR ni debe recibir información real de pacientes. Los límites y la ruta de integración con el Core PostgreSQL se describen en [ADT Auto-fill Intake Workspace](docs/engineering/adt-autofill-workspace.md).
