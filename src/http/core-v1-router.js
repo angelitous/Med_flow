@@ -124,10 +124,10 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       && bedAssignmentParts[5] === "bed-assignment"
       ? [null, bedAssignmentParts[4]] : null;
     const identityCandidateMatch = req.method === "POST"
-      ? url.pathname.match(/^\\/core\\/v1\\/patients\\/([0-9a-f-]{36})\\/identity-cases$/i)
+      ? url.pathname.match(/^\/core\/v1\/patients\/([0-9a-f-]{36})\/identity-cases$/i)
       : null;
     const identityDecisionMatch = req.method === "POST"
-      ? url.pathname.match(/^\\/core\\/v1\\/identity-cases\\/([0-9a-f-]{36})\\/decision$/i)
+      ? url.pathname.match(/^\/core\/v1\/identity-cases\/([0-9a-f-]{36})\/decision$/i)
       : null;
     const route = req.method === "GET" && url.pathname === "/core/v1/patients" ? "patient.read"
       : req.method === "POST" && url.pathname === "/core/v1/patients" ? "patient.create"
