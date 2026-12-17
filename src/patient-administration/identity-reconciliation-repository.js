@@ -323,6 +323,16 @@ export async function adjudicateIdentityMatchCase(pool, context, {
     const nextStatus = decision === "accept_identifier" ? "accepted"
       : decision === "reject_candidate" ? "rejected" : "escalated";
     const nextCaseVersion = expectedVersion + 1;
+    await client.query(
+      "INSERT INTO patient_administration.identity_match_decisions (" +
+      "tenant_id, case_id, case_version, decision, reason_code, decided_by_issuer, decided_by_subject) " +
+      "VALUES ($1, $2, $3, $4, $5, $6, $7)",
+      [
+        context.tenantId, caseId, nextCaseVersion, decision, reasonCode,
+        context.actorIssuer, context.actorSubject
+      ]
+    );
+
     const updated = await client.query(
       "UPDATE patient_administration.identity_match_cases " +
       "SET status = $5, record_version = record_version + 1, reviewed_by_issuer = $6, " +
