@@ -52,10 +52,10 @@ export function assertAdmissionCreate(body) {
   if (typeof body.bed_id !== "string" || !/^[A-Z0-9-]{3,20}$/.test(body.bed_id)) {
     throw Object.assign(new Error("Referencia de cama inválida"), {status:400, code:"INVALID_BED_REFERENCE"});
   }
-  if (!["urgent", "scheduled", "transfer"].includes(body.admission_type)) {
+  if (!["urgent", "scheduled"].includes(body.admission_type)) {
     throw Object.assign(new Error("Tipo de admisión inválido"), {status:400, code:"INVALID_ADMISSION_TYPE"});
   }
-  if (!["emergency", "outpatient", "internal_transfer"].includes(body.origin)) {
+  if (!["emergency", "outpatient"].includes(body.origin)) {
     throw Object.assign(new Error("Procedencia de admisión inválida"), {status:400, code:"INVALID_ADMISSION_ORIGIN"});
   }
   for (const field of ["identity_confirmed", "destination_confirmed", "administrative_data_confirmed"]) {
