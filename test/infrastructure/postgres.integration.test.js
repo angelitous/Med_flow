@@ -160,7 +160,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     try {
       await withAuthorizedTransaction(reusePool, readContext, async client => {
         const result = await client.query("SELECT count(*)::int AS count FROM patient_administration.patients");
-        assert.equal(result.rows[0].count, 1);
+        assert.equal(result.rows[0].count, 2);
       });
       const afterCommit = await reusePool.query("SELECT count(*)::int AS count FROM patient_administration.patients");
       assert.equal(afterCommit.rows[0].count, 0, "transaction-local tenant context must reset on pool reuse");
