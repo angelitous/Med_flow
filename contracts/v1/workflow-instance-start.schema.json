@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MEDFLOW Workflow Instance Start v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "pathway_id",
+    "pathway_version"
+  ],
+  "properties": {
+    "pathway_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{2,95}$"
+    },
+    "pathway_version": {
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}
