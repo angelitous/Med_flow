@@ -334,7 +334,8 @@ export async function claimWorkflowTask(pool, context, {
     const command = await beginCommand(client, context, commandType, idempotencyKey, digest);
     if (command.replayed) return { ...command.response, replayed: true };
     const selected = await client.query(
-      `SELECT t.*, i.record_version AS instance_version
+      `SELECT t.*, i.record_version AS instance_version, i.pathway_id, i.pathway_version,
+          i.encounter_id, i.patient_id
          FROM workflow.tasks t JOIN workflow.instances i
            ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id AND i.purpose_code=t.purpose_code AND i.id=t.workflow_instance_id
         WHERE t.tenant_id=$1 AND t.facility_id=$2 AND t.purpose_code=$3 AND t.id=$4 FOR UPDATE OF t, i`,
