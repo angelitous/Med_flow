@@ -45,6 +45,10 @@ Persisted API routes:
 
 The persisted API is not active in the default local demo configuration. It requires MEDFLOW_DATABASE_URL, MEDFLOW_OIDC_ISSUER, MEDFLOW_OIDC_AUDIENCE and MEDFLOW_OIDC_JWKS_URL, plus governed database provisioning of principals, institutions, facilities, memberships, role bindings and permission grants. See [ADR-013](docs/adr/ADR-013-institutional-identity-postgresql-rls.md) and [PostgreSQL/IAM vertical-slice operations](docs/engineering/postgres-iam-vertical-slice.md).
 
+## Structured intake source adapter (DEMO)
+
+The admissions workspace now includes a structured JSON source-preview adapter. It accepts synthetic-only packages, validates an exact patient-reference match and requires provenance per candidate field (source system, record identifier, source version and observation timestamp). Candidate values are compared against the synthetic registry and presented as matches or discrepancies for human review. The endpoint is transient: it does not persist imports, change patient records or write to the PostgreSQL Core. No production HIS/EHR connector, OCR or AI extraction is active. See [Structured Intake Source Adapter](docs/engineering/structured-intake-source-adapter.md) and download the [synthetic JSON example](public/sample-intake-source.json).
+
 ## Simulation-first Core laboratory
 
 The `simulation/core/` laboratory adds executable experiments for synthetic identity and authorization, transaction/outbox/inbox semantics, evidence provenance and human-attestation gates, the operational admission journey, bounded state exploration and discrete-event capacity sensitivity.
