@@ -17,4 +17,26 @@ test("demo API enforces role scope and supports task state updates",async t=>{
  const update=await fetch(base+"/api/tasks/TASK-001",{method:"PATCH",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify({status:"in_progress",note:"test"})});assert.equal(update.status,200);
  const task=await update.json();assert.equal(task.data.status,"in_progress");
  const invalid=await fetch(base+"/api/tasks/TASK-001",{method:"PATCH",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify({status:"completed",clinical_signoff:true})});assert.equal(invalid.status,400);
+
+ const admissionPayload={
+  patient_id:"DEMO-003",bed_id:"U-203",admission_type:"urgent",origin:"emergency",
+  identity_confirmed:true,destination_confirmed:true,administrative_data_confirmed:true
+ };
+ const doctorDenied=await fetch(base+"/api/admissions",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"doctor"},body:JSON.stringify(admissionPayload)});
+ assert.equal(doctorDenied.status,403,"clinical read access does not grant admission allocation authority");
+ const missingReview=await fetch(base+"/api/admissions",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify({...admissionPayload,identity_confirmed:false})});
+ assert.equal(missingReview.status,400,"all human review acknowledgements are required");
+ const admission=await fetch(base+"/api/admissions",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify(admissionPayload)});
+ assert.equal(admission.status,201);
+ const result=await admission.json();
+ assert.equal(result.data.patient.id,"DEMO-003");
+ assert.equal(result.data.patient.bed,"U-203");
+ assert.equal(result.data.bed.status,"occupied");
+ assert.equal(result.data.autofill_source,"padrón institucional sintético");
+ const duplicate=await fetch(base+"/api/admissions",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify(admissionPayload)});
+ assert.equal(duplicate.status,409,"a second command must not admit the same pending patient twice");
+ const census=await fetch(base+"/api/beds",{headers:{"x-demo-role":"admissions"}}).then(r=>r.json());
+ assert.equal(census.data.find(b=>b.id==="U-203").status,"occupied");
+ const updatedPatients=await fetch(base+"/api/patients",{headers:{"x-demo-role":"admissions"}}).then(r=>r.json());
+ assert.equal(updatedPatients.data.find(p=>p.id==="DEMO-003").status,"Hospitalizada");
 });
