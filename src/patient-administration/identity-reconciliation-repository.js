@@ -166,20 +166,28 @@ export async function createIdentityMatchCase(pool, context, {
       caseStatus = "conflict";
     }
 
-    const inserted = await client.query(
-      "INSERT INTO patient_administration.identity_match_cases (" +
-      "tenant_id, facility_id, purpose_code, patient_id, matched_patient_id, " +
-      "identifier_system, identifier_type, identifier_hmac, key_version, source_record_ref, " +
-      "match_state, status, record_version, created_by_issuer, created_by_subject) " +
-      "VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 1, $13, $14) " +
-      "RETURNING id, match_state, status, record_version, created_at",
-      [
-        context.tenantId, context.facilityId, context.purposeCode, patientId,
-        matchedPatientId, input.identifierSystem, input.identifierType,
-        fingerprint.active.identifierHmac, fingerprint.active.keyVersion,
-        input.sourceRecordRef, matchState, caseStatus, context.actorIssuer, context.actorSubject
-      ]
-    );
+    let inserted;
+    try {
+      inserted = await client.query(
+        "INSERT INTO patient_administration.identity_match_cases (" +
+        "tenant_id, facility_id, purpose_code, patient_id, matched_patient_id, " +
+        "identifier_system, identifier_type, identifier_hmac, key_version, source_record_ref, " +
+        "match_state, status, record_version, created_by_issuer, created_by_subject) " +
+        "VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 1, $13, $14) " +
+        "RETURNING id, match_state, status, record_version, created_at",
+        [
+          context.tenantId, context.facilityId, context.purposeCode, patientId,
+          matchedPatientId, input.identifierSystem, input.identifierType,
+          fingerprint.active.identifierHmac, fingerprint.active.keyVersion,
+          input.sourceRecordRef, matchState, caseStatus, context.actorIssuer, context.actorSubject
+        ]
+      );
+    } catch (error) {
+      if (error.code === "23505") {
+        throw identityHttpError(409, "IDENTITY_CASE_ALREADY_OPEN", "An open identity case already exists for this patient and identifier");
+      }
+      throw error;
+    }
     const identityCase = inserted.rows[0];
     const patientVersion = await advancePatientVersion(client, context, patientId, expectedVersion);
     await writeAudit(client, context, { action: "create", patientId, correlationId });
