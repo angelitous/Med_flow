@@ -11,8 +11,22 @@ const ajv = new Ajv2020({
 });
 addFormats(ajv);
 
-const readSchema = async path =>
-  JSON.parse(await readFile(new URL(path, import.meta.url), "utf8"));
+const schemaCache = new Map();
+const validatorCache = new Map();
+
+const readSchema = async path => {
+  if (!schemaCache.has(path)) {
+    schemaCache.set(path, JSON.parse(await readFile(new URL(path, import.meta.url), "utf8")));
+  }
+  return schemaCache.get(path);
+};
+
+const getValidator = async path => {
+  if (!validatorCache.has(path)) {
+    validatorCache.set(path, ajv.compile(await readSchema(path)));
+  }
+  return validatorCache.get(path);
+};
 
 const validEventV1 = {
   event_id: "evt-100",
@@ -186,14 +200,13 @@ test("all registered contract schemas compile under JSON Schema Draft 2020-12", 
   for (const item of cases) {
     const schema = await readSchema(item.path);
     assert.equal(schema.$schema, "https://json-schema.org/draft/2020-12/schema");
-    assert.doesNotThrow(() => ajv.compile(schema), item.path);
+    assert.doesNotThrow(() => getValidator(item.path), item.path);
   }
 });
 
 test("positive and negative contract fixtures are validated, not merely parsed", async () => {
   for (const item of cases) {
-    const schema = await readSchema(item.path);
-    const validate = ajv.compile(schema);
+    const validate = await getValidator(item.path);
     assert.equal(
       validate(item.valid),
       true,
