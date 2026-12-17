@@ -3,6 +3,7 @@ import { withAuthorizedTransaction } from "../infrastructure/postgres/transactio
 import { IdempotencyConflictError } from "../infrastructure/identity/errors.js";
 import { createDomainEvent, appendOutboxEvent } from "../integration/domain-events.js";
 import { assertMalwareScannerPort, assertMalwareScanResult } from "./malware-scanner-port.js";
+import { MEDIA_ALLOWED_TYPES } from "./media-object-store-port.js";
 
 const IDEMPOTENCY_KEY_PATTERN = /^[A-Za-z0-9._~-]{8,128}$/;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -185,6 +186,9 @@ export async function createCaptureMediaObject(pool, context, {
   }
   const bytes = Buffer.from(suppliedBytes);
   assertSyntheticFixture(bytes, synthetic);
+  if (!MEDIA_ALLOWED_TYPES.includes(mediaType)) {
+    throw httpError(415, "UNSUPPORTED_MEDIA_TYPE", "Only PDF, JPEG and PNG media types are accepted");
+  }
 
   // Both dependencies are mandatory. A missing scanner must never fall back to an allow-all implementation.
   if (!store || typeof store.put !== "function" || typeof store.get !== "function") {
