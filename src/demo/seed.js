@@ -7,6 +7,7 @@ export const demoSeed = Object.freeze({
     {id:"B-103",unit:"Medicina Interna",status:"cleaning",patient:null,since:"14:05"},
     {id:"U-201",unit:"Urgencias",status:"occupied",patient:"Paciente DEMO-002",since:"13:10"},
     {id:"U-202",unit:"Urgencias",status:"reserved",patient:"Paciente DEMO-003",since:"15:30"},
+    {id:"U-203",unit:"Urgencias",status:"available",patient:null,since:null},
     {id:"C-301",unit:"Cirugía",status:"occupied",patient:"Paciente DEMO-004",since:"09:45"}
   ],
   patients:[
