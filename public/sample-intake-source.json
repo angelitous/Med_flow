@@ -1,0 +1,52 @@
+{
+  "target_patient_id": "DEMO-003",
+  "patient_reference": "DEMO-003",
+  "synthetic": true,
+  "fields": {
+    "name": {
+      "value": "Paciente DEMO-003",
+      "source": {
+        "system": "DEMO-HIS",
+        "record_id": "SRC-DEMO-003",
+        "version": "v1",
+        "observed_at": "2026-12-17T00:00:00Z"
+      }
+    },
+    "age": {
+      "value": 37,
+      "source": {
+        "system": "DEMO-HIS",
+        "record_id": "SRC-DEMO-003",
+        "version": "v1",
+        "observed_at": "2026-12-17T00:00:00Z"
+      }
+    },
+    "sex": {
+      "value": "F",
+      "source": {
+        "system": "DEMO-HIS",
+        "record_id": "SRC-DEMO-003",
+        "version": "v1",
+        "observed_at": "2026-12-17T00:00:00Z"
+      }
+    },
+    "encounter": {
+      "value": "ENC-DEMO-1003",
+      "source": {
+        "system": "DEMO-ADT",
+        "record_id": "SRC-DEMO-003",
+        "version": "v1",
+        "observed_at": "2026-12-17T00:00:00Z"
+      }
+    },
+    "service": {
+      "value": "Urgencias",
+      "source": {
+        "system": "DEMO-ADT",
+        "record_id": "SRC-DEMO-003",
+        "version": "v1",
+        "observed_at": "2026-12-17T00:00:00Z"
+      }
+    }
+  }
+}

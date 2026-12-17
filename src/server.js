@@ -7,6 +7,7 @@ import {assertRole,assertTaskPatch,assertAdmissionCreate,envelope,MODULES,ROLE_L
 import {createPostgresPool} from "./infrastructure/postgres/pool.js";
 import {createOidcAccessTokenVerifier} from "./infrastructure/identity/oidc-access-token.js";
 import {createCoreV1Handler} from "./http/core-v1-router.js";
+import {assertStructuredIntakeImport,buildStructuredIntakePreview} from "./intake/structured-source-adapter.js";
 const root = fileURLToPath(new URL("../public/",import.meta.url));
 const state = structuredClone(demoSeed);
 const databaseConfigured = Boolean(process.env.MEDFLOW_DATABASE_URL);
@@ -72,6 +73,15 @@ const server=http.createServer(async(req,res)=>{
         state.metrics.open_tasks=state.tasks.filter(t=>t.status!=="completed").length;
         state.activity.unshift({time:timestamp,title:"Admisión registrada · "+patient.id,detail:"Cama "+bed.id+" · "+bed.unit+" · borrador operativo DEMO",actor:ROLE_LABELS[role]});
         return json(res,201,envelope("admission",{patient,bed,encounter:patient.encounter,admission_type:command.admission_type,origin:command.origin,autofill_source:"padrón institucional sintético",environment:"DEMO"}));
+      }
+      if(req.method==="POST"&&url.pathname==="/api/intake/import-preview"){
+        if(!can(role,"admissions"))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no puede revisar fuentes de admisión."}});
+        const command=assertStructuredIntakeImport(await readBody(req));
+        const patient=state.patients.find(p=>p.id===command.target_patient_id);
+        if(!patient)return json(res,404,{error:{code:"PATIENT_NOT_FOUND",message:"Referencia de paciente no encontrada en el padrón DEMO."}});
+        if(patient.status!=="Admisión pendiente"||patient.bed!=="—")return json(res,409,{error:{code:"ADMISSION_NOT_PENDING",message:"La fuente solo puede compararse con un registro pendiente de admisión."}});
+        const preview=buildStructuredIntakePreview(command,patient);
+        return json(res,200,envelope("intake-import-preview",preview));
       }
       const workspaceMatch=url.pathname.startsWith("/api/workspaces/")?url.pathname.slice("/api/workspaces/".length):null;
       if(req.method==="GET"&&workspaceMatch){

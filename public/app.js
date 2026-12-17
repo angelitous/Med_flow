@@ -16,7 +16,7 @@ finance:["Finanzas y ciclo de ingresos","GESTIÓN ADMINISTRATIVA","Procesos admi
 facilities:["Infraestructura y biomédica","SERVICIOS GENERALES","Mantenimiento y disponibilidad de activos."],
 intelligence:["Inteligencia institucional","ANALÍTICA GOBERNADA","Indicadores descriptivos y trazabilidad de métricas."]
 };
-let role="director",page="overview",session=null,admissionPatientId="DEMO-003",admissionNotice=null;
+let role="director",page="overview",session=null,admissionPatientId="DEMO-003",admissionNotice=null,intakePreview=null;
 async function api(path,options={}){const r=await fetch(path,{...options,headers:{"content-type":"application/json","x-demo-role":role,...options.headers}});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||"Error de servicio");return j.data;}
 function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function status(s){const map={open:["Pendiente","amber"],in_progress:["En proceso","blue"],blocked:["Bloqueada","red"],completed:["Completada","green"],occupied:["Ocupada","blue"],available:["Disponible","green"],cleaning:["Limpieza","amber"],reserved:["Reservada","purple"]};const x=map[s]||[s,"gray"];return `<span class="pill ${x[1]}">${x[0]}</span>`;}
@@ -62,7 +62,18 @@ return `
 <div id="admission-feedback" class="admission-feedback" aria-live="polite"></div>
 </form>
 <div class="provenance-note"><b>Procedencia y límites del autollenado</b><p>Identidad, edad, sexo, referencia y episodio provienen del padrón sintético. Tipo de admisión, procedencia y cama requieren selección y confirmación humana. Esta versión no lee documentos, no usa OCR/IA y no consulta un HIS/EHR externo.</p></div>
+${structuredSourceImportWorkspace()}
 </section>`;
+}
+function structuredSourceImportWorkspace(){
+const labels={name:"Nombre",age:"Edad",sex:"Sexo registrado",encounter:"Episodio",service:"Servicio"};
+const fields=(intakePreview?.fields||[]).map(item=>{
+const state=item.comparison==="match"?"match":"discrepancy";
+const stateLabel=item.comparison==="match"?"Coincide con el padrón DEMO":"Discrepancia · requiere conciliación";
+return '<article class="source-result '+state+'"><div class="source-result-head"><b>'+esc(labels[item.field]||item.field)+'</b><span class="source-state">'+stateLabel+'</span></div><div class="source-value-grid"><div><small>Valor candidato</small><strong>'+esc(item.candidate_value)+'</strong></div><div><small>Valor actual</small><strong>'+esc(item.current_value)+'</strong></div></div><div class="source-meta"><span>'+esc(item.provenance.source_system)+'</span><span>'+esc(item.provenance.source_record_id)+'</span><span>Versión '+esc(item.provenance.source_record_version)+'</span><span>'+esc(item.provenance.retrieved_at)+'</span></div><small class="candidate-state">Estado: candidato · pendiente de revisión humana</small></article>';
+}).join("");
+const preview=intakePreview?'<div class="source-preview"><div class="source-preview-head"><b>Resultado de comparación</b><span class="source-pending">Pendiente de revisión</span></div><p>Referencia '+esc(intakePreview.patient_reference)+' · '+fields.length+' campo(s) recibidos. Ningún valor se aplicó al registro.</p><div class="source-results">'+fields+'</div></div>':'<div class="source-empty">Carga el JSON sintético de ejemplo para comparar valores y procedencia por campo.</div>';
+return '<section class="source-import-panel"><div class="source-import-heading"><div><span class="eyebrow">ADAPTADOR ESTRUCTURADO · DEMO</span><h3>Comparar una fuente externa estructurada</h3><p>Importación JSON sintética con procedencia individual por campo. No es una conexión HIS/EHR activa.</p></div><a class="source-sample-link" href="/sample-intake-source.json" download>Descargar JSON de ejemplo ↓</a></div><div class="source-import-controls"><label class="source-file-label">Paquete JSON<input id="structured-source-file" type="file" accept=".json,application/json"></label><button id="analyze-structured-source" class="mini-btn" type="button">Analizar y comparar</button></div><div id="source-import-feedback" class="source-import-feedback" aria-live="polite"></div>'+preview+'<p class="source-import-boundary">Solo datos DEMO · máximo 8 KiB · no se guarda el archivo · no se actualiza el expediente · coincidencia no equivale a identidad verificada.</p></section>';
 }
 function table(title,sub,headers,rows){return `<section class="panel"><div class="panel-head"><div><h2>${title}</h2><p>${sub}</p></div><span class="panel-count">${rows.length} registros</span></div><div class="table-wrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")||`<tr><td colspan="${headers.length}" class="empty">Sin registros disponibles</td></tr>`}</tbody></table></div></section>`;}
 async function render(){
@@ -101,11 +112,31 @@ html+=table(ws.title,ws.description,ws.columns,ws.rows.map(row=>`<tr>${row.map(c
 $("#content").innerHTML=html;
 $("#content").querySelectorAll("[data-task]").forEach(b=>b.addEventListener("click",()=>manageTask(b.dataset.task)));
 const patientSelect=$("#admission-patient");
-if(patientSelect)patientSelect.addEventListener("change",()=>{admissionPatientId=patientSelect.value;admissionNotice=null;render().catch(e=>{$("#content").innerHTML=`<div class="notice error">${esc(e.message)}</div>`;});});
+if(patientSelect)patientSelect.addEventListener("change",()=>{admissionPatientId=patientSelect.value;admissionNotice=null;intakePreview=null;render().catch(e=>{$("#content").innerHTML=`<div class="notice error">${esc(e.message)}</div>`;});});
 const admissionForm=$("#admission-form");
 if(admissionForm)admissionForm.addEventListener("submit",submitAdmission);
 const resetAdmission=$("#admission-reset");
-if(resetAdmission)resetAdmission.addEventListener("click",()=>{admissionNotice=null;admissionPatientId="DEMO-003";render();});
+if(resetAdmission)resetAdmission.addEventListener("click",()=>{admissionNotice=null;intakePreview=null;admissionPatientId="DEMO-003";render();});
+const analyzeSource=$("#analyze-structured-source");
+if(analyzeSource)analyzeSource.addEventListener("click",analyzeStructuredSource);
+}
+async function analyzeStructuredSource(){
+const input=$("#structured-source-file");
+const feedback=$("#source-import-feedback");
+const file=input?.files?.[0];
+if(!file){feedback.textContent="Selecciona primero un archivo JSON.";feedback.className="source-import-feedback error";return;}
+if(file.size>8192){feedback.textContent="El archivo supera el límite de 8 KiB.";feedback.className="source-import-feedback error";return;}
+try{
+const parsed=JSON.parse(await file.text());
+if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw new Error("El archivo debe contener un objeto JSON.");
+const payload={...parsed,target_patient_id:admissionPatientId};
+intakePreview=await api("/api/intake/import-preview",{method:"POST",body:JSON.stringify(payload)});
+await render();
+}catch(error){
+intakePreview=null;
+feedback.textContent=error.message||"No fue posible analizar el archivo.";
+feedback.className="source-import-feedback error";
+}
 }
 async function submitAdmission(event){
 event.preventDefault();
