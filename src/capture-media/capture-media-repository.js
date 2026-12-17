@@ -378,6 +378,9 @@ export async function readApprovedCaptureMediaObject(pool, context, store, media
   assertCommandContext(context, "capture.media.read");
   assertMediaId(mediaId);
   assertCorrelationId(correlationId);
+  if (!store || typeof store.get !== "function") {
+    throw httpError(503, "MEDIA_STORAGE_NOT_CONFIGURED", "An institution-managed media store is required");
+  }
   const row = await withAuthorizedTransaction(pool, context, async client => {
     const record = await selectMediaObject(client, context, mediaId);
     if (record.storage_state !== "available" || record.review_status !== "approved" ||
@@ -505,6 +508,9 @@ export async function deleteCaptureMediaObject(pool, context, store, {
     }
 
     const row = await selectMediaObject(client, context, mediaId, { forUpdate: true });
+    if (row.storage_provider !== store.provider) {
+      throw httpError(503, "MEDIA_STORAGE_PROVIDER_MISMATCH", "Configured media store does not match the recorded custody provider");
+    }
     if (row.storage_state === "deleted") {
       const response = { id: mediaId, storage_state: "deleted", record_version: row.record_version };
       await finishIdempotentCommand(client, context, commandType, idempotencyKey, response);
