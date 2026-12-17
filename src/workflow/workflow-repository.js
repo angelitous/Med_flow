@@ -1031,6 +1031,15 @@ export async function createWorkflowTaskHandoff(pool, context, {
       throw httpError(409, "TASK_NOT_HANDOFF_READY", "Only an in-progress task may be handed off");
     }
 
+    const activeHandoff = await client.query(
+      `SELECT 1 FROM workflow.handoffs
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3
+          AND task_id=$4 AND status='pending'`,
+      [context.tenantId, context.facilityId, context.purposeCode, taskId]
+    );
+    if (activeHandoff.rowCount > 0) {
+      throw httpError(409, "WORKFLOW_HANDOFF_ALREADY_PENDING", "This task already has a pending handoff");
+    }
     const targetPermission = await client.query(
       `SELECT 1 FROM identity.role_permission_grants
         WHERE tenant_id=$1 AND role_code=$2 AND permission_code='workflow.handoff.respond'
@@ -1209,7 +1218,8 @@ export async function respondWorkflowHandoff(pool, context, {
       throw httpError(404, "WORKFLOW_HANDOFF_NOT_FOUND", "Workflow handoff is not visible in this role scope");
     }
     const selectedTask = await client.query(
-      `SELECT t.*, i.record_version AS instance_version, i.id AS workflow_instance_id
+      `SELECT t.*, i.record_version AS instance_version, i.id AS workflow_instance_id,
+          i.pathway_id, i.pathway_version, i.encounter_id, i.patient_id
          FROM workflow.tasks t
          JOIN workflow.instances i
            ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id
@@ -1381,7 +1391,8 @@ export async function cancelWorkflowHandoff(pool, context, {
       throw httpError(404, "WORKFLOW_HANDOFF_NOT_FOUND", "Workflow handoff is not visible in this source-owner scope");
     }
     const selectedTask = await client.query(
-      `SELECT t.*, i.id AS workflow_instance_id
+      `SELECT t.*, i.id AS workflow_instance_id,
+          i.pathway_id, i.pathway_version, i.encounter_id, i.patient_id
          FROM workflow.tasks t
          JOIN workflow.instances i
            ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id
