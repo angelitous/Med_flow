@@ -355,8 +355,10 @@ export async function getWorkflowInstance(pool, context, { instanceId, correlati
   assertCorrelationId(correlationId);
   return withAuthorizedTransaction(pool, context, async client => {
     const instance = await client.query(
-      `SELECT id, pathway_id, pathway_version, definition_sha256, patient_id, encounter_id,
-          current_stage, status, record_version, correlation_id, created_at, updated_at, completed_at
+      `SELECT id, pathway_id, pathway_version, definition_sha256,
+          safety_policy_code, safety_policy_version, safety_policy_sha256,
+          patient_id, encounter_id, current_stage, status, record_version, correlation_id,
+          created_at, updated_at, completed_at
          FROM workflow.instances WHERE tenant_id = $1 AND facility_id = $2 AND purpose_code = $3 AND id = $4`,
       [context.tenantId, context.facilityId, context.purposeCode, instanceId]
     );
