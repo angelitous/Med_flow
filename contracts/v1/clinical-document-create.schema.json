@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MEDFLOW Clinical Document Create v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "document_type",
+    "content",
+    "source_refs"
+  ],
+  "properties": {
+    "document_type": {
+      "enum": [
+        "clinical_note",
+        "progress_note",
+        "consultation_note",
+        "procedure_note",
+        "nursing_note",
+        "discharge_summary",
+        "consent_record",
+        "medication_reconciliation",
+        "diagnostic_report",
+        "other"
+      ]
+    },
+    "source_refs": {
+      "type": "array",
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^urn:medflow:capture-media:[0-9a-f-]{36}$"
+      }
+    },
+    "content": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "synthetic_fixture",
+        "fixture_id",
+        "document"
+      ],
+      "properties": {
+        "synthetic_fixture": {
+          "const": true
+        },
+        "fixture_id": {
+          "type": "string",
+          "pattern": "^MEDFLOW-SYNTHETIC-[A-Z0-9-]{3,80}$"
+        },
+        "document": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sections"
+          ],
+          "properties": {
+            "sections": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "code",
+                  "text"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]{1,40}$"
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  },
+                  "source_refs": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^urn:medflow:capture-media:[0-9a-f-]{36}$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "clinicalContent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "synthetic_fixture",
+        "fixture_id",
+        "document"
+      ],
+      "properties": {
+        "synthetic_fixture": {
+          "const": true
+        },
+        "fixture_id": {
+          "type": "string",
+          "pattern": "^MEDFLOW-SYNTHETIC-[A-Z0-9-]{3,80}$"
+        },
+        "document": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sections"
+          ],
+          "properties": {
+            "sections": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "code",
+                  "text"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]{1,40}$"
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  },
+                  "source_refs": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^urn:medflow:capture-media:[0-9a-f-]{36}$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
