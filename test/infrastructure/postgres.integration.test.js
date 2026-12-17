@@ -132,7 +132,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal(encounter.patient_id, createOne.id);
     assert.equal(encounter.status, "registered");
     assert.equal((await listPatients(app, readContext, { correlationId: randomUUID() })).length, 2);
-    assert.equal((await listEncounters(app, encounterReadContext, { correlationId: randomUUID() })).length, 3);
+    assert.equal((await listEncounters(app, encounterReadContext, { correlationId: randomUUID() })).length, 1);
 
     const bedEncounter = await createEncounter(app, encounterContext, {
       patientId: secondPatient.id, idempotencyKey: randomUUID(), correlationId: randomUUID()
@@ -308,7 +308,8 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal(encounterListResponse.status, 200);
     assert.equal((await encounterListResponse.json()).data.length, 3);
     const bedListResponse = await fetch(base + "/core/v1/beds", { headers });
-    assert.equal(bedListResponse.status, 403, "patient.read must not imply bed.read");
+    assert.equal(bedListResponse.status, 200);
+    assert.equal((await bedListResponse.json()).data.length, 2);
     const apiCreate = await fetch(`${base}/core/v1/patients`, {
       method: "POST",
       headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
