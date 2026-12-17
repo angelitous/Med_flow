@@ -166,6 +166,14 @@ const validWorkflowTaskEscalation = {
   evidence_refs: []
 };
 
+const validSyntheticClinicalContent = {
+  synthetic_fixture: true,
+  fixture_id: "MEDFLOW-SYNTHETIC-CLINICAL-CONTRACT-001",
+  document: {
+    sections: [{ code: "assessment", text: "Synthetic clinical assessment." }]
+  }
+};
+
 const cases = [
   {
     path: "../../contracts/v1/structured-intake-import.schema.json",
@@ -300,6 +308,42 @@ const cases = [
       { ...validWorkflowTaskEscalation, expected_version: 0 },
       { ...validWorkflowTaskEscalation, extra: true }
     ]
+  },
+  {
+    path: "../../contracts/v1/clinical-document-create.schema.json",
+    valid: { document_type: "clinical_note", content: validSyntheticClinicalContent, source_refs: [] },
+    invalid: [
+      { document_type: "clinical_note", content: { ...validSyntheticClinicalContent, synthetic_fixture: false }, source_refs: [] },
+      { document_type: "clinical_note", content: validSyntheticClinicalContent, source_refs: ["not-a-capture-reference"] },
+      { document_type: "clinical_note", content: validSyntheticClinicalContent, source_refs: [], unexpected: true }
+    ]
+  },
+  {
+    path: "../../contracts/v1/clinical-document-command.schema.json",
+    valid: { expected_version: 1 },
+    invalid: [{ expected_version: 0 }, { expected_version: 1, extra: true }]
+  },
+  {
+    path: "../../contracts/v1/clinical-document-review.schema.json",
+    valid: { expected_version: 1, decision: "approved_for_signature", reason_code: "review_complete" },
+    invalid: [
+      { expected_version: 1, decision: "signed", reason_code: "review_complete" },
+      { expected_version: 0, decision: "rejected", reason_code: "needs_correction" },
+      { expected_version: 1, decision: "rejected", reason_code: "free text" }
+    ]
+  },
+  {
+    path: "../../contracts/v1/clinical-document-amend.schema.json",
+    valid: { expected_version: 2, content: validSyntheticClinicalContent, source_refs: [] },
+    invalid: [
+      { expected_version: 0, content: validSyntheticClinicalContent, source_refs: [] },
+      { expected_version: 2, content: { ...validSyntheticClinicalContent, synthetic_fixture: false }, source_refs: [] }
+    ]
+  },
+  {
+    path: "../../contracts/v1/clinical-document-void.schema.json",
+    valid: { expected_version: 2, reason_code: "duplicate_document_record" },
+    invalid: [{ expected_version: 2, reason_code: "bad" }, { expected_version: 0, reason_code: "duplicate_document_record" }]
   }
 ];
 
