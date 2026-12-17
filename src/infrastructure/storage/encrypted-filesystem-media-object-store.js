@@ -266,6 +266,7 @@ export function createEncryptedFilesystemMediaObjectStore({
     const envelope = Buffer.concat([prefix, headerBytes, ciphertext]);
 
     const path = objectPath(root, objectId);
+    await ensurePrivateDirectory(root);
     await ensurePrivateDirectory(dirname(path));
     let handle;
     try {
