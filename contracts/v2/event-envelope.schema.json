@@ -1,99 +1,109 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "MEDFLOW Event Envelope v2",
+  "$id": "urn:medflow:schema:event-envelope:2.0.0",
+  "title": "MEDFLOW CloudEvents Event Envelope v2",
+  "description": "CloudEvents JSON structured-mode context with MEDFLOW extension attributes. Data contains only an opaque secured reference, never patient clinical content.",
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "event_id",
-    "event_type",
-    "schema_version",
-    "tenant_id",
-    "facility_id",
-    "aggregate_type",
-    "aggregate_id",
-    "occurred_at",
-    "recorded_at",
-    "actor",
-    "correlation_id",
-    "payload_ref",
+    "specversion",
+    "id",
+    "source",
+    "type",
+    "subject",
+    "time",
+    "datacontenttype",
+    "dataschema",
+    "tenantid",
+    "facilityid",
+    "correlationid",
+    "causationid",
+    "aggregatetype",
+    "aggregateid",
+    "aggregateversion",
+    "actorid",
+    "actortype",
     "classification",
-    "aggregate_version"
+    "recordedat",
+    "data"
   ],
   "properties": {
-    "event_id": {
+    "specversion": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "source": {
+      "type": "string",
+      "format": "uri-reference",
+      "minLength": 1
+    },
+    "type": {
+      "type": "string",
+      "pattern": "^com\\.medflow(?:\\.[a-z0-9-]+)+\\.v[1-9][0-9]*$"
+    },
+    "subject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "Opaque subject reference; never a patient name or national identifier."
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "datacontenttype": {
+      "const": "application/json"
+    },
+    "dataschema": {
+      "type": "string",
+      "format": "uri"
+    },
+    "tenantid": {
       "type": "string",
       "minLength": 1
     },
-    "event_type": {
-      "type": "string",
-      "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+\\.v[1-9][0-9]*$"
-    },
-    "schema_version": {
-      "const": "2.0.0"
-    },
-    "tenant_id": {
-      "type": "string",
-      "minLength": 1
-    },
-    "facility_id": {
+    "facilityid": {
       "type": [
         "string",
         "null"
       ]
     },
-    "aggregate_type": {
+    "correlationid": {
       "type": "string",
       "minLength": 1
     },
-    "aggregate_id": {
+    "causationid": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "aggregatetype": {
       "type": "string",
       "minLength": 1
     },
-    "aggregate_version": {
+    "aggregateid": {
+      "type": "string",
+      "minLength": 1
+    },
+    "aggregateversion": {
       "type": "integer",
       "minimum": 1
     },
-    "occurred_at": {
-      "type": "string",
-      "format": "date-time"
-    },
-    "recorded_at": {
-      "type": "string",
-      "format": "date-time"
-    },
-    "actor": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "type",
-        "id"
-      ],
-      "properties": {
-        "type": {
-          "enum": [
-            "user",
-            "service",
-            "system"
-          ]
-        },
-        "id": {
-          "type": "string",
-          "minLength": 1
-        }
-      }
-    },
-    "correlation_id": {
+    "actorid": {
       "type": "string",
       "minLength": 1
     },
-    "causation_id": {
-      "type": [
-        "string",
-        "null"
+    "actortype": {
+      "enum": [
+        "user",
+        "service",
+        "system"
       ]
-    },
-    "source_system": {
-      "type": "string"
     },
     "classification": {
       "enum": [
@@ -103,14 +113,28 @@
         "restricted"
       ]
     },
-    "payload_ref": {
+    "recordedat": {
       "type": "string",
-      "minLength": 1,
-      "description": "Opaque reference to secured payload; never embed PHI in event envelope."
+      "format": "date-time"
     },
-    "idempotency_key": {
-      "type": "string",
-      "minLength": 1
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payload_ref",
+        "sha256"
+      ],
+      "properties": {
+        "payload_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque reference to encrypted and authorization-protected content."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
     }
   }
 }
