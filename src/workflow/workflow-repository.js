@@ -271,12 +271,11 @@ export async function listWorkflowTasks(pool, context, { limit = 100, correlatio
          JOIN workflow.instances AS i
            ON i.tenant_id = t.tenant_id AND i.facility_id = t.facility_id
           AND i.id = t.workflow_instance_id
-        WHERE t.owner_role_code = $3
-           OR (t.owner_issuer = $4 AND t.owner_subject = $5)
+        WHERE t.tenant_id = $2 AND t.facility_id = $3
+          AND (t.owner_role_code = $4 OR (t.owner_issuer = $5 AND t.owner_subject = $6))
         ORDER BY CASE t.priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END,
-          t.due_at NULLS LAST, t.created_at
-        LIMIT $1`,
-      [limit, context.tenantId, context.roleCode, context.actorIssuer, context.actorSubject]
+          t.due_at NULLS LAST, t.created_at`,
+      [limit, context.tenantId, context.facilityId, context.roleCode, context.actorIssuer, context.actorSubject]
     );
     await writeAudit(client, context, {
       action: "read", resourceType: "workflow_task", resourceId: null, correlationId
