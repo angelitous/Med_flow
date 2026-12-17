@@ -547,6 +547,16 @@ export async function transitionWorkflowTask(pool, context, {
     if (row.owner_issuer !== context.actorIssuer || row.owner_subject !== context.actorSubject) {
       throw httpError(403, "TASK_NOT_OWNED_BY_ACTOR", "Only the accountable task owner may update or escalate it");
     }
+    const activeHandoff = await client.query(
+      `SELECT id FROM workflow.handoffs
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3
+          AND task_id=$4 AND status='pending'`,
+      [context.tenantId, context.facilityId, context.purposeCode, taskId]
+    );
+    if (activeHandoff.rowCount > 0) {
+      throw httpError(409, "WORKFLOW_HANDOFF_PENDING",
+        "The task is awaiting an explicit recipient response; update, escalation and completion are blocked");
+    }
     if (context.permissionCode === "workflow.task.update" &&
         !TASK_TRANSITIONS[row.status]?.has(targetStatus)) {
       throw httpError(409, "INVALID_TASK_TRANSITION", "Workflow task transition is not allowed");
@@ -928,6 +938,560 @@ export async function advanceWorkflowStage(pool, context, {
       },
       next_task: nextTask,
       safety_findings: findings,
+      event_id: event.id,
+      replayed: false
+    };
+    await finishCommand(client, context, commandType, idempotencyKey, response);
+    return response;
+  });
+}
+
+
+
+function assertHandoffReasonCode(reasonCode) {
+  if (!REASON_PATTERN.test(reasonCode || "")) {
+    throw httpError(400, "INVALID_REASON_CODE", "A bounded handoff reason_code is required");
+  }
+}
+
+function publicHandoff(row) {
+  return {
+    id: row.id,
+    task_id: row.task_id,
+    source_role_code: row.source_role_code,
+    source_owner_issuer: row.source_owner_issuer,
+    source_owner_subject: row.source_owner_subject,
+    target_role_code: row.target_role_code,
+    requested_by_issuer: row.requested_by_issuer,
+    requested_by_subject: row.requested_by_subject,
+    reason_code: row.reason_code,
+    status: row.status,
+    responded_by_issuer: row.responded_by_issuer,
+    responded_by_subject: row.responded_by_subject,
+    responded_at: row.responded_at,
+    response_reason_code: row.response_reason_code,
+    record_version: row.record_version,
+    waiting_task_record_version: row.waiting_task_record_version,
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+    task_status: row.task_status ?? null,
+    task_owner_role_code: row.task_owner_role_code ?? null,
+    task_owner_issuer: row.task_owner_issuer ?? null,
+    task_owner_subject: row.task_owner_subject ?? null,
+    task_record_version: row.task_record_version_current ?? null
+  };
+}
+
+export async function createWorkflowTaskHandoff(pool, context, {
+  taskId, targetRoleCode, expectedVersion, reasonCode, idempotencyKey, correlationId
+}) {
+  if (context.permissionCode !== "workflow.handoff.create") {
+    throw httpError(403, "AUTHORIZATION_DENIED", "Workflow handoff create permission is required");
+  }
+  assertUuid("task_id", taskId);
+  assertUuid("correlation_id", correlationId);
+  assertIdempotencyKey(idempotencyKey);
+  if (!Number.isInteger(expectedVersion) || expectedVersion < 1) {
+    throw httpError(400, "INVALID_EXPECTED_VERSION", "expected_version must be a positive integer");
+  }
+  assertHandoffReasonCode(reasonCode);
+  if (typeof targetRoleCode !== "string" || !/^[a-z][a-z0-9_]{1,63}$/.test(targetRoleCode)) {
+    throw httpError(400, "INVALID_TARGET_ROLE", "target_role_code must be a valid institutional role code");
+  }
+
+  const commandType = "workflow.handoff.create";
+  const digest = requestDigest({ taskId, targetRoleCode, expectedVersion, reasonCode });
+  return withAuthorizedTransaction(pool, context, async client => {
+    const command = await beginCommand(client, context, commandType, idempotencyKey, digest);
+    if (command.replayed) return { ...command.response, replayed: true };
+
+    const selected = await client.query(
+      `SELECT t.*, i.record_version AS instance_version, i.pathway_id, i.pathway_version,
+          i.encounter_id, i.patient_id
+         FROM workflow.tasks t
+         JOIN workflow.instances i
+           ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id
+          AND i.purpose_code=t.purpose_code AND i.id=t.workflow_instance_id
+        WHERE t.tenant_id=$1 AND t.facility_id=$2 AND t.purpose_code=$3 AND t.id=$4
+        FOR UPDATE OF t, i`,
+      [context.tenantId, context.facilityId, context.purposeCode, taskId]
+    );
+    if (selected.rowCount !== 1) {
+      throw httpError(404, "WORKFLOW_TASK_NOT_FOUND", "Workflow task was not found");
+    }
+    const task = selected.rows[0];
+    if (task.record_version !== expectedVersion) {
+      throw httpError(409, "VERSION_CONFLICT", "Workflow task version is stale");
+    }
+    if (task.owner_issuer !== context.actorIssuer || task.owner_subject !== context.actorSubject ||
+        task.owner_role_code !== context.roleCode) {
+      throw httpError(403, "TASK_NOT_OWNED_BY_ACTOR", "Only the current accountable task owner may request a handoff");
+    }
+    if (task.status !== "in_progress") {
+      throw httpError(409, "TASK_NOT_HANDOFF_READY", "Only an in-progress task may be handed off");
+    }
+
+    const targetPermission = await client.query(
+      `SELECT 1 FROM identity.role_permission_grants
+        WHERE tenant_id=$1 AND role_code=$2 AND permission_code='workflow.handoff.respond'
+          AND purpose_code=$3 AND status='active'`,
+      [context.tenantId, targetRoleCode, context.purposeCode]
+    );
+    if (targetPermission.rowCount !== 1) {
+      throw httpError(409, "HANDOFF_TARGET_ROLE_NOT_ENABLED",
+        "The target role has no active institutional workflow.handoff.respond grant for this purpose");
+    }
+
+    const handoffId = randomUUID();
+    const waitingTaskVersion = task.record_version + 1;
+    const inserted = await client.query(
+      `INSERT INTO workflow.handoffs (
+         tenant_id, facility_id, purpose_code, id, task_id, waiting_task_record_version,
+         source_role_code, source_owner_issuer, source_owner_subject,
+         target_role_code, requested_by_issuer, requested_by_subject, reason_code
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$8,$9,$11)
+       RETURNING *`,
+      [
+        context.tenantId, context.facilityId, context.purposeCode, handoffId, taskId,
+        waitingTaskVersion, context.roleCode, context.actorIssuer, context.actorSubject,
+        targetRoleCode, reasonCode
+      ]
+    );
+    await client.query(
+      "SELECT set_config('medflow.handoff_id', $1, true)",
+      [handoffId]
+    );
+    const changed = await client.query(
+      `UPDATE workflow.tasks
+          SET status='waiting_external', record_version=record_version+1, updated_at=now()
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4
+        RETURNING *`,
+      [context.tenantId, context.facilityId, context.purposeCode, taskId]
+    );
+    const changedTask = changed.rows[0];
+    await client.query(
+      `INSERT INTO workflow.task_transitions (
+         tenant_id, facility_id, purpose_code, task_id, from_status, to_status,
+         actor_issuer, actor_subject, reason_code, evidence_refs, task_record_version, correlation_id
+       ) VALUES ($1,$2,$3,$4,'in_progress','waiting_external',$5,$6,'handoff_requested','[]'::jsonb,$7,$8)`,
+      [
+        context.tenantId, context.facilityId, context.purposeCode, taskId,
+        context.actorIssuer, context.actorSubject, changedTask.record_version, correlationId
+      ]
+    );
+    const instanceVersion = await client.query(
+      `UPDATE workflow.instances SET record_version=record_version+1, updated_at=now()
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4
+        RETURNING record_version`,
+      [context.tenantId, context.facilityId, context.purposeCode, task.workflow_instance_id]
+    );
+    await client.query(
+      `INSERT INTO workflow.handoff_transitions (
+         tenant_id, facility_id, purpose_code, handoff_id, from_status, to_status,
+         actor_issuer, actor_subject, actor_role_code, reason_code,
+         handoff_record_version, task_record_version, correlation_id
+       ) VALUES ($1,$2,$3,$4,NULL,'pending',$5,$6,$7,$8,1,$9,$10)`,
+      [
+        context.tenantId, context.facilityId, context.purposeCode, handoffId,
+        context.actorIssuer, context.actorSubject, context.roleCode, reasonCode,
+        changedTask.record_version, correlationId
+      ]
+    );
+    await writeAudit(client, context, {
+      action: "create", resourceType: "workflow_handoff", resourceId: handoffId, correlationId
+    });
+    await writeAudit(client, context, {
+      action: "update", resourceType: "workflow_task", resourceId: taskId, correlationId
+    });
+    const event = createDomainEvent(context, {
+      aggregateType: "workflow", aggregateId: task.workflow_instance_id,
+      aggregateVersion: instanceVersion.rows[0].record_version,
+      eventType: "com.medflow.workflow.handoff-requested.v1", correlationId
+    });
+    await appendOutboxEvent(client, context, event);
+    const response = {
+      handoff: publicHandoff({ ...inserted.rows[0], task_status: changedTask.status,
+        task_owner_role_code: changedTask.owner_role_code, task_owner_issuer: changedTask.owner_issuer,
+        task_owner_subject: changedTask.owner_subject, task_record_version_current: changedTask.record_version }),
+      task: publicTask({
+        ...changedTask, pathway_id: task.pathway_id, pathway_version: task.pathway_version,
+        encounter_id: task.encounter_id, patient_id: task.patient_id
+      }),
+      event_id: event.id,
+      replayed: false
+    };
+    await finishCommand(client, context, commandType, idempotencyKey, response);
+    return response;
+  });
+}
+
+export async function listWorkflowHandoffs(pool, context, {
+  limit = 100, correlationId = randomUUID()
+} = {}) {
+  if (context.permissionCode !== "workflow.handoff.read") {
+    throw httpError(403, "AUTHORIZATION_DENIED", "Workflow handoff read permission is required");
+  }
+  if (!Number.isInteger(limit) || limit < 1 || limit > 200) {
+    throw httpError(400, "INVALID_LIMIT", "limit must be between 1 and 200");
+  }
+  assertCorrelationId(correlationId);
+  return withAuthorizedTransaction(pool, context, async client => {
+    const result = await client.query(
+      `SELECT h.*, t.status AS task_status, t.owner_role_code AS task_owner_role_code,
+          t.owner_issuer AS task_owner_issuer, t.owner_subject AS task_owner_subject,
+          t.record_version AS task_record_version_current
+         FROM workflow.handoffs h
+         JOIN workflow.tasks t
+           ON t.tenant_id=h.tenant_id AND t.facility_id=h.facility_id
+          AND t.purpose_code=h.purpose_code AND t.id=h.task_id
+        WHERE h.tenant_id=$1 AND h.facility_id=$2 AND h.purpose_code=$3
+        ORDER BY CASE WHEN h.status='pending' THEN 0 ELSE 1 END, h.created_at DESC
+        LIMIT $4`,
+      [context.tenantId, context.facilityId, context.purposeCode, limit]
+    );
+    const handoffIds = result.rows.map(row => row.id);
+    const history = handoffIds.length
+      ? await client.query(
+        `SELECT handoff_id, from_status, to_status, actor_issuer, actor_subject,
+            actor_role_code, reason_code, handoff_record_version, task_record_version,
+            correlation_id, occurred_at
+           FROM workflow.handoff_transitions
+          WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3
+            AND handoff_id = ANY($4::uuid[])
+          ORDER BY occurred_at, id`,
+        [context.tenantId, context.facilityId, context.purposeCode, handoffIds]
+      )
+      : { rows: [] };
+    const byHandoff = new Map();
+    for (const row of history.rows) {
+      const rows = byHandoff.get(row.handoff_id) || [];
+      rows.push(row);
+      byHandoff.set(row.handoff_id, rows);
+    }
+    await writeAudit(client, context, {
+      action: "read", resourceType: "workflow_handoff", resourceId: null, correlationId
+    });
+    return result.rows.map(row => ({
+      ...publicHandoff(row),
+      history: byHandoff.get(row.id) || []
+    }));
+  });
+}
+
+export async function respondWorkflowHandoff(pool, context, {
+  handoffId, decision, expectedVersion, reasonCode, idempotencyKey, correlationId
+}) {
+  if (context.permissionCode !== "workflow.handoff.respond") {
+    throw httpError(403, "AUTHORIZATION_DENIED", "Workflow handoff response permission is required");
+  }
+  assertUuid("handoff_id", handoffId);
+  assertUuid("correlation_id", correlationId);
+  assertIdempotencyKey(idempotencyKey);
+  if (!["accept", "decline"].includes(decision)) {
+    throw httpError(400, "INVALID_HANDOFF_DECISION", "Handoff decision must be accept or decline");
+  }
+  if (!Number.isInteger(expectedVersion) || expectedVersion < 1) {
+    throw httpError(400, "INVALID_EXPECTED_VERSION", "expected_version must be a positive integer");
+  }
+  assertHandoffReasonCode(reasonCode);
+  const commandType = "workflow.handoff.respond";
+  const digest = requestDigest({ handoffId, decision, expectedVersion, reasonCode });
+  return withAuthorizedTransaction(pool, context, async client => {
+    const command = await beginCommand(client, context, commandType, idempotencyKey, digest);
+    if (command.replayed) return { ...command.response, replayed: true };
+
+    const visible = await client.query(
+      `SELECT task_id FROM workflow.handoffs
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4`,
+      [context.tenantId, context.facilityId, context.purposeCode, handoffId]
+    );
+    if (visible.rowCount !== 1) {
+      throw httpError(404, "WORKFLOW_HANDOFF_NOT_FOUND", "Workflow handoff is not visible in this role scope");
+    }
+    const selectedTask = await client.query(
+      `SELECT t.*, i.record_version AS instance_version, i.id AS workflow_instance_id
+         FROM workflow.tasks t
+         JOIN workflow.instances i
+           ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id
+          AND i.purpose_code=t.purpose_code AND i.id=t.workflow_instance_id
+        WHERE t.tenant_id=$1 AND t.facility_id=$2 AND t.purpose_code=$3 AND t.id=$4
+        FOR UPDATE OF t, i`,
+      [context.tenantId, context.facilityId, context.purposeCode, visible.rows[0].task_id]
+    );
+    if (selectedTask.rowCount !== 1) {
+      throw httpError(404, "WORKFLOW_TASK_NOT_FOUND", "Workflow handoff task was not found");
+    }
+    const task = selectedTask.rows[0];
+    const selectedHandoff = await client.query(
+      `SELECT * FROM workflow.handoffs
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4
+        FOR UPDATE`,
+      [context.tenantId, context.facilityId, context.purposeCode, handoffId]
+    );
+    if (selectedHandoff.rowCount !== 1) {
+      throw httpError(404, "WORKFLOW_HANDOFF_NOT_FOUND", "Workflow handoff is not visible in this role scope");
+    }
+    const handoff = selectedHandoff.rows[0];
+    if (handoff.record_version !== expectedVersion) {
+      throw httpError(409, "VERSION_CONFLICT", "Workflow handoff version is stale");
+    }
+    if (handoff.status !== "pending" || handoff.target_role_code !== context.roleCode ||
+        task.status !== "waiting_external" ||
+        task.record_version !== handoff.waiting_task_record_version ||
+        task.owner_issuer !== handoff.source_owner_issuer ||
+        task.owner_subject !== handoff.source_owner_subject ||
+        task.owner_role_code !== handoff.source_role_code) {
+      throw httpError(409, "WORKFLOW_HANDOFF_NO_LONGER_PENDING",
+        "The task or handoff changed; refresh the recipient inbox before responding");
+    }
+    if (handoff.source_owner_issuer === context.actorIssuer &&
+        handoff.source_owner_subject === context.actorSubject) {
+      throw httpError(403, "HANDOFF_SELF_ACCEPTANCE_FORBIDDEN",
+        "The original owner cannot accept or decline their own handoff");
+    }
+
+    await client.query(
+      "SELECT set_config('medflow.handoff_id', $1, true)",
+      [handoffId]
+    );
+    const nextStatus = decision === "accept" ? "accepted" : "declined";
+    const updatedHandoff = await client.query(
+      `UPDATE workflow.handoffs
+          SET status=$5, responded_by_issuer=$6, responded_by_subject=$7,
+              responded_at=now(), response_reason_code=$8,
+              record_version=record_version+1, updated_at=now()
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3
+          AND id=$4 AND record_version=$9
+        RETURNING *`,
+      [
+        context.tenantId, context.facilityId, context.purposeCode, handoffId,
+        nextStatus, context.actorIssuer, context.actorSubject, reasonCode, expectedVersion
+      ]
+    );
+    if (updatedHandoff.rowCount !== 1) {
+      throw httpError(409, "VERSION_CONFLICT", "Workflow handoff changed during response");
+    }
+
+    const updatedTask = decision === "accept"
+      ? await client.query(
+        `UPDATE workflow.tasks
+            SET status='assigned', owner_role_code=$5, owner_issuer=$6, owner_subject=$7,
+                assigned_at=now(), record_version=record_version+1, updated_at=now()
+          WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4
+          RETURNING *`,
+        [context.tenantId, context.facilityId, context.purposeCode, handoff.task_id,
+          context.roleCode, context.actorIssuer, context.actorSubject]
+      )
+      : await client.query(
+        `UPDATE workflow.tasks
+            SET status='in_progress', record_version=record_version+1, updated_at=now()
+          WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4
+          RETURNING *`,
+        [context.tenantId, context.facilityId, context.purposeCode, handoff.task_id]
+      );
+    const changedTask = updatedTask.rows[0];
+    const taskReason = decision === "accept" ? "handoff_accepted" : "handoff_declined";
+    await client.query(
+      `INSERT INTO workflow.task_transitions (
+         tenant_id, facility_id, purpose_code, task_id, from_status, to_status,
+         actor_issuer, actor_subject, reason_code, evidence_refs, task_record_version, correlation_id
+       ) VALUES ($1,$2,$3,$4,'waiting_external',$5,$6,$7,$8,'[]'::jsonb,$9,$10)`,
+      [
+        context.tenantId, context.facilityId, context.purposeCode, handoff.task_id,
+        changedTask.status, context.actorIssuer, context.actorSubject, taskReason,
+        changedTask.record_version, correlationId
+      ]
+    );
+    const instanceVersion = await client.query(
+      `UPDATE workflow.instances SET record_version=record_version+1, updated_at=now()
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4
+        RETURNING record_version`,
+      [context.tenantId, context.facilityId, context.purposeCode, task.workflow_instance_id]
+    );
+    await client.query(
+      `INSERT INTO workflow.handoff_transitions (
+         tenant_id, facility_id, purpose_code, handoff_id, from_status, to_status,
+         actor_issuer, actor_subject, actor_role_code, reason_code,
+         handoff_record_version, task_record_version, correlation_id
+       ) VALUES ($1,$2,$3,$4,'pending',$5,$6,$7,$8,$9,$10,$11,$12)`,
+      [
+        context.tenantId, context.facilityId, context.purposeCode, handoffId,
+        nextStatus, context.actorIssuer, context.actorSubject, context.roleCode,
+        reasonCode, updatedHandoff.rows[0].record_version, changedTask.record_version, correlationId
+      ]
+    );
+    await writeAudit(client, context, {
+      action: "update", resourceType: "workflow_handoff", resourceId: handoffId, correlationId
+    });
+    await writeAudit(client, context, {
+      action: "update", resourceType: "workflow_task", resourceId: handoff.task_id, correlationId
+    });
+    const event = createDomainEvent(context, {
+      aggregateType: "workflow", aggregateId: task.workflow_instance_id,
+      aggregateVersion: instanceVersion.rows[0].record_version,
+      eventType: decision === "accept"
+        ? "com.medflow.workflow.handoff-accepted.v1"
+        : "com.medflow.workflow.handoff-declined.v1",
+      correlationId
+    });
+    await appendOutboxEvent(client, context, event);
+    const response = {
+      handoff: publicHandoff({
+        ...updatedHandoff.rows[0], task_status: changedTask.status,
+        task_owner_role_code: changedTask.owner_role_code, task_owner_issuer: changedTask.owner_issuer,
+        task_owner_subject: changedTask.owner_subject, task_record_version_current: changedTask.record_version
+      }),
+      task: publicTask({
+        ...changedTask, pathway_id: task.pathway_id, pathway_version: task.pathway_version,
+        encounter_id: task.encounter_id, patient_id: task.patient_id
+      }),
+      event_id: event.id,
+      replayed: false
+    };
+    await finishCommand(client, context, commandType, idempotencyKey, response);
+    return response;
+  });
+}
+
+export async function cancelWorkflowHandoff(pool, context, {
+  handoffId, expectedVersion, reasonCode, idempotencyKey, correlationId
+}) {
+  if (context.permissionCode !== "workflow.handoff.cancel") {
+    throw httpError(403, "AUTHORIZATION_DENIED", "Workflow handoff cancel permission is required");
+  }
+  assertUuid("handoff_id", handoffId);
+  assertUuid("correlation_id", correlationId);
+  assertIdempotencyKey(idempotencyKey);
+  if (!Number.isInteger(expectedVersion) || expectedVersion < 1) {
+    throw httpError(400, "INVALID_EXPECTED_VERSION", "expected_version must be a positive integer");
+  }
+  assertHandoffReasonCode(reasonCode);
+  const commandType = "workflow.handoff.cancel";
+  const digest = requestDigest({ handoffId, expectedVersion, reasonCode });
+  return withAuthorizedTransaction(pool, context, async client => {
+    const command = await beginCommand(client, context, commandType, idempotencyKey, digest);
+    if (command.replayed) return { ...command.response, replayed: true };
+
+    const visible = await client.query(
+      `SELECT task_id FROM workflow.handoffs
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4`,
+      [context.tenantId, context.facilityId, context.purposeCode, handoffId]
+    );
+    if (visible.rowCount !== 1) {
+      throw httpError(404, "WORKFLOW_HANDOFF_NOT_FOUND", "Workflow handoff is not visible in this source-owner scope");
+    }
+    const selectedTask = await client.query(
+      `SELECT t.*, i.id AS workflow_instance_id
+         FROM workflow.tasks t
+         JOIN workflow.instances i
+           ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id
+          AND i.purpose_code=t.purpose_code AND i.id=t.workflow_instance_id
+        WHERE t.tenant_id=$1 AND t.facility_id=$2 AND t.purpose_code=$3 AND t.id=$4
+        FOR UPDATE OF t, i`,
+      [context.tenantId, context.facilityId, context.purposeCode, visible.rows[0].task_id]
+    );
+    if (selectedTask.rowCount !== 1) {
+      throw httpError(404, "WORKFLOW_TASK_NOT_FOUND", "Workflow handoff task was not found");
+    }
+    const task = selectedTask.rows[0];
+    const selectedHandoff = await client.query(
+      `SELECT * FROM workflow.handoffs
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4
+        FOR UPDATE`,
+      [context.tenantId, context.facilityId, context.purposeCode, handoffId]
+    );
+    if (selectedHandoff.rowCount !== 1) {
+      throw httpError(404, "WORKFLOW_HANDOFF_NOT_FOUND", "Workflow handoff is not visible in this source-owner scope");
+    }
+    const handoff = selectedHandoff.rows[0];
+    if (handoff.record_version !== expectedVersion) {
+      throw httpError(409, "VERSION_CONFLICT", "Workflow handoff version is stale");
+    }
+    if (handoff.status !== "pending" || handoff.source_owner_issuer !== context.actorIssuer ||
+        handoff.source_owner_subject !== context.actorSubject ||
+        handoff.source_role_code !== context.roleCode ||
+        task.status !== "waiting_external" ||
+        task.record_version !== handoff.waiting_task_record_version) {
+      throw httpError(409, "WORKFLOW_HANDOFF_NO_LONGER_PENDING",
+        "The task or handoff changed; refresh before cancelling");
+    }
+
+    await client.query(
+      "SELECT set_config('medflow.handoff_id', $1, true)",
+      [handoffId]
+    );
+    const updatedHandoff = await client.query(
+      `UPDATE workflow.handoffs
+          SET status='cancelled', responded_by_issuer=$5, responded_by_subject=$6,
+              responded_at=now(), response_reason_code=$7,
+              record_version=record_version+1, updated_at=now()
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3
+          AND id=$4 AND record_version=$8
+        RETURNING *`,
+      [
+        context.tenantId, context.facilityId, context.purposeCode, handoffId,
+        context.actorIssuer, context.actorSubject, reasonCode, expectedVersion
+      ]
+    );
+    if (updatedHandoff.rowCount !== 1) {
+      throw httpError(409, "VERSION_CONFLICT", "Workflow handoff changed during cancellation");
+    }
+    const updatedTask = await client.query(
+      `UPDATE workflow.tasks
+          SET status='in_progress', record_version=record_version+1, updated_at=now()
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4
+        RETURNING *`,
+      [context.tenantId, context.facilityId, context.purposeCode, handoff.task_id]
+    );
+    const changedTask = updatedTask.rows[0];
+    await client.query(
+      `INSERT INTO workflow.task_transitions (
+         tenant_id, facility_id, purpose_code, task_id, from_status, to_status,
+         actor_issuer, actor_subject, reason_code, evidence_refs, task_record_version, correlation_id
+       ) VALUES ($1,$2,$3,$4,'waiting_external','in_progress',$5,$6,'handoff_cancelled','[]'::jsonb,$7,$8)`,
+      [context.tenantId, context.facilityId, context.purposeCode, handoff.task_id,
+        context.actorIssuer, context.actorSubject, changedTask.record_version, correlationId]
+    );
+    const instanceVersion = await client.query(
+      `UPDATE workflow.instances SET record_version=record_version+1, updated_at=now()
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4
+        RETURNING record_version`,
+      [context.tenantId, context.facilityId, context.purposeCode, task.workflow_instance_id]
+    );
+    await client.query(
+      `INSERT INTO workflow.handoff_transitions (
+         tenant_id, facility_id, purpose_code, handoff_id, from_status, to_status,
+         actor_issuer, actor_subject, actor_role_code, reason_code,
+         handoff_record_version, task_record_version, correlation_id
+       ) VALUES ($1,$2,$3,$4,'pending','cancelled',$5,$6,$7,$8,$9,$10,$11)`,
+      [
+        context.tenantId, context.facilityId, context.purposeCode, handoffId,
+        context.actorIssuer, context.actorSubject, context.roleCode, reasonCode,
+        updatedHandoff.rows[0].record_version, changedTask.record_version, correlationId
+      ]
+    );
+    await writeAudit(client, context, {
+      action: "update", resourceType: "workflow_handoff", resourceId: handoffId, correlationId
+    });
+    await writeAudit(client, context, {
+      action: "update", resourceType: "workflow_task", resourceId: handoff.task_id, correlationId
+    });
+    const event = createDomainEvent(context, {
+      aggregateType: "workflow", aggregateId: task.workflow_instance_id,
+      aggregateVersion: instanceVersion.rows[0].record_version,
+      eventType: "com.medflow.workflow.handoff-cancelled.v1", correlationId
+    });
+    await appendOutboxEvent(client, context, event);
+    const response = {
+      handoff: publicHandoff({
+        ...updatedHandoff.rows[0], task_status: changedTask.status,
+        task_owner_role_code: changedTask.owner_role_code, task_owner_issuer: changedTask.owner_issuer,
+        task_owner_subject: changedTask.owner_subject, task_record_version_current: changedTask.record_version
+      }),
+      task: publicTask({
+        ...changedTask, pathway_id: task.pathway_id, pathway_version: task.pathway_version,
+        encounter_id: task.encounter_id, patient_id: task.patient_id
+      }),
       event_id: event.id,
       replayed: false
     };
