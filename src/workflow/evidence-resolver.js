@@ -73,7 +73,8 @@ export async function resolveWorkflowEvidence(client, context, {
   if (parsed.type === "capture_media") {
     const result = await client.query(
       `SELECT m.id, m.sha256, m.byte_size, m.media_type, m.storage_version,
-          m.storage_state, m.scan_status, m.scan_sha256, m.review_status,
+          m.storage_state, m.scan_status, m.scan_engine, m.scan_engine_version,
+          m.scan_sha256, m.scanned_at, m.review_status,
           m.reviewed_by_issuer, m.reviewed_by_subject, m.reviewed_at, m.record_version,
           m.synthetic_only, i.patient_id, i.encounter_id, i.synthetic_only AS import_synthetic_only
          FROM capture.media_objects m
@@ -99,13 +100,15 @@ export async function resolveWorkflowEvidence(client, context, {
       sourceSha256: sha256Canonical({
         id: row.id, sha256: row.sha256, byte_size: Number(row.byte_size),
         media_type: row.media_type, storage_version: row.storage_version,
-        storage_state: row.storage_state, scan_status: row.scan_status,
-        scan_sha256: row.scan_sha256, review_status: row.review_status,
+        record_version: row.record_version, storage_state: row.storage_state,
+        scan_status: row.scan_status, scan_engine: row.scan_engine,
+        scan_engine_version: row.scan_engine_version, scan_sha256: row.scan_sha256,
+        scanned_at: iso(row.scanned_at), review_status: row.review_status,
         reviewed_by_issuer: row.reviewed_by_issuer,
         reviewed_by_subject: row.reviewed_by_subject,
         reviewed_at: iso(row.reviewed_at)
       }),
-      sourceVersion: row.storage_version, sourceState: "available",
+      sourceVersion: row.record_version, sourceState: "available",
       reviewedByIssuer: row.reviewed_by_issuer,
       reviewedBySubject: row.reviewed_by_subject,
       reviewedAt: row.reviewed_at
