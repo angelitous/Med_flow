@@ -260,7 +260,7 @@ CREATE POLICY workflow_instance_task_version_update ON workflow.instances
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) IN
-      ('workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate')
+      ('workflow.instance.start', 'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate')
   )
   WITH CHECK (
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
