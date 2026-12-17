@@ -116,9 +116,12 @@ export function createCoreV1Handler({ pool, verifyAccessToken }) {
     const encounterIdMatch = req.method === "PATCH" && /^[0-9a-f-]{36}$/i.test(encounterPath)
       ? [null, encounterPath]
       : null;
-    const bedAssignmentMatch = req.method === "POST"
-      ? url.pathname.match(/^\\/core\\/v1\\/encounters\\/([0-9a-f-]{36})\\/bed-assignment$/i)
-      : null;
+    const bedAssignmentParts = url.pathname.split("/");
+    const bedAssignmentMatch = req.method === "POST" && bedAssignmentParts.length === 6
+      && bedAssignmentParts[1] === "core" && bedAssignmentParts[2] === "v1"
+      && bedAssignmentParts[3] === "encounters" && UUID_PATTERN.test(bedAssignmentParts[4])
+      && bedAssignmentParts[5] === "bed-assignment"
+      ? [null, bedAssignmentParts[4]] : null;
     const route = req.method === "GET" && url.pathname === "/core/v1/patients" ? "patient.read"
       : req.method === "POST" && url.pathname === "/core/v1/patients" ? "patient.create"
       : req.method === "GET" && url.pathname === "/core/v1/encounters" ? "encounter.read"
