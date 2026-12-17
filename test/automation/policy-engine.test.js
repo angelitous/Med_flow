@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {evaluateAutomation, AUTOMATION_ACTIONS} from "../../src/automation/policy-engine.js";
 
 test("read-only operation can execute within authorization boundary", () => {
-  assert.equal(evaluateAutomation({action: AUTOMATION_ACTIONS.READ}).decision, "execute");
+  assert.equal(evaluateAutomation({action: AUTOMATION_ACTIONS.READ, actor: {identity: "reader-1", authorizationVerified: true}}).decision, "execute");
 });
 test("clinical generation is draft-only and cannot be committed", () => {
   const result = evaluateAutomation({action: AUTOMATION_ACTIONS.CLINICAL_DRAFT});
@@ -21,7 +21,7 @@ test("clinical record commit requires authorized clinician attestation", () => {
   assert.equal(denied.decision, "approval_required");
   const approved = evaluateAutomation({
     action: AUTOMATION_ACTIONS.CLINICAL_RECORD_COMMIT,
-    actor: {identity: "clinician-1"},
+    actor: {identity: "clinician-1", authorizationVerified: true},
     humanApproval: {approved: true, authorizedClinician: true, attestationId: "att-1"}
   });
   assert.equal(approved.decision, "human_approved");
@@ -31,14 +31,14 @@ test("reversible administrative automation requires every guard", () => {
   const baseline = {
     action: AUTOMATION_ACTIONS.ADMIN_REVERSIBLE,
     policy: {allowReversibleAdmin: true},
-    actor: {identity: "svc-workflow", serviceAuthorized: true},
+    actor: {identity: "svc-workflow", serviceAuthorized: true, authorizationVerified: true},
     source: {fresh: true},
     idempotencyKey: "idem-1"
   };
   assert.equal(evaluateAutomation(baseline).decision, "execute");
   assert.equal(evaluateAutomation({...baseline, source: {fresh: false}}).decision, "approval_required");
   assert.equal(evaluateAutomation({...baseline, idempotencyKey: undefined}).decision, "approval_required");
-  assert.equal(evaluateAutomation({...baseline, actor: {identity: "svc", serviceAuthorized: false}}).decision, "approval_required");
+  assert.equal(evaluateAutomation({...baseline, actor: {identity: "svc", serviceAuthorized: false, authorizationVerified: true}}).decision, "approval_required");
   assert.equal(evaluateAutomation({...baseline, policy: {allowReversibleAdmin: false}}).decision, "approval_required");
 });
 test("task routing requires approved workflow, authorized identity and fresh source", () => {
@@ -55,7 +55,7 @@ test("task routing requires approved workflow, authorized identity and fresh sou
 test("resource and financial commitments require authorized human owner", () => {
   const input = {
     action: AUTOMATION_ACTIONS.PROCUREMENT_COMMIT,
-    actor: {identity: "procurement-user"},
+    actor: {identity: "procurement-user", authorizationVerified: true},
     humanApproval: {approved: true, authorizedOwner: true, attestationId: "approval-1"}
   };
   assert.equal(evaluateAutomation(input).decision, "human_approved");
@@ -67,4 +67,24 @@ test("manual mode prevents automatic execution", () => {
 test("unknown actions and modes fail closed", () => {
   assert.throws(() => evaluateAutomation({action: "arbitrary"}), /Unknown automation action/);
   assert.throws(() => evaluateAutomation({action: AUTOMATION_ACTIONS.READ, automationMode: "autonomous"}), /Invalid automation mode/);
+});
+
+test("recommend mode never executes administrative actions", () => {
+  const result = evaluateAutomation({
+    action: AUTOMATION_ACTIONS.ADMIN_REVERSIBLE,
+    automationMode: "recommend",
+    policy: {allowReversibleAdmin: true},
+    actor: {identity: "svc", serviceAuthorized: true, authorizationVerified: true},
+    source: {fresh: true},
+    idempotencyKey: "idem-recommend"
+  });
+  assert.equal(result.decision, "recommend_only");
+  assert.equal(result.commitAllowed, false);
+});
+
+test("unverified caller identity cannot execute read operations", () => {
+  assert.equal(evaluateAutomation({
+    action: AUTOMATION_ACTIONS.READ,
+    actor: {identity: "untrusted"}
+  }).decision, "deny");
 });
