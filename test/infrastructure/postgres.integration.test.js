@@ -7,7 +7,7 @@ import { Pool } from "pg";
 import { createPostgresPool } from "../../src/infrastructure/postgres/pool.js";
 import { withAuthorizedTransaction } from "../../src/infrastructure/postgres/transaction.js";
 import { resolveAuthorizationContext } from "../../src/infrastructure/identity/resolve-authorization-context.js";
-import { createPatient, createEncounter, listPatients } from "../../src/patient-administration/repository.js";
+import { createPatient, createEncounter, listPatients, listEncounters, updateEncounter } from "../../src/patient-administration/repository.js";
 import { createCoreV1Handler } from "../../src/http/core-v1-router.js";
 
 const adminUrl = process.env.MEDFLOW_TEST_ADMIN_DATABASE_URL;
@@ -54,7 +54,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       [tenantA, facilityA, facilityA2, tenantB, issuer, subject, facilityB]
     );
     for (const tenantId of [tenantA, tenantB]) {
-      for (const permissionCode of ["patient.read", "patient.create", "encounter.create"]) {
+      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update"]) {
         await admin.query(
           `INSERT INTO identity.role_permission_grants (
              tenant_id, role_code, permission_code, purpose_code, policy_version,
@@ -73,6 +73,8 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const createContext = await resolve(tenantA, facilityA, "patient.create");
     const readContext = await resolve(tenantA, facilityA, "patient.read");
     const encounterContext = await resolve(tenantA, facilityA, "encounter.create");
+    const encounterReadContext = await resolve(tenantA, facilityA, "encounter.read");
+    const encounterUpdateContext = await resolve(tenantA, facilityA, "encounter.update");
     const scopeProbe = await withAuthorizedTransaction(app, createContext, async client => {
       const result = await client.query(
         "SELECT current_user AS current_user, " +
@@ -120,6 +122,35 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal(encounter.patient_id, createOne.id);
     assert.equal(encounter.status, "registered");
     assert.equal((await listPatients(app, readContext, { correlationId: randomUUID() })).length, 2);
+    assert.equal((await listEncounters(app, encounterReadContext, { correlationId: randomUUID() })).length, 1);
+
+    const activated = await updateEncounter(app, encounterUpdateContext, {
+      encounterId: encounter.id, status: "in_progress", expectedVersion: 1,
+      idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    assert.equal(activated.status, "in_progress");
+    assert.equal(activated.record_version, 2);
+    const completed = await updateEncounter(app, encounterUpdateContext, {
+      encounterId: encounter.id, status: "completed", expectedVersion: 2,
+      idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    assert.equal(completed.status, "completed");
+    assert.equal(completed.record_version, 3);
+    assert.ok(completed.ended_at, "terminal encounter state must set ended_at");
+    await assert.rejects(
+      updateEncounter(app, encounterUpdateContext, {
+        encounterId: encounter.id, status: "in_progress", expectedVersion: 3,
+        idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      error => error.code === "INVALID_STATE_TRANSITION" && error.status === 409
+    );
+    await assert.rejects(
+      updateEncounter(app, encounterUpdateContext, {
+        encounterId: encounter.id, status: "cancelled", expectedVersion: 1,
+        idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      error => error.code === "VERSION_CONFLICT" && error.status === 409
+    );
 
     const otherFacilityRead = await resolve(tenantA, facilityA2, "patient.read");
     assert.equal((await listPatients(app, otherFacilityRead, { correlationId: randomUUID() })).length, 0);
@@ -181,6 +212,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     );
     assert.ok(audit.rows.some(row => row.action === "create" && row.resource_type === "patient"));
     assert.ok(audit.rows.some(row => row.action === "create" && row.resource_type === "encounter"));
+    assert.ok(audit.rows.some(row => row.action === "update" && row.resource_type === "encounter"));
     assert.ok(audit.rows.some(row => row.action === "read" && row.resource_type === "patient"));
 
     // Exercise the real HTTP adapter with the same runtime DB and a controlled verifier boundary.
@@ -213,12 +245,30 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const apiPayload = await listResponse.json();
     assert.equal(apiPayload.api_version, "v1");
     assert.equal(apiPayload.data.length, 2);
+    const encounterListResponse = await fetch(`${base}/core/v1/encounters`, { headers });
+    assert.equal(encounterListResponse.status, 200);
+    assert.equal((await encounterListResponse.json()).data.length, 1);
     const apiCreate = await fetch(`${base}/core/v1/patients`, {
       method: "POST",
       headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
       body: JSON.stringify({})
     });
     assert.equal(apiCreate.status, 201);
+    const apiPatient = (await apiCreate.json()).data;
+    const apiEncounterCreate = await fetch(`${base}/core/v1/encounters`, {
+      method: "POST",
+      headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({ patient_id: apiPatient.id })
+    });
+    assert.equal(apiEncounterCreate.status, 201);
+    const apiEncounter = (await apiEncounterCreate.json()).data;
+    const apiEncounterUpdate = await fetch(`${base}/core/v1/encounters/${apiEncounter.id}`, {
+      method: "PATCH",
+      headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({ status: "in_progress", expected_version: 1 })
+    });
+    assert.equal(apiEncounterUpdate.status, 200);
+    assert.equal((await apiEncounterUpdate.json()).data.status, "in_progress");
     const invalidApiCreate = await fetch(`${base}/core/v1/patients`, {
       method: "POST",
       headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
