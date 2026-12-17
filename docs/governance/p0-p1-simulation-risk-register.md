@@ -24,10 +24,17 @@
 - `INSTITUTIONALLY_VALIDATED`: not achieved.
 - `CLINICALLY_VALIDATED`: not achieved.
 
-## Current run snapshot
+## Current verified CI snapshot — 2026-12-16 (America/Mexico_City)
 
-The combined runner currently reports **44/44 synthetic scenarios passing**, with **16 Node tests passing and 1 Ajv schema test skipped in the isolated harness because it lacks npm-installed dependencies; the Ajv test and CI step are committed but await the next GitHub Actions execution**. The JavaScript bounded explorer visited **11 states / 59 transitions** at maximum aggregate version 2 with no invariant counterexample. The DES uses 30 independent replications per three capacity scenarios and nine one-factor-at-a-time sensitivity cases; inputs are invented model parameters and results must not be interpreted as hospital rates or capacity commitments.
+GitHub Actions run [49955793745](https://github.com/angelitous/Med_flow/actions/runs/49955793745), job 153978510647, tested the current PR merge ref `5809757173da9adeeda1aa7f71df0935dac5192d` for feature head `2311cab5826a5e36a873f2b54e5aba157e41ea65`.
 
-The TLA+ specification/configuration exists, but TLC execution is not evidenced in this cycle. The in-memory model does not establish PostgreSQL transaction/isolation guarantees, durable storage, multi-process recovery, actual network behavior or institutional authorization.
+- `npm ci --ignore-scripts --no-audit --no-fund`: passed using the committed lockfile.
+- `npm test`: **56 passed, 0 failed, 0 skipped**. This includes the Ajv Draft 2020-12 schema compilation and positive/negative instance validation tests.
+- `npm run simulation:core`: **44/44 synthetic cases passed**; bounded JavaScript explorer visited **11 states**; 3 capacity scenarios and 9 one-factor sensitivity experiments ran with 30 independent replications per capacity scenario.
+- Five simulation output files were uploaded as a CI artifact.
+
+This supersedes the earlier isolated-harness note that one Ajv test was skipped and the current lockfile pipeline was awaiting a run. The earlier result remains historical, not the current status.
+
+The TLA+ specification/configuration exists, but TLC execution is not evidenced. The simulation remains in-memory and synthetic: it does not establish PostgreSQL transaction/isolation guarantees, durable storage, multi-process recovery, actual network behavior, institutional authorization, hospital capacity or clinical safety.
 
 No requirement is closed for real patient use solely because its synthetic case passes.
