@@ -128,7 +128,20 @@ const validTaskV2 = {
   idempotency_key: "task-create-200"
 };
 
+const validPatientCreate = { display_reference: "PT-DEMO-001" };
+const validEncounterCreate = { patient_id: "b3a3e7b4-9f44-45de-85f3-0b9c4b5d7a10" };
+
 const cases = [
+  {
+    path: "../../contracts/v1/patient-create.schema.json",
+    valid: validPatientCreate,
+    invalid: [ {}, { ...validPatientCreate, display_reference: "x" }, { ...validPatientCreate, patient_name: "PHI field not accepted" } ]
+  },
+  {
+    path: "../../contracts/v1/encounter-create.schema.json",
+    valid: validEncounterCreate,
+    invalid: [ {}, { ...validEncounterCreate, patient_id: "not-a-uuid" }, { ...validEncounterCreate, status: "completed" } ]
+  },
   {
     path: "../../contracts/v1/event-envelope.schema.json",
     valid: validEventV1,

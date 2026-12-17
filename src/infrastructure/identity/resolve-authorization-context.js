@@ -1,0 +1,88 @@
+import { inTransaction, sealAuthorizationContext } from "../postgres/transaction.js";
+import { AuthenticationError, AuthorizationError, RequestContextError } from "./errors.js";
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const PURPOSE_CODES = new Set(["treatment", "payment", "operations", "quality", "research"]);
+const PERMISSION_CODES = new Set([
+  "patient.read", "patient.create", "encounter.read", "encounter.create"
+]);
+
+export async function resolveAuthorizationContext({
+  pool, verifiedToken, tenantId, facilityId, purposeCode, permissionCode
+}) {
+  if (
+    !verifiedToken ||
+    typeof verifiedToken.issuer !== "string" ||
+    typeof verifiedToken.subject !== "string" ||
+    typeof verifiedToken.tokenJti !== "string" ||
+    !Number.isFinite(verifiedToken.expiresAt) ||
+    verifiedToken.expiresAt <= Date.now() / 1000
+  ) throw new AuthenticationError();
+
+  if (
+    !UUID_PATTERN.test(tenantId || "") ||
+    !UUID_PATTERN.test(facilityId || "") ||
+    !PURPOSE_CODES.has(purposeCode) ||
+    !PERMISSION_CODES.has(permissionCode)
+  ) throw new RequestContextError();
+
+  return inTransaction(pool, async client => {
+    await client.query(
+      "SELECT set_config('medflow.actor_issuer', $1, true), " +
+      "set_config('medflow.actor_subject', $2, true), " +
+      "set_config('medflow.tenant_id', $3, true), " +
+      "set_config('medflow.facility_id', $4, true), " +
+      "set_config('medflow.purpose_code', $5, true), " +
+      "set_config('medflow.permission_code', $6, true)",
+      [verifiedToken.issuer, verifiedToken.subject, tenantId, facilityId, purposeCode, permissionCode]
+    );
+
+    const principal = await client.query(
+      "SELECT status FROM identity.principals WHERE issuer = $1 AND subject = $2",
+      [verifiedToken.issuer, verifiedToken.subject]
+    );
+    if (principal.rowCount !== 1 || principal.rows[0].status !== "active") {
+      throw new AuthenticationError();
+    }
+
+    const revoked = await client.query(
+      "SELECT 1 FROM identity.revoked_access_tokens " +
+      "WHERE issuer = $1 AND token_jti = $2 AND expires_at > now()",
+      [verifiedToken.issuer, verifiedToken.tokenJti]
+    );
+    if (revoked.rowCount > 0) throw new AuthenticationError();
+
+    const permission = await client.query(
+      "SELECT rb.role_code, pg.policy_version " +
+      "FROM identity.tenant_memberships tm " +
+      "JOIN organization.tenants t ON t.id = tm.tenant_id AND t.status = 'active' " +
+      "JOIN organization.facilities f ON f.tenant_id = tm.tenant_id AND f.id = $2 AND f.status = 'active' " +
+      "JOIN identity.facility_memberships fm ON fm.tenant_id = tm.tenant_id " +
+      "AND fm.issuer = tm.issuer AND fm.subject = tm.subject " +
+      "JOIN identity.role_bindings rb ON rb.tenant_id = fm.tenant_id " +
+      "AND rb.facility_id = fm.facility_id AND rb.issuer = fm.issuer AND rb.subject = fm.subject " +
+      "JOIN identity.role_permission_grants pg ON pg.tenant_id = rb.tenant_id AND pg.role_code = rb.role_code " +
+      "WHERE tm.tenant_id = $1 AND fm.facility_id = $2 AND tm.issuer = $3 AND tm.subject = $4 " +
+      "AND tm.status = 'active' AND fm.status = 'active' AND rb.status = 'active' " +
+      "AND rb.valid_from <= now() AND (rb.valid_until IS NULL OR rb.valid_until > now()) " +
+      "AND pg.permission_code = $5 AND pg.purpose_code = $6 AND pg.status = 'active' " +
+      "ORDER BY rb.role_code LIMIT 1",
+      [tenantId, facilityId, verifiedToken.issuer, verifiedToken.subject, permissionCode, purposeCode]
+    );
+    if (permission.rowCount !== 1) throw new AuthorizationError();
+
+    return sealAuthorizationContext({
+      actorIssuer: verifiedToken.issuer,
+      actorSubject: verifiedToken.subject,
+      tokenJti: verifiedToken.tokenJti,
+      tokenExpiresAt: verifiedToken.expiresAt,
+      clientId: verifiedToken.clientId,
+      tenantId,
+      facilityId,
+      purposeCode,
+      permissionCode,
+      roleCode: permission.rows[0].role_code,
+      policyVersion: permission.rows[0].policy_version
+    });
+  });
+}

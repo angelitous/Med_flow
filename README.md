@@ -25,6 +25,24 @@ Open http://localhost:4173.
 
 **Demo boundary:** role switching is a presentation feature, not institutional authentication. Data is synthetic and stored in process memory; it resets when the server stops. No real patient data, clinical decisions, external write-back or production integrations are supported.
 
+## First persisted core slice — institutional IAM and PostgreSQL
+
+The branch now contains a separate core API boundary at /core/v1/*, distinct from the synthetic /api/* demo. This first persisted vertical slice includes:
+- OIDC JWT access-token verification against operator-configured issuer, audience and JWKS using the RFC 9068 profile.
+- Server-resolved tenant, facility, purpose, role and permission context; caller-supplied headers select a scope but do not grant it.
+- PostgreSQL schemas for organization, identity, patient administration and audit.
+- Forced Row-Level Security, non-owner runtime role, transaction-local context and in-transaction authorization revalidation.
+- Minimal patient references that remain unresolved, facility/purpose access scopes, encounter registration, idempotency and transactional audit.
+- Checksum-verified migrations and PostgreSQL 17 integration tests in CI.
+
+Persisted API routes:
+- GET /core/v1/health
+- GET /core/v1/patients
+- POST /core/v1/patients
+- POST /core/v1/encounters
+
+The persisted API is not active in the default local demo configuration. It requires MEDFLOW_DATABASE_URL, MEDFLOW_OIDC_ISSUER, MEDFLOW_OIDC_AUDIENCE and MEDFLOW_OIDC_JWKS_URL, plus governed database provisioning of principals, institutions, facilities, memberships, role bindings and permission grants. See [ADR-013](docs/adr/ADR-013-institutional-identity-postgresql-rls.md) and [PostgreSQL/IAM vertical-slice operations](docs/engineering/postgres-iam-vertical-slice.md).
+
 ## Simulation-first Core laboratory
 
 The `simulation/core/` laboratory adds executable experiments for synthetic identity and authorization, transaction/outbox/inbox semantics, evidence provenance and human-attestation gates, the operational admission journey, bounded state exploration and discrete-event capacity sensitivity.
@@ -39,7 +57,7 @@ The runner exports `results.json`, `scenarios.json`, `metrics.csv`, `failures.js
 
 See [Simulation laboratory](simulation/core/README.md), [methodology](docs/research/simulation-methodology.md), [initial P0/P1 experiment status](docs/governance/p0-p1-simulation-risk-register.md) and [traceability matrix](docs/governance/p0-p1-requirements-traceability.md).
 
-**Evidence boundary:** in-memory simulations and bounded state exploration do not prove PostgreSQL behavior, institutional identity security, durable evidence, partner interoperability, production capacity, legal compliance or clinical safety. The TLA+ specification is supplied, but TLC has not yet been executed. Synthetic data are not clinical validation. Do not use real patient data with this laboratory.
+**Evidence boundary:** simulation results do not prove PostgreSQL behavior. A separate CI integration suite now exercises selected PostgreSQL RLS, identity, idempotency, audit and pool-reuse paths against a disposable PostgreSQL 17 service; this is bounded engineering evidence only, not a complete security assessment or proof of production readiness. Durable clinical evidence, partner interoperability, production capacity, legal compliance and clinical safety remain unvalidated. The TLA+ specification is supplied, but TLC has not yet been executed. Synthetic data are not clinical validation. Do not use real patient data with this laboratory.
 
 ## Engineering baseline and governance
 - [Master engineering execution plan](docs/roadmap/master-engineering-execution-plan.md)
@@ -48,6 +66,8 @@ See [Simulation laboratory](simulation/core/README.md), [methodology](docs/resea
 - [ADR-010 — JSON Schema conformance CI](docs/adr/ADR-010-json-schema-conformance-ci.md)
 - [ADR-011 — modular monolith and ports/adapters](docs/adr/ADR-011-core-modular-monolith-and-ports-adapters.md)
 - [ADR-012 — simulation-first validation boundary](docs/adr/ADR-012-simulation-first-validation-boundary.md)
+- [ADR-013 — institutional identity and PostgreSQL RLS](docs/adr/ADR-013-institutional-identity-postgresql-rls.md)
+- [PostgreSQL/IAM vertical-slice operations](docs/engineering/postgres-iam-vertical-slice.md)
 - [Primary evidence register](docs/research/evidence-register.md)
 - [Core architecture evidence matrix](docs/research/architecture-evidence-matrix.md)
 - [P0/P1 risk register and experiment status](docs/governance/p0-p1-simulation-risk-register.md)
@@ -91,6 +111,6 @@ See [Simulation laboratory](simulation/core/README.md), [methodology](docs/resea
 - Core workflows must run inside the hospital LAN without mandatory public SaaS dependencies.
 
 ## Safety and deployment status
-Engineering demonstration only. Not validated for patient care, not a medical device, and not certified compliant. No autonomous diagnosis, prescribing, treatment, triage override or clinical signing. An on-prem deployment, institutional identity provider, durable database, real integrations, security acceptance and clinical validation are not implied by this repository.
+Engineering demonstration only. Not validated for patient care, not a medical device, and not certified compliant. No autonomous diagnosis, prescribing, treatment, triage override or clinical signing. The repository includes a PostgreSQL-backed core API implementation and disposable CI verification, but no institution has been provisioned or deployed. Real integrations, security acceptance, backup/restore acceptance, privacy/legal approval and clinical validation are not implied by this repository.
 
 The GitHub Actions schema tests compile the registered Draft 2020-12 contracts with Ajv and run positive/negative fixtures; the Core simulation runner is also a CI gate. These checks are engineering evidence, not a safety case, security certification or proof of institutional readiness.

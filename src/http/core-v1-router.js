@@ -1,0 +1,168 @@
+import { randomUUID } from "node:crypto";
+import { extractBearerToken } from "../infrastructure/identity/oidc-access-token.js";
+import { resolveAuthorizationContext } from "../infrastructure/identity/resolve-authorization-context.js";
+import { createPatient, createEncounter, listPatients } from "../patient-administration/repository.js";
+
+const PURPOSE_CODES = new Set(["treatment", "payment", "operations", "quality", "research"]);
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function sendJson(res, status, traceId, data) {
+  res.writeHead(status, {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
+    "x-content-type-options": "nosniff",
+    "x-correlation-id": traceId
+  });
+  res.end(JSON.stringify({ api_version: "v1", trace_id: traceId, data }));
+}
+
+function sendError(res, status, traceId, code, message) {
+  res.writeHead(status, {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
+    "x-content-type-options": "nosniff",
+    "x-correlation-id": traceId
+  });
+  res.end(JSON.stringify({
+    api_version: "v1", trace_id: traceId,
+    error: { code, message }
+  }));
+}
+
+async function readJsonBody(req) {
+  if (!/^application\/json(?:\s*;|$)/i.test(String(req.headers["content-type"] || ""))) {
+    const error = new Error("Content-Type application/json is required");
+    error.status = 415;
+    error.code = "UNSUPPORTED_MEDIA_TYPE";
+    throw error;
+  }
+  let raw = "";
+  for await (const chunk of req) {
+    raw += chunk;
+    if (Buffer.byteLength(raw) > 8192) {
+      const error = new Error("Payload too large");
+      error.status = 413;
+      error.code = "PAYLOAD_TOO_LARGE";
+      throw error;
+    }
+  }
+  try {
+    const value = JSON.parse(raw || "{}");
+    if (!value || Array.isArray(value) || typeof value !== "object") throw new Error("Expected object");
+    return value;
+  } catch {
+    const error = new Error("Invalid JSON object");
+    error.status = 400;
+    error.code = "INVALID_JSON";
+    throw error;
+  }
+}
+
+function assertExactKeys(value, allowed) {
+  for (const key of Object.keys(value)) {
+    if (!allowed.includes(key)) {
+      const error = new Error(`Unsupported field: ${key}`);
+      error.status = 400;
+      error.code = "UNKNOWN_FIELD";
+      throw error;
+    }
+  }
+}
+
+function requestContextHeaders(req) {
+  const tenantId = req.headers["x-medflow-tenant-id"];
+  const facilityId = req.headers["x-medflow-facility-id"];
+  const purposeCode = req.headers["x-medflow-purpose"];
+  if (
+    typeof tenantId !== "string" || !UUID_PATTERN.test(tenantId) ||
+    typeof facilityId !== "string" || !UUID_PATTERN.test(facilityId) ||
+    typeof purposeCode !== "string" || !PURPOSE_CODES.has(purposeCode)
+  ) {
+    const error = new Error("Institution, facility and purpose headers are required");
+    error.status = 400;
+    error.code = "INVALID_REQUEST_CONTEXT";
+    throw error;
+  }
+  return { tenantId, facilityId, purposeCode };
+}
+
+export function createCoreV1Handler({ pool, verifyAccessToken }) {
+  return async function handleCoreV1(req, res, url) {
+    if (!url.pathname.startsWith("/core/v1")) return false;
+    const incomingTraceId = req.headers["x-correlation-id"];
+    const traceId = typeof incomingTraceId === "string" && UUID_PATTERN.test(incomingTraceId)
+      ? incomingTraceId : randomUUID();
+
+    if (req.method === "GET" && url.pathname === "/core/v1/health") {
+      if (!pool) return sendError(res, 503, traceId, "DATABASE_NOT_CONFIGURED", "Core persistence is not configured"), true;
+      try {
+        await pool.query("SELECT 1");
+        sendJson(res, 200, traceId, { status: "ok", persistence: "postgresql" });
+      } catch {
+        sendError(res, 503, traceId, "DATABASE_UNAVAILABLE", "Core persistence is unavailable");
+      }
+      return true;
+    }
+
+    if (!pool || !verifyAccessToken) {
+      sendError(res, 503, traceId, "CORE_NOT_CONFIGURED", "Institutional identity and PostgreSQL are not configured");
+      return true;
+    }
+
+    const route = req.method === "GET" && url.pathname === "/core/v1/patients" ? "patient.read"
+      : req.method === "POST" && url.pathname === "/core/v1/patients" ? "patient.create"
+      : req.method === "POST" && url.pathname === "/core/v1/encounters" ? "encounter.create"
+      : null;
+
+    if (!route) {
+      sendError(res, 404, traceId, "NOT_FOUND", "Core endpoint not found");
+      return true;
+    }
+
+    try {
+      const token = extractBearerToken(req.headers.authorization);
+      const verifiedToken = await verifyAccessToken(token);
+      const context = await resolveAuthorizationContext({
+        pool,
+        verifiedToken,
+        ...requestContextHeaders(req),
+        permissionCode: route
+      });
+
+      if (route === "patient.read") {
+        const rawLimit = url.searchParams.get("limit");
+        const limit = rawLimit === null ? 100 : Number(rawLimit);
+        const patients = await listPatients(pool, context, { limit, correlationId: traceId });
+        sendJson(res, 200, traceId, patients);
+        return true;
+      }
+
+      const body = await readJsonBody(req);
+      if (route === "patient.create") {
+        assertExactKeys(body, ["display_reference"]);
+        const patient = await createPatient(pool, context, {
+          displayReference: body.display_reference,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, patient.replayed ? 200 : 201, traceId, patient);
+        return true;
+      }
+
+      assertExactKeys(body, ["patient_id"]);
+      const encounter = await createEncounter(pool, context, {
+        patientId: body.patient_id,
+        idempotencyKey: req.headers["idempotency-key"],
+        correlationId: traceId
+      });
+      sendJson(res, encounter.replayed ? 200 : 201, traceId, encounter);
+      return true;
+    } catch (error) {
+      const status = Number.isInteger(error.status) ? error.status : 500;
+      const code = status === 500 ? "INTERNAL_ERROR" : (error.code || "REQUEST_FAILED");
+      const message = status === 500 ? "Core request failed" : error.message;
+      sendError(res, status, traceId, code, message);
+      return true;
+    }
+  };
+}

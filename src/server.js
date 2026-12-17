@@ -4,8 +4,29 @@ import {extname,join,normalize} from "node:path";
 import {fileURLToPath} from "node:url";
 import {demoSeed} from "./demo/seed.js";
 import {assertRole,assertTaskPatch,envelope,MODULES,ROLE_LABELS} from "./contracts/v1.js";
+import {createPostgresPool} from "./infrastructure/postgres/pool.js";
+import {createOidcAccessTokenVerifier} from "./infrastructure/identity/oidc-access-token.js";
+import {createCoreV1Handler} from "./http/core-v1-router.js";
 const root = fileURLToPath(new URL("../public/",import.meta.url));
 const state = structuredClone(demoSeed);
+const databaseConfigured = Boolean(process.env.MEDFLOW_DATABASE_URL);
+const corePool = databaseConfigured ? createPostgresPool() : null;
+const oidcConfiguration = [
+  process.env.MEDFLOW_OIDC_ISSUER,
+  process.env.MEDFLOW_OIDC_AUDIENCE,
+  process.env.MEDFLOW_OIDC_JWKS_URL
+];
+if (oidcConfiguration.some(Boolean) && !oidcConfiguration.every(Boolean)) {
+  throw new Error("MEDFLOW OIDC requires issuer, audience and JWKS URL together");
+}
+const verifyAccessToken = oidcConfiguration.every(Boolean)
+  ? createOidcAccessTokenVerifier({
+      issuer: oidcConfiguration[0],
+      audience: oidcConfiguration[1],
+      jwksUrl: oidcConfiguration[2]
+    })
+  : null;
+const handleCoreV1 = createCoreV1Handler({pool:corePool,verifyAccessToken});
 const workspaceData = {"diagnostics":{"title":"Diagnóstico y laboratorio","description":"Seguimiento de solicitudes y resultados sintéticos.","columns":["Solicitud","Paciente","Servicio","Estado","Responsable"],"rows":[["LAB-DEMO-201","DEMO-002","Laboratorio","Pendiente de reconocimiento","Equipo médico"],["IMG-DEMO-114","DEMO-004","Imagenología","Estudio realizado · informe pendiente","Radiología"],["LAB-DEMO-202","DEMO-001","Laboratorio","En proceso","Laboratorio"]]},"pharmacy":{"title":"Farmacia y medicamentos","description":"Vista operativa de conciliación, dispensación e inventario ficticio. No permite prescribir.","columns":["Elemento","Referencia","Existencia","Estado"],"rows":[["Medicamento DEMO A","MED-001","120 unidades","Disponible"],["Medicamento DEMO B","MED-002","18 unidades","Reposición sugerida"],["Conciliación DEMO-001","ENC-DEMO-1001","Pendiente","Revisión profesional"]]},"workforce":{"title":"Personal y cobertura","description":"Cobertura de turnos y asignaciones de demostración.","columns":["Servicio","Turno","Cobertura","Estado"],"rows":[["Urgencias","Vespertino","12 / 14","2 vacantes"],["Medicina Interna","Vespertino","8 / 8","Completo"],["Enfermería","Nocturno","10 / 12","Cobertura parcial"]]},"supply":{"title":"Abasto y suministros","description":"Existencias y solicitudes de reposición de ejemplo.","columns":["Insumo","Almacén","Existencia","Estado"],"rows":[["Material de curación","Central","64 cajas","Disponible"],["Equipo de protección","Central","12 cajas","Reposición sugerida"],["Solución DEMO","Farmacia","31 unidades","Disponible"]]},"finance":{"title":"Finanzas y ciclo de ingresos","description":"Indicadores administrativos sintéticos; no representan contabilidad oficial.","columns":["Proceso","Referencia","Estado","Área responsable"],"rows":[["Cuenta hospitalaria","FIN-DEMO-01","En conciliación","Finanzas"],["Autorización","FIN-DEMO-02","Pendiente","Trabajo social"],["Corte operativo","FIN-DEMO-03","Preparado","Administración"]]},"facilities":{"title":"Infraestructura y biomédica","description":"Disponibilidad de equipo e incidencias de mantenimiento ficticias.","columns":["Activo","Ubicación","Orden","Estado"],"rows":[["Monitor DEMO-01","Urgencias","MTTO-101","Operativo"],["Bomba DEMO-04","Medicina Interna","MTTO-102","Mantenimiento programado"],["Elevador DEMO-02","Edificio A","MTTO-103","Operativo"]]},"intelligence":{"title":"Inteligencia institucional","description":"Indicadores descriptivos de ejemplo; requieren definición y validación institucional.","columns":["Indicador","Valor DEMO","Ventana","Nota"],"rows":[["Ocupación hospitalaria","78.9%","Corte diario","Denominador sintético"],["Tiempo de asignación de cama","42 min","Últimos 7 días","No validado"],["Tareas con responsable","94%","Corte diario","Indicador de workflow"]]}};
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".svg":"image/svg+xml"};
 const json=(res,status,payload)=>{res.writeHead(status,{"content-type":"application/json; charset=utf-8","cache-control":"no-store"});res.end(JSON.stringify(payload));};
@@ -15,6 +36,7 @@ function can(role,permission){const map={task_update:["director","nurse","admiss
 const server=http.createServer(async(req,res)=>{
   const url=new URL(req.url,"http://localhost");
   try{
+    if(url.pathname.startsWith("/core/v1"))return await handleCoreV1(req,res,url);
     if(req.method==="GET"&&url.pathname==="/api/health")return json(res,200,envelope("health",{status:"ok",mode:"synthetic-demo",persistence:"volatile-memory",database:"not-configured"}));
     if(url.pathname.startsWith("/api/")){
       const role=roleOf(req);
@@ -55,3 +77,5 @@ const server=http.createServer(async(req,res)=>{
 });
 const port=Number(process.env.PORT||4173);
 server.listen(port,"0.0.0.0",()=>console.log(`MEDFLOW demo listening on http://localhost:${port}`));
+
+server.on("close",()=>{if(corePool)void corePool.end();});

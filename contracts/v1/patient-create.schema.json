@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:medflow:contracts:v1:patient-create",
+  "title": "MEDFLOW Patient Create v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "display_reference"
+  ],
+  "properties": {
+    "display_reference": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,63}$"
+    }
+  }
+}

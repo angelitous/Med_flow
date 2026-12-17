@@ -1,0 +1,203 @@
+import { createHash, randomUUID } from "node:crypto";
+import { withAuthorizedTransaction } from "../infrastructure/postgres/transaction.js";
+import { IdempotencyConflictError } from "../infrastructure/identity/errors.js";
+
+const IDEMPOTENCY_KEY_PATTERN = /^[A-Za-z0-9._~-]{8,128}$/;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function httpError(status, code, message) {
+  const error = new Error(message);
+  error.status = status;
+  error.code = code;
+  return error;
+}
+
+function assertIdempotencyKey(value) {
+  if (typeof value !== "string" || !IDEMPOTENCY_KEY_PATTERN.test(value)) {
+    throw httpError(400, "INVALID_IDEMPOTENCY_KEY", "A valid Idempotency-Key header is required");
+  }
+}
+
+function assertCorrelationId(value) {
+  if (typeof value !== "string" || !UUID_PATTERN.test(value)) {
+    throw httpError(400, "INVALID_CORRELATION_ID", "A valid correlation identifier is required");
+  }
+}
+
+function digest(value) {
+  return createHash("sha256").update(JSON.stringify(value)).digest("hex");
+}
+
+async function beginIdempotentCommand(client, context, commandType, idempotencyKey, requestDigest) {
+  const inserted = await client.query(
+    `INSERT INTO identity.command_idempotency (
+       tenant_id, actor_issuer, actor_subject, command_type,
+       idempotency_key, request_sha256
+     ) VALUES ($1, $2, $3, $4, $5, $6)
+     ON CONFLICT DO NOTHING
+     RETURNING idempotency_key`,
+    [context.tenantId, context.actorIssuer, context.actorSubject, commandType, idempotencyKey, requestDigest]
+  );
+  if (inserted.rowCount === 1) return { replayed: false };
+
+  const existing = await client.query(
+    `SELECT request_sha256, response_payload
+       FROM identity.command_idempotency
+      WHERE tenant_id = $1 AND actor_issuer = $2 AND actor_subject = $3
+        AND command_type = $4 AND idempotency_key = $5
+      FOR UPDATE`,
+    [context.tenantId, context.actorIssuer, context.actorSubject, commandType, idempotencyKey]
+  );
+  if (existing.rowCount !== 1) throw new Error("Idempotency state could not be reconciled");
+  if (existing.rows[0].request_sha256 !== requestDigest) throw new IdempotencyConflictError();
+  if (!existing.rows[0].response_payload) throw new Error("Committed idempotency record has no response payload");
+  return { replayed: true, response: existing.rows[0].response_payload };
+}
+
+async function finishIdempotentCommand(client, context, commandType, idempotencyKey, response) {
+  const updated = await client.query(
+    `UPDATE identity.command_idempotency SET response_payload = $6::jsonb
+      WHERE tenant_id = $1 AND actor_issuer = $2 AND actor_subject = $3
+        AND command_type = $4 AND idempotency_key = $5`,
+    [context.tenantId, context.actorIssuer, context.actorSubject, commandType, idempotencyKey, JSON.stringify(response)]
+  );
+  if (updated.rowCount !== 1) throw new Error("Idempotency response could not be committed");
+}
+
+async function writeAccessEvent(client, context, { action, resourceType, resourceId = null, correlationId }) {
+  await client.query(
+    `INSERT INTO audit.access_events (
+       tenant_id, facility_id, actor_issuer, actor_subject, purpose_code,
+       permission_code, action, resource_type, resource_id, outcome,
+       policy_version, correlation_id
+     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'allowed', $10, $11)`,
+    [
+      context.tenantId, context.facilityId, context.actorIssuer, context.actorSubject,
+      context.purposeCode, context.permissionCode, action, resourceType,
+      resourceId, context.policyVersion, correlationId
+    ]
+  );
+}
+
+export async function listPatients(pool, context, { limit = 100, correlationId = randomUUID() } = {}) {
+  if (context.permissionCode !== "patient.read") {
+    throw httpError(403, "AUTHORIZATION_DENIED", "Patient read permission is required");
+  }
+  if (!Number.isInteger(limit) || limit < 1 || limit > 200) {
+    throw httpError(400, "INVALID_LIMIT", "limit must be between 1 and 200");
+  }
+  assertCorrelationId(correlationId);
+
+  return withAuthorizedTransaction(pool, context, async client => {
+    const result = await client.query(
+      `SELECT id, display_reference, identity_state, status, record_version, created_at
+         FROM patient_administration.patients
+        ORDER BY created_at DESC, id
+        LIMIT $1`,
+      [limit]
+    );
+    await writeAccessEvent(client, context, {
+      action: "read", resourceType: "patient", correlationId
+    });
+    return result.rows;
+  });
+}
+
+export async function createPatient(pool, context, {
+  displayReference, idempotencyKey, correlationId = randomUUID()
+}) {
+  if (context.permissionCode !== "patient.create") {
+    throw httpError(403, "AUTHORIZATION_DENIED", "Patient create permission is required");
+  }
+  if (typeof displayReference !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]{2,63}$/.test(displayReference)) {
+    throw httpError(400, "INVALID_DISPLAY_REFERENCE", "display_reference must be an opaque 3-64 character reference");
+  }
+  assertIdempotencyKey(idempotencyKey);
+  assertCorrelationId(correlationId);
+
+  const commandType = "patient.create";
+  const requestDigest = digest({ displayReference });
+  return withAuthorizedTransaction(pool, context, async client => {
+    const idempotency = await beginIdempotentCommand(
+      client, context, commandType, idempotencyKey, requestDigest
+    );
+    if (idempotency.replayed) return { ...idempotency.response, replayed: true };
+
+    let inserted;
+    try {
+      inserted = await client.query(
+        `INSERT INTO patient_administration.patients (
+           tenant_id, display_reference, identity_state,
+           created_by_issuer, created_by_subject
+         ) VALUES ($1, $2, 'unresolved', $3, $4)
+         RETURNING id, display_reference, identity_state, status, record_version, created_at`,
+        [context.tenantId, displayReference, context.actorIssuer, context.actorSubject]
+      );
+    } catch (error) {
+      if (error.code === "23505") throw httpError(409, "PATIENT_REFERENCE_CONFLICT", "The patient reference already exists in this institution");
+      throw error;
+    }
+    const patient = inserted.rows[0];
+
+    await client.query(
+      `INSERT INTO patient_administration.patient_access_scopes (
+         tenant_id, patient_id, facility_id, purpose_code,
+         granted_by_issuer, granted_by_subject
+       ) VALUES ($1, $2, $3, $4, $5, $6)`,
+      [context.tenantId, patient.id, context.facilityId, context.purposeCode, context.actorIssuer, context.actorSubject]
+    );
+
+    const response = { ...patient, tenant_id: context.tenantId };
+    await finishIdempotentCommand(client, context, commandType, idempotencyKey, response);
+    await writeAccessEvent(client, context, {
+      action: "create", resourceType: "patient", resourceId: patient.id, correlationId
+    });
+    return { ...response, replayed: false };
+  });
+}
+
+export async function createEncounter(pool, context, {
+  patientId, idempotencyKey, correlationId = randomUUID()
+}) {
+  if (context.permissionCode !== "encounter.create") {
+    throw httpError(403, "AUTHORIZATION_DENIED", "Encounter create permission is required");
+  }
+  if (typeof patientId !== "string" || !UUID_PATTERN.test(patientId)) {
+    throw httpError(400, "INVALID_PATIENT_ID", "patient_id must be a UUID");
+  }
+  assertIdempotencyKey(idempotencyKey);
+  assertCorrelationId(correlationId);
+
+  const commandType = "encounter.create";
+  const requestDigest = digest({ patientId });
+  return withAuthorizedTransaction(pool, context, async client => {
+    const idempotency = await beginIdempotentCommand(
+      client, context, commandType, idempotencyKey, requestDigest
+    );
+    if (idempotency.replayed) return { ...idempotency.response, replayed: true };
+
+    const patient = await client.query(
+      `SELECT id FROM patient_administration.patients
+        WHERE tenant_id = $1 AND id = $2`,
+      [context.tenantId, patientId]
+    );
+    if (patient.rowCount !== 1) {
+      throw httpError(404, "PATIENT_NOT_FOUND", "Patient reference is not visible in this facility and purpose scope");
+    }
+
+    const inserted = await client.query(
+      `INSERT INTO patient_administration.encounters (
+         tenant_id, facility_id, patient_id, purpose_code,
+         created_by_issuer, created_by_subject
+       ) VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING id, patient_id, facility_id, status, purpose_code, record_version, created_at, started_at`,
+      [context.tenantId, context.facilityId, patientId, context.purposeCode, context.actorIssuer, context.actorSubject]
+    );
+    const encounter = { ...inserted.rows[0], tenant_id: context.tenantId };
+    await finishIdempotentCommand(client, context, commandType, idempotencyKey, encounter);
+    await writeAccessEvent(client, context, {
+      action: "create", resourceType: "encounter", resourceId: encounter.id, correlationId
+    });
+    return { ...encounter, replayed: false };
+  });
+}
