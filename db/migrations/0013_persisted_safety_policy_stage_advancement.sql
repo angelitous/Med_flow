@@ -185,7 +185,7 @@ CREATE POLICY workflow_safety_evaluation_scoped_select ON workflow.safety_evalua
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) IN
-      ('workflow.instance.read', 'workflow.stage.advance')
+      ('workflow.instance.read', 'workflow.task.read', 'workflow.stage.advance')
   );
 
 CREATE POLICY workflow_safety_evaluation_scoped_insert ON workflow.safety_evaluations
@@ -206,7 +206,7 @@ CREATE POLICY workflow_stage_transition_scoped_select ON workflow.stage_transiti
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) IN
-      ('workflow.instance.read', 'workflow.stage.advance')
+      ('workflow.instance.read', 'workflow.task.read', 'workflow.stage.advance')
   );
 
 CREATE POLICY workflow_stage_transition_scoped_insert ON workflow.stage_transitions
