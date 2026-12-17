@@ -145,7 +145,6 @@ function publicMediaRecord(row) {
     retention_policy_code: row.retention_policy_code,
     retain_until: row.retain_until,
     legal_hold: row.legal_hold,
-    legal_hold_reason: row.legal_hold_reason,
     record_version: row.record_version,
     created_at: row.created_at,
     updated_at: row.updated_at,
@@ -881,6 +880,7 @@ export async function reconcileCaptureMediaObjects(pool, context, {
       }
 
       // A durable delete_pending state is committed before the external object is removed.
+      if (action.retention) summary.retention_disposition_started += 1;
       try {
         await store.delete(mediaId);
       } catch (error) {
