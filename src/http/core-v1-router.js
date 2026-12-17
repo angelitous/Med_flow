@@ -109,8 +109,11 @@ export function createCoreV1Handler({ pool, verifyAccessToken }) {
       return true;
     }
 
-    const encounterIdMatch = req.method === "PATCH"
-      ? url.pathname.match(/^\\/core\\/v1\\/encounters\\/([0-9a-f-]{36})$/i)
+    const encounterPath = url.pathname.startsWith("/core/v1/encounters/")
+      ? url.pathname.slice("/core/v1/encounters/".length)
+      : "";
+    const encounterIdMatch = req.method === "PATCH" && /^[0-9a-f-]{36}$/i.test(encounterPath)
+      ? [null, encounterPath]
       : null;
     const route = req.method === "GET" && url.pathname === "/core/v1/patients" ? "patient.read"
       : req.method === "POST" && url.pathname === "/core/v1/patients" ? "patient.create"
