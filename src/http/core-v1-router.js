@@ -118,8 +118,8 @@ export function createCoreV1Handler({ pool, verifyAccessToken }) {
     const encounterIdMatch = req.method === "PATCH" && /^[0-9a-f-]{36}$/i.test(encounterPath)
       ? [null, encounterPath]
       : null;
-    const intakeImportMatch = url.pathname.match(/^\\/core\\/v1\\/intake-imports\\/([0-9a-f-]{36})$/i);
-    const intakeCandidateReviewMatch = url.pathname.match(/^\\/core\\/v1\\/intake-imports\\/([0-9a-f-]{36})\\/fields\\/([a-z]+)$/i);
+    const intakeImportMatch = url.pathname.match(/^\/core\/v1\/intake-imports\/([0-9a-f-]{36})$/i);
+    const intakeCandidateReviewMatch = url.pathname.match(/^\/core\/v1\/intake-imports\/([0-9a-f-]{36})\/fields\/([a-z]+)$/i);
     const bedAssignmentParts = url.pathname.split("/");
     const bedAssignmentMatch = req.method === "POST" && bedAssignmentParts.length === 6
       && bedAssignmentParts[1] === "core" && bedAssignmentParts[2] === "v1"
