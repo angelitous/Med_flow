@@ -227,3 +227,121 @@ export async function createEncounter(pool, context, {
     return { ...encounterWithEvent, replayed: false };
   });
 }
+
+
+const ENCOUNTER_TRANSITIONS = Object.freeze({
+  registered: new Set(["in_progress", "cancelled"]),
+  in_progress: new Set(["on_hold", "completed", "cancelled"]),
+  on_hold: new Set(["in_progress", "cancelled"]),
+  completed: new Set(),
+  cancelled: new Set()
+});
+
+export async function listEncounters(pool, context, {
+  limit = 100, correlationId = randomUUID()
+} = {}) {
+  if (context.permissionCode !== "encounter.read") {
+    throw httpError(403, "AUTHORIZATION_DENIED", "Encounter read permission is required");
+  }
+  if (!Number.isInteger(limit) || limit < 1 || limit > 200) {
+    throw httpError(400, "INVALID_LIMIT", "limit must be between 1 and 200");
+  }
+  assertCorrelationId(correlationId);
+
+  return withAuthorizedTransaction(pool, context, async client => {
+    const result = await client.query(
+      `SELECT id, patient_id, facility_id, status, purpose_code,
+              record_version, created_at, started_at, ended_at, updated_at
+         FROM patient_administration.encounters
+        ORDER BY created_at DESC, id
+        LIMIT $1`,
+      [limit]
+    );
+    await writeAccessEvent(client, context, {
+      action: "read", resourceType: "encounter", correlationId
+    });
+    return result.rows;
+  });
+}
+
+export async function updateEncounter(pool, context, {
+  encounterId, status, expectedVersion, idempotencyKey,
+  correlationId = randomUUID()
+}) {
+  if (context.permissionCode !== "encounter.update") {
+    throw httpError(403, "AUTHORIZATION_DENIED", "Encounter update permission is required");
+  }
+  if (typeof encounterId !== "string" || !UUID_PATTERN.test(encounterId)) {
+    throw httpError(400, "INVALID_ENCOUNTER_ID", "encounter_id must be a UUID");
+  }
+  if (!Number.isInteger(expectedVersion) || expectedVersion < 1) {
+    throw httpError(400, "INVALID_EXPECTED_VERSION", "expected_version must be a positive integer");
+  }
+  if (typeof status !== "string" || !Object.hasOwn(ENCOUNTER_TRANSITIONS, status)) {
+    throw httpError(400, "INVALID_ENCOUNTER_STATUS", "Unsupported encounter status");
+  }
+  assertIdempotencyKey(idempotencyKey);
+  assertCorrelationId(correlationId);
+
+  const commandType = "encounter.update";
+  const requestDigest = digest({ encounterId, status, expectedVersion });
+  return withAuthorizedTransaction(pool, context, async client => {
+    const idempotency = await beginIdempotentCommand(
+      client, context, commandType, idempotencyKey, requestDigest
+    );
+    if (idempotency.replayed) return { ...idempotency.response, replayed: true };
+
+    const current = await client.query(
+      `SELECT id, patient_id, facility_id, status, purpose_code,
+              record_version, created_at, started_at, ended_at, updated_at
+         FROM patient_administration.encounters
+        WHERE tenant_id = $1 AND facility_id = $2 AND id = $3
+        FOR UPDATE`,
+      [context.tenantId, context.facilityId, encounterId]
+    );
+    if (current.rowCount !== 1) {
+      throw httpError(404, "ENCOUNTER_NOT_FOUND", "Encounter is not visible in this facility and purpose scope");
+    }
+
+    const encounter = current.rows[0];
+    if (encounter.record_version !== expectedVersion) {
+      throw httpError(409, "VERSION_CONFLICT", "Encounter changed; reload it before retrying");
+    }
+    if (!ENCOUNTER_TRANSITIONS[encounter.status].has(status)) {
+      throw httpError(409, "INVALID_STATE_TRANSITION", "The requested encounter transition is not permitted");
+    }
+
+    const updated = await client.query(
+      `UPDATE patient_administration.encounters
+          SET status = $4,
+              record_version = record_version + 1,
+              ended_at = CASE WHEN $4 IN ('completed', 'cancelled') THEN now() ELSE NULL END,
+              updated_at = now()
+        WHERE tenant_id = $1 AND facility_id = $2 AND id = $3
+          AND record_version = $5
+        RETURNING id, patient_id, facility_id, status, purpose_code,
+                  record_version, created_at, started_at, ended_at, updated_at`,
+      [context.tenantId, context.facilityId, encounterId, status, expectedVersion]
+    );
+    if (updated.rowCount !== 1) {
+      throw httpError(409, "VERSION_CONFLICT", "Encounter changed; reload it before retrying");
+    }
+
+    const result = { ...updated.rows[0], tenant_id: context.tenantId };
+    await writeAccessEvent(client, context, {
+      action: "update", resourceType: "encounter",
+      resourceId: result.id, correlationId
+    });
+    const event = createDomainEvent(context, {
+      aggregateType: "encounter",
+      aggregateId: result.id,
+      aggregateVersion: result.record_version,
+      eventType: "com.medflow.patient-administration.encounter-status-changed.v1",
+      correlationId
+    });
+    await appendOutboxEvent(client, context, event);
+    const response = { ...result, event_id: event.id };
+    await finishIdempotentCommand(client, context, commandType, idempotencyKey, response);
+    return { ...response, replayed: false };
+  });
+}
