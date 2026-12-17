@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MEDFLOW Workflow Stage Advance v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["target_stage", "expected_version", "reason_code"],
+  "properties": {
+    "target_stage": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{1,63}$"
+    },
+    "expected_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "reason_code": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+    }
+  }
+}

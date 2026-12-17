@@ -53,10 +53,14 @@ test("safety evaluation requires complete approved and versioned policy", () => 
   }), /Invalid safety policy/);
 });
 
-test("unknown identity and allergy remain unknown, never negative", () => {
+test("all unavailable Safety Hook domains remain unknown, never silently negative", () => {
   const findings = evaluateSafetyHooks({}, safetyPolicy());
-  assert.ok(findings.some(item => item.code === "IDENTITY_UNVERIFIED" && item.status === "unknown"));
-  assert.ok(findings.some(item => item.code === "ALLERGY_STATUS_UNKNOWN" && item.status === "unknown"));
+  const unknownHooks = new Set(findings.filter(item => item.status === "unknown").map(item => item.hook));
+  assert.deepEqual(unknownHooks, new Set(SAFETY_HOOKS));
+  assert.ok(findings.some(item => item.code === "IDENTITY_UNVERIFIED"));
+  assert.ok(findings.some(item => item.code === "ALLERGY_STATUS_UNKNOWN"));
+  assert.ok(findings.some(item => item.code === "DIAGNOSTIC_STATUS_UNKNOWN"));
+  assert.ok(findings.some(item => item.code === "MEDICATION_STATUS_UNKNOWN"));
   assert.ok(!findings.some(item => item.code.includes("NO_ALLERGY")));
   assert.ok(findings.every(item => item.policyVersion === safetyPolicy().version));
 });

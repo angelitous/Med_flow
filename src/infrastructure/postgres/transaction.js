@@ -7,7 +7,7 @@ const PERMISSION_CODES = new Set([
   "patient.identity.match", "patient.identity.adjudicate", "capture.import.create", "capture.import.read", "capture.import.review",
   "capture.media.create", "capture.media.read", "capture.media.review", "capture.media.delete", "capture.media.reconcile", "capture.media.retention",
   "workflow.definition.read", "workflow.instance.start", "workflow.instance.read",
-  "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate"
+  "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate", "workflow.stage.advance"
 ]);
 const authorizedContexts = new WeakSet();
 

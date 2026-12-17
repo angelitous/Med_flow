@@ -31,7 +31,7 @@ The institution remains authoritative for patient identity proofing, clinical ju
 5. Derive census and command-center views from authoritative encounter and bed events.
 6. Preserve timestamps, actor, source, correlation and correction lineage.
 
-**Current evidence:** Core encounter lifecycle and facility-scoped bed assignment/release are implemented and PostgreSQL-tested. A first durable workflow/task runtime can start a hash-pinned, institution-approved pathway for an encounter, create its initial role-owned task, and expose authenticated inbox/claim/update/escalation routes with RLS, idempotency, audit and outbox. It does not yet advance stages or automatically generate subsequent tasks. Full ED queues, boarding, cleaning, patient transport, transfer orchestration and capacity planning are not yet durable Core workflows.
+**Current evidence:** Core encounter lifecycle and facility-scoped bed assignment/release are implemented and PostgreSQL-tested. A first durable workflow/task runtime can start a hash-pinned, institution-approved pathway for an encounter, create its initial role-owned task, and expose authenticated inbox/claim/update/escalation routes. A further slice pins an institution-approved Safety Hook policy to the instance, persists evaluation snapshots and permits an explicit graph edge only after current-stage tasks are complete and server-resolved Safety Hook policy allows it; a successful advance creates the next role-owned task. Only patient identity is currently sourced from Core; other safety domains remain unknown until their authoritative connectors exist. Full ED queues, boarding, cleaning, patient transport, transfer orchestration and capacity planning are not yet durable Core workflows.
 
 ### C. Capture, source evidence and document custody
 
@@ -62,7 +62,7 @@ Target sequence:
 1. A domain event or authorized command starts a versioned workflow instance.
 2. Deterministic policy evaluates prerequisites, risk class, authority, due time and escalation.
 3. Create durable tasks with owner, role, service, due time, evidence references, idempotency and optimistic version.
-4. Safety Hooks block, defer or require human approval where their invariant is not met.
+4. Persisted Safety Hook policy evaluates server-resolved facts; unavailable domains remain unknown and institution policy may warn, require confirmation, escalate or block.
 5. Handoffs require sender, receiver, scope, pending work and acknowledgement.
 6. A workflow closes only when its required tasks and domain-specific exit criteria are satisfied.
 
