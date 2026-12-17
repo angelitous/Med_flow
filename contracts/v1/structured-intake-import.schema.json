@@ -43,6 +43,7 @@
       "additionalProperties": false,
       "required": ["value", "source"],
       "properties": {
+        "value": {},
         "source": { "$ref": "#/$defs/source" }
       }
     },
