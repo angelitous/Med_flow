@@ -22,7 +22,7 @@ import {
   setCaptureMediaRetention, reconcileCaptureMediaObjects
 } from "../../src/capture-media/capture-media-repository.js";
 import { createIdentifierKeyring } from "../../src/patient-administration/identifier-tokenization.js";
-import { createIdentityMatchCase, adjudicateIdentityMatchCase } from "../../src/patient-administration/identity-reconciliation-repository.js";
+import { createIdentityMatchCase, adjudicateIdentityMatchCase, getIdentityMatchCase } from "../../src/patient-administration/identity-reconciliation-repository.js";
 import { startWorkflowForEncounter, listWorkflowTasks, getWorkflowInstance, claimWorkflowTask, transitionWorkflowTask, advanceWorkflowStage } from "../../src/workflow/workflow-repository.js";
 import { sha256Canonical } from "../../src/integration/domain-events.js";
 
@@ -308,6 +308,11 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     });
     assert.equal(acceptedIdentity.status, "accepted");
     assert.equal(acceptedIdentity.patient_record_version, 3);
+    const identityCaseDetail = await getIdentityMatchCase(app, identityAdjudicateContext, {
+      caseId: identityCase.case_id, correlationId: randomUUID()
+    });
+    const identityEvidenceRef = identityCaseDetail.decisions[0].evidence_ref;
+    assert.match(identityEvidenceRef, /^urn:medflow:evidence:identity-decision:/);
     const persistedIdentifier = await admin.query(
       "SELECT identifier_hmac FROM patient_administration.external_identifiers WHERE tenant_id = $1 AND patient_id = $2",
       [tenantA, createOne.id]
@@ -368,10 +373,27 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       idempotencyKey: randomUUID(), correlationId: randomUUID()
     });
     assert.equal(startedTask.task.status, "in_progress");
+    const fakeIdentityEvidenceRef = `urn:medflow:evidence:identity-decision:${randomUUID()}:${randomUUID()}`;
+    await assert.rejects(
+      transitionWorkflowTask(app, workflowTaskUpdateContext, {
+        taskId: workflowStarted.initial_task.id, operation: "complete", expectedVersion: 3,
+        reasonCode: "source_reviewed", evidenceRefs: [fakeIdentityEvidenceRef],
+        idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      error => error.code === "WORKFLOW_EVIDENCE_NOT_VERIFIED" && error.status === 409
+    );
+    await assert.rejects(
+      transitionWorkflowTask(app, workflowTaskUpdateContext, {
+        taskId: workflowStarted.initial_task.id, operation: "complete", expectedVersion: 3,
+        reasonCode: "source_reviewed", evidenceRefs: ["urn:medflow:evidence:synthetic:identity-review-001"],
+        idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      error => error.code === "INVALID_EVIDENCE_REFERENCES" && error.status === 400
+    );
     const completedTask = await transitionWorkflowTask(app, workflowTaskUpdateContext, {
       taskId: workflowStarted.initial_task.id, operation: "complete", expectedVersion: 3,
       reasonCode: "source_reviewed",
-      evidenceRefs: ["urn:medflow:evidence:synthetic:identity-review-001"],
+      evidenceRefs: [identityEvidenceRef],
       idempotencyKey: randomUUID(), correlationId: randomUUID()
     });
     assert.equal(completedTask.task.status, "completed");
@@ -382,6 +404,9 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal(workflowDetail.tasks.length, 1);
     assert.equal(workflowDetail.tasks[0].status, "completed");
     assert.equal(workflowDetail.tasks[0].evidence_refs.length, 1);
+    assert.equal(workflowDetail.tasks[0].verified_evidence.length, 1);
+    assert.equal(workflowDetail.tasks[0].verified_evidence[0].evidence_type, "identity_decision");
+    assert.equal(workflowDetail.tasks[0].verified_evidence[0].source_state, "accepted");
     assert.equal(workflowDetail.instance.safety_policy_code, "hospital-core");
     assert.equal(workflowDetail.instance.safety_policy_version, 1);
     const stageAdvanceKey = randomUUID();
@@ -434,7 +459,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const strictComplete = await transitionWorkflowTask(app, workflowTaskUpdateContext, {
       taskId: strictWorkflow.initial_task.id, operation: "complete",
       expectedVersion: strictStart.task.record_version, reasonCode: "source_reviewed",
-      evidenceRefs: ["urn:medflow:evidence:synthetic:strict-identity-review-001"],
+      evidenceRefs: [identityEvidenceRef],
       idempotencyKey: randomUUID(), correlationId: randomUUID()
     });
     assert.equal(strictComplete.task.status, "completed");
@@ -1046,7 +1071,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
       body: JSON.stringify({
         operation: "complete", expected_version: apiStartedTask.record_version,
-        reason_code: "source_reviewed", evidence_refs: ["urn:medflow:evidence:synthetic:api-identity-001"]
+        reason_code: "source_reviewed", evidence_refs: [identityDetailData.decisions[0].evidence_ref]
       })
     });
     assert.equal(apiTaskComplete.status, 200);
