@@ -4,6 +4,11 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3
 const SHA256_PATTERN = /^[a-f0-9]{64}$/;
 const FIELD_KEYS = new Set(["name", "age", "sex", "encounter", "service"]);
 
+function iso(value) {
+  if (value instanceof Date) return value.toISOString();
+  return typeof value === "string" ? value : new Date(value).toISOString();
+}
+
 function invalidEvidence(message = "Evidence reference is invalid or not verifiable") {
   const error = new Error(message);
   error.code = "WORKFLOW_EVIDENCE_NOT_VERIFIED";
@@ -98,7 +103,7 @@ export async function resolveWorkflowEvidence(client, context, {
         scan_sha256: row.scan_sha256, review_status: row.review_status,
         reviewed_by_issuer: row.reviewed_by_issuer,
         reviewed_by_subject: row.reviewed_by_subject,
-        reviewed_at: row.reviewed_at
+        reviewed_at: iso(row.reviewed_at)
       }),
       sourceVersion: row.record_version, sourceState: "available",
       reviewedByIssuer: row.reviewed_by_issuer,
@@ -139,9 +144,9 @@ export async function resolveWorkflowEvidence(client, context, {
         field_key: row.field_key, candidate_value: row.candidate_value,
         source_system: row.source_system, source_record_id: row.source_record_id,
         source_record_version: row.source_record_version,
-        source_observed_at: row.source_observed_at,
+        source_observed_at: iso(row.source_observed_at),
         review_status: row.review_status, reviewed_by_issuer: row.reviewed_by_issuer,
-        reviewed_by_subject: row.reviewed_by_subject, reviewed_at: row.reviewed_at
+        reviewed_by_subject: row.reviewed_by_subject, reviewed_at: iso(row.reviewed_at)
       }),
       sourceVersion: row.import_record_version, sourceState: "accepted",
       reviewedByIssuer: row.reviewed_by_issuer,
@@ -182,7 +187,7 @@ export async function resolveWorkflowEvidence(client, context, {
       decision_id: row.decision_id, case_version: row.case_version,
       decision: row.decision, reason_code: row.reason_code,
       decided_by_issuer: row.decided_by_issuer,
-      decided_by_subject: row.decided_by_subject, decided_at: row.decided_at
+      decided_by_subject: row.decided_by_subject, decided_at: iso(row.decided_at)
     }),
     sourceVersion: row.case_version, sourceState: "accepted",
     reviewedByIssuer: row.decided_by_issuer,
