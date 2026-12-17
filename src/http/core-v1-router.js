@@ -155,7 +155,6 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       : req.method === "GET" && url.pathname === "/core/v1/tasks" ? "workflow.task.read"
       : workflowInstanceMatch ? "workflow.instance.read"
       : workflowStartMatch ? "workflow.instance.start"
-      : req.method === "POST" && url.pathname === "/core/v1/tasks" ? "workflow.task.create"
       : workflowTaskClaimMatch ? "workflow.task.claim"
       : workflowTaskUpdateMatch ? "workflow.task.update"
       : workflowTaskEscalationMatch ? "workflow.task.escalate"
