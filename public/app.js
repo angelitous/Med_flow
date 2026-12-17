@@ -116,7 +116,7 @@ if(patientSelect)patientSelect.addEventListener("change",()=>{admissionPatientId
 const admissionForm=$("#admission-form");
 if(admissionForm)admissionForm.addEventListener("submit",submitAdmission);
 const resetAdmission=$("#admission-reset");
-if(resetAdmission)resetAdmission.addEventListener("click",()=>{admissionNotice=null;admissionPatientId="DEMO-003";render();});
+if(resetAdmission)resetAdmission.addEventListener("click",()=>{admissionNotice=null;intakePreview=null;admissionPatientId="DEMO-003";render();});
 const analyzeSource=$("#analyze-structured-source");
 if(analyzeSource)analyzeSource.addEventListener("click",analyzeStructuredSource);
 }
