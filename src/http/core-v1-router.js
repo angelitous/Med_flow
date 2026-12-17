@@ -8,7 +8,9 @@ import { createPersistedIntakeImport, getPersistedIntakeImport, reviewPersistedI
 import { createIdentityMatchCase, listIdentityMatchCases, getIdentityMatchCase, adjudicateIdentityMatchCase } from "../patient-administration/identity-reconciliation-repository.js";
 import {
   startWorkflowForEncounter, listWorkflowTasks, getWorkflowInstance,
-  claimWorkflowTask, transitionWorkflowTask, advanceWorkflowStage
+  claimWorkflowTask, transitionWorkflowTask, advanceWorkflowStage,
+  createWorkflowTaskHandoff, listWorkflowHandoffs, respondWorkflowHandoff,
+  cancelWorkflowHandoff
 } from "../workflow/workflow-repository.js";
 
 const PURPOSE_CODES = new Set(["treatment", "payment", "operations", "quality", "research"]);
@@ -158,6 +160,15 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
     const workflowTaskUpdateMatch = req.method === "PATCH"
       ? url.pathname.match(/^\/core\/v1\/tasks\/([0-9a-f-]{36})$/i)
       : null;
+    const workflowTaskHandoffCreateMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/tasks\/([0-9a-f-]{36})\/handoffs$/i)
+      : null;
+    const workflowHandoffRespondMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/handoffs\/([0-9a-f-]{36})\/respond$/i)
+      : null;
+    const workflowHandoffCancelMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/handoffs\/([0-9a-f-]{36})\/cancel$/i)
+      : null;
     const route = req.method === "GET" && url.pathname === "/core/v1/patients" ? "patient.read"
       : req.method === "POST" && url.pathname === "/core/v1/patients" ? "patient.create"
       : req.method === "GET" && url.pathname === "/core/v1/encounters" ? "encounter.read"
@@ -177,6 +188,10 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       : workflowTaskClaimMatch ? "workflow.task.claim"
       : workflowTaskUpdateMatch ? "workflow.task.update"
       : workflowTaskEscalationMatch ? "workflow.task.escalate"
+      : req.method === "GET" && url.pathname === "/core/v1/handoffs" ? "workflow.handoff.read"
+      : workflowTaskHandoffCreateMatch ? "workflow.handoff.create"
+      : workflowHandoffRespondMatch ? "workflow.handoff.respond"
+      : workflowHandoffCancelMatch ? "workflow.handoff.cancel"
       : bedAssignmentMatch ? "bed.assign"
       : encounterIdMatch ? "encounter.update"
       : null;
@@ -195,6 +210,14 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         ...requestContextHeaders(req),
         permissionCode: route
       });
+
+      if (route === "workflow.handoff.read") {
+        const rawLimit = url.searchParams.get("limit");
+        const limit = rawLimit === null ? 100 : Number(rawLimit);
+        const handoffs = await listWorkflowHandoffs(pool, context, { limit, correlationId: traceId });
+        sendJson(res, 200, traceId, handoffs);
+        return true;
+      }
 
       if (route === "workflow.task.read") {
         const rawLimit = url.searchParams.get("limit");
@@ -257,6 +280,47 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
           correlationId: traceId
         });
         sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
+
+      if (route === "workflow.handoff.create") {
+        assertExactKeys(body, ["target_role_code", "expected_version", "reason_code"]);
+        const result = await createWorkflowTaskHandoff(pool, context, {
+          taskId: workflowTaskHandoffCreateMatch[1],
+          targetRoleCode: body.target_role_code,
+          expectedVersion: body.expected_version,
+          reasonCode: body.reason_code,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
+
+      if (route === "workflow.handoff.respond") {
+        assertExactKeys(body, ["decision", "expected_version", "reason_code"]);
+        const result = await respondWorkflowHandoff(pool, context, {
+          handoffId: workflowHandoffRespondMatch[1],
+          decision: body.decision,
+          expectedVersion: body.expected_version,
+          reasonCode: body.reason_code,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+
+      if (route === "workflow.handoff.cancel") {
+        assertExactKeys(body, ["expected_version", "reason_code"]);
+        const result = await cancelWorkflowHandoff(pool, context, {
+          handoffId: workflowHandoffCancelMatch[1],
+          expectedVersion: body.expected_version,
+          reasonCode: body.reason_code,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
         return true;
       }
 
