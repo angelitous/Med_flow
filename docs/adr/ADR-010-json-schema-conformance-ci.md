@@ -38,7 +38,7 @@ Schemas and fixtures are untrusted input at system boundaries. Validator depende
 - Validator: `test/contracts/schema-validation.test.js`
 - Tested schema set: five v1 contracts and two proposed v2 contracts.
 - Test cases include positive examples and negative examples for format, required attributes, enums, hashes, unknown fields and policy keys.
-- Last verified passing run before lockfile-only pipeline cleanup: CI run 71 (PR) and run 70 (push), commit `d214906f49ac608b6a239d7f0583c6732890daef`. The current lockfile-based pipeline must pass on its own head before the release gate is marked fully verified.
+- Current verification: [GitHub Actions run 49955793745](https://github.com/angelitous/Med_flow/actions/runs/49955793745), PR merge ref `5809757173da9adeeda1aa7f71df0935dac5192d`, feature head `2311cab5826a5e36a873f2b54e5aba157e41ea65`. The run completed `npm ci --ignore-scripts --no-audit --no-fund` and `npm test`; TAP reports 56 passed, 0 failed and 0 skipped. The same workflow then completed the simulation and uploaded its five output files. This closes the current-lockfile CI verification item for the inspected run; it does not activate v2 or close the remaining release gates.
 
 ## Acceptance criteria
 
@@ -47,7 +47,7 @@ Schemas and fixtures are untrusted input at system boundaries. Validator depende
 - [x] Invalid `date-time` strings fail because format validation is enabled.
 - [x] Unknown fields fail where `additionalProperties: false` applies.
 - [x] Exact direct dependency versions and transitive package lock are committed.
-- [ ] Current-head CI passes using `npm ci` with the committed lockfile.
+- [x] Current PR-head CI passes using `npm ci` with the committed lockfile (run 49955793745; 56/56 tests, no skips).
 - [ ] A machine-readable validation report is retained as a CI artifact and identifies schema, validator and fixture hashes.
 - [ ] Compatibility tests prove v1/v2 adapters and known producer/consumer behavior before v2 activation.
 - [ ] Dependency audit and SBOM generation are integrated into release CI.
