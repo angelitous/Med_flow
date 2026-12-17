@@ -140,6 +140,21 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
     const identityDecisionMatch = req.method === "POST"
       ? url.pathname.match(/^\/core\/v1\/identity-cases\/([0-9a-f-]{36})\/decision$/i)
       : null;
+    const workflowInstanceMatch = req.method === "GET"
+      ? url.pathname.match(/^\/core\/v1\/workflows\/([0-9a-f-]{36})$/i)
+      : null;
+    const workflowStartMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/encounters\/([0-9a-f-]{36})\/workflows$/i)
+      : null;
+    const workflowTaskClaimMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/tasks\/([0-9a-f-]{36})\/claim$/i)
+      : null;
+    const workflowTaskEscalationMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/tasks\/([0-9a-f-]{36})\/escalations$/i)
+      : null;
+    const workflowTaskUpdateMatch = req.method === "PATCH"
+      ? url.pathname.match(/^\/core\/v1\/tasks\/([0-9a-f-]{36})$/i)
+      : null;
     const route = req.method === "GET" && url.pathname === "/core/v1/patients" ? "patient.read"
       : req.method === "POST" && url.pathname === "/core/v1/patients" ? "patient.create"
       : req.method === "GET" && url.pathname === "/core/v1/encounters" ? "encounter.read"
