@@ -1,6 +1,16 @@
 -- MEDFLOW ADT: versioned encounter lifecycle transitions.
 -- Runtime access remains constrained by the existing institutional authorization context.
 
+ALTER TABLE identity.role_permission_grants
+  DROP CONSTRAINT IF EXISTS role_permission_grants_permission_code_check;
+
+ALTER TABLE identity.role_permission_grants
+  ADD CONSTRAINT role_permission_grants_permission_code_check
+  CHECK (permission_code IN (
+    'patient.read', 'patient.create', 'encounter.read',
+    'encounter.create', 'encounter.update'
+  ));
+
 ALTER TABLE identity.command_idempotency
   DROP CONSTRAINT IF EXISTS command_idempotency_command_type_check;
 
