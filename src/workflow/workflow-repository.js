@@ -576,6 +576,14 @@ export async function transitionWorkflowTask(pool, context, {
           resolved.source_reviewed_at, context.actorIssuer, context.actorSubject, correlationId
         ]
       );
+      if (inserted.rowCount === 1) {
+        await writeAudit(client, context, {
+          action: "create",
+          resourceType: "workflow_task_evidence",
+          resourceId: inserted.rows[0].id,
+          correlationId
+        });
+      }
       if (inserted.rowCount === 0) {
         const existingEvidence = await client.query(
           `SELECT source_sha256, source_version, source_state
