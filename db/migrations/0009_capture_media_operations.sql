@@ -37,7 +37,7 @@ ALTER TABLE capture.media_objects
     (legal_hold = false AND legal_hold_reason IS NULL
       AND legal_hold_by_issuer IS NULL AND legal_hold_by_subject IS NULL AND legal_hold_at IS NULL)
     OR
-    (legal_hold = true AND length(btrim(legal_hold_reason)) BETWEEN 10 AND 500
+    (legal_hold = true AND legal_hold_reason IS NOT NULL AND length(btrim(legal_hold_reason)) BETWEEN 10 AND 500
       AND legal_hold_by_issuer IS NOT NULL AND legal_hold_by_subject IS NOT NULL
       AND legal_hold_at IS NOT NULL)
   ),
