@@ -74,6 +74,25 @@ CREATE POLICY workflow_task_evidence_scoped_select ON workflow.task_evidence
       'workflow.instance.read', 'workflow.task.read', 'workflow.task.claim',
       'workflow.task.update', 'workflow.task.escalate', 'workflow.stage.advance'
     )
+    AND EXISTS (
+      SELECT 1
+        FROM workflow.tasks AS t
+        JOIN workflow.instances AS i
+          ON i.tenant_id=t.tenant_id
+         AND i.facility_id=t.facility_id
+         AND i.purpose_code=t.purpose_code
+         AND i.id=t.workflow_instance_id
+        JOIN patient_administration.patient_access_scopes AS pas
+          ON pas.tenant_id=i.tenant_id
+         AND pas.patient_id=i.patient_id
+         AND pas.facility_id=i.facility_id
+         AND pas.purpose_code=i.purpose_code
+       WHERE t.tenant_id=task_evidence.tenant_id
+         AND t.facility_id=task_evidence.facility_id
+         AND t.purpose_code=task_evidence.purpose_code
+         AND t.id=task_evidence.task_id
+         AND (pas.expires_at IS NULL OR pas.expires_at > now())
+    )
   );
 
 CREATE POLICY workflow_task_evidence_scoped_insert ON workflow.task_evidence
