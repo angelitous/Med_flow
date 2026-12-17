@@ -349,16 +349,6 @@ export async function adjudicateIdentityMatchCase(pool, context, {
       throw identityHttpError(409, "IDENTITY_CASE_VERSION_CONFLICT", "Identity case changed during adjudication");
     }
 
-    await client.query(
-      "INSERT INTO patient_administration.identity_match_decisions (" +
-      "tenant_id, case_id, case_version, decision, reason_code, decided_by_issuer, decided_by_subject) " +
-      "VALUES ($1, $2, $3, $4, $5, $6, $7)",
-      [
-        context.tenantId, caseId, nextCaseVersion, decision, reasonCode,
-        context.actorIssuer, context.actorSubject
-      ]
-    );
-
     const patientVersion = await advancePatientVersion(
       client, context, identityCase.patient_id, patientVersionBefore
     );
