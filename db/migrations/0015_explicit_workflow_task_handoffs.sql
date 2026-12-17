@@ -52,6 +52,7 @@ CREATE TABLE workflow.handoffs (
   purpose_code text NOT NULL CHECK (purpose_code IN ('treatment', 'payment', 'operations', 'quality', 'research')),
   id uuid NOT NULL DEFAULT gen_random_uuid(),
   task_id uuid NOT NULL,
+  waiting_task_record_version integer NOT NULL CHECK (waiting_task_record_version >= 2),
   source_role_code text NOT NULL CHECK (source_role_code ~ '^[a-z][a-z0-9_]{1,63}$'),
   source_owner_issuer text NOT NULL,
   source_owner_subject text NOT NULL,
@@ -370,6 +371,7 @@ BEGIN
        OR OLD.owner_subject IS DISTINCT FROM actor_subject
        OR NEW.owner_issuer IS DISTINCT FROM OLD.owner_issuer
        OR NEW.owner_subject IS DISTINCT FROM OLD.owner_subject
+       OR EXISTS (SELECT 1 FROM workflow.handoffs h WHERE h.task_id = OLD.id AND h.status = 'pending')
        OR NEW.status NOT IN ('in_progress', 'waiting_external', 'blocked',
          'needs_human_review', 'completed', 'cancelled')
        OR NOT (
@@ -400,6 +402,7 @@ BEGIN
        OR NEW.owner_issuer IS DISTINCT FROM OLD.owner_issuer
        OR NEW.owner_subject IS DISTINCT FROM OLD.owner_subject
        OR NEW.completed_at IS DISTINCT FROM OLD.completed_at
+       OR EXISTS (SELECT 1 FROM workflow.handoffs h WHERE h.task_id = OLD.id AND h.status = 'pending')
        OR NEW.status <> 'escalated'
        OR OLD.status NOT IN ('assigned', 'in_progress', 'waiting_external',
          'blocked', 'needs_human_review') THEN
@@ -413,6 +416,7 @@ BEGIN
        AND purpose_code = OLD.purpose_code AND task_id = OLD.id
        AND id = NULLIF(current_setting('medflow.handoff_id', true), '')::uuid
        AND status = 'pending'
+       AND waiting_task_record_version = NEW.record_version
        AND source_owner_issuer = actor_issuer AND source_owner_subject = actor_subject
        AND source_role_code = actor_role;
     IF NOT FOUND OR OLD.status <> 'in_progress' OR NEW.status <> 'waiting_external'
@@ -433,6 +437,7 @@ BEGIN
        AND purpose_code = OLD.purpose_code AND task_id = OLD.id
        AND id = NULLIF(current_setting('medflow.handoff_id', true), '')::uuid
        AND status IN ('accepted', 'declined')
+       AND waiting_task_record_version = OLD.record_version
        AND source_owner_issuer = OLD.owner_issuer
        AND source_owner_subject = OLD.owner_subject
        AND target_role_code = actor_role
@@ -465,6 +470,7 @@ BEGIN
        AND purpose_code = OLD.purpose_code AND task_id = OLD.id
        AND id = NULLIF(current_setting('medflow.handoff_id', true), '')::uuid
        AND status = 'cancelled'
+       AND waiting_task_record_version = OLD.record_version
        AND source_owner_issuer = actor_issuer AND source_owner_subject = actor_subject
        AND source_role_code = actor_role
        AND responded_by_issuer = actor_issuer AND responded_by_subject = actor_subject;
