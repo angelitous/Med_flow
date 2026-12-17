@@ -131,6 +131,19 @@ const validTaskV2 = {
 const validPatientCreate = {};
 const validEncounterCreate = { patient_id: "b3a3e7b4-9f44-45de-85f3-0b9c4b5d7a10" };
 
+const validIdentityCandidate = {
+  identifier_system: "https://hospital.example.org/mrn",
+  identifier_type: "mrn",
+  identifier_value: "SYNTHETIC-MRN-001",
+  source_record_ref: "SRC-HIS-0001",
+  expected_version: 1
+};
+const validIdentityDecision = {
+  decision: "accept_identifier",
+  expected_version: 1,
+  reason_code: "source_verified"
+};
+
 const validStructuredImport = {
   target_patient_id: "DEMO-003",
   patient_reference: "DEMO-003",
@@ -141,6 +154,26 @@ const validStructuredImport = {
   }
 };
 const cases = [
+  {
+    path: "../../contracts/v1/patient-identity-candidate-create.schema.json",
+    valid: validIdentityCandidate,
+    invalid: [
+      { ...validIdentityCandidate, unexpected: true },
+      { ...validIdentityCandidate, identifier_type: "free-text" },
+      { ...validIdentityCandidate, expected_version: 0 },
+      { ...validIdentityCandidate, source_record_ref: "bad ref" }
+    ]
+  },
+  {
+    path: "../../contracts/v1/patient-identity-adjudication.schema.json",
+    valid: validIdentityDecision,
+    invalid: [
+      { ...validIdentityDecision, decision: "merge_patients" },
+      { ...validIdentityDecision, reason_code: "free-text-note" },
+      { ...validIdentityDecision, expected_version: 0 },
+      { ...validIdentityDecision, extra: true }
+    ]
+  },
   {
     path: "../../contracts/v1/structured-intake-import.schema.json",
     valid: validStructuredImport,
