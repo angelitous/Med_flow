@@ -168,3 +168,6 @@ The browser authorization-code exchange is factored into a browser/Node-compatib
 5. verifies the resulting token with MEDFLOW's real OIDC access-token verifier and a local synthetic JWKS resolver.
 
 This test does not register an external identity provider, provision institution accounts, test a hospital directory, or grant database permissions. Those require institution-owned OIDC settings and authorization provisioning.
+
+
+For provider-specific configuration, access provisioning and commissioning gates, follow the [Institutional OIDC onboarding runbook](../runbooks/oidc-identity-review-onboarding.md).

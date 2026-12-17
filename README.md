@@ -155,3 +155,6 @@ Esta experiencia usa exclusivamente el endpoint de demostración `/api/admission
 ### Authenticated identity adjudication workspace
 
 The Core identity review UI is available at `/core/identity-review.html` when a public OIDC client is configured. It uses Authorization Code + PKCE, keeps access tokens in memory only, and requires server-authorized tenant/facility/purpose scope. See [Patient Identity Reconciliation Core](docs/engineering/patient-identity-reconciliation.md) for institutional client configuration and deployment gates.
+
+
+Institutional authentication configuration and commissioning instructions are documented in the [OIDC identity-review onboarding runbook](docs/runbooks/oidc-identity-review-onboarding.md).
