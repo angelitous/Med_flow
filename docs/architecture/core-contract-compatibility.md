@@ -69,7 +69,7 @@ The existing v1 task record is not sufficient by itself to build a valid v2 task
 ## What this cycle verifies
 
 - The simulation serializer emits a CloudEvents structured-mode-shaped envelope with MEDFLOW extension attributes and opaque payload reference.
-- An Ajv Draft 2020-12 test for the emitted event is committed to the repository CI workflow; the first post-commit GitHub Actions run is still pending. The isolated fixture was independently checked with Python jsonschema 4.26.0.
+- Current PR CI run [49955793745](https://github.com/angelitous/Med_flow/actions/runs/49955793745) passed `npm ci` and `npm test` with 56 tests passing, 0 failing and 0 skipped. Ajv Draft 2020-12 compiled the registered five v1 and two proposed v2 schemas and validated positive/negative fixtures, including the simulated v2 event. This verifies the test serializer/fixtures only; it does not implement an adapter, activate v2, or prove partner interoperability.
 - This cycle does **not** implement an adapter, activate v2 on the network, or prove partner interoperability.
 
 ## References
