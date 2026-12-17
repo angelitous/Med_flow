@@ -25,7 +25,7 @@
         "type": "string",
         "minLength": 5,
         "maxLength": 512,
-        "pattern": "^(urn|https):[^\\\\s]+$"
+        "pattern": "^(urn|https):[^\\s]+$"
       }
     }
   }
