@@ -179,8 +179,8 @@ export async function startWorkflowForEncounter(pool, context, {
 
     const encounter = await client.query(
       `SELECT patient_id, status FROM patient_administration.encounters
-        WHERE tenant_id = $1 AND facility_id = $2 AND id = $3`,
-      [context.tenantId, context.facilityId, encounterId]
+        WHERE tenant_id = $1 AND facility_id = $2 AND purpose_code = $3 AND id = $4`,
+      [context.tenantId, context.facilityId, context.purposeCode, encounterId]
     );
     if (encounter.rowCount !== 1) throw httpError(404, "ENCOUNTER_NOT_FOUND", "Encounter was not found in this facility");
     if (!["registered", "in_progress", "on_hold"].includes(encounter.rows[0].status)) {
@@ -189,9 +189,9 @@ export async function startWorkflowForEncounter(pool, context, {
 
     const definitionRow = await client.query(
       `SELECT definition, definition_sha256 FROM workflow.pathway_definitions
-        WHERE tenant_id = $1 AND facility_id = $2 AND pathway_id = $3
-          AND version = $4 AND status = 'approved'`,
-      [context.tenantId, context.facilityId, pathwayId, pathwayVersion]
+        WHERE tenant_id = $1 AND facility_id = $2 AND purpose_code = $3
+          AND pathway_id = $4 AND version = $5 AND status = 'approved'`,
+      [context.tenantId, context.facilityId, context.purposeCode, pathwayId, pathwayVersion]
     );
     if (definitionRow.rowCount !== 1) {
       throw httpError(409, "APPROVED_PATHWAY_NOT_FOUND", "No institution-approved version of this pathway is available");
@@ -204,14 +204,14 @@ export async function startWorkflowForEncounter(pool, context, {
     const taskId = randomUUID();
     const instance = await client.query(
       `INSERT INTO workflow.instances (
-         tenant_id, facility_id, id, pathway_id, pathway_version, definition_sha256,
+         tenant_id, facility_id, purpose_code, id, pathway_id, pathway_version, definition_sha256,
          patient_id, encounter_id, current_stage, status, record_version, correlation_id,
          started_by_issuer, started_by_subject
-       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'in_progress', 1, $10, $11, $12)
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'in_progress', 1, $11, $12, $13)
        RETURNING id, pathway_id, pathway_version, patient_id, encounter_id, current_stage,
          status, record_version, correlation_id, created_at, updated_at`,
       [
-        context.tenantId, context.facilityId, instanceId, pathwayId, pathwayVersion,
+        context.tenantId, context.facilityId, context.purposeCode, instanceId, pathwayId, pathwayVersion,
         definitionRow.rows[0].definition_sha256, encounter.rows[0].patient_id, encounterId,
         stageInfo.stage.id, correlationId, context.actorIssuer, context.actorSubject
       ]
@@ -219,13 +219,13 @@ export async function startWorkflowForEncounter(pool, context, {
     const stage = stageInfo.stage;
     const task = await client.query(
       `INSERT INTO workflow.tasks (
-         tenant_id, facility_id, id, workflow_instance_id, stage_id, task_type, title,
+         tenant_id, facility_id, purpose_code, id, workflow_instance_id, stage_id, task_type, title,
          status, priority, owner_role_code, requires_evidence, due_at,
          created_by_issuer, created_by_subject
-       ) VALUES ($1, $2, $3, $4, $5, $6, $7, 'queued', $8, $9, $10, $11, $12, $13)
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'queued', $9, $10, $11, $12, $13, $14)
        RETURNING *`,
       [
-        context.tenantId, context.facilityId, taskId, instanceId, stage.id, stage.id,
+        context.tenantId, context.facilityId, context.purposeCode, taskId, instanceId, stage.id, stage.id,
         stage.title || stage.id, ["low", "normal", "high", "urgent"].includes(stage.priority) ? stage.priority : "normal",
         stage.owner, stage.requires_evidence === true, stage.due_at ? new Date(stage.due_at) : null,
         context.actorIssuer, context.actorSubject
@@ -233,10 +233,10 @@ export async function startWorkflowForEncounter(pool, context, {
     );
     await client.query(
       `INSERT INTO workflow.task_transitions (
-         tenant_id, facility_id, task_id, from_status, to_status, actor_issuer, actor_subject,
+         tenant_id, facility_id, purpose_code, task_id, from_status, to_status, actor_issuer, actor_subject,
          reason_code, evidence_refs, task_record_version, correlation_id
-       ) VALUES ($1, $2, $3, NULL, 'queued', $4, $5, 'workflow_started', '[]'::jsonb, 1, $6)`,
-      [context.tenantId, context.facilityId, taskId, context.actorIssuer, context.actorSubject, correlationId]
+       ) VALUES ($1, $2, $3, $4, NULL, 'queued', $5, $6, 'workflow_started', '[]'::jsonb, 1, $7)`,
+      [context.tenantId, context.facilityId, context.purposeCode, taskId, context.actorIssuer, context.actorSubject, correlationId]
     );
     await writeAudit(client, context, {
       action: "create", resourceType: "workflow_instance", resourceId: instanceId, correlationId
@@ -273,13 +273,13 @@ export async function listWorkflowTasks(pool, context, { limit = 100, correlatio
          FROM workflow.tasks AS t
          JOIN workflow.instances AS i
            ON i.tenant_id = t.tenant_id AND i.facility_id = t.facility_id
-          AND i.id = t.workflow_instance_id
-        WHERE t.tenant_id = $2 AND t.facility_id = $3
+          AND i.purpose_code = t.purpose_code AND i.id = t.workflow_instance_id
+        WHERE t.tenant_id = $2 AND t.facility_id = $3 AND t.purpose_code = $7
           AND (t.owner_role_code = $4 OR (t.owner_issuer = $5 AND t.owner_subject = $6))
         ORDER BY CASE t.priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END,
           t.due_at NULLS LAST, t.created_at
         LIMIT $1`,
-      [limit, context.tenantId, context.facilityId, context.roleCode, context.actorIssuer, context.actorSubject]
+      [limit, context.tenantId, context.facilityId, context.roleCode, context.actorIssuer, context.actorSubject, context.purposeCode]
     );
     await writeAudit(client, context, {
       action: "read", resourceType: "workflow_task", resourceId: null, correlationId
@@ -298,8 +298,8 @@ export async function getWorkflowInstance(pool, context, { instanceId, correlati
     const instance = await client.query(
       `SELECT id, pathway_id, pathway_version, definition_sha256, patient_id, encounter_id,
           current_stage, status, record_version, correlation_id, created_at, updated_at, completed_at
-         FROM workflow.instances WHERE tenant_id = $1 AND facility_id = $2 AND id = $3`,
-      [context.tenantId, context.facilityId, instanceId]
+         FROM workflow.instances WHERE tenant_id = $1 AND facility_id = $2 AND purpose_code = $3 AND id = $4`,
+      [context.tenantId, context.facilityId, context.purposeCode, instanceId]
     );
     if (instance.rowCount !== 1) throw httpError(404, "WORKFLOW_INSTANCE_NOT_FOUND", "Workflow instance was not found");
     const tasks = await client.query(
@@ -357,10 +357,10 @@ export async function claimWorkflowTask(pool, context, {
     const reasonCode = "task_claimed";
     await client.query(
       `INSERT INTO workflow.task_transitions (
-         tenant_id, facility_id, task_id, from_status, to_status, actor_issuer, actor_subject,
+         tenant_id, facility_id, purpose_code, task_id, from_status, to_status, actor_issuer, actor_subject,
          reason_code, evidence_refs, task_record_version, correlation_id
-       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10,$11)`,
-      [context.tenantId, context.facilityId, taskId, row.status, task.status, context.actorIssuer,
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11,$12)`,
+      [context.tenantId, context.facilityId, context.purposeCode, taskId, row.status, task.status, context.actorIssuer,
         context.actorSubject, reasonCode, JSON.stringify([]), task.record_version, correlationId]
     );
     const updatedInstance = await client.query(
@@ -448,10 +448,10 @@ export async function transitionWorkflowTask(pool, context, {
     const task = changed.rows[0];
     await client.query(
       `INSERT INTO workflow.task_transitions (
-         tenant_id, facility_id, task_id, from_status, to_status, actor_issuer, actor_subject,
+         tenant_id, facility_id, purpose_code, task_id, from_status, to_status, actor_issuer, actor_subject,
          reason_code, evidence_refs, task_record_version, correlation_id
-       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10,$11)`,
-      [context.tenantId, context.facilityId, taskId, row.status, targetStatus, context.actorIssuer,
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11,$12)`,
+      [context.tenantId, context.facilityId, context.purposeCode, taskId, row.status, targetStatus, context.actorIssuer,
         context.actorSubject, reasonCode, JSON.stringify(refs), task.record_version, correlationId]
     );
     const updatedInstance = await client.query(
