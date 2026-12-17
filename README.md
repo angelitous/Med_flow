@@ -29,7 +29,7 @@ Open http://localhost:4173.
 
 The branch now contains a separate core API boundary at /core/v1/*, distinct from the synthetic /api/* demo. This first persisted vertical slice includes:
 - OIDC JWT access-token verification against operator-configured issuer, audience and JWKS using the RFC 9068 profile.
-- Server-resolved tenant, facility, purpose, role and permission context; caller-supplied headers select a scope but do not grant it.
+- Server-resolved tenant, facility, purpose and role/permission context; caller-supplied headers select a scope but do not grant it.
 - PostgreSQL schemas for organization, identity, patient administration and audit.
 - Forced Row-Level Security, non-owner runtime role, transaction-local context and in-transaction authorization revalidation.
 - Server-minted opaque patient references that remain unresolved, facility/purpose access scopes, encounter registration, idempotency and transactional audit. The initial API accepts no demographics or external patient identifiers.
@@ -73,6 +73,7 @@ See [Simulation laboratory](simulation/core/README.md), [methodology](docs/resea
 - [ADR-011 — modular monolith and ports/adapters](docs/adr/ADR-011-core-modular-monolith-and-ports-adapters.md)
 - [ADR-012 — simulation-first validation boundary](docs/adr/ADR-012-simulation-first-validation-boundary.md)
 - [ADR-013 — institutional identity and PostgreSQL RLS](docs/adr/ADR-013-institutional-identity-postgresql-rls.md)
+- [ADR-014 — governed agentic and institution-controlled AI](docs/adr/ADR-014-governed-agentic-and-institution-controlled-ai.md)
 - [PostgreSQL/IAM vertical-slice operations](docs/engineering/postgres-iam-vertical-slice.md)
 - [Hospital Core ADT lifecycle vertical slice](docs/engineering/hospital-core-adt-vertical-slice.md)
 - [Primary evidence register](docs/research/evidence-register.md)
@@ -88,11 +89,20 @@ See [Simulation laboratory](simulation/core/README.md), [methodology](docs/resea
 - [Contract compatibility and migration matrix](docs/architecture/core-contract-compatibility.md)
 - [Security and authority model](docs/architecture/core-security-model.md)
 - [Recovery and degraded-mode model](docs/architecture/core-recovery-model.md)
+- [AI agent runtime and governance](docs/architecture/ai-agent-runtime-and-governance.md)
 - [Structured scoping review](docs/research/core-architecture-systematic-review.md)
 - [Architecture comparison](docs/research/architecture-comparison.md)
 - [Simulation methodology](docs/research/simulation-methodology.md)
 - [Requirements-to-tests traceability](docs/governance/p0-p1-requirements-traceability.md)
 - [Assumptions and evidence status](docs/research/core-assumptions-register.md)
+
+## Product strategy and roadmap
+- [Integrated intelligence platform strategy](docs/strategy/integrated-intelligence-platform-strategy.md)
+- [Hospital operating system strategy](docs/strategy/hospital-operating-system.md)
+- [Mexico market and positioning](docs/strategy/mexico-market-and-positioning.md)
+- [Product and business blueprint](docs/product/medflow-product-blueprint.md)
+- [Implementation roadmap](docs/roadmap/implementation-roadmap.md)
+- [Public hospital deployment plan](docs/roadmap/hospital-first-deployment.md)
 
 ## Existing product/engineering documents
 - [Engineering contract standard](docs/architecture/contracts-and-pathway-engineering-standard.md)
@@ -104,14 +114,15 @@ See [Simulation laboratory](simulation/core/README.md), [methodology](docs/resea
 - [Core domain model](docs/architecture/core-domain-model.md)
 - [Capture, clinical record and situational intelligence](docs/architecture/capture-clinical-record-situational-intelligence.md)
 - [Patient safety and medico-legal pathway](docs/architecture/patient-safety-medico-legal-pathway.md)
-- [Implementation roadmap](docs/roadmap/implementation-roadmap.md)
-- [Public hospital deployment plan](docs/roadmap/hospital-first-deployment.md)
 
 ## Architecture rules
 - Domain-oriented modular monolith first; workers can scale independently when evidence supports it.
 - Every institution-owned record is tenant-scoped; facility scope and authorization are explicit.
 - Domains own their write models; cross-domain communication uses commands and versioned events.
 - Clinical source material is preserved; extracted content remains candidate/draft until reviewed.
+- AI-generated output is untrusted candidate content; domain commands and deterministic policy govern all effects.
+- Agents use typed, allow-listed tools and cannot bypass institutional authorization or domain ownership.
+- External model calls are disabled by default for identifiable/sensitive data; local operation does not depend on internet egress.
 - Event consumers and commands must be idempotent and recoverable.
 - Missing, stale or unavailable data is explicit; it never increases automation authority.
 - Command center is a read model, not a competing system of record.
@@ -142,3 +153,7 @@ See [Hospital Core ADT vertical slice](docs/engineering/hospital-core-adt-vertic
 La vista **Flujo de pacientes** incorpora un primer formulario de admisión asistida: selecciona un registro pendiente, recupera automáticamente los datos ya presentes en el padrón DEMO, muestra la procedencia de cada campo, permite capturar tipo/procedencia/cama y exige revisión humana antes de confirmar. La disponibilidad de cama se limita al servicio del episodio.
 
 Esta experiencia usa exclusivamente el endpoint de demostración `/api/admissions` y memoria volátil; no es un conector HIS/EHR ni debe recibir información real de pacientes. Los límites y la ruta de integración con el Core PostgreSQL se describen en [ADT Auto-fill Intake Workspace](docs/engineering/adt-autofill-workspace.md).
+
+### Architectural trend integration
+
+The integrated strategy maps vertical AI, bounded agents, multimodal capture, institution-controlled inference, autonomous workflows, operational digital twins, computational medicine and physical-device integration onto the existing modular-monolith and on-premises baseline. This is a target architecture, not a claim that those capabilities are already implemented. See the [integrated intelligence strategy](docs/strategy/integrated-intelligence-platform-strategy.md), [AI agent runtime and governance](docs/architecture/ai-agent-runtime-and-governance.md) and [ADR-014](docs/adr/ADR-014-governed-agentic-and-institution-controlled-ai.md).
