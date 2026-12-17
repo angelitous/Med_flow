@@ -105,7 +105,7 @@ export async function resolveWorkflowEvidence(client, context, {
         reviewed_by_subject: row.reviewed_by_subject,
         reviewed_at: iso(row.reviewed_at)
       }),
-      sourceVersion: row.record_version, sourceState: "available",
+      sourceVersion: row.storage_version, sourceState: "available",
       reviewedByIssuer: row.reviewed_by_issuer,
       reviewedBySubject: row.reviewed_by_subject,
       reviewedAt: row.reviewed_at
@@ -148,7 +148,7 @@ export async function resolveWorkflowEvidence(client, context, {
         review_status: row.review_status, reviewed_by_issuer: row.reviewed_by_issuer,
         reviewed_by_subject: row.reviewed_by_subject, reviewed_at: iso(row.reviewed_at)
       }),
-      sourceVersion: row.import_record_version, sourceState: "accepted",
+      sourceVersion: 1, sourceState: "accepted",
       reviewedByIssuer: row.reviewed_by_issuer,
       reviewedBySubject: row.reviewed_by_subject,
       reviewedAt: row.reviewed_at
