@@ -27,14 +27,25 @@ ALTER TABLE audit.access_events
 ALTER TABLE audit.access_events
   ADD CONSTRAINT access_events_resource_type_check
   CHECK (resource_type IN (
-    'patient', 'encounter', 'authorization', 'bed', 'bed_assignment',
-    'capture_import', 'capture_candidate'
+    'patient', 'encounter', 'authorization', 'bed', 'bed_assignment', 'capture_import'
   ));
 
 ALTER TABLE integration.outbox_events
   DROP CONSTRAINT IF EXISTS outbox_events_aggregate_type_check;
 ALTER TABLE integration.outbox_events
   ADD CONSTRAINT outbox_events_aggregate_type_check
+  CHECK (aggregate_type IN ('patient', 'encounter', 'capture_import'));
+
+ALTER TABLE integration.inbox_messages
+  DROP CONSTRAINT IF EXISTS inbox_messages_aggregate_type_check;
+ALTER TABLE integration.inbox_messages
+  ADD CONSTRAINT inbox_messages_aggregate_type_check
+  CHECK (aggregate_type IN ('patient', 'encounter', 'capture_import'));
+
+ALTER TABLE integration.consumer_aggregate_positions
+  DROP CONSTRAINT IF EXISTS consumer_aggregate_positions_aggregate_type_check;
+ALTER TABLE integration.consumer_aggregate_positions
+  ADD CONSTRAINT consumer_aggregate_positions_aggregate_type_check
   CHECK (aggregate_type IN ('patient', 'encounter', 'capture_import'));
 
 CREATE TABLE capture.intake_imports (
@@ -76,15 +87,13 @@ CREATE TABLE capture.intake_candidates (
   facility_id uuid NOT NULL,
   import_id uuid NOT NULL,
   field_key text NOT NULL CHECK (field_key IN ('name', 'age', 'sex', 'encounter', 'service')),
-  candidate_value jsonb NOT NULL CHECK (
-    jsonb_typeof(candidate_value) IN ('string', 'number')
-  ),
+  candidate_value jsonb NOT NULL,
   source_system text NOT NULL CHECK (source_system ~ '^DEMO-[A-Z0-9-]{1,32}$'),
   source_record_id text NOT NULL CHECK (source_record_id ~ '^SRC-DEMO-[A-Z0-9-]{1,48}$'),
   source_record_version text NOT NULL CHECK (source_record_version ~ '^v?[0-9]{1,3}([.][0-9]{1,3}){0,2}$'),
   source_observed_at timestamptz NOT NULL,
   comparison_status text NOT NULL DEFAULT 'not_compared'
-    CHECK (comparison_status IN ('not_compared', 'match', 'discrepancy')),
+    CHECK (comparison_status = 'not_compared'),
   review_status text NOT NULL DEFAULT 'candidate'
     CHECK (review_status IN ('candidate', 'accepted', 'rejected')),
   reviewed_by_issuer text,
@@ -96,7 +105,8 @@ CREATE TABLE capture.intake_candidates (
   FOREIGN KEY (reviewed_by_issuer, reviewed_by_subject)
     REFERENCES identity.principals(issuer, subject),
   CHECK (
-    (review_status = 'candidate' AND reviewed_by_issuer IS NULL AND reviewed_by_subject IS NULL AND reviewed_at IS NULL)
+    (review_status = 'candidate' AND reviewed_by_issuer IS NULL
+      AND reviewed_by_subject IS NULL AND reviewed_at IS NULL)
     OR
     (review_status IN ('accepted', 'rejected') AND reviewed_by_issuer IS NOT NULL
       AND reviewed_by_subject IS NOT NULL AND reviewed_at IS NOT NULL)
@@ -104,7 +114,22 @@ CREATE TABLE capture.intake_candidates (
   CHECK (
     CASE field_key
       WHEN 'name' THEN jsonb_typeof(candidate_value) = 'string'
-        AND candidate_value #>> '{}' ~ '^Paciente DEMO-[A-Z0-9-]{1,24}
+        AND candidate_value #>> '{}' ~ '^Paciente DEMO-[A-Z0-9-]{1,24}$'
+      WHEN 'age' THEN CASE
+        WHEN jsonb_typeof(candidate_value) = 'number' THEN
+          (candidate_value #>> '{}')::numeric BETWEEN 0 AND 130
+          AND trunc((candidate_value #>> '{}')::numeric) = (candidate_value #>> '{}')::numeric
+        ELSE false END
+      WHEN 'sex' THEN jsonb_typeof(candidate_value) = 'string'
+        AND candidate_value #>> '{}' IN ('F', 'M', 'U')
+      WHEN 'encounter' THEN jsonb_typeof(candidate_value) = 'string'
+        AND candidate_value #>> '{}' ~ '^ENC-DEMO-[A-Z0-9-]{1,40}$'
+      WHEN 'service' THEN jsonb_typeof(candidate_value) = 'string'
+        AND candidate_value #>> '{}' ~ '^Servicio DEMO-[A-Z0-9-]{1,32}$'
+      ELSE false
+    END
+  )
+);
 
 CREATE INDEX intake_imports_patient_history_idx
   ON capture.intake_imports(tenant_id, facility_id, patient_id, created_at DESC);
@@ -282,478 +307,6 @@ $medflow$;
 CREATE TRIGGER guard_intake_import_review_update
   BEFORE UPDATE ON capture.intake_imports
   FOR EACH ROW EXECUTE FUNCTION capture.guard_intake_import_review_update();
-
--- Extend the transactional outbox with a separately versioned capture-import aggregate.
-DROP POLICY outbox_append_by_domain_command ON integration.outbox_events;
-CREATE POLICY outbox_append_by_domain_command ON integration.outbox_events
-  FOR INSERT TO medflow_app
-  WITH CHECK (
-    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND (
-      (aggregate_type = 'patient' AND current_setting('medflow.permission_code', true) = 'patient.create')
-      OR
-      (aggregate_type = 'encounter' AND current_setting('medflow.permission_code', true) IN ('encounter.create', 'encounter.update', 'bed.assign'))
-      OR
-      (aggregate_type = 'capture_import' AND current_setting('medflow.permission_code', true) IN ('capture.import.create', 'capture.import.review'))
-    )
-  );
-
-      WHEN 'age' THEN jsonb_typeof(candidate_value) = 'number'
-        AND (candidate_value #>> '{}')::numeric BETWEEN 0 AND 130
-        AND trunc((candidate_value #>> '{}')::numeric) = (candidate_value #>> '{}')::numeric
-      WHEN 'sex' THEN jsonb_typeof(candidate_value) = 'string'
-        AND candidate_value #>> '{}' IN ('F', 'M', 'U')
-      WHEN 'encounter' THEN jsonb_typeof(candidate_value) = 'string'
-        AND candidate_value #>> '{}' ~ '^ENC-DEMO-[A-Z0-9-]{1,40}
-
-CREATE INDEX intake_imports_patient_history_idx
-  ON capture.intake_imports(tenant_id, facility_id, patient_id, created_at DESC);
-CREATE INDEX intake_candidates_review_idx
-  ON capture.intake_candidates(tenant_id, facility_id, import_id, review_status);
-
-ALTER TABLE capture.intake_imports ENABLE ROW LEVEL SECURITY;
-ALTER TABLE capture.intake_imports FORCE ROW LEVEL SECURITY;
-ALTER TABLE capture.intake_candidates ENABLE ROW LEVEL SECURITY;
-ALTER TABLE capture.intake_candidates FORCE ROW LEVEL SECURITY;
-
-CREATE POLICY intake_import_select_context ON capture.intake_imports
-  FOR SELECT TO medflow_app
-  USING (
-    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND purpose_code = current_setting('medflow.purpose_code', true)
-    AND current_setting('medflow.permission_code', true) IN (
-      'capture.import.create', 'capture.import.read', 'capture.import.review'
-    )
-    AND EXISTS (
-      SELECT 1 FROM patient_administration.patient_access_scopes pas
-      WHERE pas.tenant_id = intake_imports.tenant_id
-        AND pas.patient_id = intake_imports.patient_id
-        AND pas.facility_id = intake_imports.facility_id
-        AND pas.purpose_code = intake_imports.purpose_code
-        AND (pas.expires_at IS NULL OR pas.expires_at > now())
-    )
-  );
-
-CREATE POLICY intake_import_insert_context ON capture.intake_imports
-  FOR INSERT TO medflow_app
-  WITH CHECK (
-    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND purpose_code = current_setting('medflow.purpose_code', true)
-    AND created_by_issuer = current_setting('medflow.actor_issuer', true)
-    AND created_by_subject = current_setting('medflow.actor_subject', true)
-    AND current_setting('medflow.permission_code', true) = 'capture.import.create'
-    AND synthetic_only = true
-    AND review_state = 'pending_human_review'
-    AND record_version = 1
-    AND EXISTS (
-      SELECT 1 FROM patient_administration.patient_access_scopes pas
-      WHERE pas.tenant_id = intake_imports.tenant_id
-        AND pas.patient_id = intake_imports.patient_id
-        AND pas.facility_id = intake_imports.facility_id
-        AND pas.purpose_code = intake_imports.purpose_code
-        AND (pas.expires_at IS NULL OR pas.expires_at > now())
-    )
-  );
-
-CREATE POLICY intake_import_update_review ON capture.intake_imports
-  FOR UPDATE TO medflow_app
-  USING (
-    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND purpose_code = current_setting('medflow.purpose_code', true)
-    AND current_setting('medflow.permission_code', true) = 'capture.import.review'
-    AND EXISTS (
-      SELECT 1 FROM patient_administration.patient_access_scopes pas
-      WHERE pas.tenant_id = intake_imports.tenant_id
-        AND pas.patient_id = intake_imports.patient_id
-        AND pas.facility_id = intake_imports.facility_id
-        AND pas.purpose_code = intake_imports.purpose_code
-        AND (pas.expires_at IS NULL OR pas.expires_at > now())
-    )
-  )
-  WITH CHECK (
-    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND purpose_code = current_setting('medflow.purpose_code', true)
-    AND current_setting('medflow.permission_code', true) = 'capture.import.review'
-  );
-
-CREATE POLICY intake_candidate_select_context ON capture.intake_candidates
-  FOR SELECT TO medflow_app
-  USING (
-    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND current_setting('medflow.permission_code', true) IN (
-      'capture.import.create', 'capture.import.read', 'capture.import.review'
-    )
-    AND EXISTS (
-      SELECT 1 FROM capture.intake_imports i
-      WHERE i.tenant_id = intake_candidates.tenant_id
-        AND i.facility_id = intake_candidates.facility_id
-        AND i.id = intake_candidates.import_id
-    )
-  );
-
-CREATE POLICY intake_candidate_insert_context ON capture.intake_candidates
-  FOR INSERT TO medflow_app
-  WITH CHECK (
-    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND current_setting('medflow.permission_code', true) = 'capture.import.create'
-    AND review_status = 'candidate'
-    AND comparison_status = 'not_compared'
-    AND reviewed_by_issuer IS NULL
-    AND reviewed_by_subject IS NULL
-    AND reviewed_at IS NULL
-    AND EXISTS (
-      SELECT 1 FROM capture.intake_imports i
-      WHERE i.tenant_id = intake_candidates.tenant_id
-        AND i.facility_id = intake_candidates.facility_id
-        AND i.id = intake_candidates.import_id
-        AND i.created_by_issuer = current_setting('medflow.actor_issuer', true)
-        AND i.created_by_subject = current_setting('medflow.actor_subject', true)
-        AND i.review_state = 'pending_human_review'
-    )
-  );
-
-CREATE POLICY intake_candidate_update_review ON capture.intake_candidates
-  FOR UPDATE TO medflow_app
-  USING (
-    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND current_setting('medflow.permission_code', true) = 'capture.import.review'
-    AND review_status = 'candidate'
-  )
-  WITH CHECK (
-    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND current_setting('medflow.permission_code', true) = 'capture.import.review'
-    AND review_status IN ('accepted', 'rejected')
-    AND reviewed_by_issuer = current_setting('medflow.actor_issuer', true)
-    AND reviewed_by_subject = current_setting('medflow.actor_subject', true)
-    AND reviewed_at IS NOT NULL
-  );
-
-GRANT USAGE ON SCHEMA capture TO medflow_app;
-GRANT SELECT, INSERT ON capture.intake_imports, capture.intake_candidates TO medflow_app;
-GRANT UPDATE (review_state, record_version, updated_at) ON capture.intake_imports TO medflow_app;
-GRANT UPDATE (review_status, reviewed_by_issuer, reviewed_by_subject, reviewed_at)
-  ON capture.intake_candidates TO medflow_app;
-
--- Extend the transactional outbox with a separately versioned capture-import aggregate.
-DROP POLICY outbox_append_by_domain_command ON integration.outbox_events;
-CREATE POLICY outbox_append_by_domain_command ON integration.outbox_events
-  FOR INSERT TO medflow_app
-  WITH CHECK (
-    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND (
-      (aggregate_type = 'patient' AND current_setting('medflow.permission_code', true) = 'patient.create')
-      OR
-      (aggregate_type = 'encounter' AND current_setting('medflow.permission_code', true) IN ('encounter.create', 'encounter.update', 'bed.assign'))
-      OR
-      (aggregate_type = 'capture_import' AND current_setting('medflow.permission_code', true) IN ('capture.import.create', 'capture.import.review'))
-    )
-  );
-
-      WHEN 'service' THEN jsonb_typeof(candidate_value) = 'string'
-        AND candidate_value #>> '{}' ~ '^Servicio DEMO-[A-Z0-9-]{1,32}
-
-CREATE INDEX intake_imports_patient_history_idx
-  ON capture.intake_imports(tenant_id, facility_id, patient_id, created_at DESC);
-CREATE INDEX intake_candidates_review_idx
-  ON capture.intake_candidates(tenant_id, facility_id, import_id, review_status);
-
-ALTER TABLE capture.intake_imports ENABLE ROW LEVEL SECURITY;
-ALTER TABLE capture.intake_imports FORCE ROW LEVEL SECURITY;
-ALTER TABLE capture.intake_candidates ENABLE ROW LEVEL SECURITY;
-ALTER TABLE capture.intake_candidates FORCE ROW LEVEL SECURITY;
-
-CREATE POLICY intake_import_select_context ON capture.intake_imports
-  FOR SELECT TO medflow_app
-  USING (
-    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND purpose_code = current_setting('medflow.purpose_code', true)
-    AND current_setting('medflow.permission_code', true) IN (
-      'capture.import.create', 'capture.import.read', 'capture.import.review'
-    )
-    AND EXISTS (
-      SELECT 1 FROM patient_administration.patient_access_scopes pas
-      WHERE pas.tenant_id = intake_imports.tenant_id
-        AND pas.patient_id = intake_imports.patient_id
-        AND pas.facility_id = intake_imports.facility_id
-        AND pas.purpose_code = intake_imports.purpose_code
-        AND (pas.expires_at IS NULL OR pas.expires_at > now())
-    )
-  );
-
-CREATE POLICY intake_import_insert_context ON capture.intake_imports
-  FOR INSERT TO medflow_app
-  WITH CHECK (
-    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND purpose_code = current_setting('medflow.purpose_code', true)
-    AND created_by_issuer = current_setting('medflow.actor_issuer', true)
-    AND created_by_subject = current_setting('medflow.actor_subject', true)
-    AND current_setting('medflow.permission_code', true) = 'capture.import.create'
-    AND synthetic_only = true
-    AND review_state = 'pending_human_review'
-    AND record_version = 1
-    AND EXISTS (
-      SELECT 1 FROM patient_administration.patient_access_scopes pas
-      WHERE pas.tenant_id = intake_imports.tenant_id
-        AND pas.patient_id = intake_imports.patient_id
-        AND pas.facility_id = intake_imports.facility_id
-        AND pas.purpose_code = intake_imports.purpose_code
-        AND (pas.expires_at IS NULL OR pas.expires_at > now())
-    )
-  );
-
-CREATE POLICY intake_import_update_review ON capture.intake_imports
-  FOR UPDATE TO medflow_app
-  USING (
-    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND purpose_code = current_setting('medflow.purpose_code', true)
-    AND current_setting('medflow.permission_code', true) = 'capture.import.review'
-    AND EXISTS (
-      SELECT 1 FROM patient_administration.patient_access_scopes pas
-      WHERE pas.tenant_id = intake_imports.tenant_id
-        AND pas.patient_id = intake_imports.patient_id
-        AND pas.facility_id = intake_imports.facility_id
-        AND pas.purpose_code = intake_imports.purpose_code
-        AND (pas.expires_at IS NULL OR pas.expires_at > now())
-    )
-  )
-  WITH CHECK (
-    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND purpose_code = current_setting('medflow.purpose_code', true)
-    AND current_setting('medflow.permission_code', true) = 'capture.import.review'
-  );
-
-CREATE POLICY intake_candidate_select_context ON capture.intake_candidates
-  FOR SELECT TO medflow_app
-  USING (
-    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND current_setting('medflow.permission_code', true) IN (
-      'capture.import.create', 'capture.import.read', 'capture.import.review'
-    )
-    AND EXISTS (
-      SELECT 1 FROM capture.intake_imports i
-      WHERE i.tenant_id = intake_candidates.tenant_id
-        AND i.facility_id = intake_candidates.facility_id
-        AND i.id = intake_candidates.import_id
-    )
-  );
-
-CREATE POLICY intake_candidate_insert_context ON capture.intake_candidates
-  FOR INSERT TO medflow_app
-  WITH CHECK (
-    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND current_setting('medflow.permission_code', true) = 'capture.import.create'
-    AND review_status = 'candidate'
-    AND comparison_status = 'not_compared'
-    AND reviewed_by_issuer IS NULL
-    AND reviewed_by_subject IS NULL
-    AND reviewed_at IS NULL
-    AND EXISTS (
-      SELECT 1 FROM capture.intake_imports i
-      WHERE i.tenant_id = intake_candidates.tenant_id
-        AND i.facility_id = intake_candidates.facility_id
-        AND i.id = intake_candidates.import_id
-        AND i.created_by_issuer = current_setting('medflow.actor_issuer', true)
-        AND i.created_by_subject = current_setting('medflow.actor_subject', true)
-        AND i.review_state = 'pending_human_review'
-    )
-  );
-
-CREATE POLICY intake_candidate_update_review ON capture.intake_candidates
-  FOR UPDATE TO medflow_app
-  USING (
-    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND current_setting('medflow.permission_code', true) = 'capture.import.review'
-    AND review_status = 'candidate'
-  )
-  WITH CHECK (
-    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND current_setting('medflow.permission_code', true) = 'capture.import.review'
-    AND review_status IN ('accepted', 'rejected')
-    AND reviewed_by_issuer = current_setting('medflow.actor_issuer', true)
-    AND reviewed_by_subject = current_setting('medflow.actor_subject', true)
-    AND reviewed_at IS NOT NULL
-  );
-
-GRANT USAGE ON SCHEMA capture TO medflow_app;
-GRANT SELECT, INSERT ON capture.intake_imports, capture.intake_candidates TO medflow_app;
-GRANT UPDATE (review_state, record_version, updated_at) ON capture.intake_imports TO medflow_app;
-GRANT UPDATE (review_status, reviewed_by_issuer, reviewed_by_subject, reviewed_at)
-  ON capture.intake_candidates TO medflow_app;
-
--- Extend the transactional outbox with a separately versioned capture-import aggregate.
-DROP POLICY outbox_append_by_domain_command ON integration.outbox_events;
-CREATE POLICY outbox_append_by_domain_command ON integration.outbox_events
-  FOR INSERT TO medflow_app
-  WITH CHECK (
-    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND (
-      (aggregate_type = 'patient' AND current_setting('medflow.permission_code', true) = 'patient.create')
-      OR
-      (aggregate_type = 'encounter' AND current_setting('medflow.permission_code', true) IN ('encounter.create', 'encounter.update', 'bed.assign'))
-      OR
-      (aggregate_type = 'capture_import' AND current_setting('medflow.permission_code', true) IN ('capture.import.create', 'capture.import.review'))
-    )
-  );
-
-      ELSE false
-    END
-  )
-);
-
-CREATE INDEX intake_imports_patient_history_idx
-  ON capture.intake_imports(tenant_id, facility_id, patient_id, created_at DESC);
-CREATE INDEX intake_candidates_review_idx
-  ON capture.intake_candidates(tenant_id, facility_id, import_id, review_status);
-
-ALTER TABLE capture.intake_imports ENABLE ROW LEVEL SECURITY;
-ALTER TABLE capture.intake_imports FORCE ROW LEVEL SECURITY;
-ALTER TABLE capture.intake_candidates ENABLE ROW LEVEL SECURITY;
-ALTER TABLE capture.intake_candidates FORCE ROW LEVEL SECURITY;
-
-CREATE POLICY intake_import_select_context ON capture.intake_imports
-  FOR SELECT TO medflow_app
-  USING (
-    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND purpose_code = current_setting('medflow.purpose_code', true)
-    AND current_setting('medflow.permission_code', true) IN (
-      'capture.import.create', 'capture.import.read', 'capture.import.review'
-    )
-    AND EXISTS (
-      SELECT 1 FROM patient_administration.patient_access_scopes pas
-      WHERE pas.tenant_id = intake_imports.tenant_id
-        AND pas.patient_id = intake_imports.patient_id
-        AND pas.facility_id = intake_imports.facility_id
-        AND pas.purpose_code = intake_imports.purpose_code
-        AND (pas.expires_at IS NULL OR pas.expires_at > now())
-    )
-  );
-
-CREATE POLICY intake_import_insert_context ON capture.intake_imports
-  FOR INSERT TO medflow_app
-  WITH CHECK (
-    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND purpose_code = current_setting('medflow.purpose_code', true)
-    AND created_by_issuer = current_setting('medflow.actor_issuer', true)
-    AND created_by_subject = current_setting('medflow.actor_subject', true)
-    AND current_setting('medflow.permission_code', true) = 'capture.import.create'
-    AND synthetic_only = true
-    AND review_state = 'pending_human_review'
-    AND record_version = 1
-    AND EXISTS (
-      SELECT 1 FROM patient_administration.patient_access_scopes pas
-      WHERE pas.tenant_id = intake_imports.tenant_id
-        AND pas.patient_id = intake_imports.patient_id
-        AND pas.facility_id = intake_imports.facility_id
-        AND pas.purpose_code = intake_imports.purpose_code
-        AND (pas.expires_at IS NULL OR pas.expires_at > now())
-    )
-  );
-
-CREATE POLICY intake_import_update_review ON capture.intake_imports
-  FOR UPDATE TO medflow_app
-  USING (
-    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND purpose_code = current_setting('medflow.purpose_code', true)
-    AND current_setting('medflow.permission_code', true) = 'capture.import.review'
-    AND EXISTS (
-      SELECT 1 FROM patient_administration.patient_access_scopes pas
-      WHERE pas.tenant_id = intake_imports.tenant_id
-        AND pas.patient_id = intake_imports.patient_id
-        AND pas.facility_id = intake_imports.facility_id
-        AND pas.purpose_code = intake_imports.purpose_code
-        AND (pas.expires_at IS NULL OR pas.expires_at > now())
-    )
-  )
-  WITH CHECK (
-    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND purpose_code = current_setting('medflow.purpose_code', true)
-    AND current_setting('medflow.permission_code', true) = 'capture.import.review'
-  );
-
-CREATE POLICY intake_candidate_select_context ON capture.intake_candidates
-  FOR SELECT TO medflow_app
-  USING (
-    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND current_setting('medflow.permission_code', true) IN (
-      'capture.import.create', 'capture.import.read', 'capture.import.review'
-    )
-    AND EXISTS (
-      SELECT 1 FROM capture.intake_imports i
-      WHERE i.tenant_id = intake_candidates.tenant_id
-        AND i.facility_id = intake_candidates.facility_id
-        AND i.id = intake_candidates.import_id
-    )
-  );
-
-CREATE POLICY intake_candidate_insert_context ON capture.intake_candidates
-  FOR INSERT TO medflow_app
-  WITH CHECK (
-    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND current_setting('medflow.permission_code', true) = 'capture.import.create'
-    AND review_status = 'candidate'
-    AND comparison_status = 'not_compared'
-    AND reviewed_by_issuer IS NULL
-    AND reviewed_by_subject IS NULL
-    AND reviewed_at IS NULL
-    AND EXISTS (
-      SELECT 1 FROM capture.intake_imports i
-      WHERE i.tenant_id = intake_candidates.tenant_id
-        AND i.facility_id = intake_candidates.facility_id
-        AND i.id = intake_candidates.import_id
-        AND i.created_by_issuer = current_setting('medflow.actor_issuer', true)
-        AND i.created_by_subject = current_setting('medflow.actor_subject', true)
-        AND i.review_state = 'pending_human_review'
-    )
-  );
-
-CREATE POLICY intake_candidate_update_review ON capture.intake_candidates
-  FOR UPDATE TO medflow_app
-  USING (
-    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND current_setting('medflow.permission_code', true) = 'capture.import.review'
-    AND review_status = 'candidate'
-  )
-  WITH CHECK (
-    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND current_setting('medflow.permission_code', true) = 'capture.import.review'
-    AND review_status IN ('accepted', 'rejected')
-    AND reviewed_by_issuer = current_setting('medflow.actor_issuer', true)
-    AND reviewed_by_subject = current_setting('medflow.actor_subject', true)
-    AND reviewed_at IS NOT NULL
-  );
-
-GRANT USAGE ON SCHEMA capture TO medflow_app;
-GRANT SELECT, INSERT ON capture.intake_imports, capture.intake_candidates TO medflow_app;
-GRANT UPDATE (review_state, record_version, updated_at) ON capture.intake_imports TO medflow_app;
-GRANT UPDATE (review_status, reviewed_by_issuer, reviewed_by_subject, reviewed_at)
-  ON capture.intake_candidates TO medflow_app;
 
 -- Extend the transactional outbox with a separately versioned capture-import aggregate.
 DROP POLICY outbox_append_by_domain_command ON integration.outbox_events;
