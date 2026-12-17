@@ -154,7 +154,9 @@ CREATE POLICY workflow_handoff_scoped_select ON workflow.handoffs
       OR
       (target_role_code = current_setting('medflow.role_code', true)
         AND current_setting('medflow.permission_code', true) IN ('workflow.handoff.read', 'workflow.handoff.respond')
-        AND status = 'pending')
+        AND (status = 'pending'
+          OR (responded_by_issuer = current_setting('medflow.actor_issuer', true)
+            AND responded_by_subject = current_setting('medflow.actor_subject', true))))
     )
   );
 
@@ -409,6 +411,7 @@ BEGIN
       FROM workflow.handoffs
      WHERE tenant_id = OLD.tenant_id AND facility_id = OLD.facility_id
        AND purpose_code = OLD.purpose_code AND task_id = OLD.id
+       AND id = NULLIF(current_setting('medflow.handoff_id', true), '')::uuid
        AND status = 'pending'
        AND source_owner_issuer = actor_issuer AND source_owner_subject = actor_subject
        AND source_role_code = actor_role;
@@ -428,6 +431,7 @@ BEGIN
       FROM workflow.handoffs
      WHERE tenant_id = OLD.tenant_id AND facility_id = OLD.facility_id
        AND purpose_code = OLD.purpose_code AND task_id = OLD.id
+       AND id = NULLIF(current_setting('medflow.handoff_id', true), '')::uuid
        AND status IN ('accepted', 'declined')
        AND source_owner_issuer = OLD.owner_issuer
        AND source_owner_subject = OLD.owner_subject
@@ -459,6 +463,7 @@ BEGIN
       FROM workflow.handoffs
      WHERE tenant_id = OLD.tenant_id AND facility_id = OLD.facility_id
        AND purpose_code = OLD.purpose_code AND task_id = OLD.id
+       AND id = NULLIF(current_setting('medflow.handoff_id', true), '')::uuid
        AND status = 'cancelled'
        AND source_owner_issuer = actor_issuer AND source_owner_subject = actor_subject
        AND source_role_code = actor_role
