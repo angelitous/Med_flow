@@ -294,6 +294,9 @@ const cases = [
       { ...validWorkflowTaskTransition, operation: "discharge" },
       { ...validWorkflowTaskTransition, expected_version: 0 },
       { ...validWorkflowTaskTransition, evidence_refs: ["bad ref"] },
+      { ...validWorkflowTaskTransition, evidence_refs: ["urn:medflow:evidence:synthetic:fake-001"] },
+      { ...validWorkflowTaskTransition, evidence_refs: ["https://example.org/unverified-document"] },
+      { ...validWorkflowTaskTransition, evidence_refs: ["urn:medflow:evidence:capture-media:not-a-uuid:abc"] },
       { ...validWorkflowTaskTransition, extra: true }
     ]
   },
@@ -303,6 +306,7 @@ const cases = [
     invalid: [
       { ...validWorkflowTaskEscalation, reason_code: "free text" },
       { ...validWorkflowTaskEscalation, expected_version: 0 },
+      { ...validWorkflowTaskEscalation, evidence_refs: ["urn:medflow:evidence:synthetic:fake-001"] },
       { ...validWorkflowTaskEscalation, extra: true }
     ]
   },
