@@ -15,6 +15,11 @@ import { createCoreV1Handler } from "../../src/http/core-v1-router.js";
 import { listBeds, changeBedAssignment } from "../../src/patient-administration/bed-management-repository.js";
 import { assertPersistedIntakeImport } from "../../src/intake/persisted-intake-contract.js";
 import { createPersistedIntakeImport, getPersistedIntakeImport, reviewPersistedIntakeCandidate } from "../../src/intake/persisted-intake-repository.js";
+import { createEncryptedFilesystemMediaObjectStore } from "../../src/infrastructure/storage/encrypted-filesystem-media-object-store.js";
+import {
+  createCaptureMediaObject, getCaptureMediaObject, readApprovedCaptureMediaObject,
+  reviewCaptureMediaObject, deleteCaptureMediaObject
+} from "../../src/capture-media/capture-media-repository.js";
 
 const adminUrl = process.env.MEDFLOW_TEST_ADMIN_DATABASE_URL;
 const runtimeUrl = process.env.MEDFLOW_DATABASE_URL;
