@@ -1,12 +1,12 @@
 {
   "name": "medflow",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "description": "On-premises integrated hospital operating and intelligence platform",
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --test"
+    "test": "node --check src/server.js && node --check public/app.js && node --test"
   },
   "engines": {
     "node": ">=20"
