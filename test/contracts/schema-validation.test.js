@@ -312,7 +312,7 @@ const cases = [
     invalid: [
       { ...validWorkflowStageAdvance, target_stage: "Invalid Stage" },
       { ...validWorkflowStageAdvance, expected_version: 0 },
-      { ...validWorkflowStageAdvance, reason_code: "short" },
+      { ...validWorkflowStageAdvance, reason_code: "ab" },
       { ...validWorkflowStageAdvance, extra: true }
     ]
   }
