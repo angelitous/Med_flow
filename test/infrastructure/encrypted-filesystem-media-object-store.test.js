@@ -66,7 +66,7 @@ test("filesystem media adapter encrypts at rest and verifies bytes on retrieval"
 });
 
 test("media object adapter rejects unrecognized formats, mismatched types and oversized payloads", async t => {
-  const { store } = await setup(t, { maxBytes: 64 });
+  const { root, store, keyProvider } = await setup(t);
 
   await assert.rejects(
     store.put({ bytes: Buffer.from("not a document"), mediaType: "text/plain" }),
@@ -76,8 +76,15 @@ test("media object adapter rejects unrecognized formats, mismatched types and ov
     store.put({ bytes: fixture, mediaType: "image/png" }),
     error => error.code === "MEDIA_TYPE_MISMATCH" && error.status === 415
   );
+
+  const smallStore = createEncryptedFilesystemMediaObjectStore({
+    rootDirectory: root,
+    keyProvider,
+    maxBytes: 64
+  });
+  const oversizedPdf = Buffer.concat([fixture, Buffer.alloc(128, 0x20)]);
   await assert.rejects(
-    store.put({ bytes: fixture, mediaType: "application/pdf" }),
+    smallStore.put({ bytes: oversizedPdf, mediaType: "application/pdf" }),
     error => error.code === "MEDIA_OBJECT_TOO_LARGE" && error.status === 413
   );
 });
