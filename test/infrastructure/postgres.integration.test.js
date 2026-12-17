@@ -3,10 +3,12 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import { once } from "node:events";
+import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from "jose";
 import { Pool } from "pg";
 import { createPostgresPool } from "../../src/infrastructure/postgres/pool.js";
 import { withAuthorizedTransaction } from "../../src/infrastructure/postgres/transaction.js";
 import { resolveAuthorizationContext } from "../../src/infrastructure/identity/resolve-authorization-context.js";
+import { createOidcAccessTokenVerifier } from "../../src/infrastructure/identity/oidc-access-token.js";
 import { createPatient, createEncounter, listPatients, listEncounters, updateEncounter } from "../../src/patient-administration/repository.js";
 import { createCoreV1Handler } from "../../src/http/core-v1-router.js";
 import { listBeds, changeBedAssignment } from "../../src/patient-administration/bed-management-repository.js";
@@ -33,6 +35,31 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const reviewerSubject = `synthetic-identity-reviewer-${randomUUID()}`;
     const token = Object.freeze({ issuer, subject, tokenJti: randomUUID(), clientId: "medflow-test", expiresAt: Math.floor(Date.now() / 1000) + 300 });
     const reviewerToken = Object.freeze({ issuer, subject: reviewerSubject, tokenJti: randomUUID(), clientId: "medflow-test", expiresAt: Math.floor(Date.now() / 1000) + 300 });
+    const httpAudience = "https://api.medflow.test";
+    const { publicKey, privateKey } = await generateKeyPair("RS256");
+    const publicJwk = await exportJWK(publicKey);
+    publicJwk.kid = "medflow-postgres-integration-key";
+    publicJwk.use = "sig";
+    publicJwk.alg = "RS256";
+    const verifyHttpAccessToken = createOidcAccessTokenVerifier({
+      issuer,
+      audience: httpAudience,
+      jwksResolver: createLocalJWKSet({ keys: [publicJwk] })
+    });
+    async function issueHttpAccessToken(tokenSubject) {
+      const issuedAt = Math.floor(Date.now() / 1000);
+      return new SignJWT({ client_id: "medflow-test" })
+        .setProtectedHeader({ alg: "RS256", typ: "at+jwt", kid: publicJwk.kid })
+        .setIssuer(issuer)
+        .setSubject(tokenSubject)
+        .setAudience(httpAudience)
+        .setJti(randomUUID())
+        .setIssuedAt(issuedAt)
+        .setExpirationTime(issuedAt + 300)
+        .sign(privateKey);
+    }
+    const clinicianBearer = await issueHttpAccessToken(subject);
+    const reviewerBearer = await issueHttpAccessToken(reviewerSubject);
 
     await admin.query(
       "INSERT INTO organization.tenants (id, code, name) VALUES ($1, $2, $3), ($4, $5, $6)",
@@ -457,11 +484,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const coreHandler = createCoreV1Handler({
       pool: app,
       identityKeyring,
-      verifyAccessToken: async bearer => {
-        if (bearer === "a.b.c") return token;
-        if (bearer === "r.b.c") return reviewerToken;
-        throw new Error("Unexpected synthetic bearer token");
-      }
+      verifyAccessToken: verifyHttpAccessToken
     });
     httpServer = createServer((req, res) => {
       void coreHandler(req, res, new URL(req.url, "http://127.0.0.1"));
@@ -471,7 +494,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const address = httpServer.address();
     const base = `http://127.0.0.1:${address.port}`;
     const headers = {
-      authorization: "Bearer a.b.c",
+      authorization: "Bearer " + clinicianBearer,
       "x-medflow-tenant-id": tenantA,
       "x-medflow-facility-id": facilityA,
       "x-medflow-purpose": "treatment"
@@ -512,7 +535,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal(apiIdentityCreate.status, 201);
     const apiIdentityCase = (await apiIdentityCreate.json()).data;
     assert.equal(apiIdentityCase.status, "pending");
-    const reviewerHeaders = { ...headers, authorization: "Bearer r.b.c" };
+    const reviewerHeaders = { ...headers, authorization: "Bearer " + reviewerBearer };
     const identityQueueResponse = await fetch(`${base}/core/v1/identity-cases`, { headers: reviewerHeaders });
     assert.equal(identityQueueResponse.status, 200);
     assert.ok((await identityQueueResponse.json()).data.some(row => row.case_id === apiIdentityCase.case_id));
@@ -527,6 +550,14 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     });
     assert.equal(apiIdentityDecision.status, 200);
     assert.equal((await apiIdentityDecision.json()).data.status, "accepted");
+    const identityDetailResponse = await fetch(`${base}/core/v1/identity-cases/${apiIdentityCase.case_id}`, { headers: reviewerHeaders });
+    assert.equal(identityDetailResponse.status, 200);
+    const identityDetail = (await identityDetailResponse.json()).data;
+    assert.equal(identityDetail.case.status, "accepted");
+    assert.equal(identityDetail.decisions.length, 1);
+    assert.equal(identityDetail.decisions[0].decision, "accept_identifier");
+    assert.equal(identityDetail.decisions[0].reason_code, "source_verified");
+    assert.equal(Object.hasOwn(identityDetail.case, "identifier_hmac"), false, "detail API must not disclose HMAC fingerprints");
     const patientAfterApiIdentity = await fetch(`${base}/core/v1/patients`, { headers });
     assert.equal(patientAfterApiIdentity.status, 200);
     assert.equal((await patientAfterApiIdentity.json()).data.find(row => row.id === apiPatient.id).identity_state, "unresolved");

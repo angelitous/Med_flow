@@ -247,6 +247,51 @@ export async function listIdentityMatchCases(pool, context, {
   });
 }
 
+export async function getIdentityMatchCase(pool, context, {
+  caseId, correlationId = randomUUID()
+} = {}) {
+  if (context.permissionCode !== COMMAND_ADJUDICATE) {
+    throw identityHttpError(403, "AUTHORIZATION_DENIED", "Patient identity adjudication permission is required");
+  }
+  assertUuid(caseId, "case_id");
+  assertUuid(correlationId, "correlation_id");
+
+  return withAuthorizedTransaction(pool, context, async client => {
+    const result = await client.query(
+      "SELECT c.id AS case_id, p.display_reference AS patient_reference, " +
+      "matched.display_reference AS matched_patient_reference, " +
+      "c.identifier_system, c.identifier_type, c.source_record_ref, c.match_state, " +
+      "c.status, c.record_version, c.created_at, c.reviewed_at, c.reason_code, " +
+      "proposer.display_name AS proposer_label " +
+      "FROM patient_administration.identity_match_cases c " +
+      "JOIN patient_administration.patients p ON p.tenant_id = c.tenant_id AND p.id = c.patient_id " +
+      "LEFT JOIN patient_administration.patients matched ON matched.tenant_id = c.tenant_id AND matched.id = c.matched_patient_id " +
+      "LEFT JOIN identity.principals proposer ON proposer.issuer = c.created_by_issuer AND proposer.subject = c.created_by_subject " +
+      "WHERE c.tenant_id = $1 AND c.facility_id = $2 AND c.purpose_code = $3 AND c.id = $4",
+      [context.tenantId, context.facilityId, context.purposeCode, caseId]
+    );
+    if (result.rowCount !== 1) {
+      throw identityHttpError(404, "IDENTITY_CASE_NOT_FOUND", "Identity match case is not visible in this facility and purpose scope");
+    }
+    const history = await client.query(
+      "SELECT d.case_version, d.decision, d.reason_code, d.decided_at, " +
+      "COALESCE(NULLIF(reviewer.display_name, ''), d.decided_by_subject) AS reviewer_label " +
+      "FROM patient_administration.identity_match_decisions d " +
+      "LEFT JOIN identity.principals reviewer ON reviewer.issuer = d.decided_by_issuer AND reviewer.subject = d.decided_by_subject " +
+      "WHERE d.tenant_id = $1 AND d.case_id = $2 ORDER BY d.case_version ASC",
+      [context.tenantId, caseId]
+    );
+    await client.query(
+      "INSERT INTO audit.access_events (tenant_id, facility_id, actor_issuer, actor_subject, purpose_code, " +
+      "permission_code, action, resource_type, resource_id, outcome, policy_version, correlation_id) " +
+      "VALUES ($1, $2, $3, $4, $5, $6, 'read', 'identity_match_case', $7, 'allowed', $8, $9)",
+      [context.tenantId, context.facilityId, context.actorIssuer, context.actorSubject,
+        context.purposeCode, context.permissionCode, caseId, context.policyVersion, correlationId]
+    );
+    return { case: result.rows[0], decisions: history.rows };
+  });
+}
+
 export async function adjudicateIdentityMatchCase(pool, context, {
   caseId, decision, expectedVersion, reasonCode, idempotencyKey,
   correlationId = randomUUID()
