@@ -168,9 +168,13 @@ export async function changeBedAssignment(pool, context, {
         [context.tenantId, context.facilityId, active.id, context.actorIssuer, context.actorSubject]
       );
     } else {
+      await client.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))",
+        [context.tenantId + ":" + context.facilityId + ":" + bedId]
+      );
       const target = await client.query(
         `SELECT id, operational_status FROM patient_administration.beds
-          WHERE tenant_id = $1 AND facility_id = $2 AND id = $3 FOR UPDATE`,
+          WHERE tenant_id = $1 AND facility_id = $2 AND id = $3`,
         [context.tenantId, context.facilityId, bedId]
       );
       if (target.rowCount !== 1) throw httpError(404, "BED_NOT_FOUND", "Bed is not visible in this facility");
