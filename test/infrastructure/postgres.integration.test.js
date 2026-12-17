@@ -44,7 +44,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const bedTwo = randomUUID();
     await admin.query("INSERT INTO patient_administration.hospital_units (tenant_id, facility_id, id, code, name) VALUES ($1, $2, $3, 'MED', 'Medical ward')", [tenantA, facilityA, unitId]);
     await admin.query("INSERT INTO patient_administration.rooms (tenant_id, facility_id, unit_id, id, code, name) VALUES ($1, $2, $3, $4, '101', 'Room 101')", [tenantA, facilityA, unitId, roomId]);
-    await admin.query("INSERT INTO patient_administration.beds (tenant_id, facility_id, room_id, id, code) VALUES ($1, $2, $3, $4, 'A'), ($1, $2, $3, $5, 'B')", [tenantA, facilityA, roomId, bedOne, bedTwo]);
+    await admin.query("INSERT INTO patient_administration.beds (tenant_id, facility_id, room_id, id, code) VALUES ($1, $2, $3, $4, 'AA'), ($1, $2, $3, $5, 'BB')", [tenantA, facilityA, roomId, bedOne, bedTwo]);
     await admin.query(
       "INSERT INTO identity.principals (issuer, subject, display_name) VALUES ($1, $2, 'Synthetic test actor')",
       [issuer, subject]
