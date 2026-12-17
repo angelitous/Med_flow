@@ -1,13 +1,16 @@
 # Durable Workflow & Task Runtime
 
-**Status:** first persisted integration slice. PostgreSQL and Core API are integration-tested with synthetic records; institutional workflow definition provisioning and stage advancement are not yet implemented.
+**Status:** first durable task runtime plus Safety Hook-gated stage-advance vertical slice. PostgreSQL migrations 0012–0013 and Core API are integration-tested with synthetic records; institutional policy provisioning, external fact sources and operational orchestration remain unimplemented.
 
 ## Ownership and separation
 
 - `workflow.pathway_definitions` is an institution-controlled registry. A pathway has tenant/facility scope, an immutable version, a JSON definition and its canonical SHA-256. The application can read approved definitions only; the institution approves/provisions definitions outside the end-user API.
-- `workflow.instances` owns one instantiated workflow and pins the exact definition version/hash, patient and encounter IDs, current stage, status and aggregate version.
+- `workflow.safety_policy_versions` stores institution-approved Safety Hook policies by tenant/facility/purpose, version and canonical hash. The runtime can read approved versions only.
+- `workflow.instances` owns one instantiated workflow and pins the exact pathway and Safety Hook policy versions/hashes, patient and encounter IDs, current stage, status and aggregate version.
 - `workflow.tasks` owns role-routed tasks, assignee identity, due date, evidence references, state and optimistic record version.
-- `workflow.task_transitions` is append-only transition history with actor, reason, evidence references, version, correlation ID and timestamp.
+- `workflow.task_transitions` is append-only task history with actor, reason, evidence references, version, correlation ID and timestamp.
+- `workflow.safety_evaluations` stores every stage-gate evaluation, including policy hash, facts digest, findings, decision and evaluator.
+- `workflow.stage_transitions` records successful approved-graph transitions and the corresponding persisted safety evaluation.
 - The runtime never writes directly to ADT, Capture or the clinical record. It references an encounter and publishes opaque workflow aggregate events through the transactional outbox.
 
 ## API surface
@@ -18,7 +21,8 @@ All routes require a verified institutional access token and server-resolved ten
 |---|---|---|
 | `POST /core/v1/encounters/{id}/workflows` | `workflow.instance.start` | Start an approved version; create the first stage task |
 | `GET /core/v1/tasks` | `workflow.task.read` | List tasks owned by the current role or actor |
-| `GET /core/v1/workflows/{id}` | `workflow.instance.read` | Read the instance and its tasks |
+| `GET /core/v1/workflows/{id}` | `workflow.instance.read` | Read the instance, tasks, safety evaluations and stage history |
+| `POST /core/v1/workflows/{id}/advance` | `workflow.stage.advance` | Evaluate pinned Safety Hook policy and advance only across an explicit approved edge |
 | `POST /core/v1/tasks/{id}/claim` | `workflow.task.claim` | Claim a queued task for the authenticated role |
 | `PATCH /core/v1/tasks/{id}` | `workflow.task.update` | Start, wait, block, request review, complete or cancel |
 | `POST /core/v1/tasks/{id}/escalations` | `workflow.task.escalate` | Escalate a task owned by the actor |
@@ -31,13 +35,15 @@ States: `queued`, `assigned`, `in_progress`, `waiting_external`, `blocked`, `nee
 
 A stage marked `requires_evidence` cannot be completed with an empty evidence-reference list. These references are bounded URN/HTTPS pointers; the first slice does not fetch or validate the referenced evidence against Capture/Clinical Record. They are traceability pointers, not proof of clinical validity, review, signature or attestation.
 
-**Task completion is not stage completion.** This release creates one initial stage task and records its state. It does not automatically advance workflow stages, close an encounter, discharge a patient, sign documentation, resolve a Safety Hook or execute a clinical/administrative decision. An explicit, separately implemented stage-advance use case must load server-authoritative facts and run the version-pinned pathway + institutional Safety Hook policy before transition.
+**Task completion is not stage completion.** The stage-advance command requires all tasks in the current stage to be completed, validates the requested edge against the pinned pathway graph, loads the pinned Safety Hook policy and evaluates server-resolved facts before transition. A block or confirm/escalate finding is persisted and prevents advancement; an allowed result advances the workflow and creates the next role-owned task in the same transaction. A stage explicitly marked `terminal: true` may end the workflow instance, but never the patient encounter.
+
+The current fact resolver reads `identity_state` from the persisted patient record. Allergy, diagnostic, deterioration, medication, consent, handoff, discharge, follow-up and supervision domains are still disconnected and are represented as **unknown**. The institution-approved policy decides whether each unknown is a warning, human confirmation, escalation or block. The client cannot submit or override Safety Hook facts. A successful task completion or workflow stage transition is not a clinical attestation, diagnosis, prescription, discharge decision or evidence of clinical validity.
 
 ## Infrastructure and current limits
 
-- Migration: `0012_durable_workflow_task_runtime.sql`.
+- Migrations: `0012_durable_workflow_task_runtime.sql` (definitions, instances and tasks) and `0013_persisted_safety_policy_stage_advancement.sql` (approved Safety Hook policy versions, persisted evaluations and stage transition ledger).
 - RLS is forced on every workflow table; task queries are tenant/facility scoped and filtered by role/assignee.
 - Workflow aggregate is supported by the event envelope, outbox aggregate constraint, outbox append policy and inbox consumer.
-- No scheduler, SLA timer, durable worker lease, fencing, retry/backoff, dead-letter queue, handoff acknowledgement, pathway editor, clinical evidence resolver or notification adapter exists yet.
-- Definitions are only loaded when status is institution-approved and their hash matches the stored JSON. This branch does not include a production definition-management UI or admin endpoint.
+- No scheduler, SLA timer, durable worker lease, fencing, retry/backoff, dead-letter queue, handoff acknowledgement, pathway/policy editor, clinical evidence resolver, domain-specific Safety Hook fact adapters or notification adapter exists yet.
+- Definitions and Safety Hook policies are only loaded when institution-approved and their stored hashes match the JSON. This branch does not include a production definition/policy management UI or admin endpoint.
 - Integration tests use synthetic patients, encounters, approved fixture definitions and evidence URNs only. No PHI or external HIS/EHR connector is enabled.
