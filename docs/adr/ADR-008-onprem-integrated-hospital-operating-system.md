@@ -164,7 +164,7 @@ Reconsider the deployment unit or worker separation only when measured load, ava
 
 - [ISO/IEC/IEEE 15288:2023 — Systems life cycle processes](https://www.iso.org/standard/81702.html)
 - [ISO/IEC/IEEE 42010:2022 — Architecture description](https://www.iso.org/standard/74393.html)
-- [IEC 80001-1:2021 — Risk management of health IT networks](https://www.iso.org/standard/720ಿಜೆ.html)
+- [IEC 80001-1:2021 — Risk management of health IT networks](https://www.iso.org/standard/72058.html)
 - [NOM-004-SSA3-2012 — Expediente clínico](https://sidof.segob.gob.mx/notas/docFuente/5272787)
 - [NOM-024-SSA3-2012 — PLATIICA official registry](https://platiica.economia.gob.mx/normalizacion/nom-024-ssa3-2012/)
 - [DOF 2025 personal-data laws decree](https://dof.gob.mx/nota_detalle.php?codigo=5752569&fecha=20/03/2025)
