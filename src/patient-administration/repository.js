@@ -310,6 +310,17 @@ export async function updateEncounter(pool, context, {
     if (!ENCOUNTER_TRANSITIONS[encounter.status].has(status)) {
       throw httpError(409, "INVALID_STATE_TRANSITION", "The requested encounter transition is not permitted");
     }
+    if (status === "completed" || status === "cancelled") {
+      const activeBed = await client.query(
+        `SELECT id FROM patient_administration.bed_assignments
+          WHERE tenant_id = $1 AND facility_id = $2 AND encounter_id = $3
+            AND released_at IS NULL LIMIT 1`,
+        [context.tenantId, context.facilityId, encounterId]
+      );
+      if (activeBed.rowCount > 0) {
+        throw httpError(409, "ACTIVE_BED_ASSIGNMENT", "Release the active bed assignment before closing the encounter");
+      }
+    }
 
     const updated = await client.query(
       `UPDATE patient_administration.encounters

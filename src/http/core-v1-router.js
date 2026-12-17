@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { extractBearerToken } from "../infrastructure/identity/oidc-access-token.js";
 import { resolveAuthorizationContext } from "../infrastructure/identity/resolve-authorization-context.js";
 import { createPatient, createEncounter, listPatients, listEncounters, updateEncounter } from "../patient-administration/repository.js";
+import { listBeds, changeBedAssignment } from "../patient-administration/bed-management-repository.js";
 
 const PURPOSE_CODES = new Set(["treatment", "payment", "operations", "quality", "research"]);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -115,10 +116,18 @@ export function createCoreV1Handler({ pool, verifyAccessToken }) {
     const encounterIdMatch = req.method === "PATCH" && /^[0-9a-f-]{36}$/i.test(encounterPath)
       ? [null, encounterPath]
       : null;
+    const bedAssignmentParts = url.pathname.split("/");
+    const bedAssignmentMatch = req.method === "POST" && bedAssignmentParts.length === 6
+      && bedAssignmentParts[1] === "core" && bedAssignmentParts[2] === "v1"
+      && bedAssignmentParts[3] === "encounters" && UUID_PATTERN.test(bedAssignmentParts[4])
+      && bedAssignmentParts[5] === "bed-assignment"
+      ? [null, bedAssignmentParts[4]] : null;
     const route = req.method === "GET" && url.pathname === "/core/v1/patients" ? "patient.read"
       : req.method === "POST" && url.pathname === "/core/v1/patients" ? "patient.create"
       : req.method === "GET" && url.pathname === "/core/v1/encounters" ? "encounter.read"
       : req.method === "POST" && url.pathname === "/core/v1/encounters" ? "encounter.create"
+      : req.method === "GET" && url.pathname === "/core/v1/beds" ? "bed.read"
+      : bedAssignmentMatch ? "bed.assign"
       : encounterIdMatch ? "encounter.update"
       : null;
 
@@ -137,12 +146,14 @@ export function createCoreV1Handler({ pool, verifyAccessToken }) {
         permissionCode: route
       });
 
-      if (route === "patient.read" || route === "encounter.read") {
+      if (route === "patient.read" || route === "encounter.read" || route === "bed.read") {
         const rawLimit = url.searchParams.get("limit");
         const limit = rawLimit === null ? 100 : Number(rawLimit);
         const records = route === "patient.read"
           ? await listPatients(pool, context, { limit, correlationId: traceId })
-          : await listEncounters(pool, context, { limit, correlationId: traceId });
+          : route === "encounter.read"
+            ? await listEncounters(pool, context, { limit, correlationId: traceId })
+            : await listBeds(pool, context, { limit, correlationId: traceId });
         sendJson(res, 200, traceId, records);
         return true;
       }
@@ -155,6 +166,20 @@ export function createCoreV1Handler({ pool, verifyAccessToken }) {
           correlationId: traceId
         });
         sendJson(res, patient.replayed ? 200 : 201, traceId, patient);
+        return true;
+      }
+
+      if (route === "bed.assign") {
+        assertExactKeys(body, ["operation", "bed_id", "expected_version"]);
+        const result = await changeBedAssignment(pool, context, {
+          encounterId: bedAssignmentMatch[1],
+          operation: body.operation,
+          bedId: body.bed_id ?? null,
+          expectedVersion: body.expected_version,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
         return true;
       }
 
