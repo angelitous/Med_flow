@@ -221,6 +221,33 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
        ) VALUES ($1, $2, 'treatment', 'patient-journey-core', 1, 'approved', $3::jsonb, $4, $5, $6, now(), $5, $6)`,
       [tenantA, facilityA, JSON.stringify(admissionPathwayDefinition), admissionPathwayHash, issuer, subject]
     );
+    const strictSafetyPolicy = {
+      ...admissionSafetyPolicy,
+      version: "hospital-core-safety/strict/1.0.0",
+      hooks: { ...admissionSafetyPolicy.hooks, identity: "block" }
+    };
+    const strictSafetyPolicyHash = sha256Canonical(strictSafetyPolicy);
+    await admin.query(
+      `INSERT INTO workflow.safety_policy_versions (
+         tenant_id, facility_id, purpose_code, safety_policy_code, version, status,
+         policy, policy_sha256, approved_by_issuer, approved_by_subject, approved_at,
+         created_by_issuer, created_by_subject
+       ) VALUES ($1, $2, 'treatment', 'hospital-core-strict', 1, 'approved', $3::jsonb, $4, $5, $6, now(), $5, $6)`,
+      [tenantA, facilityA, JSON.stringify(strictSafetyPolicy), strictSafetyPolicyHash, issuer, subject]
+    );
+    const strictPathwayDefinition = {
+      ...admissionPathwayDefinition,
+      pathway_id: "patient-journey-strict",
+      safety_policy_code: "hospital-core-strict"
+    };
+    const strictPathwayHash = sha256Canonical(strictPathwayDefinition);
+    await admin.query(
+      `INSERT INTO workflow.pathway_definitions (
+         tenant_id, facility_id, purpose_code, pathway_id, version, status, definition, definition_sha256,
+         approved_by_issuer, approved_by_subject, approved_at, created_by_issuer, created_by_subject
+       ) VALUES ($1, $2, 'treatment', 'patient-journey-strict', 1, 'approved', $3::jsonb, $4, $5, $6, now(), $5, $6)`,
+      [tenantA, facilityA, JSON.stringify(strictPathwayDefinition), strictPathwayHash, issuer, subject]
+    );
     const scopeProbe = await withAuthorizedTransaction(app, createContext, async client => {
       const result = await client.query(
         "SELECT current_user AS current_user, " +
@@ -389,6 +416,48 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal(workflowAfterAdvance.stage_transitions.length, 1);
     assert.equal(workflowAfterAdvance.safety_evaluations.length, 1);
     assert.equal(workflowAfterAdvance.tasks.length, 2);
+
+    const strictWorkflow = await startWorkflowForEncounter(app, workflowStartContext, {
+      encounterId: encounter.id, pathwayId: "patient-journey-strict", pathwayVersion: 1,
+      idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    const strictClaim = await claimWorkflowTask(app, workflowTaskClaimContext, {
+      taskId: strictWorkflow.initial_task.id, expectedVersion: 1,
+      idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    const strictStart = await transitionWorkflowTask(app, workflowTaskUpdateContext, {
+      taskId: strictWorkflow.initial_task.id, operation: "start",
+      expectedVersion: strictClaim.task.record_version, reasonCode: "work_started",
+      evidenceRefs: [], idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    const strictComplete = await transitionWorkflowTask(app, workflowTaskUpdateContext, {
+      taskId: strictWorkflow.initial_task.id, operation: "complete",
+      expectedVersion: strictStart.task.record_version, reasonCode: "source_reviewed",
+      evidenceRefs: ["urn:medflow:evidence:synthetic:strict-identity-review-001"],
+      idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    assert.equal(strictComplete.task.status, "completed");
+    const strictBeforeAdvance = await getWorkflowInstance(app, workflowReadContext, {
+      instanceId: strictWorkflow.instance.id, correlationId: randomUUID()
+    });
+    const strictAdvance = await advanceWorkflowStage(app, workflowStageAdvanceContext, {
+      instanceId: strictWorkflow.instance.id, targetStage: "encounter_registration",
+      expectedVersion: strictBeforeAdvance.instance.record_version,
+      reasonCode: "identity_gate", idempotencyKey: "strict-stage-advance-001",
+      correlationId: randomUUID()
+    });
+    assert.equal(strictAdvance.advanced, false);
+    assert.equal(strictAdvance.decision, "blocked");
+    assert.ok(strictAdvance.findings.some(item =>
+      item.code === "IDENTITY_UNVERIFIED" && item.action === "block"
+    ));
+    const strictAfterAdvance = await getWorkflowInstance(app, workflowReadContext, {
+      instanceId: strictWorkflow.instance.id, correlationId: randomUUID()
+    });
+    assert.equal(strictAfterAdvance.instance.current_stage, "identity_resolution");
+    assert.equal(strictAfterAdvance.stage_transitions.length, 0);
+    assert.equal(strictAfterAdvance.safety_evaluations.length, 1);
+    assert.equal(strictAfterAdvance.safety_evaluations[0].decision, "blocked");
 
     // Persisted Capture vertical slice: synthetic candidates are linked to opaque Core IDs,
     // remain separate from the patient master, and require field-level human review.
