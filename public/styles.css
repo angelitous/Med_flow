@@ -5,6 +5,7 @@
 @media(max-width:760px){.app-shell{grid-template-columns:1fr}.sidebar{min-height:auto;padding:13px;position:static}.brand{padding-bottom:12px}.facility,.nav-label,.sidebar-bottom{display:none}nav{display:flex;overflow:auto}.nav-item{white-space:nowrap;padding:9px}.main{padding:0 13px 15px}.topbar{height:auto;min-height:60px}.system-status{display:none}.top-actions{gap:8px}.role-select{font-size:0}.role-select select{max-width:145px}.demo-banner{margin:12px 0}.page-head{align-items:flex-start;gap:10px}h1{font-size:22px}.date-chip{font-size:8px}.metric-grid,.metric-grid.compact{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric{padding:13px;min-height:100px}.metric strong{font-size:22px}.two-col{grid-template-columns:1fr}.bed-grid{grid-template-columns:repeat(2,minmax(0,1fr))}footer{display:block;line-height:1.8}footer span{display:block}}
 
 /* ADT admission autofill workspace */
+.review-box{margin:10px 0 0}
 .admission-panel{margin-top:18px}
 .autofill-status{display:inline-flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid #2e5b55;border-radius:20px;color:#8bd8bd;background:#17362f;font-size:8px;letter-spacing:.7px;font-weight:700}
 .autofill-status i{width:6px;height:6px;border-radius:50%;background:#66d7a9;box-shadow:0 0 0 3px #66d7a91a}
