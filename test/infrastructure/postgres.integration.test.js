@@ -380,6 +380,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       instanceId: workflowStarted.instance.id, correlationId: randomUUID()
     });
     assert.equal(workflowDetail.tasks.length, 1);
+    assert.equal(workflowDetail.tasks[0].status, "completed");
     assert.equal(workflowDetail.tasks[0].evidence_refs.length, 1);
     assert.equal(workflowDetail.instance.safety_policy_code, "hospital-core");
     assert.equal(workflowDetail.instance.safety_policy_version, 1);
