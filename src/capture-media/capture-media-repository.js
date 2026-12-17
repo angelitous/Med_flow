@@ -128,6 +128,10 @@ function publicMediaRecord(row) {
     id: row.id,
     import_id: row.import_id,
     sha256: row.sha256,
+    evidence_ref: row.storage_state === "available" && row.scan_status === "clean" &&
+      row.review_status === "approved" && row.scan_sha256 === row.sha256
+      ? `urn:medflow:evidence:capture-media:${row.id}:${row.sha256}`
+      : null,
     byte_size: Number(row.byte_size),
     media_type: row.media_type,
     storage_provider: row.storage_provider,
