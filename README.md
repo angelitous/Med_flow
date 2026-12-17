@@ -24,6 +24,7 @@ Open http://localhost:4173.
 **Demo boundary:** role switching is a presentation feature, not institutional authentication. Data is synthetic and stored in process memory; it resets when the server stops. No real patient data, clinical decisions, external write-back or production integrations are supported.
 
 ## Engineering baseline and governance
+- [Master engineering execution plan](docs/roadmap/master-engineering-execution-plan.md)
 - [Accepted architecture ADR-008](docs/adr/ADR-008-onprem-integrated-hospital-operating-system.md)
 - [Event interoperability ADR-009](docs/adr/ADR-009-cloudevents-wire-envelope.md)
 - [JSON Schema validation ADR-010](docs/adr/ADR-010-json-schema-conformance-ci.md)
