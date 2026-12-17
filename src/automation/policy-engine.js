@@ -30,19 +30,23 @@ export function evaluateAutomation(input = {}) {
     return result("approval_required");
   }
   if (action === ACTIONS.READ) {
-    reasons.push("Read-only operations may be automated within the caller's access scope.");
-    return result("execute");
+    if (actor.authorizationVerified === true && actor.identity) {
+      reasons.push("Read-only operation is within a verified caller access scope.");
+      return result("execute");
+    }
+    reasons.push("A verified caller identity and authorization context are required.");
+    return result("deny");
   }
   if (action === ACTIONS.CLINICAL_DRAFT) {
     reasons.push("Clinical content may be generated only as an unapproved draft.");
     return result("draft_only", {requiresHumanApproval: true, commitAllowed: false});
   }
-  if (action === ACTIONS.CLINICAL_DECISION) {
-    reasons.push("Clinical decisions are recommendations for an authorized clinician, never autonomous commands.");
+  if (action === ACTIONS.CLINICAL_DECISION || automationMode === "recommend") {
+    reasons.push("This mode permits recommendations but not automated execution of the proposed action.");
     return result("recommend_only", {commitAllowed: false});
   }
   if (action === ACTIONS.CLINICAL_RECORD_COMMIT || action === ACTIONS.MEDICATION_ORDER) {
-    if (humanApproval?.approved === true && humanApproval?.authorizedClinician === true && humanApproval?.attestationId && actor?.identity) {
+    if (humanApproval?.approved === true && humanApproval?.authorizedClinician === true && humanApproval?.attestationId && actor?.identity && actor?.authorizationVerified === true) {
       reasons.push("An authorized clinician explicitly attested to this consequential clinical action.");
       return result("human_approved", {approvalRef: humanApproval.attestationId, commitAllowed: true});
     }
@@ -52,7 +56,7 @@ export function evaluateAutomation(input = {}) {
   if (action === ACTIONS.ADMIN_REVERSIBLE) {
     const checks = [
       [policy.allowReversibleAdmin === true, "Institution policy does not permit this reversible administrative automation."],
-      [actor.serviceAuthorized === true && Boolean(actor.identity), "An authorized service identity is required."],
+      [actor.serviceAuthorized === true && Boolean(actor.identity) && actor.authorizationVerified === true, "An authorized service identity is required."],
       [source.fresh === true, "Source data is missing, stale or unverified."],
       [Boolean(idempotencyKey), "An idempotency key is required."]
     ];
@@ -65,7 +69,7 @@ export function evaluateAutomation(input = {}) {
     return result("execute", {commitAllowed: true});
   }
   if (action === ACTIONS.TASK_ROUTING) {
-    if (policy.approvedWorkflow === true && actor.serviceAuthorized === true && actor.identity && source.fresh === true && idempotencyKey) {
+    if (policy.approvedWorkflow === true && actor.serviceAuthorized === true && actor.identity && actor.authorizationVerified === true && source.fresh === true && idempotencyKey) {
       reasons.push("Approved workflow routing passed service identity, freshness and idempotency checks.");
       return result("execute", {commitAllowed: true});
     }
@@ -73,7 +77,7 @@ export function evaluateAutomation(input = {}) {
     return result("approval_required", {commitAllowed: false});
   }
   if ([ACTIONS.RESOURCE_ALLOCATION, ACTIONS.PROCUREMENT_COMMIT, ACTIONS.FINANCE_COMMIT].includes(action)) {
-    if (humanApproval?.approved === true && humanApproval?.authorizedOwner === true && humanApproval?.attestationId && actor?.identity) {
+    if (humanApproval?.approved === true && humanApproval?.authorizedOwner === true && humanApproval?.attestationId && actor?.identity && actor?.authorizationVerified === true) {
       reasons.push("An authorized institutional owner explicitly approved this consequential action.");
       return result("human_approved", {approvalRef: humanApproval.attestationId, commitAllowed: true});
     }
