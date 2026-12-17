@@ -378,6 +378,8 @@ BEGIN
        OR OLD.owner_subject IS DISTINCT FROM actor_subject
        OR NEW.owner_issuer IS DISTINCT FROM OLD.owner_issuer
        OR NEW.owner_subject IS DISTINCT FROM OLD.owner_subject
+       OR NEW.assigned_at IS DISTINCT FROM OLD.assigned_at
+       OR NEW.completed_at IS DISTINCT FROM OLD.completed_at
        OR NEW.status <> 'escalated'
        OR OLD.status NOT IN ('assigned', 'in_progress', 'waiting_external',
          'blocked', 'needs_human_review') THEN
