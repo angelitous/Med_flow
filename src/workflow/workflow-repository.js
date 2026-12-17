@@ -241,20 +241,38 @@ export async function startWorkflowForEncounter(pool, context, {
       throw httpError(409, "APPROVED_PATHWAY_HASH_MISMATCH", "Approved pathway definition hash does not match its stored content");
     }
     const stageInfo = assertDefinition(definitionRow.rows[0].definition, pathwayId, pathwayVersion);
+    const safetyPolicyRow = await client.query(
+      `SELECT policy, policy_sha256 FROM workflow.safety_policy_versions
+        WHERE tenant_id = $1 AND facility_id = $2 AND purpose_code = $3
+          AND safety_policy_code = $4 AND version = $5 AND status = 'approved'`,
+      [context.tenantId, context.facilityId, context.purposeCode,
+        stageInfo.safetyPolicyCode, stageInfo.safetyPolicyVersion]
+    );
+    if (safetyPolicyRow.rowCount !== 1) {
+      throw httpError(409, "APPROVED_SAFETY_POLICY_NOT_FOUND", "The pathway's institution-approved Safety Hook policy is unavailable");
+    }
+    if (sha256Canonical(safetyPolicyRow.rows[0].policy) !== safetyPolicyRow.rows[0].policy_sha256) {
+      throw httpError(409, "APPROVED_SAFETY_POLICY_HASH_MISMATCH", "Safety Hook policy hash does not match its stored content");
+    }
+    assertSafetyPolicy(safetyPolicyRow.rows[0].policy);
     const instanceId = randomUUID();
     const taskId = randomUUID();
     const instance = await client.query(
       `INSERT INTO workflow.instances (
          tenant_id, facility_id, purpose_code, id, pathway_id, pathway_version, definition_sha256,
+         safety_policy_code, safety_policy_version, safety_policy_sha256,
          patient_id, encounter_id, current_stage, status, record_version, correlation_id,
          started_by_issuer, started_by_subject
-       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'in_progress', 1, $11, $12, $13)
-       RETURNING id, pathway_id, pathway_version, patient_id, encounter_id, current_stage,
-         status, record_version, correlation_id, created_at, updated_at`,
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 'in_progress', 1, $14, $15, $16)
+       RETURNING id, pathway_id, pathway_version, definition_sha256,
+         safety_policy_code, safety_policy_version, safety_policy_sha256,
+         patient_id, encounter_id, current_stage, status, record_version, correlation_id, created_at, updated_at`,
       [
         context.tenantId, context.facilityId, context.purposeCode, instanceId, pathwayId, pathwayVersion,
-        definitionRow.rows[0].definition_sha256, encounter.rows[0].patient_id, encounterId,
-        stageInfo.stage.id, correlationId, context.actorIssuer, context.actorSubject
+        definitionRow.rows[0].definition_sha256,
+        stageInfo.safetyPolicyCode, stageInfo.safetyPolicyVersion, safetyPolicyRow.rows[0].policy_sha256,
+        encounter.rows[0].patient_id, encounterId, stageInfo.stage.id, correlationId,
+        context.actorIssuer, context.actorSubject
       ]
     );
     const stage = stageInfo.stage;
