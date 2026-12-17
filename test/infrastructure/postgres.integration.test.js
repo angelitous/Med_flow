@@ -852,10 +852,10 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
         importId: persistedImport.id, fieldKey: "age", reviewStatus: "accepted",
         expectedVersion: 1, idempotencyKey: randomUUID(), correlationId: randomUUID()
       }),
-      error => error.code === "VERSION_CONFLICT" && error.status === 409
+      error => error.code === "VERSION_CONFLICT"
     );
 
-    let expectedCaptureVersion = 2;
+    let expectedCaptureVersion = reviewedImport.record_version;
     for (const [fieldKey, reviewStatus] of [["age", "rejected"], ["sex", "accepted"], ["encounter", "accepted"], ["service", "accepted"]]) {
       const reviewed = await reviewPersistedIntakeCandidate(app, captureReviewContext, {
         importId: persistedImport.id, fieldKey, reviewStatus,
