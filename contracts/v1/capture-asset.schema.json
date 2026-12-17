@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MEDFLOW Capture Asset v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "tenant_id",
+    "media_type",
+    "sha256",
+    "source_type",
+    "uploaded_by",
+    "captured_at",
+    "review_state"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "tenant_id": {
+      "type": "string"
+    },
+    "encounter_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "media_type": {
+      "enum": [
+        "application/pdf",
+        "image/jpeg",
+        "image/png",
+        "audio/wav",
+        "audio/mpeg",
+        "text/plain"
+      ]
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "source_type": {
+      "enum": [
+        "form",
+        "typed_text",
+        "voice",
+        "scan",
+        "photograph",
+        "integration"
+      ]
+    },
+    "uploaded_by": {
+      "type": "string"
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "storage_ref": {
+      "type": "string"
+    },
+    "review_state": {
+      "enum": [
+        "received",
+        "processing",
+        "needs_review",
+        "accepted",
+        "corrected",
+        "rejected",
+        "failed"
+      ]
+    },
+    "parent_sha256": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "transformation_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

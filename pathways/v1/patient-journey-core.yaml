@@ -1,0 +1,58 @@
+pathway_id: patient-journey-core
+version: 1.0.0
+status: proposed
+clinical_governance_required: true
+scope: institution_facility
+trigger:
+  event: patient.arrival.registered.v1
+  source_of_truth: institution_registry
+states: [not_started, ready, in_progress, waiting_external, blocked, needs_human_review, completed, cancelled, failed_recoverable, failed_terminal]
+stages:
+  - id: identity_resolution
+    owner: admissions
+    automation_class: B
+    requires: [patient_identifier_source, assigning_authority]
+    on_ambiguity: needs_human_review
+    forbids: [automatic_patient_merge]
+  - id: encounter_registration
+    owner: admissions
+    automation_class: C
+    requires: [identity_resolution_accepted, admission_authority, idempotency_key]
+    on_missing_data: blocked
+  - id: bed_request
+    owner: bed_management
+    automation_class: C
+    requires: [authoritative_bed_state, freshness_within_institution_sla]
+    on_stale_source: waiting_external
+    approval: institution_policy
+  - id: bed_confirmation
+    owner: admissions
+    automation_class: B
+    requires: [authoritative_assignment_receipt]
+    on_missing_receipt: blocked
+  - id: care_handoff
+    owner: receiving_care_team
+    automation_class: B
+    requires: [sending_owner_ack, receiving_owner_ack, unresolved_items_list]
+    on_unacknowledged: escalated
+  - id: admission_closeout
+    owner: admissions
+    automation_class: B
+    requires: [evidence_bundle, accountable_owner_attestation]
+    terminal: true
+global_invariants:
+  - tenant_and_facility_scope_enforced_server_side
+  - no_clinical_fact_without_provenance
+  - unknown_is_not_negative
+  - no_silent_overwrite_or_history_deletion
+  - all_mutations_are_idempotent_and_version_checked
+  - external_events_are_at_least_once
+  - all_tasks_have_one_accountable_owner
+  - automation_policy_version_is_recorded
+failure_routes:
+  external_unavailable: waiting_external
+  identity_ambiguous: needs_human_review
+  authorization_denied: failed_terminal
+  transient_failure: failed_recoverable
+  repeated_failure: blocked_and_dlq
+  stale_data: waiting_external

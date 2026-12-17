@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:medflow:schema:event-envelope:2.0.0",
+  "title": "MEDFLOW CloudEvents Event Envelope v2",
+  "description": "CloudEvents JSON structured-mode context with MEDFLOW extension attributes. Data contains only an opaque secured reference, never patient clinical content.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "specversion",
+    "id",
+    "source",
+    "type",
+    "subject",
+    "time",
+    "datacontenttype",
+    "dataschema",
+    "tenantid",
+    "facilityid",
+    "correlationid",
+    "causationid",
+    "aggregatetype",
+    "aggregateid",
+    "aggregateversion",
+    "actorid",
+    "actortype",
+    "classification",
+    "recordedat",
+    "data"
+  ],
+  "properties": {
+    "specversion": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "source": {
+      "type": "string",
+      "format": "uri-reference",
+      "minLength": 1
+    },
+    "type": {
+      "type": "string",
+      "pattern": "^com\\.medflow(?:\\.[a-z0-9-]+)+\\.v[1-9][0-9]*$"
+    },
+    "subject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "Opaque subject reference; never a patient name or national identifier."
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "datacontenttype": {
+      "const": "application/json"
+    },
+    "dataschema": {
+      "type": "string",
+      "format": "uri"
+    },
+    "tenantid": {
+      "type": "string",
+      "minLength": 1
+    },
+    "facilityid": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "correlationid": {
+      "type": "string",
+      "minLength": 1
+    },
+    "causationid": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "aggregatetype": {
+      "type": "string",
+      "minLength": 1
+    },
+    "aggregateid": {
+      "type": "string",
+      "minLength": 1
+    },
+    "aggregateversion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "actorid": {
+      "type": "string",
+      "minLength": 1
+    },
+    "actortype": {
+      "enum": [
+        "user",
+        "service",
+        "system"
+      ]
+    },
+    "classification": {
+      "enum": [
+        "operational",
+        "sensitive",
+        "clinical",
+        "restricted"
+      ]
+    },
+    "recordedat": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payload_ref",
+        "sha256"
+      ],
+      "properties": {
+        "payload_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque reference to encrypted and authorization-protected content."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  }
+}

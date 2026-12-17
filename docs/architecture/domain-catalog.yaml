@@ -1,0 +1,97 @@
+version: 1
+product:
+  name: MEDFLOW
+  market: [public, private]
+  entry_product: integrated_pilot
+  long_term_ambition: healthcare_intelligence
+architecture:
+  style: modular_monolith
+  integration: versioned_domain_events_and_transactional_outbox
+  tenant_isolation: mandatory
+  analytics_default: no_cross_tenant_identifiable_data
+bounded_contexts:
+  - identity_access
+  - organization_facility
+  - patient_encounter
+  - capture_intake
+  - clinical_documentation
+  - patient_safety_pathways
+  - administrative_workflow
+  - evidence_audit
+  - census_operations
+  - governance_compliance
+  - interoperability
+  - analytics_population_health
+  - research_workspace
+  - finance_resources
+  - education_workforce
+core_entities:
+  - Tenant
+  - Organization
+  - Facility
+  - ServiceUnit
+  - Bed
+  - User
+  - Membership
+  - Patient
+  - PatientIdentifier
+  - IdentityMatchCase
+  - Encounter
+  - EncounterLocation
+  - ClinicalFact
+  - ClinicalDocument
+  - DocumentRevision
+  - CaptureAsset
+  - ExtractionRun
+  - CandidateFact
+  - ReviewDecision
+  - ConsentRecord
+  - EvidenceEvent
+  - PathwayInstance
+  - SafetyFinding
+  - AdministrativeCase
+  - WorkflowDefinition
+  - WorkflowTask
+  - CensusSnapshot
+  - IntegrationEndpoint
+  - ExternalResourceLink
+  - Dataset
+  - CohortDefinition
+  - MetricDefinition
+  - ModelRegistryEntry
+information_states:
+  - documented_positive
+  - documented_negative
+  - not_assessed
+  - not_documented
+  - not_applicable
+  - uncertain
+  - conflicting
+capture_states: [received, processing, needs_review, accepted, corrected, rejected, failed]
+document_states: [draft, in_review, approved, amended, entered_in_error, archived]
+encounter_states: [planned, registered, admitted, transferred, discharged, cancelled, closed]
+task_states: [open, assigned, in_progress, blocked, completed, cancelled, escalated]
+event_envelope:
+  required:
+    - event_id
+    - event_type
+    - schema_version
+    - tenant_id
+    - aggregate_type
+    - aggregate_id
+    - occurred_at
+    - actor
+    - correlation_id
+  controls:
+    - idempotent_consumers
+    - transactional_outbox
+    - no_unnecessary_phi_in_payload
+    - versioned_schemas
+release_phases:
+  - foundation
+  - integrated_pilot
+  - clinical_operations_safety
+  - interoperability_scale
+  - governance_quality_legal_operations
+  - intelligence_population_health
+  - research_network
