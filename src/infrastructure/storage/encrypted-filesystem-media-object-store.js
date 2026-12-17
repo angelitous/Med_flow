@@ -6,7 +6,7 @@ import {
   randomUUID
 } from "node:crypto";
 import { constants as fsConstants } from "node:fs";
-import { mkdir, open, lstat, unlink } from "node:fs/promises";
+import { mkdir, open, lstat, unlink, chmod, rename } from "node:fs/promises";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { MEDIA_ALLOWED_TYPES, assertMediaObjectReceipt } from "../../capture-media/media-object-store-port.js";
 
@@ -101,6 +101,7 @@ async function ensurePrivateDirectory(path) {
   if (!stat.isDirectory() || stat.isSymbolicLink()) {
     throw storeError(500, "MEDIA_STORAGE_PATH_INVALID", "Media storage directory must be a real directory");
   }
+  await chmod(path, 0o700);
 }
 
 function objectPath(root, objectId) {
@@ -266,16 +267,27 @@ export function createEncryptedFilesystemMediaObjectStore({
     const envelope = Buffer.concat([prefix, headerBytes, ciphertext]);
 
     const path = objectPath(root, objectId);
+    const temporaryPath = path + "." + randomUUID() + ".tmp";
     await ensurePrivateDirectory(root);
     await ensurePrivateDirectory(dirname(path));
     let handle;
     try {
       const noFollow = fsConstants.O_NOFOLLOW ?? 0;
-      handle = await open(path, fsConstants.O_WRONLY | fsConstants.O_CREAT | fsConstants.O_EXCL | noFollow, 0o600);
+      handle = await open(
+        temporaryPath,
+        fsConstants.O_WRONLY | fsConstants.O_CREAT | fsConstants.O_EXCL | noFollow,
+        0o600
+      );
       await handle.writeFile(envelope);
       await handle.sync();
+      await handle.close();
+      handle = null;
+      // Same-directory rename publishes only a complete, fsynced encrypted envelope.
+      await rename(temporaryPath, path);
+      const directoryHandle = await open(dirname(path), fsConstants.O_RDONLY);
+      try { await directoryHandle.sync(); } finally { await directoryHandle.close(); }
     } catch {
-      await unlink(path).catch(() => {});
+      await unlink(temporaryPath).catch(() => {});
       throw storeError(500, "MEDIA_STORAGE_WRITE_FAILED", "Encrypted media object could not be stored");
     } finally {
       await handle?.close().catch(() => {});
