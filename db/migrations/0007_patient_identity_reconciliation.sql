@@ -119,6 +119,13 @@ CREATE INDEX identity_match_case_review_queue
     tenant_id, facility_id, purpose_code, status, created_at
   );
 
+CREATE UNIQUE INDEX identity_match_case_one_open_candidate
+  ON patient_administration.identity_match_cases (
+    tenant_id, facility_id, purpose_code, patient_id,
+    identifier_system, identifier_type, key_version, identifier_hmac
+  )
+  WHERE status IN ('pending', 'conflict');
+
 CREATE TABLE patient_administration.identity_match_decisions (
   tenant_id uuid NOT NULL,
   id uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -394,6 +401,19 @@ BEGIN
      OR NEW.reviewed_at IS NULL
      OR NEW.reason_code IS NULL THEN
     RAISE EXCEPTION 'identity match case allows only an attributed terminal adjudication'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM patient_administration.identity_match_decisions d
+    WHERE d.tenant_id = NEW.tenant_id
+      AND d.case_id = NEW.id
+      AND d.case_version = NEW.record_version
+      AND d.reason_code = NEW.reason_code
+      AND d.decided_by_issuer = NEW.reviewed_by_issuer
+      AND d.decided_by_subject = NEW.reviewed_by_subject
+  ) THEN
+    RAISE EXCEPTION 'terminal identity match case requires an immutable decision record'
       USING ERRCODE = '42501';
   END IF;
 
