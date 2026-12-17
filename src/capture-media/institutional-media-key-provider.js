@@ -1,4 +1,4 @@
-const KEY_ID_PATTERN = /^[A-Za-z0-9._+-]{1,64}$/;
+const KEY_ID_PATTERN = /^[A-Za-z0-9._-]{1,64}$/;
 
 /**
  * Institution-owned key service contract. Implementations must resolve active
