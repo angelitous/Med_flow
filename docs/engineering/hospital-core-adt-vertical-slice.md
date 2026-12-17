@@ -1,6 +1,6 @@
 # MEDFLOW Hospital Core — ADT vertical slice
 
-**Status:** Implemented on `feat/hospital-core-adt-lifecycle`; CI verification required before merge.
+**Status:** Implemented on `feat/bed-management-adt-core`; CI verification required before merge.
 **Data boundary:** synthetic fixtures only. No PHI or clinical-care use.
 
 ## Delivered scope
