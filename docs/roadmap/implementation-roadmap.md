@@ -19,7 +19,14 @@ On-premises, institution-controlled installation is the release target. Core wor
 - Core application health checks pass with external internet egress disabled.
 
 ## Phase 1 — Integrated pilot: Operations + Capture + Clinical Documentation + Governance
-**Build:** patient/encounter registration, identity-match review, facility/unit/bed model, census, task inbox, administrative case templates, document intake, OCR/ASR adapters, candidate extraction, review UI, draft notes, pathway hooks, evidence ledger, correction history and exports.
+**Build:** patient/encounter registration, identity-match review, facility/unit/bed model, census, task inbox, administrative case templates, document intake, candidate extraction, review UI, draft notes, pathway hooks, evidence ledger, correction history and exports.
+
+**Implementation checkpoints**
+- **P1a — Persisted structured intake (implemented in development branch):** authenticated Core routes for synthetic-only candidate imports linked to opaque patient/encounter UUIDs; field-level source metadata; separate create/read/review permissions; PostgreSQL RLS; idempotency; optimistic review versioning; audit and transactional outbox. This slice does not store source media, perform OCR/ASR/LLM extraction, resolve identity or update the patient/clinical record.
+- **P1b — Protected media and deterministic extraction (next):** institution-controlled object storage, original-file integrity hashes, malware/type/size controls, retention and deletion; page/region-level provenance; deterministic parsers for approved synthetic formats; review UI over persisted Core data.
+- **P1c — Evaluated multimodal extraction (later):** OCR/ASR adapters and model-based extraction only after task-specific benchmarks, source-span lineage, uncertainty handling, human review, threat testing and institutional data/privacy approval.
+
+The existing ADT form auto-fill remains a separate synthetic in-memory demo. Do not connect it to the Core by matching display names or DEMO references; use an explicit, institution-governed identity link when that capability is designed and approved.
 
 **Acceptance**
 - Synthetic end-to-end scenario completes registration -> admission -> bed assignment -> census update -> capture -> candidate extraction -> human review -> approved document -> task/handoff -> discharge.
