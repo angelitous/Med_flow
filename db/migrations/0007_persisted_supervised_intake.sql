@@ -68,7 +68,7 @@ CREATE TABLE capture.intake_imports (
   FOREIGN KEY (tenant_id, facility_id, encounter_id)
     REFERENCES patient_administration.encounters(tenant_id, facility_id, id),
   FOREIGN KEY (created_by_issuer, created_by_subject)
-    REFERENCES identity.principals(issuer, subject),
+    REFERENCES identity.principals(issuer, subject)
 );
 
 CREATE TABLE capture.intake_candidates (
@@ -268,7 +268,10 @@ BEGIN
      OR NEW.created_at IS DISTINCT FROM OLD.created_at
      OR NEW.record_version <> OLD.record_version + 1
      OR NEW.updated_at < OLD.updated_at
-     OR NEW.review_state NOT IN ('partially_reviewed', 'reviewed') THEN
+     OR NOT (
+       (OLD.review_state = 'pending_human_review' AND NEW.review_state IN ('partially_reviewed', 'reviewed'))
+       OR (OLD.review_state = 'partially_reviewed' AND NEW.review_state IN ('partially_reviewed', 'reviewed'))
+     ) THEN
     RAISE EXCEPTION 'intake review may only advance review state and record version'
       USING ERRCODE = '42501';
   END IF;
