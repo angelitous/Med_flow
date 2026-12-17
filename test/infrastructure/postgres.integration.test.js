@@ -150,6 +150,13 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     });
     assert.equal(allocated.record_version, 2);
     assert.equal(allocated.assignment.bed_id, bedOne);
+    await assert.rejects(
+      updateEncounter(app, encounterUpdateContext, {
+        encounterId: bedEncounter.id, status: "completed", expectedVersion: 2,
+        idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      error => error.code === "ACTIVE_BED_ASSIGNMENT" && error.status === 409
+    );
     const allocationReplay = await changeBedAssignment(app, bedAssignContext, {
       encounterId: bedEncounter.id, operation: "assign", bedId: bedOne, expectedVersion: 1,
       idempotencyKey: assignmentKey, correlationId: randomUUID()
