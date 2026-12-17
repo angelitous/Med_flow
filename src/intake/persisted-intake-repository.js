@@ -94,13 +94,13 @@ function eventForImport(context, importId, version, eventType, correlationId) {
   });
 }
 
-async function getImportRecord(client, context, importId) {
+async function getImportRecord(client, context, importId, { forUpdate = false } = {}) {
   const result = await client.query(
     `SELECT id, patient_id, encounter_id, source_system, source_record_id,
             source_record_version, source_observed_at, synthetic_only,
             review_state, record_version, created_at, updated_at
        FROM capture.intake_imports
-      WHERE tenant_id = $1 AND facility_id = $2 AND id = $3`,
+      WHERE tenant_id = $1 AND facility_id = $2 AND id = $3${forUpdate ? " FOR UPDATE" : ""}`,
     [context.tenantId, context.facilityId, importId]
   );
   if (result.rowCount !== 1) {
@@ -267,7 +267,7 @@ export async function reviewPersistedIntakeCandidate(pool, context, {
     );
     if (idempotency.replayed) return { ...idempotency.response, replayed: true };
 
-    const intakeImport = await getImportRecord(client, context, importId);
+    const intakeImport = await getImportRecord(client, context, importId, { forUpdate: true });
     if (intakeImport.record_version !== expectedVersion) {
       throw httpError(409, "VERSION_CONFLICT", "Intake import changed; refresh it before reviewing another field");
     }
@@ -311,11 +311,13 @@ export async function reviewPersistedIntakeCandidate(pool, context, {
     const versionUpdate = await client.query(
       `UPDATE capture.intake_imports
           SET review_state = $4, record_version = record_version + 1, updated_at = now()
-        WHERE tenant_id = $1 AND facility_id = $2 AND id = $3
+        WHERE tenant_id = $1 AND facility_id = $2 AND id = $3 AND record_version = $5
         RETURNING record_version, review_state, updated_at`,
-      [context.tenantId, context.facilityId, importId, reviewState]
+      [context.tenantId, context.facilityId, importId, reviewState, expectedVersion]
     );
-    if (versionUpdate.rowCount !== 1) throw new Error("Intake import review state could not be updated");
+    if (versionUpdate.rowCount !== 1) {
+      throw httpError(409, "VERSION_CONFLICT", "Intake import changed; refresh it before reviewing another field");
+    }
 
     await writeAccessEvent(client, context, {
       action: "update", resourceType: "capture_import",
