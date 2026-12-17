@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { withAuthorizedTransaction } from "../infrastructure/postgres/transaction.js";
 import { IdempotencyConflictError } from "../infrastructure/identity/errors.js";
-import { createDomainEvent, appendOutboxEvent } from "../integration/domain-events.js";
+import { createDomainEvent, appendOutboxEvent, sha256Canonical } from "../integration/domain-events.js";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const IDEMPOTENCY_PATTERN = /^[A-Za-z0-9._~-]{8,128}$/;
@@ -196,6 +196,9 @@ export async function startWorkflowForEncounter(pool, context, {
     if (definitionRow.rowCount !== 1) {
       throw httpError(409, "APPROVED_PATHWAY_NOT_FOUND", "No institution-approved version of this pathway is available");
     }
+    if (sha256Canonical(definitionRow.rows[0].definition) !== definitionRow.rows[0].definition_sha256) {
+      throw httpError(409, "APPROVED_PATHWAY_HASH_MISMATCH", "Approved pathway definition hash does not match its stored content");
+    }
     const stageInfo = assertDefinition(definitionRow.rows[0].definition, pathwayId, pathwayVersion);
     const instanceId = randomUUID();
     const taskId = randomUUID();
@@ -274,7 +277,8 @@ export async function listWorkflowTasks(pool, context, { limit = 100, correlatio
         WHERE t.tenant_id = $2 AND t.facility_id = $3
           AND (t.owner_role_code = $4 OR (t.owner_issuer = $5 AND t.owner_subject = $6))
         ORDER BY CASE t.priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END,
-          t.due_at NULLS LAST, t.created_at`,
+          t.due_at NULLS LAST, t.created_at
+        LIMIT $1`,
       [limit, context.tenantId, context.facilityId, context.roleCode, context.actorIssuer, context.actorSubject]
     );
     await writeAudit(client, context, {
