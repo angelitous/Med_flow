@@ -443,7 +443,7 @@ export async function transitionWorkflowTask(pool, context, {
           completed_at=CASE WHEN $4='completed' THEN now() ELSE completed_at END,
           record_version=record_version+1, updated_at=now()
         WHERE tenant_id=$1 AND facility_id=$2 AND id=$3 RETURNING *`,
-      [context.tenantId, context.facilityId, taskId, targetStatus, JSON.stringify(mergedRefs)]
+      [context.tenantId, context.facilityId, context.purposeCode, taskId, targetStatus, JSON.stringify(mergedRefs)]
     );
     const task = changed.rows[0];
     await client.query(
