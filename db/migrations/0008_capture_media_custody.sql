@@ -269,16 +269,30 @@ BEGIN
   END IF;
 
   IF permission = 'capture.media.create' THEN
-    IF OLD.storage_state <> 'upload_pending'
-       OR NEW.storage_state NOT IN ('quarantined', 'rejected')
-       OR NEW.scan_status NOT IN ('clean', 'infected', 'error')
-       OR (NEW.scan_status = 'infected' AND NEW.review_status <> 'not_required')
-       OR (NEW.scan_status <> 'infected' AND NEW.review_status <> 'pending')
-       OR NEW.reviewed_by_issuer IS NOT NULL OR NEW.reviewed_by_subject IS NOT NULL
-       OR NEW.reviewed_at IS NOT NULL OR NEW.deleted_at IS NOT NULL
-       OR (NEW.scan_status = 'clean' AND NEW.scan_sha256 IS DISTINCT FROM OLD.sha256)
-       OR (NEW.scan_status = 'infected' AND NEW.scan_sha256 IS DISTINCT FROM OLD.sha256) THEN
-      RAISE EXCEPTION 'media scan may only move upload_pending into quarantine or rejection'
+    IF OLD.storage_state <> 'upload_pending' THEN
+      RAISE EXCEPTION 'media scan requires upload_pending; current state=%', OLD.storage_state
+        USING ERRCODE = '42501';
+    END IF;
+    IF NEW.storage_state NOT IN ('quarantined', 'rejected') THEN
+      RAISE EXCEPTION 'media scan target state is invalid: %', NEW.storage_state
+        USING ERRCODE = '42501';
+    END IF;
+    IF NEW.scan_status NOT IN ('clean', 'infected', 'error') THEN
+      RAISE EXCEPTION 'media scan verdict is invalid: %', NEW.scan_status
+        USING ERRCODE = '42501';
+    END IF;
+    IF (NEW.scan_status = 'infected' AND NEW.review_status <> 'not_required')
+       OR (NEW.scan_status <> 'infected' AND NEW.review_status <> 'pending') THEN
+      RAISE EXCEPTION 'media review state does not match scan verdict: scan=%, review=%',
+        NEW.scan_status, NEW.review_status USING ERRCODE = '42501';
+    END IF;
+    IF NEW.reviewed_by_issuer IS NOT NULL OR NEW.reviewed_by_subject IS NOT NULL
+       OR NEW.reviewed_at IS NOT NULL OR NEW.deleted_at IS NOT NULL THEN
+      RAISE EXCEPTION 'media scan cannot set reviewer or deletion metadata'
+        USING ERRCODE = '42501';
+    END IF;
+    IF NEW.scan_status IN ('clean', 'infected') AND NEW.scan_sha256 IS DISTINCT FROM OLD.sha256 THEN
+      RAISE EXCEPTION 'media scan digest does not match immutable object digest'
         USING ERRCODE = '42501';
     END IF;
   ELSIF permission = 'capture.media.review' THEN
