@@ -14,5 +14,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Generate dependency lock for CI reproducibility capture
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          printf '\n---MEDFLOW_LOCKFILE_BEGIN---\n'
+          cat package-lock.json
+          printf '\n---MEDFLOW_LOCKFILE_END---\n'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm test
