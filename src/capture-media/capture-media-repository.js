@@ -192,7 +192,7 @@ export async function createCaptureMediaObject(pool, context, {
   }
   assertMalwareScannerPort(scanner);
 
-  if (!SHA256_PATTERN.test(store.provider || "") && typeof store.provider !== "string") {
+  if (typeof store.provider !== "string" || !/^[a-z][a-z0-9._-]{1,63}$/.test(store.provider)) {
     throw httpError(503, "MEDIA_STORAGE_NOT_CONFIGURED", "Media storage provider metadata is invalid");
   }
   if (!Number.isInteger(store.storageVersion) || store.storageVersion < 1) {
