@@ -47,3 +47,16 @@ The current fact resolver reads `identity_state` from the persisted patient reco
 - No scheduler, SLA timer, durable worker lease, fencing, retry/backoff, dead-letter queue, handoff acknowledgement, pathway/policy editor, clinical evidence resolver, domain-specific Safety Hook fact adapters or notification adapter exists yet.
 - Definitions and Safety Hook policies are only loaded when institution-approved and their stored hashes match the JSON. This branch does not include a production definition/policy management UI or admin endpoint.
 - Integration tests use synthetic patients, encounters, approved fixture definitions and evidence URNs only. No PHI or external HIS/EHR connector is enabled.
+
+
+## Verified task evidence — migration 0014
+
+Canonical references are emitted by source domains only after the corresponding review state is reached:
+
+- `urn:medflow:evidence:capture-media:{media_id}:{sha256}` — only for media in `available`, with clean scan, approved review and matching immutable content SHA.
+- `urn:medflow:evidence:capture-field:{import_id}:{field_key}` — only for a candidate field in the same patient/encounter after human acceptance.
+- `urn:medflow:evidence:identity-decision:{case_id}:{decision_id}` — only for an accepted identifier decision made by a reviewer distinct from its proposer.
+
+Task transitions resolve each URI against its owning source, verify patient/encounter scope, state, content digest, reviewer and timestamp, then persist an immutable row in `workflow.task_evidence`. Task completion and stage advancement re-resolve all references; deleted, quarantined, infected, rejected, changed or out-of-scope sources fail closed. Generic URNs and arbitrary HTTPS URLs are rejected. Evidence rows store only opaque source IDs, digest/version/state and reviewer/attachment provenance; they do not copy media bytes, candidate field values, clinical document content or external identifier values.
+
+The current adapters remain synthetic-only and cover Capture media, accepted Capture intake fields and separately adjudicated identity decisions. An accepted identifier decision is evidence of that decision only; it is not proof of global patient identity.
