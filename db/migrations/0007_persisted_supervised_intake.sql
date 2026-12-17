@@ -48,6 +48,9 @@ ALTER TABLE integration.consumer_aggregate_positions
   ADD CONSTRAINT consumer_aggregate_positions_aggregate_type_check
   CHECK (aggregate_type IN ('patient', 'encounter', 'capture_import'));
 
+CREATE UNIQUE INDEX encounters_tenant_facility_id_patient_unique
+  ON patient_administration.encounters(tenant_id, facility_id, id, patient_id);
+
 CREATE TABLE capture.intake_imports (
   tenant_id uuid NOT NULL,
   facility_id uuid NOT NULL,
@@ -76,8 +79,8 @@ CREATE TABLE capture.intake_imports (
     REFERENCES patient_administration.patients(tenant_id, id),
   FOREIGN KEY (tenant_id, patient_id, facility_id, purpose_code)
     REFERENCES patient_administration.patient_access_scopes(tenant_id, patient_id, facility_id, purpose_code),
-  FOREIGN KEY (tenant_id, facility_id, encounter_id)
-    REFERENCES patient_administration.encounters(tenant_id, facility_id, id),
+  FOREIGN KEY (tenant_id, facility_id, encounter_id, patient_id)
+    REFERENCES patient_administration.encounters(tenant_id, facility_id, id, patient_id),
   FOREIGN KEY (created_by_issuer, created_by_subject)
     REFERENCES identity.principals(issuer, subject)
 );
