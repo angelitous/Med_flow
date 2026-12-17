@@ -193,3 +193,20 @@ Rutas Core:
 La interfaz `/core/identity-review.html` usa Authorization Code + PKCE como cliente público; la configuración del IdP y el keyring HMAC son responsabilidad de la institución. Las migraciones integradas son `0010_patient_identity_reconciliation.sql` y `0011_identity_case_audit_resource.sql`, después de la secuencia Capture 0001–0009. El flujo está limitado a fixtures sintéticos y no constituye prueba institucional de identidad ni habilita PHI.
 
 Ver [Patient Identity Reconciliation](docs/engineering/patient-identity-reconciliation.md), [OIDC onboarding](docs/runbooks/oidc-identity-review-onboarding.md) y el [mapa integrado de workflows](docs/architecture/integrated-hospital-workflows-and-domain-contracts.md).
+
+
+### Runtime durable de workflows y tareas
+
+La migración `0012_durable_workflow_task_runtime.sql` agrega definiciones de recorridos aprobadas por la institución, instancias vinculadas a encuentros, tareas por etapa e historial append-only de transiciones. Las definiciones quedan vinculadas a un SHA-256; la aplicación sólo puede consultar versiones aprobadas. El runtime crea la instancia y la tarea inicial, lista la bandeja por rol, permite reclamar, actualizar y escalar tareas, y registra control de versión, idempotencia, RLS, auditoría y eventos outbox/inbox.
+
+Rutas Core:
+- `POST /core/v1/encounters/{encounter_id}/workflows` — iniciar una versión aprobada.
+- `GET /core/v1/tasks` — bandeja de tareas del rol/actor.
+- `GET /core/v1/workflows/{workflow_id}` — detalle de instancia e historial actual de tareas.
+- `POST /core/v1/tasks/{task_id}/claim` — reclamar una tarea del rol autenticado.
+- `PATCH /core/v1/tasks/{task_id}` — iniciar, completar, bloquear, esperar, solicitar revisión o cancelar.
+- `POST /core/v1/tasks/{task_id}/escalations` — escalar por el titular responsable.
+
+Una tarea que declara requerir evidencia no puede completarse sin una referencia. Esa referencia es una localización opaca, **no prueba por sí misma que el contenido haya sido verificado ni autoriza una decisión clínica**. Esta primera entrega no realiza avance automático entre etapas, no ejecuta temporizadores/SLA, no provisiona definiciones institucionales ni sustituye la evaluación de las diez Safety Hooks. El cierre de tarea no equivale a cierre de etapa clínica.
+
+Ver [Durable Workflow & Task Runtime](docs/engineering/durable-workflow-task-runtime.md) y el [mapa de flujos y dominios](docs/architecture/integrated-hospital-workflows-and-domain-contracts.md).
