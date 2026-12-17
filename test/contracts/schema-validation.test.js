@@ -237,7 +237,7 @@ const cases = [
       { ...validTaskV2, created_at: "not-a-date" },
       { ...validTaskV2, automation_class: "E" }
     ]
-  }
+  },
   {
     path: "../../contracts/v1/patient-identity-candidate-create.schema.json",
     valid: validIdentityCandidate,
