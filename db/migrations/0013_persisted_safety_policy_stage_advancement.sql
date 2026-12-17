@@ -153,6 +153,20 @@ ALTER TABLE workflow.safety_evaluations FORCE ROW LEVEL SECURITY;
 ALTER TABLE workflow.stage_transitions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE workflow.stage_transitions FORCE ROW LEVEL SECURITY;
 
+
+DROP POLICY workflow_definition_scoped_read ON workflow.pathway_definitions;
+CREATE POLICY workflow_definition_scoped_read ON workflow.pathway_definitions
+  FOR SELECT TO medflow_app
+  USING (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
+    AND status = 'approved'
+    AND current_setting('medflow.permission_code', true) IN
+      ('workflow.definition.read', 'workflow.instance.start', 'workflow.instance.read',
+       'workflow.task.read', 'workflow.stage.advance')
+  );
+
 CREATE POLICY workflow_safety_policy_scoped_read ON workflow.safety_policy_versions
   FOR SELECT TO medflow_app
   USING (
