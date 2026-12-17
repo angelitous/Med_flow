@@ -130,6 +130,29 @@ CREATE POLICY bed_context_select ON patient_administration.beds
   USING (tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND current_setting('medflow.permission_code', true) IN ('bed.read', 'bed.assign'));
+CREATE POLICY encounter_bed_assignment_version_update ON patient_administration.encounters
+  FOR UPDATE TO medflow_app
+  USING (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
+    AND current_setting('medflow.permission_code', true) = 'bed.assign'
+    AND EXISTS (
+      SELECT 1 FROM patient_administration.patient_access_scopes pas
+       WHERE pas.tenant_id = encounters.tenant_id
+         AND pas.patient_id = encounters.patient_id
+         AND pas.facility_id = encounters.facility_id
+         AND pas.purpose_code = encounters.purpose_code
+         AND (pas.expires_at IS NULL OR pas.expires_at > now())
+    )
+  )
+  WITH CHECK (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
+    AND current_setting('medflow.permission_code', true) = 'bed.assign'
+  );
+
 CREATE POLICY bed_assignment_context_select ON patient_administration.bed_assignments
   FOR SELECT TO medflow_app
   USING (
