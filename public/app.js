@@ -16,13 +16,56 @@ finance:["Finanzas y ciclo de ingresos","GESTIÓN ADMINISTRATIVA","Procesos admi
 facilities:["Infraestructura y biomédica","SERVICIOS GENERALES","Mantenimiento y disponibilidad de activos."],
 intelligence:["Inteligencia institucional","ANALÍTICA GOBERNADA","Indicadores descriptivos y trazabilidad de métricas."]
 };
-let role="director",page="overview",session=null;
+let role="director",page="overview",session=null,admissionPatientId="DEMO-003",admissionNotice=null;
 async function api(path,options={}){const r=await fetch(path,{...options,headers:{"content-type":"application/json","x-demo-role":role,...options.headers}});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||"Error de servicio");return j.data;}
 function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function status(s){const map={open:["Pendiente","amber"],in_progress:["En proceso","blue"],blocked:["Bloqueada","red"],completed:["Completada","green"],occupied:["Ocupada","blue"],available:["Disponible","green"],cleaning:["Limpieza","amber"],reserved:["Reservada","purple"]};const x=map[s]||[s,"gray"];return `<span class="pill ${x[1]}">${x[0]}</span>`;}
 function metric(label,value,detail,icon){return `<article class="metric"><div class="metric-top"><span>${label}</span><i>${icon}</i></div><strong>${value}</strong><small>${detail}</small></article>`;}
 function taskRows(tasks){return tasks.map(t=>`<tr><td><b>${esc(t.title)}</b><small class="subline">${esc(t.id)} · ${esc(t.kind)}</small></td><td>${esc(t.patient)}</td><td>${esc(t.owner)}</td><td><span class="priority ${t.priority==="Crítica"?"critical":t.priority==="Alta"?"high":"normal"}">${esc(t.priority)}</span></td><td>${status(t.status)}</td><td><button class="mini-btn" data-task="${esc(t.id)}">Gestionar</button></td></tr>`).join("");}
 function patientRows(patients){return patients.map(p=>`<tr><td><b>${esc(p.name)}</b><small class="subline">${esc(p.id)} · ${esc(p.encounter)}</small></td><td>${esc(p.unit)}</td><td>${esc(p.bed)}</td><td>${esc(p.status)}</td><td><span class="priority ${p.risk==="Alto"?"high":"normal"}">${esc(p.risk)}</span></td><td><div class="progress"><span style="width:${p.completeness}%"></span></div><small class="subline">${p.completeness}% documentación</small></td></tr>`).join("");}
+function admissionWorkspace(patients,beds){
+const pending=patients.filter(p=>p.status==="Admisión pendiente"&&p.bed==="—");
+if(admissionNotice)return `<section class="panel admission-panel"><div class="panel-head"><div><h2>Admisión asistida</h2><p>Registro operativo del entorno de demostración</p></div><span class="pill green">Registrada</span></div><div class="admission-success"><b>✓ ${esc(admissionNotice)}</b><p>El censo DEMO se actualizó en memoria. No se creó ni modificó un expediente clínico real.</p><button class="mini-btn" id="admission-reset">Registrar otra admisión</button></div></section>`;
+if(!pending.length)return `<section class="panel admission-panel"><div class="panel-head"><div><h2>Admisión asistida</h2><p>Autollenado desde el padrón institucional sintético</p></div><span class="pill gray">Sin pendientes</span></div><div class="empty-state">No hay registros pendientes de admisión en esta muestra.</div></section>`;
+let selected=pending.find(p=>p.id===admissionPatientId)||pending[0];
+admissionPatientId=selected.id;
+const availableBeds=beds.filter(b=>b.status==="available"&&b.unit===selected.unit);
+const originDefault=selected.unit==="Urgencias"?"emergency":selected.unit==="Consulta externa"?"outpatient":"internal_transfer";
+const typeDefault=selected.unit==="Urgencias"?"urgent":"scheduled";
+return `
+<section class="panel admission-panel">
+<div class="panel-head"><div><h2>Admisión asistida</h2><p>Autollenado del expediente administrativo desde un registro existente</p></div><span class="autofill-status"><i></i> FUENTE DEMO DISPONIBLE</span></div>
+<div class="autofill-intro"><div><span class="eyebrow">AUTOLLENADO CONTROLADO</span><h3>Recupera los datos conocidos y revisa lo que falta</h3><p>Selecciona una referencia del padrón. MEDFLOW completa los campos disponibles y muestra su origen; no inventa ni infiere información clínica.</p></div><div class="autofill-count"><strong>6</strong><span>campos de origen</span></div></div>
+<form id="admission-form" class="admission-form">
+<div class="form-section-head"><span class="step-number">01</span><div><b>Identidad y episodio</b><small>Datos recuperados automáticamente · solo lectura</small></div><span class="source-chip">Padrón institucional DEMO</span></div>
+<div class="form-grid one-field"><label class="form-field"><span>Buscar registro pendiente</span><select id="admission-patient" name="patient_id">${pending.map(p=>`<option value="${esc(p.id)}" ${p.id===selected.id?"selected":""}>${esc(p.id)} · ${esc(p.name)}</option>`).join("")}</select><small>La selección determina el origen de los demás campos.</small></label></div>
+<div class="autofill-fields">
+<div class="autofill-field"><small>Referencia del paciente</small><strong>${esc(selected.id)}</strong><span>Autollenado · Padrón DEMO</span></div>
+<div class="autofill-field"><small>Nombre registrado</small><strong>${esc(selected.name)}</strong><span>Autollenado · Padrón DEMO</span></div>
+<div class="autofill-field"><small>Edad registrada</small><strong>${esc(selected.age)} años</strong><span>Autollenado · Padrón DEMO</span></div>
+<div class="autofill-field"><small>Sexo registrado</small><strong>${selected.sex==="F"?"Femenino":selected.sex==="M"?"Masculino":"No especificado"}</strong><span>Autollenado · Padrón DEMO</span></div>
+<div class="autofill-field"><small>Episodio / encuentro</small><strong>${esc(selected.encounter)}</strong><span>Autollenado · ADT DEMO</span></div>
+<div class="autofill-field"><small>Servicio actual</small><strong>${esc(selected.unit)}</strong><span>Autollenado · Padrón DEMO</span></div>
+</div>
+<label class="review-check"><input type="checkbox" name="identity_confirmed" required><span>He cotejado la identidad contra la fuente institucional disponible. El autollenado no sustituye esta revisión.</span></label>
+<div class="form-divider"></div>
+<div class="form-section-head"><span class="step-number">02</span><div><b>Datos administrativos de ingreso</b><small>Selecciona o confirma los datos que no existen en el registro recuperado</small></div><span class="manual-chip">Revisión manual</span></div>
+<div class="form-grid">
+<label class="form-field"><span>Tipo de admisión</span><select name="admission_type" required><option value="urgent" ${typeDefault==="urgent"?"selected":""}>Urgente</option><option value="scheduled" ${typeDefault==="scheduled"?"selected":""}>Programada</option><option value="transfer">Traslado interno</option></select></label>
+<label class="form-field"><span>Procedencia</span><select name="origin" required><option value="emergency" ${originDefault==="emergency"?"selected":""}>Urgencias</option><option value="outpatient" ${originDefault==="outpatient"?"selected":""}>Consulta externa</option><option value="internal_transfer" ${originDefault==="internal_transfer"?"selected":""}>Traslado interno</option></select></label>
+</div>
+<div class="review-box"><label class="review-check"><input type="checkbox" name="administrative_data_confirmed" required><span>Confirmo que el tipo de admisión y la procedencia fueron revisados.</span></label></div>
+<div class="form-divider"></div>
+<div class="form-section-head"><span class="step-number">03</span><div><b>Destino y disponibilidad</b><small>La cama se filtra por el servicio actual del episodio</small></div><span class="manual-chip">Confirmación requerida</span></div>
+<div class="destination-summary"><span>Servicio de destino propuesto</span><strong>${esc(selected.unit)}</strong><small>Una cama de otro servicio requiere un flujo de traslado; no se asignará desde este formulario.</small></div>
+<div class="form-grid one-field"><label class="form-field"><span>Cama disponible</span><select name="bed_id" required ${availableBeds.length?"":"disabled"}>${availableBeds.map(b=>`<option value="${esc(b.id)}">${esc(b.id)} · ${esc(b.unit)} · Disponible</option>`).join("")||'<option value="">No hay camas disponibles en este servicio</option>'}</select><small>${availableBeds.length?availableBeds.length+" cama(s) disponible(s) en el servicio.": "Actualiza inventario o gestiona el traslado mediante el proceso autorizado."}</small></label></div>
+<label class="review-check"><input type="checkbox" name="destination_confirmed" required><span>He verificado el destino y la disponibilidad antes de asignar la cama.</span></label>
+<div class="form-actions"><div><b>Antes de registrar</b><small>Los tres bloques de revisión son obligatorios. La operación solo modifica el entorno DEMO.</small></div><button class="primary-btn" type="submit" ${availableBeds.length?"":"disabled"}>Registrar admisión <span>→</span></button></div>
+<div id="admission-feedback" class="admission-feedback" aria-live="polite"></div>
+</form>
+<div class="provenance-note"><b>Procedencia y límites del autollenado</b><p>Identidad, edad, sexo, referencia y episodio provienen del padrón sintético. Tipo de admisión, procedencia y cama requieren selección y confirmación humana. Esta versión no lee documentos, no usa OCR/IA y no consulta un HIS/EHR externo.</p></div>
+</section>`;
+}
 function table(title,sub,headers,rows){return `<section class="panel"><div class="panel-head"><div><h2>${title}</h2><p>${sub}</p></div><span class="panel-count">${rows.length} registros</span></div><div class="table-wrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")||`<tr><td colspan="${headers.length}" class="empty">Sin registros disponibles</td></tr>`}</tbody></table></div></section>`;}
 async function render(){
 const [overview,tasks,patients]=await Promise.all([api("/api/overview"),api("/api/tasks"),api("/api/patients")]);
@@ -37,6 +80,10 @@ html=html.replace(/<tbody>.*?<\/tbody>/s, `<tbody>${taskRows(tasks.filter(t=>t.s
 }else if(page==="patient-flow"){
 html=`<div class="metric-grid compact">${metric("En seguimiento",patients.length,"Pacientes DEMO","◎")}${metric("Admisión pendiente",patients.filter(p=>p.status.includes("pendiente")).length,"Requiere completar flujo","＋")}${metric("Riesgo alto",patients.filter(p=>p.risk==="Alto").length,"Señal informativa no diagnóstica","!")}${metric("Documentación promedio",Math.round(patients.reduce((a,p)=>a+p.completeness,0)/patients.length)+"%","Completitud de campos","▤")}</div>`;
 html+=table("Censo y recorrido del paciente","Identificadores ficticios · estado operativo y pendientes",["Paciente / episodio","Servicio","Cama","Estado","Nivel de atención","Expediente"],patientRows(patients));
+if(["director","nurse","admissions"].includes(role)){
+const beds=await api("/api/beds");
+html+=admissionWorkspace(patients,beds);
+}
 }else if(page==="tasks"){
 html+=table("Bandeja institucional de tareas","Actualiza el estado para demostrar el flujo de trabajo",["Actividad","Referencia","Responsable","Prioridad","Estado","Acción"],taskRows(tasks));
 }else if(page==="beds"){
@@ -55,6 +102,41 @@ html+=table(ws.title,ws.description,ws.columns,ws.rows.map(row=>`<tr>${row.map(c
 }
 $("#content").innerHTML=html;
 $("#content").querySelectorAll("[data-task]").forEach(b=>b.addEventListener("click",()=>manageTask(b.dataset.task)));
+const patientSelect=$("#admission-patient");
+if(patientSelect)patientSelect.addEventListener("change",()=>{admissionPatientId=patientSelect.value;admissionNotice=null;render().catch(e=>{$("#content").innerHTML=`<div class="notice error">${esc(e.message)}</div>`;});});
+const admissionForm=$("#admission-form");
+if(admissionForm)admissionForm.addEventListener("submit",submitAdmission);
+const resetAdmission=$("#admission-reset");
+if(resetAdmission)resetAdmission.addEventListener("click",()=>{admissionNotice=null;admissionPatientId="DEMO-003";render();});
+}
+async function submitAdmission(event){
+event.preventDefault();
+const form=event.currentTarget;
+const feedback=$("#admission-feedback");
+const submit=form.querySelector('button[type="submit"]');
+const values=new FormData(form);
+const payload={
+patient_id:values.get("patient_id"),
+bed_id:values.get("bed_id"),
+admission_type:values.get("admission_type"),
+origin:values.get("origin"),
+identity_confirmed:values.get("identity_confirmed")==="on",
+destination_confirmed:values.get("destination_confirmed")==="on",
+administrative_data_confirmed:values.get("administrative_data_confirmed")==="on"
+};
+submit.disabled=true;
+submit.textContent="Registrando…";
+try{
+const result=await api("/api/admissions",{method:"POST",body:JSON.stringify(payload)});
+admissionNotice=result.patient.id+" · cama "+result.bed.id;
+admissionPatientId=result.patient.id;
+await render();
+}catch(error){
+feedback.textContent=error.message;
+feedback.className="admission-feedback error";
+submit.disabled=false;
+submit.innerHTML='Registrar admisión <span>→</span>';
+}
 }
 async function manageTask(id){const tasks=await api("/api/tasks");const task=tasks.find(t=>t.id===id);if(!task)return;const next=task.status==="completed"?"open":task.status==="open"?"in_progress":"completed";if(!confirm(`¿Cambiar "${task.title}" a "${next}"? (Demostración)`))return;try{await api("/api/tasks/"+id,{method:"PATCH",body:JSON.stringify({status:next,note:"Cambio desde interfaz DEMO"})});await render();}catch(e){alert(e.message);}}
 async function setRole(next){role=next;session=await api("/api/session");const select=$("#role-select");select.value=role;$("#avatar").textContent=roleLabels[role].split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase();drawNav();const allowed=session.modules;if(!allowed.includes(page))page="overview";await setPage(page);}
