@@ -130,7 +130,7 @@ CREATE TABLE capture.media_objects (
       AND scan_engine_version IS NULL AND scan_sha256 IS NULL AND scanned_at IS NULL)
     OR
     (scan_status IN ('clean', 'infected') AND scan_engine IS NOT NULL
-      AND scan_engine_version IS NOT NULL AND scan_sha256 = sha256 AND scanned_at IS NOT NULL)
+      AND scan_engine_version IS NOT NULL AND scan_sha256 IS NOT NULL AND scan_sha256 = sha256 AND scanned_at IS NOT NULL)
     OR
     (scan_status = 'error' AND scanned_at IS NOT NULL)
   ),
@@ -143,7 +143,7 @@ CREATE TABLE capture.media_objects (
   ),
   CHECK (
     (storage_state = 'available' AND scan_status = 'clean'
-      AND review_status = 'approved' AND scan_sha256 = sha256)
+      AND review_status = 'approved' AND scan_sha256 IS NOT NULL AND scan_sha256 = sha256)
     OR storage_state <> 'available'
   ),
   CHECK (
