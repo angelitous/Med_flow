@@ -18,7 +18,8 @@ import { createPersistedIntakeImport, getPersistedIntakeImport, reviewPersistedI
 import { createEncryptedFilesystemMediaObjectStore } from "../../src/infrastructure/storage/encrypted-filesystem-media-object-store.js";
 import {
   createCaptureMediaObject, getCaptureMediaObject, readApprovedCaptureMediaObject,
-  reviewCaptureMediaObject, deleteCaptureMediaObject
+  reviewCaptureMediaObject, deleteCaptureMediaObject,
+  setCaptureMediaRetention, reconcileCaptureMediaObjects
 } from "../../src/capture-media/capture-media-repository.js";
 
 const adminUrl = process.env.MEDFLOW_TEST_ADMIN_DATABASE_URL;
@@ -94,7 +95,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       [tenantA, facilityA, facilityA2, tenantB, issuer, subject, facilityB]
     );
     for (const tenantId of [tenantA, tenantB]) {
-      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign", "capture.import.create", "capture.import.read", "capture.import.review", "capture.media.create", "capture.media.read", "capture.media.review", "capture.media.delete"]) {
+      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign", "capture.import.create", "capture.import.read", "capture.import.review", "capture.media.create", "capture.media.read", "capture.media.review", "capture.media.delete", "capture.media.reconcile", "capture.media.retention"]) {
         await admin.query(
           `INSERT INTO identity.role_permission_grants (
              tenant_id, role_code, permission_code, purpose_code, policy_version,
@@ -124,6 +125,8 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const mediaReadContext = await resolve(tenantA, facilityA, "capture.media.read");
     const mediaReviewContext = await resolve(tenantA, facilityA, "capture.media.review");
     const mediaDeleteContext = await resolve(tenantA, facilityA, "capture.media.delete");
+    const mediaReconcileContext = await resolve(tenantA, facilityA, "capture.media.reconcile");
+    const mediaRetentionContext = await resolve(tenantA, facilityA, "capture.media.retention");
     const scopeProbe = await withAuthorizedTransaction(app, createContext, async client => {
       const result = await client.query(
         "SELECT current_user AS current_user, " +
@@ -307,18 +310,133 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       error => error.code === "MEDIA_OBJECT_NOT_REVIEWABLE" && error.status === 409
     );
 
-    const mediaDeletion = await deleteCaptureMediaObject(app, mediaDeleteContext, mediaStore, {
+    // Recovery worker: simulate a process crash after encrypted object publication
+    // but before the manifest leaves upload_pending.
+    const pendingMediaId = randomUUID();
+    const pendingBytes = Buffer.from(
+      "%PDF-1.7\\nMEDFLOW-SYNTHETIC-FIXTURE-V1\\nPending upload recovery fixture\\n%%EOF\\n",
+      "ascii"
+    );
+    const pendingReceipt = await mediaStore.put({
+      objectId: pendingMediaId, bytes: pendingBytes, mediaType: "application/pdf"
+    });
+    await admin.query(
+      `INSERT INTO capture.media_objects (
+         tenant_id, facility_id, id, import_id, purpose_code,
+         storage_provider, storage_version, sha256, byte_size, media_type,
+         storage_state, scan_status, review_status, synthetic_only,
+         created_by_issuer, created_by_subject
+       ) VALUES ($1, $2, $3, $4, 'treatment', $5, $6, $7, $8, 'application/pdf',
+                 'upload_pending', 'not_scanned', 'pending', true, $9, $10)`,
+      [
+        tenantA, facilityA, pendingMediaId, persistedImport.id,
+        pendingReceipt.storage_provider, pendingReceipt.storage_version,
+        pendingReceipt.sha256, pendingReceipt.byte_size, issuer, subject
+      ]
+    );
+    const uploadRecovery = await reconcileCaptureMediaObjects(app, mediaReconcileContext, {
+      store: mediaStore, scanner: mediaScanner, limit: 10, correlationId: randomUUID()
+    });
+    assert.ok(uploadRecovery.upload_reconciled >= 1);
+    const recoveredMedia = await getCaptureMediaObject(app, mediaReadContext, pendingMediaId, {
+      correlationId: randomUUID()
+    });
+    assert.equal(recoveredMedia.storage_state, "quarantined");
+    assert.equal(recoveredMedia.scan_status, "clean");
+
+    // A due retention date does not override an active legal hold.
+    const legalHold = await setCaptureMediaRetention(app, mediaRetentionContext, {
       mediaId: mediaUpload.id,
+      retentionPolicyCode: "research-7y",
+      retainUntil: new Date(Date.now() - 86400000).toISOString(),
+      legalHold: true,
+      legalHoldReason: "Active institutional legal review pending closure.",
       expectedVersion: 3,
       idempotencyKey: randomUUID(),
       correlationId: randomUUID()
     });
-    assert.equal(mediaDeletion.storage_state, "deleted");
-    assert.equal(mediaDeletion.record_version, 5);
+    assert.equal(legalHold.legal_hold, true);
+    assert.equal(legalHold.record_version, 4);
+    const ordinaryMediaRead = await getCaptureMediaObject(app, mediaReadContext, mediaUpload.id, {
+      correlationId: randomUUID()
+    });
+    assert.equal(ordinaryMediaRead.legal_hold, true);
+    assert.equal(Object.hasOwn(ordinaryMediaRead, "legal_hold_reason"), false,
+      "legal-hold rationale is restricted to the retention operator response");
+    await assert.rejects(
+      deleteCaptureMediaObject(app, mediaDeleteContext, mediaStore, {
+        mediaId: mediaUpload.id,
+        expectedVersion: 4,
+        idempotencyKey: randomUUID(),
+        correlationId: randomUUID()
+      }),
+      error => error.code === "MEDIA_OBJECT_LEGAL_HOLD" && error.status === 409
+    );
+    const heldRun = await reconcileCaptureMediaObjects(app, mediaReconcileContext, {
+      store: mediaStore, scanner: mediaScanner, limit: 10, correlationId: randomUUID()
+    });
+    assert.equal(heldRun.deleted, 0);
+
+    const holdReleased = await setCaptureMediaRetention(app, mediaRetentionContext, {
+      mediaId: mediaUpload.id,
+      retentionPolicyCode: "research-7y",
+      retainUntil: new Date(Date.now() - 86400000).toISOString(),
+      legalHold: false,
+      expectedVersion: 4,
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    });
+    assert.equal(holdReleased.legal_hold, false);
+    assert.equal(holdReleased.record_version, 5);
+    const dueDisposition = await reconcileCaptureMediaObjects(app, mediaReconcileContext, {
+      store: mediaStore, scanner: mediaScanner, limit: 10, correlationId: randomUUID()
+    });
+    assert.ok(dueDisposition.deleted >= 1);
+    const disposedMedia = await getCaptureMediaObject(app, mediaReadContext, mediaUpload.id, {
+      correlationId: randomUUID()
+    });
+    assert.equal(disposedMedia.storage_state, "deleted");
+    assert.equal(disposedMedia.legal_hold, false);
     await assert.rejects(
       mediaStore.get(mediaUpload.id),
       error => error.code === "MEDIA_OBJECT_NOT_FOUND" && error.status === 404
     );
+
+    // Simulate a crash after the object store removes bytes but before the manifest finalizes.
+    const crashAfterDeleteStore = {
+      provider: mediaStore.provider,
+      storageVersion: mediaStore.storageVersion,
+      maxBytes: mediaStore.maxBytes,
+      get: (...args) => mediaStore.get(...args),
+      put: (...args) => mediaStore.put(...args),
+      async delete(id) {
+        await mediaStore.delete(id);
+        const error = new Error("simulated process interruption after external delete");
+        error.code = "SIMULATED_PROCESS_INTERRUPTION";
+        throw error;
+      }
+    };
+    await assert.rejects(
+      deleteCaptureMediaObject(app, mediaDeleteContext, crashAfterDeleteStore, {
+        mediaId: infectedMedia.id,
+        expectedVersion: 2,
+        idempotencyKey: randomUUID(),
+        correlationId: randomUUID()
+      }),
+      error => error.code === "SIMULATED_PROCESS_INTERRUPTION"
+    );
+    const pendingDelete = await getCaptureMediaObject(app, mediaReadContext, infectedMedia.id, {
+      correlationId: randomUUID()
+    });
+    assert.equal(pendingDelete.storage_state, "delete_pending");
+    const deleteRecovery = await reconcileCaptureMediaObjects(app, mediaReconcileContext, {
+      store: mediaStore, scanner: mediaScanner, limit: 10, correlationId: randomUUID()
+    });
+    assert.ok(deleteRecovery.deleted >= 1);
+    const recoveredDelete = await getCaptureMediaObject(app, mediaReadContext, infectedMedia.id, {
+      correlationId: randomUUID()
+    });
+    assert.equal(recoveredDelete.storage_state, "deleted");
 
     const reviewedName = await reviewPersistedIntakeCandidate(app, captureReviewContext, {
       importId: persistedImport.id, fieldKey: "name", reviewStatus: "accepted",

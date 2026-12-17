@@ -5,7 +5,7 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3
 const PURPOSE_CODES = new Set(["treatment", "payment", "operations", "quality", "research"]);
 const PERMISSION_CODES = new Set([
   "patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign", "capture.import.create", "capture.import.read", "capture.import.review",
-  "capture.media.create", "capture.media.read", "capture.media.review", "capture.media.delete"
+  "capture.media.create", "capture.media.read", "capture.media.review", "capture.media.delete", "capture.media.reconcile", "capture.media.retention"
 ]);
 
 export async function resolveAuthorizationContext({

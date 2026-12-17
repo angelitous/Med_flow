@@ -60,11 +60,13 @@ Imports and candidates are stored in the `capture` schema under forced tenant/fa
 
 ## Encrypted Capture media custody — development foundation
 
-The repository now contains a provider-neutral media-object port, an on-premises filesystem adapter using AES-256-GCM and a PostgreSQL Capture manifest. The manifest is linked to a persisted synthetic intake import and protected by forced tenant/facility/purpose RLS. Separate permissions control media creation, metadata reads, human review and deletion.
+The repository contains a provider-neutral media-object port, an AES-256-GCM filesystem adapter and a tenant/facility/purpose-scoped PostgreSQL Capture manifest. It supports idempotent two-phase object custody, exact-SHA quarantine, authorized human approval, approved-only byte retrieval and tombstone-first deletion.
 
-The workflow uses idempotent two-phase sagas: a durable `upload_pending` manifest precedes encrypted storage; exact stored bytes are passed to a mandatory malware-scanner port; clean results remain quarantined until human approval; only approved objects can be read. Deletion uses a durable `delete_pending` tombstone before storage removal. Audit and transactional outbox events cover lifecycle changes.
+Operational additions include a ClamAV clamd INSTREAM protocol adapter, an institution-managed historical data-key provider contract, a permission-protected reconciliation service, retention dates and actor-attributed legal holds. Retention disposition is blocked while a legal hold is active.
 
-**Important boundary:** this is a synthetic-only development service with no Core HTTP upload/download route. The integration suite's scanner is a deterministic test double, not antimalware. No production KMS/HSM, content-disarm service, reconciliation worker, retention/legal-hold workflow or institutional PHI approval exists. Do not use real patient documents. See [Governed Capture Media Manifest](docs/engineering/governed-capture-media-manifest.md), [Encrypted Capture Media Custody](docs/engineering/encrypted-capture-media-custody.md) and [ADR-015](docs/adr/ADR-015-capture-media-object-custody-boundary.md).
+**Important boundary:** these services are synthetic-only and are not exposed through Core HTTP upload/download routes. The ClamAV adapter requires an institution-deployed daemon; the integration suite uses a deterministic scanner double. The key provider is a contract, not a vendor KMS/HSM implementation; the current file adapter consumes 256-bit key material in-process. Scheduler identity, persistent worker leases/backoff/dead-lettering, non-exportable HSM crypto, backup/restore, content disarm and institutional PHI approval remain open. Do not use real patient documents.
+
+See [Governed Capture Media Manifest](docs/engineering/governed-capture-media-manifest.md), [Capture Media Operations](docs/engineering/capture-media-operations.md), [Encrypted Capture Media Custody](docs/engineering/encrypted-capture-media-custody.md) and [ADR-015](docs/adr/ADR-015-capture-media-object-custody-boundary.md).
 
 ## Simulation-first Core laboratory
 
