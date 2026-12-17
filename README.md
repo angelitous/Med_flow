@@ -49,6 +49,15 @@ The persisted API is not active in the default local demo configuration. It requ
 
 The admissions workspace now includes a structured JSON source-preview adapter. It accepts synthetic-only packages, validates an exact patient-reference match and requires provenance per candidate field (source system, record identifier, source version and observation timestamp). Candidate values are compared against the synthetic registry and presented as matches or discrepancies for human review. The endpoint is transient: it does not persist imports, change patient records or write to the PostgreSQL Core. No production HIS/EHR connector, OCR or AI extraction is active. See [Structured Intake Source Adapter](docs/engineering/structured-intake-source-adapter.md) and download the [synthetic JSON example](public/sample-intake-source.json).
 
+## Persisted supervised intake — Core Capture slice
+
+The Core API now has a separate, authenticated synthetic-only intake path:
+- `POST /core/v1/intake-imports` creates a persisted candidate package linked to an opaque Core patient UUID and optional encounter UUID.
+- `GET /core/v1/intake-imports/{id}` reads candidate values and per-field provenance under a separate institutional permission.
+- `PATCH /core/v1/intake-imports/{id}/fields/{field}` accepts/rejects one candidate with idempotency and optimistic version checks.
+
+Imports and candidates are stored in the `capture` schema under forced tenant/facility/purpose RLS. Create/review actions write audit records and transactional outbox events. Review acceptance does **not** update the patient master, establish identity, approve a clinical document or write back to an EHR. The route rejects non-synthetic values and is not an OCR/LLM or PHI ingestion endpoint. See [Persisted Supervised Intake](docs/engineering/persisted-supervised-intake.md).
+
 ## Simulation-first Core laboratory
 
 The `simulation/core/` laboratory adds executable experiments for synthetic identity and authorization, transaction/outbox/inbox semantics, evidence provenance and human-attestation gates, the operational admission journey, bounded state exploration and discrete-event capacity sensitivity.

@@ -3,6 +3,8 @@ import { extractBearerToken } from "../infrastructure/identity/oidc-access-token
 import { resolveAuthorizationContext } from "../infrastructure/identity/resolve-authorization-context.js";
 import { createPatient, createEncounter, listPatients, listEncounters, updateEncounter } from "../patient-administration/repository.js";
 import { listBeds, changeBedAssignment } from "../patient-administration/bed-management-repository.js";
+import { assertPersistedIntakeImport } from "../intake/persisted-intake-contract.js";
+import { createPersistedIntakeImport, getPersistedIntakeImport, reviewPersistedIntakeCandidate } from "../intake/persisted-intake-repository.js";
 
 const PURPOSE_CODES = new Set(["treatment", "payment", "operations", "quality", "research"]);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -116,6 +118,8 @@ export function createCoreV1Handler({ pool, verifyAccessToken }) {
     const encounterIdMatch = req.method === "PATCH" && /^[0-9a-f-]{36}$/i.test(encounterPath)
       ? [null, encounterPath]
       : null;
+    const intakeImportMatch = url.pathname.match(/^\/core\/v1\/intake-imports\/([0-9a-f-]{36})$/i);
+    const intakeCandidateReviewMatch = url.pathname.match(/^\/core\/v1\/intake-imports\/([0-9a-f-]{36})\/fields\/([a-z]+)$/i);
     const bedAssignmentParts = url.pathname.split("/");
     const bedAssignmentMatch = req.method === "POST" && bedAssignmentParts.length === 6
       && bedAssignmentParts[1] === "core" && bedAssignmentParts[2] === "v1"
@@ -127,6 +131,9 @@ export function createCoreV1Handler({ pool, verifyAccessToken }) {
       : req.method === "GET" && url.pathname === "/core/v1/encounters" ? "encounter.read"
       : req.method === "POST" && url.pathname === "/core/v1/encounters" ? "encounter.create"
       : req.method === "GET" && url.pathname === "/core/v1/beds" ? "bed.read"
+      : req.method === "POST" && url.pathname === "/core/v1/intake-imports" ? "capture.import.create"
+      : req.method === "GET" && intakeImportMatch ? "capture.import.read"
+      : req.method === "PATCH" && intakeCandidateReviewMatch ? "capture.import.review"
       : bedAssignmentMatch ? "bed.assign"
       : encounterIdMatch ? "encounter.update"
       : null;
@@ -146,6 +153,12 @@ export function createCoreV1Handler({ pool, verifyAccessToken }) {
         permissionCode: route
       });
 
+      if (route === "capture.import.read") {
+        const record = await getPersistedIntakeImport(pool, context, intakeImportMatch[1], { correlationId: traceId });
+        sendJson(res, 200, traceId, record);
+        return true;
+      }
+
       if (route === "patient.read" || route === "encounter.read" || route === "bed.read") {
         const rawLimit = url.searchParams.get("limit");
         const limit = rawLimit === null ? 100 : Number(rawLimit);
@@ -159,6 +172,29 @@ export function createCoreV1Handler({ pool, verifyAccessToken }) {
       }
 
       const body = await readJsonBody(req);
+      if (route === "capture.import.create") {
+        const command = assertPersistedIntakeImport(body);
+        const result = await createPersistedIntakeImport(pool, context, command, {
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
+
+      if (route === "capture.import.review") {
+        assertExactKeys(body, ["review_status", "expected_version"]);
+        const result = await reviewPersistedIntakeCandidate(pool, context, {
+          importId: intakeCandidateReviewMatch[1],
+          fieldKey: intakeCandidateReviewMatch[2],
+          reviewStatus: body.review_status,
+          expectedVersion: body.expected_version,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
       if (route === "patient.create") {
         assertExactKeys(body, []);
         const patient = await createPatient(pool, context, {

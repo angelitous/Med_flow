@@ -10,6 +10,8 @@ import { resolveAuthorizationContext } from "../../src/infrastructure/identity/r
 import { createPatient, createEncounter, listPatients, listEncounters, updateEncounter } from "../../src/patient-administration/repository.js";
 import { createCoreV1Handler } from "../../src/http/core-v1-router.js";
 import { listBeds, changeBedAssignment } from "../../src/patient-administration/bed-management-repository.js";
+import { assertPersistedIntakeImport } from "../../src/intake/persisted-intake-contract.js";
+import { createPersistedIntakeImport, getPersistedIntakeImport, reviewPersistedIntakeCandidate } from "../../src/intake/persisted-intake-repository.js";
 
 const adminUrl = process.env.MEDFLOW_TEST_ADMIN_DATABASE_URL;
 const runtimeUrl = process.env.MEDFLOW_DATABASE_URL;
@@ -62,7 +64,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       [tenantA, facilityA, facilityA2, tenantB, issuer, subject, facilityB]
     );
     for (const tenantId of [tenantA, tenantB]) {
-      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign"]) {
+      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign", "capture.import.create", "capture.import.read", "capture.import.review"]) {
         await admin.query(
           `INSERT INTO identity.role_permission_grants (
              tenant_id, role_code, permission_code, purpose_code, policy_version,
@@ -85,6 +87,9 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const encounterUpdateContext = await resolve(tenantA, facilityA, "encounter.update");
     const bedReadContext = await resolve(tenantA, facilityA, "bed.read");
     const bedAssignContext = await resolve(tenantA, facilityA, "bed.assign");
+    const captureCreateContext = await resolve(tenantA, facilityA, "capture.import.create");
+    const captureReadContext = await resolve(tenantA, facilityA, "capture.import.read");
+    const captureReviewContext = await resolve(tenantA, facilityA, "capture.import.review");
     const scopeProbe = await withAuthorizedTransaction(app, createContext, async client => {
       const result = await client.query(
         "SELECT current_user AS current_user, " +
@@ -130,7 +135,88 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       error => error.code === "IDEMPOTENCY_KEY_REUSED" && error.status === 409
     );
     assert.equal(encounter.patient_id, createOne.id);
+
     assert.equal(encounter.status, "registered");
+
+    // Persisted Capture vertical slice: synthetic candidates are linked to opaque Core IDs,
+    // remain separate from the patient master, and require field-level human review.
+    const captureSource = {
+      system: "DEMO-HIS",
+      record_id: "SRC-DEMO-CORE-001",
+      version: "v1",
+      observed_at: "2026-12-17T12:00:00Z"
+    };
+    const captureCommand = assertPersistedIntakeImport({
+      patient_id: createOne.id,
+      encounter_id: encounter.id,
+      synthetic: true,
+      fields: {
+        name: { value: "Paciente DEMO-CORE-001", source: captureSource },
+        age: { value: 37, source: captureSource },
+        sex: { value: "F", source: captureSource },
+        encounter: { value: "ENC-DEMO-CORE-001", source: captureSource },
+        service: { value: "Servicio DEMO-MED", source: captureSource }
+      }
+    });
+    const captureIdempotencyKey = randomUUID();
+    const persistedImport = await createPersistedIntakeImport(app, captureCreateContext, captureCommand, {
+      idempotencyKey: captureIdempotencyKey,
+      correlationId: randomUUID()
+    });
+    assert.equal(persistedImport.review_state, "pending_human_review");
+    assert.equal(persistedImport.field_count, 5);
+    assert.ok(persistedImport.event_id);
+    const persistedReplay = await createPersistedIntakeImport(app, captureCreateContext, captureCommand, {
+      idempotencyKey: captureIdempotencyKey,
+      correlationId: randomUUID()
+    });
+    assert.equal(persistedReplay.replayed, true);
+    assert.equal(persistedReplay.id, persistedImport.id);
+    assert.equal(Object.hasOwn(persistedReplay, "fields"), false, "idempotency payload must not duplicate candidate values");
+
+    const loadedImport = await getPersistedIntakeImport(app, captureReadContext, persistedImport.id, {
+      correlationId: randomUUID()
+    });
+    assert.equal(loadedImport.fields.length, 5);
+    assert.equal(loadedImport.fields.find(field => field.field === "name").review_status, "candidate");
+    assert.equal(loadedImport.fields.find(field => field.field === "name").provenance.source_system, "DEMO-HIS");
+
+    const reviewedName = await reviewPersistedIntakeCandidate(app, captureReviewContext, {
+      importId: persistedImport.id, fieldKey: "name", reviewStatus: "accepted",
+      expectedVersion: 1, idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    assert.equal(reviewedName.review_state, "partially_reviewed");
+    assert.equal(reviewedName.record_version, 2);
+    await assert.rejects(
+      reviewPersistedIntakeCandidate(app, captureReviewContext, {
+        importId: persistedImport.id, fieldKey: "age", reviewStatus: "accepted",
+        expectedVersion: 1, idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      error => error.code === "VERSION_CONFLICT" && error.status === 409
+    );
+
+    let expectedCaptureVersion = 2;
+    for (const [fieldKey, reviewStatus] of [["age", "rejected"], ["sex", "accepted"], ["encounter", "accepted"], ["service", "accepted"]]) {
+      const reviewed = await reviewPersistedIntakeCandidate(app, captureReviewContext, {
+        importId: persistedImport.id, fieldKey, reviewStatus,
+        expectedVersion: expectedCaptureVersion,
+        idempotencyKey: randomUUID(), correlationId: randomUUID()
+      });
+      expectedCaptureVersion += 1;
+      assert.equal(reviewed.record_version, expectedCaptureVersion);
+    }
+    const fullyReviewed = await getPersistedIntakeImport(app, captureReadContext, persistedImport.id, {
+      correlationId: randomUUID()
+    });
+    assert.equal(fullyReviewed.review_state, "reviewed");
+    assert.ok(fullyReviewed.fields.every(field => field.review_status !== "candidate"));
+    await assert.rejects(
+      getPersistedIntakeImport(app, await resolve(tenantA, facilityA2, "capture.import.read"), persistedImport.id, {
+        correlationId: randomUUID()
+      }),
+      error => error.code === "INTAKE_IMPORT_NOT_FOUND" && error.status === 404
+    );
+
     assert.equal((await listPatients(app, readContext, { correlationId: randomUUID() })).length, 2);
     assert.equal((await listEncounters(app, encounterReadContext, { correlationId: randomUUID() })).length, 1);
 
@@ -372,6 +458,38 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       body: JSON.stringify({ operation: "assign", bed_id: bedOne, expected_version: 2 })
     });
     assert.equal(apiBedAssign.status, 200);
+
+    const apiCaptureSource = {
+      system: "DEMO-HIS",
+      record_id: "SRC-DEMO-API-001",
+      version: "v1",
+      observed_at: "2026-12-17T12:15:00Z"
+    };
+    const apiCaptureCreate = await fetch(`${base}/core/v1/intake-imports`, {
+      method: "POST",
+      headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({
+        patient_id: apiPatient.id,
+        encounter_id: apiEncounter.id,
+        synthetic: true,
+        fields: { name: { value: "Paciente DEMO-API-001", source: apiCaptureSource } }
+      })
+    });
+    assert.equal(apiCaptureCreate.status, 201);
+    const apiCapture = (await apiCaptureCreate.json()).data;
+    const apiCaptureRead = await fetch(`${base}/core/v1/intake-imports/${apiCapture.id}`, { headers });
+    assert.equal(apiCaptureRead.status, 200);
+    const apiCapturePayload = (await apiCaptureRead.json()).data;
+    assert.equal(apiCapturePayload.fields.length, 1);
+    assert.equal(apiCapturePayload.fields[0].review_status, "candidate");
+    const apiCaptureReview = await fetch(`${base}/core/v1/intake-imports/${apiCapture.id}/fields/name`, {
+      method: "PATCH",
+      headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({ review_status: "accepted", expected_version: 1 })
+    });
+    assert.equal(apiCaptureReview.status, 200);
+    assert.equal((await apiCaptureReview.json()).data.review_state, "reviewed");
+
     const invalidApiCreate = await fetch(`${base}/core/v1/patients`, {
       method: "POST",
       headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
