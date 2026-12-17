@@ -140,6 +140,18 @@ const validStructuredImport = {
     age: { value: 37, source: { system: "DEMO-HIS", record_id: "SRC-DEMO-003", version: "v1", observed_at: "2026-12-17T00:00:00Z" } }
   }
 };
+const validIdentityCandidate = {
+  identifier_system: "https://hospital.example.org/mrn",
+  identifier_type: "mrn",
+  identifier_value: "MRN-SYNTHETIC-001",
+  source_record_ref: "SRC-HIS-SYNTHETIC-001",
+  expected_version: 1
+};
+const validIdentityAdjudication = {
+  decision: "accept_identifier",
+  expected_version: 1,
+  reason_code: "source_verified"
+};
 const cases = [
   {
     path: "../../contracts/v1/structured-intake-import.schema.json",
@@ -224,6 +236,26 @@ const cases = [
       { ...validTaskV2, idempotency_key: "short" },
       { ...validTaskV2, created_at: "not-a-date" },
       { ...validTaskV2, automation_class: "E" }
+    ]
+  }
+  {
+    path: "../../contracts/v1/patient-identity-candidate-create.schema.json",
+    valid: validIdentityCandidate,
+    invalid: [
+      { ...validIdentityCandidate, identifier_type: "unsupported" },
+      { ...validIdentityCandidate, source_record_ref: "invalid source ref" },
+      { ...validIdentityCandidate, expected_version: 0 },
+      { ...validIdentityCandidate, raw_patient_name: "must-not-be-accepted" }
+    ]
+  },
+  {
+    path: "../../contracts/v1/patient-identity-adjudication.schema.json",
+    valid: validIdentityAdjudication,
+    invalid: [
+      { ...validIdentityAdjudication, decision: "merge_patients" },
+      { ...validIdentityAdjudication, reason_code: "free_text" },
+      { ...validIdentityAdjudication, expected_version: 0 },
+      { ...validIdentityAdjudication, auto_verify: true }
     ]
   }
 ];
