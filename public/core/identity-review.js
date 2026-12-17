@@ -1,29 +1,12 @@
+import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-pkce-client.js";
 (() => {
   "use strict";
   const $ = selector => document.querySelector(selector);
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-  const STATE_KEY = "medflow.identity-review.oauth-state";
-  const VERIFIER_KEY = "medflow.identity-review.pkce-verifier";
   let config = null, accessToken = null, tokenExpiresAt = 0, cases = [], selectedCaseId = null, selectedDetail = null;
 
   function setFeedback(message, kind) {
     const node = $("#feedback"); node.textContent = message || ""; node.className = "feedback" + (kind ? " " + kind : "");
-  }
-  function randomBase64Url(size) {
-    const bytes = new Uint8Array(size); crypto.getRandomValues(bytes);
-    let binary = ""; for (const byte of bytes) binary += String.fromCharCode(byte);
-    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-  }
-  async function pkceChallenge(verifier) {
-    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
-    let binary = ""; for (const byte of new Uint8Array(digest)) binary += String.fromCharCode(byte);
-    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-  }
-  function safeEndpoint(value, label) {
-    const url = new URL(value);
-    const loopback = url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
-    if ((url.protocol !== "https:" && !loopback) || url.username || url.password || url.hash) throw new Error("Configuración inválida: " + label);
-    return url;
   }
   async function loadConfig() {
     const response = await fetch("/core/identity-review/config", { cache: "no-store", credentials: "omit" });
@@ -42,43 +25,28 @@
   function clearPendingOAuth() { sessionStorage.removeItem(STATE_KEY); sessionStorage.removeItem(VERIFIER_KEY); }
   async function beginLogin() {
     if (!config) throw new Error("La configuración institucional no está disponible.");
-    const state = randomBase64Url(32), verifier = randomBase64Url(64), challenge = await pkceChallenge(verifier);
-    sessionStorage.setItem(STATE_KEY, state); sessionStorage.setItem(VERIFIER_KEY, verifier);
-    const authorization = safeEndpoint(config.authorization_endpoint, "authorization endpoint");
-    authorization.searchParams.set("response_type", "code");
-    authorization.searchParams.set("client_id", config.client_id);
-    authorization.searchParams.set("redirect_uri", config.redirect_uri);
-    authorization.searchParams.set("scope", config.scope);
-    authorization.searchParams.set("state", state);
-    authorization.searchParams.set("code_challenge", challenge);
-    authorization.searchParams.set("code_challenge_method", "S256");
-    if (config.audience) authorization.searchParams.set(config.audience_parameter || "audience", config.audience);
-    window.location.assign(authorization.toString());
+    const authorizationUrl = await createPkceAuthorizationUrl(config, {
+      storage: window.sessionStorage,
+      cryptoApi: window.crypto
+    });
+    window.location.assign(authorizationUrl);
   }
   async function completeLogin() {
-    const params = new URLSearchParams(window.location.search);
-    const code = params.get("code"), returnedState = params.get("state"), oauthError = params.get("error");
-    if (!code && !oauthError) return false;
+    const callback = new URL(window.location.href);
+    if (!callback.searchParams.has("code") && !callback.searchParams.has("error")) return false;
     window.history.replaceState({}, document.title, window.location.pathname);
-    const expectedState = sessionStorage.getItem(STATE_KEY), verifier = sessionStorage.getItem(VERIFIER_KEY);
-    clearPendingOAuth();
-    if (oauthError) throw new Error("El proveedor rechazó el inicio institucional: " + oauthError);
-    if (!code || !returnedState || !expectedState || returnedState !== expectedState || !verifier) {
-      throw new Error("Respuesta OIDC inválida: no coincide el estado de autenticación.");
-    }
-    const body = new URLSearchParams({ grant_type: "authorization_code", client_id: config.client_id, code, redirect_uri: config.redirect_uri, code_verifier: verifier });
-    const response = await fetch(config.token_endpoint, {
-      method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: body.toString(),
-      mode: "cors", credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer"
+    const session = await redeemPkceAuthorizationCode({
+      callbackUrl: callback.toString(),
+      config,
+      storage: window.sessionStorage,
+      fetchImpl: window.fetch.bind(window)
     });
-    const tokenPayload = await response.json().catch(() => ({}));
-    if (!response.ok || typeof tokenPayload.access_token !== "string" || tokenPayload.token_type?.toLowerCase() !== "bearer" ||
-        !Number.isFinite(Number(tokenPayload.expires_in)) || Number(tokenPayload.expires_in) <= 0) {
-      throw new Error("No se pudo completar el intercambio OIDC. Verifica el CORS del token endpoint y el registro del cliente público.");
-    }
-    accessToken = tokenPayload.access_token;
-    tokenExpiresAt = Date.now() + Number(tokenPayload.expires_in) * 1000;
-    $("#auth-panel").hidden = true; $("#workspace").hidden = false; $("#logout").hidden = false;
+    if (!session) return false;
+    accessToken = session.accessToken;
+    tokenExpiresAt = session.expiresAt;
+    $("#auth-panel").hidden = true;
+    $("#workspace").hidden = false;
+    $("#logout").hidden = false;
     setFeedback("Sesión de acceso obtenida. El servidor validará el token y los permisos institucionales en cada solicitud.", "success");
     return true;
   }

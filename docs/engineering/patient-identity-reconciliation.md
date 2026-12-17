@@ -155,3 +155,16 @@ The browser stores only the short-lived PKCE state and verifier in tab-scoped se
 The workspace requires the UUID tenant and facility context and a purpose on every request. These are request selectors, not authorization claims. The Core resolves current membership, facility role, purpose grant, token revocation and RLS scope server-side. A user without `patient.identity.adjudicate` receives a denial; the UI does not simulate roles or permissions. The API exposes `GET /core/v1/identity-cases/{case_id}` for scoped detail and immutable decision history. HMAC fingerprints are never returned.
 
 Do not deploy the UI until the institution has registered and tested its public client, verified the callback/CORS settings, configured TLS, and provisioned tenant/facility/purpose grants. Use synthetic records for initial validation. The workspace is an engineering interface, not an authorization to process real patient data or a clinical identity-proofing service.
+
+
+## Synthetic OIDC conformance test
+
+The browser authorization-code exchange is factored into a browser/Node-compatible PKCE client module so the same production implementation is exercised by tests. The synthetic provider in `test/infrastructure/oidc-pkce-flow.test.js` runs only on loopback during the test process. It:
+
+1. validates the public client, redirect URI, authorization-code response type, and S256 challenge;
+2. issues a short-lived, single-use synthetic authorization code;
+3. validates the code verifier at the token endpoint and rejects a mismatched verifier;
+4. issues a signed RS256 access token with the required MEDFLOW JWT profile;
+5. verifies the resulting token with MEDFLOW's real OIDC access-token verifier and a local synthetic JWKS resolver.
+
+This test does not register an external identity provider, provision institution accounts, test a hospital directory, or grant database permissions. Those require institution-owned OIDC settings and authorization provisioning.
