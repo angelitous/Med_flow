@@ -573,6 +573,29 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal(mediaUpload.sha256.length, 64);
     assert.equal(Object.hasOwn(mediaUpload, "encryption_key_id"), false);
 
+    const captureWorkflow = await startWorkflowForEncounter(app, workflowStartContext, {
+      encounterId: encounter.id, pathwayId: "capture-evidence-review", pathwayVersion: 1,
+      idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    const captureClaim = await claimWorkflowTask(app, workflowTaskClaimContext, {
+      taskId: captureWorkflow.initial_task.id, expectedVersion: 1,
+      idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    const captureStarted = await transitionWorkflowTask(app, workflowTaskUpdateContext, {
+      taskId: captureWorkflow.initial_task.id, operation: "start",
+      expectedVersion: captureClaim.task.record_version, reasonCode: "capture_review_started",
+      evidenceRefs: [], idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    const quarantinedMediaEvidenceRef = `urn:medflow:evidence:capture-media:${mediaUpload.id}:${mediaUpload.sha256}`;
+    await assert.rejects(
+      transitionWorkflowTask(app, workflowTaskUpdateContext, {
+        taskId: captureWorkflow.initial_task.id, operation: "complete",
+        expectedVersion: captureStarted.task.record_version, reasonCode: "source_not_approved",
+        evidenceRefs: [quarantinedMediaEvidenceRef], idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      error => error.code === "WORKFLOW_EVIDENCE_NOT_VERIFIED" && error.status === 409
+    );
+
     const mediaMetadata = await getCaptureMediaObject(app, mediaReadContext, mediaUpload.id, {
       correlationId: randomUUID()
     });
@@ -594,6 +617,35 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal(mediaReview.storage_state, "available");
     assert.equal(mediaReview.review_status, "approved");
     assert.equal(mediaReview.record_version, 3);
+    const approvedMediaMetadata = await getCaptureMediaObject(app, mediaReadContext, mediaUpload.id, {
+      correlationId: randomUUID()
+    });
+    assert.ok(approvedMediaMetadata.evidence_ref);
+    const fieldReview = await reviewPersistedIntakeCandidate(app, captureReviewContext, {
+      importId: persistedImport.id, fieldKey: "name", reviewStatus: "accepted",
+      expectedVersion: 1, idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    assert.equal(fieldReview.review_status, "accepted");
+    const reviewedImport = await getPersistedIntakeImport(app, captureReadContext, persistedImport.id, {
+      correlationId: randomUUID()
+    });
+    const acceptedNameEvidenceRef = reviewedImport.fields.find(field => field.field === "name").evidence_ref;
+    assert.ok(acceptedNameEvidenceRef);
+    const captureTaskCompleted = await transitionWorkflowTask(app, workflowTaskUpdateContext, {
+      taskId: captureWorkflow.initial_task.id, operation: "complete",
+      expectedVersion: captureStarted.task.record_version, reasonCode: "sources_reviewed",
+      evidenceRefs: [approvedMediaMetadata.evidence_ref, acceptedNameEvidenceRef],
+      idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    assert.equal(captureTaskCompleted.task.status, "completed");
+    assert.deepEqual(
+      captureTaskCompleted.task.verified_evidence.map(item => item.evidence_type).sort(),
+      ["capture_field", "capture_media"]
+    );
+    const captureWorkflowDetail = await getWorkflowInstance(app, workflowReadContext, {
+      instanceId: captureWorkflow.instance.id, correlationId: randomUUID()
+    });
+    assert.equal(captureWorkflowDetail.tasks[0].verified_evidence.length, 2);
 
     const mediaReadback = await readApprovedCaptureMediaObject(
       app, mediaReadContext, mediaStore, mediaUpload.id, { correlationId: randomUUID() }
