@@ -16,8 +16,8 @@ The operator must acknowledge three independent review gates before submitting: 
 
 Payload fields:
 - `patient_id`, `bed_id`
-- `admission_type`: urgent, scheduled or transfer
-- `origin`: emergency, outpatient or internal_transfer
+- `admission_type`: urgent or scheduled
+- `origin`: emergency or outpatient
 - `identity_confirmed`, `destination_confirmed`, `administrative_data_confirmed`: all must be true
 
 Server checks:
