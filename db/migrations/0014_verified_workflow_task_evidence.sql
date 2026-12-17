@@ -62,7 +62,7 @@ CREATE POLICY workflow_task_evidence_scoped_insert ON workflow.task_evidence
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = current_setting('medflow.purpose_code', true)
-    AND current_setting('medflow.permission_code', true) = 'workflow.task.update'
+    AND current_setting('medflow.permission_code', true) IN ('workflow.task.update', 'workflow.task.escalate')
     AND attached_by_issuer = current_setting('medflow.actor_issuer', true)
     AND attached_by_subject = current_setting('medflow.actor_subject', true)
     AND EXISTS (
