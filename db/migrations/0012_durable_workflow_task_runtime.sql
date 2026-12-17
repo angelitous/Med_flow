@@ -65,6 +65,7 @@ ALTER TABLE integration.consumer_aggregate_positions
 CREATE TABLE workflow.pathway_definitions (
   tenant_id uuid NOT NULL,
   facility_id uuid NOT NULL,
+  purpose_code text NOT NULL CHECK (purpose_code IN ('treatment', 'payment', 'operations', 'quality', 'research')),
   pathway_id text NOT NULL CHECK (pathway_id ~ '^[a-z][a-z0-9-]{2,95}$'),
   version integer NOT NULL CHECK (version >= 1),
   status text NOT NULL DEFAULT 'proposed' CHECK (status IN ('proposed', 'approved', 'retired')),
@@ -76,7 +77,7 @@ CREATE TABLE workflow.pathway_definitions (
   created_by_issuer text NOT NULL,
   created_by_subject text NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (tenant_id, facility_id, pathway_id, version),
+  PRIMARY KEY (tenant_id, facility_id, purpose_code, pathway_id, version),
   FOREIGN KEY (tenant_id, facility_id) REFERENCES organization.facilities(tenant_id, id),
   FOREIGN KEY (approved_by_issuer, approved_by_subject)
     REFERENCES identity.principals(issuer, subject),
@@ -92,12 +93,17 @@ CREATE TABLE workflow.pathway_definitions (
 );
 
 CREATE INDEX pathway_definition_active_lookup
-  ON workflow.pathway_definitions(tenant_id, facility_id, pathway_id, version DESC)
+  ON workflow.pathway_definitions(tenant_id, facility_id, purpose_code, pathway_id, version DESC)
   WHERE status = 'approved';
+
+ALTER TABLE patient_administration.encounters
+  ADD CONSTRAINT encounters_tenant_facility_id_purpose_unique
+  UNIQUE (tenant_id, facility_id, id, purpose_code);
 
 CREATE TABLE workflow.instances (
   tenant_id uuid NOT NULL,
   facility_id uuid NOT NULL,
+  purpose_code text NOT NULL CHECK (purpose_code IN ('treatment', 'payment', 'operations', 'quality', 'research')),
   id uuid NOT NULL DEFAULT gen_random_uuid(),
   pathway_id text NOT NULL,
   pathway_version integer NOT NULL,
@@ -115,13 +121,15 @@ CREATE TABLE workflow.instances (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   completed_at timestamptz,
-  PRIMARY KEY (tenant_id, facility_id, id),
-  FOREIGN KEY (tenant_id, facility_id, pathway_id, pathway_version)
-    REFERENCES workflow.pathway_definitions(tenant_id, facility_id, pathway_id, version),
+  PRIMARY KEY (tenant_id, facility_id, purpose_code, id),
+  FOREIGN KEY (tenant_id, facility_id, purpose_code, pathway_id, pathway_version)
+    REFERENCES workflow.pathway_definitions(tenant_id, facility_id, purpose_code, pathway_id, version),
   FOREIGN KEY (tenant_id, patient_id)
     REFERENCES patient_administration.patients(tenant_id, id),
-  FOREIGN KEY (tenant_id, facility_id, encounter_id)
-    REFERENCES patient_administration.encounters(tenant_id, facility_id, id),
+  FOREIGN KEY (tenant_id, patient_id, facility_id, purpose_code)
+    REFERENCES patient_administration.patient_access_scopes(tenant_id, patient_id, facility_id, purpose_code),
+  FOREIGN KEY (tenant_id, facility_id, encounter_id, purpose_code)
+    REFERENCES patient_administration.encounters(tenant_id, facility_id, id, purpose_code),
   FOREIGN KEY (started_by_issuer, started_by_subject)
     REFERENCES identity.principals(issuer, subject),
   UNIQUE (tenant_id, facility_id, id)
@@ -133,6 +141,7 @@ CREATE INDEX workflow_instances_encounter_idx
 CREATE TABLE workflow.tasks (
   tenant_id uuid NOT NULL,
   facility_id uuid NOT NULL,
+  purpose_code text NOT NULL CHECK (purpose_code IN ('treatment', 'payment', 'operations', 'quality', 'research')),
   id uuid NOT NULL DEFAULT gen_random_uuid(),
   workflow_instance_id uuid NOT NULL,
   stage_id text NOT NULL CHECK (stage_id ~ '^[a-z][a-z0-9_-]{1,63}$'),
@@ -155,9 +164,9 @@ CREATE TABLE workflow.tasks (
   updated_at timestamptz NOT NULL DEFAULT now(),
   assigned_at timestamptz,
   completed_at timestamptz,
-  PRIMARY KEY (tenant_id, facility_id, id),
-  FOREIGN KEY (tenant_id, facility_id, workflow_instance_id)
-    REFERENCES workflow.instances(tenant_id, facility_id, id),
+  PRIMARY KEY (tenant_id, facility_id, purpose_code, id),
+  FOREIGN KEY (tenant_id, facility_id, purpose_code, workflow_instance_id)
+    REFERENCES workflow.instances(tenant_id, facility_id, purpose_code, id),
   FOREIGN KEY (owner_issuer, owner_subject)
     REFERENCES identity.principals(issuer, subject),
   FOREIGN KEY (created_by_issuer, created_by_subject)
@@ -180,6 +189,7 @@ CREATE INDEX workflow_tasks_instance_idx
 CREATE TABLE workflow.task_transitions (
   tenant_id uuid NOT NULL,
   facility_id uuid NOT NULL,
+  purpose_code text NOT NULL CHECK (purpose_code IN ('treatment', 'payment', 'operations', 'quality', 'research')),
   id uuid NOT NULL DEFAULT gen_random_uuid(),
   task_id uuid NOT NULL,
   from_status text,
@@ -191,9 +201,9 @@ CREATE TABLE workflow.task_transitions (
   task_record_version integer NOT NULL CHECK (task_record_version >= 1),
   correlation_id uuid NOT NULL,
   occurred_at timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (tenant_id, facility_id, id),
-  FOREIGN KEY (tenant_id, facility_id, task_id)
-    REFERENCES workflow.tasks(tenant_id, facility_id, id),
+  PRIMARY KEY (tenant_id, facility_id, purpose_code, id),
+  FOREIGN KEY (tenant_id, facility_id, purpose_code, task_id)
+    REFERENCES workflow.tasks(tenant_id, facility_id, purpose_code, id),
   FOREIGN KEY (actor_issuer, actor_subject)
     REFERENCES identity.principals(issuer, subject)
 );
@@ -215,6 +225,7 @@ CREATE POLICY workflow_definition_scoped_read ON workflow.pathway_definitions
   USING (
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
     AND status = 'approved'
     AND current_setting('medflow.permission_code', true) IN
       ('workflow.definition.read', 'workflow.instance.start', 'workflow.instance.read', 'workflow.task.read')
@@ -225,6 +236,7 @@ CREATE POLICY workflow_instance_scoped_select ON workflow.instances
   USING (
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) IN
       ('workflow.instance.start', 'workflow.instance.read', 'workflow.task.read',
        'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate')
@@ -235,6 +247,7 @@ CREATE POLICY workflow_instance_scoped_insert ON workflow.instances
   WITH CHECK (
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) = 'workflow.instance.start'
     AND started_by_issuer = current_setting('medflow.actor_issuer', true)
     AND started_by_subject = current_setting('medflow.actor_subject', true)
@@ -245,6 +258,7 @@ CREATE POLICY workflow_instance_task_version_update ON workflow.instances
   USING (
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) IN
       ('workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate')
   )
@@ -258,6 +272,7 @@ CREATE POLICY workflow_task_scoped_select ON workflow.tasks
   USING (
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) IN
       ('workflow.instance.start', 'workflow.instance.read', 'workflow.task.read',
        'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate')
@@ -268,6 +283,7 @@ CREATE POLICY workflow_task_scoped_insert ON workflow.tasks
   WITH CHECK (
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) = 'workflow.instance.start'
     AND created_by_issuer = current_setting('medflow.actor_issuer', true)
     AND created_by_subject = current_setting('medflow.actor_subject', true)
@@ -278,6 +294,7 @@ CREATE POLICY workflow_task_scoped_update ON workflow.tasks
   USING (
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) IN
       ('workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate')
   )
@@ -291,6 +308,7 @@ CREATE POLICY workflow_task_transition_scoped_select ON workflow.task_transition
   USING (
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) IN
       ('workflow.instance.read', 'workflow.task.read', 'workflow.task.claim',
        'workflow.task.update', 'workflow.task.escalate')
@@ -301,6 +319,7 @@ CREATE POLICY workflow_task_transition_scoped_insert ON workflow.task_transition
   WITH CHECK (
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) IN
       ('workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate')
     AND actor_issuer = current_setting('medflow.actor_issuer', true)
