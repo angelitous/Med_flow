@@ -12,7 +12,11 @@ const ACTIONS = Object.freeze({
 });
 const KNOWN_ACTIONS = new Set(Object.values(ACTIONS));
 
-/** Deterministic guardrail; not a clinical decision engine. */
+/**
+ * Deterministic guardrail; not an authentication or clinical decision engine.
+ * Build input only from server-verified identity, policy, source and attestation
+ * records. Never pass raw client-supplied authorization flags to this function.
+ */
 export function evaluateAutomation(input = {}) {
   const {action, automationMode = "adaptive", policy = {}, actor = {}, source = {}, idempotencyKey, humanApproval} = input;
   if (!KNOWN_ACTIONS.has(action)) throw new TypeError(`Unknown automation action: ${action}`);
@@ -28,6 +32,10 @@ export function evaluateAutomation(input = {}) {
   if (automationMode === "manual") {
     reasons.push("Institution is configured for manual execution.");
     return result("approval_required");
+  }
+  if (actor.authorizationVerified !== true || !actor.identity) {
+    reasons.push("A server-verified actor identity and authorization context are required.");
+    return result("deny");
   }
   if (action === ACTIONS.READ) {
     if (actor.authorizationVerified === true && actor.identity) {
@@ -46,7 +54,7 @@ export function evaluateAutomation(input = {}) {
     return result("recommend_only", {commitAllowed: false});
   }
   if (action === ACTIONS.CLINICAL_RECORD_COMMIT || action === ACTIONS.MEDICATION_ORDER) {
-    if (humanApproval?.approved === true && humanApproval?.authorizedClinician === true && humanApproval?.attestationId && actor?.identity && actor?.authorizationVerified === true) {
+    if (humanApproval?.verified === true && humanApproval?.approved === true && humanApproval?.authorizedClinician === true && humanApproval?.attestationId && actor?.identity && actor?.authorizationVerified === true) {
       reasons.push("An authorized clinician explicitly attested to this consequential clinical action.");
       return result("human_approved", {approvalRef: humanApproval.attestationId, commitAllowed: true});
     }
@@ -77,7 +85,7 @@ export function evaluateAutomation(input = {}) {
     return result("approval_required", {commitAllowed: false});
   }
   if ([ACTIONS.RESOURCE_ALLOCATION, ACTIONS.PROCUREMENT_COMMIT, ACTIONS.FINANCE_COMMIT].includes(action)) {
-    if (humanApproval?.approved === true && humanApproval?.authorizedOwner === true && humanApproval?.attestationId && actor?.identity && actor?.authorizationVerified === true) {
+    if (humanApproval?.verified === true && humanApproval?.approved === true && humanApproval?.authorizedOwner === true && humanApproval?.attestationId && actor?.identity && actor?.authorizationVerified === true) {
       reasons.push("An authorized institutional owner explicitly approved this consequential action.");
       return result("human_approved", {approvalRef: humanApproval.attestationId, commitAllowed: true});
     }
