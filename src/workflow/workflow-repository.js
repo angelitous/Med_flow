@@ -460,7 +460,7 @@ export async function transitionWorkflowTask(pool, context, {
       [context.tenantId, context.facilityId, row.workflow_instance_id]
     );
     await writeAudit(client, context, {
-      action: targetStatus === "completed" ? "approve" : "update",
+      action: "update",
       resourceType: "workflow_task", resourceId: taskId, correlationId
     });
     const event = createDomainEvent(context, {
