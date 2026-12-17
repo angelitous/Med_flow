@@ -98,7 +98,10 @@ export function assertStructuredIntakeImport(body) {
     if (!validator) throw httpError(400, "UNKNOWN_CANDIDATE_FIELD", `Unsupported candidate field: ${name}`);
     assertObject(candidate, "INVALID_CANDIDATE_FIELD", `Candidate ${name} must include a value and provenance`);
     exactKeys(candidate, ["value", "source"], name);
-    if (!Object.hasOwn(candidate, "value") || !validator(candidate.value)) {
+    if (!Object.hasOwn(candidate, "value") || !Object.hasOwn(candidate, "source")) {
+      throw httpError(400, "INVALID_CANDIDATE_FIELD", `Candidate ${name} must include a value and source provenance`);
+    }
+    if (!validator(candidate.value)) {
       throw httpError(400, "INVALID_CANDIDATE_VALUE", `Candidate value for ${name} is invalid`);
     }
     fields[name] = {
