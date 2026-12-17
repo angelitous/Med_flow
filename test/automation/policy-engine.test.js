@@ -45,7 +45,7 @@ test("task routing requires approved workflow, authorized identity and fresh sou
   const input = {
     action: AUTOMATION_ACTIONS.TASK_ROUTING,
     policy: {approvedWorkflow: true},
-    actor: {identity: "svc-workflow", serviceAuthorized: true},
+    actor: {identity: "svc-workflow", serviceAuthorized: true, authorizationVerified: true},
     source: {fresh: true},
     idempotencyKey: "idem-task-1"
   };
@@ -87,4 +87,10 @@ test("unverified caller identity cannot execute read operations", () => {
     action: AUTOMATION_ACTIONS.READ,
     actor: {identity: "untrusted"}
   }).decision, "deny");
+});
+
+test("medication order cannot proceed without authorized clinician attestation", () => {
+  const result = evaluateAutomation({action: AUTOMATION_ACTIONS.MEDICATION_ORDER});
+  assert.equal(result.decision, "approval_required");
+  assert.equal(result.commitAllowed, false);
 });
