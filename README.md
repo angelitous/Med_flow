@@ -1,23 +1,30 @@
 # MEDFLOW
-**Hospital Operating & Intelligence System**
+**On-premises Hospital Operating & Intelligence System**
 
-MEDFLOW is a multi-tenant platform in development for public and private healthcare institutions. It is designed as a hospital-wide operating and orchestration layer: connecting patient care, hospital operations, workforce, diagnostics, pharmacy, supply chain, finance, facilities, governance and institutional intelligence.
+MEDFLOW is an integrated hospital operating and orchestration platform for healthcare institutions in Mexico. Its primary commercial design center is the public health sector; private institutions remain supported through governed configuration.
+
+## Accepted product decisions (2026-12-16)
+- Deployment: **on-premises**, inside an institution-controlled infrastructure boundary.
+- Initial product: **integrated**, with a shared hospital core and connected patient journey.
+- Automation: **adaptive**, bounded by action risk, institutional policy, authority, data freshness and human approval.
+- Commercial priority: **public** institutions and health networks.
 
 ## Strategic thesis
-MEDFLOW is not another standalone EHR. It coordinates the hospital's workflows and integrates with existing HIS/EHR/LIS/RIS/PACS/ERP/HR systems. The architecture covers the full hospital from the outset, while deployments activate capabilities progressively through measurable workflows.
+MEDFLOW coordinates patient care, hospital operations, workforce, diagnostics, pharmacy, supply chain, finance, facilities, governance and institutional intelligence. It integrates with incumbent HIS/EHR/LIS/RIS/PACS/ERP/HR systems rather than requiring a big-bang replacement.
 
 ## Product domains
-- Access, patient identity, admission and encounter management.
+- Access, identity, admission, encounters and patient flow.
 - Clinical workspace, documentation, care continuity and patient safety.
-- Hospital command center, bed management and patient flow.
+- Hospital command center, beds, transfers and discharge.
 - Diagnostics, laboratory, imaging, procedures and operating rooms.
 - Medication, pharmacy, supply chain, inventory and procurement.
-- Workforce, scheduling, credentialing, supervision and education.
+- Workforce, scheduling, credentialing and supervision.
 - Finance, revenue cycle, facilities and biomedical engineering.
-- Quality, legal/governance, evidence, audit and compliance workflows.
-- Analytics, population health, research and model governance.
+- Quality, legal/governance, evidence and audit.
+- Analytics, institutional intelligence and governed research.
 
 ## Product and architecture references
+- [Definitive Architecture Baseline](docs/architecture/definitive-onprem-architecture.md)
 - [Hospital Operating System Strategy](docs/strategy/hospital-operating-system.md)
 - [Mexico Market Context & Positioning](docs/strategy/mexico-market-and-positioning.md)
 - [Foundational Architecture](docs/architecture/foundational-architecture.md)
@@ -30,10 +37,10 @@ MEDFLOW is not another standalone EHR. It coordinates the hospital's workflows a
 - [Patient Safety & Medico-Legal Pathway](docs/architecture/patient-safety-medico-legal-pathway.md)
 
 ## Architecture
-Domain-oriented modular monolith first; PostgreSQL system of record; mandatory tenant isolation; contextual authorization; transactional outbox and versioned events; object storage for source assets; integration adapters; governed analytical read models. Services are extracted only when scale or isolation justifies it.
+Domain-oriented modular monolith first; institution-managed PostgreSQL and object storage; local outbox/workers; contextual authorization; source-of-truth registry; versioned integration adapters; local observability; governed analytical read models. No mandatory public SaaS control plane or internet dependency for core hospital workflows.
 
 ## Development
 Requires Node.js 20 or newer. Run `npm test`.
 
 ## Safety and deployment status
-Engineering prototype, not a validated medical device or production clinical system. Do not use for real patient care. No autonomous diagnosis, prescribing, clinical signing or treatment decisions. Institutional security, legal, privacy, clinical governance and validation approvals are required before production. Architecture documents describe target design; they do not imply that production infrastructure or hospital integrations are deployed.
+Engineering prototype, not a validated medical device or production clinical system. Do not use for real patient care. No autonomous diagnosis, prescribing, treatment, triage override or clinical signing. Architecture documents describe target design; they do not imply that an on-prem installation, production database, identity federation, hospital integrations or clinical validation are provisioned.
