@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { extractBearerToken } from "../infrastructure/identity/oidc-access-token.js";
 import { resolveAuthorizationContext } from "../infrastructure/identity/resolve-authorization-context.js";
-import { createPatient, createEncounter, listPatients } from "../patient-administration/repository.js";
+import { createPatient, createEncounter, listPatients, listEncounters, updateEncounter } from "../patient-administration/repository.js";
 
 const PURPOSE_CODES = new Set(["treatment", "payment", "operations", "quality", "research"]);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -109,9 +109,14 @@ export function createCoreV1Handler({ pool, verifyAccessToken }) {
       return true;
     }
 
+    const encounterIdMatch = req.method === "PATCH"
+      ? url.pathname.match(/^\\/core\\/v1\\/encounters\\/([0-9a-f-]{36})$/i)
+      : null;
     const route = req.method === "GET" && url.pathname === "/core/v1/patients" ? "patient.read"
       : req.method === "POST" && url.pathname === "/core/v1/patients" ? "patient.create"
+      : req.method === "GET" && url.pathname === "/core/v1/encounters" ? "encounter.read"
       : req.method === "POST" && url.pathname === "/core/v1/encounters" ? "encounter.create"
+      : encounterIdMatch ? "encounter.update"
       : null;
 
     if (!route) {
@@ -129,11 +134,13 @@ export function createCoreV1Handler({ pool, verifyAccessToken }) {
         permissionCode: route
       });
 
-      if (route === "patient.read") {
+      if (route === "patient.read" || route === "encounter.read") {
         const rawLimit = url.searchParams.get("limit");
         const limit = rawLimit === null ? 100 : Number(rawLimit);
-        const patients = await listPatients(pool, context, { limit, correlationId: traceId });
-        sendJson(res, 200, traceId, patients);
+        const records = route === "patient.read"
+          ? await listPatients(pool, context, { limit, correlationId: traceId })
+          : await listEncounters(pool, context, { limit, correlationId: traceId });
+        sendJson(res, 200, traceId, records);
         return true;
       }
 
@@ -145,6 +152,19 @@ export function createCoreV1Handler({ pool, verifyAccessToken }) {
           correlationId: traceId
         });
         sendJson(res, patient.replayed ? 200 : 201, traceId, patient);
+        return true;
+      }
+
+      if (route === "encounter.update") {
+        assertExactKeys(body, ["status", "expected_version"]);
+        const encounter = await updateEncounter(pool, context, {
+          encounterId: encounterIdMatch[1],
+          status: body.status,
+          expectedVersion: body.expected_version,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, encounter);
         return true;
       }
 
