@@ -357,6 +357,12 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     });
     assert.equal(legalHold.legal_hold, true);
     assert.equal(legalHold.record_version, 4);
+    const ordinaryMediaRead = await getCaptureMediaObject(app, mediaReadContext, mediaUpload.id, {
+      correlationId: randomUUID()
+    });
+    assert.equal(ordinaryMediaRead.legal_hold, true);
+    assert.equal(Object.hasOwn(ordinaryMediaRead, "legal_hold_reason"), false,
+      "legal-hold rationale is restricted to the retention operator response");
     await assert.rejects(
       deleteCaptureMediaObject(app, mediaDeleteContext, mediaStore, {
         mediaId: mediaUpload.id,
