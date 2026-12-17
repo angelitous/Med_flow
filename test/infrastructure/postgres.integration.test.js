@@ -227,14 +227,23 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       initial_stage: "document_review",
       safety_policy_code: "hospital-core",
       safety_policy_version: 1,
-      transitions: [],
-      stages: [{
-        id: "document_review",
-        owner: "integration_clinician",
-        title: "Review source document evidence",
-        automation_class: "B",
-        requires_evidence: true
-      }]
+      transitions: [{ from: "document_review", to: "evidence_validation" }],
+      stages: [
+        {
+          id: "document_review",
+          owner: "integration_clinician",
+          title: "Review source document evidence",
+          automation_class: "B",
+          requires_evidence: true
+        },
+        {
+          id: "evidence_validation",
+          owner: "integration_clinician",
+          title: "Validate retained evidence provenance",
+          automation_class: "B",
+          requires_evidence: false
+        }
+      ]
     };
     const captureEvidencePathwayHash = sha256Canonical(captureEvidencePathwayDefinition);
     await admin.query(
@@ -646,6 +655,21 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       instanceId: captureWorkflow.instance.id, correlationId: randomUUID()
     });
     assert.equal(captureWorkflowDetail.tasks[0].verified_evidence.length, 2);
+    const captureStageAdvance = await advanceWorkflowStage(app, workflowStageAdvanceContext, {
+      instanceId: captureWorkflow.instance.id,
+      targetStage: "evidence_validation",
+      expectedVersion: captureWorkflowDetail.instance.record_version,
+      reasonCode: "provenance_verified",
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    });
+    assert.equal(captureStageAdvance.advanced, true);
+    assert.equal(captureStageAdvance.next_task.stage_id, "evidence_validation");
+    const captureWorkflowAfterAdvance = await getWorkflowInstance(app, workflowReadContext, {
+      instanceId: captureWorkflow.instance.id, correlationId: randomUUID()
+    });
+    assert.equal(captureWorkflowAfterAdvance.stage_transitions.length, 1);
+    assert.equal(captureWorkflowAfterAdvance.tasks[0].verified_evidence.length, 2);
 
     const mediaReadback = await readApprovedCaptureMediaObject(
       app, mediaReadContext, mediaStore, mediaUpload.id, { correlationId: randomUUID() }
