@@ -84,6 +84,24 @@ On-premises, institution-controlled installation is the release target. Core wor
 - Partner/network analytics use explicit agreements and privacy-preserving disclosure controls.
 - Model cards, intended use, validation cohort, limitations and monitoring are mandatory.
 
+## Technology-trend integration crosswalk
+
+The trends below are assigned to existing phases rather than treated as independent parallel programmes. The detailed target architecture and decision rules live in [Integrated Intelligence Platform Strategy](../strategy/integrated-intelligence-platform-strategy.md), [AI Agent Runtime and Governance](../architecture/ai-agent-runtime-and-governance.md) and [ADR-014](../adr/ADR-014-governed-agentic-and-institution-controlled-ai.md).
+
+| Trend | Roadmap placement | Minimum gate before activation |
+|---|---|---|
+| Vertical AI | Product-wide; begin in Phase 1 workflows | Task-specific workflow, source-of-truth and measurable buyer problem |
+| Multimodal capture | Phase 1 | Protected artifact custody, field-level provenance, review states and extraction evaluation |
+| Agentic AI | Phase 2 | Durable workflow, typed allow-listed tools, server-side authorization, idempotency and audit |
+| Autonomous operations | Phases 1–3, progressively | Explicit action class, accountable owner, policy and human approval for consequential actions |
+| Sovereign/local AI | Phase 3 | On-prem runtime, data classification, local failure/fallback behavior, model registry and PHI-safe observability |
+| Interoperable intelligence | Phase 3 | Partner-specific protocol/profile, source-of-truth registry and conformance/reconciliation tests |
+| Digital twin | Phase 5, after operational metrics mature | Measured institutional distributions, event correctness, calibration and uncertainty reporting |
+| Computational medicine | Phase 6 research track | Separate approved purpose/protocol, dataset lineage, external validation and intended-use review |
+| Physical AI / robotics | Post-Phase 6 extension | Device-specific protocol, hazard analysis, interlocks, vendor and institutional acceptance |
+
+Do not build a generic agent before the durable workflow and authorization boundary exist. Do not activate OCR/ASR/LLM extraction simply because an interface exists. Do not label a simulation or dashboard a validated digital twin. Do not use research models in patient care without the applicable clinical and regulatory gates. The trend crosswalk does not change the acceptance criteria or authorize PHI processing.
+
 ## Release gates applying to all phases
 1. Security review and threat model.
 2. Privacy and data-protection review for applicable public/private sector law.
