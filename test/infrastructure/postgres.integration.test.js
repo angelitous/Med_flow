@@ -92,31 +92,34 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       actor_subject: subject,
       permission_code: "patient.create"
     });
-    const reference = `PT${randomUUID().slice(0, 8)}`;
     const idempotencyKey = randomUUID();
     const correlationId = randomUUID();
 
     const [createOne, createTwo] = await Promise.all([
-      createPatient(app, createContext, { displayReference: reference, idempotencyKey, correlationId }),
-      createPatient(app, createContext, { displayReference: reference, idempotencyKey, correlationId: randomUUID() })
+      createPatient(app, createContext, { idempotencyKey, correlationId }),
+      createPatient(app, createContext, { idempotencyKey, correlationId: randomUUID() })
     ]);
     assert.equal(createOne.id, createTwo.id, "concurrent retries must return one durable patient ID");
     assert.deepEqual([createOne.replayed, createTwo.replayed].sort(), [false, true]);
     assert.equal(createOne.identity_state, "unresolved", "patient identity must not be auto-verified");
+    assert.match(createOne.display_reference, /^PT-[0-9a-f-]{36}$/i, "the API must mint opaque patient references server-side");
 
+    const secondPatient = await createPatient(app, createContext, {
+      idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    const encounterKey = randomUUID();
+    const encounter = await createEncounter(app, encounterContext, {
+      patientId: createOne.id, idempotencyKey: encounterKey, correlationId: randomUUID()
+    });
     await assert.rejects(
-      createPatient(app, createContext, {
-        displayReference: `${reference}-different`, idempotencyKey, correlationId: randomUUID()
+      createEncounter(app, encounterContext, {
+        patientId: secondPatient.id, idempotencyKey: encounterKey, correlationId: randomUUID()
       }),
       error => error.code === "IDEMPOTENCY_KEY_REUSED" && error.status === 409
     );
-
-    const encounter = await createEncounter(app, encounterContext, {
-      patientId: createOne.id, idempotencyKey: randomUUID(), correlationId: randomUUID()
-    });
     assert.equal(encounter.patient_id, createOne.id);
     assert.equal(encounter.status, "registered");
-    assert.equal((await listPatients(app, readContext, { correlationId: randomUUID() })).length, 1);
+    assert.equal((await listPatients(app, readContext, { correlationId: randomUUID() })).length, 2);
 
     const otherFacilityRead = await resolve(tenantA, facilityA2, "patient.read");
     assert.equal((await listPatients(app, otherFacilityRead, { correlationId: randomUUID() })).length, 0);
@@ -209,11 +212,11 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal(listResponse.status, 200);
     const apiPayload = await listResponse.json();
     assert.equal(apiPayload.api_version, "v1");
-    assert.equal(apiPayload.data.length, 1);
+    assert.equal(apiPayload.data.length, 2);
     const apiCreate = await fetch(`${base}/core/v1/patients`, {
       method: "POST",
       headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
-      body: JSON.stringify({ display_reference: `HT${randomUUID().slice(0, 8)}` })
+      body: JSON.stringify({})
     });
     assert.equal(apiCreate.status, 201);
     const invalidApiCreate = await fetch(`${base}/core/v1/patients`, {

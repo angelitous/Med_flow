@@ -104,19 +104,17 @@ export async function listPatients(pool, context, { limit = 100, correlationId =
 }
 
 export async function createPatient(pool, context, {
-  displayReference, idempotencyKey, correlationId = randomUUID()
+  idempotencyKey, correlationId = randomUUID()
 }) {
   if (context.permissionCode !== "patient.create") {
     throw httpError(403, "AUTHORIZATION_DENIED", "Patient create permission is required");
-  }
-  if (typeof displayReference !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]{2,63}$/.test(displayReference)) {
-    throw httpError(400, "INVALID_DISPLAY_REFERENCE", "display_reference must be an opaque 3-64 character reference");
   }
   assertIdempotencyKey(idempotencyKey);
   assertCorrelationId(correlationId);
 
   const commandType = "patient.create";
-  const requestDigest = digest({ displayReference });
+  const displayReference = "PT-" + randomUUID();
+  const requestDigest = digest({});
   return withAuthorizedTransaction(pool, context, async client => {
     const idempotency = await beginIdempotentCommand(
       client, context, commandType, idempotencyKey, requestDigest

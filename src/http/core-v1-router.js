@@ -139,9 +139,8 @@ export function createCoreV1Handler({ pool, verifyAccessToken }) {
 
       const body = await readJsonBody(req);
       if (route === "patient.create") {
-        assertExactKeys(body, ["display_reference"]);
+        assertExactKeys(body, []);
         const patient = await createPatient(pool, context, {
-          displayReference: body.display_reference,
           idempotencyKey: req.headers["idempotency-key"],
           correlationId: traceId
         });

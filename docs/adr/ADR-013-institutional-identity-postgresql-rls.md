@@ -53,6 +53,8 @@ The vocabulary is a technical starting point, not a legal conclusion about permi
 
 Use one institution-managed PostgreSQL cluster for the initial on-premises deployment hypothesis. Separate schema ownership from runtime access and use a non-superuser runtime login that inherits medflow_app. The application role is NOLOGIN, NOSUPERUSER, and NOBYPASSRLS.
 
+The patient-create command accepts an empty JSON object and generates its opaque PT-UUID reference inside the service. Client-provided names, demographic values, external medical-record numbers and arbitrary display identifiers are not accepted by this first endpoint. External identity linking is deferred to a governed integration/identity-matching adapter.
+
 The first schemas are:
 - organization: tenants and facilities.
 - identity: principals, memberships, role bindings, permission grants, token revocation and command idempotency.
@@ -61,13 +63,13 @@ The first schemas are:
 
 Tenant and facility identifiers are part of row keys and foreign-key relationships. Row-Level Security is enabled and forced on tenant-, identity- and patient-administration tables. The runtime role receives only the SQL privileges required by the current use cases. Mutations not explicitly granted remain denied.
 
-For every authorized data transaction, the service begins a transaction, sets actor/tenant/facility/purpose/permission settings with transaction-local set_config(..., true), rechecks token and authorization state, performs the command, writes the audit record, then commits. Any error rolls the whole transaction back. No request context is set with session-persistent SET or set_config(..., false).
+For every authorized data transaction, the service begins a transaction, executes SET LOCAL ROLE medflow_app, sets actor/tenant/facility/purpose/permission settings with transaction-local set_config(..., true), rechecks token and authorization state, performs the command, writes the audit record, then commits. Any error rolls the whole transaction back. No request context is set with session-persistent SET or set_config(..., false).
 
 ### Command reliability
 
 Patient creation uses an idempotency key scoped by tenant, actor and command type, plus a SHA-256 digest of the canonical command payload. A retry with the same key and same payload returns the recorded response; a retry with the same key but a different payload returns a conflict.
 
-The patient row, facility/purpose access scope, idempotency response and audit event are committed in one PostgreSQL transaction. This does not claim exactly-once delivery or implement a distributed outbox. Those remain separate transaction/recovery work.
+The patient row (with server-minted opaque reference), facility/purpose access scope, idempotency response and audit event are committed in one PostgreSQL transaction. Patient creation inserts the patient, inserts its access scope, and only then selects it; PostgreSQL requires a new row to satisfy its SELECT RLS policy when an INSERT uses RETURNING. This does not claim exactly-once delivery or implement a distributed outbox. Those remain separate transaction/recovery work.
 
 ### API boundary
 

@@ -32,7 +32,7 @@ The branch now contains a separate core API boundary at /core/v1/*, distinct fro
 - Server-resolved tenant, facility, purpose, role and permission context; caller-supplied headers select a scope but do not grant it.
 - PostgreSQL schemas for organization, identity, patient administration and audit.
 - Forced Row-Level Security, non-owner runtime role, transaction-local context and in-transaction authorization revalidation.
-- Minimal patient references that remain unresolved, facility/purpose access scopes, encounter registration, idempotency and transactional audit.
+- Server-minted opaque patient references that remain unresolved, facility/purpose access scopes, encounter registration, idempotency and transactional audit. The initial API accepts no demographics or external patient identifiers.
 - Checksum-verified migrations and PostgreSQL 17 integration tests in CI.
 
 Persisted API routes:

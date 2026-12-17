@@ -22,6 +22,7 @@ Institution OIDC Provider
      - purpose-specific permission grant
   -> sealed in-process authorization context
   -> BEGIN
+     - SET LOCAL ROLE medflow_app
      - set_config(..., true) transaction-local context
      - revalidate principal, token, membership, facility and permission
      - execute repository command/query under RLS
@@ -51,7 +52,9 @@ The tenant, facility and purpose request headers are selectors only. A caller ca
 ### Core contracts
 
 Patient creation body:
-    { "display_reference": "PT-DEMO-001" }
+    { }
+
+The service generates an opaque PT-<UUID> reference server-side. The client cannot submit a patient name, demographic field, external medical-record number or display identifier in this initial slice. External-system identity mapping remains a separately governed adapter.
 
 Encounter creation body:
     { "patient_id": "b3a3e7b4-9f44-45de-85f3-0b9c4b5d7a10" }
@@ -60,7 +63,7 @@ Both are Draft 2020-12 schemas with additionalProperties false. No patient name,
 
 ### First persisted records
 
-- Patient begins with identity_state = unresolved; the system does not guess identity or silently match people.
+- Patient begins with identity_state = unresolved and a server-generated opaque reference; the system does not guess identity or silently match people.
 - An access-scope row binds the patient to a facility and purpose of use.
 - Encounter creation requires that same active patient access scope.
 - record_version starts at 1. A complete optimistic-concurrency update API is not implemented in this increment.
