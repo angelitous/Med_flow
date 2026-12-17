@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MEDFLOW Clinical Document Review v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "expected_version",
+    "decision",
+    "reason_code"
+  ],
+  "properties": {
+    "expected_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "decision": {
+      "enum": [
+        "approved_for_signature",
+        "rejected"
+      ]
+    },
+    "reason_code": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+    }
+  }
+}
