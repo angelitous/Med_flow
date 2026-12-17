@@ -76,3 +76,6 @@ Separate OLTP from analytical workloads. Use purpose-approved, minimized data wi
 - Cross-institution identifiable analytics by default.
 
 These are architecture constraints, not claims that a production on-prem environment has already been provisioned.
+
+## 9. Normative engineering contracts and pathways
+Bounded-context ownership, command/event/API rules, document/task lifecycles and adaptive automation are in contracts-and-pathway-engineering-standard.md. Hospital workflows and exception semantics are in hospital-pathway-catalogue.md; initial machine-readable admission pathway is ../../pathways/v1/patient-journey-core.yaml. Capacity, release gates and backpressure are in ../engineering/capacity-and-delivery-guardrails.md. Existing v1 schemas remain stable; proposed stricter contracts are under contracts/v2 and require explicit adapters before adoption.
