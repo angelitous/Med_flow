@@ -305,11 +305,10 @@ export async function getWorkflowInstance(pool, context, { instanceId, correlati
     const tasks = await client.query(
       `SELECT t.*, i.pathway_id, i.pathway_version, i.encounter_id, i.patient_id
          FROM workflow.tasks t JOIN workflow.instances i
-           ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id AND i.id=t.workflow_instance_id
-        WHERE t.tenant_id=$1 AND t.facility_id=$2 AND t.workflow_instance_id=$3
+           ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id AND i.purpose_code=t.purpose_code AND i.id=t.workflow_instance_id
+        WHERE t.tenant_id=$1 AND t.facility_id=$2 AND t.purpose_code=$3 AND t.workflow_instance_id=$4
         ORDER BY t.created_at, t.id`,
-      [context.tenantId, context.facilityId, instanceId]
-    );
+      [context.tenantId, context.facilityId, context.purposeCode, instanceId]);
     await writeAudit(client, context, {
       action: "read", resourceType: "workflow_instance", resourceId: instanceId, correlationId
     });
@@ -337,21 +336,20 @@ export async function claimWorkflowTask(pool, context, {
     const selected = await client.query(
       `SELECT t.*, i.record_version AS instance_version
          FROM workflow.tasks t JOIN workflow.instances i
-           ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id AND i.id=t.workflow_instance_id
-        WHERE t.tenant_id=$1 AND t.facility_id=$2 AND t.id=$3 FOR UPDATE OF t, i`,
-      [context.tenantId, context.facilityId, taskId]
-    );
+           ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id AND i.purpose_code=t.purpose_code AND i.id=t.workflow_instance_id
+        WHERE t.tenant_id=$1 AND t.facility_id=$2 AND t.purpose_code=$3 AND t.id=$4 FOR UPDATE OF t, i`,
+      [context.tenantId, context.facilityId, context.purposeCode, taskId]);
     if (selected.rowCount !== 1) throw httpError(404, "WORKFLOW_TASK_NOT_FOUND", "Workflow task was not found");
     const row = selected.rows[0];
     if (row.record_version !== expectedVersion) throw httpError(409, "VERSION_CONFLICT", "Workflow task version is stale");
     if (row.owner_role_code !== context.roleCode) throw httpError(403, "TASK_ROLE_MISMATCH", "The authenticated role does not own this task type");
     if (row.status !== "queued" || row.owner_issuer !== null) throw httpError(409, "TASK_NOT_CLAIMABLE", "Only an unassigned queued task can be claimed");
     const changed = await client.query(
-      `UPDATE workflow.tasks SET status='assigned', owner_issuer=$4, owner_subject=$5,
+      `UPDATE workflow.tasks SET status='assigned', owner_issuer=$5, owner_subject=$6,
           assigned_at=now(), record_version=record_version+1, updated_at=now()
-        WHERE tenant_id=$1 AND facility_id=$2 AND id=$3
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4
         RETURNING *`,
-      [context.tenantId, context.facilityId, taskId, context.actorIssuer, context.actorSubject]
+      [context.tenantId, context.facilityId, context.purposeCode, taskId, context.actorIssuer, context.actorSubject]
     );
     const task = changed.rows[0];
     const reasonCode = "task_claimed";
@@ -365,8 +363,8 @@ export async function claimWorkflowTask(pool, context, {
     );
     const updatedInstance = await client.query(
       `UPDATE workflow.instances SET record_version=record_version+1, updated_at=now()
-        WHERE tenant_id=$1 AND facility_id=$2 AND id=$3 RETURNING record_version`,
-      [context.tenantId, context.facilityId, row.workflow_instance_id]
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4 RETURNING record_version`,
+      [context.tenantId, context.facilityId, context.purposeCode, row.workflow_instance_id]
     );
     await writeAudit(client, context, {
       action: "update", resourceType: "workflow_task", resourceId: taskId, correlationId
@@ -420,10 +418,9 @@ export async function transitionWorkflowTask(pool, context, {
       `SELECT t.*, i.record_version AS instance_version, i.pathway_id, i.pathway_version,
           i.encounter_id, i.patient_id
          FROM workflow.tasks t JOIN workflow.instances i
-           ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id AND i.id=t.workflow_instance_id
-        WHERE t.tenant_id=$1 AND t.facility_id=$2 AND t.id=$3 FOR UPDATE OF t, i`,
-      [context.tenantId, context.facilityId, taskId]
-    );
+           ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id AND i.purpose_code=t.purpose_code AND i.id=t.workflow_instance_id
+        WHERE t.tenant_id=$1 AND t.facility_id=$2 AND t.purpose_code=$3 AND t.id=$4 FOR UPDATE OF t, i`,
+      [context.tenantId, context.facilityId, context.purposeCode, taskId]);
     if (selected.rowCount !== 1) throw httpError(404, "WORKFLOW_TASK_NOT_FOUND", "Workflow task was not found");
     const row = selected.rows[0];
     if (row.record_version !== expectedVersion) throw httpError(409, "VERSION_CONFLICT", "Workflow task version is stale");
@@ -439,10 +436,10 @@ export async function transitionWorkflowTask(pool, context, {
     }
     const mergedRefs = [...new Set([...(row.evidence_refs || []), ...refs])];
     const changed = await client.query(
-      `UPDATE workflow.tasks SET status=$4, evidence_refs=$5::jsonb,
-          completed_at=CASE WHEN $4='completed' THEN now() ELSE completed_at END,
+      `UPDATE workflow.tasks SET status=$5, evidence_refs=$6::jsonb,
+          completed_at=CASE WHEN $5='completed' THEN now() ELSE completed_at END,
           record_version=record_version+1, updated_at=now()
-        WHERE tenant_id=$1 AND facility_id=$2 AND id=$3 RETURNING *`,
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4 RETURNING *`,
       [context.tenantId, context.facilityId, context.purposeCode, taskId, targetStatus, JSON.stringify(mergedRefs)]
     );
     const task = changed.rows[0];
@@ -456,8 +453,8 @@ export async function transitionWorkflowTask(pool, context, {
     );
     const updatedInstance = await client.query(
       `UPDATE workflow.instances SET record_version=record_version+1, updated_at=now()
-        WHERE tenant_id=$1 AND facility_id=$2 AND id=$3 RETURNING record_version`,
-      [context.tenantId, context.facilityId, row.workflow_instance_id]
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4 RETURNING record_version`,
+      [context.tenantId, context.facilityId, context.purposeCode, row.workflow_instance_id]
     );
     await writeAudit(client, context, {
       action: "update",
