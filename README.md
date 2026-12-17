@@ -49,6 +49,14 @@ The persisted API is not active in the default local demo configuration. It requ
 
 The admissions workspace now includes a structured JSON source-preview adapter. It accepts synthetic-only packages, validates an exact patient-reference match and requires provenance per candidate field (source system, record identifier, source version and observation timestamp). Candidate values are compared against the synthetic registry and presented as matches or discrepancies for human review. The endpoint is transient: it does not persist imports, change patient records or write to the PostgreSQL Core. No production HIS/EHR connector, OCR or AI extraction is active. See [Structured Intake Source Adapter](docs/engineering/structured-intake-source-adapter.md) and download the [synthetic JSON example](public/sample-intake-source.json).
 
+## Patient identity reconciliation (Core API)
+
+The Core adds a supervised identity crosswalk for external patient identifiers. The application tokenizes incoming identifiers with tenant-scoped HMAC-SHA-256 and persists no raw identifier. Candidate cases are scoped by tenant/facility/purpose, versioned, idempotent and reviewed by a different institutional actor. Conflicting identifiers are escalated rather than merged. Accepting one identifier link does not set the patient's overall identity state to verified.
+
+Routes: `POST /core/v1/patients/{patient_id}/identity-cases`, `GET /core/v1/identity-cases`, and `POST /core/v1/identity-cases/{case_id}/decision`. The source review and adjudication permissions are `patient.identity.match` and `patient.identity.adjudicate`.
+
+The integration requires the institution-managed `MEDFLOW_IDENTITY_HMAC_KEYS_JSON` keyring and `MEDFLOW_IDENTITY_HMAC_ACTIVE_KEY_VERSION`. Previous key versions must be retained during rotation. See [Patient Identity Reconciliation Core](docs/engineering/patient-identity-reconciliation.md). Synthetic PostgreSQL fixtures only; no live identifiers or source connectors.
+
 ## Simulation-first Core laboratory
 
 The `simulation/core/` laboratory adds executable experiments for synthetic identity and authorization, transaction/outbox/inbox semantics, evidence provenance and human-attestation gates, the operational admission journey, bounded state exploration and discrete-event capacity sensitivity.
