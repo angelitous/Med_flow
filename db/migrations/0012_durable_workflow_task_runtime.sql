@@ -136,7 +136,7 @@ CREATE TABLE workflow.instances (
 );
 
 CREATE INDEX workflow_instances_encounter_idx
-  ON workflow.instances(tenant_id, facility_id, encounter_id, created_at DESC);
+  ON workflow.instances(tenant_id, facility_id, purpose_code, encounter_id, created_at DESC);
 
 CREATE TABLE workflow.tasks (
   tenant_id uuid NOT NULL,
@@ -181,10 +181,10 @@ CREATE TABLE workflow.tasks (
 );
 
 CREATE INDEX workflow_tasks_inbox_idx
-  ON workflow.tasks(tenant_id, facility_id, owner_role_code, status, due_at, created_at);
+  ON workflow.tasks(tenant_id, facility_id, purpose_code, owner_role_code, status, due_at, created_at);
 
 CREATE INDEX workflow_tasks_instance_idx
-  ON workflow.tasks(tenant_id, facility_id, workflow_instance_id, stage_id, created_at);
+  ON workflow.tasks(tenant_id, facility_id, purpose_code, workflow_instance_id, stage_id, created_at);
 
 CREATE TABLE workflow.task_transitions (
   tenant_id uuid NOT NULL,
@@ -209,7 +209,7 @@ CREATE TABLE workflow.task_transitions (
 );
 
 CREATE INDEX workflow_task_transitions_history_idx
-  ON workflow.task_transitions(tenant_id, facility_id, task_id, occurred_at, id);
+  ON workflow.task_transitions(tenant_id, facility_id, purpose_code, task_id, occurred_at, id);
 
 ALTER TABLE workflow.pathway_definitions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE workflow.pathway_definitions FORCE ROW LEVEL SECURITY;
@@ -265,6 +265,7 @@ CREATE POLICY workflow_instance_task_version_update ON workflow.instances
   WITH CHECK (
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
   );
 
 CREATE POLICY workflow_task_scoped_select ON workflow.tasks
@@ -301,6 +302,7 @@ CREATE POLICY workflow_task_scoped_update ON workflow.tasks
   WITH CHECK (
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
   );
 
 CREATE POLICY workflow_task_transition_scoped_select ON workflow.task_transitions
@@ -336,6 +338,7 @@ BEGIN
   IF NEW.id IS DISTINCT FROM OLD.id
      OR NEW.tenant_id IS DISTINCT FROM OLD.tenant_id
      OR NEW.facility_id IS DISTINCT FROM OLD.facility_id
+     OR NEW.purpose_code IS DISTINCT FROM OLD.purpose_code
      OR NEW.workflow_instance_id IS DISTINCT FROM OLD.workflow_instance_id
      OR NEW.stage_id IS DISTINCT FROM OLD.stage_id
      OR NEW.task_type IS DISTINCT FROM OLD.task_type
