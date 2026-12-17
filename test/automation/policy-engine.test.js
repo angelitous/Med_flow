@@ -6,23 +6,23 @@ test("read-only operation can execute within authorization boundary", () => {
   assert.equal(evaluateAutomation({action: AUTOMATION_ACTIONS.READ, actor: {identity: "reader-1", authorizationVerified: true}}).decision, "execute");
 });
 test("clinical generation is draft-only and cannot be committed", () => {
-  const result = evaluateAutomation({action: AUTOMATION_ACTIONS.CLINICAL_DRAFT});
+  const result = evaluateAutomation({action: AUTOMATION_ACTIONS.CLINICAL_DRAFT, actor: {identity: "clinician-1", authorizationVerified: true}});
   assert.equal(result.decision, "draft_only");
   assert.equal(result.commitAllowed, false);
   assert.equal(result.requiresHumanApproval, true);
 });
 test("clinical decision support is recommendation-only", () => {
-  const result = evaluateAutomation({action: AUTOMATION_ACTIONS.CLINICAL_DECISION});
+  const result = evaluateAutomation({action: AUTOMATION_ACTIONS.CLINICAL_DECISION, actor: {identity: "clinician-1", authorizationVerified: true}});
   assert.equal(result.decision, "recommend_only");
   assert.equal(result.commitAllowed, false);
 });
 test("clinical record commit requires authorized clinician attestation", () => {
-  const denied = evaluateAutomation({action: AUTOMATION_ACTIONS.CLINICAL_RECORD_COMMIT});
+  const denied = evaluateAutomation({action: AUTOMATION_ACTIONS.CLINICAL_RECORD_COMMIT, actor: {identity: "clinician-1", authorizationVerified: true}});
   assert.equal(denied.decision, "approval_required");
   const approved = evaluateAutomation({
     action: AUTOMATION_ACTIONS.CLINICAL_RECORD_COMMIT,
     actor: {identity: "clinician-1", authorizationVerified: true},
-    humanApproval: {approved: true, authorizedClinician: true, attestationId: "att-1"}
+    humanApproval: {verified: true, approved: true, authorizedClinician: true, attestationId: "att-1"}
   });
   assert.equal(approved.decision, "human_approved");
   assert.equal(approved.commitAllowed, true);
@@ -56,10 +56,10 @@ test("resource and financial commitments require authorized human owner", () => 
   const input = {
     action: AUTOMATION_ACTIONS.PROCUREMENT_COMMIT,
     actor: {identity: "procurement-user", authorizationVerified: true},
-    humanApproval: {approved: true, authorizedOwner: true, attestationId: "approval-1"}
+    humanApproval: {verified: true, approved: true, authorizedOwner: true, attestationId: "approval-1"}
   };
   assert.equal(evaluateAutomation(input).decision, "human_approved");
-  assert.equal(evaluateAutomation({...input, humanApproval: {approved: true, attestationId: "approval-1"}}).decision, "approval_required");
+  assert.equal(evaluateAutomation({...input, humanApproval: {verified: true, approved: true, attestationId: "approval-1"}}).decision, "approval_required");
 });
 test("manual mode prevents automatic execution", () => {
   assert.equal(evaluateAutomation({action: AUTOMATION_ACTIONS.READ, automationMode: "manual"}).decision, "approval_required");
@@ -90,7 +90,26 @@ test("unverified caller identity cannot execute read operations", () => {
 });
 
 test("medication order cannot proceed without authorized clinician attestation", () => {
-  const result = evaluateAutomation({action: AUTOMATION_ACTIONS.MEDICATION_ORDER});
+  const result = evaluateAutomation({action: AUTOMATION_ACTIONS.MEDICATION_ORDER, actor: {identity: "clinician-1", authorizationVerified: true}});
   assert.equal(result.decision, "approval_required");
   assert.equal(result.commitAllowed, false);
+});
+
+test("unverified actor cannot generate a clinical draft", () => {
+  assert.equal(evaluateAutomation({action: AUTOMATION_ACTIONS.CLINICAL_DRAFT}).decision, "deny");
+});
+
+test("unverified approval attestation cannot authorize clinical or procurement commit", () => {
+  const clinical = evaluateAutomation({
+    action: AUTOMATION_ACTIONS.CLINICAL_RECORD_COMMIT,
+    actor: {identity: "clinician-1", authorizationVerified: true},
+    humanApproval: {approved: true, authorizedClinician: true, attestationId: "spoofed"}
+  });
+  assert.equal(clinical.decision, "approval_required");
+  const procurement = evaluateAutomation({
+    action: AUTOMATION_ACTIONS.PROCUREMENT_COMMIT,
+    actor: {identity: "owner-1", authorizationVerified: true},
+    humanApproval: {approved: true, authorizedOwner: true, attestationId: "spoofed"}
+  });
+  assert.equal(procurement.decision, "approval_required");
 });
