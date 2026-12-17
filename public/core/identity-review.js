@@ -8,6 +8,14 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
   function setFeedback(message, kind) {
     const node = $("#feedback"); node.textContent = message || ""; node.className = "feedback" + (kind ? " " + kind : "");
   }
+  function safeEndpoint(value, label) {
+    const url = new URL(value);
+    const loopback = url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    if ((url.protocol !== "https:" && !loopback) || url.username || url.password || url.hash) {
+      throw new Error("Configuración inválida: " + label);
+    }
+    return url;
+  }
   async function loadConfig() {
     const response = await fetch("/core/identity-review/config", { cache: "no-store", credentials: "omit" });
     const payload = await response.json();
@@ -22,7 +30,6 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
     $("#config-status").textContent = "Proveedor institucional configurado. Se utilizará Authorization Code + PKCE.";
     $("#login").disabled = false;
   }
-  function clearPendingOAuth() { sessionStorage.removeItem(STATE_KEY); sessionStorage.removeItem(VERIFIER_KEY); }
   async function beginLogin() {
     if (!config) throw new Error("La configuración institucional no está disponible.");
     const authorizationUrl = await createPkceAuthorizationUrl(config, {
