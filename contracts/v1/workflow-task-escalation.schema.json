@@ -25,7 +25,7 @@
         "type": "string",
         "minLength": 5,
         "maxLength": 512,
-        "pattern": "^(urn|https):[^\\s]+$"
+        "pattern": "^urn:medflow:evidence:(?:capture-media:[0-9a-f-]{36}:[a-f0-9]{64}|capture-field:[0-9a-f-]{36}:(?:name|age|sex|encounter|service)|identity-decision:[0-9a-f-]{36}:[0-9a-f-]{36})$"
       }
     }
   }

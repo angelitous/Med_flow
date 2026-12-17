@@ -129,3 +129,8 @@ Do not build a generic agent before the durable workflow and authorization bound
 
 ## Pilot exit criteria
 A pilot can be expanded only when agreed operational metrics improve or remain acceptable, no unresolved critical security/safety defect remains, data reconciliation is complete, staff accept the workflow, and the institution approves the next scope. A failed pilot must support safe export, shutdown and disposition of data.
+
+
+### P1a.5 — Verified workflow evidence provenance
+
+The first integrated slice is implemented in a stacked development branch: task transitions accept only typed references emitted by Capture or Identity after human review; the Core resolves patient/encounter scope, scan/review/adjudication status and source digest; immutable provenance links are stored with reviewer and attachment identity; task completion and stage advancement revalidate those sources. Generic URNs and arbitrary HTTPS URLs fail closed. The evidence record contains no source clinical values, identifiers or media bytes. Remaining: trusted external-source adapters, clinical document provenance and institutional evidence policy.
