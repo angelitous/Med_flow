@@ -316,6 +316,7 @@ export async function createCaptureMediaObject(pool, context, {
               scan_engine = $7,
               scan_engine_version = $8,
               scan_sha256 = $9,
+              review_status = $10,
               scanned_at = now(),
               record_version = record_version + 1,
               updated_at = now()
@@ -328,7 +329,8 @@ export async function createCaptureMediaObject(pool, context, {
       [
         context.tenantId, context.facilityId, intent.mediaId,
         receipt.encryption_key_id, nextState, scan.verdict,
-        scan.engine, scan.engine_version, scan.scanned_sha256
+        scan.engine, scan.engine_version, scan.scanned_sha256,
+        scan.verdict === "infected" ? "not_required" : "pending"
       ]
     );
     if (result.rowCount !== 1) throw httpError(409, "MEDIA_OBJECT_STATE_CONFLICT", "Media upload state changed concurrently");
