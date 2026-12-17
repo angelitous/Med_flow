@@ -170,6 +170,20 @@ const validWorkflowStageAdvance = {
   expected_version: 4,
   reason_code: "safety_gates_evaluated"
 };
+const validWorkflowHandoffCreate = {
+  target_role_code: "receiving_clinician",
+  expected_version: 3,
+  reason_code: "specialty_review"
+};
+const validWorkflowHandoffResponse = {
+  decision: "accept",
+  expected_version: 1,
+  reason_code: "recipient_accepted"
+};
+const validWorkflowHandoffCancel = {
+  expected_version: 1,
+  reason_code: "source_cancelled"
+};
 
 const cases = [
   {
@@ -318,6 +332,35 @@ const cases = [
       { ...validWorkflowStageAdvance, expected_version: 0 },
       { ...validWorkflowStageAdvance, reason_code: "ab" },
       { ...validWorkflowStageAdvance, extra: true }
+    ]
+  },
+  {
+    path: "../../contracts/v1/workflow-handoff-create.schema.json",
+    valid: validWorkflowHandoffCreate,
+    invalid: [
+      { ...validWorkflowHandoffCreate, target_role_code: "Invalid Role" },
+      { ...validWorkflowHandoffCreate, expected_version: 0 },
+      { ...validWorkflowHandoffCreate, reason_code: "ab" },
+      { ...validWorkflowHandoffCreate, extra: true }
+    ]
+  },
+  {
+    path: "../../contracts/v1/workflow-handoff-response.schema.json",
+    valid: validWorkflowHandoffResponse,
+    invalid: [
+      { ...validWorkflowHandoffResponse, decision: "transfer" },
+      { ...validWorkflowHandoffResponse, expected_version: 0 },
+      { ...validWorkflowHandoffResponse, reason_code: "ab" },
+      { ...validWorkflowHandoffResponse, extra: true }
+    ]
+  },
+  {
+    path: "../../contracts/v1/workflow-handoff-cancel.schema.json",
+    valid: validWorkflowHandoffCancel,
+    invalid: [
+      { ...validWorkflowHandoffCancel, expected_version: 0 },
+      { ...validWorkflowHandoffCancel, reason_code: "ab" },
+      { ...validWorkflowHandoffCancel, extra: true }
     ]
   }
 ];
