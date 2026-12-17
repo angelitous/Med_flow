@@ -210,6 +210,9 @@ export function createEncryptedFilesystemMediaObjectStore({
     if (bytes.length === 0) throw storeError(400, "EMPTY_MEDIA_OBJECT", "Media content cannot be empty");
     if (bytes.length > maxBytes) throw storeError(413, "MEDIA_OBJECT_TOO_LARGE", "Media object exceeds the configured size limit");
 
+    if (!MEDIA_ALLOWED_TYPES.includes(mediaType)) {
+      throw storeError(415, "UNSUPPORTED_MEDIA_TYPE", "Only PDF, JPEG and PNG media types are accepted");
+    }
     const detectedType = detectMediaType(bytes);
     if (!detectedType || !MEDIA_ALLOWED_TYPES.includes(detectedType)) {
       throw storeError(415, "UNSUPPORTED_MEDIA_TYPE", "Only structurally identified PDF, JPEG and PNG files are accepted");
