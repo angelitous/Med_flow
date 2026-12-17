@@ -69,7 +69,6 @@ CREATE TABLE capture.intake_imports (
     REFERENCES patient_administration.encounters(tenant_id, facility_id, id),
   FOREIGN KEY (created_by_issuer, created_by_subject)
     REFERENCES identity.principals(issuer, subject),
-  CHECK (encounter_id IS NULL OR encounter_id IS NOT NULL)
 );
 
 CREATE TABLE capture.intake_candidates (
@@ -162,6 +161,14 @@ CREATE POLICY intake_import_update_review ON capture.intake_imports
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) = 'capture.import.review'
+    AND EXISTS (
+      SELECT 1 FROM patient_administration.patient_access_scopes pas
+      WHERE pas.tenant_id = intake_imports.tenant_id
+        AND pas.patient_id = intake_imports.patient_id
+        AND pas.facility_id = intake_imports.facility_id
+        AND pas.purpose_code = intake_imports.purpose_code
+        AND (pas.expires_at IS NULL OR pas.expires_at > now())
+    )
   )
   WITH CHECK (
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
