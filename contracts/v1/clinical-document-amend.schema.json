@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MEDFLOW Clinical Document Amendment v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "expected_version",
+    "content",
+    "source_refs"
+  ],
+  "properties": {
+    "expected_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "source_refs": {
+      "type": "array",
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^urn:medflow:capture-media:[0-9a-f-]{36}$"
+      }
+    },
+    "content": {
+      "$ref": "clinical-document-create.schema.json#/$defs/clinicalContent"
+    }
+  }
+}
