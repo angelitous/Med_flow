@@ -94,7 +94,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       [tenantA, facilityA, facilityA2, tenantB, issuer, subject, facilityB]
     );
     for (const tenantId of [tenantA, tenantB]) {
-      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign", "capture.import.create", "capture.import.read", "capture.import.review", "capture.media.create", "capture.media.read", "capture.media.review", "capture.media.delete"]) {
+      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign", "capture.import.create", "capture.import.read", "capture.import.review", "capture.media.create", "capture.media.read", "capture.media.review", "capture.media.delete", "capture.media.reconcile", "capture.media.retention"]) {
         await admin.query(
           `INSERT INTO identity.role_permission_grants (
              tenant_id, role_code, permission_code, purpose_code, policy_version,
@@ -124,6 +124,8 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const mediaReadContext = await resolve(tenantA, facilityA, "capture.media.read");
     const mediaReviewContext = await resolve(tenantA, facilityA, "capture.media.review");
     const mediaDeleteContext = await resolve(tenantA, facilityA, "capture.media.delete");
+    const mediaReconcileContext = await resolve(tenantA, facilityA, "capture.media.reconcile");
+    const mediaRetentionContext = await resolve(tenantA, facilityA, "capture.media.retention");
     const scopeProbe = await withAuthorizedTransaction(app, createContext, async client => {
       const result = await client.query(
         "SELECT current_user AS current_user, " +
