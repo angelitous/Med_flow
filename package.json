@@ -1,1 +1,14 @@
-{"name":"medflow","version":"0.1.2","private":true,"type":"module","description":"Clinical operations, documentation and patient-safety workflow platform","scripts":{"test":"node --test"},"engines":{"node":">=20"}}
+{
+  "name": "medflow",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "On-premises integrated hospital operating and intelligence platform",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,46 +1,47 @@
 # MEDFLOW
 **On-premises Hospital Operating & Intelligence System**
 
-MEDFLOW is an integrated hospital operating and orchestration platform for healthcare institutions in Mexico. Its primary commercial design center is the public health sector; private institutions remain supported through governed configuration.
+MEDFLOW is an integrated hospital operating and orchestration platform for public healthcare institutions in Mexico. It connects patient access, clinical work, diagnostics, beds, workforce, resources, governance and institutional intelligence through shared contracts and workflows.
 
-## Accepted product decisions (2026-12-16)
-- Deployment: **on-premises**, inside an institution-controlled infrastructure boundary.
-- Initial product: **integrated**, with a shared hospital core and connected patient journey.
-- Automation: **adaptive**, bounded by action risk, institutional policy, authority, data freshness and human approval.
+## Accepted decisions (2026-12-16)
+- Deployment: **on-premises** inside an institution-controlled boundary.
+- Initial product: **integrated** hospital workflow over a shared core.
+- Automation: **adaptive**, bounded by risk, policy, authority, freshness and human approval.
 - Commercial priority: **public** institutions and health networks.
 
-## Strategic thesis
-MEDFLOW coordinates patient care, hospital operations, workforce, diagnostics, pharmacy, supply chain, finance, facilities, governance and institutional intelligence. It integrates with incumbent HIS/EHR/LIS/RIS/PACS/ERP/HR systems rather than requiring a big-bang replacement.
+## Current demonstrable prototype
+The current branch includes a visual hospital command center with role-specific workspaces for hospital leadership, physicians, nursing, admissions, medical records, quality/safety, pharmacy and IT administration. It includes synthetic patient-flow records, bed state, task queues, operational indicators, governance/integration status and demonstrable task-state changes.
 
-## Product domains
-- Access, identity, admission, encounters and patient flow.
-- Clinical workspace, documentation, care continuity and patient safety.
-- Hospital command center, beds, transfers and discharge.
-- Diagnostics, laboratory, imaging, procedures and operating rooms.
-- Medication, pharmacy, supply chain, inventory and procurement.
-- Workforce, scheduling, credentialing and supervision.
-- Finance, revenue cycle, facilities and biomedical engineering.
-- Quality, legal/governance, evidence and audit.
-- Analytics, institutional intelligence and governed research.
+### Run locally
+Requirements: Node.js 20+.
 
-## Product and architecture references
-- [Definitive Architecture Baseline](docs/architecture/definitive-onprem-architecture.md)
-- [Hospital Operating System Strategy](docs/strategy/hospital-operating-system.md)
-- [Mexico Market Context & Positioning](docs/strategy/mexico-market-and-positioning.md)
-- [Foundational Architecture](docs/architecture/foundational-architecture.md)
-- [Hospital Operating Model & Service Boundaries](docs/architecture/hospital-operating-model.md)
-- [Core Domain Model](docs/architecture/core-domain-model.md)
-- [Domain Catalog](docs/architecture/domain-catalog.yaml)
-- [First Hospital Deployment Plan](docs/roadmap/hospital-first-deployment.md)
-- [Implementation Roadmap](docs/roadmap/implementation-roadmap.md)
-- [Data Governance & Mexico](docs/governance/data-governance-and-mexico.md)
-- [Patient Safety & Medico-Legal Pathway](docs/architecture/patient-safety-medico-legal-pathway.md)
+    npm test
+    npm start
 
-## Architecture
-Domain-oriented modular monolith first; institution-managed PostgreSQL and object storage; local outbox/workers; contextual authorization; source-of-truth registry; versioned integration adapters; local observability; governed analytical read models. No mandatory public SaaS control plane or internet dependency for core hospital workflows.
+Open http://localhost:4173.
 
-## Development
-Requires Node.js 20 or newer. Run `npm test`.
+**Demo boundary:** role switching is a presentation feature, not institutional authentication. Data is synthetic and stored in process memory; it resets when the server stops. No real patient data, clinical decisions, external write-back or production integrations are supported.
+
+## Architecture and contracts
+- [Definitive on-prem architecture](docs/architecture/definitive-onprem-architecture.md)
+- [Development contracts v1](docs/architecture/development-contracts.md)
+- [JSON Schemas](contracts/v1/)
+- [Hospital operating model](docs/architecture/hospital-operating-model.md)
+- [Core domain model](docs/architecture/core-domain-model.md)
+- [Capture, clinical record and situational intelligence](docs/architecture/capture-clinical-record-situational-intelligence.md)
+- [Patient safety and medico-legal pathway](docs/architecture/patient-safety-medico-legal-pathway.md)
+- [Prototype implementation roadmap](docs/roadmap/prototype-demo.md)
+- [Public hospital deployment plan](docs/roadmap/hospital-first-deployment.md)
+
+## Architecture rules
+- Domain-oriented modular monolith first; workers can scale independently when evidence supports it.
+- Every institution-owned record is tenant-scoped; facility scope and authorization are explicit.
+- Domains own their write models; cross-domain communication uses commands and versioned events.
+- Clinical source material is preserved; extracted content remains candidate/draft until reviewed.
+- Event consumers and commands must be idempotent and recoverable.
+- Missing, stale or unavailable data is explicit; it never increases automation authority.
+- Command center is a read model, not a competing system of record.
+- Core workflows must run inside the hospital LAN without mandatory public SaaS dependencies.
 
 ## Safety and deployment status
-Engineering prototype, not a validated medical device or production clinical system. Do not use for real patient care. No autonomous diagnosis, prescribing, treatment, triage override or clinical signing. Architecture documents describe target design; they do not imply that an on-prem installation, production database, identity federation, hospital integrations or clinical validation are provisioned.
+Engineering demonstration only. Not validated for patient care, not a medical device, and not certified compliant. No autonomous diagnosis, prescribing, treatment, triage override or clinical signing. An on-prem deployment, institutional identity provider, durable database, real integrations, security acceptance and clinical validation are not implied by this repository.
