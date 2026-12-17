@@ -221,6 +221,29 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
        ) VALUES ($1, $2, 'treatment', 'patient-journey-core', 1, 'approved', $3::jsonb, $4, $5, $6, now(), $5, $6)`,
       [tenantA, facilityA, JSON.stringify(admissionPathwayDefinition), admissionPathwayHash, issuer, subject]
     );
+    const captureEvidencePathwayDefinition = {
+      pathway_id: "capture-evidence-review",
+      version: "1.0.0",
+      initial_stage: "document_review",
+      safety_policy_code: "hospital-core",
+      safety_policy_version: 1,
+      transitions: [],
+      stages: [{
+        id: "document_review",
+        owner: "integration_clinician",
+        title: "Review source document evidence",
+        automation_class: "B",
+        requires_evidence: true
+      }]
+    };
+    const captureEvidencePathwayHash = sha256Canonical(captureEvidencePathwayDefinition);
+    await admin.query(
+      `INSERT INTO workflow.pathway_definitions (
+         tenant_id, facility_id, purpose_code, pathway_id, version, status, definition, definition_sha256,
+         approved_by_issuer, approved_by_subject, approved_at, created_by_issuer, created_by_subject
+       ) VALUES ($1, $2, 'treatment', 'capture-evidence-review', 1, 'approved', $3::jsonb, $4, $5, $6, now(), $5, $6)`,
+      [tenantA, facilityA, JSON.stringify(captureEvidencePathwayDefinition), captureEvidencePathwayHash, issuer, subject]
+    );
     const strictSafetyPolicy = {
       ...admissionSafetyPolicy,
       version: "hospital-core-safety/strict/1.0.0",
