@@ -18,6 +18,35 @@ test("demo API enforces role scope and supports task state updates",async t=>{
  const task=await update.json();assert.equal(task.data.status,"in_progress");
  const invalid=await fetch(base+"/api/tasks/TASK-001",{method:"PATCH",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify({status:"completed",clinical_signoff:true})});assert.equal(invalid.status,400);
 
+ const structuredSource={
+  target_patient_id:"DEMO-003",patient_reference:"DEMO-003",synthetic:true,
+  fields:{
+   name:{value:"Paciente DEMO-003",source:{system:"DEMO-HIS",record_id:"SRC-DEMO-003",version:"v1",observed_at:"2026-12-17T00:00:00Z"}},
+   age:{value:37,source:{system:"DEMO-HIS",record_id:"SRC-DEMO-003",version:"v1",observed_at:"2026-12-17T00:00:00Z"}},
+   service:{value:"Urgencias",source:{system:"DEMO-ADT",record_id:"SRC-DEMO-003",version:"v1",observed_at:"2026-12-17T00:00:00Z"}}
+  }
+ };
+ const sourceDenied=await fetch(base+"/api/intake/import-preview",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"doctor"},body:JSON.stringify(structuredSource)});
+ assert.equal(sourceDenied.status,403,"clinical role alone does not grant admission-source review");
+ const sourceMismatch=await fetch(base+"/api/intake/import-preview",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify({...structuredSource,patient_reference:"DEMO-004"})});
+ assert.equal(sourceMismatch.status,409,"source identity must match the operator-selected record exactly");
+ const nonSynthetic=await fetch(base+"/api/intake/import-preview",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify({...structuredSource,synthetic:false})});
+ assert.equal(nonSynthetic.status,400,"this demo adapter accepts synthetic packages only");
+ const previewResponse=await fetch(base+"/api/intake/import-preview",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify(structuredSource)});
+ assert.equal(previewResponse.status,200);
+ const preview=await previewResponse.json();
+ assert.equal(preview.data.review_state,"pending_human_review");
+ assert.equal(preview.data.fields[0].comparison,"match");
+ assert.equal(preview.data.fields[0].review_status,"candidate");
+ assert.equal(preview.data.fields[2].provenance.source_system,"DEMO-ADT");
+ const discrepantSource=structuredClone(structuredSource);
+ discrepantSource.fields.service.value="Medicina Interna";
+ const discrepancyResponse=await fetch(base+"/api/intake/import-preview",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify(discrepantSource)});
+ assert.equal(discrepancyResponse.status,200);
+ const discrepancy=await discrepancyResponse.json();
+ assert.equal(discrepancy.data.fields.find(f=>f.field==="service").comparison,"discrepancy");
+ const beforeAdmission=await fetch(base+"/api/patients",{headers:{"x-demo-role":"admissions"}}).then(r=>r.json());
+ assert.equal(beforeAdmission.data.find(p=>p.id==="DEMO-003").name,"Paciente DEMO-003","preview must not mutate the patient registry");
  const admissionPayload={
   patient_id:"DEMO-003",bed_id:"U-203",admission_type:"urgent",origin:"emergency",
   identity_confirmed:true,destination_confirmed:true,administrative_data_confirmed:true
