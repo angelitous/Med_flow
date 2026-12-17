@@ -110,6 +110,7 @@ async function selectMediaObject(client, context, mediaId, { forUpdate = false }
             media_type, encryption_key_id, storage_state, scan_status, scan_engine,
             scan_engine_version, scan_sha256, scanned_at, review_status,
             reviewed_by_issuer, reviewed_by_subject, reviewed_at,
+            retention_policy_code, retain_until, legal_hold, legal_hold_reason,
             record_version, created_at, updated_at, deleted_at
        FROM capture.media_objects
       WHERE tenant_id = $1 AND facility_id = $2 AND id = $3
@@ -141,6 +142,10 @@ function publicMediaRecord(row) {
       ? { issuer: row.reviewed_by_issuer, subject: row.reviewed_by_subject }
       : null,
     reviewed_at: row.reviewed_at,
+    retention_policy_code: row.retention_policy_code,
+    retain_until: row.retain_until,
+    legal_hold: row.legal_hold,
+    legal_hold_reason: row.legal_hold_reason,
     record_version: row.record_version,
     created_at: row.created_at,
     updated_at: row.updated_at,
@@ -513,6 +518,9 @@ export async function deleteCaptureMediaObject(pool, context, store, {
     if (row.storage_provider !== store.provider) {
       throw httpError(503, "MEDIA_STORAGE_PROVIDER_MISMATCH", "Configured media store does not match the recorded custody provider");
     }
+    if (row.legal_hold) {
+      throw httpError(409, "MEDIA_OBJECT_LEGAL_HOLD", "Legal hold prevents deletion of this media object");
+    }
     if (row.storage_state === "deleted") {
       const response = { id: mediaId, storage_state: "deleted", record_version: row.record_version };
       await finishIdempotentCommand(client, context, commandType, idempotencyKey, response);
@@ -592,4 +600,326 @@ export async function deleteCaptureMediaObject(pool, context, store, {
     await finishIdempotentCommand(client, context, commandType, idempotencyKey, response);
     return { ...response, replayed: false };
   });
+}
+
+
+
+/**
+ * Set institution-governed retention and legal-hold metadata.
+ * A legal hold is actor-attributed and blocks both manual and automatic disposition.
+ */
+export async function setCaptureMediaRetention(pool, context, {
+  mediaId, retentionPolicyCode = null, retainUntil = null,
+  legalHold = false, legalHoldReason = null, expectedVersion,
+  idempotencyKey, correlationId = randomUUID()
+}) {
+  assertCommandContext(context, "capture.media.retention");
+  assertMediaId(mediaId);
+  if (!Number.isInteger(expectedVersion) || expectedVersion < 1) {
+    throw httpError(400, "INVALID_EXPECTED_VERSION", "expected_version must be a positive integer");
+  }
+  assertIdempotencyKey(idempotencyKey);
+  assertCorrelationId(correlationId);
+  if (typeof legalHold !== "boolean") {
+    throw httpError(400, "INVALID_LEGAL_HOLD", "legal_hold must be a boolean");
+  }
+  if (retentionPolicyCode !== null &&
+      (typeof retentionPolicyCode !== "string" || !/^[a-z][a-z0-9._-]{1,63}$/.test(retentionPolicyCode))) {
+    throw httpError(400, "INVALID_RETENTION_POLICY", "retention_policy_code is invalid");
+  }
+  let normalizedRetainUntil = null;
+  if (retainUntil !== null) {
+    if (typeof retainUntil !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(retainUntil) ||
+        !Number.isFinite(Date.parse(retainUntil))) {
+      throw httpError(400, "INVALID_RETENTION_DATE", "retain_until must be an ISO-8601 timestamp with an explicit timezone");
+    }
+    normalizedRetainUntil = new Date(retainUntil).toISOString();
+  }
+  const reason = legalHold ? String(legalHoldReason ?? "").trim() : null;
+  if (legalHold && (reason.length < 10 || reason.length > 500)) {
+    throw httpError(400, "LEGAL_HOLD_REASON_REQUIRED", "A legal-hold reason of 10 to 500 characters is required");
+  }
+  if (!legalHold && legalHoldReason !== null) {
+    throw httpError(400, "UNEXPECTED_LEGAL_HOLD_REASON", "legal_hold_reason is accepted only when legal_hold is true");
+  }
+
+  const commandType = "capture.media.retention";
+  const request = {
+    mediaId, retentionPolicyCode, retainUntil: normalizedRetainUntil,
+    legalHold, legalHoldReason: reason, expectedVersion
+  };
+  return withAuthorizedTransaction(pool, context, async client => {
+    const idempotency = await beginIdempotentCommand(
+      client, context, commandType, idempotencyKey, digest(request)
+    );
+    if (idempotency.replayed) return { ...idempotency.response, replayed: true };
+
+    const row = await selectMediaObject(client, context, mediaId, { forUpdate: true });
+    if (row.record_version !== expectedVersion) {
+      throw httpError(409, "VERSION_CONFLICT", "Media object changed; refresh before changing retention");
+    }
+    if (["delete_pending", "deleted"].includes(row.storage_state)) {
+      throw httpError(409, "MEDIA_DISPOSITION_ALREADY_STARTED", "Retention cannot change after deletion disposition has started");
+    }
+
+    const result = await client.query(
+      `UPDATE capture.media_objects
+          SET retention_policy_code = $4,
+              retain_until = $5,
+              legal_hold = $6,
+              legal_hold_reason = $7,
+              legal_hold_by_issuer = $8,
+              legal_hold_by_subject = $9,
+              legal_hold_at = CASE WHEN $6 THEN now() ELSE NULL END,
+              record_version = record_version + 1,
+              updated_at = now()
+        WHERE tenant_id = $1 AND facility_id = $2 AND id = $3
+        RETURNING id, retention_policy_code, retain_until, legal_hold,
+                  legal_hold_reason, record_version, updated_at`,
+      [
+        context.tenantId, context.facilityId, mediaId, retentionPolicyCode,
+        normalizedRetainUntil, legalHold, reason,
+        legalHold ? context.actorIssuer : null,
+        legalHold ? context.actorSubject : null
+      ]
+    );
+    if (result.rowCount !== 1) throw httpError(409, "MEDIA_OBJECT_STATE_CONFLICT", "Media retention state changed concurrently");
+
+    await writeAccessEvent(client, context, {
+      action: "update", resourceId: mediaId, correlationId
+    });
+    const event = mediaEvent(
+      context, mediaId, result.rows[0].record_version,
+      legalHold
+        ? "com.medflow.capture.media-legal-hold-set.v1"
+        : "com.medflow.capture.media-retention-updated.v1",
+      correlationId
+    );
+    await appendOutboxEvent(client, context, event);
+    const response = {
+      id: mediaId,
+      retention_policy_code: result.rows[0].retention_policy_code,
+      retain_until: result.rows[0].retain_until,
+      legal_hold: result.rows[0].legal_hold,
+      legal_hold_reason: result.rows[0].legal_hold_reason,
+      record_version: result.rows[0].record_version,
+      updated_at: result.rows[0].updated_at,
+      event_id: event.id
+    };
+    await finishIdempotentCommand(client, context, commandType, idempotencyKey, response);
+    return { ...response, replayed: false };
+  });
+}
+
+function scannerErrorResult(mediaType) {
+  return Object.freeze({
+    verdict: "error",
+    engine: null,
+    engine_version: null,
+    scanned_sha256: null,
+    media_type: mediaType
+  });
+}
+
+/**
+ * Reconcile upload/delete sagas and perform due retention dispositions.
+ * External storage operations are idempotent; every manifest transition is committed
+ * with audit and outbox. Only a server-resolved capture.media.reconcile context may run it.
+ */
+export async function reconcileCaptureMediaObjects(pool, context, {
+  store, scanner, limit = 20, correlationId = randomUUID()
+} = {}) {
+  assertCommandContext(context, "capture.media.reconcile");
+  assertCorrelationId(correlationId);
+  if (!store || typeof store.get !== "function" || typeof store.delete !== "function" ||
+      typeof store.provider !== "string") {
+    throw httpError(503, "MEDIA_STORAGE_NOT_CONFIGURED", "The recorded institution media store is required");
+  }
+  assertMalwareScannerPort(scanner);
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+    throw httpError(400, "INVALID_RECONCILIATION_LIMIT", "limit must be between 1 and 100");
+  }
+
+  const candidates = await withAuthorizedTransaction(pool, context, async client => {
+    const result = await client.query(
+      `SELECT id
+         FROM capture.media_objects
+        WHERE storage_state IN ('upload_pending', 'delete_pending')
+           OR (storage_state = 'quarantined' AND scan_status = 'error')
+           OR (storage_state IN ('quarantined', 'available', 'rejected')
+               AND legal_hold = false AND retain_until IS NOT NULL AND retain_until <= now())
+        ORDER BY updated_at ASC
+        LIMIT $1`,
+      [limit]
+    );
+    return result.rows.map(row => row.id);
+  });
+
+  const summary = {
+    examined: candidates.length,
+    upload_reconciled: 0,
+    upload_retryable: 0,
+    retention_disposition_started: 0,
+    deleted: 0,
+    retryable: 0,
+    skipped: 0,
+    failures: []
+  };
+
+  for (const mediaId of candidates) {
+    try {
+      const action = await withAuthorizedTransaction(pool, context, async client => {
+        const row = await selectMediaObject(client, context, mediaId, { forUpdate: true });
+        if (row.storage_provider !== store.provider) {
+          throw httpError(503, "MEDIA_STORAGE_PROVIDER_MISMATCH", "Configured store does not match the recorded custody provider");
+        }
+
+        if (row.storage_state === "delete_pending") {
+          return { kind: "delete", retention: false };
+        }
+
+        const shouldDispose = ["quarantined", "available", "rejected"].includes(row.storage_state) &&
+          !row.legal_hold && row.retain_until && new Date(row.retain_until).getTime() <= Date.now();
+        if (shouldDispose) {
+          const updated = await client.query(
+            `UPDATE capture.media_objects
+                SET storage_state = 'delete_pending',
+                    record_version = record_version + 1,
+                    updated_at = now()
+              WHERE tenant_id = $1 AND facility_id = $2 AND id = $3
+              RETURNING record_version`,
+            [context.tenantId, context.facilityId, mediaId]
+          );
+          await writeAccessEvent(client, context, {
+            action: "update", resourceId: mediaId, correlationId
+          });
+          const event = mediaEvent(
+            context, mediaId, updated.rows[0].record_version,
+            "com.medflow.capture.media-retention-disposition-started.v1",
+            correlationId
+          );
+          await appendOutboxEvent(client, context, event);
+          return { kind: "delete", retention: true };
+        }
+
+        const needsUploadRecovery = row.storage_state === "upload_pending" ||
+          (row.storage_state === "quarantined" && row.scan_status === "error");
+        if (!needsUploadRecovery) return { kind: "skip" };
+
+        const stored = await store.get(mediaId);
+        assertStorageReceipt(stored.metadata, {
+          mediaId,
+          sha256: row.sha256,
+          byteSize: Number(row.byte_size),
+          mediaType: row.media_type,
+          store
+        });
+        if (!Buffer.isBuffer(stored.bytes) ||
+            createHash("sha256").update(stored.bytes).digest("hex") !== row.sha256) {
+          throw httpError(500, "MEDIA_RECONCILIATION_INTEGRITY_FAILED", "Recovered bytes do not match the immutable manifest digest");
+        }
+
+        let scan;
+        try {
+          const result = await scanner.scan({
+            bytes: stored.bytes,
+            sha256: row.sha256,
+            byteSize: Number(row.byte_size),
+            mediaType: row.media_type,
+            objectId: mediaId
+          });
+          scan = assertMalwareScanResult(result, row.sha256, row.media_type);
+        } catch {
+          scan = scannerErrorResult(row.media_type);
+        }
+
+        const nextState = scan.verdict === "infected" ? "rejected" : "quarantined";
+        const result = await client.query(
+          `UPDATE capture.media_objects
+              SET encryption_key_id = $4,
+                  storage_state = $5,
+                  scan_status = $6,
+                  scan_engine = $7,
+                  scan_engine_version = $8,
+                  scan_sha256 = $9,
+                  review_status = $10,
+                  scanned_at = now(),
+                  record_version = record_version + 1,
+                  updated_at = now()
+            WHERE tenant_id = $1 AND facility_id = $2 AND id = $3
+            RETURNING record_version`,
+          [
+            context.tenantId, context.facilityId, mediaId,
+            stored.metadata.encryption_key_id, nextState, scan.verdict,
+            scan.engine, scan.engine_version, scan.scanned_sha256,
+            scan.verdict === "infected" ? "not_required" : "pending"
+          ]
+        );
+        await writeAccessEvent(client, context, {
+          action: "update", resourceId: mediaId, correlationId
+        });
+        const event = mediaEvent(
+          context, mediaId, result.rows[0].record_version,
+          scan.verdict === "infected"
+            ? "com.medflow.capture.media-reconciliation-rejected.v1"
+            : "com.medflow.capture.media-upload-reconciled.v1",
+          correlationId
+        );
+        await appendOutboxEvent(client, context, event);
+        return { kind: "upload", verdict: scan.verdict };
+      });
+
+      if (action.kind === "skip") {
+        summary.skipped += 1;
+        continue;
+      }
+      if (action.kind === "upload") {
+        if (action.verdict === "error") summary.upload_retryable += 1;
+        else summary.upload_reconciled += 1;
+        continue;
+      }
+
+      // A durable delete_pending state is committed before the external object is removed.
+      try {
+        await store.delete(mediaId);
+      } catch (error) {
+        if (error.code !== "MEDIA_OBJECT_NOT_FOUND" && error.code !== "NOT_FOUND") throw error;
+      }
+      const deleted = await withAuthorizedTransaction(pool, context, async client => {
+        const row = await selectMediaObject(client, context, mediaId, { forUpdate: true });
+        if (row.storage_state === "deleted") return false;
+        if (row.storage_state !== "delete_pending") {
+          throw httpError(409, "MEDIA_DELETE_STATE_CONFLICT", "Media object is not awaiting reconciliation deletion");
+        }
+        const result = await client.query(
+          `UPDATE capture.media_objects
+              SET storage_state = 'deleted', deleted_at = now(),
+                  record_version = record_version + 1, updated_at = now()
+            WHERE tenant_id = $1 AND facility_id = $2 AND id = $3
+            RETURNING record_version`,
+          [context.tenantId, context.facilityId, mediaId]
+        );
+        await writeAccessEvent(client, context, {
+          action: "update", resourceId: mediaId, correlationId
+        });
+        const event = mediaEvent(
+          context, mediaId, result.rows[0].record_version,
+          "com.medflow.capture.media-reconciled-deleted.v1",
+          correlationId
+        );
+        await appendOutboxEvent(client, context, event);
+        return true;
+      });
+      if (deleted) summary.deleted += 1;
+      else summary.skipped += 1;
+    } catch (error) {
+      summary.retryable += 1;
+      summary.failures.push({
+        media_object_id: mediaId,
+        code: typeof error.code === "string" ? error.code : "MEDIA_RECONCILIATION_FAILED"
+      });
+    }
+  }
+  return Object.freeze(summary);
 }
