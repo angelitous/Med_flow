@@ -36,7 +36,7 @@ return `
 <div class="autofill-intro"><div><span class="eyebrow">AUTOLLENADO CONTROLADO</span><h3>Recupera los datos conocidos y revisa lo que falta</h3><p>Selecciona una referencia del padrón. MEDFLOW completa los campos disponibles y muestra su origen; no inventa ni infiere información clínica.</p></div><div class="autofill-count"><strong>6</strong><span>campos de origen</span></div></div>
 <form id="admission-form" class="admission-form">
 <div class="form-section-head"><span class="step-number">01</span><div><b>Identidad y episodio</b><small>Datos recuperados automáticamente · solo lectura</small></div><span class="source-chip">Padrón institucional DEMO</span></div>
-<div class="form-grid one-field"><label class="form-field"><span>Buscar registro pendiente</span><select id="admission-patient" name="patient_id">${pending.map(p=>`<option value="${esc(p.id)}" ${p.id===selected.id?"selected":""}>${esc(p.id)} · ${esc(p.name)}</option>`).join("")}</select><small>La selección determina el origen de los demás campos.</small></label></div>
+<div class="form-grid one-field"><label class="form-field"><span>Selecciona un registro pendiente</span><select id="admission-patient" name="patient_id">${pending.map(p=>`<option value="${esc(p.id)}" ${p.id===selected.id?"selected":""}>${esc(p.id)} · ${esc(p.name)}</option>`).join("")}</select><small>La selección determina el origen de los demás campos.</small></label></div>
 <div class="autofill-fields">
 <div class="autofill-field"><small>Referencia del paciente</small><strong>${esc(selected.id)}</strong><span>Autollenado · Padrón DEMO</span></div>
 <div class="autofill-field"><small>Nombre registrado</small><strong>${esc(selected.name)}</strong><span>Autollenado · Padrón DEMO</span></div>
