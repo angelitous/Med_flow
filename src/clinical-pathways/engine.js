@@ -85,27 +85,56 @@ export function evaluateSafetyHooks(input, policyConfig) {
 
   if (f.diagnostic?.criticalResultPending === true) {
     add("diagnostic", "CRITICAL_RESULT_PENDING", "Hay un resultado crítico pendiente de reconocimiento/documentación.", "critical", f.diagnostic.evidenceRef);
+  } else if (!f.diagnostic || f.diagnostic.status === "unknown" || typeof f.diagnostic.criticalResultPending !== "boolean") {
+    add("diagnostic", "DIAGNOSTIC_STATUS_UNKNOWN", "No existe una evaluación diagnóstica autoritativa disponible para este punto del flujo.", "unknown", f.diagnostic?.evidenceRef);
   }
+
   if (f.deterioration?.unacknowledged === true) {
     add("deterioration", "DETERIORATION_UNACKNOWLEDGED", "Hay una señal de deterioro sin acuse documentado.", "critical", f.deterioration.evidenceRef);
+  } else if (!f.deterioration || f.deterioration.status === "unknown" || typeof f.deterioration.unacknowledged !== "boolean") {
+    add("deterioration", "DETERIORATION_STATUS_UNKNOWN", "No existe una evaluación autoritativa de deterioro disponible para este punto del flujo.", "unknown", f.deterioration?.evidenceRef);
   }
+
   if (f.medication?.reconciliationRequired === true && f.medication?.reconciled !== true) {
     add("medication", "MEDICATION_RECONCILIATION_PENDING", "Conciliación de medicamentos pendiente.", "attention", f.medication.evidenceRef);
+  } else if (!f.medication || f.medication.status === "unknown" ||
+      typeof f.medication.reconciliationRequired !== "boolean" ||
+      (f.medication.reconciliationRequired === true && typeof f.medication.reconciled !== "boolean")) {
+    add("medication", "MEDICATION_STATUS_UNKNOWN", "El estado de conciliación de medicamentos no está disponible.", "unknown", f.medication?.evidenceRef);
   }
+
   if (f.consent?.required === true && f.consent?.status !== "documented") {
     add("consent", "CONSENT_NOT_DOCUMENTED", "Consentimiento requerido sin documentación confirmada.", "attention", f.consent.evidenceRef);
+  } else if (!f.consent || f.consent.status === "unknown" || typeof f.consent.required !== "boolean" ||
+      (f.consent.required === true && typeof f.consent.status !== "string")) {
+    add("consent", "CONSENT_STATUS_UNKNOWN", "No se pudo determinar si existe un requisito de consentimiento y su estado documental.", "unknown", f.consent?.evidenceRef);
   }
+
   if (f.handoff?.required === true && f.handoff?.complete !== true) {
     add("handoff", "HANDOFF_INCOMPLETE", "Entrega/traslado con información pendiente.", "attention", f.handoff.evidenceRef);
+  } else if (!f.handoff || f.handoff.status === "unknown" || typeof f.handoff.required !== "boolean" ||
+      (f.handoff.required === true && typeof f.handoff.complete !== "boolean")) {
+    add("handoff", "HANDOFF_STATUS_UNKNOWN", "No existe confirmación autoritativa del estado de entrega/traslado.", "unknown", f.handoff?.evidenceRef);
   }
+
   if (f.discharge?.pendingItems === true) {
     add("discharge", "DISCHARGE_PENDING_ITEMS", "El egreso contiene pendientes que requieren responsable y plan.", "attention", f.discharge.evidenceRef);
+  } else if (!f.discharge || f.discharge.status === "unknown" || typeof f.discharge.pendingItems !== "boolean") {
+    add("discharge", "DISCHARGE_STATUS_UNKNOWN", "No existe una evaluación autoritativa de requisitos de egreso para este punto del flujo.", "unknown", f.discharge?.evidenceRef);
   }
+
   if (f.followUp?.required === true && f.followUp?.documented !== true) {
     add("follow_up", "FOLLOW_UP_NOT_DOCUMENTED", "Continuidad/seguimiento requerido sin documentación.", "attention", f.followUp.evidenceRef);
+  } else if (!f.followUp || f.followUp.status === "unknown" || typeof f.followUp.required !== "boolean" ||
+      (f.followUp.required === true && typeof f.followUp.documented !== "boolean")) {
+    add("follow_up", "FOLLOW_UP_STATUS_UNKNOWN", "No existe una determinación autoritativa de requisitos de continuidad/seguimiento.", "unknown", f.followUp?.evidenceRef);
   }
+
   if (f.supervision?.trainee === true && f.supervision?.reviewed !== true) {
     add("supervision", "SUPERVISION_PENDING", "La actividad de personal en formación requiere revisión del supervisor.", "attention", f.supervision.evidenceRef);
+  } else if (!f.supervision || f.supervision.status === "unknown" || typeof f.supervision.trainee !== "boolean" ||
+      (f.supervision.trainee === true && typeof f.supervision.reviewed !== "boolean")) {
+    add("supervision", "SUPERVISION_STATUS_UNKNOWN", "No se pudo verificar el estatus de supervisión y privilegios del actor.", "unknown", f.supervision?.evidenceRef);
   }
 
   return findings.map(item => ({
