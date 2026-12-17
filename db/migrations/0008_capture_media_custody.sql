@@ -85,7 +85,7 @@ CREATE TABLE capture.media_objects (
   sha256 text NOT NULL CHECK (sha256 ~ '^[a-f0-9]{64}$'),
   byte_size bigint NOT NULL CHECK (byte_size BETWEEN 1 AND 52428800),
   media_type text NOT NULL CHECK (media_type IN ('application/pdf', 'image/jpeg', 'image/png')),
-  encryption_key_id text CHECK (encryption_key_id IS NULL OR encryption_key_id ~ '^[A-Za-z0-9._-]{1,64}  storage_state text NOT NULL DEFAULT 'upload_pending'
+  encryption_key_id text CHECK (encryption_key_id IS NULL OR encryption_key_id ~ '^[A-Za-z0-9._-]{1,64}$'),
     CHECK (storage_state IN ('upload_pending', 'quarantined', 'available', 'rejected', 'delete_pending', 'deleted')),
   scan_status text NOT NULL DEFAULT 'not_scanned'
     CHECK (scan_status IN ('not_scanned', 'clean', 'infected', 'error')),
