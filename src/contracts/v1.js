@@ -2,14 +2,14 @@ export const CONTRACT_VERSION = "1.0.0";
 export const ROLES = Object.freeze(["director","doctor","nurse","admissions","medical_records","quality","pharmacy","it_admin"]);
 export const TASK_STATES = Object.freeze(["open","in_progress","blocked","completed"]);
 export const MODULES = Object.freeze({
-  director:["overview","patient-flow","beds","tasks","governance"],
-  doctor:["overview","patient-flow","clinical","tasks"],
-  nurse:["overview","patient-flow","clinical","beds","tasks"],
+  director:["overview","patient-flow","beds","tasks","governance","diagnostics","pharmacy","workforce","supply","finance","facilities","intelligence"],
+  doctor:["overview","patient-flow","clinical","diagnostics","tasks"],
+  nurse:["overview","patient-flow","clinical","beds","diagnostics","tasks"],
   admissions:["overview","patient-flow","beds","tasks"],
   medical_records:["overview","clinical","governance","tasks"],
-  quality:["overview","governance","tasks"],
-  pharmacy:["overview","tasks"],
-  it_admin:["overview","governance","tasks"]
+  quality:["overview","governance","intelligence","tasks"],
+  pharmacy:["overview","pharmacy","supply","tasks"],
+  it_admin:["overview","governance","facilities","tasks"]
 });
 export const ROLE_LABELS = Object.freeze({
   director:"Dirección hospitalaria", doctor:"Médico", nurse:"Enfermería",

@@ -1,13 +1,20 @@
 const $=s=>document.querySelector(s);
 const roleLabels={director:"Dirección hospitalaria",doctor:"Médico",nurse:"Enfermería",admissions:"Admisión",medical_records:"Archivo clínico",quality:"Calidad y seguridad",pharmacy:"Farmacia",it_admin:"Administración TI"};
-const navItems=[["overview","▦","Centro de mando"],["patient-flow","⇄","Flujo de pacientes"],["clinical","▤","Espacio clínico"],["beds","▥","Camas y capacidad"],["tasks","☷","Tareas y pendientes"],["governance","◇","Gobernanza y trazabilidad"]];
+const navItems=[["overview","▦","Centro de mando"],["patient-flow","⇄","Flujo de pacientes"],["clinical","▤","Espacio clínico"],["beds","▥","Camas y capacidad"],["tasks","☷","Tareas y pendientes"],["governance","◇","Gobernanza y trazabilidad"],["diagnostics","⌁","Diagnóstico y laboratorio"],["pharmacy","✚","Farmacia y medicamentos"],["workforce","♙","Personal y cobertura"],["supply","▧","Abasto y suministros"],["finance","＄","Finanzas"],["facilities","⌂","Infraestructura y biomédica"],["intelligence","◈","Inteligencia institucional"]];
 const pages={
 overview:["Centro de mando","VISIÓN INSTITUCIONAL","Visibilidad operativa coordinada de la institución."],
 "patient-flow":["Flujo de pacientes","OPERACIÓN ASISTENCIAL","Seguimiento de admisión, estancia, traslado y egreso."],
 clinical:["Espacio clínico","DOCUMENTACIÓN Y CONTINUIDAD","Captura estructurada, revisión y trazabilidad documental."],
 beds:["Camas y capacidad","GESTIÓN DE RECURSOS","Disponibilidad y estado operativo de camas."],
 tasks:["Tareas y pendientes","ORQUESTACIÓN DE WORKFLOWS","Responsables, prioridades y resolución de pendientes."],
-governance:["Gobernanza y trazabilidad","CONTROL INSTITUCIONAL","Procedencia de datos, integraciones y controles."]
+governance:["Gobernanza y trazabilidad","CONTROL INSTITUCIONAL","Procedencia de datos, integraciones y controles."],
+diagnostics:["Diagnóstico y laboratorio","APOYO DIAGNÓSTICO","Seguimiento de solicitudes, estudios y resultados."],
+pharmacy:["Farmacia y medicamentos","GESTIÓN FARMACÉUTICA","Conciliación, dispensación e inventario; sin prescripción automática."],
+workforce:["Personal y cobertura","GESTIÓN DEL PERSONAL","Cobertura operativa y asignaciones por servicio."],
+supply:["Abasto y suministros","CADENA DE SUMINISTRO","Inventario, disponibilidad y reposición."],
+finance:["Finanzas y ciclo de ingresos","GESTIÓN ADMINISTRATIVA","Procesos administrativos y conciliación."],
+facilities:["Infraestructura y biomédica","SERVICIOS GENERALES","Mantenimiento y disponibilidad de activos."],
+intelligence:["Inteligencia institucional","ANALÍTICA GOBERNADA","Indicadores descriptivos y trazabilidad de métricas."]
 };
 let role="director",page="overview",session=null;
 async function api(path,options={}){const r=await fetch(path,{...options,headers:{"content-type":"application/json","x-demo-role":role,...options.headers}});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||"Error de servicio");return j.data;}
@@ -41,6 +48,11 @@ html+=table("Episodios con documentación","Separación entre captura, borrador 
 }else if(page==="governance"){
 const g=await api("/api/governance");
 html+=`<div class="metric-grid compact">${metric("Eventos visibles",g.audit_events,"Actividad sintética","◇")}${metric("Entorno","DEMO","Sin datos identificables","⌑")}${metric("Fuentes autoritativas","Por configurar","No conectadas a sistemas reales","⇄")}${metric("Persistencia","Temporal","Memoria del proceso","◷")}</div><div class="two-col"><section class="panel"><div class="panel-head"><div><h2>Integraciones institucionales</h2><p>Estado explícito de conectores</p></div></div>${g.integrations.map(i=>`<div class="integration-row"><span>${esc(i.name)}</span>${status(i.state==="simulado"?"in_progress":"blocked")}</div>`).join("")}</section><section class="panel"><div class="panel-head"><div><h2>Controles activos</h2><p>Límites del prototipo</p></div></div>${g.controls.map(c=>`<div class="control-row"><span class="check">✓</span>${esc(c)}</div>`).join("")}</section></div>`;
+}
+else if(["diagnostics","pharmacy","workforce","supply","finance","facilities","intelligence"].includes(page)){
+const ws=await api("/api/workspaces/"+page);
+html+=table(ws.title,ws.description,ws.columns,ws.rows.map(row=>`<tr>${row.map(cell=>`<td>${esc(cell)}</td>`).join("")}</tr>`));
+}
 }
 $("#content").innerHTML=html;
 $("#content").querySelectorAll("[data-task]").forEach(b=>b.addEventListener("click",()=>manageTask(b.dataset.task)));
