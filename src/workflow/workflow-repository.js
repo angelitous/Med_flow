@@ -2,6 +2,8 @@ import { createHash, randomUUID } from "node:crypto";
 import { withAuthorizedTransaction } from "../infrastructure/postgres/transaction.js";
 import { IdempotencyConflictError } from "../infrastructure/identity/errors.js";
 import { createDomainEvent, appendOutboxEvent, sha256Canonical } from "../integration/domain-events.js";
+import { evaluateSafetyHooks } from "../clinical-pathways/engine.js";
+import { SAFETY_HOOKS, POLICY_LEVELS } from "../clinical-pathways/catalog.js";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const IDEMPOTENCY_PATTERN = /^[A-Za-z0-9._~-]{8,128}$/;
@@ -72,16 +74,16 @@ async function finishCommand(client, context, commandType, idempotencyKey, respo
   if (updated.rowCount !== 1) throw new Error("Workflow idempotency response could not be committed");
 }
 
-async function writeAudit(client, context, { action, resourceType, resourceId, correlationId }) {
+async function writeAudit(client, context, { action, resourceType, resourceId, correlationId, outcome = "allowed" }) {
   await client.query(
     `INSERT INTO audit.access_events (
        tenant_id, facility_id, actor_issuer, actor_subject, purpose_code,
        permission_code, action, resource_type, resource_id, outcome, policy_version, correlation_id
-     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'allowed', $10, $11)`,
+     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $12, $10, $11)`,
     [
       context.tenantId, context.facilityId, context.actorIssuer, context.actorSubject,
       context.purposeCode, context.permissionCode, action, resourceType, resourceId,
-      context.policyVersion, correlationId
+      context.policyVersion, correlationId, outcome
     ]
   );
 }
@@ -90,9 +92,13 @@ function assertDefinition(definition, pathwayId, pathwayVersion) {
   if (
     !definition || typeof definition !== "object" || Array.isArray(definition) ||
     !Array.isArray(definition.stages) || definition.stages.length < 1 ||
-    definition.stages.length > 40
+    definition.stages.length > 40 ||
+    !Array.isArray(definition.transitions) || definition.transitions.length > 80 ||
+    typeof definition.safety_policy_code !== "string" ||
+    !/^[a-z][a-z0-9-]{2,95}$/.test(definition.safety_policy_code) ||
+    !Number.isInteger(definition.safety_policy_version) || definition.safety_policy_version < 1
   ) {
-    throw httpError(409, "INVALID_APPROVED_PATHWAY", "Approved pathway definition has no valid stage registry");
+    throw httpError(409, "INVALID_APPROVED_PATHWAY", "Approved pathway requires stages, explicit transitions and a pinned safety policy");
   }
   const ids = new Set();
   for (const stage of definition.stages) {
@@ -101,12 +107,23 @@ function assertDefinition(definition, pathwayId, pathwayVersion) {
       typeof stage.owner !== "string" || !/^[a-z][a-z0-9_]{1,63}$/.test(stage.owner) ||
       typeof (stage.title || stage.id) !== "string" ||
       (stage.title || stage.id).length < 2 || (stage.title || stage.id).length > 180 ||
-      !["A", "B", "C", "D"].includes(stage.automation_class)
+      !["A", "B", "C", "D"].includes(stage.automation_class) ||
+      (stage.requires_evidence !== undefined && typeof stage.requires_evidence !== "boolean") ||
+      (stage.terminal !== undefined && typeof stage.terminal !== "boolean")
     ) {
       throw httpError(409, "INVALID_APPROVED_PATHWAY", "Approved pathway contains an invalid stage");
     }
     if (ids.has(stage.id)) throw httpError(409, "INVALID_APPROVED_PATHWAY", "Approved pathway has duplicate stage identifiers");
     ids.add(stage.id);
+  }
+  const transitions = new Set();
+  for (const transition of definition.transitions) {
+    if (!transition || !ids.has(transition.from) || !ids.has(transition.to) || transition.from === transition.to) {
+      throw httpError(409, "INVALID_APPROVED_PATHWAY", "Approved pathway contains an invalid stage transition");
+    }
+    const key = transition.from + "->" + transition.to;
+    if (transitions.has(key)) throw httpError(409, "INVALID_APPROVED_PATHWAY", "Approved pathway contains duplicate transitions");
+    transitions.add(key);
   }
   const initialStageId = definition.initial_stage || definition.stages[0].id;
   if (!ids.has(initialStageId)) {
@@ -115,10 +132,34 @@ function assertDefinition(definition, pathwayId, pathwayVersion) {
   return {
     stage: definition.stages.find(stage => stage.id === initialStageId),
     pathwayId,
-    pathwayVersion
+    pathwayVersion,
+    safetyPolicyCode: definition.safety_policy_code,
+    safetyPolicyVersion: definition.safety_policy_version
   };
 }
 
+function assertSafetyPolicy(policy) {
+  if (!policy || typeof policy !== "object" || Array.isArray(policy)) {
+    throw httpError(409, "INVALID_APPROVED_SAFETY_POLICY", "Approved safety policy must be an object");
+  }
+  if (
+    typeof policy.version !== "string" || !policy.version.trim() ||
+    typeof policy.approvedBy !== "string" || !policy.approvedBy.trim() ||
+    typeof policy.approvedAt !== "string" || !Number.isFinite(Date.parse(policy.approvedAt)) ||
+    !policy.hooks || typeof policy.hooks !== "object" || Array.isArray(policy.hooks)
+  ) {
+    throw httpError(409, "INVALID_APPROVED_SAFETY_POLICY", "Approved safety policy is missing approval metadata or hook configuration");
+  }
+  const keys = Object.keys(policy.hooks);
+  if (keys.length !== SAFETY_HOOKS.length || SAFETY_HOOKS.some(hook => !Object.hasOwn(policy.hooks, hook))) {
+    throw httpError(409, "INVALID_APPROVED_SAFETY_POLICY", "Approved safety policy must define all Safety Hooks exactly once");
+  }
+  for (const [hook, action] of Object.entries(policy.hooks)) {
+    if (!POLICY_LEVELS.includes(action)) {
+      throw httpError(409, "INVALID_APPROVED_SAFETY_POLICY", "Approved safety policy contains an unsupported action for " + hook);
+    }
+  }
+}
 function publicTask(row) {
   return {
     id: row.id,
