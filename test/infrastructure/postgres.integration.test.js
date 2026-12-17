@@ -73,6 +73,25 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const createContext = await resolve(tenantA, facilityA, "patient.create");
     const readContext = await resolve(tenantA, facilityA, "patient.read");
     const encounterContext = await resolve(tenantA, facilityA, "encounter.create");
+    const scopeProbe = await withAuthorizedTransaction(app, createContext, async client => {
+      const result = await client.query(
+        "SELECT current_user AS current_user, " +
+        "current_setting('medflow.tenant_id', true) AS tenant_id, " +
+        "current_setting('medflow.facility_id', true) AS facility_id, " +
+        "current_setting('medflow.actor_issuer', true) AS actor_issuer, " +
+        "current_setting('medflow.actor_subject', true) AS actor_subject, " +
+        "current_setting('medflow.permission_code', true) AS permission_code"
+      );
+      return result.rows[0];
+    });
+    assert.deepEqual(scopeProbe, {
+      current_user: "medflow_app",
+      tenant_id: tenantA,
+      facility_id: facilityA,
+      actor_issuer: issuer,
+      actor_subject: subject,
+      permission_code: "patient.create"
+    });
     const reference = `PT${randomUUID().slice(0, 8)}`;
     const idempotencyKey = randomUUID();
     const correlationId = randomUUID();
