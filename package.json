@@ -6,7 +6,8 @@
   "description": "On-premises integrated hospital operating and intelligence platform",
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --check src/server.js && node --check public/app.js && node --test"
+    "test": "node --check src/server.js && node --check public/app.js && node --test",
+    "simulation:core": "node simulation/core/run.js"
   },
   "devDependencies": {
     "ajv": "8.20.0",
