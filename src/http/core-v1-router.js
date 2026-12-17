@@ -212,7 +212,7 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
           idempotencyKey: req.headers["idempotency-key"],
           correlationId: traceId
         });
-        sendJson(res, result.replayed ? 200 : 200, traceId, result);
+        sendJson(res, 200, traceId, result);
         return true;
       }
 
