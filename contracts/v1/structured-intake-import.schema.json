@@ -50,31 +50,31 @@
     "nameCandidate": {
       "allOf": [
         { "$ref": "#/$defs/candidateBase" },
-        { "properties": { "value": { "type": "string", "minLength": 1, "maxLength": 120 } } }
+        { "type": "object", "properties": { "value": { "type": "string", "minLength": 1, "maxLength": 120 } } }
       ]
     },
     "ageCandidate": {
       "allOf": [
         { "$ref": "#/$defs/candidateBase" },
-        { "properties": { "value": { "type": "integer", "minimum": 0, "maximum": 130 } } }
+        { "type": "object", "properties": { "value": { "type": "integer", "minimum": 0, "maximum": 130 } } }
       ]
     },
     "sexCandidate": {
       "allOf": [
         { "$ref": "#/$defs/candidateBase" },
-        { "properties": { "value": { "enum": ["F", "M", "U"] } } }
+        { "type": "object", "properties": { "value": { "enum": ["F", "M", "U"] } } }
       ]
     },
     "encounterCandidate": {
       "allOf": [
         { "$ref": "#/$defs/candidateBase" },
-        { "properties": { "value": { "type": "string", "pattern": "^ENC-DEMO-[A-Z0-9-]{1,40}$" } } }
+        { "type": "object", "properties": { "value": { "type": "string", "pattern": "^ENC-DEMO-[A-Z0-9-]{1,40}$" } } }
       ]
     },
     "serviceCandidate": {
       "allOf": [
         { "$ref": "#/$defs/candidateBase" },
-        { "properties": { "value": { "type": "string", "minLength": 1, "maxLength": 80 } } }
+        { "type": "object", "properties": { "value": { "type": "string", "minLength": 1, "maxLength": 80 } } }
       ]
     }
   }
