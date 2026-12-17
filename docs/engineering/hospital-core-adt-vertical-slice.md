@@ -56,3 +56,7 @@ The PostgreSQL integration suite must verify:
 - HTTP adapter behavior under the same authorization boundary.
 
 A green CI run is bounded engineering evidence only. It does not establish clinical validity, production security, legal compliance, backup/restore acceptance, interoperability or readiness for patient care.
+
+## Permission and command registry synchronization
+
+Migration 0005 extends both database check constraints for the new `encounter.update` permission and `encounter.update` idempotent command type. The authorization resolver, transaction revalidation allow-list, API route and repository command use the same permission identifier. This prevents a code-only permission addition from diverging from the database's governed permission vocabulary.
