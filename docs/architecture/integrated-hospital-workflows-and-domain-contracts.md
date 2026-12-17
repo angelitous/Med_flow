@@ -172,3 +172,7 @@ A module is not considered integrated because its screen is visible. It must hav
 9. Run simulation, security, safety, performance and institution-led validation gates before any real-data pilot.
 
 A phase is complete only when the relevant code, tests, operational runbooks and institutional evidence all exist.
+
+## Current evidence integration boundary
+
+Workflow task completion and stage advancement now resolve only three typed source references: clean/human-approved Capture media, human-accepted Capture fields and second-actor identity decisions. The system persists a hash/version/reviewer snapshot and rechecks the live source before stage advancement. Arbitrary external URLs and generic URNs are not accepted as evidence. This remains synthetic-only and is not a clinical attestation or proof of clinical validity.
