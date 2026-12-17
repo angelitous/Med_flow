@@ -272,7 +272,8 @@ BEGIN
     IF OLD.storage_state <> 'upload_pending'
        OR NEW.storage_state NOT IN ('quarantined', 'rejected')
        OR NEW.scan_status NOT IN ('clean', 'infected', 'error')
-       OR NEW.review_status <> CASE WHEN NEW.scan_status = 'infected' THEN 'not_required' ELSE 'pending' END
+       OR (NEW.scan_status = 'infected' AND NEW.review_status <> 'not_required')
+       OR (NEW.scan_status <> 'infected' AND NEW.review_status <> 'pending')
        OR NEW.reviewed_by_issuer IS NOT NULL OR NEW.reviewed_by_subject IS NOT NULL
        OR NEW.reviewed_at IS NOT NULL OR NEW.deleted_at IS NOT NULL
        OR (NEW.scan_status = 'clean' AND NEW.scan_sha256 IS DISTINCT FROM OLD.sha256)
