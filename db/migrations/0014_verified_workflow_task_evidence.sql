@@ -34,8 +34,8 @@ CREATE TABLE workflow.task_evidence (
     OR (evidence_type = 'capture_field' AND source_subresource_key IS NOT NULL
       AND source_subresource_key IN ('name', 'age', 'sex', 'encounter', 'service') AND source_state = 'accepted')
     OR (evidence_type = 'identity_decision' AND source_subresource_key IS NOT NULL
-      AND source_subresource_key ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
-);
+      AND source_subresource_key ~ '^[0-9a-f-]{36}$' AND source_state = 'accepted')
+  )
 
 CREATE INDEX workflow_task_evidence_task_idx
   ON workflow.task_evidence(tenant_id, facility_id, purpose_code, task_id, attached_at);
