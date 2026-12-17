@@ -260,7 +260,7 @@ CREATE POLICY workflow_instance_task_version_update ON workflow.instances
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) IN
-      ('workflow.instance.start', 'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate')
+      ('workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate')
   )
   WITH CHECK (
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
@@ -323,7 +323,7 @@ CREATE POLICY workflow_task_transition_scoped_insert ON workflow.task_transition
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) IN
-      ('workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate')
+      ('workflow.instance.start', 'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate')
     AND actor_issuer = current_setting('medflow.actor_issuer', true)
     AND actor_subject = current_setting('medflow.actor_subject', true)
   );
