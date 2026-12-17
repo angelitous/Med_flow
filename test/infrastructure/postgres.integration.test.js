@@ -186,6 +186,29 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       idempotencyKey: randomUUID(), correlationId: randomUUID()
     });
     assert.equal(released.record_version, 5);
+    const bedEncounter3 = await createEncounter(app, encounterContext, {
+      patientId: secondPatient.id, idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    const allocationRace = await Promise.allSettled([
+      changeBedAssignment(app, bedAssignContext, {
+        encounterId: bedEncounter2.id, operation: "assign", bedId: bedTwo, expectedVersion: 1,
+        idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      changeBedAssignment(app, bedAssignContext, {
+        encounterId: bedEncounter3.id, operation: "assign", bedId: bedTwo, expectedVersion: 1,
+        idempotencyKey: randomUUID(), correlationId: randomUUID()
+      })
+    ]);
+    const raceWinners = allocationRace.filter(result => result.status === "fulfilled");
+    const raceLosers = allocationRace.filter(result => result.status === "rejected");
+    assert.equal(raceWinners.length, 1, "concurrent commands must produce exactly one active bed allocation");
+    assert.equal(raceLosers.length, 1);
+    assert.equal(raceLosers[0].reason.code, "BED_ALLOCATION_CONFLICT");
+    const winningEncounterId = raceWinners[0].value.encounter_id;
+    await changeBedAssignment(app, bedAssignContext, {
+      encounterId: winningEncounterId, operation: "release", expectedVersion: 2,
+      idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
     assert.equal((await listBeds(app, bedReadContext, { correlationId: randomUUID() })).filter(row => row.occupancy_status === "occupied").length, 0);
 
     const activationKey = randomUUID();
