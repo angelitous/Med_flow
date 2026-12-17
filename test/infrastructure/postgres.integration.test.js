@@ -124,12 +124,19 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal((await listPatients(app, readContext, { correlationId: randomUUID() })).length, 2);
     assert.equal((await listEncounters(app, encounterReadContext, { correlationId: randomUUID() })).length, 1);
 
+    const activationKey = randomUUID();
     const activated = await updateEncounter(app, encounterUpdateContext, {
       encounterId: encounter.id, status: "in_progress", expectedVersion: 1,
-      idempotencyKey: randomUUID(), correlationId: randomUUID()
+      idempotencyKey: activationKey, correlationId: randomUUID()
     });
     assert.equal(activated.status, "in_progress");
     assert.equal(activated.record_version, 2);
+    const activationReplay = await updateEncounter(app, encounterUpdateContext, {
+      encounterId: encounter.id, status: "in_progress", expectedVersion: 1,
+      idempotencyKey: activationKey, correlationId: randomUUID()
+    });
+    assert.equal(activationReplay.replayed, true);
+    assert.equal(activationReplay.event_id, activated.event_id);
     const completed = await updateEncounter(app, encounterUpdateContext, {
       encounterId: encounter.id, status: "completed", expectedVersion: 2,
       idempotencyKey: randomUUID(), correlationId: randomUUID()
