@@ -26,6 +26,8 @@ test("demo API enforces role scope and supports task state updates",async t=>{
  assert.equal(doctorDenied.status,403,"clinical read access does not grant admission allocation authority");
  const missingReview=await fetch(base+"/api/admissions",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify({...admissionPayload,identity_confirmed:false})});
  assert.equal(missingReview.status,400,"all human review acknowledgements are required");
+ const wrongService=await fetch(base+"/api/admissions",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify({...admissionPayload,bed_id:"B-102"})});
+ assert.equal(wrongService.status,409,"the intake form cannot allocate a bed outside the episode service");
  const admission=await fetch(base+"/api/admissions",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify(admissionPayload)});
  assert.equal(admission.status,201);
  const result=await admission.json();
