@@ -111,7 +111,7 @@ async function getImportRecord(client, context, importId, { forUpdate = false } 
 
 async function getCandidateRows(client, context, importId) {
   const result = await client.query(
-    `SELECT field_key, candidate_value, source_system, source_record_id,
+    `SELECT import_id, field_key, candidate_value, source_system, source_record_id,
             source_record_version, source_observed_at, comparison_status,
             review_status, reviewed_by_issuer, reviewed_by_subject, reviewed_at
        FROM capture.intake_candidates
