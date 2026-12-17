@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MEDFLOW Clinical Document Entered-in-Error v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "expected_version",
+    "reason_code"
+  ],
+  "properties": {
+    "expected_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "reason_code": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 128
+    }
+  }
+}
