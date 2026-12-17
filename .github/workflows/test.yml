@@ -18,3 +18,9 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm test
       - run: npm run simulation:core
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: medflow-core-simulation-${{ github.sha }}
+          path: simulation/core/output/
+          if-no-files-found: error
+          retention-days: 30
