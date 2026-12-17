@@ -50,7 +50,7 @@ return `
 <div class="form-section-head"><span class="step-number">02</span><div><b>Datos administrativos de ingreso</b><small>Selecciona o confirma los datos que no existen en el registro recuperado</small></div><span class="manual-chip">Revisión manual</span></div>
 <div class="form-grid">
 <label class="form-field"><span>Tipo de admisión</span><select name="admission_type" required><option value="" disabled selected>Selecciona el tipo</option><option value="urgent">Urgente</option><option value="scheduled">Programada</option></select></label>
-<label class="form-field"><span>Procedencia</span><select name="origin" required><option value="emergency" ${originDefault==="emergency"?"selected":""}>Urgencias</option><option value="outpatient" ${originDefault==="outpatient"?"selected":""}>Consulta externa</option><option value="internal_transfer" ${originDefault==="internal_transfer"?"selected":""}>Traslado interno</option></select></label>
+<label class="form-field"><span>Procedencia</span><select name="origin" required><option value="" disabled selected>Selecciona la procedencia</option><option value="emergency">Urgencias</option><option value="outpatient">Consulta externa</option></select></label>
 </div>
 <div class="review-box"><label class="review-check"><input type="checkbox" name="administrative_data_confirmed" required><span>Confirmo que el tipo de admisión y la procedencia fueron revisados.</span></label></div>
 <div class="form-divider"></div>
