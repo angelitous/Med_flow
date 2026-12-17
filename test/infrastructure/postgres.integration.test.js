@@ -10,6 +10,8 @@ import { resolveAuthorizationContext } from "../../src/infrastructure/identity/r
 import { createPatient, createEncounter, listPatients, listEncounters, updateEncounter } from "../../src/patient-administration/repository.js";
 import { createCoreV1Handler } from "../../src/http/core-v1-router.js";
 import { listBeds, changeBedAssignment } from "../../src/patient-administration/bed-management-repository.js";
+import { createIdentifierKeyring } from "../../src/patient-administration/identifier-tokenization.js";
+import { createIdentityMatchCase, listIdentityMatchCases, adjudicateIdentityMatchCase } from "../../src/patient-administration/identity-reconciliation-repository.js";
 
 const adminUrl = process.env.MEDFLOW_TEST_ADMIN_DATABASE_URL;
 const runtimeUrl = process.env.MEDFLOW_DATABASE_URL;
@@ -29,6 +31,9 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const issuer = "https://issuer.medflow.test/";
     const subject = `synthetic-clinician-${randomUUID()}`;
     const token = Object.freeze({ issuer, subject, tokenJti: randomUUID(), clientId: "medflow-test", expiresAt: Math.floor(Date.now() / 1000) + 300 });
+    const reviewerSubject = `synthetic-identity-reviewer-${randomUUID()}`;
+    const token = Object.freeze({ issuer, subject, tokenJti: randomUUID(), clientId: "medflow-test", expiresAt: Math.floor(Date.now() / 1000) + 300 });
+    const reviewerToken = Object.freeze({ issuer, subject: reviewerSubject, tokenJti: randomUUID(), clientId: "medflow-test", expiresAt: Math.floor(Date.now() / 1000) + 300 });
 
     await admin.query(
       "INSERT INTO organization.tenants (id, code, name) VALUES ($1, $2, $3), ($4, $5, $6)",
@@ -50,6 +55,10 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       [issuer, subject]
     );
     await admin.query(
+      "INSERT INTO identity.principals (issuer, subject, display_name) VALUES ($1, $2, 'Synthetic identity reviewer')",
+      [issuer, reviewerSubject]
+    );
+    await admin.query(
       "INSERT INTO identity.tenant_memberships (tenant_id, issuer, subject) VALUES ($1, $3, $4), ($2, $3, $4)",
       [tenantA, tenantB, issuer, subject]
     );
@@ -62,7 +71,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       [tenantA, facilityA, facilityA2, tenantB, issuer, subject, facilityB]
     );
     for (const tenantId of [tenantA, tenantB]) {
-      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign"]) {
+      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign", "patient.identity.match", "patient.identity.adjudicate"]) {
         await admin.query(
           `INSERT INTO identity.role_permission_grants (
              tenant_id, role_code, permission_code, purpose_code, policy_version,
@@ -72,9 +81,30 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
         );
       }
     }
+    await admin.query(
+      "INSERT INTO identity.tenant_memberships (tenant_id, issuer, subject) VALUES ($1, $2, $3)",
+      [tenantA, issuer, reviewerSubject]
+    );
+    await admin.query(
+      "INSERT INTO identity.facility_memberships (tenant_id, facility_id, issuer, subject) VALUES ($1, $2, $3, $4)",
+      [tenantA, facilityA, issuer, reviewerSubject]
+    );
+    await admin.query(
+      "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, 'identity_reviewer')",
+      [tenantA, facilityA, issuer, reviewerSubject]
+    );
+    await admin.query(
+      "INSERT INTO identity.role_permission_grants (tenant_id, role_code, permission_code, purpose_code, policy_version, approved_by_issuer, approved_by_subject, approved_at) " +
+      "VALUES ($1, 'identity_reviewer', 'patient.identity.adjudicate', 'treatment', 'test-policy-v1', $2, $3, now())",
+      [tenantA, issuer, subject]
+    );
 
     const resolve = (tenantId, facilityId, permissionCode) => resolveAuthorizationContext({
       pool: app, verifiedToken: token, tenantId, facilityId,
+      purposeCode: "treatment", permissionCode
+    });
+    const resolveReviewer = (tenantId, facilityId, permissionCode) => resolveAuthorizationContext({
+      pool: app, verifiedToken: reviewerToken, tenantId, facilityId,
       purposeCode: "treatment", permissionCode
     });
 
@@ -85,6 +115,13 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const encounterUpdateContext = await resolve(tenantA, facilityA, "encounter.update");
     const bedReadContext = await resolve(tenantA, facilityA, "bed.read");
     const bedAssignContext = await resolve(tenantA, facilityA, "bed.assign");
+    const identityMatchContext = await resolve(tenantA, facilityA, "patient.identity.match");
+    const identityAdjudicateContext = await resolve(tenantA, facilityA, "patient.identity.adjudicate");
+    const reviewerIdentityContext = await resolveReviewer(tenantA, facilityA, "patient.identity.adjudicate");
+    const identityKeyring = createIdentifierKeyring({
+      keys: { v1: "a".repeat(64), v2: "b".repeat(64) },
+      activeVersion: "v1"
+    });
     const scopeProbe = await withAuthorizedTransaction(app, createContext, async client => {
       const result = await client.query(
         "SELECT current_user AS current_user, " +
@@ -119,6 +156,114 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const secondPatient = await createPatient(app, createContext, {
       idempotencyKey: randomUUID(), correlationId: randomUUID()
     });
+
+    const identityCase = await createIdentityMatchCase(app, identityMatchContext, {
+      patientId: createOne.id,
+      identifierSystem: "https://hospital.example.org/mrn",
+      identifierType: "mrn",
+      identifierValue: "MRN-IDENTITY-0001",
+      sourceRecordRef: "SRC-HIS-0001",
+      expectedVersion: 1,
+      idempotencyKey: "identity-match-create-0001",
+      correlationId: randomUUID(),
+      keyring: identityKeyring
+    });
+    assert.equal(identityCase.status, "pending");
+    assert.equal(identityCase.match_state, "unmatched");
+    assert.equal(identityCase.patient_record_version, 2);
+    assert.equal(Object.hasOwn(identityCase, "identifier_hmac"), false, "HMAC material must not be exposed in command responses");
+    const identityCaseReplay = await createIdentityMatchCase(app, identityMatchContext, {
+      patientId: createOne.id,
+      identifierSystem: "https://hospital.example.org/mrn",
+      identifierType: "mrn",
+      identifierValue: "MRN-IDENTITY-0001",
+      sourceRecordRef: "SRC-HIS-0001",
+      expectedVersion: 1,
+      idempotencyKey: "identity-match-create-0001",
+      correlationId: randomUUID(),
+      keyring: identityKeyring
+    });
+    assert.equal(identityCaseReplay.replayed, true);
+    assert.equal(identityCaseReplay.case_id, identityCase.case_id);
+
+    await assert.rejects(
+      adjudicateIdentityMatchCase(app, identityAdjudicateContext, {
+        caseId: identityCase.case_id, decision: "accept_identifier",
+        expectedVersion: 1, reasonCode: "source_verified",
+        idempotencyKey: "identity-self-review-0001", correlationId: randomUUID()
+      }),
+      error => error.code === "SELF_ADJUDICATION_FORBIDDEN" && error.status === 409
+    );
+
+    const acceptedIdentity = await adjudicateIdentityMatchCase(app, reviewerIdentityContext, {
+      caseId: identityCase.case_id, decision: "accept_identifier",
+      expectedVersion: 1, reasonCode: "source_verified",
+      idempotencyKey: "identity-adjudicate-0001", correlationId: randomUUID()
+    });
+    assert.equal(acceptedIdentity.status, "accepted");
+    assert.equal(acceptedIdentity.record_version, 2);
+    assert.equal(acceptedIdentity.patient_record_version, 3);
+
+    const rawIdentifierPersisted = await admin.query(
+      "SELECT identifier_hmac, source_record_ref FROM patient_administration.external_identifiers " +
+      "WHERE tenant_id = $1 AND patient_id = $2",
+      [tenantA, createOne.id]
+    );
+    assert.equal(rawIdentifierPersisted.rowCount, 1);
+    assert.equal(JSON.stringify(rawIdentifierPersisted.rows).includes("MRN-IDENTITY-0001"), false,
+      "raw identifiers must not persist in PostgreSQL");
+
+    const samePatientReplay = await createIdentityMatchCase(app, identityMatchContext, {
+      patientId: createOne.id,
+      identifierSystem: "https://hospital.example.org/mrn",
+      identifierType: "mrn",
+      identifierValue: "MRN-IDENTITY-0001",
+      sourceRecordRef: "SRC-HIS-0001",
+      expectedVersion: 3,
+      idempotencyKey: "identity-match-same-0001",
+      correlationId: randomUUID(),
+      keyring: identityKeyring
+    });
+    assert.equal(samePatientReplay.outcome, "already_linked");
+
+    const rotatedKeyring = createIdentifierKeyring({
+      keys: { v1: "a".repeat(64), v2: "b".repeat(64) },
+      activeVersion: "v2"
+    });
+    const conflictIdentity = await createIdentityMatchCase(app, identityMatchContext, {
+      patientId: secondPatient.id,
+      identifierSystem: "https://hospital.example.org/mrn",
+      identifierType: "mrn",
+      identifierValue: "MRN-IDENTITY-0001",
+      sourceRecordRef: "SRC-HIS-0002",
+      expectedVersion: 1,
+      idempotencyKey: "identity-match-conflict-0001",
+      correlationId: randomUUID(),
+      keyring: rotatedKeyring
+    });
+    assert.equal(conflictIdentity.status, "conflict");
+    assert.equal(conflictIdentity.match_state, "other_patient");
+    assert.equal(conflictIdentity.matched_patient_id, createOne.id);
+
+    await assert.rejects(
+      adjudicateIdentityMatchCase(app, reviewerIdentityContext, {
+        caseId: conflictIdentity.case_id, decision: "accept_identifier",
+        expectedVersion: 1, reasonCode: "source_verified",
+        idempotencyKey: "identity-conflict-accept-0001", correlationId: randomUUID()
+      }),
+      error => error.code === "IDENTIFIER_CONFLICT_REQUIRES_ESCALATION" && error.status === 409
+    );
+    const escalatedIdentity = await adjudicateIdentityMatchCase(app, reviewerIdentityContext, {
+      caseId: conflictIdentity.case_id, decision: "escalate_conflict",
+      expectedVersion: 1, reasonCode: "duplicate_identity_suspected",
+      idempotencyKey: "identity-conflict-escalate-0001", correlationId: randomUUID()
+    });
+    assert.equal(escalatedIdentity.status, "escalated");
+    assert.equal((await listIdentityMatchCases(app, reviewerIdentityContext)).length, 2);
+    const patientAfterIdentity = await listPatients(app, readContext);
+    assert.equal(patientAfterIdentity.find(p => p.id === createOne.id).identity_state, "unresolved",
+      "linking an external identifier must not auto-verify the patient identity");
+
     const encounterKey = randomUUID();
     const encounter = await createEncounter(app, encounterContext, {
       patientId: createOne.id, idempotencyKey: encounterKey, correlationId: randomUUID()
