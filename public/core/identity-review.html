@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <title>MEDFLOW · Adjudicación de identidad</title>
+  <link rel="stylesheet" href="/core/identity-review.css">
+  <script src="/core/identity-review.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="MEDFLOW inicio"><span class="brand-mark">M</span><span>MEDFLOW <small>CORE</small></span></a>
+    <div class="topbar-right"><span class="environment"><i></i> ESPACIO INSTITUCIONAL</span><button id="logout" class="quiet-button" type="button" hidden>Cerrar sesión local</button></div>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <div class="eyebrow">GOBERNANZA DE IDENTIDAD · CORE API</div>
+      <h1>Revisión de identidad</h1>
+      <p>Conciliación supervisada de identificadores externos. Cada decisión queda versionada y auditada; ningún registro se fusiona automáticamente.</p>
+    </section>
+    <section id="auth-panel" class="auth-panel">
+      <div class="auth-symbol">↗</div>
+      <div>
+        <h2>Acceso institucional requerido</h2>
+        <p>Inicia sesión con el proveedor de identidad de tu institución. La autorización para revisar casos se valida en el servidor en cada solicitud.</p>
+        <div id="config-status" class="config-status" role="status">Comprobando configuración OIDC…</div>
+        <button id="login" class="primary-button" type="button" disabled>Continuar con inicio institucional <span>→</span></button>
+      </div>
+    </section>
+    <section id="workspace" hidden>
+      <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+      <section class="context-panel">
+        <div class="section-heading">
+          <div><span class="eyebrow">CONTEXTO DE ACCESO</span><h2>Institución y finalidad</h2></div>
+          <span class="server-enforced">Validado por el servidor</span>
+        </div>
+        <form id="scope-form" class="scope-grid">
+          <label>Tenant ID<input id="tenant-id" name="tenant_id" autocomplete="off" spellcheck="false" placeholder="UUID institucional" required></label>
+          <label>Facility ID<input id="facility-id" name="facility_id" autocomplete="off" spellcheck="false" placeholder="UUID de la unidad" required></label>
+          <label>Finalidad<select id="purpose" name="purpose"><option value="treatment">Atención</option><option value="payment">Pago</option><option value="operations">Operaciones</option><option value="quality">Calidad</option><option value="research">Investigación</option></select></label>
+          <button class="secondary-button" type="submit">Abrir bandeja</button>
+        </form>
+        <p class="scope-note">Usa únicamente los identificadores institucionales asignados. Estos valores no conceden permisos; el Core verifica afiliación, rol, finalidad y alcance.</p>
+      </section>
+      <div class="workspace-grid">
+        <section class="queue-panel">
+          <div class="queue-heading">
+            <div><span class="eyebrow">IDENTITY MATCH CASES</span><h2>Bandeja de revisión</h2><p id="queue-summary">Selecciona un contexto para consultar casos.</p></div>
+            <button id="refresh" class="icon-button" type="button" aria-label="Actualizar bandeja" title="Actualizar">↻</button>
+          </div>
+          <div class="queue-tools">
+            <input id="search" type="search" placeholder="Buscar referencia o sistema…" aria-label="Buscar casos">
+            <select id="status-filter" aria-label="Filtrar por estado"><option value="open">Pendientes y conflictos</option><option value="all">Todos los estados</option><option value="pending">Pendientes</option><option value="conflict">Conflictos</option><option value="terminal">Resueltos</option></select>
+          </div>
+          <div id="queue" class="queue-list"><div class="empty-state">La bandeja aún no se ha consultado.</div></div>
+        </section>
+        <section class="detail-panel">
+          <div id="detail-placeholder" class="detail-empty"><div class="detail-icon">◎</div><h2>Selecciona un caso</h2><p>Verás el contexto del identificador, su procedencia y el historial de decisiones.</p></div>
+          <article id="case-detail" hidden>
+            <div class="detail-heading"><div><span class="eyebrow">CASO DE CONCILIACIÓN</span><h2 id="detail-title">—</h2><p id="detail-subtitle">—</p></div><span id="detail-status" class="status-pill">—</span></div>
+            <div id="detail-fields" class="detail-fields"></div>
+            <div class="history-block"><div class="subheading"><h3>Historial de decisiones</h3><span id="history-count">0</span></div><ol id="history" class="history-list"><li class="history-empty">Sin decisiones registradas.</li></ol></div>
+            <form id="decision-form" class="decision-form">
+              <div class="subheading"><h3>Adjudicación humana</h3><span class="reviewer-rule">El proponente no puede resolver su propio caso</span></div>
+              <label>Decisión<select id="decision" required></select></label>
+              <label>Motivo institucional<select id="reason" required></select></label>
+              <p class="decision-warning">Aceptar vincula únicamente este identificador externo. No confirma la identidad global, no cambia datos demográficos y no fusiona pacientes.</p>
+              <button id="submit-decision" class="primary-button" type="submit">Registrar decisión <span>→</span></button>
+            </form>
+          </article>
+        </section>
+      </div>
+    </section>
+    <footer class="boundary"><span>MEDFLOW · Hospital Operating System</span><span>Datos y referencias sujetos a controles institucionales · No usar con PHI en esta versión de ingeniería</span></footer>
+  </main>
+</body>
+</html>
