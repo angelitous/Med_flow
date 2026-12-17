@@ -13,6 +13,23 @@ const seed = Number(args.get("seed") ?? process.env.MEDFLOW_SIM_SEED ?? 20261216
 const replications = Number(args.get("replications") ?? process.env.MEDFLOW_SIM_REPLICATIONS ?? 30);
 const generatedAt = process.env.MEDFLOW_SIMULATION_TIMESTAMP ?? new Date().toISOString();
 const result = runCoreScenarios({ seed, replications, generatedAt });
+// Keep the committed result compact and reviewable: retain aggregate metrics and
+// reproducibility coordinates, not every generated inter-arrival/service event.
+const compactExperiment = experiment => ({
+  replications: experiment.replications,
+  seed: experiment.seed,
+  config: experiment.config,
+  metrics: experiment.metrics
+});
+const compactResult = {
+  metadata: result.metadata,
+  summary: result.summary,
+  cases: result.cases,
+  failures: result.failures,
+  formal: result.formal,
+  capacity: result.capacity.map(item => ({ id: item.id, assumptions: item.assumptions, experiment: compactExperiment(item.experiment) })),
+  sensitivity: result.sensitivity.map(item => ({ id: item.id, factor: item.factor, level: item.level, assumptions: item.assumptions, experiment: compactExperiment(item.experiment) }))
+};
 const manifest = {
   modelVersion: result.metadata.modelVersion,
   configurationVersion: result.metadata.configurationVersion,
@@ -42,7 +59,7 @@ for (const [experimentType, collection] of [["capacity", result.capacity], ["sen
 
 await mkdir(outputDir, { recursive: true });
 await Promise.all([
-  writeFile(resolve(outputDir, "results.json"), `${JSON.stringify(result, null, 2)}\n`),
+  writeFile(resolve(outputDir, "results.json"), `${JSON.stringify(compactResult, null, 2)}\n`),
   writeFile(resolve(outputDir, "scenarios.json"), `${JSON.stringify(result.cases, null, 2)}\n`),
   writeFile(resolve(outputDir, "metrics.csv"), `${capacityRows.join("\n")}\n`),
   writeFile(resolve(outputDir, "failures.json"), `${JSON.stringify(result.failures, null, 2)}\n`),
