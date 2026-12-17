@@ -19,7 +19,7 @@ ALTER TABLE identity.command_idempotency
   CHECK (command_type IN (
     'patient.create', 'encounter.create', 'encounter.update', 'bed.assign',
     'capture.import.create', 'capture.import.review',
-    'capture.media.create', 'capture.media.delete'
+    'capture.media.create', 'capture.media.review', 'capture.media.delete'
   ));
 
 ALTER TABLE audit.access_events
@@ -76,6 +76,7 @@ CREATE TABLE capture.media_objects (
   facility_id uuid NOT NULL,
   id uuid NOT NULL,
   import_id uuid NOT NULL,
+  synthetic_only boolean NOT NULL DEFAULT true CHECK (synthetic_only = true),
   purpose_code text NOT NULL CHECK (purpose_code IN (
     'treatment', 'payment', 'operations', 'quality', 'research'
   )),
@@ -187,6 +188,7 @@ CREATE POLICY media_objects_insert_context ON capture.media_objects
     AND created_by_issuer = current_setting('medflow.actor_issuer', true)
     AND created_by_subject = current_setting('medflow.actor_subject', true)
     AND current_setting('medflow.permission_code', true) = 'capture.media.create'
+    AND synthetic_only = true
     AND storage_state = 'upload_pending'
     AND scan_status = 'not_scanned'
     AND review_status = 'pending'
