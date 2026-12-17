@@ -1,176 +1,80 @@
 # MEDFLOW — Hospital Operating System Strategy
-**Strategic direction:** Hospital Operating & Intelligence System  
-**Market:** public and private healthcare institutions in Mexico, with expansion-ready architecture  
-**Product scope:** hospital-wide from the first architectural release; modular activation and progressive deployment  
-**Long-term ambition:** intelligence infrastructure for hospitals, health networks and the wider health ecosystem
+**Strategic direction:** On-premises Hospital Operating & Intelligence System  
+**Primary market:** public healthcare institutions and networks in Mexico  
+**Product:** integrated hospital workflows over a shared core  
+**Automation:** adaptive and policy-bounded  
+**Long-term ambition:** governed intelligence for hospitals, health networks and the wider health ecosystem
 
 ## 1. Strategic thesis
-MEDFLOW is not another electronic health record (EHR), hospital billing package or dashboard. It is a hospital operating system: a coordinated operational layer that connects patients, clinical teams, departments, resources, workflows, evidence and institutional performance.
+MEDFLOW is not another standalone EHR, billing package or passive dashboard. It is an institution-controlled hospital operating layer that coordinates patients, clinical teams, departments, resources, workflows, evidence and institutional performance.
 
-The product must model the hospital as one interconnected system. A patient journey creates work across admissions, clinical teams, nursing, diagnostics, pharmacy, operating rooms, beds, discharge, billing, supply chain and follow-up. MEDFLOW coordinates these dependencies, makes ownership and state visible, and preserves provenance.
+A patient journey creates work across admissions, clinical teams, nursing, diagnostics, pharmacy, operating rooms, beds, discharge, billing, supply chain and follow-up. MEDFLOW coordinates those dependencies, makes ownership and state visible, preserves provenance and integrates with incumbent systems.
 
-The EHR remains a core clinical domain and may remain an external system of record. MEDFLOW must integrate with existing HIS/EHR/LIS/RIS/PACS/ERP/HR/payor systems rather than requiring a big-bang replacement.
+## 2. Accepted decisions
+1. **On-premises deployment:** each institution controls its runtime, production data, keys, backups and operational boundary. Core workflows must not depend on public internet or third-party SaaS control planes.
+2. **Integrated initial product:** one shared core and one connected patient journey; activate bounded workflows progressively rather than shipping disconnected modules.
+3. **Adaptive automation:** automate low-risk/reversible operations only under explicit policy and identity controls; keep clinical decisions and consequential institutional commitments under authorized human control.
+4. **Public commercial priority:** design procurement, deployment, support, data custody, interoperability and multi-facility operation around public institutions first. Private deployments remain supported without product forks.
 
-## 2. What "hospital-wide from day one" means
-It means the architecture, domain map, data contracts, permissions, workflow engine and product navigation account for the full hospital from the outset. It does **not** mean enabling every module, migrating every record or automating every decision in the first deployment.
+## 3. What integrated means
+The domain map, identity, event contracts, evidence, policy, workflow and integration architecture cover the hospital from the outset. The first release does not enable every module. It proves an end-to-end workflow spanning registration/admission, encounter, patient flow, tasks, capture, documentation review, diagnostics follow-up, discharge barriers and operational command.
 
-The first release must prove a connected operational loop across a bounded set of high-value workflows, while the remaining domains have defined contracts and integration boundaries. Modules can be activated progressively without redesigning the core.
-
-## 3. Hospital capability map
+## 4. Hospital capability map
 ### A. Access, identity and patient administration
-- Referral, appointment, pre-registration, arrival and identity reconciliation.
-- Eligibility/coverage verification where integrations permit.
-- Admission, transfer, discharge, readmission and patient movement.
-- Patient/family communication preferences and service requests.
-- Queue, waiting-list and referral coordination.
+Referral, appointment, pre-registration, arrival, identity reconciliation, admission, transfer, discharge, patient movement and queue coordination.
 
 ### B. Clinical care and continuity
-- Patient longitudinal context and encounter workspace.
-- Medical, nursing and allied-health documentation.
-- Orders, results acknowledgement and follow-up ownership.
-- Medication reconciliation and medication workflow integration.
-- Care plans, clinical pathways, handoffs, supervision and discharge planning.
-- Safety signals, allergies, consent and escalation workflows.
-- Clinical documentation remains human-authored/approved according to institutional policy.
+Longitudinal context, medical/nursing documentation, orders/results follow-up, medication reconciliation, handoffs, care plans, patient safety and supervision. Clinical records remain subject to authorized human authorship, review and attestation.
 
 ### C. Hospital command center and patient flow
-- Real-time operational view of beds, occupancy, cleaning/turnover, isolation constraints and staffing constraints.
-- Emergency department queues, admitted-patient boarding and transfer requests.
-- Operating-room schedule, procedure status, recovery capacity and cancellations.
-- Diagnostic service queues and turnaround times.
-- Discharge barriers, pending studies, transport and destination coordination.
-- Bottleneck detection, owner assignment and escalation.
-- Every displayed state must show source and freshness; stale data must be visibly stale.
+Beds, occupancy, cleaning/turnover, ED queues, boarding, transfer requests, procedure capacity, diagnostics, discharge barriers and bottleneck ownership. Every state displays source and freshness.
 
 ### D. Diagnostics and procedures
-- Laboratory, imaging, pathology, blood bank and procedure requests.
-- Scheduling, accession, status, result availability and acknowledgement.
-- Integration with LIS/RIS/PACS and external providers.
-- Critical-result escalation and closure evidence.
-- No replacement of validated modality systems is assumed.
+Laboratory, imaging, pathology, blood bank and procedure requests, scheduling, accession, status, result availability and acknowledgement, integrated through institution-approved adapters.
 
 ### E. Medication and pharmacy
-- Medication request/verification/dispensing/administration status integration.
-- Formulary, stock, controlled inventory and replenishment workflows.
-- Medication reconciliation and discrepancy resolution.
-- Traceability by product, batch and expiry where supported.
-- Clinical prescribing and administration rules require institutional validation and authorized clinical systems.
+Medication workflow status, formulary and stock visibility, dispensing integration, reconciliation and batch/expiry traceability where supported.
 
-### F. Supply chain, inventory and procurement
-- Medical and non-medical inventory by warehouse, unit and location.
-- Par levels, stockouts, expiry, lot/batch, transfers and consumption.
-- Purchase requests, quotations, approvals, purchase orders and receiving.
-- Supplier, contract and item catalogue management.
-- Demand forecasting as a planning aid, not an autonomous purchasing authority.
+### F. Supply chain and procurement
+Inventory, par levels, stockouts, expiry, lot/batch, requisitions, quotations, approvals, purchase orders and receiving. Forecasts are planning aids, not autonomous purchasing authority.
 
-### G. Workforce, scheduling and education
-- Staff identity, credentials, role, scope and facility assignment.
-- Shift planning, coverage, absence, overtime and workload visibility.
-- Competency, onboarding, mandatory training and supervision.
-- Student, intern, resident and preceptor workflows where applicable.
-- Do not treat scheduling data as proof of clinical competence or authorization.
+### G. Workforce and education
+Staff identity, credentials, scope, facility assignment, shifts, coverage, training, supervision and learner workflows. Scheduling is not proof of clinical competence.
 
-### H. Finance, revenue cycle and administration
-- Charge capture, coding support, account status and payer/authorization workflow.
-- Estimates, deposits, invoices, collections and reconciliation through integrated systems.
-- Cost centers, budgets, service-line contribution and resource utilization.
-- Public-sector budget/expenditure and accountability workflows where relevant.
-- Financial records must reconcile with the institution's accounting/ERP source of truth.
+### H. Finance and administration
+Charges, authorizations, accounts, claims, cost centers, public-sector budget and accountability workflows, reconciled with the institution's accounting source.
 
-### I. Facilities, biomedical engineering and environment
-- Equipment registry, maintenance plans, service requests and downtime.
-- Biomedical device calibration, preventive/corrective maintenance and availability.
-- Facilities work orders, utilities, environmental services and cleaning turnover.
-- Asset location, maintenance history and responsible team.
-- Critical infrastructure downtime and contingency workflows.
+### I. Facilities and biomedical engineering
+Equipment, maintenance, work orders, downtime, utilities, environmental services and asset availability.
 
 ### J. Quality, safety, legal and governance
-- Incident, near-miss, complaint and risk-management workflows.
-- Consent, policies, document control, evidence ledger and audit.
-- Accreditation/readiness evidence and corrective/preventive actions.
-- Privacy, access reviews, retention, legal holds and disclosure requests.
-- Track evidence and workflow completion; do not claim legal immunity or automatic compliance.
+Incidents, complaints, consent, policy, evidence, audit, retention, legal holds and corrective actions. MEDFLOW records evidence; it does not guarantee legal immunity or automatic compliance.
 
 ### K. Intelligence and institutional performance
-- Operational command center, service-line metrics and process quality.
-- Capacity, throughput, wait times, length of stay and discharge barriers.
-- Resource, staffing, supply and financial utilization.
-- Quality/safety indicators with explicit denominator and source.
-- Population health and research workspaces with purpose-based data governance.
-- Predictive optimization only after validation, calibration, monitoring and human oversight.
+Capacity, throughput, wait times, length of stay, discharge barriers, staffing, supply and financial utilization. Predictive models follow separate validation and governance gates.
 
-## 4. The shared MEDFLOW Core
-All domains use common platform services:
-1. Global identity, tenant membership, facility hierarchy and contextual authorization.
-2. Patient identity, encounter and relationship resolution.
-3. Resource registry and scheduling primitives.
-4. Workflow/task/rules engine with deadlines, ownership, escalation and versioning.
-5. Evidence ledger, document versions, source provenance and audit export.
-6. Consent, purpose, policy and retention enforcement.
-7. Integration gateway, canonical mappings, event contracts and reconciliation.
-8. Operational event stream and transactional outbox.
-9. Notifications and communication preferences.
-10. Metrics catalogue, analytical lineage and model governance.
-
-## 5. Product experience
-The home experience is role- and context-aware, not a generic dashboard:
-- Hospital executive: capacity, service performance, risk and financial/operational indicators.
-- Command center: live patient flow, beds, queues, procedures, diagnostics and blockers.
-- Physician: assigned patients, encounter context, results, pending decisions, handoffs and documentation.
-- Nursing: patient assignment, tasks, observations, medication workflow status and escalation.
-- Admissions: identity, arrival, eligibility, bed request and admission progress.
-- Diagnostics: work queue, turnaround, critical result and acknowledgement.
-- Pharmacy/supply: requests, stock, dispensing/replenishment and shortages.
-- Operations/maintenance: assets, work orders, downtime and service levels.
-- Quality/legal: incidents, evidence, deadlines, access and corrective actions.
-- Finance: accounts, authorizations, charge capture and reconciliation.
-Each view derives from shared domain state with permission filtering and source freshness.
+## 5. Shared MEDFLOW Core
+Identity and facility hierarchy; patient/encounter references; resource registry; workflow/task/rules engine; evidence/provenance ledger; consent/purpose/retention; integration gateway and source-of-truth registry; operational event stream/outbox; notifications; metrics catalogue and model governance.
 
 ## 6. Differentiation
-MEDFLOW differentiates through orchestration across departments, not by claiming a better isolated EHR:
 - Cross-department workflow graph from patient event to downstream work.
-- A single operational view with data freshness and source-of-truth attribution.
-- Closed-loop ownership: every pending item has an owner, due time, status and escalation.
-- Evidence-first clinical, administrative and legal traceability.
-- Integration-first coexistence with incumbent systems.
+- Closed-loop ownership: each pending item has owner, due time, state and escalation.
+- Source-of-truth attribution and freshness rather than false real-time dashboards.
+- Evidence-first clinical, administrative and medico-legal traceability.
+- On-premises data custody and resilience within hospital networks.
 - Resource-aware patient flow connecting beds, staff, diagnostics, procedures, supplies and discharge.
-- Governed intelligence that explains where a metric came from and what data is missing.
+- Adaptive automation with explicit authority boundaries and audit.
 
-## 7. Initial commercial deployment
-The first hospital deployment should activate a connected "Hospital Flow Core":
-- patient registration/admission and encounter context;
-- bed/transfer/discharge coordination;
-- task and pending-work inbox;
-- clinical documentation and handoff support;
-- diagnostics/result acknowledgement integration or controlled simulation;
-- inventory/critical supply request visibility;
-- evidence, safety and audit;
-- operational command-center view.
+## 7. Public-sector commercial design
+The product must ship with institution-controlled installation, procurement-ready technical specifications, bill of materials, implementation plan, training, support and service-level definitions; security and software provenance artifacts; interoperability inventory; data export/exit plan; multi-facility configuration; and transparent total-cost-of-ownership estimates.
 
-Choose one hospital, one facility, a small set of services and named executive/clinical/operations sponsors. Baseline current-state process performance before configuration. Keep the existing EHR/HIS as source of truth where it is authoritative; reconcile rather than shadow-write.
+Do not assume a single procurement route, legal eligibility, certification or government integration. Validate each opportunity against the specific institution, contracting authority, applicable procurement rules, technical standards and approved data-processing conditions.
 
-## 8. Non-goals and safety boundaries
-- No big-bang replacement of all hospital systems.
-- No autonomous diagnosis, prescription, treatment, triage or clinical signing.
-- No hidden alteration of approved records.
-- No autonomous staffing, bed assignment, procurement or financial authorization without explicit policy and accountable human approval.
-- No assumption that an integration feed is complete or real-time; show provenance and freshness.
-- No use of identifiable institutional data for cross-customer model training by default.
-- No legal advice or compliance certification.
+## 8. Initial deployment
+Select one public hospital/facility and one bounded patient journey. Map current workflows and systems of record, measure baseline, name executive/clinical/operations/IT owners, approve synthetic or authorized pilot data, and configure adapters before write-back. Keep the incumbent HIS/EHR authoritative wherever it currently owns the data.
 
-## 9. Success measures
-Measure each workflow against a baseline:
-- patient registration-to-bed assignment time;
-- ED boarding and transfer request age;
-- bed turnover and cleaning-to-ready time;
-- discharge order-to-departure time;
-- percentage of tasks with owner and SLA;
-- diagnostic turnaround and critical-result acknowledgement;
-- medication/supply stockout frequency;
-- procedure schedule utilization and cancellation reasons;
-- documentation completeness and amendment/reconciliation rate;
-- equipment downtime and maintenance SLA;
-- claim/authorization denial and charge-capture lag where integrated;
-- staff time spent on duplicate capture;
-- data freshness, integration reconciliation and uptime.
-Do not claim improved clinical outcomes from operational metrics alone.
+## 9. Non-goals and safety boundaries
+No big-bang replacement; no autonomous diagnosis, prescription, treatment, triage override or clinical signing; no hidden alteration of approved records; no autonomous procurement/finance commitment or consequential resource allocation; no default export of identifiable data; no claims of legal compliance without formal evidence.
+
+## 10. Success measures
+Registration-to-bed time; transfer and ED boarding age; bed turnover; discharge order-to-departure; tasks with owner/SLA; diagnostic turnaround and critical-result acknowledgement; duplicate capture; documentation review/amendment rate; integration freshness and reconciliation; downtime recovery; staff adoption; implementation cost and support burden. Do not infer improved clinical outcomes from operational metrics alone.
