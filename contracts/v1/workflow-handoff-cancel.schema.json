@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MEDFLOW Workflow Handoff Cancel v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["expected_version", "reason_code"],
+  "properties": {
+    "expected_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "reason_code": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+    }
+  }
+}
