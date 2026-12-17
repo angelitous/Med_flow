@@ -1,9 +1,4 @@
-import {
-  PATHWAY_STAGES,
-  PATHWAY_TRANSITIONS,
-  POLICY_LEVELS,
-  SAFETY_HOOKS
-} from "./catalog.js";
+import { PATHWAY_STAGES, POLICY_LEVELS, SAFETY_HOOKS } from "./catalog.js";
 
 const KNOWN_STAGES = new Set(PATHWAY_STAGES.map(stage => stage.id));
 
@@ -11,38 +6,65 @@ function finding({ hook, code, message, status = "attention", evidenceRef = null
   return { hook, code, message, status, evidenceRef };
 }
 
-function validatePolicyConfig(policyConfig) {
-  if (!policyConfig || typeof policyConfig !== "object") {
-    throw new TypeError("An approved, versioned institutional safety policy is required");
-  }
-  const { version, approvedBy, approvedAt, hooks } = policyConfig;
+function validateApprovalMetadata(config, label) {
   if (
-    typeof version !== "string" || !version.trim() ||
-    typeof approvedBy !== "string" || !approvedBy.trim() ||
-    typeof approvedAt !== "string" || !Number.isFinite(Date.parse(approvedAt)) ||
-    !hooks || typeof hooks !== "object" || Array.isArray(hooks)
+    !config ||
+    typeof config !== "object" ||
+    typeof config.version !== "string" ||
+    !config.version.trim() ||
+    typeof config.approvedBy !== "string" ||
+    !config.approvedBy.trim() ||
+    typeof config.approvedAt !== "string" ||
+    !Number.isFinite(Date.parse(config.approvedAt))
   ) {
-    throw new TypeError("Safety policy requires version, approver, approval time and hook policies");
+    throw new TypeError(`${label} requires version, approver and approval time`);
   }
+}
 
-  const configuredHooks = Object.keys(hooks);
+function validateSafetyPolicyConfig(policyConfig) {
+  validateApprovalMetadata(policyConfig, "An approved, versioned institutional safety policy");
+  if (!policyConfig.hooks || typeof policyConfig.hooks !== "object" || Array.isArray(policyConfig.hooks)) {
+    throw new TypeError("Safety policy requires hook policies");
+  }
+  const configuredHooks = Object.keys(policyConfig.hooks);
   const unknownHooks = configuredHooks.filter(hook => !SAFETY_HOOKS.includes(hook));
-  const missingHooks = SAFETY_HOOKS.filter(hook => !Object.hasOwn(hooks, hook));
+  const missingHooks = SAFETY_HOOKS.filter(hook => !Object.hasOwn(policyConfig.hooks, hook));
   if (unknownHooks.length || missingHooks.length) {
     throw new TypeError(
       `Safety policy coverage mismatch; missing: ${missingHooks.join(",")}; unknown: ${unknownHooks.join(",")}`
     );
   }
-  for (const [hook, level] of Object.entries(hooks)) {
+  for (const [hook, level] of Object.entries(policyConfig.hooks)) {
     if (!POLICY_LEVELS.includes(level)) {
       throw new TypeError(`Invalid safety policy: ${hook}=${level}`);
     }
   }
 }
 
-/** Evaluates supplied workflow facts under an explicitly approved policy. */
+function validatePathwayDefinition(pathwayDefinition) {
+  validateApprovalMetadata(pathwayDefinition, "An approved, versioned pathway definition");
+  if (!Array.isArray(pathwayDefinition.transitions)) {
+    throw new TypeError("Pathway definition requires an explicit transition list");
+  }
+  const seen = new Set();
+  for (const transition of pathwayDefinition.transitions) {
+    if (
+      !transition ||
+      !KNOWN_STAGES.has(transition.from) ||
+      !KNOWN_STAGES.has(transition.to) ||
+      transition.from === transition.to
+    ) {
+      throw new TypeError("Pathway definition contains an invalid transition");
+    }
+    const key = `${transition.from}->${transition.to}`;
+    if (seen.has(key)) throw new TypeError(`Duplicate pathway transition: ${key}`);
+    seen.add(key);
+  }
+}
+
+/** Evaluates supplied workflow facts under a complete, institution-approved policy. */
 export function evaluateSafetyHooks(input, policyConfig) {
-  validatePolicyConfig(policyConfig);
+  validateSafetyPolicyConfig(policyConfig);
   const policy = policyConfig.hooks;
   const f = input ?? {};
   const findings = [];
@@ -97,32 +119,26 @@ export function evaluateSafetyHooks(input, policyConfig) {
 }
 
 /**
- * Evaluates a stage transition. Review/escalation is a hold, not a warning:
- * an authorized human must resolve it before the stage can advance.
+ * Pathway evaluation runs the safety hooks itself. Callers cannot supply an
+ * empty/forged findings array to bypass safety evaluation.
  */
 export function evaluatePathway({
   currentStage,
   targetStage,
   completedEvidence = [],
   requiredEvidence = {},
-  safetyFindings = [],
-  safetyPolicyVersion,
-  allowedTransitions = PATHWAY_TRANSITIONS
+  safetyInput = {},
+  safetyPolicyConfig,
+  pathwayDefinition
 }) {
   if (!KNOWN_STAGES.has(currentStage) || !KNOWN_STAGES.has(targetStage)) {
     throw new TypeError("Unknown pathway stage");
   }
-  if (typeof safetyPolicyVersion !== "string" || !safetyPolicyVersion.trim()) {
-    throw new TypeError("A safety policy version is required for pathway evaluation");
-  }
-  if (!Array.isArray(allowedTransitions)) {
-    throw new TypeError("Allowed transitions must come from a versioned pathway definition");
-  }
+  validateSafetyPolicyConfig(safetyPolicyConfig);
+  validatePathwayDefinition(pathwayDefinition);
+
   if (!Array.isArray(completedEvidence) || !requiredEvidence || typeof requiredEvidence !== "object") {
     throw new TypeError("Invalid pathway evidence configuration");
-  }
-  if (!Array.isArray(safetyFindings)) {
-    throw new TypeError("Safety findings must be an array");
   }
 
   const currentOrder = PATHWAY_STAGES.find(stage => stage.id === currentStage).order;
@@ -132,21 +148,11 @@ export function evaluatePathway({
   }
 
   const transitionAllowed = currentStage === targetStage ||
-    allowedTransitions.some(transition =>
-      transition?.from === currentStage && transition?.to === targetStage
+    pathwayDefinition.transitions.some(transition =>
+      transition.from === currentStage && transition.to === targetStage
     );
   if (!transitionAllowed) {
     throw new RangeError("Forward transition is not defined by the approved pathway");
-  }
-
-  for (const item of safetyFindings) {
-    if (
-      !item ||
-      !["warn", "confirm", "escalate", "block"].includes(item.action) ||
-      item.policyVersion !== safetyPolicyVersion
-    ) {
-      throw new TypeError("Safety finding is invalid or uses a different policy version");
-    }
   }
 
   const required = requiredEvidence[targetStage] ?? [];
@@ -156,6 +162,7 @@ export function evaluatePathway({
 
   const completed = new Set(completedEvidence);
   const missingEvidence = required.filter(key => !completed.has(key));
+  const safetyFindings = evaluateSafetyHooks(safetyInput, safetyPolicyConfig);
   const blockingFindings = safetyFindings.filter(item => item.action === "block");
   const reviewFindings = safetyFindings.filter(item =>
     item.action === "confirm" || item.action === "escalate"
@@ -168,7 +175,10 @@ export function evaluatePathway({
       reviewFindings.length === 0,
     currentStage,
     targetStage,
-    safetyPolicyVersion,
+    pathwayVersion: pathwayDefinition.version,
+    pathwayApprovedBy: pathwayDefinition.approvedBy,
+    safetyPolicyVersion: safetyPolicyConfig.version,
+    safetyFindings,
     missingEvidence,
     blockingFindings,
     reviewFindings,
