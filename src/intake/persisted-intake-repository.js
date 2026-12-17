@@ -133,7 +133,10 @@ async function getCandidateRows(client, context, importId) {
     reviewed_by: row.reviewed_by_issuer
       ? { issuer: row.reviewed_by_issuer, subject: row.reviewed_by_subject }
       : null,
-    reviewed_at: row.reviewed_at
+    reviewed_at: row.reviewed_at,
+    evidence_ref: row.review_status === "accepted"
+      ? `urn:medflow:evidence:capture-field:${row.import_id}:${row.field_key}`
+      : null
   }));
 }
 
