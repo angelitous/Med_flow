@@ -15,6 +15,8 @@ export async function inTransaction(pool, callback) {
   let destroyClient = false;
   try {
     await client.query("BEGIN");
+    // Make the least-privilege runtime role explicit for both SQL grants and RLS policy matching.
+    await client.query("SET LOCAL ROLE medflow_app");
     const value = await callback(client);
     await client.query("COMMIT");
     return value;
