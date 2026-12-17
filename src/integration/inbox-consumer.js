@@ -15,7 +15,7 @@ function assertEventEnvelope(event) {
     !/^com\.medflow(?:\.[a-z0-9-]+)+\.v[1-9][0-9]*$/.test(event.type) ||
     !UUID_PATTERN.test(event.tenantid || "") ||
     !UUID_PATTERN.test(event.facilityid || "") ||
-    !["patient", "encounter", "capture_import", "capture_media_object", "workflow"].includes(event.aggregatetype) ||
+    !["patient", "encounter", "capture_import", "capture_media_object", "workflow", "clinical_document"].includes(event.aggregatetype) ||
     !UUID_PATTERN.test(event.aggregateid || "") ||
     !Number.isInteger(event.aggregateversion) ||
     event.aggregateversion < 1 ||
