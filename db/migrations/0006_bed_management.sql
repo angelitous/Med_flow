@@ -21,6 +21,9 @@ ALTER TABLE audit.access_events
   ADD CONSTRAINT access_events_resource_type_check
   CHECK (resource_type IN ('patient', 'encounter', 'authorization', 'bed', 'bed_assignment'));
 
+CREATE UNIQUE INDEX encounters_tenant_facility_id_unique
+  ON patient_administration.encounters(tenant_id, facility_id, id);
+
 CREATE TABLE patient_administration.hospital_units (
   tenant_id uuid NOT NULL,
   facility_id uuid NOT NULL,
@@ -178,6 +181,23 @@ CREATE POLICY bed_assignment_context_insert ON patient_administration.bed_assign
     AND assigned_by_issuer = current_setting('medflow.actor_issuer', true)
     AND assigned_by_subject = current_setting('medflow.actor_subject', true)
     AND current_setting('medflow.permission_code', true) = 'bed.assign'
+    AND EXISTS (
+      SELECT 1 FROM patient_administration.encounters e
+      JOIN patient_administration.patient_access_scopes pas
+        ON pas.tenant_id = e.tenant_id AND pas.patient_id = e.patient_id
+       AND pas.facility_id = e.facility_id AND pas.purpose_code = e.purpose_code
+      WHERE e.tenant_id = bed_assignments.tenant_id
+        AND e.facility_id = bed_assignments.facility_id
+        AND e.id = bed_assignments.encounter_id
+        AND (pas.expires_at IS NULL OR pas.expires_at > now())
+    )
+    AND EXISTS (
+      SELECT 1 FROM patient_administration.beds b
+      WHERE b.tenant_id = bed_assignments.tenant_id
+        AND b.facility_id = bed_assignments.facility_id
+        AND b.id = bed_assignments.bed_id
+        AND b.operational_status = 'available'
+    )
   );
 CREATE POLICY bed_assignment_context_update ON patient_administration.bed_assignments
   FOR UPDATE TO medflow_app
