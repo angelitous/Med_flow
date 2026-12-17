@@ -48,7 +48,7 @@ CREATE TABLE capture.intake_imports (
   )),
   source_system text NOT NULL CHECK (source_system ~ '^DEMO-[A-Z0-9-]{1,32}$'),
   source_record_id text NOT NULL CHECK (source_record_id ~ '^SRC-DEMO-[A-Z0-9-]{1,48}$'),
-  source_record_version text NOT NULL CHECK (source_record_version ~ '^v?[0-9]{1,3}(\\.[0-9]{1,3}){0,2}$'),
+  source_record_version text NOT NULL CHECK (source_record_version ~ '^v?[0-9]{1,3}([.][0-9]{1,3}){0,2}$'),
   source_observed_at timestamptz NOT NULL,
   synthetic_only boolean NOT NULL DEFAULT true CHECK (synthetic_only = true),
   review_state text NOT NULL DEFAULT 'pending_human_review'
@@ -81,7 +81,7 @@ CREATE TABLE capture.intake_candidates (
   ),
   source_system text NOT NULL CHECK (source_system ~ '^DEMO-[A-Z0-9-]{1,32}$'),
   source_record_id text NOT NULL CHECK (source_record_id ~ '^SRC-DEMO-[A-Z0-9-]{1,48}$'),
-  source_record_version text NOT NULL CHECK (source_record_version ~ '^v?[0-9]{1,3}(\\.[0-9]{1,3}){0,2}$'),
+  source_record_version text NOT NULL CHECK (source_record_version ~ '^v?[0-9]{1,3}([.][0-9]{1,3}){0,2}$'),
   source_observed_at timestamptz NOT NULL,
   comparison_status text NOT NULL DEFAULT 'not_compared'
     CHECK (comparison_status IN ('not_compared', 'match', 'discrepancy')),
