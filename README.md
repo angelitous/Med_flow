@@ -212,3 +212,10 @@ Una tarea que declara requerir evidencia no puede completarse sin una referencia
 El cierre de tarea no equivale a cierre de etapa clínica. El cierre de instancia tampoco equivale a egreso hospitalario, firma, diagnóstico o prescripción. No hay todavía temporizadores/SLA, resolución de revisión humana, conectores autoritativos para todos los Safety Hooks ni handoff con acuse.
 
 Ver [Durable Workflow & Task Runtime](docs/engineering/durable-workflow-task-runtime.md) y el [mapa de flujos y dominios](docs/architecture/integrated-hospital-workflows-and-domain-contracts.md).
+
+
+### Evidencia verificada en workflows — migración 0014
+
+Las tareas ya no aceptan URN arbitrarias ni enlaces HTTPS externos como prueba. El Core sólo admite referencias canónicas emitidas por Capture o Identity: medios Capture limpios y aprobados por un humano, campos de intake aceptados, y decisiones de identidad adjudicadas por un segundo actor. El servidor resuelve la referencia contra su tabla fuente, valida paciente/encuentro, estado de revisión, actor y hash, y guarda un registro inmutable de procedencia. Al completar una tarea y al avanzar de etapa vuelve a verificar el estado de la fuente. Una referencia de identidad acredita sólo la decisión sobre ese identificador; no convierte al paciente en globalmente verificado. No se copian valores clínicos, identificadores externos ni bytes al workflow.
+
+La implementación actual y sus pruebas son sintéticas; no admite PHI ni fuentes documentales externas sin un adaptador institucional aprobado.
