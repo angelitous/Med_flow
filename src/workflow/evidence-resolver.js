@@ -220,7 +220,11 @@ export async function assertPersistedWorkflowEvidence(client, context, {
       current.source_version !== persisted.source_version ||
       current.source_state !== persisted.source_state ||
       current.source_resource_id !== persisted.source_resource_id ||
-      current.source_subresource_key !== persisted.source_subresource_key
+      current.source_subresource_key !== persisted.source_subresource_key ||
+      current.evidence_type !== persisted.evidence_type ||
+      current.source_reviewed_by_issuer !== persisted.source_reviewed_by_issuer ||
+      current.source_reviewed_by_subject !== persisted.source_reviewed_by_subject ||
+      iso(current.source_reviewed_at) !== iso(persisted.source_reviewed_at)
     ) {
       throw invalidEvidence("A previously attached evidence source changed or is no longer approved");
     }
