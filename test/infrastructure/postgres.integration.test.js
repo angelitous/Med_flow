@@ -983,7 +983,29 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal((await apiTaskComplete.json()).data.task.status, "completed");
     const apiWorkflowDetail = await fetch(`${base}/core/v1/workflows/${apiWorkflow.instance.id}`, { headers });
     assert.equal(apiWorkflowDetail.status, 200);
-    assert.equal((await apiWorkflowDetail.json()).data.tasks[0].status, "completed");
+    const apiWorkflowBeforeAdvance = (await apiWorkflowDetail.json()).data;
+    assert.equal(apiWorkflowBeforeAdvance.tasks[0].status, "completed");
+    const apiStageAdvance = await fetch(`${base}/core/v1/workflows/${apiWorkflow.instance.id}/advance`, {
+      method: "POST",
+      headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({
+        target_stage: "encounter_registration",
+        expected_version: apiWorkflowBeforeAdvance.instance.record_version,
+        reason_code: "identity_reviewed"
+      })
+    });
+    assert.equal(apiStageAdvance.status, 200);
+    const apiStageAdvanceData = (await apiStageAdvance.json()).data;
+    assert.equal(apiStageAdvanceData.advanced, true);
+    assert.equal(apiStageAdvanceData.next_task.stage_id, "encounter_registration");
+    assert.ok(apiStageAdvanceData.safety_findings.some(item =>
+      item.hook === "identity" && item.status === "unknown"
+    ));
+    const apiWorkflowAfterAdvanceResponse = await fetch(`${base}/core/v1/workflows/${apiWorkflow.instance.id}`, { headers });
+    assert.equal(apiWorkflowAfterAdvanceResponse.status, 200);
+    const apiWorkflowAfterAdvance = (await apiWorkflowAfterAdvanceResponse.json()).data;
+    assert.equal(apiWorkflowAfterAdvance.instance.current_stage, "encounter_registration");
+    assert.equal(apiWorkflowAfterAdvance.stage_transitions.length, 1);
     const apiEncounterUpdate = await fetch(`${base}/core/v1/encounters/${apiEncounter.id}`, {
       method: "PATCH",
       headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
