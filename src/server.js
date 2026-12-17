@@ -23,9 +23,9 @@ const server=http.createServer(async(req,res)=>{
       if(req.method==="GET"&&url.pathname==="/api/patients")return json(res,200,envelope("patients",state.patients));
       if(req.method==="GET"&&url.pathname==="/api/beds"){if(!can(role,"beds"))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no tiene acceso a camas."}});return json(res,200,envelope("beds",state.beds));}
       if(req.method==="GET"&&url.pathname==="/api/tasks")return json(res,200,envelope("tasks",state.tasks));
-      const workspaceMatch=url.pathname.match(/^\\/api\\/workspaces\\/([a-z-]+)$/);
+      const workspaceMatch=url.pathname.startsWith("/api/workspaces/")?url.pathname.slice("/api/workspaces/".length):null;
       if(req.method==="GET"&&workspaceMatch){
-        const name=workspaceMatch[1];
+        const name=workspaceMatch;
         if(!MODULES[role].includes(name))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no tiene acceso a este módulo."}});
         if(!workspaceData[name])return json(res,404,{error:{code:"NOT_FOUND",message:"Módulo no disponible."}});
         return json(res,200,envelope("workspace",workspaceData[name]));
