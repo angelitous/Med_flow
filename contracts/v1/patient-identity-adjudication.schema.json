@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MEDFLOW Patient Identity Adjudication v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["decision", "expected_version", "reason_code"],
+  "properties": {
+    "decision": {
+      "enum": ["accept_identifier", "reject_candidate", "escalate_conflict"]
+    },
+    "expected_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "reason_code": {
+      "enum": [
+        "source_verified",
+        "source_not_trusted",
+        "identifier_mismatch",
+        "duplicate_identity_suspected",
+        "insufficient_evidence",
+        "institutional_review_required"
+      ]
+    }
+  }
+}

@@ -178,3 +178,18 @@ Esta experiencia usa exclusivamente el endpoint de demostración `/api/admission
 ### Architectural trend integration
 
 The integrated strategy maps vertical AI, bounded agents, multimodal capture, institution-controlled inference, autonomous workflows, operational digital twins, computational medicine and physical-device integration onto the existing modular-monolith and on-premises baseline. This is a target architecture, not a claim that those capabilities are already implemented. See the [integrated intelligence strategy](docs/strategy/integrated-intelligence-platform-strategy.md), [AI agent runtime and governance](docs/architecture/ai-agent-runtime-and-governance.md) and [ADR-014](docs/adr/ADR-014-governed-agentic-and-institution-controlled-ai.md).
+
+
+### Identidad institucional y adjudicación supervisada
+
+El Core incorpora un flujo de reconciliación de identificadores externos sin persistir el valor original: aplica HMAC con contexto de institución, conserva versiones de clave para rotación y permite que un segundo actor autorizado acepte, rechace o escale un caso. La aceptación vincula ese identificador específico; **no fusiona pacientes ni cambia automáticamente `identity_state` a verificado**.
+
+Rutas Core:
+- `POST /core/v1/patients/{patient_id}/identity-cases` — proponer candidato.
+- `GET /core/v1/identity-cases` — cola de revisión autorizada.
+- `GET /core/v1/identity-cases/{case_id}` — expediente y decisiones.
+- `POST /core/v1/identity-cases/{case_id}/decision` — decisión atribuida y versionada.
+
+La interfaz `/core/identity-review.html` usa Authorization Code + PKCE como cliente público; la configuración del IdP y el keyring HMAC son responsabilidad de la institución. Las migraciones integradas son `0010_patient_identity_reconciliation.sql` y `0011_identity_case_audit_resource.sql`, después de la secuencia Capture 0001–0009. El flujo está limitado a fixtures sintéticos y no constituye prueba institucional de identidad ni habilita PHI.
+
+Ver [Patient Identity Reconciliation](docs/engineering/patient-identity-reconciliation.md), [OIDC onboarding](docs/runbooks/oidc-identity-review-onboarding.md) y el [mapa integrado de workflows](docs/architecture/integrated-hospital-workflows-and-domain-contracts.md).

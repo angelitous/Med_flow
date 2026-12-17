@@ -1,0 +1,42 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { loadOidcBrowserConfig } from "../../src/infrastructure/identity/oidc-browser-config.js";
+
+const valid = {
+  MEDFLOW_OIDC_AUTHORIZATION_ENDPOINT: "https://id.example.org/authorize",
+  MEDFLOW_OIDC_TOKEN_ENDPOINT: "https://id.example.org/oauth/token",
+  MEDFLOW_OIDC_CLIENT_ID: "medflow-browser-client",
+  MEDFLOW_OIDC_REDIRECT_URI: "https://medflow.example.org/core/identity-review.html",
+  MEDFLOW_OIDC_AUDIENCE: "https://api.medflow.example.org"
+};
+
+test("OIDC browser config is absent when no browser client is configured", () => {
+  assert.equal(loadOidcBrowserConfig({}), null);
+});
+test("OIDC browser config exposes only public-client settings", () => {
+  const config = loadOidcBrowserConfig(valid);
+  assert.equal(config.client_id, valid.MEDFLOW_OIDC_CLIENT_ID);
+  assert.equal(config.audience, valid.MEDFLOW_OIDC_AUDIENCE);
+  assert.equal(config.scope, "openid profile");
+  assert.equal(Object.hasOwn(config, "client_secret"), false);
+  assert.equal(Object.isFrozen(config), true);
+});
+test("OIDC browser config rejects partial configuration", () => {
+  assert.throws(() => loadOidcBrowserConfig({ ...valid, MEDFLOW_OIDC_TOKEN_ENDPOINT: "" }), /requires authorization endpoint/);
+});
+test("OIDC browser config rejects insecure remote endpoints and redirect paths", () => {
+  assert.throws(() => loadOidcBrowserConfig({ ...valid, MEDFLOW_OIDC_TOKEN_ENDPOINT: "http://id.example.org/token" }), /must use HTTPS/);
+  assert.throws(() => loadOidcBrowserConfig({ ...valid, MEDFLOW_OIDC_REDIRECT_URI: "https://medflow.example.org/" }), /must point exactly/);
+});
+test("OIDC browser config allows HTTP only for loopback development", () => {
+  const config = loadOidcBrowserConfig({
+    ...valid,
+    MEDFLOW_OIDC_AUTHORIZATION_ENDPOINT: "http://localhost:9000/authorize",
+    MEDFLOW_OIDC_TOKEN_ENDPOINT: "http://localhost:9000/token",
+    MEDFLOW_OIDC_REDIRECT_URI: "http://localhost:4173/core/identity-review.html"
+  });
+  assert.equal(config.redirect_uri, "http://localhost:4173/core/identity-review.html");
+});
+test("OIDC browser config rejects unsupported audience parameters", () => {
+  assert.throws(() => loadOidcBrowserConfig({ ...valid, MEDFLOW_OIDC_AUTHORIZATION_AUDIENCE_PARAM: "other" }), /must be audience or resource/);
+});
