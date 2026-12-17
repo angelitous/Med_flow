@@ -121,7 +121,7 @@ CREATE POLICY hospital_unit_context_select ON patient_administration.hospital_un
   USING (tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND status = 'active'
-    AND current_setting('medflow.permission_code', true) IN ('bed.read', 'bed.assign', 'encounter.update'));
+    AND current_setting('medflow.permission_code', true) IN ('bed.read', 'bed.assign'));
 CREATE POLICY room_context_select ON patient_administration.rooms
   FOR SELECT TO medflow_app
   USING (tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
@@ -161,7 +161,7 @@ CREATE POLICY bed_assignment_context_select ON patient_administration.bed_assign
   USING (
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
-    AND current_setting('medflow.permission_code', true) IN ('bed.read', 'bed.assign')
+    AND current_setting('medflow.permission_code', true) IN ('bed.read', 'bed.assign', 'encounter.update')
     AND EXISTS (
       SELECT 1 FROM patient_administration.encounters e
       JOIN patient_administration.patient_access_scopes pas
