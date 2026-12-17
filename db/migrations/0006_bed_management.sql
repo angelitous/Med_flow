@@ -205,6 +205,16 @@ CREATE POLICY bed_assignment_context_update ON patient_administration.bed_assign
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND current_setting('medflow.permission_code', true) = 'bed.assign'
+    AND EXISTS (
+      SELECT 1 FROM patient_administration.encounters e
+      JOIN patient_administration.patient_access_scopes pas
+        ON pas.tenant_id = e.tenant_id AND pas.patient_id = e.patient_id
+       AND pas.facility_id = e.facility_id AND pas.purpose_code = e.purpose_code
+      WHERE e.tenant_id = bed_assignments.tenant_id
+        AND e.facility_id = bed_assignments.facility_id
+        AND e.id = bed_assignments.encounter_id
+        AND (pas.expires_at IS NULL OR pas.expires_at > now())
+    )
   )
   WITH CHECK (
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
@@ -212,6 +222,16 @@ CREATE POLICY bed_assignment_context_update ON patient_administration.bed_assign
     AND released_by_issuer = current_setting('medflow.actor_issuer', true)
     AND released_by_subject = current_setting('medflow.actor_subject', true)
     AND current_setting('medflow.permission_code', true) = 'bed.assign'
+    AND EXISTS (
+      SELECT 1 FROM patient_administration.encounters e
+      JOIN patient_administration.patient_access_scopes pas
+        ON pas.tenant_id = e.tenant_id AND pas.patient_id = e.patient_id
+       AND pas.facility_id = e.facility_id AND pas.purpose_code = e.purpose_code
+      WHERE e.tenant_id = bed_assignments.tenant_id
+        AND e.facility_id = bed_assignments.facility_id
+        AND e.id = bed_assignments.encounter_id
+        AND (pas.expires_at IS NULL OR pas.expires_at > now())
+    )
   );
 
 GRANT USAGE ON SCHEMA patient_administration TO medflow_app;
@@ -220,6 +240,30 @@ GRANT SELECT ON patient_administration.hospital_units, patient_administration.ro
 GRANT INSERT ON patient_administration.bed_assignments TO medflow_app;
 GRANT UPDATE (released_at, released_by_issuer, released_by_subject)
   ON patient_administration.bed_assignments TO medflow_app;
+
+-- bed.assign may advance the encounter version but must never mutate its clinical lifecycle.
+CREATE OR REPLACE FUNCTION patient_administration.guard_bed_assignment_encounter_update()
+RETURNS trigger LANGUAGE plpgsql AS $
+BEGIN
+  IF current_setting('medflow.permission_code', true) = 'bed.assign' THEN
+    IF NEW.status IS DISTINCT FROM OLD.status
+       OR NEW.ended_at IS DISTINCT FROM OLD.ended_at
+       OR NEW.started_at IS DISTINCT FROM OLD.started_at
+       OR NEW.patient_id IS DISTINCT FROM OLD.patient_id
+       OR NEW.facility_id IS DISTINCT FROM OLD.facility_id
+       OR NEW.purpose_code IS DISTINCT FROM OLD.purpose_code
+       OR NEW.record_version <> OLD.record_version + 1
+       OR NEW.updated_at < OLD.updated_at THEN
+      RAISE EXCEPTION 'bed.assign may only advance encounter record_version'
+        USING ERRCODE = '42501';
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$;
+CREATE TRIGGER guard_bed_assignment_encounter_update
+  BEFORE UPDATE ON patient_administration.encounters
+  FOR EACH ROW EXECUTE FUNCTION patient_administration.guard_bed_assignment_encounter_update();
 
 DROP POLICY outbox_append_by_domain_command ON integration.outbox_events;
 CREATE POLICY outbox_append_by_domain_command ON integration.outbox_events
