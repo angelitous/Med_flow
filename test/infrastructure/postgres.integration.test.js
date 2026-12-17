@@ -184,9 +184,9 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const admissionPathwayHash = sha256Canonical(admissionPathwayDefinition);
     await admin.query(
       `INSERT INTO workflow.pathway_definitions (
-         tenant_id, facility_id, pathway_id, version, status, definition, definition_sha256,
+         tenant_id, facility_id, purpose_code, pathway_id, version, status, definition, definition_sha256,
          approved_by_issuer, approved_by_subject, approved_at, created_by_issuer, created_by_subject
-       ) VALUES ($1, $2, 'patient-journey-core', 1, 'approved', $3::jsonb, $4, $5, $6, now(), $5, $6)`,
+       ) VALUES ($1, $2, 'treatment', 'patient-journey-core', 1, 'approved', $3::jsonb, $4, $5, $6, now(), $5, $6)`,
       [tenantA, facilityA, JSON.stringify(admissionPathwayDefinition), admissionPathwayHash, issuer, subject]
     );
     const scopeProbe = await withAuthorizedTransaction(app, createContext, async client => {
