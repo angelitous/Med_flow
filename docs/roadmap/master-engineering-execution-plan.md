@@ -18,7 +18,7 @@ This plan translates the master protocol into a sequenced programme. A phase adv
 - ADR-008 through ADR-014, integrated intelligence strategy, AI agent governance and product roadmap crosswalk.
 
 ### Not demonstrated / still prototype-only
-Institutional production provisioning and identity-provider onboarding; genuine clinical attestations; transactional media manifests and object-to-import linkage; institutional KMS/HSM integration, malware quarantine and media lifecycle controls; real patient identity resolution/adjudication; real HIS/EHR/LIS/RIS/PACS connectors; OCR/ASR/LLM extraction; PHI processing and retention/key lifecycle; fully durable workflow orchestration beyond the current command/outbox slices; signed offline on-prem installation; production backup/restore and DR; production capacity/fault testing; human-factors and clinical validation; legal/regulatory determinations and institutional acceptance.
+Institutional production provisioning and identity-provider onboarding; genuine clinical attestations; production KMS/HSM integration, approved antimalware/content-disarm, reconciliation workers and retention/disposition for media custody; real patient identity resolution/adjudication; real HIS/EHR/LIS/RIS/PACS connectors; OCR/ASR/LLM extraction; PHI processing and retention/key lifecycle; fully durable workflow orchestration beyond the current command/outbox slices; signed offline on-prem installation; production backup/restore and DR; production capacity/fault testing; human-factors and clinical validation; legal/regulatory determinations and institutional acceptance.
 
 The role-switched browser demo and legacy /api/* endpoints remain synthetic, volatile and demo-role-based. The persisted /core/v1/* API is separate and requires institutional OIDC and PostgreSQL configuration/provisioning. Current Capture imports are synthetic-only and do not update patient demographics or approved clinical records. Do not use real patient data or represent the prototype as a live hospital system.
 
@@ -57,13 +57,13 @@ The role-switched browser demo and legacy /api/* endpoints remain synthetic, vol
 **Acceptance:** role/facility spoofing fails; cross-tenant and cross-facility access is denied across every data path; revoked users lose access within institution policy; clinical approval/signing requires verified scoped authority.
 
 ### W2 — Durable data and evidence
-**Priority:** P0 · **Status:** Partially implemented in the Core development branch; evidence/media custody and production recovery remain open
+**Priority:** P0 · **Status:** Partially implemented in the Core development branch; synthetic media manifest/quarantine and local object custody exist; production key custody, scanner and recovery remain open
 
 - PostgreSQL is the transactional source for MEDFLOW-owned records. Use module-owned schemas/tables and migrations; no cross-domain SQL writes. The development branch now has tested Core/ADT/bed and synthetic Capture persistence slices.
 - Enforce tenant/facility scoping in application and database policies. Validate any RLS/session-context design against connection pooling and threat model.
 - Add record version, optimistic concurrency and unique idempotency constraints with payload-conflict detection.
-- Preserve source documents, hashes, provenance, effective/recorded times, revisions and correction lineage. Field-level metadata provenance is persisted for the synthetic Capture slice; original media bytes, hashes, object custody and PHI retention are not implemented.
-- A development-branch encrypted filesystem media adapter and provider-neutral storage port now exist; they are not integrated into Core or approved for PHI. The transactional media manifest, object-to-import linkage, institution-managed key provider, quarantine/scanning, retention and recovery controls remain open.
+- Preserve source documents, hashes, provenance, effective/recorded times, revisions and correction lineage. Synthetic Capture now has an RLS-scoped media manifest linked to imports, encrypted local object custody, exact-hash scanner contract, quarantine/human-approval lifecycle, audit/outbox and tombstone-first deletion.
+- PostgreSQL and the object store are coordinated with idempotent two-phase sagas. The implementation is synthetic-only and not exposed over HTTP. Production KMS/HSM, real antimalware/content disarm, reconciliation, retention/legal hold, export/disposition, backup/restore and PHI approval remain open.
 - Define backup, retention, legal hold, export, disposition and key lifecycle.
 
 **Acceptance:** empty install and upgrade pass; cross-tenant FK/read/write tests fail closed; crashes preserve committed data only; repeated idempotency keys return original result or conflict on differing payload; restore and evidence lineage are demonstrated.
