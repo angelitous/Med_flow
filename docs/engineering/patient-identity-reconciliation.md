@@ -133,3 +133,25 @@ Before any institution uses real identifiers, complete:
 - independent security assessment and institutional approval.
 
 The code is an engineering vertical slice, not a clinical identity proofing service, legal compliance certification or production-readiness claim.
+
+
+## Authenticated adjudication workspace
+
+The institutional review workspace is served at `/core/identity-review.html`. It uses OAuth 2.0 Authorization Code with PKCE as a public browser client. No client secret is accepted by the application or returned by the configuration endpoint.
+
+Required public-client environment:
+- `MEDFLOW_OIDC_AUTHORIZATION_ENDPOINT`
+- `MEDFLOW_OIDC_TOKEN_ENDPOINT`
+- `MEDFLOW_OIDC_CLIENT_ID`
+- `MEDFLOW_OIDC_REDIRECT_URI` (must point exactly to `/core/identity-review.html`)
+- Existing `MEDFLOW_OIDC_AUDIENCE` (sent as the `audience` authorization parameter by default)
+- Optional `MEDFLOW_OIDC_AUTHORIZATION_AUDIENCE_PARAM=resource` for providers using the OAuth `resource` parameter
+- Optional `MEDFLOW_OIDC_SCOPE` (defaults to `openid profile`)
+
+Register the client as a public/SPA client at the institution's identity provider. Allow the exact callback URI and the MEDFLOW origin at the token endpoint's CORS configuration. Configure the provider to issue an access token whose issuer, audience and JWT profile satisfy the existing Core API verifier. The token endpoint must support PKCE S256 and must not require a client secret for this public client.
+
+The browser stores only the short-lived PKCE state and verifier in tab-scoped session storage while the redirect is in progress. Access tokens remain in JavaScript memory and are not written to localStorage, cookies, URLs, or server logs. There is no refresh-token persistence: after reload or token expiry, the operator signs in again. Local logout discards the in-memory access token but does not terminate the institution's IdP session.
+
+The workspace requires the UUID tenant and facility context and a purpose on every request. These are request selectors, not authorization claims. The Core resolves current membership, facility role, purpose grant, token revocation and RLS scope server-side. A user without `patient.identity.adjudicate` receives a denial; the UI does not simulate roles or permissions. The API exposes `GET /core/v1/identity-cases/{case_id}` for scoped detail and immutable decision history. HMAC fingerprints are never returned.
+
+Do not deploy the UI until the institution has registered and tested its public client, verified the callback/CORS settings, configured TLS, and provisioned tenant/facility/purpose grants. Use synthetic records for initial validation. The workspace is an engineering interface, not an authorization to process real patient data or a clinical identity-proofing service.

@@ -150,3 +150,8 @@ See [Hospital Core ADT vertical slice](docs/engineering/hospital-core-adt-vertic
 La vista **Flujo de pacientes** incorpora un primer formulario de admisión asistida: selecciona un registro pendiente, recupera automáticamente los datos ya presentes en el padrón DEMO, muestra la procedencia de cada campo, permite capturar tipo/procedencia/cama y exige revisión humana antes de confirmar. La disponibilidad de cama se limita al servicio del episodio.
 
 Esta experiencia usa exclusivamente el endpoint de demostración `/api/admissions` y memoria volátil; no es un conector HIS/EHR ni debe recibir información real de pacientes. Los límites y la ruta de integración con el Core PostgreSQL se describen en [ADT Auto-fill Intake Workspace](docs/engineering/adt-autofill-workspace.md).
+
+
+### Authenticated identity adjudication workspace
+
+The Core identity review UI is available at `/core/identity-review.html` when a public OIDC client is configured. It uses Authorization Code + PKCE, keeps access tokens in memory only, and requires server-authorized tenant/facility/purpose scope. See [Patient Identity Reconciliation Core](docs/engineering/patient-identity-reconciliation.md) for institutional client configuration and deployment gates.
