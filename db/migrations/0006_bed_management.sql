@@ -243,7 +243,7 @@ GRANT UPDATE (released_at, released_by_issuer, released_by_subject)
 
 -- bed.assign may advance the encounter version but must never mutate its clinical lifecycle.
 CREATE OR REPLACE FUNCTION patient_administration.guard_bed_assignment_encounter_update()
-RETURNS trigger LANGUAGE plpgsql AS $
+RETURNS trigger LANGUAGE plpgsql AS $medflow$
 BEGIN
   IF current_setting('medflow.permission_code', true) = 'bed.assign' THEN
     IF NEW.status IS DISTINCT FROM OLD.status
@@ -260,7 +260,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$medflow$;
 CREATE TRIGGER guard_bed_assignment_encounter_update
   BEFORE UPDATE ON patient_administration.encounters
   FOR EACH ROW EXECUTE FUNCTION patient_administration.guard_bed_assignment_encounter_update();
