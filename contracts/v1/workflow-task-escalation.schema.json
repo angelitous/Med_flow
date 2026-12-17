@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MEDFLOW Workflow Task Escalation v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "expected_version",
+    "reason_code",
+    "evidence_refs"
+  ],
+  "properties": {
+    "expected_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "reason_code": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+    },
+    "evidence_refs": {
+      "type": "array",
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 5,
+        "maxLength": 512,
+        "pattern": "^(urn|https):[^\\s]+$"
+      }
+    }
+  }
+}
