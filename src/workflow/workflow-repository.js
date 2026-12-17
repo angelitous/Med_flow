@@ -644,8 +644,7 @@ export async function advanceWorkflowStage(pool, context, {
       `SELECT id, status, requires_evidence, evidence_refs
          FROM workflow.tasks
         WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3
-          AND workflow_instance_id=$4 AND stage_id=$5
-        FOR UPDATE`,
+          AND workflow_instance_id=$4 AND stage_id=$5`,
       [context.tenantId, context.facilityId, context.purposeCode, instanceId, row.current_stage]
     );
     if (currentTasks.rowCount < 1 || currentTasks.rows.some(task => task.status !== "completed")) {
