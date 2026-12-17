@@ -13,6 +13,8 @@ jobs:
       MEDFLOW_TEST_ADMIN_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/medflow
       MEDFLOW_MIGRATION_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/medflow
       MEDFLOW_DATABASE_URL: postgres://medflow_runtime:medflow_test_password@127.0.0.1:5432/medflow
+      MEDFLOW_RELAY_DATABASE_URL: postgres://medflow_relay_runtime:medflow_relay_test_password@127.0.0.1:5432/medflow
+      MEDFLOW_CONSUMER_DATABASE_URL: postgres://medflow_consumer_runtime:medflow_consumer_test_password@127.0.0.1:5432/medflow
       MEDFLOW_DB_POOL_MAX: "4"
     services:
       postgres:

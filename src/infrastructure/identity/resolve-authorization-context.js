@@ -26,6 +26,9 @@ export async function resolveAuthorizationContext({
     !PERMISSION_CODES.has(permissionCode)
   ) throw new RequestContextError();
 
+  tenantId = tenantId.toLowerCase();
+  facilityId = facilityId.toLowerCase();
+
   return inTransaction(pool, async client => {
     await client.query(
       "SELECT set_config('medflow.actor_issuer', $1, true), " +

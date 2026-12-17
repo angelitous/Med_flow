@@ -8,31 +8,40 @@ if (!connectionString) {
 const pool = new Pool({ connectionString, max: 1, application_name: "medflow-test-bootstrap" });
 try {
   await pool.query(
-    "DO $$ BEGIN " +
-    "IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'medflow_app') THEN " +
-    "EXECUTE 'CREATE ROLE medflow_app NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS INHERIT'; " +
-    "ELSIF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'medflow_app' " +
-    "AND (rolsuper OR rolbypassrls OR rolcanlogin)) THEN " +
-    "RAISE EXCEPTION 'medflow_app has unsafe role attributes'; END IF; " +
+    "DO $$ DECLARE role_name text; existing_role record; BEGIN " +
+    "FOREACH role_name IN ARRAY ARRAY['medflow_app', 'medflow_relay', 'medflow_consumer'] LOOP " +
+    "SELECT rolsuper, rolbypassrls, rolcanlogin INTO existing_role FROM pg_roles WHERE rolname = role_name; " +
+    "IF NOT FOUND THEN EXECUTE format('CREATE ROLE %I NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS INHERIT', role_name); " +
+    "ELSIF existing_role.rolsuper OR existing_role.rolbypassrls OR existing_role.rolcanlogin THEN " +
+    "RAISE EXCEPTION 'MEDFLOW service role % has unsafe attributes', role_name; END IF; END LOOP; " +
     "IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'medflow_runtime') THEN " +
-    "EXECUTE 'CREATE ROLE medflow_runtime LOGIN PASSWORD ''medflow_test_password'' " +
-    "NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS INHERIT'; " +
-    "ELSIF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'medflow_runtime' " +
-    "AND (rolsuper OR rolbypassrls)) THEN " +
-    "RAISE EXCEPTION 'medflow_runtime has unsafe role attributes'; END IF; END $$"
+    "EXECUTE 'CREATE ROLE medflow_runtime LOGIN PASSWORD ''medflow_test_password'' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS INHERIT'; END IF; " +
+    "IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'medflow_relay_runtime') THEN " +
+    "EXECUTE 'CREATE ROLE medflow_relay_runtime LOGIN PASSWORD ''medflow_relay_test_password'' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS INHERIT'; END IF; " +
+    "IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'medflow_consumer_runtime') THEN " +
+    "EXECUTE 'CREATE ROLE medflow_consumer_runtime LOGIN PASSWORD ''medflow_consumer_test_password'' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS INHERIT'; END IF; " +
+    "IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname IN ('medflow_runtime', 'medflow_relay_runtime', 'medflow_consumer_runtime') " +
+    "AND (rolsuper OR rolbypassrls OR NOT rolcanlogin)) THEN " +
+    "RAISE EXCEPTION 'One or more MEDFLOW runtime logins have unsafe attributes'; END IF; END $$"
   );
-  await pool.query("GRANT medflow_app TO medflow_runtime");
-  const check = await pool.query(
-    "SELECT rolsuper, rolbypassrls, rolcanlogin FROM pg_roles WHERE rolname = 'medflow_runtime'"
-  );
-  if (
-    check.rowCount !== 1 ||
-    check.rows[0].rolsuper !== false ||
-    check.rows[0].rolbypassrls !== false ||
-    check.rows[0].rolcanlogin !== true
-  ) throw new Error("Test runtime role is privileged or cannot log in; refusing to run RLS integration tests");
 
-  process.stdout.write("Disposable PostgreSQL runtime role created and privilege-checked.\n");
+  await pool.query("GRANT medflow_app TO medflow_runtime");
+  await pool.query("GRANT medflow_relay TO medflow_relay_runtime");
+  await pool.query("GRANT medflow_consumer TO medflow_consumer_runtime");
+
+  const checks = await pool.query(
+    "SELECT rolname, rolsuper, rolbypassrls, rolcanlogin FROM pg_roles " +
+    "WHERE rolname IN ('medflow_runtime', 'medflow_relay_runtime', 'medflow_consumer_runtime')"
+  );
+  const byName = new Map(checks.rows.map(row => [row.rolname, row]));
+  for (const roleName of ["medflow_runtime", "medflow_relay_runtime", "medflow_consumer_runtime"]) {
+    const role = byName.get(roleName);
+    if (!role || role.rolsuper !== false || role.rolbypassrls !== false || role.rolcanlogin !== true) {
+      throw new Error("Test runtime role " + roleName + " is privileged or cannot log in; refusing to run integration tests");
+    }
+  }
+
+  process.stdout.write("Disposable application, relay and consumer runtime roles created and privilege-checked.\n");
 } finally {
   await pool.end();
 }

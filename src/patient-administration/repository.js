@@ -1,3 +1,4 @@
+import { createDomainEvent, appendOutboxEvent } from "../integration/domain-events.js";
 import { createHash, randomUUID } from "node:crypto";
 import { withAuthorizedTransaction } from "../infrastructure/postgres/transaction.js";
 import { IdempotencyConflictError } from "../infrastructure/identity/errors.js";
@@ -155,11 +156,20 @@ export async function createPatient(pool, context, {
     const patient = inserted.rows[0];
 
     const response = { ...patient, tenant_id: context.tenantId };
-    await finishIdempotentCommand(client, context, commandType, idempotencyKey, response);
     await writeAccessEvent(client, context, {
       action: "create", resourceType: "patient", resourceId: patient.id, correlationId
     });
-    return { ...response, replayed: false };
+    const event = createDomainEvent(context, {
+      aggregateType: "patient",
+      aggregateId: patient.id,
+      aggregateVersion: patient.record_version,
+      eventType: "com.medflow.patient-administration.patient-registered.v1",
+      correlationId
+    });
+    await appendOutboxEvent(client, context, event);
+    const responseWithEvent = { ...response, event_id: event.id };
+    await finishIdempotentCommand(client, context, commandType, idempotencyKey, responseWithEvent);
+    return { ...responseWithEvent, replayed: false };
   });
 }
 
@@ -201,10 +211,19 @@ export async function createEncounter(pool, context, {
       [context.tenantId, context.facilityId, patientId, context.purposeCode, context.actorIssuer, context.actorSubject]
     );
     const encounter = { ...inserted.rows[0], tenant_id: context.tenantId };
-    await finishIdempotentCommand(client, context, commandType, idempotencyKey, encounter);
     await writeAccessEvent(client, context, {
       action: "create", resourceType: "encounter", resourceId: encounter.id, correlationId
     });
-    return { ...encounter, replayed: false };
+    const event = createDomainEvent(context, {
+      aggregateType: "encounter",
+      aggregateId: encounter.id,
+      aggregateVersion: encounter.record_version,
+      eventType: "com.medflow.patient-administration.encounter-registered.v1",
+      correlationId
+    });
+    await appendOutboxEvent(client, context, event);
+    const encounterWithEvent = { ...encounter, event_id: event.id };
+    await finishIdempotentCommand(client, context, commandType, idempotencyKey, encounterWithEvent);
+    return { ...encounterWithEvent, replayed: false };
   });
 }

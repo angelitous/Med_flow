@@ -83,7 +83,7 @@ function requestContextHeaders(req) {
     error.code = "INVALID_REQUEST_CONTEXT";
     throw error;
   }
-  return { tenantId, facilityId, purposeCode };
+  return { tenantId: tenantId.toLowerCase(), facilityId: facilityId.toLowerCase(), purposeCode };
 }
 
 export function createCoreV1Handler({ pool, verifyAccessToken }) {

@@ -4,17 +4,13 @@ function boundedInteger(value, fallback, minimum, maximum, name) {
   if (value === undefined || value === "") return fallback;
   const parsed = Number(value);
   if (!Number.isInteger(parsed) || parsed < minimum || parsed > maximum) {
-    throw new TypeError(`${name} must be an integer between ${minimum} and ${maximum}`);
+    throw new TypeError(name + " must be an integer between " + minimum + " and " + maximum);
   }
   return parsed;
 }
 
-export function createPostgresPool(env = process.env, { applicationName = "medflow-core" } = {}) {
-  const connectionString = env.MEDFLOW_DATABASE_URL;
-  if (!connectionString) {
-    throw new Error("MEDFLOW_DATABASE_URL is required; do not use the migration-owner connection for runtime");
-  }
-
+function buildPool(connectionString, env, applicationName) {
+  if (!connectionString) throw new Error("A dedicated MEDFLOW database URL is required");
   const pool = new Pool({
     connectionString,
     max: boundedInteger(env.MEDFLOW_DB_POOL_MAX, 10, 1, 20, "MEDFLOW_DB_POOL_MAX"),
@@ -23,11 +19,20 @@ export function createPostgresPool(env = process.env, { applicationName = "medfl
     statement_timeout: boundedInteger(env.MEDFLOW_DB_STATEMENT_TIMEOUT_MS, 10000, 250, 120000, "MEDFLOW_DB_STATEMENT_TIMEOUT_MS"),
     application_name: applicationName
   });
-
   pool.on("error", () => {
-    // Deliberately omit connection details and SQL parameters from logs.
-    process.stderr.write("MEDFLOW PostgreSQL pool reported an idle-client error.\n");
+    process.stderr.write("MEDFLOW " + applicationName + " PostgreSQL pool reported an idle-client error.\n");
   });
-
   return pool;
+}
+
+export function createPostgresPool(env = process.env, { applicationName = "medflow-core" } = {}) {
+  return buildPool(env.MEDFLOW_DATABASE_URL, env, applicationName);
+}
+
+export function createOutboxRelayPool(env = process.env) {
+  return buildPool(env.MEDFLOW_RELAY_DATABASE_URL, env, "medflow-outbox-relay");
+}
+
+export function createInboxConsumerPool(env = process.env) {
+  return buildPool(env.MEDFLOW_CONSUMER_DATABASE_URL, env, "medflow-inbox-consumer");
 }
