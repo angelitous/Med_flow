@@ -43,7 +43,7 @@ CREATE TABLE patient_administration.external_identifiers (
 );
 
 -- A tenant cannot attach the same external identifier to two patients under the same key version.
-CREATE UNIQUE INDEX external_identifier_unique_active
+CREATE UNIQUE INDEX external_identifier_tenant_unique
   ON patient_administration.external_identifiers (
     tenant_id, identifier_system, identifier_type, key_version, identifier_hmac
   );
@@ -194,6 +194,8 @@ CREATE POLICY external_identifier_adjudicated_insert
         AND c.key_version = external_identifiers.key_version
         AND c.source_record_ref = external_identifiers.source_record_ref
         AND c.status = 'pending'
+        AND (c.created_by_issuer <> current_setting('medflow.actor_issuer', true)
+          OR c.created_by_subject <> current_setting('medflow.actor_subject', true))
     )
   );
 
