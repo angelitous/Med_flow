@@ -152,6 +152,20 @@ const validIdentityAdjudication = {
   expected_version: 1,
   reason_code: "source_verified"
 };
+const validWorkflowStart = { pathway_id: "patient-journey-core", pathway_version: 1 };
+const validWorkflowTaskClaim = { expected_version: 1 };
+const validWorkflowTaskTransition = {
+  operation: "complete",
+  expected_version: 2,
+  reason_code: "source_reviewed",
+  evidence_refs: ["urn:medflow:evidence:synthetic:review-001"]
+};
+const validWorkflowTaskEscalation = {
+  expected_version: 2,
+  reason_code: "supervisor_required",
+  evidence_refs: []
+};
+
 const cases = [
   {
     path: "../../contracts/v1/structured-intake-import.schema.json",
@@ -256,6 +270,35 @@ const cases = [
       { ...validIdentityAdjudication, reason_code: "free_text" },
       { ...validIdentityAdjudication, expected_version: 0 },
       { ...validIdentityAdjudication, auto_verify: true }
+    ]
+  },
+  {
+    path: "../../contracts/v1/workflow-instance-start.schema.json",
+    valid: validWorkflowStart,
+    invalid: [{ ...validWorkflowStart, pathway_version: 0 }, { ...validWorkflowStart, extra: true }]
+  },
+  {
+    path: "../../contracts/v1/workflow-task-claim.schema.json",
+    valid: validWorkflowTaskClaim,
+    invalid: [{ expected_version: 0 }, { expected_version: 1, extra: true }]
+  },
+  {
+    path: "../../contracts/v1/workflow-task-transition.schema.json",
+    valid: validWorkflowTaskTransition,
+    invalid: [
+      { ...validWorkflowTaskTransition, operation: "discharge" },
+      { ...validWorkflowTaskTransition, expected_version: 0 },
+      { ...validWorkflowTaskTransition, evidence_refs: ["bad ref"] },
+      { ...validWorkflowTaskTransition, extra: true }
+    ]
+  },
+  {
+    path: "../../contracts/v1/workflow-task-escalation.schema.json",
+    valid: validWorkflowTaskEscalation,
+    invalid: [
+      { ...validWorkflowTaskEscalation, reason_code: "free text" },
+      { ...validWorkflowTaskEscalation, expected_version: 0 },
+      { ...validWorkflowTaskEscalation, extra: true }
     ]
   }
 ];
