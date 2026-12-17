@@ -150,9 +150,14 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     });
     assert.equal(allocated.record_version, 2);
     assert.equal(allocated.assignment.bed_id, bedOne);
+    const bedEncounterStarted = await updateEncounter(app, encounterUpdateContext, {
+      encounterId: bedEncounter.id, status: "in_progress", expectedVersion: 2,
+      idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    assert.equal(bedEncounterStarted.record_version, 3);
     await assert.rejects(
       updateEncounter(app, encounterUpdateContext, {
-        encounterId: bedEncounter.id, status: "completed", expectedVersion: 2,
+        encounterId: bedEncounter.id, status: "completed", expectedVersion: 3,
         idempotencyKey: randomUUID(), correlationId: randomUUID()
       }),
       error => error.code === "ACTIVE_BED_ASSIGNMENT" && error.status === 409
@@ -171,16 +176,16 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       error => error.code === "BED_ALLOCATION_CONFLICT" && error.status === 409
     );
     const transferred = await changeBedAssignment(app, bedAssignContext, {
-      encounterId: bedEncounter.id, operation: "assign", bedId: bedTwo, expectedVersion: 2,
+      encounterId: bedEncounter.id, operation: "assign", bedId: bedTwo, expectedVersion: 3,
       idempotencyKey: randomUUID(), correlationId: randomUUID()
     });
-    assert.equal(transferred.record_version, 3);
+    assert.equal(transferred.record_version, 4);
     assert.ok(transferred.released_assignment_id);
     const released = await changeBedAssignment(app, bedAssignContext, {
-      encounterId: bedEncounter.id, operation: "release", expectedVersion: 3,
+      encounterId: bedEncounter.id, operation: "release", expectedVersion: 4,
       idempotencyKey: randomUUID(), correlationId: randomUUID()
     });
-    assert.equal(released.record_version, 4);
+    assert.equal(released.record_version, 5);
     assert.equal((await listBeds(app, bedReadContext, { correlationId: randomUUID() })).filter(row => row.occupancy_status === "occupied").length, 0);
 
     const activationKey = randomUUID();
