@@ -457,9 +457,11 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     // Exercise the real HTTP adapter with the same runtime DB and a controlled verifier boundary.
     const coreHandler = createCoreV1Handler({
       pool: app,
+      identityKeyring,
       verifyAccessToken: async bearer => {
-        assert.equal(bearer, "a.b.c");
-        return token;
+        if (bearer === "a.b.c") return token;
+        if (bearer === "r.b.c") return reviewerToken;
+        throw new Error("Unexpected synthetic bearer token");
       }
     });
     httpServer = createServer((req, res) => {
@@ -497,6 +499,38 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     });
     assert.equal(apiCreate.status, 201);
     const apiPatient = (await apiCreate.json()).data;
+    const apiIdentityCreate = await fetch(`${base}/core/v1/patients/${apiPatient.id}/identity-cases`, {
+      method: "POST",
+      headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({
+        identifier_system: "https://hospital.example.org/mrn",
+        identifier_type: "mrn",
+        identifier_value: "MRN-HTTP-0001",
+        source_record_ref: "SRC-HIS-HTTP-0001",
+        expected_version: 1
+      })
+    });
+    assert.equal(apiIdentityCreate.status, 201);
+    const apiIdentityCase = (await apiIdentityCreate.json()).data;
+    assert.equal(apiIdentityCase.status, "pending");
+    const reviewerHeaders = { ...headers, authorization: "Bearer r.b.c" };
+    const identityQueueResponse = await fetch(`${base}/core/v1/identity-cases`, { headers: reviewerHeaders });
+    assert.equal(identityQueueResponse.status, 200);
+    assert.ok((await identityQueueResponse.json()).data.some(row => row.case_id === apiIdentityCase.case_id));
+    const apiIdentityDecision = await fetch(`${base}/core/v1/identity-cases/${apiIdentityCase.case_id}/decision`, {
+      method: "POST",
+      headers: { ...reviewerHeaders, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({
+        decision: "accept_identifier",
+        expected_version: 1,
+        reason_code: "source_verified"
+      })
+    });
+    assert.equal(apiIdentityDecision.status, 200);
+    assert.equal((await apiIdentityDecision.json()).data.status, "accepted");
+    const patientAfterApiIdentity = await fetch(`${base}/core/v1/patients`, { headers });
+    assert.equal(patientAfterApiIdentity.status, 200);
+    assert.equal((await patientAfterApiIdentity.json()).data.find(row => row.id === apiPatient.id).identity_state, "unresolved");
     const apiEncounterCreate = await fetch(`${base}/core/v1/encounters`, {
       method: "POST",
       headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
