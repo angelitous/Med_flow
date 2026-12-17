@@ -53,9 +53,17 @@ export function createInstitutionalMediaKeyProvider({ service, purpose = "captur
 
   return Object.freeze({
     async getActiveKey() {
-      return normalizeKeyRecord(
-        await service.getActiveDataKey({ purpose, algorithm: "AES-256-GCM" })
-      );
+      try {
+        return normalizeKeyRecord(
+          await service.getActiveDataKey({ purpose, algorithm: "AES-256-GCM" })
+        );
+      } catch (error) {
+        if (error.code === "MEDIA_KEY_UNAVAILABLE") throw error;
+        const unavailable = new Error("Institutional active media key is unavailable");
+        unavailable.code = "MEDIA_KEY_UNAVAILABLE";
+        unavailable.status = 503;
+        throw unavailable;
+      }
     },
     async getKey(keyId) {
       if (typeof keyId !== "string" || !KEY_ID_PATTERN.test(keyId)) {
@@ -64,12 +72,20 @@ export function createInstitutionalMediaKeyProvider({ service, purpose = "captur
         error.status = 503;
         throw error;
       }
-      const record = await service.getDataKey({
-        purpose,
-        keyId,
-        algorithm: "AES-256-GCM"
-      });
-      return normalizeKeyRecord(record, keyId).key;
+      try {
+        const record = await service.getDataKey({
+          purpose,
+          keyId,
+          algorithm: "AES-256-GCM"
+        });
+        return normalizeKeyRecord(record, keyId).key;
+      } catch (error) {
+        if (error.code === "MEDIA_KEY_UNAVAILABLE") throw error;
+        const unavailable = new Error("Requested historical media key is unavailable");
+        unavailable.code = "MEDIA_KEY_UNAVAILABLE";
+        unavailable.status = 503;
+        throw unavailable;
+      }
     }
   });
 }
