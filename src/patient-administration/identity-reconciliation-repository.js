@@ -274,7 +274,7 @@ export async function getIdentityMatchCase(pool, context, {
       throw identityHttpError(404, "IDENTITY_CASE_NOT_FOUND", "Identity match case is not visible in this facility and purpose scope");
     }
     const history = await client.query(
-      "SELECT d.case_version, d.decision, d.reason_code, d.decided_at, " +
+      "SELECT d.id, d.case_version, d.decision, d.reason_code, d.decided_at, " +
       "COALESCE(NULLIF(reviewer.display_name, ''), d.decided_by_subject) AS reviewer_label " +
       "FROM patient_administration.identity_match_decisions d " +
       "LEFT JOIN identity.principals reviewer ON reviewer.issuer = d.decided_by_issuer AND reviewer.subject = d.decided_by_subject " +
@@ -288,7 +288,15 @@ export async function getIdentityMatchCase(pool, context, {
       [context.tenantId, context.facilityId, context.actorIssuer, context.actorSubject,
         context.purposeCode, context.permissionCode, caseId, context.policyVersion, correlationId]
     );
-    return { case: result.rows[0], decisions: history.rows };
+    return {
+      case: result.rows[0],
+      decisions: history.rows.map(item => ({
+        ...item,
+        evidence_ref: item.decision === "accept_identifier"
+          ? `urn:medflow:evidence:identity-decision:${caseId}:${item.id}`
+          : null
+      }))
+    };
   });
 }
 
