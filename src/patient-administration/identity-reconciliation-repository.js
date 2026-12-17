@@ -269,6 +269,23 @@ export async function adjudicateIdentityMatchCase(pool, context, {
     const idempotency = await beginCommand(client, context, COMMAND_ADJUDICATE, idempotencyKey, digest);
     if (idempotency.replayed) return { ...idempotency.response, replayed: true };
 
+    // Read under SELECT RLS first so the proposer can receive an explicit self-review denial.
+    // FOR UPDATE also requires UPDATE USING, whose policy deliberately hides a proposer's own case.
+    const visible = await client.query(
+      "SELECT id, patient_id, created_by_issuer, created_by_subject " +
+      "FROM patient_administration.identity_match_cases " +
+      "WHERE tenant_id = $1 AND facility_id = $2 AND purpose_code = $3 AND id = $4",
+      [context.tenantId, context.facilityId, context.purposeCode, caseId]
+    );
+    if (visible.rowCount !== 1) {
+      throw identityHttpError(404, "IDENTITY_CASE_NOT_FOUND", "Identity match case is not visible in this facility and purpose scope");
+    }
+    if (visible.rows[0].created_by_issuer === context.actorIssuer &&
+        visible.rows[0].created_by_subject === context.actorSubject) {
+      throw identityHttpError(409, "SELF_ADJUDICATION_FORBIDDEN", "The proposer cannot adjudicate their own identity match case");
+    }
+
+    // Only a distinct reviewer reaches the locking read; the version is rechecked after acquiring the lock.
     const current = await client.query(
       "SELECT id, patient_id, identifier_system, identifier_type, identifier_hmac, key_version, " +
       "source_record_ref, match_state, status, record_version, created_by_issuer, created_by_subject " +
@@ -285,9 +302,6 @@ export async function adjudicateIdentityMatchCase(pool, context, {
     }
     if (!["pending", "conflict"].includes(identityCase.status)) {
       throw identityHttpError(409, "IDENTITY_CASE_ALREADY_DECIDED", "Identity match case is already terminal");
-    }
-    if (identityCase.created_by_issuer === context.actorIssuer && identityCase.created_by_subject === context.actorSubject) {
-      throw identityHttpError(409, "SELF_ADJUDICATION_FORBIDDEN", "The proposer cannot adjudicate their own identity match case");
     }
     if (decision === "accept_identifier" && (identityCase.status !== "pending" || identityCase.match_state !== "unmatched")) {
       throw identityHttpError(409, "IDENTIFIER_CONFLICT_REQUIRES_ESCALATION", "A matched or conflicting identifier cannot be linked to another patient");
