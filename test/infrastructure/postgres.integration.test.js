@@ -30,7 +30,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const facilityB = randomUUID();
     const issuer = "https://issuer.medflow.test/";
     const subject = `synthetic-clinician-${randomUUID()}`;
-    const token = Object.freeze({ issuer, subject, tokenJti: randomUUID(), clientId: "medflow-test", expiresAt: Math.floor(Date.now() / 1000) + 300 });
+    const subject = `synthetic-clinician-${randomUUID()}`;
     const reviewerSubject = `synthetic-identity-reviewer-${randomUUID()}`;
     const token = Object.freeze({ issuer, subject, tokenJti: randomUUID(), clientId: "medflow-test", expiresAt: Math.floor(Date.now() / 1000) + 300 });
     const reviewerToken = Object.freeze({ issuer, subject: reviewerSubject, tokenJti: randomUUID(), clientId: "medflow-test", expiresAt: Math.floor(Date.now() / 1000) + 300 });
