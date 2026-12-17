@@ -1,14 +1,14 @@
 const PATIENT_REFERENCE = /^DEMO-[A-Z0-9-]{1,24}$/;
 const SOURCE_SYSTEM = /^DEMO-[A-Z0-9-]{1,32}$/;
 const SOURCE_RECORD = /^SRC-DEMO-[A-Z0-9-]{1,48}$/;
-const SOURCE_VERSION = /^v?[0-9]{1,3}(?:\\.[0-9]{1,3}){0,2}$/;
+const SOURCE_VERSION = /^v?[0-9]{1,3}(?:\.[0-9]{1,3}){0,2}$/;
 
 const FIELD_RULES = Object.freeze({
-  name: value => typeof value === "string" && value.trim().length > 0 && value.length <= 120 && !/[\\u0000-\\u001f]/.test(value),
+  name: value => typeof value === "string" && value.trim().length > 0 && value.length <= 120 && !/[\u0000-\u001f]/.test(value),
   age: value => Number.isInteger(value) && value >= 0 && value <= 130,
   sex: value => ["F", "M", "U"].includes(value),
   encounter: value => typeof value === "string" && /^ENC-DEMO-[A-Z0-9-]{1,40}$/.test(value),
-  service: value => typeof value === "string" && value.trim().length > 0 && value.length <= 80 && !/[\\u0000-\\u001f]/.test(value)
+  service: value => typeof value === "string" && value.trim().length > 0 && value.length <= 80 && !/[\u0000-\u001f]/.test(value)
 });
 
 const PATIENT_FIELDS = Object.freeze({
@@ -54,7 +54,7 @@ function assertSource(source) {
   }
   if (
     typeof source.observed_at !== "string" ||
-    !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:\\d{2})$/.test(source.observed_at) ||
+    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(source.observed_at) ||
     !Number.isFinite(Date.parse(source.observed_at))
   ) {
     throw httpError(400, "INVALID_SOURCE_TIMESTAMP", "Source observed_at must be an ISO 8601 timestamp with timezone");
@@ -116,7 +116,7 @@ export function assertStructuredIntakeImport(body) {
 
 function comparable(value) {
   if (typeof value === "number") return String(value);
-  return String(value ?? "").normalize("NFKC").trim().replace(/\\s+/g, " ").toLocaleLowerCase("es-MX");
+  return String(value ?? "").normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("es-MX");
 }
 
 export function buildStructuredIntakePreview(command, patient) {
