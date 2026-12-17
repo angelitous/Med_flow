@@ -93,6 +93,7 @@ async function createSyntheticProvider() {
       const record = codes.get(code);
       const verifier = form.get("code_verifier");
       const valid = form.get("grant_type") === "authorization_code" &&
+        !form.has("client_secret") &&
         form.get("client_id") === CLIENT_ID &&
         record && record.clientId === CLIENT_ID &&
         form.get("redirect_uri") === record.redirectUri &&
@@ -166,6 +167,10 @@ test("synthetic OIDC authorization-code + PKCE flow issues a Core-verifiable acc
     storage,
     cryptoApi: webcrypto
   });
+  const authorization = new URL(authorizationUrl);
+  assert.equal(authorization.searchParams.get("audience"), AUDIENCE);
+  assert.equal(authorization.searchParams.get("scope"), "openid profile");
+  assert.equal(authorization.searchParams.get("code_challenge_method"), "S256");
   const authorizationResponse = await fetch(authorizationUrl, { redirect: "manual" });
   assert.equal(authorizationResponse.status, 302);
   const callbackUrl = authorizationResponse.headers.get("location");
@@ -179,7 +184,14 @@ test("synthetic OIDC authorization-code + PKCE flow issues a Core-verifiable acc
     callbackUrl,
     config: provider.config,
     storage,
-    fetchImpl: fetch
+    fetchImpl: async (url, options) => {
+      const response = await fetch(url, {
+        ...options,
+        headers: { ...options.headers, origin: new URL(CALLBACK).origin }
+      });
+      assert.equal(response.headers.get("access-control-allow-origin"), new URL(CALLBACK).origin);
+      return response;
+    }
   });
   assert.ok(session.accessToken);
   assert.ok(session.expiresAt > Date.now());
