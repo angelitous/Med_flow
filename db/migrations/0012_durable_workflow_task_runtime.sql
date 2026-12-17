@@ -330,7 +330,7 @@ BEGIN
      OR NEW.created_at IS DISTINCT FROM OLD.created_at
      OR NEW.record_version <> OLD.record_version + 1
      OR NEW.updated_at < OLD.updated_at
-     OR jsonb_array_length(NEW.evidence_refs) < jsonb_array_length(OLD.evidence_refs) THEN
+     OR NOT (NEW.evidence_refs @> OLD.evidence_refs) THEN
     RAISE EXCEPTION 'workflow task identity and definition fields are immutable'
       USING ERRCODE = '42501';
   END IF;
@@ -345,7 +345,8 @@ BEGIN
         USING ERRCODE = '42501';
     END IF;
   ELSIF permission = 'workflow.task.update' THEN
-    IF OLD.owner_issuer IS DISTINCT FROM actor_issuer
+    IF NEW.assigned_at IS DISTINCT FROM OLD.assigned_at
+       OR OLD.owner_issuer IS DISTINCT FROM actor_issuer
        OR OLD.owner_subject IS DISTINCT FROM actor_subject
        OR NEW.owner_issuer IS DISTINCT FROM OLD.owner_issuer
        OR NEW.owner_subject IS DISTINCT FROM OLD.owner_subject
@@ -372,7 +373,8 @@ BEGIN
         USING ERRCODE = '42501';
     END IF;
   ELSIF permission = 'workflow.task.escalate' THEN
-    IF OLD.owner_issuer IS DISTINCT FROM actor_issuer
+    IF NEW.assigned_at IS DISTINCT FROM OLD.assigned_at
+       OR OLD.owner_issuer IS DISTINCT FROM actor_issuer
        OR OLD.owner_subject IS DISTINCT FROM actor_subject
        OR NEW.owner_issuer IS DISTINCT FROM OLD.owner_issuer
        OR NEW.owner_subject IS DISTINCT FROM OLD.owner_subject
@@ -401,3 +403,34 @@ GRANT INSERT ON workflow.instances, workflow.tasks, workflow.task_transitions TO
 GRANT UPDATE (record_version, updated_at) ON workflow.instances TO medflow_app;
 GRANT UPDATE (status, owner_issuer, owner_subject, assigned_at, completed_at,
   evidence_refs, record_version, updated_at) ON workflow.tasks TO medflow_app;
+
+DROP POLICY outbox_append_by_domain_command ON integration.outbox_events;
+CREATE POLICY outbox_append_by_domain_command ON integration.outbox_events
+  FOR INSERT TO medflow_app
+  WITH CHECK (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND (
+      (aggregate_type = 'patient' AND current_setting('medflow.permission_code', true) IN (
+        'patient.create', 'patient.identity.match', 'patient.identity.adjudicate'
+      ))
+      OR
+      (aggregate_type = 'encounter' AND current_setting('medflow.permission_code', true) IN (
+        'encounter.create', 'encounter.update', 'bed.assign'
+      ))
+      OR
+      (aggregate_type = 'capture_import' AND current_setting('medflow.permission_code', true) IN (
+        'capture.import.create', 'capture.import.review'
+      ))
+      OR
+      (aggregate_type = 'capture_media_object' AND current_setting('medflow.permission_code', true) IN (
+        'capture.media.create', 'capture.media.review', 'capture.media.delete',
+        'capture.media.reconcile', 'capture.media.retention'
+      ))
+      OR
+      (aggregate_type = 'workflow' AND current_setting('medflow.permission_code', true) IN (
+        'workflow.instance.start', 'workflow.task.claim', 'workflow.task.update',
+        'workflow.task.escalate'
+      ))
+    )
+  );
