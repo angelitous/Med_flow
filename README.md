@@ -10,11 +10,12 @@ MEDFLOW is an integrated hospital operating and orchestration platform for publi
 - Commercial priority: **public** institutions and health networks.
 
 ## Current demonstrable prototype
-The current branch includes a visual hospital command center with role-specific workspaces for hospital leadership, physicians, nursing, admissions, medical records, quality/safety, pharmacy and IT administration. It includes synthetic patient-flow records, bed state, task queues, operational indicators, governance/integration status and demonstrable task-state changes.
+The development branch includes a visual hospital command center with role-specific workspaces for hospital leadership, physicians, nursing, admissions, medical records, quality/safety, pharmacy and IT administration. It includes synthetic patient-flow records, bed state, task queues, operational indicators, governance/integration status and demonstrable task-state changes.
 
 ### Run locally
 Requirements: Node.js 20+.
 
+    npm install
     npm test
     npm start
 
@@ -22,15 +23,25 @@ Open http://localhost:4173.
 
 **Demo boundary:** role switching is a presentation feature, not institutional authentication. Data is synthetic and stored in process memory; it resets when the server stops. No real patient data, clinical decisions, external write-back or production integrations are supported.
 
-## Architecture and contracts
+## Engineering baseline and governance
+- [Accepted architecture ADR-008](docs/adr/ADR-008-onprem-integrated-hospital-operating-system.md)
+- [Event interoperability ADR-009](docs/adr/ADR-009-cloudevents-wire-envelope.md)
+- [JSON Schema validation ADR-010](docs/adr/ADR-010-json-schema-conformance-ci.md)
+- [Primary evidence register](docs/research/evidence-register.md)
+- [Preliminary risk register](docs/governance/risk-register.md)
+- [Engineering contract standard](docs/architecture/contracts-and-pathway-engineering-standard.md)
+- [Mexico data governance assessment](docs/governance/data-governance-and-mexico.md)
+
+## Architecture and product
 - [Definitive on-prem architecture](docs/architecture/definitive-onprem-architecture.md)
 - [Development contracts v1](docs/architecture/development-contracts.md)
-- [JSON Schemas](contracts/v1/)
+- [JSON Schemas v1](contracts/v1/)
+- [JSON Schemas v2 — proposed, not active for external production exchange](contracts/v2/)
 - [Hospital operating model](docs/architecture/hospital-operating-model.md)
 - [Core domain model](docs/architecture/core-domain-model.md)
 - [Capture, clinical record and situational intelligence](docs/architecture/capture-clinical-record-situational-intelligence.md)
 - [Patient safety and medico-legal pathway](docs/architecture/patient-safety-medico-legal-pathway.md)
-- [Prototype implementation roadmap](docs/roadmap/prototype-demo.md)
+- [Implementation roadmap](docs/roadmap/implementation-roadmap.md)
 - [Public hospital deployment plan](docs/roadmap/hospital-first-deployment.md)
 
 ## Architecture rules
@@ -45,3 +56,5 @@ Open http://localhost:4173.
 
 ## Safety and deployment status
 Engineering demonstration only. Not validated for patient care, not a medical device, and not certified compliant. No autonomous diagnosis, prescribing, treatment, triage override or clinical signing. An on-prem deployment, institutional identity provider, durable database, real integrations, security acceptance and clinical validation are not implied by this repository.
+
+The GitHub Actions schema tests are an engineering gate for JSON Schema structure and fixtures, not a safety case, security certification or proof of institutional readiness.
