@@ -527,6 +527,14 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     });
     assert.equal(apiIdentityDecision.status, 200);
     assert.equal((await apiIdentityDecision.json()).data.status, "accepted");
+    const identityDetailResponse = await fetch(`${base}/core/v1/identity-cases/${apiIdentityCase.case_id}`, { headers: reviewerHeaders });
+    assert.equal(identityDetailResponse.status, 200);
+    const identityDetail = (await identityDetailResponse.json()).data;
+    assert.equal(identityDetail.case.status, "accepted");
+    assert.equal(identityDetail.decisions.length, 1);
+    assert.equal(identityDetail.decisions[0].decision, "accept_identifier");
+    assert.equal(identityDetail.decisions[0].reason_code, "source_verified");
+    assert.equal(Object.hasOwn(identityDetail.case, "identifier_hmac"), false, "detail API must not disclose HMAC fingerprints");
     const patientAfterApiIdentity = await fetch(`${base}/core/v1/patients`, { headers });
     assert.equal(patientAfterApiIdentity.status, 200);
     assert.equal((await patientAfterApiIdentity.json()).data.find(row => row.id === apiPatient.id).identity_state, "unresolved");

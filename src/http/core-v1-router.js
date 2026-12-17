@@ -3,7 +3,7 @@ import { extractBearerToken } from "../infrastructure/identity/oidc-access-token
 import { resolveAuthorizationContext } from "../infrastructure/identity/resolve-authorization-context.js";
 import { createPatient, createEncounter, listPatients, listEncounters, updateEncounter } from "../patient-administration/repository.js";
 import { listBeds, changeBedAssignment } from "../patient-administration/bed-management-repository.js";
-import { createIdentityMatchCase, listIdentityMatchCases, adjudicateIdentityMatchCase } from "../patient-administration/identity-reconciliation-repository.js";
+import { createIdentityMatchCase, listIdentityMatchCases, getIdentityMatchCase, adjudicateIdentityMatchCase } from "../patient-administration/identity-reconciliation-repository.js";
 
 const PURPOSE_CODES = new Set(["treatment", "payment", "operations", "quality", "research"]);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -123,6 +123,9 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       && bedAssignmentParts[3] === "encounters" && UUID_PATTERN.test(bedAssignmentParts[4])
       && bedAssignmentParts[5] === "bed-assignment"
       ? [null, bedAssignmentParts[4]] : null;
+    const identityDetailMatch = req.method === "GET"
+      ? url.pathname.match(new RegExp("^/core/v1/identity-cases/([0-9a-f-]{36})$", "i"))
+      : null;
     const identityCandidateMatch = req.method === "POST"
       ? url.pathname.match(/^\/core\/v1\/patients\/([0-9a-f-]{36})\/identity-cases$/i)
       : null;
@@ -134,6 +137,7 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       : req.method === "GET" && url.pathname === "/core/v1/encounters" ? "encounter.read"
       : req.method === "POST" && url.pathname === "/core/v1/encounters" ? "encounter.create"
       : req.method === "GET" && url.pathname === "/core/v1/beds" ? "bed.read"
+      : identityDetailMatch ? "patient.identity.adjudicate"
       : req.method === "GET" && url.pathname === "/core/v1/identity-cases" ? "patient.identity.adjudicate"
       : identityCandidateMatch ? "patient.identity.match"
       : identityDecisionMatch ? "patient.identity.adjudicate"
@@ -165,7 +169,9 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
             ? await listEncounters(pool, context, { limit, correlationId: traceId })
             : route === "bed.read"
               ? await listBeds(pool, context, { limit, correlationId: traceId })
-              : await listIdentityMatchCases(pool, context, { limit, correlationId: traceId });
+              : identityDetailMatch
+                ? await getIdentityMatchCase(pool, context, { caseId: identityDetailMatch[1], correlationId: traceId })
+                : await listIdentityMatchCases(pool, context, { limit, correlationId: traceId });
         sendJson(res, 200, traceId, records);
         return true;
       }
