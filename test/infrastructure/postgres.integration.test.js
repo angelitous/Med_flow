@@ -341,7 +341,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal(apiPayload.data.length, 2);
     const encounterListResponse = await fetch(`${base}/core/v1/encounters`, { headers });
     assert.equal(encounterListResponse.status, 200);
-    assert.equal((await encounterListResponse.json()).data.length, 3);
+    assert.equal((await encounterListResponse.json()).data.length, 4);
     const bedListResponse = await fetch(base + "/core/v1/beds", { headers });
     assert.equal(bedListResponse.status, 200);
     assert.equal((await bedListResponse.json()).data.length, 2);
