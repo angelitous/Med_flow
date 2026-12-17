@@ -39,7 +39,9 @@ Persisted API routes:
 - GET /core/v1/health
 - GET /core/v1/patients
 - POST /core/v1/patients
+- GET /core/v1/encounters
 - POST /core/v1/encounters
+- PATCH /core/v1/encounters/{encounter_id}
 
 The persisted API is not active in the default local demo configuration. It requires MEDFLOW_DATABASE_URL, MEDFLOW_OIDC_ISSUER, MEDFLOW_OIDC_AUDIENCE and MEDFLOW_OIDC_JWKS_URL, plus governed database provisioning of principals, institutions, facilities, memberships, role bindings and permission grants. See [ADR-013](docs/adr/ADR-013-institutional-identity-postgresql-rls.md) and [PostgreSQL/IAM vertical-slice operations](docs/engineering/postgres-iam-vertical-slice.md).
 
@@ -68,6 +70,7 @@ See [Simulation laboratory](simulation/core/README.md), [methodology](docs/resea
 - [ADR-012 — simulation-first validation boundary](docs/adr/ADR-012-simulation-first-validation-boundary.md)
 - [ADR-013 — institutional identity and PostgreSQL RLS](docs/adr/ADR-013-institutional-identity-postgresql-rls.md)
 - [PostgreSQL/IAM vertical-slice operations](docs/engineering/postgres-iam-vertical-slice.md)
+- [Hospital Core ADT lifecycle vertical slice](docs/engineering/hospital-core-adt-vertical-slice.md)
 - [Primary evidence register](docs/research/evidence-register.md)
 - [Core architecture evidence matrix](docs/research/architecture-evidence-matrix.md)
 - [P0/P1 risk register and experiment status](docs/governance/p0-p1-simulation-risk-register.md)
