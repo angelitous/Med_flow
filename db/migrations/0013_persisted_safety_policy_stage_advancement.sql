@@ -325,13 +325,24 @@ BEGIN
       USING ERRCODE = '42501';
   END IF;
 
-  IF permission <> 'workflow.stage.advance'
-     OR NEW.current_stage IS NOT DISTINCT FROM OLD.current_stage
-     OR OLD.status NOT IN ('in_progress', 'waiting_external', 'needs_human_review')
-     OR NEW.status NOT IN ('in_progress', 'completed')
-     OR (NEW.status = 'completed' AND NEW.completed_at IS NULL)
-     OR (NEW.status <> 'completed' AND NEW.completed_at IS DISTINCT FROM OLD.completed_at) THEN
-    RAISE EXCEPTION 'workflow stage transition requires a verified stage-advance command'
+  IF permission IN ('workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate') THEN
+    IF NEW.current_stage IS DISTINCT FROM OLD.current_stage
+       OR NEW.status IS DISTINCT FROM OLD.status
+       OR NEW.completed_at IS DISTINCT FROM OLD.completed_at THEN
+      RAISE EXCEPTION 'task commands may only update the workflow aggregate version'
+        USING ERRCODE = '42501';
+    END IF;
+  ELSIF permission = 'workflow.stage.advance' THEN
+    IF NEW.current_stage IS NOT DISTINCT FROM OLD.current_stage
+       OR OLD.status NOT IN ('in_progress', 'waiting_external', 'needs_human_review')
+       OR NEW.status NOT IN ('in_progress', 'completed')
+       OR (NEW.status = 'completed' AND NEW.completed_at IS NULL)
+       OR (NEW.status <> 'completed' AND NEW.completed_at IS DISTINCT FROM OLD.completed_at) THEN
+      RAISE EXCEPTION 'workflow stage transition requires a verified stage-advance command'
+        USING ERRCODE = '42501';
+    END IF;
+  ELSE
+    RAISE EXCEPTION 'workflow instance update requires a specific workflow permission'
       USING ERRCODE = '42501';
   END IF;
   RETURN NEW;
