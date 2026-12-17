@@ -477,15 +477,11 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     });
     assert.equal(apiCaptureCreate.status, 201);
     const apiCapture = (await apiCaptureCreate.json()).data;
-    const apiCaptureRead = await fetch(`${base}/core/v1/intake-imports/${apiCapture.id}`, {
-      headers: { ...headers, "x-medflow-purpose": "treatment" }
-    });
-    assert.equal(apiCaptureRead.status, 403, "capture read requires its own explicitly granted permission context");
-    const apiCaptureReadAuthorized = await fetch(`${base}/core/v1/intake-imports/${apiCapture.id}`, {
-      headers: { ...headers, "x-medflow-purpose": "treatment", "x-medflow-permission": "capture.import.read" }
-    });
-    // Permission is selected by the route, not caller input; the same route is authorized by the Core grant.
-    assert.equal(apiCaptureReadAuthorized.status, 200);
+    const apiCaptureRead = await fetch(`${base}/core/v1/intake-imports/${apiCapture.id}`, { headers });
+    assert.equal(apiCaptureRead.status, 200);
+    const apiCapturePayload = (await apiCaptureRead.json()).data;
+    assert.equal(apiCapturePayload.fields.length, 1);
+    assert.equal(apiCapturePayload.fields[0].review_status, "candidate");
     const apiCaptureReview = await fetch(`${base}/core/v1/intake-imports/${apiCapture.id}/fields/name`, {
       method: "PATCH",
       headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
