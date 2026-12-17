@@ -131,7 +131,26 @@ const validTaskV2 = {
 const validPatientCreate = {};
 const validEncounterCreate = { patient_id: "b3a3e7b4-9f44-45de-85f3-0b9c4b5d7a10" };
 
+const validStructuredImport = {
+  target_patient_id: "DEMO-003",
+  patient_reference: "DEMO-003",
+  synthetic: true,
+  fields: {
+    name: { value: "Paciente DEMO-003", source: { system: "DEMO-HIS", record_id: "SRC-DEMO-003", version: "v1", observed_at: "2026-12-17T00:00:00Z" } },
+    age: { value: 37, source: { system: "DEMO-HIS", record_id: "SRC-DEMO-003", version: "v1", observed_at: "2026-12-17T00:00:00Z" } }
+  }
+};
 const cases = [
+  {
+    path: "../../contracts/v1/structured-intake-import.schema.json",
+    valid: validStructuredImport,
+    invalid: [
+      { ...validStructuredImport, synthetic: false },
+      { ...validStructuredImport, extra: "not allowed" },
+      { ...validStructuredImport, fields: { age: { value: 131, source: validStructuredImport.fields.age.source } } },
+      { ...validStructuredImport, fields: { name: { value: "No provenance" } } }
+    ]
+  },
   {
     path: "../../contracts/v1/patient-create.schema.json",
     valid: validPatientCreate,
