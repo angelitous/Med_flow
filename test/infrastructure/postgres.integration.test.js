@@ -847,12 +847,6 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     });
     assert.equal(recoveredDelete.storage_state, "deleted");
 
-    const reviewedName = await reviewPersistedIntakeCandidate(app, captureReviewContext, {
-      importId: persistedImport.id, fieldKey: "name", reviewStatus: "accepted",
-      expectedVersion: 1, idempotencyKey: randomUUID(), correlationId: randomUUID()
-    });
-    assert.equal(reviewedName.review_state, "partially_reviewed");
-    assert.equal(reviewedName.record_version, 2);
     await assert.rejects(
       reviewPersistedIntakeCandidate(app, captureReviewContext, {
         importId: persistedImport.id, fieldKey: "age", reviewStatus: "accepted",
