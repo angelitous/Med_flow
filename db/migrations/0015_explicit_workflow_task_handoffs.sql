@@ -144,7 +144,7 @@ CREATE POLICY workflow_handoff_scoped_select ON workflow.handoffs
     AND current_setting('medflow.permission_code', true) IN (
       'workflow.handoff.create', 'workflow.handoff.read',
       'workflow.handoff.respond', 'workflow.handoff.cancel',
-      'workflow.task.read'
+      'workflow.task.read', 'workflow.task.update', 'workflow.task.escalate'
     )
     AND (
       (source_owner_issuer = current_setting('medflow.actor_issuer', true)
