@@ -53,7 +53,6 @@ else if(["diagnostics","pharmacy","workforce","supply","finance","facilities","i
 const ws=await api("/api/workspaces/"+page);
 html+=table(ws.title,ws.description,ws.columns,ws.rows.map(row=>`<tr>${row.map(cell=>`<td>${esc(cell)}</td>`).join("")}</tr>`));
 }
-}
 $("#content").innerHTML=html;
 $("#content").querySelectorAll("[data-task]").forEach(b=>b.addEventListener("click",()=>manageTask(b.dataset.task)));
 }
