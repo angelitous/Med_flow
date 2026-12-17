@@ -9,6 +9,7 @@ import { withAuthorizedTransaction } from "../../src/infrastructure/postgres/tra
 import { resolveAuthorizationContext } from "../../src/infrastructure/identity/resolve-authorization-context.js";
 import { createPatient, createEncounter, listPatients, listEncounters, updateEncounter } from "../../src/patient-administration/repository.js";
 import { createCoreV1Handler } from "../../src/http/core-v1-router.js";
+import { listBeds, changeBedAssignment } from "../../src/patient-administration/bed-management-repository.js";
 
 const adminUrl = process.env.MEDFLOW_TEST_ADMIN_DATABASE_URL;
 const runtimeUrl = process.env.MEDFLOW_DATABASE_URL;
@@ -37,6 +38,13 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       "INSERT INTO organization.facilities (tenant_id, id, code, name) VALUES ($1, $2, 'facility-a', 'Synthetic facility A'), ($1, $3, 'facility-a2', 'Synthetic facility A2'), ($4, $5, 'facility-b', 'Synthetic facility B')",
       [tenantA, facilityA, facilityA2, tenantB, facilityB]
     );
+    const unitId = randomUUID();
+    const roomId = randomUUID();
+    const bedOne = randomUUID();
+    const bedTwo = randomUUID();
+    await admin.query("INSERT INTO patient_administration.hospital_units (tenant_id, facility_id, id, code, name) VALUES ($1, $2, $3, 'MED', 'Medical ward')", [tenantA, facilityA, unitId]);
+    await admin.query("INSERT INTO patient_administration.rooms (tenant_id, facility_id, unit_id, id, code, name) VALUES ($1, $2, $3, $4, '101', 'Room 101')", [tenantA, facilityA, unitId, roomId]);
+    await admin.query("INSERT INTO patient_administration.beds (tenant_id, facility_id, room_id, id, code) VALUES ($1, $2, $3, $4, 'A'), ($1, $2, $3, $5, 'B')", [tenantA, facilityA, roomId, bedOne, bedTwo]);
     await admin.query(
       "INSERT INTO identity.principals (issuer, subject, display_name) VALUES ($1, $2, 'Synthetic test actor')",
       [issuer, subject]
@@ -54,7 +62,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       [tenantA, facilityA, facilityA2, tenantB, issuer, subject, facilityB]
     );
     for (const tenantId of [tenantA, tenantB]) {
-      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update"]) {
+      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign"]) {
         await admin.query(
           `INSERT INTO identity.role_permission_grants (
              tenant_id, role_code, permission_code, purpose_code, policy_version,
@@ -75,6 +83,8 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const encounterContext = await resolve(tenantA, facilityA, "encounter.create");
     const encounterReadContext = await resolve(tenantA, facilityA, "encounter.read");
     const encounterUpdateContext = await resolve(tenantA, facilityA, "encounter.update");
+    const bedReadContext = await resolve(tenantA, facilityA, "bed.read");
+    const bedAssignContext = await resolve(tenantA, facilityA, "bed.assign");
     const scopeProbe = await withAuthorizedTransaction(app, createContext, async client => {
       const result = await client.query(
         "SELECT current_user AS current_user, " +
@@ -122,7 +132,49 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal(encounter.patient_id, createOne.id);
     assert.equal(encounter.status, "registered");
     assert.equal((await listPatients(app, readContext, { correlationId: randomUUID() })).length, 2);
-    assert.equal((await listEncounters(app, encounterReadContext, { correlationId: randomUUID() })).length, 1);
+    assert.equal((await listEncounters(app, encounterReadContext, { correlationId: randomUUID() })).length, 3);
+
+    const bedEncounter = await createEncounter(app, encounterContext, {
+      patientId: secondPatient.id, idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    const bedEncounter2 = await createEncounter(app, encounterContext, {
+      patientId: secondPatient.id, idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    const bedInventory = await listBeds(app, bedReadContext, { correlationId: randomUUID() });
+    assert.equal(bedInventory.length, 2);
+    assert.ok(bedInventory.every(row => row.occupancy_status === "unoccupied"));
+    const assignmentKey = randomUUID();
+    const allocated = await changeBedAssignment(app, bedAssignContext, {
+      encounterId: bedEncounter.id, operation: "assign", bedId: bedOne, expectedVersion: 1,
+      idempotencyKey: assignmentKey, correlationId: randomUUID()
+    });
+    assert.equal(allocated.record_version, 2);
+    assert.equal(allocated.assignment.bed_id, bedOne);
+    const allocationReplay = await changeBedAssignment(app, bedAssignContext, {
+      encounterId: bedEncounter.id, operation: "assign", bedId: bedOne, expectedVersion: 1,
+      idempotencyKey: assignmentKey, correlationId: randomUUID()
+    });
+    assert.equal(allocationReplay.replayed, true);
+    assert.equal(allocationReplay.event_id, allocated.event_id);
+    await assert.rejects(
+      changeBedAssignment(app, bedAssignContext, {
+        encounterId: bedEncounter2.id, operation: "assign", bedId: bedOne, expectedVersion: 1,
+        idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      error => error.code === "BED_ALLOCATION_CONFLICT" && error.status === 409
+    );
+    const transferred = await changeBedAssignment(app, bedAssignContext, {
+      encounterId: bedEncounter.id, operation: "assign", bedId: bedTwo, expectedVersion: 2,
+      idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    assert.equal(transferred.record_version, 3);
+    assert.ok(transferred.released_assignment_id);
+    const released = await changeBedAssignment(app, bedAssignContext, {
+      encounterId: bedEncounter.id, operation: "release", expectedVersion: 3,
+      idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    assert.equal(released.record_version, 4);
+    assert.equal((await listBeds(app, bedReadContext, { correlationId: randomUUID() })).filter(row => row.occupancy_status === "occupied").length, 0);
 
     const activationKey = randomUUID();
     const activated = await updateEncounter(app, encounterUpdateContext, {
@@ -254,7 +306,9 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal(apiPayload.data.length, 2);
     const encounterListResponse = await fetch(`${base}/core/v1/encounters`, { headers });
     assert.equal(encounterListResponse.status, 200);
-    assert.equal((await encounterListResponse.json()).data.length, 1);
+    assert.equal((await encounterListResponse.json()).data.length, 3);
+    const bedListResponse = await fetch(base + "/core/v1/beds", { headers });
+    assert.equal(bedListResponse.status, 403, "patient.read must not imply bed.read");
     const apiCreate = await fetch(`${base}/core/v1/patients`, {
       method: "POST",
       headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
@@ -276,6 +330,12 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     });
     assert.equal(apiEncounterUpdate.status, 200);
     assert.equal((await apiEncounterUpdate.json()).data.status, "in_progress");
+    const apiBedAssign = await fetch(base + "/core/v1/encounters/" + apiEncounter.id + "/bed-assignment", {
+      method: "POST",
+      headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({ operation: "assign", bed_id: bedOne, expected_version: 2 })
+    });
+    assert.equal(apiBedAssign.status, 200);
     const invalidApiCreate = await fetch(`${base}/core/v1/patients`, {
       method: "POST",
       headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
