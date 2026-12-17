@@ -6,6 +6,10 @@ import { listBeds, changeBedAssignment } from "../patient-administration/bed-man
 import { assertPersistedIntakeImport } from "../intake/persisted-intake-contract.js";
 import { createPersistedIntakeImport, getPersistedIntakeImport, reviewPersistedIntakeCandidate } from "../intake/persisted-intake-repository.js";
 import { createIdentityMatchCase, listIdentityMatchCases, getIdentityMatchCase, adjudicateIdentityMatchCase } from "../patient-administration/identity-reconciliation-repository.js";
+import {
+  startWorkflowForEncounter, listWorkflowTasks, getWorkflowInstance,
+  claimWorkflowTask, transitionWorkflowTask
+} from "../workflow/workflow-repository.js";
 
 const PURPOSE_CODES = new Set(["treatment", "payment", "operations", "quality", "research"]);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -148,6 +152,13 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       : req.method === "GET" && url.pathname === "/core/v1/identity-cases" ? "patient.identity.adjudicate"
       : identityCandidateMatch ? "patient.identity.match"
       : identityDecisionMatch ? "patient.identity.adjudicate"
+      : req.method === "GET" && url.pathname === "/core/v1/tasks" ? "workflow.task.read"
+      : workflowInstanceMatch ? "workflow.instance.read"
+      : workflowStartMatch ? "workflow.instance.start"
+      : req.method === "POST" && url.pathname === "/core/v1/tasks" ? "workflow.task.create"
+      : workflowTaskClaimMatch ? "workflow.task.claim"
+      : workflowTaskUpdateMatch ? "workflow.task.update"
+      : workflowTaskEscalationMatch ? "workflow.task.escalate"
       : bedAssignmentMatch ? "bed.assign"
       : encounterIdMatch ? "encounter.update"
       : null;
@@ -166,6 +177,22 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         ...requestContextHeaders(req),
         permissionCode: route
       });
+
+      if (route === "workflow.task.read") {
+        const rawLimit = url.searchParams.get("limit");
+        const limit = rawLimit === null ? 100 : Number(rawLimit);
+        const tasks = await listWorkflowTasks(pool, context, { limit, correlationId: traceId });
+        sendJson(res, 200, traceId, tasks);
+        return true;
+      }
+
+      if (route === "workflow.instance.read") {
+        const workflow = await getWorkflowInstance(pool, context, {
+          instanceId: workflowInstanceMatch[1], correlationId: traceId
+        });
+        sendJson(res, 200, traceId, workflow);
+        return true;
+      }
 
       if (route === "capture.import.read") {
         const record = await getPersistedIntakeImport(pool, context, intakeImportMatch[1], { correlationId: traceId });
@@ -190,6 +217,51 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       }
 
       const body = await readJsonBody(req);
+      if (route === "workflow.instance.start") {
+        assertExactKeys(body, ["pathway_id", "pathway_version"]);
+        const result = await startWorkflowForEncounter(pool, context, {
+          encounterId: workflowStartMatch[1], pathwayId: body.pathway_id,
+          pathwayVersion: body.pathway_version, idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
+
+      if (route === "workflow.task.claim") {
+        assertExactKeys(body, ["expected_version"]);
+        const result = await claimWorkflowTask(pool, context, {
+          taskId: workflowTaskClaimMatch[1], expectedVersion: body.expected_version,
+          idempotencyKey: req.headers["idempotency-key"], correlationId: traceId
+        });
+        sendJson(res, result.replayed ? 200 : 200, traceId, result);
+        return true;
+      }
+
+      if (route === "workflow.task.update") {
+        assertExactKeys(body, ["operation", "expected_version", "reason_code", "evidence_refs"]);
+        const result = await transitionWorkflowTask(pool, context, {
+          taskId: workflowTaskUpdateMatch[1], operation: body.operation,
+          expectedVersion: body.expected_version, reasonCode: body.reason_code,
+          evidenceRefs: body.evidence_refs ?? [], idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+
+      if (route === "workflow.task.escalate") {
+        assertExactKeys(body, ["expected_version", "reason_code", "evidence_refs"]);
+        const result = await transitionWorkflowTask(pool, context, {
+          taskId: workflowTaskEscalationMatch[1], operation: "escalate",
+          expectedVersion: body.expected_version, reasonCode: body.reason_code,
+          evidenceRefs: body.evidence_refs ?? [], idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+
       if (route === "capture.import.create") {
         const command = assertPersistedIntakeImport(body);
         const result = await createPersistedIntakeImport(pool, context, command, {
