@@ -147,6 +147,26 @@ test("media object identifiers are opaque UUIDs and deletion removes the stored 
   );
 });
 
+test("provided object identifiers make writes idempotent and prevent content replacement", async t => {
+  const { store } = await setup(t);
+  const objectId = randomUUID();
+  const first = await store.put({ objectId, bytes: fixture, mediaType: "application/pdf" });
+  const replay = await store.put({ objectId, bytes: fixture, mediaType: "application/pdf" });
+  assert.equal(first.object_id, objectId);
+  assert.equal(replay.object_id, objectId);
+  assert.equal(replay.sha256, first.sha256);
+  assert.deepEqual((await store.get(objectId)).bytes, fixture);
+
+  const replacement = Buffer.from(
+    "%PDF-1.7\\nMEDFLOW SYNTHETIC FIXTURE V1 DIFFERENT\\n%%EOF\\n",
+    "ascii"
+  );
+  await assert.rejects(
+    store.put({ objectId, bytes: replacement, mediaType: "application/pdf" }),
+    error => error.code === "MEDIA_OBJECT_ID_CONFLICT" && error.status === 409
+  );
+});
+
 test("receipt validator rejects incomplete or unsafe storage metadata", () => {
   assert.throws(() => assertMediaObjectReceipt({ object_id: randomUUID() }), /storage_provider/);
   assert.throws(() => assertMediaObjectStorePort({ put() {} }), /get/);

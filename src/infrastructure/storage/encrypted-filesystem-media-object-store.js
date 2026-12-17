@@ -6,7 +6,7 @@ import {
   randomUUID
 } from "node:crypto";
 import { constants as fsConstants } from "node:fs";
-import { mkdir, open, lstat, unlink, chmod, rename } from "node:fs/promises";
+import { mkdir, open, lstat, unlink, chmod, rename, link as linkFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { MEDIA_ALLOWED_TYPES, assertMediaObjectReceipt } from "../../capture-media/media-object-store-port.js";
 
@@ -205,7 +205,8 @@ export function createEncryptedFilesystemMediaObjectStore({
   const root = resolve(rootDirectory);
   if (!isAbsolute(root)) throw new TypeError("Media root directory must resolve to an absolute path");
 
-  async function put({ bytes: suppliedBytes, mediaType, expectedSha256 } = {}) {
+  async function put({ bytes: suppliedBytes, mediaType, expectedSha256, objectId: requestedObjectId } = {}) {
+    if (requestedObjectId !== undefined) assertObjectId(requestedObjectId);
     const bytes = normalizeBytes(suppliedBytes);
     if (bytes.length === 0) throw storeError(400, "EMPTY_MEDIA_OBJECT", "Media content cannot be empty");
     if (bytes.length > maxBytes) throw storeError(413, "MEDIA_OBJECT_TOO_LARGE", "Media object exceeds the configured size limit");
@@ -240,7 +241,7 @@ export function createEncryptedFilesystemMediaObjectStore({
       throw storeError(400, "MEDIA_CHECKSUM_MISMATCH", "Media content does not match the supplied SHA-256 digest");
     }
 
-    const objectId = randomUUID();
+    const objectId = requestedObjectId ?? randomUUID();
     const nonce = randomBytes(12);
     const header = {
       format_version: STORAGE_VERSION,
@@ -285,12 +286,35 @@ export function createEncryptedFilesystemMediaObjectStore({
       await handle.sync();
       await handle.close();
       handle = null;
-      // Same-directory rename publishes only a complete, fsynced encrypted envelope.
-      await rename(temporaryPath, path);
+
+      if (requestedObjectId) {
+        // Hard-link publication is atomic and fails rather than overwriting a prior object.
+        try {
+          await linkFile(temporaryPath, path);
+        } catch (error) {
+          if (error.code !== "EEXIST") throw error;
+          await unlink(temporaryPath).catch(() => {});
+          const existing = await get(objectId);
+          if (
+            existing.metadata.sha256 !== sha256 ||
+            existing.metadata.byte_size !== bytes.length ||
+            existing.metadata.media_type !== detectedType
+          ) {
+            throw storeError(409, "MEDIA_OBJECT_ID_CONFLICT", "Media object identifier is already bound to different content");
+          }
+          return existing.metadata;
+        }
+        await unlink(temporaryPath);
+      } else {
+        // Same-directory rename publishes only a complete, fsynced encrypted envelope.
+        await rename(temporaryPath, path);
+      }
+
       const directoryHandle = await open(dirname(path), fsConstants.O_RDONLY);
       try { await directoryHandle.sync(); } finally { await directoryHandle.close(); }
-    } catch {
+    } catch (error) {
       await unlink(temporaryPath).catch(() => {});
+      if (Number.isInteger(error.status)) throw error;
       throw storeError(500, "MEDIA_STORAGE_WRITE_FAILED", "Encrypted media object could not be stored");
     } finally {
       await handle?.close().catch(() => {});
