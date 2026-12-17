@@ -30,8 +30,6 @@ if(!pending.length)return `<section class="panel admission-panel"><div class="pa
 let selected=pending.find(p=>p.id===admissionPatientId)||pending[0];
 admissionPatientId=selected.id;
 const availableBeds=beds.filter(b=>b.status==="available"&&b.unit===selected.unit);
-const originDefault=selected.unit==="Urgencias"?"emergency":selected.unit==="Consulta externa"?"outpatient":"internal_transfer";
-const typeDefault=selected.unit==="Urgencias"?"urgent":"scheduled";
 return `
 <section class="panel admission-panel">
 <div class="panel-head"><div><h2>Admisión asistida</h2><p>Autollenado del expediente administrativo desde un registro existente</p></div><span class="autofill-status"><i></i> FUENTE DEMO DISPONIBLE</span></div>
@@ -51,14 +49,14 @@ return `
 <div class="form-divider"></div>
 <div class="form-section-head"><span class="step-number">02</span><div><b>Datos administrativos de ingreso</b><small>Selecciona o confirma los datos que no existen en el registro recuperado</small></div><span class="manual-chip">Revisión manual</span></div>
 <div class="form-grid">
-<label class="form-field"><span>Tipo de admisión</span><select name="admission_type" required><option value="urgent" ${typeDefault==="urgent"?"selected":""}>Urgente</option><option value="scheduled" ${typeDefault==="scheduled"?"selected":""}>Programada</option><option value="transfer">Traslado interno</option></select></label>
+<label class="form-field"><span>Tipo de admisión</span><select name="admission_type" required><option value="" disabled selected>Selecciona el tipo</option><option value="urgent">Urgente</option><option value="scheduled">Programada</option></select></label>
 <label class="form-field"><span>Procedencia</span><select name="origin" required><option value="emergency" ${originDefault==="emergency"?"selected":""}>Urgencias</option><option value="outpatient" ${originDefault==="outpatient"?"selected":""}>Consulta externa</option><option value="internal_transfer" ${originDefault==="internal_transfer"?"selected":""}>Traslado interno</option></select></label>
 </div>
 <div class="review-box"><label class="review-check"><input type="checkbox" name="administrative_data_confirmed" required><span>Confirmo que el tipo de admisión y la procedencia fueron revisados.</span></label></div>
 <div class="form-divider"></div>
 <div class="form-section-head"><span class="step-number">03</span><div><b>Destino y disponibilidad</b><small>La cama se filtra por el servicio actual del episodio</small></div><span class="manual-chip">Confirmación requerida</span></div>
 <div class="destination-summary"><span>Servicio de destino propuesto</span><strong>${esc(selected.unit)}</strong><small>Una cama de otro servicio requiere un flujo de traslado; no se asignará desde este formulario.</small></div>
-<div class="form-grid one-field"><label class="form-field"><span>Cama disponible</span><select name="bed_id" required ${availableBeds.length?"":"disabled"}>${availableBeds.map(b=>`<option value="${esc(b.id)}">${esc(b.id)} · ${esc(b.unit)} · Disponible</option>`).join("")||'<option value="">No hay camas disponibles en este servicio</option>'}</select><small>${availableBeds.length?availableBeds.length+" cama(s) disponible(s) en el servicio.": "Actualiza inventario o gestiona el traslado mediante el proceso autorizado."}</small></label></div>
+<div class="form-grid one-field"><label class="form-field"><span>Cama disponible</span><select name="bed_id" required ${availableBeds.length?"":"disabled"}>${availableBeds.length?'<option value="" disabled selected>Selecciona una cama disponible</option>':''}${availableBeds.map(b=>`<option value="${esc(b.id)}">${esc(b.id)} · ${esc(b.unit)} · Disponible</option>`).join("")||'<option value="">No hay camas disponibles en este servicio</option>'}</select><small>${availableBeds.length?availableBeds.length+" cama(s) disponible(s) en el servicio.": "Actualiza inventario o gestiona el traslado mediante el proceso autorizado."}</small></label></div>
 <label class="review-check"><input type="checkbox" name="destination_confirmed" required><span>He verificado el destino y la disponibilidad antes de asignar la cama.</span></label>
 <div class="form-actions"><div><b>Antes de registrar</b><small>Los tres bloques de revisión son obligatorios. La operación solo modifica el entorno DEMO.</small></div><button class="primary-btn" type="submit" ${availableBeds.length?"":"disabled"}>Registrar admisión <span>→</span></button></div>
 <div id="admission-feedback" class="admission-feedback" aria-live="polite"></div>
