@@ -37,7 +37,7 @@ function boundedNumber(value, fallback, minimum, maximum) {
 
 export function inspectDatabaseUrl(value) {
   if (typeof value !== "string" || value.length < 12 || value.length > 4096) {
-    throw new TypeError("MEDFLOW_DATABASE_URL is missing or invalid");
+    throw new TypeError("MEDFLOW_DATABASE_URL must be a valid PostgreSQL connection URL");
   }
   let url;
   try { url = new URL(value); }
