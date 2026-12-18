@@ -119,6 +119,28 @@ CREATE INDEX clinical_documents_encounter_idx
 CREATE INDEX clinical_documents_patient_idx
   ON clinical.documents(tenant_id, facility_id, purpose_code, patient_id, created_at DESC);
 
+CREATE OR REPLACE FUNCTION clinical.guard_document_patient_encounter()
+RETURNS trigger LANGUAGE plpgsql AS $medflow$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM patient_administration.encounters e
+     WHERE e.tenant_id=NEW.tenant_id
+       AND e.facility_id=NEW.facility_id
+       AND e.id=NEW.encounter_id
+       AND e.patient_id=NEW.patient_id
+       AND e.purpose_code=NEW.purpose_code
+  ) THEN
+    RAISE EXCEPTION 'clinical document patient and encounter must match'
+      USING ERRCODE = '42501';
+  END IF;
+  RETURN NEW;
+END;
+$medflow$;
+
+CREATE TRIGGER clinical_document_patient_encounter_guard
+  BEFORE INSERT ON clinical.documents
+  FOR EACH ROW EXECUTE FUNCTION clinical.guard_document_patient_encounter();
+
 CREATE TABLE clinical.document_revisions (
   tenant_id uuid NOT NULL,
   facility_id uuid NOT NULL,
@@ -575,3 +597,174 @@ CREATE POLICY outbox_append_by_domain_command ON integration.outbox_events
       ))
     )
   );
+
+-- Permit the clinical-document application use case to read only source records needed
+-- to revalidate evidence already in the task-evidence ledger.
+DROP POLICY workflow_instance_scoped_select ON workflow.instances;
+CREATE POLICY workflow_instance_scoped_select ON workflow.instances
+  FOR SELECT TO medflow_app
+  USING (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
+    AND current_setting('medflow.permission_code', true) IN (
+      'workflow.instance.start', 'workflow.instance.read', 'workflow.task.read',
+      'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate',
+      'workflow.stage.advance', 'clinical.document.create', 'clinical.document.revise',
+      'clinical.document.read', 'clinical.document.submit', 'clinical.document.review',
+      'clinical.document.sign', 'clinical.document.amend'
+    )
+    AND EXISTS (
+      SELECT 1 FROM patient_administration.patient_access_scopes pas
+       WHERE pas.tenant_id=workflow.instances.tenant_id
+         AND pas.patient_id=workflow.instances.patient_id
+         AND pas.facility_id=workflow.instances.facility_id
+         AND pas.purpose_code=workflow.instances.purpose_code
+         AND (pas.expires_at IS NULL OR pas.expires_at > now())
+    )
+  );
+
+DROP POLICY workflow_task_scoped_select ON workflow.tasks;
+CREATE POLICY workflow_task_scoped_select ON workflow.tasks
+  FOR SELECT TO medflow_app
+  USING (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
+    AND current_setting('medflow.permission_code', true) IN (
+      'workflow.instance.start', 'workflow.instance.read', 'workflow.task.read',
+      'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate',
+      'workflow.stage.advance', 'clinical.document.create', 'clinical.document.revise',
+      'clinical.document.read', 'clinical.document.submit', 'clinical.document.review',
+      'clinical.document.sign', 'clinical.document.amend'
+    )
+    AND EXISTS (
+      SELECT 1 FROM workflow.instances wi
+      JOIN patient_administration.patient_access_scopes pas
+        ON pas.tenant_id=wi.tenant_id AND pas.patient_id=wi.patient_id
+       AND pas.facility_id=wi.facility_id AND pas.purpose_code=wi.purpose_code
+       AND (pas.expires_at IS NULL OR pas.expires_at > now())
+      WHERE wi.tenant_id=workflow.tasks.tenant_id
+        AND wi.facility_id=workflow.tasks.facility_id
+        AND wi.purpose_code=workflow.tasks.purpose_code
+        AND wi.id=workflow.tasks.workflow_instance_id
+    )
+  );
+
+DROP POLICY intake_import_select_context ON capture.intake_imports;
+CREATE POLICY intake_import_select_context ON capture.intake_imports
+  FOR SELECT TO medflow_app
+  USING (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
+    AND current_setting('medflow.permission_code', true) IN (
+      'capture.import.create', 'capture.import.read', 'capture.import.review',
+      'capture.media.create', 'capture.media.read', 'capture.media.review',
+      'capture.media.delete', 'capture.media.reconcile', 'capture.media.retention',
+      'workflow.task.update', 'workflow.stage.advance',
+      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend'
+    )
+    AND EXISTS (
+      SELECT 1 FROM patient_administration.patient_access_scopes pas
+       WHERE pas.tenant_id=intake_imports.tenant_id
+         AND pas.patient_id=intake_imports.patient_id
+         AND pas.facility_id=intake_imports.facility_id
+         AND pas.purpose_code=intake_imports.purpose_code
+         AND (pas.expires_at IS NULL OR pas.expires_at > now())
+    )
+  );
+
+DROP POLICY intake_candidate_select_context ON capture.intake_candidates;
+CREATE POLICY intake_candidate_select_context ON capture.intake_candidates
+  FOR SELECT TO medflow_app
+  USING (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND current_setting('medflow.permission_code', true) IN (
+      'capture.import.create', 'capture.import.read', 'capture.import.review',
+      'workflow.task.update', 'workflow.stage.advance',
+      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend'
+    )
+    AND EXISTS (
+      SELECT 1 FROM capture.intake_imports i
+       WHERE i.tenant_id=intake_candidates.tenant_id
+         AND i.facility_id=intake_candidates.facility_id
+         AND i.id=intake_candidates.import_id
+         AND i.purpose_code=current_setting('medflow.purpose_code', true)
+    )
+  );
+
+DROP POLICY media_objects_select_context ON capture.media_objects;
+CREATE POLICY media_objects_select_context ON capture.media_objects
+  FOR SELECT TO medflow_app
+  USING (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
+    AND current_setting('medflow.permission_code', true) IN (
+      'capture.media.create', 'capture.media.read', 'capture.media.review',
+      'capture.media.delete', 'capture.media.reconcile', 'capture.media.retention',
+      'workflow.task.update', 'workflow.stage.advance',
+      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend'
+    )
+    AND EXISTS (
+      SELECT 1 FROM capture.intake_imports i
+       WHERE i.tenant_id=media_objects.tenant_id
+         AND i.facility_id=media_objects.facility_id
+         AND i.id=media_objects.import_id
+         AND i.purpose_code=media_objects.purpose_code
+    )
+  );
+
+DROP POLICY identity_match_case_context_select
+  ON patient_administration.identity_match_cases;
+CREATE POLICY identity_match_case_context_select
+  ON patient_administration.identity_match_cases
+  FOR SELECT TO medflow_app
+  USING (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
+    AND current_setting('medflow.permission_code', true) IN (
+      'patient.identity.match', 'patient.identity.adjudicate',
+      'workflow.task.update', 'workflow.stage.advance',
+      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend'
+    )
+    AND EXISTS (
+      SELECT 1 FROM patient_administration.patient_access_scopes pas
+       WHERE pas.tenant_id=identity_match_cases.tenant_id
+         AND pas.patient_id=identity_match_cases.patient_id
+         AND pas.facility_id=identity_match_cases.facility_id
+         AND pas.purpose_code=identity_match_cases.purpose_code
+         AND (pas.expires_at IS NULL OR pas.expires_at > now())
+    )
+  );
+
+DROP POLICY identity_match_decision_context_select
+  ON patient_administration.identity_match_decisions;
+CREATE POLICY identity_match_decision_context_select
+  ON patient_administration.identity_match_decisions
+  FOR SELECT TO medflow_app
+  USING (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND current_setting('medflow.permission_code', true) IN (
+      'patient.identity.match', 'patient.identity.adjudicate',
+      'workflow.task.update', 'workflow.stage.advance',
+      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend'
+    )
+    AND EXISTS (
+      SELECT 1 FROM patient_administration.identity_match_cases c
+       WHERE c.tenant_id=identity_match_decisions.tenant_id
+         AND c.id=identity_match_decisions.case_id
+         AND c.facility_id=NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+         AND c.purpose_code=current_setting('medflow.purpose_code', true)
+         AND EXISTS (
+           SELECT 1 FROM patient_administration.patient_access_scopes pas
+            WHERE pas.tenant_id=c.tenant_id AND pas.patient_id=c.patient_id
+              AND pas.facility_id=c.facility_id AND pas.purpose_code=c.purpose_code
+              AND (pas.expires_at IS NULL OR pas.expires_at > now())
+         )
+    )
+  );
+
