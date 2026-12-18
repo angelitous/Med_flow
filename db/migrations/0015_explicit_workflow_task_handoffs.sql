@@ -574,11 +574,45 @@ CREATE POLICY workflow_instance_scoped_select ON workflow.instances
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = current_setting('medflow.purpose_code', true)
-    AND current_setting('medflow.permission_code', true) IN (
-      'workflow.instance.start', 'workflow.instance.read', 'workflow.task.read',
-      'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate',
-      'workflow.stage.advance', 'workflow.handoff.create', 'workflow.handoff.read',
-      'workflow.handoff.respond', 'workflow.handoff.cancel'
+    AND (
+      current_setting('medflow.permission_code', true) IN (
+        'workflow.instance.start', 'workflow.instance.read', 'workflow.task.read',
+        'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate',
+        'workflow.stage.advance'
+      )
+      OR (
+        current_setting('medflow.permission_code', true) = 'workflow.handoff.create'
+        AND EXISTS (
+          SELECT 1 FROM workflow.tasks t
+           WHERE t.tenant_id = instances.tenant_id
+             AND t.facility_id = instances.facility_id
+             AND t.purpose_code = instances.purpose_code
+             AND t.workflow_instance_id = instances.id
+             AND t.owner_issuer = current_setting('medflow.actor_issuer', true)
+             AND t.owner_subject = current_setting('medflow.actor_subject', true)
+             AND t.owner_role_code = current_setting('medflow.role_code', true)
+             AND t.status = 'in_progress'
+        )
+      )
+      OR (
+        current_setting('medflow.permission_code', true) IN (
+          'workflow.handoff.read', 'workflow.handoff.respond', 'workflow.handoff.cancel'
+        )
+        AND EXISTS (
+          SELECT 1 FROM workflow.tasks t
+           WHERE t.tenant_id = instances.tenant_id
+             AND t.facility_id = instances.facility_id
+             AND t.purpose_code = instances.purpose_code
+             AND t.workflow_instance_id = instances.id
+             AND EXISTS (
+               SELECT 1 FROM workflow.handoffs h
+                WHERE h.tenant_id = t.tenant_id
+                  AND h.facility_id = t.facility_id
+                  AND h.purpose_code = t.purpose_code
+                  AND h.task_id = t.id
+             )
+        )
+      )
     )
   );
 
@@ -608,11 +642,31 @@ CREATE POLICY workflow_task_scoped_select ON workflow.tasks
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = current_setting('medflow.purpose_code', true)
-    AND current_setting('medflow.permission_code', true) IN (
-      'workflow.instance.start', 'workflow.instance.read', 'workflow.task.read',
-      'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate',
-      'workflow.stage.advance', 'workflow.handoff.create', 'workflow.handoff.read',
-      'workflow.handoff.respond', 'workflow.handoff.cancel'
+    AND (
+      current_setting('medflow.permission_code', true) IN (
+        'workflow.instance.start', 'workflow.instance.read', 'workflow.task.read',
+        'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate',
+        'workflow.stage.advance'
+      )
+      OR (
+        current_setting('medflow.permission_code', true) = 'workflow.handoff.create'
+        AND owner_issuer = current_setting('medflow.actor_issuer', true)
+        AND owner_subject = current_setting('medflow.actor_subject', true)
+        AND owner_role_code = current_setting('medflow.role_code', true)
+        AND status = 'in_progress'
+      )
+      OR (
+        current_setting('medflow.permission_code', true) IN (
+          'workflow.handoff.read', 'workflow.handoff.respond', 'workflow.handoff.cancel'
+        )
+        AND EXISTS (
+          SELECT 1 FROM workflow.handoffs h
+           WHERE h.tenant_id = tasks.tenant_id
+             AND h.facility_id = tasks.facility_id
+             AND h.purpose_code = tasks.purpose_code
+             AND h.task_id = tasks.id
+        )
+      )
     )
   );
 
@@ -643,9 +697,7 @@ CREATE POLICY workflow_task_transition_scoped_select ON workflow.task_transition
     AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) IN (
       'workflow.instance.read', 'workflow.task.read', 'workflow.task.claim',
-      'workflow.task.update', 'workflow.task.escalate', 'workflow.stage.advance',
-      'workflow.handoff.create', 'workflow.handoff.read',
-      'workflow.handoff.respond', 'workflow.handoff.cancel'
+      'workflow.task.update', 'workflow.task.escalate', 'workflow.stage.advance'
     )
   );
 
