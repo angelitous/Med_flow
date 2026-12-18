@@ -141,6 +141,28 @@ CREATE TRIGGER clinical_document_patient_encounter_guard
   BEFORE INSERT ON clinical.documents
   FOR EACH ROW EXECUTE FUNCTION clinical.guard_document_patient_encounter();
 
+CREATE OR REPLACE FUNCTION clinical.guard_document_patient_encounter()
+RETURNS trigger LANGUAGE plpgsql AS $medflow$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM patient_administration.encounters e
+     WHERE e.tenant_id=NEW.tenant_id
+       AND e.facility_id=NEW.facility_id
+       AND e.id=NEW.encounter_id
+       AND e.patient_id=NEW.patient_id
+       AND e.purpose_code=NEW.purpose_code
+  ) THEN
+    RAISE EXCEPTION 'clinical document patient and encounter must match'
+      USING ERRCODE = '42501';
+  END IF;
+  RETURN NEW;
+END;
+$medflow$;
+
+CREATE TRIGGER clinical_document_patient_encounter_guard
+  BEFORE INSERT ON clinical.documents
+  FOR EACH ROW EXECUTE FUNCTION clinical.guard_document_patient_encounter();
+
 CREATE TABLE clinical.document_revisions (
   tenant_id uuid NOT NULL,
   facility_id uuid NOT NULL,
@@ -489,24 +511,66 @@ BEGIN
     IF OLD.status <> 'in_review'
        OR NEW.status NOT IN ('approved', 'changes_requested')
        OR NEW.current_revision_number <> OLD.current_revision_number
-       OR NEW.archived_at IS DISTINCT FROM OLD.archived_at THEN
-      RAISE EXCEPTION 'clinical document review requires an in-review revision'
+       OR NEW.archived_at IS DISTINCT FROM OLD.archived_at
+       OR NOT EXISTS (
+         SELECT 1 FROM clinical.document_revisions r
+         JOIN clinical.document_reviews rv
+           ON rv.tenant_id=r.tenant_id AND rv.facility_id=r.facility_id
+          AND rv.purpose_code=r.purpose_code AND rv.document_id=r.document_id
+          AND rv.revision_number=r.revision_number
+         WHERE r.tenant_id=OLD.tenant_id AND r.facility_id=OLD.facility_id
+           AND r.purpose_code=OLD.purpose_code AND r.document_id=OLD.id
+           AND r.revision_number=OLD.current_revision_number
+           AND r.content_sha256=rv.reviewed_content_sha256
+           AND rv.reviewer_issuer=actor_issuer AND rv.reviewer_subject=actor_subject
+           AND ((rv.decision='approve' AND NEW.status='approved')
+             OR (rv.decision='request_changes' AND NEW.status='changes_requested'))
+       ) THEN
+      RAISE EXCEPTION 'clinical document review requires an immutable decision for the current revision'
         USING ERRCODE = '42501';
     END IF;
   ELSIF permission = 'clinical.document.sign' THEN
     IF OLD.status <> 'approved'
        OR NEW.status <> 'signed'
        OR NEW.current_revision_number <> OLD.current_revision_number
-       OR NEW.archived_at IS DISTINCT FROM OLD.archived_at THEN
-      RAISE EXCEPTION 'clinical document signing requires an approved revision'
+       OR NEW.archived_at IS DISTINCT FROM OLD.archived_at
+       OR NOT EXISTS (
+         SELECT 1 FROM clinical.document_revisions r
+         JOIN clinical.document_signatures s
+           ON s.tenant_id=r.tenant_id AND s.facility_id=r.facility_id
+          AND s.purpose_code=r.purpose_code AND s.document_id=r.document_id
+          AND s.revision_number=r.revision_number
+         WHERE r.tenant_id=OLD.tenant_id AND r.facility_id=OLD.facility_id
+           AND r.purpose_code=OLD.purpose_code AND r.document_id=OLD.id
+           AND r.revision_number=OLD.current_revision_number
+           AND r.content_sha256=s.signed_content_sha256
+           AND r.evidence_manifest_sha256=s.evidence_manifest_sha256
+           AND s.signer_issuer=actor_issuer AND s.signer_subject=actor_subject
+           AND s.verification_status='verified'
+       ) THEN
+      RAISE EXCEPTION 'clinical document signing requires a verified attestation bound to the current revision'
         USING ERRCODE = '42501';
     END IF;
   ELSIF permission = 'clinical.document.amend' THEN
     IF OLD.status <> 'signed'
        OR NEW.status <> 'amended'
        OR NEW.current_revision_number <> OLD.current_revision_number + 1
-       OR NEW.archived_at IS DISTINCT FROM OLD.archived_at THEN
-      RAISE EXCEPTION 'clinical document amendment must create a new immutable revision'
+       OR NEW.archived_at IS DISTINCT FROM OLD.archived_at
+       OR NOT EXISTS (
+         SELECT 1 FROM clinical.document_revisions r
+         WHERE r.tenant_id=NEW.tenant_id AND r.facility_id=NEW.facility_id
+           AND r.purpose_code=NEW.purpose_code AND r.document_id=NEW.id
+           AND r.revision_number=NEW.current_revision_number
+           AND r.supersedes_revision_number=OLD.current_revision_number
+       )
+       OR NOT EXISTS (
+         SELECT 1 FROM clinical.document_signatures s
+         WHERE s.tenant_id=OLD.tenant_id AND s.facility_id=OLD.facility_id
+           AND s.purpose_code=OLD.purpose_code AND s.document_id=OLD.id
+           AND s.revision_number=OLD.current_revision_number
+           AND s.verification_status='verified'
+       ) THEN
+      RAISE EXCEPTION 'clinical document amendment must append a revision and preserve the prior signature'
         USING ERRCODE = '42501';
     END IF;
   ELSE
@@ -765,6 +829,179 @@ CREATE POLICY identity_match_decision_context_select
               AND pas.facility_id=c.facility_id AND pas.purpose_code=c.purpose_code
               AND (pas.expires_at IS NULL OR pas.expires_at > now())
          )
+    )
+  );
+
+
+
+-- Re-state document update and append policies with patient-access scope and source-bound invariants.
+DROP POLICY clinical_documents_scoped_update ON clinical.documents;
+CREATE POLICY clinical_documents_scoped_update ON clinical.documents
+  FOR UPDATE TO medflow_app
+  USING (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
+    AND current_setting('medflow.permission_code', true) IN (
+      'clinical.document.revise', 'clinical.document.submit', 'clinical.document.review',
+      'clinical.document.sign', 'clinical.document.amend'
+    )
+    AND EXISTS (
+      SELECT 1 FROM patient_administration.patient_access_scopes pas
+       WHERE pas.tenant_id=clinical.documents.tenant_id
+         AND pas.patient_id=clinical.documents.patient_id
+         AND pas.facility_id=clinical.documents.facility_id
+         AND pas.purpose_code=clinical.documents.purpose_code
+         AND (pas.expires_at IS NULL OR pas.expires_at > now())
+    )
+  )
+  WITH CHECK (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
+    AND updated_by_issuer = current_setting('medflow.actor_issuer', true)
+    AND updated_by_subject = current_setting('medflow.actor_subject', true)
+    AND EXISTS (
+      SELECT 1 FROM patient_administration.patient_access_scopes pas
+       WHERE pas.tenant_id=clinical.documents.tenant_id
+         AND pas.patient_id=clinical.documents.patient_id
+         AND pas.facility_id=clinical.documents.facility_id
+         AND pas.purpose_code=clinical.documents.purpose_code
+         AND (pas.expires_at IS NULL OR pas.expires_at > now())
+    )
+  );
+
+DROP POLICY clinical_revisions_scoped_insert ON clinical.document_revisions;
+CREATE POLICY clinical_revisions_scoped_insert ON clinical.document_revisions
+  FOR INSERT TO medflow_app
+  WITH CHECK (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
+    AND current_setting('medflow.permission_code', true) IN (
+      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend'
+    )
+    AND authored_by_issuer = current_setting('medflow.actor_issuer', true)
+    AND authored_by_subject = current_setting('medflow.actor_subject', true)
+    AND EXISTS (
+      SELECT 1 FROM clinical.documents d
+      JOIN patient_administration.patient_access_scopes pas
+        ON pas.tenant_id=d.tenant_id AND pas.patient_id=d.patient_id
+       AND pas.facility_id=d.facility_id AND pas.purpose_code=d.purpose_code
+       AND (pas.expires_at IS NULL OR pas.expires_at > now())
+      WHERE d.tenant_id=clinical.document_revisions.tenant_id
+        AND d.facility_id=clinical.document_revisions.facility_id
+        AND d.purpose_code=clinical.document_revisions.purpose_code
+        AND d.id=clinical.document_revisions.document_id
+    )
+  );
+
+DROP POLICY clinical_document_evidence_scoped_insert ON clinical.document_evidence;
+CREATE POLICY clinical_document_evidence_scoped_insert ON clinical.document_evidence
+  FOR INSERT TO medflow_app
+  WITH CHECK (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
+    AND current_setting('medflow.permission_code', true) IN (
+      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend'
+    )
+    AND attached_by_issuer = current_setting('medflow.actor_issuer', true)
+    AND attached_by_subject = current_setting('medflow.actor_subject', true)
+    AND EXISTS (
+      SELECT 1
+        FROM clinical.documents d
+        JOIN patient_administration.patient_access_scopes pas
+          ON pas.tenant_id=d.tenant_id AND pas.patient_id=d.patient_id
+         AND pas.facility_id=d.facility_id AND pas.purpose_code=d.purpose_code
+         AND (pas.expires_at IS NULL OR pas.expires_at > now())
+        JOIN workflow.task_evidence te
+          ON te.tenant_id=d.tenant_id AND te.facility_id=d.facility_id
+         AND te.purpose_code=d.purpose_code AND te.id=clinical.document_evidence.task_evidence_id
+        JOIN workflow.tasks t
+          ON t.tenant_id=te.tenant_id AND t.facility_id=te.facility_id
+         AND t.purpose_code=te.purpose_code AND t.id=te.task_id
+        JOIN workflow.instances wi
+          ON wi.tenant_id=t.tenant_id AND wi.facility_id=t.facility_id
+         AND wi.purpose_code=t.purpose_code AND wi.id=t.workflow_instance_id
+       WHERE d.tenant_id=clinical.document_evidence.tenant_id
+         AND d.facility_id=clinical.document_evidence.facility_id
+         AND d.purpose_code=clinical.document_evidence.purpose_code
+         AND d.id=clinical.document_evidence.document_id
+         AND d.id=clinical.document_evidence.document_id
+         AND t.status='completed'
+         AND wi.patient_id=d.patient_id
+         AND wi.encounter_id=d.encounter_id
+         AND te.evidence_ref=clinical.document_evidence.evidence_ref
+         AND te.source_sha256=clinical.document_evidence.source_sha256
+         AND te.source_version=clinical.document_evidence.source_version
+    )
+  );
+
+DROP POLICY clinical_reviews_scoped_insert ON clinical.document_reviews;
+CREATE POLICY clinical_reviews_scoped_insert ON clinical.document_reviews
+  FOR INSERT TO medflow_app
+  WITH CHECK (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
+    AND current_setting('medflow.permission_code', true) = 'clinical.document.review'
+    AND reviewer_issuer = current_setting('medflow.actor_issuer', true)
+    AND reviewer_subject = current_setting('medflow.actor_subject', true)
+    AND EXISTS (
+      SELECT 1
+        FROM clinical.documents d
+        JOIN clinical.document_revisions r
+          ON r.tenant_id=d.tenant_id AND r.facility_id=d.facility_id
+         AND r.purpose_code=d.purpose_code AND r.document_id=d.id
+        JOIN patient_administration.patient_access_scopes pas
+          ON pas.tenant_id=d.tenant_id AND pas.patient_id=d.patient_id
+         AND pas.facility_id=d.facility_id AND pas.purpose_code=d.purpose_code
+         AND (pas.expires_at IS NULL OR pas.expires_at > now())
+       WHERE d.tenant_id=clinical.document_reviews.tenant_id
+         AND d.facility_id=clinical.document_reviews.facility_id
+         AND d.purpose_code=clinical.document_reviews.purpose_code
+         AND d.id=clinical.document_reviews.document_id
+         AND r.revision_number=clinical.document_reviews.revision_number
+         AND r.content_sha256=clinical.document_reviews.reviewed_content_sha256
+         AND (r.authored_by_issuer <> reviewer_issuer OR r.authored_by_subject <> reviewer_subject)
+    )
+  );
+
+DROP POLICY clinical_signatures_scoped_insert ON clinical.document_signatures;
+CREATE POLICY clinical_signatures_scoped_insert ON clinical.document_signatures
+  FOR INSERT TO medflow_app
+  WITH CHECK (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
+    AND current_setting('medflow.permission_code', true) = 'clinical.document.sign'
+    AND signer_issuer = current_setting('medflow.actor_issuer', true)
+    AND signer_subject = current_setting('medflow.actor_subject', true)
+    AND verification_status = 'verified'
+    AND EXISTS (
+      SELECT 1
+        FROM clinical.documents d
+        JOIN clinical.document_revisions r
+          ON r.tenant_id=d.tenant_id AND r.facility_id=d.facility_id
+         AND r.purpose_code=d.purpose_code AND r.document_id=d.id
+        JOIN clinical.document_reviews rv
+          ON rv.tenant_id=r.tenant_id AND rv.facility_id=r.facility_id
+         AND rv.purpose_code=r.purpose_code AND rv.document_id=r.document_id
+         AND rv.revision_number=r.revision_number
+        JOIN patient_administration.patient_access_scopes pas
+          ON pas.tenant_id=d.tenant_id AND pas.patient_id=d.patient_id
+         AND pas.facility_id=d.facility_id AND pas.purpose_code=d.purpose_code
+         AND (pas.expires_at IS NULL OR pas.expires_at > now())
+       WHERE d.tenant_id=clinical.document_signatures.tenant_id
+         AND d.facility_id=clinical.document_signatures.facility_id
+         AND d.purpose_code=clinical.document_signatures.purpose_code
+         AND d.id=clinical.document_signatures.document_id
+         AND r.revision_number=clinical.document_signatures.revision_number
+         AND r.content_sha256=clinical.document_signatures.signed_content_sha256
+         AND r.evidence_manifest_sha256=clinical.document_signatures.evidence_manifest_sha256
+         AND rv.decision='approve'
+         AND rv.reviewed_content_sha256=r.content_sha256
     )
   );
 
