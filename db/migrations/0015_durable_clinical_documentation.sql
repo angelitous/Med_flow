@@ -166,6 +166,73 @@ CREATE TABLE clinical.document_revisions (
     (supersedes_revision_number >= 1 AND supersedes_revision_number < revision_number))
 );
 
+CREATE OR REPLACE FUNCTION clinical.guard_document_revision_append()
+RETURNS trigger LANGUAGE plpgsql AS $medflow$
+DECLARE
+  permission text := current_setting('medflow.permission_code', true);
+  actor_issuer text := current_setting('medflow.actor_issuer', true);
+  actor_subject text := current_setting('medflow.actor_subject', true);
+  document_state text;
+  current_revision integer;
+BEGIN
+  SELECT status, current_revision_number
+    INTO document_state, current_revision
+    FROM clinical.documents
+   WHERE tenant_id=NEW.tenant_id
+     AND facility_id=NEW.facility_id
+     AND purpose_code=NEW.purpose_code
+     AND id=NEW.document_id
+   FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'clinical document revision parent does not exist'
+      USING ERRCODE = '23503';
+  END IF;
+
+  IF NEW.authored_by_issuer IS DISTINCT FROM actor_issuer
+     OR NEW.authored_by_subject IS DISTINCT FROM actor_subject
+     OR NEW.synthetic_only IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'clinical document revision actor or synthetic boundary is invalid'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF permission = 'clinical.document.create' THEN
+    IF document_state <> 'draft'
+       OR current_revision <> 1
+       OR NEW.revision_number <> 1
+       OR NEW.supersedes_revision_number IS NOT NULL
+       OR NEW.revision_reason_code <> 'initial_draft' THEN
+      RAISE EXCEPTION 'initial clinical document revision must start at revision one'
+        USING ERRCODE = '42501';
+    END IF;
+  ELSIF permission = 'clinical.document.revise' THEN
+    IF document_state NOT IN ('draft', 'changes_requested')
+       OR NEW.revision_number <> current_revision + 1
+       OR NEW.supersedes_revision_number <> current_revision THEN
+      RAISE EXCEPTION 'editable clinical document revision must supersede the current revision'
+        USING ERRCODE = '42501';
+    END IF;
+  ELSIF permission = 'clinical.document.amend' THEN
+    IF document_state <> 'signed'
+       OR NEW.revision_number <> current_revision + 1
+       OR NEW.supersedes_revision_number <> current_revision
+       OR NEW.revision_reason_code = 'initial_draft' THEN
+      RAISE EXCEPTION 'signed clinical document amendment must append a reasoned revision'
+        USING ERRCODE = '42501';
+    END IF;
+  ELSE
+    RAISE EXCEPTION 'clinical document revision requires create, revise or amend permission'
+      USING ERRCODE = '42501';
+  END IF;
+
+  RETURN NEW;
+END;
+$medflow$;
+
+CREATE TRIGGER clinical_document_revision_append_guard
+  BEFORE INSERT ON clinical.document_revisions
+  FOR EACH ROW EXECUTE FUNCTION clinical.guard_document_revision_append();
+
 CREATE TABLE clinical.document_evidence (
   tenant_id uuid NOT NULL,
   facility_id uuid NOT NULL,
