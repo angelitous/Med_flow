@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "synthetic": {
+      "const": true
+    },
+    "content": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sections"
+      ],
+      "properties": {
+        "sections": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "subjective": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "objective": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "assessment": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "plan": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "procedure": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "diagnostics": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "medication_reconciliation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "handoff": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "discharge": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "follow_up": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "administrative": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            }
+          }
+        }
+      }
+    },
+    "source_evidence_refs": {
+      "type": "array",
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "maxLength": 512,
+        "pattern": "^urn:medflow:evidence:(?:capture-media:[0-9a-f-]{36}:[a-f0-9]{64}|capture-field:[0-9a-f-]{36}:(?:name|age|sex|encounter|service)|identity-decision:[0-9a-f-]{36}:[0-9a-f-]{36})$"
+      }
+    },
+    "expected_version": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "synthetic",
+    "content",
+    "expected_version"
+  ],
+  "$id": "urn:medflow:schema:clinical-document-revision:1.0.0",
+  "title": "MEDFLOW synthetic clinical document revision"
+}
