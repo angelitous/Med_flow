@@ -285,7 +285,7 @@ async function lockSlaTaskAndInstance(client, context, eventId) {
          ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id
         AND i.purpose_code=t.purpose_code AND i.id=t.workflow_instance_id
       WHERE t.tenant_id=$1 AND t.facility_id=$2 AND t.purpose_code=$3 AND t.id=$4
-      FOR UPDATE OF t, i`,
+      FOR UPDATE OF i`,
     [context.tenantId, context.facilityId, context.purposeCode, visible.rows[0].task_id]
   );
   if (task.rowCount !== 1) {
