@@ -39,6 +39,27 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm audit --audit-level=high
       - run: bash -n deployment/*.sh scripts/*.sh
+      - name: Build institutional container image
+        run: docker build --pull --tag medflow:ci .
+      - name: Validate institutional Compose configuration
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          temp_dir="$(mktemp -d)"
+          trap 'rm -rf "$temp_dir"' EXIT
+          mkdir -p "$temp_dir/data" "$temp_dir/backups"
+          printf 'postgres://ci:placeholder@127.0.0.1/medflow' > "$temp_dir/application-db"
+          printf 'postgres://ci_migrator:placeholder@127.0.0.1/medflow' > "$temp_dir/migration-db"
+          printf '{"active":"0000000000000000000000000000000000000000000000000000000000000000"}' > "$temp_dir/hmac.json"
+          MEDFLOW_RELEASE_ID=0123456789abcdef0123456789abcdef01234567 \
+          MEDFLOW_BACKEND_NETWORK=medflow-ci-backend \
+          MEDFLOW_DATA_HOST_DIR="$temp_dir/data" \
+          MEDFLOW_BACKUP_HOST_DIR="$temp_dir/backups" \
+          MEDFLOW_DATABASE_URL_SECRET_FILE="$temp_dir/application-db" \
+          MEDFLOW_MIGRATION_DATABASE_URL_SECRET_FILE="$temp_dir/migration-db" \
+          MEDFLOW_IDENTITY_HMAC_KEYS_SECRET_FILE="$temp_dir/hmac.json" \
+          docker compose --env-file deployment/onprem.env.example \
+            --file deployment/compose.onprem.yaml config --quiet
       - run: node scripts/bootstrap-test-db.js
       - run: node scripts/migrate.js
       - run: npm test
