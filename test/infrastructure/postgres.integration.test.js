@@ -29,6 +29,11 @@ import {
   listWorkflowHandoffs, respondWorkflowHandoff, cancelWorkflowHandoff
 } from "../../src/workflow/workflow-repository.js";
 import { sha256Canonical } from "../../src/integration/domain-events.js";
+import {
+  claimDueWorkflowTaskDeadlineEvents,
+  completeWorkflowTaskDeadlineEvent,
+  retryWorkflowTaskDeadlineEvent
+} from "../../src/workflow/workflow-sla-worker.js";
 
 const adminUrl = process.env.MEDFLOW_TEST_ADMIN_DATABASE_URL;
 const runtimeUrl = process.env.MEDFLOW_DATABASE_URL;
@@ -71,9 +76,11 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const subject = `synthetic-clinician-${randomUUID()}`;
     const reviewerSubject = `synthetic-identity-reviewer-${randomUUID()}`;
     const receiverSubject = `synthetic-receiving-clinician-${randomUUID()}`;
+    const schedulerSubject = `synthetic-workflow-scheduler-${randomUUID()}`;
     const token = Object.freeze({ issuer, subject, tokenJti: randomUUID(), clientId: "medflow-test", expiresAt: Math.floor(Date.now() / 1000) + 300 });
     const reviewerToken = Object.freeze({ issuer, subject: reviewerSubject, tokenJti: randomUUID(), clientId: "medflow-test", expiresAt: Math.floor(Date.now() / 1000) + 300 });
     const receiverToken = Object.freeze({ issuer, subject: receiverSubject, tokenJti: randomUUID(), clientId: "medflow-test", expiresAt: Math.floor(Date.now() / 1000) + 300 });
+    const schedulerToken = Object.freeze({ issuer, subject: schedulerSubject, tokenJti: randomUUID(), clientId: "medflow-test", expiresAt: Math.floor(Date.now() / 1000) + 300 });
 
     await admin.query(
       "INSERT INTO organization.tenants (id, code, name) VALUES ($1, $2, $3), ($4, $5, $6)",
@@ -95,8 +102,8 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       [issuer, subject]
     );
     await admin.query(
-      "INSERT INTO identity.principals (issuer, subject, display_name) VALUES ($1, $2, 'Synthetic identity reviewer'), ($1, $3, 'Synthetic receiving clinician')",
-      [issuer, reviewerSubject, receiverSubject]
+      "INSERT INTO identity.principals (issuer, subject, display_name) VALUES ($1, $2, 'Synthetic identity reviewer'), ($1, $3, 'Synthetic receiving clinician'), ($1, $4, 'Synthetic workflow scheduler service')",
+      [issuer, reviewerSubject, receiverSubject, schedulerSubject]
     );
     await admin.query(
       "INSERT INTO identity.tenant_memberships (tenant_id, issuer, subject) VALUES ($1, $3, $4), ($2, $3, $4)",
@@ -129,6 +136,25 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     await admin.query(
       "INSERT INTO identity.tenant_memberships (tenant_id, issuer, subject) VALUES ($1, $2, $3)",
       [tenantA, issuer, receiverSubject]
+    );
+    await admin.query(
+      "INSERT INTO identity.tenant_memberships (tenant_id, issuer, subject) VALUES ($1, $2, $3)",
+      [tenantA, issuer, schedulerSubject]
+    );
+    await admin.query(
+      "INSERT INTO identity.facility_memberships (tenant_id, facility_id, issuer, subject) VALUES ($1, $2, $3, $4)",
+      [tenantA, facilityA, issuer, schedulerSubject]
+    );
+    await admin.query(
+      "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, 'workflow_scheduler')",
+      [tenantA, facilityA, issuer, schedulerSubject]
+    );
+    await admin.query(
+      `INSERT INTO identity.role_permission_grants (
+         tenant_id, role_code, permission_code, purpose_code, policy_version,
+         approved_by_issuer, approved_by_subject, approved_at
+       ) VALUES ($1, 'workflow_scheduler', 'workflow.sla.process', 'treatment', 'test-policy-v1', $2, $3, now())`,
+      [tenantA, issuer, subject]
     );
     await admin.query(
       "INSERT INTO identity.facility_memberships (tenant_id, facility_id, issuer, subject) VALUES ($1, $2, $3, $4)",
@@ -200,6 +226,10 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const workflowHandoffCreateContext = await resolve(tenantA, facilityA, "workflow.handoff.create");
     const workflowHandoffReadContext = await resolve(tenantA, facilityA, "workflow.handoff.read");
     const workflowHandoffCancelContext = await resolve(tenantA, facilityA, "workflow.handoff.cancel");
+    const workflowSlaWorkerContext = await resolveAuthorizationContext({
+      pool: app, verifiedToken: schedulerToken, tenantId: tenantA, facilityId: facilityA,
+      purposeCode: "treatment", permissionCode: "workflow.sla.process"
+    });
     const receiverHandoffReadContext = await resolveAuthorizationContext({
       pool: app, verifiedToken: receiverToken, tenantId: tenantA, facilityId: facilityA,
       purposeCode: "treatment", permissionCode: "workflow.handoff.read"
@@ -321,6 +351,30 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
          approved_by_issuer, approved_by_subject, approved_at, created_by_issuer, created_by_subject
        ) VALUES ($1, $2, 'treatment', 'patient-journey-strict', 1, 'approved', $3::jsonb, $4, $5, $6, now(), $5, $6)`,
       [tenantA, facilityA, JSON.stringify(strictPathwayDefinition), strictPathwayHash, issuer, subject]
+    );
+    const slaPathwayDefinition = {
+      pathway_id: "workflow-task-sla",
+      version: "1.0.0",
+      initial_stage: "deadline_review",
+      safety_policy_code: "hospital-core",
+      safety_policy_version: 1,
+      transitions: [],
+      stages: [{
+        id: "deadline_review",
+        owner: "integration_clinician",
+        title: "Review synthetic task deadline",
+        automation_class: "B",
+        requires_evidence: false,
+        due_at: "2020-01-01T00:00:00Z"
+      }]
+    };
+    const slaPathwayHash = sha256Canonical(slaPathwayDefinition);
+    await admin.query(
+      `INSERT INTO workflow.pathway_definitions (
+         tenant_id, facility_id, purpose_code, pathway_id, version, status, definition, definition_sha256,
+         approved_by_issuer, approved_by_subject, approved_at, created_by_issuer, created_by_subject
+       ) VALUES ($1, $2, 'treatment', 'workflow-task-sla', 1, 'approved', $3::jsonb, $4, $5, $6, now(), $5, $6)`,
+      [tenantA, facilityA, JSON.stringify(slaPathwayDefinition), slaPathwayHash, issuer, subject]
     );
     const handoffPathwayDefinition = {
       pathway_id: "workflow-task-handoff",
