@@ -23,7 +23,11 @@ import {
 } from "../../src/capture-media/capture-media-repository.js";
 import { createIdentifierKeyring } from "../../src/patient-administration/identifier-tokenization.js";
 import { createIdentityMatchCase, adjudicateIdentityMatchCase, getIdentityMatchCase } from "../../src/patient-administration/identity-reconciliation-repository.js";
-import { startWorkflowForEncounter, listWorkflowTasks, getWorkflowInstance, claimWorkflowTask, transitionWorkflowTask, advanceWorkflowStage } from "../../src/workflow/workflow-repository.js";
+import {
+  startWorkflowForEncounter, listWorkflowTasks, getWorkflowInstance, claimWorkflowTask,
+  transitionWorkflowTask, advanceWorkflowStage, createWorkflowTaskHandoff,
+  listWorkflowHandoffs, respondWorkflowHandoff, cancelWorkflowHandoff
+} from "../../src/workflow/workflow-repository.js";
 import { sha256Canonical } from "../../src/integration/domain-events.js";
 
 const adminUrl = process.env.MEDFLOW_TEST_ADMIN_DATABASE_URL;
@@ -66,8 +70,10 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const issuer = "https://issuer.medflow.test/";
     const subject = `synthetic-clinician-${randomUUID()}`;
     const reviewerSubject = `synthetic-identity-reviewer-${randomUUID()}`;
+    const receiverSubject = `synthetic-receiving-clinician-${randomUUID()}`;
     const token = Object.freeze({ issuer, subject, tokenJti: randomUUID(), clientId: "medflow-test", expiresAt: Math.floor(Date.now() / 1000) + 300 });
     const reviewerToken = Object.freeze({ issuer, subject: reviewerSubject, tokenJti: randomUUID(), clientId: "medflow-test", expiresAt: Math.floor(Date.now() / 1000) + 300 });
+    const receiverToken = Object.freeze({ issuer, subject: receiverSubject, tokenJti: randomUUID(), clientId: "medflow-test", expiresAt: Math.floor(Date.now() / 1000) + 300 });
 
     await admin.query(
       "INSERT INTO organization.tenants (id, code, name) VALUES ($1, $2, $3), ($4, $5, $6)",
@@ -89,8 +95,8 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       [issuer, subject]
     );
     await admin.query(
-      "INSERT INTO identity.principals (issuer, subject, display_name) VALUES ($1, $2, 'Synthetic identity reviewer')",
-      [issuer, reviewerSubject]
+      "INSERT INTO identity.principals (issuer, subject, display_name) VALUES ($1, $2, 'Synthetic identity reviewer'), ($1, $3, 'Synthetic receiving clinician')",
+      [issuer, reviewerSubject, receiverSubject]
     );
     await admin.query(
       "INSERT INTO identity.tenant_memberships (tenant_id, issuer, subject) VALUES ($1, $3, $4), ($2, $3, $4)",
@@ -105,7 +111,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       [tenantA, facilityA, facilityA2, tenantB, issuer, subject, facilityB]
     );
     for (const tenantId of [tenantA, tenantB]) {
-      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign", "patient.identity.match", "patient.identity.adjudicate", "capture.import.create", "capture.import.read", "capture.import.review", "capture.media.create", "capture.media.read", "capture.media.review", "capture.media.delete", "capture.media.reconcile", "capture.media.retention", "workflow.definition.read", "workflow.instance.start", "workflow.instance.read", "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate", "workflow.stage.advance"]) {
+      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign", "patient.identity.match", "patient.identity.adjudicate", "capture.import.create", "capture.import.read", "capture.import.review", "capture.media.create", "capture.media.read", "capture.media.review", "capture.media.delete", "capture.media.reconcile", "capture.media.retention", "workflow.definition.read", "workflow.instance.start", "workflow.instance.read", "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate", "workflow.stage.advance", "workflow.handoff.create", "workflow.handoff.read", "workflow.handoff.cancel"]) {
         await admin.query(
           `INSERT INTO identity.role_permission_grants (
              tenant_id, role_code, permission_code, purpose_code, policy_version,
@@ -120,6 +126,27 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       "INSERT INTO identity.tenant_memberships (tenant_id, issuer, subject) VALUES ($1, $2, $3)",
       [tenantA, issuer, reviewerSubject]
     );
+    await admin.query(
+      "INSERT INTO identity.tenant_memberships (tenant_id, issuer, subject) VALUES ($1, $2, $3)",
+      [tenantA, issuer, receiverSubject]
+    );
+    await admin.query(
+      "INSERT INTO identity.facility_memberships (tenant_id, facility_id, issuer, subject) VALUES ($1, $2, $3, $4)",
+      [tenantA, facilityA, issuer, receiverSubject]
+    );
+    await admin.query(
+      "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, 'receiving_clinician')",
+      [tenantA, facilityA, issuer, receiverSubject]
+    );
+    for (const permissionCode of ["workflow.handoff.read", "workflow.handoff.respond", "workflow.task.update"]) {
+      await admin.query(
+        `INSERT INTO identity.role_permission_grants (
+           tenant_id, role_code, permission_code, purpose_code, policy_version,
+           approved_by_issuer, approved_by_subject, approved_at
+         ) VALUES ($1, 'receiving_clinician', $2, 'treatment', 'test-policy-v1', $3, $4, now())`,
+        [tenantA, permissionCode, issuer, subject]
+      );
+    }
     await admin.query(
       "INSERT INTO identity.facility_memberships (tenant_id, facility_id, issuer, subject) VALUES ($1, $2, $3, $4)",
       [tenantA, facilityA, issuer, reviewerSubject]
@@ -170,6 +197,21 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const workflowTaskClaimContext = await resolve(tenantA, facilityA, "workflow.task.claim");
     const workflowTaskUpdateContext = await resolve(tenantA, facilityA, "workflow.task.update");
     const workflowStageAdvanceContext = await resolve(tenantA, facilityA, "workflow.stage.advance");
+    const workflowHandoffCreateContext = await resolve(tenantA, facilityA, "workflow.handoff.create");
+    const workflowHandoffReadContext = await resolve(tenantA, facilityA, "workflow.handoff.read");
+    const workflowHandoffCancelContext = await resolve(tenantA, facilityA, "workflow.handoff.cancel");
+    const receiverHandoffReadContext = await resolveAuthorizationContext({
+      pool: app, verifiedToken: receiverToken, tenantId: tenantA, facilityId: facilityA,
+      purposeCode: "treatment", permissionCode: "workflow.handoff.read"
+    });
+    const receiverHandoffRespondContext = await resolveAuthorizationContext({
+      pool: app, verifiedToken: receiverToken, tenantId: tenantA, facilityId: facilityA,
+      purposeCode: "treatment", permissionCode: "workflow.handoff.respond"
+    });
+    const receiverTaskUpdateContext = await resolveAuthorizationContext({
+      pool: app, verifiedToken: receiverToken, tenantId: tenantA, facilityId: facilityA,
+      purposeCode: "treatment", permissionCode: "workflow.task.update"
+    });
     const admissionSafetyPolicy = {
       version: "hospital-core-safety/1.0.0",
       approvedBy: "synthetic-governance-reviewer",
