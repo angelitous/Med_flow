@@ -5,6 +5,7 @@ import { createDomainEvent, appendOutboxEvent, sha256Canonical } from "../integr
 import { evaluateSafetyHooks } from "../clinical-pathways/engine.js";
 import { SAFETY_HOOKS, POLICY_LEVELS } from "../clinical-pathways/catalog.js";
 import { resolveWorkflowEvidence, assertPersistedWorkflowEvidence } from "./evidence-resolver.js";
+import { scheduleWorkflowTaskDeadline, cancelWorkflowTaskDeadlineEvents } from "./workflow-sla-worker.js";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const IDEMPOTENCY_PATTERN = /^[A-Za-z0-9._~-]{8,128}$/;
@@ -302,6 +303,11 @@ export async function startWorkflowForEncounter(pool, context, {
        ) VALUES ($1, $2, $3, $4, NULL, 'queued', $5, $6, 'workflow_started', '[]'::jsonb, 1, $7)`,
       [context.tenantId, context.facilityId, context.purposeCode, taskId, context.actorIssuer, context.actorSubject, correlationId]
     );
+    const slaEventId = task.rows[0].due_at
+      ? await scheduleWorkflowTaskDeadline(client, context, {
+        taskId, dueAt: task.rows[0].due_at, correlationId
+      })
+      : null;
     await writeAudit(client, context, {
       action: "create", resourceType: "workflow_instance", resourceId: instanceId, correlationId
     });
@@ -626,6 +632,11 @@ export async function transitionWorkflowTask(pool, context, {
       [context.tenantId, context.facilityId, context.purposeCode, taskId, targetStatus, JSON.stringify(mergedRefs)]
     );
     const task = changed.rows[0];
+    const cancelledSlaEvents = ["completed", "cancelled", "escalated"].includes(targetStatus)
+      ? await cancelWorkflowTaskDeadlineEvents(client, context, {
+        taskId, taskTerminalStatus: targetStatus, correlationId
+      })
+      : 0;
     await client.query(
       `INSERT INTO workflow.task_transitions (
          tenant_id, facility_id, purpose_code, task_id, from_status, to_status, actor_issuer, actor_subject,
@@ -918,6 +929,11 @@ export async function advanceWorkflowStage(pool, context, {
         [context.tenantId, context.facilityId, context.purposeCode, taskId,
           context.actorIssuer, context.actorSubject, correlationId]
       );
+      if (created.rows[0].due_at) {
+        await scheduleWorkflowTaskDeadline(client, context, {
+          taskId, dueAt: created.rows[0].due_at, correlationId
+        });
+      }
     }
 
     await writeAudit(client, context, {
