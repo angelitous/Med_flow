@@ -1391,9 +1391,6 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     });
     assert.equal(apiHandoffWorkflowStart.status, 201);
     const apiHandoffWorkflow = (await apiHandoffWorkflowStart.json()).data;
-    const apiTaskSubject = (await listWorkflowTasks(app, workflowTaskReadContext, {
-      correlationId: randomUUID()
-    })).find(task => task.id === apiHandoffWorkflow.initial_task.id).owner_subject ?? subject;
     const apiHandoffClaim = await fetch(`${base}/core/v1/tasks/${apiHandoffWorkflow.initial_task.id}/claim`, {
       method: "POST",
       headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
@@ -1412,6 +1409,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     });
     assert.equal(apiHandoffStarted.status, 200);
     const apiHandoffTask = (await apiHandoffStarted.json()).data.task;
+    assert.equal(apiHandoffTask.owner_subject, subject);
     const apiHandoffCreate = await fetch(`${base}/core/v1/tasks/${apiHandoffWorkflow.initial_task.id}/handoffs`, {
       method: "POST",
       headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
@@ -1425,7 +1423,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const apiHandoff = (await apiHandoffCreate.json()).data;
     assert.equal(apiHandoff.handoff.status, "pending");
     assert.equal(apiHandoff.task.status, "waiting_external");
-    assert.equal(apiHandoff.task.owner_subject, apiTaskSubject);
+    assert.equal(apiHandoff.task.owner_subject, apiHandoffTask.owner_subject);
     const apiHandoffInbox = await fetch(`${base}/core/v1/handoffs`, { headers });
     assert.equal(apiHandoffInbox.status, 200);
     assert.ok((await apiHandoffInbox.json()).data.some(item => item.id === apiHandoff.handoff.id));
@@ -1438,7 +1436,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const apiHandoffCancelled = (await apiHandoffCancel.json()).data;
     assert.equal(apiHandoffCancelled.handoff.status, "cancelled");
     assert.equal(apiHandoffCancelled.task.status, "in_progress");
-    assert.equal(apiHandoffCancelled.task.owner_subject, apiTaskSubject);
+    assert.equal(apiHandoffCancelled.task.owner_subject, apiHandoffTask.owner_subject);
 
     const apiEncounterUpdate = await fetch(`${base}/core/v1/encounters/${apiEncounter.id}`, {
       method: "PATCH",
