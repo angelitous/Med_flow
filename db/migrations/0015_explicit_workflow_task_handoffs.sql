@@ -173,8 +173,28 @@ CREATE POLICY workflow_handoff_scoped_insert ON workflow.handoffs
     AND requested_by_issuer = current_setting('medflow.actor_issuer', true)
     AND requested_by_subject = current_setting('medflow.actor_subject', true)
     AND source_role_code = current_setting('medflow.role_code', true)
+    AND target_role_code <> source_role_code
     AND status = 'pending'
     AND record_version = 1
+    AND EXISTS (
+      SELECT 1 FROM workflow.tasks t
+      WHERE t.tenant_id = handoffs.tenant_id
+        AND t.facility_id = handoffs.facility_id
+        AND t.purpose_code = handoffs.purpose_code
+        AND t.id = handoffs.task_id
+        AND t.status = 'in_progress'
+        AND t.owner_role_code = handoffs.source_role_code
+        AND t.owner_issuer = handoffs.source_owner_issuer
+        AND t.owner_subject = handoffs.source_owner_subject
+    )
+    AND EXISTS (
+      SELECT 1 FROM identity.role_permission_grants grant_row
+      WHERE grant_row.tenant_id = handoffs.tenant_id
+        AND grant_row.role_code = handoffs.target_role_code
+        AND grant_row.permission_code = 'workflow.handoff.respond'
+        AND grant_row.purpose_code = handoffs.purpose_code
+        AND grant_row.status = 'active'
+    )
   );
 
 CREATE POLICY workflow_handoff_recipient_update ON workflow.handoffs
