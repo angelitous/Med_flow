@@ -102,9 +102,9 @@ export async function scheduleWorkflowTaskDeadline(client, context, {
 }
 
 export async function cancelWorkflowTaskDeadlineEvents(client, context, {
-  taskId, correlationId
+  taskId, taskTerminalStatus, correlationId
 }) {
-  if (!["completed", "cancelled", "escalated"].includes(context.taskTerminalStatus)) return 0;
+  if (!["completed", "cancelled", "escalated"].includes(taskTerminalStatus)) return 0;
   assertUuid("task_id", taskId);
   assertCorrelationId(correlationId);
   if (!["workflow.task.update", "workflow.task.escalate"].includes(context.permissionCode)) {
