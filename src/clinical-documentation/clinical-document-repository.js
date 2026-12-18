@@ -270,7 +270,7 @@ async function publishDocumentEvent(client, context, document, eventType, correl
 async function getDocumentSnapshot(client, context, documentId) {
   const document = await loadDocument(client, context, documentId);
   const revisions = await client.query(
-    `SELECT id, revision_number, supersedes_revision_number, content, content_sha256,
+    `SELECT id, revision_number, supersedes_revision_number, revision_reason_code, content, content_sha256,
         evidence_manifest_sha256, authored_by_issuer, authored_by_subject, authored_at
        FROM clinical.document_revisions
       WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND document_id=$4
@@ -435,7 +435,7 @@ async function changeDocumentRevision(pool, context, {
       ]
     );
     await writeAudit(client, context, {
-      action: mode === "amend" ? "amend" : "update",
+      action: "update",
       resourceType: "clinical_document", resourceId: documentId, correlationId
     });
     const event = await publishDocumentEvent(client, context, {
@@ -495,7 +495,7 @@ export async function submitClinicalDocument(pool, context, {
       [context.tenantId, context.facilityId, context.purposeCode, documentId, context.actorIssuer, context.actorSubject]
     );
     await writeAudit(client, context, {
-      action: "submit", resourceType: "clinical_document", resourceId: documentId, correlationId
+      action: "update", resourceType: "clinical_document", resourceId: documentId, correlationId
     });
     const event = await publishDocumentEvent(client, context, {
       id: documentId, record_version: updated.rows[0].record_version
@@ -562,7 +562,8 @@ export async function reviewClinicalDocument(pool, context, {
         status, context.actorIssuer, context.actorSubject]
     );
     await writeAudit(client, context, {
-      action: "review", resourceType: "clinical_document_review", resourceId: documentId, correlationId
+      action: decision === "approve" ? "approve" : "reject",
+      resourceType: "clinical_document_review", resourceId: documentId, correlationId
     });
     const event = await publishDocumentEvent(client, context, {
       id: documentId, record_version: updated.rows[0].record_version
