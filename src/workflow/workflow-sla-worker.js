@@ -165,8 +165,8 @@ export async function claimDueWorkflowTaskDeadlineEvents(pool, context, {
           AND status='leased' AND lease_until <= now()
           AND attempt_count >= max_attempts
         ORDER BY due_at, id
-        FOR UPDATE SKIP LOCKED
-        LIMIT $4`,
+        LIMIT $4
+        FOR UPDATE SKIP LOCKED`,
       [context.tenantId, context.facilityId, context.purposeCode, limit]
     );
     for (const row of exhausted.rows) {
@@ -187,8 +187,32 @@ export async function claimDueWorkflowTaskDeadlineEvents(pool, context, {
         attemptCount: row.attempt_count, leaseGeneration: row.lease_generation,
         reasonCode: "retry_exhausted", correlationId
       });
+      const task = await client.query(
+        `SELECT i.id AS workflow_instance_id
+           FROM workflow.tasks t
+           JOIN workflow.instances i
+             ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id
+            AND i.purpose_code=t.purpose_code AND i.id=t.workflow_instance_id
+          WHERE t.tenant_id=$1 AND t.facility_id=$2 AND t.purpose_code=$3 AND t.id=$4`,
+        [context.tenantId, context.facilityId, context.purposeCode, row.task_id]
+      );
+      if (task.rowCount === 1) {
+        const instance = await client.query(
+          `UPDATE workflow.instances SET record_version=record_version+1, updated_at=now()
+            WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4
+            RETURNING record_version`,
+          [context.tenantId, context.facilityId, context.purposeCode, task.rows[0].workflow_instance_id]
+        );
+        const deadEvent = createDomainEvent(context, {
+          aggregateType: "workflow", aggregateId: task.rows[0].workflow_instance_id,
+          aggregateVersion: instance.rows[0].record_version,
+          eventType: "com.medflow.workflow.task-dead-lettered.v1",
+          correlationId, actorType: "service"
+        });
+        await appendOutboxEvent(client, context, deadEvent);
+      }
       await writeSlaAudit(client, context, {
-        action: "update", resourceId: row.id, correlationId, outcome: "denied"
+        action: "update", resourceId: row.id, correlationId
       });
     }
 
@@ -459,4 +483,75 @@ export async function retryWorkflowTaskDeadlineEvent(pool, context, {
       aggregate_version: aggregateVersion
     };
   });
+}
+
+
+export async function runWorkflowTaskDeadlineBatch(pool, context, {
+  limit = 25, leaseSeconds = 180, correlationId = randomUUID()
+} = {}) {
+  assertWorker(context);
+  assertCorrelationId(correlationId);
+  const batch = await claimDueWorkflowTaskDeadlineEvents(pool, context, {
+    limit, leaseSeconds, correlationId
+  });
+  const results = [];
+  let completed = 0;
+  let retried = 0;
+  let dead = batch.exhausted_to_dead;
+  let lostLeases = 0;
+
+  for (const lease of batch.claimed) {
+    try {
+      const result = await completeWorkflowTaskDeadlineEvent(pool, context, {
+        eventId: lease.id, leaseToken: lease.lease_token, correlationId
+      });
+      completed += 1;
+      results.push({ event_id: lease.id, status: "processed", outbox_event_id: result.event_id });
+    } catch (error) {
+      if (error?.code === "WORKFLOW_SLA_LEASE_LOST") {
+        lostLeases += 1;
+        results.push({ event_id: lease.id, status: "lease_lost" });
+        continue;
+      }
+      try {
+        const errorCode = typeof error?.code === "string" && ERROR_CODE_PATTERN.test(error.code)
+          ? error.code : "deadline_publish_failed";
+        const retriedResult = await retryWorkflowTaskDeadlineEvent(pool, context, {
+          eventId: lease.id,
+          leaseToken: lease.lease_token,
+          errorCode,
+          correlationId
+        });
+        if (retriedResult.status === "dead") dead += 1;
+        else retried += 1;
+        results.push({
+          event_id: lease.id,
+          status: retriedResult.status,
+          attempt_count: retriedResult.attempt_count,
+          next_attempt_at: retriedResult.next_attempt_at
+        });
+      } catch (retryError) {
+        if (retryError?.code === "WORKFLOW_SLA_LEASE_LOST") {
+          lostLeases += 1;
+          results.push({ event_id: lease.id, status: "lease_lost" });
+        } else {
+          results.push({
+            event_id: lease.id,
+            status: "worker_error",
+            error_code: typeof retryError?.code === "string" && ERROR_CODE_PATTERN.test(retryError.code)
+              ? retryError.code : "sla_worker_error"
+          });
+        }
+      }
+    }
+  }
+  return {
+    claimed: batch.claimed.length,
+    completed,
+    retried,
+    dead,
+    lost_leases: lostLeases,
+    exhausted_to_dead: batch.exhausted_to_dead,
+    results
+  };
 }
