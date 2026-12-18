@@ -207,7 +207,7 @@ async function revalidateRevisionEvidence(client, context, document, revisionNum
 }
 
 async function writeRevision(client, context, {
-  document, revisionNumber, supersedesRevisionNumber, normalizedDraft, correlationId
+  document, revisionNumber, supersedesRevisionNumber, normalizedDraft, revisionReasonCode, correlationId
 }) {
   const resolved = await resolveEvidenceSet(client, context, {
     evidenceRefs: normalizedDraft.evidenceRefs,
@@ -218,12 +218,12 @@ async function writeRevision(client, context, {
   await client.query(
     `INSERT INTO clinical.document_revisions (
        tenant_id, facility_id, purpose_code, document_id, revision_number,
-       supersedes_revision_number, content, content_sha256, evidence_manifest_sha256,
+       supersedes_revision_number, revision_reason_code, content, content_sha256, evidence_manifest_sha256,
        authored_by_issuer, authored_by_subject, synthetic_only
-     ) VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb,$8,$9,$10,$11,true)`,
+     ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9,$10,$11,$12,true)`,
     [
       context.tenantId, context.facilityId, context.purposeCode, document.id,
-      revisionNumber, supersedesRevisionNumber, JSON.stringify(normalizedDraft.content),
+      revisionNumber, supersedesRevisionNumber, revisionReasonCode, JSON.stringify(normalizedDraft.content),
       contentSha256, resolved.manifestSha256, context.actorIssuer, context.actorSubject
     ]
   );
@@ -360,7 +360,7 @@ export async function createClinicalDocument(pool, context, {
     };
     const revision = await writeRevision(client, context, {
       document, revisionNumber: 1, supersedesRevisionNumber: null,
-      normalizedDraft: draft, correlationId
+      normalizedDraft: draft, revisionReasonCode: "initial_draft", correlationId
     });
     await writeAudit(client, context, {
       action: "create", resourceType: "clinical_document", resourceId: documentId, correlationId
@@ -390,7 +390,7 @@ export async function getClinicalDocument(pool, context, {
 }
 
 async function changeDocumentRevision(pool, context, {
-  documentId, command, expectedVersion, idempotencyKey, correlationId, mode
+  documentId, command, expectedVersion, reasonCode, idempotencyKey, correlationId, mode
 }) {
   const permission = mode === "amend" ? "clinical.document.amend" : "clinical.document.revise";
   const commandType = mode === "amend" ? "clinical.document.amend" : "clinical.document.revise";
@@ -400,7 +400,10 @@ async function changeDocumentRevision(pool, context, {
   assertIdempotencyKey(idempotencyKey);
   assertExpectedVersion(expectedVersion);
   const draft = assertClinicalDocumentDraft(command, { allowDocumentType: false });
-  const requestSha = sha256Canonical({ documentId, expectedVersion, draft, mode });
+  const revisionReasonCode = mode === "amend"
+    ? assertClinicalReasonCode(reasonCode)
+    : (reasonCode ? assertClinicalReasonCode(reasonCode) : "author_revision");
+  const requestSha = sha256Canonical({ documentId, expectedVersion, draft, mode, revisionReasonCode });
 
   return withAuthorizedTransaction(pool, context, async client => {
     const idempotency = await beginCommand(client, context, commandType, idempotencyKey, requestSha);
@@ -417,7 +420,7 @@ async function changeDocumentRevision(pool, context, {
     const revision = await writeRevision(client, context, {
       document, revisionNumber,
       supersedesRevisionNumber: document.current_revision_number,
-      normalizedDraft: draft, correlationId
+      normalizedDraft: draft, revisionReasonCode, correlationId
     });
     const nextStatus = mode === "amend" ? "amended" : "draft";
     const updated = await client.query(
@@ -523,17 +526,17 @@ export async function reviewClinicalDocument(pool, context, {
     if (document.record_version !== expectedVersion) fail(409, "VERSION_CONFLICT", "Clinical document version is stale");
     if (document.status !== "in_review") fail(409, "DOCUMENT_NOT_IN_REVIEW", "Only an in-review document may be reviewed");
     const revisionResult = await client.query(
-      `SELECT content_sha256 FROM clinical.document_revisions
+      `SELECT content_sha256, authored_by_issuer, authored_by_subject FROM clinical.document_revisions
         WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3
           AND document_id=$4 AND revision_number=$5`,
       [context.tenantId, context.facilityId, context.purposeCode, documentId, document.current_revision_number]
     );
     if (revisionResult.rowCount !== 1) throw new Error("Current clinical-document revision is missing");
     if (
-      document.updated_by_issuer === context.actorIssuer &&
-      document.updated_by_subject === context.actorSubject
+      revisionResult.rows[0].authored_by_issuer === context.actorIssuer &&
+      revisionResult.rows[0].authored_by_subject === context.actorSubject
     ) {
-      fail(409, "SELF_REVIEW_FORBIDDEN", "The current author cannot review their own clinical-document revision");
+      fail(409, "SELF_REVIEW_FORBIDDEN", "The current revision author cannot review their own clinical-document revision");
     }
     await revalidateRevisionEvidence(client, context, document, document.current_revision_number);
     const contentSha = revisionResult.rows[0].content_sha256;
