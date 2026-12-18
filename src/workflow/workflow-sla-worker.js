@@ -74,12 +74,15 @@ export async function scheduleWorkflowTaskDeadline(client, context, {
   const eventId = randomUUID();
   const inserted = await client.query(
     `INSERT INTO workflow.task_sla_events (
-       tenant_id, facility_id, purpose_code, id, task_id, event_type, due_at,
-       status, attempt_count, max_attempts, next_attempt_at,
+       tenant_id, facility_id, purpose_code, id, task_id, workflow_instance_id,
+       event_type, due_at, status, attempt_count, max_attempts, next_attempt_at,
        created_by_issuer, created_by_subject
      )
-     SELECT $1,$2,$3,$4,t.id,'deadline_exceeded',$5,'pending',0,8,now(),$6,$7
+     SELECT $1,$2,$3,$4,t.id,i.id,'deadline_exceeded',$5,'pending',0,8,now(),$6,$7
        FROM workflow.tasks t
+       JOIN workflow.instances i
+         ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id
+        AND i.purpose_code=t.purpose_code AND i.id=t.workflow_instance_id
       WHERE t.tenant_id=$1 AND t.facility_id=$2 AND t.purpose_code=$3
         AND t.id=$8 AND t.due_at=$5 AND t.status='queued'
      RETURNING id`,
@@ -158,7 +161,7 @@ export async function claimDueWorkflowTaskDeadlineEvents(pool, context, {
   return withAuthorizedTransaction(pool, context, async client => {
     // Move expired final-attempt leases to the dead-letter state before claiming more work.
     const exhausted = await client.query(
-      `SELECT id, task_id, attempt_count, max_attempts, lease_generation,
+      `SELECT id, task_id, workflow_instance_id, attempt_count, max_attempts, lease_generation,
           lease_token, lease_until
          FROM workflow.task_sla_events
         WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3
@@ -187,24 +190,15 @@ export async function claimDueWorkflowTaskDeadlineEvents(pool, context, {
         attemptCount: row.attempt_count, leaseGeneration: row.lease_generation,
         reasonCode: "retry_exhausted", correlationId
       });
-      const task = await client.query(
-        `SELECT i.id AS workflow_instance_id
-           FROM workflow.tasks t
-           JOIN workflow.instances i
-             ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id
-            AND i.purpose_code=t.purpose_code AND i.id=t.workflow_instance_id
-          WHERE t.tenant_id=$1 AND t.facility_id=$2 AND t.purpose_code=$3 AND t.id=$4`,
-        [context.tenantId, context.facilityId, context.purposeCode, row.task_id]
+      const instance = await client.query(
+        `UPDATE workflow.instances SET record_version=record_version+1, updated_at=now()
+          WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4
+          RETURNING record_version`,
+        [context.tenantId, context.facilityId, context.purposeCode, row.workflow_instance_id]
       );
-      if (task.rowCount === 1) {
-        const instance = await client.query(
-          `UPDATE workflow.instances SET record_version=record_version+1, updated_at=now()
-            WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4
-            RETURNING record_version`,
-          [context.tenantId, context.facilityId, context.purposeCode, task.rows[0].workflow_instance_id]
-        );
+      if (instance.rowCount === 1) {
         const deadEvent = createDomainEvent(context, {
-          aggregateType: "workflow", aggregateId: task.rows[0].workflow_instance_id,
+          aggregateType: "workflow", aggregateId: row.workflow_instance_id,
           aggregateVersion: instance.rows[0].record_version,
           eventType: "com.medflow.workflow.task-dead-lettered.v1",
           correlationId, actorType: "service"
@@ -217,13 +211,10 @@ export async function claimDueWorkflowTaskDeadlineEvents(pool, context, {
     }
 
     const candidates = await client.query(
-      `SELECT e.id, e.task_id, e.event_type, e.due_at, e.status,
+      `SELECT e.id, e.task_id, e.workflow_instance_id, e.event_type, e.due_at, e.status,
           e.attempt_count, e.max_attempts, e.lease_generation, e.record_version,
-          e.last_error_code, t.status AS task_status
+          e.last_error_code
          FROM workflow.task_sla_events e
-         JOIN workflow.tasks t
-           ON t.tenant_id=e.tenant_id AND t.facility_id=e.facility_id
-          AND t.purpose_code=e.purpose_code AND t.id=e.task_id
         WHERE e.tenant_id=$1 AND e.facility_id=$2 AND e.purpose_code=$3
           AND e.due_at <= now() AND e.next_attempt_at <= now()
           AND e.attempt_count < e.max_attempts
@@ -231,7 +222,6 @@ export async function claimDueWorkflowTaskDeadlineEvents(pool, context, {
             e.status='pending'
             OR (e.status='leased' AND e.lease_until <= now())
           )
-          AND t.status NOT IN ('completed','cancelled','escalated')
         ORDER BY e.due_at, e.id
         LIMIT $4
         FOR UPDATE OF e SKIP LOCKED`,
@@ -294,26 +284,25 @@ export async function claimDueWorkflowTaskDeadlineEvents(pool, context, {
 
 async function lockSlaTaskAndInstance(client, context, eventId) {
   const visible = await client.query(
-    `SELECT task_id FROM workflow.task_sla_events
+    `SELECT task_id, workflow_instance_id
+       FROM workflow.task_sla_events
       WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4`,
     [context.tenantId, context.facilityId, context.purposeCode, eventId]
   );
   if (visible.rowCount !== 1) {
     throw slaError(404, "WORKFLOW_SLA_EVENT_NOT_FOUND", "Workflow task SLA event was not found");
   }
-  const task = await client.query(
-    `SELECT t.id AS task_id, t.status AS task_status, t.record_version AS task_record_version,
-        t.due_at, i.id AS workflow_instance_id, i.record_version AS instance_record_version
-       FROM workflow.tasks t
-       JOIN workflow.instances i
-         ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id
-        AND i.purpose_code=t.purpose_code AND i.id=t.workflow_instance_id
-      WHERE t.tenant_id=$1 AND t.facility_id=$2 AND t.purpose_code=$3 AND t.id=$4
-      FOR UPDATE OF i`,
-    [context.tenantId, context.facilityId, context.purposeCode, visible.rows[0].task_id]
+  // Task commands lock the workflow aggregate; lock it here to serialize a deadline
+  // publication against terminal task transitions without granting the worker task-table access.
+  const instance = await client.query(
+    `SELECT id, record_version
+       FROM workflow.instances
+      WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4
+      FOR UPDATE`,
+    [context.tenantId, context.facilityId, context.purposeCode, visible.rows[0].workflow_instance_id]
   );
-  if (task.rowCount !== 1) {
-    throw slaError(404, "WORKFLOW_TASK_NOT_FOUND", "Workflow task is not visible in this SLA scope");
+  if (instance.rowCount !== 1) {
+    throw slaError(404, "WORKFLOW_INSTANCE_NOT_FOUND", "Workflow instance is not visible in this SLA scope");
   }
   const event = await client.query(
     `SELECT * FROM workflow.task_sla_events
@@ -324,7 +313,7 @@ async function lockSlaTaskAndInstance(client, context, eventId) {
   if (event.rowCount !== 1) {
     throw slaError(404, "WORKFLOW_SLA_EVENT_NOT_FOUND", "Workflow task SLA event was not found");
   }
-  return { task: task.rows[0], event: event.rows[0] };
+  return { instance: instance.rows[0], event: event.rows[0] };
 }
 
 function assertCurrentLease(event, context, leaseToken) {
@@ -348,14 +337,8 @@ export async function completeWorkflowTaskDeadlineEvent(pool, context, {
   assertCorrelationId(correlationId);
 
   return withAuthorizedTransaction(pool, context, async client => {
-    const { task, event } = await lockSlaTaskAndInstance(client, context, eventId);
+    const { instance, event } = await lockSlaTaskAndInstance(client, context, eventId);
     assertCurrentLease(event, context, leaseToken);
-    if (["completed", "cancelled", "escalated"].includes(task.task_status)) {
-      throw slaError(409, "WORKFLOW_SLA_TASK_TERMINAL", "A terminal task should have cancelled its deadline event");
-    }
-    if (!task.due_at || new Date(task.due_at).getTime() !== new Date(event.due_at).getTime()) {
-      throw slaError(409, "WORKFLOW_SLA_SCHEDULE_MISMATCH", "Task deadline no longer matches the registered SLA event");
-    }
 
     await client.query(
       "SELECT set_config('medflow.sla_lease_token', $1, true)",
@@ -379,14 +362,14 @@ export async function completeWorkflowTaskDeadlineEvent(pool, context, {
       `UPDATE workflow.instances SET record_version=record_version+1, updated_at=now()
         WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4
         RETURNING record_version`,
-      [context.tenantId, context.facilityId, context.purposeCode, task.workflow_instance_id]
+      [context.tenantId, context.facilityId, context.purposeCode, instance.id]
     );
     await writeSlaAudit(client, context, {
       action: "update", resourceId: eventId, correlationId
     });
     const outboxEvent = createDomainEvent(context, {
       aggregateType: "workflow",
-      aggregateId: task.workflow_instance_id,
+      aggregateId: instance.id,
       aggregateVersion: instanceVersion.rows[0].record_version,
       eventType: "com.medflow.workflow.task-deadline-exceeded.v1",
       correlationId,
@@ -395,7 +378,7 @@ export async function completeWorkflowTaskDeadlineEvent(pool, context, {
     await appendOutboxEvent(client, context, outboxEvent);
     return {
       id: eventId,
-      task_id: task.task_id,
+      task_id: event.task_id,
       status: "processed",
       processed_at: changed.rows[0].processed_at,
       event_id: outboxEvent.id,
@@ -416,11 +399,8 @@ export async function retryWorkflowTaskDeadlineEvent(pool, context, {
   }
 
   return withAuthorizedTransaction(pool, context, async client => {
-    const { task, event } = await lockSlaTaskAndInstance(client, context, eventId);
+    const { instance, event } = await lockSlaTaskAndInstance(client, context, eventId);
     assertCurrentLease(event, context, leaseToken);
-    if (["completed", "cancelled", "escalated"].includes(task.task_status)) {
-      throw slaError(409, "WORKFLOW_SLA_TASK_TERMINAL", "A terminal task should have cancelled its deadline event");
-    }
     await client.query(
       "SELECT set_config('medflow.sla_lease_token', $1, true)",
       [leaseToken]
@@ -458,12 +438,12 @@ export async function retryWorkflowTaskDeadlineEvent(pool, context, {
         `UPDATE workflow.instances SET record_version=record_version+1, updated_at=now()
           WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4
           RETURNING record_version`,
-        [context.tenantId, context.facilityId, context.purposeCode, task.workflow_instance_id]
+        [context.tenantId, context.facilityId, context.purposeCode, instance.id]
       );
       aggregateVersion = instance.rows[0].record_version;
       const outboxEvent = createDomainEvent(context, {
         aggregateType: "workflow",
-        aggregateId: task.workflow_instance_id,
+        aggregateId: instance.id,
         aggregateVersion,
         eventType: "com.medflow.workflow.task-dead-lettered.v1",
         correlationId,
