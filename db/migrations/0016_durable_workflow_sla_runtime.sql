@@ -136,6 +136,25 @@ CREATE POLICY workflow_task_sla_event_select ON workflow.task_sla_events
     AND current_setting('medflow.permission_code', true) = 'workflow.sla.process'
   );
 
+CREATE POLICY workflow_task_sla_event_task_cancel_select ON workflow.task_sla_events
+  FOR SELECT TO medflow_app
+  USING (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
+    AND current_setting('medflow.permission_code', true) IN ('workflow.task.update', 'workflow.task.escalate')
+    AND EXISTS (
+      SELECT 1 FROM workflow.tasks t
+      WHERE t.tenant_id = task_sla_events.tenant_id
+        AND t.facility_id = task_sla_events.facility_id
+        AND t.purpose_code = task_sla_events.purpose_code
+        AND t.id = task_sla_events.task_id
+        AND t.status IN ('completed', 'cancelled', 'escalated')
+        AND t.owner_issuer = current_setting('medflow.actor_issuer', true)
+        AND t.owner_subject = current_setting('medflow.actor_subject', true)
+    )
+  );
+
 CREATE POLICY workflow_task_sla_event_insert ON workflow.task_sla_events
   FOR INSERT TO medflow_app
   WITH CHECK (
@@ -300,8 +319,6 @@ BEGIN
       END IF;
     ELSIF NEW.status = 'dead' THEN
       IF OLD.status <> 'leased'
-         OR OLD.lease_until > now()
-         OR OLD.attempt_count < OLD.max_attempts
          OR NEW.attempt_count IS DISTINCT FROM OLD.attempt_count
          OR NEW.lease_generation IS DISTINCT FROM OLD.lease_generation
          OR NEW.last_error_code IS NULL
@@ -309,8 +326,17 @@ BEGIN
          OR NEW.lease_token IS NOT NULL
          OR NEW.lease_owner_issuer IS NOT NULL
          OR NEW.lease_owner_subject IS NOT NULL
-         OR NEW.lease_until IS NOT NULL THEN
-        RAISE EXCEPTION 'expired SLA lease may enter dead-letter state only after attempts are exhausted'
+         OR NEW.lease_until IS NOT NULL
+         OR OLD.attempt_count < OLD.max_attempts
+         OR (
+           OLD.lease_until > now()
+           AND (
+             OLD.lease_token::text IS DISTINCT FROM lease_token
+             OR OLD.lease_owner_issuer IS DISTINCT FROM actor_issuer
+             OR OLD.lease_owner_subject IS DISTINCT FROM actor_subject
+           )
+         ) THEN
+        RAISE EXCEPTION 'SLA event may enter dead-letter state only after exhausted attempts and a valid lease/reaper condition'
           USING ERRCODE = '42501';
       END IF;
     ELSE
