@@ -344,11 +344,12 @@ export function createCoreV1Handler({
       }
 
       if (route === "clinical.document.amend") {
-        assertExactKeys(body, ["synthetic", "content", "source_evidence_refs", "expected_version"]);
+        assertExactKeys(body, ["synthetic", "content", "source_evidence_refs", "expected_version", "reason_code"]);
         const result = await amendClinicalDocument(pool, context, {
           documentId: clinicalDocumentAmendMatch[1],
           command: body,
           expectedVersion: body.expected_version,
+          reasonCode: body.reason_code,
           idempotencyKey: req.headers["idempotency-key"],
           correlationId: traceId
         });
