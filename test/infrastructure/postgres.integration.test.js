@@ -1744,7 +1744,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     const activator = "profile-activator-" + randomUUID();
     const actors = [
       { subject: author, role: "profile_author", permissions: [
-        "organization.profile.read", "organization.profile.create",
+        "organization.commissioning.read", "organization.profile.read", "organization.profile.create",
         "organization.profile.revise", "organization.profile.approve"
       ]},
       { subject: reviewer, role: "profile_reviewer", permissions: [
@@ -1948,6 +1948,26 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     assert.equal(profileDetail.revisions.find(item => item.version === 1).status, "superseded");
     assert.equal(profileDetail.revisions.find(item => item.version === 2).status, "active");
     assert.equal(profileDetail.history.length, 7);
+
+    const unauthorizedPreflight = await fetch(base + "/core/v1/commissioning/preflight", {
+      headers: contextHeaders("reviewer.a.b")
+    });
+    assert.equal(unauthorizedPreflight.status, 403);
+
+    const preflightResponse = await fetch(base + "/core/v1/commissioning/preflight", {
+      headers: contextHeaders("author.a.b")
+    });
+    assert.equal(preflightResponse.status, 200);
+    const preflight = (await preflightResponse.json()).data;
+    assert.equal(preflight.schema_version, "medflow.host-preflight.v1");
+    assert.ok(["conditional", "technical_checks_passed"].includes(preflight.overall_status));
+    assert.equal(preflight.authorization_scope.permission_code, "organization.commissioning.read");
+    assert.equal(preflight.audit.recorded, true);
+    const preflightAudit = await admin.query(
+      "SELECT count(*)::int AS count FROM audit.access_events WHERE tenant_id = $1 AND facility_id = $2 AND permission_code = 'organization.commissioning.read' AND resource_type = 'commissioning_preflight' AND actor_subject = $3",
+      [tenantId, facilityId, author]
+    );
+    assert.equal(preflightAudit.rows[0].count, 1);
 
     const list = await fetch(base + "/core/v1/institution-profiles", {
       headers: contextHeaders("author.a.b")

@@ -51,3 +51,15 @@ The probe makes only an HTTPS GET request to the FHIR `metadata` endpoint. It do
 ## Production installation
 
 No production hospital Compose file is provided in this increment. Production requires institution-managed PostgreSQL roles/migrations, OIDC, keys/secrets, object storage, network policy, backups and approved system integrations. Follow the institutional-bootstrap architecture and the PostgreSQL/IAM commissioning runbook; do not repurpose the synthetic demo profile as production configuration.
+
+## Host commissioning preflight
+
+Read-only technical checks:
+
+    npm run medflow:preflight
+
+Production-mode preflight with a live PostgreSQL role and forced-RLS check:
+
+    npm run medflow:preflight:production
+
+The production command requires institution-provided PostgreSQL, OIDC, identity HMAC keyring, data directory and backup directory configuration. It does not configure those dependencies or certify the host. See [Host Preflight and Commissioning](../docs/runbooks/host-preflight-and-commissioning.md).

@@ -47,6 +47,20 @@
         <span id="session-state" class="state-chip">Sesión institucional activa</span>
       </div>
 
+      <section class="preflight-card">
+        <div class="preflight-heading">
+          <div>
+            <div class="section-kicker">COMMISSIONING · VERIFICACIÓN DE SOLO LECTURA</div>
+            <h2>Preflight del host y del Core</h2>
+            <p>Comprueba el runtime, la configuración institucional, los directorios declarados y los controles RLS de PostgreSQL.</p>
+          </div>
+          <button id="run-preflight" class="secondary-button" type="button">Ejecutar preflight</button>
+        </div>
+        <div class="preflight-boundary">No ejecuta migraciones, no crea usuarios, no escanea la red, no cambia firewall ni valida la restauración real de backups. Requiere el permiso <code>organization.commissioning.read</code>.</div>
+        <div id="preflight-feedback" class="message" aria-live="polite">El informe aún no se ha solicitado.</div>
+        <div id="preflight-results" class="preflight-results" hidden></div>
+      </section>
+
       <div class="boundary-note">
         <b>Separación de responsabilidades:</b> activar una versión la convierte en el perfil vigente del registro. No activa módulos, no habilita conectores, no modifica expedientes y no concede permisos.
       </div>

@@ -316,6 +316,84 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
     feedback("Perfil cargado. Los cambios se guardarán como una nueva revisión inmutable.", "success");
   }
 
+  function renderPreflight(report) {
+    const root = $("#preflight-results");
+    root.hidden = false;
+    root.replaceChildren();
+
+    const summary = document.createElement("div");
+    summary.className = "preflight-summary";
+    const title = document.createElement("b");
+    title.textContent = "Estado: " + String(report.overall_status || "desconocido").replaceAll("_", " ").toUpperCase();
+    const counts = document.createElement("span");
+    const values = report.counts || {};
+    counts.textContent = "Correctas: " + (values.passed || 0) +
+      " · Advertencias: " + (values.warnings || 0) +
+      " · Bloqueadas: " + (values.blocked || 0) +
+      " · Omitidas: " + (values.skipped || 0);
+    summary.append(title, counts);
+    root.append(summary);
+
+    const checks = document.createElement("div");
+    checks.className = "preflight-checks";
+    for (const check of report.checks || []) {
+      const row = document.createElement("article");
+      row.className = "preflight-check " + String(check.status || "warning");
+      const status = document.createElement("span");
+      status.className = "preflight-status";
+      status.textContent = String(check.status || "unknown").toUpperCase();
+      const detail = document.createElement("div");
+      const heading = document.createElement("b");
+      heading.textContent = String(check.id || "check");
+      const description = document.createElement("p");
+      description.textContent = String(check.summary || "");
+      detail.append(heading, description);
+      if (check.detail) {
+        const note = document.createElement("small");
+        note.textContent = String(check.detail);
+        detail.append(note);
+      }
+      row.append(status, detail);
+      checks.append(row);
+    }
+    root.append(checks);
+
+    const limitations = document.createElement("div");
+    limitations.className = "preflight-limitations";
+    const limitTitle = document.createElement("b");
+    limitTitle.textContent = "Límites del informe";
+    limitations.append(limitTitle);
+    for (const item of report.limitations || []) {
+      const line = document.createElement("p");
+      line.textContent = String(item);
+      limitations.append(line);
+    }
+    root.append(limitations);
+  }
+
+  async function executePreflight() {
+    const button = $("#run-preflight");
+    const feedbackNode = $("#preflight-feedback");
+    button.disabled = true;
+    feedbackNode.textContent = "Consultando el estado local y los controles del Core…";
+    feedbackNode.className = "message";
+    try {
+      const report = await coreRequest("/core/v1/commissioning/preflight");
+      renderPreflight(report);
+      feedbackNode.textContent = report.audit?.recorded
+        ? "Informe generado y consulta registrada en auditoría institucional."
+        : "Informe generado.";
+      feedbackNode.className = "message success";
+    } catch (error) {
+      feedbackNode.textContent = error.status === 403
+        ? "Tu identidad no tiene el permiso organization.commissioning.read para esta sede."
+        : error.message;
+      feedbackNode.className = "message error";
+    } finally {
+      button.disabled = false;
+    }
+  }
+
   async function validateProfile() {
     const result = await coreRequest("/core/v1/institution-profiles/validate", {
       method: "POST",
@@ -402,6 +480,7 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
   }
 
   $("#login").addEventListener("click", () => run(beginLogin));
+  $("#run-preflight").addEventListener("click", executePreflight);
   $("#logout").addEventListener("click", () => {
     accessToken = null;
     tokenExpiresAt = 0;

@@ -1,0 +1,133 @@
+version: 1
+review_cadence: monthly
+owner: CEO
+principles:
+  - "Do not report vanity metrics without a decision they inform."
+  - "Separate bookings, recognized revenue, invoicing and cash collected."
+  - "Separate deployment count from accepted production customers."
+  - "Separate technical availability from safe clinical workflow availability."
+  - "Every metric has a definition, denominator, owner and source."
+company:
+  commercial:
+    - id: qualified_pipeline
+      unit: currency
+      definition: "Risk-adjusted value of opportunities meeting sponsor, budget, procurement and technical qualification."
+      owner: revenue
+      source: CRM
+      status: establish_baseline
+    - id: pipeline_stage_conversion
+      unit: ratio
+      definition: "Count of opportunities entering next stage divided by count entering prior stage, by cohort."
+      owner: revenue
+      source: CRM
+      status: establish_baseline
+    - id: contract_to_cash_days
+      unit: days
+      definition: "Median days from executed contract / accepted milestone to cash receipt."
+      owner: finance
+      source: contracts_and_ledger
+      status: establish_baseline
+    - id: annual_recurring_revenue
+      unit: currency
+      definition: "Contracted recurring platform and support revenue only; excludes one-time services and uncommitted pipeline."
+      owner: finance
+      source: contract_register
+      status: do_not_claim_until_contracts_exist
+    - id: gross_margin_by_customer
+      unit: ratio
+      definition: "(Customer revenue minus direct delivery, integration, hosting and support costs) divided by customer revenue."
+      owner: finance
+      source: project_costing
+      status: establish_baseline
+  delivery:
+    - id: implementation_effort
+      unit: person_days
+      definition: "Actual person-days per phase and customer, including rework and customer/vendor wait time."
+      owner: implementation
+      source: project_tracking
+      status: instrument_before_target
+    - id: first_value_time
+      unit: days
+      definition: "Days from project mobilization to first accepted workflow outcome."
+      owner: implementation
+      source: acceptance_records
+      status: establish_baseline
+    - id: configuration_fork_count
+      unit: count
+      definition: "Customer-specific source-code forks; target is zero."
+      owner: CTO
+      source: git_and_release_register
+      status: target_zero
+  product_and_reliability:
+    - id: production_workflow_availability
+      unit: ratio
+      definition: "Time the contracted workflow is safely usable divided by contracted service time, excluding approved maintenance under contract."
+      owner: SRE
+      source: monitored_service
+      status: no_sla_claim_until_measured
+    - id: integration_reconciliation_rate
+      unit: ratio
+      definition: "Partner messages reconciled successfully within the agreed freshness window divided by eligible messages."
+      owner: interoperability
+      source: integration_ledger
+      status: establish_baseline
+    - id: backup_restore_success
+      unit: ratio
+      definition: "Successful verified restores divided by scheduled restore drills."
+      owner: SRE
+      source: recovery_drills
+      status: no_production_gate_until_verified
+    - id: critical_security_defects_open
+      unit: count
+      definition: "Unresolved security defects classified critical under the approved severity policy."
+      owner: security
+      source: vulnerability_register
+      status: production_gate_zero
+    - id: critical_safety_hazards_uncontrolled
+      unit: count
+      definition: "Uncontrolled hazards classified critical under the approved clinical risk process."
+      owner: clinical_safety
+      source: hazard_register
+      status: clinical_gate_zero
+  customer_value:
+    - id: workflow_adoption
+      unit: ratio
+      definition: "Eligible assigned users completing the target workflow in MEDFLOW divided by eligible assigned users."
+      owner: customer_success
+      source: privacy_minimized_usage
+      status: measure_with_institution
+    - id: operational_outcome_delta
+      unit: ratio
+      definition: "Change against a pre-specified baseline and measurement design; include confidence interval and limitations."
+      owner: product
+      source: evaluation_report
+      status: no_claim_without_evaluation
+finance:
+  - id: cash_runway
+    unit: months
+    definition: "Available unrestricted cash divided by forecast average net cash burn; supplement with a 13-week forecast."
+    owner: finance
+    source: bank_and_cash_forecast
+    status: establish_baseline
+  - id: receivables_aging
+    unit: currency_by_age_bucket
+    definition: "Outstanding accepted invoices grouped by age and disputed status."
+    owner: finance
+    source: accounts_receivable
+    status: establish_baseline
+decision_gates:
+  - id: pilot_authorization
+    pass_when:
+      - "Signed scope, data authority, procurement path and institution sponsor."
+      - "Security, privacy and clinical owners approve bounded scope."
+      - "Test, backup, downtime and support plan approved."
+  - id: production_commissioning
+    pass_when:
+      - "Host / database / identity / storage / backup / restore controls evidenced."
+      - "All critical security and safety findings closed or formally accepted by authorized risk owner."
+      - "User acceptance and partner source reconciliation complete."
+  - id: repeatable_scale
+    pass_when:
+      - "Deployment to a second institution uses the standard release and profile model without source fork."
+      - "Implementation effort, integration cost, support burden and customer value measured."
+      - "Unit economics and cash capacity approved by company leadership."

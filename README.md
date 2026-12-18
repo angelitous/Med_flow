@@ -120,6 +120,38 @@ The permission codes are `organization.profile.read`, `organization.profile.crea
 
 See [ADR-017](docs/adr/ADR-017-persistent-institution-profile-registry.md) and [Institution Setup OIDC onboarding](docs/runbooks/oidc-institution-setup-onboarding.md).
 
+
+
+### Authenticated commissioning preflight
+
+The Setup Wizard exposes `GET /core/v1/commissioning/preflight`. It requires the institution-granted `organization.commissioning.read` permission and `operations` purpose. The Core re-resolves the actor's scope and writes an audit event. It is read-only and reports technical findings only; it does not run migrations, modify the host or prove backup restoration.
+
+## Company Operating System & Enterprise Commissioning
+
+MEDFLOW now has a company-level operating baseline in addition to the hospital product architecture. It defines executive decision rights, product and clinical-safety governance, security/privacy, quality management, public-sector commercial qualification, implementation, support, financial discipline, IP chain-of-title and repeatable-scale gates.
+
+- [Company Operating System](docs/company/company-operating-system.md)
+- [Institutional Commercial & Delivery Playbook](docs/company/institutional-commercial-and-delivery-playbook.md)
+- [Quality, Security & Regulatory Operating System](docs/company/quality-security-regulatory-operating-system.md)
+- [Company Metrics and Stage Gates](docs/company/company-scorecard.yaml)
+- [Legal Entity, IP & Commercial Launch Readiness](docs/company/legal-entity-ip-and-commercial-launch-readiness.md)
+- [First 90-Day Founder Operating Plan](docs/company/first-90-day-founder-operating-plan.md)
+- [ADR-018 — Enterprise Operating Model and Commissioning Gates](docs/adr/ADR-018-enterprise-operating-and-commissioning-gates.md)
+
+### Host Preflight (read-only)
+
+Run a local technical preflight:
+
+    npm run medflow:preflight
+
+For a commissioning attempt with a live PostgreSQL role/RLS probe:
+
+    npm run medflow:preflight:production
+
+The report does not expose credentials. It checks host/runtime facts, required configuration presence, designated data/backup directories and (when requested) verifies that the runtime PostgreSQL login is unprivileged, belongs to medflow_app, and uses forced RLS on critical tables.
+
+**Important:** this is not a production approval, backup/restore test, object-store configuration, TLS trust check, penetration test, regulatory assessment or clinical validation. The synthetic Compose deployment remains demo-only. Read [Host Preflight and Commissioning Runbook](docs/runbooks/host-preflight-and-commissioning.md).
+
 ## Engineering baseline and governance
 - [Master engineering execution plan](docs/roadmap/master-engineering-execution-plan.md)
 - [ADR-008 — on-prem integrated architecture](docs/adr/ADR-008-onprem-integrated-hospital-operating-system.md)
