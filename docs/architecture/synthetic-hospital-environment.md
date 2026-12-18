@@ -15,7 +15,7 @@ The first implementation intentionally avoids a new renderer or a cloud visualiz
 ## Domain model
 
 - One synthetic tertiary hospital, SYN-HOSP-01, in a conceptual Querétaro setting.
-- One central campus with seven buildings and 24 floors.
+- One central campus with seven buildings and 28 floors.
 - Twenty-one departments with explicit building and floor references.
 - A declared 1,240-bed capacity reconciled from floor-level capacities.
 - Five synthetic network facilities with distinct roles.
@@ -79,3 +79,8 @@ The same seed, model version and parameters reproduce the same numeric summaries
 4. Upgrade the spatial renderer to real 3D only when interaction and performance needs justify the added dependency.
 5. Calibrate simulation parameters only from institution-approved, de-identified aggregate operational measurements with a documented validation protocol.
 6. Keep any future live digital-twin connection separately authorized, auditable and disabled by default.
+
+
+## Spatial-state aggregation
+
+The campus resource exposes synthetic bed counts by floor, derived from generated bed slots. A department may span multiple floors within its building; its catalog `floorId` is the primary location. Floor memberships are validated against the owning building.

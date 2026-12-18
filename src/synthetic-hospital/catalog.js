@@ -140,6 +140,7 @@ export const HOSPITAL_MODEL = {
 export function assertHospitalModelIntegrity(model = HOSPITAL_MODEL) {
   const buildingIds = new Set();
   const floorIds = new Set();
+  const floorBuildings = new Map();
   const departmentIds = new Set();
   const departments = new Map(model.departments.map(item => [item.id, item]));
   let totalBeds = 0;
@@ -163,10 +164,11 @@ export function assertHospitalModelIntegrity(model = HOSPITAL_MODEL) {
     for (const item of building.floors) {
       if (floorIds.has(item.id)) throw new Error("Duplicate floor id: " + item.id);
       floorIds.add(item.id);
+      floorBuildings.set(item.id, building.id);
       for (const departmentId of item.departments) {
         const department = departments.get(departmentId);
         if (!department) throw new Error("Unknown department " + departmentId + " in " + item.id);
-        if (department.buildingId !== building.id || department.floorId !== item.id) {
+        if (department.buildingId !== building.id) {
           throw new Error("Department location does not reconcile for " + departmentId);
         }
       }
@@ -176,6 +178,9 @@ export function assertHospitalModelIntegrity(model = HOSPITAL_MODEL) {
   for (const department of model.departments) {
     if (!buildingIds.has(department.buildingId) || !floorIds.has(department.floorId)) {
       throw new Error("Department references an unknown location: " + department.id);
+    }
+    if (floorBuildings.get(department.floorId) !== department.buildingId) {
+      throw new Error("Department primary floor belongs to another building: " + department.id);
     }
   }
   if (totalBeds !== model.hospital.totalBedCapacity) {

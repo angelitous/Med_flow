@@ -52,6 +52,28 @@ export function createSyntheticHospitalService({ seed = 20261218 } = {}) {
     };
   }
 
+  function bedInventoryByLocation() {
+    const locations = new Map();
+    for (const bed of dataset.beds) {
+      if (!locations.has(bed.floorId)) {
+        locations.set(bed.floorId, {
+          floorId: bed.floorId,
+          buildingId: bed.buildingId,
+          total: 0,
+          occupied: 0,
+          available: 0,
+          reserved: 0,
+          cleaning: 0,
+          maintenance: 0
+        });
+      }
+      const location = locations.get(bed.floorId);
+      location.total += 1;
+      location[bed.status] = (location[bed.status] || 0) + 1;
+    }
+    return [...locations.values()];
+  }
+
   function overview() {
     const statuses = dataset.patients.reduce((counts, patient) => {
       counts[patient.status] = (counts[patient.status] || 0) + 1;
@@ -113,6 +135,7 @@ export function createSyntheticHospitalService({ seed = 20261218 } = {}) {
         departments: clone(HOSPITAL_MODEL.departments),
         network: clone(HOSPITAL_MODEL.network),
         bedMetrics: bedMetrics(),
+        bedInventory: bedInventoryByLocation(),
         samplePatients: clone(dataset.patients)
       });
     }

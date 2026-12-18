@@ -84,6 +84,21 @@ See [Simulation laboratory](simulation/core/README.md), [methodology](docs/resea
 
 **Evidence boundary:** simulation results do not prove PostgreSQL behavior. A separate CI integration suite now exercises selected PostgreSQL RLS, identity, idempotency, audit and pool-reuse paths against a disposable PostgreSQL 17 service; this is bounded engineering evidence only, not a complete security assessment or proof of production readiness. Durable clinical evidence, partner interoperability, production capacity, legal compliance and clinical safety remain unvalidated. The TLA+ specification is supplied, but TLC has not yet been executed. Synthetic data are not clinical validation. Do not use real patient data with this laboratory.
 
+## Synthetic Hospital Environment (DEMO)
+
+The branch `feat/synthetic-hospital-environment-20261218` adds a separate synthetic-hospital bounded context for institutional demonstrations:
+
+- One fictional tertiary hospital in a conceptual Querétaro setting, with 7 buildings, 28 floors, 21 departments, 1,240 modeled beds and 5 synthetic network facilities.
+- Seeded generation of 48 synthetic patient/encounter references and the modeled bed inventory; no real patient names or PHI.
+- A local browser explorer at `/synthetic-hospital.html`, served by the same on-prem Node.js application.
+- Reproducible, eight-hour discrete-event scenarios for baseline operation, emergency-demand surge, staff shortage, bed saturation and diagnostic delay.
+- Read APIs at `/api/synthetic-hospital/overview`, `/campus`, `/scenarios` and `/runs`; commands at `/run`, `/compare` and `/reset`.
+- Dedicated tests for model integrity, seeded data, simulation directionality and API boundaries.
+
+Start the existing application with `npm start` and open `http://localhost:4173/synthetic-hospital.html`.
+
+**Evidence boundary:** all scenario parameters and outputs are hypothetical and not calibrated to a Mexican hospital. The spatial explorer is a semantic 2.5D representation, not surveyed architecture, BIM/IFC or a live digital twin. The context runs in volatile memory and does not write to the clinical Core or external systems. Do not use it for patient care or operational resource allocation. See [Synthetic Hospital Environment](docs/architecture/synthetic-hospital-environment.md), [Demo Runbook](docs/engineering/synthetic-hospital-demo-runbook.md) and [Simulation Methodology](docs/research/synthetic-hospital-simulation-methodology.md).
+
 ## Engineering baseline and governance
 - [Master engineering execution plan](docs/roadmap/master-engineering-execution-plan.md)
 - [ADR-008 — on-prem integrated architecture](docs/adr/ADR-008-onprem-integrated-hospital-operating-system.md)
