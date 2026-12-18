@@ -291,10 +291,11 @@ export function createCoreV1Handler({
 
       if (route === "clinical.document.revise") {
         assertExactKeys(body, ["synthetic", "content", "source_evidence_refs", "expected_version"]);
+        const { expected_version: revisionExpectedVersion, ...revisionCommand } = body;
         const result = await reviseClinicalDocument(pool, context, {
           documentId: clinicalDocumentRevisionMatch[1],
-          command: body,
-          expectedVersion: body.expected_version,
+          command: revisionCommand,
+          expectedVersion: revisionExpectedVersion,
           idempotencyKey: req.headers["idempotency-key"],
           correlationId: traceId
         });
@@ -345,11 +346,11 @@ export function createCoreV1Handler({
 
       if (route === "clinical.document.amend") {
         assertExactKeys(body, ["synthetic", "content", "source_evidence_refs", "expected_version", "reason_code"]);
-        const { reason_code: amendmentReasonCode, ...amendmentCommand } = body;
+        const { reason_code: amendmentReasonCode, expected_version: amendmentExpectedVersion, ...amendmentCommand } = body;
         const result = await amendClinicalDocument(pool, context, {
           documentId: clinicalDocumentAmendMatch[1],
           command: amendmentCommand,
-          expectedVersion: body.expected_version,
+          expectedVersion: amendmentExpectedVersion,
           reasonCode: amendmentReasonCode,
           idempotencyKey: req.headers["idempotency-key"],
           correlationId: traceId
