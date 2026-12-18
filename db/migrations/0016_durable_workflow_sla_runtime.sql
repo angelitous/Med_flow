@@ -433,14 +433,7 @@ CREATE POLICY workflow_task_scoped_select ON workflow.tasks
              AND h.purpose_code = tasks.purpose_code AND h.task_id = tasks.id
         )
       )
-      OR (
-        current_setting('medflow.permission_code', true) = 'workflow.sla.process'
-        AND EXISTS (
-          SELECT 1 FROM workflow.task_sla_events e
-           WHERE e.tenant_id = tasks.tenant_id AND e.facility_id = tasks.facility_id
-             AND e.purpose_code = tasks.purpose_code AND e.task_id = tasks.id
-        )
-      )
+
     )
   );
 
