@@ -134,3 +134,8 @@ A pilot can be expanded only when agreed operational metrics improve or remain a
 ### P1a.5 — Verified workflow evidence provenance
 
 The first integrated slice is implemented in a stacked development branch: task transitions accept only typed references emitted by Capture or Identity after human review; the Core resolves patient/encounter scope, scan/review/adjudication status and source digest; immutable provenance links are stored with reviewer and attachment identity; task completion and stage advancement revalidate those sources. Generic URNs and arbitrary HTTPS URLs fail closed. The evidence record contains no source clinical values, identifiers or media bytes. Remaining: trusted external-source adapters, clinical document provenance and institutional evidence policy.
+
+
+### P1a.6 — Explicit role-based workflow task handoffs
+
+The first synthetic-only slice is implemented in a stacked development branch: source owner requests a handoff to a distinct institution-authorized target role; task state becomes `waiting_external` while owner identity/role remains unchanged; target role sees a scoped pending inbox and a different authenticated actor must accept or decline; acceptance transfers task custody, while decline/cancel restores the source owner. One pending handoff per task, expected-version concurrency, exact handoff/task version guards, idempotency, audit, append-only transition history and transactional outbox are included. No individual-recipient routing, clinically governed SBAR/receiver acknowledgement, timeout, SLA timer or auto-reassignment is included.
