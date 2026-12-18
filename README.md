@@ -234,3 +234,9 @@ Rutas Core:
 - `POST /core/v1/handoffs/{handoff_id}/cancel` — cancelar por el responsable de origen.
 
 Las transiciones quedan versionadas y auditadas, con idempotencia, RLS y evento outbox transaccional. La función actual registra aceptación de custodia de la tarea, no confirmación clínica de lectura de SBAR ni un acuse del contenido asistencial. El enrutamiento es por rol, no por profesional individual; aún faltan temporizadores/SLA y expiración automática. La rama usa sólo fixtures sintéticos y no habilita PHI.
+
+### Vencimientos durables de tareas — migración 0016
+
+Los tasks que tienen `due_at` crean un evento durable `deadline_exceeded` junto con su transacción de creación. El worker interno reclama eventos vencidos con `FOR UPDATE SKIP LOCKED`, lease limitado y generación de fencing; confirma el evento a través del outbox o programa reintento con backoff exponencial. Tras agotar intentos, el evento pasa a `dead` y publica una señal de dead-letter. La finalización, cancelación o escalación del task cancela el evento pendiente o reclamado y limpia su lease.
+
+El worker no cambia el estado de la tarea, no la reasigna, no completa actos clínicos ni modifica el encuentro: únicamente publica eventos operativos de vencimiento. La ejecución periódica requiere un scheduler institucional y un principal de servicio con `workflow.sla.process`; esta rama implementa el runtime y sus controles, pero no configura el cron de un hospital ni envía notificaciones externas. Ver [Durable Workflow & Task Runtime](docs/engineering/durable-workflow-task-runtime.md).

@@ -80,3 +80,16 @@ The current adapters remain synthetic-only and cover Capture media, accepted Cap
 - `POST /core/v1/handoffs/{handoff_id}/cancel` — the original owner cancels a still-pending request and resumes the task.
 
 A stale task version, changed owner, changed target role, already answered/cancelled request or mismatched handoff ID fails closed. The task record version is pinned in the handoff row and checked by the SQL trigger before a custody update. Request and response histories are append-only; status changes, task owner/state, workflow aggregate version, access audit, command idempotency and outbox event are committed together.
+
+## Durable task deadline processing — migration 0016
+
+A task with an approved stage `due_at` gets a unique `deadline_exceeded` SLA event in the same transaction that creates the task. The operational worker is exposed as an internal library contract in `src/workflow/workflow-sla-worker.js`:
+
+- `claimDueWorkflowTaskDeadlineEvents(pool, serviceContext, {limit, leaseSeconds})` claims due events with PostgreSQL `SKIP LOCKED`, a bounded lease (30–900 seconds), incrementing lease generation/fencing token and actor attribution.
+- `completeWorkflowTaskDeadlineEvent(..., {eventId, leaseToken})` verifies the current unexpired lease and writes an opaque deadline-exceeded event to the transactional outbox.
+- `retryWorkflowTaskDeadlineEvent(..., {eventId, leaseToken, errorCode})` clears the lease and schedules exponential retry (30 seconds to 15 minutes) or moves the exhausted event to `dead` and publishes a dead-letter outbox signal.
+- `runWorkflowTaskDeadlineBatch(pool, serviceContext, options)` claims and processes one bounded batch; it records lease-loss separately from retriable worker failures.
+
+Lease tokens plus monotonically increasing generations fence stale workers. An expired lease can be reclaimed; the former worker cannot complete it after reclaim. A task terminal transition (complete/cancel/escalate) cancels any pending or leased SLA event in the same transaction and removes its lease. One deadline event exists per task. The worker never changes task status, owner, encounter, clinical record, orders or discharge state. Its only successful side effect is an operational outbox event.
+
+The processing principal requires the institution-granted `workflow.sla.process` permission and must be a dedicated service identity. The application does not expose a public HTTP endpoint for scheduler operations. This branch does not configure an institution scheduler/cron, external notification transport, response SLA policy, or operator dead-letter dashboard; these require deployment-specific service identity and operational acceptance. No PHI is used in worker fixtures.
