@@ -1383,6 +1383,63 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const apiWorkflowAfterAdvance = (await apiWorkflowAfterAdvanceResponse.json()).data;
     assert.equal(apiWorkflowAfterAdvance.instance.current_stage, "encounter_registration");
     assert.equal(apiWorkflowAfterAdvance.stage_transitions.length, 1);
+
+    const apiHandoffWorkflowStart = await fetch(`${base}/core/v1/encounters/${apiEncounter.id}/workflows`, {
+      method: "POST",
+      headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({ pathway_id: "workflow-task-handoff", pathway_version: 1 })
+    });
+    assert.equal(apiHandoffWorkflowStart.status, 201);
+    const apiHandoffWorkflow = (await apiHandoffWorkflowStart.json()).data;
+    const apiTaskSubject = (await listWorkflowTasks(app, workflowTaskReadContext, {
+      correlationId: randomUUID()
+    })).find(task => task.id === apiHandoffWorkflow.initial_task.id).owner_subject ?? subject;
+    const apiHandoffClaim = await fetch(`${base}/core/v1/tasks/${apiHandoffWorkflow.initial_task.id}/claim`, {
+      method: "POST",
+      headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({ expected_version: 1 })
+    });
+    assert.equal(apiHandoffClaim.status, 200);
+    const apiHandoffStarted = await fetch(`${base}/core/v1/tasks/${apiHandoffWorkflow.initial_task.id}`, {
+      method: "PATCH",
+      headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({
+        operation: "start",
+        expected_version: (await apiHandoffClaim.json()).data.task.record_version,
+        reason_code: "work_started",
+        evidence_refs: []
+      })
+    });
+    assert.equal(apiHandoffStarted.status, 200);
+    const apiHandoffTask = (await apiHandoffStarted.json()).data.task;
+    const apiHandoffCreate = await fetch(`${base}/core/v1/tasks/${apiHandoffWorkflow.initial_task.id}/handoffs`, {
+      method: "POST",
+      headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({
+        target_role_code: "receiving_clinician",
+        expected_version: apiHandoffTask.record_version,
+        reason_code: "specialty_review"
+      })
+    });
+    assert.equal(apiHandoffCreate.status, 201);
+    const apiHandoff = (await apiHandoffCreate.json()).data;
+    assert.equal(apiHandoff.handoff.status, "pending");
+    assert.equal(apiHandoff.task.status, "waiting_external");
+    assert.equal(apiHandoff.task.owner_subject, apiTaskSubject);
+    const apiHandoffInbox = await fetch(`${base}/core/v1/handoffs`, { headers });
+    assert.equal(apiHandoffInbox.status, 200);
+    assert.ok((await apiHandoffInbox.json()).data.some(item => item.id === apiHandoff.handoff.id));
+    const apiHandoffCancel = await fetch(`${base}/core/v1/handoffs/${apiHandoff.handoff.id}/cancel`, {
+      method: "POST",
+      headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({ expected_version: 1, reason_code: "source_replanned" })
+    });
+    assert.equal(apiHandoffCancel.status, 200);
+    const apiHandoffCancelled = (await apiHandoffCancel.json()).data;
+    assert.equal(apiHandoffCancelled.handoff.status, "cancelled");
+    assert.equal(apiHandoffCancelled.task.status, "in_progress");
+    assert.equal(apiHandoffCancelled.task.owner_subject, apiTaskSubject);
+
     const apiEncounterUpdate = await fetch(`${base}/core/v1/encounters/${apiEncounter.id}`, {
       method: "PATCH",
       headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
