@@ -998,6 +998,9 @@ export async function createWorkflowTaskHandoff(pool, context, {
   if (typeof targetRoleCode !== "string" || !/^[a-z][a-z0-9_]{1,63}$/.test(targetRoleCode)) {
     throw httpError(400, "INVALID_TARGET_ROLE", "target_role_code must be a valid institutional role code");
   }
+  if (targetRoleCode === context.roleCode) {
+    throw httpError(409, "HANDOFF_TARGET_ROLE_UNCHANGED", "A handoff must target a different institutional role");
+  }
 
   const commandType = "workflow.handoff.create";
   const digest = requestDigest({ taskId, targetRoleCode, expectedVersion, reasonCode });
