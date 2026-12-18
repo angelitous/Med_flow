@@ -11,30 +11,42 @@ function parseEndpoint(value, name) {
   return url;
 }
 
-export function loadOidcBrowserConfig(env = process.env) {
-  const keys = [
-    "MEDFLOW_OIDC_AUTHORIZATION_ENDPOINT",
-    "MEDFLOW_OIDC_TOKEN_ENDPOINT",
-    "MEDFLOW_OIDC_CLIENT_ID",
-    "MEDFLOW_OIDC_REDIRECT_URI"
-  ];
-  const present = keys.filter(key => typeof env[key] === "string" && env[key].trim());
+export function loadOidcBrowserConfig(env = process.env, {
+  redirectPath = "/core/identity-review.html",
+  redirectUriEnv = "MEDFLOW_OIDC_REDIRECT_URI",
+  clientIdEnv = "MEDFLOW_OIDC_CLIENT_ID"
+} = {}) {
+  const authorizationEnv = "MEDFLOW_OIDC_AUTHORIZATION_ENDPOINT";
+  const tokenEnv = "MEDFLOW_OIDC_TOKEN_ENDPOINT";
+  const baseClientEnv = "MEDFLOW_OIDC_CLIENT_ID";
+  const baseRedirectEnv = "MEDFLOW_OIDC_REDIRECT_URI";
+  const present = [authorizationEnv, tokenEnv, baseClientEnv, baseRedirectEnv]
+    .filter(key => typeof env[key] === "string" && env[key].trim());
   if (present.length === 0) return null;
-  if (present.length !== keys.length) {
+  if (present.length !== 4) {
     throw new TypeError("MEDFLOW browser OIDC requires authorization endpoint, token endpoint, client ID and redirect URI together");
   }
 
-  const authorizationEndpoint = parseEndpoint(env.MEDFLOW_OIDC_AUTHORIZATION_ENDPOINT, keys[0]);
-  const tokenEndpoint = parseEndpoint(env.MEDFLOW_OIDC_TOKEN_ENDPOINT, keys[1]);
-  const redirectUri = parseEndpoint(env.MEDFLOW_OIDC_REDIRECT_URI, keys[3]);
-  if (redirectUri.pathname !== "/core/identity-review.html" || redirectUri.search || redirectUri.hash) {
-    throw new TypeError("MEDFLOW_OIDC_REDIRECT_URI must point exactly to /core/identity-review.html without query or fragment");
+  const authorizationEndpoint = parseEndpoint(env[authorizationEnv], authorizationEnv);
+  const tokenEndpoint = parseEndpoint(env[tokenEnv], tokenEnv);
+  const baseRedirect = parseEndpoint(env[baseRedirectEnv], baseRedirectEnv);
+  const redirectValue = typeof env[redirectUriEnv] === "string" && env[redirectUriEnv].trim()
+    ? env[redirectUriEnv].trim()
+    : new URL(redirectPath, baseRedirect.origin).toString();
+  const redirectUri = parseEndpoint(redirectValue, redirectUriEnv);
+  if (redirectUri.pathname !== redirectPath || redirectUri.search || redirectUri.hash) {
+    throw new TypeError(redirectUriEnv + " must point exactly to " + redirectPath + " without query or fragment");
+  }
+  if (redirectUri.origin !== baseRedirect.origin) {
+    throw new TypeError("MEDFLOW browser redirect URIs must remain on the same configured MEDFLOW origin");
   }
 
-  const clientId = env.MEDFLOW_OIDC_CLIENT_ID.trim();
+  const clientId = (typeof env[clientIdEnv] === "string" && env[clientIdEnv].trim())
+    ? env[clientIdEnv].trim()
+    : env[baseClientEnv].trim();
   const audience = typeof env.MEDFLOW_OIDC_AUDIENCE === "string" ? env.MEDFLOW_OIDC_AUDIENCE.trim() : "";
   if (!clientId || clientId.length > 256 || /[\s\u0000-\u001f]/.test(clientId)) {
-    throw new TypeError("MEDFLOW_OIDC_CLIENT_ID is invalid");
+    throw new TypeError(clientIdEnv + " is invalid");
   }
   if (!audience || audience.length > 512) {
     throw new TypeError("MEDFLOW_OIDC_AUDIENCE is required for the browser Core client");

@@ -99,6 +99,27 @@ Start the existing application with `npm start` and open `http://localhost:4173/
 
 **Evidence boundary:** all scenario parameters and outputs are hypothetical and not calibrated to a Mexican hospital. The spatial explorer is a semantic 2.5D representation, not surveyed architecture, BIM/IFC or a live digital twin. The context runs in volatile memory and does not write to the clinical Core or external systems. Do not use it for patient care or operational resource allocation. See [Synthetic Hospital Environment](docs/architecture/synthetic-hospital-environment.md), [Demo Runbook](docs/engineering/synthetic-hospital-demo-runbook.md) and [Simulation Methodology](docs/research/synthetic-hospital-simulation-methodology.md).
 
+
+## Institutional Setup Wizard and persistent Profile Registry
+
+The Core now adds an OIDC-protected administrative setup workspace at `/core/institution-setup.html`. It is separate from the synthetic command-center role switcher and calls only authenticated `/core/v1/institution-profiles/*` endpoints.
+
+The persistent registry stores versioned, checksum-addressed institution profiles in PostgreSQL under forced RLS. It records profile revisions and lifecycle transitions, supports idempotent commands and requires an independent actor to approve a revision created by another actor.
+
+Core routes:
+- `POST /core/v1/institution-profiles/validate` — validate a proposed profile without persisting it.
+- `GET /core/v1/institution-profiles` and `GET /core/v1/institution-profiles/{id}` — read the authorized facility-scoped registry and revision history.
+- `POST /core/v1/institution-profiles` — create version 1 as a draft.
+- `POST /core/v1/institution-profiles/{id}/revisions` — create the next immutable draft using `expected_version`.
+- `POST /core/v1/institution-profiles/{id}/approve` — independent approval; the author cannot approve their own revision.
+- `POST /core/v1/institution-profiles/{id}/activate` — set an approved version as current in the registry.
+
+The permission codes are `organization.profile.read`, `organization.profile.create`, `organization.profile.revise`, `organization.profile.approve` and `organization.profile.activate`; all require the `operations` purpose. Role grants are provisioned by the institution, not by the wizard. The OIDC browser client must register `https://<medflow-origin>/core/institution-setup.html` as an exact redirect URI. Optional variables are `MEDFLOW_OIDC_SETUP_REDIRECT_URI` and `MEDFLOW_OIDC_SETUP_CLIENT_ID`; absent overrides, MEDFLOW derives the setup callback on the same origin as the identity-review callback.
+
+**Activation boundary:** registry activation changes only the profile's lifecycle state. It does not activate product modules, grant permissions, connect external systems, migrate patient records or enable write-back. Production-environment profile activation is deliberately blocked in this increment pending the full institution security, identity, backup and integration commissioning gates.
+
+See [ADR-017](docs/adr/ADR-017-persistent-institution-profile-registry.md) and [Institution Setup OIDC onboarding](docs/runbooks/oidc-institution-setup-onboarding.md).
+
 ## Engineering baseline and governance
 - [Master engineering execution plan](docs/roadmap/master-engineering-execution-plan.md)
 - [ADR-008 — on-prem integrated architecture](docs/adr/ADR-008-onprem-integrated-hospital-operating-system.md)

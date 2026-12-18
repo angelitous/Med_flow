@@ -9,7 +9,10 @@ const PERMISSION_CODES = new Set([
   "workflow.definition.read", "workflow.instance.start", "workflow.instance.read",
   "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate", "workflow.stage.advance",
   "workflow.handoff.create", "workflow.handoff.read", "workflow.handoff.respond", "workflow.handoff.cancel",
-  "workflow.sla.process"
+  "workflow.sla.process",
+  "organization.profile.read", "organization.profile.create",
+  "organization.profile.revise", "organization.profile.approve",
+  "organization.profile.activate"
 ]);
 const authorizedContexts = new WeakSet();
 

@@ -270,3 +270,51 @@ test("OIDC callback refuses a different origin or redirect path", async () => {
     /callback URI mismatch/
   );
 });
+
+
+test("institution setup redirect uses the same PKCE state and exact callback validation", async () => {
+  const config = {
+    authorization_endpoint: "https://id.synthetic.medflow.test/authorize",
+    token_endpoint: "https://id.synthetic.medflow.test/token",
+    client_id: CLIENT_ID,
+    redirect_uri: "https://medflow.synthetic.test/core/institution-setup.html",
+    audience: AUDIENCE,
+    audience_parameter: "audience",
+    scope: "openid profile"
+  };
+  const storage = new MemoryStorage();
+  const authorizationUrl = new URL(await createPkceAuthorizationUrl(config, {
+    storage,
+    cryptoApi: webcrypto
+  }));
+  assert.equal(authorizationUrl.searchParams.get("redirect_uri"), config.redirect_uri);
+  assert.equal(authorizationUrl.searchParams.get("code_challenge_method"), "S256");
+
+  const callback = new URL(config.redirect_uri);
+  callback.searchParams.set("code", "synthetic-setup-authorization-code");
+  callback.searchParams.set("state", authorizationUrl.searchParams.get("state"));
+  const session = await redeemPkceAuthorizationCode({
+    callbackUrl: callback.toString(),
+    config,
+    storage,
+    fetchImpl: async (_url, init) => {
+      assert.equal(init.credentials, "omit");
+      return new Response(JSON.stringify({
+        access_token: "aaa.bbb.ccc",
+        token_type: "Bearer",
+        expires_in: 300
+      }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+  });
+  assert.equal(session.accessToken, "aaa.bbb.ccc");
+
+  const wrongCallback = new URL("https://medflow.synthetic.test/core/identity-review.html");
+  wrongCallback.searchParams.set("code", "wrong-page-code");
+  wrongCallback.searchParams.set("state", "state");
+  await assert.rejects(() => redeemPkceAuthorizationCode({
+    callbackUrl: wrongCallback.toString(),
+    config,
+    storage: new MemoryStorage(),
+    fetchImpl: async () => { throw new Error("must not exchange a mismatched callback"); }
+  }), /callback URI mismatch/);
+});

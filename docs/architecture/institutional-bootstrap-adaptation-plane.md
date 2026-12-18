@@ -173,3 +173,20 @@ The first operational topology remains a modular monolith with local workers. Do
 - OpenHIE, [Framework and architecture components](https://ohie.org/framework/) and [architecture specification](https://guides.ohie.org/arch-spec/architecture-specification/overview-of-the-architecture).
 - IHE IT Infrastructure, [Technical Framework and profiles](https://profiles.ihe.net/ITI/).
 - OpenHIM, [Interoperability Layer design overview](https://openhim.org/docs/dev-guide/design-overview/).
+
+
+## Persistent registry and setup wizard increment (v0.2)
+
+The authenticated setup workspace is served at `/core/institution-setup.html`. Its client uses the same OIDC Authorization Code + PKCE flow as the identity-review application, but has its own exact callback path. The client supplies tenant and facility selectors; the Core independently resolves the principal, active membership, facility membership, role binding, purpose and permission.
+
+The `organization` schema now owns:
+- `institution_profiles`: profile identity, latest revision number and currently active registry revision;
+- `institution_profile_revisions`: immutable JSON profile body, schema version, SHA-256, author, independent approver, activator and lifecycle status;
+- `institution_profile_transitions`: append-only state history;
+- `institution_profile_idempotency`: actor-scoped command replay records.
+
+The profile body is immutable after insertion. Supported transitions are `draft → approved → active`, with the previous active version moved to `superseded`. Approval rejects the author as reviewer. All mutations, version checks, idempotency results, audit records and transition history commit in one PostgreSQL transaction under tenant/facility/purpose RLS.
+
+The setup screen constructs one facility through guided fields. Its JSON editor can validate a larger topology payload, but persistence and activation remain scoped to the tenant/facility selected in the authenticated IAM context; it does not provision or activate any additional facility. An organization-wide registry scope and coordinated multi-facility promotion remain future work. Validation is non-persistent. Save creates a draft, revision creates the next version, and independent review/activation are explicit actions. A profile marked `production` cannot yet be activated: a production commissioning workflow and its acceptance evidence are not implemented.
+
+This is not a module orchestration runtime. No profile setting automatically grants access, changes the Core data model, applies a clinical workflow, creates external credentials or enables connector traffic. The next increment must add signed configuration promotion, facility-wide governance semantics, profile diff/rollback, policy compatibility checks and commissioning evidence before production activation is reconsidered.

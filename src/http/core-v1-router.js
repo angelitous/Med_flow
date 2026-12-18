@@ -12,6 +12,11 @@ import {
   createWorkflowTaskHandoff, listWorkflowHandoffs, respondWorkflowHandoff,
   cancelWorkflowHandoff
 } from "../workflow/workflow-repository.js";
+import {
+  validateInstitutionProfileCommand, listInstitutionProfiles, getInstitutionProfile,
+  createInstitutionProfile, createInstitutionProfileRevision,
+  approveInstitutionProfile, activateInstitutionProfile
+} from "../institutional-bootstrap/profile-registry-repository.js";
 
 const PURPOSE_CODES = new Set(["treatment", "payment", "operations", "quality", "research"]);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -39,7 +44,7 @@ function sendError(res, status, traceId, code, message) {
   }));
 }
 
-async function readJsonBody(req) {
+async function readJsonBody(req, { maxBytes = 8192 } = {}) {
   if (!/^application\/json(?:\s*;|$)/i.test(String(req.headers["content-type"] || ""))) {
     const error = new Error("Content-Type application/json is required");
     error.status = 415;
@@ -49,7 +54,7 @@ async function readJsonBody(req) {
   let raw = "";
   for await (const chunk of req) {
     raw += chunk;
-    if (Buffer.byteLength(raw) > 8192) {
+    if (Buffer.byteLength(raw) > maxBytes) {
       const error = new Error("Payload too large");
       error.status = 413;
       error.code = "PAYLOAD_TOO_LARGE";
@@ -169,6 +174,18 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
     const workflowHandoffCancelMatch = req.method === "POST"
       ? url.pathname.match(/^\/core\/v1\/handoffs\/([0-9a-f-]{36})\/cancel$/i)
       : null;
+    const institutionProfileDetailMatch = req.method === "GET"
+      ? url.pathname.match(/^\/core\/v1\/institution-profiles\/([0-9a-f-]{36})$/i)
+      : null;
+    const institutionProfileRevisionMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/institution-profiles\/([0-9a-f-]{36})\/revisions$/i)
+      : null;
+    const institutionProfileApproveMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/institution-profiles\/([0-9a-f-]{36})\/approve$/i)
+      : null;
+    const institutionProfileActivateMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/institution-profiles\/([0-9a-f-]{36})\/activate$/i)
+      : null;
     const route = req.method === "GET" && url.pathname === "/core/v1/patients" ? "patient.read"
       : req.method === "POST" && url.pathname === "/core/v1/patients" ? "patient.create"
       : req.method === "GET" && url.pathname === "/core/v1/encounters" ? "encounter.read"
@@ -192,6 +209,13 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       : workflowTaskHandoffCreateMatch ? "workflow.handoff.create"
       : workflowHandoffRespondMatch ? "workflow.handoff.respond"
       : workflowHandoffCancelMatch ? "workflow.handoff.cancel"
+      : req.method === "POST" && url.pathname === "/core/v1/institution-profiles/validate" ? "organization.profile.read"
+      : req.method === "GET" && url.pathname === "/core/v1/institution-profiles" ? "organization.profile.read"
+      : institutionProfileDetailMatch ? "organization.profile.read"
+      : req.method === "POST" && url.pathname === "/core/v1/institution-profiles" ? "organization.profile.create"
+      : institutionProfileRevisionMatch ? "organization.profile.revise"
+      : institutionProfileApproveMatch ? "organization.profile.approve"
+      : institutionProfileActivateMatch ? "organization.profile.activate"
       : bedAssignmentMatch ? "bed.assign"
       : encounterIdMatch ? "encounter.update"
       : null;
@@ -210,6 +234,34 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         ...requestContextHeaders(req),
         permissionCode: route
       });
+
+      if (route.startsWith("organization.profile.") && context.purposeCode !== "operations") {
+        throw Object.assign(new Error("Institution profile administration requires operations purpose"), {
+          status: 403, code: "AUTHORIZATION_DENIED"
+        });
+      }
+
+      if (route === "organization.profile.read" && req.method === "GET" && url.pathname === "/core/v1/institution-profiles") {
+        const rawLimit = url.searchParams.get("limit");
+        const limit = rawLimit === null ? 100 : Number(rawLimit);
+        const profiles = await listInstitutionProfiles(pool, context, { limit, correlationId: traceId });
+        sendJson(res, 200, traceId, profiles);
+        return true;
+      }
+
+      if (route === "organization.profile.read" && institutionProfileDetailMatch) {
+        const profile = await getInstitutionProfile(pool, context, institutionProfileDetailMatch[1], { correlationId: traceId });
+        sendJson(res, 200, traceId, profile);
+        return true;
+      }
+
+      if (route === "organization.profile.read" && req.method === "POST" && url.pathname === "/core/v1/institution-profiles/validate") {
+        const body = await readJsonBody(req, { maxBytes: 131072 });
+        assertExactKeys(body, ["profile"]);
+        const result = await validateInstitutionProfileCommand(body.profile);
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
 
       if (route === "workflow.handoff.read") {
         const rawLimit = url.searchParams.get("limit");
@@ -257,7 +309,54 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         return true;
       }
 
-      const body = await readJsonBody(req);
+      const body = await readJsonBody(req, {
+        maxBytes: route.startsWith("organization.profile.") ? 131072 : 8192
+      });
+      if (route === "organization.profile.create") {
+        assertExactKeys(body, ["profile"]);
+        const result = await createInstitutionProfile(pool, context, {
+          profile: body.profile,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
+
+      if (route === "organization.profile.revise") {
+        assertExactKeys(body, ["profile", "expected_version"]);
+        const result = await createInstitutionProfileRevision(pool, context, institutionProfileRevisionMatch[1], {
+          profile: body.profile,
+          expectedVersion: body.expected_version,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
+
+      if (route === "organization.profile.approve") {
+        assertExactKeys(body, ["expected_version"]);
+        const result = await approveInstitutionProfile(pool, context, institutionProfileApproveMatch[1], {
+          expectedVersion: body.expected_version,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+
+      if (route === "organization.profile.activate") {
+        assertExactKeys(body, ["expected_version"]);
+        const result = await activateInstitutionProfile(pool, context, institutionProfileActivateMatch[1], {
+          expectedVersion: body.expected_version,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+
       if (route === "workflow.stage.advance") {
         assertExactKeys(body, ["target_stage", "expected_version", "reason_code"]);
         const result = await advanceWorkflowStage(pool, context, {

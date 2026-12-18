@@ -53,6 +53,12 @@ export function validateInstitutionProfile(profile) {
         issues.push({ path: "/integrations/" + i + "/endpoint_url", message: "Endpoint must be an absolute URL" });
         continue;
       }
+      if (endpoint.username || endpoint.password || endpoint.search || endpoint.hash) {
+        issues.push({
+          path: "/integrations/" + i + "/endpoint_url",
+          message: "Endpoint URLs cannot contain credentials, query parameters or fragments; use credential_ref for secret references"
+        });
+      }
       if (["fhir-r4", "fhir-r4b", "fhir-r5"].includes(integration.protocol)) {
         if (endpoint.protocol !== "https:") {
           issues.push({ path: "/integrations/" + i + "/endpoint_url", message: "FHIR discovery requires HTTPS" });

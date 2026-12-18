@@ -74,3 +74,32 @@ test("FHIR profile must use an HTTPS origin on the explicit allowlist", () => {
   unapproved.integration_policy.allowed_fhir_origins.push("https://his.example.test");
   assert.equal(validateInstitutionProfile(unapproved).valid, true);
 });
+
+
+test("institution profile endpoint URLs reject embedded credentials, query strings and fragments", async () => {
+  const profile = {
+    schema_version: "medflow.institution-profile.v1",
+    profile_id: "hospital-security-test",
+    institution: { code: "HOSPITAL-01", name: "Synthetic hospital", country: "MX", timezone: "America/Mexico_City" },
+    deployment: { mode: "onprem", environment: "sandbox" },
+    facilities: [{ id: "HOSP-01", name: "Synthetic facility", facility_type: "general_hospital",
+      timezone: "America/Mexico_City", departments: [{ id: "URG", name: "Urgencias" }] }],
+    integrations: [{
+      id: "HIS-01", system_type: "HIS", protocol: "fhir-r4",
+      endpoint_url: "https://user:password@his.example.org/fhir?access_token=secret#patient",
+      activation: "discovery_only", data_direction: "not_configured", system_owner: "Institutional IT"
+    }],
+    requested_modules: ["organization", "identity"],
+    integration_policy: {
+      allowed_fhir_origins: ["https://his.example.org"],
+      default_data_direction: "read_only",
+      write_back_enabled: false,
+      automatic_network_scanning: false,
+      automatic_patient_matching: false
+    }
+  };
+  const result = validateInstitutionProfile(profile);
+  assert.equal(result.valid, false);
+  assert.ok(result.issues.some(item => item.path === "/integrations/0/endpoint_url" &&
+    /cannot contain credentials, query parameters or fragments/.test(item.message)));
+});
