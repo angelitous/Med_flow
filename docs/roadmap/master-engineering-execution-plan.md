@@ -187,3 +187,8 @@ This plan does not claim MEDFLOW is deployed, secure for PHI, clinically validat
 ### Verified workflow evidence baseline (development branch)
 
 Migration 0014 adds immutable workflow task evidence links to Capture media, accepted Capture fields and second-actor identity decisions. Task completion resolves the source, checks scope/state/hash/reviewer, persists a sanitized digest/version snapshot, and revalidates the source before stage advancement. Generic URNs and arbitrary HTTPS URLs fail closed; only synthetic fixtures are enabled. This does not constitute clinical validation or authorize PHI.
+
+
+### Workflow handoff development baseline — migration 0015
+
+A task handoff is now a distinct durable aggregate with role target, source owner, recipient decision, expected-version guard and append-only history. Request does not transfer custody; only recipient acceptance changes owner. Decline/cancel return the task to the source. SQL RLS restricts the target queue and update permissions; exact handoff ID and waiting task version are checked by database triggers. Synthetic PostgreSQL/HTTP integration covers request, pending lock, cancel, decline, acceptance, ownership transfer and stale source-owner denial. Remaining: individual recipient routing, clinical handoff payload/acknowledgement, notifications, SLA timers, expiry/escalation and institution policy.
