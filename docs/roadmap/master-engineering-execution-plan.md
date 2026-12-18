@@ -192,3 +192,7 @@ Migration 0014 adds immutable workflow task evidence links to Capture media, acc
 ### Workflow handoff development baseline — migration 0015
 
 A task handoff is now a distinct durable aggregate with role target, source owner, recipient decision, expected-version guard and append-only history. Request does not transfer custody; only recipient acceptance changes owner. Decline/cancel return the task to the source. SQL RLS restricts the target queue and update permissions; exact handoff ID and waiting task version are checked by database triggers. Synthetic PostgreSQL/HTTP integration covers request, pending lock, cancel, decline, acceptance, ownership transfer and stale source-owner denial. Remaining: individual recipient routing, clinical handoff payload/acknowledgement, notifications, SLA timers, expiry/escalation and institution policy.
+
+### Workflow task deadline runtime — migration 0016
+
+A transactional task deadline registry, lease/fencing worker, bounded retry/backoff, dead-letter state and terminal-task cancellation now form the first synthetic-only SLA runtime. The worker emits operational outbox events only; it does not mutate task owner/status or execute a clinical action. The code exposes internal claim/complete/retry/batch functions, but no institution scheduler or notification service is provisioned until service identity, run schedule, monitoring, DLQ operator workflow and deployment ownership are agreed.
