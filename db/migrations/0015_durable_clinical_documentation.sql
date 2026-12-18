@@ -706,7 +706,8 @@ CREATE POLICY intake_import_select_context ON capture.intake_imports
       'capture.media.create', 'capture.media.read', 'capture.media.review',
       'capture.media.delete', 'capture.media.reconcile', 'capture.media.retention',
       'workflow.task.update', 'workflow.stage.advance',
-      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend'
+      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend',
+      'clinical.document.submit', 'clinical.document.review', 'clinical.document.sign'
     )
     AND EXISTS (
       SELECT 1 FROM patient_administration.patient_access_scopes pas
@@ -727,7 +728,8 @@ CREATE POLICY intake_candidate_select_context ON capture.intake_candidates
     AND current_setting('medflow.permission_code', true) IN (
       'capture.import.create', 'capture.import.read', 'capture.import.review',
       'workflow.task.update', 'workflow.stage.advance',
-      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend'
+      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend',
+      'clinical.document.submit', 'clinical.document.review', 'clinical.document.sign'
     )
     AND EXISTS (
       SELECT 1 FROM capture.intake_imports i
@@ -749,7 +751,8 @@ CREATE POLICY media_objects_select_context ON capture.media_objects
       'capture.media.create', 'capture.media.read', 'capture.media.review',
       'capture.media.delete', 'capture.media.reconcile', 'capture.media.retention',
       'workflow.task.update', 'workflow.stage.advance',
-      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend'
+      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend',
+      'clinical.document.submit', 'clinical.document.review', 'clinical.document.sign'
     )
     AND EXISTS (
       SELECT 1 FROM capture.intake_imports i
@@ -772,7 +775,8 @@ CREATE POLICY identity_match_case_context_select
     AND current_setting('medflow.permission_code', true) IN (
       'patient.identity.match', 'patient.identity.adjudicate',
       'workflow.task.update', 'workflow.stage.advance',
-      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend'
+      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend',
+      'clinical.document.submit', 'clinical.document.review', 'clinical.document.sign'
     )
     AND EXISTS (
       SELECT 1 FROM patient_administration.patient_access_scopes pas
@@ -794,7 +798,8 @@ CREATE POLICY identity_match_decision_context_select
     AND current_setting('medflow.permission_code', true) IN (
       'patient.identity.match', 'patient.identity.adjudicate',
       'workflow.task.update', 'workflow.stage.advance',
-      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend'
+      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend',
+      'clinical.document.submit', 'clinical.document.review', 'clinical.document.sign'
     )
     AND EXISTS (
       SELECT 1 FROM patient_administration.identity_match_cases c
@@ -858,7 +863,8 @@ CREATE POLICY clinical_revisions_scoped_insert ON clinical.document_revisions
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) IN (
-      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend'
+      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend',
+      'clinical.document.submit', 'clinical.document.review', 'clinical.document.sign'
     )
     AND authored_by_issuer = current_setting('medflow.actor_issuer', true)
     AND authored_by_subject = current_setting('medflow.actor_subject', true)
@@ -883,7 +889,8 @@ CREATE POLICY clinical_document_evidence_scoped_insert ON clinical.document_evid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) IN (
-      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend'
+      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend',
+      'clinical.document.submit', 'clinical.document.review', 'clinical.document.sign'
     )
     AND attached_by_issuer = current_setting('medflow.actor_issuer', true)
     AND attached_by_subject = current_setting('medflow.actor_subject', true)
@@ -1168,6 +1175,7 @@ CREATE POLICY clinical_revisions_scoped_insert ON clinical.document_revisions
     AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) IN (
       'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend',
+      'clinical.document.submit', 'clinical.document.review', 'clinical.document.sign',
       'clinical.document.submit', 'clinical.document.review', 'clinical.document.sign'
     )
     AND authored_by_issuer = current_setting('medflow.actor_issuer', true)
@@ -1196,7 +1204,8 @@ CREATE POLICY clinical_document_evidence_scoped_insert ON clinical.document_evid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) IN (
-      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend'
+      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend',
+      'clinical.document.submit', 'clinical.document.review', 'clinical.document.sign'
     )
     AND attached_by_issuer = current_setting('medflow.actor_issuer', true)
     AND attached_by_subject = current_setting('medflow.actor_subject', true)
@@ -1542,7 +1551,8 @@ CREATE POLICY intake_import_select_context ON capture.intake_imports
       'capture.media.create', 'capture.media.read', 'capture.media.review',
       'capture.media.delete', 'capture.media.reconcile', 'capture.media.retention',
       'workflow.task.update', 'workflow.stage.advance',
-      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend'
+      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend',
+      'clinical.document.submit', 'clinical.document.review', 'clinical.document.sign'
     )
     AND EXISTS (
       SELECT 1 FROM patient_administration.patient_access_scopes pas
@@ -1563,7 +1573,8 @@ CREATE POLICY intake_candidate_select_context ON capture.intake_candidates
     AND current_setting('medflow.permission_code', true) IN (
       'capture.import.create', 'capture.import.read', 'capture.import.review',
       'workflow.task.update', 'workflow.stage.advance',
-      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend'
+      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend',
+      'clinical.document.submit', 'clinical.document.review', 'clinical.document.sign'
     )
     AND EXISTS (
       SELECT 1 FROM capture.intake_imports i
@@ -1585,7 +1596,8 @@ CREATE POLICY media_objects_select_context ON capture.media_objects
       'capture.media.create', 'capture.media.read', 'capture.media.review',
       'capture.media.delete', 'capture.media.reconcile', 'capture.media.retention',
       'workflow.task.update', 'workflow.stage.advance',
-      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend'
+      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend',
+      'clinical.document.submit', 'clinical.document.review', 'clinical.document.sign'
     )
     AND EXISTS (
       SELECT 1 FROM capture.intake_imports i
@@ -1608,7 +1620,8 @@ CREATE POLICY identity_match_case_context_select
     AND current_setting('medflow.permission_code', true) IN (
       'patient.identity.match', 'patient.identity.adjudicate',
       'workflow.task.update', 'workflow.stage.advance',
-      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend'
+      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend',
+      'clinical.document.submit', 'clinical.document.review', 'clinical.document.sign'
     )
     AND EXISTS (
       SELECT 1 FROM patient_administration.patient_access_scopes pas
@@ -1630,7 +1643,8 @@ CREATE POLICY identity_match_decision_context_select
     AND current_setting('medflow.permission_code', true) IN (
       'patient.identity.match', 'patient.identity.adjudicate',
       'workflow.task.update', 'workflow.stage.advance',
-      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend'
+      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend',
+      'clinical.document.submit', 'clinical.document.review', 'clinical.document.sign'
     )
     AND EXISTS (
       SELECT 1 FROM patient_administration.identity_match_cases c
@@ -1694,7 +1708,8 @@ CREATE POLICY clinical_revisions_scoped_insert ON clinical.document_revisions
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) IN (
-      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend'
+      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend',
+      'clinical.document.submit', 'clinical.document.review', 'clinical.document.sign'
     )
     AND authored_by_issuer = current_setting('medflow.actor_issuer', true)
     AND authored_by_subject = current_setting('medflow.actor_subject', true)
@@ -1719,7 +1734,8 @@ CREATE POLICY clinical_document_evidence_scoped_insert ON clinical.document_evid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) IN (
-      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend'
+      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend',
+      'clinical.document.submit', 'clinical.document.review', 'clinical.document.sign'
     )
     AND attached_by_issuer = current_setting('medflow.actor_issuer', true)
     AND attached_by_subject = current_setting('medflow.actor_subject', true)
