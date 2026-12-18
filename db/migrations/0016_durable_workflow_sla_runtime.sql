@@ -255,18 +255,23 @@ BEGIN
     IF NEW.status = 'leased' THEN
       IF OLD.status NOT IN ('pending', 'leased')
          OR (OLD.status = 'leased' AND OLD.lease_until > now())
+         OR OLD.due_at > now()
+         OR OLD.next_attempt_at > now()
+         OR OLD.attempt_count >= OLD.max_attempts
          OR NEW.attempt_count <> OLD.attempt_count + 1
          OR NEW.lease_generation <> OLD.lease_generation + 1
          OR NEW.lease_token IS NULL
+         OR NEW.lease_token IS NOT DISTINCT FROM OLD.lease_token
          OR NEW.lease_owner_issuer IS DISTINCT FROM actor_issuer
          OR NEW.lease_owner_subject IS DISTINCT FROM actor_subject
          OR NEW.lease_until <= now()
          OR NEW.lease_until > now() + interval '15 minutes'
-         OR NEW.processed_at IS NOT NULL THEN
-        RAISE EXCEPTION 'SLA event lease claim requires a due or expired lease and a new fencing generation'
+         OR NEW.processed_at IS NOT NULL
+         OR NEW.last_error_code IS DISTINCT FROM OLD.last_error_code THEN
+        RAISE EXCEPTION 'SLA event lease claim requires a due event or expired lease and a new fencing generation'
           USING ERRCODE = '42501';
       END IF;
-    ELSIF NEW.status IN ('processed', 'pending', 'dead') THEN
+    ELSIF NEW.status IN ('processed', 'pending') THEN
       IF OLD.status <> 'leased'
          OR OLD.lease_token::text IS DISTINCT FROM lease_token
          OR OLD.lease_owner_issuer IS DISTINCT FROM actor_issuer
@@ -292,12 +297,21 @@ BEGIN
           RAISE EXCEPTION 'retry SLA event requires a future backoff and remaining attempts'
             USING ERRCODE = '23514';
         END IF;
-      ELSIF NEW.status = 'dead' THEN
-        IF NEW.processed_at IS NOT NULL OR NEW.last_error_code IS NULL
-           OR NEW.attempt_count < NEW.max_attempts THEN
-          RAISE EXCEPTION 'dead-letter SLA event requires exhausted attempts and an error code'
-            USING ERRCODE = '23514';
-        END IF;
+      END IF;
+    ELSIF NEW.status = 'dead' THEN
+      IF OLD.status <> 'leased'
+         OR OLD.lease_until > now()
+         OR OLD.attempt_count < OLD.max_attempts
+         OR NEW.attempt_count IS DISTINCT FROM OLD.attempt_count
+         OR NEW.lease_generation IS DISTINCT FROM OLD.lease_generation
+         OR NEW.last_error_code IS NULL
+         OR NEW.processed_at IS NOT NULL
+         OR NEW.lease_token IS NOT NULL
+         OR NEW.lease_owner_issuer IS NOT NULL
+         OR NEW.lease_owner_subject IS NOT NULL
+         OR NEW.lease_until IS NOT NULL THEN
+        RAISE EXCEPTION 'expired SLA lease may enter dead-letter state only after attempts are exhausted'
+          USING ERRCODE = '42501';
       END IF;
     ELSE
       RAISE EXCEPTION 'invalid SLA worker event transition'
@@ -312,8 +326,18 @@ BEGIN
        OR NEW.lease_owner_issuer IS NOT NULL
        OR NEW.lease_owner_subject IS NOT NULL
        OR NEW.lease_until IS NOT NULL
-       OR NEW.processed_at IS NOT NULL THEN
-      RAISE EXCEPTION 'task terminal transition may only cancel pending/leased SLA event'
+       OR NEW.processed_at IS NOT NULL
+       OR NOT EXISTS (
+         SELECT 1 FROM workflow.tasks t
+          WHERE t.tenant_id = OLD.tenant_id
+            AND t.facility_id = OLD.facility_id
+            AND t.purpose_code = OLD.purpose_code
+            AND t.id = OLD.task_id
+            AND t.status IN ('completed', 'cancelled', 'escalated')
+            AND t.owner_issuer = actor_issuer
+            AND t.owner_subject = actor_subject
+       ) THEN
+      RAISE EXCEPTION 'only the accountable task owner may cancel an SLA event for a terminal task'
         USING ERRCODE = '42501';
     END IF;
   ELSE
