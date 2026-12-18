@@ -11,7 +11,14 @@
     "migrate": "node scripts/migrate.js",
     "test:postgres:bootstrap": "node scripts/bootstrap-test-db.js",
     "medflow:bootstrap:check": "node scripts/institutional-bootstrap.js check",
-    "medflow:bootstrap:probe": "node scripts/institutional-bootstrap.js probe-fhir"
+    "medflow:bootstrap:probe": "node scripts/institutional-bootstrap.js probe-fhir",
+    "medflow:preflight": "node scripts/host-preflight.js",
+    "medflow:preflight:production": "node scripts/host-preflight.js --production --verify-database",
+    "medflow:backup": "bash scripts/backup-postgres.sh",
+    "medflow:restore-drill": "bash scripts/restore-postgres-drill.sh",
+    "medflow:release:build": "bash deployment/build-release.sh",
+    "medflow:release:upgrade": "bash deployment/upgrade-onprem.sh",
+    "medflow:release:rollback": "bash deployment/rollback-onprem.sh"
   },
   "dependencies": {
     "jose": "6.3.1",

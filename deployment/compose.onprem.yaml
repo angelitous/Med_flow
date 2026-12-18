@@ -1,0 +1,127 @@
+services:
+  medflow:
+    image: medflow:${MEDFLOW_RELEASE_ID:?MEDFLOW_RELEASE_ID must be a full release SHA}
+    init: true
+    restart: unless-stopped
+    user: "1000:1000"
+    environment:
+      NODE_ENV: production
+      MEDFLOW_RUNTIME_MODE: institutional
+      PORT: "4173"
+      MEDFLOW_DATABASE_URL_FILE: /run/secrets/medflow_database_url
+      MEDFLOW_IDENTITY_HMAC_KEYS_JSON_FILE: /run/secrets/medflow_identity_hmac_keys
+      MEDFLOW_OIDC_ISSUER: ${MEDFLOW_OIDC_ISSUER:?Set institutional OIDC issuer}
+      MEDFLOW_OIDC_AUDIENCE: ${MEDFLOW_OIDC_AUDIENCE:?Set institutional OIDC audience}
+      MEDFLOW_OIDC_JWKS_URL: ${MEDFLOW_OIDC_JWKS_URL:?Set institutional OIDC JWKS URL}
+      MEDFLOW_OIDC_CLIENT_ID: ${MEDFLOW_OIDC_CLIENT_ID:?Set institutional browser client ID}
+      MEDFLOW_OIDC_SETUP_CLIENT_ID: ${MEDFLOW_OIDC_SETUP_CLIENT_ID:?Set institutional setup client ID}
+      MEDFLOW_OIDC_REDIRECT_URI: ${MEDFLOW_OIDC_REDIRECT_URI:?Set exact identity review redirect URI}
+      MEDFLOW_OIDC_SETUP_REDIRECT_URI: ${MEDFLOW_OIDC_SETUP_REDIRECT_URI:?Set exact setup redirect URI}
+      MEDFLOW_DATA_DIR: /var/lib/medflow
+    ports:
+      - "127.0.0.1:${MEDFLOW_BIND_PORT:-4173}:4173"
+    secrets:
+      - medflow_database_url
+      - medflow_identity_hmac_keys
+    volumes:
+      - type: bind
+        source: ${MEDFLOW_DATA_HOST_DIR:?Set an institution-owned data directory}
+        target: /var/lib/medflow
+        bind:
+          create_host_path: false
+    networks:
+      - hospital-backend
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 1g
+    cpus: 2.0
+    stop_grace_period: 30s
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  medflow-migrate:
+    image: medflow:${MEDFLOW_RELEASE_ID:?MEDFLOW_RELEASE_ID must be a full release SHA}
+    profiles: ["maintenance"]
+    user: "1000:1000"
+    command: ["node", "scripts/migrate.js"]
+    environment:
+      NODE_ENV: production
+      MEDFLOW_MIGRATION_DATABASE_URL_FILE: /run/secrets/medflow_migration_database_url
+    secrets:
+      - medflow_migration_database_url
+    networks:
+      - hospital-backend
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 512m
+    cpus: 1.0
+
+  medflow-preflight:
+    image: medflow:${MEDFLOW_RELEASE_ID:?MEDFLOW_RELEASE_ID must be a full release SHA}
+    profiles: ["maintenance"]
+    user: "1000:1000"
+    command: ["node", "scripts/host-preflight.js", "--production", "--verify-database", "--json"]
+    environment:
+      NODE_ENV: production
+      MEDFLOW_RUNTIME_MODE: institutional
+      MEDFLOW_DATABASE_URL_FILE: /run/secrets/medflow_database_url
+      MEDFLOW_IDENTITY_HMAC_KEYS_JSON_FILE: /run/secrets/medflow_identity_hmac_keys
+      MEDFLOW_OIDC_ISSUER: ${MEDFLOW_OIDC_ISSUER:?Set institutional OIDC issuer}
+      MEDFLOW_OIDC_AUDIENCE: ${MEDFLOW_OIDC_AUDIENCE:?Set institutional OIDC audience}
+      MEDFLOW_OIDC_JWKS_URL: ${MEDFLOW_OIDC_JWKS_URL:?Set institutional OIDC JWKS URL}
+      MEDFLOW_DATA_DIR: /var/lib/medflow
+      MEDFLOW_BACKUP_DIR: /var/backups/medflow
+    secrets:
+      - medflow_database_url
+      - medflow_identity_hmac_keys
+    volumes:
+      - type: bind
+        source: ${MEDFLOW_DATA_HOST_DIR:?Set an institution-owned data directory}
+        target: /var/lib/medflow
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${MEDFLOW_BACKUP_HOST_DIR:?Set a separate institution-owned backup directory}
+        target: /var/backups/medflow
+        bind:
+          create_host_path: false
+    networks:
+      - hospital-backend
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 512m
+    cpus: 1.0
+
+secrets:
+  medflow_database_url:
+    file: ${MEDFLOW_DATABASE_URL_SECRET_FILE:?Set protected application DB URL file}
+  medflow_migration_database_url:
+    file: ${MEDFLOW_MIGRATION_DATABASE_URL_SECRET_FILE:?Set protected migration DB URL file}
+  medflow_identity_hmac_keys:
+    file: ${MEDFLOW_IDENTITY_HMAC_KEYS_SECRET_FILE:?Set protected HMAC keyring JSON file}
+
+networks:
+  hospital-backend:
+    external: true
+    name: ${MEDFLOW_BACKEND_NETWORK:?Set the pre-created hospital backend Docker network}

@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 import { runHostPreflight } from "../src/commissioning/host-preflight.js";
+import { loadFileSecrets } from "../src/infrastructure/config/load-file-secrets.js";
+
+await loadFileSecrets(process.env);
 
 function hasFlag(args, flag) {
   return args.includes(flag);

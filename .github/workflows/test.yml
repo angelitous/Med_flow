@@ -37,6 +37,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm audit --audit-level=high
+      - run: bash -n deployment/*.sh scripts/*.sh
       - run: node scripts/bootstrap-test-db.js
       - run: node scripts/migrate.js
       - run: npm test
