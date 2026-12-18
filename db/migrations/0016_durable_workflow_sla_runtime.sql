@@ -38,6 +38,7 @@ CREATE TABLE workflow.task_sla_events (
   purpose_code text NOT NULL CHECK (purpose_code IN ('treatment', 'payment', 'operations', 'quality', 'research')),
   id uuid NOT NULL DEFAULT gen_random_uuid(),
   task_id uuid NOT NULL,
+  workflow_instance_id uuid NOT NULL,
   event_type text NOT NULL DEFAULT 'deadline_exceeded'
     CHECK (event_type = 'deadline_exceeded'),
   due_at timestamptz NOT NULL,
@@ -62,6 +63,8 @@ CREATE TABLE workflow.task_sla_events (
   UNIQUE (tenant_id, facility_id, purpose_code, task_id, event_type),
   FOREIGN KEY (tenant_id, facility_id, purpose_code, task_id)
     REFERENCES workflow.tasks(tenant_id, facility_id, purpose_code, id),
+  FOREIGN KEY (tenant_id, facility_id, purpose_code, workflow_instance_id)
+    REFERENCES workflow.instances(tenant_id, facility_id, purpose_code, id),
   FOREIGN KEY (created_by_issuer, created_by_subject)
     REFERENCES identity.principals(issuer, subject),
   FOREIGN KEY (lease_owner_issuer, lease_owner_subject)
@@ -498,14 +501,11 @@ CREATE POLICY workflow_instance_scoped_select ON workflow.instances
       OR (
         current_setting('medflow.permission_code', true) = 'workflow.sla.process'
         AND EXISTS (
-          SELECT 1 FROM workflow.tasks t
-           WHERE t.tenant_id = instances.tenant_id AND t.facility_id = instances.facility_id
-             AND t.purpose_code = instances.purpose_code AND t.workflow_instance_id = instances.id
-             AND EXISTS (
-               SELECT 1 FROM workflow.task_sla_events e
-                WHERE e.tenant_id = t.tenant_id AND e.facility_id = t.facility_id
-                  AND e.purpose_code = t.purpose_code AND e.task_id = t.id
-             )
+          SELECT 1 FROM workflow.task_sla_events e
+           WHERE e.tenant_id = instances.tenant_id
+             AND e.facility_id = instances.facility_id
+             AND e.purpose_code = instances.purpose_code
+             AND e.workflow_instance_id = instances.id
         )
       )
     )
