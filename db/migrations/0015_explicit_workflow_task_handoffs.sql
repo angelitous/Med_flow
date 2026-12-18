@@ -653,7 +653,23 @@ CREATE POLICY workflow_task_scoped_select ON workflow.tasks
         AND owner_issuer = current_setting('medflow.actor_issuer', true)
         AND owner_subject = current_setting('medflow.actor_subject', true)
         AND owner_role_code = current_setting('medflow.role_code', true)
-        AND status = 'in_progress'
+        AND (
+          status = 'in_progress'
+          OR (
+            status = 'waiting_external'
+            AND EXISTS (
+              SELECT 1 FROM workflow.handoffs h
+               WHERE h.tenant_id = tasks.tenant_id
+                 AND h.facility_id = tasks.facility_id
+                 AND h.purpose_code = tasks.purpose_code
+                 AND h.task_id = tasks.id
+                 AND h.status = 'pending'
+                 AND h.source_owner_issuer = current_setting('medflow.actor_issuer', true)
+                 AND h.source_owner_subject = current_setting('medflow.actor_subject', true)
+                 AND h.source_role_code = current_setting('medflow.role_code', true)
+            )
+          )
+        )
       )
       OR (
         current_setting('medflow.permission_code', true) IN (
