@@ -197,7 +197,8 @@ CREATE POLICY institution_profile_update ON organization.institution_profiles
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND current_setting('medflow.purpose_code', true) = 'operations'
     AND current_setting('medflow.permission_code', true) IN (
-      'organization.profile.revise', 'organization.profile.activate'
+      'organization.profile.revise', 'organization.profile.approve',
+      'organization.profile.activate'
     )
   )
   WITH CHECK (

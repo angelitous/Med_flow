@@ -38,7 +38,7 @@ export function loadOidcBrowserConfig(env = process.env, {
     throw new TypeError(redirectUriEnv + " must point exactly to " + redirectPath + " without query or fragment");
   }
   if (redirectUri.origin !== baseRedirect.origin) {
-    throw new TypeError("MEDFLOW browser redirect URIs must remain on the same configured MEDFLOW origin");
+    throw new TypeError("MEDFLOW browser redirect URIs must remain on the same MEDFLOW origin as the base callback");
   }
 
   const clientId = (typeof env[clientIdEnv] === "string" && env[clientIdEnv].trim())
