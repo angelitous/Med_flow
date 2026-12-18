@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:medflow:schema:clinical-document-sign:1.0.0",
+  "title": "MEDFLOW clinical document signature request",
+  "description": "Contains opaque references only. Never accepts a client assertion that identity or signature verification succeeded.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "expected_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "credential_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "attestation_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    }
+  },
+  "required": [
+    "expected_version",
+    "credential_ref",
+    "attestation_ref"
+  ]
+}
