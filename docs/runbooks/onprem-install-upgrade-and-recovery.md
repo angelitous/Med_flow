@@ -84,7 +84,7 @@ The Compose file requires a pre-created external network, institutional OIDC set
 
        docker compose --env-file deployment/onprem.env -f deployment/compose.onprem.yaml --profile maintenance run --rm medflow-preflight
 
-6. Route hospital HTTPS traffic through the institution's reverse proxy to 127.0.0.1:4173. Register exact callback URLs for /core/identity-review.html and /core/institution-setup.html.
+6. Configure the hospital reverse proxy using [the Nginx HTTP-context and server examples](../../deployment/nginx/README.md), terminate institution-managed HTTPS, enforce the documented HSTS/rate-limit policy, and proxy only approved Core paths to 127.0.0.1:4173. Register exact callback URLs for /core/identity-review.html and /core/institution-setup.html.
 
 7. Complete tenant/facility, permissions, break-glass, audit, identity, integration and downtime acceptance with the hospital. The health endpoint is process liveness only, not proof of service readiness or clinical safety.
 

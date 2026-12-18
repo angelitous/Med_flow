@@ -17,7 +17,8 @@
 - Browser responses include CSP, frame denial, MIME sniffing denial, referrer policy and restrictive browser permissions.
 - Secret-file loading is allowlisted, requires absolute paths, rejects symlinks/non-regular/empty/oversized files and rejects inline-plus-file conflicts.
 - Application and migration PostgreSQL connections use distinct secret mounts and roles.
-- Container baseline: non-root UID, read-only root filesystem, tmpfs, dropped Linux capabilities, no-new-privileges, resource ceilings, loopback-only host binding, external pre-created hospital network and log rotation.
+- Container baseline: non-root UID, read-only root filesystem, read-only data mount, tmpfs, dropped Linux capabilities, no-new-privileges, resource ceilings, loopback-only host binding, external pre-created hospital network and log rotation.
+- The Nginx reference edge profile terminates institution-managed TLS 1.2/1.3, adds HSTS, rate-limits Core requests and logs the URI without query strings; it must be installed and tested by the hospital.
 - Existing OIDC access-token verification enforces HTTPS issuer/JWKS, RS256/ES256, issuer, audience, token type, required claims and token lifetime. Server-side authorization resolves active principal, token revocation, tenant, facility, purpose, role and permission.
 - Existing preflight verifies PostgreSQL >=16, runtime role attributes, membership and FORCE RLS on selected critical tables.
 - Existing media object-store code encrypts content using AES-256-GCM, validates media signatures and uses an injected institution-managed key-provider contract. The adapter is not connected to the running application and is outside the demonstrated recovery scope.

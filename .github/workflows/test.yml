@@ -39,6 +39,7 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm audit --audit-level=high
       - run: bash -n deployment/*.sh scripts/*.sh
+      - run: bash scripts/validate-nginx-config.sh
       - name: Build institutional container image
         run: docker build --pull --tag medflow:ci .
       - name: Validate institutional Compose configuration
