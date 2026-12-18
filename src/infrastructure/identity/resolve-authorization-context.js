@@ -6,6 +6,8 @@ const PURPOSE_CODES = new Set(["treatment", "payment", "operations", "quality", 
 const PERMISSION_CODES = new Set([
   "patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign",
   "patient.identity.match", "patient.identity.adjudicate", "capture.import.create", "capture.import.read", "capture.import.review",
+  "clinical.document.create", "clinical.document.read", "clinical.document.revise", "clinical.document.submit",
+  "clinical.document.review", "clinical.document.sign", "clinical.document.amend",
   "capture.media.create", "capture.media.read", "capture.media.review", "capture.media.delete", "capture.media.reconcile", "capture.media.retention",
   "workflow.definition.read", "workflow.instance.start", "workflow.instance.read",
   "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate", "workflow.stage.advance"
