@@ -84,8 +84,7 @@ export async function scheduleWorkflowTaskDeadline(client, context, {
          ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id
         AND i.purpose_code=t.purpose_code AND i.id=t.workflow_instance_id
       WHERE t.tenant_id=$1 AND t.facility_id=$2 AND t.purpose_code=$3
-        AND t.id=$8 AND t.due_at=$5 AND t.status='queued'
-     RETURNING id`,
+        AND t.id=$8 AND t.due_at=$5 AND t.status='queued'`,
     [
       context.tenantId, context.facilityId, context.purposeCode, eventId,
       due, context.actorIssuer, context.actorSubject, taskId
