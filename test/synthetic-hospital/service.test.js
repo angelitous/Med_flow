@@ -11,6 +11,7 @@ test("service exposes campus, overview and scenario catalog as synthetic resourc
   assert.equal(overview.body.environment, "SYNTHETIC_ONLY");
   assert.equal(overview.body.data.metrics.totalBeds, 1240);
   assert.equal(campus.body.data.buildings.length, 7);
+  assert.equal(campus.body.data.bedInventory.reduce((sum, item) => sum + item.total, 0), 1240);
   assert.equal(scenarios.body.data.length, 5);
 });
 

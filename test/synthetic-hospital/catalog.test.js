@@ -6,6 +6,7 @@ test("synthetic hospital model reconciles locations and bed capacity", () => {
   const result = assertHospitalModelIntegrity();
   assert.equal(result.valid, true);
   assert.equal(result.buildingCount, 7);
+  assert.equal(result.floorCount, 28);
   assert.equal(result.bedCapacity, 1240);
   assert.equal(result.departmentCount, HOSPITAL_MODEL.departments.length);
   assert.equal(result.networkSiteCount, 5);
