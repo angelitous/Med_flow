@@ -104,7 +104,7 @@
         "allOf": [
           {
             "if": { "properties": { "protocol": { "enum": ["fhir-r4", "fhir-r4b", "fhir-r5"] } }, "required": ["protocol"] },
-            "then": { "required": ["endpoint_url"] }
+            "then": { "type": "object", "properties": { "endpoint_url": { "type": "string", "minLength": 8, "maxLength": 2048 } }, "required": ["endpoint_url"] }
           },
           {
             "if": { "properties": { "activation": { "const": "discovery_only" } }, "required": ["activation"] },
