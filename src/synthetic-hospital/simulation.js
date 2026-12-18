@@ -1,4 +1,5 @@
 const HORIZON_MINUTES = 480;
+const INPATIENT_DEPARTMENTS = ["IM", "CARD", "NEURO", "MAT", "PED", "NEO", "ONCO", "REHAB"];
 
 export const HOSPITAL_SCENARIOS = [
   {
@@ -110,19 +111,44 @@ function simulateReplication(scenario, seed, replication) {
     const admissionRequested = random() < parameters.admissionProbability;
     if (admissionRequested) admissions += 1;
 
-    if (events.length < 90) {
-      events.push({ minute: round(time), time: clockAt(time), patientId, type: "arrival", label: "Llegada a urgencias" });
-      if (wait > 0) events.push({ minute: round(serviceStart), time: clockAt(serviceStart), patientId, type: "queue", label: "Inicio de atención tras espera" });
-      events.push({ minute: round(serviceEnd), time: clockAt(serviceEnd), patientId, type: "consultation", label: "Fin de valoración operativa" });
-      if (hasDiagnostics) {
-        events.push({
-          minute: round(serviceEnd + diagnosticDelay),
-          time: clockAt(serviceEnd + diagnosticDelay),
-          patientId,
-          type: "diagnostic",
-          label: diagnosticDelay > 90 ? "Resultado diagnóstico con retraso simulado" : "Resultado diagnóstico disponible"
-        });
-      }
+    const addEvent = (eventMinute, type, label, extra = {}) => {
+      if (eventMinute > HORIZON_MINUTES) return;
+      events.push({
+        eventId: patientId + ":" + type,
+        sequence: events.length,
+        minute: round(eventMinute),
+        time: clockAt(eventMinute),
+        patientId,
+        type,
+        label,
+        ...extra
+      });
+    };
+
+    addEvent(time, "arrival", "Llegada a urgencias");
+    addEvent(Math.max(serviceStart, time), "assessment_started", "Inicio de valoración");
+    addEvent(serviceEnd, "assessment_completed", "Fin de valoración operativa");
+
+    if (hasDiagnostics) {
+      addEvent(serviceEnd, "diagnostic_requested", "Solicitud de diagnóstico sintético");
+      addEvent(
+        serviceEnd + diagnosticDelay,
+        "diagnostic_completed",
+        diagnosticDelay > 90 ? "Resultado diagnóstico con retraso simulado" : "Resultado diagnóstico disponible",
+        { delayed: diagnosticDelay > 90 }
+      );
+    }
+
+    if (admissionRequested) {
+      const targetDepartmentId = INPATIENT_DEPARTMENTS[Math.floor(random() * INPATIENT_DEPARTMENTS.length)];
+      const plannedLosMinutes = 90 + Math.floor(random() * 240);
+      const admissionMinute = hasDiagnostics
+        ? serviceEnd + diagnosticDelay + 0.01
+        : serviceEnd + 0.01;
+      addEvent(admissionMinute, "admission_requested", "Solicitud de ingreso hospitalario", {
+        targetDepartmentId,
+        plannedLosMinutes
+      });
     }
 
     time += exponential(random, 60 / parameters.arrivalsPerHour);
@@ -140,7 +166,7 @@ function simulateReplication(scenario, seed, replication) {
     delayedDiagnostics: diagnosticTimes.filter(value => value > 90).length,
     clinicianUtilizationPct: round(Math.min(100, busyMinutes / (parameters.clinicians * HORIZON_MINUTES) * 100)),
     diagnosticOrders: diagnosticTimes.length,
-    events: events.sort((a, b) => a.minute - b.minute).slice(0, 80),
+    events: events.sort((a, b) => a.minute - b.minute || a.sequence - b.sequence),
     waitTimes
   };
 }

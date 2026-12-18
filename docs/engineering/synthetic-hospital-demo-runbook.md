@@ -33,3 +33,19 @@ All displayed quantities are synthetic. A simulated mean is not a real hospital 
 ## Reset and persistence
 
 The reset command clears the volatile simulation history. The synthetic seed dataset is re-generated on service start. All state is held in process memory and is not durable.
+
+
+## Inspect the connected operational state
+
+After running a scenario, the live-state panel reports arrivals, accepted admissions, boarding patients, active tasks, occupied staff slots and diagnostic completions. The event feed and task queue are projections from the same runtime version as the API.
+
+Useful local read routes:
+- `GET /api/synthetic-hospital/state`
+- `GET /api/synthetic-hospital/events`
+- `GET /api/synthetic-hospital/tasks`
+- `GET /api/synthetic-hospital/staff`
+- `GET /api/synthetic-hospital/beds`
+
+A scenario run resets the projection to the seeded baseline and replays the first replication's event stream. The KPI summary still aggregates all replications. A comparison run is analytical only and does not mutate the current operational projection.
+
+For command demonstrations, read `stateVersion` from the state endpoint and submit it as `expectedVersion`. Use a unique `commandId` when posting `bed.assign`, `patient.discharge`, `task.update` or `staff.setAvailability` to `POST /api/synthetic-hospital/commands`. A retry with the same command ID returns the prior result; a stale state version returns HTTP 409. These are synthetic engineering controls, not production permissions.

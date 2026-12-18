@@ -48,3 +48,12 @@ These values are authored for software demonstration and scenario separation. Th
 ## Validation gaps
 
 This abstraction does not represent triage protocols, specialty-specific staffing, shift handoffs, transfer networks, admission/discharge distributions, patient acuity, clinical outcomes, diagnostic modality constraints, real scheduling, correlations or local operational rules. It must be expanded and calibrated only with an approved protocol and institution-provided aggregate data. It is not suitable for clinical use or production capacity planning.
+
+
+## Operational event projection
+
+The first replication emits a full, time-ordered stream with stable event IDs: arrival, assessment start/completion, diagnostic request/completion and admission request. The state engine replays these events into synthetic patient, staff, task and bed resources. If an admission is accepted, a seeded length-of-stay value schedules a discharge; discharge moves the bed into cleaning and a later event makes it available again.
+
+The simulation's summary metrics are aggregated over all replications. The operational state projection is only the first replication. It is intended for interface integration and deterministic scenario inspection, not for estimating the distribution of real hospital states.
+
+The runtime enforces internal transition guards, event de-duplication and optimistic state-version checks for demo commands. It does not implement database transactions, cross-process idempotency, real workforce credentials, clinical role authorization, external event delivery or persistence. These remain separate engineering work before any institutional deployment.

@@ -12,3 +12,45 @@ main{padding-top:35px}.hero{display:flex;justify-content:space-between;align-ite
 @media(max-width:1150px){.shell{padding:0 20px 25px}.workspace-grid{grid-template-columns:minmax(0,1.3fr) minmax(340px,.9fr)}.network-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:850px){.workspace-grid{grid-template-columns:1fr}.simulator-panel{order:2}.metrics-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{align-items:flex-start;flex-direction:column}.hero-badges{justify-content:flex-start;max-width:none}.top-meta{font-size:0}.back-link{font-size:9px}}
 @media(max-width:560px){.shell{padding:0 12px 20px}.topbar{height:64px}.brand small{font-size:7px}.top-meta{gap:5px}.back-link{margin-left:5px;padding:7px}.hero{padding-top:8px}.hero p{font-size:11px}.metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.metric{min-height:100px;padding:13px}.metric strong{font-size:23px}.panel-heading{padding:15px}.scene-wrap{padding:0}.floor-detail{grid-template-columns:1fr}.floor-controls{align-items:flex-start;flex-direction:column}.floor-controls select{width:100%}.button-row{flex-direction:column}.network-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:11px}.page-footer{flex-direction:column}}
+
+
+/* Cross-domain operational state projection */
+.operational-panel{margin:0 0 16px}
+.runtime-metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:14px 17px}
+.runtime-metric{min-width:0;padding:12px;border:1px solid #2b465a;border-radius:8px;background:#142739}
+.runtime-metric small,.runtime-metric strong,.runtime-metric span{display:block}
+.runtime-metric small{font-size:8px;color:#8ba3b6}
+.runtime-metric strong{font-size:20px;color:#e4eff6;margin:7px 0 3px;overflow-wrap:anywhere}
+.runtime-metric span{font-size:7px;color:#71899e;line-height:1.5}
+.runtime-lower{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid #263c50}
+.runtime-column{min-width:0;padding:15px 18px}
+.runtime-column+.runtime-column{border-left:1px solid #263c50}
+.runtime-section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.runtime-section-head h3{font-size:10px;margin:0;color:#dce8f1}
+.runtime-section-head span{font-size:7px;color:#7891a5}
+.runtime-feed{max-height:260px;overflow:auto;padding-right:4px}
+.runtime-event,.runtime-task{display:grid;grid-template-columns:43px minmax(0,1fr) auto;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid #21384b}
+.runtime-event time{font-size:8px;color:#71cec4;font-variant-numeric:tabular-nums}
+.runtime-event strong,.runtime-task strong{display:block;font-size:8px;color:#cbd9e4;overflow-wrap:anywhere}
+.runtime-event small,.runtime-task small{display:block;font-size:7px;color:#70899d;margin-top:3px}
+.runtime-event-source{font-size:7px;color:#718ba0}
+.runtime-task{grid-template-columns:minmax(0,1fr) auto}
+.task-status{font-size:7px;padding:4px 6px;border-radius:4px;background:#24384a;color:#9eb2c3}
+.task-in_progress{background:#233b55;color:#9bc0f1}
+.task-blocked{background:#4a3527;color:#edc285}
+.task-waiting{background:#3d344f;color:#c9b4ec}
+.task-completed{background:#1c4139;color:#8bd8b9}
+.runtime-disclaimer{padding:10px 18px;border-top:1px solid #263c50;color:#6e879c;font-size:7px;line-height:1.6;background:#0f1d2b}
+@media(max-width:1100px){.runtime-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.runtime-metrics{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px}.runtime-lower{grid-template-columns:1fr}.runtime-column+.runtime-column{border-left:0;border-top:1px solid #263c50}.runtime-column{padding:13px}.runtime-section-head{align-items:flex-start;flex-direction:column;gap:4px}}
+
+.runtime-controls{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid #263c50}
+.runtime-control-group{display:grid;gap:8px;padding:14px 18px}
+.runtime-control-group+.runtime-control-group{border-left:1px solid #263c50}
+.runtime-control-group label{display:grid;gap:5px;font-size:8px;color:#91a8ba}
+.runtime-control-group select{width:100%;min-width:0}
+.runtime-control-group button{justify-self:start;padding:9px 13px}
+.command-feedback{padding:0 18px 12px;font-size:8px;color:#8198aa}
+.command-feedback.success{color:#8bd8b9}
+.command-feedback.error{color:#f29b9f}
+@media(max-width:650px){.runtime-controls{grid-template-columns:1fr}.runtime-control-group+.runtime-control-group{border-left:0;border-top:1px solid #263c50}}

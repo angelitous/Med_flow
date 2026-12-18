@@ -255,3 +255,17 @@ Las transiciones quedan versionadas y auditadas, con idempotencia, RLS y evento 
 Los tasks que tienen `due_at` crean un evento durable `deadline_exceeded` junto con su transacción de creación. El worker interno reclama eventos vencidos con `FOR UPDATE SKIP LOCKED`, lease limitado y generación de fencing; confirma el evento a través del outbox o programa reintento con backoff exponencial. Tras agotar intentos, el evento pasa a `dead` y publica una señal de dead-letter. La finalización, cancelación o escalación del task cancela el evento pendiente o reclamado y limpia su lease.
 
 El worker no cambia el estado de la tarea, no la reasigna, no completa actos clínicos ni modifica el encuentro: únicamente publica eventos operativos de vencimiento. La ejecución periódica requiere un scheduler institucional y un principal de servicio con `workflow.sla.process`; esta rama implementa el runtime y sus controles, pero no configura el cron de un hospital ni envía notificaciones externas. Ver [Durable Workflow & Task Runtime](docs/engineering/durable-workflow-task-runtime.md).
+
+
+### Dynamic synthetic hospital operations
+
+The synthetic hospital runtime now projects one complete first-replication event stream into a shared in-memory state model for encounters, beds, staff assignments and task queues. Arrival, assessment, diagnostics, admission, boarding, discharge and bed cleaning transitions produce versioned event records. The multi-replication KPI summary remains separate from this single operational replay; the runtime replay is a demonstrator trace, not an ensemble forecast.
+
+Operational read endpoints:
+- `GET /api/synthetic-hospital/state`
+- `GET /api/synthetic-hospital/patients`, `/beds`, `/staff`, `/tasks` and `/events`
+
+Synthetic command endpoint:
+- `POST /api/synthetic-hospital/commands` — version-checked, idempotent `bed.assign`, `patient.discharge`, `task.update` and `staff.setAvailability` operations.
+
+The commands and actorRole labels are demo controls, not production authorization. The runtime is volatile, synthetic-only and isolated from the PostgreSQL clinical Core and external systems. See [Operational Runtime](docs/architecture/synthetic-hospital-operational-runtime.md).

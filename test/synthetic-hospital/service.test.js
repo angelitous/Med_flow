@@ -23,8 +23,15 @@ test("simulation runs are retained as volatile demonstration history", () => {
   assert.equal(result.status, 201);
   assert.equal(result.body.data.runId, "SH-SIM-0001");
   assert.equal(service.handle("GET", "/api/synthetic-hospital/runs").body.data.length, 1);
+  const state = service.handle("GET", "/api/synthetic-hospital/state");
+  assert.ok(state.body.data.counters.arrivals > 0);
+  assert.ok(state.body.data.stateVersion > 0);
+  assert.equal(service.handle("GET", "/api/synthetic-hospital/events").body.data.length > 0, true);
+  assert.ok(service.handle("GET", "/api/synthetic-hospital/tasks").body.data.length > 0);
+  assert.equal(service.handle("GET", "/api/synthetic-hospital/staff").body.data.length > 0, true);
   service.handle("POST", "/api/synthetic-hospital/reset", {});
   assert.equal(service.handle("GET", "/api/synthetic-hospital/runs").body.data.length, 0);
+  assert.equal(service.handle("GET", "/api/synthetic-hospital/state").body.data.counters.arrivals, 0);
 });
 
 test("service rejects arbitrary request properties and unknown paths", () => {

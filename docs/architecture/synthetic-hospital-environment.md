@@ -84,3 +84,21 @@ The same seed, model version and parameters reproduce the same numeric summaries
 ## Spatial-state aggregation
 
 The campus resource exposes synthetic bed counts by floor, derived from generated bed slots. A department may span multiple floors within its building; its catalog `floorId` is the primary location. Floor memberships are validated against the owning building.
+
+
+## Operational state projection
+
+The runtime consumes the complete event stream from the first deterministic replication and applies transitions to a single in-memory projection:
+
+1. `arrival` creates an encounter projection and initial assessment task.
+2. `assessment_started` assigns an available synthetic ED physician; `assessment_completed` closes the task and releases the resource.
+3. `diagnostic_requested` opens a diagnostic task and records technician assignment where capacity is available; `diagnostic_completed` closes it and releases the resource.
+4. `admission_requested` checks the scenario's new-admission capacity limit and available beds in the requested inpatient department. A valid bed is occupied; otherwise the episode enters `boarding` and a blocked placement task is created.
+5. A successful admission creates an inpatient handoff task and schedules a deterministic synthetic discharge from the event's planned length-of-stay value.
+6. Discharge changes the bed to `cleaning`; a follow-up event makes it `available` and closes the cleaning task.
+
+Every processed event increments a state version and creates a trace record. Duplicate event identifiers are ignored. Synthetic commands use an expected state version and command identifier to reject stale writes and make retries idempotent. The read model exposes patients, beds, staff, tasks, events, department counts and operational counters.
+
+The scenario's aggregate KPIs are calculated across all requested replications. The visual operational projection is derived from the first replication only so that a single coherent trace can be inspected. These are deliberately separate evidence products and must not be conflated.
+
+The runtime uses an in-memory projection and synthetic actors. The `actorRole` field is attribution metadata, not an authorization boundary. There is no database persistence, production-grade role authorization, external event broker, clinical Core write path or real staff/bed feed. A process restart clears the runtime and history.

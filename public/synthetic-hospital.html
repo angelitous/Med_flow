@@ -25,6 +25,39 @@
 <div class="metric"><small>Departamentos</small><strong>—</strong><span>servicios clínicos y soporte</span></div>
 <div class="metric"><small>Pacientes sintéticos</small><strong>—</strong><span>episodios generados</span></div>
 </section>
+<section class="panel operational-panel" aria-live="polite">
+  <div class="panel-heading">
+    <div><div class="eyebrow">LIVE STATE PROJECTION · SYNTHETIC</div><h2>Estado operativo del turno</h2><p>La simulación actualiza el mismo estado de pacientes, camas, personal y tareas. La comparación analítica no modifica este estado.</p></div>
+    <span id="runtime-version" class="panel-index">VERSIÓN 0 · MIN 00</span>
+  </div>
+  <div id="runtime-metrics" class="runtime-metrics">
+    <div class="runtime-metric"><small>Llegadas</small><strong>—</strong><span>—</span></div>
+    <div class="runtime-metric"><small>Ingresos</small><strong>—</strong><span>—</span></div>
+    <div class="runtime-metric"><small>Boarding</small><strong>—</strong><span>—</span></div>
+    <div class="runtime-metric"><small>Tareas abiertas</small><strong>—</strong><span>—</span></div>
+    <div class="runtime-metric"><small>Personal ocupado</small><strong>—</strong><span>—</span></div>
+    <div class="runtime-metric"><small>Diagnósticos</small><strong>—</strong><span>—</span></div>
+  </div>
+  <div class="runtime-lower">
+    <div class="runtime-column"><div class="runtime-section-head"><h3>Flujo de eventos</h3><span>Últimos eventos procesados</span></div><div id="runtime-events" class="runtime-feed"><p class="muted">Ejecuta un escenario para observar la secuencia.</p></div></div>
+    <div class="runtime-column"><div class="runtime-section-head"><h3>Bandeja de tareas</h3><span>Actividad reciente</span></div><div id="runtime-tasks" class="runtime-feed"><p class="muted">Las tareas se generarán a partir de los eventos.</p></div></div>
+  </div>
+  <div class="runtime-controls">
+    <div class="runtime-control-group">
+      <div class="runtime-section-head"><h3>Resolver boarding</h3><span>Asignación sintética de cama</span></div>
+      <label>Paciente en espera<select id="boarding-patient-select"><option value="">No hay pacientes en boarding</option></select></label>
+      <label>Cama compatible disponible<select id="available-bed-select"><option value="">Selecciona un paciente</option></select></label>
+      <button id="assign-bed-button" class="secondary-button" type="button" disabled>Asignar cama</button>
+    </div>
+    <div class="runtime-control-group">
+      <div class="runtime-section-head"><h3>Simular egreso</h3><span>Libera cama y crea limpieza</span></div>
+      <label>Paciente hospitalizado<select id="discharge-patient-select"><option value="">No hay pacientes hospitalizados</option></select></label>
+      <button id="discharge-patient-button" class="secondary-button" type="button" disabled>Registrar egreso sintético</button>
+    </div>
+  </div>
+  <div id="command-feedback" class="command-feedback" role="status" aria-live="polite">Controles demostrativos. Requieren un estado de simulación activo.</div>
+  <div class="runtime-disclaimer">Proyección sintética en memoria. Las asignaciones, tareas y transiciones aquí observadas no escriben en el Core clínico y no autorizan acciones sobre pacientes reales.</div>
+</section>
 <section class="workspace-grid">
 <article class="panel campus-panel">
 <div class="panel-heading"><div><div class="eyebrow">SPATIAL MODEL · CAMPUS 01</div><h2>Explorador hospitalario</h2><p>Selecciona un edificio para inspeccionar sus pisos, servicios y capacidad.</p></div><span class="panel-index">2.5D / SVG</span></div>
