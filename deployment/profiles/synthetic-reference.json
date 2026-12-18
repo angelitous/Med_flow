@@ -1,0 +1,45 @@
+{
+  "schema_version": "medflow.institution-profile.v1",
+  "profile_id": "synthetic-reference-hospital",
+  "institution": {
+    "code": "SYN-HOSP",
+    "name": "Hospital de Referencia Sintético",
+    "country": "MX",
+    "timezone": "America/Mexico_City"
+  },
+  "deployment": {
+    "mode": "onprem",
+    "environment": "sandbox",
+    "network_zone": "isolated_lan"
+  },
+  "facilities": [
+    {
+      "id": "SYN-HOSP-01",
+      "name": "Hospital General de Referencia Sintético",
+      "facility_type": "general_hospital",
+      "timezone": "America/Mexico_City",
+      "departments": [
+        { "id": "ED", "code": "URG", "name": "Urgencias" },
+        { "id": "IM", "code": "MI", "name": "Medicina Interna" },
+        { "id": "LAB", "code": "LAB", "name": "Laboratorio" },
+        { "id": "IMG", "code": "IMG", "name": "Imagenología" }
+      ]
+    }
+  ],
+  "integrations": [],
+  "requested_modules": [
+    "organization",
+    "patient-administration",
+    "patient-flow",
+    "workflow",
+    "interoperability",
+    "operational-intelligence"
+  ],
+  "integration_policy": {
+    "allowed_fhir_origins": [],
+    "default_data_direction": "read_only",
+    "write_back_enabled": false,
+    "automatic_network_scanning": false,
+    "automatic_patient_matching": false
+  }
+}

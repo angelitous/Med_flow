@@ -1,0 +1,30 @@
+services:
+  medflow-demo:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: medflow:synthetic-demo
+    container_name: medflow-synthetic-demo
+    init: true
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "4173"
+    ports:
+      - "127.0.0.1:4173:4173"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 512m
+    cpus: 1.0
+    networks:
+      - isolated-demo
+
+networks:
+  isolated-demo:
+    internal: true

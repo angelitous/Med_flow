@@ -84,6 +84,74 @@ See [Simulation laboratory](simulation/core/README.md), [methodology](docs/resea
 
 **Evidence boundary:** simulation results do not prove PostgreSQL behavior. A separate CI integration suite now exercises selected PostgreSQL RLS, identity, idempotency, audit and pool-reuse paths against a disposable PostgreSQL 17 service; this is bounded engineering evidence only, not a complete security assessment or proof of production readiness. Durable clinical evidence, partner interoperability, production capacity, legal compliance and clinical safety remain unvalidated. The TLA+ specification is supplied, but TLC has not yet been executed. Synthetic data are not clinical validation. Do not use real patient data with this laboratory.
 
+## Synthetic Hospital Environment (DEMO)
+
+The branch `feat/synthetic-hospital-environment-20261218` adds a separate synthetic-hospital bounded context for institutional demonstrations:
+
+- One fictional tertiary hospital in a conceptual Querétaro setting, with 7 buildings, 28 floors, 21 departments, 1,240 modeled beds and 5 synthetic network facilities.
+- Seeded generation of 48 synthetic patient/encounter references and the modeled bed inventory; no real patient names or PHI.
+- A local browser explorer at `/synthetic-hospital.html`, served by the same on-prem Node.js application.
+- Reproducible, eight-hour discrete-event scenarios for baseline operation, emergency-demand surge, staff shortage, bed saturation and diagnostic delay.
+- Read APIs at `/api/synthetic-hospital/overview`, `/campus`, `/scenarios` and `/runs`; commands at `/run`, `/compare` and `/reset`.
+- Dedicated tests for model integrity, seeded data, simulation directionality and API boundaries.
+
+Start the existing application with `npm start` and open `http://localhost:4173/synthetic-hospital.html`.
+
+**Evidence boundary:** all scenario parameters and outputs are hypothetical and not calibrated to a Mexican hospital. The spatial explorer is a semantic 2.5D representation, not surveyed architecture, BIM/IFC or a live digital twin. The context runs in volatile memory and does not write to the clinical Core or external systems. Do not use it for patient care or operational resource allocation. See [Synthetic Hospital Environment](docs/architecture/synthetic-hospital-environment.md), [Demo Runbook](docs/engineering/synthetic-hospital-demo-runbook.md) and [Simulation Methodology](docs/research/synthetic-hospital-simulation-methodology.md).
+
+
+## Institutional Setup Wizard and persistent Profile Registry
+
+The Core now adds an OIDC-protected administrative setup workspace at `/core/institution-setup.html`. It is separate from the synthetic command-center role switcher and calls only authenticated `/core/v1/institution-profiles/*` endpoints.
+
+The persistent registry stores versioned, checksum-addressed institution profiles in PostgreSQL under forced RLS. It records profile revisions and lifecycle transitions, supports idempotent commands and requires an independent actor to approve a revision created by another actor.
+
+Core routes:
+- `POST /core/v1/institution-profiles/validate` — validate a proposed profile without persisting it.
+- `GET /core/v1/institution-profiles` and `GET /core/v1/institution-profiles/{id}` — read the authorized facility-scoped registry and revision history.
+- `POST /core/v1/institution-profiles` — create version 1 as a draft.
+- `POST /core/v1/institution-profiles/{id}/revisions` — create the next immutable draft using `expected_version`.
+- `POST /core/v1/institution-profiles/{id}/approve` — independent approval; the author cannot approve their own revision.
+- `POST /core/v1/institution-profiles/{id}/activate` — set an approved version as current in the registry.
+
+The permission codes are `organization.profile.read`, `organization.profile.create`, `organization.profile.revise`, `organization.profile.approve` and `organization.profile.activate`; all require the `operations` purpose. Role grants are provisioned by the institution, not by the wizard. The OIDC browser client must register `https://<medflow-origin>/core/institution-setup.html` as an exact redirect URI. Optional variables are `MEDFLOW_OIDC_SETUP_REDIRECT_URI` and `MEDFLOW_OIDC_SETUP_CLIENT_ID`; absent overrides, MEDFLOW derives the setup callback on the same origin as the identity-review callback.
+
+**Activation boundary:** registry activation changes only the profile's lifecycle state. It does not activate product modules, grant permissions, connect external systems, migrate patient records or enable write-back. Production-environment profile activation is deliberately blocked in this increment pending the full institution security, identity, backup and integration commissioning gates.
+
+See [ADR-017](docs/adr/ADR-017-persistent-institution-profile-registry.md) and [Institution Setup OIDC onboarding](docs/runbooks/oidc-institution-setup-onboarding.md).
+
+
+
+### Authenticated commissioning preflight
+
+The Setup Wizard exposes `GET /core/v1/commissioning/preflight`. It requires the institution-granted `organization.commissioning.read` permission and `operations` purpose. The Core re-resolves the actor's scope and writes an audit event. It is read-only and reports technical findings only; it does not run migrations, modify the host or prove backup restoration.
+
+## Company Operating System & Enterprise Commissioning
+
+MEDFLOW now has a company-level operating baseline in addition to the hospital product architecture. It defines executive decision rights, product and clinical-safety governance, security/privacy, quality management, public-sector commercial qualification, implementation, support, financial discipline, IP chain-of-title and repeatable-scale gates.
+
+- [Company Operating System](docs/company/company-operating-system.md)
+- [Institutional Commercial & Delivery Playbook](docs/company/institutional-commercial-and-delivery-playbook.md)
+- [Quality, Security & Regulatory Operating System](docs/company/quality-security-regulatory-operating-system.md)
+- [Company Metrics and Stage Gates](docs/company/company-scorecard.yaml)
+- [Legal Entity, IP & Commercial Launch Readiness](docs/company/legal-entity-ip-and-commercial-launch-readiness.md)
+- [First 90-Day Founder Operating Plan](docs/company/first-90-day-founder-operating-plan.md)
+- [ADR-018 — Enterprise Operating Model and Commissioning Gates](docs/adr/ADR-018-enterprise-operating-and-commissioning-gates.md)
+
+### Host Preflight (read-only)
+
+Run a local technical preflight:
+
+    npm run medflow:preflight
+
+For a commissioning attempt with a live PostgreSQL role/RLS probe:
+
+    npm run medflow:preflight:production
+
+The report does not expose credentials. It checks host/runtime facts, required configuration presence, designated data/backup directories and (when requested) verifies that the runtime PostgreSQL login is unprivileged, belongs to medflow_app, and uses forced RLS on critical tables.
+
+**Important:** this is not a production approval, backup/restore test, object-store configuration, TLS trust check, penetration test, regulatory assessment or clinical validation. The synthetic Compose deployment remains demo-only. Read [Host Preflight and Commissioning Runbook](docs/runbooks/host-preflight-and-commissioning.md).
+
 ## Engineering baseline and governance
 - [Master engineering execution plan](docs/roadmap/master-engineering-execution-plan.md)
 - [ADR-008 — on-prem integrated architecture](docs/adr/ADR-008-onprem-integrated-hospital-operating-system.md)
@@ -240,3 +308,17 @@ Las transiciones quedan versionadas y auditadas, con idempotencia, RLS y evento 
 Los tasks que tienen `due_at` crean un evento durable `deadline_exceeded` junto con su transacción de creación. El worker interno reclama eventos vencidos con `FOR UPDATE SKIP LOCKED`, lease limitado y generación de fencing; confirma el evento a través del outbox o programa reintento con backoff exponencial. Tras agotar intentos, el evento pasa a `dead` y publica una señal de dead-letter. La finalización, cancelación o escalación del task cancela el evento pendiente o reclamado y limpia su lease.
 
 El worker no cambia el estado de la tarea, no la reasigna, no completa actos clínicos ni modifica el encuentro: únicamente publica eventos operativos de vencimiento. La ejecución periódica requiere un scheduler institucional y un principal de servicio con `workflow.sla.process`; esta rama implementa el runtime y sus controles, pero no configura el cron de un hospital ni envía notificaciones externas. Ver [Durable Workflow & Task Runtime](docs/engineering/durable-workflow-task-runtime.md).
+
+
+### Dynamic synthetic hospital operations
+
+The synthetic hospital runtime now projects one complete first-replication event stream into a shared in-memory state model for encounters, beds, staff assignments and task queues. Arrival, assessment, diagnostics, admission, boarding, discharge and bed cleaning transitions produce versioned event records. The multi-replication KPI summary remains separate from this single operational replay; the runtime replay is a demonstrator trace, not an ensemble forecast.
+
+Operational read endpoints:
+- `GET /api/synthetic-hospital/state`
+- `GET /api/synthetic-hospital/patients`, `/beds`, `/staff`, `/tasks` and `/events`
+
+Synthetic command endpoint:
+- `POST /api/synthetic-hospital/commands` — version-checked, idempotent `bed.assign`, `patient.discharge`, `task.update` and `staff.setAvailability` operations.
+
+The commands and actorRole labels are demo controls, not production authorization. The runtime is volatile, synthetic-only and isolated from the PostgreSQL clinical Core and external systems. See [Operational Runtime](docs/architecture/synthetic-hospital-operational-runtime.md).

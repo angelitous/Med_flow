@@ -47,8 +47,8 @@ function validateConfig(config) {
   const redirect = new URL(config.redirect_uri);
   const loopbackHttp = redirect.protocol === "http:" && LOOPBACK_HOSTS.has(redirect.hostname);
   if ((redirect.protocol !== "https:" && !loopbackHttp) || redirect.username || redirect.password ||
-      redirect.search || redirect.hash || redirect.pathname !== "/core/identity-review.html") {
-    throw new TypeError("The OIDC redirect URI must be HTTPS and point exactly to /core/identity-review.html");
+      redirect.search || redirect.hash || !["/core/identity-review.html", "/core/institution-setup.html"].includes(redirect.pathname)) {
+    throw new TypeError("The OIDC redirect URI must be HTTPS and point to a supported MEDFLOW callback path");
   }
 }
 

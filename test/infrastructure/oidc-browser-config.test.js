@@ -40,3 +40,33 @@ test("OIDC browser config allows HTTP only for loopback development", () => {
 test("OIDC browser config rejects unsupported audience parameters", () => {
   assert.throws(() => loadOidcBrowserConfig({ ...valid, MEDFLOW_OIDC_AUTHORIZATION_AUDIENCE_PARAM: "other" }), /must be audience or resource/);
 });
+
+test("OIDC setup config uses a dedicated callback path on the same MEDFLOW origin", () => {
+  const config = loadOidcBrowserConfig(valid, {
+    redirectPath: "/core/institution-setup.html",
+    redirectUriEnv: "MEDFLOW_OIDC_SETUP_REDIRECT_URI",
+    clientIdEnv: "MEDFLOW_OIDC_SETUP_CLIENT_ID"
+  });
+  assert.equal(config.redirect_uri, "https://medflow.example.org/core/institution-setup.html");
+  assert.equal(config.client_id, valid.MEDFLOW_OIDC_CLIENT_ID);
+});
+test("OIDC setup config accepts a specifically registered setup client and rejects cross-origin redirects", () => {
+  const config = loadOidcBrowserConfig({
+    ...valid,
+    MEDFLOW_OIDC_SETUP_REDIRECT_URI: "https://medflow.example.org/core/institution-setup.html",
+    MEDFLOW_OIDC_SETUP_CLIENT_ID: "medflow-setup-client"
+  }, {
+    redirectPath: "/core/institution-setup.html",
+    redirectUriEnv: "MEDFLOW_OIDC_SETUP_REDIRECT_URI",
+    clientIdEnv: "MEDFLOW_OIDC_SETUP_CLIENT_ID"
+  });
+  assert.equal(config.client_id, "medflow-setup-client");
+  assert.throws(() => loadOidcBrowserConfig({
+    ...valid,
+    MEDFLOW_OIDC_SETUP_REDIRECT_URI: "https://attacker.example.org/core/institution-setup.html"
+  }, {
+    redirectPath: "/core/institution-setup.html",
+    redirectUriEnv: "MEDFLOW_OIDC_SETUP_REDIRECT_URI"
+  }), /same MEDFLOW origin/);
+});
+
