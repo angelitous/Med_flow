@@ -612,6 +612,28 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal(cancelledHandoff.task.owner_subject, subject);
     assert.equal(cancelledHandoff.task.owner_role_code, "integration_clinician");
     assert.equal(cancelledHandoff.task.record_version, 4);
+    await assert.rejects(
+      createWorkflowTaskHandoff(app, workflowHandoffCreateContext, {
+        taskId: handoffWorkflow.initial_task.id,
+        targetRoleCode: "integration_clinician",
+        expectedVersion: cancelledHandoff.task.record_version,
+        reasonCode: "same_role_route",
+        idempotencyKey: randomUUID(),
+        correlationId: randomUUID()
+      }),
+      error => error.code === "HANDOFF_TARGET_ROLE_UNCHANGED" && error.status === 409
+    );
+    await assert.rejects(
+      createWorkflowTaskHandoff(app, workflowHandoffCreateContext, {
+        taskId: handoffWorkflow.initial_task.id,
+        targetRoleCode: "receiving_clinician",
+        expectedVersion: cancelledHandoff.task.record_version,
+        reasonCode: "duplicate_request",
+        idempotencyKey: randomUUID(),
+        correlationId: randomUUID()
+      }),
+      error => error.code === "WORKFLOW_HANDOFF_ALREADY_PENDING" && error.status === 409
+    );
 
     const receiverInbox = await listWorkflowHandoffs(app, receiverHandoffReadContext, {
       correlationId: randomUUID()
