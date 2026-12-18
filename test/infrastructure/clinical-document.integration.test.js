@@ -74,7 +74,7 @@ test("clinical document draft, independent review, verified signature and amendm
       permissions: [
         "patient.create", "encounter.create",
         "clinical.document.create", "clinical.document.read",
-        "clinical.document.revise", "clinical.document.submit", "clinical.document.amend"
+        "clinical.document.revise", "clinical.document.submit", "clinical.document.review", "clinical.document.amend"
       ]
     },
     {
@@ -114,6 +114,7 @@ test("clinical document draft, independent review, verified signature and amendm
   const authorCreateContext = await resolve(authorToken, "clinical.document.create");
   const authorReadContext = await resolve(authorToken, "clinical.document.read");
   const authorSubmitContext = await resolve(authorToken, "clinical.document.submit");
+  const authorReviewContext = await resolve(authorToken, "clinical.document.review");
   const authorAmendContext = await resolve(authorToken, "clinical.document.amend");
   const reviewerContext = await resolve(reviewerToken, "clinical.document.review");
   const signerContext = await resolve(signerToken, "clinical.document.sign");
@@ -147,18 +148,20 @@ test("clinical document draft, independent review, verified signature and amendm
   assert.equal(created.revision.revision_number, 1);
   assert.equal(created.revision.evidence_count, 0);
 
-  const selfReview = await reviewClinicalDocument(app, authorCreateContext, {
-    documentId: created.document_id, expectedVersion: 1, decision: "approve",
-    reasonCode: "author_cannot_review", idempotencyKey: randomUUID(), correlationId: randomUUID()
-  }).catch(error => error);
-  assert.equal(selfReview.code, "AUTHORIZATION_DENIED");
-
   const submitted = await submitClinicalDocument(app, authorSubmitContext, {
     documentId: created.document_id, expectedVersion: 1,
     idempotencyKey: randomUUID(), correlationId: randomUUID()
   });
   assert.equal(submitted.status, "in_review");
   assert.equal(submitted.record_version, 2);
+
+  await assert.rejects(
+    reviewClinicalDocument(app, authorReviewContext, {
+      documentId: created.document_id, expectedVersion: 2, decision: "approve",
+      reasonCode: "author_cannot_review", idempotencyKey: randomUUID(), correlationId: randomUUID()
+    }),
+    error => error.code === "SELF_REVIEW_FORBIDDEN" && error.status === 409
+  );
 
   const approved = await reviewClinicalDocument(app, reviewerContext, {
     documentId: created.document_id, expectedVersion: 2,
