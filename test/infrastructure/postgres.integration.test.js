@@ -721,12 +721,17 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const handoffHistory = await listWorkflowHandoffs(app, receiverHandoffReadContext, {
       correlationId: randomUUID()
     });
-    assert.ok(handoffHistory.some(item => item.id === cancelledHandoff.handoff.id &&
-      item.history.some(event => event.to_status === "cancelled")));
+    assert.ok(!handoffHistory.some(item => item.id === cancelledHandoff.handoff.id),
+      "recipient role must not see a cancellation issued by the source owner");
     assert.ok(handoffHistory.some(item => item.id === declinedHandoff.handoff.id &&
       item.history.some(event => event.to_status === "declined")));
     assert.ok(handoffHistory.some(item => item.id === acceptedHandoff.handoff.id &&
       item.history.some(event => event.to_status === "accepted")));
+    const sourceHandoffHistory = await listWorkflowHandoffs(app, workflowHandoffReadContext, {
+      correlationId: randomUUID()
+    });
+    assert.ok(sourceHandoffHistory.some(item => item.id === cancelledHandoff.handoff.id &&
+      item.history.some(event => event.to_status === "cancelled")));
 
     // Persisted Capture vertical slice: synthetic candidates are linked to opaque Core IDs,
     // remain separate from the patient master, and require field-level human review.
