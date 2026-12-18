@@ -1,9 +1,9 @@
-import Ajv from "ajv";
+import Ajv2020 from "ajv/dist/2020.js";
 import { readFile } from "node:fs/promises";
 
 const schemaUrl = new URL("../../contracts/institutional-bootstrap/v1/institution-profile.schema.json", import.meta.url);
 const schema = JSON.parse(await readFile(schemaUrl, "utf8"));
-const ajv = new Ajv({ allErrors: true, strict: true });
+const ajv = new Ajv2020({ allErrors: true, strict: true });
 const validateSchema = ajv.compile(schema);
 
 function uniqueValues(items, key) {

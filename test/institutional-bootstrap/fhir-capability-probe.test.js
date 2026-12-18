@@ -35,7 +35,7 @@ test("FHIR probe reads only the metadata CapabilityStatement and normalizes capa
   assert.equal(request.init.redirect, "error");
   assert.equal("authorization" in request.init.headers, false);
   assert.deepEqual(result.resource_types, ["Encounter", "Patient"]);
-  assert.deepEqual(result.resources[1].interactions, ["read", "search-type"]);
+  assert.deepEqual(result.resources.find(resource => resource.type === "Patient").interactions, ["read", "search-type"]);
   assert.equal(result.writes_attempted, false);
   assert.equal(result.patient_data_requested, false);
   assert.equal(result.authentication_used, false);
