@@ -27,6 +27,7 @@ services:
       - type: bind
         source: ${MEDFLOW_DATA_HOST_DIR:?Set an institution-owned data directory}
         target: /var/lib/medflow
+        read_only: true
         bind:
           create_host_path: false
     networks:

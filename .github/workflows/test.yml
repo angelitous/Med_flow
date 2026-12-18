@@ -50,7 +50,7 @@ jobs:
           mkdir -p "$temp_dir/data" "$temp_dir/backups"
           printf 'postgres://ci:placeholder@127.0.0.1/medflow' > "$temp_dir/application-db"
           printf 'postgres://ci_migrator:placeholder@127.0.0.1/medflow' > "$temp_dir/migration-db"
-          printf '{"active":"0000000000000000000000000000000000000000000000000000000000000000"}' > "$temp_dir/hmac.json"
+          printf '{"v1":"0000000000000000000000000000000000000000000000000000000000000000"}' > "$temp_dir/hmac.json"
           MEDFLOW_RELEASE_ID=0123456789abcdef0123456789abcdef01234567 \
           MEDFLOW_BACKEND_NETWORK=medflow-ci-backend \
           MEDFLOW_DATA_HOST_DIR="$temp_dir/data" \

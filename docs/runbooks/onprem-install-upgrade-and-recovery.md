@@ -37,7 +37,9 @@ Copy deployment/onprem.env.example to deployment/onprem.env and replace every ex
 Create protected files referenced by:
 - MEDFLOW_DATABASE_URL_SECRET_FILE: application-only PostgreSQL URL.
 - MEDFLOW_MIGRATION_DATABASE_URL_SECRET_FILE: separate migration-owner URL.
-- MEDFLOW_IDENTITY_HMAC_KEYS_SECRET_FILE: JSON object with active and retained key versions.
+- MEDFLOW_IDENTITY_HMAC_KEYS_SECRET_FILE: JSON object mapping each active/retained version ID to a 32-byte hexadecimal HMAC secret.
+- MEDFLOW_IDENTITY_HMAC_ACTIVE_KEY_VERSION: non-secret ID of the active key (for example, v1); the corresponding secret must exist in the keyring file.
+- MEDFLOW_OIDC_AUTHORIZATION_ENDPOINT and MEDFLOW_OIDC_TOKEN_ENDPOINT: exact institutional OAuth endpoints, alongside issuer, audience and JWKS URL.
 
 Set owner and permissions so only the MEDFLOW runtime identity or designated maintenance operator can read each file (recommended Linux baseline: mode 0400 or 0440 with controlled owner/group). Do not put secret contents in onprem.env.
 
