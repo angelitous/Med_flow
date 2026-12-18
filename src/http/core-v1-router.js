@@ -10,6 +10,11 @@ import {
   startWorkflowForEncounter, listWorkflowTasks, getWorkflowInstance,
   claimWorkflowTask, transitionWorkflowTask, advanceWorkflowStage
 } from "../workflow/workflow-repository.js";
+import {
+  createClinicalDocument, getClinicalDocument, reviseClinicalDocument,
+  submitClinicalDocument, reviewClinicalDocument, signClinicalDocument,
+  amendClinicalDocument
+} from "../clinical-documentation/clinical-document-repository.js";
 
 const PURPOSE_CODES = new Set(["treatment", "payment", "operations", "quality", "research"]);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -94,7 +99,9 @@ function requestContextHeaders(req) {
   return { tenantId: tenantId.toLowerCase(), facilityId: facilityId.toLowerCase(), purposeCode };
 }
 
-export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring = null }) {
+export function createCoreV1Handler({
+  pool, verifyAccessToken, identityKeyring = null, verifyClinicalAttestation = null
+}) {
   return async function handleCoreV1(req, res, url) {
     if (!url.pathname.startsWith("/core/v1")) return false;
     const incomingTraceId = req.headers["x-correlation-id"];
@@ -158,6 +165,27 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
     const workflowTaskUpdateMatch = req.method === "PATCH"
       ? url.pathname.match(/^\/core\/v1\/tasks\/([0-9a-f-]{36})$/i)
       : null;
+    const clinicalDocumentMatch = req.method === "GET"
+      ? url.pathname.match(/^\/core\/v1\/clinical-documents\/([0-9a-f-]{36})$/i)
+      : null;
+    const clinicalDocumentCreateMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/encounters\/([0-9a-f-]{36})\/clinical-documents$/i)
+      : null;
+    const clinicalDocumentRevisionMatch = req.method === "PATCH"
+      ? url.pathname.match(/^\/core\/v1\/clinical-documents\/([0-9a-f-]{36})$/i)
+      : null;
+    const clinicalDocumentSubmitMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/clinical-documents\/([0-9a-f-]{36})\/submit$/i)
+      : null;
+    const clinicalDocumentReviewMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/clinical-documents\/([0-9a-f-]{36})\/review$/i)
+      : null;
+    const clinicalDocumentSignMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/clinical-documents\/([0-9a-f-]{36})\/sign$/i)
+      : null;
+    const clinicalDocumentAmendMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/clinical-documents\/([0-9a-f-]{36})\/amend$/i)
+      : null;
     const route = req.method === "GET" && url.pathname === "/core/v1/patients" ? "patient.read"
       : req.method === "POST" && url.pathname === "/core/v1/patients" ? "patient.create"
       : req.method === "GET" && url.pathname === "/core/v1/encounters" ? "encounter.read"
@@ -177,6 +205,13 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       : workflowTaskClaimMatch ? "workflow.task.claim"
       : workflowTaskUpdateMatch ? "workflow.task.update"
       : workflowTaskEscalationMatch ? "workflow.task.escalate"
+      : clinicalDocumentCreateMatch ? "clinical.document.create"
+      : clinicalDocumentMatch ? "clinical.document.read"
+      : clinicalDocumentRevisionMatch ? "clinical.document.revise"
+      : clinicalDocumentSubmitMatch ? "clinical.document.submit"
+      : clinicalDocumentReviewMatch ? "clinical.document.review"
+      : clinicalDocumentSignMatch ? "clinical.document.sign"
+      : clinicalDocumentAmendMatch ? "clinical.document.amend"
       : bedAssignmentMatch ? "bed.assign"
       : encounterIdMatch ? "encounter.update"
       : null;
@@ -201,6 +236,14 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         const limit = rawLimit === null ? 100 : Number(rawLimit);
         const tasks = await listWorkflowTasks(pool, context, { limit, correlationId: traceId });
         sendJson(res, 200, traceId, tasks);
+        return true;
+      }
+
+      if (route === "clinical.document.read") {
+        const document = await getClinicalDocument(pool, context, {
+          documentId: clinicalDocumentMatch[1], correlationId: traceId
+        });
+        sendJson(res, 200, traceId, document);
         return true;
       }
 
@@ -235,6 +278,84 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       }
 
       const body = await readJsonBody(req);
+      if (route === "clinical.document.create") {
+        const result = await createClinicalDocument(pool, context, {
+          encounterId: clinicalDocumentCreateMatch[1],
+          command: body,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
+
+      if (route === "clinical.document.revise") {
+        assertExactKeys(body, ["synthetic", "content", "source_evidence_refs", "expected_version"]);
+        const result = await reviseClinicalDocument(pool, context, {
+          documentId: clinicalDocumentRevisionMatch[1],
+          command: body,
+          expectedVersion: body.expected_version,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+
+      if (route === "clinical.document.submit") {
+        assertExactKeys(body, ["expected_version"]);
+        const result = await submitClinicalDocument(pool, context, {
+          documentId: clinicalDocumentSubmitMatch[1],
+          expectedVersion: body.expected_version,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+
+      if (route === "clinical.document.review") {
+        assertExactKeys(body, ["expected_version", "decision", "reason_code"]);
+        const result = await reviewClinicalDocument(pool, context, {
+          documentId: clinicalDocumentReviewMatch[1],
+          expectedVersion: body.expected_version,
+          decision: body.decision,
+          reasonCode: body.reason_code,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+
+      if (route === "clinical.document.sign") {
+        assertExactKeys(body, ["expected_version", "credential_ref", "attestation_ref"]);
+        const result = await signClinicalDocument(pool, context, {
+          documentId: clinicalDocumentSignMatch[1],
+          expectedVersion: body.expected_version,
+          credentialRef: body.credential_ref,
+          attestationRef: body.attestation_ref,
+          verifyClinicalAttestation,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+
+      if (route === "clinical.document.amend") {
+        assertExactKeys(body, ["synthetic", "content", "source_evidence_refs", "expected_version"]);
+        const result = await amendClinicalDocument(pool, context, {
+          documentId: clinicalDocumentAmendMatch[1],
+          command: body,
+          expectedVersion: body.expected_version,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+
       if (route === "workflow.stage.advance") {
         assertExactKeys(body, ["target_stage", "expected_version", "reason_code"]);
         const result = await advanceWorkflowStage(pool, context, {
