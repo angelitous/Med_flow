@@ -141,28 +141,6 @@ CREATE TRIGGER clinical_document_patient_encounter_guard
   BEFORE INSERT ON clinical.documents
   FOR EACH ROW EXECUTE FUNCTION clinical.guard_document_patient_encounter();
 
-CREATE OR REPLACE FUNCTION clinical.guard_document_patient_encounter()
-RETURNS trigger LANGUAGE plpgsql AS $medflow$
-BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM patient_administration.encounters e
-     WHERE e.tenant_id=NEW.tenant_id
-       AND e.facility_id=NEW.facility_id
-       AND e.id=NEW.encounter_id
-       AND e.patient_id=NEW.patient_id
-       AND e.purpose_code=NEW.purpose_code
-  ) THEN
-    RAISE EXCEPTION 'clinical document patient and encounter must match'
-      USING ERRCODE = '42501';
-  END IF;
-  RETURN NEW;
-END;
-$medflow$;
-
-CREATE TRIGGER clinical_document_patient_encounter_guard
-  BEFORE INSERT ON clinical.documents
-  FOR EACH ROW EXECUTE FUNCTION clinical.guard_document_patient_encounter();
-
 CREATE TABLE clinical.document_revisions (
   tenant_id uuid NOT NULL,
   facility_id uuid NOT NULL,
@@ -353,7 +331,8 @@ CREATE POLICY clinical_revisions_scoped_insert ON clinical.document_revisions
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) IN (
-      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend'
+      'clinical.document.create', 'clinical.document.revise', 'clinical.document.amend',
+      'clinical.document.submit', 'clinical.document.review', 'clinical.document.sign'
     )
     AND authored_by_issuer = current_setting('medflow.actor_issuer', true)
     AND authored_by_subject = current_setting('medflow.actor_subject', true)
