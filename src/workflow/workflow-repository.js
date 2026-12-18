@@ -1030,10 +1030,6 @@ export async function createWorkflowTaskHandoff(pool, context, {
         task.owner_role_code !== context.roleCode) {
       throw httpError(403, "TASK_NOT_OWNED_BY_ACTOR", "Only the current accountable task owner may request a handoff");
     }
-    if (task.status !== "in_progress") {
-      throw httpError(409, "TASK_NOT_HANDOFF_READY", "Only an in-progress task may be handed off");
-    }
-
     const activeHandoff = await client.query(
       `SELECT 1 FROM workflow.handoffs
         WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3
@@ -1042,6 +1038,9 @@ export async function createWorkflowTaskHandoff(pool, context, {
     );
     if (activeHandoff.rowCount > 0) {
       throw httpError(409, "WORKFLOW_HANDOFF_ALREADY_PENDING", "This task already has a pending handoff");
+    }
+    if (task.status !== "in_progress") {
+      throw httpError(409, "TASK_NOT_HANDOFF_READY", "Only an in-progress task may be handed off");
     }
     const targetPermission = await client.query(
       `SELECT 1 FROM identity.role_permission_grants
