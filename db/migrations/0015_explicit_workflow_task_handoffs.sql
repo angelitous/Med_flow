@@ -77,6 +77,7 @@ CREATE TABLE workflow.handoffs (
     REFERENCES identity.principals(issuer, subject),
   FOREIGN KEY (responded_by_issuer, responded_by_subject)
     REFERENCES identity.principals(issuer, subject),
+  CHECK (source_role_code <> target_role_code),
   CHECK (
     (status = 'pending' AND responded_by_issuer IS NULL AND responded_by_subject IS NULL
       AND responded_at IS NULL AND response_reason_code IS NULL)
