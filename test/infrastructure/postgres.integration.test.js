@@ -787,6 +787,141 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.ok(sourceHandoffHistory.some(item => item.id === cancelledHandoff.handoff.id &&
       item.history.some(event => event.to_status === "cancelled")));
 
+    // Durable SLA worker: deadline events are created transactionally with queued tasks,
+    // claimed with a fencing lease, retried with backoff and cancelled on task completion.
+    const slaWorkflow = await startWorkflowForEncounter(app, workflowStartContext, {
+      encounterId: encounter.id,
+      pathwayId: "workflow-task-sla",
+      pathwayVersion: 1,
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    });
+    assert.ok(slaWorkflow.initial_task.due_at);
+    const claimedDeadlineBatch = await claimDueWorkflowTaskDeadlineEvents(app, workflowSlaWorkerContext, {
+      limit: 10, leaseSeconds: 120, correlationId: randomUUID()
+    });
+    const claimedDeadline = claimedDeadlineBatch.claimed.find(
+      event => event.task_id === slaWorkflow.initial_task.id
+    );
+    assert.ok(claimedDeadline, "past-due queued task should yield one durable SLA lease");
+    assert.equal(claimedDeadline.attempt_count, 1);
+    assert.equal(claimedDeadline.lease_generation, 1);
+    const duplicateDeadlineClaim = await claimDueWorkflowTaskDeadlineEvents(app, workflowSlaWorkerContext, {
+      limit: 10, leaseSeconds: 120, correlationId: randomUUID()
+    });
+    assert.ok(!duplicateDeadlineClaim.claimed.some(event => event.id === claimedDeadline.id),
+      "an unexpired lease must not be claimed twice");
+
+    await assert.rejects(
+      completeWorkflowTaskDeadlineEvent(app, workflowSlaWorkerContext, {
+        eventId: claimedDeadline.id,
+        leaseToken: randomUUID(),
+        correlationId: randomUUID()
+      }),
+      error => error.code === "WORKFLOW_SLA_LEASE_LOST" && error.status === 409
+    );
+    const processedDeadline = await completeWorkflowTaskDeadlineEvent(app, workflowSlaWorkerContext, {
+      eventId: claimedDeadline.id,
+      leaseToken: claimedDeadline.lease_token,
+      correlationId: randomUUID()
+    });
+    assert.equal(processedDeadline.status, "processed");
+    const processedDeadlineRow = await withAuthorizedTransaction(app, workflowSlaWorkerContext, async client => {
+      const result = await client.query(
+        "SELECT status, attempt_count, lease_generation, processed_at FROM workflow.task_sla_events WHERE id=$1",
+        [claimedDeadline.id]
+      );
+      return result.rows[0];
+    });
+    assert.equal(processedDeadlineRow.status, "processed");
+    assert.ok(processedDeadlineRow.processed_at);
+    const deadlineOutbox = await admin.query(
+      "SELECT count(*)::int AS count FROM integration.outbox_events WHERE aggregate_type='workflow' AND aggregate_id=$1 AND event_type='com.medflow.workflow.task-deadline-exceeded.v1'",
+      [slaWorkflow.instance.id]
+    );
+    assert.equal(deadlineOutbox.rows[0].count, 1);
+
+    const retryWorkflow = await startWorkflowForEncounter(app, workflowStartContext, {
+      encounterId: encounter.id,
+      pathwayId: "workflow-task-sla",
+      pathwayVersion: 1,
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    });
+    const retryBatch = await claimDueWorkflowTaskDeadlineEvents(app, workflowSlaWorkerContext, {
+      limit: 10, leaseSeconds: 120, correlationId: randomUUID()
+    });
+    const retryLease = retryBatch.claimed.find(event => event.task_id === retryWorkflow.initial_task.id);
+    assert.ok(retryLease);
+    const retryResult = await retryWorkflowTaskDeadlineEvent(app, workflowSlaWorkerContext, {
+      eventId: retryLease.id,
+      leaseToken: retryLease.lease_token,
+      errorCode: "outbox_temporarily_unavailable",
+      correlationId: randomUUID()
+    });
+    assert.equal(retryResult.status, "pending");
+    assert.equal(retryResult.attempt_count, 1);
+    assert.equal(retryResult.lease_generation, 1);
+    assert.ok(new Date(retryResult.next_attempt_at).getTime() > Date.now());
+
+    const terminalSlaWorkflow = await startWorkflowForEncounter(app, workflowStartContext, {
+      encounterId: encounter.id,
+      pathwayId: "workflow-task-sla",
+      pathwayVersion: 1,
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    });
+    const terminalLeaseBatch = await claimDueWorkflowTaskDeadlineEvents(app, workflowSlaWorkerContext, {
+      limit: 10, leaseSeconds: 120, correlationId: randomUUID()
+    });
+    const terminalLease = terminalLeaseBatch.claimed.find(
+      event => event.task_id === terminalSlaWorkflow.initial_task.id
+    );
+    assert.ok(terminalLease);
+    const terminalClaim = await claimWorkflowTask(app, workflowTaskClaimContext, {
+      taskId: terminalSlaWorkflow.initial_task.id,
+      expectedVersion: 1,
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    });
+    const terminalStarted = await transitionWorkflowTask(app, workflowTaskUpdateContext, {
+      taskId: terminalSlaWorkflow.initial_task.id,
+      operation: "start",
+      expectedVersion: terminalClaim.task.record_version,
+      reasonCode: "work_started",
+      evidenceRefs: [],
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    });
+    const terminalCompleted = await transitionWorkflowTask(app, workflowTaskUpdateContext, {
+      taskId: terminalSlaWorkflow.initial_task.id,
+      operation: "complete",
+      expectedVersion: terminalStarted.task.record_version,
+      reasonCode: "deadline_task_completed",
+      evidenceRefs: [],
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    });
+    assert.equal(terminalCompleted.task.status, "completed");
+    const cancelledDeadlineRow = await withAuthorizedTransaction(app, workflowSlaWorkerContext, async client => {
+      const result = await client.query(
+        "SELECT status, lease_token, lease_owner_issuer FROM workflow.task_sla_events WHERE id=$1",
+        [terminalLease.id]
+      );
+      return result.rows[0];
+    });
+    assert.equal(cancelledDeadlineRow.status, "cancelled");
+    assert.equal(cancelledDeadlineRow.lease_token, null);
+    assert.equal(cancelledDeadlineRow.lease_owner_issuer, null);
+    await assert.rejects(
+      completeWorkflowTaskDeadlineEvent(app, workflowSlaWorkerContext, {
+        eventId: terminalLease.id,
+        leaseToken: terminalLease.lease_token,
+        correlationId: randomUUID()
+      }),
+      error => error.code === "WORKFLOW_SLA_LEASE_LOST" && error.status === 409
+    );
+
     // Persisted Capture vertical slice: synthetic candidates are linked to opaque Core IDs,
     // remain separate from the patient master, and require field-level human review.
     const captureSource = {
