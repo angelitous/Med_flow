@@ -292,12 +292,13 @@ CREATE POLICY resolution_case_update ON resolution.cases
     AND purpose_code = current_setting('medflow.purpose_code', true)
     AND (
       (domain <> 'privacy_security' AND current_setting('medflow.permission_code', true) IN (
-        'resolution.case.acknowledge', 'resolution.case.triage', 'resolution.case.assignment.respond'
+        'resolution.case.acknowledge', 'resolution.case.triage',
+        'resolution.case.assign', 'resolution.case.assignment.respond'
       ))
       OR
       (domain = 'privacy_security' AND current_setting('medflow.permission_code', true) IN (
         'resolution.case.security.acknowledge', 'resolution.case.security.triage',
-        'resolution.case.security.assignment.respond'
+        'resolution.case.security.assign', 'resolution.case.security.assignment.respond'
       ))
     )
   )
