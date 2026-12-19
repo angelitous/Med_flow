@@ -201,7 +201,7 @@ CREATE POLICY resolution_case_select ON resolution.cases
     AND purpose_code = current_setting('medflow.purpose_code', true)
     AND (
       current_setting('medflow.permission_code', true) IN (
-        'resolution.case.read', 'resolution.case.reporter_identity.read'
+        'resolution.case.read'
       )
       OR (
         current_setting('medflow.permission_code', true) = 'resolution.case.create'
@@ -230,9 +230,7 @@ CREATE POLICY resolution_case_transition_select ON resolution.case_transitions
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = current_setting('medflow.purpose_code', true)
-    AND current_setting('medflow.permission_code', true) IN (
-      'resolution.case.read', 'resolution.case.reporter_identity.read'
-    )
+    AND current_setting('medflow.permission_code', true) = 'resolution.case.read'
   );
 
 CREATE POLICY resolution_case_transition_insert ON resolution.case_transitions
