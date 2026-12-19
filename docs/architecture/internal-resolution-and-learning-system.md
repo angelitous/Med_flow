@@ -1,6 +1,6 @@
 # MEDFLOW — Internal Resolution and Learning System
 
-**Status:** target architecture; deterministic resolution-policy kernel implemented in the initial engineering slice  
+**Status:** target architecture; R0 implements a deterministic authority-policy kernel plus report-envelope validation and case-state transition contracts. Durable registry, APIs and role workspaces remain gated.  
 **Deployment:** institution-controlled, on-premises  
 **Architecture:** modular monolith, PostgreSQL source of truth, isolated durable workers  
 **Evidence base:** docs/research/internal-resolution-learning-evidence-review.md  
