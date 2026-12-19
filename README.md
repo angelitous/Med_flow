@@ -186,6 +186,8 @@ The report does not expose credentials. It checks host/runtime facts, required c
 - [Enterprise hospital service operating model](docs/architecture/enterprise-hospital-service-operating-model.md)
 - [Hospital service catalogue v1](docs/architecture/hospital-service-catalog.v1.yaml)
 - [Hospital-wide manual-to-automated process matrix](docs/architecture/hospital-service-automation-matrix.md)
+- [Per-service enterprise process blueprints](docs/architecture/service-playbooks/per-service-enterprise-process-blueprints.md)
+- [Versioned hospital workflow catalogue](docs/architecture/hospital-workflow-catalog.v1.yaml)
 - [Clinical service playbooks](docs/architecture/service-playbooks/clinical-services.md)
 - [Diagnostic, pharmacy, blood and therapeutic playbooks](docs/architecture/service-playbooks/diagnostics-pharmacy-blood.md)
 - [Non-clinical enterprise service playbooks](docs/architecture/service-playbooks/non-clinical-enterprise-services.md)
