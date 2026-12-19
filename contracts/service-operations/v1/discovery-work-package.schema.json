@@ -26,7 +26,9 @@
     "approval_state",
     "readiness",
     "service_specific_questions",
-    "discovery_prompt_profile_ref"
+    "discovery_prompt_profile_ref",
+    "task_hypothesis_review",
+    "candidate_format_review"
   ],
   "properties": {
     "schema_version": {
@@ -647,6 +649,112 @@
     "discovery_prompt_profile_ref": {
       "type": "string",
       "pattern": "^PROMPT_PROFILE\\.[A-Z][A-Z0-9_]*$"
+    },
+    "task_hypothesis_review": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "prompt_id",
+          "verification_state",
+          "activity_refs",
+          "evidence_refs"
+        ],
+        "properties": {
+          "prompt_id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+          },
+          "verification_state": {
+            "enum": [
+              "unverified_candidate",
+              "observed_confirmed",
+              "documented_confirmed",
+              "ruled_out_with_evidence",
+              "needs_more_observation"
+            ]
+          },
+          "activity_refs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+            }
+          },
+          "evidence_refs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+            }
+          },
+          "reviewer_role_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      }
+    },
+    "candidate_format_review": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "format_ref",
+          "verification_state",
+          "artifact_refs",
+          "evidence_refs"
+        ],
+        "properties": {
+          "format_ref": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+          },
+          "verification_state": {
+            "enum": [
+              "unverified_candidate",
+              "found_blank_template",
+              "found_in_use",
+              "confirmed_not_used",
+              "replaced_by_approved_system_form"
+            ]
+          },
+          "artifact_refs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+            }
+          },
+          "evidence_refs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+            }
+          },
+          "reviewer_role_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      }
     }
   }
 }
