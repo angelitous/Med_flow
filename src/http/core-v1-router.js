@@ -342,6 +342,11 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
           "domain", "event_type", "category_code", "summary", "reported_severity",
           "observed_at", "evidence_refs", "reporter_visibility", "source_channel"
         ]);
+        if (body.source_channel !== "staff_ui") {
+          throw Object.assign(new Error("Staff intake may only identify staff_ui as its source channel"), {
+            status: 403, code: "SOURCE_CHANNEL_NOT_AUTHORIZED"
+          });
+        }
         const result = await createResolutionCase(pool, context, {
           report: body,
           idempotencyKey: req.headers["idempotency-key"],
