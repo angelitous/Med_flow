@@ -16,7 +16,8 @@
     "facilities",
     "related_non_hospital_sites",
     "evidence_sources",
-    "operating_model_constraints"
+    "operating_model_constraints",
+    "inactive_or_historical_sites"
   ],
   "properties": {
     "schema_version": {
@@ -550,6 +551,76 @@
         "type": "string",
         "minLength": 10,
         "maxLength": 1000
+      }
+    },
+    "inactive_or_historical_sites": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "site_code",
+          "official_name",
+          "organization_code",
+          "site_type",
+          "operational_status",
+          "address",
+          "baseline_inclusion",
+          "evidence_refs",
+          "notes"
+        ],
+        "properties": {
+          "site_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+          },
+          "official_name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "organization_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+          },
+          "site_type": {
+            "enum": [
+              "closed_hospital_site",
+              "former_hospital_building",
+              "other_inactive_health_site"
+            ]
+          },
+          "operational_status": {
+            "enum": [
+              "closed_since_2021",
+              "closed",
+              "repurposed",
+              "unknown"
+            ]
+          },
+          "address": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 400
+          },
+          "baseline_inclusion": {
+            "const": "excluded_non_operational"
+          },
+          "evidence_refs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+            }
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
+          }
+        }
       }
     }
   }
