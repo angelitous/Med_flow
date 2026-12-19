@@ -78,3 +78,12 @@ This is a database security design decision supported by the database's normativ
 - A clinical-document reader can see only completed tasks within the active patient scope.
 - No RLS recursion, permission failure or cross-patient visibility occurs.
 - Full CI passes; until then this ADR remains proposed.
+
+
+## Follow-up implementation constraints
+
+The clinical-document port must preserve the pre-existing `workflow_task_evidence_scoped_select` policy from migration 0014. A separate `clinical_document_task_evidence_scoped_select` policy is additive and limited to completed tasks in the actor's patient scope. This matters because PostgreSQL applies SELECT policies to rows returned by `INSERT ... RETURNING`; replacing the workflow SELECT policy can cause task-evidence insertion under `workflow.task.update` to fail its RLS visibility check.
+
+The initial revision row is inserted in the same transaction as its new parent document. The revision trigger therefore performs a normal SELECT under `clinical.document.create`; subsequent revise/amend paths retain `SELECT ... FOR UPDATE` and rely on the update permission policy for serialization. This avoids granting create-only contexts document UPDATE access.
+
+Source-record policies for intake imports/candidates, capture media objects and identity match cases/decisions include `clinical.document.read` within their existing tenant/facility/purpose/patient-scope conditions. The outbox remains write-only and does not include read.
