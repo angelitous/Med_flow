@@ -4,6 +4,7 @@ import addFormats from "ajv-formats";
 
 const SCHEMA_FILES = {
   serviceDefinition: "service-definition.schema.json",
+  decisionTable: "decision-table.schema.json",
   activity: "activity-inventory.schema.json",
   form: "form-template.schema.json",
   rule: "service-rule.schema.json",
@@ -336,6 +337,7 @@ export function validateServiceDossier(dossier, validators) {
     pushError(errors, "SERVICE_CODE_MISMATCH", "dossier.service_definition.service_code", "Service definition must match dossier.service_code.");
   }
 
+  const decisionTables = Array.isArray(dossier.decision_tables) ? dossier.decision_tables : [];
   const activities = Array.isArray(dossier.activity_inventory) ? dossier.activity_inventory : [];
   const forms = Array.isArray(dossier.form_templates) ? dossier.form_templates : [];
   const rules = Array.isArray(dossier.rules) ? dossier.rules : [];
@@ -345,6 +347,7 @@ export function validateServiceDossier(dossier, validators) {
   const roles = Array.isArray(dossier.role_authority_matrices) ? dossier.role_authority_matrices : [];
   const fields = Array.isArray(dossier.field_registry) ? dossier.field_registry : [];
 
+  const decisionTableMap = uniqueMap(decisionTables, "decision_table_id", "decision_table_id", errors, "dossier.decision_tables");
   const activityMap = uniqueMap(activities, "activity_id", "activity_id", errors, "dossier.activity_inventory");
   const formMap = uniqueMap(forms, "form_id", "form_id", errors, "dossier.form_templates");
   const ruleMap = uniqueMap(rules, "rule_id", "rule_id", errors, "dossier.rules");
@@ -418,6 +421,73 @@ export function validateServiceDossier(dossier, validators) {
     }
   }
 
+
+  for (const [index, table] of decisionTables.entries()) {
+    const path = `dossier.decision_tables[${index}]`;
+    validateAgainst(validators.decisionTable, table, "Decision table", errors, path);
+    if (table.service_code !== serviceCode) {
+      pushError(errors, "SERVICE_CODE_MISMATCH", `${path}.service_code`, "Decision table must belong to the dossier service.");
+    }
+    if (!roleMap.has(table.decision_owner_role_ref)) {
+      pushError(errors, "UNKNOWN_DECISION_OWNER", `${path}.decision_owner_role_ref`, `Unknown decision owner role: ${table.decision_owner_role_ref}.`);
+    }
+
+    const inputMap = uniqueMap(table.inputs ?? [], "input_id", "input_id", errors, `${path}.inputs`);
+    const outputMap = uniqueMap(table.outputs ?? [], "output_id", "output_id", errors, `${path}.outputs`);
+    const rowMap = uniqueMap(table.rules ?? [], "rule_id", "rule_id", errors, `${path}.rules`);
+
+    for (const [inputIndex, input] of (table.inputs ?? []).entries()) {
+      if (!fieldMap.has(input.field_ref)) {
+        pushError(errors, "UNDECLARED_DECISION_INPUT_FIELD", `${path}.inputs[${inputIndex}].field_ref`, `Decision input uses an undeclared field: ${input.field_ref}.`);
+      }
+    }
+    for (const [outputIndex, output] of (table.outputs ?? []).entries()) {
+      for (const [roleIndex, roleRef] of (output.human_gate_role_refs ?? []).entries()) {
+        if (!roleMap.has(roleRef)) {
+          pushError(errors, "UNKNOWN_DECISION_GATE_ROLE", `${path}.outputs[${outputIndex}].human_gate_role_refs[${roleIndex}]`, `Unknown human-gate role: ${roleRef}.`);
+        }
+      }
+      if (output.action_class === "prohibited_autonomous_action" && output.human_gate_required !== true) {
+        pushError(errors, "PROHIBITED_AUTONOMOUS_DECISION", `${path}.outputs[${outputIndex}]`, "Prohibited autonomous actions must require a human gate and must not be auto-executed.");
+      }
+    }
+
+    checkReferenceList(table.default_output_refs, outputMap, errors, `${path}.default_output_refs`, "decision output");
+    for (const [rowIndex, row] of (table.rules ?? []).entries()) {
+      if (!outputMap.has(row.output_ref)) {
+        pushError(errors, "UNKNOWN_DECISION_OUTPUT", `${path}.rules[${rowIndex}].output_ref`, `Unknown output reference: ${row.output_ref}.`);
+      }
+      const seenInputIds = new Set();
+      for (const [entryIndex, entry] of (row.input_entries ?? []).entries()) {
+        if (!inputMap.has(entry.input_id)) {
+          pushError(errors, "UNKNOWN_DECISION_INPUT", `${path}.rules[${rowIndex}].input_entries[${entryIndex}].input_id`, `Unknown input reference: ${entry.input_id}.`);
+        }
+        if (seenInputIds.has(entry.input_id)) {
+          pushError(errors, "DUPLICATE_DECISION_INPUT", `${path}.rules[${rowIndex}].input_entries[${entryIndex}].input_id`, "A decision row may contain only one entry per input.");
+        }
+        seenInputIds.add(entry.input_id);
+      }
+      if (table.hit_policy === "UNIQUE" && !Number.isInteger(row.priority)) {
+        pushError(errors, "DECISION_PRIORITY_REQUIRED", `${path}.rules[${rowIndex}].priority`, "Unique decision table rows require explicit deterministic priority metadata.");
+      }
+    }
+    for (const [testIndex, testCase] of (table.test_cases ?? []).entries()) {
+      if (!outputMap.has(testCase.expected_output_ref)) {
+        pushError(errors, "UNKNOWN_DECISION_TEST_OUTPUT", `${path}.test_cases[${testIndex}].expected_output_ref`, "Decision test expected output must exist.");
+      }
+      for (const inputId of Object.keys(testCase.input_values ?? {})) {
+        if (!inputMap.has(inputId)) {
+          pushError(errors, "UNKNOWN_DECISION_TEST_INPUT", `${path}.test_cases[${testIndex}].input_values`, `Decision test uses unknown input: ${inputId}.`);
+        }
+      }
+    }
+    for (const [sourceIndex, source] of (table.source_refs ?? []).entries()) {
+      if (!evidenceMap.has(source.source_id)) {
+        pushError(errors, "UNKNOWN_DECISION_SOURCE", `${path}.source_refs[${sourceIndex}].source_id`, `Decision table source is missing from evidence register: ${source.source_id}.`);
+      }
+    }
+  }
+
   for (const [index, process] of processes.entries()) {
     const path = `dossier.process_models[${index}]`;
     validateAgainst(validators.process, process, "Process model", errors, path);
@@ -483,6 +553,9 @@ export function validateServiceDossier(dossier, validators) {
     if (forms.length === 0 || forms.some(form => form.status !== "approved" || form.governance?.approval_status !== "approved")) {
       pushError(errors, "FORM_APPROVAL_INCOMPLETE", "dossier.form_templates", "Every operational form/record template must be approved before activation.");
     }
+    if (decisionTables.length === 0 || decisionTables.some(table => table.status !== "active" || !(table.governance?.approval_refs ?? []).length || (table.test_cases ?? []).some(testCase => testCase.passed !== true || !testCase.evidence_ref) || (table.source_refs ?? []).some(source => !["binding_applicable", "institution_approved"].includes(source.authority_status)))) {
+      pushError(errors, "DECISION_TABLE_GOVERNANCE_INCOMPLETE", "dossier.decision_tables", "Active decision tables require approved sources, passed tests and institutional approvals.");
+    }
     if (rules.length === 0 || rules.some(rule =>
       rule.lifecycle?.status !== "active" ||
       (rule.approvals ?? []).some(approval => approval.status !== "approved") ||
@@ -515,6 +588,7 @@ export function validateServiceDossier(dossier, validators) {
     valid: errors.length === 0,
     errors,
     counts: {
+      decisionTables: decisionTableMap.size,
       activities: activityMap.size,
       forms: formMap.size,
       rules: ruleMap.size,
