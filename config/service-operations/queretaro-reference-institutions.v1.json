@@ -1050,6 +1050,332 @@
         "El portal oficial SESEQ lista el documento \"Instrucción de trabajo para el otorgamiento de informes médicos en los Hospitales de SESEQ\", folio 4675, con fecha de publicación 2023-04-09."
       ],
       "limitations": "La ficha y el enlace se verificaron en el portal oficial; el cuerpo del PDF no fue recuperable por el cliente de investigación. No inferir tareas, formularios, roles, vigencia, aprobación o cumplimiento a partir del título. Obtener y revisar el documento completo, confirmar versión vigente y contrastar con trabajo observado."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Normas, Manuales y Procedimientos IMSS — catálogo institucional 2026",
+      "source_uri": "https://www.imss.gob.mx/normas-manuales-procedimientos-2026",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "El catálogo institucional IMSS 2026 lista el Manual de Organización de las Unidades Médicas Hospitalarias de Segundo Nivel de Atención, clave 2000-002-005.",
+        "El catálogo lista los procedimientos 2660-003-066 (planeación, programación y atención preoperatoria, transoperatoria y postoperatoria), 2660-003-057 (diálisis peritoneal y hemodiálisis), 2660-003-056 (hospitalización), 2660-003-053 (gestión directiva de Enfermería), 2660-003-052 (consulta externa de especialidades) y 2660-003-045 (Urgencias).",
+        "El catálogo IMSS 2026 también lista procedimientos para Trabajo Social 2660-003-027, Nutrición/Dietética 2660-003-012, alimentos 2660-003-013, suministro/control de medicamentos 2660-003-023, vigilancia epidemiológica 2B50-B03-001, eventos de seguridad del paciente 2K10-003-002 y expediente clínico en papel 2B52-003-003.",
+        "El catálogo enumera documentos de alcance institucional/segundo nivel; no acredita por sí mismo la adopción, vigencia local o ejecución en HGR No. 1 Querétaro."
+      ],
+      "limitations": "El portal es una fuente oficial para identificar título y clave de documentos. Cada PDF requiere revisión completa de portada, aprobación, versión, vigencia, sustitución y aplicabilidad al OOAD/establecimiento HGR 1; el registro no deriva reglas locales del simple listado."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.MANUAL.SECOND_LEVEL.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Manual de Organización de las Unidades Médicas Hospitalarias de Segundo Nivel de Atención — clave 2000-002-005",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/manualesynormas/2000-002-005.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_partial_content_reviewed",
+      "claims_supported": [
+        "El PDF oficial contiene 78 páginas y establece políticas/funciones de unidades médicas hospitalarias de segundo nivel, definiendo estructura orgánica y funcional, responsabilidades y canales de comunicación.",
+        "Se revisaron extractos de las funciones de Dirección, Subdirección Médica, coordinación de turno, servicios médicos, Enfermería, Trabajo Social, Nutrición/Dietética y áreas administrativas.",
+        "La revisión parcial identifica una estructura institucional de segundo nivel útil como mapa inicial de entrevistas, no como organigrama vigente del HGR 1."
+      ],
+      "limitations": "Se revisaron portada/objetivo y extractos de secciones funcionales. No se completó una extracción cláusula por cláusula, no se calculó hash local del PDF y no se ha comprobado adopción o adaptación por el HGR 1. Las responsabilidades publicadas no sustituyen el organigrama, delegaciones ni perfiles locales vigentes."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.OUTPATIENT.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para otorgar Atención Médica en la Consulta Externa de Especialidades en Unidades Médicas de Segundo Nivel de Atención — 2660-003-052",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-052.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_partial_content_reviewed",
+      "claims_supported": [
+        "El PDF oficial consultado tiene 107 páginas y su objetivo declara estandarizar directrices para la atención médica y consulta externa de especialidades en unidades médicas de segundo nivel.",
+        "Los extractos revisados mencionan agenda y programación, expediente clínico, intercambio de agenda/expedientes con ARIMAC, hoja Control e informe de consulta externa 4-30-6/17 (2E10-009-001), referencia/contrarreferencia 4-30-8/98, nota médica/prescripción 4-30-128/72 y solicitud de servicio 4-30-200.",
+        "Estas claves de formatos son candidatos documentales para solicitar al HGR 1, no evidencia de que las versiones o formularios exactos sigan vigentes localmente."
+      ],
+      "limitations": "Revisión parcial del contenido accesible; no es una auditoría de los 107 folios ni demuestra que el HGR 1 ejecute actualmente cada paso o use esas versiones de formatos. Se requiere comparar la copia autorizada local con el trabajo observado."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.DIALYSIS.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para otorgar terapias de diálisis peritoneal y hemodiálisis en Unidades Médicas Hospitalarias de Segundo Nivel de Atención — 2660-003-057",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-057.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_partial_content_reviewed",
+      "claims_supported": [
+        "El PDF oficial consultado tiene 178 páginas y se refiere a diálisis peritoneal y hemodiálisis en hospitales IMSS de segundo nivel.",
+        "Los extractos revisados describen participación multidisciplinaria, Comité de Diálisis, intervención nutricional, Trabajo Social, registros y censo nominal de pacientes, así como actividades de limpieza de sala/estación.",
+        "Los extractos identifican los formatos Expediente social del paciente 2660-009-154, Ficha de identificación 2660-009-155 y Censo nominal de pacientes 2660-009-156, además de referencias a formatos de Trabajo Social."
+      ],
+      "limitations": "Revisión parcial de secciones seleccionadas; contiene ejemplos y formatos con datos personales sensibles. MEDFLOW no copia formularios completados ni datos identificables. El HGR 1 no tiene presencia de hemodiálisis confirmada en el baseline: este procedimiento solo es un candidato si IMSS confirma que la unidad presta ese servicio."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.SURGICAL.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para la planeación, programación y atención preoperatoria, transoperatoria y postoperatoria en las unidades médicas hospitalarias de segundo nivel de atención — 2660-003-066",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-066.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_partial_content_reviewed",
+      "claims_supported": [
+        "El documento oficial de 129 páginas define el flujo quirúrgico de segundo nivel y su ámbito incluye dirección de hospital, subdirección médica, coordinación de turno, quirófano, Anestesiología, Cirugía y Enfermería.",
+        "Los anexos identifican formatos de solicitud/autorización/intervención quirúrgica 4-30-59/17 (2E10-009-016), registro de intervenciones en quirófano 4-30-27/17 (2E10-009-012), consentimiento informado y programa diario de operaciones 4-30-IQ-1/87 (2430-021-068).",
+        "El documento incluye referencias a CEyE y trazabilidad de instrumental/material como interfaces del proceso quirúrgico."
+      ],
+      "limitations": "Se revisaron portada, ámbito, definiciones y anexos identificables; no se considera lectura integral ni copia vigente local. Los formatos se registran como solicitudes documentales para cotejo en HGR 1. No asumir servicio activo, capacidad quirúrgica o plantilla local por existir el procedimiento de red."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.HOSPITALIZATION.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para la atención médica en el proceso de hospitalización en las unidades médicas hospitalarias de segundo nivel de atención — 2660-003-056",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-056.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_metadata_only",
+      "claims_supported": [
+        "El catálogo oficial IMSS 2026 lista el procedimiento 2660-003-056 para el proceso de hospitalización en hospitales de segundo nivel."
+      ],
+      "limitations": "El PDF se mantiene como metadato de catálogo pendiente de recuperación y lectura completa. No inferir actividades, formatos, tiempos ni reglas de cama."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.NURSING.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para la Gestión Directiva de los Servicios de Enfermería en Unidades de Servicios Médicos de Segundo Nivel de Atención — 2660-003-053",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-053.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_metadata_only",
+      "claims_supported": [
+        "El catálogo oficial IMSS 2026 lista el procedimiento 2660-003-053 para la gestión directiva de los servicios de Enfermería en segundo nivel."
+      ],
+      "limitations": "Metadatos verificados en el catálogo; texto íntegro, versión, formularios y vigencia local pendientes."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.EMERGENCY.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para la atención en el Servicio de Urgencias en Unidades Médicas de Segundo Nivel de Atención — 2660-003-045",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-045.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_metadata_only",
+      "claims_supported": [
+        "El catálogo oficial IMSS 2026 lista el procedimiento 2660-003-045 para la atención en Urgencias de unidades médicas de segundo nivel."
+      ],
+      "limitations": "Metadatos verificados; el PDF no se marca como texto completo revisado. No incorporar un algoritmo de triage o una secuencia operativa a partir del título."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.SOCIALWORK.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para la gestión directiva del departamento de Trabajo Social en unidades médicas de segundo nivel — 2660-003-027",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-027.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_metadata_only",
+      "claims_supported": [
+        "El catálogo oficial IMSS 2026 lista el procedimiento 2660-003-027 para la gestión directiva del departamento de Trabajo Social en segundo nivel."
+      ],
+      "limitations": "No confundirlo con otros documentos históricos de intervención de Trabajo Social de distinta clave. El PDF, versión actual y anexos requieren revisión documental autorizada."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.NUTRITION.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para la gestión directiva del Departamento de Nutrición y Dietética en Unidades Médicas Hospitalarias de Segundo Nivel — 2660-003-012",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-012.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_metadata_only",
+      "claims_supported": [
+        "El catálogo oficial IMSS 2026 lista el procedimiento 2660-003-012 de gestión directiva de Nutrición y Dietética en hospitales de segundo nivel."
+      ],
+      "limitations": "Metadatos de catálogo únicamente; recuperar texto, anexos, formatos y vigencia antes de diseñar el flujo del HGR 1."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.FOOD.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para la planeación, solicitud, recepción, almacenamiento, conservación, control y distribución de alimentos en Unidades Médicas Hospitalarias de Segundo Nivel — 2660-003-013",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-013.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_metadata_only",
+      "claims_supported": [
+        "El catálogo oficial IMSS 2026 lista el procedimiento 2660-003-013 que cubre planeación, solicitud, recepción, almacenamiento, conservación, control y distribución de alimentos en hospitales de segundo nivel."
+      ],
+      "limitations": "Documento candidato para cadena de suministro de alimentos y nutrición; contenido completo y adaptación a HGR 1 pendientes."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.PHARMACY.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para la determinación de dotación fija, solicitud, suministro, guarda, custodia y control de medicamentos en unidades médicas hospitalarias de segundo nivel — 2660-003-023",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-023.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_metadata_only",
+      "claims_supported": [
+        "El catálogo oficial IMSS 2026 lista el procedimiento 2660-003-023 para dotación, solicitud, suministro, guarda, custodia y control de medicamentos en hospitales de segundo nivel."
+      ],
+      "limitations": "Metadatos de catálogo únicamente; el flujo local de farmacia, almacén, resurtimiento y control por lote debe obtenerse de la versión autorizada del HGR 1."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.EPIDEMIOLOGY.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para la vigilancia epidemiológica de enfermedades transmisibles y brotes — 2B50-B03-001",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2B50-B03-001.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_metadata_only",
+      "claims_supported": [
+        "El catálogo oficial IMSS 2026 lista el procedimiento 2B50-B03-001 para vigilancia epidemiológica de enfermedades transmisibles y brotes en unidades médicas del IMSS."
+      ],
+      "limitations": "El documento abarca vigilancia institucional y centros de prestación directa; confirmar aplicabilidad al HGR 1, autoridad y sistema de notificación local."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.PATIENTSAFETY.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para la notificación, análisis y gestión de los Eventos Relacionados con la Seguridad del Paciente — 2K10-003-002",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2K10-003-002.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_metadata_only",
+      "claims_supported": [
+        "El catálogo oficial IMSS 2026 lista el procedimiento 2K10-003-002 para notificación, análisis y gestión de eventos relacionados con la seguridad del paciente."
+      ],
+      "limitations": "Metadatos verificados; no se han revisado los formularios, taxonomía, severidad, responsables ni plazo de notificación del texto completo."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.CLINICALRECORD.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para apertura, integración, archivo, control, conservación y revisión de vigencia y valor documental del expediente clínico en papel — 2B52-003-003",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2B52-003-003_0.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_metadata_only",
+      "claims_supported": [
+        "El catálogo oficial IMSS 2026 lista el procedimiento 2B52-003-003 para el expediente clínico en papel en áreas de Información Médica y Archivo Clínico."
+      ],
+      "limitations": "El título refiere específicamente al expediente en papel. No presumir que describe todo el expediente electrónico ni los controles digitales del HGR 1."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.DONATION.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para entrevista familiar, distribución, extracción, resguardo, traslado y registro de órganos y tejidos de donación cadavérica — 2G00-003-002",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2G00-003-002_0.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_metadata_only",
+      "claims_supported": [
+        "El catálogo oficial IMSS 2026 lista el procedimiento 2G00-003-002 para entrevista familiar, distribución, extracción, resguardo, traslado y registro de órganos y tejidos procedentes de donación cadavérica en hospitales de segundo y tercer nivel."
+      ],
+      "limitations": "La existencia del procedimiento no confirma actividad de donación en HGR 1 en la fecha actual ni sustituye la revisión de autorizaciones, cadena de custodia y enlaces CENATRA."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.REGIONALIZATION.RULES.2025",
+      "source_class": "official_legal_instrument",
+      "publisher": "ISSSTE — Dirección Médica / Subdirección de Regulación y Atención Hospitalaria",
+      "title": "Reglas para la Regionalización Operativa del Sistema Institucional de Servicios de Salud en el ISSSTE",
+      "source_uri": "https://dof.gob.mx/2025/ISSSTE/Reglas-Regionalizacion-Operativa-del-ISSSTE.pdf",
+      "published_or_checked_at": "2025-06-18",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_partial_content_reviewed",
+      "claims_supported": [
+        "Documento institucional de 13 páginas, revisión 0, elaborado 2025-06-06 por Dirección Médica / Subdirección de Regulación y Atención Hospitalaria.",
+        "Describe reglas de regionalización operativa, los tres niveles de atención, microregionalización, referencias y contrarreferencias y el sistema SIRECO.",
+        "La tabla regional consultada ubica Querétaro en Región II y lista el Hospital General Querétaro entre sus unidades integrantes.",
+        "Los conteos agregados de población potencial, consultorios, camas y quirófanos corresponden al corte regional citado y no deben atribuirse sin más al Hospital General individual."
+      ],
+      "limitations": "Se revisaron secciones seleccionadas de la versión publicada en 2025; el documento debe verificarse contra la versión institucional actualmente aplicable y las reglas operativas locales. La asignación a Región II no define por sí sola cada ruta de referencia usada por el HG Querétaro."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.REGIONALIZATION.DOF.2025",
+      "source_class": "official_legal_instrument",
+      "publisher": "Diario Oficial de la Federación / SIDOF",
+      "title": "Publicación de las Reglas para la Regionalización Operativa del Sistema Institucional de Servicios de Salud en el ISSSTE",
+      "source_uri": "https://sidofqa.segob.gob.mx/notas/docFuente/5760411",
+      "published_or_checked_at": "2025-06-18",
+      "authority_level": "binding_legal_instrument",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "El aviso oficial publica las Reglas para la Regionalización Operativa del ISSSTE el 18 de junio de 2025 y señala su entrada en vigor a partir del día hábil siguiente.",
+        "La publicación indica que sustituye/revoca las reglas operativas previas de regionalización de 2016."
+      ],
+      "limitations": "Confirmar si existe una modificación, circular o instrumento posterior a la publicación de 2025. Este documento no sustituye los procedimientos clínicos ni las reglas de la sede."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.HGQ.OPERATIONS.OCT18.2026",
+      "source_class": "official_institutional_communication",
+      "publisher": "ISSSTE",
+      "title": "Fortalece ISSSTE infraestructura, equipamiento y atención médica en Querétaro",
+      "source_uri": "https://www.gob.mx/issste/prensa/fortalece-issste-infraestructura-y-atencion-medica-en-queretaro?idiom=es",
+      "published_or_checked_at": "2026-10-18",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "ISSSTE reportó que el área de quirófanos rehabilitada del Hospital General Querétaro estaba operando.",
+        "El comunicado distribuye camas nuevas en gineco-obstetricia, cirugía general, medicina interna, pediatría y UCI de adultos.",
+        "El comunicado refiere que en San Juan del Río concluyeron obras y avanzaba el proceso previo a la puesta en operación de la CMFEQ."
+      ],
+      "limitations": "Comunicación fechada, no manual ni procedimiento. Las cifras y estados solo se usan como pistas a cotejar con inventario, censo de camas, turnos, actas de puesta en marcha y servicio owner actual. Para CMFEQ, es el último estado encontrado; por falta de fuente posterior, el estado operativo actual permanece desconocido."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.HGQ.CARDIAC.OCT15.2026",
+      "source_class": "official_institutional_communication",
+      "publisher": "ISSSTE",
+      "title": "Incorpora Hospital General del ISSSTE en Querétaro tecnología para tratar arritmias cardíacas",
+      "source_uri": "https://www.gob.mx/issste/prensa/incorpora-hospital-general-del-issste-en-queretaro-tecnologia-de-ultima-generacion-para-tratar-arritmias-cardiacas",
+      "published_or_checked_at": "2026-10-15",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "ISSSTE reporta que el Hospital General Querétaro cuenta con sala de hemodinamia y que incorporó ablación por campo pulsado/electroporación mediante coordinación con el Centro Médico Nacional 20 de Noviembre.",
+        "El comunicado documenta actividad de cardiología/electrofisiología fechada, no el manual de operación, disponibilidad diaria ni criterios de aceptación del servicio."
+      ],
+      "limitations": "Actividad publicada en una fecha concreta. Confirmar cartera, equipamiento instalado, privilegios, personal, horarios, mantenimiento y protocolos de la sede."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.HGQ.BEDS.AUG26.2026",
+      "source_class": "official_institutional_communication",
+      "publisher": "ISSSTE",
+      "title": "Hospital General del ISSSTE en Querétaro recibe 40 camas nuevas hospitalarias",
+      "source_uri": "https://www.gob.mx/issste/prensa/hospital-general-del-issste-en-queretaro-recibe-40-camas-nuevas-hospitalarias-se-instalaran-en-cinco-areas-de-atencion?state=published",
+      "published_or_checked_at": "2026-08-26",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "ISSSTE informó que 40 camas eléctricas se distribuirían entre gineco-obstetricia, cirugía general, medicina interna, pediatría y UCI de adultos del Hospital General Querétaro."
+      ],
+      "limitations": "Una entrega/distribución publicada no equivale a camas instaladas, dotadas y operativas a la fecha. Cotejar con inventario patrimonial y censo de camas por turno."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.HGQ.TISSUE.DONATION.OCT31.2026",
+      "source_class": "official_institutional_communication",
+      "publisher": "ISSSTE",
+      "title": "Realiza Hospital General del ISSSTE en Querétaro dos procuraciones de tejido musculoesquelético para donación",
+      "source_uri": "https://www.gob.mx/issste/prensa/realiza-hospital-general-del-issste-en-queretaro-dos-procuraciones-de-tejido-musculoesqueletico-para-donacion?idiom=es",
+      "published_or_checked_at": "2026-10-31",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "ISSSTE informó dos procuraciones de tejido musculoesquelético en el Hospital General Querétaro y su canalización a un banco de tejidos."
+      ],
+      "limitations": "Actividad fechada. No inferir que el hospital mantiene programa permanente de donación/procuración ni asumir toda la cadena de custodia sin revisar el procedimiento y acuerdos vigentes."
     }
   ],
   "operating_model_constraints": [
