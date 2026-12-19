@@ -379,12 +379,18 @@
                   ]
                 },
                 "upper_value": {
-                  "type": [
-                    "string",
-                    "number",
-                    "null"
-                  ],
-                  "maxLength": 1000
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 1000
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               }
             }
