@@ -173,3 +173,44 @@ The present review is a cross-enterprise foundation, not a complete systematic r
 ## 5. Research limitations
 
 This evidence review uses public official sources and standards summaries, not full paid standard texts. The public summaries support architecture direction but do not permit reproduction of normative requirements. Exact clauses, institution-specific applicability, clinical criteria and legal obligations must be verified from the licensed/full official text by qualified institutional owners and counsel. No compliance certificate, clinical guideline or deployment approval is inferred.
+
+
+## 2.3 Additional Mexican service-specific instruments verified
+
+The following entries broaden the regulatory applicability map. Status labels below reflect the official standards register/publication inspected on 2026-12-18; verify again before institutional commissioning.
+
+| Instrument | Official status on 2026-12-18 | Service families | MEDFLOW design implication / limit |
+|---|---|---|---|
+| NOM-019-SSA3-2013 — nursing practice in the National Health System | Registry lists Vigente | Nursing and multidisciplinary care | Role/scope and nursing workflow design must be checked against the complete standard and institutional policies; the system cannot assign a professional scope merely from a job title. |
+| NOM-027-SSA3-2013 — emergency services | Registry lists Vigente | Emergency medicine, urgent care and emergency service operations | Emergency intake, service operation, prioritization, evidence and continuity flows require emergency-owner review; do not encode clinical triage thresholds from a secondary summary. |
+| NOM-025-SSA3-2013 — organization and operation of ICUs | Registry lists Vigente | Adult/pediatric/neonatal ICU, intermediate and critical care | ICU service/role/equipment and operating workflows require a local compliance map; automation may track readiness and evidence but not determine ICU admission/discharge or treatment. |
+| NOM-003-SSA3-2010 — hemodialysis practice | Registry lists Vigente at the cut-off | Hemodialysis/dialysis services | Use as the current effective reference until superseded by a final instrument with an effective date; capture dialysis session, water/equipment maintenance and qualified staff evidence as required by institution policy. |
+| PROY-NOM-018-SSA-2026 — practice of dialysis therapies | Public consultation project; PLATIICA lists consultation close **2026-12-29** | Peritoneal dialysis, hemodialysis and continuous renal replacement therapy | **Not a final NOM and not binding as a final standard at this cut-off.** Maintain a regulatory watch item. If finalized, re-map requirements and effective date. The published project describes minimum infrastructure, equipment, safety and personnel requirements. |
+| NOM-087-SEMARNAT-SSA1-2002 — RPBI classification and handling | Registry lists Vigente | Waste/RPBI, laboratories, surgery, nursing, facilities | Add regulated waste classification, segregation/container, storage, collection, transport and disposition evidence; classification and physical segregation remain operational responsibilities. |
+| NOM-251-SSA1-2009 — hygiene practices in food processing | Registry lists Vigente | Food service, kitchen, dietetics and supply | Link food production, receiving, storage, temperature/cleaning and traceability controls to approved food-safety procedures. Do not use dietary clinical orders as a substitute for food-production controls. |
+| NOM-240-SSA1-2012 — technovigilance | Registry lists Vigente | Biomedical engineering, procurement, clinical services, patient safety | Support medical-device incident intake, device/product/lot linkage, corrective actions and reporting workflow. Do not infer that an equipment work order is a completed technovigilance case. |
+| NOM-241-SSA1-2025 — good manufacturing practices for medical devices | Registry lists Vigente; effective **2025-11-30** | Device manufacturer/supplier qualification and regulated supply chain | This is a manufacturing-GMP instrument. Do not misapply it as a general hospital maintenance standard; use it as a supplier/device regulatory evidence input where applicable. |
+| NOM-002-SSA3-2017 — organization and operation of radiotherapy services | Registry lists Vigente | Radiotherapy, oncology and medical physics | Radiotherapy service commissioning, equipment and workflow require dedicated radiation-safety/medical-physics policy mapping; no generic oncology pathway substitutes for radiotherapy requirements. |
+| NOM-025-SSA2-2014 — comprehensive hospital psychiatric care services | Registry lists Vigente | Psychiatric inpatient services | Service governance, patient rights, record privacy and care workflows require specialist and legal review; restrict sensitive records and avoid automated diagnosis/containment decisions. |
+
+Official register links:
+- NOM-019-SSA3-2013 — https://platiica.economia.gob.mx/normalizacion/nom-019-ssa3-2013/
+- NOM-027-SSA3-2013 — https://platiica.economia.gob.mx/normalizacion/NOM-027-SSA3-2013/
+- NOM-025-SSA3-2013 — https://platiica.economia.gob.mx/normalizacion/nom-025-ssa3-2013/
+- NOM-003-SSA3-2010 — https://platiica.economia.gob.mx/normalizacion/nom-003-ssa3-2010/
+- PROY-NOM-018-SSA-2026 — https://dof.gob.mx/website/normasOficiales/9585/salud/salud.html and https://platiica.economia.gob.mx/proyectos-de-nom/
+- NOM-087-SEMARNAT-SSA1-2002 — https://platiica.economia.gob.mx/normalizacion/NOM-087-SEMARNAT-SSA1-2002/
+- NOM-251-SSA1-2009 — https://platiica.economia.gob.mx/normalizacion/nom-251-ssa1-2009/
+- NOM-240-SSA1-2012 — https://platiica.economia.gob.mx/normalizacion/nom-240-ssa1-2012/
+- NOM-241-SSA1-2025 — https://platiica.economia.gob.mx/normalizacion/nom-241-ssa1-2025/
+- NOM-002-SSA3-2017 — https://platiica.economia.gob.mx/normalizacion/nom-002-ssa3-2017/
+- NOM-025-SSA2-2014 — https://platiica.economia.gob.mx/normalizacion/nom-025-ssa2-2014/
+
+### 2.4 Regulatory watch items and temporal logic
+
+1. **NOM-045-SSA-2026**: publication 2026-12-18; effective 180 days after publication (2027-06-16). NOM-045-SSA2-2005 is superseded when the new NOM enters into force. Keep both temporal versions for historical audit and activate the 2026 version by effective date only after full institutional implementation review.
+2. **NOM-253-SSA1-2025**: publication 2026-10-12; effective 2027-04-10. Maintain the prior effective ruleset through 2027-04-09 and the 2025 ruleset from 2027-04-10, subject to transitory provisions and counsel review.
+3. **PROY-NOM-018-SSA-2026**: consultation project, not a final rule at the research cut-off; consultation close listed as 2026-12-29. Track comments, final publication, amendments and effective date before changing dialysis-service production workflows.
+4. **NOM-241-SSA1-2025**: effective since 2025-11-30. Its scope is medical-device manufacturing good practices. Do not conflate manufacturer obligations with hospital biomedical maintenance/technovigilance responsibilities.
+
+The compliance engine must use `valid_from`, `valid_to`, `published_at`, `supersedes`, `transition_rule_ref`, institution/facility scope and the service date. Never retroactively apply a future rule to a past clinical event without an explicit legal basis. Every release must preserve the exact rule version used for a workflow decision.
