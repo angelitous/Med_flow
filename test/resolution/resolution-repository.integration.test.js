@@ -615,6 +615,17 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
     assert.equal(assignedCase.current_assignment_id, offered.id);
     assert.equal(assignedCase.record_version, 4);
 
+    const triageOperations = await operationsContext("resolution.case.triage");
+    await assert.rejects(
+      withAuthorizedTransaction(app, triageOperations, client =>
+        client.query(
+          "UPDATE resolution.cases SET current_owner_role_code = 'forged_owner' WHERE id = $1",
+          [apiCreated.id]
+        )
+      ),
+      error => error.code === "42501"
+    );
+
     // The requester cannot target and then accept their own offer.
     const selfOfferResponse = await fetch(
       baseUrl + "/core/v1/resolution-cases/" + apiCreated.id + "/assignments",
