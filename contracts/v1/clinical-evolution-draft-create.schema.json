@@ -4,6 +4,7 @@
   "additionalProperties": false,
   "title": "MEDFLOW Clinical Evolution Draft Create v1",
   "required": [
+    "patient_ref",
     "encounter_ref",
     "note_type",
     "template_ref",
@@ -14,7 +15,8 @@
     "source_refs",
     "sections",
     "review_state",
-    "idempotency_key"
+    "idempotency_key",
+    "human_review_required"
   ],
   "properties": {
     "patient_ref": {
@@ -174,35 +176,5 @@
       "pattern": "^[A-Za-z0-9._:-]{16,128}$"
     }
   },
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "patient_ref": {}
-        }
-      },
-      "then": {
-        "required": [
-          "patient_ref"
-        ]
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "note_type": {
-            "const": "daily_inpatient_evolution"
-          }
-        },
-        "required": [
-          "note_type"
-        ]
-      },
-      "then": {
-        "required": [
-          "patient_ref"
-        ]
-      }
-    }
-  ]
+  "allOf": []
 }
