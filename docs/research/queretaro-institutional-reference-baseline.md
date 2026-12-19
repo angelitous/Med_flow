@@ -223,6 +223,34 @@ This produces 775 site-service assignments (5 hospitals × 155 services). As of 
 
 This is deliberate. `published_as_offered` means only that an official source publicly lists or reports a service/capability. It is not equivalent to `confirmed_offered`, staffed capacity, active hours, observed work-as-done or readiness for automation. Each public claim must be confirmed by the institution. The validator checks that each published service assignment references a claim belonging to the same facility, each historical procedure lead remains blocked and distinct from current presence, and activation requires institution-confirmed presence plus approved discovery. The SESEQ document-lead register validates each document against its official source and scope; institution-specific IMSS and ISSSTE registries separately validate 28 manual/procedure/procurement/dated-activity leads, source evidence, candidate facilities and service mappings.
 
+## 5.1 Servicio Universal de Salud: marco posterior y convenios de Querétaro
+
+El 11-12-2026 se publicaron los Lineamientos para el acceso y la operación del SUS; entraron en vigor el 12-12-2026 y prevén primera etapa el 01-01-2027. El marco obliga a IMSS e ISSSTE; los servicios estatales de entidades no concurrentes pueden adherirse voluntariamente mediante convenio formal. Cada institución conserva personalidad, atribuciones, personal, activos, presupuesto, órganos de gobierno y administración. La red integrada no fusiona a las instituciones.
+
+La situación por organización en MEDFLOW:
+
+| Organización | Participación general | Estado de verificación MEDFLOW |
+|---|---|---|
+| IMSS | Obligatoria en los lineamientos generales | HGR 1 queda en alcance; la preparación, servicios, enlaces y sistemas locales se confirman |
+| ISSSTE | Obligatoria en los lineamientos generales | Hospital General Querétaro queda en alcance; la preparación y el despliegue local se confirman |
+| SESA/SESEQ | Incorporación estatal voluntaria mediante convenio formal cuando sea aplicable | No se ha verificado convenio estatal de incorporación al SUS |
+
+El convenio `QRO-01-2021-ES` figura en la página oficial de convenios específicos publicada el 06-03-2025. El registro archivístico con corte a 31-03-2022 marca participación de Secretaría de Salud, IMSS e ISSSTE, firma/inicio 01-10-2021 y vigencia indicada como indefinida en ese corte. Aún debe obtenerse el texto firmado y sus anexos, identificar unidades y prestaciones, revisar modificaciones/terminación y confirmar la vigencia actual. No equivale a la incorporación formal de SESA/SESEQ al SUS.
+
+Los lineamientos generales definen cuatro vías: acceso inmediato por riesgo; espontánea limitada a Consultorios de Primer Contacto y vacunación; programada/referida; y permanencia para continuidad de tratamientos específicos cuando cambia la institución responsable. En urgencias se realiza triage y atención clínica; si una unidad carece de capacidad, estabiliza y coordina transferencia. En la vía programada la institución verifica disponibilidad/aceptación antes de referir; no se traslada esa coordinación al paciente.
+
+El intercambio clínico previsto es cifrado y de consulta de solo lectura en la institución receptora. Cada institución conserva la responsabilidad de sus registros originales; los lineamientos no ordenan una base clínica centralizada ni un HIS único. La interoperabilidad progresa en niveles técnico, sintáctico, semántico y organizacional, conforme a especificaciones oficiales por emitirse. Por tanto, MEDFLOW conserva un adapter boundary y bloquea conectores productivos hasta revisar la especificación oficial.
+
+Al corte 19-12-2026, los instrumentos complementarios tienen fecha límite 31-12-2026: tarifas, modelo de acceso/navegación, protocolo de interrupciones, registro asistido, estándares de calidad/seguridad, gobernanza de datos/ciberseguridad, indicadores y lineamientos específicos. Deben volver a buscarse y revisarse al vencer el plazo; hasta entonces no se inventan interfaces, tarifas o reglas locales.
+
+Documentos de la misma capa:
+- `config/service-operations/queretaro-cross-institutional-sus-framework.v1.json`
+- `config/service-operations/queretaro-imss-document-leads.v1.json` — 23 leads; 10 con revisión parcial, 13 solo metadatos y 0 de texto completo.
+- `config/service-operations/queretaro-issste-document-leads.v1.json` — 12 leads; 12 con revisión parcial y 0 de texto completo.
+- `config/service-operations/queretaro-imss-procedure-evidence-extracts.v1.json` — 5 extractos, 101 pasos y 59 referencias de formatos; todos permanecen no observados, pendientes de confirmación local y bloqueados.
+
+El comunicado ISSSTE del 17-09-2026 documenta Triage Manchester en 23 salas y avance hacia el segundo nivel, pero no identifica al Hospital General Querétaro como sede implementadora. La adopción local permanece pendiente. El reglamento ISSSTE de surtimiento/abasto 49.1379.2022 sí incluye hospitales generales por ámbito institucional; los procedimientos y sistemas específicos del Hospital General deben confirmarse. Los comunicados nacionales de higiene de manos tampoco prueban auditoría o adherencia del sitio.
+
 ## 6. Institutional discovery protocol
 
 The execution sequence, 27 interview role profiles, 16 document request packages, observation contexts, 10 workstreams, 9 fieldwork phases and 8 acceptance gates are maintained in `config/service-operations/queretaro-institutional-fieldwork-plan.v1.json` and the corresponding fieldwork plan. The first deep-dive sites are SESEQ HGQ, IMSS HGR 1 and ISSSTE Hospital General; HGR 2 is the IMSS comparator and HGZ 3 the phase-1b extension.
