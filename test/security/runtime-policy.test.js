@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolveRuntimeMode, isInstitutionalStaticAsset, securityHeadersFor } from "../../src/infrastructure/security/runtime-policy.js";
+import { resolveRuntimeMode, isInstitutionalStaticAsset, securityHeadersFor, statusForError } from "../../src/infrastructure/security/runtime-policy.js";
 
 test("production defaults to institutional runtime and requires a database", () => {
   assert.equal(resolveRuntimeMode({ NODE_ENV: "production", MEDFLOW_DATABASE_URL: "postgres://runtime" }), "institutional");
@@ -32,5 +32,18 @@ test("institutional responses carry defensive browser security headers and CSP",
   assert.equal(headers["referrer-policy"], "no-referrer");
   assert.match(headers["content-security-policy"], /frame-ancestors 'none'/);
   assert.match(headers["content-security-policy"], /object-src 'none'/);
-  assert.equal(securityHeadersFor("demo")["content-security-policy"], undefined);
+  const demoCsp = securityHeadersFor("demo")["content-security-policy"];
+  assert.match(demoCsp, /script-src 'self'/);
+  assert.match(demoCsp, /style-src 'self' 'unsafe-inline'/);
+  assert.match(demoCsp, /object-src 'none'/);
+  assert.match(demoCsp, /frame-ancestors 'none'/);
+});
+
+
+test("maps missing static files to 404 without disclosing internal errors", () => {
+  assert.equal(statusForError(Object.assign(new Error("missing"), { code: "ENOENT" })), 404);
+  assert.equal(statusForError(Object.assign(new Error("not a directory"), { code: "ENOTDIR" })), 404);
+  assert.equal(statusForError(new URIError("malformed path")), 400);
+  assert.equal(statusForError(Object.assign(new Error("too large"), { status: 413, code: "PAYLOAD_TOO_LARGE" })), 413);
+  assert.equal(statusForError(new Error("unexpected")), 500);
 });

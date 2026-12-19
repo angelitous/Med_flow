@@ -1,0 +1,325 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "title": "MEDFLOW Census Definition Create v1",
+  "required": [
+    "definition_code",
+    "census_family",
+    "unit_of_count",
+    "purpose_code",
+    "scope",
+    "as_of_policy",
+    "criteria",
+    "source_authority_refs",
+    "freshness_tolerance_seconds",
+    "idempotency_key"
+  ],
+  "properties": {
+    "definition_code": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 80,
+      "pattern": "^[a-z][a-z0-9_-]{2,79}$"
+    },
+    "census_family": {
+      "type": "string",
+      "enum": [
+        "operational_occupancy",
+        "service_care_team",
+        "disease_cohort",
+        "capacity_workforce"
+      ]
+    },
+    "unit_of_count": {
+      "type": "string",
+      "enum": [
+        "unique_patient",
+        "encounter",
+        "bed",
+        "bed_day",
+        "admission",
+        "transfer",
+        "task",
+        "order",
+        "specimen",
+        "practitioner",
+        "resource"
+      ]
+    },
+    "purpose_code": {
+      "type": "string",
+      "enum": [
+        "operations",
+        "treatment",
+        "quality",
+        "public_health",
+        "research",
+        "planning"
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "facility_refs"
+      ],
+      "properties": {
+        "facility_refs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 160,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        },
+        "service_refs": {
+          "type": "array",
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 160,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        },
+        "location_refs": {
+          "type": "array",
+          "maxItems": 200,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 160,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        }
+      }
+    },
+    "as_of_policy": {
+      "type": "string",
+      "enum": [
+        "current_as_of",
+        "fixed_snapshot",
+        "period_start_end",
+        "rolling_window"
+      ]
+    },
+    "period_start": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 40
+    },
+    "period_end": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 40
+    },
+    "criteria": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "all_of"
+      ],
+      "properties": {
+        "all_of": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/filter"
+          }
+        },
+        "any_of": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/filter"
+          }
+        },
+        "excluded": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/filter"
+          }
+        }
+      }
+    },
+    "source_authority_refs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 160,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+      }
+    },
+    "terminology_version": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "freshness_tolerance_seconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 604800
+    },
+    "privacy_policy_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]{16,128}$"
+    }
+  },
+  "$defs": {
+    "filter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field_code",
+        "operator",
+        "value"
+      ],
+      "properties": {
+        "field_code": {
+          "type": "string",
+          "enum": [
+            "encounter.status",
+            "encounter.class",
+            "encounter.service",
+            "encounter.location",
+            "condition.code",
+            "condition.clinical_status",
+            "condition.verification_status",
+            "task.status",
+            "bed.assignment_status",
+            "event.type",
+            "observation.code",
+            "workforce.assignment_status"
+          ]
+        },
+        "operator": {
+          "type": "string",
+          "enum": [
+            "eq",
+            "ne",
+            "in",
+            "exists",
+            "gt",
+            "gte",
+            "lt",
+            "lte",
+            "between"
+          ]
+        },
+        "value": {
+          "oneOf": [
+            {
+              "type": "string",
+              "maxLength": 200
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 100,
+              "items": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "census_family": {
+            "const": "disease_cohort"
+          }
+        },
+        "required": [
+          "census_family"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "unit_of_count": {
+            "enum": [
+              "unique_patient",
+              "encounter"
+            ]
+          },
+          "purpose_code": {
+            "enum": [
+              "quality",
+              "public_health",
+              "research"
+            ]
+          },
+          "criteria": {
+            "required": [
+              "all_of"
+            ],
+            "type": "object"
+          },
+          "terminology_version": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "terminology_version",
+          "privacy_policy_ref"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "as_of_policy": {
+            "const": "period_start_end"
+          }
+        },
+        "required": [
+          "as_of_policy"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "required": [
+          "period_start",
+          "period_end"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

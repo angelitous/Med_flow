@@ -12,7 +12,7 @@ import {loadIdentifierKeyring} from "./patient-administration/identifier-tokeniz
 import {loadOidcBrowserConfig} from "./infrastructure/identity/oidc-browser-config.js";
 import {createSyntheticHospitalService} from "./synthetic-hospital/service.js";
 import {loadFileSecrets} from "./infrastructure/config/load-file-secrets.js";
-import {resolveRuntimeMode,isInstitutionalStaticAsset,securityHeadersFor} from "./infrastructure/security/runtime-policy.js";
+import {resolveRuntimeMode,isInstitutionalStaticAsset,securityHeadersFor,statusForError} from "./infrastructure/security/runtime-policy.js";
 await loadFileSecrets(process.env);
 const runtimeMode=resolveRuntimeMode(process.env);
 const securityHeaders=securityHeadersFor(runtimeMode);
@@ -154,7 +154,12 @@ const server=http.createServer(async(req,res)=>{
     const body=await readFile(file);
     res.writeHead(200,{"content-type":mime[extname(file)]||"application/octet-stream","cache-control":"no-cache"});
     return req.method==="HEAD"?res.end():res.end(body);
-  }catch(error){return json(res,error.status||500,{error:{code:error.code||"INTERNAL_ERROR",message:error.status?error.message:"Error interno"}});}
+  }catch(error){
+    const status=statusForError(error);
+    const code=status===404?"NOT_FOUND":status===400?"INVALID_REQUEST":error.status?error.code||"REQUEST_ERROR":"INTERNAL_ERROR";
+    const message=status===404?"Recurso no encontrado":status===400?"Solicitud inválida":error.status?error.message:"Error interno";
+    return json(res,status,{error:{code,message}});
+  }
 });
 const port=Number(process.env.PORT||4173);
 if(!Number.isInteger(port)||port<1||port>65535)throw new Error("PORT must be an integer between 1 and 65535");

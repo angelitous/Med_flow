@@ -29,6 +29,7 @@ jobs:
         run: |
           docker pull zaproxy/zap-stable:2.17.1
           docker pull grafana/k6:1.8.2
+          docker pull node:22-trixie-slim
 
       - name: Start ephemeral synthetic hospital
         run: |
@@ -46,7 +47,7 @@ jobs:
           echo "Verified internal-only Docker network: $internal"
           if ! docker run --rm \
             --network medflow-security_isolated-demo \
-            --entrypoint node medflow:synthetic-demo \
+            --entrypoint node node:22-trixie-slim \
             -e "const target='http://medflow-demo:4173/healthz'; let attempts=0; async function probe(){try{const response=await fetch(target); const body=await response.text(); if(!response.ok) throw new Error('HTTP '+response.status+' '+body); console.log('Synthetic health check:',body); process.exit(0);}catch(error){attempts++; if(attempts>=30){console.error('Synthetic service did not become reachable:',error); process.exit(1);} setTimeout(probe,1000);}} probe();"; then
             docker logs medflow-synthetic-demo || true
             docker inspect medflow-synthetic-demo --format '{{json .State}}' || true
@@ -60,7 +61,7 @@ jobs:
             -e MEDFLOW_TEST_HOST=medflow-demo \
             -e MEDFLOW_TEST_PORT=4173 \
             -v "${GITHUB_WORKSPACE}/security/adversarial-smoke.mjs:/tmp/adversarial-smoke.mjs:ro" \
-            --entrypoint node medflow:synthetic-demo \
+            --entrypoint node node:22-trixie-slim \
             /tmp/adversarial-smoke.mjs
 
       - name: Run OWASP ZAP active scan against synthetic-only service
