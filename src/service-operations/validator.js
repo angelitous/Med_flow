@@ -299,7 +299,7 @@ export function validateClinicalDocumentationEvidenceRegister(register, institut
 
   const ehrs = sourceMap.get("EVID.VIRAPONGSE.EHR.CLAIMS.2008");
   if (ehrs && (!ehrs.evidence_summary.some(item => item.toLowerCase().includes("not statistically significant") && item.includes("0.69")) ||
-      !ehrs.limitations.toLowerCase().includes("inconclusive"))) {
+      !ehrs.limitations.toLowerCase().includes("not causal evidence"))) {
     pushError(errors, "EHR_CLAIMS_EVIDENCE_OVERSTATED", "documentationEvidence.sources.EVID.VIRAPONGSE.EHR.CLAIMS.2008", "The EHR-malpractice study must preserve its adjusted inconclusive result.");
   }
 
