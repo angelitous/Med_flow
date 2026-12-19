@@ -272,9 +272,21 @@ CREATE POLICY resolution_case_outbox_append ON integration.outbox_events
   FOR INSERT TO medflow_app
   WITH CHECK (
     aggregate_type = 'resolution_case'
+    AND aggregate_version = 1
+    AND event_type = 'com.medflow.resolution.case-reported.v1'
     AND tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND current_setting('medflow.permission_code', true) = 'resolution.case.create'
+    AND EXISTS (
+      SELECT 1
+      FROM resolution.cases AS case_record
+      WHERE case_record.tenant_id = outbox_events.tenant_id
+        AND case_record.facility_id = outbox_events.facility_id
+        AND case_record.purpose_code = current_setting('medflow.purpose_code', true)
+        AND case_record.id = outbox_events.aggregate_id
+        AND case_record.created_by_issuer = current_setting('medflow.actor_issuer', true)
+        AND case_record.created_by_subject = current_setting('medflow.actor_subject', true)
+    )
   );
 
 GRANT USAGE ON SCHEMA resolution TO medflow_app;
