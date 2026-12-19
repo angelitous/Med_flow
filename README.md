@@ -207,6 +207,7 @@ The report does not expose credentials. It checks host/runtime facts, required c
 - [Querétaro institutional reference baseline](docs/research/queretaro-institutional-reference-baseline.md)
 - [Querétaro reference institution register](config/service-operations/queretaro-reference-institutions.v1.json)
 - [Querétaro facility-to-service discovery scope — 775 assignments](config/service-operations/queretaro-facility-service-scope.v1.json)
+- [SESEQ Hospital General — 21 official manual/procedure leads](config/service-operations/queretaro-seseq-hgq-document-leads.v1.json)
 - [Reference institution register contract](contracts/service-operations/v1/reference-institution-register.schema.json)
 - [Facility service scope contract](contracts/service-operations/v1/facility-service-scope-register.schema.json)
 - [Service discovery prompt library contract](contracts/service-operations/v1/service-discovery-prompt-library.schema.json)
