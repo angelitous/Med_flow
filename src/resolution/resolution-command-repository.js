@@ -372,6 +372,11 @@ async function assertEligibleTarget(client, context, {
   const eligible = await client.query(
     `SELECT 1
        FROM identity.role_bindings rb
+       JOIN organization.tenants tenant_record
+         ON tenant_record.id = rb.tenant_id AND tenant_record.status = 'active'
+       JOIN organization.facilities facility_record
+         ON facility_record.tenant_id = rb.tenant_id
+        AND facility_record.id = rb.facility_id AND facility_record.status = 'active'
        JOIN identity.tenant_memberships tm
          ON tm.tenant_id = rb.tenant_id AND tm.issuer = rb.issuer AND tm.subject = rb.subject
        JOIN identity.facility_memberships fm
