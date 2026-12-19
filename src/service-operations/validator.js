@@ -375,6 +375,7 @@ export function validateQueretaroReferenceScope(institutionRegister, serviceRegi
       pushError(errors, "FACILITY_SCOPE_BINDING_MISMATCH", path, "Facility scope organization and role must match the canonical institution register.");
     }
 
+    const facilityClaimIds = new Set((facility.public_service_claims ?? []).map(claim => claim.claim_id));
     const serviceAssignments = uniqueMap(scope.service_assignments ?? [], "service_code", "service_code", errors, `${path}.service_assignments`);
     if (serviceAssignments.size !== expectedServiceCodes.size) {
       pushError(errors, "FACILITY_SERVICE_COUNT_MISMATCH", `${path}.service_assignments`, "Every hospital facility must have exactly one discovery assignment for every canonical service.");
@@ -391,6 +392,14 @@ export function validateQueretaroReferenceScope(institutionRegister, serviceRegi
         if (!evidence.has(evidenceRef)) {
           pushError(errors, "UNKNOWN_FACILITY_SERVICE_EVIDENCE", `${path}.service_assignments[${serviceIndex}].evidence_refs`, `Unknown site-service evidence: ${evidenceRef}.`);
         }
+      }
+      for (const claimRef of assignment.public_portfolio_claim_refs ?? []) {
+        if (!facilityClaimIds.has(claimRef)) {
+          pushError(errors, "UNKNOWN_FACILITY_PORTFOLIO_CLAIM", `${path}.service_assignments[${serviceIndex}].public_portfolio_claim_refs`, `Unknown public portfolio claim for this facility: ${claimRef}.`);
+        }
+      }
+      if (assignment.presence_state === "published_as_offered" && !(assignment.public_portfolio_claim_refs ?? []).length) {
+        pushError(errors, "MISSING_PUBLIC_PORTFOLIO_CLAIM", `${path}.service_assignments[${serviceIndex}]`, "A published-as-offered service must cite a facility-level public portfolio claim.");
       }
       if (assignment.presence_state === "unknown" && assignment.activation_state !== "blocked") {
         pushError(errors, "UNKNOWN_SERVICE_MUST_REMAIN_BLOCKED", `${path}.service_assignments[${serviceIndex}]`, "An unknown site-service presence must remain blocked.");
