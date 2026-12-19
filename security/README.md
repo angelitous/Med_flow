@@ -7,7 +7,7 @@ This directory contains **synthetic-only** adversarial and bounded-load checks. 
 - Gitleaks scans current files and the full Git history for exposed credentials.
 - CodeQL performs JavaScript/TypeScript static analysis using the `security-extended` query suite.
 - OSV-Scanner checks dependency lockfiles against known vulnerability advisories.
-- Trivy checks source/configuration files and the exact built container image for vulnerabilities, secrets, misconfiguration, and license findings.
+- Trivy scans repository configuration and the exact built container image for vulnerabilities and misconfiguration. Gitleaks is the dedicated source/history secret scanner.
 - OpenSSF Scorecard assesses repository and software-supply-chain posture.
 - ZAP performs an active scan only against the ephemeral synthetic demo service on its isolated internal Docker network.
 - k6 runs a bounded 20-virtual-user ramp/burst and checks availability, latency and the synthetic/institutional boundary.
@@ -22,9 +22,10 @@ docker pull zaproxy/zap-stable:2.17.1
 docker pull grafana/k6:1.8.2
 docker compose -p medflow-security -f deployment/compose.demo.yaml up --build -d
 docker network inspect medflow-security_isolated-demo --format '{{.Internal}}'
+docker run --rm --network medflow-security_isolated-demo -e MEDFLOW_TEST_HOST=medflow-demo -e MEDFLOW_TEST_PORT=4173 -v "$PWD/security/adversarial-smoke.mjs:/tmp/adversarial-smoke.mjs:ro" --entrypoint node medflow:synthetic-demo /tmp/adversarial-smoke.mjs
 ```
 
-The network inspection must print `true`. The demo has no host-published port. Run the adversarial smoke checks, ZAP and k6 only as containers attached to that internal network. Never replace the target with a hospital, public hostname, or production address.
+The network inspection must print `true`. The demo has no host-published port. Run the adversarial smoke checks, ZAP and k6 only as containers attached to that internal network. Stop it with `docker compose -p medflow-security -f deployment/compose.demo.yaml down --volumes --remove-orphans`. Never replace the target with a hospital, public hostname, or production address.
 
 ## Safety and interpretation
 
