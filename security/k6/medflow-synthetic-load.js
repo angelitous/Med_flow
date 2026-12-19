@@ -31,7 +31,8 @@ export default function () {
 
   const blockedCore = http.get(base + "/core/v1/patients", {
     headers: { "x-demo-role": "director" },
-    tags: { probe: "institutional-boundary" }
+    tags: { probe: "institutional-boundary" },
+    responseCallback: http.expectedStatuses(404)
   });
   check(blockedCore, {
     "institutional API remains blocked in demo": response => response.status === 404

@@ -25,6 +25,19 @@ try {
     "RAISE EXCEPTION 'One or more MEDFLOW runtime logins have unsafe attributes'; END IF; END $$"
   );
 
+  await pool.query(
+    "DO $checker$ DECLARE existing_role record; BEGIN " +
+    "SELECT rolsuper, rolbypassrls, rolcanlogin, rolcreatedb, rolcreaterole, rolinherit " +
+    "INTO existing_role FROM pg_roles WHERE rolname = 'medflow_resolution_target_checker'; " +
+    "IF NOT FOUND THEN EXECUTE 'CREATE ROLE medflow_resolution_target_checker NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE BYPASSRLS NOINHERIT'; " +
+    "ELSIF existing_role.rolsuper OR NOT existing_role.rolbypassrls OR existing_role.rolcanlogin " +
+    "OR existing_role.rolcreatedb OR existing_role.rolcreaterole OR existing_role.rolinherit " +
+    "THEN RAISE EXCEPTION 'MEDFLOW resolution target checker has unsafe attributes'; END IF; END $checker$"
+  );
+  await pool.query("CREATE SCHEMA IF NOT EXISTS identity_private");
+  await pool.query("ALTER SCHEMA identity_private OWNER TO medflow_resolution_target_checker");
+  await pool.query("REVOKE ALL ON SCHEMA identity_private FROM PUBLIC");
+
   await pool.query("GRANT medflow_app TO medflow_runtime");
   await pool.query("GRANT medflow_relay TO medflow_relay_runtime");
   await pool.query("GRANT medflow_consumer TO medflow_consumer_runtime");
