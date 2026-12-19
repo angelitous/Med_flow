@@ -4,7 +4,7 @@
 - **Date:** 2026-12-18
 - **Evidence:** R-15 through R-18 in `docs/research/internal-resolution-learning-evidence-review.md`
 - **Architecture:** `docs/architecture/internal-resolution-and-learning-system.md`
-- **Depends on:** ADR-019, migrations 0019–0024, institutional authorization context
+- **Depends on:** ADR-013, ADR-019, migrations 0019–0024, role script 003, institutional authorization context
 
 ## Implementation status (initial R2 slice)
 
