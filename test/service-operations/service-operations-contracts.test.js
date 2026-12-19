@@ -9,7 +9,8 @@ import {
   validateQueretaroReferenceScope,
   validateQueretaroDocumentLeadRegister,
   validateQueretaroFieldworkPlan,
-  validateInstitutionalDocumentLeadRegister
+  validateInstitutionalDocumentLeadRegister,
+  validateInstitutionalProcedureExtractRegister
 } from "../../src/service-operations/validator.js";
 
 const readJson = async relativePath =>
@@ -26,10 +27,11 @@ const queretaroFacilityScope = await readJson("../../config/service-operations/q
 const queretaroSeseqDocumentLeads = await readJson("../../config/service-operations/queretaro-seseq-hgq-document-leads.v1.json");
 const queretaroFieldworkPlan = await readJson("../../config/service-operations/queretaro-institutional-fieldwork-plan.v1.json");
 const queretaroImssDocumentLeads = await readJson("../../config/service-operations/queretaro-imss-document-leads.v1.json");
+const queretaroImssProcedureExtracts = await readJson("../../config/service-operations/queretaro-imss-procedure-evidence-extracts.v1.json");
 const queretaroIsssteDocumentLeads = await readJson("../../config/service-operations/queretaro-issste-document-leads.v1.json");
 
 test("all service operations JSON Schema contracts compile under JSON Schema 2020-12", () => {
-  assert.equal(Object.keys(validators).length, 21);
+  assert.equal(Object.keys(validators).length, 22);
   for (const validator of Object.values(validators)) {
     assert.equal(typeof validator, "function");
   }
@@ -707,4 +709,48 @@ test("institutional documents cannot become confirmed applicable without institu
   assert.equal(result.valid, false);
   assert.ok(result.errors.some(error => error.code === "SCHEMA_VALIDATION"));
   assert.ok(result.errors.some(error => error.code === "DOCUMENT_APPLICABILITY_WITHOUT_EVIDENCE"));
+});
+
+test("IMSS page-level procedure extracts validate source, facility, task and form provenance", () => {
+  const result = validateInstitutionalProcedureExtractRegister(queretaroImssProcedureExtracts, queretaroInstitutions, register, queretaroFacilityScope, queretaroImssDocumentLeads, validators);
+  assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
+  assert.equal(result.institutionCode, "QRO.IMSS");
+  assert.equal(result.facilityCode, "QRO.IMSS.HGR1");
+  assert.equal(result.extractCount, 2);
+  assert.equal(result.stepCount, 34);
+  assert.equal(result.formReferenceCount, 20);
+  assert.equal(result.systemReferenceCount, 1);
+  assert.equal(result.allStepsNotObserved, true);
+  assert.equal(result.allExtractsBlocked, true);
+  const scope = queretaroFacilityScope.facility_assignments.find(item => item.facility_code === "QRO.IMSS.HGR1");
+  assert.equal(scope.service_assignments.find(item => item.service_code === "PAT.BED").presence_state, "unknown");
+  assert.equal(scope.service_assignments.find(item => item.service_code === "MED.NEPH").presence_state, "unknown");
+});
+
+test("procedure extract cannot cite a source document from another institution or an unregistered PDF", () => {
+  const mutated = structuredClone(queretaroImssProcedureExtracts);
+  mutated.extracts[0].source_document_id = "QRO.DOC.ISSSTE.UNKNOWN";
+  mutated.extracts[1].source_uri = "https://invalid.example/procedure.pdf";
+  const result = validateInstitutionalProcedureExtractRegister(mutated, queretaroInstitutions, register, queretaroFacilityScope, queretaroImssDocumentLeads, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "UNKNOWN_PROCEDURE_EXTRACT_DOCUMENT"));
+  assert.ok(result.errors.some(error => error.code === "PROCEDURE_EXTRACT_EVIDENCE_URI_MISMATCH"));
+});
+
+test("procedure evidence steps cannot be marked as observed or activated from a partially reviewed national SOP", () => {
+  const mutated = structuredClone(queretaroImssProcedureExtracts);
+  mutated.extracts[0].process_steps[0].local_observation_state = "observed";
+  mutated.extracts[0].process_steps[0].activation_state = "active";
+  const result = validateInstitutionalProcedureExtractRegister(mutated, queretaroInstitutions, register, queretaroFacilityScope, queretaroImssDocumentLeads, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "SCHEMA_VALIDATION"));
+  assert.ok(result.errors.some(error => error.code === "PROCEDURE_STEP_PREMATURE_LOCAL_CONFIRMATION"));
+});
+
+test("procedure steps cannot cite forms outside the procedure extract catalogue", () => {
+  const mutated = structuredClone(queretaroImssProcedureExtracts);
+  mutated.extracts[0].process_steps[0].form_codes.push("UNREGISTERED.FORM");
+  const result = validateInstitutionalProcedureExtractRegister(mutated, queretaroInstitutions, register, queretaroFacilityScope, queretaroImssDocumentLeads, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "PROCEDURE_STEP_UNKNOWN_FORM"));
 });
