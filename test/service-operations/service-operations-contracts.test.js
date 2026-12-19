@@ -672,8 +672,8 @@ test("ISSSTE regionalization and dated hospital activity leads validate without 
   const result = validateInstitutionalDocumentLeadRegister(queretaroIsssteDocumentLeads, queretaroInstitutions, register, validators);
   assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
   assert.equal(result.institutionCode, "QRO.ISSSTE");
-  assert.equal(result.documentCount, 6);
-  assert.equal(result.partialContentReviewedCount, 6);
+  assert.equal(result.documentCount, 8);
+  assert.equal(result.partialContentReviewedCount, 8);
   assert.equal(result.fullTextReviewedCount, 0);
   const dated = queretaroIsssteDocumentLeads.documents.filter(item => item.document_class === "dated_institutional_communication");
   assert.equal(dated.length, 5);
@@ -682,6 +682,16 @@ test("ISSSTE regionalization and dated hospital activity leads validate without 
   const regional = queretaroIsssteDocumentLeads.documents.find(item => item.document_class === "regional_operating_rule");
   assert.ok(regional.supporting_evidence_refs.includes("QRO.EV.ISSSTE.REGIONALIZATION.DOF.2025"));
   assert.equal(regional.candidate_service_codes.includes("PAT.REF"), true);
+  const manual = queretaroIsssteDocumentLeads.documents.find(item => item.document_code === "MOG-ISSSTE-2010");
+  assert.equal(manual.document_class, "organization_manual");
+  assert.equal(manual.applicability_state, "not_applicable");
+  assert.ok(manual.reviewed_sections.some(section => section.includes("artículo segundo")));
+  assert.ok(manual.authority_limit.includes("Reglamento Orgánico"));
+  const programme = queretaroIsssteDocumentLeads.documents.find(item => item.document_code === "PI-ISSSTE-2025-2030");
+  assert.equal(programme.document_class, "institutional_programme");
+  assert.equal(programme.applicability_state, "applicable_by_institutional_scope_pending_local_confirmation");
+  assert.ok(programme.discovery_use.includes("tablero"));
+
 });
 
 test("institutional document lead cannot cite a facility from another organization", () => {
