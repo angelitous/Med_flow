@@ -262,6 +262,8 @@ The design has useful properties: immutable revisions, canonical SHA-256, eviden
 
 The migration is numbered 0015, which conflicts with current PR #27 migration 0015 (`explicit_workflow_task_handoffs`) and the later 0016–0018 sequence.
 
+Further static inspection shows this is not an isolated typo. The 1,906-line migration contains duplicate `CREATE TABLE` blocks for `clinical.document_evidence`, `clinical.document_reviews` and `clinical.document_signatures`, duplicate `clinical.guard_document_update()` definitions, and a detached second fragment of the revision-table column list around lines 1061–1077. Fixing only the first parser error would expose further structural SQL errors. Treat this branch as a design/code source to mine, not as a migration that can be applied after a one-line correction.
+
 **Git relationship:** comparison with PR #27 HEAD reports diverged histories, 29 commits ahead / 160 behind, common base `70ec74db05ef9c460adf292a242cd67c18298b28`.
 
 ### 5.2 `feat/clinical-document-lifecycle`
@@ -283,6 +285,8 @@ The design has useful boundaries: payload storage is provider-separated, content
 `syntax error at or near "["` in `clinical_document_lifecycle.sql`, at character 6922.
 
 The migration is numbered 0013, which collides with current PR #27 migration 0013 (`persisted_safety_policy_stage_advancement`) and later migrations.
+
+Further static inspection shows repeated `CREATE TABLE clinical_record.reviews` and `clinical_record.attestations` statements and repeated definitions of `guard_document_update()`, `reject_immutable_record_mutation()` and `guard_review_insert()`. The first parser error is on an incomplete `payload_storage_provider` CHECK expression at approximately line 140; the migration also contains detached closing fragments. This is a second structurally corrupted candidate, not a safe fallback.
 
 **Git relationship:** comparison with PR #27 HEAD reports diverged histories, 17 commits ahead / 224 behind, common base `f9f6107957eb19d73c360426334752828a22fe10`.
 
