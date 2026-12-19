@@ -759,9 +759,11 @@ ALTER TABLE workflow.tasks
   ADD COLUMN patient_id uuid,
   ADD COLUMN encounter_id uuid;
 
--- The existing task-update guard requires a workflow command and version increment.
--- This schema backfill is executed by the migration owner, so disable only that
--- user trigger for the duration of the controlled backfill and restore it immediately.
+-- The migration connection must own both tables. Temporarily remove FORCE only
+-- for that owner inside this transaction; the non-owner runtime role remains subject
+-- to RLS. Disable the task-update state guard only while filling schema-derived columns.
+ALTER TABLE workflow.instances NO FORCE ROW LEVEL SECURITY;
+ALTER TABLE workflow.tasks NO FORCE ROW LEVEL SECURITY;
 ALTER TABLE workflow.tasks DISABLE TRIGGER workflow_task_update_guard;
 
 UPDATE workflow.tasks t
@@ -774,6 +776,8 @@ UPDATE workflow.tasks t
    AND i.id = t.workflow_instance_id;
 
 ALTER TABLE workflow.tasks ENABLE TRIGGER workflow_task_update_guard;
+ALTER TABLE workflow.tasks FORCE ROW LEVEL SECURITY;
+ALTER TABLE workflow.instances FORCE ROW LEVEL SECURITY;
 
 ALTER TABLE workflow.tasks
   ALTER COLUMN patient_id SET NOT NULL,
