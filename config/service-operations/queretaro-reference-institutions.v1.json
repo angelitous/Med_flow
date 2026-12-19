@@ -1456,6 +1456,47 @@
         "La minuta del Comité de diálisis tiene campos para número de pacientes por modalidad, CIRC, ingresos/egresos, referencias para trasplante, problemas identificados, resoluciones y asistentes/firma."
       ],
       "limitations": "Se revisaron índice, definiciones y extractos de páginas 46, 93, 108–109, junto con capturas de la página 46. No se revisó íntegramente el PDF ni se verificó adopción local en HGR No. 1. El procedimiento aplica solo a las unidades de segundo nivel donde efectivamente se proporcionen terapias de diálisis; la presencia del servicio en HGR 1 sigue pendiente."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.OUTPATIENT.DETAILS.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social — Repositorio de Normatividad",
+      "title": "Procedimiento para otorgar Atención Médica en Consulta Externa de Especialidades — 2660-003-052",
+      "source_uri": "https://reposipot.imss.gob.mx/normatividad/DNMR/Procedimiento/2660-003-052.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_partial_content_reviewed",
+      "claims_supported": [
+        "El PDF oficial de 107 páginas se revisó parcialmente en páginas 26–27, 31–32, 35, 45 y 48, incluyendo capturas de pantalla de páginas 26 y 45.",
+        "La Etapa I distingue cita de primera vez y subsecuente; la primera vez cuenta con cuatro modalidades: modo automatizado, convencional/por mensajero, autorización por correo electrónico y continuación desde otros servicios/interconsulta.",
+        "El modo automatizado verifica nombre, número de afiliación, diagnóstico, especialidad, fecha y hora en el sistema electrónico; las modalidades por mensajero y correo registran relaciones de pacientes y formatos 4-30-8/98.",
+        "La modalidad de continuación desde Urgencias/Hospitalización recibe Cartilla Nacional de Salud y Nota de alta 4-30-128/72 o Solicitud de servicios 4-30-200, registra cita en agenda electrónica/4-30-7 y orienta al paciente.",
+        "Enfermería recibe Cartilla, prepara consultorio, realiza higiene de manos, identifica paciente, toma signos vitales y somatometría; los valores incluyen presión arterial, frecuencia cardiaca, temperatura, frecuencia respiratoria, peso y talla.",
+        "La referencia a Urgencias incluye nota con resumen médico/motivo de envío, solicitud de camillero, traslado al área de Triage y entrega del paciente por nombre, fecha de nacimiento y NSS a personal de Triage.",
+        "El flujo de referencia exige formato 4-30-8/98 original y dos copias; contempla verificación de vigencia, acuse/entrega y movimientos con ARIMAC/Coordinación de Asistentes Médicas."
+      ],
+      "limitations": "Revisión parcial de páginas seleccionadas, no lectura integral de 107 páginas ni validación local. Las claves de formato y modalidades deben contrastarse con la copia local autorizada en HGR 1, con especial atención a equivalentes electrónicos vigentes, permisos y retención. No constituye confirmación de cartera ni de volumen de Consulta Externa del hospital."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.SURGICAL.DETAILS.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social — Repositorio de Normatividad",
+      "title": "Procedimiento para planeación, programación y atención preoperatoria, transoperatoria y postoperatoria — 2660-003-066",
+      "source_uri": "https://reposipot.imss.gob.mx/normatividad/DNMR/Procedimiento/2660-003-066.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_partial_content_reviewed",
+      "claims_supported": [
+        "El PDF oficial de 129 páginas se revisó parcialmente en páginas 25, 31, 33, 34, 41 y 72, incluyendo capturas de páginas 25 y 33.",
+        "El equipo multidisciplinario determina el total semanal de cirugías factibles por turno/especialidad/servicio considerando personal, vacaciones, ausentismo, formatos, insumos, servicios integrales y disponibilidad de equipo.",
+        "La programación colegiada se evidencia mediante minuta con compromisos y firmas; el jefe de quirófano/cirugía asigna espacios, fecha y número de sala y el auxiliar captura fechas en INDOQ Central y Programa diario 4-30-IQ-1/87.",
+        "El Programa diario se entrega con 48 horas de anticipación a Dirección, Quirófano/Cirugía, Anestesia, Cirugía Ambulatoria, Enfermería, CEyE, Hospitalización, Trabajo Social, Admisión, ARIMAC, Patología y, si se requiere estudio transoperatorio, Imagenología/Laboratorio.",
+        "Trabajo Social localiza telefónicamente al paciente/familiar para informar fecha de cirugía y el tour quirúrgico.",
+        "Antes de procedimiento, Anestesiología revisa máquina, vía aérea, ventilación/gases, monitores, fármacos y equipo de urgencia. Si detecta fallas, notifica responsables, se verifica sala alternativa y, si no hay sala disponible, el procedimiento contempla suspensión y nota en 4-30-128/72.",
+        "El procedimiento identifica Lista de Verificación de la Seguridad de la Cirugía 2430-021-160, conteo de gasas/compresas/instrumental, registro de intervenciones 2E10-009-012, registro quirúrgico 2E10-009-016, Registro de anestesia y recuperación 4-30-60/72, Cuidados de Enfermería quirúrgica 2660-009-094 y Solicitud de estudio histopatológico/citológico 2660-009-001.",
+        "La recuperación, la cirugía y anestesia cierran los registros, anotan nombres/matrículas/firmas, documentan nota postoperatoria/indicaciones y anexan al expediente clínico."
+      ],
+      "limitations": "Revisión parcial de páginas seleccionadas, no lectura integral ni prueba de adopción local. La lista de distribución y formularios debe confirmarse con HGR 1; INDOQ Central y demás sistemas se registran como referencia documental, no como integración existente de MEDFLOW."
     }
   ],
   "operating_model_constraints": [
