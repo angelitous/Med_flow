@@ -265,7 +265,8 @@
         },
         "required": [
           "census_family"
-        ]
+        ],
+        "type": "object"
       },
       "then": {
         "properties": {
@@ -285,7 +286,8 @@
           "criteria": {
             "required": [
               "all_of"
-            ]
+            ],
+            "type": "object"
           },
           "terminology_version": {
             "type": "string",
@@ -295,7 +297,8 @@
         "required": [
           "terminology_version",
           "privacy_policy_ref"
-        ]
+        ],
+        "type": "object"
       }
     },
     {
@@ -307,13 +310,15 @@
         },
         "required": [
           "as_of_policy"
-        ]
+        ],
+        "type": "object"
       },
       "then": {
         "required": [
           "period_start",
           "period_end"
-        ]
+        ],
+        "type": "object"
       }
     }
   ]
