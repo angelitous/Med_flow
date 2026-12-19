@@ -169,11 +169,12 @@ export async function createResolutionCase(pool, context, {
     await client.query(
       `INSERT INTO resolution.case_reporter_identities (
          tenant_id, facility_id, purpose_code, case_id,
-         reporter_issuer, reporter_subject, reporter_visibility
-       ) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+         reporter_issuer, reporter_subject, reporter_visibility, case_domain
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
       [
         context.tenantId, context.facilityId, context.purposeCode,
-        caseId, context.actorIssuer, context.actorSubject, normalized.reporter_visibility
+        caseId, context.actorIssuer, context.actorSubject,
+        normalized.reporter_visibility, normalized.domain
       ]
     );
 
