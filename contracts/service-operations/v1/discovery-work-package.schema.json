@@ -31,7 +31,8 @@
     "candidate_format_review",
     "service_task_profile_ref",
     "capability_task_review",
-    "service_specific_format_review"
+    "service_specific_format_review",
+    "recording_policy_refs"
   ],
   "properties": {
     "schema_version": {
@@ -876,6 +877,34 @@
             "type": "string",
             "maxLength": 1000
           }
+        }
+      }
+    },
+    "recording_policy_refs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "universal_activity_protocol_ref",
+        "activity_record_contract_ref",
+        "clinical_documentation_depth_standard_ref",
+        "clinical_documentation_evidence_register_ref",
+        "clinical_applicability_rule"
+      ],
+      "properties": {
+        "universal_activity_protocol_ref": {
+          "const": "config/service-operations/universal-service-activity-protocol.v1.json"
+        },
+        "activity_record_contract_ref": {
+          "const": "contracts/service-operations/v1/universal-service-activity-record.schema.json"
+        },
+        "clinical_documentation_depth_standard_ref": {
+          "const": "config/service-operations/clinical-documentation-depth-standard.v1.json"
+        },
+        "clinical_documentation_evidence_register_ref": {
+          "const": "config/service-operations/clinical-documentation-evidence-register.v1.json"
+        },
+        "clinical_applicability_rule": {
+          "const": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
         }
       }
     }
