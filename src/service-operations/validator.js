@@ -328,11 +328,22 @@ export function validateQueretaroSusFramework(framework, institutionRegister, va
   const state = framework.state_incorporation;
   if (state?.current_status === "formal_convenio_verified") {
     const ref = state.incorporation_convenio_ref;
-    if (!ref || !evidence.has(ref)) {
-      pushError(errors, "SUS_STATE_INCORPORATION_EVIDENCE_INVALID", "susFramework.state_incorporation.incorporation_convenio_ref", "A formally incorporated state requires a verified signed incorporation agreement.");
+    const incorporationEvidence = ref ? evidence.get(ref) : undefined;
+    const hasSignedIncorporationEvidence = Boolean(
+      incorporationEvidence &&
+      incorporationEvidence.source_class === "official_legal_instrument" &&
+      /incorporaci[oó]n/i.test(incorporationEvidence.title) &&
+      ref !== "QRO.EV.SUS.QRO.CONVENIOS.2025" &&
+      ref !== "QRO.EV.SUS.QRO.CONVENIO.REGISTER.2022"
+    );
+    if (!hasSignedIncorporationEvidence) {
+      pushError(errors, "SUS_STATE_INCORPORATION_EVIDENCE_INVALID", "susFramework.state_incorporation.incorporation_convenio_ref", "A formally incorporated state requires an official legal instrument that is specifically a SUS incorporation agreement; a legacy exchange listing/register is insufficient.");
     }
-    if (participants.get("QRO.SESA")?.participation_state !== "voluntary_incorporation_verified") {
-      pushError(errors, "SUS_STATE_PARTICIPATION_STATE_MISMATCH", "susFramework.state_incorporation.current_status", "State framework status and organization participation state must agree.");
+    const sesaParticipant = participants.get("QRO.SESA");
+    if (sesaParticipant?.participation_state !== "voluntary_incorporation_verified" ||
+        sesaParticipant.incorporation_convenio_ref !== ref ||
+        sesaParticipant.incorporation_effective_at !== state.incorporation_effective_at) {
+      pushError(errors, "SUS_STATE_PARTICIPATION_STATE_MISMATCH", "susFramework.state_incorporation.current_status", "State framework status, incorporation evidence and organization participation state/effective date must agree.");
     }
   } else if (state?.current_status === "not_verified" &&
       participants.get("QRO.SESA")?.participation_state !== "voluntary_incorporation_not_verified") {
