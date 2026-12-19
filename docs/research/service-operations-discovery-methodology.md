@@ -14,7 +14,7 @@ This is not answered by a software feature list, an organization chart, a generi
 
 AHRQ defines workflow as physical and mental tasks performed by different people across work environments and organizations. The unit of analysis therefore includes cognition, physical work, handoffs, coordination, communication and the activity before/after a patient encounter—not only clicks in an EHR.
 
-AHRQ's health IT workflow toolkit recommends using multiple methods, including interviews, checklists, flowcharts, observation and usability evaluation, and assessing workflows before selecting/implementing technology and after deployment. It warns that workflows vary even within one clinic and that those variations can affect data quality and interventions.
+AHRQ's health IT workflow toolkit recommends using multiple methods, including interviews, checklists, flowcharts, observation and usability evaluation, and assessing workflows before selecting/implementing technology and after deployment. Its examples include job-task diaries, role/task checklists, workflow diagrams, interviews, observation, workload-profile techniques, verbal-protocol analysis and time-and-motion studies. It warns that workflows vary even within one clinic and that those variations can affect data quality and interventions.
 
 The SEIPS work-system and patient-safety model is a relevant human-factors lens: people, tasks, tools/technology, organization and environment interact to shape processes and outcomes. MEDFLOW therefore records people/roles, task demand, technologies, physical environment, service organization and safety outcomes together.
 
@@ -22,6 +22,8 @@ Sources:
 - AHRQ, Workflow Assessment for Health IT Toolkit — https://digital.ahrq.gov/health-it-tools-and-resources/evaluation-resources/workflow-assessment-health-it-toolkit
 - AHRQ, What is workflow? — https://digital.ahrq.gov/health-it-tools-and-resources/evaluation-resources/workflow-assessment-health-it-toolkit/workflow
 - AHRQ, All workflow tools — https://digital.ahrq.gov/health-it-tools-and-resources/evaluation-resources/workflow-assessment-health-it-toolkit/all-workflow-tools
+- AHRQ, Checklists — https://digital.ahrq.gov/health-it-tools-and-resources/evaluation-resources/workflow-assessment-health-it-toolkit/examples/checklists
+- AHRQ, Data collection tools — https://digital.ahrq.gov/health-it-tools-and-resources/evaluation-resources/workflow-assessment-health-it-toolkit/all-workflow-tools/data?page=1
 - AHRQ, Health IT Advisor Handbook, workflow analysis — https://www.ahrq.gov/sites/default/files/wysiwyg/ncepcr/tools/healthit-advisor-handbook.pdf
 - Carayon et al., SEIPS 2.0: a human factors framework for studying and improving the work of healthcare professionals and patients — https://pubmed.ncbi.nlm.nih.gov/24088063/
 
@@ -37,9 +39,19 @@ ISO 7101:2023 provides an organization-wide healthcare quality-management anchor
 
 Source: ISO 7101:2023 — https://www.iso.org/standard/81647.html
 
-### 2.4 Process representation
+### 2.5 Organizational risk analysis
 
-BPMN 2.0.2 is used as the common notation for process discovery and stakeholder review where it fits. It distinguishes manual tasks, user/service tasks, business-rule tasks, events, gateways, pools/lanes and message flows. BPMN diagrams are a communication/modeling layer; MEDFLOW's versioned JSON process contracts are the implementation contract. A picture is not executable workflow code by itself.
+ISO 31000:2018 provides general principles and guidelines for identifying, analyzing, evaluating, treating, monitoring and communicating organizational risk. It is a risk-management framework, not a clinical hazard analysis method by itself. MEDFLOW's service dossier should link a service-level risk register to clinical safety/human factors analysis where applicable, and use the institution's approved risk scoring and acceptance authority.
+
+Source: ISO 31000:2018 — https://www.iso.org/standard/31000
+
+### 2.4 Process and decision representation
+
+BPMN 2.0.2 is used as the common notation for process discovery and stakeholder review where it fits. It distinguishes manual tasks, user/service tasks, business-rule tasks, events, gateways, pools/lanes and message flows. BPMN diagrams are a communication/modeling layer; MEDFLOW's versioned JSON process contracts are the implementation contract. A picture is not executable workflow code by itself. Use Decision Model and Notation (DMN) 1.5 alongside BPMN when the process contains a non-trivial decision: BPMN locates the decision task in the workflow, while DMN defines the inputs, decision requirements, decision table, hit policy and outputs. This avoids burying policy logic in code or duplicating rules across user interfaces and workers.
+
+Sources:
+- OMG DMN overview — https://www.omg.org/dmn/index.htm
+- OMG DMN 1.5 specification — https://www.omg.org/spec/DMN/1.5/
 
 Sources:
 - OMG BPMN overview — https://www.omg.org/bpmn/
@@ -274,3 +286,14 @@ Contract validation is necessary but not sufficient. Independent service-owner r
 ## 10. Limitations
 
 This is a research method and coverage plan, not proof that all activities in any real hospital have already been observed. The 155 registered services are a product discovery backlog. The exact activity count, forms, local systems, operational rules, staffing and exceptions must be collected at each institution. The methodology makes unobserved work visible as an explicit gap instead of filling it with invented detail.
+
+
+## 11. Formal modeling formats
+
+- **BPMN 2.0.2** for process flow and role/service handoffs.
+- **DMN 1.5** for decision requirements and constrained decision tables.
+- **JSON Schema 2020-12** for service, activity, forms, observations, role matrices, rules, evidence, dossiers and discovery packages.
+- **FHIR resources/profiles** only for supported external clinical/administrative data exchange, not to replace local process ownership.
+- **Institution-approved form/PDF/print templates** for paper fallback and legally required records; each printout carries a document ID/version/effective date where required.
+
+The corresponding decision-table contract is `contracts/service-operations/v1/decision-table.schema.json`; a synthetic, unapproved example is attached to the PAT.REG dossier. The contract is deliberately not an executable rule engine.
