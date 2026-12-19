@@ -143,7 +143,8 @@
             "cognitive_review_or_judgement",
             "existing_software",
             "device_generated_data",
-            "system_integration"
+            "system_integration",
+            "manual_communication"
           ]
         },
         "inputs": {
