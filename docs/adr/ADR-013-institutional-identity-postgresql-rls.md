@@ -143,6 +143,7 @@ A green test run is evidence for those tested paths only. It does not establish 
 
 - RFC 9068, JSON Web Token (JWT) Profile for OAuth 2.0 Access Tokens: https://www.rfc-editor.org/rfc/rfc9068
 - PostgreSQL, Row Security Policies: https://www.postgresql.org/docs/current/ddl-rowsecurity.html
+- PostgreSQL, CREATE FUNCTION and secure SECURITY DEFINER guidance: https://www.postgresql.org/docs/current/sql-createfunction.html
 - PostgreSQL, System Administration Functions (set_config): https://www.postgresql.org/docs/current/functions-admin.html
 - node-postgres documentation: https://node-postgres.com/
 - jose package documentation: https://github.com/panva/jose
