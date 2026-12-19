@@ -204,6 +204,11 @@ The report does not expose credentials. It checks host/runtime facts, required c
 - [Service-specific capability discovery profiles — 155 services, 542 capability hypotheses and 542 candidate formats](config/service-operations/service-specific-discovery-profiles.v1.json)
 - [Service-specific discovery profile contract](contracts/service-operations/v1/service-specific-discovery-profile.schema.json)
 - [Service-specific discovery profile register contract](contracts/service-operations/v1/service-specific-discovery-profile-register.schema.json)
+- [Querétaro institutional reference baseline](docs/research/queretaro-institutional-reference-baseline.md)
+- [Querétaro reference institution register](config/service-operations/queretaro-reference-institutions.v1.json)
+- [Querétaro facility-to-service discovery scope — 775 assignments](config/service-operations/queretaro-facility-service-scope.v1.json)
+- [Reference institution register contract](contracts/service-operations/v1/reference-institution-register.schema.json)
+- [Facility service scope contract](contracts/service-operations/v1/facility-service-scope-register.schema.json)
 - [Service discovery prompt library contract](contracts/service-operations/v1/service-discovery-prompt-library.schema.json)
 - [Service operations synthetic example](examples/service-operations/pat-reg-dossier.synthetic.example.json)
 - [Clinical service playbooks](docs/architecture/service-playbooks/clinical-services.md)
@@ -233,6 +238,8 @@ The report does not expose credentials. It checks host/runtime facts, required c
 - [Patient safety and medico-legal pathway](docs/architecture/patient-safety-medico-legal-pathway.md)
 
 ### Service operations discovery and contract validation
+
+For Querétaro, the research scope keeps SESA/SESEQ, IMSS and ISSSTE as separate institutional authorities. It registers five operational hospital sites (SESA Hospital General de Querétaro; IMSS HGR 1, HGR 2 and HGZ 3; ISSSTE Hospital General Querétaro), plus a separate ISSSTE San Juan del Río non-hospital readiness watchlist item. The 775 site-service assignments (155 services × 5 hospitals) are all `unknown` and `blocked` until institution-specific evidence and approval are captured. The validator also prevents a federal subsidy agreement from being interpreted as transfer of hospital operational control.
 
 The enterprise discovery package defines versioned service, activity, form, observation, role, source-evidence, process and rule contracts under `contracts/service-operations/v1/`. The canonical register includes 155 services; each has a discovery work package that explicitly inventories 11 work modes, 14 process domains, 20 artifact classes, 12 operating contexts and 10 discovery methods. All packages currently remain `not_started` and `blocked`; this is intentional until institutional observation and approval are completed.
 
