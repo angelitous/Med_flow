@@ -1,0 +1,136 @@
+{
+  "schema_version": "medflow.universal-service-activity-record.v1",
+  "record_id": "SYN.ACT.RECORD.BIOMED.0001",
+  "tenant_id": "synthetic-queretaro-tenant",
+  "organization_code": "QRO.SESA",
+  "facility_code": "QRO.SESA.HGQ",
+  "service_code": "LOG.BIOMED",
+  "process_id": "SYN.PROCESS.BIOMED.PREVENTIVE-MAINTENANCE",
+  "activity_id": "SYN.ACTIVITY.BIOMED.PREVENTIVE-CHECK",
+  "record_class": "technical",
+  "subject": {
+    "subject_type": "asset",
+    "subject_ref": "SYN.ASSET.MONITOR.0001",
+    "related_subject_refs": [
+      "SYN.LOCATION.ED.RESUSCITATION"
+    ]
+  },
+  "event": {
+    "event_type": "asset.preventive_maintenance.completed",
+    "occurred_at": "2026-12-19T08:00:00-06:00",
+    "recorded_at": "2026-12-19T08:05:00-06:00",
+    "timezone": "America/Mexico_City",
+    "entry_timing": "contemporaneous",
+    "sequence_number": 1,
+    "correlation_id": "SYN.CORRELATION.BIOMED.0001",
+    "source_event_ref": "SYN.WORKORDER.BIOMED.0001"
+  },
+  "actor": {
+    "performer_type": "human",
+    "performer_ref": "SYN.ACTOR.BIOMED.TECH.0001",
+    "role_ref": "SYN.ROLE.BIOMED.TECH",
+    "authority_scope_ref": "SYN.AUTHORITY.QRO.SESA.HGQ.BIOMED",
+    "record_author_ref": "SYN.ACTOR.BIOMED.TECH.0001"
+  },
+  "purpose": {
+    "purpose_code": "maintenance",
+    "purpose_ref": "SYN.PURPOSE.MAINTENANCE",
+    "legal_basis_ref": "SYN.POLICY.ASSET.MAINTENANCE"
+  },
+  "action": {
+    "trigger_code": "preventive_maintenance_due",
+    "trigger_ref": "SYN.ASSET.SCHEDULE.0001",
+    "intent": "Verificar el estado técnico y disponibilidad segura del monitor conforme al plan de mantenimiento autorizado.",
+    "work_mode": "manual_physical",
+    "action_summary": "Se ejecuta inspección preventiva, comprobación funcional y registro del resultado del activo.",
+    "step_refs": [
+      "SYN.STEP.BIOMED.VISUAL",
+      "SYN.STEP.BIOMED.FUNCTIONAL-CHECK"
+    ],
+    "input_refs": [
+      "SYN.INPUT.ASSET.INVENTORY",
+      "SYN.INPUT.MAINTENANCE.PLAN"
+    ],
+    "output_refs": [
+      "SYN.OUTPUT.MAINTENANCE.REPORT"
+    ],
+    "system_refs": [
+      "SYN.SYSTEM.ASSET.REGISTER"
+    ],
+    "device_refs": [
+      "SYN.ASSET.MONITOR.0001"
+    ],
+    "decision_record": {
+      "decision_made": true,
+      "decision_type": "technical",
+      "rationale_ref": "SYN.EVIDENCE.FUNCTIONAL.CHECK.0001",
+      "alternatives_considered": [
+        "Liberar para servicio",
+        "Mantener fuera de servicio y escalar"
+      ],
+      "uncertainty_state": "resolved",
+      "decision_owner_ref": "SYN.ACTOR.BIOMED.TECH.0001",
+      "decision_policy_ref": "SYN.POLICY.BIOMED.RELEASE"
+    }
+  },
+  "outcome": {
+    "outcome_state": "completed",
+    "result_summary": "Verificación preventiva completada; el resultado se conserva en el registro técnico del activo.",
+    "state_transition_refs": [
+      "SYN.ASSET.STATUS.AVAILABLE"
+    ],
+    "follow_up_required": false,
+    "follow_up_task_refs": [],
+    "closure_evidence_refs": [
+      "SYN.OUTPUT.MAINTENANCE.REPORT"
+    ]
+  },
+  "handoffs": [],
+  "exceptions": [],
+  "risk": {
+    "risk_level": "low",
+    "hazard_refs": [
+      "SYN.HAZARD.DEVICE.FAILURE"
+    ],
+    "controls_applied_refs": [
+      "SYN.CONTROL.PREVENTIVE.CHECK"
+    ],
+    "incident_refs": []
+  },
+  "evidence_refs": [
+    "SYN.EVIDENCE.BIOMED.CHECK.0001"
+  ],
+  "provenance": {
+    "source_system_ref": "SYN.SYSTEM.ASSET.REGISTER",
+    "source_record_refs": [
+      "SYN.WORKORDER.BIOMED.0001"
+    ],
+    "source_hashes": [
+      "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    ],
+    "derivation_state": "original_entry",
+    "human_verification_state": "reviewed",
+    "ai_assistance_used": false,
+    "transformation_refs": []
+  },
+  "privacy": {
+    "classification": "internal",
+    "data_minimization_state": "compliant",
+    "access_policy_ref": "SYN.ACCESS.POLICY.BIOMED",
+    "retention_policy_ref": "SYN.RETENTION.POLICY.ASSET",
+    "purpose_limitation_ref": "SYN.PURPOSE.LIMITATION.MAINTENANCE"
+  },
+  "attestation": {
+    "attestation_state": "not_required",
+    "signer_ref": null,
+    "signed_at": null,
+    "signature_ref": null
+  },
+  "integrity": {
+    "version": 1,
+    "content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "previous_version_ref": null,
+    "amendment_reason_code": null
+  },
+  "lifecycle_state": "draft"
+}
