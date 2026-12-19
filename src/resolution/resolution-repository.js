@@ -206,8 +206,15 @@ export async function createResolutionCase(pool, context, {
 export async function listResolutionCases(pool, context, {
   domain = null, status = null, limit = 50, correlationId
 } = {}) {
-  if (context.permissionCode !== "resolution.case.read") {
+  const securityRead = context.permissionCode === "resolution.case.security.read";
+  if (!securityRead && context.permissionCode !== "resolution.case.read") {
     throw httpError(403, "AUTHORIZATION_DENIED", "Resolution case read permission is required");
+  }
+  if (securityRead && domain !== "privacy_security") {
+    throw httpError(403, "SECURITY_DOMAIN_FILTER_REQUIRED", "Security readers must request the privacy_security domain explicitly");
+  }
+  if (!securityRead && domain === "privacy_security") {
+    throw httpError(403, "SECURITY_CASE_ACCESS_REQUIRED", "Privacy/security cases require the dedicated security permission");
   }
   if (domain !== null && !DOMAINS.has(domain)) {
     throw httpError(400, "INVALID_DOMAIN", "Unsupported resolution case domain");
