@@ -41,6 +41,18 @@ export function securityHeadersFor(mode) {
       "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
       "font-src 'self' data:; connect-src 'self' https:; form-action 'self' https:; " +
       "base-uri 'none'; object-src 'none'; frame-ancestors 'none'";
+  } else if (mode === "demo") {
+    headers["content-security-policy"] =
+      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+      "img-src 'self' data:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self'; " +
+      "form-action 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'";
   }
   return Object.freeze(headers);
+}
+
+export function statusForError(error) {
+  if (Number.isInteger(error?.status) && error.status >= 400 && error.status <= 599) return error.status;
+  if (error?.code === "ENOENT" || error?.code === "ENOTDIR") return 404;
+  if (error instanceof URIError) return 400;
+  return 500;
 }
