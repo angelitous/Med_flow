@@ -1,0 +1,456 @@
+{
+  "schema_version": "1.0.0",
+  "project": "MEDFLOW HPSIE",
+  "status": "research_baseline",
+  "review": "docs/research/hpsie-asr-evidence-review.md",
+  "adr": "docs/adr/ADR-024-hpsie-voice-intelligence-engineering-governance.md",
+  "requirements": "docs/requirements/hpsie-voice-intelligence-requirements.md",
+  "architecture": "docs/architecture/hpsie-voice-intelligence-architecture.md",
+  "maturity_legend": {
+    "research": "Evidence reviewed; implementation and validation not yet complete.",
+    "specified": "Requirements and contracts defined; implementation not yet complete.",
+    "implemented": "Code and deterministic tests exist; scientific validation still pending.",
+    "experimentally_validated": "Experiment protocol, locked test and validation report reviewed.",
+    "institutionally_approved": "Institutional governance has authorized a narrowly scoped production use."
+  },
+  "claims": [
+    {
+      "id": "HPSIE-CLM-001",
+      "statement": "ASR performance varies by model, language, task and domain; generic Spanish performance does not establish Mexican clinical performance.",
+      "evidence": [
+        "E-ASR-001",
+        "E-ASR-017",
+        "E-ASR-018",
+        "E-ASR-020"
+      ],
+      "assessment": "Supported generally; local Mexican clinical performance remains unmeasured.",
+      "adr": [
+        "ADR-024"
+      ],
+      "requirements": [
+        "HPSIE-ASR-004",
+        "HPSIE-RES-001",
+        "HPSIE-RES-004",
+        "HPSIE-RES-007"
+      ],
+      "contracts": [
+        "contracts/v1/voice-capture-session-create.schema.json",
+        "contracts/v1/voice-extraction-candidate.schema.json"
+      ],
+      "implementation": [],
+      "tests": [],
+      "experiments": [],
+      "validation_reports": [],
+      "maturity": "research"
+    },
+    {
+      "id": "HPSIE-CLM-002",
+      "statement": "Weakly supervised multilingual sequence-to-sequence ASR is a viable general-purpose baseline family but may generate unsupported text under low-speech/non-speech conditions.",
+      "evidence": [
+        "E-ASR-001",
+        "E-ASR-015",
+        "E-ASR-016"
+      ],
+      "assessment": "Supported for studied Whisper systems and samples; rate and mechanism must be remeasured for the exact model and local data.",
+      "adr": [
+        "ADR-024"
+      ],
+      "requirements": [
+        "HPSIE-ASR-003",
+        "HPSIE-RES-005"
+      ],
+      "contracts": [
+        "contracts/v1/voice-extraction-candidate.schema.json"
+      ],
+      "implementation": [],
+      "tests": [],
+      "experiments": [],
+      "validation_reports": [],
+      "maturity": "research"
+    },
+    {
+      "id": "HPSIE-CLM-003",
+      "statement": "Conformer local-convolution/global-attention modeling is a viable ASR architecture family, but English LibriSpeech results do not establish Mexican clinical performance.",
+      "evidence": [
+        "E-ASR-002"
+      ],
+      "assessment": "Architecture finding is established; transfer is unproven.",
+      "adr": [
+        "ADR-024"
+      ],
+      "requirements": [
+        "HPSIE-ASR-004",
+        "HPSIE-RES-004"
+      ],
+      "contracts": [],
+      "implementation": [],
+      "tests": [],
+      "experiments": [],
+      "validation_reports": [],
+      "maturity": "research"
+    },
+    {
+      "id": "HPSIE-CLM-004",
+      "statement": "CTC enables sequence learning from unsegmented input using a path-summing objective; its token confidence and decoding remain model-specific.",
+      "evidence": [
+        "E-ASR-003",
+        "E-ASR-008"
+      ],
+      "assessment": "Established for cited architecture and tested configurations; clinical transfer unproven.",
+      "adr": [
+        "ADR-024"
+      ],
+      "requirements": [
+        "HPSIE-ASR-001",
+        "HPSIE-ASR-003"
+      ],
+      "contracts": [],
+      "implementation": [],
+      "tests": [],
+      "experiments": [],
+      "validation_reports": [],
+      "maturity": "research"
+    },
+    {
+      "id": "HPSIE-CLM-005",
+      "statement": "RNN-T models learn monotonic sequence transduction without externally supplied alignments and may be considered for later streaming requirements.",
+      "evidence": [
+        "E-ASR-004",
+        "E-ASR-008"
+      ],
+      "assessment": "Foundational method; streaming benefit depends on implementation and local latency/quality experiments.",
+      "adr": [
+        "ADR-024"
+      ],
+      "requirements": [
+        "HPSIE-ASR-001",
+        "HPSIE-ASR-008"
+      ],
+      "contracts": [],
+      "implementation": [],
+      "tests": [],
+      "experiments": [],
+      "validation_reports": [],
+      "maturity": "research"
+    },
+    {
+      "id": "HPSIE-CLM-006",
+      "statement": "wav2vec 2.0, HuBERT and WavLM provide self-supervised speech representations, but are not automatically drop-in validated clinical ASR systems.",
+      "evidence": [
+        "E-ASR-005",
+        "E-ASR-006",
+        "E-ASR-007"
+      ],
+      "assessment": "Representational learning findings established on cited benchmarks; Mexican clinical adaptation remains a hypothesis.",
+      "adr": [
+        "ADR-024"
+      ],
+      "requirements": [
+        "HPSIE-RES-001",
+        "HPSIE-RES-006"
+      ],
+      "contracts": [],
+      "implementation": [],
+      "tests": [],
+      "experiments": [],
+      "validation_reports": [],
+      "maturity": "research"
+    },
+    {
+      "id": "HPSIE-CLM-007",
+      "statement": "Recognizer disagreement and ROVER-style voting can improve aggregate WER in some settings but cannot be assumed to produce a clinically correct transcript.",
+      "evidence": [
+        "E-ASR-009"
+      ],
+      "assessment": "General ASR result; local error correlation and safety effects unmeasured.",
+      "adr": [
+        "ADR-024"
+      ],
+      "requirements": [
+        "HPSIE-ASR-007",
+        "HPSIE-RES-005"
+      ],
+      "contracts": [
+        "contracts/v1/voice-extraction-candidate.schema.json"
+      ],
+      "implementation": [],
+      "tests": [],
+      "experiments": [],
+      "validation_reports": [],
+      "maturity": "research"
+    },
+    {
+      "id": "HPSIE-CLM-008",
+      "statement": "Acoustic/lattice rescoring can improve WER in evaluated ASR systems when alternatives and acoustic features are available.",
+      "evidence": [
+        "E-ASR-010"
+      ],
+      "assessment": "Published results are system/dataset specific; candidate only if target adapters expose compatible lattices.",
+      "adr": [
+        "ADR-024"
+      ],
+      "requirements": [
+        "HPSIE-ASR-007",
+        "HPSIE-RES-006"
+      ],
+      "contracts": [],
+      "implementation": [],
+      "tests": [],
+      "experiments": [],
+      "validation_reports": [],
+      "maturity": "research"
+    },
+    {
+      "id": "HPSIE-CLM-009",
+      "statement": "Forced alignment maps supplied transcript units to audio times and does not independently verify transcript correctness.",
+      "evidence": [
+        "E-ASR-011"
+      ],
+      "assessment": "Established method interpretation; target language/domain adaptation remains to be tested.",
+      "adr": [
+        "ADR-024"
+      ],
+      "requirements": [
+        "HPSIE-ASR-006",
+        "HPSIE-CLN-002"
+      ],
+      "contracts": [
+        "contracts/v1/voice-extraction-candidate.schema.json"
+      ],
+      "implementation": [],
+      "tests": [],
+      "experiments": [],
+      "validation_reports": [],
+      "maturity": "research"
+    },
+    {
+      "id": "HPSIE-CLM-010",
+      "statement": "Phone-level posterior and utterance-verification methods provide candidate evidence for detecting recognition errors, but are recognizer dependent.",
+      "evidence": [
+        "E-ASR-012"
+      ],
+      "assessment": "Methods established in cited systems; not a universal independent acoustic oracle.",
+      "adr": [
+        "ADR-024"
+      ],
+      "requirements": [
+        "HPSIE-ASR-007",
+        "HPSIE-RES-005"
+      ],
+      "contracts": [],
+      "implementation": [],
+      "tests": [],
+      "experiments": [],
+      "validation_reports": [],
+      "maturity": "research"
+    },
+    {
+      "id": "HPSIE-CLM-011",
+      "statement": "Confidence scores must be empirically calibrated on held-out data before interpreting them as correctness probabilities.",
+      "evidence": [
+        "E-ASR-008",
+        "E-ASR-013"
+      ],
+      "assessment": "Calibration principles established; transfer to word-level ASR requires local model-specific evaluation.",
+      "adr": [
+        "ADR-024"
+      ],
+      "requirements": [
+        "HPSIE-RES-005",
+        "HPSIE-RES-006"
+      ],
+      "contracts": [
+        "contracts/v1/voice-extraction-candidate.schema.json"
+      ],
+      "implementation": [],
+      "tests": [],
+      "experiments": [],
+      "validation_reports": [],
+      "maturity": "research"
+    },
+    {
+      "id": "HPSIE-CLM-012",
+      "statement": "Selective prediction can trade coverage for lower risk in tested machine-learning settings; clinical ASR thresholds require local risk/coverage validation.",
+      "evidence": [
+        "E-ASR-014"
+      ],
+      "assessment": "Established in general classification settings; clinical speech transfer remains unproven.",
+      "adr": [
+        "ADR-024"
+      ],
+      "requirements": [
+        "HPSIE-ASR-007",
+        "HPSIE-CLN-005",
+        "HPSIE-RES-005"
+      ],
+      "contracts": [
+        "contracts/v1/voice-extraction-candidate.schema.json"
+      ],
+      "implementation": [],
+      "tests": [],
+      "experiments": [],
+      "validation_reports": [],
+      "maturity": "research"
+    },
+    {
+      "id": "HPSIE-CLM-013",
+      "statement": "Whisper hallucinations can introduce phrases absent from audio, including under non-vocal conditions; exact prevalence is dataset/model dependent.",
+      "evidence": [
+        "E-ASR-015",
+        "E-ASR-016"
+      ],
+      "assessment": "Peer-reviewed risk evidence exists; local prevalence unknown.",
+      "adr": [
+        "ADR-024"
+      ],
+      "requirements": [
+        "HPSIE-ASR-003",
+        "HPSIE-RES-005"
+      ],
+      "contracts": [
+        "contracts/v1/voice-extraction-candidate.schema.json"
+      ],
+      "implementation": [],
+      "tests": [],
+      "experiments": [],
+      "validation_reports": [],
+      "maturity": "research"
+    },
+    {
+      "id": "HPSIE-CLM-014",
+      "statement": "Clinical ASR evaluation must include task-specific clinical error and human-review outcomes in addition to WER.",
+      "evidence": [
+        "E-ASR-017",
+        "E-ASR-018",
+        "E-ASR-019",
+        "E-ASR-020"
+      ],
+      "assessment": "Supported by peer-reviewed clinical reviews and pilot studies; thresholds must be established locally.",
+      "adr": [
+        "ADR-024"
+      ],
+      "requirements": [
+        "HPSIE-RES-004",
+        "HPSIE-RES-005",
+        "HPSIE-CLN-005"
+      ],
+      "contracts": [
+        "contracts/v1/voice-extraction-candidate.schema.json"
+      ],
+      "implementation": [],
+      "tests": [],
+      "experiments": [],
+      "validation_reports": [],
+      "maturity": "research"
+    },
+    {
+      "id": "HPSIE-CLM-015",
+      "statement": "Public Mexican Spanish datasets cover limited and heterogeneous conditions; they do not by themselves represent hospital speech.",
+      "evidence": [
+        "DATA-CV28",
+        "DATA-CIEMPIESS",
+        "DATA-CHM150",
+        "DATA-MEDMEX",
+        "DATA-TEME"
+      ],
+      "assessment": "Dataset catalogues support the scope/limitations described; representativeness for hospital workflows is unestablished.",
+      "adr": [
+        "ADR-024"
+      ],
+      "requirements": [
+        "HPSIE-RES-002",
+        "HPSIE-RES-003",
+        "HPSIE-RES-004"
+      ],
+      "contracts": [],
+      "implementation": [],
+      "tests": [],
+      "experiments": [],
+      "validation_reports": [],
+      "maturity": "research"
+    },
+    {
+      "id": "HPSIE-CLM-016",
+      "statement": "Two independently developed local ASR engines should be compared on the same speaker-separated corpus before selecting a MEDFLOW baseline.",
+      "evidence": [
+        "E-ASR-001",
+        "E-ASR-017",
+        "E-ASR-018"
+      ],
+      "assessment": "MEDFLOW experiment requirement grounded in the documented domain/task variation; engine diversity benefit remains a hypothesis.",
+      "adr": [
+        "ADR-024"
+      ],
+      "requirements": [
+        "HPSIE-ASR-004",
+        "HPSIE-RES-003",
+        "HPSIE-RES-006"
+      ],
+      "contracts": [
+        "contracts/v1/voice-capture-session-create.schema.json",
+        "contracts/v1/voice-extraction-candidate.schema.json"
+      ],
+      "implementation": [],
+      "tests": [],
+      "experiments": [],
+      "validation_reports": [],
+      "maturity": "specified"
+    },
+    {
+      "id": "HPSIE-CLM-017",
+      "statement": "All generated clinical candidates must remain pending review and require a human-approved domain command before promotion.",
+      "evidence": [
+        "E-ASR-017",
+        "E-ASR-018",
+        "E-ASR-019"
+      ],
+      "assessment": "Safety/architecture decision; derived from documented error risk and existing MEDFLOW governance, not a claim that any specific review UI eliminates risk.",
+      "adr": [
+        "ADR-024",
+        "ADR-014",
+        "ADR-020"
+      ],
+      "requirements": [
+        "HPSIE-CLN-001",
+        "HPSIE-CLN-002",
+        "HPSIE-CLN-003",
+        "HPSIE-CLN-006"
+      ],
+      "contracts": [
+        "contracts/v1/voice-extraction-candidate.schema.json"
+      ],
+      "implementation": [],
+      "tests": [],
+      "experiments": [],
+      "validation_reports": [],
+      "maturity": "specified"
+    }
+  ],
+  "evidence_catalog": {
+    "E-ASR-001": "https://arxiv.org/abs/2212.04356",
+    "E-ASR-002": "https://doi.org/10.21437/Interspeech.2020-3015",
+    "E-ASR-003": "https://doi.org/10.1145/1143844.1143891",
+    "E-ASR-004": "https://arxiv.org/abs/1211.3711",
+    "E-ASR-005": "https://proceedings.neurips.cc/paper/2020/hash/92d1e1eb1cd6f9fba3227870bb6d7f07-Abstract.html",
+    "E-ASR-006": "https://arxiv.org/abs/2106.07447",
+    "E-ASR-007": "https://doi.org/10.1109/JSTSP.2022.3188113",
+    "E-ASR-008": "https://research.nvidia.com/publication/2024-01_fast-entropy-based-methods-word-level-confidence-estimation-end-end-automatic",
+    "E-ASR-009": "https://www.nist.gov/publications/post-processing-system-yield-reduced-word-error-rates-recognizer-output-voting-error",
+    "E-ASR-010": "https://doi.org/10.1016/j.specom.2022.12.002",
+    "E-ASR-011": "https://doi.org/10.21437/Interspeech.2017-1386",
+    "E-ASR-012": "https://doi.org/10.1016/j.specom.2003.11.002",
+    "E-ASR-013": "https://proceedings.mlr.press/v70/guo17a.html",
+    "E-ASR-014": "https://proceedings.mlr.press/v97/geifman19a.html",
+    "E-ASR-015": "https://doi.org/10.1145/3630106.3658996",
+    "E-ASR-016": "https://doi.org/10.1109/ICASSP49660.2025.10890105",
+    "E-ASR-017": "https://doi.org/10.1186/s12911-025-03061-0",
+    "E-ASR-018": "https://doi.org/10.1111/jep.70460",
+    "E-ASR-019": "https://doi.org/10.2196/86474",
+    "E-ASR-020": "https://doi.org/10.61467/2007.1558.2025.v16i4.900",
+    "DATA-CV28": "https://mozilladatacollective.com/datasets/cmxnwyhz400fn07o0002yfovw",
+    "DATA-CIEMPIESS": "https://catalog.ldc.upenn.edu/LDC2015S07",
+    "DATA-CHM150": "https://catalog.ldc.upenn.edu/LDC2016S04",
+    "DATA-MEDMEX": "https://mozilladatacollective.com/datasets/cmrdfjave008uo307ett7d4km",
+    "DATA-TEME": "https://zenodo.org/records/17280661"
+  }
+}
