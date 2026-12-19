@@ -56,6 +56,7 @@ This is a database security design decision supported by the database's normativ
 - Adds two denormalized columns and a composite unique/FK constraint.
 - Requires a backfill during migration.
 - Trigger execution performs an RLS-governed lookup of the authoritative workflow instance.
+- The migration owner must own the affected tables; the per-file migration transaction makes the temporary `NO FORCE`/trigger-disable/backfill/restore sequence atomic. No runtime `BYPASSRLS` grant is introduced.
 - Changes to the workflow-instance patient/encounter relationship are restricted while tasks reference it.
 - Migration and query plans must be measured on realistic task volumes.
 - A PostgreSQL integration test must confirm trigger visibility under every task-creation permission used by MEDFLOW.
