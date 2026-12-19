@@ -232,7 +232,6 @@
         },
         "used_by_step_codes": {
           "type": "array",
-          "minItems": 1,
           "uniqueItems": true,
           "items": {
             "type": "string",
