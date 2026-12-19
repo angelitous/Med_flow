@@ -5,9 +5,9 @@
   "status": "source_extract_only_blocked",
   "institution_code": "QRO.IMSS",
   "facility_code": "QRO.IMSS.HGR1",
-  "total_extracts": 4,
-  "total_steps": 73,
-  "total_form_references": 44,
+  "total_extracts": 5,
+  "total_steps": 101,
+  "total_form_references": 59,
   "extracts": [
     {
       "extract_id": "QRO.IMSS.HGR1.HOSPITALIZATION.EVIDENCE.EXTRACT.2026",
@@ -3632,6 +3632,1334 @@
         "La distribución de cirugías depende de recurso, personal, equipo, horas y priorización de pacientes urgentes; MEDFLOW no debe decidir la factibilidad o prioridad quirúrgica sin autoridad autorizada.",
         "La disponibilidad y funcionamiento de equipo anestésico y de sala requieren verificación profesional, biomédica y de mantenimiento; MEDFLOW solo puede registrar evidencias y alertas.",
         "Los formularios se describen en términos de referencia y campos conocidos, no se copian documentos llenos ni datos identificables."
+      ]
+    },
+    {
+      "extract_id": "QRO.IMSS.HGR1.PHARMACY.EVIDENCE.EXTRACT.2026",
+      "source_document_id": "QRO.DOC.IMSS.PROC.PHARMACY.2660-003-023",
+      "source_document_code": "2660-003-023",
+      "source_evidence_id": "QRO.EV.IMSS.PROC.PHARMACY.2026",
+      "source_uri": "https://reposipot.imss.gob.mx/normatividad/DNMR/Procedimiento/2660-003-023.pdf",
+      "document_page_count": 69,
+      "service_codes": [
+        "RX.PHARM",
+        "NA.NURSING",
+        "LOG.PROC"
+      ],
+      "review_scope": [
+        {
+          "pdf_page_number": 16,
+          "printed_page_label": "16 de 43",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 17,
+          "printed_page_label": "17 de 43",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 19,
+          "printed_page_label": "19 de 43",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 20,
+          "printed_page_label": "20 de 43",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 21,
+          "printed_page_label": "21 de 43",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 22,
+          "printed_page_label": "22 de 43",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 26,
+          "printed_page_label": "26 de 43",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 27,
+          "printed_page_label": "27 de 43",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 28,
+          "printed_page_label": "28 de 43",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 29,
+          "printed_page_label": "29 de 43",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 30,
+          "printed_page_label": "30 de 43",
+          "review_state": "selected_page_reviewed"
+        }
+      ],
+      "source_review_state": "partial_content_reviewed",
+      "applicability_state": "candidate_pending_hospital_confirmation",
+      "process_steps": [
+        {
+          "step_code": "PHARM.FIXED.011",
+          "source_step_number": 11,
+          "source_pages": [
+            {
+              "pdf_page_number": 16,
+              "printed_page_label": "16 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Jefe de Servicio / Jefe de Departamento Clínico / Médico Responsable",
+          "activity_title": "Calcular consumo ajustado por merma",
+          "activity_description": "Calcula dotaciones fijas considerando consumos por clave y merma/pérdida evitable, ajustando el consumo registrado para determinar el requerimiento del servicio.",
+          "work_mode": "cognitive_review_or_judgement",
+          "inputs": [
+            "Consumo histórico por clave",
+            "Registro de merma o pérdida",
+            "Productividad y perfil epidemiológico"
+          ],
+          "outputs": [
+            "Consumo ajustado por clave"
+          ],
+          "form_codes": [],
+          "human_authority_class": "service_management",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "PHARM.FIXED.012",
+          "source_step_number": 12,
+          "source_pages": [
+            {
+              "pdf_page_number": 16,
+              "printed_page_label": "16 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Jefe de Servicio / Jefe de Departamento Clínico / Médico Responsable",
+          "activity_title": "Solicitar determinación de dotación fija",
+          "activity_description": "Requisita el formato DDFM/1/2004 con requerimientos por claves sustantivas, grupo 5000, alto costo y medicamentos de uso controlado según corresponda.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Consumo ajustado por clave",
+            "Necesidades del servicio"
+          ],
+          "outputs": [
+            "Solicitud de dotación fija por servicio"
+          ],
+          "form_codes": [
+            "DDFM/1/2004"
+          ],
+          "human_authority_class": "service_management",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "PHARM.FIXED.013",
+          "source_step_number": 13,
+          "source_pages": [
+            {
+              "pdf_page_number": 16,
+              "printed_page_label": "16 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Jefe de Servicio / Jefe de Departamento Clínico / Médico Responsable",
+          "activity_title": "Entregar solicitud para autorización",
+          "activity_description": "Entrega al Subdirector Médico la determinación de dotaciones fijas del servicio.",
+          "work_mode": "physical_movement_or_check",
+          "inputs": [
+            "DDFM/1/2004 requisitado"
+          ],
+          "outputs": [
+            "Solicitud entregada al Subdirector Médico"
+          ],
+          "form_codes": [
+            "DDFM/1/2004"
+          ],
+          "human_authority_class": "service_management",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked",
+          "handoff_target_role": "Subdirector Médico"
+        },
+        {
+          "step_code": "PHARM.FIXED.014",
+          "source_step_number": 14,
+          "source_pages": [
+            {
+              "pdf_page_number": 16,
+              "printed_page_label": "16 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Subdirector Médico",
+          "activity_title": "Integrar información de consumo y requerimiento",
+          "activity_description": "Recibe informes SIMO I y II, informes mensuales/anuales de consumo histórico por servicio y clave y las dotaciones propuestas para integrar el expediente de evaluación del Comité.",
+          "work_mode": "manual_digital_entry",
+          "inputs": [
+            "Informe mensual SIMO I/II",
+            "Informe mensual/anual de consumo histórico",
+            "DDFM/1/2004 por servicio"
+          ],
+          "outputs": [
+            "Paquete de análisis de dotación fija"
+          ],
+          "form_codes": [
+            "DDFM/1/2004"
+          ],
+          "human_authority_class": "service_management",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "PHARM.FIXED.015",
+          "source_step_number": 15,
+          "source_pages": [
+            {
+              "pdf_page_number": 17,
+              "printed_page_label": "17 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Comité de Farmacia y Terapéutica Médica",
+          "activity_title": "Validar dotación fija contra criterios institucionales",
+          "activity_description": "Valida las propuestas contra Cuadro Básico Institucional, informes SIMO, perfil demográfico/epidemiológico, consumo histórico y congruencia de medicamentos solicitados por servicio.",
+          "work_mode": "cognitive_review_or_judgement",
+          "inputs": [
+            "DDFM/1/2004",
+            "Cuadro Básico Institucional",
+            "SIMO I/II",
+            "Perfil demográfico/epidemiológico",
+            "Consumo histórico"
+          ],
+          "outputs": [
+            "Dotaciones validadas o ajustes requeridos"
+          ],
+          "form_codes": [
+            "DDFM/1/2004"
+          ],
+          "human_authority_class": "service_management",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "PHARM.FIXED.017",
+          "source_step_number": 17,
+          "source_pages": [
+            {
+              "pdf_page_number": 17,
+              "printed_page_label": "17 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Comité de Farmacia y Terapéutica Médica",
+          "activity_title": "Documentar acuerdos del Comité",
+          "activity_description": "Elabora minuta de trabajo con acuerdos y recaba las firmas de los participantes del Comité de Farmacia y Terapéutica Médica.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Decisiones y ajustes de dotación fija"
+          ],
+          "outputs": [
+            "Minuta de trabajo firmada"
+          ],
+          "form_codes": [
+            "MINUTA.COMITE.FARMACIA"
+          ],
+          "human_authority_class": "service_management",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "PHARM.FIXED.026",
+          "source_step_number": 26,
+          "source_pages": [
+            {
+              "pdf_page_number": 19,
+              "printed_page_label": "19 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Personal Responsable de Farmacia",
+          "activity_title": "Registrar catálogo y autorización de dotaciones en SAIF",
+          "activity_description": "Recibe e integra el Catálogo de Dotaciones de Servicios y la autorización de dotaciones fijas y los registra en el Sistema de Administración de Farmacias (SAIF).",
+          "work_mode": "manual_digital_entry",
+          "inputs": [
+            "Catálogo de dotaciones de servicios",
+            "ADDFM/2/2004 autorizada"
+          ],
+          "outputs": [
+            "Dotaciones/catálogos registrados en SAIF"
+          ],
+          "form_codes": [
+            "ADDFM/2/2004"
+          ],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "PHARM.REPLENISH.027",
+          "source_step_number": 27,
+          "source_pages": [
+            {
+              "pdf_page_number": 19,
+              "printed_page_label": "19 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera Jefe de Piso / Enfermera Responsable del Servicio",
+          "activity_title": "Contar existencias diariamente",
+          "activity_description": "Cuenta diariamente las existencias de medicamentos disponibles en el servicio.",
+          "work_mode": "physical_movement_or_check",
+          "inputs": [
+            "Stock físico por clave",
+            "Registros locales de consumo"
+          ],
+          "outputs": [
+            "Conteo diario de existencias"
+          ],
+          "form_codes": [
+            "LIBRETA.CONTROL.INTERNO.MEDICAMENTOS"
+          ],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "PHARM.REPLENISH.029",
+          "source_step_number": 29,
+          "source_pages": [
+            {
+              "pdf_page_number": 19,
+              "printed_page_label": "19 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera Jefe de Piso / Enfermera Responsable del Servicio",
+          "activity_title": "Identificar necesidades de reposición",
+          "activity_description": "Determina las necesidades considerando existencias por clave, dotaciones fijas autorizadas e indicaciones médicas.",
+          "work_mode": "cognitive_review_or_judgement",
+          "inputs": [
+            "Existencias físicas",
+            "ADDFM/2/2004",
+            "Indicaciones médicas"
+          ],
+          "outputs": [
+            "Necesidad de reposición por clave"
+          ],
+          "form_codes": [
+            "ADDFM/2/2004"
+          ],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "PHARM.REPLENISH.031",
+          "source_step_number": 31,
+          "source_pages": [
+            {
+              "pdf_page_number": 19,
+              "printed_page_label": "19 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera Jefe de Piso / Enfermera Responsable del Servicio",
+          "activity_title": "Calcular cantidad de reposición",
+          "activity_description": "Calcula la cantidad por solicitar como diferencia entre la cantidad autorizada y las existencias físicas.",
+          "work_mode": "cognitive_review_or_judgement",
+          "inputs": [
+            "Cantidad autorizada por clave",
+            "Existencia física por clave"
+          ],
+          "outputs": [
+            "Cantidad de reposición por clave"
+          ],
+          "form_codes": [
+            "ADDFM/2/2004"
+          ],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "PHARM.REQUEST.032",
+          "source_step_number": 32,
+          "source_pages": [
+            {
+              "pdf_page_number": 20,
+              "printed_page_label": "20 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera Jefe de Piso / Enfermera Responsable del Servicio",
+          "activity_title": "Elaborar solicitud ordinaria o extraordinaria",
+          "activity_description": "Requisita el formato 2640-009-006 en original y copia para medicamentos sustantivos, clave 5000, alto costo, psicotrópicos/narcóticos/estupefacientes permitidos, lácteos, soluciones parenterales/diálisis y fórmulas magistrales; distingue requerimientos extraordinarios.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Cantidad de reposición",
+            "Clave/tipo de medicamento",
+            "Dotación fija",
+            "Indicación médica cuando aplique"
+          ],
+          "outputs": [
+            "Solicitud 2640-009-006 en original y copia"
+          ],
+          "form_codes": [
+            "2640-009-006"
+          ],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "PHARM.REQUEST.035",
+          "source_step_number": 35,
+          "source_pages": [
+            {
+              "pdf_page_number": 21,
+              "printed_page_label": "21 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Jefe de Servicio / Jefe de Departamento Clínico / Médico Responsable",
+          "activity_title": "Devolver solicitud incompleta",
+          "activity_description": "Revisa la solicitud y la devuelve cuando está incorrectamente requisitada, señalando las inconsistencias para su corrección.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Solicitud 2640-009-006"
+          ],
+          "outputs": [
+            "Solicitud devuelta con inconsistencias señaladas"
+          ],
+          "form_codes": [
+            "2640-009-006"
+          ],
+          "human_authority_class": "service_management",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked",
+          "exception_or_branch": "Una solicitud incompleta o inconsistente debe corregirse antes de autorizarse."
+        },
+        {
+          "step_code": "PHARM.REQUEST.037",
+          "source_step_number": 37,
+          "source_pages": [
+            {
+              "pdf_page_number": 21,
+              "printed_page_label": "21 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Jefe de Servicio / Jefe de Departamento Clínico / Médico Responsable",
+          "activity_title": "Autorizar solicitud completa",
+          "activity_description": "Registra nombre, firma autógrafa y matrícula para autorizar la solicitud de medicamentos y devuelve original/copia al servicio solicitante.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Solicitud completa 2640-009-006"
+          ],
+          "outputs": [
+            "Solicitud autorizada con nombre, firma y matrícula"
+          ],
+          "form_codes": [
+            "2640-009-006"
+          ],
+          "human_authority_class": "professional_decision",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "PHARM.REQUEST.039",
+          "source_step_number": 39,
+          "source_pages": [
+            {
+              "pdf_page_number": 21,
+              "printed_page_label": "21 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera Jefe de Piso / Enfermera Responsable del Servicio",
+          "activity_title": "Solicitar receta individual cuando aplica",
+          "activity_description": "Notifica al médico tratante la necesidad de una receta individual cuando el medicamento o tratamiento de un paciente específico así lo requiere.",
+          "work_mode": "manual_communication",
+          "inputs": [
+            "Necesidad de medicamento individual",
+            "Contexto del paciente"
+          ],
+          "outputs": [
+            "Solicitud de receta individual al médico"
+          ],
+          "form_codes": [
+            "RECETA.INDIVIDUAL"
+          ],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "PHARM.REQUEST.040",
+          "source_step_number": 40,
+          "source_pages": [
+            {
+              "pdf_page_number": 21,
+              "printed_page_label": "21 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Médico Tratante",
+          "activity_title": "Elaborar receta individual",
+          "activity_description": "Elabora receta individual cuando el tratamiento de un paciente específico lo requiere y la entrega a Enfermería responsable.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Indicación médica individual",
+            "Paciente específico"
+          ],
+          "outputs": [
+            "Receta individual emitida"
+          ],
+          "form_codes": [
+            "RECETA.INDIVIDUAL"
+          ],
+          "human_authority_class": "professional_decision",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "PHARM.ISSUE.042",
+          "source_step_number": 42,
+          "source_pages": [
+            {
+              "pdf_page_number": 21,
+              "printed_page_label": "21 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera Jefe de Piso / Enfermera Responsable del Servicio",
+          "activity_title": "Enviar solicitud a ASI y controlar folios",
+          "activity_description": "Entrega solicitud autorizada y, en su caso, receta individual al Auxiliar de Servicios de Intendencia (ASI); firma libreta de control de folios y mantiene consecutividad para cada solicitud.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Solicitud autorizada",
+            "Receta individual si aplica",
+            "Libreta de control de folios"
+          ],
+          "outputs": [
+            "Solicitud entregada a ASI con folio trazable"
+          ],
+          "form_codes": [
+            "2640-009-006",
+            "LIBRETA.CONTROL.FOLIOS"
+          ],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked",
+          "handoff_target_role": "Auxiliar de Servicios de Intendencia (ASI)"
+        },
+        {
+          "step_code": "PHARM.ISSUE.043",
+          "source_step_number": 43,
+          "source_pages": [
+            {
+              "pdf_page_number": 22,
+              "printed_page_label": "22 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Auxiliar de Servicios de Intendencia (ASI)",
+          "activity_title": "Recibir solicitudes en horario establecido",
+          "activity_description": "Recibe solicitudes y recetas en el horario definido por la unidad; la atención fuera de horario sigue la ruta institucional de entrega a Farmacia que debe confirmarse con el procedimiento administrativo vinculado.",
+          "work_mode": "manual_communication",
+          "inputs": [
+            "Solicitud foliada",
+            "Receta individual si aplica",
+            "Horario de entrega"
+          ],
+          "outputs": [
+            "Solicitud recibida por ASI"
+          ],
+          "form_codes": [
+            "2640-009-006",
+            "RECETA.INDIVIDUAL"
+          ],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "PHARM.ISSUE.045",
+          "source_step_number": 45,
+          "source_pages": [
+            {
+              "pdf_page_number": 22,
+              "printed_page_label": "22 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Personal Responsable de Farmacia",
+          "activity_title": "Registrar recepción de solicitud de suministro",
+          "activity_description": "Recibe de ASI solicitud original/copia y, cuando aplica, receta individual; requisita la bitácora de entrega y recepción 2660-009-074.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Solicitud original/copia",
+            "Receta individual si aplica"
+          ],
+          "outputs": [
+            "Recepción de solicitud registrada"
+          ],
+          "form_codes": [
+            "2660-009-074"
+          ],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "PHARM.CUSTODY.058",
+          "source_step_number": 58,
+          "source_pages": [
+            {
+              "pdf_page_number": 26,
+              "printed_page_label": "26 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera Jefe de Piso / Enfermera Responsable del Servicio",
+          "activity_title": "Verificar almacenamiento y resguardo",
+          "activity_description": "Verifica acomodo y resguardo de dotación fija por tipo, anaquel, refrigerador y estante; aplica condiciones de conservación y rotación PEPS/PVPS según el medicamento.",
+          "work_mode": "physical_movement_or_check",
+          "inputs": [
+            "Medicamentos recibidos",
+            "Requisitos de almacenamiento",
+            "Lotes y caducidades"
+          ],
+          "outputs": [
+            "Medicamentos almacenados y rotados conforme a criterio"
+          ],
+          "form_codes": [
+            "ADDFM/2/2004"
+          ],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "PHARM.CUSTODY.060",
+          "source_step_number": 60,
+          "source_pages": [
+            {
+              "pdf_page_number": 27,
+              "printed_page_label": "27 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera Jefe de Piso / Enfermera Responsable del Servicio",
+          "activity_title": "Resguardar medicamentos especiales",
+          "activity_description": "Mantiene bajo llave medicamentos de alto costo y medicamentos controlados; conserva segregados los medicamentos de alto riesgo y electrolitos concentrados según las reglas institucionales.",
+          "work_mode": "physical_movement_or_check",
+          "inputs": [
+            "Inventario de alto costo/controlados/alto riesgo",
+            "Muebles/cajas con control de acceso"
+          ],
+          "outputs": [
+            "Resguardo segregado y acceso controlado"
+          ],
+          "form_codes": [],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "PHARM.CUSTODY.062",
+          "source_step_number": 62,
+          "source_pages": [
+            {
+              "pdf_page_number": 28,
+              "printed_page_label": "28 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera Jefe de Piso / Enfermera Responsable del Servicio",
+          "activity_title": "Controlar refrigeración y temperatura diaria",
+          "activity_description": "Verifica acomodo de productos refrigerados, mantiene refrigerador exclusivo/limpio/ordenado y registra temperatura diaria conforme a la norma de red de frío citada por el procedimiento.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Medicamentos refrigerados",
+            "Termómetro/refrigerador",
+            "Norma de red de frío"
+          ],
+          "outputs": [
+            "Orden y temperatura diaria documentadas"
+          ],
+          "form_codes": [
+            "REGISTRO.TEMPERATURA.REFRIGERADOR"
+          ],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "PHARM.CONTROL.066",
+          "source_step_number": 66,
+          "source_pages": [
+            {
+              "pdf_page_number": 29,
+              "printed_page_label": "29 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera Especialista / Enfermera General",
+          "activity_title": "Registrar consumo de medicamentos controlados y de alto costo",
+          "activity_description": "Registra consumo de claves 5000, alto costo, psicotrópicos, narcóticos y estupefacientes en la libreta de control y anexos correspondientes por paciente.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Medicamentos surtidos/administrados",
+            "Consumo por paciente/clave"
+          ],
+          "outputs": [
+            "Registro diario de consumo y trazabilidad"
+          ],
+          "form_codes": [
+            "LIBRETA.CONTROL.INTERNO.MEDICAMENTOS",
+            "2660-009-003(a)",
+            "2660-009-003(b)"
+          ],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "PHARM.AUDIT.068",
+          "source_step_number": 68,
+          "source_pages": [
+            {
+              "pdf_page_number": 29,
+              "printed_page_label": "29 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Subdirector Administrativo / Administrador",
+          "activity_title": "Realizar prueba selectiva mensual de abasto",
+          "activity_description": "El último día hábil de cada mes realiza pruebas selectivas para evaluar congruencia, suficiencia y oportunidad del abasto en un mínimo de diez claves.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Registros de existencias y suministro",
+            "Muestra mensual de al menos diez claves"
+          ],
+          "outputs": [
+            "Resultados de prueba selectiva mensual"
+          ],
+          "form_codes": [
+            "2660-009-075"
+          ],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "PHARM.AUDIT.069",
+          "source_step_number": 69,
+          "source_pages": [
+            {
+              "pdf_page_number": 29,
+              "printed_page_label": "29 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Jefe de Servicio / Jefe de Departamento Clínico / Médico Responsable",
+          "activity_title": "Comparar prescripción con dotación autorizada",
+          "activity_description": "El último día hábil de cada semana compara medicamentos prescritos en Notas Médicas y Prescripción con guías/protocolos y dotaciones fijas autorizadas.",
+          "work_mode": "cognitive_review_or_judgement",
+          "inputs": [
+            "Notas médicas/prescripción",
+            "Guías y protocolos",
+            "Dotaciones autorizadas"
+          ],
+          "outputs": [
+            "Inconsistencias de prescripción/suministro identificadas"
+          ],
+          "form_codes": [
+            "4-30-128/72",
+            "ADDFM/2/2004"
+          ],
+          "human_authority_class": "professional_decision",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "PHARM.AUDIT.070",
+          "source_step_number": 70,
+          "source_pages": [
+            {
+              "pdf_page_number": 29,
+              "printed_page_label": "29 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Jefe de Servicio / Jefe de Departamento Clínico / Médico Responsable",
+          "activity_title": "Registrar y analizar prueba selectiva",
+          "activity_description": "Registra y analiza la prueba selectiva y las causas de incongruencia y propone/aplica acciones de mejora en el Registro de Pruebas Selectivas de Medicamentos (A), anexo 6.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Resultados de prueba selectiva",
+            "Incongruencias detectadas"
+          ],
+          "outputs": [
+            "Registro A y acciones de mejora"
+          ],
+          "form_codes": [
+            "2660-009-075"
+          ],
+          "human_authority_class": "service_management",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "PHARM.AUDIT.072",
+          "source_step_number": 72,
+          "source_pages": [
+            {
+              "pdf_page_number": 30,
+              "printed_page_label": "30 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Subjefe de Enfermeras / Enfermera Jefe de Piso / Enfermera Responsable del Servicio",
+          "activity_title": "Registrar análisis de pruebas y acciones",
+          "activity_description": "Registra resultados de pruebas selectivas en el formato 2660-009-076, analiza causas de incongruencia y aplica acciones correctivas conjuntas.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Prueba selectiva",
+            "Hallazgos e incongruencias"
+          ],
+          "outputs": [
+            "Registro B y acciones correctivas"
+          ],
+          "form_codes": [
+            "2660-009-076"
+          ],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "PHARM.RETURN.073",
+          "source_step_number": 73,
+          "source_pages": [
+            {
+              "pdf_page_number": 30,
+              "printed_page_label": "30 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera Jefe de Piso / Enfermera Responsable del Servicio",
+          "activity_title": "Verificar caducidad y defectos de calidad",
+          "activity_description": "Verifica caducidad y detecta sedimentación, partículas, hongos, decoloración, ruptura o defectos de temperatura/envase en medicamentos.",
+          "work_mode": "physical_movement_or_check",
+          "inputs": [
+            "Medicamento/lote",
+            "Envase",
+            "Fecha de caducidad",
+            "Condiciones de conservación"
+          ],
+          "outputs": [
+            "Medicamentos sospechosos identificados"
+          ],
+          "form_codes": [],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "PHARM.RETURN.074",
+          "source_step_number": 74,
+          "source_pages": [
+            {
+              "pdf_page_number": 30,
+              "printed_page_label": "30 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera Jefe de Piso / Enfermera Responsable del Servicio",
+          "activity_title": "Segregar y devolver medicamento defectuoso",
+          "activity_description": "Separa e identifica medicamento como 'No Tocar/Suspendidos', informa a responsables y devuelve a Farmacia con Reporte de queja por defectos de calidad 1082-014-003 firmado por la Jefatura/Responsable médico.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Medicamento defectuoso",
+            "Lote y tipo de defecto",
+            "Reporte de queja"
+          ],
+          "outputs": [
+            "Producto segregado y devuelto con reporte"
+          ],
+          "form_codes": [
+            "1082-014-003"
+          ],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked",
+          "exception_or_branch": "El producto sospechoso debe salir del stock utilizable y seguir el proceso institucional de devolución/queja; la recepción en Farmacia se confirma con el procedimiento vinculado 1082-003-001."
+        }
+      ],
+      "form_references": [
+        {
+          "form_code": "DDFM/1/2004",
+          "official_title": "Determinación de dotaciones fijas de medicamentos",
+          "source_pages": [
+            {
+              "pdf_page_number": 16,
+              "printed_page_label": "16 de 43",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 17,
+              "printed_page_label": "17 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "PHARM.FIXED.012",
+            "PHARM.FIXED.013",
+            "PHARM.FIXED.014",
+            "PHARM.FIXED.015"
+          ],
+          "form_role": "Solicitud base para proponer dotación fija por servicio/clave y presentarla al Comité.",
+          "known_fields_or_data": [
+            "servicio",
+            "clave de medicamento",
+            "consumo/solicitud",
+            "dotación requerida"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "operational_non_patient_data"
+        },
+        {
+          "form_code": "ADDFM/2/2004",
+          "official_title": "Autorización de dotaciones fijas de medicamentos",
+          "source_pages": [
+            {
+              "pdf_page_number": 17,
+              "printed_page_label": "17 de 43",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 19,
+              "printed_page_label": "19 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "PHARM.REPLENISH.029",
+            "PHARM.REPLENISH.031",
+            "PHARM.FIXED.026",
+            "PHARM.CUSTODY.058",
+            "PHARM.AUDIT.069"
+          ],
+          "form_role": "Documento de autorización y catálogo de dotaciones fijas por servicio.",
+          "known_fields_or_data": [
+            "servicio",
+            "clave",
+            "cantidad autorizada"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "operational_non_patient_data"
+        },
+        {
+          "form_code": "2640-009-006",
+          "official_title": "Solicitud de medicamentos para hospitalización y servicios auxiliares",
+          "source_pages": [
+            {
+              "pdf_page_number": 20,
+              "printed_page_label": "20 de 43",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 21,
+              "printed_page_label": "21 de 43",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 22,
+              "printed_page_label": "22 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "PHARM.REQUEST.032",
+            "PHARM.REQUEST.035",
+            "PHARM.REQUEST.037",
+            "PHARM.ISSUE.042",
+            "PHARM.ISSUE.043",
+            "PHARM.ISSUE.045"
+          ],
+          "form_role": "Solicitud ordinaria/extraordinaria en original y copia, para grupos de medicamentos definidos por el procedimiento.",
+          "known_fields_or_data": [
+            "servicio solicitante",
+            "clave",
+            "cantidad",
+            "tipo ordinario/extraordinario",
+            "firma y matrícula",
+            "folio"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "operational_non_patient_data"
+        },
+        {
+          "form_code": "2660-009-074",
+          "official_title": "Bitácora para entrega y recepción de solicitud y suministro de medicamentos",
+          "source_pages": [
+            {
+              "pdf_page_number": 22,
+              "printed_page_label": "22 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "PHARM.ISSUE.045"
+          ],
+          "form_role": "Bitácora que registra entrega/recepción de solicitudes/suministro entre el servicio, ASI y Farmacia.",
+          "known_fields_or_data": [
+            "folio",
+            "fecha/hora",
+            "servicio",
+            "responsable de entrega/recepción"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "operational_non_patient_data"
+        },
+        {
+          "form_code": "RECETA.INDIVIDUAL",
+          "official_title": "Receta individual para paciente específico",
+          "source_pages": [
+            {
+              "pdf_page_number": 21,
+              "printed_page_label": "21 de 43",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 22,
+              "printed_page_label": "22 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "PHARM.REQUEST.039",
+            "PHARM.REQUEST.040",
+            "PHARM.ISSUE.043"
+          ],
+          "form_role": "Receta médica individual que se solicita cuando el tratamiento de un paciente requiere una orden específica.",
+          "known_fields_or_data": [
+            "paciente",
+            "medicamento",
+            "indicación médica",
+            "firma del médico"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "cited_by_procedure",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "LIBRETA.CONTROL.FOLIOS",
+          "official_title": "Libreta de control de folios de solicitudes de medicamentos",
+          "source_pages": [
+            {
+              "pdf_page_number": 22,
+              "printed_page_label": "22 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "PHARM.ISSUE.042"
+          ],
+          "form_role": "Control de folio consecutivo para cada solicitud de medicamento entregada al ASI.",
+          "known_fields_or_data": [
+            "folio consecutivo",
+            "fecha",
+            "solicitud",
+            "responsable"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "operational_non_patient_data"
+        },
+        {
+          "form_code": "LIBRETA.CONTROL.INTERNO.MEDICAMENTOS",
+          "official_title": "Libreta de control interno de medicamentos",
+          "source_pages": [
+            {
+              "pdf_page_number": 19,
+              "printed_page_label": "19 de 43",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 29,
+              "printed_page_label": "29 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "PHARM.REPLENISH.027",
+            "PHARM.CONTROL.066"
+          ],
+          "form_role": "Registro de existencias/consumos, incluyendo claves 5000, alto costo y medicamentos controlados por paciente.",
+          "known_fields_or_data": [
+            "fecha",
+            "clave",
+            "existencias",
+            "consumo",
+            "paciente para controlados"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "cited_by_procedure",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "2660-009-003(a)",
+          "official_title": "Uso y rayado de libreta de control de narcóticos y psicotrópicos — Anexo 4",
+          "source_pages": [
+            {
+              "pdf_page_number": 29,
+              "printed_page_label": "29 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "PHARM.CONTROL.066"
+          ],
+          "form_role": "Registro de consumo/control de narcóticos y psicotrópicos por paciente.",
+          "known_fields_or_data": [
+            "registro de medicamento controlado (campos por cotejar)"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "operational_non_patient_data"
+        },
+        {
+          "form_code": "2660-009-003(b)",
+          "official_title": "Uso y rayado de libreta de control de narcóticos y psicotrópicos — Anexo 5",
+          "source_pages": [
+            {
+              "pdf_page_number": 29,
+              "printed_page_label": "29 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "PHARM.CONTROL.066"
+          ],
+          "form_role": "Registro de medicamentos controlados por paciente.",
+          "known_fields_or_data": [
+            "registro de medicamento controlado (campos por cotejar)"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "operational_non_patient_data"
+        },
+        {
+          "form_code": "2660-009-075",
+          "official_title": "Registro de pruebas selectivas de medicamentos (A) — Anexo 6",
+          "source_pages": [
+            {
+              "pdf_page_number": 29,
+              "printed_page_label": "29 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "PHARM.AUDIT.068",
+            "PHARM.AUDIT.070"
+          ],
+          "form_role": "Registro de resultados de prueba selectiva mensual de suficiencia, oportunidad y congruencia.",
+          "known_fields_or_data": [
+            "claves revisadas",
+            "congruencia/suficiencia/oportunidad",
+            "hallazgos"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "operational_non_patient_data"
+        },
+        {
+          "form_code": "2660-009-076",
+          "official_title": "Registro de pruebas selectivas de medicamentos (B) — Anexo 7",
+          "source_pages": [
+            {
+              "pdf_page_number": 30,
+              "printed_page_label": "30 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "PHARM.AUDIT.072"
+          ],
+          "form_role": "Registro de resultados, análisis de incongruencias y acciones correctivas.",
+          "known_fields_or_data": [
+            "prueba",
+            "resultado",
+            "causa de incongruencia",
+            "acción de mejora"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "operational_non_patient_data"
+        },
+        {
+          "form_code": "1082-014-003",
+          "official_title": "Reporte de queja por defectos de calidad de los bienes adquiridos en el IMSS",
+          "source_pages": [
+            {
+              "pdf_page_number": 30,
+              "printed_page_label": "30 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "PHARM.RETURN.074"
+          ],
+          "form_role": "Reporte de devolución/queja por defecto de calidad, firmado por Jefatura/Responsable del servicio.",
+          "known_fields_or_data": [
+            "medicamento/lote",
+            "defecto observado",
+            "segregación",
+            "firma responsable"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "operational_non_patient_data"
+        },
+        {
+          "form_code": "MINUTA.COMITE.FARMACIA",
+          "official_title": "Minuta de trabajo del Comité de Farmacia y Terapéutica Médica",
+          "source_pages": [
+            {
+              "pdf_page_number": 17,
+              "printed_page_label": "17 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "PHARM.FIXED.017"
+          ],
+          "form_role": "Evidencia de acuerdos, compromisos y firmas del Comité.",
+          "known_fields_or_data": [
+            "participantes",
+            "acuerdos",
+            "responsables",
+            "firmas"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "cited_by_procedure",
+          "data_sensitivity": "operational_non_patient_data"
+        },
+        {
+          "form_code": "REGISTRO.TEMPERATURA.REFRIGERADOR",
+          "official_title": "Registro diario de temperatura del refrigerador de medicamentos",
+          "source_pages": [
+            {
+              "pdf_page_number": 28,
+              "printed_page_label": "28 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "PHARM.CUSTODY.062"
+          ],
+          "form_role": "Registro diario de temperatura del refrigerador; el nombre/código local debe cotejarse en el anexo institucional.",
+          "known_fields_or_data": [
+            "fecha",
+            "temperatura",
+            "refrigerador",
+            "responsable"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "cited_by_procedure",
+          "data_sensitivity": "operational_non_patient_data"
+        },
+        {
+          "form_code": "4-30-128/72",
+          "official_title": "Notas médicas y prescripción",
+          "source_pages": [
+            {
+              "pdf_page_number": 29,
+              "printed_page_label": "29 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "PHARM.AUDIT.069"
+          ],
+          "form_role": "Fuente de prescripciones que se comparan con dotaciones fijas y guías/protocolos.",
+          "known_fields_or_data": [
+            "prescripción médica",
+            "medicamento indicado",
+            "servicio/paciente"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "cited_by_procedure",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        }
+      ],
+      "system_references": [
+        {
+          "system_code": "IMSS.SAIF",
+          "system_name": "Sistema de Administración de Farmacias (SAIF)",
+          "system_type": "institutional_platform",
+          "source_pages": [
+            {
+              "pdf_page_number": 19,
+              "printed_page_label": "19 de 43",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "source_document_statement": "El procedimiento indica que el personal responsable de Farmacia registra el Catálogo de Dotaciones de Servicios y la autorización de dotaciones fijas en SAIF; su presencia, versión y acceso en HGR 1 no se han confirmado.",
+          "facility_confirmation_state": "not_confirmed_at_facility"
+        }
+      ],
+      "work_as_done_state": "not_observed",
+      "activation_state": "blocked",
+      "limits": [
+        "Extracto del procedimiento institucional IMSS de segundo nivel; no demuestra que HGR 1 utilice esta versión, SAIF, formularios o estructura de autorización.",
+        "La entrega/recepción en Farmacia remite al procedimiento administrativo 1082-003-001, que no se revisó en este extracto.",
+        "Medicamentos controlados, alto costo, psicotrópicos y otros medicamentos de alto riesgo conservan sus controles y autorizaciones humanas; MEDFLOW no puede prescribir, liberar ni sustituir esos controles.",
+        "No se copian recetas, nombres, NSS ni datos clínicos completados; los formularios se describen por su clave y campos generales.",
+        "La presencia, plantilla y autoridad de Farmacia y responsables por turno deben confirmarse en el HGR 1."
       ]
     }
   ]
