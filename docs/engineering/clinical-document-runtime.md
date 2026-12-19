@@ -20,6 +20,9 @@ It reuses the current Core authorization context, forced RLS, PostgreSQL transac
 - Keeps document policies scoped to tenant, facility, purpose and patient access.
 - Materializes `patient_id` and `encounter_id` on workflow tasks through a trigger sourced from `workflow.instances`; a composite foreign key guarantees that the projection cannot diverge from its authoritative instance.
 - Uses the task-level patient/encounter projection for the additional clinical-document task SELECT policy. This avoids reciprocal task/instance RLS policy references and preserves existing handoff/SLA policy behavior.
+- Preserves the original `workflow_task_evidence_scoped_select` policy from migration 0014. Clinical-document evidence reads use a separate additive policy; workflow task updates retain SELECT visibility needed by `INSERT ... RETURNING` under the original workflow permission.
+- Source revalidation SELECT policies include `clinical.document.read` only within the existing tenant/facility/purpose and patient-scope predicates. The outbox write policy does not grant read permission.
+- The initial document revision guard uses the parent document row created in the same transaction without `SELECT FOR UPDATE` under create-only permission; revise/amend continue to lock the existing parent row.
 - The PostgreSQL integration suite checks derivation, tamper resistance and completed-task visibility under a clinical-document permission.
 - Adds separate permissive read policies for completed task evidence and patient-scoped instances/tasks. It does not drop or replace PR #27 handoff/SLA task or instance policies.
 
