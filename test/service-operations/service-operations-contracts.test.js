@@ -680,7 +680,7 @@ test("ISSSTE regionalization and dated hospital activity leads validate without 
   const dated = queretaroIsssteDocumentLeads.documents.filter(item => item.document_class === "dated_institutional_communication");
   assert.equal(dated.length, 7);
   const datedFacilityActivities = dated.filter(item => item.document_id.startsWith("QRO.DOC.ISSSTE.HGQ."));
-  const institutionalCommunications = dated.filter(item => item.document_id.startsWith("QRO.DOC.ISSSTE.HAND_") || item.document_id.startsWith("QRO.DOC.ISSSTE.TRIAGE."));
+  const institutionalCommunications = dated.filter(item => item.document_id.startsWith("QRO.DOC.ISSSTE.HAND.") || item.document_id.startsWith("QRO.DOC.ISSSTE.TRIAGE."));
   assert.equal(datedFacilityActivities.length, 5);
   assert.ok(datedFacilityActivities.every(item => item.supersession_status === "historical"));
   assert.equal(institutionalCommunications.length, 2);
