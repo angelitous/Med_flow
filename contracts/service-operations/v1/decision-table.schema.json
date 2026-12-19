@@ -1,0 +1,567 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/contracts/service-operations/v1/decision-table.schema.json",
+  "title": "MEDFLOW Governed Decision Table v1 (DMN-aligned constrained profile)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "decision_table_id",
+    "service_code",
+    "title",
+    "purpose",
+    "decision_question",
+    "decision_owner_role_ref",
+    "version",
+    "status",
+    "hit_policy",
+    "inputs",
+    "outputs",
+    "rules",
+    "default_output_refs",
+    "source_refs",
+    "test_cases",
+    "governance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "medflow.decision-table.v1"
+    },
+    "decision_table_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+    },
+    "service_code": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*\\.[A-Z0-9][A-Z0-9._-]{1,47}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 180
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 15,
+      "maxLength": 2000
+    },
+    "decision_question": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 1000
+    },
+    "decision_owner_role_ref": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in_review",
+        "approved",
+        "active",
+        "suspended",
+        "retired",
+        "superseded"
+      ]
+    },
+    "hit_policy": {
+      "enum": [
+        "UNIQUE",
+        "FIRST",
+        "PRIORITY",
+        "ANY",
+        "COLLECT"
+      ]
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "input_id",
+          "field_ref",
+          "label",
+          "data_type",
+          "source_authority_ref",
+          "unknown_policy"
+        ],
+        "properties": {
+          "input_id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+          },
+          "field_ref": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){0,7}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 160
+          },
+          "data_type": {
+            "enum": [
+              "string",
+              "integer",
+              "decimal",
+              "boolean",
+              "date",
+              "date_time",
+              "coded_value",
+              "reference",
+              "quantity"
+            ]
+          },
+          "source_authority_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "terminology_or_value_set_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "freshness_seconds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unknown_policy": {
+            "enum": [
+              "route_human_review",
+              "block_software_mutation",
+              "use_explicit_unknown_branch",
+              "not_applicable",
+              "not_used"
+            ]
+          },
+          "allowed_values": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 100,
+            "items": {
+              "type": [
+                "string",
+                "number",
+                "integer",
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "output_id",
+          "label",
+          "action_class",
+          "decision",
+          "human_gate_required"
+        ],
+        "properties": {
+          "output_id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 160
+          },
+          "action_class": {
+            "enum": [
+              "read_only",
+              "candidate_generation",
+              "reversible_administrative",
+              "human_approval_required",
+              "prohibited_autonomous_action"
+            ]
+          },
+          "decision": {
+            "enum": [
+              "allow",
+              "block_software_mutation",
+              "require_human_review",
+              "route",
+              "require_evidence",
+              "warn",
+              "escalate",
+              "quarantine",
+              "prevent_release",
+              "create_draft",
+              "record_exception"
+            ]
+          },
+          "action_type": {
+            "enum": [
+              "no_op",
+              "reject_command",
+              "require_review_task",
+              "assign_queue",
+              "create_workflow_task",
+              "request_evidence",
+              "send_notification",
+              "escalate_task",
+              "hold_resource",
+              "quarantine_record",
+              "prevent_release",
+              "create_draft",
+              "append_audit_event",
+              "open_exception_case"
+            ]
+          },
+          "target_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "reason_code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,63}$"
+          },
+          "human_gate_required": {
+            "type": "boolean"
+          },
+          "human_gate_role_refs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+            }
+          },
+          "reversible": {
+            "type": "boolean"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "human_gate_required": {
+                  "const": true
+                }
+              },
+              "required": [
+                "human_gate_required"
+              ]
+            },
+            "then": {
+              "required": [
+                "human_gate_role_refs"
+              ],
+              "properties": {
+                "human_gate_role_refs": {
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "action_class": {
+                  "const": "prohibited_autonomous_action"
+                }
+              },
+              "required": [
+                "action_class"
+              ]
+            },
+            "then": {
+              "properties": {
+                "human_gate_required": {
+                  "const": true
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule_id",
+          "description",
+          "input_entries",
+          "output_ref",
+          "priority"
+        ],
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "input_entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "input_id",
+                "operator"
+              ],
+              "properties": {
+                "input_id": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+                },
+                "operator": {
+                  "enum": [
+                    "ANY",
+                    "EQ",
+                    "NE",
+                    "IN",
+                    "NOT_IN",
+                    "GT",
+                    "GTE",
+                    "LT",
+                    "LTE",
+                    "BETWEEN",
+                    "EXISTS",
+                    "NOT_EXISTS"
+                  ]
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 1000
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 100,
+                      "items": {
+                        "type": [
+                          "string",
+                          "number",
+                          "boolean",
+                          "null"
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "upper_value": {
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ],
+                  "maxLength": 1000
+                }
+              }
+            }
+          },
+          "output_ref": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+          }
+        }
+      }
+    },
+    "default_output_refs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+      }
+    },
+    "source_refs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_id",
+          "source_type",
+          "version",
+          "authority_status"
+        ],
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "source_type": {
+            "enum": [
+              "law",
+              "official_standard",
+              "technical_standard",
+              "clinical_guideline",
+              "institutional_policy",
+              "approved_procedure",
+              "manufacturer_instruction",
+              "partner_contract",
+              "research_evidence",
+              "observed_work_evidence"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "provision_ref": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "authority_status": {
+            "enum": [
+              "binding_applicable",
+              "official_guidance",
+              "institution_approved",
+              "evidence_only",
+              "draft_or_proposed",
+              "not_applicable_pending_review"
+            ]
+          }
+        }
+      }
+    },
+    "test_cases": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "test_id",
+          "input_values",
+          "expected_output_ref",
+          "test_type",
+          "passed"
+        ],
+        "properties": {
+          "test_id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+          },
+          "input_values": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "expected_output_ref": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+          },
+          "test_type": {
+            "enum": [
+              "positive",
+              "negative",
+              "boundary",
+              "exception",
+              "unknown_input",
+              "stale_input",
+              "downtime",
+              "security",
+              "adversarial",
+              "effective_date"
+            ]
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "evidence_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        }
+      }
+    },
+    "governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "owner_role_ref",
+        "effective_from",
+        "approval_refs",
+        "review_interval_days"
+      ],
+      "properties": {
+        "owner_role_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+        },
+        "effective_from": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "effective_to": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "approval_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        },
+        "legal_review_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+        },
+        "professional_review_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+        },
+        "review_interval_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3650
+        },
+        "next_review_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}
