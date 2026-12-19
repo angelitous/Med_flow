@@ -5,7 +5,8 @@ import {
   createServiceOperationsValidators,
   validateServiceDossier,
   validateServiceRegister,
-  validateServiceDiscoveryWorkPackages
+  validateServiceDiscoveryWorkPackages,
+  validateQuerétaroReferenceScope
 } from "../../src/service-operations/validator.js";
 
 const readJson = async relativePath =>
@@ -17,9 +18,11 @@ const example = await readJson("../../examples/service-operations/pat-reg-dossie
 const discoveryPackages = await readJson("../../config/service-operations/service-discovery-work-packages.v1.json");
 const promptLibrary = await readJson("../../config/service-operations/service-discovery-prompt-library.v1.json");
 const serviceSpecificProfiles = await readJson("../../config/service-operations/service-specific-discovery-profiles.v1.json");
+const queretaroInstitutions = await readJson("../../config/service-operations/queretaro-reference-institutions.v1.json");
+const queretaroFacilityScope = await readJson("../../config/service-operations/queretaro-facility-service-scope.v1.json");
 
 test("all service operations JSON Schema contracts compile under JSON Schema 2020-12", () => {
-  assert.equal(Object.keys(validators).length, 16);
+  assert.equal(Object.keys(validators).length, 18);
   for (const validator of Object.values(validators)) {
     assert.equal(typeof validator, "function");
   }
@@ -312,4 +315,55 @@ test("service package cannot be activated with unresolved service-specific capab
   const result = validateServiceDiscoveryWorkPackages(mutated, register, validators, promptLibrary, serviceSpecificProfiles);
   assert.equal(result.valid, false);
   assert.ok(result.errors.some(error => error.code === "ACTIVATION_CAPABILITY_TASKS_UNRESOLVED"));
+});
+
+test("Querétaro reference register keeps SESA, IMSS and ISSSTE as distinct authorities", () => {
+  const result = validateQuerétaroReferenceScope(queretaroInstitutions, register, queretaroFacilityScope, validators);
+  assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
+  assert.equal(result.organizationCount, 3);
+  assert.equal(result.hospitalCount, 5);
+  assert.equal(result.serviceCount, 155);
+  assert.equal(result.assignmentCount, 775);
+  assert.equal(result.unknownPresenceCount, 775);
+  assert.equal(result.activeAssignmentCount, 0);
+  assert.equal(result.relatedNonHospitalSiteCount, 1);
+  assert.equal(queretaroInstitutions.organizations.length, 3);
+  assert.deepEqual(
+    queretaroInstitutions.organizations.map(item => item.organization_code).sort(),
+    ["QRO.IMSS", "QRO.ISSSTE", "QRO.SESA"]
+  );
+});
+
+test("Querétaro state health network is not silently reassigned to IMSS-Bienestar by a funding agreement", () => {
+  const mutated = structuredClone(queretaroInstitutions);
+  mutated.organizations.find(item => item.organization_code === "QRO.SESA").funding_relationships[0].does_not_imply_operational_control = false;
+  const result = validateQuerétaroReferenceScope(mutated, register, queretaroFacilityScope, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "FUNDING_CONTROL_CONFLATION"));
+});
+
+test("a hospital site cannot add a service not present in the canonical MEDFLOW service catalogue", () => {
+  const mutated = structuredClone(queretaroFacilityScope);
+  mutated.facility_assignments[0].service_assignments[0].service_code = "UNREGISTERED.SERVICE";
+  const result = validateQuerétaroReferenceScope(queretaroInstitutions, register, mutated, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "UNKNOWN_FACILITY_SERVICE"));
+  assert.ok(result.errors.some(error => error.code === "MISSING_FACILITY_SERVICE"));
+});
+
+test("a service of unknown presence cannot be activated at a Querétaro hospital", () => {
+  const mutated = structuredClone(queretaroFacilityScope);
+  mutated.facility_assignments[0].service_assignments[0].activation_state = "active";
+  const result = validateQuerétaroReferenceScope(queretaroInstitutions, register, mutated, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "UNKNOWN_SERVICE_MUST_REMAIN_BLOCKED"));
+});
+
+test("the ISSSTE San Juan del Río CMFEQ remains a non-hospital readiness watchlist item", () => {
+  const site = queretaroInstitutions.related_non_hospital_sites.find(item => item.site_code === "QRO.ISSSTE.CMFEQ.SJR");
+  assert.ok(site);
+  assert.equal(site.site_type, "clinic_with_specialties_and_or");
+  assert.equal(site.operational_readiness, "testing_pre_operation");
+  assert.equal(site.baseline_inclusion, "readiness_watchlist");
+  assert.equal(queretaroInstitutions.facilities.some(item => item.facility_code === site.site_code), false);
 });
