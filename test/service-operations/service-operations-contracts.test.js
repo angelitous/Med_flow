@@ -6,7 +6,8 @@ import {
   validateServiceDossier,
   validateServiceRegister,
   validateServiceDiscoveryWorkPackages,
-  validateQueretaroReferenceScope
+  validateQueretaroReferenceScope,
+  validateQueretaroDocumentLeadRegister
 } from "../../src/service-operations/validator.js";
 
 const readJson = async relativePath =>
@@ -20,9 +21,10 @@ const promptLibrary = await readJson("../../config/service-operations/service-di
 const serviceSpecificProfiles = await readJson("../../config/service-operations/service-specific-discovery-profiles.v1.json");
 const queretaroInstitutions = await readJson("../../config/service-operations/queretaro-reference-institutions.v1.json");
 const queretaroFacilityScope = await readJson("../../config/service-operations/queretaro-facility-service-scope.v1.json");
+const queretaroSeseqDocumentLeads = await readJson("../../config/service-operations/queretaro-seseq-hgq-document-leads.v1.json");
 
 test("all service operations JSON Schema contracts compile under JSON Schema 2020-12", () => {
-  assert.equal(Object.keys(validators).length, 18);
+  assert.equal(Object.keys(validators).length, 19);
   for (const validator of Object.values(validators)) {
     assert.equal(typeof validator, "function");
   }
@@ -436,4 +438,35 @@ test("published service assignments do not activate site services or convert dat
     }
   }
   assert.equal(result.activeAssignmentCount, 0);
+});
+
+test("SESEQ Hospital General document lead register has exact portal metadata and unresolved full-text state", () => {
+  const result = validateQueretaroDocumentLeadRegister(queretaroSeseqDocumentLeads, queretaroInstitutions, register, validators);
+  assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
+  assert.equal(result.documentCount, 21);
+  assert.equal(result.fullTextReviewedCount, 0);
+  assert.equal(result.metadataOnlyCount, 21);
+  assert.ok(queretaroSeseqDocumentLeads.documents.every(item => item.full_text_review_status === "download_link_not_accessible_to_research_client"));
+  assert.ok(queretaroSeseqDocumentLeads.documents.every(item => item.supersession_status === "unknown_pending_current_version_check"));
+});
+
+test("SESEQ document lead register rejects unknown service mappings and mismatched portal evidence", () => {
+  const mutated = structuredClone(queretaroSeseqDocumentLeads);
+  mutated.documents[0].candidate_service_codes = ["UNKNOWN.SERVICE"];
+  mutated.documents[1].portal_uri = "https://invalid.example/portal";
+  const result = validateQueretaroDocumentLeadRegister(mutated, queretaroInstitutions, register, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "UNKNOWN_DOCUMENT_SERVICE_REFERENCE"));
+  assert.ok(result.errors.some(error => error.code === "DOCUMENT_PORTAL_SOURCE_URI_MISMATCH"));
+});
+
+test("a SESEQ document cannot be marked current or full-text reviewed without content hash, reviewer and matching source evidence", () => {
+  const mutated = structuredClone(queretaroSeseqDocumentLeads);
+  mutated.documents[0].full_text_review_status = "reviewed";
+  mutated.documents[0].supersession_status = "confirmed_current";
+  const result = validateQueretaroDocumentLeadRegister(mutated, queretaroInstitutions, register, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "SCHEMA_VALIDATION"));
+  assert.ok(result.errors.some(error => error.code === "DOCUMENT_REVIEW_SOURCE_STATE_MISMATCH"));
+  assert.ok(result.errors.some(error => error.code === "DOCUMENT_CURRENT_STATUS_WITHOUT_REVIEW"));
 });
