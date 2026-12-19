@@ -226,7 +226,7 @@ No patient-safety outcome claim should be made from a synthetic environment or r
 
 ## 9. Delivery sequence
 
-**R0 — Evidence and authority foundation:** bibliographic evidence review, domain boundaries, authority matrix and deterministic resolution-policy kernel.
+**R0 — Evidence and authority foundation:** bibliographic evidence review, domain boundaries, authority matrix, deterministic remediation policy, report-envelope contract and versioned case lifecycle state machine.
 
 **R1 — Durable case registry:** database migration, RLS, permissions, API, append-only transitions, case history, idempotency, outbox events and role-aware read models.
 
