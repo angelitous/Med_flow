@@ -8,8 +8,8 @@
   "catalogue_uris": [
     "https://www.imss.gob.mx/normas-manuales-procedimientos-2026"
   ],
-  "total_documents": 22,
-  "partial_content_reviewed_count": 9,
+  "total_documents": 23,
+  "partial_content_reviewed_count": 10,
   "full_text_reviewed_count": 0,
   "metadata_only_count": 13,
   "documents": [
@@ -873,6 +873,48 @@
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
       ],
       "published_at": "2022-11-06"
+    },
+    {
+      "title": "Lineamientos para el acceso y la operación del Servicio Universal de Salud",
+      "publisher": "Secretaría de Salud — Diario Oficial / SIDOF",
+      "document_scope": "national_institution",
+      "document_class": "regional_operating_rule",
+      "document_code": "SIDOF-5807501-2026-12-11",
+      "catalogue_uri": "https://sidof.segob.gob.mx/notas/docFuente/5807501",
+      "document_uri": "https://sidof.segob.gob.mx/notas/docFuente/5807501",
+      "published_at": "2026-12-11",
+      "source_evidence_id": "QRO.EV.SUS.LINEAMIENTOS.2026",
+      "source_kind": "official_legal_publication",
+      "content_review_state": "partial_content_reviewed",
+      "reviewed_sections": [
+        "Articles 1–3: purpose, mandatory/voluntary institutional scope and preservation of institutional legal/personnel/asset/budget identity.",
+        "Articles 4–5: principles, cross-attention, financial clearinghouse and SUS interoperability/service layers.",
+        "Articles 10–18: emergency access, capacity, referrals, availability verification, navigation and care-trajectory interruptions.",
+        "Articles 20–22: cross-attention records and financial compensation framework.",
+        "Articles 27–30: information exchange, interoperable electronic health record, encryption, read-only consultation, institutional source-system custody and progressive interoperability.",
+        "Articles 42–43 and transitory provisions: institutional liaisons, capacity reporting, training, communication and deadlines for complementary instruments."
+      ],
+      "reviewer_role_ref": "ROLE.RESEARCH_REVIEWER",
+      "reviewed_at": "2026-12-19T12:10:00-06:00",
+      "supersession_status": "unknown_pending_check",
+      "applicability_state": "applicable_by_institutional_scope_pending_local_confirmation",
+      "applicability_rationale": "The published general SUS lineamientos apply mandatorily to IMSS and ISSSTE. The national instrument does not confirm the exact local rollout, selected services, facility interfaces, issued technical specifications or actual HGR adoption.",
+      "service_mapping_state": "no_canonical_service_mapping",
+      "candidate_service_codes": [],
+      "authority_limit": "Binding general operating framework; it does not itself provide the specific interface specifications, local operating manuals, detailed tariff table, access-navigation model or proof of local implementation. Do not infer direct API protocols or a common clinical database. HGR No. 1 is a candidate primary site; its own readiness and implementation remain unverified.",
+      "discovery_use": "Define interinstitutional access, availability, referral/contra-referral, cross-attention evidence, continuity, eligibility, read-only clinical data access, traceability, data governance and readiness gates for the IMSS Querétaro hospital.",
+      "next_required_actions": [
+        "Obtain and version the SUS-specific instruments due by 2026-12-31: tariff table, access/navigation model, minimum quality/safety standards, data governance/cybersecurity framework, performance indicators and specific operating rules.",
+        "Confirm with IMSS representation and HGR No. 1 which services, roles, workflows, systems and interfaces are included in the first 2027 stage.",
+        "Identify institutional liaisons for referral, counter-referral, care-trajectory interruption and SUS data reporting; obtain local delegations.",
+        "Verify the authorized interoperability layer, service layer, minimum data set, identity validation, encryption, audit and conformance requirements before designing a production connector.",
+        "Observe actual cross-attention, emergency and scheduled referral workflows after formal institutional authorization."
+      ],
+      "document_id": "QRO.DOC.IMSS.SUS.LINEAMIENTOS.2026",
+      "institution_code": "QRO.IMSS",
+      "candidate_facility_codes": [
+        "QRO.IMSS.HGR1"
+      ]
     }
   ]
 }
