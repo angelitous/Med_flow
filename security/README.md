@@ -7,7 +7,7 @@ This directory contains **synthetic-only** adversarial and bounded-load checks. 
 - Gitleaks scans current files and the full Git history for exposed credentials.
 - CodeQL performs JavaScript/TypeScript static analysis using the `security-extended` query suite.
 - OSV-Scanner checks dependency lockfiles against known vulnerability advisories.
-- Trivy scans repository configuration and the exact built container image for vulnerabilities and misconfiguration. Gitleaks is the dedicated source/history secret scanner.
+- Trivy scans repository configuration and the exact built Distroless runtime image for vulnerabilities and misconfiguration. The runtime image uses the official Node 22 / Debian 13 nonroot variant; Gitleaks is the dedicated source/history secret scanner.
 - OpenSSF Scorecard assesses repository and software-supply-chain posture.
 - ZAP performs an active scan only against the ephemeral synthetic demo service on its isolated internal Docker network.
 - k6 runs a bounded 20-virtual-user ramp/burst and checks availability, latency and the synthetic/institutional boundary.
