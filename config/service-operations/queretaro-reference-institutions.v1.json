@@ -1376,6 +1376,52 @@
         "ISSSTE informó dos procuraciones de tejido musculoesquelético en el Hospital General Querétaro y su canalización a un banco de tejidos."
       ],
       "limitations": "Actividad fechada. No inferir que el hospital mantiene programa permanente de donación/procuración ni asumir toda la cadena de custodia sin revisar el procedimiento y acuerdos vigentes."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.HGR1.DISINFECTION.2024",
+      "source_class": "official_procurement_record",
+      "publisher": "IMSS — OOAD Querétaro",
+      "title": "Contrato S4M0088 — servicio integral de desinfección de superficies a base de peróxido",
+      "source_uri": "https://reposipot.imss.gob.mx/OOAD/QUERETARO/2%C2%B0%20Trimestre%202024/ADJUDICACIONES%20DIRECTAS/AA-50-GYR-050GYR075-N-93-2024/S4M0088_DESINFECCI%C3%93N%20PEROXIDO.pdf",
+      "published_or_checked_at": "2024-06-01",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "El contrato de 2024 del OOAD Querétaro identifica al HGR No. 1, HGR No. 2 y HGZ No. 3 como lugares incluidos para servicio subrogado de desinfección de superficies a base de peróxido.",
+        "La tabla contractual especifica cantidades mensuales y calendario de servicio; el calendario corresponde a la contratación de 2024 y no acredita contrato vigente en 2026."
+      ],
+      "limitations": "Registro de contratación y alcance histórico; no es un procedimiento operativo interno ni confirma que el contrato siga vigente. Revisar contrato actual, anexos técnicos, bitácoras y responsable local antes de mapear el servicio actual."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.HGR1.PATHOLOGY.2024",
+      "source_class": "official_procurement_record",
+      "publisher": "IMSS — OOAD Querétaro",
+      "title": "Convocatoria LA-50-GYR-050GYR075-N-6-2024 — servicio de proceso e interpretación de piezas de anatomía patológica",
+      "source_uri": "https://reposipot.imss.gob.mx/OOAD/QUERETARO/1er%20Trimestre%202024/Licitaciones%20Publicas/LA-50-GYR-050GYR075-N-6-2024/CONVOCATORIA%20PATOLOGIA.pdf",
+      "published_or_checked_at": "2023-11-01",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "La convocatoria de contratación de 2024 describe un servicio de proceso e interpretación de piezas de anatomía patológica requerido para HGR No. 1, HGR No. 2 y HGZ No. 3.",
+        "El expediente de contratación describe la entrega de resultados en medios físicos y electrónicos y tiempos de entrega especificados en los términos de contratación.",
+        "El expediente muestra un modelo contratado/externo para una parte del proceso diagnóstico en ese periodo; no demuestra que el esquema continúe vigente."
+      ],
+      "limitations": "Registro de licitación y términos de contratación, no SOP clínico ni evidencia de la organización diagnóstica actual. No inferir ausencia de laboratorio propio o titularidad del resultado sin revisar el contrato vigente y la cadena de custodia actual."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.HGR1.DONATION.2025",
+      "source_class": "official_institutional_communication",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Familia de joven en Querétaro dona órganos; se benefician seis personas",
+      "source_uri": "https://www.imss.gob.mx/prensa/archivo/202501/016",
+      "published_or_checked_at": "2025-01-11",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "IMSS reportó procuración de corazón, hígado, riñones y córneas en el HGR No. 1 Querétaro y participación interinstitucional de equipos externos.",
+        "La comunicación identifica una coordinación de Procuración, Donación y Trasplante en el HGR No. 1."
+      ],
+      "limitations": "Evento institucional fechado en 2025; no acredita programa permanente, disponibilidad actual, guardias, personal ni el procedimiento local vigente."
     }
   ],
   "operating_model_constraints": [
