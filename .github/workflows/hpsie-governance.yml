@@ -1,0 +1,42 @@
+name: MEDFLOW HPSIE research and contract governance
+
+on:
+  push:
+    branches:
+      - feat/hpsie-voice-intelligence-foundation-20261218
+  pull_request:
+    branches:
+      - feat/clinical-intelligence-census-governance-current-20261219
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medflow-hpsie-governance-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  research-traceability:
+    name: HPSIE evidence and requirement traceability
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Validate scientific evidence lineage
+        run: node scripts/hpsie/check-evidence-traceability.mjs
+      - name: Validate inherited voice v1 contracts
+        run: node scripts/hpsie/check-contract-compatibility.mjs
+      - name: Validate governance script syntax
+        run: |
+          node --check scripts/hpsie/check-evidence-traceability.mjs
+          node --check scripts/hpsie/check-contract-compatibility.mjs
