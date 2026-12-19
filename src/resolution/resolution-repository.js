@@ -178,7 +178,12 @@ export async function createResolutionCase(pool, context, {
       aggregateId: caseId,
       aggregateVersion: 1,
       eventType: "com.medflow.resolution.case-reported.v1",
-      correlationId
+      correlationId,
+      classification: normalized.domain === "privacy_security"
+        ? "restricted"
+        : ["patient_safety", "data_quality"].includes(normalized.domain)
+          ? "sensitive"
+          : "operational"
     });
     await appendOutboxEvent(client, context, event);
     await writeAudit(client, context, {
