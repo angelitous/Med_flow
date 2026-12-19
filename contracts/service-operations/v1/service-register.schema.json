@@ -52,7 +52,8 @@
           "worker_template_refs",
           "dossier_state",
           "activation_state",
-          "discovery_coverage"
+          "discovery_coverage",
+          "capability_codes"
         ],
         "properties": {
           "service_code": {
@@ -214,6 +215,15 @@
           "notes": {
             "type": "string",
             "maxLength": 2000
+          },
+          "capability_codes": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{1,63}$"
+            }
           }
         }
       }
