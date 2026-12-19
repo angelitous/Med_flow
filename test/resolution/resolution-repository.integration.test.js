@@ -218,8 +218,18 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
     assert.ok(qualityCases.some(record => record.id === otherReporterCaseId));
     const firstCaseInQueue = qualityCases.find(record => record.id === first.id);
     assert.equal(firstCaseInQueue.reporter_visibility, "confidential");
-    assert.equal("reporter_issuer" in qualityCases[0], false);
-    assert.equal("reporter_subject" in qualityCases[0], false);
+    assert.equal("reporter_issuer" in firstCaseInQueue, false);
+    assert.equal("reporter_subject" in firstCaseInQueue, false);
+
+    await assert.rejects(
+      withAuthorizedTransaction(app, readQuality, client =>
+        client.query(
+          "SELECT created_by_issuer, created_by_subject FROM resolution.cases WHERE id = $1",
+          [first.id]
+        )
+      ),
+      error => error.code === "42501"
+    );
 
     await assert.rejects(
       listResolutionCases(app, readQuality, {
