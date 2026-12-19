@@ -88,14 +88,16 @@
         },
         "required": [
           "decision"
-        ]
+        ],
+        "type": "object"
       },
       "then": {
         "properties": {
           "field_reviews": {
             "minItems": 1
           }
-        }
+        },
+        "type": "object"
       }
     },
     {
@@ -107,12 +109,14 @@
         },
         "required": [
           "decision"
-        ]
+        ],
+        "type": "object"
       },
       "then": {
         "required": [
           "review_comment"
-        ]
+        ],
+        "type": "object"
       }
     }
   ]
