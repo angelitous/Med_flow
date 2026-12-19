@@ -297,6 +297,8 @@ export function validateQueretaroDocumentLeadRegister(documentRegister, institut
     }
     if (document.source_reference && !evidence.has(document.source_reference)) {
       pushError(errors, "UNKNOWN_DOCUMENT_PORTAL_SOURCE", `${path}.source_reference`, `Unknown portal metadata source: ${document.source_reference}.`);
+    } else if (document.source_reference && evidence.has(document.source_reference) && evidence.get(document.source_reference).source_uri !== document.portal_uri) {
+      pushError(errors, "DOCUMENT_PORTAL_SOURCE_URI_MISMATCH", `${path}.portal_uri`, "Document portal URI must match the referenced official portal evidence source.");
     }
     for (const serviceCode of document.candidate_service_codes ?? []) {
       if (!services.has(serviceCode)) {
