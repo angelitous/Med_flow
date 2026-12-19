@@ -454,6 +454,7 @@ export function validateQueretaroReferenceScope(institutionRegister, serviceRegi
   let assignmentCount = 0;
   let unknownPresenceCount = 0;
   let publishedAsOfferedCount = 0;
+  let historicalProcedureDocumentedCount = 0;
   let activeAssignmentCount = 0;
 
   for (const [index, scope] of facilityScopeRegister.facility_assignments.entries()) {
@@ -480,6 +481,7 @@ export function validateQueretaroReferenceScope(institutionRegister, serviceRegi
       }
       if (assignment.presence_state === "unknown") unknownPresenceCount += 1;
       if (assignment.presence_state === "published_as_offered") publishedAsOfferedCount += 1;
+      if (assignment.presence_state === "historical_procedure_documented") historicalProcedureDocumentedCount += 1;
       if (assignment.activation_state === "active") activeAssignmentCount += 1;
       for (const evidenceRef of assignment.evidence_refs ?? []) {
         if (!evidence.has(evidenceRef)) {
@@ -497,14 +499,23 @@ export function validateQueretaroReferenceScope(institutionRegister, serviceRegi
       if (assignment.presence_state === "unknown" && assignment.activation_state !== "blocked") {
         pushError(errors, "UNKNOWN_SERVICE_MUST_REMAIN_BLOCKED", `${path}.service_assignments[${serviceIndex}]`, "An unknown site-service presence must remain blocked.");
       }
+      if (assignment.presence_state === "historical_procedure_documented" && (!(assignment.evidence_refs ?? []).length || assignment.activation_state !== "blocked" || assignment.discovery_state === "approved")) {
+        pushError(errors, "HISTORICAL_PROCEDURE_IS_NOT_CURRENT_CONFIRMATION", `${path}.service_assignments[${serviceIndex}]`, "Historical procedure evidence is a lead only; it requires evidence, remains not approved, and cannot activate a service.");
+      }
+      if (assignment.presence_state === "published_as_offered" && (assignment.activation_state !== "blocked" || assignment.discovery_state === "approved")) {
+        pushError(errors, "PUBLISHED_PORTFOLIO_IS_NOT_SITE_CONFIRMATION", `${path}.service_assignments[${serviceIndex}]`, "A public listing is not institutional confirmation; retain blocked/not-started state until site discovery validates it.");
+      }
       if (assignment.presence_state === "confirmed_not_offered" && assignment.discovery_state !== "approved") {
         pushError(errors, "UNVERIFIED_ABSENCE_CLAIM", `${path}.service_assignments[${serviceIndex}]`, "A service cannot be marked as not offered without an approved discovery decision.");
       }
-      if (["published_as_offered", "confirmed_offered", "outsourced_or_shared"].includes(assignment.presence_state) && !(assignment.evidence_refs ?? []).length) {
-        pushError(errors, "MISSING_SERVICE_PRESENCE_EVIDENCE", `${path}.service_assignments[${serviceIndex}]`, "A claimed service presence/shared-delivery arrangement requires evidence.");
+      if (["published_as_offered", "historical_procedure_documented", "confirmed_offered", "outsourced_or_shared"].includes(assignment.presence_state) && !(assignment.evidence_refs ?? []).length) {
+        pushError(errors, "MISSING_SERVICE_PRESENCE_EVIDENCE", `${path}.service_assignments[${serviceIndex}]`, "A claimed or historically documented service presence/shared-delivery arrangement requires evidence.");
       }
-      if (assignment.activation_state === "active" && (assignment.discovery_state !== "approved" || !(assignment.evidence_refs ?? []).length)) {
-        pushError(errors, "SITE_SERVICE_ACTIVATION_WITHOUT_APPROVAL", `${path}.service_assignments[${serviceIndex}]`, "A site-service assignment cannot be active without approved discovery and evidence.");
+      if (["confirmed_offered", "confirmed_not_offered", "outsourced_or_shared"].includes(assignment.presence_state) && assignment.discovery_state !== "approved") {
+        pushError(errors, "CONFIRMED_PRESENCE_WITHOUT_DISCOVERY", `${path}.service_assignments[${serviceIndex}]`, "A confirmed presence/absence/shared arrangement requires approved institution-specific discovery.");
+      }
+      if (assignment.activation_state === "active" && (!["confirmed_offered", "outsourced_or_shared"].includes(assignment.presence_state) || assignment.discovery_state !== "approved" || !(assignment.evidence_refs ?? []).length)) {
+        pushError(errors, "SITE_SERVICE_ACTIVATION_WITHOUT_APPROVAL", `${path}.service_assignments[${serviceIndex}]`, "A site-service assignment can activate only after institution-confirmed offer/shared delivery, approved discovery and evidence.");
       }
     }
 
@@ -534,6 +545,7 @@ export function validateQueretaroReferenceScope(institutionRegister, serviceRegi
     assignmentCount,
     unknownPresenceCount,
     publishedAsOfferedCount,
+    historicalProcedureDocumentedCount,
     activeAssignmentCount,
     relatedNonHospitalSiteCount: institutionRegister.related_non_hospital_sites?.length ?? 0,
     inactiveHistoricalSiteCount: inactiveSiteMap.size
