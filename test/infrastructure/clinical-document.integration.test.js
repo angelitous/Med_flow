@@ -1,0 +1,240 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { Pool } from "pg";
+import { createPostgresPool } from "../../src/infrastructure/postgres/pool.js";
+import { resolveAuthorizationContext } from "../../src/infrastructure/identity/resolve-authorization-context.js";
+import { createPatient, createEncounter } from "../../src/patient-administration/repository.js";
+import {
+  createClinicalDocument, getClinicalDocument, submitClinicalDocument,
+  reviewClinicalDocument, signClinicalDocument, amendClinicalDocument
+} from "../../src/clinical-documentation/clinical-document-repository.js";
+
+const adminUrl = process.env.MEDFLOW_TEST_ADMIN_DATABASE_URL;
+const runtimeUrl = process.env.MEDFLOW_DATABASE_URL;
+
+test("clinical document draft, independent review, verified signature and amendment are durable", {
+  skip: !adminUrl || !runtimeUrl ? "requires a disposable PostgreSQL service and MEDFLOW_TEST_ADMIN_DATABASE_URL/MEDFLOW_DATABASE_URL" : false
+}, async t => {
+  const admin = new Pool({ connectionString: adminUrl, max: 2, application_name: "medflow-clinical-document-admin-test" });
+  const app = createPostgresPool({ ...process.env, MEDFLOW_DB_POOL_MAX: "4" }, {
+    applicationName: "medflow-clinical-document-runtime-test"
+  });
+  t.after(async () => {
+    await app.end();
+    await admin.end();
+  });
+
+  const tenantId = randomUUID();
+  const facilityId = randomUUID();
+  const issuer = "https://issuer.medflow.clinical-document.test/";
+  const authorSubject = "synthetic-document-author-" + randomUUID();
+  const reviewerSubject = "synthetic-document-reviewer-" + randomUUID();
+  const signerSubject = "synthetic-document-signer-" + randomUUID();
+  const makeToken = subject => Object.freeze({
+    issuer, subject, tokenJti: randomUUID(), clientId: "medflow-clinical-test",
+    expiresAt: Math.floor(Date.now() / 1000) + 600
+  });
+  const authorToken = makeToken(authorSubject);
+  const reviewerToken = makeToken(reviewerSubject);
+  const signerToken = makeToken(signerSubject);
+
+  await admin.query(
+    "INSERT INTO organization.tenants (id, code, name) VALUES ($1, $2, 'Synthetic clinical-document institution')",
+    [tenantId, "doc-" + tenantId.slice(0, 8)]
+  );
+  await admin.query(
+    "INSERT INTO organization.facilities (tenant_id, id, code, name) VALUES ($1, $2, 'doc-facility', 'Synthetic document facility')",
+    [tenantId, facilityId]
+  );
+
+  for (const [subject, displayName] of [
+    [authorSubject, "Synthetic document author"],
+    [reviewerSubject, "Synthetic independent reviewer"],
+    [signerSubject, "Synthetic authorized signer"]
+  ]) {
+    await admin.query(
+      "INSERT INTO identity.principals (issuer, subject, display_name) VALUES ($1, $2, $3)",
+      [issuer, subject, displayName]
+    );
+    await admin.query(
+      "INSERT INTO identity.tenant_memberships (tenant_id, issuer, subject) VALUES ($1, $2, $3)",
+      [tenantId, issuer, subject]
+    );
+    await admin.query(
+      "INSERT INTO identity.facility_memberships (tenant_id, facility_id, issuer, subject) VALUES ($1, $2, $3, $4)",
+      [tenantId, facilityId, issuer, subject]
+    );
+  }
+
+  const actorRoles = [
+    {
+      subject: authorSubject,
+      role: "document_author",
+      permissions: [
+        "patient.create", "encounter.create",
+        "clinical.document.create", "clinical.document.read",
+        "clinical.document.revise", "clinical.document.submit", "clinical.document.review", "clinical.document.amend"
+      ]
+    },
+    {
+      subject: reviewerSubject,
+      role: "document_reviewer",
+      permissions: ["clinical.document.read", "clinical.document.review"]
+    },
+    {
+      subject: signerSubject,
+      role: "document_signer",
+      permissions: ["clinical.document.read", "clinical.document.sign"]
+    }
+  ];
+
+  for (const item of actorRoles) {
+    await admin.query(
+      "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, $5)",
+      [tenantId, facilityId, issuer, item.subject, item.role]
+    );
+    for (const permission of item.permissions) {
+      await admin.query(
+        `INSERT INTO identity.role_permission_grants (
+           tenant_id, role_code, permission_code, purpose_code, policy_version,
+           approved_by_issuer, approved_by_subject, approved_at
+         ) VALUES ($1,$2,$3,'treatment','synthetic-document-policy-v1',$4,$5,now())`,
+        [tenantId, item.role, permission, issuer, authorSubject]
+      );
+    }
+  }
+
+  const resolve = (verifiedToken, permissionCode) => resolveAuthorizationContext({
+    pool: app, verifiedToken, tenantId, facilityId,
+    purposeCode: "treatment", permissionCode
+  });
+  const patientCreateContext = await resolve(authorToken, "patient.create");
+  const encounterCreateContext = await resolve(authorToken, "encounter.create");
+  const authorCreateContext = await resolve(authorToken, "clinical.document.create");
+  const authorReadContext = await resolve(authorToken, "clinical.document.read");
+  const authorSubmitContext = await resolve(authorToken, "clinical.document.submit");
+  const authorReviewContext = await resolve(authorToken, "clinical.document.review");
+  const authorAmendContext = await resolve(authorToken, "clinical.document.amend");
+  const reviewerContext = await resolve(reviewerToken, "clinical.document.review");
+  const signerContext = await resolve(signerToken, "clinical.document.sign");
+
+  const patient = await createPatient(app, patientCreateContext, {
+    idempotencyKey: randomUUID(), correlationId: randomUUID()
+  });
+  const encounter = await createEncounter(app, encounterCreateContext, {
+    patientId: patient.id, idempotencyKey: randomUUID(), correlationId: randomUUID()
+  });
+
+  const draft = {
+    document_type: "progress_note",
+    title: "Synthetic progression note",
+    synthetic: true,
+    content: {
+      sections: {
+        subjective: "Synthetic test content only.",
+        objective: "No real patient measurements.",
+        assessment: "Synthetic evaluation placeholder.",
+        plan: "No clinical action is generated by this test."
+      }
+    },
+    source_evidence_refs: []
+  };
+  const created = await createClinicalDocument(app, authorCreateContext, {
+    encounterId: encounter.id, command: draft,
+    idempotencyKey: "clinical-document-create-0001", correlationId: randomUUID()
+  });
+  assert.equal(created.status, "draft");
+  assert.equal(created.revision.revision_number, 1);
+  assert.equal(created.revision.evidence_count, 0);
+
+  const submitted = await submitClinicalDocument(app, authorSubmitContext, {
+    documentId: created.document_id, expectedVersion: 1,
+    idempotencyKey: randomUUID(), correlationId: randomUUID()
+  });
+  assert.equal(submitted.status, "in_review");
+  assert.equal(submitted.record_version, 2);
+
+  await assert.rejects(
+    reviewClinicalDocument(app, authorReviewContext, {
+      documentId: created.document_id, expectedVersion: 2, decision: "approve",
+      reasonCode: "author_cannot_review", idempotencyKey: randomUUID(), correlationId: randomUUID()
+    }),
+    error => error.code === "SELF_REVIEW_FORBIDDEN" && error.status === 409
+  );
+
+  const approved = await reviewClinicalDocument(app, reviewerContext, {
+    documentId: created.document_id, expectedVersion: 2,
+    decision: "approve", reasonCode: "independent_review",
+    idempotencyKey: randomUUID(), correlationId: randomUUID()
+  });
+  assert.equal(approved.status, "approved");
+  assert.equal(approved.record_version, 3);
+
+  const signingRefs = {
+    documentId: created.document_id,
+    expectedVersion: 3,
+    credentialRef: "synthetic-credential-ref-001",
+    attestationRef: "synthetic-attestation-ref-001",
+    idempotencyKey: randomUUID(),
+    correlationId: randomUUID()
+  };
+  await assert.rejects(
+    signClinicalDocument(app, signerContext, signingRefs),
+    error => error.code === "CLINICAL_ATTESTATION_NOT_CONFIGURED" && error.status === 503
+  );
+
+  const syntheticVerifier = async input => ({
+    verified: true,
+    signerIssuer: input.actor.issuer,
+    signerSubject: input.actor.subject,
+    credentialRef: input.credentialRef,
+    attestationRef: input.attestationRef,
+    providerCode: "synthetic-test-attestor",
+    contentSha256: input.contentSha256,
+    evidenceManifestSha256: input.evidenceManifestSha256,
+    verifiedAt: new Date().toISOString()
+  });
+  const signed = await signClinicalDocument(app, signerContext, {
+    ...signingRefs,
+    idempotencyKey: randomUUID(),
+    verifyClinicalAttestation: syntheticVerifier
+  });
+  assert.equal(signed.status, "signed");
+  assert.equal(signed.revision_number, 1);
+  assert.equal(signed.provider_code, "synthetic-test-attestor");
+
+  const amended = await amendClinicalDocument(app, authorAmendContext, {
+    documentId: created.document_id,
+    expectedVersion: 4,
+    reasonCode: "correction_after_review",
+    command: {
+      synthetic: true,
+      content: {
+        sections: {
+          subjective: "Synthetic corrected content only.",
+          objective: "No real patient measurements.",
+          assessment: "Updated synthetic evaluation placeholder.",
+          plan: "No clinical action is generated by this test."
+        }
+      },
+      source_evidence_refs: []
+    },
+    idempotencyKey: randomUUID(),
+    correlationId: randomUUID()
+  });
+  assert.equal(amended.status, "amended");
+  assert.equal(amended.revision.revision_number, 2);
+
+  const snapshot = await getClinicalDocument(app, authorReadContext, {
+    documentId: created.document_id, correlationId: randomUUID()
+  });
+  assert.equal(snapshot.document.status, "amended");
+  assert.equal(snapshot.document.current_revision_number, 2);
+  assert.equal(snapshot.revisions.length, 2);
+  assert.equal(snapshot.revisions[0].revision_reason_code, "initial_draft");
+  assert.equal(snapshot.revisions[1].revision_reason_code, "correction_after_review");
+  assert.equal(snapshot.signatures.length, 1);
+  assert.equal(snapshot.signatures[0].revision_number, 1);
+  assert.equal(snapshot.signatures[0].verification_status, "verified");
+});
