@@ -1,0 +1,890 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/contracts/service-operations/v1/universal-service-activity-record.schema.json",
+  "title": "MEDFLOW Universal Service Activity Record v1",
+  "description": "Institution-scoped, source-linked, append-only activity record. Carries operational or clinical event metadata and references secured payloads; it is not itself a substitute for a clinical note, consent form, regulated register or source-system record.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_id",
+    "tenant_id",
+    "organization_code",
+    "facility_code",
+    "service_code",
+    "process_id",
+    "activity_id",
+    "record_class",
+    "subject",
+    "event",
+    "actor",
+    "purpose",
+    "action",
+    "outcome",
+    "evidence_refs",
+    "provenance",
+    "privacy",
+    "attestation",
+    "integrity",
+    "lifecycle_state"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "medflow.universal-service-activity-record.v1"
+    },
+    "record_id": {
+      "$ref": "#/$defs/ref"
+    },
+    "tenant_id": {
+      "$ref": "#/$defs/ref"
+    },
+    "organization_code": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+    },
+    "facility_code": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+    },
+    "service_code": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*\\.[A-Z0-9][A-Z0-9._-]{1,47}$"
+    },
+    "process_id": {
+      "$ref": "#/$defs/ref"
+    },
+    "activity_id": {
+      "$ref": "#/$defs/ref"
+    },
+    "record_class": {
+      "enum": [
+        "clinical",
+        "operational",
+        "administrative",
+        "technical",
+        "quality_safety",
+        "governance",
+        "logistical",
+        "financial",
+        "regulatory"
+      ]
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject_type",
+        "subject_ref"
+      ],
+      "properties": {
+        "subject_type": {
+          "enum": [
+            "patient",
+            "encounter",
+            "staff_member",
+            "asset",
+            "specimen",
+            "medication",
+            "device",
+            "service_request",
+            "facility",
+            "system",
+            "supplier",
+            "other"
+          ]
+        },
+        "subject_ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "patient_ref": {
+          "$ref": "#/$defs/nullableRef"
+        },
+        "encounter_ref": {
+          "$ref": "#/$defs/nullableRef"
+        },
+        "related_subject_refs": {
+          "type": "array",
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_type",
+        "occurred_at",
+        "recorded_at",
+        "timezone",
+        "entry_timing"
+      ],
+      "properties": {
+        "event_type": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{2,119}$"
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 80
+        },
+        "entry_timing": {
+          "enum": [
+            "contemporaneous",
+            "delayed_entry",
+            "imported",
+            "system_generated"
+          ]
+        },
+        "delay_reason_code": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "sequence_number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/ref"
+        },
+        "causation_id": {
+          "$ref": "#/$defs/nullableRef"
+        },
+        "source_event_ref": {
+          "$ref": "#/$defs/nullableRef"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "entry_timing": {
+                "const": "delayed_entry"
+              }
+            },
+            "required": [
+              "entry_timing"
+            ]
+          },
+          "then": {
+            "required": [
+              "delay_reason_code"
+            ]
+          }
+        }
+      ]
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "performer_type",
+        "performer_ref",
+        "role_ref",
+        "authority_scope_ref",
+        "record_author_ref"
+      ],
+      "properties": {
+        "performer_type": {
+          "enum": [
+            "human",
+            "service",
+            "system",
+            "device"
+          ]
+        },
+        "performer_ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "role_ref": {
+          "$ref": "#/$defs/nullableRef"
+        },
+        "credential_ref": {
+          "$ref": "#/$defs/nullableRef"
+        },
+        "authority_scope_ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "record_author_ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "supervisor_ref": {
+          "$ref": "#/$defs/nullableRef"
+        },
+        "reviewer_ref": {
+          "$ref": "#/$defs/nullableRef"
+        }
+      }
+    },
+    "purpose": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "purpose_code",
+        "purpose_ref"
+      ],
+      "properties": {
+        "purpose_code": {
+          "enum": [
+            "direct_care",
+            "care_coordination",
+            "diagnostic_service",
+            "treatment",
+            "patient_access",
+            "administration",
+            "quality_improvement",
+            "safety_reporting",
+            "research",
+            "billing",
+            "maintenance",
+            "regulatory_compliance",
+            "other"
+          ]
+        },
+        "purpose_ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "legal_basis_ref": {
+          "$ref": "#/$defs/nullableRef"
+        },
+        "care_relationship_ref": {
+          "$ref": "#/$defs/nullableRef"
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trigger_code",
+        "intent",
+        "work_mode",
+        "action_summary",
+        "input_refs",
+        "output_refs"
+      ],
+      "properties": {
+        "trigger_code": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "trigger_ref": {
+          "$ref": "#/$defs/nullableRef"
+        },
+        "intent": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1200
+        },
+        "work_mode": {
+          "enum": [
+            "manual_paper",
+            "manual_digital",
+            "manual_physical",
+            "manual_cognitive",
+            "communication",
+            "device_generated",
+            "existing_system",
+            "automated",
+            "hybrid"
+          ]
+        },
+        "action_summary": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 4000
+        },
+        "step_refs": {
+          "type": "array",
+          "maxItems": 200,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        },
+        "input_refs": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        },
+        "output_refs": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        },
+        "system_refs": {
+          "type": "array",
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        },
+        "device_refs": {
+          "type": "array",
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        },
+        "decision_record": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "decision_made",
+            "decision_type",
+            "rationale_ref",
+            "alternatives_considered"
+          ],
+          "properties": {
+            "decision_made": {
+              "type": "boolean"
+            },
+            "decision_type": {
+              "enum": [
+                "clinical",
+                "operational",
+                "administrative",
+                "technical",
+                "safety",
+                "resource",
+                "none"
+              ]
+            },
+            "rationale_ref": {
+              "$ref": "#/$defs/nullableRef"
+            },
+            "alternatives_considered": {
+              "type": "array",
+              "maxItems": 30,
+              "items": {
+                "type": "string",
+                "maxLength": 500
+              }
+            },
+            "uncertainty_state": {
+              "enum": [
+                "not_applicable",
+                "resolved",
+                "partially_resolved",
+                "unresolved",
+                "not_assessed"
+              ]
+            },
+            "decision_owner_ref": {
+              "$ref": "#/$defs/nullableRef"
+            },
+            "decision_policy_ref": {
+              "$ref": "#/$defs/nullableRef"
+            }
+          }
+        },
+        "communication_refs": {
+          "type": "array",
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        },
+        "consent_or_refusal_refs": {
+          "type": "array",
+          "maxItems": 50,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome_state",
+        "result_summary",
+        "state_transition_refs"
+      ],
+      "properties": {
+        "outcome_state": {
+          "enum": [
+            "completed",
+            "partially_completed",
+            "not_completed",
+            "cancelled",
+            "deferred",
+            "rejected",
+            "transferred",
+            "unable_to_determine"
+          ]
+        },
+        "result_summary": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 2000
+        },
+        "state_transition_refs": {
+          "type": "array",
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        },
+        "follow_up_required": {
+          "type": "boolean"
+        },
+        "follow_up_task_refs": {
+          "type": "array",
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        },
+        "closure_evidence_refs": {
+          "type": "array",
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        }
+      }
+    },
+    "handoffs": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "handoff_id",
+          "sender_role_ref",
+          "receiver_role_ref",
+          "sent_at",
+          "payload_refs",
+          "acceptance_state"
+        ],
+        "properties": {
+          "handoff_id": {
+            "$ref": "#/$defs/ref"
+          },
+          "sender_role_ref": {
+            "$ref": "#/$defs/ref"
+          },
+          "receiver_role_ref": {
+            "$ref": "#/$defs/ref"
+          },
+          "sent_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "received_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "payload_refs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/ref"
+            }
+          },
+          "acceptance_state": {
+            "enum": [
+              "pending",
+              "accepted",
+              "rejected",
+              "partially_accepted",
+              "unable_to_contact"
+            ]
+          },
+          "rejection_reason_code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+          },
+          "escalation_ref": {
+            "$ref": "#/$defs/nullableRef"
+          }
+        }
+      }
+    },
+    "exceptions": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "exception_code",
+          "exception_state",
+          "impact",
+          "resolution_state"
+        ],
+        "properties": {
+          "exception_code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+          },
+          "exception_state": {
+            "enum": [
+              "unavailable",
+              "not_assessed",
+              "patient_declined",
+              "system_downtime",
+              "resource_unavailable",
+              "safety_stop",
+              "out_of_scope",
+              "other"
+            ]
+          },
+          "impact": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1200
+          },
+          "resolution_state": {
+            "enum": [
+              "open",
+              "mitigated",
+              "resolved",
+              "accepted_risk",
+              "referred",
+              "not_applicable"
+            ]
+          },
+          "resolution_ref": {
+            "$ref": "#/$defs/nullableRef"
+          },
+          "reason_ref": {
+            "$ref": "#/$defs/nullableRef"
+          }
+        }
+      }
+    },
+    "risk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "risk_level",
+        "hazard_refs",
+        "controls_applied_refs"
+      ],
+      "properties": {
+        "risk_level": {
+          "enum": [
+            "not_assessed",
+            "low",
+            "moderate",
+            "high",
+            "critical"
+          ]
+        },
+        "hazard_refs": {
+          "type": "array",
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        },
+        "controls_applied_refs": {
+          "type": "array",
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        },
+        "incident_refs": {
+          "type": "array",
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        }
+      }
+    },
+    "evidence_refs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/ref"
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_system_ref",
+        "source_record_refs",
+        "derivation_state",
+        "human_verification_state",
+        "ai_assistance_used"
+      ],
+      "properties": {
+        "source_system_ref": {
+          "$ref": "#/$defs/nullableRef"
+        },
+        "source_record_refs": {
+          "type": "array",
+          "maxItems": 200,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        },
+        "source_hashes": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "derivation_state": {
+          "enum": [
+            "original_entry",
+            "imported",
+            "derived",
+            "transcribed",
+            "summarized",
+            "reconstructed",
+            "system_generated"
+          ]
+        },
+        "human_verification_state": {
+          "enum": [
+            "not_required",
+            "not_reviewed",
+            "reviewed",
+            "corrected",
+            "rejected"
+          ]
+        },
+        "ai_assistance_used": {
+          "type": "boolean"
+        },
+        "ai_system_ref": {
+          "$ref": "#/$defs/nullableRef"
+        },
+        "ai_model_version": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "transformation_refs": {
+          "type": "array",
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ref"
+          }
+        }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classification",
+        "data_minimization_state",
+        "access_policy_ref",
+        "retention_policy_ref"
+      ],
+      "properties": {
+        "classification": {
+          "enum": [
+            "public",
+            "internal",
+            "confidential",
+            "sensitive",
+            "clinical",
+            "restricted"
+          ]
+        },
+        "data_minimization_state": {
+          "enum": [
+            "compliant",
+            "review_required",
+            "exception_approved"
+          ]
+        },
+        "access_policy_ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "retention_policy_ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "purpose_limitation_ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "consent_ref": {
+          "$ref": "#/$defs/nullableRef"
+        },
+        "legal_hold_ref": {
+          "$ref": "#/$defs/nullableRef"
+        }
+      }
+    },
+    "attestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attestation_state",
+        "signer_ref",
+        "signed_at",
+        "signature_ref"
+      ],
+      "properties": {
+        "attestation_state": {
+          "enum": [
+            "not_required",
+            "draft",
+            "reviewed",
+            "signed",
+            "rejected",
+            "amended",
+            "entered_in_error"
+          ]
+        },
+        "signer_ref": {
+          "$ref": "#/$defs/nullableRef"
+        },
+        "signed_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "signature_ref": {
+          "$ref": "#/$defs/nullableRef"
+        },
+        "attestation_scope_ref": {
+          "$ref": "#/$defs/nullableRef"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "attestation_state": {
+                "const": "signed"
+              }
+            },
+            "required": [
+              "attestation_state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "signer_ref": {
+                "type": "string"
+              },
+              "signed_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "signature_ref": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "content_sha256",
+        "previous_version_ref",
+        "amendment_reason_code"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "previous_version_ref": {
+          "$ref": "#/$defs/nullableRef"
+        },
+        "amendment_reason_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+        },
+        "amended_by_ref": {
+          "$ref": "#/$defs/nullableRef"
+        },
+        "amended_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      }
+    },
+    "lifecycle_state": {
+      "enum": [
+        "draft",
+        "in_review",
+        "attested",
+        "amended",
+        "entered_in_error",
+        "archived",
+        "under_legal_hold"
+      ]
+    }
+  },
+  "$defs": {
+    "ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 180,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,179}$"
+    },
+    "nullableRef": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 3,
+      "maxLength": 180,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,179}$"
+    }
+  }
+}
