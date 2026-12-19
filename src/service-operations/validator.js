@@ -12,7 +12,9 @@ const SCHEMA_FILES = {
   observation: "work-observation.schema.json",
   process: "process-model.schema.json",
   evidence: "evidence-source.schema.json",
-  role: "role-authority.schema.json"
+  role: "role-authority.schema.json",
+  discoveryWorkPackage: "discovery-work-package.schema.json",
+  discoveryWorkPackageRegister: "service-discovery-work-package-register.schema.json"
 };
 
 const requiredCoverage = [
@@ -129,6 +131,197 @@ export function validateServiceRegister(register, validators) {
   }
 
   return { valid: errors.length === 0, errors, serviceCount: serviceMap.size };
+}
+
+
+const requiredWorkModes = [
+  "manual_paper",
+  "manual_digital_entry",
+  "telephone_or_radio",
+  "email_or_messaging",
+  "spreadsheet_or_shared_file",
+  "physical_movement_or_check",
+  "cognitive_review_or_judgement",
+  "device_generated_data",
+  "existing_software",
+  "system_integration",
+  "workaround_or_shadow_system"
+];
+
+const requiredProcessDomains = [
+  "demand_and_intake",
+  "eligibility_and_scope",
+  "identity_or_resource_context",
+  "capacity_and_scheduling",
+  "execution_and_delivery",
+  "documentation_and_record_creation",
+  "communication_and_coordination",
+  "handoff_and_acceptance",
+  "quality_and_verification",
+  "exceptions_and_recovery",
+  "resource_and_inventory",
+  "regulatory_and_management_reporting",
+  "closure_and_followup",
+  "staffing_training_and_governance"
+];
+
+const requiredArtifactTypes = [
+  "paper_form",
+  "digital_form",
+  "clinical_note_or_report",
+  "spreadsheet",
+  "printed_list_or_board",
+  "email_template",
+  "messaging_pattern",
+  "telephone_script",
+  "barcode_or_label",
+  "log_or_register",
+  "checklist",
+  "consent_or_authorization",
+  "evidence_attachment",
+  "inventory_record",
+  "work_order",
+  "schedule_or_roster",
+  "policy_or_sop",
+  "training_or_job_aid",
+  "external_submission",
+  "other"
+];
+
+const requiredObservationContexts = [
+  "day_shift",
+  "evening_shift",
+  "night_shift",
+  "weekend",
+  "holiday",
+  "routine",
+  "surge",
+  "high_acuity",
+  "low_volume",
+  "downtime",
+  "remote_or_external",
+  "cross_facility"
+];
+
+const requiredDiscoveryMethods = [
+  "direct_observation",
+  "shadowing",
+  "semi_structured_interview",
+  "focus_group",
+  "document_sampling",
+  "system_log_review",
+  "time_motion_sampling",
+  "process_workshop",
+  "incident_review",
+  "usability_evaluation"
+];
+
+function requireExactCoverage(items, key, expected, errors, path) {
+  const actual = new Set((items ?? []).map(item => item?.[key]));
+  for (const value of expected) {
+    if (!actual.has(value)) {
+      pushError(errors, "DISCOVERY_COVERAGE_MISSING", path, `Required discovery dimension is missing: ${value}.`);
+    }
+  }
+  if (actual.size !== (items ?? []).length) {
+    pushError(errors, "DISCOVERY_COVERAGE_DUPLICATE", path, "Discovery dimensions must not contain duplicates.");
+  }
+}
+
+function validateNotApplicableEvidence(items, key, errors, path) {
+  for (const [index, item] of (items ?? []).entries()) {
+    if (item?.status === "not_applicable_with_evidence") {
+      if (!item.not_applicable_rationale || !(item.evidence_refs ?? item.observation_refs ?? []).length) {
+        pushError(errors, "MISSING_NOT_APPLICABLE_EVIDENCE", `${path}[${index}]`, "Not-applicable decisions require rationale and evidence.");
+      }
+    }
+  }
+}
+
+export function validateServiceDiscoveryWorkPackages(workPackageRegister, serviceRegister, validators) {
+  const errors = [];
+  validateAgainst(validators.discoveryWorkPackageRegister, workPackageRegister, "Service discovery work-package register", errors, "workPackageRegister");
+  if (!workPackageRegister || !Array.isArray(workPackageRegister.services)) {
+    return { valid: false, errors };
+  }
+
+  if (workPackageRegister.total_services !== workPackageRegister.services.length) {
+    pushError(errors, "COUNT_MISMATCH", "workPackageRegister.total_services", "total_services must equal services.length.");
+  }
+
+  const packageMap = uniqueMap(workPackageRegister.services, "service_code", "service_code", errors, "workPackageRegister.services");
+  const sourceServices = new Map((serviceRegister?.services ?? []).map(service => [service.service_code, service]));
+  if (packageMap.size !== sourceServices.size) {
+    pushError(errors, "SERVICE_COVERAGE_COUNT_MISMATCH", "workPackageRegister.services", "Every catalogue service must have exactly one discovery work package.");
+  }
+
+  for (const [index, item] of workPackageRegister.services.entries()) {
+    const path = `workPackageRegister.services[${index}]`;
+    validateAgainst(validators.discoveryWorkPackage, item, "Discovery work package", errors, path);
+    const source = sourceServices.get(item.service_code);
+    if (!source) {
+      pushError(errors, "UNKNOWN_SERVICE", `${path}.service_code`, `Service is not in the canonical service register: ${item.service_code}.`);
+      continue;
+    }
+
+    for (const field of ["family_code", "display_name", "primary_owner_context"]) {
+      if (item[field] !== source[field]) {
+        pushError(errors, "SERVICE_BINDING_MISMATCH", `${path}.${field}`, `Discovery package ${field} differs from the canonical service register.`);
+      }
+    }
+    for (const field of ["workflow_template_refs", "worker_template_refs"]) {
+      const actual = [...(item[field] ?? [])].sort();
+      const expected = [...(source[field] ?? [])].sort();
+      if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+        pushError(errors, "SERVICE_BINDING_MISMATCH", `${path}.${field}`, `Discovery package ${field} differs from the canonical service register.`);
+      }
+    }
+
+    requireExactCoverage(item.work_mode_inventory, "work_mode", requiredWorkModes, errors, `${path}.work_mode_inventory`);
+    requireExactCoverage(item.process_domain_inventory, "domain_code", requiredProcessDomains, errors, `${path}.process_domain_inventory`);
+    requireExactCoverage(item.artifact_inventory, "artifact_type", requiredArtifactTypes, errors, `${path}.artifact_inventory`);
+    requireExactCoverage(item.observation_context_inventory, "context_code", requiredObservationContexts, errors, `${path}.observation_context_inventory`);
+    requireExactCoverage(item.discovery_method_plan, "method", requiredDiscoveryMethods, errors, `${path}.discovery_method_plan`);
+
+    validateNotApplicableEvidence(item.work_mode_inventory, "work_mode", errors, `${path}.work_mode_inventory`);
+    validateNotApplicableEvidence(item.process_domain_inventory, "domain_code", errors, `${path}.process_domain_inventory`);
+    validateNotApplicableEvidence(item.artifact_inventory, "artifact_type", errors, `${path}.artifact_inventory`);
+
+    if (item.readiness?.activation_state === "active") {
+      const reviewArrays = [
+        item.work_mode_inventory,
+        item.process_domain_inventory,
+        item.artifact_inventory,
+        item.observation_context_inventory,
+        item.discovery_method_plan
+      ];
+      if (reviewArrays.some(entries => entries.some(entry => !completeStates.has(entry.status)))) {
+        pushError(errors, "ACTIVATION_DISCOVERY_GAP", `${path}.readiness`, "Every work mode, process domain, artifact type, observation context and discovery method must be approved or evidenced as not applicable before activation.");
+      }
+      if (item.status !== "approved" || item.evidence_review?.status !== "approved" || item.baseline_measurement?.status !== "approved" || item.approval_state !== "approved" || !(item.approval_refs ?? []).length || !(item.readiness?.activation_signoff_refs ?? []).length) {
+        pushError(errors, "ACTIVATION_DISCOVERY_NOT_APPROVED", `${path}.readiness`, "Discovery, evidence review, baseline, approval and activation sign-off are mandatory.");
+      }
+      if ((item.readiness?.blocking_gaps ?? []).length > 0 || item.readiness?.blocking_gap_count !== 0) {
+        pushError(errors, "ACTIVATION_BLOCKING_GAPS", `${path}.readiness`, "Active discovery work package cannot retain blocking gaps.");
+      }
+    } else if (item.readiness?.activation_state === "blocked" && item.readiness?.blocking_gap_count === 0) {
+      pushError(errors, "BLOCKER_COUNT_MISMATCH", `${path}.readiness.blocking_gap_count`, "A blocked package must declare at least one blocking gap.");
+    }
+  }
+
+  for (const serviceCode of sourceServices.keys()) {
+    if (!packageMap.has(serviceCode)) {
+      pushError(errors, "MISSING_SERVICE_WORK_PACKAGE", "workPackageRegister.services", `Missing discovery package for service ${serviceCode}.`);
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    serviceCount: packageMap.size,
+    workPackagesNotStarted: workPackageRegister.services.filter(item => item.status === "not_started").length,
+    activePackages: workPackageRegister.services.filter(item => item.readiness?.activation_state === "active").length
+  };
 }
 
 export function validateServiceDossier(dossier, validators) {
