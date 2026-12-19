@@ -67,7 +67,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "strategy",
+        "institutional_decisions",
+        "executive_scorecard"
+      ]
     },
     {
       "service_code": "GOV.MED",
@@ -131,7 +136,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "medical_governance",
+        "clinical_service_oversight",
+        "medical_staff_credential_oversight"
+      ]
     },
     {
       "service_code": "GOV.NUR",
@@ -195,7 +205,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "nursing_governance",
+        "nursing_roster_oversight",
+        "care_quality"
+      ]
     },
     {
       "service_code": "GOV.ADM",
@@ -259,7 +274,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "budget_governance",
+        "administrative_oversight",
+        "resource_accountability"
+      ]
     },
     {
       "service_code": "GOV.OPS",
@@ -323,7 +343,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "capacity_management",
+        "cross_service_flow",
+        "operational_continuity"
+      ]
     },
     {
       "service_code": "GOV.QUAL",
@@ -387,7 +412,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "quality_system",
+        "audit_program",
+        "corrective_actions"
+      ]
     },
     {
       "service_code": "GOV.RISK",
@@ -451,7 +481,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "risk_register",
+        "control_testing",
+        "incident_escalation"
+      ]
     },
     {
       "service_code": "GOV.LEGAL",
@@ -515,7 +550,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "legal_case_management",
+        "obligation_register",
+        "contract_review"
+      ]
     },
     {
       "service_code": "GOV.AUDIT",
@@ -579,7 +619,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "audit_planning",
+        "evidence_collection",
+        "finding_followup"
+      ]
     },
     {
       "service_code": "GOV.COMMITTEE",
@@ -643,7 +688,14 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "agenda",
+        "quorum",
+        "minutes",
+        "decisions",
+        "action_tracking"
+      ]
     },
     {
       "service_code": "GOV.ETHICS",
@@ -707,7 +759,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "ethics_consultation",
+        "conflict_declaration",
+        "ethics_review"
+      ]
     },
     {
       "service_code": "PAT.ACCESS",
@@ -780,7 +837,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "patient_navigation",
+        "queue_management",
+        "accessibility_support"
+      ]
     },
     {
       "service_code": "PAT.REG",
@@ -853,7 +915,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "identity_capture",
+        "identity_adjudication",
+        "identifier_linkage"
+      ]
     },
     {
       "service_code": "PAT.ADM",
@@ -926,7 +993,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "admission",
+        "encounter_registration",
+        "administrative_validation"
+      ]
     },
     {
       "service_code": "PAT.EDREG",
@@ -999,7 +1071,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "emergency_registration",
+        "minimum_data_capture",
+        "identity_reconciliation"
+      ]
     },
     {
       "service_code": "PAT.APPT",
@@ -1072,7 +1149,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "scheduling",
+        "waitlist",
+        "reminders",
+        "cancellation_rebooking"
+      ]
     },
     {
       "service_code": "PAT.ADT",
@@ -1145,7 +1228,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "encounter_lifecycle",
+        "location_history",
+        "transfer",
+        "discharge"
+      ]
     },
     {
       "service_code": "PAT.BED",
@@ -1218,7 +1307,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "bed_inventory",
+        "assignment",
+        "turnover",
+        "occupancy_projection"
+      ]
     },
     {
       "service_code": "PAT.REF",
@@ -1291,7 +1386,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "referral_intake",
+        "acceptance",
+        "redirect",
+        "closure"
+      ]
     },
     {
       "service_code": "PAT.RECORDS",
@@ -1364,7 +1465,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "record_index",
+        "retrieval",
+        "retention",
+        "legal_hold"
+      ]
     },
     {
       "service_code": "PAT.USER",
@@ -1437,7 +1544,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "complaints",
+        "grievances",
+        "information_requests",
+        "case_resolution"
+      ]
     },
     {
       "service_code": "PAT.SOCIAL",
@@ -1510,7 +1623,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "social_assessment",
+        "support_referral",
+        "discharge_barriers",
+        "community_coordination"
+      ]
     },
     {
       "service_code": "ACUTE.ED",
@@ -1576,7 +1695,14 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "arrival",
+        "triage",
+        "resuscitation",
+        "observation",
+        "disposition"
+      ]
     },
     {
       "service_code": "ACUTE.PED",
@@ -1642,7 +1768,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "pediatric_arrival",
+        "triage",
+        "stabilization",
+        "disposition"
+      ]
     },
     {
       "service_code": "ACUTE.TRAUMA",
@@ -1708,7 +1840,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "trauma_activation",
+        "team_coordination",
+        "procedure_tracking"
+      ]
     },
     {
       "service_code": "ACUTE.RESUS",
@@ -1774,7 +1911,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "resuscitation_event",
+        "team_roles",
+        "time_critical_documentation"
+      ]
     },
     {
       "service_code": "ACUTE.ICU",
@@ -1840,7 +1982,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "critical_care_bed",
+        "multidisciplinary_rounds",
+        "device_bundle_tracking"
+      ]
     },
     {
       "service_code": "ACUTE.PICU",
@@ -1906,7 +2053,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "pediatric_critical_care",
+        "family_communication",
+        "device_bundle_tracking"
+      ]
     },
     {
       "service_code": "ACUTE.NICU",
@@ -1972,7 +2124,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "neonatal_critical_care",
+        "maternal_newborn_link",
+        "feeding_care_tracking"
+      ]
     },
     {
       "service_code": "ACUTE.STEPDOWN",
@@ -2038,7 +2195,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "acuity_transition",
+        "monitoring",
+        "escalation"
+      ]
     },
     {
       "service_code": "ACUTE.CORONARY",
@@ -2104,7 +2266,11 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "cardiac_monitoring_workflow",
+        "critical_result_escalation"
+      ]
     },
     {
       "service_code": "ACUTE.BURN",
@@ -2170,7 +2336,11 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "burn_care_coordination",
+        "procedure_and_dressing_tracking"
+      ]
     },
     {
       "service_code": "ACUTE.RRT",
@@ -2236,7 +2406,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "activation",
+        "team_dispatch",
+        "acknowledgement",
+        "debrief"
+      ]
     },
     {
       "service_code": "MED.IM",
@@ -2301,7 +2477,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "consultation",
+        "rounds",
+        "problem_list",
+        "discharge_planning"
+      ]
     },
     {
       "service_code": "MED.CARD",
@@ -2366,7 +2548,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "cardiology_consult",
+        "diagnostic_order",
+        "procedure_referral",
+        "followup"
+      ]
     },
     {
       "service_code": "MED.PULM",
@@ -2431,7 +2619,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "pulmonary_consult",
+        "respiratory_test_coordination",
+        "followup"
+      ]
     },
     {
       "service_code": "MED.GI",
@@ -2496,7 +2689,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "gi_consult",
+        "endoscopy_referral",
+        "followup"
+      ]
     },
     {
       "service_code": "MED.ENDO",
@@ -2561,7 +2759,11 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "endocrine_consult",
+        "chronic_care_followup"
+      ]
     },
     {
       "service_code": "MED.NEPH",
@@ -2626,7 +2828,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "renal_consult",
+        "dialysis_coordination",
+        "vascular_access_followup"
+      ]
     },
     {
       "service_code": "MED.NEURO",
@@ -2691,7 +2898,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "neurology_consult",
+        "neurodiagnostic_coordination",
+        "followup"
+      ]
     },
     {
       "service_code": "MED.RHEUM",
@@ -2756,7 +2968,11 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "rheumatology_consult",
+        "longitudinal_monitoring"
+      ]
     },
     {
       "service_code": "MED.HEM",
@@ -2821,7 +3037,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "hematology_consult",
+        "blood_product_coordination",
+        "followup"
+      ]
     },
     {
       "service_code": "MED.ID",
@@ -2886,7 +3107,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "infection_consult",
+        "antimicrobial_review",
+        "isolation_coordination"
+      ]
     },
     {
       "service_code": "MED.ONC",
@@ -2951,7 +3177,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "oncology_consult",
+        "treatment_plan_coordination",
+        "toxicity_followup"
+      ]
     },
     {
       "service_code": "MED.GERI",
@@ -3016,7 +3247,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "geriatric_assessment",
+        "polypharmacy_review",
+        "care_transition"
+      ]
     },
     {
       "service_code": "MED.DERM",
@@ -3081,7 +3317,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "dermatology_consult",
+        "lesion_documentation",
+        "procedure_followup"
+      ]
     },
     {
       "service_code": "MED.ALLERGY",
@@ -3146,7 +3387,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "allergy_assessment",
+        "testing_coordination",
+        "allergy_record_maintenance"
+      ]
     },
     {
       "service_code": "MED.PALL",
@@ -3211,7 +3457,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "symptom_assessment",
+        "goals_of_care_documentation",
+        "family_support"
+      ]
     },
     {
       "service_code": "MED.PAIN",
@@ -3276,7 +3527,11 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "pain_assessment",
+        "pain_plan_followup"
+      ]
     },
     {
       "service_code": "MED.PSY",
@@ -3341,7 +3596,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "mental_health_assessment",
+        "safety_plan_documentation",
+        "followup"
+      ]
     },
     {
       "service_code": "MED.PSYCH",
@@ -3406,7 +3666,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "psychological_assessment",
+        "therapy_session_tracking",
+        "referral"
+      ]
     },
     {
       "service_code": "MED.PREV",
@@ -3471,7 +3736,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "prevention_program",
+        "screening_registry",
+        "immunization_workflow"
+      ]
     },
     {
       "service_code": "MED.OCC",
@@ -3536,7 +3806,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "occupational_health_case",
+        "exposure_followup",
+        "fitness_for_duty_workflow"
+      ]
     },
     {
       "service_code": "SURG.GEN",
@@ -3602,7 +3877,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "surgery_request",
+        "preop",
+        "case_scheduling",
+        "postop_followup"
+      ]
     },
     {
       "service_code": "SURG.ONC",
@@ -3668,7 +3949,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "oncologic_case_coordination",
+        "multidisciplinary_board",
+        "postop_followup"
+      ]
     },
     {
       "service_code": "SURG.NS",
@@ -3734,7 +4020,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "neurosurgical_case",
+        "imaging_review_coordination",
+        "postop_followup"
+      ]
     },
     {
       "service_code": "SURG.CARD",
@@ -3800,7 +4091,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "cardiac_case_coordination",
+        "perfusion_resource_planning",
+        "postop_followup"
+      ]
     },
     {
       "service_code": "SURG.THOR",
@@ -3866,7 +4162,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "thoracic_case",
+        "procedure_coordination",
+        "postop_followup"
+      ]
     },
     {
       "service_code": "SURG.VASC",
@@ -3932,7 +4233,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "vascular_case",
+        "imaging_coordination",
+        "postop_followup"
+      ]
     },
     {
       "service_code": "SURG.URO",
@@ -3998,7 +4304,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "urology_consult",
+        "procedure_coordination",
+        "followup"
+      ]
     },
     {
       "service_code": "SURG.ORTHO",
@@ -4064,7 +4375,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "orthopedic_case",
+        "implant_tracking",
+        "rehab_coordination"
+      ]
     },
     {
       "service_code": "SURG.ENT",
@@ -4130,7 +4446,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "ent_consult",
+        "procedure_coordination",
+        "followup"
+      ]
     },
     {
       "service_code": "SURG.OPHTH",
@@ -4196,7 +4517,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "ophthalmology_consult",
+        "procedure_coordination",
+        "followup"
+      ]
     },
     {
       "service_code": "SURG.PLAST",
@@ -4262,7 +4588,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "reconstructive_case",
+        "wound_followup",
+        "procedure_coordination"
+      ]
     },
     {
       "service_code": "SURG.ANESTH",
@@ -4328,7 +4659,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "preanesthetic_assessment",
+        "anesthesia_record",
+        "recovery_handoff"
+      ]
     },
     {
       "service_code": "SURG.ENDO",
@@ -4394,7 +4730,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "endoscopy_schedule",
+        "preprocedure_check",
+        "scope_traceability",
+        "reporting"
+      ]
     },
     {
       "service_code": "SURG.CEYE",
@@ -4460,7 +4802,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "instrument_tracking",
+        "sterilization_cycle",
+        "release_traceability"
+      ]
     },
     {
       "service_code": "SURG.CATH",
@@ -4526,7 +4873,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "cath_lab_schedule",
+        "device_implant_tracking",
+        "procedure_reporting"
+      ]
     },
     {
       "service_code": "SURG.IR",
@@ -4592,7 +4944,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "image_guided_procedure",
+        "device_and_contrast_tracking",
+        "postprocedure_followup"
+      ]
     },
     {
       "service_code": "WC.GYN",
@@ -4656,7 +5013,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "gynecology_consult",
+        "procedure",
+        "screening_followup"
+      ]
     },
     {
       "service_code": "WC.OB",
@@ -4720,7 +5082,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "maternity_episode",
+        "labor_delivery",
+        "postpartum_followup"
+      ]
     },
     {
       "service_code": "WC.MFM",
@@ -4784,7 +5151,11 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "high_risk_maternity_coordination",
+        "fetal_assessment_tracking"
+      ]
     },
     {
       "service_code": "WC.PED",
@@ -4848,7 +5219,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "pediatric_encounter",
+        "growth_development_tracking",
+        "vaccination_followup"
+      ]
     },
     {
       "service_code": "WC.NEO",
@@ -4912,7 +5288,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "newborn_episode",
+        "newborn_screening",
+        "feeding_and_followup"
+      ]
     },
     {
       "service_code": "WC.PSURG",
@@ -4976,7 +5357,11 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "pediatric_surgical_case",
+        "parent_guardian_consent_workflow"
+      ]
     },
     {
       "service_code": "WC.GEN",
@@ -5040,7 +5425,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "genetic_referral",
+        "specimen_and_report_coordination",
+        "consent_workflow"
+      ]
     },
     {
       "service_code": "WC.LACT",
@@ -5104,7 +5494,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "milk_collection",
+        "storage_temperature",
+        "lot_and_recipient_traceability"
+      ]
     },
     {
       "service_code": "NA.NURSING",
@@ -5168,7 +5563,14 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "nursing_assessment",
+        "care_plan",
+        "observations",
+        "handoff",
+        "medication_administration"
+      ]
     },
     {
       "service_code": "NA.REHAB",
@@ -5232,7 +5634,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "rehab_assessment",
+        "therapy_plan",
+        "functional_outcome"
+      ]
     },
     {
       "service_code": "NA.RESP",
@@ -5296,7 +5703,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "respiratory_treatment_tracking",
+        "equipment_check",
+        "handoff"
+      ]
     },
     {
       "service_code": "NA.OCC",
@@ -5360,7 +5772,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "functional_assessment",
+        "therapy_sessions",
+        "home_support"
+      ]
     },
     {
       "service_code": "NA.SPEECH",
@@ -5424,7 +5841,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "communication_swallow_assessment",
+        "therapy_sessions",
+        "handoff"
+      ]
     },
     {
       "service_code": "NA.NUTR",
@@ -5488,7 +5910,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "nutrition_assessment",
+        "diet_order_review",
+        "nutrition_followup"
+      ]
     },
     {
       "service_code": "NA.DIET",
@@ -5552,7 +5979,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "meal_production",
+        "therapeutic_diet_dispatch",
+        "tray_reconciliation"
+      ]
     },
     {
       "service_code": "NA.PHYSIO",
@@ -5616,7 +6048,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "therapy_schedule",
+        "functional_assessment",
+        "progress_tracking"
+      ]
     },
     {
       "service_code": "DIAG.LAB",
@@ -5685,7 +6122,16 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "order",
+        "accession",
+        "collection",
+        "analysis",
+        "qc",
+        "validation",
+        "reporting"
+      ]
     },
     {
       "service_code": "DIAG.MICRO",
@@ -5754,7 +6200,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "culture_workflow",
+        "susceptibility",
+        "organism_alert",
+        "stewardship_data"
+      ]
     },
     {
       "service_code": "DIAG.PATH",
@@ -5823,7 +6275,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "specimen_chain",
+        "grossing",
+        "block_slide_tracking",
+        "report_revision"
+      ]
     },
     {
       "service_code": "DIAG.CYTO",
@@ -5892,7 +6350,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "specimen_accession",
+        "screening_worklist",
+        "validated_reporting"
+      ]
     },
     {
       "service_code": "DIAG.MOLEC",
@@ -5961,7 +6424,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "molecular_test_workflow",
+        "assay_version",
+        "result_validation"
+      ]
     },
     {
       "service_code": "DIAG.RAD",
@@ -6030,7 +6498,14 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "order",
+        "worklist",
+        "acquisition",
+        "report",
+        "critical_finding"
+      ]
     },
     {
       "service_code": "DIAG.US",
@@ -6099,7 +6574,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "schedule",
+        "procedure_documentation",
+        "image_and_report"
+      ]
     },
     {
       "service_code": "DIAG.CT",
@@ -6168,7 +6648,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "schedule",
+        "contrast_safety_workflow",
+        "acquisition",
+        "report"
+      ]
     },
     {
       "service_code": "DIAG.MRI",
@@ -6237,7 +6723,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "safety_screening",
+        "schedule",
+        "acquisition",
+        "report"
+      ]
     },
     {
       "service_code": "DIAG.MAMMO",
@@ -6306,7 +6798,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "screening_or_diagnostic_workflow",
+        "image_qc",
+        "report",
+        "recall_tracking"
+      ]
     },
     {
       "service_code": "DIAG.DXA",
@@ -6375,7 +6873,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "schedule",
+        "acquisition",
+        "report"
+      ]
     },
     {
       "service_code": "DIAG.NM",
@@ -6444,7 +6947,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "radiopharmaceutical_traceability",
+        "schedule",
+        "dose_and_result_tracking"
+      ]
     },
     {
       "service_code": "DIAG.CARD",
@@ -6513,7 +7021,14 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "ecg",
+        "echo",
+        "holter",
+        "stress_test",
+        "report"
+      ]
     },
     {
       "service_code": "DIAG.POCT",
@@ -6582,7 +7097,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "operator_credential",
+        "device_qc",
+        "result_capture",
+        "oversight"
+      ]
     },
     {
       "service_code": "RX.PHARM",
@@ -6646,7 +7167,15 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "formulary",
+        "reconciliation",
+        "verification",
+        "dispense",
+        "stock",
+        "recall"
+      ]
     },
     {
       "service_code": "RX.EXT",
@@ -6710,7 +7239,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "outpatient_dispense",
+        "eligibility",
+        "pickup_followup"
+      ]
     },
     {
       "service_code": "RX.CLIN",
@@ -6774,7 +7308,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "medication_review",
+        "interaction_review",
+        "reconciliation",
+        "stewardship_support"
+      ]
     },
     {
       "service_code": "RX.ONC",
@@ -6838,7 +7378,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "hazardous_drug_workflow",
+        "dose_calculation_support",
+        "batch_traceability"
+      ]
     },
     {
       "service_code": "RX.COMPOUND",
@@ -6902,7 +7447,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "compounding_batch",
+        "environmental_check",
+        "independent_verification"
+      ]
     },
     {
       "service_code": "RX.TPN",
@@ -6966,7 +7516,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "order_validation",
+        "compounding",
+        "release",
+        "administration_tracking"
+      ]
     },
     {
       "service_code": "BLOOD.BANK",
@@ -7028,7 +7584,15 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "donor_or_unit_identity",
+        "collection",
+        "testing",
+        "component_processing",
+        "issue",
+        "traceability"
+      ]
     },
     {
       "service_code": "BLOOD.TRANSF",
@@ -7090,7 +7654,14 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "request",
+        "compatibility",
+        "bedside_verification",
+        "reaction_management",
+        "hemovigilance"
+      ]
     },
     {
       "service_code": "WF.HR",
@@ -7154,7 +7725,14 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "employee_lifecycle",
+        "contracts",
+        "attendance",
+        "leave",
+        "payroll_inputs"
+      ]
     },
     {
       "service_code": "WF.CRED",
@@ -7218,7 +7796,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "credential_verification",
+        "scope_reference",
+        "renewal",
+        "suspension"
+      ]
     },
     {
       "service_code": "WF.ROSTER",
@@ -7282,7 +7866,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "roster",
+        "coverage",
+        "on_call",
+        "absence_management"
+      ]
     },
     {
       "service_code": "WF.EDU",
@@ -7346,7 +7936,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "training_assignment",
+        "competency_evidence",
+        "renewal"
+      ]
     },
     {
       "service_code": "WF.SECURE",
@@ -7410,7 +8005,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "secure_message",
+        "delivery",
+        "acknowledgement",
+        "retention"
+      ]
     },
     {
       "service_code": "LOG.PROC",
@@ -7482,7 +8083,14 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "requisition",
+        "sourcing",
+        "approval",
+        "purchase_order",
+        "receipt"
+      ]
     },
     {
       "service_code": "LOG.STORE",
@@ -7554,7 +8162,14 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "stock_ledger",
+        "lot_serial",
+        "cycle_count",
+        "expiry",
+        "recall"
+      ]
     },
     {
       "service_code": "LOG.SUPPLY",
@@ -7626,7 +8241,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "par_level",
+        "replenishment_proposal",
+        "shortage_allocation"
+      ]
     },
     {
       "service_code": "LOG.FOOD",
@@ -7698,7 +8318,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "meal_plan",
+        "production",
+        "diet_restriction",
+        "delivery"
+      ]
     },
     {
       "service_code": "LOG.LINEN",
@@ -7770,7 +8396,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "linen_chain",
+        "clean_soiled_separation",
+        "distribution"
+      ]
     },
     {
       "service_code": "LOG.CLEAN",
@@ -7842,7 +8473,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "risk_based_schedule",
+        "task_evidence",
+        "inspection",
+        "replenishment"
+      ]
     },
     {
       "service_code": "LOG.RPBI",
@@ -7914,7 +8551,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "classification_reference",
+        "container_tracking",
+        "handoff_manifest"
+      ]
     },
     {
       "service_code": "LOG.TRANSPORT",
@@ -7986,7 +8628,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "dispatch",
+        "vehicle_readiness",
+        "handoff",
+        "trip_log"
+      ]
     },
     {
       "service_code": "LOG.FAC",
@@ -8058,7 +8706,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "asset",
+        "work_order",
+        "preventive_schedule",
+        "downtime"
+      ]
     },
     {
       "service_code": "LOG.BIOMED",
@@ -8130,7 +8784,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "medical_device_inventory",
+        "maintenance",
+        "calibration",
+        "recall"
+      ]
     },
     {
       "service_code": "LOG.SECURITY",
@@ -8202,7 +8862,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "access_event",
+        "incident",
+        "drill",
+        "emergency_plan"
+      ]
     },
     {
       "service_code": "LOG.HVAC",
@@ -8274,7 +8940,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "sensor_event",
+        "inspection",
+        "maintenance",
+        "service_degradation"
+      ]
     },
     {
       "service_code": "FIN.BUDGET",
@@ -8338,7 +9010,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "budget",
+        "forecast",
+        "variance",
+        "approval"
+      ]
     },
     {
       "service_code": "FIN.ACCOUNT",
@@ -8402,7 +9080,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "ledger",
+        "reconciliation",
+        "close",
+        "payment_approval"
+      ]
     },
     {
       "service_code": "FIN.COST",
@@ -8466,7 +9150,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "cost_object",
+        "allocation_rule",
+        "unit_cost",
+        "variance"
+      ]
     },
     {
       "service_code": "FIN.REVENUE",
@@ -8530,7 +9220,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "charge_capture",
+        "claim",
+        "invoice",
+        "reconciliation"
+      ]
     },
     {
       "service_code": "FIN.CONTRACT",
@@ -8594,7 +9290,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "contract_lifecycle",
+        "obligations",
+        "renewal",
+        "performance"
+      ]
     },
     {
       "service_code": "FIN.ASSET",
@@ -8658,7 +9360,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "asset_register",
+        "depreciation_reference",
+        "custodian",
+        "disposal_approval"
+      ]
     },
     {
       "service_code": "QPS.SAFETY",
@@ -8725,7 +9433,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "incident_report",
+        "risk_review",
+        "action_tracking",
+        "learning"
+      ]
     },
     {
       "service_code": "QPS.EPI",
@@ -8792,7 +9506,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "surveillance",
+        "case_review",
+        "outbreak",
+        "notification"
+      ]
     },
     {
       "service_code": "QPS.IPC",
@@ -8859,7 +9579,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "precautions",
+        "hygiene",
+        "cleaning_program",
+        "sterilization_oversight"
+      ]
     },
     {
       "service_code": "QPS.AMS",
@@ -8926,7 +9652,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "review_queue",
+        "microbiology_link",
+        "stewardship_decision"
+      ]
     },
     {
       "service_code": "QPS.QUALITY",
@@ -8993,7 +9724,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "quality_indicator",
+        "audit",
+        "nonconformity",
+        "corrective_action"
+      ]
     },
     {
       "service_code": "QPS.OCC",
@@ -9060,7 +9797,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "exposure_report",
+        "post_exposure_followup",
+        "workplace_risk"
+      ]
     },
     {
       "service_code": "RE.PMO",
@@ -9124,7 +9866,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "protocol_registry",
+        "submission",
+        "amendment",
+        "milestones"
+      ]
     },
     {
       "service_code": "RE.ETHICS",
@@ -9188,7 +9936,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "review_queue",
+        "quorum",
+        "decision",
+        "continuing_review"
+      ]
     },
     {
       "service_code": "RE.TRIAL",
@@ -9252,7 +10006,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "screening",
+        "consent_tracking",
+        "visit_schedule",
+        "deviation"
+      ]
     },
     {
       "service_code": "RE.DATA",
@@ -9316,7 +10076,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "cohort",
+        "data_access",
+        "deidentification_review",
+        "lineage"
+      ]
     },
     {
       "service_code": "RE.TEACH",
@@ -9380,7 +10146,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "rotation",
+        "supervision",
+        "assessment",
+        "case_log"
+      ]
     },
     {
       "service_code": "RE.INNOV",
@@ -9444,7 +10216,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "technology_assessment",
+        "pilot",
+        "evidence_review",
+        "deployment_gate"
+      ]
     },
     {
       "service_code": "IT.SERVICE",
@@ -9514,7 +10292,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "incident",
+        "service_request",
+        "asset_assignment",
+        "change"
+      ]
     },
     {
       "service_code": "IT.INFRA",
@@ -9584,7 +10368,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "capacity",
+        "availability",
+        "configuration",
+        "backup"
+      ]
     },
     {
       "service_code": "IT.SEC",
@@ -9654,7 +10444,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "security_event",
+        "access_review",
+        "incident_response",
+        "risk_assessment"
+      ]
     },
     {
       "service_code": "IT.IAM",
@@ -9724,7 +10520,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "federation",
+        "joiner_mover_leaver",
+        "access_review",
+        "break_glass"
+      ]
     },
     {
       "service_code": "IT.INTEROP",
@@ -9794,7 +10596,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "adapter_registry",
+        "mapping",
+        "delivery",
+        "reconciliation"
+      ]
     },
     {
       "service_code": "IT.DATA",
@@ -9864,7 +10672,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "data_catalog",
+        "lineage",
+        "metric_registry",
+        "quality"
+      ]
     },
     {
       "service_code": "IT.APP",
@@ -9934,7 +10748,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "application_lifecycle",
+        "release",
+        "configuration",
+        "support"
+      ]
     },
     {
       "service_code": "IT.BCP",
@@ -10004,7 +10824,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "backup",
+        "restore_drill",
+        "downtime",
+        "disaster_recovery"
+      ]
     },
     {
       "service_code": "SUPPORT.PATREL",
@@ -10068,7 +10894,13 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "communication",
+        "complaint",
+        "information",
+        "support"
+      ]
     },
     {
       "service_code": "SUPPORT.TAN",
@@ -10132,7 +10964,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "bereavement_support",
+        "referral",
+        "followup"
+      ]
     },
     {
       "service_code": "SUPPORT.SPIRIT",
@@ -10196,7 +11033,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "patient_requested_support",
+        "referral",
+        "privacy"
+      ]
     },
     {
       "service_code": "SUPPORT.DEATH",
@@ -10260,7 +11102,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "death_document_workflow",
+        "family_coordination",
+        "authorized_release"
+      ]
     },
     {
       "service_code": "SUPPORT.ACCESS",
@@ -10324,7 +11171,12 @@
         "evidence_review": "not_started",
         "work_as_done_observation": "not_started"
       },
-      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied."
+      "notes": "Catalogue identity and design references only. No observed task inventory, institution applicability decision, approved rule set or operational activation is implied.",
+      "capability_codes": [
+        "accommodation",
+        "interpreter_request",
+        "accessible_communication"
+      ]
     }
   ]
 }
