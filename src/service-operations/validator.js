@@ -16,7 +16,9 @@ const SCHEMA_FILES = {
   role: "role-authority.schema.json",
   discoveryWorkPackage: "discovery-work-package.schema.json",
   discoveryWorkPackageRegister: "service-discovery-work-package-register.schema.json",
-  discoveryPromptLibrary: "service-discovery-prompt-library.schema.json"
+  discoveryPromptLibrary: "service-discovery-prompt-library.schema.json",
+  serviceSpecificDiscoveryProfile: "service-specific-discovery-profile.schema.json",
+  serviceSpecificDiscoveryProfileRegister: "service-specific-discovery-profile-register.schema.json"
 };
 
 const requiredCoverage = [
@@ -240,7 +242,7 @@ function validateNotApplicableEvidence(items, errors, path) {
   }
 }
 
-export function validateServiceDiscoveryWorkPackages(workPackageRegister, serviceRegister, validators, promptLibrary) {
+export function validateServiceDiscoveryWorkPackages(workPackageRegister, serviceRegister, validators, promptLibrary, serviceSpecificProfileRegister) {
   const errors = [];
   validateAgainst(validators.discoveryWorkPackageRegister, workPackageRegister, "Service discovery work-package register", errors, "workPackageRegister");
   if (!workPackageRegister || !Array.isArray(workPackageRegister.services)) {
@@ -252,6 +254,11 @@ export function validateServiceDiscoveryWorkPackages(workPackageRegister, servic
     pushError(errors, "PROMPT_LIBRARY_MISSING", "promptLibrary.profiles", "A valid service discovery prompt library is required.");
     return { valid: false, errors };
   }
+  validateAgainst(validators.serviceSpecificDiscoveryProfileRegister, serviceSpecificProfileRegister, "Service-specific discovery profile register", errors, "serviceSpecificProfileRegister");
+  if (!serviceSpecificProfileRegister || !Array.isArray(serviceSpecificProfileRegister.profiles)) {
+    pushError(errors, "SERVICE_PROFILE_REGISTER_MISSING", "serviceSpecificProfileRegister.profiles", "A valid 155-service discovery profile register is required.");
+    return { valid: false, errors };
+  }
 
   if (workPackageRegister.total_services !== workPackageRegister.services.length) {
     pushError(errors, "COUNT_MISMATCH", "workPackageRegister.total_services", "total_services must equal services.length.");
@@ -260,6 +267,8 @@ export function validateServiceDiscoveryWorkPackages(workPackageRegister, servic
   const packageMap = uniqueMap(workPackageRegister.services, "service_code", "service_code", errors, "workPackageRegister.services");
   const sourceServices = new Map((serviceRegister?.services ?? []).map(service => [service.service_code, service]));
   const promptProfileMap = uniqueMap(promptLibrary.profiles, "profile_id", "profile_id", errors, "promptLibrary.profiles");
+  const serviceSpecificProfileMap = uniqueMap(serviceSpecificProfileRegister.profiles, "profile_id", "profile_id", errors, "serviceSpecificProfileRegister.profiles");
+  const serviceSpecificProfileByService = new Map(serviceSpecificProfileRegister.profiles.map(profile => [profile.service_code, profile]));
   const promptProfileByFamily = new Map();
   for (const profile of promptLibrary.profiles) {
     if (promptProfileByFamily.has(profile.family_code)) {
@@ -275,6 +284,14 @@ export function validateServiceDiscoveryWorkPackages(workPackageRegister, servic
   }
   if (packageMap.size !== sourceServices.size) {
     pushError(errors, "SERVICE_COVERAGE_COUNT_MISMATCH", "workPackageRegister.services", "Every catalogue service must have exactly one discovery work package.");
+  }
+  if (serviceSpecificProfileMap.size !== sourceServices.size || serviceSpecificProfileRegister.total_services !== sourceServices.size) {
+    pushError(errors, "SERVICE_PROFILE_COVERAGE_COUNT_MISMATCH", "serviceSpecificProfileRegister.profiles", "Every catalogue service must have exactly one service-specific discovery profile.");
+  }
+  const expectedCapabilityCount = serviceSpecificProfileRegister.profiles.reduce((sum, profile) => sum + (profile.capabilities?.length ?? 0), 0);
+  const expectedFormatCount = serviceSpecificProfileRegister.profiles.reduce((sum, profile) => sum + (profile.candidate_document_formats?.length ?? 0), 0);
+  if (serviceSpecificProfileRegister.total_capability_hypotheses !== expectedCapabilityCount || serviceSpecificProfileRegister.total_candidate_formats !== expectedFormatCount) {
+    pushError(errors, "SERVICE_PROFILE_TOTAL_MISMATCH", "serviceSpecificProfileRegister", "Capability and candidate format totals must match profile content.");
   }
 
   for (const [index, item] of workPackageRegister.services.entries()) {
@@ -300,6 +317,43 @@ export function validateServiceDiscoveryWorkPackages(workPackageRegister, servic
     }
 
     const expectedProfile = promptProfileByFamily.get(item.family_code);
+    const serviceSpecificProfile = serviceSpecificProfileByService.get(item.service_code);
+    if (!serviceSpecificProfile) {
+      pushError(errors, "MISSING_SERVICE_SPECIFIC_PROFILE", `${path}.service_task_profile_ref`, "A service-specific discovery profile is required.");
+    } else {
+      validateAgainst(validators.serviceSpecificDiscoveryProfile, serviceSpecificProfile, "Service-specific discovery profile", errors, `serviceSpecificProfileRegister.profiles[serviceSpecificProfile]`);
+      if (item.service_task_profile_ref !== serviceSpecificProfile.profile_id || item.family_code !== serviceSpecificProfile.family_code || item.display_name !== serviceSpecificProfile.display_name) {
+        pushError(errors, "SERVICE_SPECIFIC_PROFILE_BINDING_MISMATCH", `${path}.service_task_profile_ref`, "Service discovery package must reference its exact canonical service-specific profile.");
+      }
+      const expectedCapabilities = [...(source.capability_codes ?? [])].sort();
+      const actualCapabilities = [...(serviceSpecificProfile.capabilities ?? []).map(capability => capability.capability_code)].sort();
+      if (JSON.stringify(expectedCapabilities) !== JSON.stringify(actualCapabilities)) {
+        pushError(errors, "SERVICE_CAPABILITY_CATALOGUE_MISMATCH", `${path}.service_task_profile_ref`, "Service-specific profile capabilities must match the canonical service catalogue.");
+      }
+      const taskProfileMap = new Map((serviceSpecificProfile.capabilities ?? []).map(capability => [capability.prompt_id, capability]));
+      const formatProfileMap = new Map((serviceSpecificProfile.candidate_document_formats ?? []).map(format => [format.format_ref, format]));
+      const taskReviews = new Map((item.capability_task_review ?? []).map(review => [review.prompt_id, review]));
+      const formatReviews = new Map((item.service_specific_format_review ?? []).map(review => [review.format_ref, review]));
+      if (taskReviews.size !== taskProfileMap.size || [...taskProfileMap.keys()].some(id => !taskReviews.has(id))) {
+        pushError(errors, "CAPABILITY_TASK_REVIEW_COVERAGE_MISMATCH", `${path}.capability_task_review`, "Every service-specific capability hypothesis must have exactly one review entry.");
+      }
+      if (formatReviews.size !== formatProfileMap.size || [...formatProfileMap.keys()].some(id => !formatReviews.has(id))) {
+        pushError(errors, "CAPABILITY_FORMAT_REVIEW_COVERAGE_MISMATCH", `${path}.service_specific_format_review`, "Every capability-linked candidate format must have exactly one review entry.");
+      }
+      for (const [promptId, review] of taskReviews) {
+        const expected = taskProfileMap.get(promptId);
+        if (!expected || review.capability_code !== expected.capability_code) {
+          pushError(errors, "CAPABILITY_TASK_BINDING_MISMATCH", `${path}.capability_task_review`, `Task review does not match profile prompt ${promptId}.`);
+        }
+      }
+      for (const [formatRef, review] of formatReviews) {
+        const expected = formatProfileMap.get(formatRef);
+        if (!expected || review.capability_code !== expected.capability_code) {
+          pushError(errors, "CAPABILITY_FORMAT_BINDING_MISMATCH", `${path}.service_specific_format_review`, `Format review does not match profile format ${formatRef}.`);
+        }
+      }
+    }
+
     if (!expectedProfile || item.discovery_prompt_profile_ref !== expectedProfile.profile_id || !promptProfileMap.has(item.discovery_prompt_profile_ref)) {
       pushError(errors, "PROMPT_PROFILE_BINDING_MISMATCH", `${path}.discovery_prompt_profile_ref`, "Discovery package must reference the canonical prompt profile for its service family.");
     } else {
@@ -369,6 +423,24 @@ export function validateServiceDiscoveryWorkPackages(workPackageRegister, servic
       if (unresolvedFormats.length) {
         pushError(errors, "ACTIVATION_FORMAT_HYPOTHESES_UNRESOLVED", `${path}.candidate_format_review`, "Every candidate form/artifact must be located or explicitly ruled out/replaced with evidence and rationale.");
       }
+      const unresolvedCapabilityTasks = (item.capability_task_review ?? []).filter(review =>
+        !["observed_confirmed", "documented_confirmed", "ruled_out_with_evidence"].includes(review.verification_state) ||
+        !(review.evidence_refs ?? []).length ||
+        (review.verification_state !== "ruled_out_with_evidence" && !(review.activity_refs ?? []).length) ||
+        (review.verification_state === "ruled_out_with_evidence" && !review.rationale)
+      );
+      if (unresolvedCapabilityTasks.length) {
+        pushError(errors, "ACTIVATION_CAPABILITY_TASKS_UNRESOLVED", `${path}.capability_task_review`, "Every capability-derived task must be observed/documented with evidence or ruled out with evidence and rationale.");
+      }
+      const unresolvedServiceFormats = (item.service_specific_format_review ?? []).filter(review =>
+        review.verification_state === "unverified_candidate" ||
+        !(review.evidence_refs ?? []).length ||
+        (review.verification_state !== "confirmed_not_used" && !(review.artifact_refs ?? []).length) ||
+        (["confirmed_not_used", "replaced_by_approved_system_form"].includes(review.verification_state) && !review.rationale)
+      );
+      if (unresolvedServiceFormats.length) {
+        pushError(errors, "ACTIVATION_SERVICE_FORMATS_UNRESOLVED", `${path}.service_specific_format_review`, "Every service-specific candidate format must be located or ruled out/replaced with evidence.");
+      }
       if ((item.readiness?.blocking_gaps ?? []).length > 0 || item.readiness?.blocking_gap_count !== 0) {
         pushError(errors, "ACTIVATION_BLOCKING_GAPS", `${path}.readiness`, "Active discovery work package cannot retain blocking gaps.");
       }
@@ -390,6 +462,9 @@ export function validateServiceDiscoveryWorkPackages(workPackageRegister, servic
     workPackagesNotStarted: workPackageRegister.services.filter(item => item.status === "not_started").length,
     activePackages: workPackageRegister.services.filter(item => item.readiness?.activation_state === "active").length,
     promptProfiles: promptProfileMap.size,
+    serviceSpecificProfiles: serviceSpecificProfileMap.size,
+    serviceCapabilityHypotheses: expectedCapabilityCount,
+    serviceSpecificCandidateFormats: expectedFormatCount,
     taskHypothesisReviews: workPackageRegister.services.reduce((sum, item) => sum + (item.task_hypothesis_review?.length ?? 0), 0),
     candidateFormatReviews: workPackageRegister.services.reduce((sum, item) => sum + (item.candidate_format_review?.length ?? 0), 0)
   };
