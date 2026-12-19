@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/contracts/institutional-pilot/v1/institution-register.schema.json",
+  "title": "MEDFLOW Institutional Pilot Register v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "register_version",
+    "as_of",
+    "status",
+    "jurisdiction",
+    "institution_count",
+    "service_catalogue_ref",
+    "institutions",
+    "network_notes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "medflow.institution-register.v1"
+    },
+    "register_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "institution_review",
+        "approved"
+      ]
+    },
+    "jurisdiction": {
+      "const": "Querétaro, México"
+    },
+    "institution_count": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 100
+    },
+    "service_catalogue_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 200
+    },
+    "institutions": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "$ref": "https://medflow.local/contracts/institutional-pilot/v1/institution-profile.schema.json"
+      }
+    },
+    "network_notes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 10,
+        "maxLength": 1000
+      }
+    },
+    "excluded_or_future_scope": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "unit_name",
+          "operator_code",
+          "scope_status",
+          "reason"
+        ],
+        "properties": {
+          "unit_name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 180
+          },
+          "operator_code": {
+            "enum": [
+              "SESEQ",
+              "IMSS",
+              "ISSSTE"
+            ]
+          },
+          "scope_status": {
+            "enum": [
+              "future_candidate",
+              "excluded_from_initial_pilot",
+              "requires_decision"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000
+          },
+          "source_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+            }
+          }
+        }
+      }
+    }
+  }
+}
