@@ -99,7 +99,15 @@ function publicCase(row) {
     source_channel: row.source_channel,
     record_version: row.record_version,
     created_at: row.created_at,
-    updated_at: row.updated_at
+    updated_at: row.updated_at,
+    triage_severity: row.triage_severity ?? null,
+    triage_category_code: row.triage_category_code ?? null,
+    triage_reason_code: row.triage_reason_code ?? null,
+    triaged_at: row.triaged_at ?? null,
+    triaged_by_role_code: row.triaged_by_role_code ?? null,
+    current_assignment_id: row.current_assignment_id ?? null,
+    current_owner_role_code: row.current_owner_role_code ?? null,
+    assigned_at: row.assigned_at ?? null
   };
 }
 
@@ -144,7 +152,9 @@ export async function createResolutionCase(pool, context, {
        )
        RETURNING id, domain, event_type, category_code, summary, reported_severity,
          status, observed_at, evidence_refs, reporter_visibility, source_channel,
-         record_version, created_at, updated_at`,
+         record_version, created_at, updated_at,
+         triage_severity, triage_category_code, triage_reason_code, triaged_at,
+         triaged_by_role_code, current_assignment_id, current_owner_role_code, assigned_at`,
       [
         context.tenantId, context.facilityId, context.purposeCode, caseId,
         normalized.domain, normalized.event_type, normalized.category_code,
@@ -236,7 +246,9 @@ export async function listResolutionCases(pool, context, {
     const result = await client.query(
       `SELECT id, domain, event_type, category_code, summary, reported_severity,
          status, observed_at, evidence_refs, reporter_visibility, source_channel,
-         record_version, created_at, updated_at
+         record_version, created_at, updated_at,
+         triage_severity, triage_category_code, triage_reason_code, triaged_at,
+         triaged_by_role_code, current_assignment_id, current_owner_role_code, assigned_at
        FROM resolution.cases
        WHERE tenant_id = $1 AND facility_id = $2 AND purpose_code = $3
          AND ($4::text IS NULL OR domain = $4)
