@@ -176,6 +176,18 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
     assert.equal(visibleIdentity.rows[0].reporter_issuer, issuer);
     assert.equal(visibleIdentity.rows[0].reporter_subject, actorSubject);
 
+    await admin.query(
+      `INSERT INTO resolution.cases (
+         tenant_id, facility_id, purpose_code, id, domain, event_type,
+         category_code, summary, reported_severity, status, observed_at,
+         evidence_refs, reporter_visibility, source_channel, record_version,
+         created_by_issuer, created_by_subject
+       ) VALUES ($1, $2, 'quality', $3, 'patient_safety', 'near_miss',
+         'medication.near_miss', 'Case in another facility for RLS test', 'low',
+         'reported', now(), '[]'::jsonb, 'confidential', 'staff_ui', 1, $4, $5)`,
+      [tenantId, otherFacilityId, randomUUID(), issuer, actorSubject]
+    );
+
     const otherFacilityVisibility = await withAuthorizedTransaction(app, readQuality, client =>
       client.query(
         "SELECT id FROM resolution.cases WHERE facility_id = $1",
