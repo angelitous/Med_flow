@@ -367,9 +367,7 @@ async function assertEligibleTarget(client, context, {
   let targetClause = "";
   if (targetIssuer !== null) {
     values.push(targetIssuer, targetSubject);
-    targetClause =
-      "AND rb.issuer = $6 AND rb.subject = $7 " +
-      "AND p.issuer = rb.issuer AND p.subject = rb.subject AND p.status = 'active' ";
+    targetClause = "AND rb.issuer = $6 AND rb.subject = $7 ";
   }
   const eligible = await client.query(
     `SELECT 1
@@ -381,8 +379,8 @@ async function assertEligibleTarget(client, context, {
         AND fm.issuer = rb.issuer AND fm.subject = rb.subject
        JOIN identity.role_permission_grants pg
          ON pg.tenant_id = rb.tenant_id AND pg.role_code = rb.role_code
-       LEFT JOIN identity.principals p
-         ON p.issuer = rb.issuer AND p.subject = rb.subject
+       JOIN identity.principals p
+         ON p.issuer = rb.issuer AND p.subject = rb.subject AND p.status = 'active'
       WHERE rb.tenant_id = $1 AND rb.facility_id = $2 AND rb.role_code = $4
         AND rb.status = 'active' AND rb.valid_from <= now()
         AND (rb.valid_until IS NULL OR rb.valid_until > now())
@@ -410,8 +408,8 @@ export async function createResolutionAssignment(pool, context, {
     throw httpError(400, "INCOMPLETE_TARGET_PRINCIPAL", "target_issuer and target_subject must be supplied together");
   }
   if (targetIssuer !== null && (
-    typeof targetIssuer !== "string" || targetIssuer.length > 512 ||
-    typeof targetSubject !== "string" || targetSubject.length > 512
+    typeof targetIssuer !== "string" || !targetIssuer.trim() || targetIssuer.length > 512 ||
+    typeof targetSubject !== "string" || !targetSubject.trim() || targetSubject.length > 512
   )) {
     throw httpError(400, "INVALID_TARGET_PRINCIPAL", "The target principal is invalid");
   }
@@ -683,7 +681,8 @@ export async function cancelResolutionAssignment(pool, context, {
 
     const currentActorHash = actorHash(context);
     const current = await client.query(
-      `SELECT id, case_domain, status, record_version, case_record_version_at_offer
+      `SELECT id, case_domain, status, record_version, case_record_version_at_offer,
+              requester_actor_hash
          FROM resolution.case_assignments
         WHERE tenant_id = $1 AND facility_id = $2 AND purpose_code = $3
           AND id = $4 FOR UPDATE`,
@@ -692,6 +691,9 @@ export async function cancelResolutionAssignment(pool, context, {
     if (current.rowCount !== 1) throw httpError(404, "RESOLUTION_ASSIGNMENT_NOT_FOUND", "Assignment offer was not found in this institutional scope");
     const row = current.rows[0];
     domainPermission(context, "assignment.cancel", row.case_domain);
+    if (row.requester_actor_hash !== currentActorHash) {
+      throw httpError(403, "ASSIGNMENT_CANCEL_REQUESTER_ONLY", "Only the requester may cancel a pending assignment offer");
+    }
     if (row.status !== "pending") throw httpError(409, "ASSIGNMENT_NOT_PENDING", "Only a pending assignment offer can be cancelled");
     if (row.record_version !== expectedVersion) throw httpError(409, "ASSIGNMENT_VERSION_CONFLICT", "The assignment changed; reload before cancelling");
 
