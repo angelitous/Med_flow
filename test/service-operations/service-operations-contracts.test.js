@@ -8,7 +8,8 @@ import {
   validateServiceDiscoveryWorkPackages,
   validateQueretaroReferenceScope,
   validateQueretaroDocumentLeadRegister,
-  validateQueretaroFieldworkPlan
+  validateQueretaroFieldworkPlan,
+  validateInstitutionalDocumentLeadRegister
 } from "../../src/service-operations/validator.js";
 
 const readJson = async relativePath =>
@@ -24,9 +25,11 @@ const queretaroInstitutions = await readJson("../../config/service-operations/qu
 const queretaroFacilityScope = await readJson("../../config/service-operations/queretaro-facility-service-scope.v1.json");
 const queretaroSeseqDocumentLeads = await readJson("../../config/service-operations/queretaro-seseq-hgq-document-leads.v1.json");
 const queretaroFieldworkPlan = await readJson("../../config/service-operations/queretaro-institutional-fieldwork-plan.v1.json");
+const queretaroImssDocumentLeads = await readJson("../../config/service-operations/queretaro-imss-document-leads.v1.json");
+const queretaroIsssteDocumentLeads = await readJson("../../config/service-operations/queretaro-issste-document-leads.v1.json");
 
 test("all service operations JSON Schema contracts compile under JSON Schema 2020-12", () => {
-  assert.equal(Object.keys(validators).length, 20);
+  assert.equal(Object.keys(validators).length, 21);
   for (const validator of Object.values(validators)) {
     assert.equal(typeof validator, "function");
   }
@@ -637,4 +640,61 @@ test("an institution-specific service dossier cannot claim a facility outside it
   const result = validateServiceDossier(mutated, validators);
   assert.equal(result.valid, false);
   assert.ok(result.errors.some(error => error.code === "DOSSIER_FACILITY_NOT_IN_SERVICE_SCOPE"));
+});
+
+test("IMSS HGR1 institutional document leads validate with separate manual, SOP, procurement and dated activity classes", () => {
+  const result = validateInstitutionalDocumentLeadRegister(queretaroImssDocumentLeads, queretaroInstitutions, register, validators);
+  assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
+  assert.equal(result.institutionCode, "QRO.IMSS");
+  assert.equal(result.documentCount, 22);
+  assert.equal(result.partialContentReviewedCount, 7);
+  assert.equal(result.fullTextReviewedCount, 0);
+  assert.equal(result.metadataOnlyCount, 15);
+  assert.ok(queretaroImssDocumentLeads.documents.some(item => item.document_code === "2660-003-052" && item.candidate_service_codes.includes("PAT.APPT")));
+  assert.ok(queretaroImssDocumentLeads.documents.some(item => item.document_code === "2660-003-057" && item.candidate_service_codes.includes("MED.NEPH")));
+  assert.ok(queretaroImssDocumentLeads.documents.some(item => item.document_code === "2660-003-066" && item.candidate_service_codes.includes("SURG.GEN")));
+  assert.ok(queretaroImssDocumentLeads.documents.every(item => item.applicability_state !== "confirmed_applicable"));
+});
+
+test("ISSSTE regionalization and dated hospital activity leads validate without becoming operating procedures", () => {
+  const result = validateInstitutionalDocumentLeadRegister(queretaroIsssteDocumentLeads, queretaroInstitutions, register, validators);
+  assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
+  assert.equal(result.institutionCode, "QRO.ISSSTE");
+  assert.equal(result.documentCount, 6);
+  assert.equal(result.partialContentReviewedCount, 6);
+  assert.equal(result.fullTextReviewedCount, 0);
+  const dated = queretaroIsssteDocumentLeads.documents.filter(item => item.document_class === "dated_institutional_communication");
+  assert.equal(dated.length, 5);
+  assert.ok(dated.every(item => item.supersession_status === "historical"));
+  assert.ok(dated.every(item => item.content_review_state !== "full_content_reviewed"));
+  const regional = queretaroIsssteDocumentLeads.documents.find(item => item.document_class === "regional_operating_rule");
+  assert.ok(regional.supporting_evidence_refs.includes("QRO.EV.ISSSTE.REGIONALIZATION.DOF.2025"));
+  assert.equal(regional.candidate_service_codes.includes("PAT.REF"), true);
+});
+
+test("institutional document lead cannot cite a facility from another organization", () => {
+  const mutated = structuredClone(queretaroImssDocumentLeads);
+  mutated.documents[0].candidate_facility_codes = ["QRO.ISSSTE.HGQ"];
+  const result = validateInstitutionalDocumentLeadRegister(mutated, queretaroInstitutions, register, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "DOCUMENT_CANDIDATE_FACILITY_INSTITUTION_MISMATCH"));
+});
+
+test("institutional document lead cannot cite an unregistered service or wrong source URI", () => {
+  const mutated = structuredClone(queretaroImssDocumentLeads);
+  mutated.documents[1].candidate_service_codes = ["UNREGISTERED.SERVICE"];
+  mutated.documents[2].document_uri = "https://invalid.example/document.pdf";
+  const result = validateInstitutionalDocumentLeadRegister(mutated, queretaroInstitutions, register, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "UNKNOWN_DOCUMENT_CANDIDATE_SERVICE"));
+  assert.ok(result.errors.some(error => error.code === "DOCUMENT_EVIDENCE_URI_MISMATCH"));
+});
+
+test("institutional documents cannot become confirmed applicable without institution-specific evidence", () => {
+  const mutated = structuredClone(queretaroImssDocumentLeads);
+  mutated.documents[0].applicability_state = "confirmed_applicable";
+  const result = validateInstitutionalDocumentLeadRegister(mutated, queretaroInstitutions, register, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "SCHEMA_VALIDATION"));
+  assert.ok(result.errors.some(error => error.code === "DOCUMENT_APPLICABILITY_WITHOUT_EVIDENCE"));
 });
