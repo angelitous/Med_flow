@@ -608,6 +608,29 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal(clinicallyVisibleTasks.rows[0].patient_id, createOne.id);
     assert.equal(clinicallyVisibleTasks.rows[0].encounter_id, encounter.id);
     assert.equal(clinicallyVisibleTasks.rows[0].status, "completed");
+
+    // The same clinical-document reader can inspect the completed task's evidence ledger.
+    const clinicallyVisibleEvidence = await withAuthorizedTransaction(app, clinicalDocumentReadContext, client =>
+      client.query(
+        `SELECT id, task_id, source_resource_id, evidence_type
+           FROM workflow.task_evidence
+          WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='treatment' AND task_id=$3`,
+        [tenantA, facilityA, workflowStarted.initial_task.id]
+      )
+    );
+    assert.equal(clinicallyVisibleEvidence.rowCount, 1);
+    assert.equal(clinicallyVisibleEvidence.rows[0].task_id, workflowStarted.initial_task.id);
+    assert.equal(clinicallyVisibleEvidence.rows[0].evidence_type, "identity_decision");
+
+    // Source revalidation under clinical.document.read is scoped to the same patient authority.
+    const clinicallyVisibleSourceDecision = await withAuthorizedTransaction(app, clinicalDocumentReadContext, client =>
+      client.query(
+        `SELECT id FROM patient_administration.identity_match_decisions
+          WHERE tenant_id=$1 AND facility_id=$2 AND id=$3`,
+        [tenantA, facilityA, clinicallyVisibleEvidence.rows[0].source_resource_id]
+      )
+    );
+    assert.equal(clinicallyVisibleSourceDecision.rowCount, 1);
     const workflowDetail = await getWorkflowInstance(app, workflowReadContext, {
       instanceId: workflowStarted.instance.id, correlationId: randomUUID()
     });
