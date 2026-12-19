@@ -183,6 +183,14 @@ The report does not expose credentials. It checks host/runtime facts, required c
 - [Architecture comparison](docs/research/architecture-comparison.md)
 - [Simulation methodology](docs/research/simulation-methodology.md)
 - [Requirements-to-tests traceability](docs/governance/p0-p1-requirements-traceability.md)
+- [Enterprise hospital service operating model](docs/architecture/enterprise-hospital-service-operating-model.md)
+- [Hospital service catalogue v1](docs/architecture/hospital-service-catalog.v1.yaml)
+- [Hospital-wide manual-to-automated process matrix](docs/architecture/hospital-service-automation-matrix.md)
+- [Clinical service playbooks](docs/architecture/service-playbooks/clinical-services.md)
+- [Diagnostic, pharmacy, blood and therapeutic playbooks](docs/architecture/service-playbooks/diagnostics-pharmacy-blood.md)
+- [Non-clinical enterprise service playbooks](docs/architecture/service-playbooks/non-clinical-enterprise-services.md)
+- [Hospital service evidence and Mexico regulatory register](docs/research/hospital-enterprise-service-evidence-review.md)
+- [ADR-025 — Enterprise hospital service operating model](docs/adr/ADR-025-enterprise-hospital-service-operating-model.md)
 - [Assumptions and evidence status](docs/research/core-assumptions-register.md)
 
 ## Product strategy and roadmap
