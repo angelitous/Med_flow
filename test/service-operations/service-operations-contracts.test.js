@@ -650,8 +650,8 @@ test("IMSS HGR1 institutional document leads validate with separate manual, SOP,
   const result = validateInstitutionalDocumentLeadRegister(queretaroImssDocumentLeads, queretaroInstitutions, register, validators);
   assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
   assert.equal(result.institutionCode, "QRO.IMSS");
-  assert.equal(result.documentCount, 22);
-  assert.equal(result.partialContentReviewedCount, 9);
+  assert.equal(result.documentCount, 23);
+  assert.equal(result.partialContentReviewedCount, 10);
   assert.equal(result.fullTextReviewedCount, 0);
   assert.equal(result.metadataOnlyCount, 13);
   assert.ok(queretaroImssDocumentLeads.documents.some(item => item.document_code === "2660-003-052" && item.candidate_service_codes.includes("PAT.APPT")));
@@ -674,11 +674,11 @@ test("ISSSTE regionalization and dated hospital activity leads validate without 
   const result = validateInstitutionalDocumentLeadRegister(queretaroIsssteDocumentLeads, queretaroInstitutions, register, validators);
   assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
   assert.equal(result.institutionCode, "QRO.ISSSTE");
-  assert.equal(result.documentCount, 8);
-  assert.equal(result.partialContentReviewedCount, 8);
+  assert.equal(result.documentCount, 12);
+  assert.equal(result.partialContentReviewedCount, 12);
   assert.equal(result.fullTextReviewedCount, 0);
   const dated = queretaroIsssteDocumentLeads.documents.filter(item => item.document_class === "dated_institutional_communication");
-  assert.equal(dated.length, 5);
+  assert.equal(dated.length, 7);
   assert.ok(dated.every(item => item.supersession_status === "historical"));
   assert.ok(dated.every(item => item.content_review_state !== "full_content_reviewed"));
   const regional = queretaroIsssteDocumentLeads.documents.find(item => item.document_class === "regional_operating_rule");
