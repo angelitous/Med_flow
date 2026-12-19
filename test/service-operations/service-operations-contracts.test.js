@@ -326,8 +326,9 @@ test("Querétaro reference register keeps SESA, IMSS and ISSSTE as distinct auth
   assert.equal(result.hospitalCount, 5);
   assert.equal(result.serviceCount, 155);
   assert.equal(result.assignmentCount, 775);
-  assert.equal(result.unknownPresenceCount, 713);
+  assert.equal(result.unknownPresenceCount, 710);
   assert.equal(result.publishedAsOfferedCount, 62);
+  assert.equal(result.historicalProcedureDocumentedCount, 3);
   assert.equal(result.activeAssignmentCount, 0);
   assert.equal(result.relatedNonHospitalSiteCount, 1);
   assert.equal(result.inactiveHistoricalSiteCount, 1);
@@ -492,4 +493,35 @@ test("institution-level SESEQ governance document cannot be assigned to a clinic
   const result = validateQueretaroDocumentLeadRegister(mutated, queretaroInstitutions, register, validators);
   assert.equal(result.valid, false);
   assert.ok(result.errors.some(error => error.code === "SCHEMA_VALIDATION"));
+});
+
+test("SESEQ historical procedure metadata remains distinct from current public service listings", () => {
+  const result = validateQueretaroReferenceScope(queretaroInstitutions, register, queretaroFacilityScope, validators);
+  assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
+  assert.equal(result.publishedAsOfferedCount, 62);
+  assert.equal(result.historicalProcedureDocumentedCount, 3);
+  assert.equal(result.unknownPresenceCount, 710);
+  const seSeq = queretaroFacilityScope.facility_assignments.find(item => item.facility_code === "QRO.SESA.HGQ");
+  const expected = [
+    ["ACUTE.ICU", "QRO.DOC.SESEQ.HGQ.ICU_ADULTS.2023"],
+    ["NA.NURSING", "QRO.DOC.SESEQ.HGQ.OR_NURSING_HANDOFF.2023"],
+    ["LOG.HVAC", "QRO.DOC.SESEQ.HGQ.WATER_QUALITY.2024"]
+  ];
+  for (const [serviceCode, evidenceRef] of expected) {
+    const assignment = seSeq.service_assignments.find(item => item.service_code === serviceCode);
+    assert.equal(assignment.presence_state, "historical_procedure_documented");
+    assert.ok(assignment.evidence_refs.includes(evidenceRef));
+    assert.equal(assignment.discovery_state, "not_started");
+    assert.equal(assignment.activation_state, "blocked");
+  }
+});
+
+test("historical procedure metadata cannot activate a service or masquerade as current confirmation", () => {
+  const mutated = structuredClone(queretaroFacilityScope);
+  const assignment = mutated.facility_assignments.find(item => item.facility_code === "QRO.SESA.HGQ").service_assignments.find(item => item.presence_state === "historical_procedure_documented");
+  assignment.activation_state = "active";
+  assignment.discovery_state = "approved";
+  const result = validateQueretaroReferenceScope(queretaroInstitutions, register, mutated, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "HISTORICAL_PROCEDURE_IS_NOT_CURRENT_CONFIRMATION"));
 });
