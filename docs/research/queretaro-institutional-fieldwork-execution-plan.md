@@ -132,7 +132,7 @@ Además de las 21 pistas documentales de SESEQ, MEDFLOW mantiene dos registros i
 
 | Institución | Leads | Revisión parcial del contenido | Solo metadatos | Revisión íntegra |
 |---|---:|---:|---:|---:|
-| IMSS — HGR 1 / marco de segundo nivel | 22 | 8 | 14 | 0 |
+| IMSS — HGR 1 / marco de segundo nivel | 22 | 9 | 13 | 0 |
 | ISSSTE — Hospital General / Región II | 6 | 6 | 0 | 0 |
 
 **IMSS.** El catálogo normativo público 2026 identifica por clave y título el Manual de Organización de segundo nivel `2000-002-005`, Consulta Externa `2660-003-052`, Diálisis `2660-003-057`, proceso quirúrgico `2660-003-066`, Hospitalización `2660-003-056`, Enfermería `2660-003-053`, Urgencias `2660-003-045`, Trabajo Social `2660-003-027`, Nutrición/Dietética `2660-003-012`, distribución de alimentos `2660-003-013`, control de medicamentos `2660-003-023`, vigilancia epidemiológica `2B50-B03-001`, seguridad del paciente `2K10-003-002`, expediente clínico en papel `2B52-003-003`, procuración/donación `2G00-003-002`, seguridad del paciente `2000-001-035` y recepción de insumos `2B60-003-001`.
