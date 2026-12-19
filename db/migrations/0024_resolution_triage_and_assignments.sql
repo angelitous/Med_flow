@@ -505,7 +505,7 @@ CREATE POLICY resolution_case_assignment_update ON resolution.case_assignments
 CREATE OR REPLACE FUNCTION resolution.guard_case_command_columns()
 RETURNS trigger
 LANGUAGE plpgsql
-AS $
+AS $func$
 DECLARE
   permission_code text := current_setting('medflow.permission_code', true);
 BEGIN
@@ -565,7 +565,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$func$;
 
 CREATE TRIGGER resolution_case_command_column_guard
   BEFORE UPDATE ON resolution.cases
@@ -575,7 +575,7 @@ CREATE TRIGGER resolution_case_command_column_guard
 CREATE OR REPLACE FUNCTION resolution.guard_assignment_response_columns()
 RETURNS trigger
 LANGUAGE plpgsql
-AS $
+AS $func$
 DECLARE
   permission_code text := current_setting('medflow.permission_code', true);
 BEGIN
@@ -622,7 +622,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$func$;
 
 CREATE TRIGGER resolution_assignment_command_column_guard
   BEFORE UPDATE ON resolution.case_assignments
