@@ -414,13 +414,13 @@
       "official_name": "Clínica de Medicina Familiar con Especialidades y Quirófano — San Juan del Río",
       "organization_code": "QRO.ISSSTE",
       "site_type": "clinic_with_specialties_and_or",
-      "operational_readiness": "testing_pre_operation",
+      "operational_readiness": "unknown",
       "baseline_inclusion": "readiness_watchlist",
       "address": "San Juan del Río, Querétaro, México; exact operating address to be confirmed from ISSSTE's commissioning file.",
       "evidence_refs": [
         "QRO.EV.ISSSTE.HGQ.STATUS.2026"
       ],
-      "notes": "ISSSTE reported construction/rehabilitation completed but the unit was in testing before the start of operations on 2026-10-18. It is not classified as an operational hospital and is excluded from the initial hospital activation baseline."
+      "notes": "ISSSTE reported on 2026-10-18 that work in San Juan del Río had concluded and the unit was undergoing pre-operational testing before commissioning. No later authoritative commissioning/status evidence is currently recorded in this reference register; current operational readiness remains unknown and must be confirmed by ISSSTE."
     },
     {
       "site_code": "QRO.SESA.CETS",
