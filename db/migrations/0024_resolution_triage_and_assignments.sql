@@ -541,6 +541,8 @@ GRANT SELECT (tenant_id, facility_id, issuer, subject, role_code, status, valid_
 GRANT SELECT (tenant_id, role_code, permission_code, purpose_code, status)
   ON identity.role_permission_grants TO medflow_resolution_target_checker;
 
+SET LOCAL ROLE medflow_resolution_target_checker;
+
 CREATE FUNCTION identity_private.resolution_assignment_target_is_eligible(
   p_tenant_id uuid,
   p_facility_id uuid,
@@ -554,12 +556,22 @@ RETURNS boolean
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
-SET search_path = pg_catalog
+SET search_path = pg_catalog, pg_temp
 AS $func$
   SELECT
     p_permission_code IN (
       'resolution.case.assignment.respond',
       'resolution.case.security.assignment.respond'
+    )
+    AND p_tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND p_facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND p_purpose_code = current_setting('medflow.purpose_code', true)
+    AND (
+      (p_permission_code = 'resolution.case.assignment.respond'
+        AND current_setting('medflow.permission_code', true) = 'resolution.case.assign')
+      OR
+      (p_permission_code = 'resolution.case.security.assignment.respond'
+        AND current_setting('medflow.permission_code', true) = 'resolution.case.security.assign')
     )
     AND p_purpose_code IN ('operations', 'quality')
     AND ((p_target_issuer IS NULL AND p_target_subject IS NULL)
@@ -610,15 +622,14 @@ AS $func$
     );
 $func$;
 
-ALTER FUNCTION identity_private.resolution_assignment_target_is_eligible(
-  uuid, uuid, text, text, text, text, text
-) OWNER TO medflow_resolution_target_checker;
 REVOKE ALL ON FUNCTION identity_private.resolution_assignment_target_is_eligible(
   uuid, uuid, text, text, text, text, text
 ) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION identity_private.resolution_assignment_target_is_eligible(
   uuid, uuid, text, text, text, text, text
 ) TO medflow_app;
+
+RESET ROLE;
 
 -- Column-sensitive command guards complement row-level security. The same
 -- runtime database role serves several commands, so RLS alone cannot distinguish
