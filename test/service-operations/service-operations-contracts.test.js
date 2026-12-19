@@ -476,7 +476,7 @@ test("a SESEQ document cannot be marked current or full-text reviewed without co
   assert.equal(result.valid, false);
   assert.ok(result.errors.some(error => error.code === "SCHEMA_VALIDATION"));
   assert.ok(result.errors.some(error => error.code === "DOCUMENT_REVIEW_SOURCE_STATE_MISMATCH"));
-  assert.ok(result.errors.some(error => error.code === "DOCUMENT_CURRENT_STATUS_WITHOUT_REVIEW"));
+  assert.ok(result.errors.some(error => error.code === "DOCUMENT_REVIEW_EVIDENCE_INCOMPLETE"));
 });
 
 test("SESEQ organization manual and organigram are not falsely assigned to a clinical service", () => {
@@ -617,7 +617,7 @@ test("CRUM remains an external prehospital coordination interface, not an intern
   assert.ok(crum);
   assert.equal(crum.operational_readiness, "operational");
   assert.equal(crum.baseline_inclusion, "readiness_watchlist");
-  assert.ok(crum.notes.includes("prehospital regulation/dispatch"));
+  assert.ok(crum.notes.includes("prehospital/urgency regulation"));
   assert.equal(queretaroInstitutions.facilities.some(site => site.facility_code === "QRO.SESA.CRUM"), false);
 });
 
