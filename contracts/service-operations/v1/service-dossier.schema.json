@@ -16,7 +16,10 @@
     "evidence_register",
     "discovery_coverage",
     "approvals",
-    "activation"
+    "activation",
+    "work_observations",
+    "role_authority_matrices",
+    "field_registry"
   ],
   "properties": {
     "schema_version": {
@@ -361,6 +364,80 @@
           "evidence_ref": {
             "type": "string",
             "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        }
+      }
+    },
+    "work_observations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object"
+      }
+    },
+    "role_authority_matrices": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object"
+      }
+    },
+    "field_registry": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field_ref",
+          "data_type",
+          "source_authority_ref",
+          "classification",
+          "owning_context"
+        ],
+        "properties": {
+          "field_ref": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){0,7}$"
+          },
+          "data_type": {
+            "enum": [
+              "string",
+              "integer",
+              "decimal",
+              "boolean",
+              "date",
+              "date_time",
+              "coded_value",
+              "reference",
+              "quantity",
+              "document",
+              "measurement",
+              "other"
+            ]
+          },
+          "source_authority_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "classification": {
+            "enum": [
+              "public",
+              "internal",
+              "confidential",
+              "sensitive_personal",
+              "health_data",
+              "restricted",
+              "secret"
+            ]
+          },
+          "owning_context": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000
           }
         }
       }
