@@ -23,7 +23,8 @@ const SCHEMA_FILES = {
   facilityServiceScopeRegister: "facility-service-scope-register.schema.json",
   queretaroSeseqDocumentLeadRegister: "queretaro-seseq-document-lead-register.schema.json",
   queretaroFieldworkPlan: "queretaro-fieldwork-plan.schema.json",
-  institutionalDocumentLeadRegister: "institutional-document-lead-register.schema.json"
+  institutionalDocumentLeadRegister: "institutional-document-lead-register.schema.json",
+  institutionalProcedureExtractRegister: "institutional-procedure-extract-register.schema.json"
 };
 
 const requiredCoverage = [
@@ -470,6 +471,174 @@ export function validateQueretaroFieldworkPlan(plan, institutionRegister, servic
   };
 }
 
+
+
+export function validateInstitutionalProcedureExtractRegister(extractRegister, institutionRegister, serviceRegister, facilityScopeRegister, institutionalDocumentRegister, validators) {
+  const errors = [];
+  validateAgainst(validators.institutionalProcedureExtractRegister, extractRegister, "Institutional procedure evidence extract register", errors, "extractRegister");
+  if (!extractRegister || !Array.isArray(extractRegister.extracts)) {
+    pushError(errors, "PROCEDURE_EXTRACT_REGISTER_INVALID", "extractRegister", "Procedure extract register must contain an extracts array.");
+    return { valid: false, errors };
+  }
+  if (!institutionRegister || !Array.isArray(institutionRegister.organizations) || !Array.isArray(institutionRegister.facilities) || !Array.isArray(institutionRegister.evidence_sources)) {
+    pushError(errors, "INSTITUTION_REGISTER_MISSING", "institutionRegister", "Canonical organization, facility and evidence registers are required.");
+    return { valid: false, errors };
+  }
+  if (!serviceRegister || !Array.isArray(serviceRegister.services)) {
+    pushError(errors, "SERVICE_REGISTER_MISSING", "serviceRegister", "Canonical MEDFLOW service register is required.");
+    return { valid: false, errors };
+  }
+  if (!facilityScopeRegister || !Array.isArray(facilityScopeRegister.facility_assignments)) {
+    pushError(errors, "FACILITY_SCOPE_REGISTER_MISSING", "facilityScopeRegister", "Canonical facility service scope register is required.");
+    return { valid: false, errors };
+  }
+  if (!institutionalDocumentRegister || !Array.isArray(institutionalDocumentRegister.documents)) {
+    pushError(errors, "INSTITUTIONAL_DOCUMENT_REGISTER_MISSING", "institutionalDocumentRegister", "Institution-specific document lead register is required.");
+    return { valid: false, errors };
+  }
+
+  const organizations = new Map(institutionRegister.organizations.map(item => [item.organization_code, item]));
+  const facilities = new Map(institutionRegister.facilities.map(item => [item.facility_code, item]));
+  const evidence = new Map(institutionRegister.evidence_sources.map(item => [item.evidence_id, item]));
+  const services = new Map(serviceRegister.services.map(item => [item.service_code, item]));
+  const documentLeads = new Map(institutionalDocumentRegister.documents.map(item => [item.document_id, item]));
+  const facilityScope = new Map(facilityScopeRegister.facility_assignments.map(item => [item.facility_code, item]));
+
+  if (extractRegister.institution_code !== institutionalDocumentRegister.institution_code) {
+    pushError(errors, "PROCEDURE_EXTRACT_INSTITUTION_MISMATCH", "extractRegister.institution_code", "Procedure extract register must match the institution of its document lead register.");
+  }
+  if (!organizations.has(extractRegister.institution_code)) {
+    pushError(errors, "UNKNOWN_PROCEDURE_EXTRACT_INSTITUTION", "extractRegister.institution_code", `Unknown institution: ${extractRegister.institution_code}.`);
+  }
+  const facility = facilities.get(extractRegister.facility_code);
+  if (!facility) {
+    pushError(errors, "UNKNOWN_PROCEDURE_EXTRACT_FACILITY", "extractRegister.facility_code", `Unknown facility: ${extractRegister.facility_code}.`);
+  } else if (facility.organization_code !== extractRegister.institution_code) {
+    pushError(errors, "PROCEDURE_EXTRACT_FACILITY_INSTITUTION_MISMATCH", "extractRegister.facility_code", "Procedure extract facility must belong to the same institution as its register.");
+  }
+
+  const extractIds = uniqueMap(extractRegister.extracts, "extract_id", "extract_id", errors, "extractRegister.extracts");
+  if (extractRegister.total_extracts !== extractIds.size) {
+    pushError(errors, "PROCEDURE_EXTRACT_TOTAL_MISMATCH", "extractRegister.total_extracts", "total_extracts must equal the unique extract count.");
+  }
+
+  let totalSteps = 0;
+  let totalForms = 0;
+  for (const [extractIndex, extract] of extractRegister.extracts.entries()) {
+    const extractPath = `extractRegister.extracts[${extractIndex}]`;
+    const document = documentLeads.get(extract.source_document_id);
+    if (!document) {
+      pushError(errors, "UNKNOWN_PROCEDURE_EXTRACT_DOCUMENT", `${extractPath}.source_document_id`, `Unknown institutional document lead: ${extract.source_document_id}.`);
+    } else {
+      if (document.institution_code !== extractRegister.institution_code) {
+        pushError(errors, "PROCEDURE_EXTRACT_DOCUMENT_INSTITUTION_MISMATCH", `${extractPath}.source_document_id`, "Source document belongs to a different institution.");
+      }
+      if (document.document_code !== extract.source_document_code) {
+        pushError(errors, "PROCEDURE_EXTRACT_DOCUMENT_CODE_MISMATCH", `${extractPath}.source_document_code`, "Source document code must match the institutional document lead register.");
+      }
+      if (document.source_evidence_id !== extract.source_evidence_id) {
+        pushError(errors, "PROCEDURE_EXTRACT_DOCUMENT_EVIDENCE_MISMATCH", `${extractPath}.source_evidence_id`, "Extract evidence reference must match the institutional document lead source.");
+      }
+      if (document.document_uri !== extract.source_uri) {
+        pushError(errors, "PROCEDURE_EXTRACT_DOCUMENT_URI_MISMATCH", `${extractPath}.source_uri`, "Extract URI must match the direct reviewed document URI.");
+      }
+      if (document.content_review_state !== "partial_content_reviewed") {
+        pushError(errors, "PROCEDURE_EXTRACT_SOURCE_NOT_PARTIALLY_REVIEWED", `${extractPath}.source_document_id`, "Procedure extract requires a partially reviewed source document.");
+      }
+      if (document.page_count && document.page_count !== extract.document_page_count) {
+        pushError(errors, "PROCEDURE_EXTRACT_PAGE_COUNT_MISMATCH", `${extractPath}.document_page_count`, "Document page count must match the source document register.");
+      }
+    }
+
+    const evidenceSource = evidence.get(extract.source_evidence_id);
+    if (!evidenceSource) {
+      pushError(errors, "UNKNOWN_PROCEDURE_EXTRACT_EVIDENCE", `${extractPath}.source_evidence_id`, `Unknown evidence reference: ${extract.source_evidence_id}.`);
+    } else if (evidenceSource.source_uri !== extract.source_uri) {
+      pushError(errors, "PROCEDURE_EXTRACT_EVIDENCE_URI_MISMATCH", `${extractPath}.source_uri`, "Source URI must match the root institutional evidence record.");
+    }
+
+    const scopeAssignments = facilityScope.get(extractRegister.facility_code)?.service_assignments ?? [];
+    for (const serviceCode of extract.service_codes ?? []) {
+      if (!services.has(serviceCode)) {
+        pushError(errors, "UNKNOWN_PROCEDURE_EXTRACT_SERVICE", `${extractPath}.service_codes`, `Unknown canonical service: ${serviceCode}.`);
+      }
+      const assignment = scopeAssignments.find(item => item.service_code === serviceCode);
+      if (!assignment) {
+        pushError(errors, "MISSING_PROCEDURE_EXTRACT_FACILITY_SERVICE_ASSIGNMENT", `${extractPath}.service_codes`, `No facility-service assignment exists for ${serviceCode}.`);
+      } else if (assignment.presence_state === "unknown" && extract.applicability_state !== "candidate_pending_hospital_confirmation") {
+        pushError(errors, "PROCEDURE_EXTRACT_UNKNOWN_SERVICE_MUST_REMAIN_CANDIDATE", `${extractPath}.applicability_state`, "A procedure extract cannot claim local applicability when facility service presence is unknown.");
+      }
+    }
+
+    for (const pageRef of extract.review_scope ?? []) {
+      if (pageRef.pdf_page_number > extract.document_page_count) {
+        pushError(errors, "PROCEDURE_EXTRACT_PAGE_OUT_OF_RANGE", `${extractPath}.review_scope`, `Page ${pageRef.pdf_page_number} is beyond document page count ${extract.document_page_count}.`);
+      }
+    }
+
+    const steps = uniqueMap(extract.process_steps ?? [], "step_code", "step_code", errors, `${extractPath}.process_steps`);
+    const forms = uniqueMap(extract.form_references ?? [], "form_code", "form_code", errors, `${extractPath}.form_references`);
+    totalSteps += steps.size;
+    totalForms += forms.size;
+
+    for (const [stepIndex, step] of (extract.process_steps ?? []).entries()) {
+      const stepPath = `${extractPath}.process_steps[${stepIndex}]`;
+      for (const pageRef of step.source_pages ?? []) {
+        if (pageRef.pdf_page_number > extract.document_page_count) {
+          pushError(errors, "PROCEDURE_STEP_PAGE_OUT_OF_RANGE", `${stepPath}.source_pages`, "Activity source page exceeds PDF page count.");
+        }
+      }
+      for (const formCode of step.form_codes ?? []) {
+        if (!forms.has(formCode)) {
+          pushError(errors, "PROCEDURE_STEP_UNKNOWN_FORM", `${stepPath}.form_codes`, `Activity references an unregistered form/annex: ${formCode}.`);
+        }
+      }
+      if (step.local_observation_state !== "not_observed" || step.local_adoption_state !== "unverified" || step.activation_state !== "blocked") {
+        pushError(errors, "PROCEDURE_STEP_PREMATURE_LOCAL_CONFIRMATION", stepPath, "Document-derived steps must remain not observed, locally unverified and blocked.");
+      }
+    }
+
+    for (const [formIndex, form] of (extract.form_references ?? []).entries()) {
+      const formPath = `${extractPath}.form_references[${formIndex}]`;
+      for (const stepCode of form.used_by_step_codes ?? []) {
+        if (!steps.has(stepCode)) {
+          pushError(errors, "PROCEDURE_FORM_UNKNOWN_STEP", `${formPath}.used_by_step_codes`, `Form references an unknown step: ${stepCode}.`);
+        }
+      }
+    }
+
+    for (const [systemIndex, system] of (extract.system_references ?? []).entries()) {
+      for (const pageRef of system.source_pages ?? []) {
+        if (pageRef.pdf_page_number > extract.document_page_count) {
+          pushError(errors, "PROCEDURE_SYSTEM_PAGE_OUT_OF_RANGE", `${extractPath}.system_references[${systemIndex}]`, "System source page exceeds PDF page count.");
+        }
+      }
+      if (system.facility_confirmation_state !== "not_confirmed_at_facility") {
+        pushError(errors, "PROCEDURE_SYSTEM_PREMATURE_LOCAL_CONFIRMATION", `${extractPath}.system_references[${systemIndex}]`, "Document-derived system references must remain unconfirmed at the facility.");
+      }
+    }
+  }
+
+  if (extractRegister.total_steps !== totalSteps) {
+    pushError(errors, "PROCEDURE_EXTRACT_STEP_TOTAL_MISMATCH", "extractRegister.total_steps", "total_steps must match unique step codes.");
+  }
+  if (extractRegister.total_form_references !== totalForms) {
+    pushError(errors, "PROCEDURE_EXTRACT_FORM_TOTAL_MISMATCH", "extractRegister.total_form_references", "total_form_references must match unique form/annex codes.");
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    institutionCode: extractRegister.institution_code,
+    facilityCode: extractRegister.facility_code,
+    extractCount: extractIds.size,
+    stepCount: totalSteps,
+    formReferenceCount: totalForms,
+    systemReferenceCount: extractRegister.extracts.reduce((sum, item) => sum + (item.system_references?.length ?? 0), 0),
+    allStepsNotObserved: extractRegister.extracts.every(item => item.work_as_done_state === "not_observed"),
+    allExtractsBlocked: extractRegister.extracts.every(item => item.activation_state === "blocked")
+  };
+}
 
 export function validateInstitutionalDocumentLeadRegister(documentRegister, institutionRegister, serviceRegister, validators) {
   const errors = [];
