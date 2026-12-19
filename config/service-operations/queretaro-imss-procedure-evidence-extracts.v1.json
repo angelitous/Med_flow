@@ -7,7 +7,7 @@
   "facility_code": "QRO.IMSS.HGR1",
   "total_extracts": 2,
   "total_steps": 34,
-  "total_form_references": 20,
+  "total_form_references": 21,
   "extracts": [
     {
       "extract_id": "QRO.IMSS.HGR1.HOSPITALIZATION.EVIDENCE.EXTRACT.2026",
@@ -840,6 +840,29 @@
           ],
           "facility_version_state": "not_confirmed_at_facility",
           "current_use_state": "annex_identified",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "LIBRETA.CONTROL.INTERNO",
+          "official_title": "Libreta de control interno del servicio solicitado",
+          "source_pages": [
+            {
+              "pdf_page_number": 36,
+              "printed_page_label": "36 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "HOSP.INT.134"
+          ],
+          "form_role": "Registro interno citado por el procedimiento para registrar los datos del paciente y asignar al médico no familiar que realizará la interconsulta.",
+          "known_fields_or_data": [
+            "referencia del paciente",
+            "registro interno de interconsulta",
+            "médico no familiar asignado"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "cited_by_procedure",
           "data_sensitivity": "may_contain_sensitive_health_data"
         }
       ],
