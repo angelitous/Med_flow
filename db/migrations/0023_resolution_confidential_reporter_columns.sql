@@ -9,6 +9,14 @@ GRANT SELECT (
   reporter_visibility, source_channel, record_version, created_at, updated_at
 ) ON resolution.cases TO medflow_app;
 
+-- Transition actor identity is also protected. Readers may see the state
+-- change, reason, version and time, but not the issuer/subject identifiers.
+REVOKE SELECT ON TABLE resolution.case_transitions FROM medflow_app;
+GRANT SELECT (
+  tenant_id, facility_id, purpose_code, id, case_id, from_status, to_status,
+  reason_code, case_version, correlation_id, occurred_at
+) ON resolution.case_transitions TO medflow_app;
+
 -- A creator may confirm only their own protected reporter mapping during the
 -- create transaction. This does not grant case-content or transition access.
 DROP POLICY resolution_case_reporter_identity_select ON resolution.case_reporter_identities;
