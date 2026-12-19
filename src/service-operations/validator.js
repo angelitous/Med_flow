@@ -1628,6 +1628,21 @@ export function validateServiceDiscoveryWorkPackages(workPackageRegister, servic
   for (const [index, item] of workPackageRegister.services.entries()) {
     const path = `workPackageRegister.services[${index}]`;
     validateAgainst(validators.discoveryWorkPackage, item, "Discovery work package", errors, path);
+    const recordingPolicyRefs = item.recording_policy_refs ?? {};
+    const expectedRecordingRefs = {
+      universal_activity_protocol_ref: "config/service-operations/universal-service-activity-protocol.v1.json",
+      activity_record_contract_ref: "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+      clinical_documentation_depth_standard_ref: "config/service-operations/clinical-documentation-depth-standard.v1.json",
+      clinical_documentation_evidence_register_ref: "config/service-operations/clinical-documentation-evidence-register.v1.json"
+    };
+    for (const [field, expectedRef] of Object.entries(expectedRecordingRefs)) {
+      if (recordingPolicyRefs[field] !== expectedRef) {
+        pushError(errors, "SERVICE_RECORDING_POLICY_BINDING_MISMATCH", `${path}.recording_policy_refs.${field}`, `Every service package must bind the canonical recording policy reference: ${expectedRef}.`);
+      }
+    }
+    if (recordingPolicyRefs.clinical_applicability_rule !== "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note.") {
+      pushError(errors, "SERVICE_CLINICAL_DEPTH_SCOPE_MISMATCH", `${path}.recording_policy_refs.clinical_applicability_rule`, "Clinical depth policy must apply only when the activity/record is clinical.");
+    }
     const source = sourceServices.get(item.service_code);
     if (!source) {
       pushError(errors, "UNKNOWN_SERVICE", `${path}.service_code`, `Service is not in the canonical service register: ${item.service_code}.`);
