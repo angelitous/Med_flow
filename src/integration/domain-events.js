@@ -17,8 +17,12 @@ export function createDomainEvent(context, {
   eventType,
   correlationId,
   occurredAt = new Date().toISOString(),
-  actorType = "user"
+  actorType = "user",
+  classification = "operational"
 }) {
+  if (!["operational", "sensitive", "clinical", "restricted"].includes(classification)) {
+    throw new TypeError("Unsupported event classification");
+  }
   if (!["patient", "encounter", "capture_import", "capture_media_object", "workflow", "resolution_case"].includes(aggregateType)) {
     throw new TypeError("Unsupported domain event aggregate type");
   }
@@ -74,7 +78,7 @@ export function createDomainEvent(context, {
     aggregateversion: aggregateVersion,
     actorid: actorId,
     actortype: actorType,
-    classification: "operational",
+    classification,
     recordedat: new Date().toISOString(),
     data
   });
