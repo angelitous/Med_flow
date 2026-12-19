@@ -366,11 +366,12 @@ test("a service of unknown presence cannot be activated at a Querétaro hospital
   assert.ok(result.errors.some(error => error.code === "UNKNOWN_SERVICE_MUST_REMAIN_BLOCKED"));
 });
 
-test("the ISSSTE San Juan del Río CMFEQ remains a non-hospital readiness watchlist item", () => {
+test("the ISSSTE San Juan del Río CMFEQ remains a non-hospital watchlist item with unknown current status", () => {
   const site = queretaroInstitutions.related_non_hospital_sites.find(item => item.site_code === "QRO.ISSSTE.CMFEQ.SJR");
   assert.ok(site);
   assert.equal(site.site_type, "clinic_with_specialties_and_or");
-  assert.equal(site.operational_readiness, "testing_pre_operation");
+  assert.equal(site.operational_readiness, "unknown");
+  assert.ok(site.notes.includes("2026-10-18"));
   assert.equal(site.baseline_inclusion, "readiness_watchlist");
   assert.equal(queretaroInstitutions.facilities.some(item => item.facility_code === site.site_code), false);
 });
