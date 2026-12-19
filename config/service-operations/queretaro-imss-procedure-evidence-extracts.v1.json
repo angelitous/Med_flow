@@ -5,9 +5,9 @@
   "status": "source_extract_only_blocked",
   "institution_code": "QRO.IMSS",
   "facility_code": "QRO.IMSS.HGR1",
-  "total_extracts": 2,
-  "total_steps": 34,
-  "total_form_references": 21,
+  "total_extracts": 4,
+  "total_steps": 73,
+  "total_form_references": 44,
   "extracts": [
     {
       "extract_id": "QRO.IMSS.HGR1.HOSPITALIZATION.EVIDENCE.EXTRACT.2026",
@@ -1684,6 +1684,1955 @@
         "La definición de CIRC corresponde a una plataforma institucional; no inferir acceso, integración ni autoridad de datos de MEDFLOW sobre ese sistema.",
         "Las actividades de monitorización, acceso vascular, prescripción y complicaciones son acciones clínicas/profesionales y no deben automatizarse como decisiones sin autorización humana.",
         "No se incorporan expedientes, NSS, nombres ni formatos llenos; los campos se describen únicamente en términos generales."
+      ]
+    },
+    {
+      "extract_id": "QRO.IMSS.HGR1.OUTPATIENT.EVIDENCE.EXTRACT.2026",
+      "source_document_id": "QRO.DOC.IMSS.PROC.OUTPATIENT.2660-003-052",
+      "source_document_code": "2660-003-052",
+      "source_evidence_id": "QRO.EV.IMSS.PROC.OUTPATIENT.DETAILS.2026",
+      "source_uri": "https://reposipot.imss.gob.mx/normatividad/DNMR/Procedimiento/2660-003-052.pdf",
+      "document_page_count": 107,
+      "service_codes": [
+        "PAT.APPT",
+        "PAT.RECORDS",
+        "PAT.REF",
+        "NA.NURSING",
+        "ACUTE.ED"
+      ],
+      "review_scope": [
+        {
+          "pdf_page_number": 26,
+          "printed_page_label": "26 de 107",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 27,
+          "printed_page_label": "27 de 107",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 28,
+          "printed_page_label": "28 de 107",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 30,
+          "printed_page_label": "30 de 107",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 31,
+          "printed_page_label": "31 de 107",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 35,
+          "printed_page_label": "35 de 107",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 45,
+          "printed_page_label": "45 de 107",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 48,
+          "printed_page_label": "48 de 107",
+          "review_state": "selected_page_reviewed"
+        }
+      ],
+      "source_review_state": "partial_content_reviewed",
+      "applicability_state": "candidate_pending_hospital_confirmation",
+      "process_steps": [
+        {
+          "step_code": "CEE.CITA.001",
+          "source_step_number": 1,
+          "source_pages": [
+            {
+              "pdf_page_number": 26,
+              "printed_page_label": "26 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Asistente Médica del Control Central o del Control de la Consulta Externa de Especialidades",
+          "activity_title": "Recibir solicitud de cita y determinar modalidad",
+          "activity_description": "Recibe la solicitud para otorgar cita y enruta a cita de primera vez o subsecuente; para primera vez, selecciona ruta automatizada, convencional/por mensajero, autorización por correo electrónico o continuación/interconsulta desde otros servicios.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Solicitud de cita",
+            "Referencia/contrarreferencia o interconsulta si aplica"
+          ],
+          "outputs": [
+            "Ruta de atención/cita seleccionada"
+          ],
+          "form_codes": [
+            "4-30-8/98",
+            "4-30-8/21"
+          ],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "CEE.CITA.003",
+          "source_step_number": 3,
+          "source_pages": [
+            {
+              "pdf_page_number": 27,
+              "printed_page_label": "27 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Asistente Médica del Control Central o del Control de la Consulta Externa de Especialidades",
+          "activity_title": "Validar cita preseleccionada en sistema",
+          "activity_description": "Verifica que la cita seleccionada por la UMF corresponda al hospital y comprueba nombre, afiliación, diagnóstico, especialidad, fecha solicitada y hora.",
+          "work_mode": "existing_software",
+          "inputs": [
+            "Cita preseleccionada por UMF",
+            "Identificador del derechohabiente",
+            "Especialidad y diagnóstico"
+          ],
+          "outputs": [
+            "Cita validada o incidencia de datos"
+          ],
+          "form_codes": [],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "CEE.REF.007",
+          "source_step_number": 7,
+          "source_pages": [
+            {
+              "pdf_page_number": 28,
+              "printed_page_label": "28 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Asistente Médica del Control de la Consulta Externa",
+          "activity_title": "Recibir referencia y concentrado remitidos por unidad de origen",
+          "activity_description": "Recibe original y copia del concentrado de formatos y referencias/contrarreferencias 4-30-8/98; verifica que los rubros estén llenos y que se aporte vigencia cuando corresponda.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Concentrado 4-30-8/98",
+            "Referencia/contrarreferencia original y copia",
+            "Sello/constancia de vigencia si aplica"
+          ],
+          "outputs": [
+            "Paquete de referencia recibido"
+          ],
+          "form_codes": [
+            "4-30-8/98"
+          ],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "CEE.REF.008",
+          "source_step_number": 8,
+          "source_pages": [
+            {
+              "pdf_page_number": 28,
+              "printed_page_label": "28 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Asistente Médica del Control de la Consulta Externa",
+          "activity_title": "Acusar recepción de referencia",
+          "activity_description": "Anota fecha, hora y firma de recepción en original y copia del concentrado remitido por la unidad de origen.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Concentrado y formatos recibidos"
+          ],
+          "outputs": [
+            "Acuse con fecha, hora y firma"
+          ],
+          "form_codes": [
+            "4-30-8/98"
+          ],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "CEE.CITA.022",
+          "source_step_number": 22,
+          "source_pages": [
+            {
+              "pdf_page_number": 30,
+              "printed_page_label": "30 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Asistente Médica del Control Central de la Consulta Externa de Especialidades",
+          "activity_title": "Integrar citas al control estadístico de consulta",
+          "activity_description": "Elabora en original y dos copias el formato Control e informe de consulta externa 4-30-6/17 con el registro de citas por especialidad/consultorio, conforme a la relación de pacientes, y lo archiva temporalmente.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Relación de pacientes/citas",
+            "Especialidad y consultorio",
+            "Agenda/turno"
+          ],
+          "outputs": [
+            "Control e informe por especialidad en original y dos copias"
+          ],
+          "form_codes": [
+            "4-30-6/17",
+            "2E10-009-001"
+          ],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "CEE.CITA.023",
+          "source_step_number": 23,
+          "source_pages": [
+            {
+              "pdf_page_number": 31,
+              "printed_page_label": "31 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Asistente Médica del Control Central de la Consulta Externa de Especialidades",
+          "activity_title": "Recibir continuidad de atención o solicitud de interconsulta",
+          "activity_description": "Recibe Cartilla Nacional de Salud y nota de alta 4-30-128/72 procedente de Urgencias/Hospitalización para continuidad de atención, o Solicitud de servicios 4-30-200 para interconsulta.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Cartilla Nacional de Salud",
+            "Nota de alta 4-30-128/72 o Solicitud de servicios 4-30-200"
+          ],
+          "outputs": [
+            "Solicitud clasificada para cita o interconsulta"
+          ],
+          "form_codes": [
+            "4-30-128/72",
+            "4-30-200"
+          ],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "CEE.CITA.024",
+          "source_step_number": 24,
+          "source_pages": [
+            {
+              "pdf_page_number": 31,
+              "printed_page_label": "31 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Asistente Médica del Control Central de la Consulta Externa de Especialidades",
+          "activity_title": "Registrar cita de continuidad en agenda",
+          "activity_description": "Identifica la especialidad y registra los datos requeridos en Agenda electrónica o Agenda de citas 4-30-7: NSS y agregado, nombre, hora y especialidad; si la especialidad es diferente a la que refiere, programa como primera vez.",
+          "work_mode": "manual_digital_entry",
+          "inputs": [
+            "Solicitud de continuidad/interconsulta",
+            "NSS y agregado",
+            "Nombre, hora y especialidad"
+          ],
+          "outputs": [
+            "Cita registrada en agenda"
+          ],
+          "form_codes": [
+            "4-30-7"
+          ],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "CEE.CITA.025",
+          "source_step_number": 25,
+          "source_pages": [
+            {
+              "pdf_page_number": 31,
+              "printed_page_label": "31 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Asistente Médica del Control Central de la Consulta Externa de Especialidades",
+          "activity_title": "Orientar al paciente y registrar datos de la cita",
+          "activity_description": "Anota fecha y hora en Cartilla Nacional de Salud; entrega al paciente/familiar e informa la organización de Consulta Externa y cómo presentarse para recibir atención.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Fecha y hora de cita",
+            "Cartilla Nacional de Salud"
+          ],
+          "outputs": [
+            "Cartilla actualizada y paciente orientado"
+          ],
+          "form_codes": [],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "CEE.ENF.041",
+          "source_step_number": 41,
+          "source_pages": [
+            {
+              "pdf_page_number": 35,
+              "printed_page_label": "35 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Auxiliar de Enfermería General / Enfermera(o) General",
+          "activity_title": "Preparar consultorio para la jornada",
+          "activity_description": "Prepara consultorio según especialidad, coloca ropa limpia, equipo de signos vitales/somatometría y organiza insumos médicos para recibir pacientes.",
+          "work_mode": "physical_movement_or_check",
+          "inputs": [
+            "Especialidad y consultorio asignado",
+            "Ropa limpia",
+            "Equipo de signos vitales y somatometría",
+            "Insumos médicos"
+          ],
+          "outputs": [
+            "Consultorio preparado"
+          ],
+          "form_codes": [],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "CEE.ENF.042",
+          "source_step_number": 42,
+          "source_pages": [
+            {
+              "pdf_page_number": 35,
+              "printed_page_label": "35 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Auxiliar de Enfermería General / Enfermera(o) General",
+          "activity_title": "Llamar e identificar al paciente",
+          "activity_description": "Llama a cada paciente en su horario, se presenta, utiliza la identificación por nombre y aplica la guía de seguridad institucional.",
+          "work_mode": "physical_movement_or_check",
+          "inputs": [
+            "Agenda/relación de citas",
+            "Paciente en sala de espera",
+            "Identificadores"
+          ],
+          "outputs": [
+            "Identidad verificada antes de la atención"
+          ],
+          "form_codes": [
+            "2660-006-018"
+          ],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "CEE.ENF.043",
+          "source_step_number": 43,
+          "source_pages": [
+            {
+              "pdf_page_number": 35,
+              "printed_page_label": "35 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Auxiliar de Enfermería General / Enfermera(o) General",
+          "activity_title": "Tomar signos vitales y somatometría",
+          "activity_description": "Realiza higiene de manos, explica procedimientos de Enfermería adecuados a edad y especialidad, toma presión arterial, frecuencia cardiaca/pulso, temperatura, frecuencia respiratoria, peso, estatura y perímetros aplicables.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Paciente identificado",
+            "Equipo y dispositivos",
+            "Procedimientos de Enfermería pertinentes"
+          ],
+          "outputs": [
+            "Signos vitales y somatometría comunicados y registrados"
+          ],
+          "form_codes": [
+            "2660-006-018",
+            "2660-009-144"
+          ],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "CEE.ED.087",
+          "source_step_number": 87,
+          "source_pages": [
+            {
+              "pdf_page_number": 45,
+              "printed_page_label": "45 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Médico No Familiar",
+          "activity_title": "Preparar resumen y motivo de envío a Urgencias",
+          "activity_description": "Elabora resumen médico y motivo de envío en Notas Médicas y Prescripción 4-30-128/72 y lo entrega a Enfermería para acompañar al paciente/familiar al servicio de Urgencias.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Evaluación profesional",
+            "Resumen clínico y motivo de envío"
+          ],
+          "outputs": [
+            "Nota con resumen y motivo de envío"
+          ],
+          "form_codes": [
+            "4-30-128/72"
+          ],
+          "human_authority_class": "professional_decision",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "CEE.ED.088",
+          "source_step_number": 88,
+          "source_pages": [
+            {
+              "pdf_page_number": 45,
+              "printed_page_label": "45 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Auxiliar de Enfermería General / Enfermera(o) General",
+          "activity_title": "Solicitar traslado del paciente a Urgencias",
+          "activity_description": "Solicita apoyo del camillero en unidad hospitalaria para traslado del paciente al servicio de Urgencias.",
+          "work_mode": "manual_communication",
+          "inputs": [
+            "Paciente con envío a Urgencias",
+            "Resumen médico"
+          ],
+          "outputs": [
+            "Solicitud de traslado"
+          ],
+          "form_codes": [],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "CEE.ED.089",
+          "source_step_number": 89,
+          "source_pages": [
+            {
+              "pdf_page_number": 45,
+              "printed_page_label": "45 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Camillero en Unidad Hospitalaria",
+          "activity_title": "Trasladar al paciente a Triage",
+          "activity_description": "Traslada al paciente a Urgencias y al área de Triage acompañado por Enfermería conforme al procedimiento de Urgencias de segundo nivel.",
+          "work_mode": "physical_movement_or_check",
+          "inputs": [
+            "Paciente",
+            "Destino Triage",
+            "Acompañamiento de Enfermería"
+          ],
+          "outputs": [
+            "Paciente entregado al área de Triage"
+          ],
+          "form_codes": [],
+          "human_authority_class": "transport_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked",
+          "handoff_target_role": "Personal de salud de Triage"
+        },
+        {
+          "step_code": "CEE.ED.090",
+          "source_step_number": 90,
+          "source_pages": [
+            {
+              "pdf_page_number": 45,
+              "printed_page_label": "45 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Auxiliar de Enfermería General / Enfermera(o) General",
+          "activity_title": "Entregar paciente a Triage con identificadores",
+          "activity_description": "Entrega al paciente al personal de Triage por nombre, fecha de nacimiento y NSS, junto con Notas Médicas y Prescripción 4-30-128/72.",
+          "work_mode": "physical_movement_or_check",
+          "inputs": [
+            "Paciente",
+            "Nombre, fecha de nacimiento, NSS",
+            "Notas Médicas y Prescripción 4-30-128/72"
+          ],
+          "outputs": [
+            "Handoff de paciente y documento"
+          ],
+          "form_codes": [
+            "4-30-128/72"
+          ],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked",
+          "handoff_target_role": "Personal de salud del área de Triage"
+        },
+        {
+          "step_code": "CEE.REF.091",
+          "source_step_number": 91,
+          "source_pages": [
+            {
+              "pdf_page_number": 45,
+              "printed_page_label": "45 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Médico No Familiar",
+          "activity_title": "Referir a unidad homóloga o tercer nivel",
+          "activity_description": "Explica al paciente/familiar la necesidad de referencia y llena 4-30-8/98 en original y dos copias conforme a criterios de referencia establecidos; anexa segunda copia al expediente clínico.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Criterios de referencia",
+            "Evaluación profesional",
+            "Datos del paciente y unidad destino"
+          ],
+          "outputs": [
+            "Referencia y contrarreferencia preparada en original y dos copias"
+          ],
+          "form_codes": [
+            "4-30-8/98"
+          ],
+          "human_authority_class": "professional_decision",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "CEE.ARIMAC.102",
+          "source_step_number": 102,
+          "source_pages": [
+            {
+              "pdf_page_number": 48,
+              "printed_page_label": "48 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Personal de ARIMAC",
+          "activity_title": "Entregar referencia con vigencia y acuse",
+          "activity_description": "Entrega el original de 4-30-8/98 con sello/constancia de vigencia; asienta nombre, matrícula, firma y fecha en original y dos copias del memorándum interno.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Referencia/contrarreferencia",
+            "Sello o impresión de vigencia",
+            "Memorándum interno"
+          ],
+          "outputs": [
+            "Entrega trazable de referencia a unidad destino"
+          ],
+          "form_codes": [
+            "4-30-8/98",
+            "MEMORANDUM.INTERNO"
+          ],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "CEE.ARIMAC.103",
+          "source_step_number": 103,
+          "source_pages": [
+            {
+              "pdf_page_number": 48,
+              "printed_page_label": "48 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Asistente Médica del Control de la Consulta Externa de Especialidades",
+          "activity_title": "Acusar recepción de documentos de ARIMAC",
+          "activity_description": "Recibe formatos con sello/constancia de vigencia; firma, fecha y distribuye original y copias del memorándum según el procedimiento.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Referencia/contrarreferencia con vigencia",
+            "Memorándum original y copias"
+          ],
+          "outputs": [
+            "Acuse de recepción y distribución de copias"
+          ],
+          "form_codes": [
+            "4-30-8/98",
+            "MEMORANDUM.INTERNO"
+          ],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        }
+      ],
+      "form_references": [
+        {
+          "form_code": "4-30-8/98",
+          "official_title": "Referencia-contrarreferencia",
+          "source_pages": [
+            {
+              "pdf_page_number": 28,
+              "printed_page_label": "28 de 107",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 45,
+              "printed_page_label": "45 de 107",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 48,
+              "printed_page_label": "48 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "CEE.REF.007",
+            "CEE.REF.008",
+            "CEE.REF.091",
+            "CEE.ARIMAC.102",
+            "CEE.ARIMAC.103"
+          ],
+          "form_role": "Formato de referencia entrante/saliente; se maneja original/copia y concentra los datos para cita, vigencia y continuidad de atención.",
+          "known_fields_or_data": [
+            "unidad que refiere",
+            "unidad destino",
+            "motivo de envío",
+            "servicio/especialidad",
+            "vigencia de derechos",
+            "fecha y firmas"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "cited_by_procedure",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "4-30-8/21",
+          "official_title": "Referencia-contrarreferencia en versión electrónica",
+          "source_pages": [
+            {
+              "pdf_page_number": 3,
+              "printed_page_label": "3 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "CEE.CITA.001"
+          ],
+          "form_role": "Versión electrónica que el procedimiento describe en el Módulo de Consulta Externa (MoCE).",
+          "known_fields_or_data": [
+            "datos de referencia/contrarreferencia (campos no extraídos)"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "cited_by_procedure",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "4-30-6/17",
+          "official_title": "Control e informe de consulta externa",
+          "source_pages": [
+            {
+              "pdf_page_number": 30,
+              "printed_page_label": "30 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "CEE.CITA.022"
+          ],
+          "form_role": "Control de citas por especialidad/consultorio en original y dos copias.",
+          "known_fields_or_data": [
+            "citas por especialidad",
+            "consultorio",
+            "relación de pacientes"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "cited_by_procedure",
+          "data_sensitivity": "operational_non_patient_data"
+        },
+        {
+          "form_code": "2E10-009-001",
+          "official_title": "Clave institucional de Control e informe de consulta externa",
+          "source_pages": [
+            {
+              "pdf_page_number": 30,
+              "printed_page_label": "30 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "CEE.CITA.022"
+          ],
+          "form_role": "Clave institucional que el procedimiento vincula al formato 4-30-6/17.",
+          "known_fields_or_data": [
+            "registro estadístico de consulta externa"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "cited_by_procedure",
+          "data_sensitivity": "operational_non_patient_data"
+        },
+        {
+          "form_code": "4-30-200",
+          "official_title": "Solicitud de servicios",
+          "source_pages": [
+            {
+              "pdf_page_number": 31,
+              "printed_page_label": "31 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "CEE.CITA.023"
+          ],
+          "form_role": "Solicitud para interconsulta procedente de otros servicios.",
+          "known_fields_or_data": [
+            "servicio solicitado",
+            "motivo de interconsulta"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "cited_by_procedure",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "4-30-128/72",
+          "official_title": "Notas médicas y prescripción",
+          "source_pages": [
+            {
+              "pdf_page_number": 31,
+              "printed_page_label": "31 de 107",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 45,
+              "printed_page_label": "45 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "CEE.CITA.023",
+            "CEE.ED.087",
+            "CEE.ED.090"
+          ],
+          "form_role": "Nota de alta y resumen médico/motivo de envío; también se entrega con paciente hacia Triage.",
+          "known_fields_or_data": [
+            "nota de alta",
+            "resumen médico",
+            "motivo de envío",
+            "firma profesional"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "cited_by_procedure",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "4-30-7",
+          "official_title": "Agenda de citas",
+          "source_pages": [
+            {
+              "pdf_page_number": 31,
+              "printed_page_label": "31 de 107",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 56,
+              "printed_page_label": "56 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "CEE.CITA.024"
+          ],
+          "form_role": "Agenda manual de citas; el procedimiento también refiere agenda electrónica.",
+          "known_fields_or_data": [
+            "NSS y agregado",
+            "nombre",
+            "hora",
+            "especialidad"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "cited_by_procedure",
+          "data_sensitivity": "may_contain_personal_data"
+        },
+        {
+          "form_code": "CARTILLA.NACIONAL.SALUD",
+          "official_title": "Cartilla Nacional de Salud",
+          "source_pages": [
+            {
+              "pdf_page_number": 31,
+              "printed_page_label": "31 de 107",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 35,
+              "printed_page_label": "35 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "CEE.CITA.023",
+            "CEE.CITA.025",
+            "CEE.ENF.041"
+          ],
+          "form_role": "Documento personal donde se registra la cita y se presenta en consulta externa.",
+          "known_fields_or_data": [
+            "fecha/hora de cita",
+            "datos de identificación"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "cited_by_procedure",
+          "data_sensitivity": "may_contain_personal_data"
+        },
+        {
+          "form_code": "2660-006-018",
+          "official_title": "Guía para la implementación de acciones esenciales de seguridad del paciente",
+          "source_pages": [
+            {
+              "pdf_page_number": 35,
+              "printed_page_label": "35 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "CEE.ENF.042",
+            "CEE.ENF.043"
+          ],
+          "form_role": "Guía de seguridad aplicada a identificación/higiene de manos, no un formulario de paciente.",
+          "known_fields_or_data": [
+            "medidas de identificación segura",
+            "higiene de manos"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "cited_by_procedure",
+          "data_sensitivity": "operational_non_patient_data"
+        },
+        {
+          "form_code": "2660-009-050",
+          "official_title": "Pase a educación nutricional nd-10",
+          "source_pages": [
+            {
+              "pdf_page_number": 44,
+              "printed_page_label": "44 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [],
+          "form_role": "Formato referido para atención nutricional; no se describen aquí todos sus campos.",
+          "known_fields_or_data": [
+            "motivo de envío/educación nutricional"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "cited_by_procedure",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "MEMORANDUM.INTERNO",
+          "official_title": "Memorándum interno de envío/recepción a ARIMAC",
+          "source_pages": [
+            {
+              "pdf_page_number": 48,
+              "printed_page_label": "48 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "CEE.ARIMAC.102",
+            "CEE.ARIMAC.103"
+          ],
+          "form_role": "Controla la entrega y recepción de referencias en original y dos copias, con identificación de receptor, matrícula, firma y fecha.",
+          "known_fields_or_data": [
+            "fecha",
+            "nombre y matrícula de receptor",
+            "firma de entrega/recepción"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "cited_by_procedure",
+          "data_sensitivity": "operational_non_patient_data"
+        }
+      ],
+      "system_references": [
+        {
+          "system_code": "IMSS.MOCE",
+          "system_name": "Módulo de Consulta Externa (MoCE)",
+          "system_type": "institutional_platform",
+          "source_pages": [
+            {
+              "pdf_page_number": 3,
+              "printed_page_label": "3 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "source_document_statement": "El procedimiento define 4-30-8/21 como la versión electrónica del formato 4-30-8/98 que se encuentra en el Módulo de Consulta Externa (MoCE).",
+          "facility_confirmation_state": "not_confirmed_at_facility"
+        },
+        {
+          "system_code": "IMSS.AGENDA.ELECTRONICA.CEE",
+          "system_name": "Agenda electrónica de Consulta Externa de Especialidades",
+          "system_type": "institutional_platform",
+          "source_pages": [
+            {
+              "pdf_page_number": 27,
+              "printed_page_label": "27 de 107",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 31,
+              "printed_page_label": "31 de 107",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "source_document_statement": "El procedimiento describe consulta de citas preseleccionadas por UMF y registro de cita subsecuente/continuidad en Agenda electrónica.",
+          "facility_confirmation_state": "not_confirmed_at_facility"
+        }
+      ],
+      "work_as_done_state": "not_observed",
+      "activation_state": "blocked",
+      "limits": [
+        "Extracto de actividades del procedimiento IMSS de segundo nivel en páginas seleccionadas; no confirma adopción local en HGR 1.",
+        "El procedimiento admite modalidades automatizada, mensajero, correo y continuación/interconsulta. No todas están demostradas como disponibles en HGR 1.",
+        "El acto clínico, la toma de signos vitales y la referencia al servicio de Urgencias conservan autoridad médica/enfermería; MEDFLOW no decide diagnósticos, interconsultas ni urgencia.",
+        "No se integran registros reales ni datos identificables; los formatos y sistemas se registran como referencias pendientes de cotejo local."
+      ]
+    },
+    {
+      "extract_id": "QRO.IMSS.HGR1.SURGICAL.EVIDENCE.EXTRACT.2026",
+      "source_document_id": "QRO.DOC.IMSS.PROC.SURGICAL.2660-003-066",
+      "source_document_code": "2660-003-066",
+      "source_evidence_id": "QRO.EV.IMSS.PROC.SURGICAL.DETAILS.2026",
+      "source_uri": "https://reposipot.imss.gob.mx/normatividad/DNMR/Procedimiento/2660-003-066.pdf",
+      "document_page_count": 129,
+      "service_codes": [
+        "SURG.GEN",
+        "NA.NURSING",
+        "SURG.CEYE",
+        "MED.ANEST",
+        "PAT.ADM",
+        "PAT.RECORDS"
+      ],
+      "review_scope": [
+        {
+          "pdf_page_number": 21,
+          "printed_page_label": "21 de 129",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 24,
+          "printed_page_label": "24 de 129",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 25,
+          "printed_page_label": "25 de 129",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 26,
+          "printed_page_label": "26 de 129",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 31,
+          "printed_page_label": "31 de 129",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 33,
+          "printed_page_label": "33 de 129",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 34,
+          "printed_page_label": "34 de 129",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 41,
+          "printed_page_label": "41 de 129",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 71,
+          "printed_page_label": "71 de 129",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 72,
+          "printed_page_label": "72 de 129",
+          "review_state": "selected_page_reviewed"
+        }
+      ],
+      "source_review_state": "partial_content_reviewed",
+      "applicability_state": "candidate_pending_hospital_confirmation",
+      "process_steps": [
+        {
+          "step_code": "SURG.PLAN.060",
+          "source_step_number": 60,
+          "source_pages": [
+            {
+              "pdf_page_number": 24,
+              "printed_page_label": "24 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Equipo Multidisciplinario de la Programación Colegiada",
+          "activity_title": "Determinar capacidad quirúrgica factible",
+          "activity_description": "Determina total de cirugías factibles por semana, turno, especialidad o servicio considerando recursos disponibles y el listado preliminar.",
+          "work_mode": "cognitive_review_or_judgement",
+          "inputs": [
+            "Disponibilidad de quirófanos",
+            "Cobertura de personal",
+            "Ausentismo/vacaciones",
+            "Insumos y servicios integrales",
+            "Disponibilidad de equipo",
+            "Listado preliminar"
+          ],
+          "outputs": [
+            "Capacidad quirúrgica programable y listado preliminar"
+          ],
+          "form_codes": [
+            "LISTADO.PRELIMINAR.QX"
+          ],
+          "human_authority_class": "service_management",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "SURG.PLAN.061",
+          "source_step_number": 61,
+          "source_pages": [
+            {
+              "pdf_page_number": 25,
+              "printed_page_label": "25 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Jefe de Servicio de Cirugía",
+          "activity_title": "Formalizar acuerdos de programación",
+          "activity_description": "Elabora minuta de trabajo con compromisos del equipo multidisciplinario de programación colegiada, recaba firmas y archiva como evidencia.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Acuerdos del equipo multidisciplinario",
+            "Listado preliminar"
+          ],
+          "outputs": [
+            "Minuta de trabajo firmada"
+          ],
+          "form_codes": [
+            "MINUTA.PROGRAMACION.QX"
+          ],
+          "human_authority_class": "service_management",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "SURG.PLAN.062",
+          "source_step_number": 62,
+          "source_pages": [
+            {
+              "pdf_page_number": 25,
+              "printed_page_label": "25 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Jefe de Servicio de Quirófano / Jefe de Servicio de Cirugía",
+          "activity_title": "Distribuir espacios quirúrgicos",
+          "activity_description": "Distribuye espacios por fecha, cirugía y especialidad según horas disponibles, considerando intercalar urgencias y pacientes hospitalizados urgentes.",
+          "work_mode": "cognitive_review_or_judgement",
+          "inputs": [
+            "Horas disponibles en quirófano",
+            "Especialidad y tipo de cirugía",
+            "Urgencias y pacientes hospitalizados urgentes"
+          ],
+          "outputs": [
+            "Distribución de espacios por fecha y especialidad"
+          ],
+          "form_codes": [],
+          "human_authority_class": "service_management",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "SURG.PLAN.063",
+          "source_step_number": 63,
+          "source_pages": [
+            {
+              "pdf_page_number": 25,
+              "printed_page_label": "25 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Jefe de Servicio de Quirófano / Jefe de Servicio de Cirugía",
+          "activity_title": "Asignar fecha y sala a cada caso",
+          "activity_description": "Asigna fecha y número de sala y registra estos datos en el formato de autorización/solicitud/registro de intervención quirúrgica.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Solicitud autorizada",
+            "Fecha y sala disponibles"
+          ],
+          "outputs": [
+            "Fecha y número de sala registrados"
+          ],
+          "form_codes": [
+            "2E10-009-016"
+          ],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "SURG.PLAN.064",
+          "source_step_number": 64,
+          "source_pages": [
+            {
+              "pdf_page_number": 25,
+              "printed_page_label": "25 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Jefe de Servicio de Cirugía",
+          "activity_title": "Entregar solicitudes para programación definitiva",
+          "activity_description": "Entrega al Auxiliar Universal de Oficina los formatos de solicitud autorizados para integrar la programación definitiva y captura en INDOQ Central.",
+          "work_mode": "physical_movement_or_check",
+          "inputs": [
+            "Formatos de solicitud quirúrgica"
+          ],
+          "outputs": [
+            "Paquete documental entregado al AUO"
+          ],
+          "form_codes": [
+            "2E10-009-016"
+          ],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked",
+          "handoff_target_role": "Auxiliar Universal de Oficina"
+        },
+        {
+          "step_code": "SURG.PLAN.065",
+          "source_step_number": 65,
+          "source_pages": [
+            {
+              "pdf_page_number": 25,
+              "printed_page_label": "25 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Auxiliar Universal de Oficina",
+          "activity_title": "Capturar programación en INDOQ Central",
+          "activity_description": "Captura en INDOQ Central las fechas programadas de cirugía.",
+          "work_mode": "manual_digital_entry",
+          "inputs": [
+            "Formatos autorizados",
+            "Fecha y hora programadas"
+          ],
+          "outputs": [
+            "Programación quirúrgica capturada"
+          ],
+          "form_codes": [],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "SURG.PLAN.066",
+          "source_step_number": 66,
+          "source_pages": [
+            {
+              "pdf_page_number": 25,
+              "printed_page_label": "25 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Auxiliar Universal de Oficina",
+          "activity_title": "Capturar programa diario de operaciones",
+          "activity_description": "Captura la información de los formatos autorizados en el Programa diario de operaciones 4-30-IQ-1/87.",
+          "work_mode": "manual_digital_entry",
+          "inputs": [
+            "Formatos autorizados",
+            "Fechas y datos del procedimiento"
+          ],
+          "outputs": [
+            "Programa diario de operaciones actualizado"
+          ],
+          "form_codes": [
+            "2430-021-068"
+          ],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "SURG.PLAN.067",
+          "source_step_number": 67,
+          "source_pages": [
+            {
+              "pdf_page_number": 25,
+              "printed_page_label": "25 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Auxiliar Universal de Oficina",
+          "activity_title": "Imprimir programa diario para servicios",
+          "activity_description": "Imprime el Programa diario de operaciones en ejemplares según los servicios receptores y conserva el ejemplar para acuse de recibido.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Programa diario de operaciones",
+            "Lista de servicios receptores"
+          ],
+          "outputs": [
+            "Ejemplares del programa diario y copias de acuse"
+          ],
+          "form_codes": [
+            "2430-021-068"
+          ],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "SURG.PLAN.068",
+          "source_step_number": 68,
+          "source_pages": [
+            {
+              "pdf_page_number": 26,
+              "printed_page_label": "26 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Auxiliar Universal de Oficina",
+          "activity_title": "Distribuir programa diario con anticipación",
+          "activity_description": "Entrega con 48 horas de anticipación el programa a Dirección, Quirófano/Cirugía, Anestesia, Cirugía Ambulatoria, Enfermería, CEyE, Hospitalización, Trabajo Social, Admisión, ARIMAC, Patología y Laboratorio/Imagenología cuando se requiera estudio transoperatorio; archiva acuses.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Programa diario impreso",
+            "Lista de áreas receptoras"
+          ],
+          "outputs": [
+            "Programa entregado y acuses archivados"
+          ],
+          "form_codes": [
+            "2430-021-068"
+          ],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked",
+          "handoff_target_role": "Dirección, Quirófano, Anestesia, Enfermería, CEyE, Hospitalización, Trabajo Social, Admisión, ARIMAC, Patología y Diagnóstico"
+        },
+        {
+          "step_code": "SURG.SOCIAL.070",
+          "source_step_number": 70,
+          "source_pages": [
+            {
+              "pdf_page_number": 26,
+              "printed_page_label": "26 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Trabajadora Social",
+          "activity_title": "Informar fecha quirúrgica y tour",
+          "activity_description": "Localiza telefónicamente al paciente, familiar o contacto para informar fecha de cirugía y cita a tour quirúrgico.",
+          "work_mode": "telephone_or_radio",
+          "inputs": [
+            "Programa diario",
+            "Datos de contacto autorizados",
+            "Fecha de cirugía"
+          ],
+          "outputs": [
+            "Paciente/familiar informado y cita de tour"
+          ],
+          "form_codes": [],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "SURG.ANEST.042",
+          "source_step_number": 42,
+          "source_pages": [
+            {
+              "pdf_page_number": 21,
+              "printed_page_label": "21 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Médico No Familiar Anestesiólogo",
+          "activity_title": "Obtener consentimiento para procedimiento anestésico",
+          "activity_description": "Completa el formato de consentimiento anestésico y obtiene las firmas de paciente/persona responsable y dos testigos; lo integra al expediente clínico.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Evaluación e información anestésica",
+            "Paciente o representante"
+          ],
+          "outputs": [
+            "Consentimiento anestésico firmado en expediente"
+          ],
+          "form_codes": [
+            "2430-021-073"
+          ],
+          "human_authority_class": "professional_decision",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "SURG.PREOP.088",
+          "source_step_number": 88,
+          "source_pages": [
+            {
+              "pdf_page_number": 31,
+              "printed_page_label": "31 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera General / Auxiliar de Enfermería del área de preparación prequirúrgica",
+          "activity_title": "Entregar paciente preparado y expediente",
+          "activity_description": "Entrega al área de recuperación/quirófano el paciente preparado según indicaciones médicas y expediente clínico completo.",
+          "work_mode": "physical_movement_or_check",
+          "inputs": [
+            "Paciente preparado",
+            "Expediente clínico completo",
+            "Indicaciones médicas"
+          ],
+          "outputs": [
+            "Paciente y expediente entregados a recuperación de quirófano"
+          ],
+          "form_codes": [],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked",
+          "handoff_target_role": "Enfermera General responsable del Área de Recuperación en Quirófano"
+        },
+        {
+          "step_code": "SURG.PREOP.090",
+          "source_step_number": 90,
+          "source_pages": [
+            {
+              "pdf_page_number": 31,
+              "printed_page_label": "31 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera General del Área de Recuperación en Quirófano",
+          "activity_title": "Verificar preparación prequirúrgica",
+          "activity_description": "Recibe paciente y expediente, identifica al paciente por nombre/NSS, verifica que la preparación prequirúrgica se realizó correctamente.",
+          "work_mode": "cognitive_review_or_judgement",
+          "inputs": [
+            "Paciente",
+            "Expediente clínico",
+            "Criterios de preparación quirúrgica"
+          ],
+          "outputs": [
+            "Preparación verificada o incidencia notificada"
+          ],
+          "form_codes": [],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "SURG.PREOP.091",
+          "source_step_number": 91,
+          "source_pages": [
+            {
+              "pdf_page_number": 31,
+              "printed_page_label": "31 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera General del Área de Recuperación en Quirófano",
+          "activity_title": "Escalar e indicar corrección de preparación",
+          "activity_description": "Notifica de inmediato al cirujano, anestesiólogo y enfermería responsable cualquier inconveniente y solicita su corrección.",
+          "work_mode": "manual_communication",
+          "inputs": [
+            "Incidencia de preparación",
+            "Paciente y expediente"
+          ],
+          "outputs": [
+            "Incidencia escalada y corrección requerida"
+          ],
+          "form_codes": [],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked",
+          "handoff_target_role": "Cirujano tratante, Anestesiólogo y Enfermería Jefe de Piso"
+        },
+        {
+          "step_code": "SURG.ANEST.110",
+          "source_step_number": 110,
+          "source_pages": [
+            {
+              "pdf_page_number": 33,
+              "printed_page_label": "33 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Médico No Familiar Anestesiólogo",
+          "activity_title": "Verificar funcionamiento de equipo anestésico",
+          "activity_description": "Antes de iniciar procedimiento anestésico, revisa máquina de anestesia, equipo de intubación/aspiración, sistema de ventilación/gases, monitores, fármacos, dispositivos y equipo de urgencia.",
+          "work_mode": "physical_movement_or_check",
+          "inputs": [
+            "Máquina de anestesia",
+            "Equipo de vía aérea",
+            "Gases/ventilación",
+            "Monitores",
+            "Fármacos y equipo de urgencia"
+          ],
+          "outputs": [
+            "Disponibilidad y funcionamiento verificados o falla detectada"
+          ],
+          "form_codes": [],
+          "human_authority_class": "professional_decision",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "SURG.ANEST.111",
+          "source_step_number": 111,
+          "source_pages": [
+            {
+              "pdf_page_number": 33,
+              "printed_page_label": "33 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Médico No Familiar Anestesiólogo",
+          "activity_title": "Notificar falla de equipo o insumos",
+          "activity_description": "Informa inmediatamente a Enfermería Jefe de Piso, responsable de Quirófano, cirujano y jefatura de Anestesia las fallas identificadas para resolver el inconveniente.",
+          "work_mode": "manual_communication",
+          "inputs": [
+            "Falla de máquina/equipo/insumos"
+          ],
+          "outputs": [
+            "Responsables informados y resolución iniciada"
+          ],
+          "form_codes": [],
+          "human_authority_class": "professional_decision",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked",
+          "handoff_target_role": "Enfermería Jefe de Piso, responsable de Quirófano, Cirujano y Jefatura de Anestesia"
+        },
+        {
+          "step_code": "SURG.ANEST.112",
+          "source_step_number": 112,
+          "source_pages": [
+            {
+              "pdf_page_number": 33,
+              "printed_page_label": "33 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Jefe de Servicio de Quirófano / Jefe de Servicio de Cirugía",
+          "activity_title": "Verificar existencia de sala alternativa",
+          "activity_description": "Verifica si hay salas quirúrgicas disponibles para indicar cambio de sala cuando se detecta falla.",
+          "work_mode": "cognitive_review_or_judgement",
+          "inputs": [
+            "Falla identificada",
+            "Disponibilidad de otras salas"
+          ],
+          "outputs": [
+            "Decisión de cambio de sala o suspensión"
+          ],
+          "form_codes": [],
+          "human_authority_class": "service_management",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "SURG.ANEST.113",
+          "source_step_number": 113,
+          "source_pages": [
+            {
+              "pdf_page_number": 34,
+              "printed_page_label": "34 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Jefe de Servicio de Quirófano",
+          "activity_title": "Suspender y reprogramar intervención si no hay sala",
+          "activity_description": "Indica suspensión de la cirugía e informa a la Jefatura de Cirugía para reprogramación cuando no hay sala disponible.",
+          "work_mode": "manual_communication",
+          "inputs": [
+            "Falla de equipo/infraestructura",
+            "Ausencia de sala alternativa"
+          ],
+          "outputs": [
+            "Cirugía suspendida y solicitud de reprogramación"
+          ],
+          "form_codes": [],
+          "human_authority_class": "service_management",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked",
+          "exception_or_branch": "Si no existe sala disponible, se suspende y reprograma. Si hay sala alternativa o no hay falla, continúa la preparación."
+        },
+        {
+          "step_code": "SURG.ANEST.114",
+          "source_step_number": 114,
+          "source_pages": [
+            {
+              "pdf_page_number": 34,
+              "printed_page_label": "34 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Médico No Familiar Anestesiólogo",
+          "activity_title": "Documentar suspensión de cirugía",
+          "activity_description": "Elabora nota de suspensión en Notas Médicas y Prescripción 4-30-128/72 y la anexa al expediente clínico.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Decisión de suspensión",
+            "Causa clínica/técnica/operativa"
+          ],
+          "outputs": [
+            "Nota de suspensión en expediente"
+          ],
+          "form_codes": [
+            "4-30-128/72"
+          ],
+          "human_authority_class": "professional_decision",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "SURG.POST.169",
+          "source_step_number": 169,
+          "source_pages": [
+            {
+              "pdf_page_number": 41,
+              "printed_page_label": "41 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Cirujano, Anestesiólogo y Enfermería Quirúrgica/Circulante",
+          "activity_title": "Firmar lista de verificación de seguridad quirúrgica",
+          "activity_description": "Anotan nombre, matrícula y firma en el apartado correspondiente de la Lista de Verificación de la Seguridad de la Cirugía, clave 2430-021-160.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Lista de seguridad quirúrgica",
+            "Verificación/registro de conteos"
+          ],
+          "outputs": [
+            "Lista de seguridad con firmas responsables"
+          ],
+          "form_codes": [
+            "2430-021-160"
+          ],
+          "human_authority_class": "professional_decision",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "SURG.POST.178",
+          "source_step_number": 178,
+          "source_pages": [
+            {
+              "pdf_page_number": 41,
+              "printed_page_label": "41 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Cirujano tratante y Médico ayudante",
+          "activity_title": "Documentar nota postoperatoria e indicaciones",
+          "activity_description": "Realiza Nota Médica Postoperatoria e Indicaciones Postoperatorias y completa el apartado de técnica quirúrgica/clasificación en el registro de intervención.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Hallazgos/procedimiento efectuado",
+            "Indicaciones postoperatorias"
+          ],
+          "outputs": [
+            "Nota postoperatoria e indicaciones en expediente"
+          ],
+          "form_codes": [
+            "4-30-128/72",
+            "2E10-009-016"
+          ],
+          "human_authority_class": "professional_decision",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        }
+      ],
+      "form_references": [
+        {
+          "form_code": "2E10-009-016",
+          "official_title": "Autorización, solicitud y registro de intervención quirúrgica 4-30-59/17",
+          "source_pages": [
+            {
+              "pdf_page_number": 25,
+              "printed_page_label": "25 de 129",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 21,
+              "printed_page_label": "21 de 129",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 41,
+              "printed_page_label": "41 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "SURG.PLAN.063",
+            "SURG.PLAN.064",
+            "SURG.ANEST.042",
+            "SURG.POST.169",
+            "SURG.POST.178"
+          ],
+          "form_role": "Registro maestro de solicitud, autorización, programación, datos de sala y técnica quirúrgica/firmas.",
+          "known_fields_or_data": [
+            "fecha y sala",
+            "tipo de intervención",
+            "datos de solicitud",
+            "consentimientos/revisión",
+            "firmas",
+            "técnica quirúrgica"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "2E10-009-012",
+          "official_title": "Intervenciones quirúrgicas efectuadas en quirófano 4-30-27/17",
+          "source_pages": [
+            {
+              "pdf_page_number": 2,
+              "printed_page_label": "2 de 129",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 71,
+              "printed_page_label": "71 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [],
+          "form_role": "Registro de intervenciones efectuadas en quirófano asociado a la estadística y programa quirúrgico.",
+          "known_fields_or_data": [
+            "intervenciones realizadas",
+            "datos de sala/procedimiento (campos no extraídos)"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "2430-021-068",
+          "official_title": "Programa diario de operaciones 4-30-IQ-1/87",
+          "source_pages": [
+            {
+              "pdf_page_number": 2,
+              "printed_page_label": "2 de 129",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 25,
+              "printed_page_label": "25 de 129",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 26,
+              "printed_page_label": "26 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "SURG.PLAN.066",
+            "SURG.PLAN.067",
+            "SURG.PLAN.068",
+            "SURG.SOCIAL.070"
+          ],
+          "form_role": "Programa distribuido a 12 categorías de servicios/receptores con anticipación de 48 horas y acuse.",
+          "known_fields_or_data": [
+            "paciente/procedimiento",
+            "fecha y sala",
+            "servicios receptores",
+            "acuse de entrega"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "2430-021-073",
+          "official_title": "Carta de Consentimiento Informado para procedimientos anestésicos",
+          "source_pages": [
+            {
+              "pdf_page_number": 2,
+              "printed_page_label": "2 de 129",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 21,
+              "printed_page_label": "21 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "SURG.ANEST.042"
+          ],
+          "form_role": "Consentimiento anestésico firmado por paciente/representante y dos testigos.",
+          "known_fields_or_data": [
+            "información anestésica",
+            "aceptación",
+            "firmas de paciente/representante",
+            "dos testigos"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "2660-009-094",
+          "official_title": "Cuidados de Enfermería al paciente quirúrgico",
+          "source_pages": [
+            {
+              "pdf_page_number": 2,
+              "printed_page_label": "2 de 129",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 32,
+              "printed_page_label": "32 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "SURG.PREOP.088",
+            "SURG.PREOP.090"
+          ],
+          "form_role": "Registro de Enfermería en preparación y cuidados perioperatorios.",
+          "known_fields_or_data": [
+            "cuidados de preparación",
+            "acciones de Enfermería (campos exactos a verificar)"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "2660-009-105",
+          "official_title": "Denegación de consentimiento informado para procedimientos anestésicos",
+          "source_pages": [
+            {
+              "pdf_page_number": 2,
+              "printed_page_label": "2 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [],
+          "form_role": "Formato anexo para denegación de consentimiento a procedimientos anestésicos.",
+          "known_fields_or_data": [
+            "denegación de consentimiento (campos no extraídos)"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "2430-021-160",
+          "official_title": "Lista de Verificación de la Seguridad de la Cirugía",
+          "source_pages": [
+            {
+              "pdf_page_number": 41,
+              "printed_page_label": "41 de 129",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 72,
+              "printed_page_label": "72 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "SURG.POST.169"
+          ],
+          "form_role": "Lista de verificación de seguridad quirúrgica con apartados de confirmación, conteo, tiempos y firmas.",
+          "known_fields_or_data": [
+            "confirmación de paciente/procedimiento/sitio",
+            "pausa quirúrgica",
+            "conteo de gasas/compresas/instrumental",
+            "firmas y matrículas"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "cited_by_procedure",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "4-30-128/72",
+          "official_title": "Notas médicas y prescripción",
+          "source_pages": [
+            {
+              "pdf_page_number": 21,
+              "printed_page_label": "21 de 129",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 34,
+              "printed_page_label": "34 de 129",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 41,
+              "printed_page_label": "41 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "SURG.ANEST.114",
+            "SURG.POST.178"
+          ],
+          "form_role": "Notas de suspensión, preanestésica, postanestésica y postoperatoria/indicaciones.",
+          "known_fields_or_data": [
+            "nota anestésica",
+            "nota de suspensión",
+            "nota postoperatoria",
+            "indicaciones"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "cited_by_procedure",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "4-30-60/72",
+          "official_title": "Registro de anestesia y recuperación",
+          "source_pages": [
+            {
+              "pdf_page_number": 71,
+              "printed_page_label": "71 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [],
+          "form_role": "Registro anestésico y de recuperación postoperatoria.",
+          "known_fields_or_data": [
+            "anestesia y recuperación (campos a validar)"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "cited_by_procedure",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "2660-009-001",
+          "official_title": "Solicitud e informe de estudio histopatológico o citológico",
+          "source_pages": [
+            {
+              "pdf_page_number": 71,
+              "printed_page_label": "71 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [],
+          "form_role": "Solicitud e informe de patología/citología integrada en expediente clínico cuando aplica.",
+          "known_fields_or_data": [
+            "estudio solicitado",
+            "resultado/informe"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "cited_by_procedure",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "MINUTA.PROGRAMACION.QX",
+          "official_title": "Minuta de trabajo de programación colegiada",
+          "source_pages": [
+            {
+              "pdf_page_number": 25,
+              "printed_page_label": "25 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "SURG.PLAN.061"
+          ],
+          "form_role": "Minuta con compromisos y firmas del equipo multidisciplinario de programación.",
+          "known_fields_or_data": [
+            "compromisos",
+            "responsables",
+            "firmas"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "cited_by_procedure",
+          "data_sensitivity": "operational_non_patient_data"
+        },
+        {
+          "form_code": "LISTADO.PRELIMINAR.QX",
+          "official_title": "Listado preliminar de cirugías factibles",
+          "source_pages": [
+            {
+              "pdf_page_number": 24,
+              "printed_page_label": "24 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "SURG.PLAN.060"
+          ],
+          "form_role": "Listado preliminar usado para determinar capacidad semanal factible de programación.",
+          "known_fields_or_data": [
+            "cirugías propuestas",
+            "especialidad/turno",
+            "recursos disponibles"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "cited_by_procedure",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        }
+      ],
+      "system_references": [
+        {
+          "system_code": "IMSS.INDOQ.CENTRAL",
+          "system_name": "Sistema INDOQ Central",
+          "system_type": "institutional_platform",
+          "source_pages": [
+            {
+              "pdf_page_number": 25,
+              "printed_page_label": "25 de 129",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "source_document_statement": "El procedimiento indica captura de las fechas de programación de cirugía en INDOQ Central por el Auxiliar Universal de Oficina. No se ha confirmado disponibilidad/acceso o uso de la misma versión en HGR 1.",
+          "facility_confirmation_state": "not_confirmed_at_facility"
+        }
+      ],
+      "work_as_done_state": "not_observed",
+      "activation_state": "blocked",
+      "limits": [
+        "Extracto de procedimiento IMSS de segundo nivel en páginas seleccionadas, no confirmado como trabajo real en HGR 1.",
+        "La distribución de cirugías depende de recurso, personal, equipo, horas y priorización de pacientes urgentes; MEDFLOW no debe decidir la factibilidad o prioridad quirúrgica sin autoridad autorizada.",
+        "La disponibilidad y funcionamiento de equipo anestésico y de sala requieren verificación profesional, biomédica y de mantenimiento; MEDFLOW solo puede registrar evidencias y alertas.",
+        "Los formularios se describen en términos de referencia y campos conocidos, no se copian documentos llenos ni datos identificables."
       ]
     }
   ]
