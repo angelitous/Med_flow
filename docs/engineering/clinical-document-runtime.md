@@ -23,7 +23,7 @@ It reuses the current Core authorization context, forced RLS, PostgreSQL transac
 - The PostgreSQL integration suite checks derivation, tamper resistance and completed-task visibility under a clinical-document permission.
 - Adds separate permissive read policies for completed task evidence and patient-scoped instances/tasks. It does not drop or replace PR #27 handoff/SLA task or instance policies.
 
-Existing migrations 0001–0018 are not modified.
+Existing migrations 0001–0018 are not modified. The migration runner executes each SQL file in its own transaction; the migration owner must own the affected workflow tables. The controlled backfill temporarily applies `NO FORCE ROW LEVEL SECURITY` only for those owner-owned tables, restores `FORCE ROW LEVEL SECURITY` before commit, and disables/re-enables only the existing task-update guard around the backfill. A failed migration rolls all of this back.
 
 ## API
 
