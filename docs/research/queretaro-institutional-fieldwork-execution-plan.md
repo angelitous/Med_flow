@@ -5,7 +5,7 @@
 - **Corte de investigación:** 2026-12-19
 - **Estado:** plan preparado; requiere autorización escrita de cada institución
 - **Plan machine-readable:** `config/service-operations/queretaro-institutional-fieldwork-plan.v1.json`
-- **Registros relacionados:** `queretaro-reference-institutions.v1.json`, `queretaro-facility-service-scope.v1.json`, `queretaro-seseq-hgq-document-leads.v1.json`
+- **Registros relacionados:** `queretaro-reference-institutions.v1.json`, `queretaro-facility-service-scope.v1.json`, `queretaro-seseq-hgq-document-leads.v1.json`, `queretaro-imss-document-leads.v1.json`, `queretaro-issste-document-leads.v1.json`, `queretaro-cross-institutional-sus-framework.v1.json`
 - **Validación:** `npm run medflow:service-operations:validate`
 
 ## 1. Alcance de la primera ola
