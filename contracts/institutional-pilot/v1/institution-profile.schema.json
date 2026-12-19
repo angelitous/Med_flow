@@ -1,0 +1,659 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/contracts/institutional-pilot/v1/institution-profile.schema.json",
+  "title": "MEDFLOW Institutional Reference Profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "institution_id",
+    "institution_code",
+    "display_name",
+    "operator",
+    "subsystem",
+    "facility",
+    "jurisdiction",
+    "public_evidence_refs",
+    "publicly_documented_facts",
+    "publicly_listed_roles",
+    "systems_discovery",
+    "document_discovery",
+    "service_assessments",
+    "data_governance",
+    "field_discovery",
+    "activation"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "medflow.institution-profile.v1"
+    },
+    "institution_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+    },
+    "institution_code": {
+      "type": "string",
+      "pattern": "^[A-Z0-9_.-]{2,64}$"
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 180
+    },
+    "official_name": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 220
+    },
+    "operator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operator_code",
+        "display_name",
+        "operator_type"
+      ],
+      "properties": {
+        "operator_code": {
+          "enum": [
+            "SESEQ",
+            "IMSS",
+            "ISSSTE"
+          ]
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "operator_type": {
+          "enum": [
+            "state_health_authority",
+            "federal_social_security_institute",
+            "federal_public_health_institute",
+            "private_provider",
+            "other"
+          ]
+        }
+      }
+    },
+    "subsystem": {
+      "enum": [
+        "state_public_health",
+        "social_security_imss",
+        "social_security_issste",
+        "other"
+      ]
+    },
+    "facility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "facility_type",
+        "care_level",
+        "address",
+        "municipality",
+        "state",
+        "country"
+      ],
+      "properties": {
+        "facility_type": {
+          "enum": [
+            "general_hospital",
+            "regional_general_hospital",
+            "specialty_hospital",
+            "clinic_hospital",
+            "other"
+          ]
+        },
+        "care_level": {
+          "enum": [
+            "secondary",
+            "tertiary",
+            "mixed",
+            "unknown"
+          ]
+        },
+        "address": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+        },
+        "neighborhood": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "postal_code": {
+          "type": "string",
+          "pattern": "^[0-9]{5}$"
+        },
+        "municipality": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "state": {
+          "const": "Querétaro"
+        },
+        "country": {
+          "const": "México"
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "coordinates": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "latitude": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "longitude": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            "status": {
+              "enum": [
+                "not_verified",
+                "verified_official_source",
+                "not_available"
+              ]
+            }
+          }
+        },
+        "official_directory_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+        }
+      }
+    },
+    "jurisdiction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "federal_entity",
+        "municipality",
+        "health_system_context"
+      ],
+      "properties": {
+        "federal_entity": {
+          "const": "Querétaro"
+        },
+        "municipality": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "health_system_context": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1000
+        },
+        "federalization_or_transfer_status": {
+          "enum": [
+            "not_assessed",
+            "not_applicable",
+            "verified_current_status",
+            "requires_legal_review"
+          ]
+        },
+        "legal_controller_identity_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+        }
+      }
+    },
+    "public_evidence_refs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+      }
+    },
+    "publicly_documented_facts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fact_id",
+          "fact_class",
+          "description",
+          "temporal_scope",
+          "evidence_refs",
+          "interpretation_limit"
+        ],
+        "properties": {
+          "fact_id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+          },
+          "fact_class": {
+            "enum": [
+              "institution_identity",
+              "location",
+              "organizational_role",
+              "clinical_activity_report",
+              "service_area_report",
+              "equipment_or_infrastructure",
+              "training_program",
+              "procurement_or_external_contract",
+              "network_relationship",
+              "other"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1500
+          },
+          "temporal_scope": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "current_status": {
+            "enum": [
+              "current_public_listing",
+              "reported_activity_at_date",
+              "historical_evidence",
+              "not_currently_confirmed"
+            ]
+          },
+          "evidence_refs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+            }
+          },
+          "interpretation_limit": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000
+          }
+        }
+      }
+    },
+    "publicly_listed_roles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role_ref",
+          "role_title",
+          "listing_status",
+          "evidence_refs"
+        ],
+        "properties": {
+          "role_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "role_title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 160
+          },
+          "department_or_unit": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "listing_status": {
+            "enum": [
+              "public_directory_listing",
+              "public_reported_role",
+              "to_verify_locally"
+            ]
+          },
+          "evidence_refs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+            }
+          }
+        }
+      }
+    },
+    "systems_discovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "systems",
+        "must_not_assume"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "review_required",
+            "approved"
+          ]
+        },
+        "systems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "system_class",
+              "status",
+              "evidence_refs"
+            ],
+            "properties": {
+              "system_class": {
+                "enum": [
+                  "HIS",
+                  "EHR",
+                  "LIS",
+                  "RIS",
+                  "PACS",
+                  "ERP",
+                  "HRIS",
+                  "pharmacy_system",
+                  "blood_bank_system",
+                  "queue_system",
+                  "identity_provider",
+                  "network",
+                  "telephony",
+                  "device_interface",
+                  "paper_register",
+                  "spreadsheet",
+                  "other"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "not_assessed",
+                  "publicly_documented",
+                  "institution_verified",
+                  "not_present_with_evidence"
+                ]
+              },
+              "system_name": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "vendor": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "evidence_refs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+                }
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 1000
+              }
+            }
+          }
+        },
+        "must_not_assume": {
+          "const": true
+        }
+      }
+    },
+    "document_discovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "blank_templates_obtained",
+        "in_use_documents_observed",
+        "document_sample_refs",
+        "must_not_assume"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "review_required",
+            "approved"
+          ]
+        },
+        "blank_templates_obtained": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "in_use_documents_observed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "document_sample_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        },
+        "must_not_assume": {
+          "const": true
+        }
+      }
+    },
+    "service_assessments": {
+      "type": "array",
+      "minItems": 155,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "service_code",
+          "presence_status",
+          "discovery_status",
+          "dossier_ref",
+          "evidence_refs"
+        ],
+        "properties": {
+          "service_code": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*\\.[A-Z0-9][A-Z0-9._-]{1,47}$"
+          },
+          "presence_status": {
+            "enum": [
+              "unknown",
+              "present",
+              "not_provided",
+              "outsourced",
+              "shared_service",
+              "referral_only",
+              "seasonal_or_campaign",
+              "temporarily_suspended"
+            ]
+          },
+          "discovery_status": {
+            "enum": [
+              "not_started",
+              "in_progress",
+              "observed",
+              "validated",
+              "approved"
+            ]
+          },
+          "local_service_name": {
+            "type": "string",
+            "maxLength": 180
+          },
+          "local_owner_role_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "dossier_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "evidence_refs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+            }
+          },
+          "scope_notes": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      }
+    },
+    "data_governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "institution_isolation_required",
+        "cross_institution_data_sharing",
+        "controller_and_processor_review",
+        "privacy_review_status",
+        "integration_status"
+      ],
+      "properties": {
+        "institution_isolation_required": {
+          "const": true
+        },
+        "cross_institution_data_sharing": {
+          "enum": [
+            "not_authorized_assumed",
+            "agreement_and_legal_basis_required",
+            "approved_by_authority",
+            "prohibited"
+          ]
+        },
+        "controller_and_processor_review": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "approved"
+          ]
+        },
+        "privacy_review_status": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "approved"
+          ]
+        },
+        "integration_status": {
+          "enum": [
+            "no_integration_assumed",
+            "discovery_only",
+            "approved_interface_exists",
+            "approved_and_tested"
+          ]
+        }
+      }
+    },
+    "field_discovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "discovery_status",
+        "institutional_interviews",
+        "direct_observations",
+        "document_sampling",
+        "system_owner_verification",
+        "approval_refs"
+      ],
+      "properties": {
+        "discovery_status": {
+          "enum": [
+            "not_started",
+            "planned",
+            "in_progress",
+            "review_required",
+            "approved"
+          ]
+        },
+        "institutional_interviews": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "direct_observations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "document_sampling": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "system_owner_verification": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "approved"
+          ]
+        },
+        "approval_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        }
+      }
+    },
+    "activation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "blockers",
+        "activation_signoffs"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "disabled",
+            "discovery",
+            "design",
+            "validation",
+            "active",
+            "suspended"
+          ]
+        },
+        "blockers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          }
+        },
+        "activation_signoffs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        }
+      }
+    }
+  }
+}
