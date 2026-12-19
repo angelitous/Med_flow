@@ -647,13 +647,23 @@ test("IMSS HGR1 institutional document leads validate with separate manual, SOP,
   assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
   assert.equal(result.institutionCode, "QRO.IMSS");
   assert.equal(result.documentCount, 22);
-  assert.equal(result.partialContentReviewedCount, 7);
+  assert.equal(result.partialContentReviewedCount, 8);
   assert.equal(result.fullTextReviewedCount, 0);
-  assert.equal(result.metadataOnlyCount, 15);
+  assert.equal(result.metadataOnlyCount, 14);
   assert.ok(queretaroImssDocumentLeads.documents.some(item => item.document_code === "2660-003-052" && item.candidate_service_codes.includes("PAT.APPT")));
   assert.ok(queretaroImssDocumentLeads.documents.some(item => item.document_code === "2660-003-057" && item.candidate_service_codes.includes("MED.NEPH")));
   assert.ok(queretaroImssDocumentLeads.documents.some(item => item.document_code === "2660-003-066" && item.candidate_service_codes.includes("SURG.GEN")));
   assert.ok(queretaroImssDocumentLeads.documents.every(item => item.applicability_state !== "confirmed_applicable"));
+  const hospitalization = queretaroImssDocumentLeads.documents.find(item => item.document_code === "2660-003-056");
+  assert.equal(hospitalization.content_review_state, "partial_content_reviewed");
+  assert.ok(hospitalization.reviewed_sections.some(section => section.includes("2660-009-131")));
+  assert.ok(hospitalization.reviewed_sections.some(section => section.includes("4-30-51/72")));
+  assert.ok(hospitalization.reviewed_sections.some(section => section.includes("Página 39")));
+  const dialysis = queretaroImssDocumentLeads.documents.find(item => item.document_code === "2660-003-057");
+  assert.ok(dialysis.reviewed_sections.some(section => section.includes("2660-009-169")));
+  assert.ok(dialysis.reviewed_sections.some(section => section.includes("CIRC")));
+  assert.ok(dialysis.reviewed_sections.some(section => section.includes("Página 93")));
+  assert.equal(dialysis.applicability_state, "candidate_pending_local_confirmation");
 });
 
 test("ISSSTE regionalization and dated hospital activity leads validate without becoming operating procedures", () => {
