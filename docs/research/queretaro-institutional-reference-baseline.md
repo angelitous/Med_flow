@@ -128,11 +128,13 @@ The implementation maintains four distinct objects:
 
 This produces 775 site-service assignments (5 hospitals × 155 services). As of the current public-source pass:
 - 62 assignments are `published_as_offered` and cite a facility-level public portfolio claim: 40 at SESA/SESEQ Hospital General, 13 at IMSS HGR 2 and 9 at ISSSTE Hospital General;
-- 713 assignments remain `unknown` because no sufficiently specific public claim has been mapped;
+- 3 additional SESA Hospital General assignments are `historical_procedure_documented` based on official portal metadata: adult ICU, operating-room nursing shift handoff and water-quality monitoring;
+- 710 assignments remain `unknown` because no sufficiently specific public claim or historical procedure lead has been mapped;
 - all 775 remain `discovery_state = not_started` and `activation_state = blocked`;
+- the 21 SESEQ document leads include 2 institution-level, 3 network-level and 16 service-level candidates. Zero full-text PDFs have been reviewed; historical documentation must not be treated as current service confirmation.
 - HGR 1 and HGZ 3 have no service marked published-as-offered in this baseline; HGR 1 has separate historical evidence leads for sterilization contracting and hand hygiene.
 
-This is deliberate. `published_as_offered` means only that an official source publicly lists or reports a service/capability. It is not equivalent to `confirmed_offered`, staffed capacity, active hours, observed work-as-done or readiness for automation. Each public claim must be confirmed by the institution. The validator checks that each published service assignment references a claim belonging to the same facility and that it remains blocked until discovery and approval.
+This is deliberate. `published_as_offered` means only that an official source publicly lists or reports a service/capability. It is not equivalent to `confirmed_offered`, staffed capacity, active hours, observed work-as-done or readiness for automation. Each public claim must be confirmed by the institution. The validator checks that each published service assignment references a claim belonging to the same facility, each historical procedure lead remains blocked and distinct from current presence, and activation requires institution-confirmed presence plus approved discovery. The SESEQ document-lead register also validates each document against its exact official source URI, portal metadata, evidence record and canonical service references.
 
 ## 6. Institutional discovery protocol
 
