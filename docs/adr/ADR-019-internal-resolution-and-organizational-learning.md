@@ -54,7 +54,7 @@ The current Core already has institution-scoped authorization, PostgreSQL RLS, d
 - A usable workforce experience requires dedicated intake and read models for different roles.
 - Investigation and effectiveness verification add operational work but avoid false closure.
 - Local validation is required before any automated remediation or clinical use.
-- R0 does not yet provide a durable case registry, complete API, production workspaces, hospital integrations or an institution-calibrated patient-safety program.
+- R1 provides durable create/list intake, but does not yet provide assignment, investigation/action-plan persistence, general case transitions, production role workspaces, hospital integrations or an institution-calibrated patient-safety program.
 
 ## Rejected alternatives
 
