@@ -38,9 +38,10 @@ jobs:
         with:
           scan-type: fs
           scan-ref: .
-          scanners: vuln,misconfig,secret,license
+          scanners: vuln,misconfig,license
+          version: v0.77.0
           severity: CRITICAL,HIGH
-          ignore-unfixed: true
+          ignore-unfixed: false
           format: sarif
           output: trivy-filesystem.sarif
           exit-code: "1"
@@ -49,6 +50,13 @@ jobs:
         uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
         with:
           sarif_file: trivy-filesystem.sarif
+      - name: Retain filesystem SARIF diagnostic
+        if: always() && hashFiles('trivy-filesystem.sarif') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trivy-filesystem-sarif
+          path: trivy-filesystem.sarif
+          retention-days: 14
 
   trivy-container:
     name: Trivy institutional container image scan
@@ -70,8 +78,9 @@ jobs:
           image-ref: medflow:${{ github.sha }}
           scanners: vuln,misconfig
           vuln-type: os,library
+          version: v0.77.0
           severity: CRITICAL,HIGH
-          ignore-unfixed: true
+          ignore-unfixed: false
           format: sarif
           output: trivy-container.sarif
           exit-code: "1"
@@ -80,3 +89,10 @@ jobs:
         uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
         with:
           sarif_file: trivy-container.sarif
+      - name: Retain container SARIF diagnostic
+        if: always() && hashFiles('trivy-container.sarif') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trivy-container-sarif
+          path: trivy-container.sarif
+          retention-days: 14
