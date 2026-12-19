@@ -23,7 +23,7 @@ export function createDomainEvent(context, {
   if (!["operational", "sensitive", "clinical", "restricted"].includes(classification)) {
     throw new TypeError("Unsupported event classification");
   }
-  if (!["patient", "encounter", "capture_import", "capture_media_object", "workflow", "resolution_case"].includes(aggregateType)) {
+  if (!["patient", "encounter", "capture_import", "capture_media_object", "workflow", "resolution_case", "resolution_case_assignment"].includes(aggregateType)) {
     throw new TypeError("Unsupported domain event aggregate type");
   }
   if (typeof aggregateId !== "string" || typeof eventType !== "string" || typeof correlationId !== "string") {
@@ -62,7 +62,7 @@ export function createDomainEvent(context, {
     source: aggregateType === "capture_import" || aggregateType === "capture_media_object"
       ? "urn:medflow:core:capture"
       : aggregateType === "workflow" ? "urn:medflow:core:workflow"
-      : aggregateType === "resolution_case" ? "urn:medflow:core:resolution"
+      : aggregateType === "resolution_case" || aggregateType === "resolution_case_assignment" ? "urn:medflow:core:resolution"
       : "urn:medflow:core:patient-administration",
     type: eventType,
     subject: aggregateType + "/" + aggregateId,
