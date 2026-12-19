@@ -532,23 +532,13 @@
           "discovery_state": "not_started",
           "activation_state": "blocked",
           "evidence_refs": [
-            "Q",
-            "R",
-            "O",
-            ".",
-            "C",
-            "L",
-            "A",
-            "I",
-            "M",
-            "H",
-            "G",
-            "0",
-            "3"
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026",
+            "QRO.EV.SESEQ.ADMIN.MANUALS.2026"
           ],
           "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
           "public_portfolio_claim_refs": [
-            "QRO.CLAIM.HGQ.02"
+            "QRO.CLAIM.HGQ.02",
+            "QRO.CLAIM.HGQ.03"
           ]
         },
         {
@@ -846,23 +836,13 @@
           "discovery_state": "not_started",
           "activation_state": "blocked",
           "evidence_refs": [
-            "Q",
-            "R",
-            "O",
-            ".",
-            "C",
-            "L",
-            "A",
-            "I",
-            "M",
-            "H",
-            "G",
-            "0",
-            "3"
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026",
+            "QRO.EV.SESEQ.ADMIN.MANUALS.2026"
           ],
           "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
           "public_portfolio_claim_refs": [
-            "QRO.CLAIM.HGQ.02"
+            "QRO.CLAIM.HGQ.02",
+            "QRO.CLAIM.HGQ.03"
           ]
         },
         {
