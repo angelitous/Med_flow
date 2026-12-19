@@ -237,7 +237,8 @@ Every service maintains a controlled register of forms and records. The first ve
 | DAT-01 | Data dictionary and source authority map | Data element, owner, source, authority, freshness, terminology, units, classification and consumers |
 | ROL-01 | Role/authority/credential matrix | Role, responsibility, credential, scope, allowed/prohibited actions, independent checks and delegation |
 | RUL-01 | Rule specification / decision table | Rule ID, source, applicability, condition, decision, action, authority class, approvals, tests and effective dates |
-| WFM-01 | Process/workflow model | States, tasks, transitions, preconditions, role, guard, timeout, handoff, exception, output |
+| WFM-01 | Process/workflow model | States, tasks, transitions, preconditions, role, guard, timeout, handoff, exception, output; BPMN reference where used |
+| DEC-01 | Decision requirements and decision table | Decision question, inputs, data authority, hit policy, decision rows, output action, default/unknown behavior, tests, source, approvals, effective dates |
 | RES-01 | Resource and capacity inventory | Bed/room/device/asset/stock/workforce/skill/vehicle, owner, availability and constraints |
 | INT-01 | Interface/system inventory | System owner, protocol/version, data direction, data authority, mapping, credentials reference, downtime and conformance |
 | EXC-01 | Exception/downtime/runbook | Detection, stop/continue decision, owner, fallback, notification, evidence, recovery and reconciliation |
@@ -259,7 +260,14 @@ Every service maintains a controlled register of forms and records. The first ve
 
 ## 9. Rule specification: strict structure and hierarchy
 
-### 9.1 Rule classes
+### 9.1 Process and decision notation
+
+- **BPMN 2.0.2** documents who performs each task, process events, gateways, manual/user/service/business-rule tasks, pools/lanes and message handoffs. Each BPMN process must map to a versioned MEDFLOW ProcessModel and a named owner. BPMN is the process communication/modeling layer; it is not automatically executable MEDFLOW workflow code.
+- **DMN 1.5** documents the decision requirements and decision logic inside processes, including controlled decision tables. The MEDFLOW decision-table contract is a constrained DMN-aligned profile: declared input fields, source authority, hit policy, output actions, a safe unknown/default branch, test fixtures and approvals. It deliberately excludes arbitrary JavaScript, SQL and free-form executable expressions.
+- **JSON Schema 2020-12** validates the data contracts and their allowed structure. A schema validates shape, not the clinical or legal correctness of the content.
+- **FHIR R5 / partner implementation guides** represent exchange data and workflow resources where the receiving partner supports that exact version/profile; they do not replace local service rules or decision authority.
+
+### 9.2 Rule classes
 - service scope and eligibility;
 - authority, role, credential and separation of duties;
 - identity and matching;
@@ -279,7 +287,7 @@ Every service maintains a controlled register of forms and records. The first ve
 - interoperability and partner acknowledgement;
 - financial and workforce controls.
 
-### 9.2 Source hierarchy
+### 9.3 Source hierarchy
 The rule dossier distinguishes:
 1. binding law and applicable NOM;
 2. binding institutional policy and approved delegation;
@@ -293,7 +301,7 @@ Do not represent an empirical paper, vendor feature, draft NOM, ballot or unappr
 
 If authoritative sources conflict, the rule is not activated: create a legal/professional review task. Do not let arbitrary rule priority override a higher authority.
 
-### 9.3 Rule syntax
+### 9.4 Rule syntax
 Rules are declarative, versioned and restricted to a safe condition vocabulary:
 - leaf condition: `field_ref + operator + typed value`;
 - logical condition: `all_of`, `any_of`, `not`;
@@ -304,7 +312,7 @@ Rules are declarative, versioned and restricted to a safe condition vocabulary:
 
 Arbitrary JavaScript, SQL, shell commands, templated expressions and hidden scripts are prohibited in the rule payload.
 
-### 9.4 Rule lifecycle
+### 9.5 Rule lifecycle
 `draft → in_review → approved → active → suspended / retired / superseded`
 
 An active rule requires:
@@ -319,7 +327,7 @@ An active rule requires:
 
 A new rule version does not overwrite the prior version. Existing transactions retain the exact version evaluated at the time.
 
-### 9.5 Fail-safe behavior
+### 9.6 Fail-safe behavior
 - Fail closed for unauthorized software mutation, privileged access and release/commit actions when mandatory authorization/evidence is missing.
 - Do not automatically deny, delay or abandon necessary emergency care because routine administrative data is incomplete.
 - Every safety interlock has an explicit emergency path and accountable human owner.
@@ -377,3 +385,18 @@ The contracts and validator prove that documentation is structurally consistent,
 They do **not** prove that an institution's task inventory is factually complete, that staff were observed, that a NOM applies, that a process is clinically safe, or that software is compliant. Those claims require independently reviewed institutional evidence.
 
 The current 155-service register is a discovery backlog with owner/workflow/worker design references. Its entries are deliberately `not_started` and `disabled` until actual service discovery is completed.
+
+
+## 15. Decision table requirements (DEC-01)
+
+Every decision with more than a single deterministic guard should be separately modeled in a governed decision table instead of being hidden in prose or duplicated across screens/workers. The table must declare:
+- the decision question and accountable decision owner;
+- all required input fields, data types, terminology/value sets, source authority, freshness and unknown-data behavior;
+- all permitted output decisions/actions, their action class, reversible status, human gate and required authority role;
+- the hit policy (UNIQUE, FIRST, PRIORITY, ANY or COLLECT) and an explicit default-output branch;
+- rule rows with stable IDs, input clauses, output references and priority;
+- source provisions and effective dates;
+- positive, negative, boundary, unknown, stale, exception, downtime, security/adversarial and effective-date tests;
+- independent approval and change-control history.
+
+The current contract is `contracts/service-operations/v1/decision-table.schema.json`. It is a modeling/validation contract, not a deployed decision engine. A future evaluator must implement the declared hit-policy semantics deterministically, reject ambiguous UNIQUE overlaps, preserve the evaluated table version and source versions, and route unknown/stale inputs according to the declared safe branch.
