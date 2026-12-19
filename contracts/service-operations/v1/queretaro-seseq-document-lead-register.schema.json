@@ -249,7 +249,21 @@
                 "full_text_reviewer_role_ref",
                 "full_text_reviewed_at",
                 "content_sha256"
-              ]
+              ],
+              "properties": {
+                "full_text_reviewer_role_ref": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+                },
+                "full_text_reviewed_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "content_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
             }
           },
           {
