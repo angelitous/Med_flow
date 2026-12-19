@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/contracts/service-operations/v1/queretaro-seseq-document-lead-register.schema.json",
+  "title": "MEDFLOW Querétaro SESEQ Institutional Document Lead Register v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "version",
+    "as_of",
+    "institution_code",
+    "facility_code",
+    "official_portal_uri",
+    "metadata_count",
+    "full_text_reviewed_count",
+    "status",
+    "documents"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "medflow.queretaro-institutional-document-lead-register.v1"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-z0-9.-]+)?$"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "institution_code": {
+      "const": "QRO.SESA"
+    },
+    "facility_code": {
+      "const": "QRO.SESA.HGQ"
+    },
+    "official_portal_uri": {
+      "type": "string",
+      "format": "uri"
+    },
+    "metadata_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "full_text_reviewed_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "status": {
+      "enum": [
+        "metadata_verified_full_text_pending",
+        "in_review",
+        "approved"
+      ]
+    },
+    "documents": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "document_id",
+          "title",
+          "publisher",
+          "institution_code",
+          "facility_code",
+          "portal_uri",
+          "folio",
+          "published_at",
+          "download_uri",
+          "document_type",
+          "candidate_service_codes",
+          "candidate_discovery_focus",
+          "metadata_verification",
+          "full_text_review_status",
+          "supersession_status",
+          "authority_limit",
+          "next_required_actions",
+          "source_reference",
+          "source_evidence_id"
+        ],
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 300
+          },
+          "publisher": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200
+          },
+          "institution_code": {
+            "const": "QRO.SESA"
+          },
+          "facility_code": {
+            "const": "QRO.SESA.HGQ"
+          },
+          "portal_uri": {
+            "type": "string",
+            "format": "uri"
+          },
+          "folio": {
+            "type": "string",
+            "pattern": "^[0-9]{3,8}$"
+          },
+          "published_at": {
+            "type": "string",
+            "format": "date"
+          },
+          "download_uri": {
+            "type": "string",
+            "format": "uri"
+          },
+          "document_type": {
+            "enum": [
+              "organization_or_governance",
+              "service_procedure",
+              "work_instruction",
+              "technical_guideline",
+              "archival_instrument",
+              "administrative_procedure",
+              "other"
+            ]
+          },
+          "candidate_service_codes": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]*\\.[A-Z0-9][A-Z0-9._-]{1,47}$"
+            }
+          },
+          "candidate_discovery_focus": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000
+          },
+          "metadata_verification": {
+            "const": "official_portal_title_folio_publication_date_verified"
+          },
+          "full_text_review_status": {
+            "enum": [
+              "download_link_not_accessible_to_research_client",
+              "retrieved_pending_review",
+              "reviewed"
+            ]
+          },
+          "full_text_reviewer_role_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "full_text_reviewed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "content_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "supersession_status": {
+            "enum": [
+              "unknown_pending_current_version_check",
+              "confirmed_current",
+              "superseded",
+              "withdrawn"
+            ]
+          },
+          "supersedes_document_refs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+            }
+          },
+          "authority_limit": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000
+          },
+          "next_required_actions": {
+            "type": "array",
+            "minItems": 4,
+            "items": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 500
+            }
+          },
+          "source_reference": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+          },
+          "source_evidence_id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "full_text_review_status": {
+                  "const": "reviewed"
+                }
+              },
+              "required": [
+                "full_text_review_status"
+              ]
+            },
+            "then": {
+              "required": [
+                "full_text_reviewer_role_ref",
+                "full_text_reviewed_at",
+                "content_sha256"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}
