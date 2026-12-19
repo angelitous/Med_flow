@@ -168,7 +168,8 @@
         },
         "required": [
           "message_type"
-        ]
+        ],
+        "type": "object"
       },
       "then": {
         "required": [
@@ -185,7 +186,8 @@
               "sensitive_restricted"
             ]
           }
-        }
+        },
+        "type": "object"
       }
     },
     {
@@ -197,7 +199,8 @@
         },
         "required": [
           "priority"
-        ]
+        ],
+        "type": "object"
       },
       "then": {
         "properties": {
@@ -207,7 +210,8 @@
         },
         "required": [
           "expires_at"
-        ]
+        ],
+        "type": "object"
       }
     }
   ]
