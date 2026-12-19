@@ -1,6 +1,6 @@
 import http from "node:http";
 import {readFile} from "node:fs/promises";
-import {extname,join,normalize} from "node:path";
+import {extname,join,normalize,relative,sep,isAbsolute} from "node:path";
 import {fileURLToPath} from "node:url";
 import {demoSeed} from "./demo/seed.js";
 import {assertRole,assertTaskPatch,assertAdmissionCreate,envelope,MODULES,ROLE_LABELS} from "./contracts/v1.js";
@@ -11,8 +11,13 @@ import {assertStructuredIntakeImport,buildStructuredIntakePreview} from "./intak
 import {loadIdentifierKeyring} from "./patient-administration/identifier-tokenization.js";
 import {loadOidcBrowserConfig} from "./infrastructure/identity/oidc-browser-config.js";
 import {createSyntheticHospitalService} from "./synthetic-hospital/service.js";
+import {loadFileSecrets} from "./infrastructure/config/load-file-secrets.js";
+import {resolveRuntimeMode,isInstitutionalStaticAsset,securityHeadersFor} from "./infrastructure/security/runtime-policy.js";
+await loadFileSecrets(process.env);
+const runtimeMode=resolveRuntimeMode(process.env);
+const securityHeaders=securityHeadersFor(runtimeMode);
 const root = fileURLToPath(new URL("../public/",import.meta.url));
-const state = structuredClone(demoSeed);
+const state = runtimeMode==="demo" ? structuredClone(demoSeed) : null;
 const databaseConfigured = Boolean(process.env.MEDFLOW_DATABASE_URL);
 const corePool = databaseConfigured ? createPostgresPool() : null;
 const oidcConfiguration = [
@@ -31,14 +36,20 @@ const verifyAccessToken = oidcConfiguration.every(Boolean)
     })
   : null;
 const identityKeyring = loadIdentifierKeyring(process.env);
+if(runtimeMode==="institutional"&&(!verifyAccessToken||!identityKeyring)){
+  throw new Error("Institutional runtime requires complete OIDC verification and identity HMAC key configuration");
+}
 const oidcBrowserConfig = loadOidcBrowserConfig(process.env);
 const oidcSetupBrowserConfig = loadOidcBrowserConfig(process.env, {
   redirectPath: "/core/institution-setup.html",
   redirectUriEnv: "MEDFLOW_OIDC_SETUP_REDIRECT_URI",
   clientIdEnv: "MEDFLOW_OIDC_SETUP_CLIENT_ID"
 });
+if(runtimeMode==="institutional"&&(!oidcBrowserConfig||!oidcSetupBrowserConfig)){
+  throw new Error("Institutional runtime requires both identity-review and institution-setup browser OIDC clients");
+}
 const handleCoreV1 = createCoreV1Handler({pool:corePool,verifyAccessToken,identityKeyring});
-const syntheticHospital = createSyntheticHospitalService();
+const syntheticHospital = runtimeMode==="demo" ? createSyntheticHospitalService() : null;
 const workspaceData = {"diagnostics":{"title":"Diagnóstico y laboratorio","description":"Seguimiento de solicitudes y resultados sintéticos.","columns":["Solicitud","Paciente","Servicio","Estado","Responsable"],"rows":[["LAB-DEMO-201","DEMO-002","Laboratorio","Pendiente de reconocimiento","Equipo médico"],["IMG-DEMO-114","DEMO-004","Imagenología","Estudio realizado · informe pendiente","Radiología"],["LAB-DEMO-202","DEMO-001","Laboratorio","En proceso","Laboratorio"]]},"pharmacy":{"title":"Farmacia y medicamentos","description":"Vista operativa de conciliación, dispensación e inventario ficticio. No permite prescribir.","columns":["Elemento","Referencia","Existencia","Estado"],"rows":[["Medicamento DEMO A","MED-001","120 unidades","Disponible"],["Medicamento DEMO B","MED-002","18 unidades","Reposición sugerida"],["Conciliación DEMO-001","ENC-DEMO-1001","Pendiente","Revisión profesional"]]},"workforce":{"title":"Personal y cobertura","description":"Cobertura de turnos y asignaciones de demostración.","columns":["Servicio","Turno","Cobertura","Estado"],"rows":[["Urgencias","Vespertino","12 / 14","2 vacantes"],["Medicina Interna","Vespertino","8 / 8","Completo"],["Enfermería","Nocturno","10 / 12","Cobertura parcial"]]},"supply":{"title":"Abasto y suministros","description":"Existencias y solicitudes de reposición de ejemplo.","columns":["Insumo","Almacén","Existencia","Estado"],"rows":[["Material de curación","Central","64 cajas","Disponible"],["Equipo de protección","Central","12 cajas","Reposición sugerida"],["Solución DEMO","Farmacia","31 unidades","Disponible"]]},"finance":{"title":"Finanzas y ciclo de ingresos","description":"Indicadores administrativos sintéticos; no representan contabilidad oficial.","columns":["Proceso","Referencia","Estado","Área responsable"],"rows":[["Cuenta hospitalaria","FIN-DEMO-01","En conciliación","Finanzas"],["Autorización","FIN-DEMO-02","Pendiente","Trabajo social"],["Corte operativo","FIN-DEMO-03","Preparado","Administración"]]},"facilities":{"title":"Infraestructura y biomédica","description":"Disponibilidad de equipo e incidencias de mantenimiento ficticias.","columns":["Activo","Ubicación","Orden","Estado"],"rows":[["Monitor DEMO-01","Urgencias","MTTO-101","Operativo"],["Bomba DEMO-04","Medicina Interna","MTTO-102","Mantenimiento programado"],["Elevador DEMO-02","Edificio A","MTTO-103","Operativo"]]},"intelligence":{"title":"Inteligencia institucional","description":"Indicadores descriptivos de ejemplo; requieren definición y validación institucional.","columns":["Indicador","Valor DEMO","Ventana","Nota"],"rows":[["Ocupación hospitalaria","78.9%","Corte diario","Denominador sintético"],["Tiempo de asignación de cama","42 min","Últimos 7 días","No validado"],["Tareas con responsable","94%","Corte diario","Indicador de workflow"]]}};
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".svg":"image/svg+xml"};
 const json=(res,status,payload)=>{res.writeHead(status,{"content-type":"application/json; charset=utf-8","cache-control":"no-store"});res.end(JSON.stringify(payload));};
@@ -46,25 +57,30 @@ const readBody=async req=>{let raw="";for await(const chunk of req){raw+=chunk;i
 function roleOf(req){return assertRole(req.headers["x-demo-role"]||"director");}
 function can(role,permission){const map={task_update:["director","nurse","admissions","medical_records","quality","it_admin"],clinical:["doctor","nurse","medical_records"],beds:["director","nurse","admissions"],admissions:["director","nurse","admissions"],governance:["director","medical_records","quality","it_admin"]};return (map[permission]||[]).includes(role);}
 const server=http.createServer(async(req,res)=>{
+  for(const [name,value] of Object.entries(securityHeaders))res.setHeader(name,value);
   const url=new URL(req.url,"http://localhost");
   try{
-    if(url.pathname.startsWith("/api/synthetic-hospital/")){
+    if(req.method==="GET"&&url.pathname==="/healthz")return json(res,200,{status:"ok"});
+    if(runtimeMode==="demo"&&url.pathname.startsWith("/api/synthetic-hospital/")){
       if(!["GET","POST"].includes(req.method))return json(res,405,{error:{code:"METHOD_NOT_ALLOWED",message:"Método no permitido."}});
       const body=req.method==="POST"?await readBody(req):undefined;
       const result=syntheticHospital.handle(req.method,url.pathname,body);
       if(result)return json(res,result.status,result.body);
     }
-    if(req.method==="GET"&&url.pathname==="/core/identity-review/config"){
+    if(runtimeMode==="institutional"&&req.method==="GET"&&url.pathname==="/core/identity-review/config"){
       if(!oidcBrowserConfig||!verifyAccessToken)return json(res,503,{error:{code:"OIDC_BROWSER_NOT_CONFIGURED",message:"Institutional browser OIDC is not configured"}});
       return json(res,200,{oidc:oidcBrowserConfig});
     }
-    if(req.method==="GET"&&url.pathname==="/core/institution-setup/config"){
+    if(runtimeMode==="institutional"&&req.method==="GET"&&url.pathname==="/core/institution-setup/config"){
       if(!oidcSetupBrowserConfig||!verifyAccessToken)return json(res,503,{error:{code:"OIDC_BROWSER_NOT_CONFIGURED",message:"Institutional setup OIDC is not configured"}});
       return json(res,200,{oidc:oidcSetupBrowserConfig});
     }
-    if(url.pathname.startsWith("/core/v1"))return await handleCoreV1(req,res,url);
-    if(req.method==="GET"&&url.pathname==="/api/health")return json(res,200,envelope("health",{status:"ok",mode:"synthetic-demo",persistence:"volatile-memory",database:"not-configured"}));
-    if(url.pathname.startsWith("/api/")){
+    if(url.pathname.startsWith("/core/v1")){
+      if(runtimeMode!=="institutional")return json(res,404,{error:{code:"NOT_FOUND",message:"Endpoint no encontrado."}});
+      return await handleCoreV1(req,res,url);
+    }
+    if(runtimeMode==="demo"&&req.method==="GET"&&url.pathname==="/api/health")return json(res,200,envelope("health",{status:"ok",mode:"synthetic-demo",persistence:"volatile-memory",database:"not-configured"}));
+    if(runtimeMode==="demo"&&url.pathname.startsWith("/api/")){
       const role=roleOf(req);
       if(req.method==="GET"&&url.pathname==="/api/session")return json(res,200,envelope("session",{role,label:ROLE_LABELS[role],modules:MODULES[role],institution:state.institution}));
       if(req.method==="GET"&&url.pathname==="/api/overview")return json(res,200,envelope("overview",{institution:state.institution,metrics:state.metrics,activity:state.activity,tasks:state.tasks.filter(t=>t.status!=="completed").slice(0,5)}));
@@ -131,21 +147,29 @@ const server=http.createServer(async(req,res)=>{
     }
     if(req.method!=="GET"&&req.method!=="HEAD"){res.writeHead(405);return res.end();}
     const requested=url.pathname==="/"?"index.html":decodeURIComponent(url.pathname.slice(1));
+    if(runtimeMode==="institutional"&&!isInstitutionalStaticAsset(requested))return json(res,404,{error:{code:"NOT_FOUND",message:"Resource not found"}});
     const file=normalize(join(root,requested));
-    if(!file.startsWith(root)){res.writeHead(403);return res.end();}
+    const fromRoot=relative(root,file);
+    if(fromRoot.startsWith(".."+sep)||isAbsolute(fromRoot)){res.writeHead(403);return res.end();}
     const body=await readFile(file);
-    const identityReviewAsset=requested.startsWith("core/identity-review")||requested.startsWith("core/institution-setup");
-    const securityHeaders=identityReviewAsset?{
-      "content-security-policy":"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https:; form-action 'self' https:; base-uri 'none'; object-src 'none'; frame-ancestors 'none'",
-      "x-frame-options":"DENY",
-      "referrer-policy":"no-referrer",
-      "x-content-type-options":"nosniff"
-    }:{};
-    res.writeHead(200,{"content-type":mime[extname(file)]||"application/octet-stream","cache-control":"no-cache",...securityHeaders});
+    res.writeHead(200,{"content-type":mime[extname(file)]||"application/octet-stream","cache-control":"no-cache"});
     return req.method==="HEAD"?res.end():res.end(body);
   }catch(error){return json(res,error.status||500,{error:{code:error.code||"INTERNAL_ERROR",message:error.status?error.message:"Error interno"}});}
 });
 const port=Number(process.env.PORT||4173);
-server.listen(port,"0.0.0.0",()=>console.log(`MEDFLOW demo listening on http://localhost:${port}`));
-
+if(!Number.isInteger(port)||port<1||port>65535)throw new Error("PORT must be an integer between 1 and 65535");
+server.maxHeadersCount=64;
+server.headersTimeout=15000;
+server.requestTimeout=30000;
+server.keepAliveTimeout=5000;
 server.on("close",()=>{if(corePool)void corePool.end();});
+server.listen(port,"0.0.0.0",()=>console.log("MEDFLOW "+runtimeMode+" runtime listening on port "+port));
+let shuttingDown=false;
+function shutdown(){
+  if(shuttingDown)return;
+  shuttingDown=true;
+  server.close();
+  server.closeIdleConnections?.();
+}
+process.once("SIGTERM",shutdown);
+process.once("SIGINT",shutdown);

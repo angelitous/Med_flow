@@ -4,7 +4,7 @@ import {spawn} from "node:child_process";
 const port=4179,base="http://127.0.0.1:"+port;
 let child;
 test("demo API enforces role scope and supports task state updates",async t=>{
- child=spawn(process.execPath,["src/server.js"],{env:{...process.env,PORT:String(port)},stdio:"ignore"});
+ child=spawn(process.execPath,["src/server.js"],{env:{...process.env,PORT:String(port),MEDFLOW_RUNTIME_MODE:"demo",NODE_ENV:"test",MEDFLOW_DATABASE_URL:""},stdio:"ignore"});
  t.after(()=>child?.kill("SIGTERM"));
  let ready=false;
  for(let i=0;i<40;i++){try{const r=await fetch(base+"/api/health");if(r.ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,100));}

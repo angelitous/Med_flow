@@ -1,0 +1,102 @@
+name: MEDFLOW isolated adversarial testing
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main, "feat/**"]
+  schedule:
+    - cron: "37 5 * * 3"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: medflow-adversarial-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  synthetic-red-team:
+    name: ZAP active scan and bounded traffic simulation (synthetic only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout test target
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Pull versioned scanners before network isolation
+        run: |
+          docker pull zaproxy/zap-stable:2.17.1
+          docker pull grafana/k6:1.8.2
+
+      - name: Start ephemeral synthetic hospital
+        run: |
+          set -Eeuo pipefail
+          mkdir -p security/reports
+          chmod 777 security/reports
+          docker compose -p medflow-security -f deployment/compose.demo.yaml up --build -d
+
+      - name: Verify synthetic app and isolated network
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          internal="$(docker network inspect medflow-security_isolated-demo --format '{{.Internal}}')"
+          test "$internal" = "true"
+          echo "Verified internal-only Docker network: $internal"
+          if ! docker run --rm \
+            --network medflow-security_isolated-demo \
+            --entrypoint node medflow:synthetic-demo \
+            -e "const target='http://medflow-demo:4173/healthz'; let attempts=0; async function probe(){try{const response=await fetch(target); const body=await response.text(); if(!response.ok) throw new Error('HTTP '+response.status+' '+body); console.log('Synthetic health check:',body); process.exit(0);}catch(error){attempts++; if(attempts>=30){console.error('Synthetic service did not become reachable:',error); process.exit(1);} setTimeout(probe,1000);}} probe();"; then
+            docker logs medflow-synthetic-demo || true
+            docker inspect medflow-synthetic-demo --format '{{json .State}}' || true
+            exit 1
+          fi
+
+      - name: Run adversarial boundary regression checks inside isolated network
+        run: |
+          docker run --rm \
+            --network medflow-security_isolated-demo \
+            -e MEDFLOW_TEST_HOST=medflow-demo \
+            -e MEDFLOW_TEST_PORT=4173 \
+            -v "${GITHUB_WORKSPACE}/security/adversarial-smoke.mjs:/tmp/adversarial-smoke.mjs:ro" \
+            --entrypoint node medflow:synthetic-demo \
+            /tmp/adversarial-smoke.mjs
+
+      - name: Run OWASP ZAP active scan against synthetic-only service
+        run: |
+          docker run --rm \
+            --network medflow-security_isolated-demo \
+            --user 0 \
+            -v "${GITHUB_WORKSPACE}/security/reports:/zap/wrk/:rw" \
+            zaproxy/zap-stable:2.17.1 \
+            zap-full-scan.py \
+              -t http://medflow-demo:4173 \
+              -m 2 \
+              -T 5 \
+              -r /zap/wrk/zap-full-report.html \
+              -J /zap/wrk/zap-full-report.json \
+              -I
+
+      - name: Run bounded 20-virtual-user synthetic burst
+        run: |
+          docker run --rm \
+            --network medflow-security_isolated-demo \
+            -e MEDFLOW_BASE_URL=http://medflow-demo:4173 \
+            -v "${GITHUB_WORKSPACE}/security/k6:/scripts:ro" \
+            -v "${GITHUB_WORKSPACE}/security/reports:/reports:rw" \
+            grafana/k6:1.8.2 \
+            run --summary-export=/reports/k6-summary.json /scripts/medflow-synthetic-load.js
+
+      - name: Upload synthetic security reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: medflow-synthetic-security-reports-${{ github.run_id }}
+          path: security/reports/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Stop and remove ephemeral environment
+        if: always()
+        run: docker compose -p medflow-security -f deployment/compose.demo.yaml down --volumes --remove-orphans
