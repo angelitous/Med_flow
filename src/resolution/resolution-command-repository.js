@@ -363,39 +363,15 @@ async function assertEligibleTarget(client, context, {
   const permissionCode = domain === "privacy_security"
     ? "resolution.case.security.assignment.respond"
     : "resolution.case.assignment.respond";
-  const values = [context.tenantId, context.facilityId, context.purposeCode, targetRoleCode, permissionCode];
-  let targetClause = "";
-  if (targetIssuer !== null) {
-    values.push(targetIssuer, targetSubject);
-    targetClause = "AND rb.issuer = $6 AND rb.subject = $7 ";
-  }
   const eligible = await client.query(
-    `SELECT 1
-       FROM identity.role_bindings rb
-       JOIN organization.tenants tenant_record
-         ON tenant_record.id = rb.tenant_id AND tenant_record.status = 'active'
-       JOIN organization.facilities facility_record
-         ON facility_record.tenant_id = rb.tenant_id
-        AND facility_record.id = rb.facility_id AND facility_record.status = 'active'
-       JOIN identity.tenant_memberships tm
-         ON tm.tenant_id = rb.tenant_id AND tm.issuer = rb.issuer AND tm.subject = rb.subject
-       JOIN identity.facility_memberships fm
-         ON fm.tenant_id = rb.tenant_id AND fm.facility_id = rb.facility_id
-        AND fm.issuer = rb.issuer AND fm.subject = rb.subject
-       JOIN identity.role_permission_grants pg
-         ON pg.tenant_id = rb.tenant_id AND pg.role_code = rb.role_code
-       JOIN identity.principals p
-         ON p.issuer = rb.issuer AND p.subject = rb.subject AND p.status = 'active'
-      WHERE rb.tenant_id = $1 AND rb.facility_id = $2 AND rb.role_code = $4
-        AND rb.status = 'active' AND rb.valid_from <= now()
-        AND (rb.valid_until IS NULL OR rb.valid_until > now())
-        AND tm.status = 'active' AND fm.status = 'active'
-        AND pg.permission_code = $5 AND pg.purpose_code = $3 AND pg.status = 'active'
-        ${targetClause}
-      LIMIT 1`,
-    values
+    "SELECT identity_private.resolution_assignment_target_is_eligible(" +
+      "$1, $2, $3, $4, $5, $6, $7) AS eligible",
+    [
+      context.tenantId, context.facilityId, context.purposeCode,
+      targetRoleCode, permissionCode, targetIssuer, targetSubject
+    ]
   );
-  if (eligible.rowCount !== 1) {
+  if (eligible.rowCount !== 1 || eligible.rows[0].eligible !== true) {
     throw httpError(422, "ASSIGNMENT_TARGET_NOT_AUTHORIZED", "The target role or recipient has no active assignment-response permission in this facility");
   }
 }
