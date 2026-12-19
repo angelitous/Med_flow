@@ -67,30 +67,39 @@
         "PAT.REF"
       ],
       "catalogue_uri": "https://www.imss.gob.mx/normas-manuales-procedimientos-2026",
-      "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-052.pdf",
+      "document_uri": "https://reposipot.imss.gob.mx/normatividad/DNMR/Procedimiento/2660-003-052.pdf",
       "checked_at": "2026-12-19",
-      "source_evidence_id": "QRO.EV.IMSS.PROC.OUTPATIENT.2026",
+      "source_evidence_id": "QRO.EV.IMSS.PROC.OUTPATIENT.DETAILS.2026",
       "source_kind": "direct_document",
       "content_review_state": "partial_content_reviewed",
       "reviewed_sections": [
-        "Objetivo y ámbito de aplicación.",
-        "Agenda, programación y coordinación de agendas/expedientes con ARIMAC.",
-        "Referencias a Control e informe de consulta externa 4-30-6/17 (2E10-009-001), referencia/contrarreferencia 4-30-8/98, nota médica/prescripción 4-30-128/72 y solicitud de servicio 4-30-200."
+        "Portada, objetivo y ámbito de aplicación, páginas 2–3.",
+        "Definiciones sobre ARIMAC, consulta de primera vez/subsecuente, referencia y cita, páginas 3–6.",
+        "Páginas 26–27, actividades 1–3: rutas de cita de primera vez/subsecuente y modalidades automatizada, convencional/mensajero, correo e interconsulta; verificación de hospital, nombre, afiliación, diagnóstico, especialidad, fecha y hora.",
+        "Páginas 27–28, actividades 7–12: recepción de referencia/contrarreferencia original/copia, vigencia de derechos, acuse con fecha/hora y registro de control.",
+        "Páginas 30–32, actividades 22–28: registro de citas por especialidad en formato 4-30-6/17; continuidad de atención desde Urgencias/Hospitalización con Cartilla y nota de alta 4-30-128/72 o solicitud de servicios 4-30-200; programación en Agenda electrónica/4-30-7 y orientación al paciente.",
+        "Página 35, actividades 40–43: preparación del consultorio, Cartilla, identificación de pacientes y toma de signos vitales/somatometría por Enfermería.",
+        "Página 45, actividades 87–91: derivación a Urgencias, resumen médico, camillero, traslado a Triage y referencia a otra unidad/tercer nivel.",
+        "Páginas 47–48, actividades 101–105: verificación de vigencia, entrega de referencia original a ARIMAC, acuse y clasificación por unidad destino."
       ],
       "supersession_status": "unknown_pending_check",
       "applicability_state": "candidate_pending_local_confirmation",
       "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
       "service_mapping_state": "candidate_mapping",
-      "authority_limit": "Revisión parcial de un procedimiento de red. Los formatos nombrados son candidatos documentales, no prueba de que las mismas versiones se usen en HGR 1 ni de que todos los pasos sigan vigentes.",
-      "discovery_use": "Levantar agenda, primera vez/subsecuente, recepción de expediente, atención médica, solicitudes, referencia/contrarreferencia y cierre; solicitar los formatos locales en blanco.",
+      "authority_limit": "Revisión parcial de páginas seleccionadas de 107 páginas, con capturas de página 26 y 45. No prueba que el HGR 1 use la misma versión ni que todas las modalidades estén disponibles en la sede. Las claves de formatos y las versiones electrónicas deben verificarse localmente.",
+      "discovery_use": "Mapear los cuatro canales de cita, primera vez/subsecuente, referencia entrante, vigencia, agenda, relación de pacientes, ARIMAC, preparación de consultorio, registro clínico, interconsulta, Urgencias y referencia saliente.",
       "next_required_actions": [
-        "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
-        "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
-        "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+        "Obtener la copia autorizada vigente de HGR 1 y comparar con el documento institucional.",
+        "Solicitar formatos en blanco 4-30-8/98, 4-30-8/21, 4-30-6/17, 4-30-7, 4-30-200, 4-30-128/72 y los registros de ARIMAC.",
+        "Observar la agenda en sus modalidades automatizada, mensajero y correo; verificar si se utilizan sistemas o formatos alternativos y la autoridad de las reglas locales.",
+        "Confirmar si la sede utiliza MoCE u otro sistema, su fuente de verdad, control de acceso, retención y auditoría."
       ],
       "page_count": 107,
       "reviewer_role_ref": "ROLE.RESEARCH_REVIEWER",
-      "reviewed_at": "2026-12-19T11:00:00-06:00"
+      "reviewed_at": "2026-12-19T11:00:00-06:00",
+      "supporting_evidence_refs": [
+        "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026"
+      ]
     },
     {
       "document_id": "QRO.DOC.IMSS.PROC.DIALYSIS.2660-003-057",
@@ -158,30 +167,38 @@
         "SURG.CEYE"
       ],
       "catalogue_uri": "https://www.imss.gob.mx/normas-manuales-procedimientos-2026",
-      "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-066.pdf",
+      "document_uri": "https://reposipot.imss.gob.mx/normatividad/DNMR/Procedimiento/2660-003-066.pdf",
       "checked_at": "2026-12-19",
-      "source_evidence_id": "QRO.EV.IMSS.PROC.SURGICAL.2026",
+      "source_evidence_id": "QRO.EV.IMSS.PROC.SURGICAL.DETAILS.2026",
       "source_kind": "direct_document",
       "content_review_state": "partial_content_reviewed",
       "reviewed_sections": [
-        "Objetivo, ámbito y definiciones del flujo quirúrgico.",
-        "Definiciones de cirugía programada, suspensión, INDOQC, lista de espera y programa quirúrgico.",
-        "Anexos: solicitud/autorización/intervención 4-30-59/17 (2E10-009-016), registro de intervenciones 4-30-27/17 (2E10-009-012), consentimiento informado y programa diario de operaciones 4-30-IQ-1/87 (2430-021-068)."
+        "Portada, objetivo, ámbito y definiciones de CEyE, cirugía ambulatoria, cirugía suspendida, INDOQC y lista de espera, páginas 2–5.",
+        "Páginas 23–25, actividades 59–67: planificación de recursos, capacidad factible de cirugía por semana/turno/especialidad, minuta colegiada, distribución de espacios, asignación de fecha y sala, captura en INDOQ Central y Programa diario de operaciones.",
+        "Páginas 25–26, actividades 68–72: entrega del Programa diario con 48 horas a Dirección, Quirófano, Anestesia, Cirugía Ambulatoria, Enfermería, CEyE, Hospitalización, Trabajo Social, Admisión, ARIMAC, Patología y Laboratorio/Imagenología cuando aplique; Trabajo Social contacta al paciente y programa tour quirúrgico.",
+        "Página 21, actividades 42–45: consentimiento anestésico y entrega de autorización/solicitud/registro a Jefatura de Cirugía para asignación de fecha/hora y revisión del llenado.",
+        "Páginas 30–31, actividades 88–92: traslado del paciente preparado y expediente completo a recuperación, identificación por nombre/NSS, verificación de preparación y corrección de problemas.",
+        "Páginas 32–34, actividades 110–115: verificación de máquina de anestesia, vía aérea, ventilación/gases, monitores, fármacos/equipo de urgencia; notificación de fallas; verificación de sala alterna; suspensión/reprogramación y nota de suspensión 4-30-128/72.",
+        "Páginas 40–41, actividades 168–178: residuos RPBI, firmas de Lista de Verificación 2430-021-160, registro de conteos, nota de anestesia, estudio histopatológico/citológico, nota postoperatoria y anexos en expediente."
       ],
       "supersession_status": "unknown_pending_check",
       "applicability_state": "candidate_pending_local_confirmation",
       "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
       "service_mapping_state": "candidate_mapping",
-      "authority_limit": "Revisión parcial. La referencia a CEyE es una interfaz del proceso quirúrgico, no un procedimiento autónomo de esterilización ni evidencia de que el HGR 1 tenga la misma dotación/operación del modelo nacional.",
-      "discovery_use": "Mapear solicitud, lista de espera, validación preoperatoria, programación, sala/equipo, consentimiento, anestesia, cirugía, recuperación, cancelación, handoff y CEyE; verificar anexos y formatos locales.",
+      "authority_limit": "Revisión parcial de páginas seleccionadas de 129 páginas, con capturas de páginas 25 y 33. No confirma cartera, capacidad quirúrgica, horarios, equipo, firmas o adopción local en HGR 1; todos los flujos deben cotejarse con procedimientos, programación y roles locales vigentes.",
+      "discovery_use": "Mapear comité de programación, lista de espera, recursos, asignación de quirófano, INDOQ, programa diario, handoffs interservicio, tour quirúrgico, consentimiento, preparación, anestesia/equipamiento, contingencias y nota de suspensión, checklist, conteos, trazabilidad y recuperación.",
       "next_required_actions": [
-        "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
-        "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
-        "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+        "Obtener la versión local vigente y anexos autorizados de HGR 1; verificar la vigencia de INDOQ Central y del Programa diario.",
+        "Solicitar en blanco minuta de programación, formatos 2E10-009-016, 2E10-009-012, 2430-021-068, consentimientos, 2660-009-094, 2660-009-105, 2430-021-073, lista de seguridad 2430-021-160, registro anestésico 4-30-60/72 y solicitud histopatológica 2660-009-001.",
+        "Observar una programación colegiada y un caso electivo, incluyendo al menos un escenario de falla de equipo/sala y suspensión/reprogramación mediante simulación o evidencia institucional.",
+        "Verificar handoffs de Trabajo Social, Admisión, ARIMAC, CEyE, Enfermería, Anestesia, Patología, Laboratorio e Imagenología."
       ],
       "page_count": 129,
       "reviewer_role_ref": "ROLE.RESEARCH_REVIEWER",
-      "reviewed_at": "2026-12-19T11:00:00-06:00"
+      "reviewed_at": "2026-12-19T11:00:00-06:00",
+      "supporting_evidence_refs": [
+        "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026"
+      ]
     },
     {
       "document_id": "QRO.DOC.IMSS.PROC.HOSPITALIZATION.2660-003-056",
