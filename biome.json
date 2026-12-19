@@ -1,0 +1,25 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+  "files": {
+    "includes": [
+      "src/**",
+      "test/**",
+      "public/**",
+      "scripts/**",
+      "simulation/**",
+      "security/**"
+    ]
+  },
+  "formatter": {
+    "enabled": false
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true
+    }
+  },
+  "assist": {
+    "enabled": false
+  }
+}
