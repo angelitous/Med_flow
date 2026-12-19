@@ -11,7 +11,11 @@ import {
   validateQueretaroFieldworkPlan,
   validateQueretaroSusFramework,
   validateInstitutionalDocumentLeadRegister,
-  validateInstitutionalProcedureExtractRegister
+  validateInstitutionalProcedureExtractRegister,
+  validateClinicalDocumentationEvidenceRegister,
+  validateClinicalDocumentationDepthStandard,
+  validateUniversalServiceActivityProtocol,
+  validateUniversalServiceActivityRecord
 } from "../../src/service-operations/validator.js";
 
 const readJson = async relativePath =>
@@ -31,9 +35,13 @@ const queretaroSusFramework = await readJson("../../config/service-operations/qu
 const queretaroImssDocumentLeads = await readJson("../../config/service-operations/queretaro-imss-document-leads.v1.json");
 const queretaroImssProcedureExtracts = await readJson("../../config/service-operations/queretaro-imss-procedure-evidence-extracts.v1.json");
 const queretaroIsssteDocumentLeads = await readJson("../../config/service-operations/queretaro-issste-document-leads.v1.json");
+const universalActivityProtocol = await readJson("../../config/service-operations/universal-service-activity-protocol.v1.json");
+const clinicalDocumentationDepth = await readJson("../../config/service-operations/clinical-documentation-depth-standard.v1.json");
+const clinicalDocumentationEvidence = await readJson("../../config/service-operations/clinical-documentation-evidence-register.v1.json");
+const universalActivityRecordExample = await readJson("../../examples/service-operations/universal-service-activity-record.synthetic.example.json");
 
 test("all service operations JSON Schema contracts compile under JSON Schema 2020-12", () => {
-  assert.equal(Object.keys(validators).length, 23);
+  assert.equal(Object.keys(validators).length, 27);
   for (const validator of Object.values(validators)) {
     assert.equal(typeof validator, "function");
   }
@@ -855,4 +863,105 @@ test("Querétaro fieldwork plan requires SUS-specific roles, artifacts, a dedica
   assert.equal(fieldwork.valid, true, JSON.stringify(fieldwork.errors, null, 2));
   assert.ok(queretaroFieldworkPlan.discovery_workstreams.some(item => item.workstream_id === "QRO.WS.11"));
   assert.ok(queretaroFieldworkPlan.acceptance_gates.some(item => item.gate_id === "QRO-GATE-09"));
+});
+
+test("clinical documentation evidence register separates Mexican law, judicial precedent, guidance and external research", () => {
+  const result = validateClinicalDocumentationEvidenceRegister(clinicalDocumentationEvidence, queretaroInstitutions, validators);
+  assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
+  assert.equal(result.evidenceCount, 13);
+  assert.equal(result.MexicanNormsAndLaws, 4);
+  assert.equal(result.judicialSources, 1);
+  assert.equal(result.researchSources, 6);
+});
+
+test("clinical documentation evidence cannot turn the inconclusive EHR claims study into a guarantee", () => {
+  const mutated = structuredClone(clinicalDocumentationEvidence);
+  const study = mutated.sources.find(item => item.source_id === "EVID.VIRAPONGSE.EHR.CLAIMS.2008");
+  study.evidence_summary[1] = "Electronic health records were proven to prevent paid malpractice claims.";
+  study.limitations = "This is a universal causal guarantee.";
+  const result = validateClinicalDocumentationEvidenceRegister(mutated, queretaroInstitutions, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "EHR_CLAIMS_EVIDENCE_OVERSTATED"));
+});
+
+test("clinical documentation depth standard binds 18 record profiles to exactly four risk-adaptive tiers", () => {
+  const result = validateClinicalDocumentationDepthStandard(clinicalDocumentationDepth, clinicalDocumentationEvidence, queretaroInstitutions, validators);
+  assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
+  assert.equal(result.depthTiers, 4);
+  assert.equal(result.recordProfiles, 18);
+  assert.equal(result.qualityDimensions, 10);
+  assert.equal(result.medicolegalControls, 11);
+  assert.equal(result.automationBoundaries, 10);
+  assert.equal(result.acceptanceGates, 9);
+});
+
+test("clinical documentation depth rejects unsupported source references and missing document tiers", () => {
+  const mutated = structuredClone(clinicalDocumentationDepth);
+  mutated.record_profiles[0].normative_source_refs.push("UNKNOWN.SOURCE.999");
+  mutated.depth_tiers.pop();
+  const result = validateClinicalDocumentationDepthStandard(mutated, clinicalDocumentationEvidence, queretaroInstitutions, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "CLINICAL_PROFILE_SOURCE_UNKNOWN"));
+  assert.ok(result.errors.some(error => error.code === "CLINICAL_DEPTH_TIERS_INVALID"));
+});
+
+test("universal service activity protocol validates separation of operational events, clinical documents and audit layers", () => {
+  const result = validateUniversalServiceActivityProtocol(universalActivityProtocol, register, validators);
+  assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
+  assert.equal(result.recordLayers, 8);
+  assert.equal(result.recordClasses, 9);
+  assert.equal(result.minimumActivityFields, 23);
+  assert.equal(result.automationBoundaries, 10);
+  assert.equal(result.acceptanceGates, 10);
+  assert.equal(result.canonicalServiceCount, 155);
+});
+
+test("universal service activity event envelope cannot carry direct clinical narrative", () => {
+  const mutated = structuredClone(universalActivityProtocol);
+  mutated.event_model.payload_policy = "Events carry patient clinical narrative directly in broker payloads.";
+  const result = validateUniversalServiceActivityProtocol(mutated, register, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "SCHEMA_VALIDATION"));
+  assert.ok(result.errors.some(error => error.code === "UNIVERSAL_ACTIVITY_PHI_EVENT_POLICY_MISSING"));
+});
+
+test("synthetic clinical activity record binds institution, facility, service, subject, evidence and authority", () => {
+  const result = validateUniversalServiceActivityRecord(universalActivityRecordExample, queretaroInstitutions, register, validators, queretaroFacilityScope);
+  assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
+  assert.equal(result.organizationCode, "QRO.SESA");
+  assert.equal(result.facilityCode, "QRO.SESA.HGQ");
+  assert.equal(result.serviceCode, "ACUTE.ED");
+  assert.equal(result.recordClass, "clinical");
+  assert.equal(result.handoffCount, 1);
+  assert.equal(result.lifecycleState, "draft");
+});
+
+test("universal activity record rejects a hospital from another institution and an unknown service", () => {
+  const mutated = structuredClone(universalActivityRecordExample);
+  mutated.facility_code = "QRO.IMSS.HGR1";
+  mutated.service_code = "UNKNOWN.SERVICE";
+  const result = validateUniversalServiceActivityRecord(mutated, queretaroInstitutions, register, validators, queretaroFacilityScope);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "ACTIVITY_FACILITY_ORGANIZATION_MISMATCH"));
+  assert.ok(result.errors.some(error => error.code === "ACTIVITY_UNKNOWN_SERVICE"));
+});
+
+test("universal activity record rejects delayed entry without reason and signed attestation without signer", () => {
+  const mutated = structuredClone(universalActivityRecordExample);
+  mutated.event.entry_timing = "delayed_entry";
+  mutated.attestation.attestation_state = "signed";
+  const result = validateUniversalServiceActivityRecord(mutated, queretaroInstitutions, register, validators, queretaroFacilityScope);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "SCHEMA_VALIDATION"));
+  assert.ok(result.errors.some(error => error.code === "ACTIVITY_DELAYED_ENTRY_REASON_MISSING"));
+  assert.ok(result.errors.some(error => error.code === "ACTIVITY_SIGNED_ATTESTATION_INCOMPLETE"));
+});
+
+test("universal activity record rejects AI-assisted clinical entries not verified by a human", () => {
+  const mutated = structuredClone(universalActivityRecordExample);
+  mutated.provenance.ai_assistance_used = true;
+  mutated.provenance.human_verification_state = "not_reviewed";
+  const result = validateUniversalServiceActivityRecord(mutated, queretaroInstitutions, register, validators, queretaroFacilityScope);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "ACTIVITY_AI_CLINICAL_CANDIDATE_NOT_REVIEWED"));
 });
