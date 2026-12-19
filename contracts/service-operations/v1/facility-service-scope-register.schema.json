@@ -105,7 +105,8 @@
                     "confirmed_not_offered",
                     "outsourced_or_shared",
                     "planned",
-                    "suspended"
+                    "suspended",
+                    "historical_procedure_documented"
                   ]
                 },
                 "discovery_state": {
