@@ -1,0 +1,53 @@
+# Clinical document runtime — PR #27 port
+
+**Status:** development; synthetic-only.  
+**Base:** PR #27 HEAD `4b8f7d0168926342f51309b9c0e6e712f3d73a79`.  
+**Migration:** `0019_clinical_documentation_runtime.sql`.
+
+## Scope
+
+This increment ports one canonical clinical-document lifecycle onto PR #27 without merging either historical lifecycle branch. It adds persisted draft creation, append-only revision, submission, independent review of an exact revision hash, fail-closed attestation, amendment by a new revision, and retrieval of revision/evidence/review/signature history.
+
+It reuses the current Core authorization context, forced RLS, PostgreSQL transaction wrapper, verified task-evidence resolver, command idempotency, audit and transactional outbox.
+
+## Migration consolidation
+
+- Allocates migration 0019 after migrations 0001–0018.
+- Repairs the malformed revision CHECK and restores the missing JSONB content column.
+- Removes the orphaned duplicated SQL tail from the historical migration candidate.
+- Preserves workflow handoff, SLA and institutional profile permissions when extending allowlists.
+- Adds the clinical-document aggregate to outbox, inbox and consumer-position allowlists.
+- Keeps document policies scoped to tenant, facility, purpose and patient access.
+
+Existing migrations 0001–0018 are not modified.
+
+## API
+
+- `POST /core/v1/encounters/{encounter_id}/clinical-documents`
+- `GET /core/v1/clinical-documents/{document_id}`
+- `PATCH /core/v1/clinical-documents/{document_id}`
+- `POST /core/v1/clinical-documents/{document_id}/submit`
+- `POST /core/v1/clinical-documents/{document_id}/review`
+- `POST /core/v1/clinical-documents/{document_id}/sign`
+- `POST /core/v1/clinical-documents/{document_id}/amend`
+
+Mutations require idempotency and optimistic version checks and use server-derived permissions plus audit/outbox.
+
+## Safety boundary
+
+- All document commands require `synthetic: true`.
+- No PHI is enabled.
+- No AI output is promoted automatically into a document.
+- A client-supplied flag cannot attest a signature.
+- The production server does not configure `verifyClinicalAttestation`; signing therefore fails closed with `CLINICAL_ATTESTATION_NOT_CONFIGURED`.
+- The PostgreSQL integration test uses a synthetic verifier only in the synthetic test environment.
+
+This is not an institutional e.firma, PKI, NOM-151 or legal non-repudiation service.
+
+## Verification
+
+This PR must pass GitHub Actions migration, PostgreSQL integration, unit, contract, security and simulation checks. No local test execution is claimed by this session.
+
+## Out of scope
+
+Census runtime, workforce directory, live hospital connectors, ASR/NLP, production signature provider and real PHI.
