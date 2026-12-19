@@ -723,6 +723,7 @@ CREATE POLICY workflow_task_evidence_scoped_select ON workflow.task_evidence
          AND t.purpose_code=task_evidence.purpose_code
          AND t.id=task_evidence.task_id
          AND (pas.expires_at IS NULL OR pas.expires_at > now())
+         AND t.status = 'completed'
     )
   );
 
@@ -743,56 +744,61 @@ CREATE POLICY outbox_append_by_domain_command ON integration.outbox_events
     )
   );
 
--- Permit the clinical-document application use case to read only source records needed
--- to revalidate evidence already in the task-evidence ledger.
-DROP POLICY workflow_instance_scoped_select ON workflow.instances;
-CREATE POLICY workflow_instance_scoped_select ON workflow.instances
+-- Additional permissive policies grant clinical-document commands only the
+-- completed workflow evidence associated with an actively scoped patient.
+-- Existing PR #27 handoff/SLA policies remain intact and continue to apply.
+
+CREATE POLICY clinical_document_patient_instance_select
+  ON workflow.instances
+  AS PERMISSIVE
   FOR SELECT TO medflow_app
   USING (
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) IN (
-      'workflow.instance.start', 'workflow.instance.read', 'workflow.task.read',
-      'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate',
-      'workflow.stage.advance', 'clinical.document.create', 'clinical.document.revise',
-      'clinical.document.read', 'clinical.document.submit', 'clinical.document.review',
-      'clinical.document.sign', 'clinical.document.amend'
+      'clinical.document.create', 'clinical.document.revise', 'clinical.document.read',
+      'clinical.document.submit', 'clinical.document.review', 'clinical.document.sign',
+      'clinical.document.amend'
     )
     AND EXISTS (
-      SELECT 1 FROM patient_administration.patient_access_scopes pas
-       WHERE pas.tenant_id=workflow.instances.tenant_id
-         AND pas.patient_id=workflow.instances.patient_id
-         AND pas.facility_id=workflow.instances.facility_id
-         AND pas.purpose_code=workflow.instances.purpose_code
+      SELECT 1
+        FROM patient_administration.patient_access_scopes pas
+       WHERE pas.tenant_id = workflow.instances.tenant_id
+         AND pas.patient_id = workflow.instances.patient_id
+         AND pas.facility_id = workflow.instances.facility_id
+         AND pas.purpose_code = workflow.instances.purpose_code
          AND (pas.expires_at IS NULL OR pas.expires_at > now())
     )
   );
 
-DROP POLICY workflow_task_scoped_select ON workflow.tasks;
-CREATE POLICY workflow_task_scoped_select ON workflow.tasks
+CREATE POLICY clinical_document_completed_task_select
+  ON workflow.tasks
+  AS PERMISSIVE
   FOR SELECT TO medflow_app
   USING (
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) IN (
-      'workflow.instance.start', 'workflow.instance.read', 'workflow.task.read',
-      'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate',
-      'workflow.stage.advance', 'clinical.document.create', 'clinical.document.revise',
-      'clinical.document.read', 'clinical.document.submit', 'clinical.document.review',
-      'clinical.document.sign', 'clinical.document.amend'
+      'clinical.document.create', 'clinical.document.revise', 'clinical.document.read',
+      'clinical.document.submit', 'clinical.document.review', 'clinical.document.sign',
+      'clinical.document.amend'
     )
+    AND status = 'completed'
     AND EXISTS (
-      SELECT 1 FROM workflow.instances wi
-      JOIN patient_administration.patient_access_scopes pas
-        ON pas.tenant_id=wi.tenant_id AND pas.patient_id=wi.patient_id
-       AND pas.facility_id=wi.facility_id AND pas.purpose_code=wi.purpose_code
-       AND (pas.expires_at IS NULL OR pas.expires_at > now())
-      WHERE wi.tenant_id=workflow.tasks.tenant_id
-        AND wi.facility_id=workflow.tasks.facility_id
-        AND wi.purpose_code=workflow.tasks.purpose_code
-        AND wi.id=workflow.tasks.workflow_instance_id
+      SELECT 1
+        FROM workflow.instances wi
+        JOIN patient_administration.patient_access_scopes pas
+          ON pas.tenant_id = wi.tenant_id
+         AND pas.patient_id = wi.patient_id
+         AND pas.facility_id = wi.facility_id
+         AND pas.purpose_code = wi.purpose_code
+       WHERE wi.tenant_id = workflow.tasks.tenant_id
+         AND wi.facility_id = workflow.tasks.facility_id
+         AND wi.purpose_code = workflow.tasks.purpose_code
+         AND wi.id = workflow.tasks.workflow_instance_id
+         AND (pas.expires_at IS NULL OR pas.expires_at > now())
     )
   );
 
