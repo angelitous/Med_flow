@@ -455,3 +455,122 @@ The repository clone could not be established in the audit execution environment
 ---
 
 **Release assessment:** MEDFLOW has a substantial synthetic/on-prem development Core and a green PR #27 architecture/contracts increment. It is not yet an operational hospital-wide clinical system. The immediate engineering bottleneck is to consolidate and validate the durable clinical document runtime without corrupting the current migration history; the next major functional gap after that is the persistent census engine.
+
+
+---
+
+## 11. HSAR-0 — Hospital Service Architecture Reconciliation
+
+**Audit date:** 2026-12-18 (America/Mexico_City)  
+**Code reference:** PR #27 current development line, `feat/clinical-intelligence-census-governance-current-20261219`, HEAD `4b8f7d0168926342f51309b9c0e6e712f3d73a79`.  
+**Purpose:** determine which hospital capabilities have a reusable implementation, which are design-only, and where HSAR must integrate without creating duplicate ownership.
+
+### 11.1 Executive finding
+
+The repository already contains a substantial **institutional Core**, but not a complete service-by-service hospital operating system. The strongest implemented areas are institutional identity/authorization, tenant and facility isolation, patient/encounter administration, bed assignment, supervised intake, identity reconciliation, durable task/workflow execution, event delivery, institution-profile governance and limited media custody.
+
+The service catalogue itself is not yet a persisted domain. HSAR exists as an architecture/contract proposal in PR #31, not as an active runtime. The current implementation has pieces from which to construct it, but it does not yet provide a normalized registry of hospital services, capabilities, accountable owners, workflow relationships and data-element authority.
+
+The correct next step is **reconciliation and reuse**, not starting one new code module for every department.
+
+### 11.2 Existing institutional structures — reuse, do not duplicate
+
+| Existing asset | Verified location | What it already owns | HSAR treatment |
+|---|---|---|---|
+| Organization and tenancy | `db/migrations/0001_organization_identity.sql` | Tenant, facility, identity principals, memberships, role bindings and grants | Reference existing institution/facility identifiers; do not create a competing institution/facility master |
+| Institution profile registry | `db/migrations/0017_institution_profile_registry.sql`; `src/institutional-bootstrap/profile-registry-repository.js` | Versioned facility-scoped JSON configuration, immutable revisions, independent approval, activation and transition history | Reuse for deployment/institution configuration; extend by explicit contract only if needed, but do not equate a profile with a service catalogue |
+| Institution profile schema | `contracts/institutional-bootstrap/v1/institution-profile.schema.json`; `src/institutional-bootstrap/profile.js` | Institution metadata, facilities, nested departments, integration declarations, requested product modules and integration policy | Use as an input/configuration source. Its nested departments and requested_modules are not a normalized service/capability graph and do not establish activation or operational authority |
+| Identity and authorization | `src/infrastructure/identity/*`; `src/http/core-v1-router.js`; migrations 0001–0003 | OIDC verification and server-resolved actor, tenant, facility, purpose, role and permission context | Reuse; service membership/role relationships must resolve through this domain |
+| Patient and encounter | `src/patient-administration/repository.js`; migrations 0002 and 0005 | Opaque patient reference, encounter creation/list/update and encounter lifecycle | Reuse as patient/encounter authority inside MEDFLOW; external MPI/HIS authority remains institution-specific |
+| Bed and patient flow foundation | `src/patient-administration/bed-management-repository.js`; migration 0006 | Persisted bed state and versioned assignment operations | Reuse for an initial local occupancy projection; do not assume it is the hospital's authoritative ADT/bed ledger |
+| Intake and identity reconciliation | `src/intake/*`, `src/patient-administration/identity-reconciliation-repository.js`; migrations 0007, 0010–0011 | Supervised synthetic candidate intake, provenance, tokenized matching and human adjudication | Reuse capture, provenance and adjudication gates; no automatic identity merge or real-PHI activation |
+| Workflow/task orchestration | `src/workflow/workflow-repository.js`, `workflow-sla-worker.js`, `evidence-resolver.js`; migrations 0012–0016 | Durable workflow instances, tasks, claims, transitions, evidence, safety stage gates, handoffs and SLA execution | Reuse as the cross-service orchestration engine; define service-specific workflow contracts instead of a new scheduler per department |
+| Event delivery | `src/integration/domain-events.js`, `outbox-relay.js`, `inbox-consumer.js`; migration 0004 | Transactional outbox/inbox and idempotent event processing | Reuse for cross-domain and integration reactions |
+| Safety and automation policy | `src/clinical-pathways/*`, `src/automation/policy-engine.js` | Versioned safety hooks, governed pathway transitions and bounded automation decisions | Reuse as policy/evaluation infrastructure; it is not authentication, professional attestation or independent clinical decision authority |
+| Capture/media custody | `src/capture-media/*`, `src/infrastructure/storage/*`, migrations 0008–0009 | Media manifest, encryption adapter, scanner port, quarantine/approval and reconciliation primitives | Reuse only within current synthetic/development boundary; Core HTTP wiring, production key custody and full media recovery remain incomplete |
+| On-prem commissioning | `deployment/*`, `scripts/*`, `src/commissioning/*`, `docs/runbooks/*` | Compose/install/upgrade/rollback, preflight, backup/restore scripts and configuration checks | Reuse as deployment plane; successful scripts do not prove complete institutional commissioning or second-hospital acceptance |
+| Synthetic hospital | `src/synthetic-hospital/*`, `public/synthetic-hospital.*`, `simulation/core/*` | Synthetic operational model, UI, state transitions and scenario simulation | Reuse for deterministic workflow/capacity testing only; it is not a live hospital source of truth |
+
+**Specific modeling constraint:** migration 0001 has `organization.tenants` and `organization.facilities`; it does not establish a full relational service catalogue. The institution profile represents facilities and departments inside versioned JSON. HSAR must therefore reference existing tenant/facility and organization concepts, then add only the missing service/capability graph. It must not duplicate tenant, facility, identity, department or profile ownership.
+
+### 11.3 Capability inventory by implementation state
+
+| Hospital capability family | Current state on PR #27 code line | Reuse / gap |
+|---|---|---|
+| Institutional IAM, roles, facility/purpose scope | **Implemented with commissioning limits** | Reuse OIDC, authorization context, RLS and permission grants; production IdP onboarding and clinical attestation remain open |
+| Patient administration / ADT core | **Implemented as a bounded vertical slice** | Reuse patient/encounter repositories; partner HIS/ADT mapping, real MPI and institution authority are not established |
+| Bed management / local occupancy | **Implemented as a bounded vertical slice** | Reuse bed ledger; add partner reconciliation before claiming institutional occupancy truth |
+| Workflow, task ownership, handoffs and SLA | **Implemented as a bounded runtime** | Reuse; clinical SBAR transfer-of-care and transport semantics are not the same as generic task handoff |
+| Intake and source evidence | **Implemented with synthetic-only limits** | Reuse provenance and review states; promotion to production clinical record is not implemented |
+| Clinical document lifecycle/evolution | **Contract and architecture only on PR #27** | Existing separate attempts are structurally broken and migration-conflicted; consolidate one design before implementation |
+| Automatic census and population intelligence | **Contract and architecture only** | No `src/census/*`, census migrations, persistent snapshot worker, watermark/reconciliation API or four-family read projections in PR #27 |
+| Workforce directory, credentials, shifts and coverage | **Contract/architecture only** | No persistent workforce aggregate/API on PR #27; do not equate a shift assignment with verified credential or presence |
+| Secure messaging and consultation routing | **Contract/architecture only** | No persistent message inbox, delivery receipt, acknowledgement or specialist routing runtime |
+| Clinical SBAR and patient transport | **Architecture/contract only** | Separate workflows required; generic task handoff cannot stand in for accepted clinical transfer of responsibility |
+| Laboratory, imaging, pathology and transfusion | **External integration architecture only** | No live LIS/RIS/PACS/DICOM/partner diagnostic adapter or result-acknowledgement integration |
+| Pharmacy and medication workflow | **Requested module/configuration and architecture only** | No production medication reconciliation, dispensing, compounding, stock or prescribing integration runtime |
+| Operating room and procedures | **Architecture/product target only** | No persistent surgical schedule, case lifecycle, room/equipment constraints or perioperative handoff runtime |
+| Supply chain, finance, procurement, HR/payroll | **Domain-catalog/product target only** | No corresponding persistent operational bounded contexts in the audited PR #27 source tree |
+| Facilities and biomedical maintenance | **Domain-catalog/product target only** | No asset/work-order/maintenance runtime in the audited source tree |
+| Epidemiology, infection prevention and quality intelligence | **Selected policy/census contracts only** | No complete surveillance, incident, cohort or governed quality-measure runtime |
+| Research, teaching and education operations | **Product/domain target only** | No persistent research/ethics/teaching administration runtime |
+| Interoperability | **Bootstrap/probe and architecture only** | No verified live partner HL7 v2, FHIR, DICOMweb, LIS, RIS/PACS, pharmacy or ERP connector |
+| ASR and clinical language extraction | **Contract/architecture only on PR #27** | No configured ASR inference runtime, clinical extraction service, adjudicated benchmark or clinical evaluation |
+| Service/capability registry (HSAR) | **Architecture/contract proposal in PR #31 only** | No registry migration, repository, application API, authorization policy, graph validator or institution setup UI |
+
+The target `docs/architecture/domain-catalog.yaml` lists intended contexts such as `clinical_documentation`, `census_operations`, `finance_resources` and `research_workspace`. That catalogue is a product/architecture declaration, not evidence that those contexts already have migrations, repositories, APIs, workers or runtime behavior.
+
+### 11.4 HSAR proposal status and technical correction
+
+PR #31 (`feat/hospital-service-architecture-registry-20261218`) currently adds:
+- HSAR architecture and hospital taxonomy;
+- ADR-024;
+- a ServiceDefinition JSON Schema;
+- positive/negative contract tests;
+- README links.
+
+It does **not** add persistent HSAR tables, service/capability repositories, APIs, graph integrity validation, a service registry screen or integration into the existing institution setup workflow. Treat PR #31 as a proposal, not a deployed registry.
+
+PR #31 is based on the older branch `feat/clinical-intelligence-census-governance-20261218`, whereas PR #27's current head is `feat/clinical-intelligence-census-governance-current-20261219`. This stale base is consequential: PR #31's observed test run failed not only its new HSAR tests but also existing strict JSON Schema contract tests from the older base. Its own HSAR test initially compiled one schema ID repeatedly in a shared AJV instance; that defect was corrected in a subsequent PR #31 commit, but the corrected commit still requires fresh CI. The PR's observed code-quality job also failed, and its bounded synthetic load test exceeded the `http_req_failed` threshold (33.33% failed requests in that run). Security and secret-protection workflows passed. **Do not mark PR #31 green or mergeable from the earlier status alone; rerun all checks on the corrected head and re-evaluate the base.**
+
+### 11.5 Integration and branch-stack risks
+
+The active migration sequence on PR #27 ends at **0018**:
+`0001` organization/identity; `0002` patient administration; `0003` RLS; `0004` outbox/inbox; `0005` encounter lifecycle; `0006` bed management; `0007` supervised intake; `0008–0009` media custody/operations; `0010–0011` identity reconciliation; `0012–0016` durable workflow, safety, evidence, handoffs and SLA; `0017` institution profile registry; `0018` commissioning permission.
+
+Parallel proposals now compete for the next migration number:
+- PR #28 proposes `0019_internal_resolution_case_registry.sql`. Its recorded migration/test workflow fails at PostgreSQL syntax near `medflow` (character 9243), before unit tests run.
+- Earlier parallel clinical-document branches use migrations `0013` and `0015`, which collide with already occupied migration numbers and contain additional malformed/duplicated SQL. Neither is safe to merge.
+- PR #31 currently has no migration, but any later persistent HSAR implementation must join the same ordered migration plan.
+
+**Required rule:** keep migrations 0001–0018 immutable. Maintain one integration-owned migration ledger. Only assign 0019 after deciding whether PR #28 is accepted and repaired; if it is accepted first, a consolidated clinical-document lifecycle must take the next verified number (for example 0020). If PR #28 is deferred, the number remains unassigned until a reviewed change is selected. Do not let two feature branches independently claim the same migration sequence.
+
+### 11.6 Updated HSAR-0 gap register
+
+| Priority | Finding | Required action | Blocking condition |
+|---|---|---|---|
+| P0 | Default `main` has no product source and branch governance is weak | Select a reviewed integration branch after PR-stack reconciliation; protect the eventual default branch; retain current history | No production release from an empty/unprotected default branch |
+| P0 | Several stacked Draft PRs are not a single integrated product; CI is mixed | Establish dependency/merge order; require a green current-head check matrix; reconcile PR #24/#27/#28/#31/#32/#34 | No integration based only on branch names or stale green results |
+| P0 | Migration-number collision risk at 0019 and historic 0013/0015 attempts | Create a single migration ledger and immutable checksum policy; repair or defer PR #28 before allocating the next number | No parallel allocation or renumbering of applied migrations |
+| P1 | Institution profiles contain nested facility/department configuration but no normalized service/capability ownership graph | Make HSAR reference organization/facility/profile IDs; define stable service/capability IDs and typed graph edges; do not duplicate organizational authority | No HSAR persistence until ownership and migration model are approved |
+| P1 | Clinical document runtime is absent on PR #27, while two broken implementations exist elsewhere | Select one canonical lifecycle; port onto current PR #27 line after migration ledger decision; preserve synthetic-only/fail-closed attestation | No second document repository and no direct merge of malformed candidate migrations |
+| P1 | Census runtime is absent despite definitions/contracts | Reuse bed management as one input adapter; implement versioned definitions, four distinct census families, immutable snapshots, source watermarks, reconciliation and privacy controls | No census claim from note mentions or a single generic patient counter |
+| P2 | Workforce/consult/messaging/SBAR/transport runtimes absent | Build from existing identity, workforce contracts and Workflow engine; keep receipt, acceptance and transfer-of-care separate | No real routing until role/credential and service ownership are verified |
+| P2 | Diagnostics, medication, OR, finance, supply and facilities domains absent | Implement only after each partner/source authority, operational owner and data model are specified | No generic write-back or invented partner authority |
+| P2 | HSAR PR currently proposal-only and not green | Fix/verify test suite, retarget/reconcile against current PR #27 base, then implement repository/API/persistence with ownership tests | No service activation from schema presence |
+| P3 | External adapters and AI/ASR lack live validation | Partner conformance suites; local/shadow inference; clinician-adjudicated benchmark; documented degraded modes | No PHI or automated clinical action before formal gates |
+| P3 | Media/key recovery, production provisioning, independent security and second-site acceptance incomplete | Complete institutional commissioning, restore drills, threat assessment and second-site deployment | No production patient data or claim of production readiness |
+
+### 11.7 Recommended reuse-first implementation sequence
+
+1. **Repository/PR reconciliation:** treat PR #27 current HEAD as the working reference, not `main`; resolve PR #24 and PR #28 dependencies; record PR #31's stale base and corrected-test status; preserve draft state until required checks pass.
+2. **Canonical organization and service model:** reuse `organization.tenants`, `organization.facilities`, current institution profiles, OIDC role bindings and workflow references. Add a normalized service/capability registry only for concepts not already owned; version every definition and relationship.
+3. **Clinical document transaction core:** consolidate one pre-existing implementation, allocate a migration number from the integration ledger, and complete source-linked revision/review/attestation tests.
+4. **Persistent census engine:** consume existing ADT/bed/workflow events; build operational, service/care-team, disease cohort and capacity/workforce projections separately; preserve as-of snapshots, provenance and freshness.
+5. **Workforce and closed-loop care coordination:** create institution-owned workforce/credential/assignment state and distinct secure messages, consultation response, SBAR transfer and transport workflows.
+6. **Service-by-service domains and partner adapters:** add diagnostics, pharmacy, procedure, supply/finance and facilities only after service owners, external authority and conformance evidence exist.
+7. **Institutional commissioning:** complete legal/privacy, clinical safety, security, backup/restore, RTO/RPO and second-site acceptance.
+
+### 11.8 Audit limits and evidence interpretation
+
+This addendum is a remote GitHub tree, source, migration, PR and Actions inspection. It does not claim a fresh local clone or execution of the repository on this audit host. PR #27's green Actions runs and the failures recorded for other PR heads are commit-specific; each changed head needs its own current checks. A passing schema test is not proof of clinical correctness, and a passing synthetic test is not evidence of partner interoperability or live-hospital readiness. No local hospital service catalogue, staffing roster, service-level target or legal authorization is inferred from the generic taxonomy.
