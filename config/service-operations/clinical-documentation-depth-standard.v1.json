@@ -1,0 +1,1170 @@
+{
+  "schema_version": "medflow.clinical-documentation-depth-standard.v1",
+  "version": "1.0.0-draft",
+  "as_of": "2026-12-19",
+  "status": "clinical_review_required",
+  "jurisdiction": {
+    "country": "México",
+    "state": "Querétaro",
+    "institutional_scope": [
+      "QRO.SESA",
+      "QRO.IMSS",
+      "QRO.ISSSTE"
+    ],
+    "local_validation_required": true,
+    "scope_note": "Baseline transversal para investigación y diseño. Cada institución debe aprobar sus formatos, roles, catálogos, políticas de conservación, particularidades por especialidad y reglas de expediente; no es dictamen jurídico ni sustituye NOM/lineamientos vigentes."
+  },
+  "normative_baseline": [
+    {
+      "source_ref": "QRO.EV.NOM.004.2012",
+      "source_type": "NOM",
+      "title": "NOM-004-SSA3-2012, Del expediente clínico",
+      "status_as_of_review": "vigente_registry_verified",
+      "binding_scope": "Personal de salud y establecimientos de atención médica públicos, sociales y privados. Define requisitos del expediente y documentos por entorno asistencial.",
+      "mapped_topics": [
+        "definición e integración de expediente",
+        "datos generales/fecha/hora/autoría/firma",
+        "historia clínica",
+        "notas de evolución",
+        "urgencias y hospitalización",
+        "interconsulta y referencia/traslado",
+        "nota preoperatoria/postoperatoria",
+        "reportes diagnósticos",
+        "consentimiento informado",
+        "egreso voluntario",
+        "confidencialidad y conservación"
+      ],
+      "review_limit": "El sistema de normalización reporta vigente al corte de consulta. No sustituye el análisis de otras NOM por servicio, reglamentos, manuales institucionales o cambios posteriores."
+    },
+    {
+      "source_ref": "QRO.EV.NOM.024.2012",
+      "source_type": "NOM",
+      "title": "NOM-024-SSA3-2012, Sistemas de información de registro electrónico para la salud. Intercambio de información en salud",
+      "status_as_of_review": "vigente_registry_verified",
+      "binding_scope": "SIRES y sistemas de expediente electrónico en escenarios de intercambio de información de salud, con estándares y guías aplicables.",
+      "mapped_topics": [
+        "registros estructurados",
+        "confidencialidad e integridad",
+        "trazabilidad del intercambio",
+        "identidad/origen",
+        "interoperabilidad técnica y semántica",
+        "seguridad del sistema"
+      ],
+      "review_limit": "Los perfiles de intercambio específicos deben mapearse a guías y estándares aplicables actualizados; no asumir un API concreto solo por la existencia de la NOM."
+    },
+    {
+      "source_ref": "QRO.EV.LGPDPPSO.2025",
+      "source_type": "federal_law",
+      "title": "Ley General de Protección de Datos Personales en Posesión de Sujetos Obligados, nueva ley DOF 20-03-2025",
+      "status_as_of_review": "enacted_text_reviewed",
+      "binding_scope": "Tratamiento de datos personales por autoridades, entidades y órganos públicos. Relevante para SESA/SESEQ, IMSS e ISSSTE en sus calidades de sujetos obligados.",
+      "mapped_topics": [
+        "datos de salud sensibles",
+        "finalidad y proporcionalidad",
+        "consentimiento y excepciones legales",
+        "transferencias entre responsables",
+        "seguridad y confidencialidad",
+        "derechos de titulares"
+      ],
+      "review_limit": "La base jurídica concreta por finalidad, organismo, intercambio y rol de MEDFLOW debe ser aprobada por la unidad jurídica y protección de datos de cada institución."
+    },
+    {
+      "source_ref": "QRO.EV.LFPDPPP.2025",
+      "source_type": "federal_law",
+      "title": "Ley Federal de Protección de Datos Personales en Posesión de los Particulares, nueva ley DOF 20-03-2025",
+      "status_as_of_review": "enacted_text_reviewed",
+      "binding_scope": "Responsables privados y encargados que traten datos personales fuera del régimen de sujetos obligados, de acuerdo con la relación y finalidad real.",
+      "mapped_topics": [
+        "datos sensibles",
+        "finalidad y proporcionalidad",
+        "aviso de privacidad",
+        "encargados y transferencias",
+        "medidas de seguridad",
+        "consentimiento y excepciones"
+      ],
+      "review_limit": "La aplicabilidad a MEDFLOW depende de su rol contractual efectivo (encargado/proveedor u otro), no de su nombre comercial. No atribuirle automáticamente calidad de responsable del expediente hospitalario."
+    },
+    {
+      "source_ref": "QRO.EV.SCJN.AMPLARO.DIRECTO.7.2021",
+      "source_type": "judicial_decision",
+      "title": "SCJN, Primera Sala, Amparo Directo 7/2021",
+      "status_as_of_review": "case_specific_judicial_reasoning",
+      "binding_scope": "Sentencia civil médico-sanitaria en un caso específico. Incluye consideraciones sobre deber de informar, consentimiento y facilidad/carga probatoria.",
+      "mapped_topics": [
+        "acreditar cumplimiento del deber de informar",
+        "historial de comunicación con paciente/familia",
+        "riesgo individual del paciente",
+        "documentación de hallazgos y material retirado",
+        "daño y nexo causal"
+      ],
+      "review_limit": "No extrapolar la solución del caso como garantía o regla universal para toda reclamación; revisar fuerza vinculante, ratio y aplicabilidad con asesoría jurídica."
+    },
+    {
+      "source_ref": "QRO.EV.CONAMED.MODELO.ARBITRAJE.2023",
+      "source_type": "professional_guidance",
+      "title": "CONAMED, Modelo Mexicano de Arbitraje Médico, edición 2023",
+      "status_as_of_review": "enacted_text_reviewed",
+      "binding_scope": "Guía de análisis de controversias médico-sanitarias, no NOM ni sustituto de legislación.",
+      "mapped_topics": [
+        "actividad reclamada y fecha",
+        "elementos médicos, jurídicos y administrativos",
+        "expediente y consentimientos",
+        "razonamiento clínico",
+        "estudios y riesgos",
+        "declaraciones e informes"
+      ],
+      "review_limit": "Usar para diseñar auditabilidad y preparación documental; no convertir la guía en obligación legal adicional sin fundamento."
+    }
+  ],
+  "depth_tiers": [
+    {
+      "tier_code": "T0",
+      "name": "Registro administrativo/operativo",
+      "selection_criteria": "Tarea sin valoración clínica, decisión diagnóstica/terapéutica ni intervención profesional directa. Registrar el evento operativo y sus responsables, no fabricar una nota clínica.",
+      "minimum_context": [
+        "qué actividad ocurrió",
+        "quién la realizó y bajo qué rol",
+        "cuándo ocurrió y cuándo se registró",
+        "en qué institución/sede/servicio",
+        "fuente/entrada y salida/estado"
+      ],
+      "minimum_traceability": [
+        "evento idempotente y correlación",
+        "evidencia/documento/sistema fuente",
+        "resultado y excepción/handoff",
+        "autoría y política aplicable"
+      ],
+      "hard_stop_policy": "No exigir una historia clínica completa. Nunca bloquear atención urgente por un trámite administrativo incompleto.",
+      "examples": [
+        "cita creada",
+        "requisición recibida",
+        "mantenimiento preventivo registrado",
+        "admisión conciliada"
+      ]
+    },
+    {
+      "tier_code": "T1",
+      "name": "Atención/intervención rutinaria de bajo riesgo",
+      "selection_criteria": "Actividad clínica o asistencial rutinaria, estable, predecible y de baja complejidad, sin cambio material del plan ni incertidumbre relevante. La nota sigue cumpliendo los campos mínimos legales del tipo documental.",
+      "minimum_context": [
+        "motivo/contexto actual",
+        "hallazgos/mediciones relevantes realmente obtenidos",
+        "intervención y respuesta",
+        "estado actual y continuidad",
+        "fuentes y autoría"
+      ],
+      "minimum_traceability": [
+        "tiempo real y tiempo de captura",
+        "dato clínico relevante con unidad/contexto",
+        "intervención/dosis/resultado si aplica",
+        "responsable y firma según documento"
+      ],
+      "hard_stop_policy": "Los campos irrelevantes deben omitirse o marcarse no aplicable con razón. No exigir ROS/examen completo en cada evolución si no es pertinente y la norma no lo requiere para ese tipo de nota.",
+      "examples": [
+        "seguimiento estable",
+        "curación protocolizada de bajo riesgo",
+        "administración rutinaria de medicamento"
+      ]
+    },
+    {
+      "tier_code": "T2",
+      "name": "Decisión clínica, estudio, cambio de tratamiento o coordinación",
+      "selection_criteria": "Actividad que incorpora razonamiento clínico, interpreta resultados, modifica el plan, involucra consulta especializada, o afecta continuidad/seguimiento. Documentar la información que sustenta la decisión y el cierre de la responsabilidad.",
+      "minimum_context": [
+        "situación y cambio temporal",
+        "hallazgos positivos y negativos pertinentes",
+        "resultados revisados y su fuente",
+        "problemas/diagnóstico diferencial cuando material",
+        "decisión, justificación y alternativas relevantes",
+        "plan, respuesta y seguimiento"
+      ],
+      "minimum_traceability": [
+        "qué información se revisó y qué faltó",
+        "por qué se eligió/no se eligió prueba o tratamiento cuando sea material",
+        "dosis/vía/periodicidad en medicamentos",
+        "consultas y comunicaciones cerradas",
+        "pendientes con responsable y plazo"
+      ],
+      "hard_stop_policy": "Los requisitos críticos pueden generar advertencias/hard stops específicos aprobados, con excepción clínica documentada y ruta humana. La ausencia de campos no debe impedir atención urgente.",
+      "examples": [
+        "cambio de terapia",
+        "interpretación de resultado anormal",
+        "interconsulta",
+        "referencia programada",
+        "evolución de hospitalización"
+      ]
+    },
+    {
+      "tier_code": "T3",
+      "name": "Alto riesgo, urgencia, procedimiento invasivo, consentimiento, rechazo o transferencia compleja",
+      "selection_criteria": "Evento potencialmente irreversible, invasivo, de alto riesgo o tiempo crítico; urgencia; alta incertidumbre; daño/incidente; negativa/egreso contra recomendación; transferencia interinstitucional; o decisión donde la comunicación y alternativas sean materialmente importantes.",
+      "minimum_context": [
+        "cronología precisa, fuentes y personas participantes",
+        "estado preintervención y riesgos individualizados",
+        "evaluación/hallazgos y razonamiento que sustenta acción",
+        "opciones, beneficios, riesgos, alternativas y no intervención cuando proceda",
+        "consentimiento/declinación/comprensión/capacidad/representación según proceda",
+        "intervención, monitorización, hallazgos, incidentes y respuesta",
+        "comunicación, aceptación/handoff, continuidad y contingencias"
+      ],
+      "minimum_traceability": [
+        "evidencia/versión y firma del profesional competente",
+        "tiempo del evento, registro y eventuales addenda",
+        "equipo y roles reales",
+        "resultado, excepciones y mitigación",
+        "plan/seguimiento y persona responsable"
+      ],
+      "hard_stop_policy": "No sustituir el juicio profesional. No retrasar intervención urgente por completitud documental. Permitir documentación posterior justificada, sin retrofechar ni sobrescribir el original. Consentimiento, capacidad y excepciones siguen la ley/protocolo específico.",
+      "examples": [
+        "cirugía/anestesia",
+        "urgencia crítica",
+        "transfusión",
+        "procedimiento de alto riesgo",
+        "rechazo/egreso voluntario",
+        "traslado por falta de capacidad resolutiva",
+        "evento adverso significativo"
+      ]
+    }
+  ],
+  "record_profiles": [
+    {
+      "profile_code": "CLIN.REG.OUTPATIENT.HISTORY",
+      "record_type": "Historia clínica de consulta general/especialidad",
+      "setting": "outpatient",
+      "depth_tier": "T2",
+      "normative_source_refs": [
+        "QRO.EV.NOM.004.2012"
+      ],
+      "minimum_sections": [
+        "identificación del paciente/encuentro/establecimiento",
+        "motivo de atención y padecimiento actual con cronología",
+        "antecedentes heredo-familiares relevantes",
+        "antecedentes personales patológicos y no patológicos",
+        "tratamientos previos convencionales/alternativos/tradicionales cuando proceda",
+        "interrogatorio por aparatos y sistemas",
+        "exploración física acorde con profesión/especialidad y signos vitales",
+        "estudios previos/actuales relevantes",
+        "diagnósticos o problemas clínicos",
+        "pronóstico",
+        "indicaciones terapéuticas"
+      ],
+      "contextual_sections": [
+        "medicamentos actuales y conciliación",
+        "alergias y reacciones",
+        "historia social/funcional relevante",
+        "fuente de información y fiabilidad",
+        "negativos pertinentes al diferencial",
+        "preferencias, objetivos y barreras del paciente",
+        "razonamiento clínico y diagnósticos diferenciales cuando material"
+      ],
+      "clinical_or_operational_significance": "Historia base contextual; debe contener el mínimo NOM-004 y la información adicional necesaria por especialidad, riesgo y propósito.",
+      "signature_rule": "Autoría médica/profesional según competencia; fecha/hora y firma aplicable. Campos clínicos no se completan automáticamente por plantilla sin verificación.",
+      "emergency_exception_rule": "La valoración urgente no se bloquea por historia incompleta; registrar la excepción, datos faltantes y tarea de completar tras estabilización."
+    },
+    {
+      "profile_code": "CLIN.REG.OUTPATIENT.EVOLUTION",
+      "record_type": "Nota de evolución ambulatoria",
+      "setting": "outpatient",
+      "depth_tier": "T1",
+      "normative_source_refs": [
+        "QRO.EV.NOM.004.2012"
+      ],
+      "minimum_sections": [
+        "actualización/evolución del cuadro clínico",
+        "signos vitales cuando sean clínicamente necesarios",
+        "resultados relevantes de estudios previos",
+        "diagnósticos/problemas clínicos",
+        "pronóstico",
+        "tratamiento e indicaciones; medicamentos con dosis, vía y periodicidad"
+      ],
+      "contextual_sections": [
+        "respuesta a tratamiento y adherencia",
+        "efectos adversos",
+        "cambios respecto a la visita anterior",
+        "razonamiento para mantener/cambiar/suspender pruebas o tratamiento",
+        "decisiones compartidas, preguntas y preferencias",
+        "seguimiento, plazos y signos de alarma"
+      ],
+      "clinical_or_operational_significance": "La nota de evolución es por atención ambulatoria y se adapta al estado clínico; no requiere repetir historia completa irrelevante.",
+      "signature_rule": "El profesional que presta la atención firma la nota; datos temporales y de autoría deben quedar vinculados al encuentro.",
+      "emergency_exception_rule": "No retrasar atención; registrar lo evaluado y los datos no disponibles con estado explícito."
+    },
+    {
+      "profile_code": "CLIN.REG.EMERGENCY.INITIAL",
+      "record_type": "Nota inicial de Urgencias",
+      "setting": "emergency",
+      "depth_tier": "T3",
+      "normative_source_refs": [
+        "QRO.EV.NOM.004.2012"
+      ],
+      "minimum_sections": [
+        "fecha y hora de atención",
+        "signos vitales",
+        "motivo de atención",
+        "resumen de interrogatorio",
+        "exploración física y estado mental cuando proceda",
+        "resultados relevantes previos disponibles",
+        "diagnósticos/problemas clínicos",
+        "tratamiento inicial",
+        "pronóstico"
+      ],
+      "contextual_sections": [
+        "hora de llegada/triage y prioridad determinada por personal autorizado",
+        "fuente e incertidumbre de antecedentes",
+        "negativos críticos pertinentes",
+        "riesgos y diagnósticos diferenciales relevantes",
+        "decisiones de pruebas/consultas y motivo",
+        "comunicación con paciente/representante y equipo",
+        "revaloración y plan inmediato"
+      ],
+      "clinical_or_operational_significance": "La cronología, evaluación inicial, decisiones y revaloración son esenciales para reconstruir la urgencia.",
+      "signature_rule": "La nota se atribuye y firma por el médico responsable según norma y política local.",
+      "emergency_exception_rule": "El flujo de urgencias admite documentación diferida cuando la atención inmediata lo exige; se marca late entry, hora real del evento, hora de captura y motivo."
+    },
+    {
+      "profile_code": "CLIN.REG.EMERGENCY.EVOLUTION",
+      "record_type": "Nota de evolución en Urgencias",
+      "setting": "emergency",
+      "depth_tier": "T2",
+      "normative_source_refs": [
+        "QRO.EV.NOM.004.2012"
+      ],
+      "minimum_sections": [
+        "actualización clínica por cada atención",
+        "signos vitales según necesidad",
+        "resultados relevantes",
+        "diagnósticos/problemas",
+        "tratamiento e indicaciones",
+        "pronóstico"
+      ],
+      "contextual_sections": [
+        "revaloración después de intervenciones/pruebas",
+        "respuesta al tratamiento",
+        "cambios de prioridad/estado",
+        "decisión de alta, observación, ingreso o traslado y razonamiento",
+        "consulta solicitada/recibida y respuesta",
+        "instrucciones de retorno y seguimiento"
+      ],
+      "clinical_or_operational_significance": "Debe dejar constancia de la evolución real, no replicar la nota inicial con contenido no actualizado.",
+      "signature_rule": "Cada atención del médico se registra; solicitudes y notas de interconsulta se documentan por separado.",
+      "emergency_exception_rule": "La documentación incompleta se registra como excepción; nunca se simula una revaloración que no ocurrió."
+    },
+    {
+      "profile_code": "CLIN.REG.INPATIENT.ADMISSION",
+      "record_type": "Nota de ingreso hospitalario",
+      "setting": "inpatient",
+      "depth_tier": "T2",
+      "normative_source_refs": [
+        "QRO.EV.NOM.004.2012"
+      ],
+      "minimum_sections": [
+        "signos vitales",
+        "resumen de interrogatorio",
+        "exploración física/estado mental cuando proceda",
+        "resultados de estudios de apoyo",
+        "tratamiento",
+        "pronóstico"
+      ],
+      "contextual_sections": [
+        "indicación de internamiento y nivel de cuidado",
+        "lista de problemas y priorización",
+        "conciliación de medicamentos/alergias",
+        "plan diagnóstico y terapéutico",
+        "riesgos de seguridad y necesidades de monitorización",
+        "metas y criterios de egreso"
+      ],
+      "clinical_or_operational_significance": "Debe conectar la decisión de hospitalización con la situación del paciente y el plan inicial.",
+      "signature_rule": "El médico que ingresa al paciente es responsable de elaborar y firmar la nota conforme a la política institucional.",
+      "emergency_exception_rule": "En una admisión urgente, el registro inicial puede completarse por fases; la excepción y el responsable de completar se registran."
+    },
+    {
+      "profile_code": "CLIN.REG.INPATIENT.DAILY.EVOLUTION",
+      "record_type": "Nota diaria de evolución en hospitalización",
+      "setting": "inpatient",
+      "depth_tier": "T2",
+      "normative_source_refs": [
+        "QRO.EV.NOM.004.2012"
+      ],
+      "minimum_sections": [
+        "evolución y actualización clínica",
+        "signos vitales según necesidad",
+        "resultados relevantes",
+        "diagnósticos/problemas",
+        "pronóstico",
+        "tratamiento e indicaciones"
+      ],
+      "contextual_sections": [
+        "balance de entradas/salidas cuando proceda",
+        "cambios en medicación y motivo",
+        "objetivos diarios",
+        "respuesta, complicaciones y eventos",
+        "pendientes, interconsultas y resultados por revisar",
+        "criterios de transición/egreso"
+      ],
+      "clinical_or_operational_significance": "La periodicidad mínima diaria no convierte la nota en una repetición automática; debe reflejar lo que cambió y el estado actual.",
+      "signature_rule": "El médico que proporciona la atención debe registrar al menos una nota por día, según NOM-004.",
+      "emergency_exception_rule": "La excepción clínica/operativa se registra y escala; no sustituir una evaluación por una nota automática."
+    },
+    {
+      "profile_code": "CLIN.REG.INTERCONSULTATION",
+      "record_type": "Solicitud y respuesta de interconsulta",
+      "setting": "cross_service",
+      "depth_tier": "T2",
+      "normative_source_refs": [
+        "QRO.EV.NOM.004.2012"
+      ],
+      "minimum_sections": [
+        "solicitud escrita del médico solicitante",
+        "pregunta/criterio clínico de consulta",
+        "criterios diagnósticos del especialista",
+        "plan de estudios propuesto",
+        "sugerencias diagnósticas y terapéuticas",
+        "identificación y firma de los profesionales"
+      ],
+      "contextual_sections": [
+        "prioridad y ventana temporal",
+        "disponibilidad/aceptación",
+        "documentos y hallazgos revisados",
+        "respuesta a la pregunta planteada",
+        "desacuerdos, límites y escalamiento",
+        "cierre de la solicitud por el servicio solicitante"
+      ],
+      "clinical_or_operational_significance": "La transmisión de un mensaje no equivale a una interconsulta completada; exige respuesta y reconocimiento.",
+      "signature_rule": "La solicitud y la respuesta son dos registros vinculados con autoría independiente.",
+      "emergency_exception_rule": "Si no hay especialista disponible, registrar intento, indisponibilidad, alternativa, responsable y escalamiento."
+    },
+    {
+      "profile_code": "CLIN.REG.REFERRAL.TRANSFER",
+      "record_type": "Nota de referencia/traslado",
+      "setting": "cross_institution",
+      "depth_tier": "T3",
+      "normative_source_refs": [
+        "QRO.EV.NOM.004.2012"
+      ],
+      "minimum_sections": [
+        "establecimiento que envía",
+        "establecimiento receptor",
+        "motivo de envío",
+        "impresión diagnóstica",
+        "terapéutica empleada si la hubo",
+        "resumen clínico"
+      ],
+      "contextual_sections": [
+        "prioridad/ventana de transferencia",
+        "estado y estabilidad antes del traslado",
+        "capacidad del receptor verificada para traslados programados",
+        "aceptación del receptor",
+        "responsable de traslado y transporte",
+        "información entregada/recibida",
+        "continuidad/contrarreferencia y pendientes"
+      ],
+      "clinical_or_operational_significance": "Permite reconstruir por qué, a dónde, cuándo y con qué continuidad fue transferida la persona.",
+      "signature_rule": "La referencia/traslado debe quedar firmada por el médico responsable conforme a la norma; recepción es atestada por el receptor.",
+      "emergency_exception_rule": "Para riesgo inmediato no supeditar el acceso a una verificación administrativa previa; documentar estabilización y coordinación segura."
+    },
+    {
+      "profile_code": "CLIN.REG.PREOPERATIVE",
+      "record_type": "Nota preoperatoria",
+      "setting": "surgical",
+      "depth_tier": "T3",
+      "normative_source_refs": [
+        "QRO.EV.NOM.004.2012"
+      ],
+      "minimum_sections": [
+        "fecha de cirugía",
+        "diagnóstico",
+        "plan quirúrgico",
+        "tipo de intervención",
+        "riesgo quirúrgico",
+        "cuidados y plan terapéutico preoperatorios",
+        "pronóstico"
+      ],
+      "contextual_sections": [
+        "alternativas y razones de selección",
+        "lado/sitio y verificación de identidad",
+        "hallazgos relevantes y cambios de riesgo",
+        "consentimiento y comprensión",
+        "preparación, ayuno, profilaxis y checklist aplicables"
+      ],
+      "clinical_or_operational_significance": "La planificación, riesgos y relación entre indicación y procedimiento deben ser reconstruibles.",
+      "signature_rule": "La elabora y firma el cirujano que va a intervenir; la evaluación preanestésica permanece como registro específico.",
+      "emergency_exception_rule": "Si se realiza cirugía urgente, registrar por qué no fue posible completar pasos no esenciales y cuáles salvaguardas se aplicaron."
+    },
+    {
+      "profile_code": "CLIN.REG.OPERATIVE.REPORT",
+      "record_type": "Nota postoperatoria/reporte quirúrgico",
+      "setting": "surgical",
+      "depth_tier": "T3",
+      "normative_source_refs": [
+        "QRO.EV.NOM.004.2012"
+      ],
+      "minimum_sections": [
+        "diagnóstico preoperatorio",
+        "operación planeada y realizada",
+        "diagnóstico postoperatorio",
+        "descripción de técnica",
+        "hallazgos transoperatorios",
+        "conteo de gasas/compresas/instrumental",
+        "incidentes/accidentes",
+        "sangrado/transfusiones si hubo",
+        "estudios transoperatorios",
+        "equipo quirúrgico",
+        "estado postquirúrgico inmediato",
+        "plan postoperatorio",
+        "pronóstico",
+        "piezas/biopsias enviadas"
+      ],
+      "contextual_sections": [
+        "implantes/dispositivos y lotes",
+        "muestras y cadena de custodia",
+        "cambios frente al plan y razonamiento",
+        "complicaciones y respuestas",
+        "destino y handoff a recuperación/UCI"
+      ],
+      "clinical_or_operational_significance": "NOM-004 incluye requisitos específicos para reconstruir el procedimiento y sus resultados.",
+      "signature_rule": "Elabora y firma el cirujano al término de la cirugía; cada miembro registra su propia intervención cuando corresponda.",
+      "emergency_exception_rule": "La nota no puede fabricarse retrospectivamente; diferir captura debe conservar hora de evento y de entrada."
+    },
+    {
+      "profile_code": "CLIN.REG.ANESTHESIA",
+      "record_type": "Nota preanestésica, vigilancia y registro anestésico",
+      "setting": "surgical",
+      "depth_tier": "T3",
+      "normative_source_refs": [
+        "QRO.EV.NOM.004.2012"
+      ],
+      "minimum_sections": [
+        "nota preanestésica",
+        "plan y técnica anestésica",
+        "monitorización/vigilancia y tiempos",
+        "medicación y dosis administradas",
+        "eventos/complicaciones",
+        "estado y traslado postanestésico"
+      ],
+      "contextual_sections": [
+        "vía aérea y evaluación de riesgo",
+        "consentimiento aplicable",
+        "respuestas fisiológicas",
+        "equipo/anestesiólogo y relevo",
+        "criterios de recuperación y alta de recuperación"
+      ],
+      "clinical_or_operational_significance": "No sustituir el registro anestésico formal con un resumen narrativo genérico.",
+      "signature_rule": "El registro se elabora conforme a las NOM y políticas vigentes aplicables a anestesiología; firma atribuible al personal responsable.",
+      "emergency_exception_rule": "Registrar toda interrupción de monitorización/equipo, respuesta y mitigación."
+    },
+    {
+      "profile_code": "CLIN.REG.DIAGNOSTIC.REPORT",
+      "record_type": "Reporte de laboratorio/gabinete/diagnóstico",
+      "setting": "diagnostic",
+      "depth_tier": "T2",
+      "normative_source_refs": [
+        "QRO.EV.NOM.004.2012"
+      ],
+      "minimum_sections": [
+        "fecha y hora del estudio",
+        "identificación del solicitante",
+        "estudio solicitado",
+        "problema clínico en estudio",
+        "resultados",
+        "incidentes si hubo",
+        "personal que realizó el estudio",
+        "nombre y firma de quien informa"
+      ],
+      "contextual_sections": [
+        "muestra/estudio id y criterios de aceptación",
+        "método/equipo y control de calidad cuando aplique",
+        "unidades, rangos y limitaciones",
+        "resultado crítico y acuse de comunicación",
+        "corrección de informe con adenda/versiones"
+      ],
+      "clinical_or_operational_significance": "Un resultado debe poder vincularse con solicitud, muestra/estudio, método, emisor y comunicación.",
+      "signature_rule": "Elabora el personal que realiza/informa el estudio según competencia y firma requerida.",
+      "emergency_exception_rule": "Los resultados críticos siguen una ruta de comunicación y confirmación; no esperar a que el usuario consulte el portal."
+    },
+    {
+      "profile_code": "CLIN.REG.INFORMED.CONSENT",
+      "record_type": "Carta y proceso de consentimiento informado",
+      "setting": "cross_service",
+      "depth_tier": "T3",
+      "normative_source_refs": [
+        "QRO.EV.NOM.004.2012",
+        "QRO.EV.SCJN.AMPLARO.DIRECTO.7.2021",
+        "QRO.EV.CONAMED.MODELO.ARBITRAJE.2023"
+      ],
+      "minimum_sections": [
+        "institución y establecimiento",
+        "lugar y fecha",
+        "acto médico autorizado",
+        "riesgos y beneficios esperados",
+        "autorización para contingencias/urgencias del acto",
+        "nombre/firma del paciente o representante válido",
+        "médico que informa y recaba consentimiento",
+        "dos testigos"
+      ],
+      "contextual_sections": [
+        "diagnóstico y riesgo individual del paciente",
+        "alternativas razonables incluyendo no intervenir cuando proceda",
+        "preguntas y respuestas",
+        "comprobación de comprensión",
+        "preferencias y decisión del paciente",
+        "idioma, apoyo de comunicación y capacidad/representación",
+        "rechazo o retiro de consentimiento y plan posterior"
+      ],
+      "clinical_or_operational_significance": "El formato firmado no sustituye el proceso de informar. El riesgo debe ser específico al contexto individual cuando sea material.",
+      "signature_rule": "La carta debe corresponder al acto concreto y ser obtenida por quien informa/recaba; registrar representación y testigos según norma.",
+      "emergency_exception_rule": "La urgencia y excepciones se procesan bajo la disposición aplicable; no se falsifica consentimiento ni se convierte falta de firma en consentimiento."
+    },
+    {
+      "profile_code": "CLIN.REG.VOLUNTARY.DISCHARGE",
+      "record_type": "Egreso voluntario/alta contra recomendación",
+      "setting": "cross_service",
+      "depth_tier": "T3",
+      "normative_source_refs": [
+        "QRO.EV.NOM.004.2012"
+      ],
+      "minimum_sections": [
+        "solicitud de egreso por paciente/representante",
+        "fecha y hora",
+        "identidad y autoridad de quien solicita",
+        "consecuencias explicadas",
+        "medidas para proteger salud y factores de riesgo",
+        "médico que emite y firmas requeridas"
+      ],
+      "contextual_sections": [
+        "capacidad para decidir y representación cuando proceda",
+        "riesgos concretos, alternativas y preguntas",
+        "tratamiento recomendado y respuesta del paciente",
+        "medicación/receta y signos de alarma",
+        "destino/continuidad y oferta de transporte cuando aplique"
+      ],
+      "clinical_or_operational_significance": "Documentar información, comprensión, decisión voluntaria y medidas de reducción de daño sin lenguaje coercitivo.",
+      "signature_rule": "Elabora el médico y conserva la firma del solicitante y otros intervinientes requeridos. No presumir renuncia de todos los derechos.",
+      "emergency_exception_rule": "No usar como sustituto de evaluación urgente, abandono institucional o transferencia no aceptada."
+    },
+    {
+      "profile_code": "CLIN.REG.NURSING.EVOLUTION",
+      "record_type": "Registro de valoración y evolución de Enfermería",
+      "setting": "nursing",
+      "depth_tier": "T2",
+      "normative_source_refs": [
+        "QRO.EV.NOM.004.2012"
+      ],
+      "minimum_sections": [
+        "valoración de enfermería",
+        "problemas/necesidades de cuidado",
+        "intervenciones realizadas",
+        "respuesta/evolución",
+        "incidentes y escalamiento",
+        "fecha/hora y autoría"
+      ],
+      "contextual_sections": [
+        "riesgo de caídas/lesiones/presión según política",
+        "dispositivos y cuidados",
+        "medicación administrada/omitida y causa",
+        "entrega/recepción de turno",
+        "educación y comprensión del paciente"
+      ],
+      "clinical_or_operational_significance": "La documentación debe acreditar lo observado y realizado, no copiar una valoración de otro turno.",
+      "signature_rule": "Debe firmar quien realiza la intervención; funciones y campos deben validarse con NOM y reglas institucionales de enfermería.",
+      "emergency_exception_rule": "Las intervenciones urgentes pueden registrarse por excepción y reconciliarse después sin alterar secuencia."
+    },
+    {
+      "profile_code": "CLIN.REG.MEDICATION.ADMINISTRATION",
+      "record_type": "Registro de administración/omisión de medicamento",
+      "setting": "pharmacy",
+      "depth_tier": "T2",
+      "normative_source_refs": [
+        "QRO.EV.NOM.004.2012"
+      ],
+      "minimum_sections": [
+        "paciente/encuentro",
+        "medicamento",
+        "dosis",
+        "vía",
+        "fecha/hora",
+        "administrador/autorizador según regla local",
+        "administrado/omitido/rechazado"
+      ],
+      "contextual_sections": [
+        "prescripción fuente y versión",
+        "dilución/velocidad si aplicable",
+        "lote/caducidad cuando el proceso lo exige",
+        "verificaciones de paciente/alergia",
+        "motivo de omisión/rechazo y profesional notificado",
+        "respuesta y reacción adversa"
+      ],
+      "clinical_or_operational_significance": "Permite reconstruir orden, administración, omisión, reacción y comunicación.",
+      "signature_rule": "La administración y la prescripción son actos/roles distintos; cada evento se atribuye al responsable real.",
+      "emergency_exception_rule": "No promover una orden generada por IA como prescripción; verificar orden auténtica y registrar fallback."
+    },
+    {
+      "profile_code": "CLIN.REG.DISCHARGE.SUMMARY",
+      "record_type": "Resumen de egreso/alta hospitalaria",
+      "setting": "inpatient",
+      "depth_tier": "T2",
+      "normative_source_refs": [
+        "QRO.EV.NOM.004.2012"
+      ],
+      "minimum_sections": [
+        "motivo de ingreso",
+        "diagnósticos finales/problemas",
+        "evolución y tratamiento recibido",
+        "condición al egreso",
+        "pronóstico",
+        "medicación e indicaciones",
+        "seguimiento y referencia"
+      ],
+      "contextual_sections": [
+        "resultados pendientes y dueño de revisión",
+        "signos de alarma y retorno",
+        "educación y comprensión",
+        "conciliación de medicamentos",
+        "destino/aceptación y continuidad",
+        "restricciones funcionales y contacto"
+      ],
+      "clinical_or_operational_significance": "El resumen debe transferir información accionable al paciente y al equipo siguiente.",
+      "signature_rule": "Firma por médico responsable según política institucional.",
+      "emergency_exception_rule": "Si la persona se retira antes de completar el egreso formal, activar el perfil de egreso voluntario y mantener continuidad segura."
+    },
+    {
+      "profile_code": "CLIN.REG.ADMINISTRATIVE.ACCESS",
+      "record_type": "Registro administrativo de acceso/admisión sin nota clínica",
+      "setting": "administrative",
+      "depth_tier": "T0",
+      "normative_source_refs": [
+        "QRO.EV.NOM.004.2012",
+        "QRO.EV.NOM.024.2012"
+      ],
+      "minimum_sections": [
+        "evento de acceso y fecha/hora",
+        "establecimiento/servicio destino",
+        "identidad/referencia verificada o estado desconocido",
+        "actor y autoridad administrativa",
+        "estado de admisión y resultado"
+      ],
+      "contextual_sections": [
+        "barrera o excepción",
+        "referencia/garantía de continuidad",
+        "fuente de la información",
+        "handoff al servicio clínico"
+      ],
+      "clinical_or_operational_significance": "Registra transacción operativa sin contaminar la historia clínica con contenido administrativo innecesario.",
+      "signature_rule": "Firma/atestado conforme al flujo institucional; no es una nota médica ni reemplaza la valoración clínica.",
+      "emergency_exception_rule": "No retrasar atención urgente por completar el registro administrativo; crear tarea para reconciliación posterior."
+    }
+  ],
+  "documentation_principles": [
+    "Documentar la atención real y la decisión profesional, no el texto que la plantilla supone que ocurrió.",
+    "La profundidad se determina por tipo de documento, contexto, complejidad, riesgo y normativa; no por una meta universal de palabras o páginas.",
+    "Mantener separadas historia longitudinal, nota del encuentro, registro de actividad, resultado diagnóstico, consentimiento, orden, administración, handoff y log técnico; vincularlos por referencias.",
+    "Registrar explícitamente fuente de información: paciente, representante, familiar, profesional, dispositivo, expediente previo o sistema externo.",
+    "Preservar temporality: cuándo ocurrió el hecho clínico, cuándo se observó, cuándo se capturó y cuándo se firmó.",
+    "Distinguir negativo observado, no evaluado, no preguntado, desconocido, no aplicable, rechazado y no disponible; no convertir silencio en normalidad.",
+    "Los hallazgos negativos deben incluirse cuando sean pertinentes para el problema, diagnóstico diferencial, riesgo o decisión; no generar ROS/examen normal automático.",
+    "El razonamiento clínico debe ser conciso y proporcional: documentar la información clave, incertidumbre, riesgos, alternativas y fundamento de decisiones materiales; no escribir un ensayo ni exponer razonamiento privado no necesario.",
+    "Los datos reutilizados/copiados deben conservar fuente, fecha y autoría; el profesional debe verificar que siguen vigentes para el encuentro actual.",
+    "Los datos importados, transcritos o generados por IA no se convierten en hechos confirmados hasta revisión/autenticación del rol competente.",
+    "Una nota firmada no se sobrescribe. Toda corrección o ampliación se agrega como addendum/versionado con autor, fecha/hora, motivo y vínculo al registro original.",
+    "Registrar conversaciones relevantes: diagnóstico/prognóstico cuando corresponda, riesgos, beneficios, alternativas, preguntas/respuestas, preferencias, rechazo, instrucciones y responsable de seguimiento.",
+    "La completitud documental no prueba por sí sola corrección clínica; la calidad se evalúa por exactitud, pertinencia, coherencia, temporalidad, fuente, atribución y continuidad.",
+    "Un registro administrativo o de operación no debe contaminar la narrativa clínica con texto irrelevante; mantener solo los datos clínicos necesarios para la finalidad.",
+    "La documentación diferida por atención urgente debe indicar evento real, hora de captura y motivo; nunca retrofechar o simular contemporaneidad.",
+    "Ningún puntaje de completitud, longitud de nota o volumen de registros mide por sí solo competencia profesional, calidad clínica o riesgo de mala práctica."
+  ],
+  "quality_dimensions": [
+    {
+      "dimension_code": "completeness_contextual",
+      "definition": "Incluye los componentes exigidos por norma y la información material para esta situación, sin exigir secciones irrelevantes.",
+      "audit_test": "Comparar solo secciones aplicables para el tipo de nota, tier y perfil institucional; verificar denominador y estados no aplicables.",
+      "anti_pattern": "Exigir el mismo examen completo/ROS para toda nota o aceptar casillas default como evidencia."
+    },
+    {
+      "dimension_code": "accuracy",
+      "definition": "Los datos son fieles a lo preguntado, observado, medido, ejecutado o informado.",
+      "audit_test": "Muestrear datos clave y comparar con fuente primaria, medición, orden, resultado o testimonio verificable.",
+      "anti_pattern": "Autopoblar normalidad, inferir dosis/unidades o aceptar transcripción sin revisión."
+    },
+    {
+      "dimension_code": "relevance",
+      "definition": "El contenido ayuda a comprender la situación, decisión, intervención, resultado o continuidad.",
+      "audit_test": "Revisar si cada sección aporta al motivo, riesgo, plan, seguridad o requisito aplicable.",
+      "anti_pattern": "Nota inflada con historial no relacionado, macros genéricas y texto repetido."
+    },
+    {
+      "dimension_code": "attribution_authority",
+      "definition": "Se identifica quién realizó, observó, informó, decidió, revisó y firmó y bajo qué rol/autoridad.",
+      "audit_test": "Verificar autoría, firma, rol, credencial/privilegio y cadena de delegación.",
+      "anti_pattern": "Firma de rol distinto, cuenta compartida, autoría ambigua o acto atribuido al equipo entero."
+    },
+    {
+      "dimension_code": "temporal_integrity",
+      "definition": "Distingue hora del evento, captura, revisión, firma y rectificación.",
+      "audit_test": "Comparar marcas de tiempo, secuencia, demora justificada y cronología de fuente.",
+      "anti_pattern": "Retrofechar, borrar la marca original o registrar acto como contemporáneo cuando fue diferido."
+    },
+    {
+      "dimension_code": "reasoning_and_decision",
+      "definition": "Expone de forma breve la valoración, incertidumbre y fundamento de decisiones clínicamente materiales.",
+      "audit_test": "Para decisiones de riesgo, verificar vínculo entre datos, problema, opciones, decisión, respuesta y plan.",
+      "anti_pattern": "Listar diagnósticos sin conectar con hallazgos, o añadir justificación ficticia después del evento."
+    },
+    {
+      "dimension_code": "communication_and_consent",
+      "definition": "Registra comunicación relevante, comprensión, preguntas, decisión y consentimiento/rechazo cuando corresponde.",
+      "audit_test": "Auditar trazabilidad entre acto, información, riesgos individuales, alternativas, representantes, firmas y seguimiento.",
+      "anti_pattern": "Tratar el formulario firmado como sustituto del diálogo o registrar consentimiento no obtenido."
+    },
+    {
+      "dimension_code": "continuity_and_handoff",
+      "definition": "Permite al siguiente responsable saber estado, pendientes, aceptación y siguiente acción.",
+      "audit_test": "Trazar una muestra hasta acuse del receptor, resultados pendientes, cita/seguimiento y cierre.",
+      "anti_pattern": "Dar por cerrado un handoff porque se envió una referencia o mensaje."
+    },
+    {
+      "dimension_code": "source_provenance",
+      "definition": "Cada afirmación relevante conserva fuente, versión, fecha y estado de verificación.",
+      "audit_test": "Seleccionar afirmaciones y navegar a su documento/evento fuente.",
+      "anti_pattern": "Resumen IA sin referencias, datos copiados sin fecha o campos derivados presentados como observación."
+    },
+    {
+      "dimension_code": "integrity_privacy",
+      "definition": "El expediente conserva versiones, acceso autorizado y límites de uso/retención.",
+      "audit_test": "Probar firma, audit log, acceso, enmienda, legal hold, exportación y retención por clase.",
+      "anti_pattern": "Edición destructiva, acceso de privilegio excesivo o eliminación automática por simple antigüedad."
+    }
+  ],
+  "medicolegal_controls": [
+    {
+      "control_code": "MEDLEGAL.TIMELINE",
+      "control": "Conservar una secuencia temporal que separe hora del evento, hora de entrada, revisión, firma y corrección.",
+      "evidence_expected": [
+        "event/record IDs con timestamps",
+        "delayed-entry reason",
+        "chronology of linked notes/results/orders"
+      ],
+      "forbidden_practice": [
+        "retrofechar entradas",
+        "sustituir una nota anterior sin conservarla",
+        "simular evaluación o conversación no realizada"
+      ]
+    },
+    {
+      "control_code": "MEDLEGAL.INFORMING",
+      "control": "Registrar las conversaciones materialmente relevantes sobre condición, riesgos, beneficios, opciones, alternativas, preguntas, comprensión y decisiones.",
+      "evidence_expected": [
+        "registro de explicación",
+        "decisión del paciente/representante",
+        "consentimiento o rechazo vinculado al procedimiento"
+      ],
+      "forbidden_practice": [
+        "marcar consentimiento por omisión",
+        "documentar información no explicada",
+        "usar un formulario genérico para riesgos individualizados cuando éstos son materiales"
+      ]
+    },
+    {
+      "control_code": "MEDLEGAL.CLINICAL_BASIS",
+      "control": "Para decisiones significativas, vincular hallazgos, incertidumbre, alternativas, decisión, plan y respuesta.",
+      "evidence_expected": [
+        "assessment and differential when relevant",
+        "results considered and source",
+        "treatment rationale and reassessment"
+      ],
+      "forbidden_practice": [
+        "añadir razonamiento ficticio retrospectivo",
+        "usar diagnóstico definitivo cuando era solo sospecha",
+        "ocultar datos contradictorios"
+      ]
+    },
+    {
+      "control_code": "MEDLEGAL.PROCEDURE_FINDINGS",
+      "control": "Registrar antes/durante/después de procedimientos los hallazgos materiales, técnica, piezas/implantes y complicaciones según el perfil.",
+      "evidence_expected": [
+        "preoperative plan",
+        "operative/anesthetic record",
+        "postoperative findings and count",
+        "specimen/implant traceability"
+      ],
+      "forbidden_practice": [
+        "omitir hallazgos o condiciones de material/dispositivos retirados",
+        "usar un resumen de procedimiento como sustituto del reporte requerido"
+      ]
+    },
+    {
+      "control_code": "MEDLEGAL.TEAM_PARTICIPATION",
+      "control": "Identificar a los profesionales y personal que participaron en actos, consultas, acompañamiento, supervisión o handoffs relevantes.",
+      "evidence_expected": [
+        "actor/role refs",
+        "consult request and response",
+        "chaperone/team role when relevant"
+      ],
+      "forbidden_practice": [
+        "compartir credenciales",
+        "atribuir a un profesional actos de otro",
+        "borrar interacciones del equipo"
+      ]
+    },
+    {
+      "control_code": "MEDLEGAL.TEST_RESULTS",
+      "control": "Vincular la prueba solicitada, el resultado, la interpretación/acuse crítico y la acción resultante.",
+      "evidence_expected": [
+        "service request",
+        "result report",
+        "critical result notification and receipt",
+        "follow-up owner"
+      ],
+      "forbidden_practice": [
+        "marcar resultado como revisado sin evidencia",
+        "cerrar una tarea de resultado sin acción/aceptación"
+      ]
+    },
+    {
+      "control_code": "MEDLEGAL.REFUSAL",
+      "control": "Documentar rechazo, no adherencia, salida voluntaria o imposibilidad de completar el plan de forma neutral, con información y alternativas ofrecidas.",
+      "evidence_expected": [
+        "decision-maker/authority",
+        "risks and alternatives explained",
+        "patient response",
+        "harm-reduction/continuity plan"
+      ],
+      "forbidden_practice": [
+        "lenguaje peyorativo/juzgador",
+        "registrar rechazo sin evaluación de capacidad cuando proceda",
+        "usar renuncia para ocultar rechazo institucional"
+      ]
+    },
+    {
+      "control_code": "MEDLEGAL.AMENDMENTS",
+      "control": "Corregir mediante addendum con autor, tiempo, motivo y vínculo al original; preservar el original y la versión firmada.",
+      "evidence_expected": [
+        "prior version",
+        "amendment event",
+        "author and reason",
+        "audit trail"
+      ],
+      "forbidden_practice": [
+        "editar/borrar/reescribir nota firmada",
+        "alterar timestamps o hashes",
+        "permitir que un administrador reescriba contenido clínico sin autoría profesional"
+      ]
+    },
+    {
+      "control_code": "MEDLEGAL.TEMPLATES",
+      "control": "Usar plantillas contextuales versionadas, con campos aplicables y estados explícitos; revisar todo contenido autogenerado.",
+      "evidence_expected": [
+        "template version",
+        "field-level provenance",
+        "human review attestations"
+      ],
+      "forbidden_practice": [
+        "casillas normal default sin exploración",
+        "copiar el examen de otra fecha sin verificar",
+        "documentar todo normal por macro"
+      ]
+    },
+    {
+      "control_code": "MEDLEGAL.CONTINUITY",
+      "control": "Cada pendiente, referencia, transferencia, resultado crítico o recomendación tiene responsable, plazo y evidencia de cierre.",
+      "evidence_expected": [
+        "handoff acceptance",
+        "owner and due time",
+        "escalation and final disposition"
+      ],
+      "forbidden_practice": [
+        "considerar que enviar un mensaje es cerrar el proceso",
+        "trasladar al paciente la coordinación interinstitucional que corresponde a la institución"
+      ]
+    },
+    {
+      "control_code": "MEDLEGAL.AI",
+      "control": "Separar fuente original, transcripción, extracción, resumen y documento atestado; toda afirmación clínica derivada requiere revisión humana.",
+      "evidence_expected": [
+        "source asset/hash",
+        "model/adapter version",
+        "extraction spans",
+        "reviewed/corrected/rejected status",
+        "professional signature"
+      ],
+      "forbidden_practice": [
+        "IA firma o convierte candidato en diagnóstico/orden",
+        "inventar dato ausente",
+        "destruir audio/documento fuente no autorizado ni conservarlo contra política"
+      ]
+    }
+  ],
+  "privacy_and_retention": {
+    "health_data_classification": "sensitive_personal_data",
+    "institutional_controller_rule": "El responsable/controlador y la autoridad sobre el expediente se determinan por institución y finalidad real. SESA/SESEQ, IMSS e ISSSTE no se fusionan en un solo responsable. MEDFLOW debe actuar bajo el rol contractual autorizado; no se autoproclama propietario o responsable del expediente.",
+    "processing_basis_rule": "Aplicar la LGPDPPSO a sujetos obligados públicos y la LFPDPPP a particulares según el responsable. Los datos de salud son sensibles; documentar finalidad, base jurídica, aviso, necesidad/proporcionalidad, roles y excepciones legales. Consentimiento para tratamiento de datos y consentimiento informado clínico son procesos distintos.",
+    "minimum_nmx_retention_years": 5,
+    "retention_start_event": "date_of_last_medical_act",
+    "public_archive_rule": "El periodo mínimo NOM-004 no es una orden automática de borrar a los cinco años. Cada institución pública debe aplicar su catálogo de disposición documental, reglas de archivo, valor administrativo/legal/histórico, procedimientos abiertos y retenciones adicionales. El plazo efectivo debe aprobarse por el área jurídica/archivo/DP y ser configurado por tipo documental e institución.",
+    "legal_hold_rule": "Suspender destrucción y preservación de versiones, eventos, soportes fuente y metadatos cuando exista reclamación, auditoría, investigación, solicitud de autoridad, controversia, incidente grave o retención legal/institucional.",
+    "deletion_gate": "No ejecutar borrado automático por antigüedad. Exigir fecha de último acto médico, regla de conservación aprobada por institución/serie documental, comprobación de ausencia de legal hold, aprobación de archivo/jurídico y evidencia de destrucción segura.",
+    "minimum_security_controls": [
+      "tenant/facility/role/purpose-based access",
+      "strong authentication and least privilege",
+      "encryption at rest and in transit",
+      "append-only audit and provenance",
+      "break-glass access with reason and retrospective review",
+      "secure backup/restore and integrity verification",
+      "data minimization and segregated AI/media assets",
+      "retention/legal hold and secure disposal workflow",
+      "no PHI in queue payloads or application telemetry"
+    ]
+  },
+  "automation_boundaries": [
+    {
+      "boundary_code": "CLIN-AUTO-01",
+      "rule": "IA puede ayudar a transcribir, estructurar y proponer borradores; no convierte candidatos en hechos confirmados.",
+      "human_owner": "Profesional autor del documento",
+      "testable_control": "Intentar promover un candidato sin revisión humana debe ser rechazado."
+    },
+    {
+      "boundary_code": "CLIN-AUTO-02",
+      "rule": "IA no diagnostica, prescribe, inicia tratamiento, determina triage, da alta ni firma de manera autónoma.",
+      "human_owner": "Profesional clínico autorizado",
+      "testable_control": "Los comandos de acto clínico autónomo deben estar ausentes/bloqueados en roles IA."
+    },
+    {
+      "boundary_code": "CLIN-AUTO-03",
+      "rule": "Las afirmaciones clínicas derivadas conservan referencia a fragmento/fuente, fecha, sistema/modelo y revisión.",
+      "human_owner": "Autor/revisor clínico",
+      "testable_control": "No permitir nota promovida con afirmaciones no trazables."
+    },
+    {
+      "boundary_code": "CLIN-AUTO-04",
+      "rule": "El profesional debe poder revisar, corregir o rechazar por campo; la aceptación no puede quedar implícita.",
+      "human_owner": "Profesional autor",
+      "testable_control": "Prueba de UI/API de accept/correct/reject field-level."
+    },
+    {
+      "boundary_code": "CLIN-AUTO-05",
+      "rule": "La documentación incompleta no bloquea atención urgente ni estabilización.",
+      "human_owner": "Dirección médica y Urgencias",
+      "testable_control": "Prueba de excepción de emergencia y tarea posterior de completitud."
+    },
+    {
+      "boundary_code": "CLIN-AUTO-06",
+      "rule": "No usar plantillas para autogenerar examen físico/ROS normal o hallazgos no realizados.",
+      "human_owner": "Product owner clínico y servicio",
+      "testable_control": "Campos de exploración requieren fuente/actor/estado explicitado."
+    },
+    {
+      "boundary_code": "CLIN-AUTO-07",
+      "rule": "La corrección de un registro firmado es addendum versionado, nunca overwrite.",
+      "human_owner": "Archivo clínico y autor competente",
+      "testable_control": "Update destructivo de nota firmada debe devolver conflict/prohibited."
+    },
+    {
+      "boundary_code": "CLIN-AUTO-08",
+      "rule": "La firma requiere identidad, rol/autoridad y autenticación conforme a política institucional.",
+      "human_owner": "Seguridad de información y dirección médica",
+      "testable_control": "Firma con rol no autorizado o cuenta compartida falla."
+    },
+    {
+      "boundary_code": "CLIN-AUTO-09",
+      "rule": "El sistema puede detectar faltantes y generar tareas, pero no falsear una sección como completa.",
+      "human_owner": "Propietario del servicio",
+      "testable_control": "Los estados unknown/not_assessed/not_applicable/declined/unavailable se preservan."
+    },
+    {
+      "boundary_code": "CLIN-AUTO-10",
+      "rule": "Los puntajes de completitud nunca se usan aisladamente como indicador de competencia o para sanción automática.",
+      "human_owner": "Calidad y gobierno clínico",
+      "testable_control": "No exponer ranking individual punitivo ni publicar métrica sin denominador/limitación."
+    }
+  ],
+  "acceptance_gates": [
+    {
+      "gate_id": "CLIN-DOC-GATE-01",
+      "name": "Mapeo normativo vigente",
+      "must_be_true": [
+        "NOM-004 y NOM-024 fueron revisadas contra registro oficial y fecha efectiva.",
+        "NOM/leyes adicionales aplicables por servicio y especialidad están identificadas.",
+        "Jurídico valida instrumentos institucionales específicos."
+      ],
+      "failure_state": "blocked"
+    },
+    {
+      "gate_id": "CLIN-DOC-GATE-02",
+      "name": "Perfiles por tipo de documento",
+      "must_be_true": [
+        "Cada tipo de nota tiene perfil propio; no se fuerza un formulario único.",
+        "Campos mínimos normativos se separan de contenido contextual recomendado.",
+        "Campos y firmas son aprobados por servicio y profesional responsable."
+      ],
+      "failure_state": "blocked"
+    },
+    {
+      "gate_id": "CLIN-DOC-GATE-03",
+      "name": "Profundidad adaptativa por riesgo",
+      "must_be_true": [
+        "Reglas T0-T3 están aprobadas por servicio y contexto.",
+        "Los eventos de mayor riesgo, incertidumbre, rechazo, transferencia y procedimiento reciben profundidad T3.",
+        "Urgencias tienen excepción segura y documentación diferida trazable."
+      ],
+      "failure_state": "blocked"
+    },
+    {
+      "gate_id": "CLIN-DOC-GATE-04",
+      "name": "Exactitud y procedencia",
+      "must_be_true": [
+        "Fuente, actor, hora efectiva y hora de captura se conservan.",
+        "Estados desconocido/no evaluado/no aplicable/rechazado/no disponible son distintos.",
+        "Copy-forward/importación/IA no se presenta como observación actual sin revisión."
+      ],
+      "failure_state": "blocked"
+    },
+    {
+      "gate_id": "CLIN-DOC-GATE-05",
+      "name": "Comunicación y consentimiento",
+      "must_be_true": [
+        "Proceso de informar y forma/alcance del consentimiento se prueban por evento.",
+        "Riesgos individuales, preguntas, comprensión, representante y rechazo se documentan cuando aplican.",
+        "Consentimiento clínico y base jurídica de tratamiento de datos están separados."
+      ],
+      "failure_state": "blocked"
+    },
+    {
+      "gate_id": "CLIN-DOC-GATE-06",
+      "name": "Integridad, enmiendas y autenticación",
+      "must_be_true": [
+        "Documento firmado es inmutable y corregido mediante addendum.",
+        "Firma se vincula a persona, rol, autoridad, fecha y versión.",
+        "Auditoría append-only y sincronización temporal son verificadas."
+      ],
+      "failure_state": "blocked"
+    },
+    {
+      "gate_id": "CLIN-DOC-GATE-07",
+      "name": "Privacidad, retención y archivo",
+      "must_be_true": [
+        "Responsable/controlador y finalidad están declarados por institución.",
+        "Retención se configura por serie documental y reglas institucionales; no borrado automático a cinco años.",
+        "Legal hold, exportación, acceso, backup y destrucción segura son probados."
+      ],
+      "failure_state": "blocked"
+    },
+    {
+      "gate_id": "CLIN-DOC-GATE-08",
+      "name": "Calidad clínica y médico-legal",
+      "must_be_true": [
+        "Auditoría examina exactitud, pertinencia, razonamiento, comunicación y continuidad, no longitud solamente.",
+        "Riesgos de plantilla, copy-forward, transcripción y lenguaje juzgador tienen pruebas negativas.",
+        "Consejo clínico y jurídico aprueban perfiles y mecanismos de auditoría."
+      ],
+      "failure_state": "blocked"
+    },
+    {
+      "gate_id": "CLIN-DOC-GATE-09",
+      "name": "Validación operativa institucional",
+      "must_be_true": [
+        "Profesionales de SESEQ, IMSS e ISSSTE validan localmente formatos, flujos y roles.",
+        "Muestra de expedientes/observaciones autorizada y minimizada se revisa por auditores clínicos.",
+        "Hallazgos, brechas y métricas de equilibrio se revisan sin penalizar la atención urgente."
+      ],
+      "failure_state": "blocked"
+    }
+  ]
+}
