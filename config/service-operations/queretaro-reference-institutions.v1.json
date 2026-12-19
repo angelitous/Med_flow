@@ -434,6 +434,32 @@
         "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
       ],
       "notes": "SESEQ's official hospital directory gives CETS its own CLUES QTSSA012125 and a separate row at the same address as Hospital General de Querétaro. The directory marks donation as available for CETS and unavailable for the Hospital General row. Keep CETS as a separate related site/service owner until SESEQ confirms the governance, staffing, laboratory, custody, cross-service and transfusion interfaces. Do not automatically map CETS to the Hospital General BLOOD.BANK service."
+    },
+    {
+      "site_code": "QRO.SESA.HEMODIALYSIS",
+      "official_name": "Unidad Estatal de Hemodiálisis",
+      "organization_code": "QRO.SESA",
+      "site_type": "other_non_hospital",
+      "operational_readiness": "operational",
+      "baseline_inclusion": "readiness_watchlist",
+      "address": "Av. Fray Luis de León No. 2990, Col. Centro Sur, C.P. 76090, Santiago de Querétaro, Querétaro, México.",
+      "evidence_refs": [
+        "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+      ],
+      "notes": "The SESEQ directory lists this as a separate site with CLUES QTSSA012590 and a Monday-Friday schedule. Hospital General de Querétaro also publishes nephrology/dialysis among its specialty/service claims. Keep the dedicated unit and any hospital-based dialysis activity as separate location/workflow/ownership assignments until SESEQ confirms patient routing, staffing, equipment, medical records and cross-site responsibility."
+    },
+    {
+      "site_code": "QRO.SESA.CRUM",
+      "official_name": "Centro Regulador de Urgencias Médicas (CRUM) Querétaro",
+      "organization_code": "QRO.SESA",
+      "site_type": "other_non_hospital",
+      "operational_readiness": "operational",
+      "baseline_inclusion": "readiness_watchlist",
+      "address": "Av. 5 de Febrero No. 101 Sur, Col. Virreyes, C.P. 76170, Santiago de Querétaro, Querétaro, México.",
+      "evidence_refs": [
+        "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+      ],
+      "notes": "SESEQ lists CRUM separately from its hospital rows, with a 24-hour schedule and prehospital/urgency regulation functions. The directory does not show a CLUES for this entry. Model dispatch, referral and transfer interfaces to hospitals separately; do not assume CRUM is an internal Hospital General department."
     }
   ],
   "evidence_sources": [
@@ -450,7 +476,9 @@
         "Lists Hospital General de Querétaro with CLUES QTSSA001752 and address Av. José Antonio García Jimeno 1000.",
         "Lists outpatient consultation, specialties, hospitalization, laboratory, imaging and emergency service fields for Hospital General de Querétaro.",
         "Publishes a specialty and service catalogue for Hospital General de Querétaro.",
-        "Lists a separate Centro Estatal de Transfusión Sanguínea (CETS) record with CLUES QTSSA012125 at the same street address as Hospital General de Querétaro; the CETS row lists donation as available while the Hospital General row lists donation as unavailable."
+        "Lists a separate Centro Estatal de Transfusión Sanguínea (CETS) record with CLUES QTSSA012125 at the same street address as Hospital General de Querétaro; the CETS row lists donation as available while the Hospital General row lists donation as unavailable.",
+        "Lists a separate Unidad Estatal de Hemodiálisis with CLUES QTSSA012590 at Av. Fray Luis de León No. 2990, Centro Sur, Monday through Friday; do not infer this unit is physically or operationally inside Hospital General de Querétaro.",
+        "Lists a separate Centro Regulador de Urgencias Médicas (CRUM) at Av. 5 de Febrero No. 101 Sur, Virreyes, with a 24-hour schedule; its prehospital regulation/dispatch work is not automatically a department inside Hospital General de Querétaro."
       ],
       "limitations": "Directory listing is evidence of public institutional listing, not a verified live staffing roster, active schedule, actual throughput or end-to-end process observation. The CETS has its own CLUES and directory row at the same address; co-location does not establish that its staff, governance, workflow or blood-product custody are part of the Hospital General service structure."
     },
