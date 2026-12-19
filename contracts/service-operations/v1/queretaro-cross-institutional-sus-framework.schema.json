@@ -194,7 +194,8 @@
             "recorded_signature_date",
             "recorded_term_at_archive_cutoff",
             "current_scope_status",
-            "suspension_or_termination_check"
+            "suspension_or_termination_check",
+            "relationship_to_sus"
           ],
           "properties": {
             "convenio_code": {
@@ -237,6 +238,9 @@
                 "confirmed_in_force",
                 "terminated_or_superseded"
               ]
+            },
+            "relationship_to_sus": {
+              "const": "Separate legal instrument; it is not evidence of SESA/SESEQ incorporation into SUS."
             }
           }
         },
