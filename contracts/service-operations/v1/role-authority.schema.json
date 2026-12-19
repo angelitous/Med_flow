@@ -48,7 +48,8 @@
           "approver",
           "recipient",
           "supervisor",
-          "auditor"
+          "auditor",
+          "observer"
         ]
       }
     },
