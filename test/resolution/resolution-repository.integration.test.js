@@ -557,6 +557,15 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
     assert.equal(triaged.record_version, 3);
     assert.equal(triaged.triage_severity, "moderate");
 
+    const assignerContext = await operationsContext("resolution.case.assign");
+    const hiddenRecipient = await withAuthorizedTransaction(app, assignerContext, client =>
+      client.query(
+        "SELECT issuer, subject FROM identity.principals WHERE issuer = $1 AND subject = $2",
+        [issuer, responderSubject]
+      )
+    );
+    assert.equal(hiddenRecipient.rowCount, 0, "ordinary RLS must hide another staff principal");
+
     const assignmentResponse = await fetch(
       baseUrl + "/core/v1/resolution-cases/" + apiCreated.id + "/assignments",
       {
