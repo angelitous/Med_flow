@@ -211,6 +211,7 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       : workflowTaskHandoffCreateMatch ? "workflow.handoff.create"
       : workflowHandoffRespondMatch ? "workflow.handoff.respond"
       : workflowHandoffCancelMatch ? "workflow.handoff.cancel"
+      : req.method === "GET" && url.pathname === "/core/v1/resolution-cases" && url.searchParams.get("domain") === "privacy_security" ? "resolution.case.security.read"
       : req.method === "GET" && url.pathname === "/core/v1/resolution-cases" ? "resolution.case.read"
       : req.method === "POST" && url.pathname === "/core/v1/resolution-cases" ? "resolution.case.create"
       : req.method === "GET" && url.pathname === "/core/v1/commissioning/preflight" ? "organization.commissioning.read"
@@ -246,7 +247,7 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         });
       }
 
-      if (route === "resolution.case.read" && req.method === "GET") {
+      if ((route === "resolution.case.read" || route === "resolution.case.security.read") && req.method === "GET") {
         const rawLimit = url.searchParams.get("limit");
         const limit = rawLimit === null ? 50 : Number(rawLimit);
         const cases = await listResolutionCases(pool, context, {
