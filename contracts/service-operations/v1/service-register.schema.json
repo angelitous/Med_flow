@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/contracts/service-operations/v1/service-register.schema.json",
+  "title": "MEDFLOW Institutional Service Register v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "register_version",
+    "as_of",
+    "status",
+    "service_count",
+    "services"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "medflow.service-register.v1"
+    },
+    "register_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "institution_review",
+        "approved"
+      ]
+    },
+    "service_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "services": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "service_code",
+          "family_code",
+          "display_name",
+          "primary_owner_context",
+          "workflow_template_refs",
+          "worker_template_refs",
+          "dossier_state",
+          "activation_state",
+          "discovery_coverage",
+          "capability_codes"
+        ],
+        "properties": {
+          "service_code": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*\\.[A-Z0-9][A-Z0-9._-]{1,47}$"
+          },
+          "family_code": {
+            "enum": [
+              "GOV",
+              "PAT",
+              "ACUTE",
+              "MED",
+              "SURG",
+              "WC",
+              "NA",
+              "DIAG",
+              "RX",
+              "BLOOD",
+              "WF",
+              "LOG",
+              "FIN",
+              "QPS",
+              "RE",
+              "IT",
+              "SUPPORT"
+            ]
+          },
+          "display_name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 180
+          },
+          "primary_owner_context": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "workflow_template_refs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+            }
+          },
+          "worker_template_refs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+            }
+          },
+          "dossier_state": {
+            "enum": [
+              "not_started",
+              "discovery",
+              "in_progress",
+              "review_required",
+              "approved"
+            ]
+          },
+          "activation_state": {
+            "enum": [
+              "disabled",
+              "discovery",
+              "design",
+              "validation",
+              "active",
+              "suspended",
+              "retired"
+            ]
+          },
+          "discovery_coverage": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "activity_inventory",
+              "current_manual_digital_work",
+              "formats_and_records",
+              "strict_rules",
+              "evidence_review",
+              "work_as_done_observation"
+            ],
+            "properties": {
+              "activity_inventory": {
+                "enum": [
+                  "not_started",
+                  "in_progress",
+                  "approved"
+                ]
+              },
+              "current_manual_digital_work": {
+                "enum": [
+                  "not_started",
+                  "in_progress",
+                  "approved"
+                ]
+              },
+              "formats_and_records": {
+                "enum": [
+                  "not_started",
+                  "in_progress",
+                  "approved"
+                ]
+              },
+              "strict_rules": {
+                "enum": [
+                  "not_started",
+                  "in_progress",
+                  "approved"
+                ]
+              },
+              "evidence_review": {
+                "enum": [
+                  "not_started",
+                  "in_progress",
+                  "approved"
+                ]
+              },
+              "work_as_done_observation": {
+                "enum": [
+                  "not_started",
+                  "in_progress",
+                  "approved"
+                ]
+              }
+            }
+          },
+          "candidate_evidence_anchors": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 160
+            }
+          },
+          "required_activity_domains": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{1,63}$"
+            }
+          },
+          "mandatory_work_modes_to_investigate": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{1,63}$"
+            }
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "capability_codes": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{1,63}$"
+            }
+          }
+        }
+      }
+    }
+  }
+}

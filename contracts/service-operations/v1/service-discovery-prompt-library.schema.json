@@ -1,0 +1,253 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/contracts/service-operations/v1/service-discovery-prompt-library.schema.json",
+  "title": "MEDFLOW Service Discovery Prompt Library v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "library_version",
+    "status",
+    "as_of",
+    "profiles"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "medflow.service-discovery-prompt-library.v1"
+    },
+    "library_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-z0-9.-]+)?$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "institution_review",
+        "approved"
+      ]
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "profiles": {
+      "type": "array",
+      "minItems": 17,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "profile_id",
+          "family_code",
+          "profile_name",
+          "purpose",
+          "status",
+          "candidate_task_hypotheses",
+          "candidate_document_formats",
+          "field_discovery_questions",
+          "activation_notice"
+        ],
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "pattern": "^PROMPT_PROFILE\\.[A-Z][A-Z0-9_]*$"
+          },
+          "family_code": {
+            "enum": [
+              "GOV",
+              "PAT",
+              "ACUTE",
+              "MED",
+              "SURG",
+              "WC",
+              "NA",
+              "DIAG",
+              "RX",
+              "BLOOD",
+              "WF",
+              "LOG",
+              "FIN",
+              "QPS",
+              "RE",
+              "IT",
+              "SUPPORT"
+            ]
+          },
+          "profile_name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 180
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
+          },
+          "status": {
+            "const": "unverified_template"
+          },
+          "candidate_task_hypotheses": {
+            "type": "array",
+            "minItems": 6,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "prompt_id",
+                "task_domain",
+                "candidate_activity",
+                "questions",
+                "work_modes_to_verify",
+                "format_refs",
+                "risk_review_required",
+                "verification_state"
+              ],
+              "properties": {
+                "prompt_id": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+                },
+                "task_domain": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{1,63}$"
+                },
+                "candidate_activity": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 1000
+                },
+                "questions": {
+                  "type": "array",
+                  "minItems": 4,
+                  "items": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 500
+                  }
+                },
+                "work_modes_to_verify": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "manual_paper",
+                      "manual_digital_entry",
+                      "telephone_or_radio",
+                      "email_or_messaging",
+                      "spreadsheet_or_shared_file",
+                      "physical_movement_or_check",
+                      "cognitive_review_or_judgement",
+                      "device_generated_data",
+                      "existing_software",
+                      "system_integration",
+                      "workaround_or_shadow_system"
+                    ]
+                  }
+                },
+                "format_refs": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+                  }
+                },
+                "risk_review_required": {
+                  "type": "boolean"
+                },
+                "verification_state": {
+                  "const": "unverified_candidate"
+                }
+              }
+            }
+          },
+          "candidate_document_formats": {
+            "type": "array",
+            "minItems": 6,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "format_ref",
+                "format_class",
+                "description",
+                "channels_to_check",
+                "verification_state"
+              ],
+              "properties": {
+                "format_ref": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+                },
+                "format_class": {
+                  "enum": [
+                    "request",
+                    "registration",
+                    "assessment",
+                    "clinical_note",
+                    "order",
+                    "checklist",
+                    "handoff",
+                    "result_report",
+                    "log_register",
+                    "spreadsheet",
+                    "schedule_roster",
+                    "authorization_consent",
+                    "incident_report",
+                    "inventory_transaction",
+                    "work_order",
+                    "external_submission",
+                    "archive_index",
+                    "other"
+                  ]
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 800
+                },
+                "channels_to_check": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "paper",
+                      "digital_form",
+                      "spreadsheet",
+                      "printed_board",
+                      "email",
+                      "secure_message",
+                      "phone_script",
+                      "barcode_label",
+                      "device_system",
+                      "external_portal",
+                      "shared_drive"
+                    ]
+                  }
+                },
+                "verification_state": {
+                  "const": "unverified_candidate"
+                }
+              }
+            }
+          },
+          "field_discovery_questions": {
+            "type": "array",
+            "minItems": 5,
+            "items": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 1000
+            }
+          },
+          "activation_notice": {
+            "const": "Candidate prompts only. No task or format is considered present until observed or evidenced at the institution."
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,645 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/contracts/service-operations/v1/reference-institution-register.schema.json",
+  "title": "MEDFLOW Querétaro Reference Institution Register v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "register_version",
+    "as_of",
+    "status",
+    "region",
+    "organization_count",
+    "hospital_site_count",
+    "organizations",
+    "facilities",
+    "related_non_hospital_sites",
+    "evidence_sources",
+    "operating_model_constraints",
+    "inactive_or_historical_sites"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "medflow.reference-institution-register.v1"
+    },
+    "register_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-z0-9.-]+)?$"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "institution_review",
+        "approved"
+      ]
+    },
+    "region": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "country",
+        "state",
+        "municipality_scope"
+      ],
+      "properties": {
+        "country": {
+          "const": "México"
+        },
+        "state": {
+          "const": "Querétaro"
+        },
+        "municipality_scope": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        }
+      }
+    },
+    "organization_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "hospital_site_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "organizations": {
+      "type": "array",
+      "minItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "organization_code",
+          "official_name",
+          "organization_type",
+          "governance_model",
+          "operating_status",
+          "service_population_policy",
+          "evidence_refs",
+          "discovery_status"
+        ],
+        "properties": {
+          "organization_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+          },
+          "official_name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "organization_type": {
+            "enum": [
+              "state_health_network",
+              "federal_social_security_institute",
+              "federal_state_workers_institute",
+              "other_public_provider"
+            ]
+          },
+          "governance_model": {
+            "enum": [
+              "state_government_operated",
+              "federal_institution_operated",
+              "decentralized_public_body",
+              "private",
+              "unknown_pending_legal_review"
+            ]
+          },
+          "operating_status": {
+            "enum": [
+              "operating",
+              "transition_under_review",
+              "planned",
+              "unknown"
+            ]
+          },
+          "service_population_policy": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000
+          },
+          "funding_relationships": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "funding_source",
+                "relationship_type",
+                "does_not_imply_operational_control",
+                "evidence_refs"
+              ],
+              "properties": {
+                "funding_source": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 200
+                },
+                "relationship_type": {
+                  "enum": [
+                    "federal_subsidy_transfer",
+                    "institutional_budget",
+                    "social_security_contribution",
+                    "interinstitutional_service_agreement",
+                    "other",
+                    "unknown"
+                  ]
+                },
+                "does_not_imply_operational_control": {
+                  "type": "boolean"
+                },
+                "agreement_ref": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+                },
+                "evidence_refs": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+                  }
+                },
+                "notes": {
+                  "type": "string",
+                  "maxLength": 1500
+                }
+              }
+            }
+          },
+          "evidence_refs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+            }
+          },
+          "discovery_status": {
+            "enum": [
+              "not_started",
+              "in_progress",
+              "review_required",
+              "approved"
+            ]
+          },
+          "legal_entity_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        }
+      }
+    },
+    "facilities": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "facility_code",
+          "official_name",
+          "organization_code",
+          "facility_type",
+          "hospital_scope_role",
+          "operational_status",
+          "address",
+          "public_listing_state",
+          "service_discovery_state",
+          "activation_state",
+          "evidence_refs",
+          "public_service_claims"
+        ],
+        "properties": {
+          "facility_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+          },
+          "official_name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "organization_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+          },
+          "facility_type": {
+            "enum": [
+              "general_hospital",
+              "regional_general_hospital",
+              "zone_general_hospital",
+              "specialty_hospital",
+              "other_hospital"
+            ]
+          },
+          "clues_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9]{8,16}$"
+          },
+          "hospital_scope_role": {
+            "enum": [
+              "primary_reference_site",
+              "primary_network_comparator",
+              "phase_1b_extension",
+              "later_expansion"
+            ]
+          },
+          "operational_status": {
+            "enum": [
+              "operational",
+              "temporarily_suspended",
+              "planned",
+              "under_commissioning",
+              "unknown"
+            ]
+          },
+          "address": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 400
+          },
+          "service_hours_public_claim": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "public_listing_state": {
+            "enum": [
+              "officially_listed",
+              "official_press_coverage_only",
+              "not_verified"
+            ]
+          },
+          "service_discovery_state": {
+            "enum": [
+              "not_started",
+              "in_progress",
+              "review_required",
+              "approved"
+            ]
+          },
+          "activation_state": {
+            "enum": [
+              "blocked",
+              "discovery",
+              "design",
+              "validation",
+              "active",
+              "suspended"
+            ]
+          },
+          "public_service_claims": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "claim_id",
+                "claim",
+                "claim_type",
+                "evidence_refs",
+                "verification_level"
+              ],
+              "properties": {
+                "claim_id": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+                },
+                "claim": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 1500
+                },
+                "claim_type": {
+                  "enum": [
+                    "published_specialty",
+                    "published_service_line",
+                    "published_equipment",
+                    "published_capacity_snapshot",
+                    "published_operating_state",
+                    "published_hospital_category",
+                    "published_organizational_roles",
+                    "historical_contract_or_externalization",
+                    "published_program_activity",
+                    "historical_procedure_documented"
+                  ]
+                },
+                "evidence_refs": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+                  }
+                },
+                "published_at": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "verification_level": {
+                  "enum": [
+                    "official_directory_listing",
+                    "official_institutional_communication",
+                    "official_regulatory_record",
+                    "secondary_source_only",
+                    "official_procedure_metadata"
+                  ]
+                },
+                "limitations": {
+                  "type": "string",
+                  "maxLength": 1200
+                },
+                "role_titles": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 160
+                  }
+                }
+              }
+            }
+          },
+          "evidence_refs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+            }
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        }
+      }
+    },
+    "related_non_hospital_sites": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "site_code",
+          "official_name",
+          "organization_code",
+          "site_type",
+          "operational_readiness",
+          "baseline_inclusion",
+          "evidence_refs",
+          "notes"
+        ],
+        "properties": {
+          "site_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+          },
+          "official_name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "organization_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+          },
+          "site_type": {
+            "enum": [
+              "clinic_with_specialties_and_or",
+              "outpatient_clinic",
+              "administrative_office",
+              "diagnostic_center",
+              "other_non_hospital"
+            ]
+          },
+          "operational_readiness": {
+            "enum": [
+              "operational",
+              "testing_pre_operation",
+              "under_construction",
+              "planned",
+              "unknown"
+            ]
+          },
+          "baseline_inclusion": {
+            "enum": [
+              "excluded_non_hospital",
+              "readiness_watchlist",
+              "future_extension"
+            ]
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "evidence_refs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+            }
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
+          }
+        }
+      }
+    },
+    "evidence_sources": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evidence_id",
+          "source_class",
+          "publisher",
+          "title",
+          "source_uri",
+          "published_or_checked_at",
+          "authority_level",
+          "review_state",
+          "claims_supported"
+        ],
+        "properties": {
+          "evidence_id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+          },
+          "source_class": {
+            "enum": [
+              "official_directory",
+              "official_institutional_communication",
+              "official_legal_instrument",
+              "official_archival_register",
+              "official_document_portal",
+              "secondary_news",
+              "other",
+              "official_procurement_record",
+              "official_procurement_record"
+            ]
+          },
+          "publisher": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200
+          },
+          "title": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 300
+          },
+          "source_uri": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048
+          },
+          "published_or_checked_at": {
+            "type": "string",
+            "format": "date"
+          },
+          "authority_level": {
+            "enum": [
+              "binding_legal_instrument",
+              "official_institutional_fact",
+              "official_public_listing",
+              "secondary_context_only"
+            ]
+          },
+          "review_state": {
+            "enum": [
+              "source_verified_content_reviewed",
+              "source_verified_metadata_only",
+              "listed_link_body_not_retrieved",
+              "requires_institutional_confirmation",
+              "source_verified_partial_content_reviewed"
+            ]
+          },
+          "claims_supported": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 600
+            }
+          },
+          "full_text_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "limitations": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        }
+      }
+    },
+    "operating_model_constraints": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "string",
+        "minLength": 10,
+        "maxLength": 1000
+      }
+    },
+    "inactive_or_historical_sites": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "site_code",
+          "official_name",
+          "organization_code",
+          "site_type",
+          "operational_status",
+          "address",
+          "baseline_inclusion",
+          "evidence_refs",
+          "notes"
+        ],
+        "properties": {
+          "site_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+          },
+          "official_name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "organization_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+          },
+          "site_type": {
+            "enum": [
+              "closed_hospital_site",
+              "former_hospital_building",
+              "other_inactive_health_site"
+            ]
+          },
+          "operational_status": {
+            "enum": [
+              "closed_since_2021",
+              "closed",
+              "repurposed",
+              "unknown"
+            ]
+          },
+          "address": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 400
+          },
+          "baseline_inclusion": {
+            "const": "excluded_non_operational"
+          },
+          "evidence_refs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+            }
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
+          }
+        }
+      }
+    }
+  }
+}

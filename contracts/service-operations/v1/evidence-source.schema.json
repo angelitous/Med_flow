@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/contracts/service-operations/v1/evidence-source.schema.json",
+  "title": "MEDFLOW Evidence and Authority Source v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "evidence_id",
+    "source_class",
+    "title",
+    "version_or_edition",
+    "jurisdiction",
+    "authority_level",
+    "source_uri",
+    "applicability",
+    "review_state",
+    "integrity"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "medflow.evidence-source.v1"
+    },
+    "evidence_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "source_class": {
+      "enum": [
+        "law",
+        "official_standard",
+        "technical_standard",
+        "clinical_guideline",
+        "institutional_policy",
+        "approved_sop",
+        "manufacturer_instruction",
+        "partner_contract",
+        "research_paper",
+        "system_manual",
+        "observed_work",
+        "training_material",
+        "other"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 300
+    },
+    "version_or_edition": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "issuing_body": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "jurisdiction": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 100
+    },
+    "authority_level": {
+      "enum": [
+        "binding_law_or_norm",
+        "binding_institutional_policy",
+        "official_guidance",
+        "technical_specification",
+        "professional_guidance",
+        "empirical_evidence",
+        "descriptive_observation",
+        "draft_or_proposed"
+      ]
+    },
+    "source_uri": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 2048
+    },
+    "published_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "effective_from": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "effective_to": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "provisions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 300
+      }
+    },
+    "applicability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "service_codes",
+        "institution_types",
+        "determination"
+      ],
+      "properties": {
+        "service_codes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*\\.[A-Z0-9][A-Z0-9._-]{1,47}$"
+          }
+        },
+        "institution_types": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "public",
+              "private",
+              "military",
+              "social_security",
+              "university",
+              "other",
+              "unknown"
+            ]
+          }
+        },
+        "facility_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        },
+        "determination": {
+          "enum": [
+            "applicable",
+            "not_applicable",
+            "conditional",
+            "unknown",
+            "requires_legal_review"
+          ]
+        },
+        "determination_rationale": {
+          "type": "string",
+          "maxLength": 3000
+        }
+      }
+    },
+    "supersedes_refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+      }
+    },
+    "transition_rule_ref": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "review_state": {
+      "enum": [
+        "unreviewed",
+        "source_verified",
+        "scope_reviewed",
+        "legal_or_professional_approved",
+        "rejected",
+        "superseded",
+        "partial_content_reviewed"
+      ]
+    },
+    "reviewer_role_ref": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "captured_at",
+        "source_hash_state"
+      ],
+      "properties": {
+        "captured_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "source_hash_state": {
+          "enum": [
+            "not_captured",
+            "captured",
+            "changed",
+            "unavailable"
+          ]
+        },
+        "retrieval_notes": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      }
+    }
+  }
+}

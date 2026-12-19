@@ -1,0 +1,2186 @@
+# MEDFLOW — Service-to-Workflow Ownership and Automation Map
+version: "1.0.0-draft"
+status: "proposed_design_registry_not_runtime"
+as_of: "2026-12-18"
+inputs:
+  service_catalogue: "docs/architecture/hospital-service-catalog.v1.yaml"
+  workflow_catalogue: "docs/architecture/hospital-workflow-catalog.v1.yaml"
+  architecture: "docs/architecture/enterprise-hospital-service-operating-model.md"
+rules:
+  each_service_has_one_primary_write_owner: true
+  other_contexts_integrate_through_commands_and_committed_events: true
+  no_cross_context_direct_sql_writes: true
+  source_authority_per_data_element_and_transaction: true
+  automation_authority_is_policy_controlled: true
+  service_presence_does_not_activate_runtime_or_grant_permissions: true
+  workflow_templates_are_not_active_until_institution_approved: true
+
+workflow_templates:
+  - workflow_template_id: "GOV.INITIATIVE.GOVERNANCE"
+    service_family: "GOV"
+    primary_owner_context: "organization_facility"
+    participating_contexts: ["platform_operations_audit", "patient_safety_governance"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "GOV.COMMITTEE.RESOLUTION"
+    service_family: "GOV"
+    primary_owner_context: "organization_facility"
+    participating_contexts: ["platform_operations_audit", "patient_safety_governance"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "GOV.POLICY.OBLIGATION"
+    service_family: "GOV"
+    primary_owner_context: "organization_facility"
+    participating_contexts: ["platform_operations_audit", "patient_safety_governance"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "GOV.AUDIT.CAPA"
+    service_family: "GOV"
+    primary_owner_context: "organization_facility"
+    participating_contexts: ["platform_operations_audit", "patient_safety_governance"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "PAT.NAVIGATION.INTAKE"
+    service_family: "PAT"
+    primary_owner_context: "patient_encounter"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "PAT.IDENTITY.RECONCILIATION"
+    service_family: "PAT"
+    primary_owner_context: "patient_encounter"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "PAT.APPOINTMENT.SCHEDULING"
+    service_family: "PAT"
+    primary_owner_context: "patient_encounter"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "PAT.ADMISSION.INTAKE"
+    service_family: "PAT"
+    primary_owner_context: "patient_encounter"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "PAT.BED.ASSIGNMENT"
+    service_family: "PAT"
+    primary_owner_context: "patient_encounter"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "PAT.TRANSFER.HANDOFF"
+    service_family: "PAT"
+    primary_owner_context: "patient_encounter"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "PAT.DISCHARGE.CLOSURE"
+    service_family: "PAT"
+    primary_owner_context: "patient_encounter"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "PAT.REFERRAL.CLOSED_LOOP"
+    service_family: "PAT"
+    primary_owner_context: "patient_encounter"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "PAT.RECORDS.RETENTION"
+    service_family: "PAT"
+    primary_owner_context: "patient_encounter"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "PAT.GRIEVANCE.RESOLUTION"
+    service_family: "PAT"
+    primary_owner_context: "patient_encounter"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "ACUTE.EMERGENCY.ENCOUNTER"
+    service_family: "ACUTE"
+    primary_owner_context: "workflow_orchestration"
+    participating_contexts: ["patient_encounter", "clinical_record_evidence", "orders_diagnostics", "workforce"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "ACUTE.CRITICAL_CARE.EPISODE"
+    service_family: "ACUTE"
+    primary_owner_context: "workflow_orchestration"
+    participating_contexts: ["patient_encounter", "clinical_record_evidence", "orders_diagnostics", "workforce"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "ACUTE.TIME_CRITICAL.ESCALATION"
+    service_family: "ACUTE"
+    primary_owner_context: "workflow_orchestration"
+    participating_contexts: ["patient_encounter", "clinical_record_evidence", "orders_diagnostics", "workforce"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "CLINICAL.SPECIALTY.CONSULT"
+    service_family: "MED"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "orders_diagnostics", "medication_pharmacy"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "CLINICAL.CARE_PLAN.FOLLOWUP"
+    service_family: "MED"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "orders_diagnostics", "medication_pharmacy"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "DIAG.ORDER_TO_RESULT"
+    service_family: "MED"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "orders_diagnostics", "medication_pharmacy"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "CLINICAL.MULTIDISCIPLINARY.REVIEW"
+    service_family: "MED"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "orders_diagnostics", "medication_pharmacy"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "SURG.PERIOPERATIVE.CASE"
+    service_family: "SURG"
+    primary_owner_context: "procedure_perioperative"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "facilities_biomedical", "medication_pharmacy"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "SURG.PROCEDURE.EPISODE"
+    service_family: "SURG"
+    primary_owner_context: "procedure_perioperative"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "facilities_biomedical", "medication_pharmacy"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "CEYE.STERILIZATION.LOAD_RELEASE"
+    service_family: "SURG"
+    primary_owner_context: "procedure_perioperative"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "facilities_biomedical", "medication_pharmacy"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "SURG.IMPLANT.TRACEABILITY"
+    service_family: "SURG"
+    primary_owner_context: "procedure_perioperative"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "facilities_biomedical", "medication_pharmacy"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "WC.MATERNITY.NEW_BORN.EPISODE"
+    service_family: "WC"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["patient_encounter", "workflow_orchestration", "orders_diagnostics"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "WC.PEDIATRIC.EPISODE"
+    service_family: "WC"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["patient_encounter", "workflow_orchestration", "orders_diagnostics"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "WC.GENETIC.REFERRAL"
+    service_family: "WC"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["patient_encounter", "workflow_orchestration", "orders_diagnostics"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "WC.MILK.TRACEABILITY"
+    service_family: "WC"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["patient_encounter", "workflow_orchestration", "orders_diagnostics"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "NURSING.CARE.CYCLE"
+    service_family: "NA"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "medication_pharmacy", "orders_diagnostics"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "NURSING.MEDICATION.ADMINISTRATION"
+    service_family: "NA"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "medication_pharmacy", "orders_diagnostics"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "ALLIED.SESSION.EPISODE"
+    service_family: "NA"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "medication_pharmacy", "orders_diagnostics"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "NUTRITION.DIET.WORKFLOW"
+    service_family: "NA"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "medication_pharmacy", "orders_diagnostics"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "DIAG.LAB.ORDER_TO_RESULT"
+    service_family: "DIAG"
+    primary_owner_context: "orders_diagnostics"
+    participating_contexts: ["interoperability", "clinical_record_evidence", "workflow_orchestration"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "DIAG.IMAGING.ORDER_TO_REPORT"
+    service_family: "DIAG"
+    primary_owner_context: "orders_diagnostics"
+    participating_contexts: ["interoperability", "clinical_record_evidence", "workflow_orchestration"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "DIAG.PATHOLOGY.SPECIMEN_TO_REPORT"
+    service_family: "DIAG"
+    primary_owner_context: "orders_diagnostics"
+    participating_contexts: ["interoperability", "clinical_record_evidence", "workflow_orchestration"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "DIAG.CRITICAL_RESULT.CLOSED_LOOP"
+    service_family: "DIAG"
+    primary_owner_context: "orders_diagnostics"
+    participating_contexts: ["interoperability", "clinical_record_evidence", "workflow_orchestration"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "DIAG.POCT.OVERSIGHT"
+    service_family: "DIAG"
+    primary_owner_context: "orders_diagnostics"
+    participating_contexts: ["interoperability", "clinical_record_evidence", "workflow_orchestration"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "RX.MEDICATION.RECONCILIATION"
+    service_family: "RX"
+    primary_owner_context: "medication_pharmacy"
+    participating_contexts: ["orders_diagnostics", "workflow_orchestration", "supply_finance"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "RX.DISPENSE"
+    service_family: "RX"
+    primary_owner_context: "medication_pharmacy"
+    participating_contexts: ["orders_diagnostics", "workflow_orchestration", "supply_finance"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "RX.COMPOUNDING.BATCH"
+    service_family: "RX"
+    primary_owner_context: "medication_pharmacy"
+    participating_contexts: ["orders_diagnostics", "workflow_orchestration", "supply_finance"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "RX.RECALL.QUARANTINE"
+    service_family: "RX"
+    primary_owner_context: "medication_pharmacy"
+    participating_contexts: ["orders_diagnostics", "workflow_orchestration", "supply_finance"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "BLOOD.TRANSFUSION.TRACEABILITY"
+    service_family: "BLOOD"
+    primary_owner_context: "medication_pharmacy"
+    participating_contexts: ["orders_diagnostics", "workflow_orchestration", "clinical_record_evidence"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "BLOOD.COMPONENT.INVENTORY"
+    service_family: "BLOOD"
+    primary_owner_context: "medication_pharmacy"
+    participating_contexts: ["orders_diagnostics", "workflow_orchestration", "clinical_record_evidence"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "BLOOD.HEMOVIGILANCE.CASE"
+    service_family: "BLOOD"
+    primary_owner_context: "medication_pharmacy"
+    participating_contexts: ["orders_diagnostics", "workflow_orchestration", "clinical_record_evidence"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "WF.EMPLOYEE.LIFECYCLE"
+    service_family: "WF"
+    primary_owner_context: "workforce"
+    participating_contexts: ["identity_access", "workflow_orchestration", "platform_operations_audit"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "WF.CREDENTIAL.RENEWAL"
+    service_family: "WF"
+    primary_owner_context: "workforce"
+    participating_contexts: ["identity_access", "workflow_orchestration", "platform_operations_audit"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "WF.ROSTER.COVERAGE"
+    service_family: "WF"
+    primary_owner_context: "workforce"
+    participating_contexts: ["identity_access", "workflow_orchestration", "platform_operations_audit"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "WF.TRAINING.COMPETENCY"
+    service_family: "WF"
+    primary_owner_context: "workforce"
+    participating_contexts: ["identity_access", "workflow_orchestration", "platform_operations_audit"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "WF.SECURE.MESSAGE"
+    service_family: "WF"
+    primary_owner_context: "workforce"
+    participating_contexts: ["identity_access", "workflow_orchestration", "platform_operations_audit"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "SUPPLY.REQUISITION_TO_RECEIPT"
+    service_family: "LOG"
+    primary_owner_context: "facilities_biomedical"
+    participating_contexts: ["supply_finance", "workflow_orchestration", "patient_safety_governance"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "STOCK.LOT.EXPIRY.RECALL"
+    service_family: "LOG"
+    primary_owner_context: "facilities_biomedical"
+    participating_contexts: ["supply_finance", "workflow_orchestration", "patient_safety_governance"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "FACILITY.MAINTENANCE.WORK_ORDER"
+    service_family: "LOG"
+    primary_owner_context: "facilities_biomedical"
+    participating_contexts: ["supply_finance", "workflow_orchestration", "patient_safety_governance"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "ENV.CLEANING.DISINFECTION"
+    service_family: "LOG"
+    primary_owner_context: "facilities_biomedical"
+    participating_contexts: ["supply_finance", "workflow_orchestration", "patient_safety_governance"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "LOG.TRANSPORT.DISPATCH"
+    service_family: "LOG"
+    primary_owner_context: "facilities_biomedical"
+    participating_contexts: ["supply_finance", "workflow_orchestration", "patient_safety_governance"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "LOG.RPBI.CHAIN_OF_CUSTODY"
+    service_family: "LOG"
+    primary_owner_context: "facilities_biomedical"
+    participating_contexts: ["supply_finance", "workflow_orchestration", "patient_safety_governance"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "LOG.FOOD.PRODUCTION_DELIVERY"
+    service_family: "LOG"
+    primary_owner_context: "facilities_biomedical"
+    participating_contexts: ["supply_finance", "workflow_orchestration", "patient_safety_governance"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "LOG.LINEN.TRACEABILITY"
+    service_family: "LOG"
+    primary_owner_context: "facilities_biomedical"
+    participating_contexts: ["supply_finance", "workflow_orchestration", "patient_safety_governance"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "LOG.SECURITY.INCIDENT"
+    service_family: "LOG"
+    primary_owner_context: "facilities_biomedical"
+    participating_contexts: ["supply_finance", "workflow_orchestration", "patient_safety_governance"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "FIN.BUDGET.GOVERNANCE"
+    service_family: "FIN"
+    primary_owner_context: "supply_finance"
+    participating_contexts: ["organization_facility", "workflow_orchestration", "platform_operations_audit"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "FIN.TRANSACTION.RECONCILIATION"
+    service_family: "FIN"
+    primary_owner_context: "supply_finance"
+    participating_contexts: ["organization_facility", "workflow_orchestration", "platform_operations_audit"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "FIN.COST.ALLOCATION"
+    service_family: "FIN"
+    primary_owner_context: "supply_finance"
+    participating_contexts: ["organization_facility", "workflow_orchestration", "platform_operations_audit"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "FIN.REVENUE.CYCLE"
+    service_family: "FIN"
+    primary_owner_context: "supply_finance"
+    participating_contexts: ["organization_facility", "workflow_orchestration", "platform_operations_audit"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "FIN.CONTRACT.LIFECYCLE"
+    service_family: "FIN"
+    primary_owner_context: "supply_finance"
+    participating_contexts: ["organization_facility", "workflow_orchestration", "platform_operations_audit"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "FIN.ASSET.DISPOSITION"
+    service_family: "FIN"
+    primary_owner_context: "supply_finance"
+    participating_contexts: ["organization_facility", "workflow_orchestration", "platform_operations_audit"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "QPS.SAFETY.INCIDENT"
+    service_family: "QPS"
+    primary_owner_context: "patient_safety_governance"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "orders_diagnostics"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "QPS.IAAS.SURVEILLANCE"
+    service_family: "QPS"
+    primary_owner_context: "patient_safety_governance"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "orders_diagnostics"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "QPS.PROA.ANTIMICROBIAL_REVIEW"
+    service_family: "QPS"
+    primary_owner_context: "patient_safety_governance"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "orders_diagnostics"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "QPS.QUALITY.CAPA"
+    service_family: "QPS"
+    primary_owner_context: "patient_safety_governance"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "orders_diagnostics"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "QPS.OCCUPATIONAL.EXPOSURE"
+    service_family: "QPS"
+    primary_owner_context: "patient_safety_governance"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "orders_diagnostics"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "RESEARCH.PROTOCOL.GOVERNANCE"
+    service_family: "RE"
+    primary_owner_context: "research_intelligence"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "RESEARCH.TRIAL.VISIT"
+    service_family: "RE"
+    primary_owner_context: "research_intelligence"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "RESEARCH.DATA.ACCESS"
+    service_family: "RE"
+    primary_owner_context: "research_intelligence"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "EDU.ROTATION.COMPETENCY"
+    service_family: "RE"
+    primary_owner_context: "research_intelligence"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "INNOVATION.TECHNOLOGY.ASSESSMENT"
+    service_family: "RE"
+    primary_owner_context: "research_intelligence"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "IT.SERVICE.INCIDENT"
+    service_family: "IT"
+    primary_owner_context: "platform_operations_audit"
+    participating_contexts: ["identity_access", "interoperability", "workflow_orchestration"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "IT.INFRA.CONFIGURATION"
+    service_family: "IT"
+    primary_owner_context: "platform_operations_audit"
+    participating_contexts: ["identity_access", "interoperability", "workflow_orchestration"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "IT.SECURITY.INCIDENT"
+    service_family: "IT"
+    primary_owner_context: "platform_operations_audit"
+    participating_contexts: ["identity_access", "interoperability", "workflow_orchestration"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "IT.IDENTITY.ACCESS_LIFECYCLE"
+    service_family: "IT"
+    primary_owner_context: "platform_operations_audit"
+    participating_contexts: ["identity_access", "interoperability", "workflow_orchestration"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "IT.INTEROP.RECONCILIATION"
+    service_family: "IT"
+    primary_owner_context: "platform_operations_audit"
+    participating_contexts: ["identity_access", "interoperability", "workflow_orchestration"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "IT.DATA.METRIC_GOVERNANCE"
+    service_family: "IT"
+    primary_owner_context: "platform_operations_audit"
+    participating_contexts: ["identity_access", "interoperability", "workflow_orchestration"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "IT.RELEASE.CHANGE"
+    service_family: "IT"
+    primary_owner_context: "platform_operations_audit"
+    participating_contexts: ["identity_access", "interoperability", "workflow_orchestration"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "IT.BACKUP.RECOVERY"
+    service_family: "IT"
+    primary_owner_context: "platform_operations_audit"
+    participating_contexts: ["identity_access", "interoperability", "workflow_orchestration"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "PAT.GRIEVANCE.RESOLUTION"
+    service_family: "SUPPORT"
+    primary_owner_context: "workflow_orchestration"
+    participating_contexts: ["patient_encounter", "clinical_record_evidence", "identity_access"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "PAT.SOCIAL_WORK.REFERRAL"
+    service_family: "SUPPORT"
+    primary_owner_context: "workflow_orchestration"
+    participating_contexts: ["patient_encounter", "clinical_record_evidence", "identity_access"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "SUPPORT.BEREAVEMENT.REFERRAL"
+    service_family: "SUPPORT"
+    primary_owner_context: "workflow_orchestration"
+    participating_contexts: ["patient_encounter", "clinical_record_evidence", "identity_access"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "SUPPORT.DEATH.ADMINISTRATION"
+    service_family: "SUPPORT"
+    primary_owner_context: "workflow_orchestration"
+    participating_contexts: ["patient_encounter", "clinical_record_evidence", "identity_access"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+  - workflow_template_id: "SUPPORT.ACCESSIBILITY.ACCOMMODATION"
+    service_family: "SUPPORT"
+    primary_owner_context: "workflow_orchestration"
+    participating_contexts: ["patient_encounter", "clinical_record_evidence", "identity_access"]
+    version: "1.0.0-draft"
+    executable: false
+    institution_approval_required: true
+
+service_bindings:
+  - service_code: "GOV.DIR"
+    primary_owner_context: "organization_facility"
+    participating_contexts: ["platform_operations_audit", "patient_safety_governance"]
+    workflow_template_refs: ["GOV.INITIATIVE.GOVERNANCE", "GOV.COMMITTEE.RESOLUTION", "GOV.POLICY.OBLIGATION", "GOV.AUDIT.CAPA"]
+    worker_template_refs: ["WORKER.KPI.SNAPSHOT", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.AUDIT.EVIDENCE_PACK", "WORKER.NOTIFICATION.DELIVERY"]
+    automation_profile: "report_assembly_routing_deadlines_and_action_tracking"
+    human_authority_profile: "executive_and_committee_approval"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "GOV.MED"
+    primary_owner_context: "organization_facility"
+    participating_contexts: ["platform_operations_audit", "patient_safety_governance"]
+    workflow_template_refs: ["GOV.INITIATIVE.GOVERNANCE", "GOV.COMMITTEE.RESOLUTION", "GOV.POLICY.OBLIGATION", "GOV.AUDIT.CAPA"]
+    worker_template_refs: ["WORKER.KPI.SNAPSHOT", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.AUDIT.EVIDENCE_PACK", "WORKER.NOTIFICATION.DELIVERY"]
+    automation_profile: "report_assembly_routing_deadlines_and_action_tracking"
+    human_authority_profile: "executive_and_committee_approval"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "GOV.NUR"
+    primary_owner_context: "organization_facility"
+    participating_contexts: ["platform_operations_audit", "patient_safety_governance"]
+    workflow_template_refs: ["GOV.INITIATIVE.GOVERNANCE", "GOV.COMMITTEE.RESOLUTION", "GOV.POLICY.OBLIGATION", "GOV.AUDIT.CAPA"]
+    worker_template_refs: ["WORKER.KPI.SNAPSHOT", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.AUDIT.EVIDENCE_PACK", "WORKER.NOTIFICATION.DELIVERY"]
+    automation_profile: "report_assembly_routing_deadlines_and_action_tracking"
+    human_authority_profile: "executive_and_committee_approval"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "GOV.ADM"
+    primary_owner_context: "organization_facility"
+    participating_contexts: ["platform_operations_audit", "patient_safety_governance"]
+    workflow_template_refs: ["GOV.INITIATIVE.GOVERNANCE", "GOV.COMMITTEE.RESOLUTION", "GOV.POLICY.OBLIGATION", "GOV.AUDIT.CAPA"]
+    worker_template_refs: ["WORKER.KPI.SNAPSHOT", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.AUDIT.EVIDENCE_PACK", "WORKER.NOTIFICATION.DELIVERY"]
+    automation_profile: "report_assembly_routing_deadlines_and_action_tracking"
+    human_authority_profile: "executive_and_committee_approval"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "GOV.OPS"
+    primary_owner_context: "organization_facility"
+    participating_contexts: ["platform_operations_audit", "patient_safety_governance"]
+    workflow_template_refs: ["GOV.INITIATIVE.GOVERNANCE", "GOV.COMMITTEE.RESOLUTION", "GOV.POLICY.OBLIGATION", "GOV.AUDIT.CAPA"]
+    worker_template_refs: ["WORKER.KPI.SNAPSHOT", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.AUDIT.EVIDENCE_PACK", "WORKER.NOTIFICATION.DELIVERY"]
+    automation_profile: "report_assembly_routing_deadlines_and_action_tracking"
+    human_authority_profile: "executive_and_committee_approval"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "GOV.QUAL"
+    primary_owner_context: "organization_facility"
+    participating_contexts: ["platform_operations_audit", "patient_safety_governance"]
+    workflow_template_refs: ["GOV.INITIATIVE.GOVERNANCE", "GOV.COMMITTEE.RESOLUTION", "GOV.POLICY.OBLIGATION", "GOV.AUDIT.CAPA"]
+    worker_template_refs: ["WORKER.KPI.SNAPSHOT", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.AUDIT.EVIDENCE_PACK", "WORKER.NOTIFICATION.DELIVERY"]
+    automation_profile: "report_assembly_routing_deadlines_and_action_tracking"
+    human_authority_profile: "executive_and_committee_approval"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "GOV.RISK"
+    primary_owner_context: "organization_facility"
+    participating_contexts: ["platform_operations_audit", "patient_safety_governance"]
+    workflow_template_refs: ["GOV.INITIATIVE.GOVERNANCE", "GOV.COMMITTEE.RESOLUTION", "GOV.POLICY.OBLIGATION", "GOV.AUDIT.CAPA"]
+    worker_template_refs: ["WORKER.KPI.SNAPSHOT", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.AUDIT.EVIDENCE_PACK", "WORKER.NOTIFICATION.DELIVERY"]
+    automation_profile: "report_assembly_routing_deadlines_and_action_tracking"
+    human_authority_profile: "executive_and_committee_approval"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "GOV.LEGAL"
+    primary_owner_context: "organization_facility"
+    participating_contexts: ["platform_operations_audit", "patient_safety_governance"]
+    workflow_template_refs: ["GOV.INITIATIVE.GOVERNANCE", "GOV.COMMITTEE.RESOLUTION", "GOV.POLICY.OBLIGATION", "GOV.AUDIT.CAPA"]
+    worker_template_refs: ["WORKER.KPI.SNAPSHOT", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.AUDIT.EVIDENCE_PACK", "WORKER.NOTIFICATION.DELIVERY"]
+    automation_profile: "report_assembly_routing_deadlines_and_action_tracking"
+    human_authority_profile: "executive_and_committee_approval"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "GOV.AUDIT"
+    primary_owner_context: "organization_facility"
+    participating_contexts: ["platform_operations_audit", "patient_safety_governance"]
+    workflow_template_refs: ["GOV.INITIATIVE.GOVERNANCE", "GOV.COMMITTEE.RESOLUTION", "GOV.POLICY.OBLIGATION", "GOV.AUDIT.CAPA"]
+    worker_template_refs: ["WORKER.KPI.SNAPSHOT", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.AUDIT.EVIDENCE_PACK", "WORKER.NOTIFICATION.DELIVERY"]
+    automation_profile: "report_assembly_routing_deadlines_and_action_tracking"
+    human_authority_profile: "executive_and_committee_approval"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "GOV.COMMITTEE"
+    primary_owner_context: "organization_facility"
+    participating_contexts: ["platform_operations_audit", "patient_safety_governance"]
+    workflow_template_refs: ["GOV.INITIATIVE.GOVERNANCE", "GOV.COMMITTEE.RESOLUTION", "GOV.POLICY.OBLIGATION", "GOV.AUDIT.CAPA"]
+    worker_template_refs: ["WORKER.KPI.SNAPSHOT", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.AUDIT.EVIDENCE_PACK", "WORKER.NOTIFICATION.DELIVERY"]
+    automation_profile: "report_assembly_routing_deadlines_and_action_tracking"
+    human_authority_profile: "executive_and_committee_approval"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "GOV.ETHICS"
+    primary_owner_context: "organization_facility"
+    participating_contexts: ["platform_operations_audit", "patient_safety_governance"]
+    workflow_template_refs: ["GOV.INITIATIVE.GOVERNANCE", "GOV.COMMITTEE.RESOLUTION", "GOV.POLICY.OBLIGATION", "GOV.AUDIT.CAPA"]
+    worker_template_refs: ["WORKER.KPI.SNAPSHOT", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.AUDIT.EVIDENCE_PACK", "WORKER.NOTIFICATION.DELIVERY"]
+    automation_profile: "report_assembly_routing_deadlines_and_action_tracking"
+    human_authority_profile: "executive_and_committee_approval"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "PAT.ACCESS"
+    primary_owner_context: "patient_encounter"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    workflow_template_refs: ["PAT.NAVIGATION.INTAKE", "PAT.IDENTITY.RECONCILIATION", "PAT.APPOINTMENT.SCHEDULING", "PAT.ADMISSION.INTAKE", "PAT.BED.ASSIGNMENT", "PAT.TRANSFER.HANDOFF", "PAT.DISCHARGE.CLOSURE", "PAT.REFERRAL.CLOSED_LOOP", "PAT.RECORDS.RETENTION", "PAT.GRIEVANCE.RESOLUTION"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.IDENTITY.MATCH_CANDIDATE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE", "WORKER.CENSUS.PROJECTION", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "prefill_validation_scheduling_queue_routing_and_closed_loop_followup"
+    human_authority_profile: "identity_adjudication_clinical_placement_and_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "PAT.REG"
+    primary_owner_context: "patient_encounter"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    workflow_template_refs: ["PAT.NAVIGATION.INTAKE", "PAT.IDENTITY.RECONCILIATION", "PAT.APPOINTMENT.SCHEDULING", "PAT.ADMISSION.INTAKE", "PAT.BED.ASSIGNMENT", "PAT.TRANSFER.HANDOFF", "PAT.DISCHARGE.CLOSURE", "PAT.REFERRAL.CLOSED_LOOP", "PAT.RECORDS.RETENTION", "PAT.GRIEVANCE.RESOLUTION"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.IDENTITY.MATCH_CANDIDATE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE", "WORKER.CENSUS.PROJECTION", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "prefill_validation_scheduling_queue_routing_and_closed_loop_followup"
+    human_authority_profile: "identity_adjudication_clinical_placement_and_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "PAT.ADM"
+    primary_owner_context: "patient_encounter"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    workflow_template_refs: ["PAT.NAVIGATION.INTAKE", "PAT.IDENTITY.RECONCILIATION", "PAT.APPOINTMENT.SCHEDULING", "PAT.ADMISSION.INTAKE", "PAT.BED.ASSIGNMENT", "PAT.TRANSFER.HANDOFF", "PAT.DISCHARGE.CLOSURE", "PAT.REFERRAL.CLOSED_LOOP", "PAT.RECORDS.RETENTION", "PAT.GRIEVANCE.RESOLUTION"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.IDENTITY.MATCH_CANDIDATE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE", "WORKER.CENSUS.PROJECTION", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "prefill_validation_scheduling_queue_routing_and_closed_loop_followup"
+    human_authority_profile: "identity_adjudication_clinical_placement_and_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "PAT.EDREG"
+    primary_owner_context: "patient_encounter"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    workflow_template_refs: ["PAT.NAVIGATION.INTAKE", "PAT.IDENTITY.RECONCILIATION", "PAT.APPOINTMENT.SCHEDULING", "PAT.ADMISSION.INTAKE", "PAT.BED.ASSIGNMENT", "PAT.TRANSFER.HANDOFF", "PAT.DISCHARGE.CLOSURE", "PAT.REFERRAL.CLOSED_LOOP", "PAT.RECORDS.RETENTION", "PAT.GRIEVANCE.RESOLUTION"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.IDENTITY.MATCH_CANDIDATE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE", "WORKER.CENSUS.PROJECTION", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "prefill_validation_scheduling_queue_routing_and_closed_loop_followup"
+    human_authority_profile: "identity_adjudication_clinical_placement_and_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "PAT.APPT"
+    primary_owner_context: "patient_encounter"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    workflow_template_refs: ["PAT.NAVIGATION.INTAKE", "PAT.IDENTITY.RECONCILIATION", "PAT.APPOINTMENT.SCHEDULING", "PAT.ADMISSION.INTAKE", "PAT.BED.ASSIGNMENT", "PAT.TRANSFER.HANDOFF", "PAT.DISCHARGE.CLOSURE", "PAT.REFERRAL.CLOSED_LOOP", "PAT.RECORDS.RETENTION", "PAT.GRIEVANCE.RESOLUTION"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.IDENTITY.MATCH_CANDIDATE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE", "WORKER.CENSUS.PROJECTION", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "prefill_validation_scheduling_queue_routing_and_closed_loop_followup"
+    human_authority_profile: "identity_adjudication_clinical_placement_and_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "PAT.ADT"
+    primary_owner_context: "patient_encounter"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    workflow_template_refs: ["PAT.NAVIGATION.INTAKE", "PAT.IDENTITY.RECONCILIATION", "PAT.APPOINTMENT.SCHEDULING", "PAT.ADMISSION.INTAKE", "PAT.BED.ASSIGNMENT", "PAT.TRANSFER.HANDOFF", "PAT.DISCHARGE.CLOSURE", "PAT.REFERRAL.CLOSED_LOOP", "PAT.RECORDS.RETENTION", "PAT.GRIEVANCE.RESOLUTION"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.IDENTITY.MATCH_CANDIDATE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE", "WORKER.CENSUS.PROJECTION", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "prefill_validation_scheduling_queue_routing_and_closed_loop_followup"
+    human_authority_profile: "identity_adjudication_clinical_placement_and_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "PAT.BED"
+    primary_owner_context: "patient_encounter"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    workflow_template_refs: ["PAT.NAVIGATION.INTAKE", "PAT.IDENTITY.RECONCILIATION", "PAT.APPOINTMENT.SCHEDULING", "PAT.ADMISSION.INTAKE", "PAT.BED.ASSIGNMENT", "PAT.TRANSFER.HANDOFF", "PAT.DISCHARGE.CLOSURE", "PAT.REFERRAL.CLOSED_LOOP", "PAT.RECORDS.RETENTION", "PAT.GRIEVANCE.RESOLUTION"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.IDENTITY.MATCH_CANDIDATE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE", "WORKER.CENSUS.PROJECTION", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "prefill_validation_scheduling_queue_routing_and_closed_loop_followup"
+    human_authority_profile: "identity_adjudication_clinical_placement_and_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "PAT.REF"
+    primary_owner_context: "patient_encounter"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    workflow_template_refs: ["PAT.NAVIGATION.INTAKE", "PAT.IDENTITY.RECONCILIATION", "PAT.APPOINTMENT.SCHEDULING", "PAT.ADMISSION.INTAKE", "PAT.BED.ASSIGNMENT", "PAT.TRANSFER.HANDOFF", "PAT.DISCHARGE.CLOSURE", "PAT.REFERRAL.CLOSED_LOOP", "PAT.RECORDS.RETENTION", "PAT.GRIEVANCE.RESOLUTION"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.IDENTITY.MATCH_CANDIDATE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE", "WORKER.CENSUS.PROJECTION", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "prefill_validation_scheduling_queue_routing_and_closed_loop_followup"
+    human_authority_profile: "identity_adjudication_clinical_placement_and_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "PAT.RECORDS"
+    primary_owner_context: "patient_encounter"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    workflow_template_refs: ["PAT.NAVIGATION.INTAKE", "PAT.IDENTITY.RECONCILIATION", "PAT.APPOINTMENT.SCHEDULING", "PAT.ADMISSION.INTAKE", "PAT.BED.ASSIGNMENT", "PAT.TRANSFER.HANDOFF", "PAT.DISCHARGE.CLOSURE", "PAT.REFERRAL.CLOSED_LOOP", "PAT.RECORDS.RETENTION", "PAT.GRIEVANCE.RESOLUTION"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.IDENTITY.MATCH_CANDIDATE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE", "WORKER.CENSUS.PROJECTION", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "prefill_validation_scheduling_queue_routing_and_closed_loop_followup"
+    human_authority_profile: "identity_adjudication_clinical_placement_and_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "PAT.USER"
+    primary_owner_context: "patient_encounter"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    workflow_template_refs: ["PAT.NAVIGATION.INTAKE", "PAT.IDENTITY.RECONCILIATION", "PAT.APPOINTMENT.SCHEDULING", "PAT.ADMISSION.INTAKE", "PAT.BED.ASSIGNMENT", "PAT.TRANSFER.HANDOFF", "PAT.DISCHARGE.CLOSURE", "PAT.REFERRAL.CLOSED_LOOP", "PAT.RECORDS.RETENTION", "PAT.GRIEVANCE.RESOLUTION"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.IDENTITY.MATCH_CANDIDATE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE", "WORKER.CENSUS.PROJECTION", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "prefill_validation_scheduling_queue_routing_and_closed_loop_followup"
+    human_authority_profile: "identity_adjudication_clinical_placement_and_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "PAT.SOCIAL"
+    primary_owner_context: "patient_encounter"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    workflow_template_refs: ["PAT.NAVIGATION.INTAKE", "PAT.IDENTITY.RECONCILIATION", "PAT.APPOINTMENT.SCHEDULING", "PAT.ADMISSION.INTAKE", "PAT.BED.ASSIGNMENT", "PAT.TRANSFER.HANDOFF", "PAT.DISCHARGE.CLOSURE", "PAT.REFERRAL.CLOSED_LOOP", "PAT.RECORDS.RETENTION", "PAT.GRIEVANCE.RESOLUTION"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.IDENTITY.MATCH_CANDIDATE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE", "WORKER.CENSUS.PROJECTION", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "prefill_validation_scheduling_queue_routing_and_closed_loop_followup"
+    human_authority_profile: "identity_adjudication_clinical_placement_and_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "ACUTE.ED"
+    primary_owner_context: "workflow_orchestration"
+    participating_contexts: ["patient_encounter", "clinical_record_evidence", "orders_diagnostics", "workforce"]
+    workflow_template_refs: ["ACUTE.EMERGENCY.ENCOUNTER", "ACUTE.CRITICAL_CARE.EPISODE", "ACUTE.TIME_CRITICAL.ESCALATION"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.CENSUS.PROJECTION"]
+    automation_profile: "arrival_tracking_worklists_alert_delivery_and_census_projection"
+    human_authority_profile: "triage_resuscitation_diagnosis_treatment_and_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "ACUTE.PED"
+    primary_owner_context: "workflow_orchestration"
+    participating_contexts: ["patient_encounter", "clinical_record_evidence", "orders_diagnostics", "workforce"]
+    workflow_template_refs: ["ACUTE.EMERGENCY.ENCOUNTER", "ACUTE.CRITICAL_CARE.EPISODE", "ACUTE.TIME_CRITICAL.ESCALATION"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.CENSUS.PROJECTION"]
+    automation_profile: "arrival_tracking_worklists_alert_delivery_and_census_projection"
+    human_authority_profile: "triage_resuscitation_diagnosis_treatment_and_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "ACUTE.TRAUMA"
+    primary_owner_context: "workflow_orchestration"
+    participating_contexts: ["patient_encounter", "clinical_record_evidence", "orders_diagnostics", "workforce"]
+    workflow_template_refs: ["ACUTE.EMERGENCY.ENCOUNTER", "ACUTE.CRITICAL_CARE.EPISODE", "ACUTE.TIME_CRITICAL.ESCALATION"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.CENSUS.PROJECTION"]
+    automation_profile: "arrival_tracking_worklists_alert_delivery_and_census_projection"
+    human_authority_profile: "triage_resuscitation_diagnosis_treatment_and_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "ACUTE.RESUS"
+    primary_owner_context: "workflow_orchestration"
+    participating_contexts: ["patient_encounter", "clinical_record_evidence", "orders_diagnostics", "workforce"]
+    workflow_template_refs: ["ACUTE.EMERGENCY.ENCOUNTER", "ACUTE.CRITICAL_CARE.EPISODE", "ACUTE.TIME_CRITICAL.ESCALATION"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.CENSUS.PROJECTION"]
+    automation_profile: "arrival_tracking_worklists_alert_delivery_and_census_projection"
+    human_authority_profile: "triage_resuscitation_diagnosis_treatment_and_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "ACUTE.ICU"
+    primary_owner_context: "workflow_orchestration"
+    participating_contexts: ["patient_encounter", "clinical_record_evidence", "orders_diagnostics", "workforce"]
+    workflow_template_refs: ["ACUTE.EMERGENCY.ENCOUNTER", "ACUTE.CRITICAL_CARE.EPISODE", "ACUTE.TIME_CRITICAL.ESCALATION"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.CENSUS.PROJECTION"]
+    automation_profile: "arrival_tracking_worklists_alert_delivery_and_census_projection"
+    human_authority_profile: "triage_resuscitation_diagnosis_treatment_and_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "ACUTE.PICU"
+    primary_owner_context: "workflow_orchestration"
+    participating_contexts: ["patient_encounter", "clinical_record_evidence", "orders_diagnostics", "workforce"]
+    workflow_template_refs: ["ACUTE.EMERGENCY.ENCOUNTER", "ACUTE.CRITICAL_CARE.EPISODE", "ACUTE.TIME_CRITICAL.ESCALATION"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.CENSUS.PROJECTION"]
+    automation_profile: "arrival_tracking_worklists_alert_delivery_and_census_projection"
+    human_authority_profile: "triage_resuscitation_diagnosis_treatment_and_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "ACUTE.NICU"
+    primary_owner_context: "workflow_orchestration"
+    participating_contexts: ["patient_encounter", "clinical_record_evidence", "orders_diagnostics", "workforce"]
+    workflow_template_refs: ["ACUTE.EMERGENCY.ENCOUNTER", "ACUTE.CRITICAL_CARE.EPISODE", "ACUTE.TIME_CRITICAL.ESCALATION"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.CENSUS.PROJECTION"]
+    automation_profile: "arrival_tracking_worklists_alert_delivery_and_census_projection"
+    human_authority_profile: "triage_resuscitation_diagnosis_treatment_and_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "ACUTE.STEPDOWN"
+    primary_owner_context: "workflow_orchestration"
+    participating_contexts: ["patient_encounter", "clinical_record_evidence", "orders_diagnostics", "workforce"]
+    workflow_template_refs: ["ACUTE.EMERGENCY.ENCOUNTER", "ACUTE.CRITICAL_CARE.EPISODE", "ACUTE.TIME_CRITICAL.ESCALATION"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.CENSUS.PROJECTION"]
+    automation_profile: "arrival_tracking_worklists_alert_delivery_and_census_projection"
+    human_authority_profile: "triage_resuscitation_diagnosis_treatment_and_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "ACUTE.CORONARY"
+    primary_owner_context: "workflow_orchestration"
+    participating_contexts: ["patient_encounter", "clinical_record_evidence", "orders_diagnostics", "workforce"]
+    workflow_template_refs: ["ACUTE.EMERGENCY.ENCOUNTER", "ACUTE.CRITICAL_CARE.EPISODE", "ACUTE.TIME_CRITICAL.ESCALATION"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.CENSUS.PROJECTION"]
+    automation_profile: "arrival_tracking_worklists_alert_delivery_and_census_projection"
+    human_authority_profile: "triage_resuscitation_diagnosis_treatment_and_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "ACUTE.BURN"
+    primary_owner_context: "workflow_orchestration"
+    participating_contexts: ["patient_encounter", "clinical_record_evidence", "orders_diagnostics", "workforce"]
+    workflow_template_refs: ["ACUTE.EMERGENCY.ENCOUNTER", "ACUTE.CRITICAL_CARE.EPISODE", "ACUTE.TIME_CRITICAL.ESCALATION"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.CENSUS.PROJECTION"]
+    automation_profile: "arrival_tracking_worklists_alert_delivery_and_census_projection"
+    human_authority_profile: "triage_resuscitation_diagnosis_treatment_and_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "ACUTE.RRT"
+    primary_owner_context: "workflow_orchestration"
+    participating_contexts: ["patient_encounter", "clinical_record_evidence", "orders_diagnostics", "workforce"]
+    workflow_template_refs: ["ACUTE.EMERGENCY.ENCOUNTER", "ACUTE.CRITICAL_CARE.EPISODE", "ACUTE.TIME_CRITICAL.ESCALATION"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.CENSUS.PROJECTION"]
+    automation_profile: "arrival_tracking_worklists_alert_delivery_and_census_projection"
+    human_authority_profile: "triage_resuscitation_diagnosis_treatment_and_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "MED.IM"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "orders_diagnostics", "medication_pharmacy"]
+    workflow_template_refs: ["CLINICAL.SPECIALTY.CONSULT", "CLINICAL.CARE_PLAN.FOLLOWUP", "DIAG.ORDER_TO_RESULT", "CLINICAL.MULTIDISCIPLINARY.REVIEW"]
+    worker_template_refs: ["WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "source_linked_context_draft_order_tracking_and_followup"
+    human_authority_profile: "clinical_assessment_diagnosis_prescribing_and_plan_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "MED.CARD"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "orders_diagnostics", "medication_pharmacy"]
+    workflow_template_refs: ["CLINICAL.SPECIALTY.CONSULT", "CLINICAL.CARE_PLAN.FOLLOWUP", "DIAG.ORDER_TO_RESULT", "CLINICAL.MULTIDISCIPLINARY.REVIEW"]
+    worker_template_refs: ["WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "source_linked_context_draft_order_tracking_and_followup"
+    human_authority_profile: "clinical_assessment_diagnosis_prescribing_and_plan_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "MED.PULM"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "orders_diagnostics", "medication_pharmacy"]
+    workflow_template_refs: ["CLINICAL.SPECIALTY.CONSULT", "CLINICAL.CARE_PLAN.FOLLOWUP", "DIAG.ORDER_TO_RESULT", "CLINICAL.MULTIDISCIPLINARY.REVIEW"]
+    worker_template_refs: ["WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "source_linked_context_draft_order_tracking_and_followup"
+    human_authority_profile: "clinical_assessment_diagnosis_prescribing_and_plan_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "MED.GI"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "orders_diagnostics", "medication_pharmacy"]
+    workflow_template_refs: ["CLINICAL.SPECIALTY.CONSULT", "CLINICAL.CARE_PLAN.FOLLOWUP", "DIAG.ORDER_TO_RESULT", "CLINICAL.MULTIDISCIPLINARY.REVIEW"]
+    worker_template_refs: ["WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "source_linked_context_draft_order_tracking_and_followup"
+    human_authority_profile: "clinical_assessment_diagnosis_prescribing_and_plan_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "MED.ENDO"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "orders_diagnostics", "medication_pharmacy"]
+    workflow_template_refs: ["CLINICAL.SPECIALTY.CONSULT", "CLINICAL.CARE_PLAN.FOLLOWUP", "DIAG.ORDER_TO_RESULT", "CLINICAL.MULTIDISCIPLINARY.REVIEW"]
+    worker_template_refs: ["WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "source_linked_context_draft_order_tracking_and_followup"
+    human_authority_profile: "clinical_assessment_diagnosis_prescribing_and_plan_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "MED.NEPH"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "orders_diagnostics", "medication_pharmacy"]
+    workflow_template_refs: ["CLINICAL.SPECIALTY.CONSULT", "CLINICAL.CARE_PLAN.FOLLOWUP", "DIAG.ORDER_TO_RESULT", "CLINICAL.MULTIDISCIPLINARY.REVIEW"]
+    worker_template_refs: ["WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "source_linked_context_draft_order_tracking_and_followup"
+    human_authority_profile: "clinical_assessment_diagnosis_prescribing_and_plan_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "MED.NEURO"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "orders_diagnostics", "medication_pharmacy"]
+    workflow_template_refs: ["CLINICAL.SPECIALTY.CONSULT", "CLINICAL.CARE_PLAN.FOLLOWUP", "DIAG.ORDER_TO_RESULT", "CLINICAL.MULTIDISCIPLINARY.REVIEW"]
+    worker_template_refs: ["WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "source_linked_context_draft_order_tracking_and_followup"
+    human_authority_profile: "clinical_assessment_diagnosis_prescribing_and_plan_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "MED.RHEUM"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "orders_diagnostics", "medication_pharmacy"]
+    workflow_template_refs: ["CLINICAL.SPECIALTY.CONSULT", "CLINICAL.CARE_PLAN.FOLLOWUP", "DIAG.ORDER_TO_RESULT", "CLINICAL.MULTIDISCIPLINARY.REVIEW"]
+    worker_template_refs: ["WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "source_linked_context_draft_order_tracking_and_followup"
+    human_authority_profile: "clinical_assessment_diagnosis_prescribing_and_plan_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "MED.HEM"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "orders_diagnostics", "medication_pharmacy"]
+    workflow_template_refs: ["CLINICAL.SPECIALTY.CONSULT", "CLINICAL.CARE_PLAN.FOLLOWUP", "DIAG.ORDER_TO_RESULT", "CLINICAL.MULTIDISCIPLINARY.REVIEW"]
+    worker_template_refs: ["WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "source_linked_context_draft_order_tracking_and_followup"
+    human_authority_profile: "clinical_assessment_diagnosis_prescribing_and_plan_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "MED.ID"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "orders_diagnostics", "medication_pharmacy"]
+    workflow_template_refs: ["CLINICAL.SPECIALTY.CONSULT", "CLINICAL.CARE_PLAN.FOLLOWUP", "DIAG.ORDER_TO_RESULT", "CLINICAL.MULTIDISCIPLINARY.REVIEW"]
+    worker_template_refs: ["WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "source_linked_context_draft_order_tracking_and_followup"
+    human_authority_profile: "clinical_assessment_diagnosis_prescribing_and_plan_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "MED.ONC"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "orders_diagnostics", "medication_pharmacy"]
+    workflow_template_refs: ["CLINICAL.SPECIALTY.CONSULT", "CLINICAL.CARE_PLAN.FOLLOWUP", "DIAG.ORDER_TO_RESULT", "CLINICAL.MULTIDISCIPLINARY.REVIEW"]
+    worker_template_refs: ["WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "source_linked_context_draft_order_tracking_and_followup"
+    human_authority_profile: "clinical_assessment_diagnosis_prescribing_and_plan_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "MED.GERI"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "orders_diagnostics", "medication_pharmacy"]
+    workflow_template_refs: ["CLINICAL.SPECIALTY.CONSULT", "CLINICAL.CARE_PLAN.FOLLOWUP", "DIAG.ORDER_TO_RESULT", "CLINICAL.MULTIDISCIPLINARY.REVIEW"]
+    worker_template_refs: ["WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "source_linked_context_draft_order_tracking_and_followup"
+    human_authority_profile: "clinical_assessment_diagnosis_prescribing_and_plan_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "MED.DERM"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "orders_diagnostics", "medication_pharmacy"]
+    workflow_template_refs: ["CLINICAL.SPECIALTY.CONSULT", "CLINICAL.CARE_PLAN.FOLLOWUP", "DIAG.ORDER_TO_RESULT", "CLINICAL.MULTIDISCIPLINARY.REVIEW"]
+    worker_template_refs: ["WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "source_linked_context_draft_order_tracking_and_followup"
+    human_authority_profile: "clinical_assessment_diagnosis_prescribing_and_plan_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "MED.ALLERGY"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "orders_diagnostics", "medication_pharmacy"]
+    workflow_template_refs: ["CLINICAL.SPECIALTY.CONSULT", "CLINICAL.CARE_PLAN.FOLLOWUP", "DIAG.ORDER_TO_RESULT", "CLINICAL.MULTIDISCIPLINARY.REVIEW"]
+    worker_template_refs: ["WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "source_linked_context_draft_order_tracking_and_followup"
+    human_authority_profile: "clinical_assessment_diagnosis_prescribing_and_plan_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "MED.PALL"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "orders_diagnostics", "medication_pharmacy"]
+    workflow_template_refs: ["CLINICAL.SPECIALTY.CONSULT", "CLINICAL.CARE_PLAN.FOLLOWUP", "DIAG.ORDER_TO_RESULT", "CLINICAL.MULTIDISCIPLINARY.REVIEW"]
+    worker_template_refs: ["WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "source_linked_context_draft_order_tracking_and_followup"
+    human_authority_profile: "clinical_assessment_diagnosis_prescribing_and_plan_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "MED.PAIN"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "orders_diagnostics", "medication_pharmacy"]
+    workflow_template_refs: ["CLINICAL.SPECIALTY.CONSULT", "CLINICAL.CARE_PLAN.FOLLOWUP", "DIAG.ORDER_TO_RESULT", "CLINICAL.MULTIDISCIPLINARY.REVIEW"]
+    worker_template_refs: ["WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "source_linked_context_draft_order_tracking_and_followup"
+    human_authority_profile: "clinical_assessment_diagnosis_prescribing_and_plan_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "MED.PSY"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "orders_diagnostics", "medication_pharmacy"]
+    workflow_template_refs: ["CLINICAL.SPECIALTY.CONSULT", "CLINICAL.CARE_PLAN.FOLLOWUP", "DIAG.ORDER_TO_RESULT", "CLINICAL.MULTIDISCIPLINARY.REVIEW"]
+    worker_template_refs: ["WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "source_linked_context_draft_order_tracking_and_followup"
+    human_authority_profile: "clinical_assessment_diagnosis_prescribing_and_plan_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "MED.PSYCH"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "orders_diagnostics", "medication_pharmacy"]
+    workflow_template_refs: ["CLINICAL.SPECIALTY.CONSULT", "CLINICAL.CARE_PLAN.FOLLOWUP", "DIAG.ORDER_TO_RESULT", "CLINICAL.MULTIDISCIPLINARY.REVIEW"]
+    worker_template_refs: ["WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "source_linked_context_draft_order_tracking_and_followup"
+    human_authority_profile: "clinical_assessment_diagnosis_prescribing_and_plan_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "MED.PREV"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "orders_diagnostics", "medication_pharmacy"]
+    workflow_template_refs: ["CLINICAL.SPECIALTY.CONSULT", "CLINICAL.CARE_PLAN.FOLLOWUP", "DIAG.ORDER_TO_RESULT", "CLINICAL.MULTIDISCIPLINARY.REVIEW"]
+    worker_template_refs: ["WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "source_linked_context_draft_order_tracking_and_followup"
+    human_authority_profile: "clinical_assessment_diagnosis_prescribing_and_plan_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "MED.OCC"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "orders_diagnostics", "medication_pharmacy"]
+    workflow_template_refs: ["CLINICAL.SPECIALTY.CONSULT", "CLINICAL.CARE_PLAN.FOLLOWUP", "DIAG.ORDER_TO_RESULT", "CLINICAL.MULTIDISCIPLINARY.REVIEW"]
+    worker_template_refs: ["WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "source_linked_context_draft_order_tracking_and_followup"
+    human_authority_profile: "clinical_assessment_diagnosis_prescribing_and_plan_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "SURG.GEN"
+    primary_owner_context: "procedure_perioperative"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "facilities_biomedical", "medication_pharmacy"]
+    workflow_template_refs: ["SURG.PERIOPERATIVE.CASE", "SURG.PROCEDURE.EPISODE", "CEYE.STERILIZATION.LOAD_RELEASE", "SURG.IMPLANT.TRACEABILITY"]
+    worker_template_refs: ["WORKER.SERVICE.SCHEDULE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.MEDIA.SCAN_AND_CUSTODY", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "schedule_readiness_traceability_and_handoff"
+    human_authority_profile: "indication_consent_time_out_procedure_and_release_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "SURG.ONC"
+    primary_owner_context: "procedure_perioperative"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "facilities_biomedical", "medication_pharmacy"]
+    workflow_template_refs: ["SURG.PERIOPERATIVE.CASE", "SURG.PROCEDURE.EPISODE", "CEYE.STERILIZATION.LOAD_RELEASE", "SURG.IMPLANT.TRACEABILITY"]
+    worker_template_refs: ["WORKER.SERVICE.SCHEDULE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.MEDIA.SCAN_AND_CUSTODY", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "schedule_readiness_traceability_and_handoff"
+    human_authority_profile: "indication_consent_time_out_procedure_and_release_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "SURG.NS"
+    primary_owner_context: "procedure_perioperative"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "facilities_biomedical", "medication_pharmacy"]
+    workflow_template_refs: ["SURG.PERIOPERATIVE.CASE", "SURG.PROCEDURE.EPISODE", "CEYE.STERILIZATION.LOAD_RELEASE", "SURG.IMPLANT.TRACEABILITY"]
+    worker_template_refs: ["WORKER.SERVICE.SCHEDULE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.MEDIA.SCAN_AND_CUSTODY", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "schedule_readiness_traceability_and_handoff"
+    human_authority_profile: "indication_consent_time_out_procedure_and_release_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "SURG.CARD"
+    primary_owner_context: "procedure_perioperative"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "facilities_biomedical", "medication_pharmacy"]
+    workflow_template_refs: ["SURG.PERIOPERATIVE.CASE", "SURG.PROCEDURE.EPISODE", "CEYE.STERILIZATION.LOAD_RELEASE", "SURG.IMPLANT.TRACEABILITY"]
+    worker_template_refs: ["WORKER.SERVICE.SCHEDULE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.MEDIA.SCAN_AND_CUSTODY", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "schedule_readiness_traceability_and_handoff"
+    human_authority_profile: "indication_consent_time_out_procedure_and_release_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "SURG.THOR"
+    primary_owner_context: "procedure_perioperative"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "facilities_biomedical", "medication_pharmacy"]
+    workflow_template_refs: ["SURG.PERIOPERATIVE.CASE", "SURG.PROCEDURE.EPISODE", "CEYE.STERILIZATION.LOAD_RELEASE", "SURG.IMPLANT.TRACEABILITY"]
+    worker_template_refs: ["WORKER.SERVICE.SCHEDULE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.MEDIA.SCAN_AND_CUSTODY", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "schedule_readiness_traceability_and_handoff"
+    human_authority_profile: "indication_consent_time_out_procedure_and_release_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "SURG.VASC"
+    primary_owner_context: "procedure_perioperative"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "facilities_biomedical", "medication_pharmacy"]
+    workflow_template_refs: ["SURG.PERIOPERATIVE.CASE", "SURG.PROCEDURE.EPISODE", "CEYE.STERILIZATION.LOAD_RELEASE", "SURG.IMPLANT.TRACEABILITY"]
+    worker_template_refs: ["WORKER.SERVICE.SCHEDULE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.MEDIA.SCAN_AND_CUSTODY", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "schedule_readiness_traceability_and_handoff"
+    human_authority_profile: "indication_consent_time_out_procedure_and_release_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "SURG.URO"
+    primary_owner_context: "procedure_perioperative"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "facilities_biomedical", "medication_pharmacy"]
+    workflow_template_refs: ["SURG.PERIOPERATIVE.CASE", "SURG.PROCEDURE.EPISODE", "CEYE.STERILIZATION.LOAD_RELEASE", "SURG.IMPLANT.TRACEABILITY"]
+    worker_template_refs: ["WORKER.SERVICE.SCHEDULE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.MEDIA.SCAN_AND_CUSTODY", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "schedule_readiness_traceability_and_handoff"
+    human_authority_profile: "indication_consent_time_out_procedure_and_release_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "SURG.ORTHO"
+    primary_owner_context: "procedure_perioperative"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "facilities_biomedical", "medication_pharmacy"]
+    workflow_template_refs: ["SURG.PERIOPERATIVE.CASE", "SURG.PROCEDURE.EPISODE", "CEYE.STERILIZATION.LOAD_RELEASE", "SURG.IMPLANT.TRACEABILITY"]
+    worker_template_refs: ["WORKER.SERVICE.SCHEDULE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.MEDIA.SCAN_AND_CUSTODY", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "schedule_readiness_traceability_and_handoff"
+    human_authority_profile: "indication_consent_time_out_procedure_and_release_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "SURG.ENT"
+    primary_owner_context: "procedure_perioperative"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "facilities_biomedical", "medication_pharmacy"]
+    workflow_template_refs: ["SURG.PERIOPERATIVE.CASE", "SURG.PROCEDURE.EPISODE", "CEYE.STERILIZATION.LOAD_RELEASE", "SURG.IMPLANT.TRACEABILITY"]
+    worker_template_refs: ["WORKER.SERVICE.SCHEDULE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.MEDIA.SCAN_AND_CUSTODY", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "schedule_readiness_traceability_and_handoff"
+    human_authority_profile: "indication_consent_time_out_procedure_and_release_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "SURG.OPHTH"
+    primary_owner_context: "procedure_perioperative"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "facilities_biomedical", "medication_pharmacy"]
+    workflow_template_refs: ["SURG.PERIOPERATIVE.CASE", "SURG.PROCEDURE.EPISODE", "CEYE.STERILIZATION.LOAD_RELEASE", "SURG.IMPLANT.TRACEABILITY"]
+    worker_template_refs: ["WORKER.SERVICE.SCHEDULE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.MEDIA.SCAN_AND_CUSTODY", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "schedule_readiness_traceability_and_handoff"
+    human_authority_profile: "indication_consent_time_out_procedure_and_release_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "SURG.PLAST"
+    primary_owner_context: "procedure_perioperative"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "facilities_biomedical", "medication_pharmacy"]
+    workflow_template_refs: ["SURG.PERIOPERATIVE.CASE", "SURG.PROCEDURE.EPISODE", "CEYE.STERILIZATION.LOAD_RELEASE", "SURG.IMPLANT.TRACEABILITY"]
+    worker_template_refs: ["WORKER.SERVICE.SCHEDULE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.MEDIA.SCAN_AND_CUSTODY", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "schedule_readiness_traceability_and_handoff"
+    human_authority_profile: "indication_consent_time_out_procedure_and_release_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "SURG.ANESTH"
+    primary_owner_context: "procedure_perioperative"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "facilities_biomedical", "medication_pharmacy"]
+    workflow_template_refs: ["SURG.PERIOPERATIVE.CASE", "SURG.PROCEDURE.EPISODE", "CEYE.STERILIZATION.LOAD_RELEASE", "SURG.IMPLANT.TRACEABILITY"]
+    worker_template_refs: ["WORKER.SERVICE.SCHEDULE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.MEDIA.SCAN_AND_CUSTODY", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "schedule_readiness_traceability_and_handoff"
+    human_authority_profile: "indication_consent_time_out_procedure_and_release_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "SURG.ENDO"
+    primary_owner_context: "procedure_perioperative"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "facilities_biomedical", "medication_pharmacy"]
+    workflow_template_refs: ["SURG.PERIOPERATIVE.CASE", "SURG.PROCEDURE.EPISODE", "CEYE.STERILIZATION.LOAD_RELEASE", "SURG.IMPLANT.TRACEABILITY"]
+    worker_template_refs: ["WORKER.SERVICE.SCHEDULE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.MEDIA.SCAN_AND_CUSTODY", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "schedule_readiness_traceability_and_handoff"
+    human_authority_profile: "indication_consent_time_out_procedure_and_release_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "SURG.CEYE"
+    primary_owner_context: "procedure_perioperative"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "facilities_biomedical", "medication_pharmacy"]
+    workflow_template_refs: ["SURG.PERIOPERATIVE.CASE", "SURG.PROCEDURE.EPISODE", "CEYE.STERILIZATION.LOAD_RELEASE", "SURG.IMPLANT.TRACEABILITY"]
+    worker_template_refs: ["WORKER.SERVICE.SCHEDULE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.MEDIA.SCAN_AND_CUSTODY", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "schedule_readiness_traceability_and_handoff"
+    human_authority_profile: "indication_consent_time_out_procedure_and_release_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "SURG.CATH"
+    primary_owner_context: "procedure_perioperative"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "facilities_biomedical", "medication_pharmacy"]
+    workflow_template_refs: ["SURG.PERIOPERATIVE.CASE", "SURG.PROCEDURE.EPISODE", "CEYE.STERILIZATION.LOAD_RELEASE", "SURG.IMPLANT.TRACEABILITY"]
+    worker_template_refs: ["WORKER.SERVICE.SCHEDULE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.MEDIA.SCAN_AND_CUSTODY", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "schedule_readiness_traceability_and_handoff"
+    human_authority_profile: "indication_consent_time_out_procedure_and_release_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "SURG.IR"
+    primary_owner_context: "procedure_perioperative"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "facilities_biomedical", "medication_pharmacy"]
+    workflow_template_refs: ["SURG.PERIOPERATIVE.CASE", "SURG.PROCEDURE.EPISODE", "CEYE.STERILIZATION.LOAD_RELEASE", "SURG.IMPLANT.TRACEABILITY"]
+    worker_template_refs: ["WORKER.SERVICE.SCHEDULE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.MEDIA.SCAN_AND_CUSTODY", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "schedule_readiness_traceability_and_handoff"
+    human_authority_profile: "indication_consent_time_out_procedure_and_release_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "WC.GYN"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["patient_encounter", "workflow_orchestration", "orders_diagnostics"]
+    workflow_template_refs: ["WC.MATERNITY.NEW_BORN.EPISODE", "WC.PEDIATRIC.EPISODE", "WC.GENETIC.REFERRAL", "WC.MILK.TRACEABILITY"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE"]
+    automation_profile: "linked_episode_schedules_screening_and_followup"
+    human_authority_profile: "maternal_newborn_assessment_consent_and_discharge"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "WC.OB"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["patient_encounter", "workflow_orchestration", "orders_diagnostics"]
+    workflow_template_refs: ["WC.MATERNITY.NEW_BORN.EPISODE", "WC.PEDIATRIC.EPISODE", "WC.GENETIC.REFERRAL", "WC.MILK.TRACEABILITY"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE"]
+    automation_profile: "linked_episode_schedules_screening_and_followup"
+    human_authority_profile: "maternal_newborn_assessment_consent_and_discharge"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "WC.MFM"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["patient_encounter", "workflow_orchestration", "orders_diagnostics"]
+    workflow_template_refs: ["WC.MATERNITY.NEW_BORN.EPISODE", "WC.PEDIATRIC.EPISODE", "WC.GENETIC.REFERRAL", "WC.MILK.TRACEABILITY"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE"]
+    automation_profile: "linked_episode_schedules_screening_and_followup"
+    human_authority_profile: "maternal_newborn_assessment_consent_and_discharge"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "WC.PED"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["patient_encounter", "workflow_orchestration", "orders_diagnostics"]
+    workflow_template_refs: ["WC.MATERNITY.NEW_BORN.EPISODE", "WC.PEDIATRIC.EPISODE", "WC.GENETIC.REFERRAL", "WC.MILK.TRACEABILITY"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE"]
+    automation_profile: "linked_episode_schedules_screening_and_followup"
+    human_authority_profile: "maternal_newborn_assessment_consent_and_discharge"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "WC.NEO"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["patient_encounter", "workflow_orchestration", "orders_diagnostics"]
+    workflow_template_refs: ["WC.MATERNITY.NEW_BORN.EPISODE", "WC.PEDIATRIC.EPISODE", "WC.GENETIC.REFERRAL", "WC.MILK.TRACEABILITY"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE"]
+    automation_profile: "linked_episode_schedules_screening_and_followup"
+    human_authority_profile: "maternal_newborn_assessment_consent_and_discharge"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "WC.PSURG"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["patient_encounter", "workflow_orchestration", "orders_diagnostics"]
+    workflow_template_refs: ["WC.MATERNITY.NEW_BORN.EPISODE", "WC.PEDIATRIC.EPISODE", "WC.GENETIC.REFERRAL", "WC.MILK.TRACEABILITY"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE"]
+    automation_profile: "linked_episode_schedules_screening_and_followup"
+    human_authority_profile: "maternal_newborn_assessment_consent_and_discharge"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "WC.GEN"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["patient_encounter", "workflow_orchestration", "orders_diagnostics"]
+    workflow_template_refs: ["WC.MATERNITY.NEW_BORN.EPISODE", "WC.PEDIATRIC.EPISODE", "WC.GENETIC.REFERRAL", "WC.MILK.TRACEABILITY"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE"]
+    automation_profile: "linked_episode_schedules_screening_and_followup"
+    human_authority_profile: "maternal_newborn_assessment_consent_and_discharge"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "WC.LACT"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["patient_encounter", "workflow_orchestration", "orders_diagnostics"]
+    workflow_template_refs: ["WC.MATERNITY.NEW_BORN.EPISODE", "WC.PEDIATRIC.EPISODE", "WC.GENETIC.REFERRAL", "WC.MILK.TRACEABILITY"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE"]
+    automation_profile: "linked_episode_schedules_screening_and_followup"
+    human_authority_profile: "maternal_newborn_assessment_consent_and_discharge"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "NA.NURSING"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "medication_pharmacy", "orders_diagnostics"]
+    workflow_template_refs: ["NURSING.CARE.CYCLE", "NURSING.MEDICATION.ADMINISTRATION", "ALLIED.SESSION.EPISODE", "NUTRITION.DIET.WORKFLOW"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "verified_prefill_due_tasks_calculations_and_handoff_draft"
+    human_authority_profile: "bedside_observation_care_intervention_and_professional_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "NA.REHAB"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "medication_pharmacy", "orders_diagnostics"]
+    workflow_template_refs: ["NURSING.CARE.CYCLE", "NURSING.MEDICATION.ADMINISTRATION", "ALLIED.SESSION.EPISODE", "NUTRITION.DIET.WORKFLOW"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "verified_prefill_due_tasks_calculations_and_handoff_draft"
+    human_authority_profile: "bedside_observation_care_intervention_and_professional_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "NA.RESP"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "medication_pharmacy", "orders_diagnostics"]
+    workflow_template_refs: ["NURSING.CARE.CYCLE", "NURSING.MEDICATION.ADMINISTRATION", "ALLIED.SESSION.EPISODE", "NUTRITION.DIET.WORKFLOW"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "verified_prefill_due_tasks_calculations_and_handoff_draft"
+    human_authority_profile: "bedside_observation_care_intervention_and_professional_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "NA.OCC"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "medication_pharmacy", "orders_diagnostics"]
+    workflow_template_refs: ["NURSING.CARE.CYCLE", "NURSING.MEDICATION.ADMINISTRATION", "ALLIED.SESSION.EPISODE", "NUTRITION.DIET.WORKFLOW"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "verified_prefill_due_tasks_calculations_and_handoff_draft"
+    human_authority_profile: "bedside_observation_care_intervention_and_professional_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "NA.SPEECH"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "medication_pharmacy", "orders_diagnostics"]
+    workflow_template_refs: ["NURSING.CARE.CYCLE", "NURSING.MEDICATION.ADMINISTRATION", "ALLIED.SESSION.EPISODE", "NUTRITION.DIET.WORKFLOW"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "verified_prefill_due_tasks_calculations_and_handoff_draft"
+    human_authority_profile: "bedside_observation_care_intervention_and_professional_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "NA.NUTR"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "medication_pharmacy", "orders_diagnostics"]
+    workflow_template_refs: ["NURSING.CARE.CYCLE", "NURSING.MEDICATION.ADMINISTRATION", "ALLIED.SESSION.EPISODE", "NUTRITION.DIET.WORKFLOW"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "verified_prefill_due_tasks_calculations_and_handoff_draft"
+    human_authority_profile: "bedside_observation_care_intervention_and_professional_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "NA.DIET"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "medication_pharmacy", "orders_diagnostics"]
+    workflow_template_refs: ["NURSING.CARE.CYCLE", "NURSING.MEDICATION.ADMINISTRATION", "ALLIED.SESSION.EPISODE", "NUTRITION.DIET.WORKFLOW"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "verified_prefill_due_tasks_calculations_and_handoff_draft"
+    human_authority_profile: "bedside_observation_care_intervention_and_professional_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "NA.PHYSIO"
+    primary_owner_context: "clinical_record_evidence"
+    participating_contexts: ["workflow_orchestration", "medication_pharmacy", "orders_diagnostics"]
+    workflow_template_refs: ["NURSING.CARE.CYCLE", "NURSING.MEDICATION.ADMINISTRATION", "ALLIED.SESSION.EPISODE", "NUTRITION.DIET.WORKFLOW"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.CLINICAL.DRAFT_ASSEMBLER", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "verified_prefill_due_tasks_calculations_and_handoff_draft"
+    human_authority_profile: "bedside_observation_care_intervention_and_professional_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "DIAG.LAB"
+    primary_owner_context: "orders_diagnostics"
+    participating_contexts: ["interoperability", "clinical_record_evidence", "workflow_orchestration"]
+    workflow_template_refs: ["DIAG.LAB.ORDER_TO_RESULT", "DIAG.IMAGING.ORDER_TO_REPORT", "DIAG.PATHOLOGY.SPECIMEN_TO_REPORT", "DIAG.CRITICAL_RESULT.CLOSED_LOOP", "DIAG.POCT.OVERSIGHT"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.INTEROP.OUTBOUND", "WORKER.INTEROP.INBOUND", "WORKER.INTEROP.RECONCILE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "accession_worklists_qc_flags_result_delivery_and_acknowledgement"
+    human_authority_profile: "specimen_verification_quality_release_interpretation_and_critical_action"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "DIAG.MICRO"
+    primary_owner_context: "orders_diagnostics"
+    participating_contexts: ["interoperability", "clinical_record_evidence", "workflow_orchestration"]
+    workflow_template_refs: ["DIAG.LAB.ORDER_TO_RESULT", "DIAG.IMAGING.ORDER_TO_REPORT", "DIAG.PATHOLOGY.SPECIMEN_TO_REPORT", "DIAG.CRITICAL_RESULT.CLOSED_LOOP", "DIAG.POCT.OVERSIGHT"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.INTEROP.OUTBOUND", "WORKER.INTEROP.INBOUND", "WORKER.INTEROP.RECONCILE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "accession_worklists_qc_flags_result_delivery_and_acknowledgement"
+    human_authority_profile: "specimen_verification_quality_release_interpretation_and_critical_action"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "DIAG.PATH"
+    primary_owner_context: "orders_diagnostics"
+    participating_contexts: ["interoperability", "clinical_record_evidence", "workflow_orchestration"]
+    workflow_template_refs: ["DIAG.LAB.ORDER_TO_RESULT", "DIAG.IMAGING.ORDER_TO_REPORT", "DIAG.PATHOLOGY.SPECIMEN_TO_REPORT", "DIAG.CRITICAL_RESULT.CLOSED_LOOP", "DIAG.POCT.OVERSIGHT"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.INTEROP.OUTBOUND", "WORKER.INTEROP.INBOUND", "WORKER.INTEROP.RECONCILE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "accession_worklists_qc_flags_result_delivery_and_acknowledgement"
+    human_authority_profile: "specimen_verification_quality_release_interpretation_and_critical_action"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "DIAG.CYTO"
+    primary_owner_context: "orders_diagnostics"
+    participating_contexts: ["interoperability", "clinical_record_evidence", "workflow_orchestration"]
+    workflow_template_refs: ["DIAG.LAB.ORDER_TO_RESULT", "DIAG.IMAGING.ORDER_TO_REPORT", "DIAG.PATHOLOGY.SPECIMEN_TO_REPORT", "DIAG.CRITICAL_RESULT.CLOSED_LOOP", "DIAG.POCT.OVERSIGHT"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.INTEROP.OUTBOUND", "WORKER.INTEROP.INBOUND", "WORKER.INTEROP.RECONCILE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "accession_worklists_qc_flags_result_delivery_and_acknowledgement"
+    human_authority_profile: "specimen_verification_quality_release_interpretation_and_critical_action"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "DIAG.MOLEC"
+    primary_owner_context: "orders_diagnostics"
+    participating_contexts: ["interoperability", "clinical_record_evidence", "workflow_orchestration"]
+    workflow_template_refs: ["DIAG.LAB.ORDER_TO_RESULT", "DIAG.IMAGING.ORDER_TO_REPORT", "DIAG.PATHOLOGY.SPECIMEN_TO_REPORT", "DIAG.CRITICAL_RESULT.CLOSED_LOOP", "DIAG.POCT.OVERSIGHT"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.INTEROP.OUTBOUND", "WORKER.INTEROP.INBOUND", "WORKER.INTEROP.RECONCILE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "accession_worklists_qc_flags_result_delivery_and_acknowledgement"
+    human_authority_profile: "specimen_verification_quality_release_interpretation_and_critical_action"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "DIAG.RAD"
+    primary_owner_context: "orders_diagnostics"
+    participating_contexts: ["interoperability", "clinical_record_evidence", "workflow_orchestration"]
+    workflow_template_refs: ["DIAG.LAB.ORDER_TO_RESULT", "DIAG.IMAGING.ORDER_TO_REPORT", "DIAG.PATHOLOGY.SPECIMEN_TO_REPORT", "DIAG.CRITICAL_RESULT.CLOSED_LOOP", "DIAG.POCT.OVERSIGHT"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.INTEROP.OUTBOUND", "WORKER.INTEROP.INBOUND", "WORKER.INTEROP.RECONCILE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "accession_worklists_qc_flags_result_delivery_and_acknowledgement"
+    human_authority_profile: "specimen_verification_quality_release_interpretation_and_critical_action"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "DIAG.US"
+    primary_owner_context: "orders_diagnostics"
+    participating_contexts: ["interoperability", "clinical_record_evidence", "workflow_orchestration"]
+    workflow_template_refs: ["DIAG.LAB.ORDER_TO_RESULT", "DIAG.IMAGING.ORDER_TO_REPORT", "DIAG.PATHOLOGY.SPECIMEN_TO_REPORT", "DIAG.CRITICAL_RESULT.CLOSED_LOOP", "DIAG.POCT.OVERSIGHT"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.INTEROP.OUTBOUND", "WORKER.INTEROP.INBOUND", "WORKER.INTEROP.RECONCILE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "accession_worklists_qc_flags_result_delivery_and_acknowledgement"
+    human_authority_profile: "specimen_verification_quality_release_interpretation_and_critical_action"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "DIAG.CT"
+    primary_owner_context: "orders_diagnostics"
+    participating_contexts: ["interoperability", "clinical_record_evidence", "workflow_orchestration"]
+    workflow_template_refs: ["DIAG.LAB.ORDER_TO_RESULT", "DIAG.IMAGING.ORDER_TO_REPORT", "DIAG.PATHOLOGY.SPECIMEN_TO_REPORT", "DIAG.CRITICAL_RESULT.CLOSED_LOOP", "DIAG.POCT.OVERSIGHT"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.INTEROP.OUTBOUND", "WORKER.INTEROP.INBOUND", "WORKER.INTEROP.RECONCILE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "accession_worklists_qc_flags_result_delivery_and_acknowledgement"
+    human_authority_profile: "specimen_verification_quality_release_interpretation_and_critical_action"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "DIAG.MRI"
+    primary_owner_context: "orders_diagnostics"
+    participating_contexts: ["interoperability", "clinical_record_evidence", "workflow_orchestration"]
+    workflow_template_refs: ["DIAG.LAB.ORDER_TO_RESULT", "DIAG.IMAGING.ORDER_TO_REPORT", "DIAG.PATHOLOGY.SPECIMEN_TO_REPORT", "DIAG.CRITICAL_RESULT.CLOSED_LOOP", "DIAG.POCT.OVERSIGHT"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.INTEROP.OUTBOUND", "WORKER.INTEROP.INBOUND", "WORKER.INTEROP.RECONCILE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "accession_worklists_qc_flags_result_delivery_and_acknowledgement"
+    human_authority_profile: "specimen_verification_quality_release_interpretation_and_critical_action"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "DIAG.MAMMO"
+    primary_owner_context: "orders_diagnostics"
+    participating_contexts: ["interoperability", "clinical_record_evidence", "workflow_orchestration"]
+    workflow_template_refs: ["DIAG.LAB.ORDER_TO_RESULT", "DIAG.IMAGING.ORDER_TO_REPORT", "DIAG.PATHOLOGY.SPECIMEN_TO_REPORT", "DIAG.CRITICAL_RESULT.CLOSED_LOOP", "DIAG.POCT.OVERSIGHT"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.INTEROP.OUTBOUND", "WORKER.INTEROP.INBOUND", "WORKER.INTEROP.RECONCILE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "accession_worklists_qc_flags_result_delivery_and_acknowledgement"
+    human_authority_profile: "specimen_verification_quality_release_interpretation_and_critical_action"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "DIAG.DXA"
+    primary_owner_context: "orders_diagnostics"
+    participating_contexts: ["interoperability", "clinical_record_evidence", "workflow_orchestration"]
+    workflow_template_refs: ["DIAG.LAB.ORDER_TO_RESULT", "DIAG.IMAGING.ORDER_TO_REPORT", "DIAG.PATHOLOGY.SPECIMEN_TO_REPORT", "DIAG.CRITICAL_RESULT.CLOSED_LOOP", "DIAG.POCT.OVERSIGHT"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.INTEROP.OUTBOUND", "WORKER.INTEROP.INBOUND", "WORKER.INTEROP.RECONCILE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "accession_worklists_qc_flags_result_delivery_and_acknowledgement"
+    human_authority_profile: "specimen_verification_quality_release_interpretation_and_critical_action"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "DIAG.NM"
+    primary_owner_context: "orders_diagnostics"
+    participating_contexts: ["interoperability", "clinical_record_evidence", "workflow_orchestration"]
+    workflow_template_refs: ["DIAG.LAB.ORDER_TO_RESULT", "DIAG.IMAGING.ORDER_TO_REPORT", "DIAG.PATHOLOGY.SPECIMEN_TO_REPORT", "DIAG.CRITICAL_RESULT.CLOSED_LOOP", "DIAG.POCT.OVERSIGHT"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.INTEROP.OUTBOUND", "WORKER.INTEROP.INBOUND", "WORKER.INTEROP.RECONCILE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "accession_worklists_qc_flags_result_delivery_and_acknowledgement"
+    human_authority_profile: "specimen_verification_quality_release_interpretation_and_critical_action"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "DIAG.CARD"
+    primary_owner_context: "orders_diagnostics"
+    participating_contexts: ["interoperability", "clinical_record_evidence", "workflow_orchestration"]
+    workflow_template_refs: ["DIAG.LAB.ORDER_TO_RESULT", "DIAG.IMAGING.ORDER_TO_REPORT", "DIAG.PATHOLOGY.SPECIMEN_TO_REPORT", "DIAG.CRITICAL_RESULT.CLOSED_LOOP", "DIAG.POCT.OVERSIGHT"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.INTEROP.OUTBOUND", "WORKER.INTEROP.INBOUND", "WORKER.INTEROP.RECONCILE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "accession_worklists_qc_flags_result_delivery_and_acknowledgement"
+    human_authority_profile: "specimen_verification_quality_release_interpretation_and_critical_action"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "DIAG.POCT"
+    primary_owner_context: "orders_diagnostics"
+    participating_contexts: ["interoperability", "clinical_record_evidence", "workflow_orchestration"]
+    workflow_template_refs: ["DIAG.LAB.ORDER_TO_RESULT", "DIAG.IMAGING.ORDER_TO_REPORT", "DIAG.PATHOLOGY.SPECIMEN_TO_REPORT", "DIAG.CRITICAL_RESULT.CLOSED_LOOP", "DIAG.POCT.OVERSIGHT"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.DIAGNOSTIC.RESULT_ROUTE", "WORKER.CRITICAL_RESULT.CLOSED_LOOP", "WORKER.INTEROP.OUTBOUND", "WORKER.INTEROP.INBOUND", "WORKER.INTEROP.RECONCILE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "accession_worklists_qc_flags_result_delivery_and_acknowledgement"
+    human_authority_profile: "specimen_verification_quality_release_interpretation_and_critical_action"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "RX.PHARM"
+    primary_owner_context: "medication_pharmacy"
+    participating_contexts: ["orders_diagnostics", "workflow_orchestration", "supply_finance"]
+    workflow_template_refs: ["RX.MEDICATION.RECONCILIATION", "RX.DISPENSE", "RX.COMPOUNDING.BATCH", "RX.RECALL.QUARANTINE"]
+    worker_template_refs: ["WORKER.MEDICATION.DISCREPANCY", "WORKER.INVENTORY.REPLENISHMENT", "WORKER.NOTIFICATION.DELIVERY", "WORKER.WORKFLOW.ROUTE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "discrepancy_detection_barcode_stock_expiry_and_draft"
+    human_authority_profile: "prescribing_pharmacy_verification_compounding_release_and_clinical_response"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "RX.EXT"
+    primary_owner_context: "medication_pharmacy"
+    participating_contexts: ["orders_diagnostics", "workflow_orchestration", "supply_finance"]
+    workflow_template_refs: ["RX.MEDICATION.RECONCILIATION", "RX.DISPENSE", "RX.COMPOUNDING.BATCH", "RX.RECALL.QUARANTINE"]
+    worker_template_refs: ["WORKER.MEDICATION.DISCREPANCY", "WORKER.INVENTORY.REPLENISHMENT", "WORKER.NOTIFICATION.DELIVERY", "WORKER.WORKFLOW.ROUTE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "discrepancy_detection_barcode_stock_expiry_and_draft"
+    human_authority_profile: "prescribing_pharmacy_verification_compounding_release_and_clinical_response"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "RX.CLIN"
+    primary_owner_context: "medication_pharmacy"
+    participating_contexts: ["orders_diagnostics", "workflow_orchestration", "supply_finance"]
+    workflow_template_refs: ["RX.MEDICATION.RECONCILIATION", "RX.DISPENSE", "RX.COMPOUNDING.BATCH", "RX.RECALL.QUARANTINE"]
+    worker_template_refs: ["WORKER.MEDICATION.DISCREPANCY", "WORKER.INVENTORY.REPLENISHMENT", "WORKER.NOTIFICATION.DELIVERY", "WORKER.WORKFLOW.ROUTE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "discrepancy_detection_barcode_stock_expiry_and_draft"
+    human_authority_profile: "prescribing_pharmacy_verification_compounding_release_and_clinical_response"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "RX.ONC"
+    primary_owner_context: "medication_pharmacy"
+    participating_contexts: ["orders_diagnostics", "workflow_orchestration", "supply_finance"]
+    workflow_template_refs: ["RX.MEDICATION.RECONCILIATION", "RX.DISPENSE", "RX.COMPOUNDING.BATCH", "RX.RECALL.QUARANTINE"]
+    worker_template_refs: ["WORKER.MEDICATION.DISCREPANCY", "WORKER.INVENTORY.REPLENISHMENT", "WORKER.NOTIFICATION.DELIVERY", "WORKER.WORKFLOW.ROUTE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "discrepancy_detection_barcode_stock_expiry_and_draft"
+    human_authority_profile: "prescribing_pharmacy_verification_compounding_release_and_clinical_response"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "RX.COMPOUND"
+    primary_owner_context: "medication_pharmacy"
+    participating_contexts: ["orders_diagnostics", "workflow_orchestration", "supply_finance"]
+    workflow_template_refs: ["RX.MEDICATION.RECONCILIATION", "RX.DISPENSE", "RX.COMPOUNDING.BATCH", "RX.RECALL.QUARANTINE"]
+    worker_template_refs: ["WORKER.MEDICATION.DISCREPANCY", "WORKER.INVENTORY.REPLENISHMENT", "WORKER.NOTIFICATION.DELIVERY", "WORKER.WORKFLOW.ROUTE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "discrepancy_detection_barcode_stock_expiry_and_draft"
+    human_authority_profile: "prescribing_pharmacy_verification_compounding_release_and_clinical_response"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "RX.TPN"
+    primary_owner_context: "medication_pharmacy"
+    participating_contexts: ["orders_diagnostics", "workflow_orchestration", "supply_finance"]
+    workflow_template_refs: ["RX.MEDICATION.RECONCILIATION", "RX.DISPENSE", "RX.COMPOUNDING.BATCH", "RX.RECALL.QUARANTINE"]
+    worker_template_refs: ["WORKER.MEDICATION.DISCREPANCY", "WORKER.INVENTORY.REPLENISHMENT", "WORKER.NOTIFICATION.DELIVERY", "WORKER.WORKFLOW.ROUTE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "discrepancy_detection_barcode_stock_expiry_and_draft"
+    human_authority_profile: "prescribing_pharmacy_verification_compounding_release_and_clinical_response"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "BLOOD.BANK"
+    primary_owner_context: "medication_pharmacy"
+    participating_contexts: ["orders_diagnostics", "workflow_orchestration", "clinical_record_evidence"]
+    workflow_template_refs: ["BLOOD.TRANSFUSION.TRACEABILITY", "BLOOD.COMPONENT.INVENTORY", "BLOOD.HEMOVIGILANCE.CASE"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.INTEROP.RECONCILE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.WORKFLOW.ROUTE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "barcode_chain_temperature_expiry_traceback_and_case_routing"
+    human_authority_profile: "compatibility_release_bedside_identity_administration_and_reaction_assessment"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "BLOOD.TRANSF"
+    primary_owner_context: "medication_pharmacy"
+    participating_contexts: ["orders_diagnostics", "workflow_orchestration", "clinical_record_evidence"]
+    workflow_template_refs: ["BLOOD.TRANSFUSION.TRACEABILITY", "BLOOD.COMPONENT.INVENTORY", "BLOOD.HEMOVIGILANCE.CASE"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.INTEROP.RECONCILE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.WORKFLOW.ROUTE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "barcode_chain_temperature_expiry_traceback_and_case_routing"
+    human_authority_profile: "compatibility_release_bedside_identity_administration_and_reaction_assessment"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "WF.HR"
+    primary_owner_context: "workforce"
+    participating_contexts: ["identity_access", "workflow_orchestration", "platform_operations_audit"]
+    workflow_template_refs: ["WF.EMPLOYEE.LIFECYCLE", "WF.CREDENTIAL.RENEWAL", "WF.ROSTER.COVERAGE", "WF.TRAINING.COMPETENCY", "WF.SECURE.MESSAGE"]
+    worker_template_refs: ["WORKER.SERVICE.SCHEDULE", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.NOTIFICATION.DELIVERY", "WORKER.WORKFLOW.ROUTE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "expiry_alerts_schedule_proposals_document_routing_and_access_tasks"
+    human_authority_profile: "credential_privilege_hiring_roster_payroll_and_competency_approval"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "WF.CRED"
+    primary_owner_context: "workforce"
+    participating_contexts: ["identity_access", "workflow_orchestration", "platform_operations_audit"]
+    workflow_template_refs: ["WF.EMPLOYEE.LIFECYCLE", "WF.CREDENTIAL.RENEWAL", "WF.ROSTER.COVERAGE", "WF.TRAINING.COMPETENCY", "WF.SECURE.MESSAGE"]
+    worker_template_refs: ["WORKER.SERVICE.SCHEDULE", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.NOTIFICATION.DELIVERY", "WORKER.WORKFLOW.ROUTE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "expiry_alerts_schedule_proposals_document_routing_and_access_tasks"
+    human_authority_profile: "credential_privilege_hiring_roster_payroll_and_competency_approval"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "WF.ROSTER"
+    primary_owner_context: "workforce"
+    participating_contexts: ["identity_access", "workflow_orchestration", "platform_operations_audit"]
+    workflow_template_refs: ["WF.EMPLOYEE.LIFECYCLE", "WF.CREDENTIAL.RENEWAL", "WF.ROSTER.COVERAGE", "WF.TRAINING.COMPETENCY", "WF.SECURE.MESSAGE"]
+    worker_template_refs: ["WORKER.SERVICE.SCHEDULE", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.NOTIFICATION.DELIVERY", "WORKER.WORKFLOW.ROUTE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "expiry_alerts_schedule_proposals_document_routing_and_access_tasks"
+    human_authority_profile: "credential_privilege_hiring_roster_payroll_and_competency_approval"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "WF.EDU"
+    primary_owner_context: "workforce"
+    participating_contexts: ["identity_access", "workflow_orchestration", "platform_operations_audit"]
+    workflow_template_refs: ["WF.EMPLOYEE.LIFECYCLE", "WF.CREDENTIAL.RENEWAL", "WF.ROSTER.COVERAGE", "WF.TRAINING.COMPETENCY", "WF.SECURE.MESSAGE"]
+    worker_template_refs: ["WORKER.SERVICE.SCHEDULE", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.NOTIFICATION.DELIVERY", "WORKER.WORKFLOW.ROUTE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "expiry_alerts_schedule_proposals_document_routing_and_access_tasks"
+    human_authority_profile: "credential_privilege_hiring_roster_payroll_and_competency_approval"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "WF.SECURE"
+    primary_owner_context: "workforce"
+    participating_contexts: ["identity_access", "workflow_orchestration", "platform_operations_audit"]
+    workflow_template_refs: ["WF.EMPLOYEE.LIFECYCLE", "WF.CREDENTIAL.RENEWAL", "WF.ROSTER.COVERAGE", "WF.TRAINING.COMPETENCY", "WF.SECURE.MESSAGE"]
+    worker_template_refs: ["WORKER.SERVICE.SCHEDULE", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.NOTIFICATION.DELIVERY", "WORKER.WORKFLOW.ROUTE", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "expiry_alerts_schedule_proposals_document_routing_and_access_tasks"
+    human_authority_profile: "credential_privilege_hiring_roster_payroll_and_competency_approval"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "LOG.PROC"
+    primary_owner_context: "facilities_biomedical"
+    participating_contexts: ["supply_finance", "workflow_orchestration", "patient_safety_governance"]
+    workflow_template_refs: ["SUPPLY.REQUISITION_TO_RECEIPT", "STOCK.LOT.EXPIRY.RECALL", "FACILITY.MAINTENANCE.WORK_ORDER", "ENV.CLEANING.DISINFECTION", "LOG.TRANSPORT.DISPATCH", "LOG.RPBI.CHAIN_OF_CUSTODY", "LOG.FOOD.PRODUCTION_DELIVERY", "LOG.LINEN.TRACEABILITY", "LOG.SECURITY.INCIDENT"]
+    worker_template_refs: ["WORKER.INVENTORY.REPLENISHMENT", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.ENVIRONMENTAL.SCHEDULE", "WORKER.SERVICE.SCHEDULE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "task_scheduling_inventory_alerts_dispatch_tracking_and_reconciliation"
+    human_authority_profile: "procurement_priority_stock_adjustment_technical_release_and_physical_task_completion"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "LOG.STORE"
+    primary_owner_context: "facilities_biomedical"
+    participating_contexts: ["supply_finance", "workflow_orchestration", "patient_safety_governance"]
+    workflow_template_refs: ["SUPPLY.REQUISITION_TO_RECEIPT", "STOCK.LOT.EXPIRY.RECALL", "FACILITY.MAINTENANCE.WORK_ORDER", "ENV.CLEANING.DISINFECTION", "LOG.TRANSPORT.DISPATCH", "LOG.RPBI.CHAIN_OF_CUSTODY", "LOG.FOOD.PRODUCTION_DELIVERY", "LOG.LINEN.TRACEABILITY", "LOG.SECURITY.INCIDENT"]
+    worker_template_refs: ["WORKER.INVENTORY.REPLENISHMENT", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.ENVIRONMENTAL.SCHEDULE", "WORKER.SERVICE.SCHEDULE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "task_scheduling_inventory_alerts_dispatch_tracking_and_reconciliation"
+    human_authority_profile: "procurement_priority_stock_adjustment_technical_release_and_physical_task_completion"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "LOG.SUPPLY"
+    primary_owner_context: "facilities_biomedical"
+    participating_contexts: ["supply_finance", "workflow_orchestration", "patient_safety_governance"]
+    workflow_template_refs: ["SUPPLY.REQUISITION_TO_RECEIPT", "STOCK.LOT.EXPIRY.RECALL", "FACILITY.MAINTENANCE.WORK_ORDER", "ENV.CLEANING.DISINFECTION", "LOG.TRANSPORT.DISPATCH", "LOG.RPBI.CHAIN_OF_CUSTODY", "LOG.FOOD.PRODUCTION_DELIVERY", "LOG.LINEN.TRACEABILITY", "LOG.SECURITY.INCIDENT"]
+    worker_template_refs: ["WORKER.INVENTORY.REPLENISHMENT", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.ENVIRONMENTAL.SCHEDULE", "WORKER.SERVICE.SCHEDULE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "task_scheduling_inventory_alerts_dispatch_tracking_and_reconciliation"
+    human_authority_profile: "procurement_priority_stock_adjustment_technical_release_and_physical_task_completion"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "LOG.FOOD"
+    primary_owner_context: "facilities_biomedical"
+    participating_contexts: ["supply_finance", "workflow_orchestration", "patient_safety_governance"]
+    workflow_template_refs: ["SUPPLY.REQUISITION_TO_RECEIPT", "STOCK.LOT.EXPIRY.RECALL", "FACILITY.MAINTENANCE.WORK_ORDER", "ENV.CLEANING.DISINFECTION", "LOG.TRANSPORT.DISPATCH", "LOG.RPBI.CHAIN_OF_CUSTODY", "LOG.FOOD.PRODUCTION_DELIVERY", "LOG.LINEN.TRACEABILITY", "LOG.SECURITY.INCIDENT"]
+    worker_template_refs: ["WORKER.INVENTORY.REPLENISHMENT", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.ENVIRONMENTAL.SCHEDULE", "WORKER.SERVICE.SCHEDULE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "task_scheduling_inventory_alerts_dispatch_tracking_and_reconciliation"
+    human_authority_profile: "procurement_priority_stock_adjustment_technical_release_and_physical_task_completion"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "LOG.LINEN"
+    primary_owner_context: "facilities_biomedical"
+    participating_contexts: ["supply_finance", "workflow_orchestration", "patient_safety_governance"]
+    workflow_template_refs: ["SUPPLY.REQUISITION_TO_RECEIPT", "STOCK.LOT.EXPIRY.RECALL", "FACILITY.MAINTENANCE.WORK_ORDER", "ENV.CLEANING.DISINFECTION", "LOG.TRANSPORT.DISPATCH", "LOG.RPBI.CHAIN_OF_CUSTODY", "LOG.FOOD.PRODUCTION_DELIVERY", "LOG.LINEN.TRACEABILITY", "LOG.SECURITY.INCIDENT"]
+    worker_template_refs: ["WORKER.INVENTORY.REPLENISHMENT", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.ENVIRONMENTAL.SCHEDULE", "WORKER.SERVICE.SCHEDULE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "task_scheduling_inventory_alerts_dispatch_tracking_and_reconciliation"
+    human_authority_profile: "procurement_priority_stock_adjustment_technical_release_and_physical_task_completion"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "LOG.CLEAN"
+    primary_owner_context: "facilities_biomedical"
+    participating_contexts: ["supply_finance", "workflow_orchestration", "patient_safety_governance"]
+    workflow_template_refs: ["SUPPLY.REQUISITION_TO_RECEIPT", "STOCK.LOT.EXPIRY.RECALL", "FACILITY.MAINTENANCE.WORK_ORDER", "ENV.CLEANING.DISINFECTION", "LOG.TRANSPORT.DISPATCH", "LOG.RPBI.CHAIN_OF_CUSTODY", "LOG.FOOD.PRODUCTION_DELIVERY", "LOG.LINEN.TRACEABILITY", "LOG.SECURITY.INCIDENT"]
+    worker_template_refs: ["WORKER.INVENTORY.REPLENISHMENT", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.ENVIRONMENTAL.SCHEDULE", "WORKER.SERVICE.SCHEDULE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "task_scheduling_inventory_alerts_dispatch_tracking_and_reconciliation"
+    human_authority_profile: "procurement_priority_stock_adjustment_technical_release_and_physical_task_completion"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "LOG.RPBI"
+    primary_owner_context: "facilities_biomedical"
+    participating_contexts: ["supply_finance", "workflow_orchestration", "patient_safety_governance"]
+    workflow_template_refs: ["SUPPLY.REQUISITION_TO_RECEIPT", "STOCK.LOT.EXPIRY.RECALL", "FACILITY.MAINTENANCE.WORK_ORDER", "ENV.CLEANING.DISINFECTION", "LOG.TRANSPORT.DISPATCH", "LOG.RPBI.CHAIN_OF_CUSTODY", "LOG.FOOD.PRODUCTION_DELIVERY", "LOG.LINEN.TRACEABILITY", "LOG.SECURITY.INCIDENT"]
+    worker_template_refs: ["WORKER.INVENTORY.REPLENISHMENT", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.ENVIRONMENTAL.SCHEDULE", "WORKER.SERVICE.SCHEDULE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "task_scheduling_inventory_alerts_dispatch_tracking_and_reconciliation"
+    human_authority_profile: "procurement_priority_stock_adjustment_technical_release_and_physical_task_completion"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "LOG.TRANSPORT"
+    primary_owner_context: "facilities_biomedical"
+    participating_contexts: ["supply_finance", "workflow_orchestration", "patient_safety_governance"]
+    workflow_template_refs: ["SUPPLY.REQUISITION_TO_RECEIPT", "STOCK.LOT.EXPIRY.RECALL", "FACILITY.MAINTENANCE.WORK_ORDER", "ENV.CLEANING.DISINFECTION", "LOG.TRANSPORT.DISPATCH", "LOG.RPBI.CHAIN_OF_CUSTODY", "LOG.FOOD.PRODUCTION_DELIVERY", "LOG.LINEN.TRACEABILITY", "LOG.SECURITY.INCIDENT"]
+    worker_template_refs: ["WORKER.INVENTORY.REPLENISHMENT", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.ENVIRONMENTAL.SCHEDULE", "WORKER.SERVICE.SCHEDULE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "task_scheduling_inventory_alerts_dispatch_tracking_and_reconciliation"
+    human_authority_profile: "procurement_priority_stock_adjustment_technical_release_and_physical_task_completion"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "LOG.FAC"
+    primary_owner_context: "facilities_biomedical"
+    participating_contexts: ["supply_finance", "workflow_orchestration", "patient_safety_governance"]
+    workflow_template_refs: ["SUPPLY.REQUISITION_TO_RECEIPT", "STOCK.LOT.EXPIRY.RECALL", "FACILITY.MAINTENANCE.WORK_ORDER", "ENV.CLEANING.DISINFECTION", "LOG.TRANSPORT.DISPATCH", "LOG.RPBI.CHAIN_OF_CUSTODY", "LOG.FOOD.PRODUCTION_DELIVERY", "LOG.LINEN.TRACEABILITY", "LOG.SECURITY.INCIDENT"]
+    worker_template_refs: ["WORKER.INVENTORY.REPLENISHMENT", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.ENVIRONMENTAL.SCHEDULE", "WORKER.SERVICE.SCHEDULE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "task_scheduling_inventory_alerts_dispatch_tracking_and_reconciliation"
+    human_authority_profile: "procurement_priority_stock_adjustment_technical_release_and_physical_task_completion"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "LOG.BIOMED"
+    primary_owner_context: "facilities_biomedical"
+    participating_contexts: ["supply_finance", "workflow_orchestration", "patient_safety_governance"]
+    workflow_template_refs: ["SUPPLY.REQUISITION_TO_RECEIPT", "STOCK.LOT.EXPIRY.RECALL", "FACILITY.MAINTENANCE.WORK_ORDER", "ENV.CLEANING.DISINFECTION", "LOG.TRANSPORT.DISPATCH", "LOG.RPBI.CHAIN_OF_CUSTODY", "LOG.FOOD.PRODUCTION_DELIVERY", "LOG.LINEN.TRACEABILITY", "LOG.SECURITY.INCIDENT"]
+    worker_template_refs: ["WORKER.INVENTORY.REPLENISHMENT", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.ENVIRONMENTAL.SCHEDULE", "WORKER.SERVICE.SCHEDULE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "task_scheduling_inventory_alerts_dispatch_tracking_and_reconciliation"
+    human_authority_profile: "procurement_priority_stock_adjustment_technical_release_and_physical_task_completion"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "LOG.SECURITY"
+    primary_owner_context: "facilities_biomedical"
+    participating_contexts: ["supply_finance", "workflow_orchestration", "patient_safety_governance"]
+    workflow_template_refs: ["SUPPLY.REQUISITION_TO_RECEIPT", "STOCK.LOT.EXPIRY.RECALL", "FACILITY.MAINTENANCE.WORK_ORDER", "ENV.CLEANING.DISINFECTION", "LOG.TRANSPORT.DISPATCH", "LOG.RPBI.CHAIN_OF_CUSTODY", "LOG.FOOD.PRODUCTION_DELIVERY", "LOG.LINEN.TRACEABILITY", "LOG.SECURITY.INCIDENT"]
+    worker_template_refs: ["WORKER.INVENTORY.REPLENISHMENT", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.ENVIRONMENTAL.SCHEDULE", "WORKER.SERVICE.SCHEDULE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "task_scheduling_inventory_alerts_dispatch_tracking_and_reconciliation"
+    human_authority_profile: "procurement_priority_stock_adjustment_technical_release_and_physical_task_completion"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "LOG.HVAC"
+    primary_owner_context: "facilities_biomedical"
+    participating_contexts: ["supply_finance", "workflow_orchestration", "patient_safety_governance"]
+    workflow_template_refs: ["SUPPLY.REQUISITION_TO_RECEIPT", "STOCK.LOT.EXPIRY.RECALL", "FACILITY.MAINTENANCE.WORK_ORDER", "ENV.CLEANING.DISINFECTION", "LOG.TRANSPORT.DISPATCH", "LOG.RPBI.CHAIN_OF_CUSTODY", "LOG.FOOD.PRODUCTION_DELIVERY", "LOG.LINEN.TRACEABILITY", "LOG.SECURITY.INCIDENT"]
+    worker_template_refs: ["WORKER.INVENTORY.REPLENISHMENT", "WORKER.FACILITY.PREVENTIVE_MAINTENANCE", "WORKER.ENVIRONMENTAL.SCHEDULE", "WORKER.SERVICE.SCHEDULE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "task_scheduling_inventory_alerts_dispatch_tracking_and_reconciliation"
+    human_authority_profile: "procurement_priority_stock_adjustment_technical_release_and_physical_task_completion"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "FIN.BUDGET"
+    primary_owner_context: "supply_finance"
+    participating_contexts: ["organization_facility", "workflow_orchestration", "platform_operations_audit"]
+    workflow_template_refs: ["FIN.BUDGET.GOVERNANCE", "FIN.TRANSACTION.RECONCILIATION", "FIN.COST.ALLOCATION", "FIN.REVENUE.CYCLE", "FIN.CONTRACT.LIFECYCLE", "FIN.ASSET.DISPOSITION"]
+    worker_template_refs: ["WORKER.INTEROP.RECONCILE", "WORKER.KPI.SNAPSHOT", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.AUDIT.EVIDENCE_PACK"]
+    automation_profile: "matching_variance_detection_report_drafts_and_deadline_routing"
+    human_authority_profile: "budget_commitment_award_payment_writeoff_and_financial_certification"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "FIN.ACCOUNT"
+    primary_owner_context: "supply_finance"
+    participating_contexts: ["organization_facility", "workflow_orchestration", "platform_operations_audit"]
+    workflow_template_refs: ["FIN.BUDGET.GOVERNANCE", "FIN.TRANSACTION.RECONCILIATION", "FIN.COST.ALLOCATION", "FIN.REVENUE.CYCLE", "FIN.CONTRACT.LIFECYCLE", "FIN.ASSET.DISPOSITION"]
+    worker_template_refs: ["WORKER.INTEROP.RECONCILE", "WORKER.KPI.SNAPSHOT", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.AUDIT.EVIDENCE_PACK"]
+    automation_profile: "matching_variance_detection_report_drafts_and_deadline_routing"
+    human_authority_profile: "budget_commitment_award_payment_writeoff_and_financial_certification"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "FIN.COST"
+    primary_owner_context: "supply_finance"
+    participating_contexts: ["organization_facility", "workflow_orchestration", "platform_operations_audit"]
+    workflow_template_refs: ["FIN.BUDGET.GOVERNANCE", "FIN.TRANSACTION.RECONCILIATION", "FIN.COST.ALLOCATION", "FIN.REVENUE.CYCLE", "FIN.CONTRACT.LIFECYCLE", "FIN.ASSET.DISPOSITION"]
+    worker_template_refs: ["WORKER.INTEROP.RECONCILE", "WORKER.KPI.SNAPSHOT", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.AUDIT.EVIDENCE_PACK"]
+    automation_profile: "matching_variance_detection_report_drafts_and_deadline_routing"
+    human_authority_profile: "budget_commitment_award_payment_writeoff_and_financial_certification"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "FIN.REVENUE"
+    primary_owner_context: "supply_finance"
+    participating_contexts: ["organization_facility", "workflow_orchestration", "platform_operations_audit"]
+    workflow_template_refs: ["FIN.BUDGET.GOVERNANCE", "FIN.TRANSACTION.RECONCILIATION", "FIN.COST.ALLOCATION", "FIN.REVENUE.CYCLE", "FIN.CONTRACT.LIFECYCLE", "FIN.ASSET.DISPOSITION"]
+    worker_template_refs: ["WORKER.INTEROP.RECONCILE", "WORKER.KPI.SNAPSHOT", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.AUDIT.EVIDENCE_PACK"]
+    automation_profile: "matching_variance_detection_report_drafts_and_deadline_routing"
+    human_authority_profile: "budget_commitment_award_payment_writeoff_and_financial_certification"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "FIN.CONTRACT"
+    primary_owner_context: "supply_finance"
+    participating_contexts: ["organization_facility", "workflow_orchestration", "platform_operations_audit"]
+    workflow_template_refs: ["FIN.BUDGET.GOVERNANCE", "FIN.TRANSACTION.RECONCILIATION", "FIN.COST.ALLOCATION", "FIN.REVENUE.CYCLE", "FIN.CONTRACT.LIFECYCLE", "FIN.ASSET.DISPOSITION"]
+    worker_template_refs: ["WORKER.INTEROP.RECONCILE", "WORKER.KPI.SNAPSHOT", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.AUDIT.EVIDENCE_PACK"]
+    automation_profile: "matching_variance_detection_report_drafts_and_deadline_routing"
+    human_authority_profile: "budget_commitment_award_payment_writeoff_and_financial_certification"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "FIN.ASSET"
+    primary_owner_context: "supply_finance"
+    participating_contexts: ["organization_facility", "workflow_orchestration", "platform_operations_audit"]
+    workflow_template_refs: ["FIN.BUDGET.GOVERNANCE", "FIN.TRANSACTION.RECONCILIATION", "FIN.COST.ALLOCATION", "FIN.REVENUE.CYCLE", "FIN.CONTRACT.LIFECYCLE", "FIN.ASSET.DISPOSITION"]
+    worker_template_refs: ["WORKER.INTEROP.RECONCILE", "WORKER.KPI.SNAPSHOT", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.AUDIT.EVIDENCE_PACK"]
+    automation_profile: "matching_variance_detection_report_drafts_and_deadline_routing"
+    human_authority_profile: "budget_commitment_award_payment_writeoff_and_financial_certification"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "QPS.SAFETY"
+    primary_owner_context: "patient_safety_governance"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "orders_diagnostics"]
+    workflow_template_refs: ["QPS.SAFETY.INCIDENT", "QPS.IAAS.SURVEILLANCE", "QPS.PROA.ANTIMICROBIAL_REVIEW", "QPS.QUALITY.CAPA", "QPS.OCCUPATIONAL.EXPOSURE"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.CENSUS.PROJECTION", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.NOTIFICATION.DELIVERY", "WORKER.KPI.SNAPSHOT", "WORKER.AUDIT.EVIDENCE_PACK"]
+    automation_profile: "candidate_detection_evidence_linking_due_timers_and_aggregate_metrics"
+    human_authority_profile: "case_confirmation_investigation_clinical_action_and_committee_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "QPS.EPI"
+    primary_owner_context: "patient_safety_governance"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "orders_diagnostics"]
+    workflow_template_refs: ["QPS.SAFETY.INCIDENT", "QPS.IAAS.SURVEILLANCE", "QPS.PROA.ANTIMICROBIAL_REVIEW", "QPS.QUALITY.CAPA", "QPS.OCCUPATIONAL.EXPOSURE"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.CENSUS.PROJECTION", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.NOTIFICATION.DELIVERY", "WORKER.KPI.SNAPSHOT", "WORKER.AUDIT.EVIDENCE_PACK"]
+    automation_profile: "candidate_detection_evidence_linking_due_timers_and_aggregate_metrics"
+    human_authority_profile: "case_confirmation_investigation_clinical_action_and_committee_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "QPS.IPC"
+    primary_owner_context: "patient_safety_governance"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "orders_diagnostics"]
+    workflow_template_refs: ["QPS.SAFETY.INCIDENT", "QPS.IAAS.SURVEILLANCE", "QPS.PROA.ANTIMICROBIAL_REVIEW", "QPS.QUALITY.CAPA", "QPS.OCCUPATIONAL.EXPOSURE"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.CENSUS.PROJECTION", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.NOTIFICATION.DELIVERY", "WORKER.KPI.SNAPSHOT", "WORKER.AUDIT.EVIDENCE_PACK"]
+    automation_profile: "candidate_detection_evidence_linking_due_timers_and_aggregate_metrics"
+    human_authority_profile: "case_confirmation_investigation_clinical_action_and_committee_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "QPS.AMS"
+    primary_owner_context: "patient_safety_governance"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "orders_diagnostics"]
+    workflow_template_refs: ["QPS.SAFETY.INCIDENT", "QPS.IAAS.SURVEILLANCE", "QPS.PROA.ANTIMICROBIAL_REVIEW", "QPS.QUALITY.CAPA", "QPS.OCCUPATIONAL.EXPOSURE"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.CENSUS.PROJECTION", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.NOTIFICATION.DELIVERY", "WORKER.KPI.SNAPSHOT", "WORKER.AUDIT.EVIDENCE_PACK"]
+    automation_profile: "candidate_detection_evidence_linking_due_timers_and_aggregate_metrics"
+    human_authority_profile: "case_confirmation_investigation_clinical_action_and_committee_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "QPS.QUALITY"
+    primary_owner_context: "patient_safety_governance"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "orders_diagnostics"]
+    workflow_template_refs: ["QPS.SAFETY.INCIDENT", "QPS.IAAS.SURVEILLANCE", "QPS.PROA.ANTIMICROBIAL_REVIEW", "QPS.QUALITY.CAPA", "QPS.OCCUPATIONAL.EXPOSURE"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.CENSUS.PROJECTION", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.NOTIFICATION.DELIVERY", "WORKER.KPI.SNAPSHOT", "WORKER.AUDIT.EVIDENCE_PACK"]
+    automation_profile: "candidate_detection_evidence_linking_due_timers_and_aggregate_metrics"
+    human_authority_profile: "case_confirmation_investigation_clinical_action_and_committee_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "QPS.OCC"
+    primary_owner_context: "patient_safety_governance"
+    participating_contexts: ["clinical_record_evidence", "workflow_orchestration", "orders_diagnostics"]
+    workflow_template_refs: ["QPS.SAFETY.INCIDENT", "QPS.IAAS.SURVEILLANCE", "QPS.PROA.ANTIMICROBIAL_REVIEW", "QPS.QUALITY.CAPA", "QPS.OCCUPATIONAL.EXPOSURE"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.CENSUS.PROJECTION", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.NOTIFICATION.DELIVERY", "WORKER.KPI.SNAPSHOT", "WORKER.AUDIT.EVIDENCE_PACK"]
+    automation_profile: "candidate_detection_evidence_linking_due_timers_and_aggregate_metrics"
+    human_authority_profile: "case_confirmation_investigation_clinical_action_and_committee_disposition"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "RE.PMO"
+    primary_owner_context: "research_intelligence"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    workflow_template_refs: ["RESEARCH.PROTOCOL.GOVERNANCE", "RESEARCH.TRIAL.VISIT", "RESEARCH.DATA.ACCESS", "EDU.ROTATION.COMPETENCY", "INNOVATION.TECHNOLOGY.ASSESSMENT"]
+    worker_template_refs: ["WORKER.RESEARCH.MILESTONE", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.NOTIFICATION.DELIVERY", "WORKER.AUDIT.EVIDENCE_PACK"]
+    automation_profile: "document_completeness_version_comparison_deadlines_and_access_expiry"
+    human_authority_profile: "ethics_decision_consent_protocol_approval_data_release_and_competency_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "RE.ETHICS"
+    primary_owner_context: "research_intelligence"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    workflow_template_refs: ["RESEARCH.PROTOCOL.GOVERNANCE", "RESEARCH.TRIAL.VISIT", "RESEARCH.DATA.ACCESS", "EDU.ROTATION.COMPETENCY", "INNOVATION.TECHNOLOGY.ASSESSMENT"]
+    worker_template_refs: ["WORKER.RESEARCH.MILESTONE", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.NOTIFICATION.DELIVERY", "WORKER.AUDIT.EVIDENCE_PACK"]
+    automation_profile: "document_completeness_version_comparison_deadlines_and_access_expiry"
+    human_authority_profile: "ethics_decision_consent_protocol_approval_data_release_and_competency_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "RE.TRIAL"
+    primary_owner_context: "research_intelligence"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    workflow_template_refs: ["RESEARCH.PROTOCOL.GOVERNANCE", "RESEARCH.TRIAL.VISIT", "RESEARCH.DATA.ACCESS", "EDU.ROTATION.COMPETENCY", "INNOVATION.TECHNOLOGY.ASSESSMENT"]
+    worker_template_refs: ["WORKER.RESEARCH.MILESTONE", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.NOTIFICATION.DELIVERY", "WORKER.AUDIT.EVIDENCE_PACK"]
+    automation_profile: "document_completeness_version_comparison_deadlines_and_access_expiry"
+    human_authority_profile: "ethics_decision_consent_protocol_approval_data_release_and_competency_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "RE.DATA"
+    primary_owner_context: "research_intelligence"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    workflow_template_refs: ["RESEARCH.PROTOCOL.GOVERNANCE", "RESEARCH.TRIAL.VISIT", "RESEARCH.DATA.ACCESS", "EDU.ROTATION.COMPETENCY", "INNOVATION.TECHNOLOGY.ASSESSMENT"]
+    worker_template_refs: ["WORKER.RESEARCH.MILESTONE", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.NOTIFICATION.DELIVERY", "WORKER.AUDIT.EVIDENCE_PACK"]
+    automation_profile: "document_completeness_version_comparison_deadlines_and_access_expiry"
+    human_authority_profile: "ethics_decision_consent_protocol_approval_data_release_and_competency_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "RE.TEACH"
+    primary_owner_context: "research_intelligence"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    workflow_template_refs: ["RESEARCH.PROTOCOL.GOVERNANCE", "RESEARCH.TRIAL.VISIT", "RESEARCH.DATA.ACCESS", "EDU.ROTATION.COMPETENCY", "INNOVATION.TECHNOLOGY.ASSESSMENT"]
+    worker_template_refs: ["WORKER.RESEARCH.MILESTONE", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.NOTIFICATION.DELIVERY", "WORKER.AUDIT.EVIDENCE_PACK"]
+    automation_profile: "document_completeness_version_comparison_deadlines_and_access_expiry"
+    human_authority_profile: "ethics_decision_consent_protocol_approval_data_release_and_competency_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "RE.INNOV"
+    primary_owner_context: "research_intelligence"
+    participating_contexts: ["identity_access", "workflow_orchestration", "clinical_record_evidence"]
+    workflow_template_refs: ["RESEARCH.PROTOCOL.GOVERNANCE", "RESEARCH.TRIAL.VISIT", "RESEARCH.DATA.ACCESS", "EDU.ROTATION.COMPETENCY", "INNOVATION.TECHNOLOGY.ASSESSMENT"]
+    worker_template_refs: ["WORKER.RESEARCH.MILESTONE", "WORKER.COMPLIANCE.OBLIGATION_TIMER", "WORKER.NOTIFICATION.DELIVERY", "WORKER.AUDIT.EVIDENCE_PACK"]
+    automation_profile: "document_completeness_version_comparison_deadlines_and_access_expiry"
+    human_authority_profile: "ethics_decision_consent_protocol_approval_data_release_and_competency_attestation"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "IT.SERVICE"
+    primary_owner_context: "platform_operations_audit"
+    participating_contexts: ["identity_access", "interoperability", "workflow_orchestration"]
+    workflow_template_refs: ["IT.SERVICE.INCIDENT", "IT.INFRA.CONFIGURATION", "IT.SECURITY.INCIDENT", "IT.IDENTITY.ACCESS_LIFECYCLE", "IT.INTEROP.RECONCILIATION", "IT.DATA.METRIC_GOVERNANCE", "IT.RELEASE.CHANGE", "IT.BACKUP.RECOVERY"]
+    worker_template_refs: ["WORKER.INTEROP.OUTBOUND", "WORKER.INTEROP.INBOUND", "WORKER.INTEROP.RECONCILE", "WORKER.SECURITY.EVENT", "WORKER.BACKUP.INTEGRITY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "monitoring_alert_routing_patch_evidence_backup_and_reconciliation"
+    human_authority_profile: "privileged_access_security_containment_writeback_and_release_approval"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "IT.INFRA"
+    primary_owner_context: "platform_operations_audit"
+    participating_contexts: ["identity_access", "interoperability", "workflow_orchestration"]
+    workflow_template_refs: ["IT.SERVICE.INCIDENT", "IT.INFRA.CONFIGURATION", "IT.SECURITY.INCIDENT", "IT.IDENTITY.ACCESS_LIFECYCLE", "IT.INTEROP.RECONCILIATION", "IT.DATA.METRIC_GOVERNANCE", "IT.RELEASE.CHANGE", "IT.BACKUP.RECOVERY"]
+    worker_template_refs: ["WORKER.INTEROP.OUTBOUND", "WORKER.INTEROP.INBOUND", "WORKER.INTEROP.RECONCILE", "WORKER.SECURITY.EVENT", "WORKER.BACKUP.INTEGRITY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "monitoring_alert_routing_patch_evidence_backup_and_reconciliation"
+    human_authority_profile: "privileged_access_security_containment_writeback_and_release_approval"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "IT.SEC"
+    primary_owner_context: "platform_operations_audit"
+    participating_contexts: ["identity_access", "interoperability", "workflow_orchestration"]
+    workflow_template_refs: ["IT.SERVICE.INCIDENT", "IT.INFRA.CONFIGURATION", "IT.SECURITY.INCIDENT", "IT.IDENTITY.ACCESS_LIFECYCLE", "IT.INTEROP.RECONCILIATION", "IT.DATA.METRIC_GOVERNANCE", "IT.RELEASE.CHANGE", "IT.BACKUP.RECOVERY"]
+    worker_template_refs: ["WORKER.INTEROP.OUTBOUND", "WORKER.INTEROP.INBOUND", "WORKER.INTEROP.RECONCILE", "WORKER.SECURITY.EVENT", "WORKER.BACKUP.INTEGRITY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "monitoring_alert_routing_patch_evidence_backup_and_reconciliation"
+    human_authority_profile: "privileged_access_security_containment_writeback_and_release_approval"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "IT.IAM"
+    primary_owner_context: "platform_operations_audit"
+    participating_contexts: ["identity_access", "interoperability", "workflow_orchestration"]
+    workflow_template_refs: ["IT.SERVICE.INCIDENT", "IT.INFRA.CONFIGURATION", "IT.SECURITY.INCIDENT", "IT.IDENTITY.ACCESS_LIFECYCLE", "IT.INTEROP.RECONCILIATION", "IT.DATA.METRIC_GOVERNANCE", "IT.RELEASE.CHANGE", "IT.BACKUP.RECOVERY"]
+    worker_template_refs: ["WORKER.INTEROP.OUTBOUND", "WORKER.INTEROP.INBOUND", "WORKER.INTEROP.RECONCILE", "WORKER.SECURITY.EVENT", "WORKER.BACKUP.INTEGRITY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "monitoring_alert_routing_patch_evidence_backup_and_reconciliation"
+    human_authority_profile: "privileged_access_security_containment_writeback_and_release_approval"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "IT.INTEROP"
+    primary_owner_context: "platform_operations_audit"
+    participating_contexts: ["identity_access", "interoperability", "workflow_orchestration"]
+    workflow_template_refs: ["IT.SERVICE.INCIDENT", "IT.INFRA.CONFIGURATION", "IT.SECURITY.INCIDENT", "IT.IDENTITY.ACCESS_LIFECYCLE", "IT.INTEROP.RECONCILIATION", "IT.DATA.METRIC_GOVERNANCE", "IT.RELEASE.CHANGE", "IT.BACKUP.RECOVERY"]
+    worker_template_refs: ["WORKER.INTEROP.OUTBOUND", "WORKER.INTEROP.INBOUND", "WORKER.INTEROP.RECONCILE", "WORKER.SECURITY.EVENT", "WORKER.BACKUP.INTEGRITY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "monitoring_alert_routing_patch_evidence_backup_and_reconciliation"
+    human_authority_profile: "privileged_access_security_containment_writeback_and_release_approval"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "IT.DATA"
+    primary_owner_context: "platform_operations_audit"
+    participating_contexts: ["identity_access", "interoperability", "workflow_orchestration"]
+    workflow_template_refs: ["IT.SERVICE.INCIDENT", "IT.INFRA.CONFIGURATION", "IT.SECURITY.INCIDENT", "IT.IDENTITY.ACCESS_LIFECYCLE", "IT.INTEROP.RECONCILIATION", "IT.DATA.METRIC_GOVERNANCE", "IT.RELEASE.CHANGE", "IT.BACKUP.RECOVERY"]
+    worker_template_refs: ["WORKER.INTEROP.OUTBOUND", "WORKER.INTEROP.INBOUND", "WORKER.INTEROP.RECONCILE", "WORKER.SECURITY.EVENT", "WORKER.BACKUP.INTEGRITY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "monitoring_alert_routing_patch_evidence_backup_and_reconciliation"
+    human_authority_profile: "privileged_access_security_containment_writeback_and_release_approval"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "IT.APP"
+    primary_owner_context: "platform_operations_audit"
+    participating_contexts: ["identity_access", "interoperability", "workflow_orchestration"]
+    workflow_template_refs: ["IT.SERVICE.INCIDENT", "IT.INFRA.CONFIGURATION", "IT.SECURITY.INCIDENT", "IT.IDENTITY.ACCESS_LIFECYCLE", "IT.INTEROP.RECONCILIATION", "IT.DATA.METRIC_GOVERNANCE", "IT.RELEASE.CHANGE", "IT.BACKUP.RECOVERY"]
+    worker_template_refs: ["WORKER.INTEROP.OUTBOUND", "WORKER.INTEROP.INBOUND", "WORKER.INTEROP.RECONCILE", "WORKER.SECURITY.EVENT", "WORKER.BACKUP.INTEGRITY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "monitoring_alert_routing_patch_evidence_backup_and_reconciliation"
+    human_authority_profile: "privileged_access_security_containment_writeback_and_release_approval"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "IT.BCP"
+    primary_owner_context: "platform_operations_audit"
+    participating_contexts: ["identity_access", "interoperability", "workflow_orchestration"]
+    workflow_template_refs: ["IT.SERVICE.INCIDENT", "IT.INFRA.CONFIGURATION", "IT.SECURITY.INCIDENT", "IT.IDENTITY.ACCESS_LIFECYCLE", "IT.INTEROP.RECONCILIATION", "IT.DATA.METRIC_GOVERNANCE", "IT.RELEASE.CHANGE", "IT.BACKUP.RECOVERY"]
+    worker_template_refs: ["WORKER.INTEROP.OUTBOUND", "WORKER.INTEROP.INBOUND", "WORKER.INTEROP.RECONCILE", "WORKER.SECURITY.EVENT", "WORKER.BACKUP.INTEGRITY", "WORKER.KPI.SNAPSHOT"]
+    automation_profile: "monitoring_alert_routing_patch_evidence_backup_and_reconciliation"
+    human_authority_profile: "privileged_access_security_containment_writeback_and_release_approval"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "SUPPORT.PATREL"
+    primary_owner_context: "workflow_orchestration"
+    participating_contexts: ["patient_encounter", "clinical_record_evidence", "identity_access"]
+    workflow_template_refs: ["PAT.GRIEVANCE.RESOLUTION", "PAT.SOCIAL_WORK.REFERRAL", "SUPPORT.BEREAVEMENT.REFERRAL", "SUPPORT.DEATH.ADMINISTRATION", "SUPPORT.ACCESSIBILITY.ACCOMMODATION"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE"]
+    automation_profile: "protected_intake_routing_reminders_and_case_tracking"
+    human_authority_profile: "sensitive_assessment_disclosure_death_certification_and_case_resolution"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "SUPPORT.TAN"
+    primary_owner_context: "workflow_orchestration"
+    participating_contexts: ["patient_encounter", "clinical_record_evidence", "identity_access"]
+    workflow_template_refs: ["PAT.GRIEVANCE.RESOLUTION", "PAT.SOCIAL_WORK.REFERRAL", "SUPPORT.BEREAVEMENT.REFERRAL", "SUPPORT.DEATH.ADMINISTRATION", "SUPPORT.ACCESSIBILITY.ACCOMMODATION"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE"]
+    automation_profile: "protected_intake_routing_reminders_and_case_tracking"
+    human_authority_profile: "sensitive_assessment_disclosure_death_certification_and_case_resolution"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "SUPPORT.SPIRIT"
+    primary_owner_context: "workflow_orchestration"
+    participating_contexts: ["patient_encounter", "clinical_record_evidence", "identity_access"]
+    workflow_template_refs: ["PAT.GRIEVANCE.RESOLUTION", "PAT.SOCIAL_WORK.REFERRAL", "SUPPORT.BEREAVEMENT.REFERRAL", "SUPPORT.DEATH.ADMINISTRATION", "SUPPORT.ACCESSIBILITY.ACCOMMODATION"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE"]
+    automation_profile: "protected_intake_routing_reminders_and_case_tracking"
+    human_authority_profile: "sensitive_assessment_disclosure_death_certification_and_case_resolution"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "SUPPORT.DEATH"
+    primary_owner_context: "workflow_orchestration"
+    participating_contexts: ["patient_encounter", "clinical_record_evidence", "identity_access"]
+    workflow_template_refs: ["PAT.GRIEVANCE.RESOLUTION", "PAT.SOCIAL_WORK.REFERRAL", "SUPPORT.BEREAVEMENT.REFERRAL", "SUPPORT.DEATH.ADMINISTRATION", "SUPPORT.ACCESSIBILITY.ACCOMMODATION"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE"]
+    automation_profile: "protected_intake_routing_reminders_and_case_tracking"
+    human_authority_profile: "sensitive_assessment_disclosure_death_certification_and_case_resolution"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"
+  - service_code: "SUPPORT.ACCESS"
+    primary_owner_context: "workflow_orchestration"
+    participating_contexts: ["patient_encounter", "clinical_record_evidence", "identity_access"]
+    workflow_template_refs: ["PAT.GRIEVANCE.RESOLUTION", "PAT.SOCIAL_WORK.REFERRAL", "SUPPORT.BEREAVEMENT.REFERRAL", "SUPPORT.DEATH.ADMINISTRATION", "SUPPORT.ACCESSIBILITY.ACCOMMODATION"]
+    worker_template_refs: ["WORKER.INTAKE.VALIDATE", "WORKER.WORKFLOW.ROUTE", "WORKER.NOTIFICATION.DELIVERY", "WORKER.SLA.DEADLINE"]
+    automation_profile: "protected_intake_routing_reminders_and_case_tracking"
+    human_authority_profile: "sensitive_assessment_disclosure_death_certification_and_case_resolution"
+    source_authority_map_required: true
+    effective_policy_version_required: true
+    status: "design_template_not_activated"

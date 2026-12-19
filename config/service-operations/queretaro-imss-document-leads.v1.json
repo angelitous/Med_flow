@@ -1,0 +1,850 @@
+{
+  "schema_version": "medflow.institutional-document-lead-register.v1",
+  "version": "1.0.0-draft",
+  "as_of": "2026-12-19",
+  "status": "source_research_backlog",
+  "institution_code": "QRO.IMSS",
+  "organization_name": "Instituto Mexicano del Seguro Social — OOAD Querétaro",
+  "catalogue_uris": [
+    "https://www.imss.gob.mx/normas-manuales-procedimientos-2026"
+  ],
+  "total_documents": 22,
+  "partial_content_reviewed_count": 8,
+  "full_text_reviewed_count": 0,
+  "metadata_only_count": 14,
+  "documents": [
+    {
+      "document_id": "QRO.DOC.IMSS.MANUAL.SECOND_LEVEL.2000-002-005",
+      "title": "Manual de Organización de las Unidades Médicas Hospitalarias de Segundo Nivel de Atención",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "institution_code": "QRO.IMSS",
+      "document_scope": "national_second_level",
+      "document_class": "organization_manual",
+      "document_code": "2000-002-005",
+      "candidate_facility_codes": [
+        "QRO.IMSS.HGR1"
+      ],
+      "candidate_service_codes": [],
+      "catalogue_uri": "https://www.imss.gob.mx/normas-manuales-procedimientos-2026",
+      "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/manualesynormas/2000-002-005.pdf",
+      "checked_at": "2026-12-19",
+      "source_evidence_id": "QRO.EV.IMSS.MANUAL.SECOND_LEVEL.2026",
+      "source_kind": "direct_document",
+      "content_review_state": "partial_content_reviewed",
+      "reviewed_sections": [
+        "Portada, objetivo y ámbito del manual.",
+        "Extractos de funciones de Dirección, Subdirección Médica, coordinación clínica de turno, Enfermería, Trabajo Social, Nutrición/Dietética y áreas administrativas."
+      ],
+      "supersession_status": "unknown_pending_check",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
+      "service_mapping_state": "no_canonical_service_mapping",
+      "authority_limit": "Manual organizacional IMSS de segundo nivel. No es el organigrama nominal, matriz de delegaciones ni descripción de puestos vigente del HGR 1; no asignar funciones o cargos sin confirmar el manual local.",
+      "discovery_use": "Construir un mapa inicial de áreas, funciones y canales de comunicación para planear entrevistas con Dirección, Subdirección, jefaturas y Administración.",
+      "next_required_actions": [
+        "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
+        "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
+        "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "page_count": 78,
+      "reviewer_role_ref": "ROLE.RESEARCH_REVIEWER",
+      "reviewed_at": "2026-12-19T11:00:00-06:00"
+    },
+    {
+      "document_id": "QRO.DOC.IMSS.PROC.OUTPATIENT.2660-003-052",
+      "title": "Procedimiento para otorgar Atención Médica en la Consulta Externa de Especialidades en Unidades Médicas de Segundo Nivel de Atención",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "institution_code": "QRO.IMSS",
+      "document_scope": "national_second_level",
+      "document_class": "operating_procedure",
+      "document_code": "2660-003-052",
+      "candidate_facility_codes": [
+        "QRO.IMSS.HGR1"
+      ],
+      "candidate_service_codes": [
+        "PAT.APPT",
+        "PAT.RECORDS",
+        "PAT.REF"
+      ],
+      "catalogue_uri": "https://www.imss.gob.mx/normas-manuales-procedimientos-2026",
+      "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-052.pdf",
+      "checked_at": "2026-12-19",
+      "source_evidence_id": "QRO.EV.IMSS.PROC.OUTPATIENT.2026",
+      "source_kind": "direct_document",
+      "content_review_state": "partial_content_reviewed",
+      "reviewed_sections": [
+        "Objetivo y ámbito de aplicación.",
+        "Agenda, programación y coordinación de agendas/expedientes con ARIMAC.",
+        "Referencias a Control e informe de consulta externa 4-30-6/17 (2E10-009-001), referencia/contrarreferencia 4-30-8/98, nota médica/prescripción 4-30-128/72 y solicitud de servicio 4-30-200."
+      ],
+      "supersession_status": "unknown_pending_check",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "Revisión parcial de un procedimiento de red. Los formatos nombrados son candidatos documentales, no prueba de que las mismas versiones se usen en HGR 1 ni de que todos los pasos sigan vigentes.",
+      "discovery_use": "Levantar agenda, primera vez/subsecuente, recepción de expediente, atención médica, solicitudes, referencia/contrarreferencia y cierre; solicitar los formatos locales en blanco.",
+      "next_required_actions": [
+        "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
+        "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
+        "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "page_count": 107,
+      "reviewer_role_ref": "ROLE.RESEARCH_REVIEWER",
+      "reviewed_at": "2026-12-19T11:00:00-06:00"
+    },
+    {
+      "document_id": "QRO.DOC.IMSS.PROC.DIALYSIS.2660-003-057",
+      "title": "Procedimiento para otorgar terapias de diálisis peritoneal y hemodiálisis en Unidades Médicas Hospitalarias de Segundo Nivel de Atención",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "institution_code": "QRO.IMSS",
+      "document_scope": "national_second_level",
+      "document_class": "operating_procedure",
+      "document_code": "2660-003-057",
+      "candidate_facility_codes": [
+        "QRO.IMSS.HGR1"
+      ],
+      "candidate_service_codes": [
+        "MED.NEPH",
+        "NA.NURSING",
+        "NA.DIET",
+        "PAT.SOCIAL"
+      ],
+      "catalogue_uri": "https://www.imss.gob.mx/normas-manuales-procedimientos-2026",
+      "document_uri": "https://reposipot.imss.gob.mx/normatividad/DNMR/Procedimiento/2660-003-057.pdf",
+      "checked_at": "2026-12-19",
+      "source_evidence_id": "QRO.EV.IMSS.PROC.DIALYSIS.DETAILS.2026",
+      "source_kind": "direct_document",
+      "content_review_state": "partial_content_reviewed",
+      "reviewed_sections": [
+        "Índice y anexos, páginas 2–3: Minuta Comité de diálisis 2660-009-169; consentimiento 2660-009-103; disentimiento 2660-009-170; control DP intrahospitalaria 2660-009-174; registros de Enfermería consultoría 2660-009-099 y hemodiálisis 2660-009-102; formatos DPA 2660-009-100 y DPCA 2660-009-101.",
+        "Página 4, definiciones 4.12: Censo de Insuficiencia Renal Crónica (CIRC) es plataforma institucional para registrar ingresos, altas, bajas y cambios de modalidad.",
+        "Página 46, actividades 75–79: internamiento indicado por Nefrología/Medicina Interna, entrega por Asistente Médica, recepción por Enfermería Jefe de Piso y asignación de enfermera responsable.",
+        "Página 93, actividades 156–162: vigilancia de parámetros hemodinámicos, registro, aviso al médico ante alteraciones, cuidados/desconexión aséptica de acceso vascular, peso y signos vitales finales, egreso y educación.",
+        "Páginas 108–109: instructivo de minuta de Comité de diálisis, conteos por modalidad/CIRC, ingresos y egresos, referencias a trasplante, problemática, acuerdos y asistentes/firma."
+      ],
+      "supersession_status": "unknown_pending_check",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "Revisión parcial del PDF oficial de 178 páginas; no prueba que HGR 1 proporcione actualmente diálisis ni que adopte esta versión. La aplicabilidad del procedimiento queda bloqueada hasta confirmar servicio local, equipo, personal, autorizaciones y sistema CIRC usado.",
+      "discovery_use": "Si HGR 1 confirma el servicio, mapear selección/Comité, modalidad, consentimiento/disentimiento, agenda, admisión, tratamiento, parámetros/alarma, acceso vascular, documentación clínica, alta de sesión, autocuidado, seguimiento, censos y referencia a trasplante. Mantener separado el CIRC institucional del censo local MEDFLOW hasta confirmar la fuente autoritativa.",
+      "next_required_actions": [
+        "Confirmar con Dirección Médica/Nefrología si el HGR 1 presta hemodiálisis, diálisis peritoneal, ambas o solo referencia a otra unidad.",
+        "Solicitar y verificar las nueve anexos/formularios, especialmente minuta 2660-009-169 y formatos 2660-009-103, 2660-009-170, 2660-009-174, 2660-009-099, 2660-009-102, 2660-009-100 y 2660-009-101.",
+        "Observar con autorización el flujo antes/durante/después de la sesión, cadena de insumos, parámetros, eventos, limpieza, alarmas, mantenimiento y handoff de Enfermería.",
+        "Determinar la autoridad y el sistema institucional fuente del CIRC, reglas de altas/bajas/cambio de modalidad y conciliación con estadística local."
+      ],
+      "page_count": 178,
+      "reviewer_role_ref": "ROLE.RESEARCH_REVIEWER",
+      "reviewed_at": "2026-12-19T11:00:00-06:00",
+      "supporting_evidence_refs": [
+        "QRO.EV.IMSS.PROC.DIALYSIS.2026"
+      ]
+    },
+    {
+      "document_id": "QRO.DOC.IMSS.PROC.SURGICAL.2660-003-066",
+      "title": "Procedimiento para la planeación, programación y atención preoperatoria, transoperatoria y postoperatoria en las unidades médicas hospitalarias de segundo nivel",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "institution_code": "QRO.IMSS",
+      "document_scope": "national_second_level",
+      "document_class": "operating_procedure",
+      "document_code": "2660-003-066",
+      "candidate_facility_codes": [
+        "QRO.IMSS.HGR1"
+      ],
+      "candidate_service_codes": [
+        "SURG.GEN",
+        "NA.NURSING",
+        "SURG.CEYE"
+      ],
+      "catalogue_uri": "https://www.imss.gob.mx/normas-manuales-procedimientos-2026",
+      "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-066.pdf",
+      "checked_at": "2026-12-19",
+      "source_evidence_id": "QRO.EV.IMSS.PROC.SURGICAL.2026",
+      "source_kind": "direct_document",
+      "content_review_state": "partial_content_reviewed",
+      "reviewed_sections": [
+        "Objetivo, ámbito y definiciones del flujo quirúrgico.",
+        "Definiciones de cirugía programada, suspensión, INDOQC, lista de espera y programa quirúrgico.",
+        "Anexos: solicitud/autorización/intervención 4-30-59/17 (2E10-009-016), registro de intervenciones 4-30-27/17 (2E10-009-012), consentimiento informado y programa diario de operaciones 4-30-IQ-1/87 (2430-021-068)."
+      ],
+      "supersession_status": "unknown_pending_check",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "Revisión parcial. La referencia a CEyE es una interfaz del proceso quirúrgico, no un procedimiento autónomo de esterilización ni evidencia de que el HGR 1 tenga la misma dotación/operación del modelo nacional.",
+      "discovery_use": "Mapear solicitud, lista de espera, validación preoperatoria, programación, sala/equipo, consentimiento, anestesia, cirugía, recuperación, cancelación, handoff y CEyE; verificar anexos y formatos locales.",
+      "next_required_actions": [
+        "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
+        "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
+        "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "page_count": 129,
+      "reviewer_role_ref": "ROLE.RESEARCH_REVIEWER",
+      "reviewed_at": "2026-12-19T11:00:00-06:00"
+    },
+    {
+      "document_id": "QRO.DOC.IMSS.PROC.HOSPITALIZATION.2660-003-056",
+      "title": "Procedimiento para la atención médica en el proceso de hospitalización en las unidades médicas hospitalarias de segundo nivel",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "institution_code": "QRO.IMSS",
+      "document_scope": "national_second_level",
+      "document_class": "operating_procedure",
+      "document_code": "2660-003-056",
+      "candidate_facility_codes": [
+        "QRO.IMSS.HGR1"
+      ],
+      "candidate_service_codes": [
+        "PAT.ADM",
+        "PAT.BED",
+        "MED.IM",
+        "NA.NURSING",
+        "PAT.RECORDS"
+      ],
+      "catalogue_uri": "https://www.imss.gob.mx/normas-manuales-procedimientos-2026",
+      "document_uri": "https://reposipot.imss.gob.mx/normatividad/DNMR/Procedimiento/2660-003-056.pdf",
+      "checked_at": "2026-12-19",
+      "source_evidence_id": "QRO.EV.IMSS.PROC.HOSPITALIZATION.DETAILS.2026",
+      "source_kind": "direct_document",
+      "content_review_state": "partial_content_reviewed",
+      "reviewed_sections": [
+        "Índice y anexos, páginas 2–3: Anexos 1–10, incluyendo registro de pacientes hospitalizados 4-30-51/72, solicitud de internamiento 2660-009-131, registros de Enfermería 2660-009-144, tarjeta de identificación 2660-009-002, formulario de solicitudes de laboratorio/radiología y formato de interconsulta 4-30-8/83.",
+        "Página 18, actividades 17–20: modalidad de ingreso mismo día/programado; documentación requerida; identificación del servicio; consulta de disponibilidad, asignación de unidad y registro de cama; comunicación de no disponibilidad.",
+        "Página 39, actividades 160–164: traslado seguro, entrega a Enfermería responsable, verificación de interconsultas y determinación/documentación del tipo de egreso."
+      ],
+      "supersession_status": "unknown_pending_check",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "Revisión parcial del PDF oficial de 260 páginas; se consultó índice, definiciones y páginas seleccionadas. Identifica una secuencia y formatos de referencia, pero no prueba adopción de las mismas versiones o roles en el HGR 1. No incorporar formularios ni automatizar la asignación de cama sin validación local, autoridad y política de capacidad.",
+      "discovery_use": "Mapear ingreso inmediato/programado, derechos/documentos, solicitud de internamiento, disponibilidad y asignación de cama, admisión, censo, traslado seguro, asignación de Enfermería, interconsulta y cuatro rutas de egreso. Solicitar los diez anexos en blanco y revisar la relación con gestión de camas/ARIMAC.",
+      "next_required_actions": [
+        "Obtener la copia autorizada vigente que usa HGR 1, comprobar revisión, fecha efectiva y sustitución.",
+        "Solicitar en blanco la solicitud de internamiento 2660-009-131, registro de pacientes hospitalizados 4-30-51/72, registro diario 2E10-009-003, registros de Enfermería 2660-009-144 y los anexos de laboratorio, radiología e interconsulta.",
+        "Observar y cotejar la disponibilidad de camas, bloqueo por aseo/mantenimiento, validación de ingreso, asignación, transferencia, egreso y conciliación del censo por turno.",
+        "Confirmar qué partes se ejecutan en HGR 1, cuáles son centralizadas y qué sistema es la fuente autoritativa."
+      ],
+      "supporting_evidence_refs": [
+        "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026"
+      ],
+      "reviewer_role_ref": "ROLE.RESEARCH_REVIEWER",
+      "reviewed_at": "2026-12-19T11:00:00-06:00"
+    },
+    {
+      "document_id": "QRO.DOC.IMSS.PROC.NURSING.2660-003-053",
+      "title": "Procedimiento para la Gestión Directiva de los Servicios de Enfermería en Unidades de Servicios Médicos de Segundo Nivel de Atención",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "institution_code": "QRO.IMSS",
+      "document_scope": "national_second_level",
+      "document_class": "operating_procedure",
+      "document_code": "2660-003-053",
+      "candidate_facility_codes": [
+        "QRO.IMSS.HGR1"
+      ],
+      "candidate_service_codes": [
+        "NA.NURSING"
+      ],
+      "catalogue_uri": "https://www.imss.gob.mx/normas-manuales-procedimientos-2026",
+      "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-053.pdf",
+      "checked_at": "2026-12-19",
+      "source_evidence_id": "QRO.EV.IMSS.PROC.NURSING.2026",
+      "source_kind": "direct_document",
+      "content_review_state": "metadata_only",
+      "reviewed_sections": [],
+      "supersession_status": "unknown_pending_check",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "Metadatos del catálogo únicamente; obtener la versión local y los formatos antes de modelar reglas de Enfermería.",
+      "discovery_use": "Candidato para dotación por turno, asignación, pase de guardia, supervisión, indicadores, competencias, incidencias y gestión de material.",
+      "next_required_actions": [
+        "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
+        "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
+        "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "supporting_evidence_refs": [
+        "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026"
+      ]
+    },
+    {
+      "document_id": "QRO.DOC.IMSS.PROC.EMERGENCY.2660-003-045",
+      "title": "Procedimiento para la atención en el Servicio de Urgencias en Unidades Médicas de Segundo Nivel de Atención",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "institution_code": "QRO.IMSS",
+      "document_scope": "national_second_level",
+      "document_class": "operating_procedure",
+      "document_code": "2660-003-045",
+      "candidate_facility_codes": [
+        "QRO.IMSS.HGR1"
+      ],
+      "candidate_service_codes": [
+        "ACUTE.ED",
+        "PAT.EDREG",
+        "NA.NURSING"
+      ],
+      "catalogue_uri": "https://www.imss.gob.mx/normas-manuales-procedimientos-2026",
+      "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-045.pdf",
+      "checked_at": "2026-12-19",
+      "source_evidence_id": "QRO.EV.IMSS.PROC.EMERGENCY.2026",
+      "source_kind": "direct_document",
+      "content_review_state": "metadata_only",
+      "reviewed_sections": [],
+      "supersession_status": "unknown_pending_check",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "Metadatos de catálogo únicamente. No inferir algoritmos de triage ni tiempos objetivo a partir del título.",
+      "discovery_use": "Solicitar y revisar el flujo de recepción, evaluación, revaloración, observación, interconsulta, traslado y egreso; contrastar con el sistema local de triage.",
+      "next_required_actions": [
+        "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
+        "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
+        "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "supporting_evidence_refs": [
+        "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026"
+      ]
+    },
+    {
+      "document_id": "QRO.DOC.IMSS.PROC.SOCIALWORK.2660-003-027",
+      "title": "Procedimiento para la gestión directiva del departamento de Trabajo Social en unidades médicas de segundo nivel de atención",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "institution_code": "QRO.IMSS",
+      "document_scope": "national_second_level",
+      "document_class": "operating_procedure",
+      "document_code": "2660-003-027",
+      "candidate_facility_codes": [
+        "QRO.IMSS.HGR1"
+      ],
+      "candidate_service_codes": [
+        "PAT.SOCIAL"
+      ],
+      "catalogue_uri": "https://www.imss.gob.mx/normas-manuales-procedimientos-2026",
+      "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-027.pdf",
+      "checked_at": "2026-12-19",
+      "source_evidence_id": "QRO.EV.IMSS.PROC.SOCIALWORK.2026",
+      "source_kind": "direct_document",
+      "content_review_state": "metadata_only",
+      "reviewed_sections": [],
+      "supersession_status": "unknown_pending_check",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "Metadatos del catálogo; no confundir con documentos históricos IMSS de intervención de Trabajo Social de distinta clave.",
+      "discovery_use": "Solicitar formato de valoración/estudio social, entrevista, coordinación intra/extra institucional, seguimiento y relación con egreso.",
+      "next_required_actions": [
+        "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
+        "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
+        "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "supporting_evidence_refs": [
+        "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026"
+      ]
+    },
+    {
+      "document_id": "QRO.DOC.IMSS.PROC.NUTRITION.2660-003-012",
+      "title": "Procedimiento para la gestión directiva del Departamento de Nutrición y Dietética en Unidades Médicas Hospitalarias de Segundo Nivel",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "institution_code": "QRO.IMSS",
+      "document_scope": "national_second_level",
+      "document_class": "operating_procedure",
+      "document_code": "2660-003-012",
+      "candidate_facility_codes": [
+        "QRO.IMSS.HGR1"
+      ],
+      "candidate_service_codes": [
+        "NA.DIET"
+      ],
+      "catalogue_uri": "https://www.imss.gob.mx/normas-manuales-procedimientos-2026",
+      "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-012.pdf",
+      "checked_at": "2026-12-19",
+      "source_evidence_id": "QRO.EV.IMSS.PROC.NUTRITION.2026",
+      "source_kind": "direct_document",
+      "content_review_state": "metadata_only",
+      "reviewed_sections": [],
+      "supersession_status": "unknown_pending_check",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "Metadatos de catálogo únicamente; confirmar cocina propia/subrogada, personal y responsable local.",
+      "discovery_use": "Candidato para dieta indicada, valoración, censo de pacientes, dietas especiales, producción, distribución e incidencias.",
+      "next_required_actions": [
+        "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
+        "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
+        "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "supporting_evidence_refs": [
+        "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026"
+      ]
+    },
+    {
+      "document_id": "QRO.DOC.IMSS.PROC.FOOD.2660-003-013",
+      "title": "Procedimiento para la planeación, solicitud, recepción, almacenamiento, conservación, control y distribución de alimentos en Unidades Médicas Hospitalarias de Segundo Nivel",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "institution_code": "QRO.IMSS",
+      "document_scope": "national_second_level",
+      "document_class": "operating_procedure",
+      "document_code": "2660-003-013",
+      "candidate_facility_codes": [
+        "QRO.IMSS.HGR1"
+      ],
+      "candidate_service_codes": [
+        "NA.DIET",
+        "LOG.PROC"
+      ],
+      "catalogue_uri": "https://www.imss.gob.mx/normas-manuales-procedimientos-2026",
+      "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-013.pdf",
+      "checked_at": "2026-12-19",
+      "source_evidence_id": "QRO.EV.IMSS.PROC.FOOD.2026",
+      "source_kind": "direct_document",
+      "content_review_state": "metadata_only",
+      "reviewed_sections": [],
+      "supersession_status": "unknown_pending_check",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "Metadatos de catálogo únicamente; confirmar si las actividades son institucionales o de proveedor.",
+      "discovery_use": "Levantar requisición, recepción, temperatura, almacenamiento, lotes, inventario, producción y distribución por unidad/turno.",
+      "next_required_actions": [
+        "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
+        "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
+        "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "supporting_evidence_refs": [
+        "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026"
+      ]
+    },
+    {
+      "document_id": "QRO.DOC.IMSS.PROC.PHARMACY.2660-003-023",
+      "title": "Procedimiento para la determinación de dotación fija, solicitud, suministro, guarda, custodia y control de medicamentos en unidades médicas hospitalarias de segundo nivel",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "institution_code": "QRO.IMSS",
+      "document_scope": "national_second_level",
+      "document_class": "operating_procedure",
+      "document_code": "2660-003-023",
+      "candidate_facility_codes": [
+        "QRO.IMSS.HGR1"
+      ],
+      "candidate_service_codes": [
+        "RX.PHARM",
+        "LOG.PROC"
+      ],
+      "catalogue_uri": "https://www.imss.gob.mx/normas-manuales-procedimientos-2026",
+      "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-023.pdf",
+      "checked_at": "2026-12-19",
+      "source_evidence_id": "QRO.EV.IMSS.PROC.PHARMACY.2026",
+      "source_kind": "direct_document",
+      "content_review_state": "metadata_only",
+      "reviewed_sections": [],
+      "supersession_status": "unknown_pending_check",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "Metadatos de catálogo únicamente; obtener anexos y catálogo local antes de diseñar automatizaciones de surtimiento.",
+      "discovery_use": "Investigar dotación fija, solicitud, surtimiento, recepción, custodia, lotes, caducidades, devoluciones y conciliación.",
+      "next_required_actions": [
+        "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
+        "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
+        "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "supporting_evidence_refs": [
+        "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026"
+      ]
+    },
+    {
+      "document_id": "QRO.DOC.IMSS.PROC.EPIDEMIOLOGY.2B50-B03-001",
+      "title": "Procedimiento para la vigilancia epidemiológica de enfermedades transmisibles y brotes en Centros de Atención de prestación directa y su atención y seguimiento en Unidades Médicas del IMSS",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "institution_code": "QRO.IMSS",
+      "document_scope": "national_institution",
+      "document_class": "operating_procedure",
+      "document_code": "2B50-B03-001",
+      "candidate_facility_codes": [
+        "QRO.IMSS.HGR1"
+      ],
+      "candidate_service_codes": [
+        "QPS.EPI"
+      ],
+      "catalogue_uri": "https://www.imss.gob.mx/normas-manuales-procedimientos-2026",
+      "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2B50-B03-001.pdf",
+      "checked_at": "2026-12-19",
+      "source_evidence_id": "QRO.EV.IMSS.PROC.EPIDEMIOLOGY.2026",
+      "source_kind": "direct_document",
+      "content_review_state": "metadata_only",
+      "reviewed_sections": [],
+      "supersession_status": "unknown_pending_check",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "Metadatos del catálogo; confirmar la autoridad de vigilancia y los sistemas/notificaciones usados por HGR 1.",
+      "discovery_use": "Revisar definiciones de caso, notificación, investigación, listas, brotes, fuente y escalamiento.",
+      "next_required_actions": [
+        "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
+        "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
+        "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "supporting_evidence_refs": [
+        "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026"
+      ]
+    },
+    {
+      "document_id": "QRO.DOC.IMSS.PROC.PATIENTSAFETY.2K10-003-002",
+      "title": "Procedimiento para la notificación, análisis y gestión de los Eventos Relacionados con la Seguridad del Paciente",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "institution_code": "QRO.IMSS",
+      "document_scope": "national_institution",
+      "document_class": "operating_procedure",
+      "document_code": "2K10-003-002",
+      "candidate_facility_codes": [
+        "QRO.IMSS.HGR1"
+      ],
+      "candidate_service_codes": [
+        "QPS.SAFETY"
+      ],
+      "catalogue_uri": "https://www.imss.gob.mx/normas-manuales-procedimientos-2026",
+      "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2K10-003-002.pdf",
+      "checked_at": "2026-12-19",
+      "source_evidence_id": "QRO.EV.IMSS.PROC.PATIENTSAFETY.2026",
+      "source_kind": "direct_document",
+      "content_review_state": "metadata_only",
+      "reviewed_sections": [],
+      "supersession_status": "unknown_pending_check",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "Metadatos de catálogo; no implementar formularios o reglas de severidad sin revisión del texto completo.",
+      "discovery_use": "Solicitar taxonomía, formatos, reporte, clasificación, análisis, escalamiento, CAPA, comité y cierre.",
+      "next_required_actions": [
+        "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
+        "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
+        "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "supporting_evidence_refs": [
+        "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026"
+      ]
+    },
+    {
+      "document_id": "QRO.DOC.IMSS.PROC.CLINICALRECORD.2B52-003-003",
+      "title": "Procedimiento para apertura, integración, archivo, control, conservación y revisión sistemática de la vigencia y valor documental del Expediente Clínico en papel",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "institution_code": "QRO.IMSS",
+      "document_scope": "national_institution",
+      "document_class": "operating_procedure",
+      "document_code": "2B52-003-003",
+      "candidate_facility_codes": [
+        "QRO.IMSS.HGR1"
+      ],
+      "candidate_service_codes": [
+        "PAT.RECORDS"
+      ],
+      "catalogue_uri": "https://www.imss.gob.mx/normas-manuales-procedimientos-2026",
+      "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2B52-003-003_0.pdf",
+      "checked_at": "2026-12-19",
+      "source_evidence_id": "QRO.EV.IMSS.PROC.CLINICALRECORD.2026",
+      "source_kind": "direct_document",
+      "content_review_state": "metadata_only",
+      "reviewed_sections": [],
+      "supersession_status": "unknown_pending_check",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "Su título refiere al expediente en papel. No presumir que describe todo el expediente electrónico ni sus controles digitales.",
+      "discovery_use": "Levantar apertura, integración, préstamo, control, conservación, valoración documental, transferencias y archivo clínico físico.",
+      "next_required_actions": [
+        "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
+        "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
+        "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "supporting_evidence_refs": [
+        "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026"
+      ]
+    },
+    {
+      "document_id": "QRO.DOC.IMSS.PROC.DONATION.2G00-003-002",
+      "title": "Procedimiento para entrevista familiar, distribución, extracción, resguardo, traslado y registro de órganos y tejidos procedentes de donación cadavérica",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "institution_code": "QRO.IMSS",
+      "document_scope": "national_second_level",
+      "document_class": "operating_procedure",
+      "document_code": "2G00-003-002",
+      "candidate_facility_codes": [
+        "QRO.IMSS.HGR1"
+      ],
+      "candidate_service_codes": [
+        "QPS.SAFETY",
+        "SUPPORT.DEATH"
+      ],
+      "catalogue_uri": "https://www.imss.gob.mx/normas-manuales-procedimientos-2026",
+      "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2G00-003-002_0.pdf",
+      "checked_at": "2026-12-19",
+      "source_evidence_id": "QRO.EV.IMSS.PROC.DONATION.2026",
+      "source_kind": "direct_document",
+      "content_review_state": "metadata_only",
+      "reviewed_sections": [],
+      "supersession_status": "unknown_pending_check",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "Metadatos del catálogo; existencia del procedimiento no acredita actividad actual del HGR 1 ni un programa permanente.",
+      "discovery_use": "Investigar autoridad, coordinación de procuración, entrevista familiar, autorizaciones, registro, custodia, traslado y trazabilidad.",
+      "next_required_actions": [
+        "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
+        "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
+        "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "supporting_evidence_refs": [
+        "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026"
+      ]
+    },
+    {
+      "document_id": "QRO.DOC.IMSS.ESSENTIAL.SAFETY.2000-001-035",
+      "title": "Norma para la Implementación de las Acciones Esenciales para la Seguridad del Paciente en las Unidades Médicas del Instituto Mexicano del Seguro Social",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "institution_code": "QRO.IMSS",
+      "document_scope": "national_institution",
+      "document_class": "technical_standard",
+      "document_code": "2000-001-035",
+      "candidate_facility_codes": [
+        "QRO.IMSS.HGR1"
+      ],
+      "candidate_service_codes": [
+        "QPS.SAFETY"
+      ],
+      "catalogue_uri": "https://www.imss.gob.mx/normas-manuales-procedimientos-2026",
+      "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/manualesynormas/2000-001-035.pdf",
+      "checked_at": "2026-12-19",
+      "source_evidence_id": "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026",
+      "source_kind": "catalogue_listing",
+      "content_review_state": "metadata_only",
+      "reviewed_sections": [],
+      "supersession_status": "unknown_pending_check",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "Documento listado en catálogo IMSS; contenido, versión y relación con NOM/política local deben revisarse por Calidad y Jurídico.",
+      "discovery_use": "Construir matriz de correspondencia entre acciones esenciales, procesos, evidencia, responsables, auditoría y medidas de seguridad.",
+      "next_required_actions": [
+        "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
+        "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
+        "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ]
+    },
+    {
+      "document_id": "QRO.DOC.IMSS.PROC.SUPPLY.RECEIPT.2B60-003-001",
+      "title": "Procedimiento para la recepción y evaluación de los insumos para la salud adquiridos por el IMSS",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "institution_code": "QRO.IMSS",
+      "document_scope": "national_institution",
+      "document_class": "operating_procedure",
+      "document_code": "2B60-003-001",
+      "candidate_facility_codes": [
+        "QRO.IMSS.HGR1"
+      ],
+      "candidate_service_codes": [
+        "LOG.PROC",
+        "RX.PHARM"
+      ],
+      "catalogue_uri": "https://www.imss.gob.mx/normas-manuales-procedimientos-2026",
+      "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2B60-003-001.pdf",
+      "checked_at": "2026-12-19",
+      "source_evidence_id": "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026",
+      "source_kind": "catalogue_listing",
+      "content_review_state": "metadata_only",
+      "reviewed_sections": [],
+      "supersession_status": "unknown_pending_check",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "Metadatos de catálogo únicamente; confirmar las funciones/firmas de Administración, Almacén y Farmacia del HGR 1.",
+      "discovery_use": "Investigar recepción, evaluación técnica, no conformidades, lotes, liberación, rechazo, proveedores y evidencia de compras.",
+      "next_required_actions": [
+        "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
+        "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
+        "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ]
+    },
+    {
+      "document_id": "QRO.DOC.IMSS.HGR1.STERILIZATION.PROCUREMENT.2024",
+      "title": "Convocatoria de servicio subrogado de esterilización de material, equipo e instrumental — HGR 1 Querétaro",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "institution_code": "QRO.IMSS",
+      "document_scope": "procurement_specific",
+      "document_class": "procurement_record",
+      "document_code": "LA-50-GYR-050GYR075-N-84-2024",
+      "candidate_facility_codes": [
+        "QRO.IMSS.HGR1"
+      ],
+      "candidate_service_codes": [
+        "SURG.CEYE"
+      ],
+      "catalogue_uri": "https://www.imss.gob.mx/normas-manuales-procedimientos-2026",
+      "document_uri": "https://reposipot.imss.gob.mx/OOAD/QUERETARO/2%C2%B0%20Trimestre%202024/LICITACIONES%20E%20INVITACIONES/LA-50-GYR-050GYR075-N-84-2024/CONVOCATORIA%20esterilizacionB.pdf",
+      "checked_at": "2026-12-19",
+      "source_evidence_id": "QRO.EV.IMSS.HGR1.STERILIZATION.2024",
+      "source_kind": "procurement_record",
+      "content_review_state": "metadata_only",
+      "reviewed_sections": [],
+      "supersession_status": "historical",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "Expediente contractual histórico de 2024; no es SOP y no prueba que toda CEyE esté externalizada ni que el contrato siga vigente.",
+      "discovery_use": "Verificar quién esteriliza hoy, contrato, administrador, lugar de entrega/recepción, cadena de custodia, indicadores y protocolos locales.",
+      "next_required_actions": [
+        "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
+        "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
+        "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ]
+    },
+    {
+      "document_id": "QRO.DOC.IMSS.HGR1.DISINFECTION.PROCUREMENT.2024",
+      "title": "Contrato S4M0088 — servicio integral de desinfección de superficies a base de peróxido",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "institution_code": "QRO.IMSS",
+      "document_scope": "procurement_specific",
+      "document_class": "procurement_record",
+      "document_code": "S4M0088 / AA-50-GYR-050GYR075-N-93-2024",
+      "candidate_facility_codes": [
+        "QRO.IMSS.HGR1"
+      ],
+      "candidate_service_codes": [
+        "QPS.IPC",
+        "LOG.FAC"
+      ],
+      "catalogue_uri": "https://www.imss.gob.mx/normas-manuales-procedimientos-2026",
+      "document_uri": "https://reposipot.imss.gob.mx/OOAD/QUERETARO/2%C2%B0%20Trimestre%202024/ADJUDICACIONES%20DIRECTAS/AA-50-GYR-050GYR075-N-93-2024/S4M0088_DESINFECCI%C3%93N%20PEROXIDO.pdf",
+      "checked_at": "2026-12-19",
+      "source_evidence_id": "QRO.EV.IMSS.HGR1.DISINFECTION.2024",
+      "source_kind": "procurement_record",
+      "content_review_state": "partial_content_reviewed",
+      "reviewed_sections": [
+        "Identificación del contrato y OOAD Querétaro.",
+        "Tabla de unidades incluidas: HGR 1, HGR 2, HGZ 3 y UMAA.",
+        "Calendario y cantidades del servicio para 2024."
+      ],
+      "supersession_status": "historical",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "Contrato y calendario 2024; no es un procedimiento de control de infecciones ni prueba un proveedor vigente.",
+      "discovery_use": "Solicitar contrato vigente, administrador, bitácoras, calendario, pruebas y límites entre limpieza terminal y desinfección rutinaria.",
+      "next_required_actions": [
+        "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
+        "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
+        "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "reviewer_role_ref": "ROLE.RESEARCH_REVIEWER",
+      "reviewed_at": "2026-12-19T11:00:00-06:00"
+    },
+    {
+      "document_id": "QRO.DOC.IMSS.HGR1.PATHOLOGY.PROCUREMENT.2024",
+      "title": "Convocatoria de licitación pública para proceso e interpretación de piezas de anatomía patológica",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "institution_code": "QRO.IMSS",
+      "document_scope": "procurement_specific",
+      "document_class": "procurement_record",
+      "document_code": "LA-50-GYR-050GYR075-N-6-2024",
+      "candidate_facility_codes": [
+        "QRO.IMSS.HGR1"
+      ],
+      "candidate_service_codes": [
+        "DIAG.PATH"
+      ],
+      "catalogue_uri": "https://www.imss.gob.mx/normas-manuales-procedimientos-2026",
+      "document_uri": "https://reposipot.imss.gob.mx/OOAD/QUERETARO/1er%20Trimestre%202024/Licitaciones%20Publicas/LA-50-GYR-050GYR075-N-6-2024/CONVOCATORIA%20PATOLOGIA.pdf",
+      "checked_at": "2026-12-19",
+      "source_evidence_id": "QRO.EV.IMSS.HGR1.PATHOLOGY.2024",
+      "source_kind": "procurement_record",
+      "content_review_state": "partial_content_reviewed",
+      "reviewed_sections": [
+        "Objeto y alcance: proceso e interpretación de piezas de Anatomía Patológica.",
+        "HGR 1, HGR 2 y HGZ 3 identificados para entrega/recepción de piezas y resultados físicos/electrónicos."
+      ],
+      "supersession_status": "historical",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "Licitación 2024, no manual del laboratorio ni prueba de proveedor o flujo vigente.",
+      "discovery_use": "Confirmar si Patología es propia, subrogada o híbrida, quién accede, conserva bloques/laminillas, valida e informa, y cómo se reconcilia el resultado.",
+      "next_required_actions": [
+        "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
+        "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
+        "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "reviewer_role_ref": "ROLE.RESEARCH_REVIEWER",
+      "reviewed_at": "2026-12-19T11:00:00-06:00"
+    },
+    {
+      "document_id": "QRO.DOC.IMSS.HGR1.DONATION.ACTIVITY.2025",
+      "title": "Comunicación institucional de procuración de órganos y tejidos en HGR No. 1 Querétaro",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "institution_code": "QRO.IMSS",
+      "document_scope": "dated_facility_activity",
+      "document_class": "dated_institutional_communication",
+      "document_code": "COMUNICADO 016/2025",
+      "candidate_facility_codes": [
+        "QRO.IMSS.HGR1"
+      ],
+      "candidate_service_codes": [
+        "QPS.SAFETY",
+        "SUPPORT.DEATH"
+      ],
+      "catalogue_uri": "https://www.imss.gob.mx/normas-manuales-procedimientos-2026",
+      "document_uri": "https://www.imss.gob.mx/prensa/archivo/202501/016",
+      "checked_at": "2026-12-19",
+      "source_evidence_id": "QRO.EV.IMSS.HGR1.DONATION.2025",
+      "source_kind": "dated_communication",
+      "content_review_state": "partial_content_reviewed",
+      "reviewed_sections": [
+        "Texto completo del comunicado; se extraen solo hechos del evento y coordinación interinstitucional."
+      ],
+      "supersession_status": "historical",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "Evento fechado en enero de 2025; no acredita actividad permanente, cobertura actual ni procedimientos vigentes.",
+      "discovery_use": "Solicitar al responsable de Procuración, Donación y Trasplante el procedimiento vigente, guardias, autorizaciones, registros y handoffs.",
+      "next_required_actions": [
+        "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
+        "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
+        "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "published_at": "2025-01-11",
+      "reviewer_role_ref": "ROLE.RESEARCH_REVIEWER",
+      "reviewed_at": "2026-12-19T11:00:00-06:00"
+    },
+    {
+      "document_id": "QRO.DOC.IMSS.HGR1.HAND.HYGIENE.ACTIVITY.2022",
+      "title": "Estrategia de higiene de manos y control de infecciones — HGR No. 1 Querétaro",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "institution_code": "QRO.IMSS",
+      "document_scope": "dated_facility_activity",
+      "document_class": "dated_institutional_communication",
+      "document_code": "COMUNICADO IMSS 2022-11-06",
+      "candidate_facility_codes": [
+        "QRO.IMSS.HGR1"
+      ],
+      "candidate_service_codes": [
+        "QPS.IPC"
+      ],
+      "catalogue_uri": "https://www.imss.gob.mx/normas-manuales-procedimientos-2026",
+      "document_uri": "https://www.imss.gob.mx/prensa/archivo/202211/573",
+      "checked_at": "2026-12-19",
+      "source_evidence_id": "QRO.EV.IMSS.HGR1.HAND_HYGIENE.2022",
+      "source_kind": "dated_communication",
+      "content_review_state": "metadata_only",
+      "reviewed_sections": [],
+      "supersession_status": "historical",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "Comunicación histórica de 2022, no procedimiento ni evidencia del modelo actual de prevención/control de infecciones.",
+      "discovery_use": "Solicitar programa actual, responsables, comité, auditorías, cumplimiento, indicadores y acciones correctivas.",
+      "next_required_actions": [
+        "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
+        "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
+        "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "published_at": "2022-11-06"
+    }
+  ]
+}

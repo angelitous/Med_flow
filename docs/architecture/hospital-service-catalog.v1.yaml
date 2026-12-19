@@ -1,0 +1,260 @@
+# MEDFLOW Hospital Service Catalogue v1
+
+version: "1.0.0-draft"
+status: proposed
+baseline:
+  repository: "angelitous/Med_flow"
+  reference: "PR #27 HEAD 4b8f7d0168926342f51309b9c0e6e712f3d73a79"
+  as_of: "2026-12-18"
+  scope: "General and specialty hospitals; institutional configuration controls activation"
+governance:
+  stable_codes: true
+  local_labels_allowed: true
+  service_activation_requires_institutional_approval: true
+  service_definition_does_not_grant_permissions: true
+  clinical_protocols_are_separately_versioned: true
+  source_authority_is_per_data_element_and_transaction: true
+  no_department_per_microservice: true
+
+# A service offering is an institutional organizational capability, not a deployable software service.
+# Modules are grouped by bounded-context ownership; multiple services can use one context.
+service_families:
+  - family_id: "GOV"
+    name: "Institutional governance and leadership"
+    services:
+      - {code: "GOV.DIR", name: "Dirección General", capabilities: ["strategy", "institutional_decisions", "executive_scorecard"]}
+      - {code: "GOV.MED", name: "Dirección/Subdirección Médica", capabilities: ["medical_governance", "clinical_service_oversight", "medical_staff_credential_oversight"]}
+      - {code: "GOV.NUR", name: "Dirección de Enfermería", capabilities: ["nursing_governance", "nursing_roster_oversight", "care_quality"]}
+      - {code: "GOV.ADM", name: "Dirección Administrativa", capabilities: ["budget_governance", "administrative_oversight", "resource_accountability"]}
+      - {code: "GOV.OPS", name: "Dirección de Operaciones", capabilities: ["capacity_management", "cross_service_flow", "operational_continuity"]}
+      - {code: "GOV.QUAL", name: "Calidad y Mejora Continua", capabilities: ["quality_system", "audit_program", "corrective_actions"]}
+      - {code: "GOV.RISK", name: "Riesgos y Seguridad Institucional", capabilities: ["risk_register", "control_testing", "incident_escalation"]}
+      - {code: "GOV.LEGAL", name: "Jurídico y Cumplimiento", capabilities: ["legal_case_management", "obligation_register", "contract_review"]}
+      - {code: "GOV.AUDIT", name: "Auditoría Interna", capabilities: ["audit_planning", "evidence_collection", "finding_followup"]}
+      - {code: "GOV.COMMITTEE", name: "Comités y órganos colegiados", capabilities: ["agenda", "quorum", "minutes", "decisions", "action_tracking"]}
+      - {code: "GOV.ETHICS", name: "Ética institucional", capabilities: ["ethics_consultation", "conflict_declaration", "ethics_review"]}
+
+  - family_id: "PAT"
+    name: "Patient access, identity and administration"
+    services:
+      - {code: "PAT.ACCESS", name: "Recepción y orientación", capabilities: ["patient_navigation", "queue_management", "accessibility_support"]}
+      - {code: "PAT.REG", name: "Registro e identidad", capabilities: ["identity_capture", "identity_adjudication", "identifier_linkage"]}
+      - {code: "PAT.ADM", name: "Admisión hospitalaria", capabilities: ["admission", "encounter_registration", "administrative_validation"]}
+      - {code: "PAT.EDREG", name: "Admisión de urgencias", capabilities: ["emergency_registration", "minimum_data_capture", "identity_reconciliation"]}
+      - {code: "PAT.APPT", name: "Citas y programación ambulatoria", capabilities: ["scheduling", "waitlist", "reminders", "cancellation_rebooking"]}
+      - {code: "PAT.ADT", name: "ADT: admisión, transferencia y egreso", capabilities: ["encounter_lifecycle", "location_history", "transfer", "discharge"]}
+      - {code: "PAT.BED", name: "Gestión de camas", capabilities: ["bed_inventory", "assignment", "turnover", "occupancy_projection"]}
+      - {code: "PAT.REF", name: "Referencia y contrarreferencia", capabilities: ["referral_intake", "acceptance", "redirect", "closure"]}
+      - {code: "PAT.RECORDS", name: "Archivo clínico", capabilities: ["record_index", "retrieval", "retention", "legal_hold"]}
+      - {code: "PAT.USER", name: "Atención al usuario y familiares", capabilities: ["complaints", "grievances", "information_requests", "case_resolution"]}
+      - {code: "PAT.SOCIAL", name: "Trabajo social", capabilities: ["social_assessment", "support_referral", "discharge_barriers", "community_coordination"]}
+
+  - family_id: "ACUTE"
+    name: "Emergency, acute and critical care"
+    services:
+      - {code: "ACUTE.ED", name: "Urgencias adultos", capabilities: ["arrival", "triage", "resuscitation", "observation", "disposition"]}
+      - {code: "ACUTE.PED", name: "Urgencias pediátricas", capabilities: ["pediatric_arrival", "triage", "stabilization", "disposition"]}
+      - {code: "ACUTE.TRAUMA", name: "Trauma", capabilities: ["trauma_activation", "team_coordination", "procedure_tracking"]}
+      - {code: "ACUTE.RESUS", name: "Reanimación", capabilities: ["resuscitation_event", "team_roles", "time_critical_documentation"]}
+      - {code: "ACUTE.ICU", name: "UCI adultos", capabilities: ["critical_care_bed", "multidisciplinary_rounds", "device_bundle_tracking"]}
+      - {code: "ACUTE.PICU", name: "UCI pediátrica", capabilities: ["pediatric_critical_care", "family_communication", "device_bundle_tracking"]}
+      - {code: "ACUTE.NICU", name: "UCIN", capabilities: ["neonatal_critical_care", "maternal_newborn_link", "feeding_care_tracking"]}
+      - {code: "ACUTE.STEPDOWN", name: "Cuidados intermedios", capabilities: ["acuity_transition", "monitoring", "escalation"]}
+      - {code: "ACUTE.CORONARY", name: "Unidad coronaria", capabilities: ["cardiac_monitoring_workflow", "critical_result_escalation"]}
+      - {code: "ACUTE.BURN", name: "Unidad de quemados", capabilities: ["burn_care_coordination", "procedure_and_dressing_tracking"]}
+      - {code: "ACUTE.RRT", name: "Respuesta rápida y códigos institucionales", capabilities: ["activation", "team_dispatch", "acknowledgement", "debrief"]}
+
+  - family_id: "MED"
+    name: "Medical specialties"
+    services:
+      - {code: "MED.IM", name: "Medicina Interna", capabilities: ["consultation", "rounds", "problem_list", "discharge_planning"]}
+      - {code: "MED.CARD", name: "Cardiología", capabilities: ["cardiology_consult", "diagnostic_order", "procedure_referral", "followup"]}
+      - {code: "MED.PULM", name: "Neumología", capabilities: ["pulmonary_consult", "respiratory_test_coordination", "followup"]}
+      - {code: "MED.GI", name: "Gastroenterología", capabilities: ["gi_consult", "endoscopy_referral", "followup"]}
+      - {code: "MED.ENDO", name: "Endocrinología", capabilities: ["endocrine_consult", "chronic_care_followup"]}
+      - {code: "MED.NEPH", name: "Nefrología", capabilities: ["renal_consult", "dialysis_coordination", "vascular_access_followup"]}
+      - {code: "MED.NEURO", name: "Neurología", capabilities: ["neurology_consult", "neurodiagnostic_coordination", "followup"]}
+      - {code: "MED.RHEUM", name: "Reumatología", capabilities: ["rheumatology_consult", "longitudinal_monitoring"]}
+      - {code: "MED.HEM", name: "Hematología", capabilities: ["hematology_consult", "blood_product_coordination", "followup"]}
+      - {code: "MED.ID", name: "Infectología", capabilities: ["infection_consult", "antimicrobial_review", "isolation_coordination"]}
+      - {code: "MED.ONC", name: "Oncología médica", capabilities: ["oncology_consult", "treatment_plan_coordination", "toxicity_followup"]}
+      - {code: "MED.GERI", name: "Geriatría", capabilities: ["geriatric_assessment", "polypharmacy_review", "care_transition"]}
+      - {code: "MED.DERM", name: "Dermatología", capabilities: ["dermatology_consult", "lesion_documentation", "procedure_followup"]}
+      - {code: "MED.ALLERGY", name: "Alergología e Inmunología", capabilities: ["allergy_assessment", "testing_coordination", "allergy_record_maintenance"]}
+      - {code: "MED.PALL", name: "Cuidados paliativos", capabilities: ["symptom_assessment", "goals_of_care_documentation", "family_support"]}
+      - {code: "MED.PAIN", name: "Clínica del dolor", capabilities: ["pain_assessment", "pain_plan_followup"]}
+      - {code: "MED.PSY", name: "Psiquiatría", capabilities: ["mental_health_assessment", "safety_plan_documentation", "followup"]}
+      - {code: "MED.PSYCH", name: "Psicología clínica", capabilities: ["psychological_assessment", "therapy_session_tracking", "referral"]}
+      - {code: "MED.PREV", name: "Medicina preventiva", capabilities: ["prevention_program", "screening_registry", "immunization_workflow"]}
+      - {code: "MED.OCC", name: "Salud ocupacional", capabilities: ["occupational_health_case", "exposure_followup", "fitness_for_duty_workflow"]}
+
+  - family_id: "SURG"
+    name: "Surgical and procedural specialties"
+    services:
+      - {code: "SURG.GEN", name: "Cirugía general", capabilities: ["surgery_request", "preop", "case_scheduling", "postop_followup"]}
+      - {code: "SURG.ONC", name: "Cirugía oncológica", capabilities: ["oncologic_case_coordination", "multidisciplinary_board", "postop_followup"]}
+      - {code: "SURG.NS", name: "Neurocirugía", capabilities: ["neurosurgical_case", "imaging_review_coordination", "postop_followup"]}
+      - {code: "SURG.CARD", name: "Cirugía cardiovascular", capabilities: ["cardiac_case_coordination", "perfusion_resource_planning", "postop_followup"]}
+      - {code: "SURG.THOR", name: "Cirugía torácica", capabilities: ["thoracic_case", "procedure_coordination", "postop_followup"]}
+      - {code: "SURG.VASC", name: "Cirugía vascular", capabilities: ["vascular_case", "imaging_coordination", "postop_followup"]}
+      - {code: "SURG.URO", name: "Urología", capabilities: ["urology_consult", "procedure_coordination", "followup"]}
+      - {code: "SURG.ORTHO", name: "Traumatología y ortopedia", capabilities: ["orthopedic_case", "implant_tracking", "rehab_coordination"]}
+      - {code: "SURG.ENT", name: "Otorrinolaringología", capabilities: ["ent_consult", "procedure_coordination", "followup"]}
+      - {code: "SURG.OPHTH", name: "Oftalmología", capabilities: ["ophthalmology_consult", "procedure_coordination", "followup"]}
+      - {code: "SURG.PLAST", name: "Cirugía plástica y reconstructiva", capabilities: ["reconstructive_case", "wound_followup", "procedure_coordination"]}
+      - {code: "SURG.ANESTH", name: "Anestesiología", capabilities: ["preanesthetic_assessment", "anesthesia_record", "recovery_handoff"]}
+      - {code: "SURG.ENDO", name: "Endoscopia", capabilities: ["endoscopy_schedule", "preprocedure_check", "scope_traceability", "reporting"]}
+      - {code: "SURG.CEYE", name: "Central de equipos y esterilización", capabilities: ["instrument_tracking", "sterilization_cycle", "release_traceability"]}
+      - {code: "SURG.CATH", name: "Hemodinamia", capabilities: ["cath_lab_schedule", "device_implant_tracking", "procedure_reporting"]}
+      - {code: "SURG.IR", name: "Radiología intervencionista", capabilities: ["image_guided_procedure", "device_and_contrast_tracking", "postprocedure_followup"]}
+
+  - family_id: "WOMEN_CHILD"
+    name: "Maternal, neonatal and pediatric services"
+    services:
+      - {code: "WC.GYN", name: "Ginecología", capabilities: ["gynecology_consult", "procedure", "screening_followup"]}
+      - {code: "WC.OB", name: "Obstetricia", capabilities: ["maternity_episode", "labor_delivery", "postpartum_followup"]}
+      - {code: "WC.MFM", name: "Medicina materno-fetal", capabilities: ["high_risk_maternity_coordination", "fetal_assessment_tracking"]}
+      - {code: "WC.PED", name: "Pediatría", capabilities: ["pediatric_encounter", "growth_development_tracking", "vaccination_followup"]}
+      - {code: "WC.NEO", name: "Neonatología", capabilities: ["newborn_episode", "newborn_screening", "feeding_and_followup"]}
+      - {code: "WC.PSURG", name: "Cirugía pediátrica", capabilities: ["pediatric_surgical_case", "parent_guardian_consent_workflow"]}
+      - {code: "WC.GEN", name: "Genética médica", capabilities: ["genetic_referral", "specimen_and_report_coordination", "consent_workflow"]}
+      - {code: "WC.LACT", name: "Lactario y banco de leche, cuando aplique", capabilities: ["milk_collection", "storage_temperature", "lot_and_recipient_traceability"]}
+
+  - family_id: "NURSING_ALLIED"
+    name: "Nursing and allied health"
+    services:
+      - {code: "NA.NURSING", name: "Servicios de enfermería", capabilities: ["nursing_assessment", "care_plan", "observations", "handoff", "medication_administration"]}
+      - {code: "NA.REHAB", name: "Medicina física y rehabilitación", capabilities: ["rehab_assessment", "therapy_plan", "functional_outcome"]}
+      - {code: "NA.RESP", name: "Terapia respiratoria", capabilities: ["respiratory_treatment_tracking", "equipment_check", "handoff"]}
+      - {code: "NA.OCC", name: "Terapia ocupacional", capabilities: ["functional_assessment", "therapy_sessions", "home_support"]}
+      - {code: "NA.SPEECH", name: "Fonoaudiología", capabilities: ["communication_swallow_assessment", "therapy_sessions", "handoff"]}
+      - {code: "NA.NUTR", name: "Nutrición clínica", capabilities: ["nutrition_assessment", "diet_order_review", "nutrition_followup"]}
+      - {code: "NA.DIET", name: "Dietética y alimentación", capabilities: ["meal_production", "therapeutic_diet_dispatch", "tray_reconciliation"]}
+      - {code: "NA.PHYSIO", name: "Fisioterapia", capabilities: ["therapy_schedule", "functional_assessment", "progress_tracking"]}
+
+  - family_id: "DIAG"
+    name: "Diagnostic services"
+    services:
+      - {code: "DIAG.LAB", name: "Laboratorio clínico", capabilities: ["order", "accession", "collection", "analysis", "qc", "validation", "reporting"]}
+      - {code: "DIAG.MICRO", name: "Microbiología", capabilities: ["culture_workflow", "susceptibility", "organism_alert", "stewardship_data"]}
+      - {code: "DIAG.PATH", name: "Anatomía patológica", capabilities: ["specimen_chain", "grossing", "block_slide_tracking", "report_revision"]}
+      - {code: "DIAG.CYTO", name: "Citología", capabilities: ["specimen_accession", "screening_worklist", "validated_reporting"]}
+      - {code: "DIAG.MOLEC", name: "Biología molecular y genética", capabilities: ["molecular_test_workflow", "assay_version", "result_validation"]}
+      - {code: "DIAG.RAD", name: "Radiología convencional", capabilities: ["order", "worklist", "acquisition", "report", "critical_finding"]}
+      - {code: "DIAG.US", name: "Ultrasonido", capabilities: ["schedule", "procedure_documentation", "image_and_report"]}
+      - {code: "DIAG.CT", name: "Tomografía", capabilities: ["schedule", "contrast_safety_workflow", "acquisition", "report"]}
+      - {code: "DIAG.MRI", name: "Resonancia magnética", capabilities: ["safety_screening", "schedule", "acquisition", "report"]}
+      - {code: "DIAG.MAMMO", name: "Mastografía", capabilities: ["screening_or_diagnostic_workflow", "image_qc", "report", "recall_tracking"]}
+      - {code: "DIAG.DXA", name: "Densitometría ósea", capabilities: ["schedule", "acquisition", "report"]}
+      - {code: "DIAG.NM", name: "Medicina nuclear y PET-CT", capabilities: ["radiopharmaceutical_traceability", "schedule", "dose_and_result_tracking"]}
+      - {code: "DIAG.CARD", name: "Diagnóstico cardiológico", capabilities: ["ecg", "echo", "holter", "stress_test", "report"]}
+      - {code: "DIAG.POCT", name: "Point-of-care testing", capabilities: ["operator_credential", "device_qc", "result_capture", "oversight"]}
+
+  - family_id: "MEDICATION_BLOOD"
+    name: "Medication, pharmacy and blood services"
+    services:
+      - {code: "RX.PHARM", name: "Farmacia hospitalaria", capabilities: ["formulary", "reconciliation", "verification", "dispense", "stock", "recall"]}
+      - {code: "RX.EXT", name: "Farmacia de consulta externa", capabilities: ["outpatient_dispense", "eligibility", "pickup_followup"]}
+      - {code: "RX.CLIN", name: "Farmacia clínica", capabilities: ["medication_review", "interaction_review", "reconciliation", "stewardship_support"]}
+      - {code: "RX.ONC", name: "Farmacia oncológica", capabilities: ["hazardous_drug_workflow", "dose_calculation_support", "batch_traceability"]}
+      - {code: "RX.COMPOUND", name: "Farmacotecnia y preparación estéril", capabilities: ["compounding_batch", "environmental_check", "independent_verification"]}
+      - {code: "RX.TPN", name: "Nutrición parenteral", capabilities: ["order_validation", "compounding", "release", "administration_tracking"]}
+      - {code: "BLOOD.BANK", name: "Banco de sangre / servicio de sangre", capabilities: ["donor_or_unit_identity", "collection", "testing", "component_processing", "issue", "traceability"]}
+      - {code: "BLOOD.TRANSF", name: "Medicina transfusional", capabilities: ["request", "compatibility", "bedside_verification", "reaction_management", "hemovigilance"]}
+
+  - family_id: "WORKFORCE"
+    name: "Workforce and professional governance"
+    services:
+      - {code: "WF.HR", name: "Recursos Humanos", capabilities: ["employee_lifecycle", "contracts", "attendance", "leave", "payroll_inputs"]}
+      - {code: "WF.CRED", name: "Credencialización y privilegios", capabilities: ["credential_verification", "scope_reference", "renewal", "suspension"]}
+      - {code: "WF.ROSTER", name: "Plantillas, turnos y cobertura", capabilities: ["roster", "coverage", "on_call", "absence_management"]}
+      - {code: "WF.EDU", name: "Capacitación y competencias", capabilities: ["training_assignment", "competency_evidence", "renewal"]}
+      - {code: "WF.SECURE", name: "Comunicaciones institucionales seguras", capabilities: ["secure_message", "delivery", "acknowledgement", "retention"]}
+
+  - family_id: "LOGISTICS"
+    name: "Supply chain, facilities and hospital logistics"
+    services:
+      - {code: "LOG.PROC", name: "Compras y adquisiciones", capabilities: ["requisition", "sourcing", "approval", "purchase_order", "receipt"]}
+      - {code: "LOG.STORE", name: "Almacén general", capabilities: ["stock_ledger", "lot_serial", "cycle_count", "expiry", "recall"]}
+      - {code: "LOG.SUPPLY", name: "Abasto clínico", capabilities: ["par_level", "replenishment_proposal", "shortage_allocation"]}
+      - {code: "LOG.FOOD", name: "Servicios de alimentación", capabilities: ["meal_plan", "production", "diet_restriction", "delivery"]}
+      - {code: "LOG.LINEN", name: "Lavandería y ropería", capabilities: ["linen_chain", "clean_soiled_separation", "distribution"]}
+      - {code: "LOG.CLEAN", name: "Limpieza y desinfección ambiental", capabilities: ["risk_based_schedule", "task_evidence", "inspection", "replenishment"]}
+      - {code: "LOG.RPBI", name: "Residuos y RPBI", capabilities: ["classification_reference", "container_tracking", "handoff_manifest"]}
+      - {code: "LOG.TRANSPORT", name: "Transporte interno y ambulancias", capabilities: ["dispatch", "vehicle_readiness", "handoff", "trip_log"]}
+      - {code: "LOG.FAC", name: "Infraestructura y mantenimiento", capabilities: ["asset", "work_order", "preventive_schedule", "downtime"]}
+      - {code: "LOG.BIOMED", name: "Ingeniería biomédica", capabilities: ["medical_device_inventory", "maintenance", "calibration", "recall"]}
+      - {code: "LOG.SECURITY", name: "Seguridad física y protección civil", capabilities: ["access_event", "incident", "drill", "emergency_plan"]}
+      - {code: "LOG.HVAC", name: "Gases medicinales, agua y climatización", capabilities: ["sensor_event", "inspection", "maintenance", "service_degradation"]}
+
+  - family_id: "FINANCE"
+    name: "Finance and institutional administration"
+    services:
+      - {code: "FIN.BUDGET", name: "Presupuesto y planeación financiera", capabilities: ["budget", "forecast", "variance", "approval"]}
+      - {code: "FIN.ACCOUNT", name: "Contabilidad y tesorería", capabilities: ["ledger", "reconciliation", "close", "payment_approval"]}
+      - {code: "FIN.COST", name: "Costos hospitalarios", capabilities: ["cost_object", "allocation_rule", "unit_cost", "variance"]}
+      - {code: "FIN.REVENUE", name: "Facturación, cobranza y recuperación, donde aplique", capabilities: ["charge_capture", "claim", "invoice", "reconciliation"]}
+      - {code: "FIN.CONTRACT", name: "Contratos y proveedores", capabilities: ["contract_lifecycle", "obligations", "renewal", "performance"]}
+      - {code: "FIN.ASSET", name: "Patrimonio e inventario de activos", capabilities: ["asset_register", "depreciation_reference", "custodian", "disposal_approval"]}
+
+  - family_id: "QUALITY_POP_HEALTH"
+    name: "Quality, patient safety, infection prevention and public health"
+    services:
+      - {code: "QPS.SAFETY", name: "Seguridad del paciente", capabilities: ["incident_report", "risk_review", "action_tracking", "learning"]}
+      - {code: "QPS.EPI", name: "Epidemiología hospitalaria / UVEH", capabilities: ["surveillance", "case_review", "outbreak", "notification"]}
+      - {code: "QPS.IPC", name: "Prevención y control de infecciones", capabilities: ["precautions", "hygiene", "cleaning_program", "sterilization_oversight"]}
+      - {code: "QPS.AMS", name: "Optimización de antimicrobianos / PROA", capabilities: ["review_queue", "microbiology_link", "stewardship_decision"]}
+      - {code: "QPS.QUALITY", name: "Gestión de calidad y auditoría", capabilities: ["quality_indicator", "audit", "nonconformity", "corrective_action"]}
+      - {code: "QPS.OCC", name: "Salud laboral y exposición ocupacional", capabilities: ["exposure_report", "post_exposure_followup", "workplace_risk"]}
+
+  - family_id: "RESEARCH_EDU"
+    name: "Research, teaching and innovation"
+    services:
+      - {code: "RE.PMO", name: "Oficina de investigación", capabilities: ["protocol_registry", "submission", "amendment", "milestones"]}
+      - {code: "RE.ETHICS", name: "Comités de ética e investigación", capabilities: ["review_queue", "quorum", "decision", "continuing_review"]}
+      - {code: "RE.TRIAL", name: "Coordinación de ensayos clínicos", capabilities: ["screening", "consent_tracking", "visit_schedule", "deviation"]}
+      - {code: "RE.DATA", name: "Gestión de datos de investigación", capabilities: ["cohort", "data_access", "deidentification_review", "lineage"]}
+      - {code: "RE.TEACH", name: "Enseñanza, internado y residencias", capabilities: ["rotation", "supervision", "assessment", "case_log"]}
+      - {code: "RE.INNOV", name: "Innovación y evaluación tecnológica", capabilities: ["technology_assessment", "pilot", "evidence_review", "deployment_gate"]}
+
+  - family_id: "DIGITAL"
+    name: "Digital and information services"
+    services:
+      - {code: "IT.SERVICE", name: "Mesa de ayuda y soporte TI", capabilities: ["incident", "service_request", "asset_assignment", "change"]}
+      - {code: "IT.INFRA", name: "Infraestructura, redes y centro de datos", capabilities: ["capacity", "availability", "configuration", "backup"]}
+      - {code: "IT.SEC", name: "Ciberseguridad y privacidad", capabilities: ["security_event", "access_review", "incident_response", "risk_assessment"]}
+      - {code: "IT.IAM", name: "Identidad y accesos", capabilities: ["federation", "joiner_mover_leaver", "access_review", "break_glass"]}
+      - {code: "IT.INTEROP", name: "Interoperabilidad", capabilities: ["adapter_registry", "mapping", "delivery", "reconciliation"]}
+      - {code: "IT.DATA", name: "Gobierno y analítica de datos", capabilities: ["data_catalog", "lineage", "metric_registry", "quality"]}
+      - {code: "IT.APP", name: "Sistemas clínicos y administrativos", capabilities: ["application_lifecycle", "release", "configuration", "support"]}
+      - {code: "IT.BCP", name: "Continuidad operativa y recuperación", capabilities: ["backup", "restore_drill", "downtime", "disaster_recovery"]}
+
+  - family_id: "PATIENT_SUPPORT"
+    name: "Patient and family support"
+    services:
+      - {code: "SUPPORT.PATREL", name: "Relación con pacientes y familiares", capabilities: ["communication", "complaint", "information", "support"]}
+      - {code: "SUPPORT.TAN", name: "Tanatología y duelo, donde aplique", capabilities: ["bereavement_support", "referral", "followup"]}
+      - {code: "SUPPORT.SPIRIT", name: "Acompañamiento espiritual, donde aplique", capabilities: ["patient_requested_support", "referral", "privacy"]}
+      - {code: "SUPPORT.DEATH", name: "Gestión de defunciones", capabilities: ["death_document_workflow", "family_coordination", "authorized_release"]}
+      - {code: "SUPPORT.ACCESS", name: "Accesibilidad y apoyo a discapacidad/idioma", capabilities: ["accommodation", "interpreter_request", "accessible_communication"]}
+
+software_ownership:
+  - {context: "organization_facility", responsibility: "institution, facility, service-unit and resource identity"}
+  - {context: "identity_access", responsibility: "principal, membership, role binding, permission and purpose"}
+  - {context: "patient_encounter", responsibility: "patient reference, encounter, admission, transfer, discharge and bed ledger where owned"}
+  - {context: "clinical_record_evidence", responsibility: "clinical fact, source evidence, clinical document, revision, attestation and amendment"}
+  - {context: "workflow_orchestration", responsibility: "workflow definition/instance, task, timer, handoff, escalation and durable execution"}
+  - {context: "orders_diagnostics", responsibility: "service request, accession/result references, diagnostic report acknowledgement"}
+  - {context: "medication_pharmacy", responsibility: "medication workflow, reconciliation, pharmacy inventory/dispense integration"}
+  - {context: "procedure_perioperative", responsibility: "procedure request, case, room, perioperative milestones and recovery"}
+  - {context: "workforce", responsibility: "staff profile reference, credential status, assignment, roster and coverage"}
+  - {context: "supply_finance", responsibility: "catalogue, stock, requisition, procurement, financial and asset transactions"}
+  - {context: "facilities_biomedical", responsibility: "facility asset, maintenance, downtime and environmental service state"}
+  - {context: "patient_safety_governance", responsibility: "incident, quality finding, infection surveillance, policy and review"}
+  - {context: "interoperability", responsibility: "partner endpoint, data authority, mapping, delivery and reconciliation"}
+  - {context: "research_intelligence", responsibility: "governed metric, cohort, research workspace and model registry"}
+  - {context: "platform_operations_audit", responsibility: "audit, security events, backup, recovery and deployment evidence"}
+
+# Activation/configuration model:
+# institution -> facility -> organizational unit -> service offering -> capability -> approved workflow.
+# A hospital can merge or split units, outsource services, or mark a capability unavailable without code forks.

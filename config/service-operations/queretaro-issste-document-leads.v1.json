@@ -1,0 +1,254 @@
+{
+  "schema_version": "medflow.institutional-document-lead-register.v1",
+  "version": "1.0.0-draft",
+  "as_of": "2026-12-19",
+  "status": "source_research_backlog",
+  "institution_code": "QRO.ISSSTE",
+  "organization_name": "Instituto de Seguridad y Servicios Sociales de los Trabajadores del Estado — Hospital General Querétaro / Región II",
+  "catalogue_uris": [
+    "https://dof.gob.mx/2025/ISSSTE/Reglas-Regionalizacion-Operativa-del-ISSSTE.pdf"
+  ],
+  "total_documents": 6,
+  "partial_content_reviewed_count": 6,
+  "full_text_reviewed_count": 0,
+  "metadata_only_count": 0,
+  "documents": [
+    {
+      "document_id": "QRO.DOC.ISSSTE.REGIONALIZATION.RULES.2025",
+      "title": "Reglas para la Regionalización Operativa del Sistema Institucional de Servicios de Salud en el ISSSTE",
+      "publisher": "Instituto de Seguridad y Servicios Sociales de los Trabajadores del Estado",
+      "institution_code": "QRO.ISSSTE",
+      "document_scope": "regional_network",
+      "document_class": "regional_operating_rule",
+      "document_code": "REGLAS-REGIONALIZACION-ISSSTE-REV0-2025",
+      "candidate_facility_codes": [
+        "QRO.ISSSTE.HGQ"
+      ],
+      "candidate_service_codes": [
+        "PAT.REF"
+      ],
+      "catalogue_uri": "https://dof.gob.mx/2025/ISSSTE/Reglas-Regionalizacion-Operativa-del-ISSSTE.pdf",
+      "document_uri": "https://dof.gob.mx/2025/ISSSTE/Reglas-Regionalizacion-Operativa-del-ISSSTE.pdf",
+      "source_evidence_id": "QRO.EV.ISSSTE.REGIONALIZATION.RULES.2025",
+      "source_kind": "official_legal_publication",
+      "content_review_state": "partial_content_reviewed",
+      "reviewed_sections": [
+        "Portada, emisor y revisión 0 (elaboración 2025-06-06).",
+        "Introducción y secciones sobre los tres niveles de atención, microregionalización, referencias/contrarreferencias y SIRECO.",
+        "Tabla de Región II Querétaro y sus unidades integrantes; los denominadores agregados no se atribuyen automáticamente al Hospital General individual."
+      ],
+      "reviewer_role_ref": "ROLE.RESEARCH_REVIEWER",
+      "reviewed_at": "2026-12-19T11:00:00-06:00",
+      "supersession_status": "unknown_pending_check",
+      "applicability_state": "applicable_by_institutional_scope_pending_local_confirmation",
+      "applicability_rationale": "La publicación identifica actividades, capacidades o áreas para el Hospital General Querétaro en una fecha determinada; no sustituye la confirmación del estado operativo actual ni los documentos autorizados de la unidad.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "Marco institucional regional. La asignación a Región II y el listado de unidades no determinan por sí solos el flujo de aceptación, prioridad, traslado, pago o contrarreferencia del Hospital General Querétaro; se necesita el procedimiento operativo local y acuerdos vigentes.",
+      "discovery_use": "Modelar la regionalización, origen/destino, aceptación, contrarreferencia y responsabilidades en SIRECO. Identificar microregiones, unidades de primer contacto, hospitales de referencia, servicios resolutivos y el papel real del Hospital General Querétaro.",
+      "next_required_actions": [
+        "Confirmar con Dirección Médica/Regulación y el área local de Referencia si existe modificación posterior a las reglas publicadas en 2025.",
+        "Obtener manuales y procedimientos operativos actuales de SIRECO, referencia/contrarreferencia, traslado y aceptación de pacientes.",
+        "Obtener los convenios y anexos que gobiernan intercambios con otras instituciones y mapear el flujo observado."
+      ],
+      "published_at": "2025-06-18",
+      "supporting_evidence_refs": [
+        "QRO.EV.ISSSTE.REGIONALIZATION.DOF.2025"
+      ]
+    },
+    {
+      "document_id": "QRO.DOC.ISSSTE.HGQ.INFRASTRUCTURE.2026-10-18",
+      "title": "Fortalece ISSSTE infraestructura, equipamiento y atención médica en Querétaro",
+      "publisher": "Instituto de Seguridad y Servicios Sociales de los Trabajadores del Estado",
+      "institution_code": "QRO.ISSSTE",
+      "document_scope": "dated_facility_activity",
+      "document_class": "dated_institutional_communication",
+      "document_code": "ISSSTE-COMUNICADO-2026-10-18",
+      "candidate_facility_codes": [
+        "QRO.ISSSTE.HGQ"
+      ],
+      "candidate_service_codes": [
+        "SURG.GEN",
+        "ACUTE.ICU",
+        "MED.IM",
+        "WC.OB",
+        "ACUTE.PED"
+      ],
+      "catalogue_uri": "https://www.gob.mx/issste/prensa/fortalece-issste-infraestructura-y-atencion-medica-en-queretaro?idiom=es",
+      "document_uri": "https://www.gob.mx/issste/prensa/fortalece-issste-infraestructura-y-atencion-medica-en-queretaro?idiom=es",
+      "source_evidence_id": "QRO.EV.ISSSTE.HGQ.OPERATIONS.OCT18.2026",
+      "source_kind": "dated_communication",
+      "content_review_state": "partial_content_reviewed",
+      "reviewed_sections": [
+        "Contenido público del documento; extracción limitada a la identificación del sitio y los hechos/alcances explícitamente publicados."
+      ],
+      "reviewer_role_ref": "ROLE.RESEARCH_REVIEWER",
+      "reviewed_at": "2026-12-19T11:00:00-06:00",
+      "supersession_status": "historical",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "La publicación identifica actividades, capacidades o áreas para el Hospital General Querétaro en una fecha determinada; no sustituye la confirmación del estado operativo actual ni los documentos autorizados de la unidad.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "Comunicado de 18-10-2026. Reporta quirófanos rehabilitados en operación y equipamiento/áreas; no prueba camas instaladas y operativas en cada turno, volumen, cartera completa ni procedimientos aprobados. El estado de CMFEQ San Juan del Río es un antecedente fechado; se mantiene desconocido hoy por falta de fuente posterior.",
+      "discovery_use": "Pista para entrevistar y observar quirófanos y las áreas de hospitalización/obstetricia, cirugía, medicina interna, pediatría y UCI. Cotejar los datos publicados contra censo actual de camas, programación quirúrgica, turnos y responsables.",
+      "next_required_actions": [
+        "Solicitar al ISSSTE el procedimiento, manual local y formatos en blanco vigentes para el servicio/flujo citado.",
+        "Verificar versión, aprobación, responsable, personal por turno, equipo y alcance actual con el dueño local.",
+        "Observar el trabajo real autorizado y contrastarlo con la publicación y el documento institucional vigente."
+      ],
+      "published_at": "2026-10-18"
+    },
+    {
+      "document_id": "QRO.DOC.ISSSTE.HGQ.HEMODYNAMICS.2026-10-15",
+      "title": "Incorpora Hospital General del ISSSTE en Querétaro tecnología de última generación para tratar arritmias cardíacas",
+      "publisher": "Instituto de Seguridad y Servicios Sociales de los Trabajadores del Estado",
+      "institution_code": "QRO.ISSSTE",
+      "document_scope": "dated_facility_activity",
+      "document_class": "dated_institutional_communication",
+      "document_code": "ISSSTE-COMUNICADO-2026-10-15",
+      "candidate_facility_codes": [
+        "QRO.ISSSTE.HGQ"
+      ],
+      "candidate_service_codes": [
+        "MED.CARD",
+        "DIAG.CARD"
+      ],
+      "catalogue_uri": "https://www.gob.mx/issste/prensa/incorpora-hospital-general-del-issste-en-queretaro-tecnologia-de-ultima-generacion-para-tratar-arritmias-cardiacas",
+      "document_uri": "https://www.gob.mx/issste/prensa/incorpora-hospital-general-del-issste-en-queretaro-tecnologia-de-ultima-generacion-para-tratar-arritmias-cardiacas",
+      "source_evidence_id": "QRO.EV.ISSSTE.HGQ.CARDIAC.OCT15.2026",
+      "source_kind": "dated_communication",
+      "content_review_state": "partial_content_reviewed",
+      "reviewed_sections": [
+        "Contenido público del documento; extracción limitada a la identificación del sitio y los hechos/alcances explícitamente publicados."
+      ],
+      "reviewer_role_ref": "ROLE.RESEARCH_REVIEWER",
+      "reviewed_at": "2026-12-19T11:00:00-06:00",
+      "supersession_status": "historical",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "La publicación identifica actividades, capacidades o áreas para el Hospital General Querétaro en una fecha determinada; no sustituye la confirmación del estado operativo actual ni los documentos autorizados de la unidad.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "Comunicado de una actividad/jornada fechada. No constituye manual de hemodinamia ni establece cobertura diaria, lista completa de procedimientos, privilegios profesionales, capacidad o criterios clínicos.",
+      "discovery_use": "Investigar la operación actual de cardiología/hemodinamia/electrofisiología: solicitud, elegibilidad, valoración, programación, equipo, consumibles, consentimiento, procedimiento, recuperación, seguimiento, interconsulta y soporte técnico.",
+      "next_required_actions": [
+        "Solicitar al ISSSTE el procedimiento, manual local y formatos en blanco vigentes para el servicio/flujo citado.",
+        "Verificar versión, aprobación, responsable, personal por turno, equipo y alcance actual con el dueño local.",
+        "Observar el trabajo real autorizado y contrastarlo con la publicación y el documento institucional vigente."
+      ],
+      "published_at": "2026-10-15"
+    },
+    {
+      "document_id": "QRO.DOC.ISSSTE.HGQ.BEDS.2026-08-26",
+      "title": "Hospital General del ISSSTE en Querétaro recibe 40 camas nuevas hospitalarias",
+      "publisher": "Instituto de Seguridad y Servicios Sociales de los Trabajadores del Estado",
+      "institution_code": "QRO.ISSSTE",
+      "document_scope": "dated_facility_activity",
+      "document_class": "dated_institutional_communication",
+      "document_code": "ISSSTE-COMUNICADO-2026-08-26",
+      "candidate_facility_codes": [
+        "QRO.ISSSTE.HGQ"
+      ],
+      "candidate_service_codes": [
+        "WC.OB",
+        "SURG.GEN",
+        "MED.IM",
+        "ACUTE.PED",
+        "ACUTE.ICU"
+      ],
+      "catalogue_uri": "https://www.gob.mx/issste/prensa/hospital-general-del-issste-en-queretaro-recibe-40-camas-nuevas-hospitalarias-se-instalaran-en-cinco-areas-de-atencion?state=published",
+      "document_uri": "https://www.gob.mx/issste/prensa/hospital-general-del-issste-en-queretaro-recibe-40-camas-nuevas-hospitalarias-se-instalaran-en-cinco-areas-de-atencion?state=published",
+      "source_evidence_id": "QRO.EV.ISSSTE.HGQ.BEDS.2026",
+      "source_kind": "dated_communication",
+      "content_review_state": "partial_content_reviewed",
+      "reviewed_sections": [
+        "Contenido público del documento; extracción limitada a la identificación del sitio y los hechos/alcances explícitamente publicados."
+      ],
+      "reviewer_role_ref": "ROLE.RESEARCH_REVIEWER",
+      "reviewed_at": "2026-12-19T11:00:00-06:00",
+      "supersession_status": "historical",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "La publicación identifica actividades, capacidades o áreas para el Hospital General Querétaro en una fecha determinada; no sustituye la confirmación del estado operativo actual ni los documentos autorizados de la unidad.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "La nota informa la distribución prevista de 40 camas en cinco áreas; no prueba que todas estén instaladas, funcionales y dotadas en la fecha actual. La capacidad debe verificarse con censos, inventario y supervisión.",
+      "discovery_use": "Conciliar inventario físico, camas instaladas, camas funcionales, camas dotadas de personal, camas bloqueadas y censo por turno en las cinco áreas; trazar recepción, resguardo, mantenimiento y asignación al paciente.",
+      "next_required_actions": [
+        "Solicitar al ISSSTE el procedimiento, manual local y formatos en blanco vigentes para el servicio/flujo citado.",
+        "Verificar versión, aprobación, responsable, personal por turno, equipo y alcance actual con el dueño local.",
+        "Observar el trabajo real autorizado y contrastarlo con la publicación y el documento institucional vigente."
+      ],
+      "published_at": "2026-08-26"
+    },
+    {
+      "document_id": "QRO.DOC.ISSSTE.HGQ.CATARACT.2026-09-05",
+      "title": "Jornada de cirugía de catarata en el Hospital General Querétaro",
+      "publisher": "Instituto de Seguridad y Servicios Sociales de los Trabajadores del Estado",
+      "institution_code": "QRO.ISSSTE",
+      "document_scope": "dated_facility_activity",
+      "document_class": "dated_institutional_communication",
+      "document_code": "ISSSTE-COMUNICADO-2026-09-05",
+      "candidate_facility_codes": [
+        "QRO.ISSSTE.HGQ"
+      ],
+      "candidate_service_codes": [
+        "SURG.OPHTH"
+      ],
+      "catalogue_uri": "https://www.gob.mx/issste/prensa/beneficia-hospital-general-del-issste-en-queretaro-a-109-derechohabientes-en-jornada-de-cirugia-de-catarata?idiom=es-MX",
+      "document_uri": "https://www.gob.mx/issste/prensa/beneficia-hospital-general-del-issste-en-queretaro-a-109-derechohabientes-en-jornada-de-cirugia-de-catarata?idiom=es-MX",
+      "source_evidence_id": "QRO.EV.ISSSTE.HGQ.CATARACT.2026",
+      "source_kind": "dated_communication",
+      "content_review_state": "partial_content_reviewed",
+      "reviewed_sections": [
+        "Contenido público del documento; extracción limitada a la identificación del sitio y los hechos/alcances explícitamente publicados."
+      ],
+      "reviewer_role_ref": "ROLE.RESEARCH_REVIEWER",
+      "reviewed_at": "2026-12-19T11:00:00-06:00",
+      "supersession_status": "historical",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "La publicación identifica actividades, capacidades o áreas para el Hospital General Querétaro en una fecha determinada; no sustituye la confirmación del estado operativo actual ni los documentos autorizados de la unidad.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "Jornada quirúrgica fechada; no acredita servicio permanente ni continuidad del programa de catarata en el hospital.",
+      "discovery_use": "Entrevistar Oftalmología, Admisión, Anestesia, Quirófano, recuperación y programación para determinar si fue jornada temporal o cartera habitual. Solicitar formatos de valoración, programación, consentimiento, cirugía, egreso y seguimiento en blanco.",
+      "next_required_actions": [
+        "Solicitar al ISSSTE el procedimiento, manual local y formatos en blanco vigentes para el servicio/flujo citado.",
+        "Verificar versión, aprobación, responsable, personal por turno, equipo y alcance actual con el dueño local.",
+        "Observar el trabajo real autorizado y contrastarlo con la publicación y el documento institucional vigente."
+      ],
+      "published_at": "2026-09-05"
+    },
+    {
+      "document_id": "QRO.DOC.ISSSTE.HGQ.TISSUE.DONATION.2026-10-31",
+      "title": "Realiza Hospital General del ISSSTE en Querétaro dos procuraciones de tejido musculoesquelético para donación",
+      "publisher": "Instituto de Seguridad y Servicios Sociales de los Trabajadores del Estado",
+      "institution_code": "QRO.ISSSTE",
+      "document_scope": "dated_facility_activity",
+      "document_class": "dated_institutional_communication",
+      "document_code": "ISSSTE-COMUNICADO-2026-10-31",
+      "candidate_facility_codes": [
+        "QRO.ISSSTE.HGQ"
+      ],
+      "candidate_service_codes": [
+        "QPS.SAFETY",
+        "SUPPORT.DEATH"
+      ],
+      "catalogue_uri": "https://www.gob.mx/issste/prensa/realiza-hospital-general-del-issste-en-queretaro-dos-procuraciones-de-tejido-musculoesqueletico-para-donacion?idiom=es",
+      "document_uri": "https://www.gob.mx/issste/prensa/realiza-hospital-general-del-issste-en-queretaro-dos-procuraciones-de-tejido-musculoesqueletico-para-donacion?idiom=es",
+      "source_evidence_id": "QRO.EV.ISSSTE.HGQ.TISSUE.DONATION.OCT31.2026",
+      "source_kind": "dated_communication",
+      "content_review_state": "partial_content_reviewed",
+      "reviewed_sections": [
+        "Contenido público del documento; extracción limitada a la identificación del sitio y los hechos/alcances explícitamente publicados."
+      ],
+      "reviewer_role_ref": "ROLE.RESEARCH_REVIEWER",
+      "reviewed_at": "2026-12-19T11:00:00-06:00",
+      "supersession_status": "historical",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "La publicación identifica actividades, capacidades o áreas para el Hospital General Querétaro en una fecha determinada; no sustituye la confirmación del estado operativo actual ni los documentos autorizados de la unidad.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "Dos casos/actividad documentada en una fecha; no prueba programa permanente, horarios de guardia, capacidad actual ni procedimientos locales vigentes.",
+      "discovery_use": "Solicitar protocolo vigente de detección, notificación, coordinación, consentimiento, procuración, trazabilidad, embalaje, traslado y documentación; identificar coordinación local y banco receptor.",
+      "next_required_actions": [
+        "Solicitar al ISSSTE el procedimiento, manual local y formatos en blanco vigentes para el servicio/flujo citado.",
+        "Verificar versión, aprobación, responsable, personal por turno, equipo y alcance actual con el dueño local.",
+        "Observar el trabajo real autorizado y contrastarlo con la publicación y el documento institucional vigente."
+      ],
+      "published_at": "2026-10-31"
+    }
+  ]
+}

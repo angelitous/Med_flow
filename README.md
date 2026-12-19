@@ -183,6 +183,46 @@ The report does not expose credentials. It checks host/runtime facts, required c
 - [Architecture comparison](docs/research/architecture-comparison.md)
 - [Simulation methodology](docs/research/simulation-methodology.md)
 - [Requirements-to-tests traceability](docs/governance/p0-p1-requirements-traceability.md)
+- [Enterprise hospital service operating model](docs/architecture/enterprise-hospital-service-operating-model.md)
+- [Hospital service catalogue v1](docs/architecture/hospital-service-catalog.v1.yaml)
+- [Hospital-wide manual-to-automated process matrix](docs/architecture/hospital-service-automation-matrix.md)
+- [Per-service enterprise process blueprints](docs/architecture/service-playbooks/per-service-enterprise-process-blueprints.md)
+- [Versioned hospital workflow catalogue](docs/architecture/hospital-workflow-catalog.v1.yaml)
+- [Service-to-workflow ownership and automation map — 155 services](docs/architecture/service-workflow-ownership-map.v1.yaml)
+- [Hospital service KPI dictionary v1](docs/architecture/hospital-service-kpi-dictionary.v1.md)
+- [Service-by-service research coverage register — 155 services](docs/research/service-by-service-research-coverage.v1.yaml)
+- [Hospital automation runtime and worker architecture](docs/architecture/hospital-automation-runtime.md)
+- [Hospital automation worker catalogue](docs/architecture/hospital-automation-worker-catalog.v1.yaml)
+- [Service operations discovery and strict rulebook](docs/architecture/service-operations-discovery-and-rulebook.md)
+- [Service operations discovery methodology](docs/research/service-operations-discovery-methodology.md)
+- [Constrained DMN-aligned decision table contract](contracts/service-operations/v1/decision-table.schema.json)
+- [Service discovery work-package registry — 155 services](config/service-operations/service-discovery-work-packages.v1.json)
+- [Service-by-service discovery methodology and evidence](docs/research/service-operations-discovery-methodology.md)
+- [Service operations contracts](contracts/service-operations/v1/)
+- [155 service discovery work packages](config/service-operations/service-discovery-work-packages.v1.json)
+- [Service discovery prompt library — 17 families, 102 task hypotheses, 160 candidate formats](config/service-operations/service-discovery-prompt-library.v1.json)
+- [Service-specific capability discovery profiles — 155 services, 542 capability hypotheses and 542 candidate formats](config/service-operations/service-specific-discovery-profiles.v1.json)
+- [Service-specific discovery profile contract](contracts/service-operations/v1/service-specific-discovery-profile.schema.json)
+- [Service-specific discovery profile register contract](contracts/service-operations/v1/service-specific-discovery-profile-register.schema.json)
+- [Querétaro institutional reference baseline](docs/research/queretaro-institutional-reference-baseline.md)
+- [Querétaro institutional fieldwork execution plan](docs/research/queretaro-institutional-fieldwork-execution-plan.md)
+- [Querétaro fieldwork plan contract](contracts/service-operations/v1/queretaro-fieldwork-plan.schema.json)
+- [Querétaro fieldwork plan register](config/service-operations/queretaro-institutional-fieldwork-plan.v1.json)
+- [Querétaro reference institution register](config/service-operations/queretaro-reference-institutions.v1.json)
+- [Querétaro facility-to-service discovery scope — 775 assignments](config/service-operations/queretaro-facility-service-scope.v1.json)
+- [SESEQ Hospital General — 21 official manual/procedure leads](config/service-operations/queretaro-seseq-hgq-document-leads.v1.json)
+- [IMSS HGR 1 — 22 official procedure/manual/procurement/activity leads](config/service-operations/queretaro-imss-document-leads.v1.json)
+- [ISSSTE Hospital General Querétaro — 6 regionalization/activity leads](config/service-operations/queretaro-issste-document-leads.v1.json)
+- [Institution-specific document lead contract](contracts/service-operations/v1/institutional-document-lead-register.schema.json)
+- [Reference institution register contract](contracts/service-operations/v1/reference-institution-register.schema.json)
+- [Facility service scope contract](contracts/service-operations/v1/facility-service-scope-register.schema.json)
+- [Service discovery prompt library contract](contracts/service-operations/v1/service-discovery-prompt-library.schema.json)
+- [Service operations synthetic example](examples/service-operations/pat-reg-dossier.synthetic.example.json)
+- [Clinical service playbooks](docs/architecture/service-playbooks/clinical-services.md)
+- [Diagnostic, pharmacy, blood and therapeutic playbooks](docs/architecture/service-playbooks/diagnostics-pharmacy-blood.md)
+- [Non-clinical enterprise service playbooks](docs/architecture/service-playbooks/non-clinical-enterprise-services.md)
+- [Hospital service evidence and Mexico regulatory register](docs/research/hospital-enterprise-service-evidence-review.md)
+- [ADR-025 — Enterprise hospital service operating model](docs/adr/ADR-025-enterprise-hospital-service-operating-model.md)
 - [Assumptions and evidence status](docs/research/core-assumptions-register.md)
 
 ## Product strategy and roadmap
@@ -203,6 +243,14 @@ The report does not expose credentials. It checks host/runtime facts, required c
 - [Core domain model](docs/architecture/core-domain-model.md)
 - [Capture, clinical record and situational intelligence](docs/architecture/capture-clinical-record-situational-intelligence.md)
 - [Patient safety and medico-legal pathway](docs/architecture/patient-safety-medico-legal-pathway.md)
+
+### Service operations discovery and contract validation
+
+For Querétaro, the research scope keeps SESA/SESEQ, IMSS and ISSSTE as separate institutional authorities. It registers five operational hospital sites (SESA Hospital General de Querétaro; IMSS HGR 1, HGR 2 and HGZ 3; ISSSTE Hospital General Querétaro), plus a separate ISSSTE San Juan del Río non-hospital readiness watchlist item. The 775 site-service assignments (155 services × 5 hospitals) currently include 62 `published_as_offered` mappings supported by facility-specific public claims (40 SESEQ, 13 IMSS HGR 2, 9 ISSSTE); 713 remain `unknown`. All 775 remain `not_started` for institutional discovery and `blocked` for activation. Published portfolio evidence is not confirmation of current staffing, capacity, actual work or automation readiness. The validator requires every published assignment to cite a public claim belonging to that same hospital and prevents a federal subsidy agreement from being interpreted as transfer of hospital operational control.
+
+The enterprise discovery package defines versioned service, activity, form, observation, role, source-evidence, process and rule contracts under `contracts/service-operations/v1/`. The canonical register includes 155 services; each has a discovery work package that explicitly inventories 11 work modes, 14 process domains, 20 artifact classes, 12 operating contexts and 10 discovery methods. All packages currently remain `not_started` and `blocked`; this is intentional until institutional observation and approval are completed.
+
+Run `npm run medflow:service-operations:validate` to validate service-register consistency, cross-service bindings, dossier references, discovery coverage, Querétaro institution/facility scope, and the SESEQ, IMSS and ISSSTE document-evidence registers. This validates the contract package only; it does not prove that a real hospital process has been observed, that a NOM is applicable, or that a service is ready for patient-care production.
 
 ## Architecture rules
 - Domain-oriented modular monolith first; workers can scale independently when evidence supports it.
