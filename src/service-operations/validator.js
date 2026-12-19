@@ -21,7 +21,8 @@ const SCHEMA_FILES = {
   serviceSpecificDiscoveryProfileRegister: "service-specific-discovery-profile-register.schema.json",
   referenceInstitutionRegister: "reference-institution-register.schema.json",
   facilityServiceScopeRegister: "facility-service-scope-register.schema.json",
-  queretaroSeseqDocumentLeadRegister: "queretaro-seseq-document-lead-register.schema.json"
+  queretaroSeseqDocumentLeadRegister: "queretaro-seseq-document-lead-register.schema.json",
+  queretaroFieldworkPlan: "queretaro-fieldwork-plan.schema.json"
 };
 
 const requiredCoverage = [
@@ -246,6 +247,225 @@ function validateNotApplicableEvidence(items, errors, path) {
 }
 
 
+
+
+export function validateQueretaroFieldworkPlan(plan, institutionRegister, serviceRegister, facilityScopeRegister, validators) {
+  const errors = [];
+  validateAgainst(validators.queretaroFieldworkPlan, plan, "Querétaro institutional fieldwork plan", errors, "fieldworkPlan");
+
+  if (!plan || !plan.site_selection || !plan.baseline_snapshot) {
+    pushError(errors, "FIELDWORK_PLAN_INVALID", "fieldworkPlan", "Fieldwork plan must contain site selection and baseline snapshot.");
+    return { valid: false, errors };
+  }
+  if (!institutionRegister || !Array.isArray(institutionRegister.facilities) || !Array.isArray(institutionRegister.related_non_hospital_sites)) {
+    pushError(errors, "REFERENCE_INSTITUTION_REGISTER_MISSING", "institutionRegister", "Canonical Querétaro institution and related-site registers are required.");
+    return { valid: false, errors };
+  }
+  if (!serviceRegister || !Array.isArray(serviceRegister.services)) {
+    pushError(errors, "SERVICE_REGISTER_MISSING", "serviceRegister", "Canonical MEDFLOW service register is required.");
+    return { valid: false, errors };
+  }
+  if (!facilityScopeRegister || !Array.isArray(facilityScopeRegister.facility_assignments)) {
+    pushError(errors, "FACILITY_SCOPE_REGISTER_MISSING", "facilityScopeRegister", "Canonical Querétaro facility/service scope register is required.");
+    return { valid: false, errors };
+  }
+
+  const facilityMap = new Map(institutionRegister.facilities.map(item => [item.facility_code, item]));
+  const organizationMap = new Map((institutionRegister.organizations ?? []).map(item => [item.organization_code, item]));
+  const relatedSiteMap = new Map(institutionRegister.related_non_hospital_sites.map(item => [item.site_code, item]));
+  const scopeMap = new Map(facilityScopeRegister.facility_assignments.map(item => [item.facility_code, item]));
+  const services = new Set(serviceRegister.services.map(item => item.service_code));
+  const primaryExpected = new Map([
+    ["QRO.SESA.HGQ", "QRO.SESA"],
+    ["QRO.IMSS.HGR1", "QRO.IMSS"],
+    ["QRO.ISSSTE.HGQ", "QRO.ISSSTE"]
+  ]);
+  const comparatorExpected = new Map([["QRO.IMSS.HGR2", "QRO.IMSS"]]);
+  const phase1bExpected = new Map([["QRO.IMSS.HGZ3.SJR", "QRO.IMSS"]]);
+  const relatedExpected = new Map([
+    ["QRO.SESA.CETS", "QRO.SESA"],
+    ["QRO.ISSSTE.CMFEQ.SJR", "QRO.ISSSTE"]
+  ]);
+
+  const checkSiteBindings = (items, expected, path, expectedRole) => {
+    const seen = new Set();
+    for (const [index, item] of (items ?? []).entries()) {
+      const itemPath = `${path}[${index}]`;
+      if (seen.has(item.facility_code)) {
+        pushError(errors, "DUPLICATE_FIELDWORK_SITE", `${itemPath}.facility_code`, `Duplicate site: ${item.facility_code}.`);
+      }
+      seen.add(item.facility_code);
+      const canonical = facilityMap.get(item.facility_code);
+      if (!canonical || !expected.has(item.facility_code)) {
+        pushError(errors, "UNEXPECTED_FIELDWORK_SITE", `${itemPath}.facility_code`, `Site is not in the expected institutional scope: ${item.facility_code}.`);
+        continue;
+      }
+      if (item.organization_code !== expected.get(item.facility_code) || item.organization_code !== canonical.organization_code) {
+        pushError(errors, "FIELDWORK_SITE_ORGANIZATION_MISMATCH", `${itemPath}.organization_code`, "Plan organization must match the institution register and selected scope.");
+      }
+      if (expectedRole && item.role !== expectedRole) {
+        pushError(errors, "FIELDWORK_SITE_ROLE_MISMATCH", `${itemPath}.role`, `Expected site role ${expectedRole}.`);
+      }
+      if (item.activation_status === "active" || canonical.service_discovery_state === "not_started" && item.activation_status === "active") {
+        pushError(errors, "FIELDWORK_SITE_PREMATURE_ACTIVATION", `${itemPath}.activation_status`, "A fieldwork plan cannot activate a site before approved discovery and institutional authorization.");
+      }
+    }
+    for (const code of expected.keys()) {
+      if (!seen.has(code)) {
+        pushError(errors, "MISSING_FIELDWORK_SITE", path, `Required site is missing from fieldwork plan: ${code}.`);
+      }
+    }
+  };
+
+  checkSiteBindings(plan.site_selection.primary_sites, primaryExpected, "fieldworkPlan.site_selection.primary_sites", "primary_fieldwork_site");
+  checkSiteBindings(plan.site_selection.comparator_sites, comparatorExpected, "fieldworkPlan.site_selection.comparator_sites", "network_comparator");
+  checkSiteBindings(plan.site_selection.phase_1b_sites, phase1bExpected, "fieldworkPlan.site_selection.phase_1b_sites", "phase_1b_extension");
+
+  const relatedSeen = new Set();
+  for (const [index, item] of (plan.site_selection.related_non_hospital_watchlist ?? []).entries()) {
+    const itemPath = `fieldworkPlan.site_selection.related_non_hospital_watchlist[${index}]`;
+    const canonical = relatedSiteMap.get(item.facility_code);
+    if (relatedSeen.has(item.facility_code)) {
+      pushError(errors, "DUPLICATE_RELATED_FIELDWORK_SITE", `${itemPath}.facility_code`, `Duplicate related site: ${item.facility_code}.`);
+    }
+    relatedSeen.add(item.facility_code);
+    if (!canonical || !relatedExpected.has(item.facility_code)) {
+      pushError(errors, "UNKNOWN_RELATED_FIELDWORK_SITE", `${itemPath}.facility_code`, `Related site is not in the canonical non-hospital watchlist: ${item.facility_code}.`);
+      continue;
+    }
+    if (item.organization_code !== canonical.organization_code || item.organization_code !== relatedExpected.get(item.facility_code)) {
+      pushError(errors, "RELATED_FIELDWORK_SITE_ORGANIZATION_MISMATCH", `${itemPath}.organization_code`, "Related site organization must match its canonical record.");
+    }
+    if (item.role !== "related_non_hospital_watchlist" || item.activation_status === "active") {
+      pushError(errors, "RELATED_SITE_SCOPE_OR_ACTIVATION_INVALID", itemPath, "A related non-hospital site must remain a watchlist item until separately scoped and approved.");
+    }
+  }
+  for (const code of relatedExpected.keys()) {
+    if (!relatedSeen.has(code)) {
+      pushError(errors, "MISSING_RELATED_FIELDWORK_SITE", "fieldworkPlan.site_selection.related_non_hospital_watchlist", `Required related-site watchlist item missing: ${code}.`);
+    }
+  }
+
+  for (const [code, organizationCode] of primaryExpected.entries()) {
+    if (!facilityMap.has(code) || !organizationMap.has(organizationCode)) {
+      pushError(errors, "PRIMARY_SITE_REFERENCE_MISSING", "institutionRegister", `Primary institution/facility reference missing: ${organizationCode} / ${code}.`);
+    }
+  }
+
+  const actualFacilityCount = facilityScopeRegister.facility_assignments.length;
+  const canonicalCount = services.size;
+  const actualCounts = {
+    unknown: 0,
+    published_as_offered: 0,
+    historical_procedure_documented: 0,
+    confirmed_offered: 0,
+    confirmed_not_offered: 0,
+    outsourced_or_shared: 0,
+    planned: 0,
+    suspended: 0,
+    active: 0
+  };
+  for (const [index, facilityScope] of facilityScopeRegister.facility_assignments.entries()) {
+    const facilityPath = `facilityScopeRegister.facility_assignments[${index}]`;
+    if (!facilityMap.has(facilityScope.facility_code)) {
+      pushError(errors, "UNKNOWN_SCOPE_FACILITY", `${facilityPath}.facility_code`, `Unknown facility: ${facilityScope.facility_code}.`);
+    }
+    const assignments = facilityScope.service_assignments ?? [];
+    const localCounts = { unknown: 0, published_as_offered: 0, historical_procedure_documented: 0 };
+    if (assignments.length !== canonicalCount) {
+      pushError(errors, "FIELDWORK_BASELINE_ASSIGNMENT_COUNT_MISMATCH", `${facilityPath}.service_assignments`, "Every facility must have one scope assignment for every canonical service.");
+    }
+    for (const [assignmentIndex, assignment] of assignments.entries()) {
+      if (!services.has(assignment.service_code)) {
+        pushError(errors, "UNKNOWN_BASELINE_SERVICE", `${facilityPath}.service_assignments[${assignmentIndex}].service_code`, `Unknown service: ${assignment.service_code}.`);
+      }
+      if (Object.hasOwn(actualCounts, assignment.presence_state)) actualCounts[assignment.presence_state] += 1;
+      if (Object.hasOwn(localCounts, assignment.presence_state)) localCounts[assignment.presence_state] += 1;
+      if (assignment.activation_state === "active") actualCounts.active += 1;
+      if (assignment.activation_state !== "blocked" || assignment.discovery_state !== "not_started") {
+        if (plan.status === "draft") {
+          pushError(errors, "FIELDWORK_BASELINE_STATUS_DRIFT", `${facilityPath}.service_assignments[${assignmentIndex}]`, "Draft fieldwork baseline expects all initial site-service assignments to remain not_started and blocked.");
+        }
+      }
+    }
+    const baselineSite = plan.baseline_snapshot.by_site.find(item => item.facility_code === facilityScope.facility_code);
+    if (!baselineSite) {
+      pushError(errors, "FIELDWORK_BASELINE_SITE_MISSING", "fieldworkPlan.baseline_snapshot.by_site", `Missing baseline counts for ${facilityScope.facility_code}.`);
+    } else {
+      if (baselineSite.assignment_count !== assignments.length || baselineSite.assignment_count !== canonicalCount) {
+        pushError(errors, "FIELDWORK_BASELINE_SITE_COUNT_MISMATCH", `fieldworkPlan.baseline_snapshot.by_site.${facilityScope.facility_code}`, "Baseline site assignment count must match actual canonical assignments.");
+      }
+      for (const [state, count] of Object.entries(localCounts)) {
+        if (baselineSite.presence_counts?.[state] !== count) {
+          pushError(errors, "FIELDWORK_BASELINE_SITE_PRESENCE_MISMATCH", `fieldworkPlan.baseline_snapshot.by_site.${facilityScope.facility_code}.presence_counts.${state}`, "Per-site presence count must match the canonical facility scope register.");
+        }
+      }
+      if (baselineSite.discovery_not_started !== assignments.filter(item => item.discovery_state === "not_started").length ||
+          baselineSite.blocked_count !== assignments.filter(item => item.activation_state === "blocked").length ||
+          baselineSite.active_count !== assignments.filter(item => item.activation_state === "active").length) {
+        pushError(errors, "FIELDWORK_BASELINE_SITE_READINESS_MISMATCH", `fieldworkPlan.baseline_snapshot.by_site.${facilityScope.facility_code}`, "Per-site discovery/activation counts must match the canonical facility scope register.");
+      }
+    }
+  }
+
+  if (actualFacilityCount !== facilityMap.size || facilityScopeRegister.assignment_count !== actualFacilityCount * canonicalCount) {
+    pushError(errors, "FIELDWORK_BASELINE_TOTAL_ASSIGNMENT_MISMATCH", "fieldworkPlan.baseline_snapshot", "Baseline facility/assignment counts do not reconcile to the canonical registers.");
+  }
+  for (const [state, count] of Object.entries(actualCounts)) {
+    if (plan.baseline_snapshot.assignment_state_counts?.[state] !== count) {
+      pushError(errors, "FIELDWORK_BASELINE_STATE_COUNT_MISMATCH", `fieldworkPlan.baseline_snapshot.assignment_state_counts.${state}`, "Global assignment-state count must match the canonical facility scope register.");
+    }
+  }
+  if (plan.baseline_snapshot.canonical_service_count !== canonicalCount ||
+      plan.baseline_snapshot.hospital_site_count !== facilityMap.size ||
+      plan.baseline_snapshot.facility_service_assignment_count !== facilityScopeRegister.assignment_count) {
+    pushError(errors, "FIELDWORK_BASELINE_METADATA_MISMATCH", "fieldworkPlan.baseline_snapshot", "Snapshot metadata must match the canonical service and facility registers.");
+  }
+
+  const phaseIds = (plan.phases ?? []).map(item => item.phase_id);
+  const uniquePhaseIds = new Set(phaseIds);
+  if (uniquePhaseIds.size !== 9 || phaseIds.some((id, index) => id !== `QRO-PHASE-${String(index + 1).padStart(2, "0")}`)) {
+    pushError(errors, "FIELDWORK_PHASE_ORDER_INVALID", "fieldworkPlan.phases", "Exactly nine phases numbered QRO-PHASE-01 through QRO-PHASE-09 in order are required.");
+  }
+  const workstreamIds = (plan.discovery_workstreams ?? []).map(item => item.workstream_id);
+  if (new Set(workstreamIds).size !== workstreamIds.length || workstreamIds.length < 10) {
+    pushError(errors, "FIELDWORK_WORKSTREAM_COVERAGE_INVALID", "fieldworkPlan.discovery_workstreams", "Workstream identifiers must be unique and the full investigation coverage retained.");
+  }
+  const roleCodes = new Set((plan.interview_role_catalog ?? []).map(item => item.role_code));
+  for (const requiredRole of ["ROLE.DIRECTOR", "ROLE.MEDICAL_DIRECTOR", "ROLE.NURSING_DIRECTOR", "ROLE.ADMIN_DIRECTOR", "ROLE.IT_DIRECTOR", "ROLE.QUALITY_HEAD", "ROLE.ARCHIVE_HEAD", "ROLE.DATA_STEWARD"]) {
+    if (!roleCodes.has(requiredRole)) {
+      pushError(errors, "FIELDWORK_INTERVIEW_ROLE_MISSING", "fieldworkPlan.interview_role_catalog", `Required role interview not covered: ${requiredRole}.`);
+    }
+  }
+  const artifactCodes = new Set((plan.artifact_request_catalog ?? []).map(item => item.artifact_code));
+  for (const requiredArtifact of ["ART.ORG.MANUAL", "ART.SERVICE.PORTFOLIO", "ART.ROLE.CREDENTIAL", "ART.SOP.CLINICAL", "ART.FORMS.BLANK", "ART.SYSTEM.INVENTORY", "ART.RETENTION.ARCHIVE", "ART.PRIVACY.SECURITY"]) {
+    if (!artifactCodes.has(requiredArtifact)) {
+      pushError(errors, "FIELDWORK_ARTIFACT_REQUEST_MISSING", "fieldworkPlan.artifact_request_catalog", `Required artifact request missing: ${requiredArtifact}.`);
+    }
+  }
+
+  const primaryAssignments = plan.site_selection.primary_sites.map(site => ({
+    facility_code: site.facility_code,
+    service_count: scopeMap.get(site.facility_code)?.service_assignments?.length ?? 0
+  }));
+  return {
+    valid: errors.length === 0,
+    errors,
+    primarySiteCount: plan.site_selection.primary_sites.length,
+    comparatorSiteCount: plan.site_selection.comparator_sites.length,
+    phase1bSiteCount: plan.site_selection.phase_1b_sites.length,
+    relatedWatchlistCount: plan.site_selection.related_non_hospital_watchlist.length,
+    facilityCount: actualFacilityCount,
+    canonicalServiceCount: canonicalCount,
+    assignmentCount: facilityScopeRegister.assignment_count,
+    assignmentStateCounts: actualCounts,
+    workstreamCount: plan.discovery_workstreams.length,
+    phaseCount: plan.phases.length,
+    interviewRoleCount: plan.interview_role_catalog.length,
+    artifactRequestCount: plan.artifact_request_catalog.length,
+    primaryAssignments
+  };
+}
 
 export function validateQueretaroDocumentLeadRegister(documentRegister, institutionRegister, serviceRegister, validators) {
   const errors = [];
