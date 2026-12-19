@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { createServiceOperationsValidators, validateServiceRegister, validateServiceDossier, validateServiceDiscoveryWorkPackages } from "../src/service-operations/validator.js";
+import { createServiceOperationsValidators, validateServiceRegister, validateServiceDossier, validateServiceDiscoveryWorkPackages, validateQuerétaroReferenceScope } from "../src/service-operations/validator.js";
 
 const readJson = async relativePath =>
   JSON.parse(await readFile(new URL(relativePath, import.meta.url), "utf8"));
@@ -10,15 +10,19 @@ const example = await readJson("../examples/service-operations/pat-reg-dossier.s
 const discoveryPackages = await readJson("../config/service-operations/service-discovery-work-packages.v1.json");
 const promptLibrary = await readJson("../config/service-operations/service-discovery-prompt-library.v1.json");
 const serviceSpecificProfiles = await readJson("../config/service-operations/service-specific-discovery-profiles.v1.json");
+const queretaroInstitutions = await readJson("../config/service-operations/queretaro-reference-institutions.v1.json");
+const queretaroFacilityScope = await readJson("../config/service-operations/queretaro-facility-service-scope.v1.json");
 
 const registerResult = validateServiceRegister(register, validators);
 const dossierResult = validateServiceDossier(example, validators);
 const discoveryResult = validateServiceDiscoveryWorkPackages(discoveryPackages, register, validators, promptLibrary, serviceSpecificProfiles);
+const queretaroResult = validateQuerétaroReferenceScope(queretaroInstitutions, register, queretaroFacilityScope, validators);
 const failures = [];
 
 if (!registerResult.valid) failures.push({ artifact: "service-register", errors: registerResult.errors });
 if (!dossierResult.valid) failures.push({ artifact: "synthetic-example-dossier", errors: dossierResult.errors });
 if (!discoveryResult.valid) failures.push({ artifact: "service-discovery-work-packages", errors: discoveryResult.errors });
+if (!queretaroResult.valid) failures.push({ artifact: "queretaro-reference-scope", errors: queretaroResult.errors });
 
 if (register.status === "approved" && register.services.some(service => service.activation_state !== "active" && service.dossier_state === "approved")) {
   failures.push({
@@ -46,6 +50,12 @@ if (failures.length) {
     serviceSpecificProfiles: discoveryResult.serviceSpecificProfiles,
     serviceCapabilityHypotheses: discoveryResult.serviceCapabilityHypotheses,
     serviceSpecificCandidateFormats: discoveryResult.serviceSpecificCandidateFormats,
+    queretaroOrganizations: queretaroResult.organizationCount,
+    queretaroHospitalSites: queretaroResult.hospitalCount,
+    queretaroServiceSiteAssignments: queretaroResult.assignmentCount,
+    queretaroUnverifiedPresenceAssignments: queretaroResult.unknownPresenceCount,
+    queretaroActiveAssignments: queretaroResult.activeAssignmentCount,
+    queretaroRelatedNonHospitalSites: queretaroResult.relatedNonHospitalSiteCount,
     syntheticExample: dossierResult.counts,
     note: "Validation proves contract consistency only. It does not prove that current-state work has been observed or that any service is institutionally approved."
   }, null, 2) + "\n");
