@@ -25,7 +25,7 @@ const TRANSITIONS = Object.freeze({
   acknowledged: new Set(["triage_required", "triaged", "cancelled"]),
   triage_required: new Set(["triaged", "blocked"]),
   triaged: new Set(["assigned", "blocked", "cancelled"]),
-  assigned: new Set(["in_progress", "blocked"]),
+  assigned: new Set(["assigned", "in_progress", "blocked"]),
   in_progress: new Set(["awaiting_verification", "blocked"]),
   awaiting_verification: new Set(["resolved", "reopened", "blocked"]),
   resolved: new Set(["closed", "reopened"]),
