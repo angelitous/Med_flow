@@ -222,3 +222,34 @@ test("a system actor cannot close operational, safety, data or security cases", 
       : "AUTOMATIC_CLOSURE_NOT_ALLOWED");
   }
 });
+
+
+test("technical system closure requires approved policy and two independent healthy observations", () => {
+  const base = transition({
+    domain: "technical",
+    currentStatus: "resolved",
+    targetStatus: "closed",
+    actorType: "system",
+    verification: {
+      automaticClosureApproved: true,
+      verified: true,
+      independent: true,
+      evidenceRef: evidence,
+      consecutiveHealthyChecks: 2
+    }
+  });
+  assert.equal(evaluateResolutionTransition(base).allowed, true);
+
+  const oneObservation = evaluateResolutionTransition({
+    ...base,
+    verification: { ...base.verification, consecutiveHealthyChecks: 1 }
+  });
+  assert.equal(oneObservation.allowed, false);
+  assert.equal(oneObservation.reason, "AUTOMATIC_CLOSURE_NOT_APPROVED_OR_VERIFIED");
+
+  const noPolicy = evaluateResolutionTransition({
+    ...base,
+    verification: { ...base.verification, automaticClosureApproved: false }
+  });
+  assert.equal(noPolicy.allowed, false);
+});
