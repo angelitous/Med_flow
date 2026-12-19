@@ -336,7 +336,8 @@
                     "published_hospital_category",
                     "published_organizational_roles",
                     "historical_contract_or_externalization",
-                    "published_program_activity"
+                    "published_program_activity",
+                    "historical_procedure_documented"
                   ]
                 },
                 "evidence_refs": {
@@ -357,7 +358,8 @@
                     "official_directory_listing",
                     "official_institutional_communication",
                     "official_regulatory_record",
-                    "secondary_source_only"
+                    "secondary_source_only",
+                    "official_procedure_metadata"
                   ]
                 },
                 "limitations": {
