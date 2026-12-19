@@ -391,7 +391,7 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
     );
     assert.ok(audit.rows[0].count >= 1);
 
-    const apiToken = "synthetic-resolution-api-token";
+    const apiToken = "eyJhbGciOiJub25lIn0.eyJzdWIiOiJyZXNvbHV0aW9uLXRlc3QifQ.c2lnbmF0dXJl";
     const handler = createCoreV1Handler({
       pool: app,
       async verifyAccessToken(value) {
