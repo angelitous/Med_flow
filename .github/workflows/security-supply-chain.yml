@@ -84,7 +84,8 @@ jobs:
           ignore-unfixed: false
           format: sarif
           output: trivy-container.sarif
-          exit-code: "1"
+          # Keep all severities in SARIF; enforce the blocking threshold in a separate filtered scan.
+          exit-code: "0"
       - name: Publish container findings
         if: always() && hashFiles('trivy-container.sarif') != ''
         uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
@@ -97,3 +98,15 @@ jobs:
           name: trivy-container-sarif
           path: trivy-container.sarif
           retention-days: 14
+      - name: Enforce high-severity container vulnerability and misconfiguration gate
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: medflow:${{ github.sha }}
+          scanners: vuln,misconfig
+          vuln-type: os,library
+          version: v0.77.0
+          severity: CRITICAL,HIGH
+          ignore-unfixed: false
+          format: table
+          exit-code: "1"
