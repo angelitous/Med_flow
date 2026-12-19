@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/contracts/service-operations/v1/role-authority.schema.json",
+  "title": "MEDFLOW Service Role and Authority Matrix v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "role_ref",
+    "service_code",
+    "role_name",
+    "responsibility_assignments",
+    "allowed_action_classes",
+    "prohibited_actions",
+    "credential_policy",
+    "segregation_of_duty",
+    "approval_state"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "medflow.role-authority.v1"
+    },
+    "role_ref": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "service_code": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*\\.[A-Z0-9][A-Z0-9._-]{1,47}$"
+    },
+    "role_name": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 160
+    },
+    "responsibility_assignments": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "accountable",
+          "responsible",
+          "consulted",
+          "informed",
+          "performer",
+          "verifier",
+          "approver",
+          "recipient",
+          "supervisor",
+          "auditor"
+        ]
+      }
+    },
+    "allowed_action_classes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "read",
+          "capture",
+          "draft",
+          "route",
+          "reversible_administrative",
+          "human_approved_commit",
+          "professional_attestation",
+          "system_administration"
+        ]
+      }
+    },
+    "prohibited_actions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 500
+      }
+    },
+    "credential_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "credential_required",
+        "verification_source_policy",
+        "scope_validation_required"
+      ],
+      "properties": {
+        "credential_required": {
+          "type": "boolean"
+        },
+        "credential_type_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        },
+        "verification_source_policy": {
+          "enum": [
+            "official_registry",
+            "institution_credential_office",
+            "contractual_partner_source",
+            "not_applicable",
+            "pending_review"
+          ]
+        },
+        "scope_validation_required": {
+          "type": "boolean"
+        },
+        "expiry_check_required": {
+          "type": "boolean"
+        },
+        "suspension_behavior": {
+          "enum": [
+            "disable_affected_authority",
+            "route_for_review",
+            "not_applicable"
+          ]
+        }
+      }
+    },
+    "segregation_of_duty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "independent_review_required",
+        "separation_constraints"
+      ],
+      "properties": {
+        "independent_review_required": {
+          "type": "boolean"
+        },
+        "separation_constraints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "self_approval_prohibited": {
+          "type": "boolean"
+        }
+      }
+    },
+    "scope_constraints": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 500
+      }
+    },
+    "approval_state": {
+      "enum": [
+        "draft",
+        "in_review",
+        "approved",
+        "suspended",
+        "retired"
+      ]
+    },
+    "approval_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+      }
+    }
+  }
+}
