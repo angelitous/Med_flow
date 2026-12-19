@@ -231,7 +231,12 @@ GRANT UPDATE (
   current_assignment_id, current_owner_role_code, assigned_at
 ) ON resolution.cases TO medflow_app;
 
-GRANT SELECT, INSERT, UPDATE ON resolution.case_assignments TO medflow_app;
+GRANT SELECT, INSERT ON resolution.case_assignments TO medflow_app;
+REVOKE UPDATE ON resolution.case_assignments FROM medflow_app;
+GRANT UPDATE (
+  status, record_version, updated_at, responded_at,
+  responded_by_actor_hash, responded_by_role_code, response_reason_code
+) ON resolution.case_assignments TO medflow_app;
 GRANT SELECT, INSERT ON resolution.case_assignment_transitions TO medflow_app;
 
 ALTER TABLE resolution.case_assignments ENABLE ROW LEVEL SECURITY;
@@ -464,22 +469,165 @@ CREATE POLICY resolution_case_assignment_update ON resolution.case_assignments
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = current_setting('medflow.purpose_code', true)
-    AND status IN ('accepted', 'declined', 'cancelled')
     AND responded_by_actor_hash = current_setting('medflow.actor_hash', true)
     AND responded_by_role_code = current_setting('medflow.role_code', true)
     AND responded_at IS NOT NULL AND response_reason_code IS NOT NULL
     AND (
-      (case_domain <> 'privacy_security'
-        AND current_setting('medflow.permission_code', true) IN (
-          'resolution.case.assignment.respond', 'resolution.case.assignment.cancel'
-        ))
+      (
+        status IN ('accepted', 'declined')
+        AND case_domain <> 'privacy_security'
+        AND current_setting('medflow.permission_code', true) = 'resolution.case.assignment.respond'
+      )
       OR
-      (case_domain = 'privacy_security'
-        AND current_setting('medflow.permission_code', true) IN (
-          'resolution.case.security.assignment.respond', 'resolution.case.security.assignment.cancel'
-        ))
+      (
+        status = 'cancelled'
+        AND case_domain <> 'privacy_security'
+        AND current_setting('medflow.permission_code', true) = 'resolution.case.assignment.cancel'
+      )
+      OR
+      (
+        status IN ('accepted', 'declined')
+        AND case_domain = 'privacy_security'
+        AND current_setting('medflow.permission_code', true) = 'resolution.case.security.assignment.respond'
+      )
+      OR
+      (
+        status = 'cancelled'
+        AND case_domain = 'privacy_security'
+        AND current_setting('medflow.permission_code', true) = 'resolution.case.security.assignment.cancel'
+      )
     )
   );
+
+-- Column-sensitive command guards complement row-level security. The same
+-- runtime database role serves several commands, so RLS alone cannot distinguish
+-- which mutable fields each authorized command may change.
+CREATE OR REPLACE FUNCTION resolution.guard_case_command_columns()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $
+DECLARE
+  permission_code text := current_setting('medflow.permission_code', true);
+BEGIN
+  IF permission_code IN (
+    'resolution.case.acknowledge', 'resolution.case.security.acknowledge'
+  ) THEN
+    IF OLD.status <> 'reported'
+      OR NEW.status <> 'acknowledged'
+      OR NEW.record_version <> OLD.record_version + 1
+      OR (to_jsonb(NEW) - ARRAY['status', 'record_version', 'updated_at']::text[])
+         IS DISTINCT FROM
+         (to_jsonb(OLD) - ARRAY['status', 'record_version', 'updated_at']::text[]) THEN
+      RAISE EXCEPTION 'acknowledge command attempted an unauthorized case mutation'
+        USING ERRCODE = '42501';
+    END IF;
+  ELSIF permission_code IN (
+    'resolution.case.triage', 'resolution.case.security.triage'
+  ) THEN
+    IF OLD.status NOT IN ('acknowledged', 'triage_required')
+      OR NEW.status <> 'triaged'
+      OR NEW.record_version <> OLD.record_version + 1
+      OR (to_jsonb(NEW) - ARRAY[
+        'status', 'record_version', 'updated_at', 'triage_severity',
+        'triage_category_code', 'triage_reason_code', 'triaged_at',
+        'triaged_by_role_code'
+      ]::text[]) IS DISTINCT FROM
+      (to_jsonb(OLD) - ARRAY[
+        'status', 'record_version', 'updated_at', 'triage_severity',
+        'triage_category_code', 'triage_reason_code', 'triaged_at',
+        'triaged_by_role_code'
+      ]::text[]) THEN
+      RAISE EXCEPTION 'triage command attempted an unauthorized case mutation'
+        USING ERRCODE = '42501';
+    END IF;
+  ELSIF permission_code IN (
+    'resolution.case.assignment.respond',
+    'resolution.case.security.assignment.respond'
+  ) THEN
+    IF OLD.status NOT IN ('triaged', 'assigned')
+      OR NEW.status <> 'assigned'
+      OR NEW.record_version <> OLD.record_version + 1
+      OR (to_jsonb(NEW) - ARRAY[
+        'status', 'record_version', 'updated_at', 'current_assignment_id',
+        'current_owner_role_code', 'assigned_at'
+      ]::text[]) IS DISTINCT FROM
+      (to_jsonb(OLD) - ARRAY[
+        'status', 'record_version', 'updated_at', 'current_assignment_id',
+        'current_owner_role_code', 'assigned_at'
+      ]::text[]) THEN
+      RAISE EXCEPTION 'assignment response attempted an unauthorized case mutation'
+        USING ERRCODE = '42501';
+    END IF;
+  ELSE
+    RAISE EXCEPTION 'permission cannot mutate resolution case rows'
+      USING ERRCODE = '42501';
+  END IF;
+
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER resolution_case_command_column_guard
+  BEFORE UPDATE ON resolution.cases
+  FOR EACH ROW
+  EXECUTE FUNCTION resolution.guard_case_command_columns();
+
+CREATE OR REPLACE FUNCTION resolution.guard_assignment_response_columns()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $
+DECLARE
+  permission_code text := current_setting('medflow.permission_code', true);
+BEGIN
+  IF permission_code IN (
+    'resolution.case.assignment.respond',
+    'resolution.case.security.assignment.respond'
+  ) THEN
+    IF OLD.status <> 'pending'
+      OR NEW.status NOT IN ('accepted', 'declined')
+      OR NEW.record_version <> OLD.record_version + 1
+      OR (to_jsonb(NEW) - ARRAY[
+        'status', 'record_version', 'updated_at', 'responded_at',
+        'responded_by_actor_hash', 'responded_by_role_code', 'response_reason_code'
+      ]::text[]) IS DISTINCT FROM
+      (to_jsonb(OLD) - ARRAY[
+        'status', 'record_version', 'updated_at', 'responded_at',
+        'responded_by_actor_hash', 'responded_by_role_code', 'response_reason_code'
+      ]::text[]) THEN
+      RAISE EXCEPTION 'assignment response attempted an unauthorized assignment mutation'
+        USING ERRCODE = '42501';
+    END IF;
+  ELSIF permission_code IN (
+    'resolution.case.assignment.cancel',
+    'resolution.case.security.assignment.cancel'
+  ) THEN
+    IF OLD.status <> 'pending'
+      OR NEW.status <> 'cancelled'
+      OR NEW.record_version <> OLD.record_version + 1
+      OR (to_jsonb(NEW) - ARRAY[
+        'status', 'record_version', 'updated_at', 'responded_at',
+        'responded_by_actor_hash', 'responded_by_role_code', 'response_reason_code'
+      ]::text[]) IS DISTINCT FROM
+      (to_jsonb(OLD) - ARRAY[
+        'status', 'record_version', 'updated_at', 'responded_at',
+        'responded_by_actor_hash', 'responded_by_role_code', 'response_reason_code'
+      ]::text[]) THEN
+      RAISE EXCEPTION 'assignment cancellation attempted an unauthorized assignment mutation'
+        USING ERRCODE = '42501';
+    END IF;
+  ELSE
+    RAISE EXCEPTION 'permission cannot mutate resolution assignment rows'
+      USING ERRCODE = '42501';
+  END IF;
+
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER resolution_assignment_command_column_guard
+  BEFORE UPDATE ON resolution.case_assignments
+  FOR EACH ROW
+  EXECUTE FUNCTION resolution.guard_assignment_response_columns();
 
 CREATE POLICY resolution_case_assignment_transition_select ON resolution.case_assignment_transitions
   FOR SELECT TO medflow_app
