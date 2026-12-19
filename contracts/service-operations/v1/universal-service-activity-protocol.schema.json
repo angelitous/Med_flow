@@ -1,0 +1,512 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/contracts/service-operations/v1/universal-service-activity-protocol.schema.json",
+  "title": "MEDFLOW Universal Service Activity Protocol v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "version",
+    "as_of",
+    "status",
+    "scope",
+    "record_layers",
+    "event_model",
+    "minimum_activity_contract",
+    "record_taxonomy",
+    "lifecycle_and_integrity",
+    "source_and_provenance_rules",
+    "time_and_sequence_rules",
+    "actor_authority_rules",
+    "handoff_rules",
+    "privacy_and_retention",
+    "clinical_depth_binding",
+    "automation_boundaries",
+    "audit_controls",
+    "acceptance_gates"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "medflow.universal-service-activity-protocol.v1"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-z0-9.-]+)?$"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "clinical_review_required",
+        "legal_review_required",
+        "institution_review_required",
+        "approved"
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "institutions",
+        "service_catalogue_ref",
+        "activity_record_contract_ref",
+        "clinical_depth_standard_ref",
+        "first_deployment_scope",
+        "local_approval_required"
+      ],
+      "properties": {
+        "institutions": {
+          "type": "array",
+          "minItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "QRO.SESA",
+              "QRO.IMSS",
+              "QRO.ISSSTE"
+            ]
+          }
+        },
+        "service_catalogue_ref": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        },
+        "activity_record_contract_ref": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        },
+        "clinical_depth_standard_ref": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        },
+        "first_deployment_scope": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1000
+        },
+        "local_approval_required": {
+          "const": true
+        }
+      }
+    },
+    "record_layers": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "layer_code",
+          "name",
+          "purpose",
+          "mutable",
+          "authoritative_for",
+          "not_authoritative_for",
+          "references_only"
+        ],
+        "properties": {
+          "layer_code": {
+            "enum": [
+              "source_artifact",
+              "normalized_fact",
+              "service_activity",
+              "clinical_document",
+              "workflow_state",
+              "audit_event",
+              "derived_summary",
+              "regulatory_export"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 150
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1200
+          },
+          "mutable": {
+            "type": "boolean"
+          },
+          "authoritative_for": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 150
+            }
+          },
+          "not_authoritative_for": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 150
+            }
+          },
+          "references_only": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "event_model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "envelope_schema_ref",
+        "payload_policy",
+        "required_envelope_fields",
+        "payload_location",
+        "transactional_publication",
+        "idempotency",
+        "replay_policy"
+      ],
+      "properties": {
+        "envelope_schema_ref": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        },
+        "payload_policy": {
+          "const": "Events contain opaque identifiers, classifications and secured references only; no patient clinical narrative or directly identifying health data in broker payloads."
+        },
+        "required_envelope_fields": {
+          "type": "array",
+          "minItems": 12,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 80
+          }
+        },
+        "payload_location": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1000
+        },
+        "transactional_publication": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 800
+        },
+        "idempotency": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 800
+        },
+        "replay_policy": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 800
+        }
+      }
+    },
+    "minimum_activity_contract": {
+      "type": "array",
+      "minItems": 18,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 100
+      }
+    },
+    "record_taxonomy": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "record_class",
+          "examples",
+          "additional_controls",
+          "clinical_note_required_by_default"
+        ],
+        "properties": {
+          "record_class": {
+            "enum": [
+              "clinical",
+              "operational",
+              "administrative",
+              "technical",
+              "quality_safety",
+              "governance",
+              "logistical",
+              "financial",
+              "regulatory"
+            ]
+          },
+          "examples": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 180
+            }
+          },
+          "additional_controls": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 500
+            }
+          },
+          "clinical_note_required_by_default": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "lifecycle_and_integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "states",
+        "signed_record_update_rule",
+        "amendment_required_fields",
+        "hash_rule",
+        "legal_hold_rule"
+      ],
+      "properties": {
+        "states": {
+          "type": "array",
+          "minItems": 7,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "draft",
+              "in_review",
+              "attested",
+              "amended",
+              "entered_in_error",
+              "archived",
+              "under_legal_hold"
+            ]
+          }
+        },
+        "signed_record_update_rule": {
+          "const": "Signed/attested records are append-only. Corrections create a new amendment/addendum linked to the original, preserving original bytes, author, time and signature."
+        },
+        "amendment_required_fields": {
+          "type": "array",
+          "minItems": 7,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 80
+          }
+        },
+        "hash_rule": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1000
+        },
+        "legal_hold_rule": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1000
+        }
+      }
+    },
+    "source_and_provenance_rules": {
+      "type": "array",
+      "minItems": 10,
+      "items": {
+        "type": "string",
+        "minLength": 10,
+        "maxLength": 1000
+      }
+    },
+    "time_and_sequence_rules": {
+      "type": "array",
+      "minItems": 7,
+      "items": {
+        "type": "string",
+        "minLength": 10,
+        "maxLength": 1000
+      }
+    },
+    "actor_authority_rules": {
+      "type": "array",
+      "minItems": 8,
+      "items": {
+        "type": "string",
+        "minLength": 10,
+        "maxLength": 1000
+      }
+    },
+    "handoff_rules": {
+      "type": "array",
+      "minItems": 8,
+      "items": {
+        "type": "string",
+        "minLength": 10,
+        "maxLength": 1000
+      }
+    },
+    "privacy_and_retention": {
+      "type": "array",
+      "minItems": 10,
+      "items": {
+        "type": "string",
+        "minLength": 10,
+        "maxLength": 1000
+      }
+    },
+    "clinical_depth_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "standard_ref",
+        "tiers",
+        "profile_count",
+        "selection_policy",
+        "no_global_word_count",
+        "emergency_bypass"
+      ],
+      "properties": {
+        "standard_ref": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        },
+        "tiers": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "T0",
+              "T1",
+              "T2",
+              "T3"
+            ]
+          }
+        },
+        "profile_count": {
+          "type": "integer",
+          "minimum": 14
+        },
+        "selection_policy": {
+          "type": "string",
+          "minLength": 30,
+          "maxLength": 1500
+        },
+        "no_global_word_count": {
+          "const": true
+        },
+        "emergency_bypass": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1000
+        }
+      }
+    },
+    "automation_boundaries": {
+      "type": "array",
+      "minItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "boundary_code",
+          "rule",
+          "human_owner",
+          "technical_enforcement"
+        ],
+        "properties": {
+          "boundary_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+          },
+          "rule": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 1200
+          },
+          "human_owner": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 160
+          },
+          "technical_enforcement": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000
+          }
+        }
+      }
+    },
+    "audit_controls": {
+      "type": "array",
+      "minItems": 10,
+      "items": {
+        "type": "string",
+        "minLength": 10,
+        "maxLength": 1000
+      }
+    },
+    "acceptance_gates": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "gate_id",
+          "name",
+          "must_be_true",
+          "failure_state"
+        ],
+        "properties": {
+          "gate_id": {
+            "type": "string",
+            "pattern": "^UNIV-ACT-GATE-[0-9]{2}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 180
+          },
+          "must_be_true": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 500
+            }
+          },
+          "failure_state": {
+            "enum": [
+              "blocked",
+              "review_required",
+              "not_approved"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
