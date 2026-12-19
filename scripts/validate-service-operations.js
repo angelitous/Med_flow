@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { createServiceOperationsValidators, validateServiceRegister, validateServiceDossier, validateServiceDiscoveryWorkPackages, validateQueretaroReferenceScope } from "../src/service-operations/validator.js";
+import { createServiceOperationsValidators, validateServiceRegister, validateServiceDossier, validateServiceDiscoveryWorkPackages, validateQueretaroReferenceScope, validateQueretaroDocumentLeadRegister } from "../src/service-operations/validator.js";
 
 const readJson = async relativePath =>
   JSON.parse(await readFile(new URL(relativePath, import.meta.url), "utf8"));
@@ -12,17 +12,20 @@ const promptLibrary = await readJson("../config/service-operations/service-disco
 const serviceSpecificProfiles = await readJson("../config/service-operations/service-specific-discovery-profiles.v1.json");
 const queretaroInstitutions = await readJson("../config/service-operations/queretaro-reference-institutions.v1.json");
 const queretaroFacilityScope = await readJson("../config/service-operations/queretaro-facility-service-scope.v1.json");
+const queretaroSeseqDocumentLeads = await readJson("../config/service-operations/queretaro-seseq-hgq-document-leads.v1.json");
 
 const registerResult = validateServiceRegister(register, validators);
 const dossierResult = validateServiceDossier(example, validators);
 const discoveryResult = validateServiceDiscoveryWorkPackages(discoveryPackages, register, validators, promptLibrary, serviceSpecificProfiles);
 const queretaroResult = validateQueretaroReferenceScope(queretaroInstitutions, register, queretaroFacilityScope, validators);
+const documentLeadResult = validateQueretaroDocumentLeadRegister(queretaroSeseqDocumentLeads, queretaroInstitutions, register, validators);
 const failures = [];
 
 if (!registerResult.valid) failures.push({ artifact: "service-register", errors: registerResult.errors });
 if (!dossierResult.valid) failures.push({ artifact: "synthetic-example-dossier", errors: dossierResult.errors });
 if (!discoveryResult.valid) failures.push({ artifact: "service-discovery-work-packages", errors: discoveryResult.errors });
 if (!queretaroResult.valid) failures.push({ artifact: "queretaro-reference-scope", errors: queretaroResult.errors });
+if (!documentLeadResult.valid) failures.push({ artifact: "queretaro-seseq-document-leads", errors: documentLeadResult.errors });
 
 if (register.status === "approved" && register.services.some(service => service.activation_state !== "active" && service.dossier_state === "approved")) {
   failures.push({
@@ -54,6 +57,10 @@ if (failures.length) {
     queretaroHospitalSites: queretaroResult.hospitalCount,
     queretaroServiceSiteAssignments: queretaroResult.assignmentCount,
     queretaroUnverifiedPresenceAssignments: queretaroResult.unknownPresenceCount,
+    queretaroPublishedAsOfferedAssignments: queretaroResult.publishedAsOfferedCount,
+    queretaroSeseqDocumentLeads: documentLeadResult.documentCount,
+    queretaroSeseqDocumentLeadsFullTextReviewed: documentLeadResult.fullTextReviewedCount,
+    queretaroSeseqDocumentLeadsMetadataOnly: documentLeadResult.metadataOnlyCount,
     queretaroActiveAssignments: queretaroResult.activeAssignmentCount,
     queretaroRelatedNonHospitalSites: queretaroResult.relatedNonHospitalSiteCount,
     syntheticExample: dossierResult.counts,
