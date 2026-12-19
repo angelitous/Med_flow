@@ -1,0 +1,47 @@
+name: MEDFLOW HPSIE agent governance
+
+on:
+  push:
+    branches:
+      - feat/hpsie-development-agent-governance-20261218
+  pull_request:
+    branches:
+      - feat/hpsie-voice-intelligence-foundation-20261218
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medflow-hpsie-agent-governance-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  agent-policy:
+    name: Validate custom-agent scopes and governance
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Validate W00-W10 custom-agent profiles and prompt files
+        run: node scripts/hpsie/check-agent-governance.mjs
+      - name: Validate evidence and v1 contract compatibility
+        run: |
+          node scripts/hpsie/check-evidence-traceability.mjs
+          node scripts/hpsie/check-contract-compatibility.mjs
+      - name: Run agent-governance policy fixtures
+        run: node --test test/hpsie/agent-profile-policy.test.mjs
+      - name: Validate JavaScript syntax
+        run: |
+          node --check scripts/hpsie/agent-profile-policy.mjs
+          node --check scripts/hpsie/check-agent-governance.mjs
+          node --check test/hpsie/agent-profile-policy.test.mjs
