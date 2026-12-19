@@ -1,0 +1,208 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { Pool } from "pg";
+import { createPostgresPool } from "../../src/infrastructure/postgres/pool.js";
+import { resolveAuthorizationContext } from "../../src/infrastructure/identity/resolve-authorization-context.js";
+import { IdempotencyConflictError } from "../../src/infrastructure/identity/errors.js";
+import { withAuthorizedTransaction } from "../../src/infrastructure/postgres/transaction.js";
+import {
+  createResolutionCase,
+  listResolutionCases
+} from "../../src/resolution/resolution-repository.js";
+
+const adminUrl = process.env.MEDFLOW_TEST_ADMIN_DATABASE_URL;
+const runtimeUrl = process.env.MEDFLOW_DATABASE_URL;
+const issuer = "https://issuer.medflow.test/";
+
+test("resolution registry enforces tenant/facility/purpose scope, idempotency, reporter confidentiality and opaque outbox events", {
+  skip: !adminUrl || !runtimeUrl
+    ? "requires disposable PostgreSQL admin and MEDFLOW_DATABASE_URL"
+    : false
+}, async t => {
+  const admin = new Pool({
+    connectionString: adminUrl,
+    max: 2,
+    application_name: "medflow-resolution-test-admin"
+  });
+  const app = createPostgresPool(
+    { ...process.env, MEDFLOW_DATABASE_URL: runtimeUrl, MEDFLOW_DB_POOL_MAX: "3" },
+    { applicationName: "medflow-resolution-test-runtime" }
+  );
+  const tenantId = randomUUID();
+  const facilityId = randomUUID();
+  const otherFacilityId = randomUUID();
+  const actorSubject = "resolution-reporter-" + randomUUID();
+  const token = Object.freeze({
+    issuer,
+    subject: actorSubject,
+    tokenJti: randomUUID(),
+    clientId: "medflow-resolution-test",
+    expiresAt: Math.floor(Date.now() / 1000) + 300
+  });
+
+  try {
+    await admin.query(
+      "INSERT INTO organization.tenants (id, code, name) VALUES ($1, $2, $3)",
+      [tenantId, "resolution-" + tenantId.slice(0, 8), "Synthetic resolution test institution"]
+    );
+    await admin.query(
+      "INSERT INTO organization.facilities (tenant_id, id, code, name) VALUES " +
+      "($1, $2, 'resolution-a', 'Resolution facility A'), ($1, $3, 'resolution-b', 'Resolution facility B')",
+      [tenantId, facilityId, otherFacilityId]
+    );
+    await admin.query(
+      "INSERT INTO identity.principals (issuer, subject, display_name) VALUES ($1, $2, 'Resolution test reporter')",
+      [issuer, actorSubject]
+    );
+    await admin.query(
+      "INSERT INTO identity.tenant_memberships (tenant_id, issuer, subject) VALUES ($1, $2, $3)",
+      [tenantId, issuer, actorSubject]
+    );
+    await admin.query(
+      "INSERT INTO identity.facility_memberships (tenant_id, facility_id, issuer, subject) VALUES ($1, $2, $3, $4)",
+      [tenantId, facilityId, issuer, actorSubject]
+    );
+    await admin.query(
+      "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, 'resolution_reporter')",
+      [tenantId, facilityId, issuer, actorSubject]
+    );
+
+    const permissions = [
+      ["resolution.case.create", "operations"],
+      ["resolution.case.read", "operations"],
+      ["resolution.case.create", "quality"],
+      ["resolution.case.read", "quality"],
+      ["resolution.case.reporter_identity.read", "quality"]
+    ];
+    for (const [permissionCode, purposeCode] of permissions) {
+      await admin.query(
+        `INSERT INTO identity.role_permission_grants (
+           tenant_id, role_code, permission_code, purpose_code, policy_version,
+           approved_by_issuer, approved_by_subject, approved_at
+         ) VALUES ($1, 'resolution_reporter', $2, $3, 'resolution-test-policy-v1', $4, $5, now())`,
+        [tenantId, permissionCode, purposeCode, issuer, actorSubject]
+      );
+    }
+
+    const resolve = purposeCode => permissionCode =>
+      resolveAuthorizationContext({
+        pool: app,
+        verifiedToken: token,
+        tenantId,
+        facilityId,
+        purposeCode,
+        permissionCode
+      });
+    const qualityContext = resolve("quality");
+    const operationsContext = resolve("operations");
+    const createQuality = await qualityContext("resolution.case.create");
+    const readQuality = await qualityContext("resolution.case.read");
+    const readOperations = await operationsContext("resolution.case.read");
+    const readReporterIdentity = await qualityContext("resolution.case.reporter_identity.read");
+
+    const report = {
+      domain: "patient_safety",
+      event_type: "near_miss",
+      category_code: "medication.near_miss",
+      summary: "Potential medication process interruption",
+      reported_severity: "moderate",
+      observed_at: "2026-12-18T15:30:00-06:00",
+      evidence_refs: [],
+      reporter_visibility: "confidential",
+      source_channel: "staff_ui"
+    };
+    const idempotencyKey = randomUUID();
+    const first = await createResolutionCase(app, createQuality, {
+      report,
+      idempotencyKey,
+      correlationId: randomUUID()
+    });
+    assert.equal(first.domain, "patient_safety");
+    assert.equal(first.status, "reported");
+    assert.equal(first.replayed, false);
+    assert.ok(first.id);
+    assert.ok(first.event_id);
+
+    const replay = await createResolutionCase(app, createQuality, {
+      report,
+      idempotencyKey,
+      correlationId: randomUUID()
+    });
+    assert.equal(replay.id, first.id);
+    assert.equal(replay.event_id, first.event_id);
+    assert.equal(replay.replayed, true);
+
+    await assert.rejects(
+      createResolutionCase(app, createQuality, {
+        report: { ...report, summary: "Different report content with same idempotency key" },
+        idempotencyKey,
+        correlationId: randomUUID()
+      }),
+      error => error instanceof IdempotencyConflictError
+    );
+
+    const qualityCases = await listResolutionCases(app, readQuality, {
+      domain: "patient_safety",
+      limit: 20,
+      correlationId: randomUUID()
+    });
+    assert.equal(qualityCases.length, 1);
+    assert.equal(qualityCases[0].id, first.id);
+    assert.equal(qualityCases[0].reporter_visibility, "confidential");
+    assert.equal("reporter_issuer" in qualityCases[0], false);
+    assert.equal("reporter_subject" in qualityCases[0], false);
+
+    const operationsCases = await listResolutionCases(app, readOperations, {
+      correlationId: randomUUID()
+    });
+    assert.deepEqual(operationsCases, []);
+
+    const hiddenIdentity = await withAuthorizedTransaction(app, readQuality, client =>
+      client.query(
+        "SELECT reporter_issuer, reporter_subject FROM resolution.case_reporter_identities WHERE case_id = $1",
+        [first.id]
+      )
+    );
+    assert.equal(hiddenIdentity.rowCount, 0);
+
+    const visibleIdentity = await withAuthorizedTransaction(app, readReporterIdentity, client =>
+      client.query(
+        "SELECT reporter_issuer, reporter_subject FROM resolution.case_reporter_identities WHERE case_id = $1",
+        [first.id]
+      )
+    );
+    assert.equal(visibleIdentity.rowCount, 1);
+    assert.equal(visibleIdentity.rows[0].reporter_issuer, issuer);
+    assert.equal(visibleIdentity.rows[0].reporter_subject, actorSubject);
+
+    const otherFacilityVisibility = await withAuthorizedTransaction(app, readQuality, client =>
+      client.query(
+        "SELECT id FROM resolution.cases WHERE facility_id = $1",
+        [otherFacilityId]
+      )
+    );
+    assert.equal(otherFacilityVisibility.rowCount, 0);
+
+    const eventRow = await admin.query(
+      "SELECT envelope, aggregate_type, event_type FROM integration.outbox_events WHERE id = $1",
+      [first.event_id]
+    );
+    assert.equal(eventRow.rowCount, 1);
+    assert.equal(eventRow.rows[0].aggregate_type, "resolution_case");
+    assert.equal(eventRow.rows[0].event_type, "com.medflow.resolution.case-reported.v1");
+    const eventJson = JSON.stringify(eventRow.rows[0].envelope);
+    assert.equal(eventJson.includes(report.summary), false);
+    assert.equal(eventJson.includes(actorSubject), false);
+
+    const audit = await admin.query(
+      "SELECT count(*)::int AS count FROM audit.access_events " +
+      "WHERE tenant_id = $1 AND facility_id = $2 AND resource_type = 'resolution_case' AND resource_id = $3",
+      [tenantId, facilityId, first.id]
+    );
+    assert.ok(audit.rows[0].count >= 2);
+  } finally {
+    await app.end();
+    await admin.end();
+  }
+});
