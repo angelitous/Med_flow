@@ -211,6 +211,9 @@ The report does not expose credentials. It checks host/runtime facts, required c
 - [Querétaro reference institution register](config/service-operations/queretaro-reference-institutions.v1.json)
 - [Querétaro facility-to-service discovery scope — 775 assignments](config/service-operations/queretaro-facility-service-scope.v1.json)
 - [SESEQ Hospital General — 21 official manual/procedure leads](config/service-operations/queretaro-seseq-hgq-document-leads.v1.json)
+- [IMSS HGR 1 — 22 official procedure/manual/procurement/activity leads](config/service-operations/queretaro-imss-document-leads.v1.json)
+- [ISSSTE Hospital General Querétaro — 6 regionalization/activity leads](config/service-operations/queretaro-issste-document-leads.v1.json)
+- [Institution-specific document lead contract](contracts/service-operations/v1/institutional-document-lead-register.schema.json)
 - [Reference institution register contract](contracts/service-operations/v1/reference-institution-register.schema.json)
 - [Facility service scope contract](contracts/service-operations/v1/facility-service-scope-register.schema.json)
 - [Service discovery prompt library contract](contracts/service-operations/v1/service-discovery-prompt-library.schema.json)
@@ -247,7 +250,7 @@ For Querétaro, the research scope keeps SESA/SESEQ, IMSS and ISSSTE as separate
 
 The enterprise discovery package defines versioned service, activity, form, observation, role, source-evidence, process and rule contracts under `contracts/service-operations/v1/`. The canonical register includes 155 services; each has a discovery work package that explicitly inventories 11 work modes, 14 process domains, 20 artifact classes, 12 operating contexts and 10 discovery methods. All packages currently remain `not_started` and `blocked`; this is intentional until institutional observation and approval are completed.
 
-Run `npm run medflow:service-operations:validate` to validate service-register consistency, cross-service bindings, dossier references and discovery work-package coverage. This validates the contract package only; it does not prove that a real hospital process has been observed, that a NOM is applicable, or that a service is ready for patient-care production.
+Run `npm run medflow:service-operations:validate` to validate service-register consistency, cross-service bindings, dossier references, discovery coverage, Querétaro institution/facility scope, and the SESEQ, IMSS and ISSSTE document-evidence registers. This validates the contract package only; it does not prove that a real hospital process has been observed, that a NOM is applicable, or that a service is ready for patient-care production.
 
 ## Architecture rules
 - Domain-oriented modular monolith first; workers can scale independently when evidence supports it.
