@@ -76,7 +76,9 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
       ["resolution.case.read", "operations"],
       ["resolution.case.create", "quality"],
       ["resolution.case.read", "quality"],
-      ["resolution.case.reporter_identity.read", "quality"]
+      ["resolution.case.reporter_identity.read", "quality"],
+      ["resolution.case.security.read", "quality"],
+      ["resolution.case.security.reporter_identity.read", "quality"]
     ];
     for (const [permissionCode, purposeCode] of permissions) {
       await admin.query(
@@ -103,6 +105,8 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
     const readQuality = await qualityContext("resolution.case.read");
     const readOperations = await operationsContext("resolution.case.read");
     const readReporterIdentity = await qualityContext("resolution.case.reporter_identity.read");
+    const readSecurity = await qualityContext("resolution.case.security.read");
+    const readSecurityReporterIdentity = await qualityContext("resolution.case.security.reporter_identity.read");
 
     const report = {
       domain: "patient_safety",
@@ -126,6 +130,21 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
     assert.equal(first.replayed, false);
     assert.ok(first.id);
     assert.ok(first.event_id);
+
+    const securityReport = {
+      ...report,
+      domain: "privacy_security",
+      event_type: "suspected_unauthorized_access",
+      category_code: "security.access.suspected",
+      summary: "Suspected unauthorized access to restricted subsystem"
+    };
+    const securityCase = await createResolutionCase(app, createQuality, {
+      report: securityReport,
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    });
+    assert.equal(securityCase.domain, "privacy_security");
+    assert.equal(securityCase.status, "reported");
 
     const replay = await createResolutionCase(app, createQuality, {
       report,
@@ -155,6 +174,31 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
     assert.equal(qualityCases[0].reporter_visibility, "confidential");
     assert.equal("reporter_issuer" in qualityCases[0], false);
     assert.equal("reporter_subject" in qualityCases[0], false);
+
+    await assert.rejects(
+      listResolutionCases(app, readQuality, {
+        domain: "privacy_security",
+        correlationId: randomUUID()
+      }),
+      error => error.code === "SECURITY_CASE_ACCESS_REQUIRED"
+    );
+    await assert.rejects(
+      listResolutionCases(app, readSecurity, { correlationId: randomUUID() }),
+      error => error.code === "SECURITY_DOMAIN_FILTER_REQUIRED"
+    );
+
+    const securityCases = await listResolutionCases(app, readSecurity, {
+      domain: "privacy_security",
+      limit: 20,
+      correlationId: randomUUID()
+    });
+    assert.equal(securityCases.length, 1);
+    assert.equal(securityCases[0].id, securityCase.id);
+
+    const qualityCannotReadSecurityCase = await withAuthorizedTransaction(app, readQuality, client =>
+      client.query("SELECT summary FROM resolution.cases WHERE id = $1", [securityCase.id])
+    );
+    assert.equal(qualityCannotReadSecurityCase.rowCount, 0);
 
     const operationsCases = await listResolutionCases(app, readOperations, {
       correlationId: randomUUID()
@@ -193,6 +237,28 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
     });
     assert.equal(reporterOnlyContent.caseRows, 0);
     assert.equal(reporterOnlyContent.transitionRows, 0);
+
+    const qualityIdentityCannotSeeSecurityReporter = await withAuthorizedTransaction(app, readReporterIdentity, client =>
+      client.query(
+        "SELECT reporter_issuer FROM resolution.case_reporter_identities WHERE case_id = $1",
+        [securityCase.id]
+      )
+    );
+    assert.equal(qualityIdentityCannotSeeSecurityReporter.rowCount, 0);
+
+    const securityVisibleIdentity = await withAuthorizedTransaction(app, readSecurityReporterIdentity, client =>
+      client.query(
+        "SELECT reporter_issuer, reporter_subject FROM resolution.case_reporter_identities WHERE case_id = $1",
+        [securityCase.id]
+      )
+    );
+    assert.equal(securityVisibleIdentity.rowCount, 1);
+    assert.equal(securityVisibleIdentity.rows[0].reporter_subject, actorSubject);
+
+    const securityIdentityCannotReadCaseContent = await withAuthorizedTransaction(app, readSecurityReporterIdentity, client =>
+      client.query("SELECT summary FROM resolution.cases WHERE id = $1", [securityCase.id])
+    );
+    assert.equal(securityIdentityCannotReadCaseContent.rowCount, 0);
 
     await admin.query(
       `INSERT INTO resolution.cases (
@@ -298,6 +364,16 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
     const apiCases = (await apiList.json()).data;
     assert.equal(apiCases.length, 1);
     assert.equal(apiCases[0].id, apiCreated.id);
+
+    const securityApiHeaders = { ...apiHeaders, "x-medflow-purpose": "quality" };
+    const securityApiList = await fetch(
+      baseUrl + "/core/v1/resolution-cases?domain=privacy_security&limit=10",
+      { headers: securityApiHeaders }
+    );
+    assert.equal(securityApiList.status, 200);
+    const securityApiCases = (await securityApiList.json()).data;
+    assert.equal(securityApiCases.length, 1);
+    assert.equal(securityApiCases[0].id, securityCase.id);
 
     const spoofed = await fetch(baseUrl + "/core/v1/resolution-cases", {
       method: "POST",
