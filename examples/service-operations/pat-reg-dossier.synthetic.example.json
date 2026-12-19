@@ -1160,7 +1160,9 @@
         "recording_authorized": false,
         "data_minimization_confirmed": true
       },
-      "evidence_status": "draft"
+      "evidence_status": "draft",
+      "organization_code": "synthetic-institution",
+      "facility_code": "synthetic-facility"
     }
   ],
   "role_authority_matrices": [
@@ -1544,5 +1546,7 @@
         "review_interval_days": 180
       }
     }
-  ]
+  ],
+  "organization_code": "synthetic-institution",
+  "facility_code": "synthetic-facility"
 }
