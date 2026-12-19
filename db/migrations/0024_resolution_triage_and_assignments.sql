@@ -514,7 +514,10 @@ BEGIN
 
   IF NOT FOUND OR checker_role.rolsuper OR NOT checker_role.rolbypassrls
      OR checker_role.rolcanlogin OR checker_role.rolcreatedb OR checker_role.rolcreaterole
-     OR NOT pg_has_role(current_user, 'medflow_resolution_target_checker', 'MEMBER')
+     OR NOT (
+       (SELECT rolsuper FROM pg_roles WHERE rolname = current_user)
+       OR pg_has_role(current_user, 'medflow_resolution_target_checker', 'MEMBER')
+     )
      OR NOT EXISTS (
        SELECT 1 FROM pg_namespace
         WHERE nspname = 'identity_private'
