@@ -20,7 +20,12 @@ const PERMISSION_CODES = new Set([
   "resolution.case.assignment.respond", "resolution.case.assignment.cancel", "resolution.case.assignment.read",
   "resolution.case.security.acknowledge", "resolution.case.security.triage", "resolution.case.security.assign",
   "resolution.case.security.assignment.respond", "resolution.case.security.assignment.cancel",
-  "resolution.case.security.assignment.read"
+  "resolution.case.security.assignment.read",
+  "resolution.case.assignment.expiry.process", "resolution.case.assignment.escalation.read",
+  "resolution.case.assignment.escalation.acknowledge",
+  "resolution.case.security.assignment.expiry.process",
+  "resolution.case.security.assignment.escalation.read",
+  "resolution.case.security.assignment.escalation.acknowledge"
 ]);
 const authorizedContexts = new WeakSet();
 
