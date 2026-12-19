@@ -301,6 +301,47 @@
                 }
               }
             }
+          },
+          {
+            "if": {
+              "properties": {
+                "service_mapping_state": {
+                  "enum": [
+                    "candidate_mapping",
+                    "validated_mapping"
+                  ]
+                }
+              },
+              "required": [
+                "service_mapping_state"
+              ]
+            },
+            "then": {
+              "properties": {
+                "candidate_service_codes": {
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "service_mapping_state": {
+                  "const": "no_canonical_service_mapping"
+                }
+              },
+              "required": [
+                "service_mapping_state"
+              ]
+            },
+            "then": {
+              "properties": {
+                "candidate_service_codes": {
+                  "maxItems": 0
+                }
+              }
+            }
           }
         ]
       }
