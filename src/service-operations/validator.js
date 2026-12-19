@@ -15,7 +15,8 @@ const SCHEMA_FILES = {
   evidence: "evidence-source.schema.json",
   role: "role-authority.schema.json",
   discoveryWorkPackage: "discovery-work-package.schema.json",
-  discoveryWorkPackageRegister: "service-discovery-work-package-register.schema.json"
+  discoveryWorkPackageRegister: "service-discovery-work-package-register.schema.json",
+  discoveryPromptLibrary: "service-discovery-prompt-library.schema.json"
 };
 
 const requiredCoverage = [
@@ -239,10 +240,16 @@ function validateNotApplicableEvidence(items, errors, path) {
   }
 }
 
-export function validateServiceDiscoveryWorkPackages(workPackageRegister, serviceRegister, validators) {
+export function validateServiceDiscoveryWorkPackages(workPackageRegister, serviceRegister, validators, promptLibrary) {
   const errors = [];
   validateAgainst(validators.discoveryWorkPackageRegister, workPackageRegister, "Service discovery work-package register", errors, "workPackageRegister");
   if (!workPackageRegister || !Array.isArray(workPackageRegister.services)) {
+    return { valid: false, errors };
+  }
+
+  validateAgainst(validators.discoveryPromptLibrary, promptLibrary, "Service discovery prompt library", errors, "promptLibrary");
+  if (!promptLibrary || !Array.isArray(promptLibrary.profiles)) {
+    pushError(errors, "PROMPT_LIBRARY_MISSING", "promptLibrary.profiles", "A valid service discovery prompt library is required.");
     return { valid: false, errors };
   }
 
@@ -252,6 +259,20 @@ export function validateServiceDiscoveryWorkPackages(workPackageRegister, servic
 
   const packageMap = uniqueMap(workPackageRegister.services, "service_code", "service_code", errors, "workPackageRegister.services");
   const sourceServices = new Map((serviceRegister?.services ?? []).map(service => [service.service_code, service]));
+  const promptProfileMap = uniqueMap(promptLibrary.profiles, "profile_id", "profile_id", errors, "promptLibrary.profiles");
+  const promptProfileByFamily = new Map();
+  for (const profile of promptLibrary.profiles) {
+    if (promptProfileByFamily.has(profile.family_code)) {
+      pushError(errors, "DUPLICATE_PROMPT_FAMILY", "promptLibrary.profiles", `More than one prompt profile for family ${profile.family_code}.`);
+    }
+    promptProfileByFamily.set(profile.family_code, profile);
+  }
+  const requiredFamilies = ["GOV", "PAT", "ACUTE", "MED", "SURG", "WC", "NA", "DIAG", "RX", "BLOOD", "WF", "LOG", "FIN", "QPS", "RE", "IT", "SUPPORT"];
+  for (const family of requiredFamilies) {
+    if (!promptProfileByFamily.has(family)) {
+      pushError(errors, "MISSING_PROMPT_FAMILY", "promptLibrary.profiles", `Missing discovery prompt profile for family ${family}.`);
+    }
+  }
   if (packageMap.size !== sourceServices.size) {
     pushError(errors, "SERVICE_COVERAGE_COUNT_MISMATCH", "workPackageRegister.services", "Every catalogue service must have exactly one discovery work package.");
   }
@@ -278,6 +299,33 @@ export function validateServiceDiscoveryWorkPackages(workPackageRegister, servic
       }
     }
 
+    const expectedProfile = promptProfileByFamily.get(item.family_code);
+    if (!expectedProfile || item.discovery_prompt_profile_ref !== expectedProfile.profile_id || !promptProfileMap.has(item.discovery_prompt_profile_ref)) {
+      pushError(errors, "PROMPT_PROFILE_BINDING_MISMATCH", `${path}.discovery_prompt_profile_ref`, "Discovery package must reference the canonical prompt profile for its service family.");
+    } else {
+      const expectedTaskIds = new Set(expectedProfile.candidate_task_hypotheses.map(prompt => prompt.prompt_id));
+      const actualTaskIds = new Set((item.task_hypothesis_review ?? []).map(review => review.prompt_id));
+      for (const id of expectedTaskIds) {
+        if (!actualTaskIds.has(id)) pushError(errors, "MISSING_TASK_HYPOTHESIS_REVIEW", `${path}.task_hypothesis_review`, `Missing review for candidate task ${id}.`);
+      }
+      for (const id of actualTaskIds) {
+        if (!expectedTaskIds.has(id)) pushError(errors, "UNKNOWN_TASK_HYPOTHESIS", `${path}.task_hypothesis_review`, `Unknown candidate task hypothesis ${id}.`);
+      }
+
+      const expectedFormatIds = new Set(expectedProfile.candidate_document_formats.map(format => format.format_ref));
+      const actualFormatIds = new Set((item.candidate_format_review ?? []).map(review => review.format_ref));
+      for (const id of expectedFormatIds) {
+        if (!actualFormatIds.has(id)) pushError(errors, "MISSING_FORMAT_REVIEW", `${path}.candidate_format_review`, `Missing review for candidate format ${id}.`);
+      }
+      for (const id of actualFormatIds) {
+        if (!expectedFormatIds.has(id)) pushError(errors, "UNKNOWN_CANDIDATE_FORMAT", `${path}.candidate_format_review`, `Unknown candidate format ${id}.`);
+      }
+    }
+
+    if (!Array.isArray(item.service_specific_questions) || item.service_specific_questions.length < 5) {
+      pushError(errors, "SERVICE_DISCOVERY_QUESTIONS_MISSING", `${path}.service_specific_questions`, "Each service requires at least five service-specific discovery questions.");
+    }
+
     requireExactCoverage(item.work_mode_inventory, "work_mode", requiredWorkModes, errors, `${path}.work_mode_inventory`);
     requireExactCoverage(item.process_domain_inventory, "domain_code", requiredProcessDomains, errors, `${path}.process_domain_inventory`);
     requireExactCoverage(item.artifact_inventory, "artifact_type", requiredArtifactTypes, errors, `${path}.artifact_inventory`);
@@ -302,6 +350,25 @@ export function validateServiceDiscoveryWorkPackages(workPackageRegister, servic
       if (item.status !== "approved" || item.evidence_review?.status !== "approved" || item.baseline_measurement?.status !== "approved" || item.approval_state !== "approved" || !(item.approval_refs ?? []).length || !(item.readiness?.activation_signoff_refs ?? []).length) {
         pushError(errors, "ACTIVATION_DISCOVERY_NOT_APPROVED", `${path}.readiness`, "Discovery, evidence review, baseline, approval and activation sign-off are mandatory.");
       }
+      const unresolvedTaskHypotheses = (item.task_hypothesis_review ?? []).filter(review =>
+        !["observed_confirmed", "documented_confirmed", "ruled_out_with_evidence"].includes(review.verification_state) ||
+        !(review.evidence_refs ?? []).length ||
+        (review.verification_state !== "ruled_out_with_evidence" && !(review.activity_refs ?? []).length) ||
+        (review.verification_state === "ruled_out_with_evidence" && !review.rationale)
+      );
+      if (unresolvedTaskHypotheses.length) {
+        pushError(errors, "ACTIVATION_TASK_HYPOTHESES_UNRESOLVED", `${path}.task_hypothesis_review`, "Every candidate task must be confirmed with an activity/evidence reference or explicitly ruled out with evidence and rationale.");
+      }
+      const unresolvedFormats = (item.candidate_format_review ?? []).filter(review =>
+        review.verification_state === "unverified_candidate" ||
+        !["found_blank_template", "found_in_use", "confirmed_not_used", "replaced_by_approved_system_form"].includes(review.verification_state) ||
+        !(review.evidence_refs ?? []).length ||
+        (review.verification_state !== "confirmed_not_used" && !(review.artifact_refs ?? []).length) ||
+        (["confirmed_not_used", "replaced_by_approved_system_form"].includes(review.verification_state) && !review.rationale)
+      );
+      if (unresolvedFormats.length) {
+        pushError(errors, "ACTIVATION_FORMAT_HYPOTHESES_UNRESOLVED", `${path}.candidate_format_review`, "Every candidate form/artifact must be located or explicitly ruled out/replaced with evidence and rationale.");
+      }
       if ((item.readiness?.blocking_gaps ?? []).length > 0 || item.readiness?.blocking_gap_count !== 0) {
         pushError(errors, "ACTIVATION_BLOCKING_GAPS", `${path}.readiness`, "Active discovery work package cannot retain blocking gaps.");
       }
@@ -321,7 +388,10 @@ export function validateServiceDiscoveryWorkPackages(workPackageRegister, servic
     errors,
     serviceCount: packageMap.size,
     workPackagesNotStarted: workPackageRegister.services.filter(item => item.status === "not_started").length,
-    activePackages: workPackageRegister.services.filter(item => item.readiness?.activation_state === "active").length
+    activePackages: workPackageRegister.services.filter(item => item.readiness?.activation_state === "active").length,
+    promptProfiles: promptProfileMap.size,
+    taskHypothesisReviews: workPackageRegister.services.reduce((sum, item) => sum + (item.task_hypothesis_review?.length ?? 0), 0),
+    candidateFormatReviews: workPackageRegister.services.reduce((sum, item) => sum + (item.candidate_format_review?.length ?? 0), 0)
   };
 }
 
