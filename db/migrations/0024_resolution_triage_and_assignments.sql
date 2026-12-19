@@ -499,6 +499,121 @@ CREATE POLICY resolution_case_assignment_update ON resolution.case_assignments
     )
   );
 
+
+-- The normal application RLS intentionally exposes only the current principal's
+-- identity rows. A narrow SECURITY DEFINER broker validates a prospective
+-- recipient without relaxing those policies or returning identity attributes.
+DO $roles$
+DECLARE
+  existing_role record;
+BEGIN
+  SELECT rolsuper, rolbypassrls, rolcanlogin, rolcreatedb, rolcreaterole
+    INTO existing_role
+    FROM pg_roles
+   WHERE rolname = 'medflow_resolution_target_checker';
+
+  IF NOT FOUND THEN
+    EXECUTE 'CREATE ROLE medflow_resolution_target_checker NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE BYPASSRLS NOINHERIT';
+  ELSIF existing_role.rolsuper OR NOT existing_role.rolbypassrls
+     OR existing_role.rolcanlogin OR existing_role.rolcreatedb OR existing_role.rolcreaterole THEN
+    RAISE EXCEPTION 'Existing medflow_resolution_target_checker role has unsafe or insufficient attributes';
+  END IF;
+END;
+$roles$;
+
+CREATE SCHEMA identity_private AUTHORIZATION medflow_resolution_target_checker;
+GRANT USAGE ON SCHEMA identity, organization TO medflow_resolution_target_checker;
+GRANT USAGE ON SCHEMA identity_private TO medflow_app;
+
+GRANT SELECT (id, status) ON organization.tenants TO medflow_resolution_target_checker;
+GRANT SELECT (tenant_id, id, status) ON organization.facilities TO medflow_resolution_target_checker;
+GRANT SELECT (issuer, subject, status) ON identity.principals TO medflow_resolution_target_checker;
+GRANT SELECT (tenant_id, issuer, subject, status) ON identity.tenant_memberships TO medflow_resolution_target_checker;
+GRANT SELECT (tenant_id, facility_id, issuer, subject, status) ON identity.facility_memberships TO medflow_resolution_target_checker;
+GRANT SELECT (tenant_id, facility_id, issuer, subject, role_code, status, valid_from, valid_until)
+  ON identity.role_bindings TO medflow_resolution_target_checker;
+GRANT SELECT (tenant_id, role_code, permission_code, purpose_code, status)
+  ON identity.role_permission_grants TO medflow_resolution_target_checker;
+
+CREATE FUNCTION identity_private.resolution_assignment_target_is_eligible(
+  p_tenant_id uuid,
+  p_facility_id uuid,
+  p_purpose_code text,
+  p_target_role_code text,
+  p_permission_code text,
+  p_target_issuer text DEFAULT NULL,
+  p_target_subject text DEFAULT NULL
+)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = pg_catalog
+AS $func$
+  SELECT
+    p_permission_code IN (
+      'resolution.case.assignment.respond',
+      'resolution.case.security.assignment.respond'
+    )
+    AND p_purpose_code IN ('operations', 'quality')
+    AND ((p_target_issuer IS NULL AND p_target_subject IS NULL)
+      OR (p_target_issuer IS NOT NULL AND p_target_subject IS NOT NULL))
+    AND EXISTS (
+      SELECT 1
+        FROM organization.tenants tenant_record
+        JOIN organization.facilities facility_record
+          ON facility_record.tenant_id = tenant_record.id
+         AND facility_record.id = p_facility_id
+         AND facility_record.status = 'active'
+        JOIN identity.tenant_memberships tenant_membership
+          ON tenant_membership.tenant_id = tenant_record.id
+         AND tenant_membership.status = 'active'
+        JOIN identity.facility_memberships facility_membership
+          ON facility_membership.tenant_id = tenant_membership.tenant_id
+         AND facility_membership.facility_id = facility_record.id
+         AND facility_membership.issuer = tenant_membership.issuer
+         AND facility_membership.subject = tenant_membership.subject
+         AND facility_membership.status = 'active'
+        JOIN identity.principals principal
+          ON principal.issuer = facility_membership.issuer
+         AND principal.subject = facility_membership.subject
+         AND principal.status = 'active'
+        JOIN identity.role_bindings role_binding
+          ON role_binding.tenant_id = facility_membership.tenant_id
+         AND role_binding.facility_id = facility_membership.facility_id
+         AND role_binding.issuer = facility_membership.issuer
+         AND role_binding.subject = facility_membership.subject
+         AND role_binding.role_code = p_target_role_code
+         AND role_binding.status = 'active'
+         AND role_binding.valid_from <= now()
+         AND (role_binding.valid_until IS NULL OR role_binding.valid_until > now())
+        JOIN identity.role_permission_grants permission_grant
+          ON permission_grant.tenant_id = role_binding.tenant_id
+         AND permission_grant.role_code = role_binding.role_code
+         AND permission_grant.permission_code = p_permission_code
+         AND permission_grant.purpose_code = p_purpose_code
+         AND permission_grant.status = 'active'
+       WHERE tenant_record.id = p_tenant_id
+         AND tenant_record.status = 'active'
+         AND tenant_membership.issuer = facility_membership.issuer
+         AND tenant_membership.subject = facility_membership.subject
+         AND (p_target_issuer IS NULL OR (
+           principal.issuer = p_target_issuer
+           AND principal.subject = p_target_subject
+         ))
+    );
+$func$;
+
+ALTER FUNCTION identity_private.resolution_assignment_target_is_eligible(
+  uuid, uuid, text, text, text, text, text
+) OWNER TO medflow_resolution_target_checker;
+REVOKE ALL ON FUNCTION identity_private.resolution_assignment_target_is_eligible(
+  uuid, uuid, text, text, text, text, text
+) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION identity_private.resolution_assignment_target_is_eligible(
+  uuid, uuid, text, text, text, text, text
+) TO medflow_app;
+
 -- Column-sensitive command guards complement row-level security. The same
 -- runtime database role serves several commands, so RLS alone cannot distinguish
 -- which mutable fields each authorized command may change.
