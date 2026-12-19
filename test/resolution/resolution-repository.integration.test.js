@@ -566,6 +566,30 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
     );
     assert.equal(hiddenRecipient.rowCount, 0, "ordinary RLS must hide another staff principal");
 
+    const recipientEligibility = await withAuthorizedTransaction(app, assignerContext, client =>
+      client.query(
+        "SELECT identity_private.resolution_assignment_target_is_eligible(" +
+          "$1, $2, $3, $4, $5, $6, $7) AS eligible",
+        [
+          tenantId, facilityId, "operations", "resolution_responder",
+          "resolution.case.assignment.respond", issuer, responderSubject
+        ]
+      )
+    );
+    assert.equal(recipientEligibility.rows[0].eligible, true);
+
+    const crossTenantEligibility = await withAuthorizedTransaction(app, assignerContext, client =>
+      client.query(
+        "SELECT identity_private.resolution_assignment_target_is_eligible(" +
+          "$1, $2, $3, $4, $5, $6, $7) AS eligible",
+        [
+          randomUUID(), facilityId, "operations", "resolution_responder",
+          "resolution.case.assignment.respond", issuer, responderSubject
+        ]
+      )
+    );
+    assert.equal(crossTenantEligibility.rows[0].eligible, false);
+
     const assignmentResponse = await fetch(
       baseUrl + "/core/v1/resolution-cases/" + apiCreated.id + "/assignments",
       {
