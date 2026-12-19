@@ -6,7 +6,7 @@
   "evidence_count": 13,
   "sources": [
     {
-      "source_id": "EVID.NOM.004.2012",
+      "source_id": "QRO.EV.NOM.004.2012",
       "title": "NOM-004-SSA3-2012, Del expediente clínico",
       "authors_or_publisher": "Secretaría de Salud — Diario Oficial de la Federación",
       "source_type": "Mexican_NOM",
@@ -34,7 +34,7 @@
       "local_hospital_validation_required": true
     },
     {
-      "source_id": "EVID.NOM.024.2012",
+      "source_id": "QRO.EV.NOM.024.2012",
       "title": "NOM-024-SSA3-2012, Sistemas de información de registro electrónico para la salud. Intercambio de información en salud",
       "authors_or_publisher": "Secretaría de Salud — Diario Oficial de la Federación",
       "source_type": "Mexican_NOM",
@@ -60,7 +60,7 @@
       "local_hospital_validation_required": true
     },
     {
-      "source_id": "EVID.LGPDPPSO.2025",
+      "source_id": "QRO.EV.LGPDPPSO.2025",
       "title": "Ley General de Protección de Datos Personales en Posesión de Sujetos Obligados, Decreto de 20-03-2025",
       "authors_or_publisher": "Presidencia de la República — Diario Oficial de la Federación",
       "source_type": "Mexican_law",
@@ -85,7 +85,7 @@
       "local_hospital_validation_required": true
     },
     {
-      "source_id": "EVID.LFPDPPP.2025",
+      "source_id": "QRO.EV.LFPDPPP.2025",
       "title": "Ley Federal de Protección de Datos Personales en Posesión de los Particulares, Decreto de 20-03-2025",
       "authors_or_publisher": "Presidencia de la República — Diario Oficial de la Federación",
       "source_type": "Mexican_law",
@@ -109,7 +109,7 @@
       "local_hospital_validation_required": true
     },
     {
-      "source_id": "EVID.SCJN.AD.7.2021",
+      "source_id": "QRO.EV.SCJN.AMPLARO.DIRECTO.7.2021",
       "title": "Suprema Corte de Justicia de la Nación, Primera Sala, Amparo Directo 7/2021",
       "authors_or_publisher": "Suprema Corte de Justicia de la Nación — Primera Sala",
       "source_type": "Mexican_judicial_decision",
@@ -135,7 +135,7 @@
       "local_hospital_validation_required": true
     },
     {
-      "source_id": "EVID.CONAMED.MODEL.2023",
+      "source_id": "QRO.EV.CONAMED.MODELO.ARBITRAJE.2023",
       "title": "Modelo Mexicano de Arbitraje Médico, Edición 2023",
       "authors_or_publisher": "Secretaría de Salud — Comisión Nacional de Arbitraje Médico",
       "source_type": "Mexican_professional_guidance",
