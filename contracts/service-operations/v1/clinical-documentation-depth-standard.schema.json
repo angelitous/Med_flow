@@ -1,0 +1,544 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/contracts/service-operations/v1/clinical-documentation-depth-standard.schema.json",
+  "title": "MEDFLOW Clinical Documentation Depth Standard v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "version",
+    "as_of",
+    "status",
+    "jurisdiction",
+    "normative_baseline",
+    "depth_tiers",
+    "record_profiles",
+    "documentation_principles",
+    "quality_dimensions",
+    "medicolegal_controls",
+    "privacy_and_retention",
+    "automation_boundaries",
+    "acceptance_gates"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "medflow.clinical-documentation-depth-standard.v1"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-z0-9.-]+)?$"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "clinical_review_required",
+        "legal_review_required",
+        "institution_approved",
+        "active"
+      ]
+    },
+    "jurisdiction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "country",
+        "state",
+        "institutional_scope",
+        "local_validation_required"
+      ],
+      "properties": {
+        "country": {
+          "const": "México"
+        },
+        "state": {
+          "const": "Querétaro"
+        },
+        "institutional_scope": {
+          "type": "array",
+          "minItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "QRO.SESA",
+              "QRO.IMSS",
+              "QRO.ISSSTE"
+            ]
+          }
+        },
+        "local_validation_required": {
+          "const": true
+        },
+        "scope_note": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1000
+        }
+      }
+    },
+    "normative_baseline": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_ref",
+          "source_type",
+          "title",
+          "status_as_of_review",
+          "binding_scope",
+          "mapped_topics",
+          "review_limit"
+        ],
+        "properties": {
+          "source_ref": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+          },
+          "source_type": {
+            "enum": [
+              "NOM",
+              "federal_law",
+              "state_law",
+              "judicial_decision",
+              "institutional_policy",
+              "professional_guidance"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 300
+          },
+          "status_as_of_review": {
+            "enum": [
+              "vigente_registry_verified",
+              "enacted_text_reviewed",
+              "case_specific_judicial_reasoning",
+              "pending_local_legal_interpretation",
+              "supersession_check_required"
+            ]
+          },
+          "binding_scope": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000
+          },
+          "mapped_topics": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 120
+            }
+          },
+          "review_limit": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000
+          }
+        }
+      }
+    },
+    "depth_tiers": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tier_code",
+          "name",
+          "selection_criteria",
+          "minimum_context",
+          "minimum_traceability",
+          "hard_stop_policy",
+          "examples"
+        ],
+        "properties": {
+          "tier_code": {
+            "enum": [
+              "T0",
+              "T1",
+              "T2",
+              "T3"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120
+          },
+          "selection_criteria": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 1600
+          },
+          "minimum_context": {
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 160
+            }
+          },
+          "minimum_traceability": {
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 160
+            }
+          },
+          "hard_stop_policy": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 1200
+          },
+          "examples": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 250
+            }
+          }
+        }
+      }
+    },
+    "record_profiles": {
+      "type": "array",
+      "minItems": 14,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "profile_code",
+          "record_type",
+          "setting",
+          "depth_tier",
+          "normative_source_refs",
+          "minimum_sections",
+          "contextual_sections",
+          "clinical_or_operational_significance",
+          "signature_rule",
+          "emergency_exception_rule"
+        ],
+        "properties": {
+          "profile_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+          },
+          "record_type": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 160
+          },
+          "setting": {
+            "enum": [
+              "outpatient",
+              "emergency",
+              "inpatient",
+              "surgical",
+              "diagnostic",
+              "nursing",
+              "pharmacy",
+              "cross_service",
+              "cross_institution",
+              "administrative",
+              "other"
+            ]
+          },
+          "depth_tier": {
+            "enum": [
+              "T0",
+              "T1",
+              "T2",
+              "T3"
+            ]
+          },
+          "normative_source_refs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+            }
+          },
+          "minimum_sections": {
+            "type": "array",
+            "minItems": 3,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 160
+            }
+          },
+          "contextual_sections": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 160
+            }
+          },
+          "clinical_or_operational_significance": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 1800
+          },
+          "signature_rule": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000
+          },
+          "emergency_exception_rule": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000
+          }
+        }
+      }
+    },
+    "documentation_principles": {
+      "type": "array",
+      "minItems": 12,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 15,
+        "maxLength": 1200
+      }
+    },
+    "quality_dimensions": {
+      "type": "array",
+      "minItems": 9,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dimension_code",
+          "definition",
+          "audit_test",
+          "anti_pattern"
+        ],
+        "properties": {
+          "dimension_code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{2,79}$"
+          },
+          "definition": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1200
+          },
+          "audit_test": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1200
+          },
+          "anti_pattern": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1200
+          }
+        }
+      }
+    },
+    "medicolegal_controls": {
+      "type": "array",
+      "minItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "control_code",
+          "control",
+          "evidence_expected",
+          "forbidden_practice"
+        ],
+        "properties": {
+          "control_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+          },
+          "control": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 1500
+          },
+          "evidence_expected": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 500
+            }
+          },
+          "forbidden_practice": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 500
+            }
+          }
+        }
+      }
+    },
+    "privacy_and_retention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "health_data_classification",
+        "institutional_controller_rule",
+        "processing_basis_rule",
+        "minimum_nmx_retention_years",
+        "retention_start_event",
+        "public_archive_rule",
+        "legal_hold_rule",
+        "deletion_gate",
+        "minimum_security_controls"
+      ],
+      "properties": {
+        "health_data_classification": {
+          "const": "sensitive_personal_data"
+        },
+        "institutional_controller_rule": {
+          "type": "string",
+          "minLength": 30,
+          "maxLength": 1800
+        },
+        "processing_basis_rule": {
+          "type": "string",
+          "minLength": 30,
+          "maxLength": 1800
+        },
+        "minimum_nmx_retention_years": {
+          "const": 5
+        },
+        "retention_start_event": {
+          "const": "date_of_last_medical_act"
+        },
+        "public_archive_rule": {
+          "type": "string",
+          "minLength": 30,
+          "maxLength": 1800
+        },
+        "legal_hold_rule": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1200
+        },
+        "deletion_gate": {
+          "type": "string",
+          "minLength": 30,
+          "maxLength": 1800
+        },
+        "minimum_security_controls": {
+          "type": "array",
+          "minItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
+          }
+        }
+      }
+    },
+    "automation_boundaries": {
+      "type": "array",
+      "minItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "boundary_code",
+          "rule",
+          "human_owner",
+          "testable_control"
+        ],
+        "properties": {
+          "boundary_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+          },
+          "rule": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 1200
+          },
+          "human_owner": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 160
+          },
+          "testable_control": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000
+          }
+        }
+      }
+    },
+    "acceptance_gates": {
+      "type": "array",
+      "minItems": 9,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "gate_id",
+          "name",
+          "must_be_true",
+          "failure_state"
+        ],
+        "properties": {
+          "gate_id": {
+            "type": "string",
+            "pattern": "^CLIN-DOC-GATE-[0-9]{2}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 180
+          },
+          "must_be_true": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 500
+            }
+          },
+          "failure_state": {
+            "enum": [
+              "blocked",
+              "review_required",
+              "not_approved"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
