@@ -22,11 +22,11 @@
     "lint": "npx --yes @biomejs/biome@2.6.11 ci"
   },
   "dependencies": {
+    "ajv": "8.20.0",
     "jose": "6.3.1",
     "pg": "8.23.1"
   },
   "devDependencies": {
-    "ajv": "8.20.0",
     "ajv-formats": "3.0.1"
   },
   "engines": {
