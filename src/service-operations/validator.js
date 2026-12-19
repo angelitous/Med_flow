@@ -229,7 +229,7 @@ function requireExactCoverage(items, key, expected, errors, path) {
   }
 }
 
-function validateNotApplicableEvidence(items, key, errors, path) {
+function validateNotApplicableEvidence(items, errors, path) {
   for (const [index, item] of (items ?? []).entries()) {
     if (item?.status === "not_applicable_with_evidence") {
       if (!item.not_applicable_rationale || !(item.evidence_refs ?? item.observation_refs ?? []).length) {
@@ -284,9 +284,9 @@ export function validateServiceDiscoveryWorkPackages(workPackageRegister, servic
     requireExactCoverage(item.observation_context_inventory, "context_code", requiredObservationContexts, errors, `${path}.observation_context_inventory`);
     requireExactCoverage(item.discovery_method_plan, "method", requiredDiscoveryMethods, errors, `${path}.discovery_method_plan`);
 
-    validateNotApplicableEvidence(item.work_mode_inventory, "work_mode", errors, `${path}.work_mode_inventory`);
-    validateNotApplicableEvidence(item.process_domain_inventory, "domain_code", errors, `${path}.process_domain_inventory`);
-    validateNotApplicableEvidence(item.artifact_inventory, "artifact_type", errors, `${path}.artifact_inventory`);
+    validateNotApplicableEvidence(item.work_mode_inventory, errors, `${path}.work_mode_inventory`);
+    validateNotApplicableEvidence(item.process_domain_inventory, errors, `${path}.process_domain_inventory`);
+    validateNotApplicableEvidence(item.artifact_inventory, errors, `${path}.artifact_inventory`);
 
     if (item.readiness?.activation_state === "active") {
       const reviewArrays = [
@@ -434,7 +434,7 @@ export function validateServiceDossier(dossier, validators) {
 
     const inputMap = uniqueMap(table.inputs ?? [], "input_id", "input_id", errors, `${path}.inputs`);
     const outputMap = uniqueMap(table.outputs ?? [], "output_id", "output_id", errors, `${path}.outputs`);
-    const rowMap = uniqueMap(table.rules ?? [], "rule_id", "rule_id", errors, `${path}.rules`);
+    uniqueMap(table.rules ?? [], "rule_id", "rule_id", errors, `${path}.rules`);
 
     for (const [inputIndex, input] of (table.inputs ?? []).entries()) {
       if (!fieldMap.has(input.field_ref)) {
