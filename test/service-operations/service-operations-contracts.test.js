@@ -324,7 +324,8 @@ test("Querétaro reference register keeps SESA, IMSS and ISSSTE as distinct auth
   assert.equal(result.hospitalCount, 5);
   assert.equal(result.serviceCount, 155);
   assert.equal(result.assignmentCount, 775);
-  assert.equal(result.unknownPresenceCount, 775);
+  assert.equal(result.unknownPresenceCount, 713);
+  assert.equal(result.publishedAsOfferedCount, 62);
   assert.equal(result.activeAssignmentCount, 0);
   assert.equal(result.relatedNonHospitalSiteCount, 1);
   assert.equal(result.inactiveHistoricalSiteCount, 1);
@@ -384,4 +385,30 @@ test("historical hospital records must reference evidence and cannot become oper
   const result = validateQueretaroReferenceScope(mutated, register, queretaroFacilityScope, validators);
   assert.equal(result.valid, false);
   assert.ok(result.errors.some(error => error.code === "UNKNOWN_INACTIVE_SITE_EVIDENCE"));
+});
+
+test("published facility service assignments must cite public portfolio claims from that same hospital", () => {
+  const result = validateQueretaroReferenceScope(queretaroInstitutions, register, queretaroFacilityScope, validators);
+  assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
+  assert.equal(result.publishedAsOfferedCount, 62);
+  for (const facilityScope of queretaroFacilityScope.facility_assignments) {
+    const facility = queretaroInstitutions.facilities.find(item => item.facility_code === facilityScope.facility_code);
+    const claimIds = new Set(facility.public_service_claims.map(claim => claim.claim_id));
+    for (const assignment of facilityScope.service_assignments.filter(item => item.presence_state === "published_as_offered")) {
+      assert.ok(assignment.public_portfolio_claim_refs?.length);
+      assert.ok(assignment.public_portfolio_claim_refs.every(ref => claimIds.has(ref)));
+      assert.ok(assignment.evidence_refs.length);
+      assert.equal(assignment.activation_state, "blocked");
+      assert.equal(assignment.discovery_state, "not_started");
+    }
+  }
+});
+
+test("a site service cannot cite a public portfolio claim belonging to a different hospital or an unknown claim", () => {
+  const mutated = structuredClone(queretaroFacilityScope);
+  const assignment = mutated.facility_assignments.find(item => item.facility_code === "QRO.SESA.HGQ").service_assignments.find(item => item.presence_state === "published_as_offered");
+  assignment.public_portfolio_claim_refs = ["QRO.CLAIM.ISSSTE.01"];
+  const result = validateQueretaroReferenceScope(queretaroInstitutions, register, mutated, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "UNKNOWN_FACILITY_PORTFOLIO_CLAIM"));
 });
