@@ -22,7 +22,7 @@ Purpose is domain-bound in the repository and database:
 - `patient_safety`, `data_quality`, `privacy_security` → `quality`
 - `operational`, `technical` → `operations`
 
-The institution must explicitly grant the required role/permission/purpose tuple. Role names submitted as assignment targets are checked against active institutional role bindings and permissions; they are never evidence of authorization by themselves.
+The institution must explicitly grant the required role/permission/purpose tuple. Role names submitted as assignment targets are checked against active institutional role bindings and permissions; they are never evidence of authorization by themselves. Recipient eligibility is verified by a narrow database `SECURITY DEFINER` function owned by the dedicated `medflow_resolution_target_checker` role. The application role cannot directly read another staff principal's identity rows. The checker role is `NOLOGIN`, non-superuser, `NOINHERIT`, has `BYPASSRLS` only to evaluate the minimum granted identity columns, and returns only a boolean within the caller's transaction tenant/facility/purpose and assignment permission. It is not granted to any application login. Administrators must provision it with `db/roles/003_resolution_target_checker.sql` and grant membership to the migration owner only; see the PostgreSQL IAM engineering guide.
 
 For privacy/security commands and queues, append `?domain=privacy_security`. This selects the separate security permission. The repository and RLS still verify the actual case domain, so the query parameter cannot convert an ordinary permission into security access.
 
