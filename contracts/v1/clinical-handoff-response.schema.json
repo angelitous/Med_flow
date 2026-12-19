@@ -51,12 +51,14 @@
         },
         "required": [
           "decision"
-        ]
+        ],
+        "type": "object"
       },
       "then": {
         "required": [
           "clarification_ref"
-        ]
+        ],
+        "type": "object"
       }
     }
   ]
