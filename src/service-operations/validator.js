@@ -284,7 +284,9 @@ export function validateQueretaroFieldworkPlan(plan, institutionRegister, servic
   const phase1bExpected = new Map([["QRO.IMSS.HGZ3.SJR", "QRO.IMSS"]]);
   const relatedExpected = new Map([
     ["QRO.SESA.CETS", "QRO.SESA"],
-    ["QRO.ISSSTE.CMFEQ.SJR", "QRO.ISSSTE"]
+    ["QRO.ISSSTE.CMFEQ.SJR", "QRO.ISSSTE"],
+    ["QRO.SESA.HEMODIALYSIS", "QRO.SESA"],
+    ["QRO.SESA.CRUM", "QRO.SESA"]
   ]);
 
   const checkSiteBindings = (items, expected, path, expectedRole) => {
