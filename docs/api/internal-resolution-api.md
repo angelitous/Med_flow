@@ -61,13 +61,13 @@ The outbox event contains a protected case reference and digest, not the free-te
 
 `GET /core/v1/resolution-cases?domain=<domain>&status=<status>&limit=50`
 
-Required permission: `resolution.case.read`.
+Required permission: `resolution.case.read` for ordinary operational, technical, patient-safety and data-quality queues. A query with `domain=privacy_security` is routed to `resolution.case.security.read`; that permission is granted separately to the institution's designated privacy/cybersecurity responders. Ordinary case readers cannot retrieve the privacy/security case envelope.
 
-Allowed domains: `patient_safety`, `operational`, `technical`, `data_quality`, `privacy_security`.
+Allowed domains: `patient_safety`, `operational`, `technical`, `data_quality`, `privacy_security`. The `privacy_security` domain is available only through the dedicated security-read permission and must be requested explicitly.
 
 Allowed statuses are the case-state contract values. `limit` is an integer 1–100; default 50. Results are restricted to the authenticated tenant, facility and purpose by PostgreSQL RLS and are audited.
 
-Reporter identities are stored separately. Ordinary read permission can access identified-mode reporter references through the RLS policy, but confidential reporter identity requires `resolution.case.reporter_identity.read`. The current queue response intentionally does not return reporter issuer/subject.
+Reporter identities are stored separately. Ordinary read permission can access identified-mode reporter references for non-security cases through RLS, but confidential reporter identity requires `resolution.case.reporter_identity.read`. Privacy/security case content requires `resolution.case.security.read`; its reporter identity requires the separate `resolution.case.security.reporter_identity.read`. Neither reporter-identity permission grants access to case summaries or transition history. The current queue response intentionally does not return reporter issuer/subject.
 
 ## Current limitations
 
