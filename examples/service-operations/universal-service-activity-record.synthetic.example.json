@@ -1,0 +1,169 @@
+{
+  "schema_version": "medflow.universal-service-activity-record.v1",
+  "record_id": "SYN.ACT.RECORD.ED.0001",
+  "tenant_id": "synthetic-queretaro-tenant",
+  "organization_code": "QRO.SESA",
+  "facility_code": "QRO.SESA.HGQ",
+  "service_code": "ACUTE.ED",
+  "process_id": "SYN.PROCESS.ED.INTAKE",
+  "activity_id": "SYN.ACTIVITY.ED.INITIAL_ASSESSMENT",
+  "record_class": "clinical",
+  "subject": {
+    "subject_type": "patient",
+    "subject_ref": "SYN.PATIENT.0001",
+    "patient_ref": "SYN.PATIENT.0001",
+    "encounter_ref": "SYN.ENCOUNTER.ED.0001",
+    "related_subject_refs": []
+  },
+  "event": {
+    "event_type": "clinical.initial_assessment.completed",
+    "occurred_at": "2026-12-19T07:00:00-06:00",
+    "recorded_at": "2026-12-19T07:00:00-06:00",
+    "timezone": "America/Mexico_City",
+    "entry_timing": "contemporaneous",
+    "delay_reason_code": null,
+    "sequence_number": 1,
+    "correlation_id": "SYN.CORRELATION.ED.0001",
+    "causation_id": null,
+    "source_event_ref": null
+  },
+  "actor": {
+    "performer_type": "human",
+    "performer_ref": "SYN.ACTOR.CLINICIAN.0001",
+    "role_ref": "SYN.ROLE.EMERGENCY.CLINICIAN",
+    "credential_ref": "SYN.CREDENTIAL.CLINICIAN.0001",
+    "authority_scope_ref": "SYN.AUTHORITY.QRO.SESA.HGQ.ED",
+    "record_author_ref": "SYN.ACTOR.CLINICIAN.0001",
+    "supervisor_ref": null,
+    "reviewer_ref": null
+  },
+  "purpose": {
+    "purpose_code": "direct_care",
+    "purpose_ref": "SYN.PURPOSE.DIRECT.CARE",
+    "legal_basis_ref": "SYN.LEGAL.BASIS.CARE",
+    "care_relationship_ref": "SYN.CARE.RELATIONSHIP.0001"
+  },
+  "action": {
+    "trigger_code": "patient_arrival",
+    "trigger_ref": "SYN.TRIGGER.ED.ARRIVAL.0001",
+    "intent": "Registrar la valoración inicial de urgencias de forma trazable y vinculada al encuentro.",
+    "work_mode": "manual_cognitive",
+    "action_summary": "Se realiza valoración inicial y se registra la información relevante verificada durante el encuentro sintético.",
+    "step_refs": [
+      "SYN.PROCESS.STEP.ED.ASSESSMENT"
+    ],
+    "input_refs": [
+      "SYN.INPUT.ED.ARRIVAL",
+      "SYN.INPUT.VITALS.0001"
+    ],
+    "output_refs": [
+      "SYN.OUTPUT.ED.INITIAL.NOTE.0001"
+    ],
+    "system_refs": [
+      "SYN.SYSTEM.HIS.ED"
+    ],
+    "device_refs": [
+      "SYN.DEVICE.VITALS.0001"
+    ],
+    "decision_record": {
+      "decision_made": true,
+      "decision_type": "clinical",
+      "rationale_ref": "SYN.EVIDENCE.ED.ASSESSMENT.RATIONALE.0001",
+      "alternatives_considered": [
+        "Continuar valoración",
+        "Solicitar valoración especializada según evolución"
+      ],
+      "uncertainty_state": "partially_resolved",
+      "decision_owner_ref": "SYN.ACTOR.CLINICIAN.0001",
+      "decision_policy_ref": "SYN.POLICY.ED.LOCAL.PENDING"
+    },
+    "communication_refs": [
+      "SYN.COMMUNICATION.PATIENT.EXPLANATION.0001"
+    ],
+    "consent_or_refusal_refs": []
+  },
+  "outcome": {
+    "outcome_state": "completed",
+    "result_summary": "Actividad sintética completada; el resultado se vincula al documento clínico fuente.",
+    "state_transition_refs": [
+      "SYN.STATE.ED.ASSESSMENT.COMPLETE"
+    ],
+    "follow_up_required": true,
+    "follow_up_task_refs": [
+      "SYN.TASK.ED.REASSESS.0001"
+    ],
+    "closure_evidence_refs": [
+      "SYN.EVIDENCE.ED.REVIEW.0001"
+    ]
+  },
+  "handoffs": [
+    {
+      "handoff_id": "SYN.HANDOFF.ED.0001",
+      "sender_role_ref": "SYN.ROLE.EMERGENCY.CLINICIAN",
+      "receiver_role_ref": "SYN.ROLE.ED.SUPERVISOR",
+      "sent_at": "2026-12-19T07:01:00-06:00",
+      "received_at": "2026-12-19T07:02:00-06:00",
+      "payload_refs": [
+        "SYN.OUTPUT.ED.INITIAL.NOTE.0001"
+      ],
+      "acceptance_state": "accepted",
+      "rejection_reason_code": null,
+      "escalation_ref": null
+    }
+  ],
+  "exceptions": [],
+  "risk": {
+    "risk_level": "moderate",
+    "hazard_refs": [
+      "SYN.HAZARD.CLINICAL.INFORMATION.MISSING"
+    ],
+    "controls_applied_refs": [
+      "SYN.CONTROL.HUMAN.REVIEW",
+      "SYN.CONTROL.FOLLOWUP.TASK"
+    ],
+    "incident_refs": []
+  },
+  "evidence_refs": [
+    "SYN.EVIDENCE.ED.ASSESSMENT.0001"
+  ],
+  "provenance": {
+    "source_system_ref": "SYN.SYSTEM.HIS.ED",
+    "source_record_refs": [
+      "SYN.OUTPUT.ED.INITIAL.NOTE.0001"
+    ],
+    "source_hashes": [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "derivation_state": "original_entry",
+    "human_verification_state": "reviewed",
+    "ai_assistance_used": false,
+    "ai_system_ref": null,
+    "ai_model_version": null,
+    "transformation_refs": []
+  },
+  "privacy": {
+    "classification": "clinical",
+    "data_minimization_state": "compliant",
+    "access_policy_ref": "SYN.ACCESS.POLICY.ED",
+    "retention_policy_ref": "SYN.RETENTION.POLICY.ED",
+    "purpose_limitation_ref": "SYN.PURPOSE.LIMITATION.CARE",
+    "consent_ref": null,
+    "legal_hold_ref": null
+  },
+  "attestation": {
+    "attestation_state": "draft",
+    "signer_ref": null,
+    "signed_at": null,
+    "signature_ref": null,
+    "attestation_scope_ref": null
+  },
+  "integrity": {
+    "version": 1,
+    "content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "previous_version_ref": null,
+    "amendment_reason_code": null,
+    "amended_by_ref": null,
+    "amended_at": null
+  },
+  "lifecycle_state": "draft"
+}
