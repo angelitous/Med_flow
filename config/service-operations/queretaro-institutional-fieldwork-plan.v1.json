@@ -24,7 +24,7 @@
       "No asignar CETS automáticamente al Hospital General aunque comparta domicilio.",
       "La Unidad Estatal de Hemodiálisis (CLUES QTSSA012590), CETS (CLUES QTSSA012125) y CRUM son sitios/servicios separados listados por SESEQ; no deben asignarse automáticamente al Hospital General de Querétaro por compartir domicilio o red."
     ],
-    "scope_note": "Primera ola de levantamiento profundo: Hospital General de Querétaro (SESA/SESEQ), HGR No. 1 Querétaro (IMSS) y Hospital General Querétaro (ISSSTE). HGR No. 2 El Marqués se conserva como comparador de red IMSS; HGZ No. 3 San Juan del Río es fase 1b. La matriz regional mantiene cinco hospitales y 155 servicios canónicos por sede."
+    "scope_note": "Primera ola de levantamiento profundo: Hospital General de Querétaro (SESA/SESEQ), HGR No. 1 Querétaro (IMSS) y Hospital General Querétaro (ISSSTE). HGR No. 2 El Marqués se conserva como comparador de red IMSS; HGZ No. 3 San Juan del Río es fase 1b. La matriz regional mantiene cinco hospitales y 155 servicios canónicos por sede. El marco SUS se registra por separado: IMSS e ISSSTE están en su ámbito obligatorio general; la participación SESA/SESEQ requiere convenio estatal de incorporación y no se presume. QRO-01-2021-ES es un antecedente de intercambio separado del SUS."
   },
   "institutional_separation_principles": [
     "SESA/SESEQ, IMSS e ISSSTE tienen personalidad, gobierno, población usuaria, reglas de elegibilidad y rutas de referencia propias.",
@@ -36,7 +36,11 @@
     "La cartera publicada, una compra de equipo, un procedimiento histórico y la observación directa son clases de evidencia distintas y no intercambiables.",
     "Los títulos de puesto publicados sirven para iniciar entrevistas; las atribuciones y firmas sólo quedan aprobadas tras revisar organigrama, manual, delegación y autoridad vigente.",
     "Los procesos comunes de MEDFLOW se parametrizan por institución y sede; no se crea un fork institucional ni se sobrescribe la autoridad de la fuente de datos.",
-    "Ninguna tarea de decisión clínica, prescripción, indicación, triage, consentimiento, liberación de productos o atestación profesional se automatiza autónomamente."
+    "Ninguna tarea de decisión clínica, prescripción, indicación, triage, consentimiento, liberación de productos o atestación profesional se automatiza autónomamente.",
+    "La integración funcional del SUS no fusiona personalidad jurídica, personal, activos, presupuestos, órganos de gobierno, autoridad clínica ni expedientes de SESA/SESEQ, IMSS o ISSSTE.",
+    "Los lineamientos generales del SUS son obligatorios para IMSS e ISSSTE; los servicios estatales no concurrentes requieren un convenio formal de incorporación y fecha efectiva antes de modelarse como participantes.",
+    "QRO-01-2021-ES se mantiene como convenio específico de intercambio anterior al SUS; no sustituye el convenio de incorporación estatal ni autoriza por sí solo a MEDFLOW a operar intercambio universal.",
+    "El expediente interoperable SUS preserva los sistemas de origen y permite consulta autorizada cifrada/de solo lectura; no autoriza un repositorio clínico centralizado de MEDFLOW."
   ],
   "site_selection": {
     "primary_sites": [
@@ -649,6 +653,62 @@
         "LOG"
       ],
       "status": "not_started"
+    },
+    {
+      "workstream_id": "QRO.WS.11",
+      "name": "Servicio Universal de Salud y coordinación interinstitucional",
+      "objective": "Determinar el alcance jurídico y operativo del SUS por institución, sede y servicio; mapear acceso, navegación, capacidad, referencias/contrarreferencias, atención cruzada, interoperabilidad, protección de datos y compensación sin fusionar instituciones.",
+      "investigation_domains": [
+        "mandatory scope IMSS/ISSSTE versus voluntary SESA incorporation",
+        "formal incorporation agreements and pre-SUS exchange agreements",
+        "universalized service catalogue and effective implementation stage",
+        "immediate-risk, spontaneous, scheduled and treatment-continuity routes",
+        "institutional referral liaisons, acceptance and counter-referral",
+        "capacity and availability publication and reservation",
+        "cross-attention records, tariff and financial clearinghouse",
+        "read-only encrypted clinical record exchange and origin-system authority",
+        "technical, syntactic, semantic and organizational interoperability",
+        "trajectory interruption, escalation, training and SUS performance indicators"
+      ],
+      "required_outputs": [
+        "SUS institutional applicability and incorporation matrix",
+        "legacy agreement QRO-01-2021-ES scope review",
+        "approved SUS service-code crosswalk with version/effective dates",
+        "referral/navigation BPMN and acceptance/handoff contract",
+        "SUS data/interop adapter boundary and conformance test plan",
+        "cross-attention event and financial reconciliation data contract",
+        "institutional readiness and training assessment"
+      ],
+      "evidence_to_collect": [
+        "SUS general lineamientos and all complementary instruments due 2026-12-31",
+        "formal SESA/SESEQ SUS incorporation agreement, if any",
+        "full signed QRO-01-2021-ES agreement, annexes, unit lists and amendments",
+        "local referral/counter-referral procedures, liaison designations and SIRECO or local tools",
+        "SUS service catalogue, procedures reference catalogue and stage-specific requirements",
+        "approved tariff schedule and financial chamber rules",
+        "approved SUS interoperability profiles, security and data governance standards",
+        "cross-attention records, capability/availability feeds and indicator dictionary",
+        "institutional training, change management and go-live evidence"
+      ],
+      "owner_roles": [
+        "ROLE.SUS.INSTITUTIONAL_LIAISON",
+        "ROLE.SUS.REFERRAL_LIAISON",
+        "ROLE.SUS.INTEROPERABILITY_OWNER",
+        "ROLE.SUS.DATA_GOVERNANCE",
+        "ROLE.SUS.FINANCIAL_SETTLEMENT"
+      ],
+      "service_family_codes": [
+        "PAT",
+        "ACUTE",
+        "MED",
+        "NA",
+        "DIAG",
+        "RX",
+        "IT",
+        "FIN",
+        "QPS"
+      ],
+      "status": "not_started"
     }
   ],
   "phases": [
@@ -660,7 +720,8 @@
         "Nombrar patrocinador y enlace institucional por sede.",
         "Definir si el levantamiento es auditoría operativa, consultoría, proyecto de investigación o combinación; obtener la autorización que corresponda.",
         "Aprobar el plan de entrevistas, observación, muestreo documental y revisión de logs.",
-        "Definir qué evidencia puede compartirse y qué información no saldrá del hospital."
+        "Definir qué evidencia puede compartirse y qué información no saldrá del hospital.",
+        "Definir si cada sede está en el ámbito obligatorio del SUS o requiere convenio estatal voluntario; obtener designaciones de enlaces y autorización de intercambio de información."
       ],
       "entry_criteria": [
         "Instituciones/sedes de referencia identificadas.",
@@ -686,7 +747,8 @@
       "activities": [
         "Obtener manual general, organigrama vigente, reglamento interior y manual específico de sede.",
         "Distinguir operador, propietario del inmueble, empleador, entidad contratante, autoridad clínica, responsable del expediente y responsable de datos.",
-        "Levantar rutas de delegación, suplencias, firmas y comités."
+        "Levantar rutas de delegación, suplencias, firmas y comités.",
+        "Separar el QRO-01-2021-ES y otros convenios previos del convenio de incorporación SUS; confirmar firmantes, unidades, alcance y vigencia."
       ],
       "entry_criteria": [
         "Fase 01 aprobada."
@@ -711,7 +773,8 @@
         "Revisar directorios oficiales y cartera interna.",
         "Asignar cada uno de los 155 códigos con estado de presencia local y evidencia.",
         "Diferenciar servicio propio, compartido, subrogado, referido, suspendido, planeado y no ofrecido.",
-        "Verificar horario, ubicación, plantilla por rol, camas, salas, equipos, capacidad física y capacidad dotada."
+        "Verificar horario, ubicación, plantilla por rol, camas, salas, equipos, capacidad física y capacidad dotada.",
+        "Conciliar cartera MEDFLOW, cartera institucional y catálogo SUS universalizado; mantenerlos como catálogos distintos con equivalencias versionadas."
       ],
       "entry_criteria": [
         "Fase 02 aprobada."
@@ -737,7 +800,8 @@
         "Solicitar PDFs completos y versiones autorizadas desde el portal institucional o custodio documental.",
         "Registrar ID, folio, título, emisor, versión, firma, aprobación, publicación, vigencia, supersesión y hash.",
         "Separar documentos institucionales, de red, de sede y de servicio.",
-        "Extraer roles, entradas, actividades, formatos, salidas, tiempos, excepciones, evidencia y referencias normativas."
+        "Extraer roles, entradas, actividades, formatos, salidas, tiempos, excepciones, evidencia y referencias normativas.",
+        "Incorporar los lineamientos generales SUS y todos los instrumentos complementarios publicados antes de su fecha límite; revisar vigencia y fechas efectivas."
       ],
       "entry_criteria": [
         "Fases 01–03 en revisión.",
@@ -789,7 +853,8 @@
         "Construir dossier por servicio y sede con service_id canónico.",
         "Modelar procesos as-is con swimlanes y BPMN, decisiones con DMN y contratos con JSON Schema.",
         "Definir catálogo de formularios, diccionario de datos, autoridad de fuentes, estados desconocidos y retención.",
-        "Crear matriz de diferencias entre work-as-done y work-as-prescribed."
+        "Crear matriz de diferencias entre work-as-done y work-as-prescribed.",
+        "Modelar referencia, contrarreferencia, atención cruzada, disponibilidad, interrupciones, consulta clínica cifrada de solo lectura y registro financiero según especificaciones oficiales."
       ],
       "entry_criteria": [
         "Cobertura mínima de observación aprobada por riesgo.",
@@ -844,7 +909,8 @@
         "Ejecutar pruebas de contratos, integración, permisos, auditoría, idempotencia, fallos y recuperación.",
         "Probar excepciones, datos desconocidos, handoffs rechazados, downtime y reconciliación.",
         "Comparar indicadores y balancing measures contra baseline.",
-        "Realizar revisión clínica/profesional, jurídica, calidad, privacidad y técnica."
+        "Realizar revisión clínica/profesional, jurídica, calidad, privacidad y técnica.",
+        "Probar conformance SUS solo con perfiles oficiales emitidos; no usar mocks de API inventados como evidencia de conformance."
       ],
       "entry_criteria": [
         "Target state y reglas aprobados para piloto controlado.",
@@ -876,7 +942,8 @@
       ],
       "entry_criteria": [
         "Fase 08 aprobada.",
-        "Autorización de piloto y seguridad de operación."
+        "Autorización de piloto y seguridad de operación.",
+        "QRO-GATE-09 cumplido para cualquier flujo que participe en servicios universalizados o intercambio SUS."
       ],
       "exit_criteria": [
         "Acta de aceptación por sede/servicio/versión.",
@@ -1478,6 +1545,142 @@
         "catálogos locales"
       ],
       "role_authority_must_be_verified": true
+    },
+    {
+      "role_code": "ROLE.SUS.INSTITUTIONAL_LIAISON",
+      "role_title": "Enlace institucional SUS / coordinación interinstitucional",
+      "institution_scope": [
+        "QRO.SESA",
+        "QRO.IMSS",
+        "QRO.ISSSTE",
+        "cross_institution"
+      ],
+      "interview_focus": [
+        "participation and incorporation authority",
+        "SUS stage and service scope",
+        "interinstitutional escalation and dispute handling",
+        "designation and substitution"
+      ],
+      "requested_artifacts": [
+        "formal SUS designation",
+        "organization chart and delegation",
+        "implementation readiness evidence"
+      ],
+      "role_authority_must_be_verified": true
+    },
+    {
+      "role_code": "ROLE.SUS.REFERRAL_LIAISON",
+      "role_title": "Enlace de referencia, contrarreferencia e interrupciones SUS",
+      "institution_scope": [
+        "QRO.SESA",
+        "QRO.IMSS",
+        "QRO.ISSSTE",
+        "cross_institution"
+      ],
+      "interview_focus": [
+        "referral and acceptance lifecycle",
+        "receiving availability and reservation",
+        "counter-referral and continuity",
+        "trajectory interruption handling"
+      ],
+      "requested_artifacts": [
+        "referral/contra-referral procedures",
+        "liaison designation and roster",
+        "interruption register",
+        "handoff acceptance form"
+      ],
+      "role_authority_must_be_verified": true
+    },
+    {
+      "role_code": "ROLE.SUS.INTEROPERABILITY_OWNER",
+      "role_title": "Responsable institucional de interoperabilidad SUS",
+      "institution_scope": [
+        "QRO.SESA",
+        "QRO.IMSS",
+        "QRO.ISSSTE"
+      ],
+      "interview_focus": [
+        "origin systems and source-of-truth",
+        "official SUS technical standards",
+        "identity matching and read-only exchange",
+        "audit, encryption and conformance"
+      ],
+      "requested_artifacts": [
+        "system/interface inventory",
+        "SUS technical specifications",
+        "security profile and conformance report",
+        "source authority map"
+      ],
+      "role_authority_must_be_verified": true
+    },
+    {
+      "role_code": "ROLE.SUS.DATA_GOVERNANCE",
+      "role_title": "Responsable de gobernanza de datos e intercambio clínico SUS",
+      "institution_scope": [
+        "QRO.SESA",
+        "QRO.IMSS",
+        "QRO.ISSSTE",
+        "cross_institution"
+      ],
+      "interview_focus": [
+        "controller and processor roles",
+        "minimum necessary data and purpose",
+        "provenance, integrity, correction and retention",
+        "privacy, cybersecurity and access audit"
+      ],
+      "requested_artifacts": [
+        "data governance framework",
+        "privacy/data transfer approval",
+        "clinical data dictionary",
+        "access control and audit policy"
+      ],
+      "role_authority_must_be_verified": true
+    },
+    {
+      "role_code": "ROLE.SUS.FINANCIAL_SETTLEMENT",
+      "role_title": "Enlace financiero y compensación de atenciones cruzadas",
+      "institution_scope": [
+        "QRO.SESA",
+        "QRO.IMSS",
+        "QRO.ISSSTE",
+        "cross_institution"
+      ],
+      "interview_focus": [
+        "cross-attention registration",
+        "tariff and service mapping",
+        "validation, rejection and dispute process",
+        "payment execution and reconciliation"
+      ],
+      "requested_artifacts": [
+        "approved tariff table",
+        "clearinghouse rules",
+        "cross-attention event form",
+        "financial reconciliation and dispute procedure"
+      ],
+      "role_authority_must_be_verified": true
+    },
+    {
+      "role_code": "ROLE.SUS.ACCESS_NAVIGATION",
+      "role_title": "Responsable de acceso, navegación y gestión de capacidad SUS",
+      "institution_scope": [
+        "QRO.SESA",
+        "QRO.IMSS",
+        "QRO.ISSSTE",
+        "cross_institution"
+      ],
+      "interview_focus": [
+        "access routes and eligibility",
+        "unit/service availability and appointment quotas",
+        "receiving acceptance and emergency exceptions",
+        "capacity and performance reporting"
+      ],
+      "requested_artifacts": [
+        "SUS access-navigation model",
+        "service catalogue and availability feed",
+        "capacity report",
+        "emergency and continuity protocol"
+      ],
+      "role_authority_must_be_verified": true
     }
   ],
   "observation_plan": {
@@ -1909,6 +2112,149 @@
         "ROLE.FINANCE_HEAD",
         "ROLE.ADMIN_DIRECTOR"
       ]
+    },
+    {
+      "artifact_code": "ART.SUS.INCORPORATION.CONVENIO",
+      "artifact_name": "Convenios SUS y acuerdos de intercambio previos",
+      "priority": "P0",
+      "request_description": "Obtener el convenio estatal de incorporación SUS si existe, los acuerdos de intercambio anteriores (incluido QRO-01-2021-ES), anexos de unidades/servicios, modificaciones, vigencia y firmas.",
+      "minimum_metadata": [
+        "agreement code",
+        "parties",
+        "signed/effective date",
+        "facilities and service catalogue",
+        "term/amendments",
+        "financial and referral responsibilities"
+      ],
+      "handling_controls": [
+        "No inferir membresía SUS a partir de convenios de intercambio previos.",
+        "Revisar texto íntegro y anexos; registrar hash, vigencia y autoridad firmante."
+      ],
+      "owner_roles": [
+        "ROLE.LEGAL",
+        "ROLE.SUS.INSTITUTIONAL_LIAISON",
+        "ROLE.ADMIN_DIRECTOR"
+      ]
+    },
+    {
+      "artifact_code": "ART.SUS.SERVICE.CATALOGUE",
+      "artifact_name": "Catálogo SUS de servicios universalizados y referencia estandarizada",
+      "priority": "P0",
+      "request_description": "Obtener las versiones oficiales del catálogo de servicios universalizados, códigos, lineamientos específicos por servicio, etapas de incorporación y correspondencia con las capacidades efectivas de cada sede.",
+      "minimum_metadata": [
+        "catalogue version",
+        "service/procedure code",
+        "effective dates",
+        "institution/facility scope",
+        "access route",
+        "source authority"
+      ],
+      "handling_controls": [
+        "No mapear automáticamente los 155 códigos MEDFLOW al catálogo SUS.",
+        "Conservar código oficial, versión, equivalencia y evidencia de la correspondencia."
+      ],
+      "owner_roles": [
+        "ROLE.SUS.ACCESS_NAVIGATION",
+        "ROLE.SUS.INSTITUTIONAL_LIAISON",
+        "ROLE.MEDICAL_DIRECTOR",
+        "ROLE.DATA_STEWARD"
+      ]
+    },
+    {
+      "artifact_code": "ART.SUS.REFERRAL.NAVIGATION",
+      "artifact_name": "Modelo SUS de acceso, navegación, referencia y contrarreferencia",
+      "priority": "P0",
+      "request_description": "Obtener el Modelo de Regulación del Acceso y la Navegación, protocolo de interrupciones, mecanismos de registro asistido, formularios, plazos, indicadores y reglas de disponibilidad y reserva de receptor.",
+      "minimum_metadata": [
+        "instrument ID/version",
+        "access route",
+        "referral origin/destination",
+        "liaison",
+        "availability/reservation",
+        "acceptance and counter-referral"
+      ],
+      "handling_controls": [
+        "No realizar verificaciones de disponibilidad como condición previa a acceso inmediato por riesgo.",
+        "La coordinación institucional no se transfiere al paciente."
+      ],
+      "owner_roles": [
+        "ROLE.SUS.REFERRAL_LIAISON",
+        "ROLE.SUS.ACCESS_NAVIGATION",
+        "ROLE.EMERGENCY_HEAD",
+        "ROLE.ADMISSION_HEAD"
+      ]
+    },
+    {
+      "artifact_code": "ART.SUS.INTEROP.SPECS",
+      "artifact_name": "Especificaciones de interoperabilidad, expediente y capa de servicios SUS",
+      "priority": "P0",
+      "request_description": "Obtener los estándares técnicos/sintácticos/semánticos/organizacionales, perfiles de intercambio, conjunto mínimo de datos, capa de validación de derechohabiencia, cifrado, auditoría, identidad y pruebas de conformidad.",
+      "minimum_metadata": [
+        "specification/version",
+        "data set and terminology",
+        "transport/crypto profile",
+        "identity/authorization",
+        "source/receiver responsibilities",
+        "audit and conformance"
+      ],
+      "handling_controls": [
+        "No inventar APIs, HL7/FHIR, protocolos o suites criptográficas antes de obtener especificación oficial.",
+        "Preservar el sistema de origen institucional y la consulta cifrada de solo lectura en el receptor."
+      ],
+      "owner_roles": [
+        "ROLE.SUS.INTEROPERABILITY_OWNER",
+        "ROLE.SUS.DATA_GOVERNANCE",
+        "ROLE.IT_DIRECTOR",
+        "ROLE.SECURITY_HEAD"
+      ]
+    },
+    {
+      "artifact_code": "ART.SUS.CROSSATTENTION.FINANCE",
+      "artifact_name": "Registro individual de atención cruzada, tarifas y compensación",
+      "priority": "P0",
+      "request_description": "Obtener el formato y datos obligatorios por atención cruzada, plazos de envío, tabulador tarifario, validación, conciliación, aclaraciones, rechazos, controversias y pagos entre instituciones.",
+      "minimum_metadata": [
+        "cross-attention ID",
+        "patient/service reference",
+        "provider and responsible institution",
+        "approved tariff code",
+        "validation status",
+        "payment/reconciliation status"
+      ],
+      "handling_controls": [
+        "No calcular obligaciones financieras con tarifas no aprobadas.",
+        "La cámara no custodia fondos; los pagos los ejecutan las instituciones."
+      ],
+      "owner_roles": [
+        "ROLE.SUS.FINANCIAL_SETTLEMENT",
+        "ROLE.FINANCE_HEAD",
+        "ROLE.ADMIN_DIRECTOR",
+        "ROLE.SUS.DATA_GOVERNANCE"
+      ]
+    },
+    {
+      "artifact_code": "ART.SUS.CAPACITY.AVAILABILITY",
+      "artifact_name": "Capacidad instalada, disponibilidad y reserva de servicios SUS",
+      "priority": "P0",
+      "request_description": "Obtener el modelo de reporte de capacidad instalada y disponibilidad, desagregado por servicio, sede, turno, plantilla, equipo, saturación, suspensión, agenda y posibilidad de reserva.",
+      "minimum_metadata": [
+        "facility/service",
+        "installed vs staffed vs operable capacity",
+        "time window",
+        "availability status",
+        "reservation token/reference",
+        "data refresh timestamp"
+      ],
+      "handling_controls": [
+        "No confundir capacidad instalada con capacidad efectiva disponible.",
+        "No usar indisponibilidad temporal para excluir permanentemente una unidad de la red."
+      ],
+      "owner_roles": [
+        "ROLE.SUS.ACCESS_NAVIGATION",
+        "ROLE.SERVICE_HEAD",
+        "ROLE.DATA_STEWARD",
+        "ROLE.IT_DIRECTOR"
+      ]
     }
   ],
   "privacy_and_safety_controls": [
@@ -2093,6 +2439,30 @@
       ],
       "acceptance_owner_role": "ROLE.INSTITUTIONAL_SPONSOR",
       "status": "not_started"
+    },
+    {
+      "deliverable_code": "QRO.DEL.SUS.PARTICIPATION",
+      "name": "Matriz de participación institucional SUS y convenios",
+      "required_content": [
+        "participation basis and effective date for each organization",
+        "state incorporation and legacy agreement separation",
+        "facility and service scope with evidence",
+        "responsible liaisons and delegated authority"
+      ],
+      "acceptance_owner_role": "ROLE.SUS.INSTITUTIONAL_LIAISON",
+      "status": "not_started"
+    },
+    {
+      "deliverable_code": "QRO.DEL.SUS.INTEROP",
+      "name": "Arquitectura y aceptación de intercambio interinstitucional SUS",
+      "required_content": [
+        "official SUS interface specifications and versions",
+        "source-of-truth and read-only exchange rules",
+        "privacy, encryption and audit acceptance",
+        "referral/availability and cross-attention tests"
+      ],
+      "acceptance_owner_role": "ROLE.SUS.INTEROPERABILITY_OWNER",
+      "status": "not_started"
     }
   ],
   "acceptance_gates": [
@@ -2173,6 +2543,20 @@
         "Only named services, tasks, roles and facility are activated.",
         "Activation has feature scope, audit evidence, monitoring owner and expiry/review date.",
         "The institution has signed the exact release and rollback plan."
+      ],
+      "failure_state": "blocked"
+    },
+    {
+      "gate_id": "QRO-GATE-09",
+      "gate_name": "SUS participation, interoperability and cross-attention readiness",
+      "must_be_true": [
+        "IMSS/ISSSTE mandatory scope and facility readiness are documented; SESA/SESEQ is not activated as SUS participant without formal incorporation agreement and effective date.",
+        "QRO-01-2021-ES and any other legacy agreement are reviewed separately and not conflated with SUS incorporation.",
+        "The approved SUS service catalogue and complementary operating instruments are versioned; MEDFLOW service codes are cross-mapped only with evidence.",
+        "Official technical, data-governance, encryption, read-only access, identity and conformance specifications are available and tested.",
+        "Institutional liaisons, referral/counter-referral, interruptions, capacity/availability and cross-attention process are designated and rehearsed.",
+        "Approved tariffs, clearinghouse rules and institutional payment responsibilities are verified before financial processing.",
+        "Training, change-management, audit, rollback and privacy/security acceptance are documented."
       ],
       "failure_state": "blocked"
     }
