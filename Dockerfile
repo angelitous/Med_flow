@@ -4,8 +4,17 @@ ENV NODE_ENV=production
 ENV PORT=4173
 WORKDIR /app
 
+# Refresh the Debian security channel before the runtime image is assembled.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund     && npm cache clean --force
+RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund \
+    && npm cache clean --force \
+    # npm/Corepack are build-time tools; the production service only needs node.
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+    && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 
 COPY src ./src
 COPY public ./public
