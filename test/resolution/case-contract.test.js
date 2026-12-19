@@ -137,6 +137,19 @@ test("permits a valid version-matched acknowledgement and increments the version
   assert.equal(result.toStatus, "acknowledged");
 });
 
+test("permits same-state ownership reassignment only as a new versioned transition", () => {
+  const result = evaluateResolutionTransition(transition({
+    domain: "technical",
+    currentStatus: "assigned",
+    targetStatus: "assigned",
+    expectedVersion: 4,
+    currentVersion: 4,
+    reasonCode: "assignment_reaccepted_by_new_owner"
+  }));
+  assert.equal(result.allowed, true);
+  assert.equal(result.nextVersion, 5);
+});
+
 test("denies a transition without server-resolved authorization", () => {
   const result = evaluateResolutionTransition(transition({ authorizationVerified: false }));
   assert.equal(result.allowed, false);
