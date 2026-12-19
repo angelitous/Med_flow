@@ -1,0 +1,127 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import {
+  createServiceOperationsValidators,
+  validateServiceDossier,
+  validateServiceRegister
+} from "../../src/service-operations/validator.js";
+
+const readJson = async relativePath =>
+  JSON.parse(await readFile(new URL(relativePath, import.meta.url), "utf8"));
+
+const validators = await createServiceOperationsValidators();
+const register = await readJson("../../config/service-operations/service-register.v1.json");
+const example = await readJson("../../examples/service-operations/pat-reg-dossier.synthetic.example.json");
+
+test("all service operations JSON Schema contracts compile under JSON Schema 2020-12", () => {
+  assert.equal(Object.keys(validators).length, 10);
+  for (const validator of Object.values(validators)) {
+    assert.equal(typeof validator, "function");
+  }
+});
+
+test("institutional service register is strict, complete and fail-disabled", () => {
+  const result = validateServiceRegister(register, validators);
+  assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
+  assert.equal(result.serviceCount, 155);
+  assert.equal(register.service_count, 155);
+  assert.ok(register.services.every(service => service.activation_state === "disabled"));
+  assert.ok(register.services.every(service => service.dossier_state === "not_started"));
+  assert.equal(new Set(register.services.map(service => service.service_code)).size, 155);
+});
+
+test("synthetic PAT.REG dossier demonstrates the draft package contract without activating a service", () => {
+  const result = validateServiceDossier(example, validators);
+  assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
+  assert.equal(result.counts.activities, 3);
+  assert.equal(result.counts.forms, 2);
+  assert.equal(result.counts.rules, 3);
+  assert.equal(example.activation.state, "discovery");
+  assert.equal(example.service_definition.status, "discovery");
+  assert.ok(example.rules.every(rule => rule.lifecycle.status === "draft"));
+  assert.ok(example.work_observations.every(observation => observation.evidence_status === "draft"));
+});
+
+test("service dossier rejects cross-service activity injection", () => {
+  const mutated = structuredClone(example);
+  mutated.activity_inventory[0].service_code = "DIAG.LAB";
+  const result = validateServiceDossier(mutated, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "SERVICE_CODE_MISMATCH"));
+});
+
+test("service dossier rejects references to undeclared forms", () => {
+  const mutated = structuredClone(example);
+  mutated.activity_inventory[0].forms_refs.push("PAT.REG.FORM.UNDECLARED");
+  const result = validateServiceDossier(mutated, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "UNKNOWN_REFERENCE"));
+});
+
+test("rule conditions must use declared, governed data fields", () => {
+  const mutated = structuredClone(example);
+  mutated.rules[0].when.field_ref = "identity.unapproved_field";
+  const result = validateServiceDossier(mutated, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "UNDECLARED_RULE_FIELD"));
+});
+
+test("rule sources must resolve to evidence records in the same dossier", () => {
+  const mutated = structuredClone(example);
+  mutated.evidence_register = mutated.evidence_register.filter(item => item.evidence_id !== "EVIDENCE.IDENTITY.POLICY_TEMPLATE");
+  const result = validateServiceDossier(mutated, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "UNKNOWN_RULE_SOURCE"));
+});
+
+test("workflow transition endpoints and actors must exist in the process model and role matrix", () => {
+  const mutated = structuredClone(example);
+  mutated.process_models[0].transitions[0].to_state = "undefined_state";
+  mutated.process_models[0].transitions[1].actor_role_ref = "unapproved_role";
+  const result = validateServiceDossier(mutated, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "UNKNOWN_PROCESS_STATE"));
+  assert.ok(result.errors.some(error => error.code === "UNKNOWN_PROCESS_ROLE"));
+});
+
+test("form field identifiers are unique inside each versioned template", () => {
+  const mutated = structuredClone(example);
+  mutated.form_templates[0].fields.push(structuredClone(mutated.form_templates[0].fields[0]));
+  const result = validateServiceDossier(mutated, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "DUPLICATE_FORM_FIELD"));
+});
+
+test("unknown contract properties fail closed", () => {
+  const mutated = structuredClone(example);
+  mutated.rules[0].arbitrary_javascript = "return true";
+  const result = validateServiceDossier(mutated, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "SCHEMA_VALIDATION"));
+});
+
+test("a service cannot be activated while discovery coverage is incomplete", () => {
+  const mutated = structuredClone(example);
+  mutated.activation.state = "active";
+  mutated.service_definition.status = "active";
+  mutated.service_definition.governance.approval_status = "approved";
+  const result = validateServiceDossier(mutated, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "ACTIVATION_COVERAGE_GAP"));
+  assert.ok(result.errors.some(error => error.code === "ACTIVITY_DISCOVERY_INCOMPLETE"));
+  assert.ok(result.errors.some(error => error.code === "RULE_GOVERNANCE_INCOMPLETE"));
+  assert.ok(result.errors.some(error => error.code === "MISSING_ACTIVATION_SIGNOFF"));
+});
+
+test("service register rejects duplicate service codes and unsafe activation", () => {
+  const mutated = structuredClone(register);
+  mutated.services[1].service_code = mutated.services[0].service_code;
+  mutated.service_count = mutated.services.length;
+  mutated.services[1].activation_state = "active";
+  mutated.services[1].dossier_state = "not_started";
+  const result = validateServiceRegister(mutated, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "DUPLICATE_ID"));
+  assert.ok(result.errors.some(error => error.code === "ACTIVATION_WITHOUT_DOSSIER"));
+});
