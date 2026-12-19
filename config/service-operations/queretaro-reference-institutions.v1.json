@@ -1422,6 +1422,40 @@
         "La comunicación identifica una coordinación de Procuración, Donación y Trasplante en el HGR No. 1."
       ],
       "limitations": "Evento institucional fechado en 2025; no acredita programa permanente, disponibilidad actual, guardias, personal ni el procedimiento local vigente."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.HOSPITALIZATION.DETAILS.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social — Repositorio de Normatividad",
+      "title": "Procedimiento para la atención médica en el proceso de hospitalización en unidades médicas hospitalarias de segundo nivel — 2660-003-056",
+      "source_uri": "https://reposipot.imss.gob.mx/normatividad/DNMR/Procedimiento/2660-003-056.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_partial_content_reviewed",
+      "claims_supported": [
+        "El PDF oficial de 260 páginas contiene diez anexos, incluyendo Guía para acciones esenciales de seguridad del paciente 2660-006-018, Registro de pacientes hospitalizados 4-30-51/72, Solicitud de internamiento 2660-009-131, Registros clínicos e intervenciones de Enfermería 2660-009-144, Tarjeta de identificación 2660-009-002, Instrucciones para atención del paciente hospitalizado 2660-005-008, muestras de solicitudes de laboratorio 4-105-2001 y radiología 4-30-2/2000, interconsulta de especialidad 4-30-8/83 y criterios ADEC 2660-018-003.",
+        "En página 18, actividades 17–20, Admisión distingue hospitalización el mismo día y programada; verifica documentos, identifica el servicio solicitado, consulta disponibilidad de unidades, asigna número y registra la cama en la solicitud de internamiento; cuando no hay unidad disponible, informa que llamará al paciente cuando haya disponibilidad.",
+        "En página 39, el proceso contempla traslado del paciente identificado con medidas de seguridad, entrega de paciente y expediente a Enfermería responsable, verificación de interconsultas y egreso por alta voluntaria, traslado, defunción o mejoría; la nota de egreso se registra en Notas Médicas y Prescripción 4-30-128/72."
+      ],
+      "limitations": "Se revisaron índice, definiciones y páginas seleccionadas (incluidas 18 y 39) y se tomaron capturas de esas páginas. No se revisó íntegramente el PDF ni se comprobó su vigencia/adopción específica en HGR No. 1. No almacenar expedientes o formatos completados con datos identificables."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.DIALYSIS.DETAILS.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social — Repositorio de Normatividad",
+      "title": "Procedimiento para otorgar terapias de diálisis peritoneal y hemodiálisis — 2660-003-057",
+      "source_uri": "https://reposipot.imss.gob.mx/normatividad/DNMR/Procedimiento/2660-003-057.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_partial_content_reviewed",
+      "claims_supported": [
+        "El PDF oficial de 178 páginas incluye, entre otros, Minuta del Comité de diálisis 2660-009-169, consentimiento informado 2660-009-103, disentimiento 2660-009-170, control de diálisis peritoneal intrahospitalaria 2660-009-174, registros de Enfermería para consultoría 2660-009-099, registros de Enfermería para hemodiálisis 2660-009-102, formato individual de diálisis peritoneal automatizada 2660-009-100 y continua ambulatoria 2660-009-101.",
+        "La página 46 describe una secuencia de internamiento: el nefrólogo o internista emite Solicitud de internamiento 2660-009-131; la asistente médica del Control de Consulta Externa identifica al paciente, acompaña al paciente a Admisión y entrega solicitud/expediente a Enfermería; Enfermería asigna cama y responsable del cuidado.",
+        "La página 93 describe monitorización hemodinámica por Enfermería, documentación de parámetros durante la sesión, aviso al médico ante alteraciones, cuidados y desconexión aséptica del acceso vascular, peso y signos vitales al final, registro de egreso y educación de autocuidado.",
+        "El documento define Censo de Insuficiencia Renal Crónica (CIRC) como una plataforma electrónica institucional que registra pacientes que ingresan a diálisis y sus movimientos, incluyendo altas, bajas y cambios de modalidad.",
+        "La minuta del Comité de diálisis tiene campos para número de pacientes por modalidad, CIRC, ingresos/egresos, referencias para trasplante, problemas identificados, resoluciones y asistentes/firma."
+      ],
+      "limitations": "Se revisaron índice, definiciones y extractos de páginas 46, 93, 108–109, junto con capturas de la página 46. No se revisó íntegramente el PDF ni se verificó adopción local en HGR No. 1. El procedimiento aplica solo a las unidades de segundo nivel donde efectivamente se proporcionen terapias de diálisis; la presencia del servicio en HGR 1 sigue pendiente."
     }
   ],
   "operating_model_constraints": [
