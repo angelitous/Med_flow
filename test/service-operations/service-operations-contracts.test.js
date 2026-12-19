@@ -412,3 +412,28 @@ test("a site service cannot cite a public portfolio claim belonging to a differe
   assert.equal(result.valid, false);
   assert.ok(result.errors.some(error => error.code === "UNKNOWN_FACILITY_PORTFOLIO_CLAIM"));
 });
+
+test("Querétaro institutional public evidence distinguishes SESEQ roles, IMSS historical leads and ISSSTE dated activity", () => {
+  const seSeq = queretaroInstitutions.facilities.find(item => item.facility_code === "QRO.SESA.HGQ");
+  const imssHgr1 = queretaroInstitutions.facilities.find(item => item.facility_code === "QRO.IMSS.HGR1");
+  const issste = queretaroInstitutions.facilities.find(item => item.facility_code === "QRO.ISSSTE.HGQ");
+  assert.ok(seSeq.public_service_claims.some(claim => claim.claim_type === "published_organizational_roles" && claim.role_titles.includes("Jefatura de Estadística")));
+  assert.ok(imssHgr1.public_service_claims.some(claim => claim.claim_type === "historical_contract_or_externalization" && claim.evidence_refs.includes("QRO.EV.IMSS.HGR1.STERILIZATION.2024")));
+  assert.ok(issste.public_service_claims.some(claim => claim.claim_id === "QRO.CLAIM.ISSSTE.BEDS.2026"));
+  assert.ok(issste.public_service_claims.some(claim => claim.claim_id === "QRO.CLAIM.ISSSTE.CATARACT.2026"));
+  assert.ok(issste.public_service_claims.some(claim => claim.claim_id === "QRO.CLAIM.ISSSTE.DONATION.2026"));
+});
+
+test("published service assignments do not activate site services or convert dated public evidence into observed work", () => {
+  const result = validateQueretaroReferenceScope(queretaroInstitutions, register, queretaroFacilityScope, validators);
+  assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
+  for (const facility of queretaroFacilityScope.facility_assignments) {
+    for (const assignment of facility.service_assignments) {
+      if (assignment.presence_state === "published_as_offered") {
+        assert.equal(assignment.discovery_state, "not_started");
+        assert.equal(assignment.activation_state, "blocked");
+      }
+    }
+  }
+  assert.equal(result.activeAssignmentCount, 0);
+});
