@@ -11,6 +11,8 @@ const PERMISSION_CODES = new Set([
   "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate", "workflow.stage.advance",
   "workflow.handoff.create", "workflow.handoff.read", "workflow.handoff.respond", "workflow.handoff.cancel",
   "workflow.sla.process",
+  "clinical.document.create", "clinical.document.read", "clinical.document.revise",
+  "clinical.document.submit", "clinical.document.review", "clinical.document.sign", "clinical.document.amend",
   "organization.profile.read", "organization.profile.create",
   "organization.profile.revise", "organization.profile.approve",
   "organization.profile.activate", "organization.commissioning.read"
