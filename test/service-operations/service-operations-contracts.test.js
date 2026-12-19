@@ -446,6 +446,10 @@ test("SESEQ Hospital General document lead register has exact portal metadata an
   assert.equal(result.documentCount, 21);
   assert.equal(result.fullTextReviewedCount, 0);
   assert.equal(result.metadataOnlyCount, 21);
+  assert.equal(result.institutionalDocuments, 2);
+  assert.equal(result.networkDocuments, 3);
+  assert.equal(result.serviceProcedureLeads, 16);
+  assert.equal(result.candidateServiceMappings, 19);
   assert.ok(queretaroSeseqDocumentLeads.documents.every(item => item.full_text_review_status === "download_link_not_accessible_to_research_client"));
   assert.ok(queretaroSeseqDocumentLeads.documents.every(item => item.supersession_status === "unknown_pending_current_version_check"));
 });
@@ -469,4 +473,23 @@ test("a SESEQ document cannot be marked current or full-text reviewed without co
   assert.ok(result.errors.some(error => error.code === "SCHEMA_VALIDATION"));
   assert.ok(result.errors.some(error => error.code === "DOCUMENT_REVIEW_SOURCE_STATE_MISMATCH"));
   assert.ok(result.errors.some(error => error.code === "DOCUMENT_CURRENT_STATUS_WITHOUT_REVIEW"));
+});
+
+test("SESEQ organization manual and organigram are not falsely assigned to a clinical service", () => {
+  const institutionDocs = queretaroSeseqDocumentLeads.documents.filter(item => item.service_scope_level === "institution");
+  assert.equal(institutionDocs.length, 2);
+  assert.ok(institutionDocs.every(item => item.service_mapping_state === "no_canonical_service_mapping"));
+  assert.ok(institutionDocs.every(item => item.candidate_service_codes.length === 0));
+  assert.ok(institutionDocs.some(item => item.document_id === "QRO.DOC.SESEQ.MANUAL.ORGANIZATION.2026"));
+  assert.ok(institutionDocs.some(item => item.document_id === "QRO.DOC.SESEQ.ORGANIGRAM.2026"));
+});
+
+test("institution-level SESEQ governance document cannot be assigned to a clinical service without explicit scope reclassification", () => {
+  const mutated = structuredClone(queretaroSeseqDocumentLeads);
+  const organizationManual = mutated.documents.find(item => item.document_id === "QRO.DOC.SESEQ.MANUAL.ORGANIZATION.2026");
+  organizationManual.candidate_service_codes = ["GOV.DIR"];
+  organizationManual.service_mapping_state = "candidate_mapping";
+  const result = validateQueretaroDocumentLeadRegister(mutated, queretaroInstitutions, register, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "SCHEMA_VALIDATION"));
 });
