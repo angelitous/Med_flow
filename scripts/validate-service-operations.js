@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { createServiceOperationsValidators, validateServiceRegister, validateServiceDossier, validateServiceDiscoveryWorkPackages, validateQueretaroReferenceScope, validateQueretaroDocumentLeadRegister, validateQueretaroFieldworkPlan } from "../src/service-operations/validator.js";
+import { createServiceOperationsValidators, validateServiceRegister, validateServiceDossier, validateServiceDiscoveryWorkPackages, validateQueretaroReferenceScope, validateQueretaroDocumentLeadRegister, validateQueretaroFieldworkPlan, validateInstitutionalDocumentLeadRegister } from "../src/service-operations/validator.js";
 
 const readJson = async relativePath =>
   JSON.parse(await readFile(new URL(relativePath, import.meta.url), "utf8"));
@@ -14,6 +14,8 @@ const queretaroInstitutions = await readJson("../config/service-operations/quere
 const queretaroFacilityScope = await readJson("../config/service-operations/queretaro-facility-service-scope.v1.json");
 const queretaroSeseqDocumentLeads = await readJson("../config/service-operations/queretaro-seseq-hgq-document-leads.v1.json");
 const queretaroFieldworkPlan = await readJson("../config/service-operations/queretaro-institutional-fieldwork-plan.v1.json");
+const queretaroImssDocumentLeads = await readJson("../config/service-operations/queretaro-imss-document-leads.v1.json");
+const queretaroIsssteDocumentLeads = await readJson("../config/service-operations/queretaro-issste-document-leads.v1.json");
 
 const registerResult = validateServiceRegister(register, validators);
 const dossierResult = validateServiceDossier(example, validators);
@@ -21,6 +23,8 @@ const discoveryResult = validateServiceDiscoveryWorkPackages(discoveryPackages, 
 const queretaroResult = validateQueretaroReferenceScope(queretaroInstitutions, register, queretaroFacilityScope, validators);
 const documentLeadResult = validateQueretaroDocumentLeadRegister(queretaroSeseqDocumentLeads, queretaroInstitutions, register, validators);
 const fieldworkPlanResult = validateQueretaroFieldworkPlan(queretaroFieldworkPlan, queretaroInstitutions, register, queretaroFacilityScope, validators);
+const imssDocumentResult = validateInstitutionalDocumentLeadRegister(queretaroImssDocumentLeads, queretaroInstitutions, register, validators);
+const isssteDocumentResult = validateInstitutionalDocumentLeadRegister(queretaroIsssteDocumentLeads, queretaroInstitutions, register, validators);
 const failures = [];
 
 if (!registerResult.valid) failures.push({ artifact: "service-register", errors: registerResult.errors });
@@ -29,6 +33,8 @@ if (!discoveryResult.valid) failures.push({ artifact: "service-discovery-work-pa
 if (!queretaroResult.valid) failures.push({ artifact: "queretaro-reference-scope", errors: queretaroResult.errors });
 if (!documentLeadResult.valid) failures.push({ artifact: "queretaro-seseq-document-leads", errors: documentLeadResult.errors });
 if (!fieldworkPlanResult.valid) failures.push({ artifact: "queretaro-fieldwork-plan", errors: fieldworkPlanResult.errors });
+if (!imssDocumentResult.valid) failures.push({ artifact: "queretaro-imss-document-leads", errors: imssDocumentResult.errors });
+if (!isssteDocumentResult.valid) failures.push({ artifact: "queretaro-issste-document-leads", errors: isssteDocumentResult.errors });
 
 if (register.status === "approved" && register.services.some(service => service.activation_state !== "active" && service.dossier_state === "approved")) {
   failures.push({
@@ -74,6 +80,10 @@ if (failures.length) {
     queretaroFieldworkPhases: fieldworkPlanResult.phaseCount,
     queretaroInterviewRoles: fieldworkPlanResult.interviewRoleCount,
     queretaroArtifactRequests: fieldworkPlanResult.artifactRequestCount,
+    queretaroImssDocumentLeads: imssDocumentResult.documentCount,
+    queretaroImssDocumentLeadsPartialContentReviewed: imssDocumentResult.partialContentReviewedCount,
+    queretaroIsssteDocumentLeads: isssteDocumentResult.documentCount,
+    queretaroIsssteDocumentLeadsPartialContentReviewed: isssteDocumentResult.partialContentReviewedCount,
     syntheticExample: dossierResult.counts,
     note: "Validation proves contract consistency only. It does not prove that current-state work has been observed or that any service is institutionally approved."
   }, null, 2) + "\n");
