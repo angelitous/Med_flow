@@ -1,6 +1,6 @@
 # ADR-019 — Internal Resolution and Organizational Learning
 
-- **Status:** Accepted target direction; R0 policy kernel, report contract and lifecycle transition contract implemented; durable registry and operational workflows remain gated
+- **Status:** Accepted target direction; R0 policy/report/lifecycle contracts and R1 durable intake/queue API implemented; assignment, investigations, action plans, later transitions and role workspaces remain gated
 - **Date:** 2026-12-18
 - **Decision owners:** MEDFLOW product, engineering and institutional governance
 - **Evidence:** docs/research/internal-resolution-learning-evidence-review.md
