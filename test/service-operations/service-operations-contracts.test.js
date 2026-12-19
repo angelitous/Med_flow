@@ -39,6 +39,7 @@ const universalActivityProtocol = await readJson("../../config/service-operation
 const clinicalDocumentationDepth = await readJson("../../config/service-operations/clinical-documentation-depth-standard.v1.json");
 const clinicalDocumentationEvidence = await readJson("../../config/service-operations/clinical-documentation-evidence-register.v1.json");
 const universalActivityRecordExample = await readJson("../../examples/service-operations/universal-service-activity-record.synthetic.example.json");
+const universalNonclinicalActivityRecordExample = await readJson("../../examples/service-operations/universal-service-activity-record.nonclinical.synthetic.example.json");
 
 test("all service operations JSON Schema contracts compile under JSON Schema 2020-12", () => {
   assert.equal(Object.keys(validators).length, 27);
@@ -983,4 +984,16 @@ test("service discovery work package cannot substitute a local or unapproved cli
   const result = validateServiceDiscoveryWorkPackages(mutated, register, validators, promptLibrary, serviceSpecificProfiles);
   assert.equal(result.valid, false);
   assert.ok(result.errors.some(error => error.code === "SERVICE_RECORDING_POLICY_BINDING_MISMATCH"));
+});
+
+test("universal activity protocol supports nonclinical technical records without patient context or a clinical note", () => {
+  const result = validateUniversalServiceActivityRecord(universalNonclinicalActivityRecordExample, queretaroInstitutions, register, validators, queretaroFacilityScope);
+  assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
+  assert.equal(result.organizationCode, "QRO.SESA");
+  assert.equal(result.facilityCode, "QRO.SESA.HGQ");
+  assert.equal(result.serviceCode, "LOG.BIOMED");
+  assert.equal(result.recordClass, "technical");
+  assert.equal(result.lifecycleState, "draft");
+  assert.equal(universalNonclinicalActivityRecordExample.subject.subject_type, "asset");
+  assert.equal(universalNonclinicalActivityRecordExample.subject.patient_ref, undefined);
 });
