@@ -426,6 +426,24 @@ The repository clone could not be established in the audit execution environment
 
 ---
 
+## 9.1 Follow-up RLS design refinement for the clinical-document port
+
+During PR #35 implementation, static review identified a potential reciprocal policy dependency: PR #27's workflow-instance SELECT policy references workflow tasks for handoff/SLA conditions. A clinical-document task policy that also queried workflow instances would introduce a reverse policy dependency.
+
+The implementation branch was refined to avoid this pattern:
+
+- Add `patient_id` and `encounter_id` to `workflow.tasks` as a derived security projection.
+- Backfill the projection from authoritative `workflow.instances`.
+- Derive values on task INSERT and on updates that attempt to change scope.
+- Bind the task scope to its authoritative instance with a composite foreign key.
+- Use the projection directly in the clinical-document completed-task SELECT policy.
+- Preserve PR #27 handoff/SLA policies; do not DROP or replace them.
+- Extend the PostgreSQL integration suite to check scope derivation, attempted tampering and clinical-document visibility of completed tasks.
+
+Rationale is supported by PostgreSQL's RLS execution model: policy expressions run with the querying role's privileges; applicable permissive policies combine with OR; and BEFORE-row triggers execute before WITH CHECK validation. See PostgreSQL documentation: https://www.postgresql.org/docs/current/ddl-rowsecurity.html and https://www.postgresql.org/docs/current/sql-createpolicy.html.
+
+This is an implementation refinement, not a verified CI result. The latest branch commit must pass the full migration and PostgreSQL integration suite before the RLS design is accepted.
+
 ## 10. Next executable engineering increment
 
 **Title:** `feat/clinical-document-lifecycle-port-onto-pr27`
