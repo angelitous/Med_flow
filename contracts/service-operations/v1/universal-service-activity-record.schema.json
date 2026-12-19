@@ -181,7 +181,13 @@
           "then": {
             "required": [
               "delay_reason_code"
-            ]
+            ],
+            "properties": {
+              "delay_reason_code": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+              }
+            }
           }
         }
       ]
