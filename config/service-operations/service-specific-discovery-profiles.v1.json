@@ -182,7 +182,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.GOV.MED",
@@ -359,7 +360,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.GOV.NUR",
@@ -536,7 +538,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.GOV.ADM",
@@ -713,7 +716,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.GOV.OPS",
@@ -890,7 +894,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.GOV.QUAL",
@@ -1067,7 +1072,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.GOV.RISK",
@@ -1244,7 +1250,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.GOV.LEGAL",
@@ -1421,7 +1428,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.GOV.AUDIT",
@@ -1598,7 +1606,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.GOV.COMMITTEE",
@@ -1879,7 +1888,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.GOV.ETHICS",
@@ -2056,7 +2066,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.PAT.ACCESS",
@@ -2233,7 +2244,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.PAT.REG",
@@ -2410,7 +2422,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.PAT.ADM",
@@ -2587,7 +2600,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.PAT.EDREG",
@@ -2764,7 +2778,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.PAT.APPT",
@@ -2993,7 +3008,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.PAT.ADT",
@@ -3222,7 +3238,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.PAT.BED",
@@ -3451,7 +3468,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.PAT.REF",
@@ -3680,7 +3698,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.PAT.RECORDS",
@@ -3909,7 +3928,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.PAT.USER",
@@ -4138,7 +4158,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.PAT.SOCIAL",
@@ -4367,7 +4388,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.ACUTE.ED",
@@ -4648,7 +4670,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.ACUTE.PED",
@@ -4877,7 +4900,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.ACUTE.TRAUMA",
@@ -5054,7 +5078,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.ACUTE.RESUS",
@@ -5231,7 +5256,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.ACUTE.ICU",
@@ -5408,7 +5434,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.ACUTE.PICU",
@@ -5585,7 +5612,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.ACUTE.NICU",
@@ -5762,7 +5790,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.ACUTE.STEPDOWN",
@@ -5939,7 +5968,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.ACUTE.CORONARY",
@@ -6064,7 +6094,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.ACUTE.BURN",
@@ -6189,7 +6220,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.ACUTE.RRT",
@@ -6418,7 +6450,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.MED.IM",
@@ -6647,7 +6680,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.MED.CARD",
@@ -6876,7 +6910,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.MED.PULM",
@@ -7053,7 +7088,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.MED.GI",
@@ -7230,7 +7266,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.MED.ENDO",
@@ -7355,7 +7392,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.MED.NEPH",
@@ -7532,7 +7570,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.MED.NEURO",
@@ -7709,7 +7748,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.MED.RHEUM",
@@ -7834,7 +7874,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.MED.HEM",
@@ -8011,7 +8052,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.MED.ID",
@@ -8188,7 +8230,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.MED.ONC",
@@ -8365,7 +8408,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.MED.GERI",
@@ -8542,7 +8586,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.MED.DERM",
@@ -8719,7 +8764,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.MED.ALLERGY",
@@ -8896,7 +8942,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.MED.PALL",
@@ -9073,7 +9120,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.MED.PAIN",
@@ -9198,7 +9246,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.MED.PSY",
@@ -9375,7 +9424,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.MED.PSYCH",
@@ -9552,7 +9602,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.MED.PREV",
@@ -9729,7 +9780,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.MED.OCC",
@@ -9906,7 +9958,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.SURG.GEN",
@@ -10135,7 +10188,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.SURG.ONC",
@@ -10312,7 +10366,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.SURG.NS",
@@ -10489,7 +10544,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.SURG.CARD",
@@ -10666,7 +10722,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.SURG.THOR",
@@ -10843,7 +10900,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.SURG.VASC",
@@ -11020,7 +11078,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.SURG.URO",
@@ -11197,7 +11256,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.SURG.ORTHO",
@@ -11374,7 +11434,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.SURG.ENT",
@@ -11551,7 +11612,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.SURG.OPHTH",
@@ -11728,7 +11790,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.SURG.PLAST",
@@ -11905,7 +11968,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.SURG.ANESTH",
@@ -12082,7 +12146,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.SURG.ENDO",
@@ -12311,7 +12376,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.SURG.CEYE",
@@ -12488,7 +12554,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.SURG.CATH",
@@ -12665,7 +12732,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.SURG.IR",
@@ -12842,7 +12910,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.WC.GYN",
@@ -13019,7 +13088,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.WC.OB",
@@ -13196,7 +13266,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.WC.MFM",
@@ -13321,7 +13392,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.WC.PED",
@@ -13498,7 +13570,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.WC.NEO",
@@ -13675,7 +13748,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.WC.PSURG",
@@ -13800,7 +13874,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.WC.GEN",
@@ -13977,7 +14052,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.WC.LACT",
@@ -14154,7 +14230,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.NA.NURSING",
@@ -14435,7 +14512,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.NA.REHAB",
@@ -14612,7 +14690,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.NA.RESP",
@@ -14789,7 +14868,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.NA.OCC",
@@ -14966,7 +15046,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.NA.SPEECH",
@@ -15143,7 +15224,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.NA.NUTR",
@@ -15320,7 +15402,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.NA.DIET",
@@ -15497,7 +15580,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.NA.PHYSIO",
@@ -15674,7 +15758,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.DIAG.LAB",
@@ -16059,7 +16144,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.DIAG.MICRO",
@@ -16288,7 +16374,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.DIAG.PATH",
@@ -16517,7 +16604,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.DIAG.CYTO",
@@ -16694,7 +16782,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.DIAG.MOLEC",
@@ -16871,7 +16960,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.DIAG.RAD",
@@ -17152,7 +17242,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.DIAG.US",
@@ -17329,7 +17420,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.DIAG.CT",
@@ -17558,7 +17650,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.DIAG.MRI",
@@ -17787,7 +17880,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.DIAG.MAMMO",
@@ -18016,7 +18110,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.DIAG.DXA",
@@ -18193,7 +18288,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.DIAG.NM",
@@ -18370,7 +18466,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.DIAG.CARD",
@@ -18651,7 +18748,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.DIAG.POCT",
@@ -18880,7 +18978,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.RX.PHARM",
@@ -19213,7 +19312,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.RX.EXT",
@@ -19390,7 +19490,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.RX.CLIN",
@@ -19619,7 +19720,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.RX.ONC",
@@ -19796,7 +19898,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.RX.COMPOUND",
@@ -19973,7 +20076,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.RX.TPN",
@@ -20202,7 +20306,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.BLOOD.BANK",
@@ -20535,7 +20640,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.BLOOD.TRANSF",
@@ -20816,7 +20922,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.WF.HR",
@@ -21097,7 +21204,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.WF.CRED",
@@ -21326,7 +21434,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.WF.ROSTER",
@@ -21555,7 +21664,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.WF.EDU",
@@ -21732,7 +21842,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.WF.SECURE",
@@ -21961,7 +22072,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.LOG.PROC",
@@ -22242,7 +22354,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.LOG.STORE",
@@ -22523,7 +22636,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.LOG.SUPPLY",
@@ -22700,7 +22814,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.LOG.FOOD",
@@ -22929,7 +23044,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.LOG.LINEN",
@@ -23106,7 +23222,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.LOG.CLEAN",
@@ -23335,7 +23452,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.LOG.RPBI",
@@ -23512,7 +23630,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.LOG.TRANSPORT",
@@ -23741,7 +23860,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.LOG.FAC",
@@ -23970,7 +24090,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.LOG.BIOMED",
@@ -24199,7 +24320,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.LOG.SECURITY",
@@ -24428,7 +24550,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.LOG.HVAC",
@@ -24657,7 +24780,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.FIN.BUDGET",
@@ -24886,7 +25010,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.FIN.ACCOUNT",
@@ -25115,7 +25240,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.FIN.COST",
@@ -25344,7 +25470,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.FIN.REVENUE",
@@ -25573,7 +25700,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.FIN.CONTRACT",
@@ -25802,7 +25930,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.FIN.ASSET",
@@ -26031,7 +26160,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.QPS.SAFETY",
@@ -26260,7 +26390,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.QPS.EPI",
@@ -26489,7 +26620,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.QPS.IPC",
@@ -26718,7 +26850,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.QPS.AMS",
@@ -26895,7 +27028,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.QPS.QUALITY",
@@ -27124,7 +27258,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.QPS.OCC",
@@ -27301,7 +27436,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.RE.PMO",
@@ -27530,7 +27666,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.RE.ETHICS",
@@ -27759,7 +27896,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.RE.TRIAL",
@@ -27988,7 +28126,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.RE.DATA",
@@ -28217,7 +28356,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.RE.TEACH",
@@ -28446,7 +28586,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.RE.INNOV",
@@ -28675,7 +28816,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.IT.SERVICE",
@@ -28904,7 +29046,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.IT.INFRA",
@@ -29133,7 +29276,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.IT.SEC",
@@ -29362,7 +29506,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.IT.IAM",
@@ -29591,7 +29736,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.IT.INTEROP",
@@ -29820,7 +29966,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.IT.DATA",
@@ -30049,7 +30196,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.IT.APP",
@@ -30278,7 +30426,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.IT.BCP",
@@ -30507,7 +30656,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.SUPPORT.PATREL",
@@ -30736,7 +30886,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.SUPPORT.TAN",
@@ -30913,7 +31064,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.SUPPORT.SPIRIT",
@@ -31090,7 +31242,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.SUPPORT.DEATH",
@@ -31267,7 +31420,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     },
     {
       "profile_id": "SERVICE_PROFILE.SUPPORT.ACCESS",
@@ -31444,7 +31598,8 @@
         "Reconcile work-as-done with current law, NOMs, technical standards, professional guidance and institution-approved procedures.",
         "Classify every task as remove, simplify, standardize, digitize, assist, automate with guard, or retain human/physical execution."
       ],
-      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence."
+      "activation_notice": "These are capability-derived discovery hypotheses. They are not evidence that the service performs the task or uses the candidate format. Each item must be confirmed or ruled out with institutional evidence.",
+      "schema_version": "medflow.service-specific-discovery-profile.v1"
     }
   ]
 }
