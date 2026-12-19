@@ -1,0 +1,341 @@
+{
+  "schema_version": "medflow.clinical-documentation-evidence-register.v1",
+  "version": "1.0.0-draft",
+  "as_of": "2026-12-19",
+  "review_scope": "Focused evidence register for the MEDFLOW universal service activity protocol and risk-adaptive clinical documentation standard. Mexican sources determine legal requirements; international systematic reviews and observational studies inform design but are not Mexican law and do not establish a guaranteed effect on claims.",
+  "evidence_count": 13,
+  "sources": [
+    {
+      "source_id": "EVID.NOM.004.2012",
+      "title": "NOM-004-SSA3-2012, Del expediente clínico",
+      "authors_or_publisher": "Secretaría de Salud — Diario Oficial de la Federación",
+      "source_type": "Mexican_NOM",
+      "publication_year": 2012,
+      "publication_date": "2012-10-15",
+      "publication_period": "2012-10",
+      "source_uri": "https://www.dof.gob.mx/nota_detalle.php?codigo=5272787&fecha=15/10/2012",
+      "jurisdiction": "Mexico",
+      "review_state": "official_text_reviewed",
+      "evidence_summary": [
+        "Official normalization registry identifies NOM-004-SSA3-2012 as vigente as checked 19-12-2026.",
+        "Establishes minimum content and structure for clinical records across public, social and private healthcare settings, with document-specific requirements.",
+        "Defines separate requirements for histories, outpatient and emergency evolution, inpatient notes, surgery/anesthesia, diagnostic reports, informed consent, referral/transfer and voluntary discharge.",
+        "Sets a minimum five-year conservation period from the last medical act; that floor does not itself authorize automatic deletion after five years."
+      ],
+      "applicability_to_medflow": "Primary Mexican normative baseline for document-type templates, record completeness and audit requirements in SESEQ, IMSS and ISSSTE. Must be versioned by institution and checked with service-specific NOMs and local rules.",
+      "limitations": "NOM minima are not an instruction to repeat all history fields in every progress note. It does not specify one universal note format for all specialties or guarantee immunity from professional liability. Archive laws, holds and institutional policies may extend retention.",
+      "design_implications": [
+        "Create document-type-specific templates and requirements, not one huge universal template.",
+        "Separate mandatory normative fields from context-sensitive prompts and locally approved additions.",
+        "Preserve unknown/not assessed/not applicable/refused/unavailable as distinct states.",
+        "Retention is policy- and series-specific; never run a blind five-year purge."
+      ],
+      "evidence_strength": "binding_normative",
+      "local_hospital_validation_required": true
+    },
+    {
+      "source_id": "EVID.NOM.024.2012",
+      "title": "NOM-024-SSA3-2012, Sistemas de información de registro electrónico para la salud. Intercambio de información en salud",
+      "authors_or_publisher": "Secretaría de Salud — Diario Oficial de la Federación",
+      "source_type": "Mexican_NOM",
+      "publication_year": 2012,
+      "publication_date": "2012-11-30",
+      "publication_period": "2012-11",
+      "source_uri": "https://sidof.segob.gob.mx/notas/docFuente/5280847",
+      "jurisdiction": "Mexico",
+      "review_state": "official_text_reviewed",
+      "evidence_summary": [
+        "Official normalization registry identifies NOM-024-SSA3-2012 as vigente as checked 19-12-2026.",
+        "Establishes requirements for electronic health record systems and health information exchange.",
+        "Supports integrity, completeness, confidentiality, traceability, catalogs, structured data and interoperable exchange."
+      ],
+      "applicability_to_medflow": "Baseline for electronic capture, record integrity and exchange contracts in all three Querétaro institutional environments.",
+      "limitations": "The NOM is not proof of a particular facility's live interface. It does not itself provide every current endpoint, profile or local mapping; the implementation must follow applicable guides and standards.",
+      "design_implications": [
+        "Keep structured data dictionary and catalog references versioned.",
+        "Preserve source institution, system, author, event time and audit trail.",
+        "Do not treat PDF export or a shared folder as full interoperability conformance."
+      ],
+      "evidence_strength": "binding_normative",
+      "local_hospital_validation_required": true
+    },
+    {
+      "source_id": "EVID.LGPDPPSO.2025",
+      "title": "Ley General de Protección de Datos Personales en Posesión de Sujetos Obligados, Decreto de 20-03-2025",
+      "authors_or_publisher": "Presidencia de la República — Diario Oficial de la Federación",
+      "source_type": "Mexican_law",
+      "publication_year": 2025,
+      "publication_date": "2025-03-20",
+      "source_uri": "https://dof.gob.mx/nota_detalle.php?codigo=5752569&fecha=20/03/2025",
+      "jurisdiction": "Mexico",
+      "review_state": "official_text_reviewed",
+      "evidence_summary": [
+        "The 20-03-2025 decree issued the new General Law on Personal Data Protection held by Obligated Subjects.",
+        "The law regulates personal-data processing by public subjects and includes principles, duties, data-subject rights and security obligations.",
+        "Health information is sensitive personal data and requires an applicable legal basis, purpose limitation, proportionality and safeguards."
+      ],
+      "applicability_to_medflow": "Relevant to SESA/SESEQ, IMSS and ISSSTE when they act as public obligated subjects and determine the purpose and means of their own processing.",
+      "limitations": "The legal basis for each processing, transfer, exception and role must be determined by each institution's legal/privacy office. A universal blanket-consent requirement is not a safe default.",
+      "design_implications": [
+        "Model controller/processor and institutional authority per processing purpose.",
+        "Keep treatment consent separate from personal-data legal basis and notice.",
+        "Require purpose, minimization, access, retention, transfer and incident controls."
+      ],
+      "evidence_strength": "binding_normative",
+      "local_hospital_validation_required": true
+    },
+    {
+      "source_id": "EVID.LFPDPPP.2025",
+      "title": "Ley Federal de Protección de Datos Personales en Posesión de los Particulares, Decreto de 20-03-2025",
+      "authors_or_publisher": "Presidencia de la República — Diario Oficial de la Federación",
+      "source_type": "Mexican_law",
+      "publication_year": 2025,
+      "publication_date": "2025-03-20",
+      "source_uri": "https://dof.gob.mx/nota_detalle.php?codigo=5752569&fecha=20/03/2025",
+      "jurisdiction": "Mexico",
+      "review_state": "official_text_reviewed",
+      "evidence_summary": [
+        "The 20-03-2025 decree issued the Federal Law on Personal Data Protection held by private parties.",
+        "Private-sector processing of health data is subject to heightened duties due to its sensitive nature, purpose limitation and security requirements."
+      ],
+      "applicability_to_medflow": "Relevant to private-sector vendors/contractors or private providers involved in processing, depending on the actual role and processing purposes.",
+      "limitations": "The law applicable to MEDFLOW depends on its actual controller/processor role and contract, not product branding. It must not be assumed that every hospital and vendor has the same legal role.",
+      "design_implications": [
+        "Contract and configure role-specific processing boundaries before using real data.",
+        "Separate tenant/facility access from institutional legal authority.",
+        "Do not place clinical content in general event brokers, support telemetry or non-authorized external AI services."
+      ],
+      "evidence_strength": "binding_normative",
+      "local_hospital_validation_required": true
+    },
+    {
+      "source_id": "EVID.SCJN.AD.7.2021",
+      "title": "Suprema Corte de Justicia de la Nación, Primera Sala, Amparo Directo 7/2021",
+      "authors_or_publisher": "Suprema Corte de Justicia de la Nación — Primera Sala",
+      "source_type": "Mexican_judicial_decision",
+      "publication_year": 2024,
+      "publication_date": "2024-01-17",
+      "source_uri": "https://www2.scjn.gob.mx/juridica/engroses/1/2021/1/2_282000_6705_firmado.pdf",
+      "jurisdiction": "Mexico",
+      "review_state": "case_specific_reviewed",
+      "evidence_summary": [
+        "Resolved by the First Chamber on 17-01-2024 in a civil medical-liability case involving a specific elective aesthetic procedure and individualized risks.",
+        "The decision discusses the evidentiary importance of records of communication with the patient and individualized risk information.",
+        "The Court considered the absence of documentation about the condition of removed implants as preventing reconstruction of clinically material facts and as a diligence failure in that case.",
+        "The decision explains that a failure to inform does not automatically establish civil liability without damage and causal connection."
+      ],
+      "applicability_to_medflow": "Use as a Mexican judicial example for individualized risk disclosure, evidence of patient communication, and documenting material procedural findings. It supports event-specific traceability and not a generic form-only consent workflow.",
+      "limitations": "Case-specific judgment, not a blanket guarantee or universal liability rule. Its ratio and application to other procedures and institutions require legal interpretation. It should not be represented as automatic reverse burden or automatic liability for any missing field.",
+      "design_implications": [
+        "Link consent record to actual procedure, patient-specific risk, information given, questions and decision.",
+        "Record findings, devices/materials removed, specimens, counts and complications where relevant to the procedure.",
+        "Preserve original record and addenda; do not retro-write a rationale after an event."
+      ],
+      "evidence_strength": "official_legal_case",
+      "local_hospital_validation_required": true
+    },
+    {
+      "source_id": "EVID.CONAMED.MODEL.2023",
+      "title": "Modelo Mexicano de Arbitraje Médico, Edición 2023",
+      "authors_or_publisher": "Secretaría de Salud — Comisión Nacional de Arbitraje Médico",
+      "source_type": "Mexican_professional_guidance",
+      "publication_year": 2023,
+      "publication_period": "2023-12",
+      "source_uri": "https://www.medigraphic.com/pdfs/COMPLETOS/conamed/2023/con234.pdf",
+      "jurisdiction": "Mexico",
+      "review_state": "official_text_reviewed",
+      "evidence_summary": [
+        "The 2023 CONAMED model describes informed consent as a process involving sufficient and appropriate information, not merely a signature.",
+        "Its review/checklist material includes clinical record, consent, voluntary discharge, diagnostic results, prescriptions, summaries, treatment and clinical reasoning among relevant materials for case review."
+      ],
+      "applicability_to_medflow": "Use as non-binding Mexican professional guidance to design auditability, record retrieval and consent workflows for the three institutions.",
+      "limitations": "Not a NOM or independent legal obligation. It must remain subordinate to binding law, NOMs and each institution's current policies.",
+      "design_implications": [
+        "Maintain a retrieval bundle for a specific episode: notes, orders, results, consent, communication, discharge and handoff records.",
+        "Capture the patient-facing information process as well as the signed form.",
+        "Keep audit exports versioned, scoped and purpose-authorized."
+      ],
+      "evidence_strength": "professional_guidance_nonbinding",
+      "local_hospital_validation_required": true
+    },
+    {
+      "source_id": "EVID.TSOU.COPYPASTE.2017",
+      "title": "Safe Practices for Copy and Paste in the EHR: Systematic Review, Recommendations, and Novel Model for Health IT Collaboration",
+      "authors_or_publisher": "Tsou AY, Lehmann CU, Michel J, Solomon R, Possanza L, Gandhi T; Applied Clinical Informatics",
+      "source_type": "systematic_review",
+      "publication_year": 2017,
+      "publication_date": "2017-01-11",
+      "source_uri": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5373750/",
+      "doi": "10.4338/ACI-2016-09-R-0150",
+      "jurisdiction": "United_States",
+      "review_state": "official_text_reviewed",
+      "evidence_summary": [
+        "Systematic review and patient-safety workgroup report identified copy/paste hazards including new inaccuracies, propagation of errors, internal contradictions and note bloat.",
+        "Recommendations include making copied material identifiable, retaining its source, training authors, monitoring reuse, and verifying accuracy and current relevance before final submission."
+      ],
+      "applicability_to_medflow": "Directly informs the provenance and copy-forward safeguards for clinical notes and longitudinal summaries, even though the study setting is not Mexican law.",
+      "limitations": "The review reported limited direct evidence of patient harm for some reuse patterns; reuse itself is not inherently unsafe when source, context and current validity are checked.",
+      "design_implications": [
+        "Make reused text visibly identifiable and retain source author/date/context.",
+        "Show freshness and prompt re-verification of carried-forward facts.",
+        "Disallow copying between patients and prevent old normal findings from being silently reasserted.",
+        "Audit copy-forward volume, source accuracy and stale content."
+      ],
+      "evidence_strength": "systematic_review_limited",
+      "local_hospital_validation_required": true
+    },
+    {
+      "source_id": "EVID.ZEGERS.RECORDQUALITY.2011",
+      "title": "Quality of patient record keeping: an indicator of the quality of care?",
+      "authors_or_publisher": "Zegers M, de Bruijne MC, Spreeuwenberg P, Wagner C, Groenewegen PP, van der Wal G; BMJ Quality & Safety",
+      "source_type": "observational_study",
+      "publication_year": 2011,
+      "publication_period": "2011-04",
+      "source_uri": "https://pubmed.ncbi.nlm.nih.gov/21303769/",
+      "doi": "10.1136/bmjqs.2009.038976",
+      "jurisdiction": "Netherlands",
+      "review_state": "abstract_reviewed",
+      "evidence_summary": [
+        "Retrospective review of 7,926 hospital admissions across 21 Dutch hospitals assessed record completeness/readability/adequacy and adverse events.",
+        "Poor quality of the information present in the records was associated with higher adverse-event rates.",
+        "Absence of record components was associated with lower detected adverse-event rates, suggesting missing documentation can lead to underassessment during record review."
+      ],
+      "applicability_to_medflow": "Supports measuring both quality of information and missingness, with structured, readable, accurate and accessible records.",
+      "limitations": "Observational association in Dutch hospitals; cannot prove that documentation defects caused the events and cannot be used as an estimate of Mexican hospital event rates.",
+      "design_implications": [
+        "Audit accuracy, readability, adequacy and relevant missingness, not just presence of sections.",
+        "Keep missing documentation separate from a negative finding.",
+        "Use source-backed quality audits and case-level review."
+      ],
+      "evidence_strength": "observational_association",
+      "local_hospital_validation_required": true
+    },
+    {
+      "source_id": "EVID.WAHYUNI.NURSING.2024",
+      "title": "Electronic nursing documentation for patient safety, quality of nursing care, and documentation: a systematic review",
+      "authors_or_publisher": "Wahyuni ED et al.; Journal of the Pakistan Medical Association",
+      "source_type": "systematic_review",
+      "publication_year": 2024,
+      "publication_period": "2024-09",
+      "source_uri": "https://pubmed.ncbi.nlm.nih.gov/39279074/",
+      "doi": "10.47391/JPMA.9996",
+      "jurisdiction": "International",
+      "review_state": "abstract_reviewed",
+      "evidence_summary": [
+        "Systematic review evaluated electronic nursing documentation for patient safety, nursing care quality and documentation.",
+        "Fifteen studies were analysed in detail; the review reported positive influence but also shortcomings requiring better system design.",
+        "The review concludes that standardized, logically structured electronic nursing documentation is important for effective integration."
+      ],
+      "applicability_to_medflow": "Supports a structured but workflow-appropriate nursing documentation module with shift handoffs, interventions and patient response.",
+      "limitations": "The evidence base was limited to included English-language studies from 2018–2022 and is not specific to Mexican public hospitals or every nursing workflow.",
+      "design_implications": [
+        "Build nursing records around a logical care workflow and attributed interventions.",
+        "Include handoff/shift context, response and exceptions.",
+        "Validate usability, documentation burden and patient safety locally."
+      ],
+      "evidence_strength": "systematic_review_limited",
+      "local_hospital_validation_required": true
+    },
+    {
+      "source_id": "EVID.PALLACI.EMERGENCY.MEDICOLEGAL.2025",
+      "title": "Medicolegally Protective Documentation in Emergency Medicine",
+      "authors_or_publisher": "Pallaci M, Markowski K, Landrum B; Emergency Medicine Clinics of North America",
+      "source_type": "narrative_review",
+      "publication_year": 2025,
+      "publication_period": "2025-02",
+      "source_uri": "https://pubmed.ncbi.nlm.nih.gov/39515941/",
+      "doi": "10.1016/j.emc.2024.05.019",
+      "jurisdiction": "United_States",
+      "review_state": "abstract_reviewed",
+      "evidence_summary": [
+        "Narrative review states that the clinical chart is the primary contemporaneous source used when an emergency encounter is examined years later.",
+        "It recommends that documentation be useful to future treating clinicians, patients and legal reviewers, with a clear account of the encounter."
+      ],
+      "applicability_to_medflow": "Supports readable chronology, explicit reassessment, decisions, return precautions and closed-loop follow-up in emergency documentation.",
+      "limitations": "US emergency medicine review, not Mexican law and not a guarantee that a specific note format prevents litigation.",
+      "design_implications": [
+        "Capture timeline from arrival through disposition.",
+        "Document reassessments and reasons for disposition.",
+        "Record instructions, questions, refusal, handoff and unresolved results."
+      ],
+      "evidence_strength": "narrative_review",
+      "local_hospital_validation_required": true
+    },
+    {
+      "source_id": "EVID.VUKMIR.EHR.MEDICOLEGAL.2024",
+      "title": "Medicolegal aspects of documentation and the electronic health record",
+      "authors_or_publisher": "Vukmir RB; Medicina Clínica",
+      "source_type": "narrative_review",
+      "publication_year": 2024,
+      "publication_date": "2024-04-26",
+      "source_uri": "https://pubmed.ncbi.nlm.nih.gov/38448298/",
+      "doi": "10.1016/j.medcli.2024.01.006",
+      "jurisdiction": "International",
+      "review_state": "abstract_reviewed",
+      "evidence_summary": [
+        "Review notes that electronic health records improve integration and reproducibility but do not eliminate documentation problems.",
+        "It identifies efficiency and reliability issues, shortcut behavior and potential medico-legal risk associated with electronic documentation.",
+        "It emphasizes continuous evaluation, multidisciplinary participation and iterative improvement of documentation systems."
+      ],
+      "applicability_to_medflow": "Supports treating the EHR as a sociotechnical system and testing documentation workflow, shortcuts, accuracy and burden after deployment.",
+      "limitations": "Narrative review; does not prove an effect size or guarantee legal protection. It is not a Mexican legal standard.",
+      "design_implications": [
+        "Measure time burden and workarounds as well as completeness.",
+        "Review template and shortcut effects with clinical teams.",
+        "Conduct ongoing audits and multidisciplinary improvement."
+      ],
+      "evidence_strength": "narrative_review",
+      "local_hospital_validation_required": true
+    },
+    {
+      "source_id": "EVID.VIRAPONGSE.EHR.CLAIMS.2008",
+      "title": "Electronic Health Records and Malpractice Claims in Office Practice",
+      "authors_or_publisher": "Virapongse A et al.; Archives of Internal Medicine",
+      "source_type": "comparative_claims_study",
+      "publication_year": 2008,
+      "publication_date": "2008-11-24",
+      "source_uri": "https://pubmed.ncbi.nlm.nih.gov/19029502/",
+      "doi": "10.1001/archinte.168.21.2362",
+      "jurisdiction": "United_States",
+      "review_state": "abstract_reviewed",
+      "evidence_summary": [
+        "Survey and malpractice-settlement linkage study of physicians in Massachusetts found 6.1% of EHR users versus 10.8% of non-users with a paid claim in unadjusted comparison.",
+        "After adjustment, the association was not statistically significant (adjusted OR 0.69, 95% CI 0.40–1.20, P=.18).",
+        "Authors concluded results were inconclusive and confirmatory studies were required before policy implications."
+      ],
+      "applicability_to_medflow": "A direct caution against promising that electronic records or increased documentation by themselves reduce claims. MEDFLOW should improve record quality and continuity, not market a no-lawsuit guarantee.",
+      "limitations": "Older US office-practice physician cohort, not hospitals in Mexico. Observational claims data; not causal evidence and not directly transferable to Querétaro institutions.",
+      "design_implications": [
+        "Do not equate EHR adoption, note length or record count with lower liability.",
+        "Measure quality, safety, continuity and error closure separately.",
+        "Validate local workflow outcomes and avoid claims of guaranteed legal protection."
+      ],
+      "evidence_strength": "observational_association",
+      "local_hospital_validation_required": true
+    },
+    {
+      "source_id": "EVID.COLO.EHR.CLAIMS.2013",
+      "title": "Impact of Electronic Health Records on Malpractice Claims in a Sample of Physician Offices in Colorado: A Retrospective Cohort Study",
+      "authors_or_publisher": "Retrospective cohort study; PubMed Central",
+      "source_type": "observational_study",
+      "publication_year": 2013,
+      "publication_period": "2013",
+      "source_uri": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3631062/",
+      "jurisdiction": "United_States",
+      "review_state": "abstract_reviewed",
+      "evidence_summary": [
+        "Retrospective cohort compared malpractice claims before and after electronic record adoption in a Colorado physician-office sample.",
+        "Adjusted estimates for post-adoption claims were not statistically significant in the principal comparisons."
+      ],
+      "applicability_to_medflow": "Adds a second, separate caution that digitization alone should not be treated as proof of reduced malpractice claims. Architecture must improve process and clinical record quality, not merely migrate paper to screens.",
+      "limitations": "US office-based cohort; not a randomized study, not Mexican hospital evidence and not proof that EHRs are ineffective for other quality or safety purposes.",
+      "design_implications": [
+        "Separate technical digitization from clinical quality improvements.",
+        "Evaluate longitudinal effects with case-mix, time and workflow context.",
+        "Avoid claiming that the EHR itself prevents lawsuits."
+      ],
+      "evidence_strength": "observational_association",
+      "local_hospital_validation_required": true
+    }
+  ]
+}
