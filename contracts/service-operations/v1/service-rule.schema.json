@@ -594,17 +594,42 @@
         {
           "required": [
             "all_of"
-          ]
+          ],
+          "properties": {
+            "all_of": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 50,
+              "items": {
+                "$ref": "#/$defs/nested_condition"
+              }
+            }
+          }
         },
         {
           "required": [
             "any_of"
-          ]
+          ],
+          "properties": {
+            "any_of": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 50,
+              "items": {
+                "$ref": "#/$defs/nested_condition"
+              }
+            }
+          }
         },
         {
           "required": [
             "not"
-          ]
+          ],
+          "properties": {
+            "not": {
+              "$ref": "#/$defs/nested_condition"
+            }
+          }
         }
       ]
     },
