@@ -151,7 +151,8 @@
             "technical_standard",
             "catalogue_listing",
             "procurement_record",
-            "dated_institutional_communication"
+            "dated_institutional_communication",
+            "institutional_programme"
           ]
         },
         "document_code": {
