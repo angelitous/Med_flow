@@ -171,6 +171,16 @@ El paquete local de HGR 1 también registra antecedentes de contratación/activi
 
 Estos son contratos o actividades fechadas, no SOP ni demostración de que el proveedor/modelo de 2024 o el programa de 2022 sigan vigentes. Se usan para preguntar por el contrato actual, administrador, cadena de custodia, responsabilidades institucionales, servicio receptor, bitácoras y controles.
 
+#### 4.3.1 Extracto paso-a-paso de Hospitalización y Diálisis
+
+El registro `config/service-operations/queretaro-imss-procedure-evidence-extracts.v1.json` formaliza **2 extractos, 34 pasos documentados y 21 referencias a formularios/anexos** para los procedimientos 2660-003-056 (Hospitalización) y 2660-003-057 (Diálisis). Cada paso referencia número de actividad, páginas del PDF, responsable nombrado en el procedimiento, entradas, salidas, modalidad de trabajo, autoridad humana y formularios relacionados.
+
+El extracto de Hospitalización incluye clasificación de ingreso inmediato/programado, solicitud de documentos, consulta de disponibilidad de cama, asignación y registro de unidad, agenda para ingresos programados, canalización a Trabajo Social, entrega del registro diario, interconsulta con acuse y libreta de control interno, transferencia segura a Enfermería y cuatro rutas de egreso (alta voluntaria, traslado, defunción y mejoría). Identifica formularios como `2660-009-131`, `4-30/7`, `2E10-009-003`, `4-30-51/72`, `4-30-128/72`, `4-30-8/83`, `2660-009-144`, `2660-009-002`, `4-105-2001` y `4-30-2/2000`, además de la libreta interna de interconsultas.
+
+El extracto de Diálisis cubre la solicitud de internamiento, handoff a Admisión/Enfermería, preparación de insumos, peso pre/post, integridad y cuidados del acceso vascular, vigilancia hemodinámica, escalamiento al médico, prescripción, técnica aséptica, educación y cierre de sesión. Identifica los formatos `2660-009-169`, `2660-009-103`, `2660-009-170`, `2660-009-174`, `2660-009-099`, `2660-009-102`, `2660-009-100`, `2660-009-101`, `2660-009-131` y `4-30-128/72`, así como el sistema institucional CIRC.
+
+El registro mantiene todos los pasos como `local_observation_state=not_observed`, `local_adoption_state=unverified` y `activation_state=blocked`. CIRC tampoco se declara presente o integrado en HGR 1. Los formularios se describen por nombre/campos conocidos; no se copian muestras llenas ni datos sensibles. El modelo no activa la asignación autónoma de camas, decisiones de egreso, tratamiento dialítico ni actuación clínica de Enfermería.
+
 ### 4.4 ISSSTE Hospital General Querétaro — reglas de regionalización y evidencia fechada
 
 El registro `config/service-operations/queretaro-issste-document-leads.v1.json` contiene **6 leads**: un documento institucional regional y cinco comunicados de actividad/capacidad del Hospital General. Los seis tienen revisión parcial del contenido publicado; **ninguno es un procedimiento clínico local íntegramente revisado**.
