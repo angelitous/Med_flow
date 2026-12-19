@@ -534,7 +534,7 @@ test("Querétaro fieldwork plan validates the three primary institutions without
   assert.equal(result.primarySiteCount, 3);
   assert.equal(result.comparatorSiteCount, 1);
   assert.equal(result.phase1bSiteCount, 1);
-  assert.equal(result.relatedWatchlistCount, 2);
+  assert.equal(result.relatedWatchlistCount, 4);
   assert.equal(result.facilityCount, 5);
   assert.equal(result.canonicalServiceCount, 155);
   assert.equal(result.assignmentCount, 775);
@@ -594,4 +594,28 @@ test("fieldwork plan requires all nine phases in the approved sequence", () => {
   const result = validateQueretaroFieldworkPlan(mutated, queretaroInstitutions, register, queretaroFacilityScope, validators);
   assert.equal(result.valid, false);
   assert.ok(result.errors.some(error => error.code === "FIELDWORK_PHASE_ORDER_INVALID"));
+});
+
+test("SESEQ CETS and the State Hemodialysis Unit remain separate from Hospital General service ownership", () => {
+  const cets = queretaroInstitutions.related_non_hospital_sites.find(site => site.site_code === "QRO.SESA.CETS");
+  const hemodialysis = queretaroInstitutions.related_non_hospital_sites.find(site => site.site_code === "QRO.SESA.HEMODIALYSIS");
+  const hospital = queretaroInstitutions.facilities.find(site => site.facility_code === "QRO.SESA.HGQ");
+  const scope = queretaroFacilityScope.facility_assignments.find(site => site.facility_code === "QRO.SESA.HGQ");
+  assert.ok(cets);
+  assert.ok(hemodialysis);
+  assert.notEqual(cets.site_code, hospital.facility_code);
+  assert.notEqual(hemodialysis.site_code, hospital.facility_code);
+  assert.ok(cets.notes.includes("QTSSA012125"));
+  assert.ok(hemodialysis.notes.includes("QTSSA012590"));
+  assert.equal(scope.service_assignments.find(item => item.service_code === "BLOOD.BANK").presence_state, "unknown");
+  assert.equal(scope.service_assignments.find(item => item.service_code === "BLOOD.BANK").activation_state, "blocked");
+});
+
+test("CRUM remains an external prehospital coordination interface, not an internal Hospital General department", () => {
+  const crum = queretaroInstitutions.related_non_hospital_sites.find(site => site.site_code === "QRO.SESA.CRUM");
+  assert.ok(crum);
+  assert.equal(crum.operational_readiness, "operational");
+  assert.equal(crum.baseline_inclusion, "readiness_watchlist");
+  assert.ok(crum.notes.includes("prehospital regulation/dispatch"));
+  assert.equal(queretaroInstitutions.facilities.some(site => site.facility_code === "QRO.SESA.CRUM"), false);
 });
