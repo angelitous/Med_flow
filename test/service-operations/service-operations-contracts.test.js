@@ -332,7 +332,7 @@ test("Querétaro reference register keeps SESA, IMSS and ISSSTE as distinct auth
   assert.equal(result.publishedAsOfferedCount, 62);
   assert.equal(result.historicalProcedureDocumentedCount, 3);
   assert.equal(result.activeAssignmentCount, 0);
-  assert.equal(result.relatedNonHospitalSiteCount, 1);
+  assert.equal(result.relatedNonHospitalSiteCount, 4);
   assert.equal(result.inactiveHistoricalSiteCount, 1);
   assert.equal(queretaroInstitutions.organizations.length, 3);
   assert.deepEqual(
