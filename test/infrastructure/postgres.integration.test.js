@@ -516,16 +516,24 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal(taskScope.rows[0].encounter_id, taskScope.rows[0].instance_encounter_id);
 
     // Even a privileged direct attempt cannot detach the task from its instance's patient/encounter.
-    const attemptedTaskScopeMutation = await admin.query(
-      `UPDATE workflow.tasks
-          SET patient_id=$4, encounter_id=$5
-        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='treatment' AND id=$3
-        RETURNING patient_id, encounter_id`,
-      [tenantA, facilityA, workflowStarted.initial_task.id, randomUUID(), randomUUID()]
+    await assert.rejects(
+      () => admin.query(
+        `UPDATE workflow.tasks
+            SET patient_id=$4, encounter_id=$5
+          WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='treatment' AND id=$3`,
+        [tenantA, facilityA, workflowStarted.initial_task.id, randomUUID(), randomUUID()]
+      ),
+      error => error.code === "42501"
     );
-    assert.equal(attemptedTaskScopeMutation.rowCount, 1);
-    assert.equal(attemptedTaskScopeMutation.rows[0].patient_id, createOne.id);
-    assert.equal(attemptedTaskScopeMutation.rows[0].encounter_id, encounter.id);
+    const taskScopeAfterDeniedMutation = await withAuthorizedTransaction(app, workflowTaskReadContext, client =>
+      client.query(
+        `SELECT patient_id, encounter_id FROM workflow.tasks
+          WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='treatment' AND id=$3`,
+        [tenantA, facilityA, workflowStarted.initial_task.id]
+      )
+    );
+    assert.equal(taskScopeAfterDeniedMutation.rows[0].patient_id, createOne.id);
+    assert.equal(taskScopeAfterDeniedMutation.rows[0].encounter_id, encounter.id);
     const workflowReplay = await startWorkflowForEncounter(app, workflowStartContext, {
       encounterId: encounter.id, pathwayId: "patient-journey-core", pathwayVersion: 1,
       idempotencyKey: workflowStartKey, correlationId: randomUUID()
