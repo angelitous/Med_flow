@@ -17,6 +17,7 @@ function requireFile(relativePath) {
 
 const instructions = requireFile("AGENTS.md");
 const copilotInstructions = requireFile(".github/copilot-instructions.md");
+const architectureBoundary = requireFile("docs/architecture/hpsie-development-agent-governance.md");
 const profileNames = new Set();
 
 for (const expected of AGENT_PROFILES) {
@@ -29,10 +30,6 @@ for (const expected of AGENT_PROFILES) {
   if (parsed.name) {
     if (profileNames.has(parsed.name)) errors.push(`Duplicate custom-agent name: ${parsed.name}`);
     profileNames.add(parsed.name);
-  }
-
-  if (!/MEDFLOW Workflow/.test(parsed.body)) {
-    errors.push(`${expected.id}: must state that runtime work remains within MEDFLOW Workflow`);
   }
 
   if (!/PHI/.test(parsed.body)) {
@@ -56,9 +53,14 @@ for (const promptPath of promptPaths) {
 if (instructions && !/No agent may merge its own work/.test(instructions)) {
   errors.push("AGENTS.md must prohibit self-merge");
 }
-
+if (instructions && !/MEDFLOW Workflow/.test(instructions)) {
+  errors.push("AGENTS.md must keep runtime workers within MEDFLOW Workflow");
+}
 if (copilotInstructions && !/No self-merge/.test(copilotInstructions)) {
   errors.push(".github/copilot-instructions.md must prohibit self-merge");
+}
+if (architectureBoundary && !/MEDFLOW Workflow/.test(architectureBoundary)) {
+  errors.push("Development-agent architecture document must distinguish runtime workers in MEDFLOW Workflow");
 }
 
 const workflowPath = ".github/workflows/hpsie-agent-governance.yml";
@@ -84,10 +86,10 @@ if (workflow !== null) {
     errors.push(`${workflowPath}: dependency installation or unbounded network download is not approved`);
   }
 
-  const actionRefs = [...workflow.matchAll(/^\s+uses:\s+([^\s]+)\s*$/gm)].map((match) => match[1]);
+  const actionRefs = [...workflow.matchAll(/^\s+uses:\s+([^\s#]+)(?:\s+#.*)?$/gm)].map((match) => match[1]);
   if (actionRefs.length === 0) errors.push(`${workflowPath}: no pinned actions found`);
   for (const actionRef of actionRefs) {
-    if (!/@[0-9a-f]{40}(?:\s|$)/i.test(actionRef)) {
+    if (!/@[0-9a-f]{40}$/i.test(actionRef)) {
       errors.push(`${workflowPath}: action is not pinned to a full commit SHA: ${actionRef}`);
     }
   }
