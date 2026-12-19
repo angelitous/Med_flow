@@ -110,6 +110,9 @@ export async function createResolutionCase(pool, context, {
     throw httpError(403, "AUTHORIZATION_DENIED", "Resolution case create permission is required");
   }
   const normalized = validateResolutionReport(report);
+  if (normalized.source_channel !== "staff_ui") {
+    throw httpError(403, "SOURCE_CHANNEL_NOT_AUTHORIZED", "Staff intake cannot assert trusted monitor or integration provenance");
+  }
   if (context.purposeCode !== purposeForDomain(normalized.domain)) {
     throw httpError(403, "PURPOSE_DOMAIN_MISMATCH", "The institutional purpose is not approved for this case domain");
   }
