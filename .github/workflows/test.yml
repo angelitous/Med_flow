@@ -45,6 +45,8 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm audit --audit-level=high
+      - name: Parse every JavaScript source file
+        run: node scripts/check-syntax.mjs
       - run: bash -n deployment/*.sh scripts/*.sh
       - run: bash scripts/validate-nginx-config.sh
       - name: Build institutional container image
