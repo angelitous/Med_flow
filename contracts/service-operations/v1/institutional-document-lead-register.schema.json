@@ -292,6 +292,14 @@
             "type": "string",
             "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
           }
+        },
+        "applicability_evidence_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+          }
         }
       },
       "allOf": [
@@ -417,6 +425,29 @@
               "candidate_service_codes": {
                 "type": "array",
                 "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "applicability_state": {
+                "const": "confirmed_applicable"
+              }
+            },
+            "required": [
+              "applicability_state"
+            ]
+          },
+          "then": {
+            "required": [
+              "applicability_evidence_refs"
+            ],
+            "properties": {
+              "applicability_evidence_refs": {
+                "type": "array",
+                "minItems": 1
               }
             }
           }
