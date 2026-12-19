@@ -230,14 +230,24 @@ DECLARE
   document_state text;
   current_revision integer;
 BEGIN
-  SELECT status, current_revision_number
-    INTO document_state, current_revision
-    FROM clinical.documents
-   WHERE tenant_id=NEW.tenant_id
-     AND facility_id=NEW.facility_id
-     AND purpose_code=NEW.purpose_code
-     AND id=NEW.document_id
-   FOR UPDATE;
+  IF permission = 'clinical.document.create' THEN
+    SELECT status, current_revision_number
+      INTO document_state, current_revision
+      FROM clinical.documents
+     WHERE tenant_id=NEW.tenant_id
+       AND facility_id=NEW.facility_id
+       AND purpose_code=NEW.purpose_code
+       AND id=NEW.document_id;
+  ELSE
+    SELECT status, current_revision_number
+      INTO document_state, current_revision
+      FROM clinical.documents
+     WHERE tenant_id=NEW.tenant_id
+       AND facility_id=NEW.facility_id
+       AND purpose_code=NEW.purpose_code
+       AND id=NEW.document_id
+     FOR UPDATE;
+  END IF;
 
   IF NOT FOUND THEN
     RAISE EXCEPTION 'clinical document revision parent does not exist'
@@ -695,8 +705,7 @@ GRANT UPDATE (status, current_revision_number, record_version, updated_by_issuer
   updated_by_subject, updated_at, archived_at) ON clinical.documents TO medflow_app;
 
 -- Clinical-document operations may read only the task-evidence snapshot already scoped to the same patient.
-DROP POLICY workflow_task_evidence_scoped_select ON workflow.task_evidence;
-CREATE POLICY workflow_task_evidence_scoped_select ON workflow.task_evidence
+CREATE POLICY clinical_document_task_evidence_scoped_select ON workflow.task_evidence
   FOR SELECT TO medflow_app
   USING (
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
@@ -712,12 +721,9 @@ CREATE POLICY workflow_task_evidence_scoped_select ON workflow.task_evidence
     AND EXISTS (
       SELECT 1
         FROM workflow.tasks AS t
-        JOIN workflow.instances AS i
-          ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id
-         AND i.purpose_code=t.purpose_code AND i.id=t.workflow_instance_id
         JOIN patient_administration.patient_access_scopes AS pas
-          ON pas.tenant_id=i.tenant_id AND pas.patient_id=i.patient_id
-         AND pas.facility_id=i.facility_id AND pas.purpose_code=i.purpose_code
+          ON pas.tenant_id=t.tenant_id AND pas.patient_id=t.patient_id
+         AND pas.facility_id=t.facility_id AND pas.purpose_code=t.purpose_code
        WHERE t.tenant_id=task_evidence.tenant_id
          AND t.facility_id=task_evidence.facility_id
          AND t.purpose_code=task_evidence.purpose_code
