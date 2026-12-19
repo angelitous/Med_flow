@@ -25,7 +25,11 @@ const SCHEMA_FILES = {
   queretaroFieldworkPlan: "queretaro-fieldwork-plan.schema.json",
   institutionalDocumentLeadRegister: "institutional-document-lead-register.schema.json",
   institutionalProcedureExtractRegister: "institutional-procedure-extract-register.schema.json",
-  queretaroCrossInstitutionalSusFramework: "queretaro-cross-institutional-sus-framework.schema.json"
+  queretaroCrossInstitutionalSusFramework: "queretaro-cross-institutional-sus-framework.schema.json",
+  universalServiceActivityRecord: "universal-service-activity-record.schema.json",
+  universalServiceActivityProtocol: "universal-service-activity-protocol.schema.json",
+  clinicalDocumentationDepthStandard: "clinical-documentation-depth-standard.schema.json",
+  clinicalDocumentationEvidenceRegister: "clinical-documentation-evidence-register.schema.json"
 };
 
 const requiredCoverage = [
@@ -252,6 +256,300 @@ function validateNotApplicableEvidence(items, errors, path) {
 
 
 
+
+
+export function validateClinicalDocumentationEvidenceRegister(register, institutionRegister, validators) {
+  const errors = [];
+  validateAgainst(validators.clinicalDocumentationEvidenceRegister, register, "Clinical documentation evidence register", errors, "documentationEvidence");
+  if (!register || !Array.isArray(register.sources)) return { valid: false, errors };
+  const sourceMap = uniqueMap(register.sources, "source_id", "source_id", errors, "documentationEvidence.sources");
+  if (register.evidence_count !== register.sources.length) {
+    pushError(errors, "DOCUMENTATION_EVIDENCE_COUNT_MISMATCH", "documentationEvidence.evidence_count", "evidence_count must equal sources.length.");
+  }
+
+  const institutionEvidence = new Set((institutionRegister?.evidence_sources ?? []).map(item => item.evidence_id));
+  for (const sourceId of [
+    "QRO.EV.NOM.004.2012",
+    "QRO.EV.NOM.024.2012",
+    "QRO.EV.LGPDPPSO.2025",
+    "QRO.EV.LFPDPPP.2025",
+    "QRO.EV.SCJN.AMPLARO.DIRECTO.7.2021",
+    "QRO.EV.CONAMED.MODELO.ARBITRAJE.2023"
+  ]) {
+    if (!sourceMap.has(sourceId) || !institutionEvidence.has(sourceId)) {
+      pushError(errors, "DOCUMENTATION_NORMATIVE_EVIDENCE_MISSING", "documentationEvidence.sources", `Required canonical evidence reference is missing or not reconciled to the institutional evidence register: ${sourceId}.`);
+    }
+  }
+
+  const mandatoryResearch = [
+    "EVID.TSOU.COPYPASTE.2017",
+    "EVID.ZEGERS.RECORDQUALITY.2011",
+    "EVID.WAHYUNI.NURSING.2024",
+    "EVID.PALLACI.EMERGENCY.MEDICOLEGAL.2025",
+    "EVID.VUKMIR.EHR.MEDICOLEGAL.2024",
+    "EVID.VIRAPONGSE.EHR.CLAIMS.2008"
+  ];
+  for (const sourceId of mandatoryResearch) {
+    if (!sourceMap.has(sourceId)) {
+      pushError(errors, "DOCUMENTATION_RESEARCH_EVIDENCE_MISSING", "documentationEvidence.sources", `Required research evidence is missing: ${sourceId}.`);
+    }
+  }
+
+  const ehrs = sourceMap.get("EVID.VIRAPONGSE.EHR.CLAIMS.2008");
+  if (ehrs && (!ehrs.limitations.toLowerCase().includes("inconclusive") ||
+      !ehrs.evidence_summary.some(item => item.includes("0.69")))) {
+    pushError(errors, "EHR_CLAIMS_EVIDENCE_OVERSTATED", "documentationEvidence.sources.EVID.VIRAPONGSE.EHR.CLAIMS.2008", "The EHR-malpractice study must preserve its adjusted inconclusive result.");
+  }
+
+  for (const source of register.sources) {
+    if (["Mexican_NOM", "Mexican_law", "Mexican_judicial_decision"].includes(source.source_type) && source.jurisdiction !== "Mexico") {
+      pushError(errors, "MEXICAN_SOURCE_JURISDICTION_MISMATCH", `documentationEvidence.sources.${source.source_id}.jurisdiction`, "Mexican legal sources must retain Mexico jurisdiction.");
+    }
+    if (source.source_type === "Mexican_professional_guidance" && source.evidence_strength === "binding_normative") {
+      pushError(errors, "NONBINDING_GUIDANCE_MISCLASSIFIED", `documentationEvidence.sources.${source.source_id}.evidence_strength`, "Professional guidance must not be classified as binding law.");
+    }
+    if (source.source_type === "Mexican_judicial_decision" && source.evidence_strength !== "official_legal_case") {
+      pushError(errors, "JUDICIAL_EVIDENCE_STRENGTH_INVALID", `documentationEvidence.sources.${source.source_id}.evidence_strength`, "A judicial decision must be labeled as case-specific judicial evidence.");
+    }
+    if (source.jurisdiction !== "Mexico" && source.applicability_to_medflow.toLowerCase().includes("mandatory mexican")) {
+      pushError(errors, "FOREIGN_EVIDENCE_AS_MEXICAN_LAW", `documentationEvidence.sources.${source.source_id}.applicability_to_medflow`, "International research cannot be relabeled as Mexican legal obligation.");
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    evidenceCount: sourceMap.size,
+    MexicanNormsAndLaws: register.sources.filter(item => ["Mexican_NOM", "Mexican_law"].includes(item.source_type)).length,
+    judicialSources: register.sources.filter(item => item.source_type === "Mexican_judicial_decision").length,
+    researchSources: register.sources.filter(item => !["Mexican_NOM", "Mexican_law", "Mexican_judicial_decision", "Mexican_professional_guidance"].includes(item.source_type)).length
+  };
+}
+
+export function validateClinicalDocumentationDepthStandard(standard, evidenceRegister, institutionRegister, validators) {
+  const errors = [];
+  validateAgainst(validators.clinicalDocumentationDepthStandard, standard, "Clinical documentation depth standard", errors, "clinicalDepth");
+  if (!standard || !Array.isArray(standard.record_profiles) || !Array.isArray(standard.depth_tiers)) return { valid: false, errors };
+
+  const tiers = standard.depth_tiers.map(item => item.tier_code);
+  if (tiers.length !== 4 || ["T0", "T1", "T2", "T3"].some(code => !tiers.includes(code)) || new Set(tiers).size !== 4) {
+    pushError(errors, "CLINICAL_DEPTH_TIERS_INVALID", "clinicalDepth.depth_tiers", "Exactly T0, T1, T2 and T3 must be defined once.");
+  }
+  const profiles = uniqueMap(standard.record_profiles, "profile_code", "profile_code", errors, "clinicalDepth.record_profiles");
+  if (profiles.size !== 18) {
+    pushError(errors, "CLINICAL_RECORD_PROFILE_COUNT_MISMATCH", "clinicalDepth.record_profiles", "This approved draft baseline expects 18 differentiated document profiles.");
+  }
+
+  const evidence = new Set((evidenceRegister?.sources ?? []).map(item => item.source_id));
+  for (const [index, sourceRef] of (standard.normative_baseline ?? []).entries()) {
+    if (!evidence.has(sourceRef.source_ref)) {
+      pushError(errors, "CLINICAL_NORMATIVE_SOURCE_UNKNOWN", `clinicalDepth.normative_baseline[${index}].source_ref`, `Evidence reference is absent from the controlled evidence register: ${sourceRef.source_ref}.`);
+    }
+  }
+  for (const [index, profile] of (standard.record_profiles ?? []).entries()) {
+    for (const sourceRef of profile.normative_source_refs ?? []) {
+      if (!evidence.has(sourceRef)) {
+        pushError(errors, "CLINICAL_PROFILE_SOURCE_UNKNOWN", `clinicalDepth.record_profiles[${index}].normative_source_refs`, `Document profile references unknown evidence: ${sourceRef}.`);
+      }
+    }
+  }
+
+  if (standard.jurisdiction?.institutional_scope?.length !== 3 ||
+      !["QRO.SESA", "QRO.IMSS", "QRO.ISSSTE"].every(code => standard.jurisdiction.institutional_scope.includes(code))) {
+    pushError(errors, "CLINICAL_DEPTH_INSTITUTION_SCOPE_MISMATCH", "clinicalDepth.jurisdiction.institutional_scope", "The standard must keep all three Querétaro institutions in separate local approval scope.");
+  }
+  if (standard.privacy_and_retention?.minimum_nmx_retention_years !== 5 ||
+      !standard.privacy_and_retention?.deletion_gate?.toLowerCase().includes("no automatic")) {
+    pushError(errors, "CLINICAL_RETENTION_FLOOR_OR_PURGE_POLICY_INVALID", "clinicalDepth.privacy_and_retention", "The five-year NOM minimum must not be treated as an automatic deletion date.");
+  }
+  if (standard.documentation_principles?.some(item => /word count|longitud|competencia profesional/i.test(item)) === false) {
+    pushError(errors, "CLINICAL_NO_LENGTH_SCORING_PRINCIPLE_MISSING", "clinicalDepth.documentation_principles", "The standard must explicitly reject length-only or word-count scoring.");
+  }
+
+  const auto = new Map((standard.automation_boundaries ?? []).map(item => [item.boundary_code, item]));
+  for (const requiredCode of ["CLIN-AUTO-01", "CLIN-AUTO-02", "CLIN-AUTO-05", "CLIN-AUTO-06", "CLIN-AUTO-07"]) {
+    if (!auto.has(requiredCode)) {
+      pushError(errors, "CLINICAL_AUTOMATION_BOUNDARY_MISSING", "clinicalDepth.automation_boundaries", `Required clinical automation boundary missing: ${requiredCode}.`);
+    }
+  }
+  const institutionCodes = new Set((institutionRegister?.organizations ?? []).map(item => item.organization_code));
+  for (const org of standard.jurisdiction?.institutional_scope ?? []) {
+    if (!institutionCodes.has(org)) {
+      pushError(errors, "CLINICAL_DEPTH_ORGANIZATION_UNKNOWN", "clinicalDepth.jurisdiction.institutional_scope", `Unknown institution: ${org}.`);
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    depthTiers: tiers.length,
+    recordProfiles: profiles.size,
+    qualityDimensions: standard.quality_dimensions?.length ?? 0,
+    medicolegalControls: standard.medicolegal_controls?.length ?? 0,
+    automationBoundaries: auto.size,
+    acceptanceGates: standard.acceptance_gates?.length ?? 0
+  };
+}
+
+export function validateUniversalServiceActivityProtocol(protocol, register, validators) {
+  const errors = [];
+  validateAgainst(validators.universalServiceActivityProtocol, protocol, "Universal service activity protocol", errors, "activityProtocol");
+  if (!protocol || !Array.isArray(protocol.record_layers) || !Array.isArray(protocol.record_taxonomy)) return { valid: false, errors };
+
+  const layerCodes = new Set(protocol.record_layers.map(item => item.layer_code));
+  for (const requiredLayer of ["source_artifact", "normalized_fact", "service_activity", "clinical_document", "workflow_state", "audit_event", "derived_summary", "regulatory_export"]) {
+    if (!layerCodes.has(requiredLayer)) {
+      pushError(errors, "UNIVERSAL_ACTIVITY_LAYER_MISSING", "activityProtocol.record_layers", `Required information layer missing: ${requiredLayer}.`);
+    }
+  }
+  const classCodes = new Set(protocol.record_taxonomy.map(item => item.record_class));
+  const requiredClasses = ["clinical", "operational", "administrative", "technical", "quality_safety", "governance", "logistical", "financial", "regulatory"];
+  for (const recordClass of requiredClasses) {
+    if (!classCodes.has(recordClass)) {
+      pushError(errors, "UNIVERSAL_ACTIVITY_RECORD_CLASS_MISSING", "activityProtocol.record_taxonomy", `Required record class missing: ${recordClass}.`);
+    }
+  }
+  const serviceCodes = new Set((register?.services ?? []).map(item => item.service_code));
+  if (!register || !Array.isArray(register.services) || serviceCodes.size !== 155) {
+    pushError(errors, "UNIVERSAL_ACTIVITY_CANONICAL_SERVICE_REGISTER_INVALID", "serviceRegister", "Universal activity protocol requires the canonical MEDFLOW service register.");
+  }
+  const requiredMinimumFields = [
+    "organization_code", "facility_code", "service_code", "process_id", "activity_id",
+    "event_time", "recorded_time", "performer_ref_and_role_ref", "authority_scope_ref",
+    "input_and_output_references", "outcome_and_state_transition_references",
+    "evidence_and_source_provenance", "privacy_classification_and_retention_policy",
+    "attestation_and_signature_state", "content_hash_version_and_amendment_lineage"
+  ];
+  for (const field of requiredMinimumFields) {
+    if (!protocol.minimum_activity_contract.includes(field)) {
+      pushError(errors, "UNIVERSAL_ACTIVITY_MINIMUM_FIELD_MISSING", "activityProtocol.minimum_activity_contract", `Required activity contract concept missing: ${field}.`);
+    }
+  }
+
+  if (protocol.event_model?.envelope_schema_ref !== "contracts/v2/event-envelope.schema.json") {
+    pushError(errors, "UNIVERSAL_ACTIVITY_EVENT_ENVELOPE_MISMATCH", "activityProtocol.event_model.envelope_schema_ref", "Universal service activity events must reuse the canonical CloudEvents v2 envelope.");
+  }
+  if (protocol.event_model?.payload_policy?.toLowerCase().includes("no patient clinical narrative") !== true) {
+    pushError(errors, "UNIVERSAL_ACTIVITY_PHI_EVENT_POLICY_MISSING", "activityProtocol.event_model.payload_policy", "Event envelopes must not carry patient clinical narrative or direct identifiers.");
+  }
+  if (protocol.clinical_depth_binding?.no_global_word_count !== true ||
+      protocol.clinical_depth_binding?.tiers?.join(",") !== "T0,T1,T2,T3") {
+    pushError(errors, "UNIVERSAL_ACTIVITY_DEPTH_BINDING_INVALID", "activityProtocol.clinical_depth_binding", "Universal activity protocol must bind risk-adaptive T0–T3 depth without word-count scoring.");
+  }
+  const gateIds = new Set((protocol.acceptance_gates ?? []).map(item => item.gate_id));
+  for (let index = 1; index <= 10; index += 1) {
+    const id = `UNIV-ACT-GATE-${String(index).padStart(2, "0")}`;
+    if (!gateIds.has(id)) pushError(errors, "UNIVERSAL_ACTIVITY_GATE_MISSING", "activityProtocol.acceptance_gates", `Missing acceptance gate ${id}.`);
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    recordLayers: layerCodes.size,
+    recordClasses: classCodes.size,
+    minimumActivityFields: protocol.minimum_activity_contract.length,
+    automationBoundaries: protocol.automation_boundaries?.length ?? 0,
+    acceptanceGates: gateIds.size,
+    canonicalServiceCount: serviceCodes.size
+  };
+}
+
+export function validateUniversalServiceActivityRecord(record, institutionRegister, serviceRegister, validators) {
+  const errors = [];
+  validateAgainst(validators.universalServiceActivityRecord, record, "Universal service activity record", errors, "activityRecord");
+  if (!record) return { valid: false, errors };
+  const organizationMap = new Map((institutionRegister?.organizations ?? []).map(item => [item.organization_code, item]));
+  const facilityMap = new Map([
+    ...(institutionRegister?.facilities ?? []),
+    ...(institutionRegister?.related_non_hospital_sites ?? []).map(item => ({ ...item, facility_code: item.site_code }))
+  ].map(item => [item.facility_code, item]));
+  const services = new Set((serviceRegister?.services ?? []).map(item => item.service_code));
+
+  if (!organizationMap.has(record.organization_code)) {
+    pushError(errors, "ACTIVITY_UNKNOWN_ORGANIZATION", "activityRecord.organization_code", `Unknown organization: ${record.organization_code}.`);
+  }
+  const facility = facilityMap.get(record.facility_code);
+  if (!facility) {
+    pushError(errors, "ACTIVITY_UNKNOWN_FACILITY", "activityRecord.facility_code", `Unknown facility/site: ${record.facility_code}.`);
+  } else if (facility.organization_code !== record.organization_code) {
+    pushError(errors, "ACTIVITY_FACILITY_ORGANIZATION_MISMATCH", "activityRecord.facility_code", "The activity facility must belong to the declared organization.");
+  }
+  if (!services.has(record.service_code)) {
+    pushError(errors, "ACTIVITY_UNKNOWN_SERVICE", "activityRecord.service_code", `Unknown canonical service: ${record.service_code}.`);
+  }
+
+  if (record.record_class === "clinical") {
+    const hasPatientContext = Boolean(
+      record.subject?.subject_type === "patient" ||
+      record.subject?.subject_type === "encounter" ||
+      record.subject?.patient_ref ||
+      record.subject?.encounter_ref
+    );
+    if (!hasPatientContext) {
+      pushError(errors, "CLINICAL_ACTIVITY_PATIENT_CONTEXT_MISSING", "activityRecord.subject", "Clinical activity requires an explicit patient/encounter reference or an equivalent clinical subject.");
+    }
+    if (record.privacy?.classification !== "clinical" && record.privacy?.classification !== "restricted") {
+      pushError(errors, "CLINICAL_ACTIVITY_PRIVACY_CLASSIFICATION_INVALID", "activityRecord.privacy.classification", "Clinical activity must be classified clinical or restricted.");
+    }
+  }
+
+  if (record.actor?.performer_type === "human" && !record.actor?.role_ref) {
+    pushError(errors, "ACTIVITY_HUMAN_ROLE_MISSING", "activityRecord.actor.role_ref", "Human activity requires a role reference.");
+  }
+  if (record.actor?.performer_type === "human" && !record.actor?.credential_ref &&
+      ["clinical", "quality_safety"].includes(record.record_class)) {
+    pushError(errors, "ACTIVITY_HUMAN_CREDENTIAL_REQUIRED", "activityRecord.actor.credential_ref", "Clinical or safety human actions require the applicable credential/privilege reference.");
+  }
+  if (record.event?.entry_timing === "delayed_entry" && !record.event?.delay_reason_code) {
+    pushError(errors, "ACTIVITY_DELAYED_ENTRY_REASON_MISSING", "activityRecord.event.delay_reason_code", "Delayed entry requires a reason code and separate actual/recorded times.");
+  }
+  if (record.attestation?.attestation_state === "signed") {
+    if (!record.attestation?.signer_ref || !record.attestation?.signed_at || !record.attestation?.signature_ref) {
+      pushError(errors, "ACTIVITY_SIGNED_ATTESTATION_INCOMPLETE", "activityRecord.attestation", "Signed activity requires signer, signed_at and signature reference.");
+    }
+  }
+  if (record.lifecycle_state === "attested" && record.attestation?.attestation_state !== "signed") {
+    pushError(errors, "ACTIVITY_LIFECYCLE_ATTESTATION_MISMATCH", "activityRecord.lifecycle_state", "An attested record must contain a signed attestation.");
+  }
+  if (record.action?.decision_record?.decision_made === true) {
+    const decision = record.action.decision_record;
+    if (!decision.rationale_ref || !decision.decision_owner_ref || decision.decision_type === "none") {
+      pushError(errors, "ACTIVITY_DECISION_TRACEABILITY_INCOMPLETE", "activityRecord.action.decision_record", "A decision requires a rationale, decision owner and non-none decision type.");
+    }
+  }
+  for (const [index, handoff] of (record.handoffs ?? []).entries()) {
+    if (handoff.acceptance_state === "rejected" && !handoff.rejection_reason_code) {
+      pushError(errors, "ACTIVITY_HANDOFF_REJECTION_REASON_MISSING", `activityRecord.handoffs[${index}].rejection_reason_code`, "Rejected handoff requires an explicit reason code.");
+    }
+    if (handoff.acceptance_state === "accepted" && !handoff.received_at) {
+      pushError(errors, "ACTIVITY_HANDOFF_ACCEPTANCE_TIME_MISSING", `activityRecord.handoffs[${index}].received_at`, "Accepted handoff requires a received_at timestamp.");
+    }
+  }
+  if (record.integrity?.version > 1 && !record.integrity?.previous_version_ref) {
+    pushError(errors, "ACTIVITY_AMENDMENT_LINEAGE_MISSING", "activityRecord.integrity.previous_version_ref", "A record version after the first must reference its prior immutable version.");
+  }
+  if (record.lifecycle_state === "amended" && !record.integrity?.amendment_reason_code) {
+    pushError(errors, "ACTIVITY_AMENDMENT_REASON_MISSING", "activityRecord.integrity.amendment_reason_code", "An amended record requires a reason code.");
+  }
+  if (record.provenance?.ai_assistance_used === true &&
+      record.record_class === "clinical" &&
+      record.provenance.human_verification_state !== "reviewed" &&
+      record.provenance.human_verification_state !== "corrected") {
+    pushError(errors, "ACTIVITY_AI_CLINICAL_CANDIDATE_NOT_REVIEWED", "activityRecord.provenance.human_verification_state", "AI-assisted clinical activity must be reviewed/corrected by an authorized human before it can be attested.");
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    organizationCode: record.organization_code,
+    facilityCode: record.facility_code,
+    serviceCode: record.service_code,
+    recordClass: record.record_class,
+    evidenceCount: record.evidence_refs?.length ?? 0,
+    handoffCount: record.handoffs?.length ?? 0,
+    lifecycleState: record.lifecycle_state
+  };
+}
 
 export function validateQueretaroSusFramework(framework, institutionRegister, validators) {
   const errors = [];
