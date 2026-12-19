@@ -146,6 +146,50 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
     assert.equal(securityCase.domain, "privacy_security");
     assert.equal(securityCase.status, "reported");
 
+    const duplicateInitialTransition = withAuthorizedTransaction(app, createQuality, client =>
+      client.query(
+        `INSERT INTO resolution.case_transitions (
+           tenant_id, facility_id, purpose_code, case_id, from_status, to_status,
+           reason_code, actor_issuer, actor_subject, case_version, correlation_id
+         ) VALUES ($1, $2, $3, $4, NULL, 'reported', 'report_submitted', $5, $6, 1, $7)`,
+        [tenantId, facilityId, "quality", first.id, issuer, actorSubject, randomUUID()]
+      )
+    );
+    await assert.rejects(
+      duplicateInitialTransition,
+      error => error.code === "23505" && error.constraint === "resolution_case_transition_version_uq"
+    );
+
+    const otherReporterSubject = "resolution-other-reporter-" + randomUUID();
+    await admin.query(
+      "INSERT INTO identity.principals (issuer, subject, display_name) VALUES ($1, $2, 'Other synthetic reporter')",
+      [issuer, otherReporterSubject]
+    );
+    const otherReporterCaseId = randomUUID();
+    await admin.query(
+      `INSERT INTO resolution.cases (
+         tenant_id, facility_id, purpose_code, id, domain, event_type,
+         category_code, summary, reported_severity, status, observed_at,
+         evidence_refs, reporter_visibility, source_channel, record_version,
+         created_by_issuer, created_by_subject
+       ) VALUES ($1, $2, 'quality', $3, 'patient_safety', 'near_miss',
+         'medication.near_miss', 'Another reporter created this case', 'low',
+         'reported', now(), '[]'::jsonb, 'confidential', 'staff_ui', 1, $4, $5)`,
+      [tenantId, facilityId, otherReporterCaseId, issuer, otherReporterSubject]
+    );
+    await assert.rejects(
+      withAuthorizedTransaction(app, createQuality, client =>
+        client.query(
+          `INSERT INTO resolution.case_transitions (
+             tenant_id, facility_id, purpose_code, case_id, from_status, to_status,
+             reason_code, actor_issuer, actor_subject, case_version, correlation_id
+           ) VALUES ($1, $2, 'quality', $3, NULL, 'reported', 'report_submitted', $4, $5, 1, $6)`,
+          [tenantId, facilityId, otherReporterCaseId, issuer, actorSubject, randomUUID()]
+        )
+      ),
+      error => error.code === "42501"
+    );
+
     const replay = await createResolutionCase(app, createQuality, {
       report,
       idempotencyKey,
