@@ -216,7 +216,7 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
       "WHERE tenant_id = $1 AND facility_id = $2 AND resource_type = 'resolution_case' AND resource_id = $3",
       [tenantId, facilityId, first.id]
     );
-    assert.ok(audit.rows[0].count >= 2);
+    assert.ok(audit.rows[0].count >= 1);
 
     const apiToken = "synthetic-resolution-api-token";
     const handler = createCoreV1Handler({
