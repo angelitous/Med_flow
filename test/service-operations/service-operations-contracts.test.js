@@ -718,8 +718,9 @@ test("IMSS page-level procedure extracts validate source, facility, task and for
   assert.equal(result.facilityCode, "QRO.IMSS.HGR1");
   assert.equal(result.extractCount, 2);
   assert.equal(result.stepCount, 34);
-  assert.equal(result.formReferenceCount, 20);
+  assert.equal(result.formReferenceCount, 21);
   assert.equal(result.systemReferenceCount, 1);
+  assert.ok(queretaroImssProcedureExtracts.extracts[0].form_references.some(form => form.form_code === "LIBRETA.CONTROL.INTERNO"));
   assert.equal(result.allStepsNotObserved, true);
   assert.equal(result.allExtractsBlocked, true);
   const scope = queretaroFacilityScope.facility_assignments.find(item => item.facility_code === "QRO.IMSS.HGR1");
