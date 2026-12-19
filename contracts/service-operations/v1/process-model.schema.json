@@ -1,0 +1,300 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/contracts/service-operations/v1/process-model.schema.json",
+  "title": "MEDFLOW Service Process Model v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "process_id",
+    "service_code",
+    "process_name",
+    "process_type",
+    "owner_role_ref",
+    "trigger",
+    "states",
+    "transitions",
+    "terminal_states",
+    "handoffs",
+    "exception_routes",
+    "outputs",
+    "governance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "medflow.process-model.v1"
+    },
+    "process_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+    },
+    "service_code": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*\\.[A-Z0-9][A-Z0-9._-]{1,47}$"
+    },
+    "process_name": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 180
+    },
+    "process_type": {
+      "enum": [
+        "current_as_is_observed",
+        "current_as_prescribed",
+        "target_to_be",
+        "downtime_fallback",
+        "surge_contingency"
+      ]
+    },
+    "owner_role_ref": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "trigger": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 1000
+    },
+    "preconditions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 1000
+      }
+    },
+    "states": {
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{1,63}$"
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from_state",
+          "to_state",
+          "trigger",
+          "actor_role_ref",
+          "guard_refs",
+          "evidence_requirements"
+        ],
+        "properties": {
+          "from_state": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "to_state": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "trigger": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "actor_role_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "guard_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+            }
+          },
+          "evidence_requirements": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+            }
+          },
+          "automation_action_class": {
+            "enum": [
+              "read_only",
+              "candidate_generation",
+              "reversible_administrative",
+              "human_approval_required",
+              "prohibited_autonomous_action"
+            ]
+          },
+          "timeout_seconds": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "compensation_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        }
+      }
+    },
+    "terminal_states": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{1,63}$"
+      }
+    },
+    "handoffs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from_role_ref",
+          "to_role_ref",
+          "acceptance_required",
+          "timeout_seconds",
+          "on_timeout"
+        ],
+        "properties": {
+          "from_role_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "to_role_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "acceptance_required": {
+            "type": "boolean"
+          },
+          "timeout_seconds": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "on_timeout": {
+            "enum": [
+              "remind",
+              "escalate",
+              "route_alternate",
+              "manual_fallback",
+              "remain_open"
+            ]
+          },
+          "transfer_of_responsibility": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "exception_routes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "exception_code",
+          "condition",
+          "disposition",
+          "owner_role_ref"
+        ],
+        "properties": {
+          "exception_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+          },
+          "condition": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          },
+          "disposition": {
+            "enum": [
+              "hold_and_review",
+              "retry_bounded",
+              "manual_fallback",
+              "route_alternate",
+              "continue_emergency_path",
+              "quarantine",
+              "escalate",
+              "reconcile"
+            ]
+          },
+          "owner_role_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "recovery_procedure_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        }
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 500
+      }
+    },
+    "source_observation_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+      }
+    },
+    "rule_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+      }
+    },
+    "governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "status",
+        "approval_refs"
+      ],
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "in_review",
+            "approved",
+            "active",
+            "retired"
+          ]
+        },
+        "approval_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        },
+        "effective_from": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "next_review_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}
