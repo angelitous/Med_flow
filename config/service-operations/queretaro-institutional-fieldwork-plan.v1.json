@@ -15,13 +15,14 @@
     "primary_site_count": 3,
     "comparator_site_count": 1,
     "phase_1b_site_count": 1,
-    "non_hospital_watchlist_count": 2,
+    "non_hospital_watchlist_count": 4,
     "canonical_services_per_site": 155,
     "exclusions": [
       "No tratar SESA/SESEQ, IMSS e ISSSTE como una sola red operadora.",
       "No incorporar al antiguo inmueble del Hospital General estatal en avenida 5 de Febrero como sede activa.",
       "No contar CMFEQ ISSSTE San Juan del Río como hospital operativo hasta confirmar su entrada en operación.",
-      "No asignar CETS automáticamente al Hospital General aunque comparta domicilio."
+      "No asignar CETS automáticamente al Hospital General aunque comparta domicilio.",
+      "La Unidad Estatal de Hemodiálisis (CLUES QTSSA012590), CETS (CLUES QTSSA012125) y CRUM son sitios/servicios separados listados por SESEQ; no deben asignarse automáticamente al Hospital General de Querétaro por compartir domicilio o red."
     ],
     "scope_note": "Primera ola de levantamiento profundo: Hospital General de Querétaro (SESA/SESEQ), HGR No. 1 Querétaro (IMSS) y Hospital General Querétaro (ISSSTE). HGR No. 2 El Marqués se conserva como comparador de red IMSS; HGZ No. 3 San Juan del Río es fase 1b. La matriz regional mantiene cinco hospitales y 155 servicios canónicos por sede."
   },
@@ -107,6 +108,24 @@
         "service_discovery_status": "not_started",
         "activation_status": "blocked",
         "scope_note": "Non-hospital readiness watchlist. Do not include in operational hospital totals until ISSSTE confirms commissioning and service start."
+      },
+      {
+        "facility_code": "QRO.SESA.HEMODIALYSIS",
+        "organization_code": "QRO.SESA",
+        "official_name": "Unidad Estatal de Hemodiálisis",
+        "role": "related_non_hospital_watchlist",
+        "service_discovery_status": "not_started",
+        "activation_status": "blocked",
+        "scope_note": "Separate CLUES QTSSA012590 at Av. Fray Luis de León No. 2990, Centro Sur. Do not infer its operational relationship to any dialysis activity publicly listed at Hospital General de Querétaro."
+      },
+      {
+        "facility_code": "QRO.SESA.CRUM",
+        "organization_code": "QRO.SESA",
+        "official_name": "Centro Regulador de Urgencias Médicas (CRUM) Querétaro",
+        "role": "related_non_hospital_watchlist",
+        "service_discovery_status": "not_started",
+        "activation_status": "blocked",
+        "scope_note": "Separate 24-hour prehospital regulation/dispatch site listed by SESEQ at Av. 5 de Febrero 101 Sur. Model dispatch and transfer interfaces to hospitals; do not make CRUM a hospital department."
       }
     ]
   },
