@@ -6,7 +6,7 @@
   "institution_code": "QRO.IMSS",
   "facility_code": "QRO.IMSS.HGR1",
   "total_extracts": 2,
-  "total_steps": 35,
+  "total_steps": 34,
   "total_form_references": 20,
   "extracts": [
     {
@@ -482,9 +482,7 @@
           "outputs": [
             "Paciente trasladado con medidas de seguridad"
           ],
-          "form_codes": [
-            "2660-006-018"
-          ],
+          "form_codes": [],
           "human_authority_class": "transport_action",
           "local_observation_state": "not_observed",
           "local_adoption_state": "unverified",
@@ -575,36 +573,6 @@
             "4-30-51/72"
           ],
           "human_authority_class": "administrative_action",
-          "local_observation_state": "not_observed",
-          "local_adoption_state": "unverified",
-          "activation_state": "blocked"
-        },
-        {
-          "step_code": "HOSP.NUR.OBS",
-          "source_step_number": 11,
-          "source_pages": [
-            {
-              "pdf_page_number": 136,
-              "printed_page_label": "136 de 260",
-              "review_state": "selected_page_reviewed"
-            }
-          ],
-          "responsible_role_title": "Enfermera Especialista / Enfermera General / Auxiliar de Enfermería",
-          "activity_title": "Completar registros clínicos y esquema terapéutico",
-          "activity_description": "El instructivo del anexo de Enfermería identifica campos de unidad médica, servicio/área, cama/camilla/cuna/incubadora, fecha y días de hospitalización; el formato también registra parámetros clínicos y dispositivos. Este extracto documenta la forma, no una observación local.",
-          "work_mode": "manual_paper",
-          "inputs": [
-            "Identificador institucional del paciente",
-            "Unidad/servicio/cama",
-            "Fecha y registros de Enfermería"
-          ],
-          "outputs": [
-            "Registros clínicos y terapéuticos actualizados"
-          ],
-          "form_codes": [
-            "2660-009-144"
-          ],
-          "human_authority_class": "nursing_action",
           "local_observation_state": "not_observed",
           "local_adoption_state": "unverified",
           "activation_state": "blocked"
@@ -797,9 +765,7 @@
               "review_state": "selected_page_reviewed"
             }
           ],
-          "used_by_step_codes": [
-            "HOSP.NUR.OBS"
-          ],
+          "used_by_step_codes": [],
           "form_role": "Registros de Enfermería; extracto de instructivo identifica unidad médica, servicio/área, cama, fecha y días de hospitalización; anexos posteriores detallan parámetros y dispositivos.",
           "known_fields_or_data": [
             "unidad médica",
@@ -987,8 +953,7 @@
             "Paciente y documentos entregados a Enfermería responsable"
           ],
           "form_codes": [
-            "2660-009-131",
-            "2660-006-018"
+            "2660-009-131"
           ],
           "human_authority_class": "administrative_action",
           "local_observation_state": "not_observed",
@@ -1077,9 +1042,7 @@
             "Responsable de Enfermería informado",
             "Inicio de cuidados de Enfermería"
           ],
-          "form_codes": [
-            "2660-006-018"
-          ],
+          "form_codes": [],
           "human_authority_class": "nursing_action",
           "local_observation_state": "not_observed",
           "local_adoption_state": "unverified",
