@@ -80,7 +80,8 @@
         },
         "required": [
           "decision"
-        ]
+        ],
+        "type": "object"
       },
       "then": {
         "required": [
@@ -93,7 +94,8 @@
           "ack_required": {
             "const": true
           }
-        }
+        },
+        "type": "object"
       }
     },
     {
@@ -110,12 +112,14 @@
         },
         "required": [
           "decision"
-        ]
+        ],
+        "type": "object"
       },
       "then": {
         "required": [
           "review_comment"
-        ]
+        ],
+        "type": "object"
       }
     },
     {
@@ -127,12 +131,14 @@
         },
         "required": [
           "decision"
-        ]
+        ],
+        "type": "object"
       },
       "then": {
         "required": [
           "redirect_service_ref"
-        ]
+        ],
+        "type": "object"
       }
     },
     {
@@ -144,7 +150,8 @@
         },
         "required": [
           "decision"
-        ]
+        ],
+        "type": "object"
       },
       "then": {
         "properties": {
@@ -154,7 +161,8 @@
         },
         "required": [
           "ack_required"
-        ]
+        ],
+        "type": "object"
       }
     }
   ]
