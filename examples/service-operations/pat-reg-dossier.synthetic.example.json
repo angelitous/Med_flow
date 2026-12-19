@@ -948,7 +948,7 @@
           "actor_role_ref": "registration_clerk",
           "guard_refs": [],
           "evidence_requirements": [
-            "identity source reference"
+            "EVIDENCE.IDENTITY.POLICY_TEMPLATE"
           ],
           "automation_action_class": "candidate_generation"
         },
@@ -961,7 +961,7 @@
             "PAT.REG.RULE.AMBIGUOUS_MATCH"
           ],
           "evidence_requirements": [
-            "matching source evidence"
+            "EVIDENCE.NOM024"
           ],
           "automation_action_class": "candidate_generation"
         },
@@ -974,8 +974,9 @@
             "PAT.REG.RULE.NO_AUTOMATIC_MERGE"
           ],
           "evidence_requirements": [
-            "adjudication record",
-            "reviewed source references"
+            "EVIDENCE.IDENTITY.POLICY_TEMPLATE",
+            "EVIDENCE.NOM024",
+            "EVIDENCE.IDENTITY.POLICY_TEMPLATE"
           ],
           "automation_action_class": "human_approval_required"
         },
@@ -986,7 +987,7 @@
           "actor_role_ref": "identity_supervisor",
           "guard_refs": [],
           "evidence_requirements": [
-            "committed identity event"
+            "EVIDENCE.IDENTITY.POLICY_TEMPLATE"
           ],
           "automation_action_class": "human_approval_required"
         },
@@ -999,8 +1000,8 @@
             "PAT.REG.RULE.SOURCE_UNAVAILABLE"
           ],
           "evidence_requirements": [
-            "exception owner",
-            "manual fallback record"
+            "EVIDENCE.IDENTITY.POLICY_TEMPLATE",
+            "EVIDENCE.NOM024"
           ],
           "automation_action_class": "human_approval_required"
         }
@@ -1199,7 +1200,8 @@
         "self_approval_prohibited": true
       },
       "approval_state": "draft",
-      "approval_refs": []
+      "approval_refs": [],
+      "schema_version": "medflow.role-authority.v1"
     },
     {
       "role_ref": "identity_supervisor",
@@ -1237,7 +1239,8 @@
         "self_approval_prohibited": true
       },
       "approval_state": "draft",
-      "approval_refs": []
+      "approval_refs": [],
+      "schema_version": "medflow.role-authority.v1"
     },
     {
       "role_ref": "system_identity_match_worker",
@@ -1270,7 +1273,8 @@
         "self_approval_prohibited": true
       },
       "approval_state": "draft",
-      "approval_refs": []
+      "approval_refs": [],
+      "schema_version": "medflow.role-authority.v1"
     },
     {
       "role_ref": "process_analyst",
@@ -1301,7 +1305,8 @@
         "self_approval_prohibited": true
       },
       "approval_state": "draft",
-      "approval_refs": []
+      "approval_refs": [],
+      "schema_version": "medflow.role-authority.v1"
     }
   ],
   "field_registry": [
