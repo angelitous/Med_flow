@@ -18,6 +18,7 @@ import {
   approveInstitutionProfile, activateInstitutionProfile
 } from "../institutional-bootstrap/profile-registry-repository.js";
 import { runInstitutionalCommissioningPreflight } from "../commissioning/preflight-repository.js";
+import { createResolutionCase, listResolutionCases } from "../resolution/resolution-repository.js";
 
 const PURPOSE_CODES = new Set(["treatment", "payment", "operations", "quality", "research"]);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -210,6 +211,8 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       : workflowTaskHandoffCreateMatch ? "workflow.handoff.create"
       : workflowHandoffRespondMatch ? "workflow.handoff.respond"
       : workflowHandoffCancelMatch ? "workflow.handoff.cancel"
+      : req.method === "GET" && url.pathname === "/core/v1/resolution-cases" ? "resolution.case.read"
+      : req.method === "POST" && url.pathname === "/core/v1/resolution-cases" ? "resolution.case.create"
       : req.method === "GET" && url.pathname === "/core/v1/commissioning/preflight" ? "organization.commissioning.read"
       : req.method === "POST" && url.pathname === "/core/v1/institution-profiles/validate" ? "organization.profile.read"
       : req.method === "GET" && url.pathname === "/core/v1/institution-profiles" ? "organization.profile.read"
@@ -241,6 +244,19 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         throw Object.assign(new Error("Institution profile administration requires operations purpose"), {
           status: 403, code: "AUTHORIZATION_DENIED"
         });
+      }
+
+      if (route === "resolution.case.read" && req.method === "GET") {
+        const rawLimit = url.searchParams.get("limit");
+        const limit = rawLimit === null ? 50 : Number(rawLimit);
+        const cases = await listResolutionCases(pool, context, {
+          domain: url.searchParams.get("domain"),
+          status: url.searchParams.get("status"),
+          limit,
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, cases);
+        return true;
       }
 
       if (route === "organization.commissioning.read" && req.method === "GET" &&
@@ -321,6 +337,20 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       const body = await readJsonBody(req, {
         maxBytes: route.startsWith("organization.profile.") ? 131072 : 8192
       });
+      if (route === "resolution.case.create") {
+        assertExactKeys(body, [
+          "domain", "event_type", "category_code", "summary", "reported_severity",
+          "observed_at", "evidence_refs", "reporter_visibility", "source_channel"
+        ]);
+        const result = await createResolutionCase(pool, context, {
+          report: body,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
+
       if (route === "organization.profile.create") {
         assertExactKeys(body, ["profile"]);
         const result = await createInstitutionProfile(pool, context, {
