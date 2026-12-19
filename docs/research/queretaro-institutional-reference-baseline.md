@@ -142,7 +142,7 @@ The implementation maintains four distinct objects:
 
 1. **Institution register:** the three legal/organizational authorities and their governance/funding relationships.
 2. **Facility register:** five hospital sites with individual operational and public-evidence snapshots.
-3. **Related non-hospital readiness sites:** e.g. ISSSTE CMFEQ San Juan del Río; separately tagged and excluded from hospital activation.
+3. **Related non-hospital sites:** CETS, Unidad Estatal de Hemodiálisis and CRUM (SESA/SESEQ), plus ISSSTE CMFEQ San Juan del Río; separately tagged and excluded from hospital counts and hospital activation.
 4. **Facility-to-service scope matrix:** exactly one discovery assignment for each of 155 canonical services at each hospital site.
 
 This produces 775 site-service assignments (5 hospitals × 155 services). As of the current public-source pass:
