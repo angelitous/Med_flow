@@ -188,7 +188,7 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "minLength": 3,
+            "minLength": 2,
             "maxLength": 80
           }
         },
