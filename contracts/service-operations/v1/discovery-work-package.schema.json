@@ -24,7 +24,10 @@
     "evidence_review",
     "baseline_measurement",
     "approval_state",
-    "readiness"
+    "readiness",
+    "candidate_task_hypotheses",
+    "candidate_document_formats",
+    "service_specific_questions"
   ],
   "properties": {
     "schema_version": {
@@ -631,6 +634,185 @@
             "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
           }
         }
+      }
+    },
+    "candidate_task_hypotheses": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "prompt_id",
+          "task_domain",
+          "candidate_activity",
+          "questions",
+          "work_modes_to_verify",
+          "formats_to_seek",
+          "verification_state"
+        ],
+        "properties": {
+          "prompt_id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+          },
+          "task_domain": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "candidate_activity": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000
+          },
+          "questions": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 500
+            }
+          },
+          "work_modes_to_verify": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "manual_paper",
+                "manual_digital_entry",
+                "telephone_or_radio",
+                "email_or_messaging",
+                "spreadsheet_or_shared_file",
+                "physical_movement_or_check",
+                "cognitive_review_or_judgement",
+                "device_generated_data",
+                "existing_software",
+                "system_integration",
+                "workaround_or_shadow_system"
+              ]
+            }
+          },
+          "formats_to_seek": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+            }
+          },
+          "roles_to_interview": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+            }
+          },
+          "risk_review_required": {
+            "type": "boolean"
+          },
+          "verification_state": {
+            "enum": [
+              "unverified_candidate",
+              "observed_confirmed",
+              "documented_confirmed",
+              "ruled_out_with_evidence",
+              "needs_more_observation"
+            ]
+          },
+          "evidence_refs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+            }
+          },
+          "reviewer_role_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        }
+      }
+    },
+    "candidate_document_formats": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "format_ref",
+          "format_class",
+          "why_to_search",
+          "verification_state"
+        ],
+        "properties": {
+          "format_ref": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+          },
+          "format_class": {
+            "enum": [
+              "request",
+              "registration",
+              "assessment",
+              "clinical_note",
+              "order",
+              "checklist",
+              "handoff",
+              "result_report",
+              "log_register",
+              "spreadsheet",
+              "schedule_roster",
+              "authorization_consent",
+              "incident_report",
+              "inventory_transaction",
+              "work_order",
+              "external_submission",
+              "archive_index",
+              "other"
+            ]
+          },
+          "why_to_search": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 800
+          },
+          "current_state_hint": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "verification_state": {
+            "enum": [
+              "unverified_candidate",
+              "found_blank_template",
+              "found_in_use",
+              "confirmed_not_used",
+              "replaced_by_approved_system_form"
+            ]
+          },
+          "evidence_refs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+            }
+          }
+        }
+      }
+    },
+    "service_specific_questions": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "string",
+        "minLength": 10,
+        "maxLength": 1000
       }
     }
   }
