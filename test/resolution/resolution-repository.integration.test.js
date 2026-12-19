@@ -306,6 +306,14 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
     });
     assert.equal(spoofed.status, 400);
     assert.equal((await spoofed.json()).error.code, "UNKNOWN_FIELD");
+
+    const spoofedMonitor = await fetch(baseUrl + "/core/v1/resolution-cases", {
+      method: "POST",
+      headers: { ...apiHeaders, "idempotency-key": randomUUID() },
+      body: JSON.stringify({ ...apiReport, source_channel: "authorized_monitor" })
+    });
+    assert.equal(spoofedMonitor.status, 403);
+    assert.equal((await spoofedMonitor.json()).error.code, "SOURCE_CHANNEL_NOT_AUTHORIZED");
   } finally {
     if (httpServer) {
       await new Promise(resolve => httpServer.close(resolve));
