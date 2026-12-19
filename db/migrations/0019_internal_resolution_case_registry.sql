@@ -40,7 +40,8 @@ ALTER TABLE identity.command_idempotency
     'capture.media.create', 'capture.media.review', 'capture.media.delete',
     'capture.media.retention',
     'workflow.instance.start', 'workflow.task.claim', 'workflow.task.update',
-    'workflow.task.escalate',
+    'workflow.task.escalate', 'workflow.stage.advance',
+    'workflow.handoff.create', 'workflow.handoff.respond', 'workflow.handoff.cancel',
     'resolution.case.create'
   ));
 
