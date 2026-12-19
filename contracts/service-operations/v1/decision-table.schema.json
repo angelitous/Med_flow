@@ -145,12 +145,19 @@
             "uniqueItems": true,
             "maxItems": 100,
             "items": {
-              "type": [
-                "string",
-                "number",
-                "integer",
-                "boolean",
-                "null"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
               ]
             }
           }
@@ -368,11 +375,19 @@
                       "minItems": 1,
                       "maxItems": 100,
                       "items": {
-                        "type": [
-                          "string",
-                          "number",
-                          "boolean",
-                          "null"
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
                         ]
                       }
                     }
@@ -485,11 +500,19 @@
           "input_values": {
             "type": "object",
             "additionalProperties": {
-              "type": [
-                "string",
-                "number",
-                "boolean",
-                "null"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
               ]
             }
           },
