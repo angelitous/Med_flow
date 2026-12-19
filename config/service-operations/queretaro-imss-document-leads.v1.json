@@ -9,9 +9,9 @@
     "https://www.imss.gob.mx/normas-manuales-procedimientos-2026"
   ],
   "total_documents": 22,
-  "partial_content_reviewed_count": 4,
+  "partial_content_reviewed_count": 7,
   "full_text_reviewed_count": 0,
-  "metadata_only_count": 18,
+  "metadata_only_count": 15,
   "documents": [
     {
       "document_id": "QRO.DOC.IMSS.MANUAL.SECOND_LEVEL.2000-002-005",
@@ -31,7 +31,10 @@
       "source_evidence_id": "QRO.EV.IMSS.MANUAL.SECOND_LEVEL.2026",
       "source_kind": "direct_document",
       "content_review_state": "partial_content_reviewed",
-      "reviewed_sections": [],
+      "reviewed_sections": [
+        "Portada, objetivo y ámbito del manual.",
+        "Extractos de funciones de Dirección, Subdirección Médica, coordinación clínica de turno, Enfermería, Trabajo Social, Nutrición/Dietética y áreas administrativas."
+      ],
       "supersession_status": "unknown_pending_check",
       "applicability_state": "candidate_pending_local_confirmation",
       "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
@@ -44,11 +47,6 @@
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
       ],
       "page_count": 78,
-      "review": "partial_content_reviewed",
-      "sections": [
-        "Portada, objetivo y ámbito del manual.",
-        "Extractos de funciones de Dirección, Subdirección Médica, coordinación clínica de turno, Enfermería, Trabajo Social, Nutrición/Dietética y áreas administrativas."
-      ],
       "reviewer_role_ref": "ROLE.RESEARCH_REVIEWER",
       "reviewed_at": "2026-12-19T11:00:00-06:00"
     },
@@ -74,7 +72,11 @@
       "source_evidence_id": "QRO.EV.IMSS.PROC.OUTPATIENT.2026",
       "source_kind": "direct_document",
       "content_review_state": "partial_content_reviewed",
-      "reviewed_sections": [],
+      "reviewed_sections": [
+        "Objetivo y ámbito de aplicación.",
+        "Agenda, programación y coordinación de agendas/expedientes con ARIMAC.",
+        "Referencias a Control e informe de consulta externa 4-30-6/17 (2E10-009-001), referencia/contrarreferencia 4-30-8/98, nota médica/prescripción 4-30-128/72 y solicitud de servicio 4-30-200."
+      ],
       "supersession_status": "unknown_pending_check",
       "applicability_state": "candidate_pending_local_confirmation",
       "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
@@ -87,12 +89,6 @@
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
       ],
       "page_count": 107,
-      "review": "partial_content_reviewed",
-      "sections": [
-        "Objetivo y ámbito de aplicación.",
-        "Agenda, programación y coordinación de agendas/expedientes con ARIMAC.",
-        "Referencias a Control e informe de consulta externa 4-30-6/17 (2E10-009-001), referencia/contrarreferencia 4-30-8/98, nota médica/prescripción 4-30-128/72 y solicitud de servicio 4-30-200."
-      ],
       "reviewer_role_ref": "ROLE.RESEARCH_REVIEWER",
       "reviewed_at": "2026-12-19T11:00:00-06:00"
     },
@@ -119,7 +115,11 @@
       "source_evidence_id": "QRO.EV.IMSS.PROC.DIALYSIS.2026",
       "source_kind": "direct_document",
       "content_review_state": "partial_content_reviewed",
-      "reviewed_sections": [],
+      "reviewed_sections": [
+        "Objetivo y alcance para diálisis peritoneal/hemodiálisis.",
+        "Extractos de comité de diálisis, intervención nutricional, Trabajo Social, censo nominal y limpieza de estaciones.",
+        "Referencias a Expediente social 2660-009-154, Ficha de identificación 2660-009-155 y Censo nominal 2660-009-156."
+      ],
       "supersession_status": "unknown_pending_check",
       "applicability_state": "candidate_pending_local_confirmation",
       "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
@@ -132,12 +132,6 @@
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
       ],
       "page_count": 178,
-      "review": "partial_content_reviewed",
-      "sections": [
-        "Objetivo y alcance para diálisis peritoneal/hemodiálisis.",
-        "Extractos de comité de diálisis, intervención nutricional, Trabajo Social, censo nominal y limpieza de estaciones.",
-        "Referencias a Expediente social 2660-009-154, Ficha de identificación 2660-009-155 y Censo nominal 2660-009-156."
-      ],
       "reviewer_role_ref": "ROLE.RESEARCH_REVIEWER",
       "reviewed_at": "2026-12-19T11:00:00-06:00"
     },
@@ -163,7 +157,11 @@
       "source_evidence_id": "QRO.EV.IMSS.PROC.SURGICAL.2026",
       "source_kind": "direct_document",
       "content_review_state": "partial_content_reviewed",
-      "reviewed_sections": [],
+      "reviewed_sections": [
+        "Objetivo, ámbito y definiciones del flujo quirúrgico.",
+        "Definiciones de cirugía programada, suspensión, INDOQC, lista de espera y programa quirúrgico.",
+        "Anexos: solicitud/autorización/intervención 4-30-59/17 (2E10-009-016), registro de intervenciones 4-30-27/17 (2E10-009-012), consentimiento informado y programa diario de operaciones 4-30-IQ-1/87 (2430-021-068)."
+      ],
       "supersession_status": "unknown_pending_check",
       "applicability_state": "candidate_pending_local_confirmation",
       "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
@@ -176,12 +174,6 @@
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
       ],
       "page_count": 129,
-      "review": "partial_content_reviewed",
-      "sections": [
-        "Objetivo, ámbito y definiciones del flujo quirúrgico.",
-        "Definiciones de cirugía programada, suspensión, INDOQC, lista de espera y programa quirúrgico.",
-        "Anexos: solicitud/autorización/intervención 4-30-59/17 (2E10-009-016), registro de intervenciones 4-30-27/17 (2E10-009-012), consentimiento informado y programa diario de operaciones 4-30-IQ-1/87 (2430-021-068)."
-      ],
       "reviewer_role_ref": "ROLE.RESEARCH_REVIEWER",
       "reviewed_at": "2026-12-19T11:00:00-06:00"
     },
@@ -215,13 +207,12 @@
       "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
       "service_mapping_state": "candidate_mapping",
       "authority_limit": "Metadatos del catálogo únicamente; el PDF no se ha revisado y la versión y aplicabilidad local permanecen pendientes.",
-      "discovery_use": "Obtener la copia local autorizada, identificar formatos, actores, microtareas, sistemas, tiempos, excepciones, evidencia y responsables; contrastar el proceso escrito con observación de trabajo real.",
+      "discovery_use": "Candidato para ingreso, asignación de cama, censo, ronda, interconsulta, transferencia, egreso, archivo y conciliación de camas.",
       "next_required_actions": [
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
-      ],
-      "use": "Candidato para ingreso, asignación de cama, censo, ronda, interconsulta, transferencia, egreso, archivo y conciliación de camas."
+      ]
     },
     {
       "document_id": "QRO.DOC.IMSS.PROC.NURSING.2660-003-053",
@@ -249,13 +240,12 @@
       "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
       "service_mapping_state": "candidate_mapping",
       "authority_limit": "Metadatos del catálogo únicamente; obtener la versión local y los formatos antes de modelar reglas de Enfermería.",
-      "discovery_use": "Obtener la copia local autorizada, identificar formatos, actores, microtareas, sistemas, tiempos, excepciones, evidencia y responsables; contrastar el proceso escrito con observación de trabajo real.",
+      "discovery_use": "Candidato para dotación por turno, asignación, pase de guardia, supervisión, indicadores, competencias, incidencias y gestión de material.",
       "next_required_actions": [
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
-      ],
-      "use": "Candidato para dotación por turno, asignación, pase de guardia, supervisión, indicadores, competencias, incidencias y gestión de material."
+      ]
     },
     {
       "document_id": "QRO.DOC.IMSS.PROC.EMERGENCY.2660-003-045",
@@ -285,13 +275,12 @@
       "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
       "service_mapping_state": "candidate_mapping",
       "authority_limit": "Metadatos de catálogo únicamente. No inferir algoritmos de triage ni tiempos objetivo a partir del título.",
-      "discovery_use": "Obtener la copia local autorizada, identificar formatos, actores, microtareas, sistemas, tiempos, excepciones, evidencia y responsables; contrastar el proceso escrito con observación de trabajo real.",
+      "discovery_use": "Solicitar y revisar el flujo de recepción, evaluación, revaloración, observación, interconsulta, traslado y egreso; contrastar con el sistema local de triage.",
       "next_required_actions": [
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
-      ],
-      "use": "Solicitar y revisar el flujo de recepción, evaluación, revaloración, observación, interconsulta, traslado y egreso; contrastar con el sistema local de triage."
+      ]
     },
     {
       "document_id": "QRO.DOC.IMSS.PROC.SOCIALWORK.2660-003-027",
@@ -319,13 +308,12 @@
       "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
       "service_mapping_state": "candidate_mapping",
       "authority_limit": "Metadatos del catálogo; no confundir con documentos históricos IMSS de intervención de Trabajo Social de distinta clave.",
-      "discovery_use": "Obtener la copia local autorizada, identificar formatos, actores, microtareas, sistemas, tiempos, excepciones, evidencia y responsables; contrastar el proceso escrito con observación de trabajo real.",
+      "discovery_use": "Solicitar formato de valoración/estudio social, entrevista, coordinación intra/extra institucional, seguimiento y relación con egreso.",
       "next_required_actions": [
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
-      ],
-      "use": "Solicitar formato de valoración/estudio social, entrevista, coordinación intra/extra institucional, seguimiento y relación con egreso."
+      ]
     },
     {
       "document_id": "QRO.DOC.IMSS.PROC.NUTRITION.2660-003-012",
@@ -353,13 +341,12 @@
       "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
       "service_mapping_state": "candidate_mapping",
       "authority_limit": "Metadatos de catálogo únicamente; confirmar cocina propia/subrogada, personal y responsable local.",
-      "discovery_use": "Obtener la copia local autorizada, identificar formatos, actores, microtareas, sistemas, tiempos, excepciones, evidencia y responsables; contrastar el proceso escrito con observación de trabajo real.",
+      "discovery_use": "Candidato para dieta indicada, valoración, censo de pacientes, dietas especiales, producción, distribución e incidencias.",
       "next_required_actions": [
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
-      ],
-      "use": "Candidato para dieta indicada, valoración, censo de pacientes, dietas especiales, producción, distribución e incidencias."
+      ]
     },
     {
       "document_id": "QRO.DOC.IMSS.PROC.FOOD.2660-003-013",
@@ -388,13 +375,12 @@
       "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
       "service_mapping_state": "candidate_mapping",
       "authority_limit": "Metadatos de catálogo únicamente; confirmar si las actividades son institucionales o de proveedor.",
-      "discovery_use": "Obtener la copia local autorizada, identificar formatos, actores, microtareas, sistemas, tiempos, excepciones, evidencia y responsables; contrastar el proceso escrito con observación de trabajo real.",
+      "discovery_use": "Levantar requisición, recepción, temperatura, almacenamiento, lotes, inventario, producción y distribución por unidad/turno.",
       "next_required_actions": [
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
-      ],
-      "use": "Levantar requisición, recepción, temperatura, almacenamiento, lotes, inventario, producción y distribución por unidad/turno."
+      ]
     },
     {
       "document_id": "QRO.DOC.IMSS.PROC.PHARMACY.2660-003-023",
@@ -423,13 +409,12 @@
       "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
       "service_mapping_state": "candidate_mapping",
       "authority_limit": "Metadatos de catálogo únicamente; obtener anexos y catálogo local antes de diseñar automatizaciones de surtimiento.",
-      "discovery_use": "Obtener la copia local autorizada, identificar formatos, actores, microtareas, sistemas, tiempos, excepciones, evidencia y responsables; contrastar el proceso escrito con observación de trabajo real.",
+      "discovery_use": "Investigar dotación fija, solicitud, surtimiento, recepción, custodia, lotes, caducidades, devoluciones y conciliación.",
       "next_required_actions": [
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
-      ],
-      "use": "Investigar dotación fija, solicitud, surtimiento, recepción, custodia, lotes, caducidades, devoluciones y conciliación."
+      ]
     },
     {
       "document_id": "QRO.DOC.IMSS.PROC.EPIDEMIOLOGY.2B50-B03-001",
@@ -457,13 +442,12 @@
       "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
       "service_mapping_state": "candidate_mapping",
       "authority_limit": "Metadatos del catálogo; confirmar la autoridad de vigilancia y los sistemas/notificaciones usados por HGR 1.",
-      "discovery_use": "Obtener la copia local autorizada, identificar formatos, actores, microtareas, sistemas, tiempos, excepciones, evidencia y responsables; contrastar el proceso escrito con observación de trabajo real.",
+      "discovery_use": "Revisar definiciones de caso, notificación, investigación, listas, brotes, fuente y escalamiento.",
       "next_required_actions": [
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
-      ],
-      "use": "Revisar definiciones de caso, notificación, investigación, listas, brotes, fuente y escalamiento."
+      ]
     },
     {
       "document_id": "QRO.DOC.IMSS.PROC.PATIENTSAFETY.2K10-003-002",
@@ -491,13 +475,12 @@
       "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
       "service_mapping_state": "candidate_mapping",
       "authority_limit": "Metadatos de catálogo; no implementar formularios o reglas de severidad sin revisión del texto completo.",
-      "discovery_use": "Obtener la copia local autorizada, identificar formatos, actores, microtareas, sistemas, tiempos, excepciones, evidencia y responsables; contrastar el proceso escrito con observación de trabajo real.",
+      "discovery_use": "Solicitar taxonomía, formatos, reporte, clasificación, análisis, escalamiento, CAPA, comité y cierre.",
       "next_required_actions": [
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
-      ],
-      "use": "Solicitar taxonomía, formatos, reporte, clasificación, análisis, escalamiento, CAPA, comité y cierre."
+      ]
     },
     {
       "document_id": "QRO.DOC.IMSS.PROC.CLINICALRECORD.2B52-003-003",
@@ -525,13 +508,12 @@
       "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
       "service_mapping_state": "candidate_mapping",
       "authority_limit": "Su título refiere al expediente en papel. No presumir que describe todo el expediente electrónico ni sus controles digitales.",
-      "discovery_use": "Obtener la copia local autorizada, identificar formatos, actores, microtareas, sistemas, tiempos, excepciones, evidencia y responsables; contrastar el proceso escrito con observación de trabajo real.",
+      "discovery_use": "Levantar apertura, integración, préstamo, control, conservación, valoración documental, transferencias y archivo clínico físico.",
       "next_required_actions": [
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
-      ],
-      "use": "Levantar apertura, integración, préstamo, control, conservación, valoración documental, transferencias y archivo clínico físico."
+      ]
     },
     {
       "document_id": "QRO.DOC.IMSS.PROC.DONATION.2G00-003-002",
@@ -560,13 +542,12 @@
       "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
       "service_mapping_state": "candidate_mapping",
       "authority_limit": "Metadatos del catálogo; existencia del procedimiento no acredita actividad actual del HGR 1 ni un programa permanente.",
-      "discovery_use": "Obtener la copia local autorizada, identificar formatos, actores, microtareas, sistemas, tiempos, excepciones, evidencia y responsables; contrastar el proceso escrito con observación de trabajo real.",
+      "discovery_use": "Investigar autoridad, coordinación de procuración, entrevista familiar, autorizaciones, registro, custodia, traslado y trazabilidad.",
       "next_required_actions": [
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
-      ],
-      "use": "Investigar autoridad, coordinación de procuración, entrevista familiar, autorizaciones, registro, custodia, traslado y trazabilidad."
+      ]
     },
     {
       "document_id": "QRO.DOC.IMSS.ESSENTIAL.SAFETY.2000-001-035",
@@ -594,13 +575,12 @@
       "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
       "service_mapping_state": "candidate_mapping",
       "authority_limit": "Documento listado en catálogo IMSS; contenido, versión y relación con NOM/política local deben revisarse por Calidad y Jurídico.",
-      "discovery_use": "Obtener la copia local autorizada, identificar formatos, actores, microtareas, sistemas, tiempos, excepciones, evidencia y responsables; contrastar el proceso escrito con observación de trabajo real.",
+      "discovery_use": "Construir matriz de correspondencia entre acciones esenciales, procesos, evidencia, responsables, auditoría y medidas de seguridad.",
       "next_required_actions": [
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
-      ],
-      "use": "Construir matriz de correspondencia entre acciones esenciales, procesos, evidencia, responsables, auditoría y medidas de seguridad."
+      ]
     },
     {
       "document_id": "QRO.DOC.IMSS.PROC.SUPPLY.RECEIPT.2B60-003-001",
@@ -629,13 +609,12 @@
       "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
       "service_mapping_state": "candidate_mapping",
       "authority_limit": "Metadatos de catálogo únicamente; confirmar las funciones/firmas de Administración, Almacén y Farmacia del HGR 1.",
-      "discovery_use": "Obtener la copia local autorizada, identificar formatos, actores, microtareas, sistemas, tiempos, excepciones, evidencia y responsables; contrastar el proceso escrito con observación de trabajo real.",
+      "discovery_use": "Investigar recepción, evaluación técnica, no conformidades, lotes, liberación, rechazo, proveedores y evidencia de compras.",
       "next_required_actions": [
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
-      ],
-      "use": "Investigar recepción, evaluación técnica, no conformidades, lotes, liberación, rechazo, proveedores y evidencia de compras."
+      ]
     },
     {
       "document_id": "QRO.DOC.IMSS.HGR1.STERILIZATION.PROCUREMENT.2024",
@@ -655,24 +634,20 @@
       "document_uri": "https://reposipot.imss.gob.mx/OOAD/QUERETARO/2%C2%B0%20Trimestre%202024/LICITACIONES%20E%20INVITACIONES/LA-50-GYR-050GYR075-N-84-2024/CONVOCATORIA%20esterilizacionB.pdf",
       "checked_at": "2026-12-19",
       "source_evidence_id": "QRO.EV.IMSS.HGR1.STERILIZATION.2024",
-      "source_kind": "catalogue_listing",
+      "source_kind": "procurement_record",
       "content_review_state": "metadata_only",
       "reviewed_sections": [],
-      "supersession_status": "unknown_pending_check",
+      "supersession_status": "historical",
       "applicability_state": "candidate_pending_local_confirmation",
       "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
       "service_mapping_state": "candidate_mapping",
-      "authority_limit": "La publicación del catálogo o del documento no prueba que el procedimiento sea la versión vigente utilizada por HGR No. 1 ni que el servicio esté presente, dotado o activo actualmente.",
-      "discovery_use": "Obtener la copia local autorizada, identificar formatos, actores, microtareas, sistemas, tiempos, excepciones, evidencia y responsables; contrastar el proceso escrito con observación de trabajo real.",
+      "authority_limit": "Expediente contractual histórico de 2024; no es SOP y no prueba que toda CEyE esté externalizada ni que el contrato siga vigente.",
+      "discovery_use": "Verificar quién esteriliza hoy, contrato, administrador, lugar de entrega/recepción, cadena de custodia, indicadores y protocolos locales.",
       "next_required_actions": [
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
-      ],
-      "kind": "procurement_record",
-      "supersession": "historical",
-      "use": "Verificar quién esteriliza hoy, contrato, administrador, lugar de entrega/recepción, cadena de custodia, indicadores y protocolos locales.",
-      "limit": "Expediente contractual histórico de 2024; no es SOP y no prueba que toda CEyE esté externalizada ni que el contrato siga vigente."
+      ]
     },
     {
       "document_id": "QRO.DOC.IMSS.HGR1.DISINFECTION.PROCUREMENT.2024",
@@ -693,30 +668,24 @@
       "document_uri": "https://reposipot.imss.gob.mx/OOAD/QUERETARO/2%C2%B0%20Trimestre%202024/ADJUDICACIONES%20DIRECTAS/AA-50-GYR-050GYR075-N-93-2024/S4M0088_DESINFECCI%C3%93N%20PEROXIDO.pdf",
       "checked_at": "2026-12-19",
       "source_evidence_id": "QRO.EV.IMSS.HGR1.DISINFECTION.2024",
-      "source_kind": "catalogue_listing",
-      "content_review_state": "metadata_only",
-      "reviewed_sections": [],
-      "supersession_status": "unknown_pending_check",
-      "applicability_state": "candidate_pending_local_confirmation",
-      "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
-      "service_mapping_state": "candidate_mapping",
-      "authority_limit": "La publicación del catálogo o del documento no prueba que el procedimiento sea la versión vigente utilizada por HGR No. 1 ni que el servicio esté presente, dotado o activo actualmente.",
-      "discovery_use": "Obtener la copia local autorizada, identificar formatos, actores, microtareas, sistemas, tiempos, excepciones, evidencia y responsables; contrastar el proceso escrito con observación de trabajo real.",
-      "next_required_actions": [
-        "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
-        "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
-        "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
-      ],
-      "kind": "procurement_record",
-      "review": "partial_content_reviewed",
-      "sections": [
+      "source_kind": "procurement_record",
+      "content_review_state": "partial_content_reviewed",
+      "reviewed_sections": [
         "Identificación del contrato y OOAD Querétaro.",
         "Tabla de unidades incluidas: HGR 1, HGR 2, HGZ 3 y UMAA.",
         "Calendario y cantidades del servicio para 2024."
       ],
-      "supersession": "historical",
-      "use": "Solicitar contrato vigente, administrador, bitácoras, calendario, pruebas y límites entre limpieza terminal y desinfección rutinaria.",
-      "limit": "Contrato y calendario 2024; no es un procedimiento de control de infecciones ni prueba un proveedor vigente."
+      "supersession_status": "historical",
+      "applicability_state": "candidate_pending_local_confirmation",
+      "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
+      "service_mapping_state": "candidate_mapping",
+      "authority_limit": "Contrato y calendario 2024; no es un procedimiento de control de infecciones ni prueba un proveedor vigente.",
+      "discovery_use": "Solicitar contrato vigente, administrador, bitácoras, calendario, pruebas y límites entre limpieza terminal y desinfección rutinaria.",
+      "next_required_actions": [
+        "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
+        "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
+        "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ]
     },
     {
       "document_id": "QRO.DOC.IMSS.HGR1.PATHOLOGY.PROCUREMENT.2024",
@@ -736,29 +705,23 @@
       "document_uri": "https://reposipot.imss.gob.mx/OOAD/QUERETARO/1er%20Trimestre%202024/Licitaciones%20Publicas/LA-50-GYR-050GYR075-N-6-2024/CONVOCATORIA%20PATOLOGIA.pdf",
       "checked_at": "2026-12-19",
       "source_evidence_id": "QRO.EV.IMSS.HGR1.PATHOLOGY.2024",
-      "source_kind": "catalogue_listing",
-      "content_review_state": "metadata_only",
-      "reviewed_sections": [],
-      "supersession_status": "unknown_pending_check",
+      "source_kind": "procurement_record",
+      "content_review_state": "partial_content_reviewed",
+      "reviewed_sections": [
+        "Objeto y alcance: proceso e interpretación de piezas de Anatomía Patológica.",
+        "HGR 1, HGR 2 y HGZ 3 identificados para entrega/recepción de piezas y resultados físicos/electrónicos."
+      ],
+      "supersession_status": "historical",
       "applicability_state": "candidate_pending_local_confirmation",
       "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
       "service_mapping_state": "candidate_mapping",
-      "authority_limit": "La publicación del catálogo o del documento no prueba que el procedimiento sea la versión vigente utilizada por HGR No. 1 ni que el servicio esté presente, dotado o activo actualmente.",
-      "discovery_use": "Obtener la copia local autorizada, identificar formatos, actores, microtareas, sistemas, tiempos, excepciones, evidencia y responsables; contrastar el proceso escrito con observación de trabajo real.",
+      "authority_limit": "Licitación 2024, no manual del laboratorio ni prueba de proveedor o flujo vigente.",
+      "discovery_use": "Confirmar si Patología es propia, subrogada o híbrida, quién accede, conserva bloques/laminillas, valida e informa, y cómo se reconcilia el resultado.",
       "next_required_actions": [
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
-      ],
-      "kind": "procurement_record",
-      "review": "partial_content_reviewed",
-      "sections": [
-        "Objeto y alcance: proceso e interpretación de piezas de Anatomía Patológica.",
-        "HGR 1, HGR 2 y HGZ 3 identificados para entrega/recepción de piezas y resultados físicos/electrónicos."
-      ],
-      "supersession": "historical",
-      "use": "Confirmar si Patología es propia, subrogada o híbrida, quién accede, conserva bloques/laminillas, valida e informa, y cómo se reconcilia el resultado.",
-      "limit": "Licitación 2024, no manual del laboratorio ni prueba de proveedor o flujo vigente."
+      ]
     },
     {
       "document_id": "QRO.DOC.IMSS.HGR1.DONATION.ACTIVITY.2025",
@@ -779,29 +742,23 @@
       "document_uri": "https://www.imss.gob.mx/prensa/archivo/202501/016",
       "checked_at": "2026-12-19",
       "source_evidence_id": "QRO.EV.IMSS.HGR1.DONATION.2025",
-      "source_kind": "catalogue_listing",
-      "content_review_state": "metadata_only",
-      "reviewed_sections": [],
-      "supersession_status": "unknown_pending_check",
+      "source_kind": "dated_communication",
+      "content_review_state": "partial_content_reviewed",
+      "reviewed_sections": [
+        "Texto completo del comunicado; se extraen solo hechos del evento y coordinación interinstitucional."
+      ],
+      "supersession_status": "historical",
       "applicability_state": "candidate_pending_local_confirmation",
       "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
       "service_mapping_state": "candidate_mapping",
-      "authority_limit": "La publicación del catálogo o del documento no prueba que el procedimiento sea la versión vigente utilizada por HGR No. 1 ni que el servicio esté presente, dotado o activo actualmente.",
-      "discovery_use": "Obtener la copia local autorizada, identificar formatos, actores, microtareas, sistemas, tiempos, excepciones, evidencia y responsables; contrastar el proceso escrito con observación de trabajo real.",
+      "authority_limit": "Evento fechado en enero de 2025; no acredita actividad permanente, cobertura actual ni procedimientos vigentes.",
+      "discovery_use": "Solicitar al responsable de Procuración, Donación y Trasplante el procedimiento vigente, guardias, autorizaciones, registros y handoffs.",
       "next_required_actions": [
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
       ],
-      "kind": "dated_communication",
-      "published": "2025-01-11",
-      "supersession": "historical",
-      "review": "partial_content_reviewed",
-      "sections": [
-        "Texto completo del comunicado; se extraen solo hechos del evento y coordinación interinstitucional."
-      ],
-      "use": "Solicitar al responsable de Procuración, Donación y Trasplante el procedimiento vigente, guardias, autorizaciones, registros y handoffs.",
-      "limit": "Evento fechado en enero de 2025; no acredita actividad permanente, cobertura actual ni procedimientos vigentes."
+      "published_at": "2025-01-11"
     },
     {
       "document_id": "QRO.DOC.IMSS.HGR1.HAND.HYGIENE.ACTIVITY.2022",
@@ -821,25 +778,21 @@
       "document_uri": "https://www.imss.gob.mx/prensa/archivo/202211/573",
       "checked_at": "2026-12-19",
       "source_evidence_id": "QRO.EV.IMSS.HGR1.HAND_HYGIENE.2022",
-      "source_kind": "catalogue_listing",
+      "source_kind": "dated_communication",
       "content_review_state": "metadata_only",
       "reviewed_sections": [],
-      "supersession_status": "unknown_pending_check",
+      "supersession_status": "historical",
       "applicability_state": "candidate_pending_local_confirmation",
       "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
       "service_mapping_state": "candidate_mapping",
-      "authority_limit": "La publicación del catálogo o del documento no prueba que el procedimiento sea la versión vigente utilizada por HGR No. 1 ni que el servicio esté presente, dotado o activo actualmente.",
-      "discovery_use": "Obtener la copia local autorizada, identificar formatos, actores, microtareas, sistemas, tiempos, excepciones, evidencia y responsables; contrastar el proceso escrito con observación de trabajo real.",
+      "authority_limit": "Comunicación histórica de 2022, no procedimiento ni evidencia del modelo actual de prevención/control de infecciones.",
+      "discovery_use": "Solicitar programa actual, responsables, comité, auditorías, cumplimiento, indicadores y acciones correctivas.",
       "next_required_actions": [
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
       ],
-      "kind": "dated_communication",
-      "published": "2022-11-06",
-      "supersession": "historical",
-      "use": "Solicitar programa actual, responsables, comité, auditorías, cumplimiento, indicadores y acciones correctivas.",
-      "limit": "Comunicación histórica de 2022, no procedimiento ni evidencia del modelo actual de prevención/control de infecciones."
+      "published_at": "2022-11-06"
     }
   ]
 }
