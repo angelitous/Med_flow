@@ -22,6 +22,7 @@ const universalActivityProtocol = await readJson("../config/service-operations/u
 const clinicalDocumentationDepth = await readJson("../config/service-operations/clinical-documentation-depth-standard.v1.json");
 const clinicalDocumentationEvidence = await readJson("../config/service-operations/clinical-documentation-evidence-register.v1.json");
 const universalActivityRecordExample = await readJson("../examples/service-operations/universal-service-activity-record.synthetic.example.json");
+const universalNonclinicalActivityRecordExample = await readJson("../examples/service-operations/universal-service-activity-record.nonclinical.synthetic.example.json");
 
 const registerResult = validateServiceRegister(register, validators);
 const dossierResult = validateServiceDossier(example, validators);
@@ -37,6 +38,7 @@ const documentationEvidenceResult = validateClinicalDocumentationEvidenceRegiste
 const clinicalDepthResult = validateClinicalDocumentationDepthStandard(clinicalDocumentationDepth, clinicalDocumentationEvidence, queretaroInstitutions, validators);
 const universalActivityProtocolResult = validateUniversalServiceActivityProtocol(universalActivityProtocol, register, validators);
 const universalActivityRecordResult = validateUniversalServiceActivityRecord(universalActivityRecordExample, queretaroInstitutions, register, validators, queretaroFacilityScope);
+const universalNonclinicalActivityRecordResult = validateUniversalServiceActivityRecord(universalNonclinicalActivityRecordExample, queretaroInstitutions, register, validators, queretaroFacilityScope);
 const failures = [];
 
 if (!registerResult.valid) failures.push({ artifact: "service-register", errors: registerResult.errors });
@@ -53,6 +55,7 @@ if (!documentationEvidenceResult.valid) failures.push({ artifact: "clinical-docu
 if (!clinicalDepthResult.valid) failures.push({ artifact: "clinical-documentation-depth-standard", errors: clinicalDepthResult.errors });
 if (!universalActivityProtocolResult.valid) failures.push({ artifact: "universal-service-activity-protocol", errors: universalActivityProtocolResult.errors });
 if (!universalActivityRecordResult.valid) failures.push({ artifact: "synthetic-universal-service-activity-record", errors: universalActivityRecordResult.errors });
+if (!universalNonclinicalActivityRecordResult.valid) failures.push({ artifact: "synthetic-nonclinical-universal-service-activity-record", errors: universalNonclinicalActivityRecordResult.errors });
 
 if (register.status === "approved" && register.services.some(service => service.activation_state !== "active" && service.dossier_state === "approved")) {
   failures.push({
@@ -121,6 +124,7 @@ if (failures.length) {
     universalActivityRecordClasses: universalActivityProtocolResult.recordClasses,
     universalActivityMinimumFields: universalActivityProtocolResult.minimumActivityFields,
     syntheticActivityRecordValid: universalActivityRecordResult.valid,
+    syntheticNonclinicalActivityRecordValid: universalNonclinicalActivityRecordResult.valid,
     syntheticExample: dossierResult.counts,
     note: "Validation proves contract consistency only. It does not prove that current-state work has been observed or that any service is institutionally approved."
   }, null, 2) + "\n");
