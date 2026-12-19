@@ -538,7 +538,8 @@
               "source_verified_content_reviewed",
               "source_verified_metadata_only",
               "listed_link_body_not_retrieved",
-              "requires_institutional_confirmation"
+              "requires_institutional_confirmation",
+              "source_verified_partial_content_reviewed"
             ]
           },
           "claims_supported": {
