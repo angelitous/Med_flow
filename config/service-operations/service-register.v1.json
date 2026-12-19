@@ -4596,7 +4596,7 @@
     },
     {
       "service_code": "WC.GYN",
-      "family_code": "WOMEN_CHILD",
+      "family_code": "WC",
       "display_name": "Ginecología",
       "primary_owner_context": "clinical_record_evidence",
       "workflow_template_refs": [
@@ -4612,7 +4612,11 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.SLA.DEADLINE"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-007-SSA2-2016",
+        "NOM-004-SSA3-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -4656,7 +4660,7 @@
     },
     {
       "service_code": "WC.OB",
-      "family_code": "WOMEN_CHILD",
+      "family_code": "WC",
       "display_name": "Obstetricia",
       "primary_owner_context": "clinical_record_evidence",
       "workflow_template_refs": [
@@ -4672,7 +4676,11 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.SLA.DEADLINE"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-007-SSA2-2016",
+        "NOM-004-SSA3-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -4716,7 +4724,7 @@
     },
     {
       "service_code": "WC.MFM",
-      "family_code": "WOMEN_CHILD",
+      "family_code": "WC",
       "display_name": "Medicina materno-fetal",
       "primary_owner_context": "clinical_record_evidence",
       "workflow_template_refs": [
@@ -4732,7 +4740,11 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.SLA.DEADLINE"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-007-SSA2-2016",
+        "NOM-004-SSA3-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -4776,7 +4788,7 @@
     },
     {
       "service_code": "WC.PED",
-      "family_code": "WOMEN_CHILD",
+      "family_code": "WC",
       "display_name": "Pediatría",
       "primary_owner_context": "clinical_record_evidence",
       "workflow_template_refs": [
@@ -4792,7 +4804,11 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.SLA.DEADLINE"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-007-SSA2-2016",
+        "NOM-004-SSA3-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -4836,7 +4852,7 @@
     },
     {
       "service_code": "WC.NEO",
-      "family_code": "WOMEN_CHILD",
+      "family_code": "WC",
       "display_name": "Neonatología",
       "primary_owner_context": "clinical_record_evidence",
       "workflow_template_refs": [
@@ -4852,7 +4868,11 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.SLA.DEADLINE"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-007-SSA2-2016",
+        "NOM-004-SSA3-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -4896,7 +4916,7 @@
     },
     {
       "service_code": "WC.PSURG",
-      "family_code": "WOMEN_CHILD",
+      "family_code": "WC",
       "display_name": "Cirugía pediátrica",
       "primary_owner_context": "clinical_record_evidence",
       "workflow_template_refs": [
@@ -4912,7 +4932,11 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.SLA.DEADLINE"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-007-SSA2-2016",
+        "NOM-004-SSA3-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -4956,7 +4980,7 @@
     },
     {
       "service_code": "WC.GEN",
-      "family_code": "WOMEN_CHILD",
+      "family_code": "WC",
       "display_name": "Genética médica",
       "primary_owner_context": "clinical_record_evidence",
       "workflow_template_refs": [
@@ -4972,7 +4996,11 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.SLA.DEADLINE"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-007-SSA2-2016",
+        "NOM-004-SSA3-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -5016,7 +5044,7 @@
     },
     {
       "service_code": "WC.LACT",
-      "family_code": "WOMEN_CHILD",
+      "family_code": "WC",
       "display_name": "Lactario y banco de leche, cuando aplique",
       "primary_owner_context": "clinical_record_evidence",
       "workflow_template_refs": [
@@ -5032,7 +5060,11 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.SLA.DEADLINE"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-007-SSA2-2016",
+        "NOM-004-SSA3-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -5076,7 +5108,7 @@
     },
     {
       "service_code": "NA.NURSING",
-      "family_code": "NURSING_ALLIED",
+      "family_code": "NA",
       "display_name": "Servicios de enfermería",
       "primary_owner_context": "clinical_record_evidence",
       "workflow_template_refs": [
@@ -5092,7 +5124,11 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-019-SSA3-2013",
+        "NOM-004-SSA3-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -5136,7 +5172,7 @@
     },
     {
       "service_code": "NA.REHAB",
-      "family_code": "NURSING_ALLIED",
+      "family_code": "NA",
       "display_name": "Medicina física y rehabilitación",
       "primary_owner_context": "clinical_record_evidence",
       "workflow_template_refs": [
@@ -5152,7 +5188,11 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-019-SSA3-2013",
+        "NOM-004-SSA3-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -5196,7 +5236,7 @@
     },
     {
       "service_code": "NA.RESP",
-      "family_code": "NURSING_ALLIED",
+      "family_code": "NA",
       "display_name": "Terapia respiratoria",
       "primary_owner_context": "clinical_record_evidence",
       "workflow_template_refs": [
@@ -5212,7 +5252,11 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-019-SSA3-2013",
+        "NOM-004-SSA3-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -5256,7 +5300,7 @@
     },
     {
       "service_code": "NA.OCC",
-      "family_code": "NURSING_ALLIED",
+      "family_code": "NA",
       "display_name": "Terapia ocupacional",
       "primary_owner_context": "clinical_record_evidence",
       "workflow_template_refs": [
@@ -5272,7 +5316,11 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-019-SSA3-2013",
+        "NOM-004-SSA3-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -5316,7 +5364,7 @@
     },
     {
       "service_code": "NA.SPEECH",
-      "family_code": "NURSING_ALLIED",
+      "family_code": "NA",
       "display_name": "Fonoaudiología",
       "primary_owner_context": "clinical_record_evidence",
       "workflow_template_refs": [
@@ -5332,7 +5380,11 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-019-SSA3-2013",
+        "NOM-004-SSA3-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -5376,7 +5428,7 @@
     },
     {
       "service_code": "NA.NUTR",
-      "family_code": "NURSING_ALLIED",
+      "family_code": "NA",
       "display_name": "Nutrición clínica",
       "primary_owner_context": "clinical_record_evidence",
       "workflow_template_refs": [
@@ -5392,7 +5444,11 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-019-SSA3-2013",
+        "NOM-004-SSA3-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -5436,7 +5492,7 @@
     },
     {
       "service_code": "NA.DIET",
-      "family_code": "NURSING_ALLIED",
+      "family_code": "NA",
       "display_name": "Dietética y alimentación",
       "primary_owner_context": "clinical_record_evidence",
       "workflow_template_refs": [
@@ -5452,7 +5508,11 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-019-SSA3-2013",
+        "NOM-004-SSA3-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -5496,7 +5556,7 @@
     },
     {
       "service_code": "NA.PHYSIO",
-      "family_code": "NURSING_ALLIED",
+      "family_code": "NA",
       "display_name": "Fisioterapia",
       "primary_owner_context": "clinical_record_evidence",
       "workflow_template_refs": [
@@ -5512,7 +5572,11 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-019-SSA3-2013",
+        "NOM-004-SSA3-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -6522,7 +6586,7 @@
     },
     {
       "service_code": "RX.PHARM",
-      "family_code": "MEDICATION_BLOOD",
+      "family_code": "RX",
       "display_name": "Farmacia hospitalaria",
       "primary_owner_context": "medication_pharmacy",
       "workflow_template_refs": [
@@ -6538,7 +6602,11 @@
         "WORKER.WORKFLOW.ROUTE",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-220-SSA1-2016",
+        "NOM-004-SSA3-2012",
+        "WHO-medication-safety-transitions"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -6582,7 +6650,7 @@
     },
     {
       "service_code": "RX.EXT",
-      "family_code": "MEDICATION_BLOOD",
+      "family_code": "RX",
       "display_name": "Farmacia de consulta externa",
       "primary_owner_context": "medication_pharmacy",
       "workflow_template_refs": [
@@ -6598,7 +6666,11 @@
         "WORKER.WORKFLOW.ROUTE",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-220-SSA1-2016",
+        "NOM-004-SSA3-2012",
+        "WHO-medication-safety-transitions"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -6642,7 +6714,7 @@
     },
     {
       "service_code": "RX.CLIN",
-      "family_code": "MEDICATION_BLOOD",
+      "family_code": "RX",
       "display_name": "Farmacia clínica",
       "primary_owner_context": "medication_pharmacy",
       "workflow_template_refs": [
@@ -6658,7 +6730,11 @@
         "WORKER.WORKFLOW.ROUTE",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-220-SSA1-2016",
+        "NOM-004-SSA3-2012",
+        "WHO-medication-safety-transitions"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -6702,7 +6778,7 @@
     },
     {
       "service_code": "RX.ONC",
-      "family_code": "MEDICATION_BLOOD",
+      "family_code": "RX",
       "display_name": "Farmacia oncológica",
       "primary_owner_context": "medication_pharmacy",
       "workflow_template_refs": [
@@ -6718,7 +6794,11 @@
         "WORKER.WORKFLOW.ROUTE",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-220-SSA1-2016",
+        "NOM-004-SSA3-2012",
+        "WHO-medication-safety-transitions"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -6762,7 +6842,7 @@
     },
     {
       "service_code": "RX.COMPOUND",
-      "family_code": "MEDICATION_BLOOD",
+      "family_code": "RX",
       "display_name": "Farmacotecnia y preparación estéril",
       "primary_owner_context": "medication_pharmacy",
       "workflow_template_refs": [
@@ -6778,7 +6858,11 @@
         "WORKER.WORKFLOW.ROUTE",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-220-SSA1-2016",
+        "NOM-004-SSA3-2012",
+        "WHO-medication-safety-transitions"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -6822,7 +6906,7 @@
     },
     {
       "service_code": "RX.TPN",
-      "family_code": "MEDICATION_BLOOD",
+      "family_code": "RX",
       "display_name": "Nutrición parenteral",
       "primary_owner_context": "medication_pharmacy",
       "workflow_template_refs": [
@@ -6838,7 +6922,11 @@
         "WORKER.WORKFLOW.ROUTE",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-220-SSA1-2016",
+        "NOM-004-SSA3-2012",
+        "WHO-medication-safety-transitions"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -6882,7 +6970,7 @@
     },
     {
       "service_code": "BLOOD.BANK",
-      "family_code": "MEDICATION_BLOOD",
+      "family_code": "BLOOD",
       "display_name": "Banco de sangre / servicio de sangre",
       "primary_owner_context": "medication_pharmacy",
       "workflow_template_refs": [
@@ -6897,7 +6985,10 @@
         "WORKER.WORKFLOW.ROUTE",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-253-SSA1-2012-until-2027-04-09",
+        "NOM-253-SSA1-2025-from-2027-04-10"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -6941,7 +7032,7 @@
     },
     {
       "service_code": "BLOOD.TRANSF",
-      "family_code": "MEDICATION_BLOOD",
+      "family_code": "BLOOD",
       "display_name": "Medicina transfusional",
       "primary_owner_context": "medication_pharmacy",
       "workflow_template_refs": [
@@ -6956,7 +7047,10 @@
         "WORKER.WORKFLOW.ROUTE",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-253-SSA1-2012-until-2027-04-09",
+        "NOM-253-SSA1-2025-from-2027-04-10"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -7000,7 +7094,7 @@
     },
     {
       "service_code": "WF.HR",
-      "family_code": "WORKFORCE",
+      "family_code": "WF",
       "display_name": "Recursos Humanos",
       "primary_owner_context": "workforce",
       "workflow_template_refs": [
@@ -7017,7 +7111,10 @@
         "WORKER.WORKFLOW.ROUTE",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-019-SSA3-2013-where-nursing-practice-applies",
+        "Mexico-labor-and-public-service-rules-required"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -7061,7 +7158,7 @@
     },
     {
       "service_code": "WF.CRED",
-      "family_code": "WORKFORCE",
+      "family_code": "WF",
       "display_name": "Credencialización y privilegios",
       "primary_owner_context": "workforce",
       "workflow_template_refs": [
@@ -7078,7 +7175,10 @@
         "WORKER.WORKFLOW.ROUTE",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-019-SSA3-2013-where-nursing-practice-applies",
+        "Mexico-labor-and-public-service-rules-required"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -7122,7 +7222,7 @@
     },
     {
       "service_code": "WF.ROSTER",
-      "family_code": "WORKFORCE",
+      "family_code": "WF",
       "display_name": "Plantillas, turnos y cobertura",
       "primary_owner_context": "workforce",
       "workflow_template_refs": [
@@ -7139,7 +7239,10 @@
         "WORKER.WORKFLOW.ROUTE",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-019-SSA3-2013-where-nursing-practice-applies",
+        "Mexico-labor-and-public-service-rules-required"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -7183,7 +7286,7 @@
     },
     {
       "service_code": "WF.EDU",
-      "family_code": "WORKFORCE",
+      "family_code": "WF",
       "display_name": "Capacitación y competencias",
       "primary_owner_context": "workforce",
       "workflow_template_refs": [
@@ -7200,7 +7303,10 @@
         "WORKER.WORKFLOW.ROUTE",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-019-SSA3-2013-where-nursing-practice-applies",
+        "Mexico-labor-and-public-service-rules-required"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -7244,7 +7350,7 @@
     },
     {
       "service_code": "WF.SECURE",
-      "family_code": "WORKFORCE",
+      "family_code": "WF",
       "display_name": "Comunicaciones institucionales seguras",
       "primary_owner_context": "workforce",
       "workflow_template_refs": [
@@ -7261,7 +7367,10 @@
         "WORKER.WORKFLOW.ROUTE",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-019-SSA3-2013-where-nursing-practice-applies",
+        "Mexico-labor-and-public-service-rules-required"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -7305,7 +7414,7 @@
     },
     {
       "service_code": "LOG.PROC",
-      "family_code": "LOGISTICS",
+      "family_code": "LOG",
       "display_name": "Compras y adquisiciones",
       "primary_owner_context": "facilities_biomedical",
       "workflow_template_refs": [
@@ -7327,7 +7436,13 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-016-SSA3-2012",
+        "NOM-087-SEMARNAT-SSA1-2002",
+        "NOM-251-SSA1-2009",
+        "NOM-240-SSA1-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -7371,7 +7486,7 @@
     },
     {
       "service_code": "LOG.STORE",
-      "family_code": "LOGISTICS",
+      "family_code": "LOG",
       "display_name": "Almacén general",
       "primary_owner_context": "facilities_biomedical",
       "workflow_template_refs": [
@@ -7393,7 +7508,13 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-016-SSA3-2012",
+        "NOM-087-SEMARNAT-SSA1-2002",
+        "NOM-251-SSA1-2009",
+        "NOM-240-SSA1-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -7437,7 +7558,7 @@
     },
     {
       "service_code": "LOG.SUPPLY",
-      "family_code": "LOGISTICS",
+      "family_code": "LOG",
       "display_name": "Abasto clínico",
       "primary_owner_context": "facilities_biomedical",
       "workflow_template_refs": [
@@ -7459,7 +7580,13 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-016-SSA3-2012",
+        "NOM-087-SEMARNAT-SSA1-2002",
+        "NOM-251-SSA1-2009",
+        "NOM-240-SSA1-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -7503,7 +7630,7 @@
     },
     {
       "service_code": "LOG.FOOD",
-      "family_code": "LOGISTICS",
+      "family_code": "LOG",
       "display_name": "Servicios de alimentación",
       "primary_owner_context": "facilities_biomedical",
       "workflow_template_refs": [
@@ -7525,7 +7652,13 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-016-SSA3-2012",
+        "NOM-087-SEMARNAT-SSA1-2002",
+        "NOM-251-SSA1-2009",
+        "NOM-240-SSA1-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -7569,7 +7702,7 @@
     },
     {
       "service_code": "LOG.LINEN",
-      "family_code": "LOGISTICS",
+      "family_code": "LOG",
       "display_name": "Lavandería y ropería",
       "primary_owner_context": "facilities_biomedical",
       "workflow_template_refs": [
@@ -7591,7 +7724,13 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-016-SSA3-2012",
+        "NOM-087-SEMARNAT-SSA1-2002",
+        "NOM-251-SSA1-2009",
+        "NOM-240-SSA1-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -7635,7 +7774,7 @@
     },
     {
       "service_code": "LOG.CLEAN",
-      "family_code": "LOGISTICS",
+      "family_code": "LOG",
       "display_name": "Limpieza y desinfección ambiental",
       "primary_owner_context": "facilities_biomedical",
       "workflow_template_refs": [
@@ -7657,7 +7796,13 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-016-SSA3-2012",
+        "NOM-087-SEMARNAT-SSA1-2002",
+        "NOM-251-SSA1-2009",
+        "NOM-240-SSA1-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -7701,7 +7846,7 @@
     },
     {
       "service_code": "LOG.RPBI",
-      "family_code": "LOGISTICS",
+      "family_code": "LOG",
       "display_name": "Residuos y RPBI",
       "primary_owner_context": "facilities_biomedical",
       "workflow_template_refs": [
@@ -7723,7 +7868,13 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-016-SSA3-2012",
+        "NOM-087-SEMARNAT-SSA1-2002",
+        "NOM-251-SSA1-2009",
+        "NOM-240-SSA1-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -7767,7 +7918,7 @@
     },
     {
       "service_code": "LOG.TRANSPORT",
-      "family_code": "LOGISTICS",
+      "family_code": "LOG",
       "display_name": "Transporte interno y ambulancias",
       "primary_owner_context": "facilities_biomedical",
       "workflow_template_refs": [
@@ -7789,7 +7940,13 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-016-SSA3-2012",
+        "NOM-087-SEMARNAT-SSA1-2002",
+        "NOM-251-SSA1-2009",
+        "NOM-240-SSA1-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -7833,7 +7990,7 @@
     },
     {
       "service_code": "LOG.FAC",
-      "family_code": "LOGISTICS",
+      "family_code": "LOG",
       "display_name": "Infraestructura y mantenimiento",
       "primary_owner_context": "facilities_biomedical",
       "workflow_template_refs": [
@@ -7855,7 +8012,13 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-016-SSA3-2012",
+        "NOM-087-SEMARNAT-SSA1-2002",
+        "NOM-251-SSA1-2009",
+        "NOM-240-SSA1-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -7899,7 +8062,7 @@
     },
     {
       "service_code": "LOG.BIOMED",
-      "family_code": "LOGISTICS",
+      "family_code": "LOG",
       "display_name": "Ingeniería biomédica",
       "primary_owner_context": "facilities_biomedical",
       "workflow_template_refs": [
@@ -7921,7 +8084,13 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-016-SSA3-2012",
+        "NOM-087-SEMARNAT-SSA1-2002",
+        "NOM-251-SSA1-2009",
+        "NOM-240-SSA1-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -7965,7 +8134,7 @@
     },
     {
       "service_code": "LOG.SECURITY",
-      "family_code": "LOGISTICS",
+      "family_code": "LOG",
       "display_name": "Seguridad física y protección civil",
       "primary_owner_context": "facilities_biomedical",
       "workflow_template_refs": [
@@ -7987,7 +8156,13 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-016-SSA3-2012",
+        "NOM-087-SEMARNAT-SSA1-2002",
+        "NOM-251-SSA1-2009",
+        "NOM-240-SSA1-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -8031,7 +8206,7 @@
     },
     {
       "service_code": "LOG.HVAC",
-      "family_code": "LOGISTICS",
+      "family_code": "LOG",
       "display_name": "Gases medicinales, agua y climatización",
       "primary_owner_context": "facilities_biomedical",
       "workflow_template_refs": [
@@ -8053,7 +8228,13 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-016-SSA3-2012",
+        "NOM-087-SEMARNAT-SSA1-2002",
+        "NOM-251-SSA1-2009",
+        "NOM-240-SSA1-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -8097,7 +8278,7 @@
     },
     {
       "service_code": "FIN.BUDGET",
-      "family_code": "FINANCE",
+      "family_code": "FIN",
       "display_name": "Presupuesto y planeación financiera",
       "primary_owner_context": "supply_finance",
       "workflow_template_refs": [
@@ -8114,7 +8295,10 @@
         "WORKER.COMPLIANCE.OBLIGATION_TIMER",
         "WORKER.AUDIT.EVIDENCE_PACK"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "Mexico-public-or-private-procurement-law-by-entity-required",
+        "Mexico-data-protection-law-by-controller-type"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -8158,7 +8342,7 @@
     },
     {
       "service_code": "FIN.ACCOUNT",
-      "family_code": "FINANCE",
+      "family_code": "FIN",
       "display_name": "Contabilidad y tesorería",
       "primary_owner_context": "supply_finance",
       "workflow_template_refs": [
@@ -8175,7 +8359,10 @@
         "WORKER.COMPLIANCE.OBLIGATION_TIMER",
         "WORKER.AUDIT.EVIDENCE_PACK"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "Mexico-public-or-private-procurement-law-by-entity-required",
+        "Mexico-data-protection-law-by-controller-type"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -8219,7 +8406,7 @@
     },
     {
       "service_code": "FIN.COST",
-      "family_code": "FINANCE",
+      "family_code": "FIN",
       "display_name": "Costos hospitalarios",
       "primary_owner_context": "supply_finance",
       "workflow_template_refs": [
@@ -8236,7 +8423,10 @@
         "WORKER.COMPLIANCE.OBLIGATION_TIMER",
         "WORKER.AUDIT.EVIDENCE_PACK"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "Mexico-public-or-private-procurement-law-by-entity-required",
+        "Mexico-data-protection-law-by-controller-type"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -8280,7 +8470,7 @@
     },
     {
       "service_code": "FIN.REVENUE",
-      "family_code": "FINANCE",
+      "family_code": "FIN",
       "display_name": "Facturación, cobranza y recuperación, donde aplique",
       "primary_owner_context": "supply_finance",
       "workflow_template_refs": [
@@ -8297,7 +8487,10 @@
         "WORKER.COMPLIANCE.OBLIGATION_TIMER",
         "WORKER.AUDIT.EVIDENCE_PACK"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "Mexico-public-or-private-procurement-law-by-entity-required",
+        "Mexico-data-protection-law-by-controller-type"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -8341,7 +8534,7 @@
     },
     {
       "service_code": "FIN.CONTRACT",
-      "family_code": "FINANCE",
+      "family_code": "FIN",
       "display_name": "Contratos y proveedores",
       "primary_owner_context": "supply_finance",
       "workflow_template_refs": [
@@ -8358,7 +8551,10 @@
         "WORKER.COMPLIANCE.OBLIGATION_TIMER",
         "WORKER.AUDIT.EVIDENCE_PACK"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "Mexico-public-or-private-procurement-law-by-entity-required",
+        "Mexico-data-protection-law-by-controller-type"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -8402,7 +8598,7 @@
     },
     {
       "service_code": "FIN.ASSET",
-      "family_code": "FINANCE",
+      "family_code": "FIN",
       "display_name": "Patrimonio e inventario de activos",
       "primary_owner_context": "supply_finance",
       "workflow_template_refs": [
@@ -8419,7 +8615,10 @@
         "WORKER.COMPLIANCE.OBLIGATION_TIMER",
         "WORKER.AUDIT.EVIDENCE_PACK"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "Mexico-public-or-private-procurement-law-by-entity-required",
+        "Mexico-data-protection-law-by-controller-type"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -8463,7 +8662,7 @@
     },
     {
       "service_code": "QPS.SAFETY",
-      "family_code": "QUALITY_POP_HEALTH",
+      "family_code": "QPS",
       "display_name": "Seguridad del paciente",
       "primary_owner_context": "patient_safety_governance",
       "workflow_template_refs": [
@@ -8481,7 +8680,12 @@
         "WORKER.KPI.SNAPSHOT",
         "WORKER.AUDIT.EVIDENCE_PACK"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-017-SSA2-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16",
+        "NOM-220-SSA1-2016",
+        "NOM-240-SSA1-2012"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -8525,7 +8729,7 @@
     },
     {
       "service_code": "QPS.EPI",
-      "family_code": "QUALITY_POP_HEALTH",
+      "family_code": "QPS",
       "display_name": "Epidemiología hospitalaria / UVEH",
       "primary_owner_context": "patient_safety_governance",
       "workflow_template_refs": [
@@ -8543,7 +8747,12 @@
         "WORKER.KPI.SNAPSHOT",
         "WORKER.AUDIT.EVIDENCE_PACK"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-017-SSA2-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16",
+        "NOM-220-SSA1-2016",
+        "NOM-240-SSA1-2012"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -8587,7 +8796,7 @@
     },
     {
       "service_code": "QPS.IPC",
-      "family_code": "QUALITY_POP_HEALTH",
+      "family_code": "QPS",
       "display_name": "Prevención y control de infecciones",
       "primary_owner_context": "patient_safety_governance",
       "workflow_template_refs": [
@@ -8605,7 +8814,12 @@
         "WORKER.KPI.SNAPSHOT",
         "WORKER.AUDIT.EVIDENCE_PACK"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-017-SSA2-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16",
+        "NOM-220-SSA1-2016",
+        "NOM-240-SSA1-2012"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -8649,7 +8863,7 @@
     },
     {
       "service_code": "QPS.AMS",
-      "family_code": "QUALITY_POP_HEALTH",
+      "family_code": "QPS",
       "display_name": "Optimización de antimicrobianos / PROA",
       "primary_owner_context": "patient_safety_governance",
       "workflow_template_refs": [
@@ -8667,7 +8881,12 @@
         "WORKER.KPI.SNAPSHOT",
         "WORKER.AUDIT.EVIDENCE_PACK"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-017-SSA2-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16",
+        "NOM-220-SSA1-2016",
+        "NOM-240-SSA1-2012"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -8711,7 +8930,7 @@
     },
     {
       "service_code": "QPS.QUALITY",
-      "family_code": "QUALITY_POP_HEALTH",
+      "family_code": "QPS",
       "display_name": "Gestión de calidad y auditoría",
       "primary_owner_context": "patient_safety_governance",
       "workflow_template_refs": [
@@ -8729,7 +8948,12 @@
         "WORKER.KPI.SNAPSHOT",
         "WORKER.AUDIT.EVIDENCE_PACK"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-017-SSA2-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16",
+        "NOM-220-SSA1-2016",
+        "NOM-240-SSA1-2012"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -8773,7 +8997,7 @@
     },
     {
       "service_code": "QPS.OCC",
-      "family_code": "QUALITY_POP_HEALTH",
+      "family_code": "QPS",
       "display_name": "Salud laboral y exposición ocupacional",
       "primary_owner_context": "patient_safety_governance",
       "workflow_template_refs": [
@@ -8791,7 +9015,12 @@
         "WORKER.KPI.SNAPSHOT",
         "WORKER.AUDIT.EVIDENCE_PACK"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-017-SSA2-2012",
+        "NOM-045-SSA-2026-effective-2027-06-16",
+        "NOM-220-SSA1-2016",
+        "NOM-240-SSA1-2012"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -8835,7 +9064,7 @@
     },
     {
       "service_code": "RE.PMO",
-      "family_code": "RESEARCH_EDU",
+      "family_code": "RE",
       "display_name": "Oficina de investigación",
       "primary_owner_context": "research_intelligence",
       "workflow_template_refs": [
@@ -8851,7 +9080,11 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.AUDIT.EVIDENCE_PACK"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-012-SSA3-2012",
+        "Mexico-data-protection-law-by-controller-type",
+        "ethics-committee-and-trial-rules-where-applicable"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -8895,7 +9128,7 @@
     },
     {
       "service_code": "RE.ETHICS",
-      "family_code": "RESEARCH_EDU",
+      "family_code": "RE",
       "display_name": "Comités de ética e investigación",
       "primary_owner_context": "research_intelligence",
       "workflow_template_refs": [
@@ -8911,7 +9144,11 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.AUDIT.EVIDENCE_PACK"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-012-SSA3-2012",
+        "Mexico-data-protection-law-by-controller-type",
+        "ethics-committee-and-trial-rules-where-applicable"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -8955,7 +9192,7 @@
     },
     {
       "service_code": "RE.TRIAL",
-      "family_code": "RESEARCH_EDU",
+      "family_code": "RE",
       "display_name": "Coordinación de ensayos clínicos",
       "primary_owner_context": "research_intelligence",
       "workflow_template_refs": [
@@ -8971,7 +9208,11 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.AUDIT.EVIDENCE_PACK"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-012-SSA3-2012",
+        "Mexico-data-protection-law-by-controller-type",
+        "ethics-committee-and-trial-rules-where-applicable"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -9015,7 +9256,7 @@
     },
     {
       "service_code": "RE.DATA",
-      "family_code": "RESEARCH_EDU",
+      "family_code": "RE",
       "display_name": "Gestión de datos de investigación",
       "primary_owner_context": "research_intelligence",
       "workflow_template_refs": [
@@ -9031,7 +9272,11 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.AUDIT.EVIDENCE_PACK"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-012-SSA3-2012",
+        "Mexico-data-protection-law-by-controller-type",
+        "ethics-committee-and-trial-rules-where-applicable"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -9075,7 +9320,7 @@
     },
     {
       "service_code": "RE.TEACH",
-      "family_code": "RESEARCH_EDU",
+      "family_code": "RE",
       "display_name": "Enseñanza, internado y residencias",
       "primary_owner_context": "research_intelligence",
       "workflow_template_refs": [
@@ -9091,7 +9336,11 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.AUDIT.EVIDENCE_PACK"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-012-SSA3-2012",
+        "Mexico-data-protection-law-by-controller-type",
+        "ethics-committee-and-trial-rules-where-applicable"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -9135,7 +9384,7 @@
     },
     {
       "service_code": "RE.INNOV",
-      "family_code": "RESEARCH_EDU",
+      "family_code": "RE",
       "display_name": "Innovación y evaluación tecnológica",
       "primary_owner_context": "research_intelligence",
       "workflow_template_refs": [
@@ -9151,7 +9400,11 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.AUDIT.EVIDENCE_PACK"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-012-SSA3-2012",
+        "Mexico-data-protection-law-by-controller-type",
+        "ethics-committee-and-trial-rules-where-applicable"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -9195,7 +9448,7 @@
     },
     {
       "service_code": "IT.SERVICE",
-      "family_code": "DIGITAL",
+      "family_code": "IT",
       "display_name": "Mesa de ayuda y soporte TI",
       "primary_owner_context": "platform_operations_audit",
       "workflow_template_refs": [
@@ -9216,7 +9469,12 @@
         "WORKER.BACKUP.INTEGRITY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-024-SSA3-2012",
+        "ISO/IEC-27001:2022",
+        "ISO-22301:2019",
+        "Mexico-data-protection-law-by-controller-type"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -9260,7 +9518,7 @@
     },
     {
       "service_code": "IT.INFRA",
-      "family_code": "DIGITAL",
+      "family_code": "IT",
       "display_name": "Infraestructura, redes y centro de datos",
       "primary_owner_context": "platform_operations_audit",
       "workflow_template_refs": [
@@ -9281,7 +9539,12 @@
         "WORKER.BACKUP.INTEGRITY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-024-SSA3-2012",
+        "ISO/IEC-27001:2022",
+        "ISO-22301:2019",
+        "Mexico-data-protection-law-by-controller-type"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -9325,7 +9588,7 @@
     },
     {
       "service_code": "IT.SEC",
-      "family_code": "DIGITAL",
+      "family_code": "IT",
       "display_name": "Ciberseguridad y privacidad",
       "primary_owner_context": "platform_operations_audit",
       "workflow_template_refs": [
@@ -9346,7 +9609,12 @@
         "WORKER.BACKUP.INTEGRITY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-024-SSA3-2012",
+        "ISO/IEC-27001:2022",
+        "ISO-22301:2019",
+        "Mexico-data-protection-law-by-controller-type"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -9390,7 +9658,7 @@
     },
     {
       "service_code": "IT.IAM",
-      "family_code": "DIGITAL",
+      "family_code": "IT",
       "display_name": "Identidad y accesos",
       "primary_owner_context": "platform_operations_audit",
       "workflow_template_refs": [
@@ -9411,7 +9679,12 @@
         "WORKER.BACKUP.INTEGRITY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-024-SSA3-2012",
+        "ISO/IEC-27001:2022",
+        "ISO-22301:2019",
+        "Mexico-data-protection-law-by-controller-type"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -9455,7 +9728,7 @@
     },
     {
       "service_code": "IT.INTEROP",
-      "family_code": "DIGITAL",
+      "family_code": "IT",
       "display_name": "Interoperabilidad",
       "primary_owner_context": "platform_operations_audit",
       "workflow_template_refs": [
@@ -9476,7 +9749,12 @@
         "WORKER.BACKUP.INTEGRITY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-024-SSA3-2012",
+        "ISO/IEC-27001:2022",
+        "ISO-22301:2019",
+        "Mexico-data-protection-law-by-controller-type"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -9520,7 +9798,7 @@
     },
     {
       "service_code": "IT.DATA",
-      "family_code": "DIGITAL",
+      "family_code": "IT",
       "display_name": "Gobierno y analítica de datos",
       "primary_owner_context": "platform_operations_audit",
       "workflow_template_refs": [
@@ -9541,7 +9819,12 @@
         "WORKER.BACKUP.INTEGRITY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-024-SSA3-2012",
+        "ISO/IEC-27001:2022",
+        "ISO-22301:2019",
+        "Mexico-data-protection-law-by-controller-type"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -9585,7 +9868,7 @@
     },
     {
       "service_code": "IT.APP",
-      "family_code": "DIGITAL",
+      "family_code": "IT",
       "display_name": "Sistemas clínicos y administrativos",
       "primary_owner_context": "platform_operations_audit",
       "workflow_template_refs": [
@@ -9606,7 +9889,12 @@
         "WORKER.BACKUP.INTEGRITY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-024-SSA3-2012",
+        "ISO/IEC-27001:2022",
+        "ISO-22301:2019",
+        "Mexico-data-protection-law-by-controller-type"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -9650,7 +9938,7 @@
     },
     {
       "service_code": "IT.BCP",
-      "family_code": "DIGITAL",
+      "family_code": "IT",
       "display_name": "Continuidad operativa y recuperación",
       "primary_owner_context": "platform_operations_audit",
       "workflow_template_refs": [
@@ -9671,7 +9959,12 @@
         "WORKER.BACKUP.INTEGRITY",
         "WORKER.KPI.SNAPSHOT"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-024-SSA3-2012",
+        "ISO/IEC-27001:2022",
+        "ISO-22301:2019",
+        "Mexico-data-protection-law-by-controller-type"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -9715,7 +10008,7 @@
     },
     {
       "service_code": "SUPPORT.PATREL",
-      "family_code": "PATIENT_SUPPORT",
+      "family_code": "SUPPORT",
       "display_name": "Relación con pacientes y familiares",
       "primary_owner_context": "workflow_orchestration",
       "workflow_template_refs": [
@@ -9731,7 +10024,11 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.SLA.DEADLINE"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-004-SSA3-2012-where-clinical-record-applies",
+        "Mexico-data-protection-law-by-controller-type",
+        "patient-rights-and-accessibility-review-required"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -9775,7 +10072,7 @@
     },
     {
       "service_code": "SUPPORT.TAN",
-      "family_code": "PATIENT_SUPPORT",
+      "family_code": "SUPPORT",
       "display_name": "Tanatología y duelo, donde aplique",
       "primary_owner_context": "workflow_orchestration",
       "workflow_template_refs": [
@@ -9791,7 +10088,11 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.SLA.DEADLINE"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-004-SSA3-2012-where-clinical-record-applies",
+        "Mexico-data-protection-law-by-controller-type",
+        "patient-rights-and-accessibility-review-required"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -9835,7 +10136,7 @@
     },
     {
       "service_code": "SUPPORT.SPIRIT",
-      "family_code": "PATIENT_SUPPORT",
+      "family_code": "SUPPORT",
       "display_name": "Acompañamiento espiritual, donde aplique",
       "primary_owner_context": "workflow_orchestration",
       "workflow_template_refs": [
@@ -9851,7 +10152,11 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.SLA.DEADLINE"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-004-SSA3-2012-where-clinical-record-applies",
+        "Mexico-data-protection-law-by-controller-type",
+        "patient-rights-and-accessibility-review-required"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -9895,7 +10200,7 @@
     },
     {
       "service_code": "SUPPORT.DEATH",
-      "family_code": "PATIENT_SUPPORT",
+      "family_code": "SUPPORT",
       "display_name": "Gestión de defunciones",
       "primary_owner_context": "workflow_orchestration",
       "workflow_template_refs": [
@@ -9911,7 +10216,11 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.SLA.DEADLINE"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-004-SSA3-2012-where-clinical-record-applies",
+        "Mexico-data-protection-law-by-controller-type",
+        "patient-rights-and-accessibility-review-required"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
@@ -9955,7 +10264,7 @@
     },
     {
       "service_code": "SUPPORT.ACCESS",
-      "family_code": "PATIENT_SUPPORT",
+      "family_code": "SUPPORT",
       "display_name": "Accesibilidad y apoyo a discapacidad/idioma",
       "primary_owner_context": "workflow_orchestration",
       "workflow_template_refs": [
@@ -9971,7 +10280,11 @@
         "WORKER.NOTIFICATION.DELIVERY",
         "WORKER.SLA.DEADLINE"
       ],
-      "candidate_evidence_anchors": [],
+      "candidate_evidence_anchors": [
+        "NOM-004-SSA3-2012-where-clinical-record-applies",
+        "Mexico-data-protection-law-by-controller-type",
+        "patient-rights-and-accessibility-review-required"
+      ],
       "required_activity_domains": [
         "demand_and_intake",
         "eligibility_and_scope",
