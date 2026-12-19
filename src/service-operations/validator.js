@@ -20,7 +20,8 @@ const SCHEMA_FILES = {
   serviceSpecificDiscoveryProfile: "service-specific-discovery-profile.schema.json",
   serviceSpecificDiscoveryProfileRegister: "service-specific-discovery-profile-register.schema.json",
   referenceInstitutionRegister: "reference-institution-register.schema.json",
-  facilityServiceScopeRegister: "facility-service-scope-register.schema.json"
+  facilityServiceScopeRegister: "facility-service-scope-register.schema.json",
+  queretaroSeseqDocumentLeadRegister: "queretaro-seseq-document-lead-register.schema.json"
 };
 
 const requiredCoverage = [
@@ -244,6 +245,81 @@ function validateNotApplicableEvidence(items, errors, path) {
   }
 }
 
+
+
+export function validateQueretaroDocumentLeadRegister(documentRegister, institutionRegister, serviceRegister, validators) {
+  const errors = [];
+  validateAgainst(validators.queretaroSeseqDocumentLeadRegister, documentRegister, "Querétaro SESEQ document lead register", errors, "documentRegister");
+
+  if (!documentRegister || !Array.isArray(documentRegister.documents)) {
+    pushError(errors, "SESEQ_DOCUMENT_REGISTER_INVALID", "documentRegister", "SESEQ document lead register must contain a documents array.");
+    return { valid: false, errors };
+  }
+  if (!institutionRegister || !Array.isArray(institutionRegister.evidence_sources)) {
+    pushError(errors, "INSTITUTION_EVIDENCE_REGISTER_MISSING", "institutionRegister.evidence_sources", "The canonical institutional evidence register is required.");
+    return { valid: false, errors };
+  }
+  if (!serviceRegister || !Array.isArray(serviceRegister.services)) {
+    pushError(errors, "SERVICE_REGISTER_MISSING", "serviceRegister", "Canonical MEDFLOW service register is required.");
+    return { valid: false, errors };
+  }
+
+  const documents = uniqueMap(documentRegister.documents, "document_id", "document_id", errors, "documentRegister.documents");
+  const evidence = uniqueMap(institutionRegister.evidence_sources, "evidence_id", "evidence_id", errors, "institutionRegister.evidence_sources");
+  const services = new Map(serviceRegister.services.map(service => [service.service_code, service]));
+  const reviewedCount = documentRegister.documents.filter(document => document.full_text_review_status === "reviewed").length;
+
+  if (documentRegister.metadata_count !== documents.size) {
+    pushError(errors, "DOCUMENT_METADATA_COUNT_MISMATCH", "documentRegister.metadata_count", "metadata_count must equal the unique document count.");
+  }
+  if (documentRegister.full_text_reviewed_count !== reviewedCount) {
+    pushError(errors, "DOCUMENT_FULL_TEXT_COUNT_MISMATCH", "documentRegister.full_text_reviewed_count", "full_text_reviewed_count must equal the number of documents marked reviewed.");
+  }
+
+  for (const [index, document] of documentRegister.documents.entries()) {
+    const path = `documentRegister.documents[${index}]`;
+    const source = evidence.get(document.source_evidence_id);
+    if (!source) {
+      pushError(errors, "UNKNOWN_DOCUMENT_SOURCE_EVIDENCE", `${path}.source_evidence_id`, `Unknown institutional source evidence: ${document.source_evidence_id}.`);
+    } else {
+      if (source.source_uri !== document.download_uri) {
+        pushError(errors, "DOCUMENT_SOURCE_URI_MISMATCH", `${path}.download_uri`, "Document download URI must match its institutional evidence source URI.");
+      }
+      if (source.title !== document.title) {
+        pushError(errors, "DOCUMENT_SOURCE_TITLE_MISMATCH", `${path}.title`, "Document title must match the institutional evidence source title.");
+      }
+      if (source.review_state === "listed_link_body_not_retrieved" && document.full_text_review_status === "reviewed") {
+        pushError(errors, "DOCUMENT_REVIEW_SOURCE_STATE_MISMATCH", `${path}.full_text_review_status`, "A document cannot be marked reviewed while its source evidence says its body was not retrieved.");
+      }
+      if (document.full_text_review_status !== "reviewed" && source.review_state === "source_verified_content_reviewed") {
+        pushError(errors, "DOCUMENT_REVIEW_STATE_MISMATCH", `${path}.full_text_review_status`, "The document and its source evidence review states must agree.");
+      }
+    }
+    if (document.source_reference && !evidence.has(document.source_reference)) {
+      pushError(errors, "UNKNOWN_DOCUMENT_PORTAL_SOURCE", `${path}.source_reference`, `Unknown portal metadata source: ${document.source_reference}.`);
+    }
+    for (const serviceCode of document.candidate_service_codes ?? []) {
+      if (!services.has(serviceCode)) {
+        pushError(errors, "UNKNOWN_DOCUMENT_SERVICE_REFERENCE", `${path}.candidate_service_codes`, `Unknown canonical service code: ${serviceCode}.`);
+      }
+    }
+    if (document.supersession_status === "confirmed_current" && document.full_text_review_status !== "reviewed") {
+      pushError(errors, "DOCUMENT_CURRENT_STATUS_WITHOUT_REVIEW", `${path}.supersession_status`, "A document cannot be declared current without full-text review and version verification.");
+    }
+    if (document.full_text_review_status === "reviewed" && (!document.content_sha256 || !document.full_text_reviewed_at || !document.full_text_reviewer_role_ref)) {
+      pushError(errors, "DOCUMENT_REVIEW_EVIDENCE_INCOMPLETE", path, "Full-text review requires a content hash, reviewer role and review timestamp.");
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    documentCount: documents.size,
+    fullTextReviewedCount: reviewedCount,
+    metadataOnlyCount: documentRegister.documents.filter(document => document.full_text_review_status !== "reviewed").length,
+    candidateServiceReferenceCount: documentRegister.documents.reduce((sum, document) => sum + (document.candidate_service_codes?.length ?? 0), 0)
+  };
+}
 
 export function validateQueretaroReferenceScope(institutionRegister, serviceRegister, facilityScopeRegister, validators) {
   const errors = [];
