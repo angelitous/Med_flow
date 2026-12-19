@@ -352,7 +352,11 @@ CREATE POLICY resolution_case_assignment_select ON resolution.case_assignments
       (
         case_domain <> 'privacy_security'
         AND (
-          current_setting('medflow.permission_code', true) IN ('resolution.case.assign', 'resolution.case.assignment.cancel')
+          current_setting('medflow.permission_code', true) = 'resolution.case.assign'
+          OR (
+            current_setting('medflow.permission_code', true) = 'resolution.case.assignment.cancel'
+            AND requester_actor_hash = current_setting('medflow.actor_hash', true)
+          )
           OR (
             current_setting('medflow.permission_code', true) IN (
               'resolution.case.assignment.read', 'resolution.case.assignment.respond'
@@ -366,8 +370,10 @@ CREATE POLICY resolution_case_assignment_select ON resolution.case_assignments
       (
         case_domain = 'privacy_security'
         AND (
-          current_setting('medflow.permission_code', true) IN (
-            'resolution.case.security.assign', 'resolution.case.security.assignment.cancel'
+          current_setting('medflow.permission_code', true) = 'resolution.case.security.assign'
+          OR (
+            current_setting('medflow.permission_code', true) = 'resolution.case.security.assignment.cancel'
+            AND requester_actor_hash = current_setting('medflow.actor_hash', true)
           )
           OR (
             current_setting('medflow.permission_code', true) IN (
@@ -379,18 +385,7 @@ CREATE POLICY resolution_case_assignment_select ON resolution.case_assignments
           )
         )
       )
-      OR
-      (
-        case_domain <> 'privacy_security'
-        AND current_setting('medflow.permission_code', true) = 'resolution.case.assignment.cancel'
-        AND requester_actor_hash = current_setting('medflow.actor_hash', true)
-      )
-      OR
-      (
-        case_domain = 'privacy_security'
-        AND current_setting('medflow.permission_code', true) = 'resolution.case.security.assignment.cancel'
-        AND requester_actor_hash = current_setting('medflow.actor_hash', true)
-      )
+
     )
   );
 
