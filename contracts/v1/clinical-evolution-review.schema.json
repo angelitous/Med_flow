@@ -94,7 +94,8 @@
       "then": {
         "properties": {
           "field_reviews": {
-            "minItems": 1
+            "minItems": 1,
+            "type": "array"
           }
         },
         "type": "object"
