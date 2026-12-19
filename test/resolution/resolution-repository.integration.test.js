@@ -299,10 +299,16 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
     assert.equal(securityVisibleIdentity.rowCount, 1);
     assert.equal(securityVisibleIdentity.rows[0].reporter_subject, actorSubject);
 
-    const securityIdentityCannotReadCaseContent = await withAuthorizedTransaction(app, readSecurityReporterIdentity, client =>
-      client.query("SELECT summary FROM resolution.cases WHERE id = $1", [securityCase.id])
-    );
-    assert.equal(securityIdentityCannotReadCaseContent.rowCount, 0);
+    const securityIdentityCannotReadCaseContent = await withAuthorizedTransaction(app, readSecurityReporterIdentity, async client => {
+      const cases = await client.query("SELECT summary FROM resolution.cases WHERE id = $1", [securityCase.id]);
+      const transitions = await client.query(
+        "SELECT reason_code FROM resolution.case_transitions WHERE case_id = $1",
+        [securityCase.id]
+      );
+      return { caseRows: cases.rowCount, transitionRows: transitions.rowCount };
+    });
+    assert.equal(securityIdentityCannotReadCaseContent.caseRows, 0);
+    assert.equal(securityIdentityCannotReadCaseContent.transitionRows, 0);
 
     await admin.query(
       `INSERT INTO resolution.cases (
