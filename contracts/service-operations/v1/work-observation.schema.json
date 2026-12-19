@@ -15,7 +15,9 @@
     "observed_at",
     "steps",
     "privacy_controls",
-    "evidence_status"
+    "evidence_status",
+    "organization_code",
+    "facility_code"
   ],
   "properties": {
     "schema_version": {
@@ -275,6 +277,14 @@
     "evidence_ref": {
       "type": "string",
       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "organization_code": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,79}$"
+    },
+    "facility_code": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,79}$"
     }
   }
 }
