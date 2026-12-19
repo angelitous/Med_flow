@@ -29,7 +29,9 @@ const SCHEMA_FILES = {
   universalServiceActivityRecord: "universal-service-activity-record.schema.json",
   universalServiceActivityProtocol: "universal-service-activity-protocol.schema.json",
   clinicalDocumentationDepthStandard: "clinical-documentation-depth-standard.schema.json",
-  clinicalDocumentationEvidenceRegister: "clinical-documentation-evidence-register.schema.json"
+  clinicalDocumentationEvidenceRegister: "clinical-documentation-evidence-register.schema.json",
+  universalServiceActivityRecord: "universal-service-activity-record.schema.json",
+  universalServiceActivityProtocol: "universal-service-activity-protocol.schema.json"
 };
 
 const requiredCoverage = [
@@ -296,8 +298,8 @@ export function validateClinicalDocumentationEvidenceRegister(register, institut
   }
 
   const ehrs = sourceMap.get("EVID.VIRAPONGSE.EHR.CLAIMS.2008");
-  if (ehrs && (!ehrs.limitations.toLowerCase().includes("inconclusive") ||
-      !ehrs.evidence_summary.some(item => item.includes("0.69")))) {
+  if (ehrs && (!ehrs.evidence_summary.some(item => item.toLowerCase().includes("not statistically significant") && item.includes("0.69")) ||
+      !ehrs.limitations.toLowerCase().includes("inconclusive"))) {
     pushError(errors, "EHR_CLAIMS_EVIDENCE_OVERSTATED", "documentationEvidence.sources.EVID.VIRAPONGSE.EHR.CLAIMS.2008", "The EHR-malpractice study must preserve its adjusted inconclusive result.");
   }
 
@@ -359,7 +361,7 @@ export function validateClinicalDocumentationDepthStandard(standard, evidenceReg
     pushError(errors, "CLINICAL_DEPTH_INSTITUTION_SCOPE_MISMATCH", "clinicalDepth.jurisdiction.institutional_scope", "The standard must keep all three Querétaro institutions in separate local approval scope.");
   }
   if (standard.privacy_and_retention?.minimum_nmx_retention_years !== 5 ||
-      !standard.privacy_and_retention?.deletion_gate?.toLowerCase().includes("no automatic")) {
+      !standard.privacy_and_retention?.deletion_gate?.toLowerCase().includes("no ejecutar borrado automático")) {
     pushError(errors, "CLINICAL_RETENTION_FLOOR_OR_PURGE_POLICY_INVALID", "clinicalDepth.privacy_and_retention", "The five-year NOM minimum must not be treated as an automatic deletion date.");
   }
   if (standard.documentation_principles?.some(item => /word count|longitud|competencia profesional/i.test(item)) === false) {
@@ -415,7 +417,7 @@ export function validateUniversalServiceActivityProtocol(protocol, register, val
   }
   const requiredMinimumFields = [
     "organization_code", "facility_code", "service_code", "process_id", "activity_id",
-    "event_time", "recorded_time", "performer_ref_and_role_ref", "authority_scope_ref",
+    "event_type_and_event_time", "recorded_time_and_timezone", "performer_ref_and_role_ref", "authority_scope_ref",
     "input_and_output_references", "outcome_and_state_transition_references",
     "evidence_and_source_provenance", "privacy_classification_and_retention_policy",
     "attestation_and_signature_state", "content_hash_version_and_amendment_lineage"
@@ -454,7 +456,7 @@ export function validateUniversalServiceActivityProtocol(protocol, register, val
   };
 }
 
-export function validateUniversalServiceActivityRecord(record, institutionRegister, serviceRegister, validators) {
+export function validateUniversalServiceActivityRecord(record, institutionRegister, serviceRegister, validators, facilityScopeRegister) {
   const errors = [];
   validateAgainst(validators.universalServiceActivityRecord, record, "Universal service activity record", errors, "activityRecord");
   if (!record) return { valid: false, errors };
@@ -476,6 +478,14 @@ export function validateUniversalServiceActivityRecord(record, institutionRegist
   }
   if (!services.has(record.service_code)) {
     pushError(errors, "ACTIVITY_UNKNOWN_SERVICE", "activityRecord.service_code", `Unknown canonical service: ${record.service_code}.`);
+  }
+  if (facilityScopeRegister?.facility_assignments) {
+    const facilityScope = facilityScopeRegister.facility_assignments.find(item => item.facility_code === record.facility_code);
+    if (!facilityScope) {
+      pushError(errors, "ACTIVITY_FACILITY_SCOPE_MISSING", "activityRecord.facility_code", "Facility must be present in the canonical facility/service scope register.");
+    } else if (!(facilityScope.service_assignments ?? []).some(item => item.service_code === record.service_code)) {
+      pushError(errors, "ACTIVITY_SERVICE_FACILITY_ASSIGNMENT_MISSING", "activityRecord.service_code", "The service code must have a facility-specific discovery assignment even while its presence remains unknown.");
+    }
   }
 
   if (record.record_class === "clinical") {
