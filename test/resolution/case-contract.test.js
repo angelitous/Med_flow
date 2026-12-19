@@ -170,7 +170,7 @@ test("requires a reason code for all state changes", () => {
 
 test("requires independent evidence before a case can be resolved", () => {
   const result = evaluateResolutionTransition(transition({
-    currentStatus: "in_progress",
+    currentStatus: "awaiting_verification",
     targetStatus: "resolved",
     resolutionEvidenceRef: evidence,
     verification: { verified: true, independent: false }
@@ -219,7 +219,7 @@ test("a system actor cannot close operational, safety, data or security cases", 
     assert.equal(result.allowed, false);
     assert.equal(result.reason, domain === "patient_safety"
       ? "PATIENT_SAFETY_CLOSURE_REQUIRES_INDEPENDENT_SAFETY_REVIEW"
-      : "AUTOMATIC_CLOSURE_NOT_ALLOWED");
+      : "AUTOMATIC_CLOSURE_NOT_APPROVED_OR_VERIFIED");
   }
 });
 
