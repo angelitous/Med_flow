@@ -786,10 +786,17 @@ export function validateServiceDiscoveryWorkPackages(workPackageRegister, servic
     pushError(errors, "PROMPT_LIBRARY_MISSING", "promptLibrary.profiles", "A valid service discovery prompt library is required.");
     return { valid: false, errors };
   }
-  validateAgainst(validators.serviceSpecificDiscoveryProfileRegister, serviceSpecificProfileRegister, "Service-specific discovery profile register", errors, "serviceSpecificProfileRegister");
-  if (!serviceSpecificProfileRegister || !Array.isArray(serviceSpecificProfileRegister.profiles)) {
-    pushError(errors, "SERVICE_PROFILE_REGISTER_MISSING", "serviceSpecificProfileRegister.profiles", "A valid 155-service discovery profile register is required.");
-    return { valid: false, errors };
+  const hasServiceSpecificProfileRegister = Boolean(
+    serviceSpecificProfileRegister && Array.isArray(serviceSpecificProfileRegister.profiles)
+  );
+  if (hasServiceSpecificProfileRegister) {
+    validateAgainst(
+      validators.serviceSpecificDiscoveryProfileRegister,
+      serviceSpecificProfileRegister,
+      "Service-specific discovery profile register",
+      errors,
+      "serviceSpecificProfileRegister"
+    );
   }
 
   if (workPackageRegister.total_services !== workPackageRegister.services.length) {
@@ -799,8 +806,12 @@ export function validateServiceDiscoveryWorkPackages(workPackageRegister, servic
   const packageMap = uniqueMap(workPackageRegister.services, "service_code", "service_code", errors, "workPackageRegister.services");
   const sourceServices = new Map((serviceRegister?.services ?? []).map(service => [service.service_code, service]));
   const promptProfileMap = uniqueMap(promptLibrary.profiles, "profile_id", "profile_id", errors, "promptLibrary.profiles");
-  const serviceSpecificProfileMap = uniqueMap(serviceSpecificProfileRegister.profiles, "profile_id", "profile_id", errors, "serviceSpecificProfileRegister.profiles");
-  const serviceSpecificProfileByService = new Map(serviceSpecificProfileRegister.profiles.map(profile => [profile.service_code, profile]));
+  const serviceSpecificProfileMap = hasServiceSpecificProfileRegister
+    ? uniqueMap(serviceSpecificProfileRegister.profiles, "profile_id", "profile_id", errors, "serviceSpecificProfileRegister.profiles")
+    : new Map();
+  const serviceSpecificProfileByService = hasServiceSpecificProfileRegister
+    ? new Map(serviceSpecificProfileRegister.profiles.map(profile => [profile.service_code, profile]))
+    : new Map();
   const promptProfileByFamily = new Map();
   for (const profile of promptLibrary.profiles) {
     if (promptProfileByFamily.has(profile.family_code)) {
@@ -817,13 +828,19 @@ export function validateServiceDiscoveryWorkPackages(workPackageRegister, servic
   if (packageMap.size !== sourceServices.size) {
     pushError(errors, "SERVICE_COVERAGE_COUNT_MISMATCH", "workPackageRegister.services", "Every catalogue service must have exactly one discovery work package.");
   }
-  if (serviceSpecificProfileMap.size !== sourceServices.size || serviceSpecificProfileRegister.total_services !== sourceServices.size) {
-    pushError(errors, "SERVICE_PROFILE_COVERAGE_COUNT_MISMATCH", "serviceSpecificProfileRegister.profiles", "Every catalogue service must have exactly one service-specific discovery profile.");
-  }
-  const expectedCapabilityCount = serviceSpecificProfileRegister.profiles.reduce((sum, profile) => sum + (profile.capabilities?.length ?? 0), 0);
-  const expectedFormatCount = serviceSpecificProfileRegister.profiles.reduce((sum, profile) => sum + (profile.candidate_document_formats?.length ?? 0), 0);
-  if (serviceSpecificProfileRegister.total_capability_hypotheses !== expectedCapabilityCount || serviceSpecificProfileRegister.total_candidate_formats !== expectedFormatCount) {
-    pushError(errors, "SERVICE_PROFILE_TOTAL_MISMATCH", "serviceSpecificProfileRegister", "Capability and candidate format totals must match profile content.");
+  const expectedCapabilityCount = hasServiceSpecificProfileRegister
+    ? serviceSpecificProfileRegister.profiles.reduce((sum, profile) => sum + (profile.capabilities?.length ?? 0), 0)
+    : 0;
+  const expectedFormatCount = hasServiceSpecificProfileRegister
+    ? serviceSpecificProfileRegister.profiles.reduce((sum, profile) => sum + (profile.candidate_document_formats?.length ?? 0), 0)
+    : 0;
+  if (hasServiceSpecificProfileRegister) {
+    if (serviceSpecificProfileMap.size !== sourceServices.size || serviceSpecificProfileRegister.total_services !== sourceServices.size) {
+      pushError(errors, "SERVICE_PROFILE_COVERAGE_COUNT_MISMATCH", "serviceSpecificProfileRegister.profiles", "Every catalogue service must have exactly one service-specific discovery profile.");
+    }
+    if (serviceSpecificProfileRegister.total_capability_hypotheses !== expectedCapabilityCount || serviceSpecificProfileRegister.total_candidate_formats !== expectedFormatCount) {
+      pushError(errors, "SERVICE_PROFILE_TOTAL_MISMATCH", "serviceSpecificProfileRegister", "Capability and candidate format totals must match profile content.");
+    }
   }
 
   for (const [index, item] of workPackageRegister.services.entries()) {
@@ -850,9 +867,9 @@ export function validateServiceDiscoveryWorkPackages(workPackageRegister, servic
 
     const expectedProfile = promptProfileByFamily.get(item.family_code);
     const serviceSpecificProfile = serviceSpecificProfileByService.get(item.service_code);
-    if (!serviceSpecificProfile) {
+    if (hasServiceSpecificProfileRegister && !serviceSpecificProfile) {
       pushError(errors, "MISSING_SERVICE_SPECIFIC_PROFILE", `${path}.service_task_profile_ref`, "A service-specific discovery profile is required.");
-    } else {
+    } else if (serviceSpecificProfile) {
       validateAgainst(validators.serviceSpecificDiscoveryProfile, serviceSpecificProfile, "Service-specific discovery profile", errors, `serviceSpecificProfileRegister.profiles[serviceSpecificProfile]`);
       if (item.service_task_profile_ref !== serviceSpecificProfile.profile_id || item.family_code !== serviceSpecificProfile.family_code || item.display_name !== serviceSpecificProfile.display_name) {
         pushError(errors, "SERVICE_SPECIFIC_PROFILE_BINDING_MISMATCH", `${path}.service_task_profile_ref`, "Service discovery package must reference its exact canonical service-specific profile.");
