@@ -15,7 +15,12 @@ const PERMISSION_CODES = new Set([
   "organization.profile.revise", "organization.profile.approve",
   "organization.profile.activate", "organization.commissioning.read",
   "resolution.case.create", "resolution.case.read", "resolution.case.reporter_identity.read",
-  "resolution.case.security.read", "resolution.case.security.reporter_identity.read"
+  "resolution.case.security.read", "resolution.case.security.reporter_identity.read",
+  "resolution.case.acknowledge", "resolution.case.triage", "resolution.case.assign",
+  "resolution.case.assignment.respond", "resolution.case.assignment.cancel", "resolution.case.assignment.read",
+  "resolution.case.security.acknowledge", "resolution.case.security.triage", "resolution.case.security.assign",
+  "resolution.case.security.assignment.respond", "resolution.case.security.assignment.cancel",
+  "resolution.case.security.assignment.read"
 ]);
 
 export async function resolveAuthorizationContext({
