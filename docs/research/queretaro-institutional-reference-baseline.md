@@ -86,7 +86,7 @@ The IMSS directory verifies their hospital status and addresses. For HGR 1, the 
 
 ## 4. Public document leads for Hospital General de Querétaro
 
-The SESEQ portal at `https://www.seseq.gob.mx/organizacion` lists the following official documents. They should be retrieved from the institution, version-checked, sampled and mapped to owners before their contents become MEDFLOW rules.
+The SESEQ portal at `https://www.seseq.gob.mx/organizacion` lists official organization manuals, procedures and work instructions. Twenty-one document leads are recorded individually in `config/service-operations/queretaro-seseq-hgq-document-leads.v1.json` with exact folio, publication date, download URI, candidate service scope and institutional evidence reference. They should be retrieved through an authorized source route, version-checked, sampled and mapped to owners before their contents become MEDFLOW rules.
 
 | Document lead | Portal publication date | Discovery use |
 |---|---:|---|
@@ -102,6 +102,18 @@ The SESEQ portal at `https://www.seseq.gob.mx/organizacion` lists the following 
 | IT: manejo de ropa hospitalaria del Hospital General de Querétaro | 2024-01-31 | Linen logistics and infection-control coordination. |
 
 Metadata was verified in the official document portal. Some direct download endpoints could not be retrieved by the research client; therefore this baseline does not claim their full text has been reviewed or that they remain the current superseding versions.
+
+
+### 4.1 Document retrieval status and interpretation
+
+The 21 leads are divided into:
+- **2 institution-level records:** Manual de Organización General and Organigrama SESEQ. These are not assigned automatically to a clinical department.
+- **3 network-level records:** organ/tissue donation, referral/counter-referral and medical-report instruction.
+- **16 service-level procedure/work-instruction leads:** epidemiology, nutrition/dietetics, hemodialysis, RPBI, water quality, biomedical engineering, surgical patient flow, clinical statistics/archive, emergency, adult ICU, internal medicine, pathology, pain/palliative care, social work, OR nursing handoff and CEyE material transfer.
+
+The portal metadata, folio, publication date and download link were verified from the official SESEQ listing. However, the PDF file bodies were not retrievable by the research client during this pass. Therefore **zero of the 21 items is marked as full-text reviewed or confirmed current**. Older entries (2020–2023) require a supersession check in particular. Titles suggest where to investigate; they do not prove current tasks, required forms, role authorities or operational compliance.
+
+Next steps for each item: obtain the complete PDF from the official institution, verify approval/signature/version/effective date, check for later replacements, extract roles/inputs/tasks/forms/outputs/exceptions and evidence requirements, then reconcile the written process against observed work-as-done with the service owner.
 
 The 2026 SESEQ archive inventory, archival classification table and document disposition catalogue are additional control sources. They are archival governance instruments, not substitutes for the service-specific document register or records-retention approval.
 
@@ -183,4 +195,4 @@ This baseline validates site identity, institutional separation, source referenc
 - actual task steps, manual formats, EHR/HIS applications or interfaces have been observed;
 - any site is ready for MEDFLOW activation.
 
-No site or site-service assignment may become active until the institution has reviewed its evidence, actual processes, roles, forms, data authority, exception paths, risk controls, tests and sign-off.
+No site or site-service assignment may become active until the institution has reviewed its evidence, actual processes, roles, forms, data authority, exception paths, risk controls, tests and sign-off. A document lead is not sufficient for activation: its full text, current version and local applicability must be reviewed, and the actual process must still be observed.
