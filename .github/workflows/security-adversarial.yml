@@ -44,6 +44,12 @@ jobs:
           internal="$(docker network inspect medflow-security_isolated-demo --format '{{.Internal}}')"
           test "$internal" = "true"
           echo "Verified internal-only Docker network: $internal"
+          for attempt in $(seq 1 30); do
+            status="$(docker inspect --format '{{.State.Health.Status}}' medflow-synthetic-demo)"
+            if [ "$status" = "healthy" ]; then break; fi
+            sleep 1
+          done
+          test "$status" = "healthy"
           docker run --rm \
             --network medflow-security_isolated-demo \
             --entrypoint node medflow:synthetic-demo \
