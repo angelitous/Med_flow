@@ -344,6 +344,21 @@ export function validateQueretaroReferenceScope(institutionRegister, serviceRegi
     }
   }
 
+  const inactiveSiteMap = uniqueMap(institutionRegister.inactive_or_historical_sites ?? [], "site_code", "site_code", errors, "institutionRegister.inactive_or_historical_sites");
+  for (const [index, site] of (institutionRegister.inactive_or_historical_sites ?? []).entries()) {
+    if (!organizations.has(site.organization_code)) {
+      pushError(errors, "UNKNOWN_INACTIVE_SITE_ORGANIZATION", `institutionRegister.inactive_or_historical_sites[${index}].organization_code`, `Unknown organization: ${site.organization_code}.`);
+    }
+    for (const evidenceRef of site.evidence_refs ?? []) {
+      if (!evidence.has(evidenceRef)) {
+        pushError(errors, "UNKNOWN_INACTIVE_SITE_EVIDENCE", `institutionRegister.inactive_or_historical_sites[${index}].evidence_refs`, `Unknown evidence reference: ${evidenceRef}.`);
+      }
+    }
+    if (site.baseline_inclusion === "excluded_non_operational" && [...facilities.keys()].includes(site.site_code)) {
+      pushError(errors, "INACTIVE_SITE_IN_OPERATIONAL_REGISTER", `institutionRegister.inactive_or_historical_sites[${index}].site_code`, "A historical/inactive site cannot be included in the operational hospital register.");
+    }
+  }
+
   const expectedServiceCodes = new Set(canonicalServices.keys());
   let assignmentCount = 0;
   let unknownPresenceCount = 0;
@@ -417,7 +432,8 @@ export function validateQueretaroReferenceScope(institutionRegister, serviceRegi
     assignmentCount,
     unknownPresenceCount,
     activeAssignmentCount,
-    relatedNonHospitalSiteCount: institutionRegister.related_non_hospital_sites?.length ?? 0
+    relatedNonHospitalSiteCount: institutionRegister.related_non_hospital_sites?.length ?? 0,
+    inactiveHistoricalSiteCount: inactiveSiteMap.size
   };
 }
 
