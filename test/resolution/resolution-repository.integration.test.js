@@ -179,6 +179,21 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
     assert.equal(visibleIdentity.rows[0].reporter_issuer, issuer);
     assert.equal(visibleIdentity.rows[0].reporter_subject, actorSubject);
 
+    // Reporter-identity permission must not become a side door into case content or history.
+    const reporterOnlyContent = await withAuthorizedTransaction(app, readReporterIdentity, async client => {
+      const cases = await client.query(
+        "SELECT summary FROM resolution.cases WHERE id = $1",
+        [first.id]
+      );
+      const transitions = await client.query(
+        "SELECT reason_code FROM resolution.case_transitions WHERE case_id = $1",
+        [first.id]
+      );
+      return { caseRows: cases.rowCount, transitionRows: transitions.rowCount };
+    });
+    assert.equal(reporterOnlyContent.caseRows, 0);
+    assert.equal(reporterOnlyContent.transitionRows, 0);
+
     await admin.query(
       `INSERT INTO resolution.cases (
          tenant_id, facility_id, purpose_code, id, domain, event_type,
