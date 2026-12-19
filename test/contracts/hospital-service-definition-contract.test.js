@@ -4,8 +4,11 @@ import { readFile } from "node:fs/promises";
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 
-const ajv = new Ajv2020({ allErrors: true, strict: true, validateFormats: true });
-addFormats(ajv);
+function compileValidator(schema) {
+  const ajv = new Ajv2020({ allErrors: true, strict: true, validateFormats: true });
+  addFormats(ajv);
+  return ajv.compile(schema);
+}
 
 const schemaPath = "../../contracts/v1/hospital-service-definition.schema.json";
 const base = {
@@ -30,13 +33,13 @@ const base = {
 
 test("hospital service definition schema accepts a valid draft", async () => {
   const schema = JSON.parse(await readFile(new URL(schemaPath, import.meta.url), "utf8"));
-  const validate = ajv.compile(schema);
+  const validate = compileValidator(schema);
   assert.equal(validate(base), true, JSON.stringify(validate.errors));
 });
 
 test("hospital service definition schema accepts active only with approval and activation evidence", async () => {
   const schema = JSON.parse(await readFile(new URL(schemaPath, import.meta.url), "utf8"));
-  const validate = ajv.compile(schema);
+  const validate = compileValidator(schema);
   const active = {
     ...base,
     lifecycle: "active",
@@ -50,7 +53,7 @@ test("hospital service definition schema accepts active only with approval and a
 
 test("hospital service definition schema rejects missing scope, malformed identifiers and unknown fields", async () => {
   const schema = JSON.parse(await readFile(new URL(schemaPath, import.meta.url), "utf8"));
-  const validate = ajv.compile(schema);
+  const validate = compileValidator(schema);
   const invalid = [
     { ...base, institution_scope: { institution_id: "not-a-uuid", facility_ids: [] } },
     { ...base, code: "emergency medicine" },
@@ -64,7 +67,7 @@ test("hospital service definition schema rejects missing scope, malformed identi
 
 test("hospital service definition schema rejects approved or active states without required governance evidence", async () => {
   const schema = JSON.parse(await readFile(new URL(schemaPath, import.meta.url), "utf8"));
-  const validate = ajv.compile(schema);
+  const validate = compileValidator(schema);
   const invalid = [
     { ...base, lifecycle: "approved" },
     { ...base, lifecycle: "active", approved_at: "2026-12-18T13:00:00Z", approved_by: "actor:approver" }
