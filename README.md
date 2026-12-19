@@ -322,3 +322,38 @@ Synthetic command endpoint:
 - `POST /api/synthetic-hospital/commands` — version-checked, idempotent `bed.assign`, `patient.discharge`, `task.update` and `staff.setAvailability` operations.
 
 The commands and actorRole labels are demo controls, not production authorization. The runtime is volatile, synthetic-only and isolated from the PostgreSQL clinical Core and external systems. See [Operational Runtime](docs/architecture/synthetic-hospital-operational-runtime.md).
+
+
+## Clinical evolution, contextual intelligence and automatic hospital census
+
+This branch adds architecture, proposed ADRs, evidence and versioned contracts for:
+- Clinical evolution via push-to-talk voice, writing, structured forms and hybrid reconstruction, with manual-only fallback.
+- Separate immutable source evidence, normalized candidates, professional interpretation and attested clinical documents.
+- Source-linked longitudinal patient timelines, temporal status, contradictory/stale fact handling and context bundles.
+- Four governed census families: operational occupancy, service/care-team, disease cohort and capacity/workforce.
+- Specialist request governance distinguishing acceptance, return for clarification, out-of-scope decline, not-indicated decision, redirect, capacity unavailable and immediate escalation.
+- Adaptive completeness policies with risk-critical hard requirements, contextual/suggested/conditional fields, explicit exception states and emergency bypass.
+- Non-punitive service/team learning measures rather than raw individual scores or incentives tied to note length, field count or referral volume.
+
+Key architecture and evidence:
+- [Clinical evolution and contextual intelligence](docs/architecture/clinical-evolution-and-context-intelligence.md)
+- [Automatic hospital census and population intelligence](docs/architecture/automatic-hospital-census-and-population-intelligence.md)
+- [Clinical request triage and governance](docs/architecture/clinical-request-triage-and-governance.md)
+- [Clinical reasoning, census and documentation evidence](docs/research/clinical-reasoning-census-and-documentation-governance.md)
+- [ADR-021 clinical evolution](docs/adr/ADR-021-clinical-evolution-and-contextual-intelligence.md)
+- [ADR-022 automatic census](docs/adr/ADR-022-automatic-census-and-population-intelligence.md)
+- [ADR-023 adaptive specialist triage](docs/adr/ADR-023-adaptive-clinical-request-triage.md)
+- [Execution plan](docs/roadmap/clinical-intelligence-census-execution-plan.md)
+
+Versioned contracts and positive/negative tests cover evolution drafts/reviews, census definitions/runs and specialist review responses. The implementation boundary remains explicit: these are architecture and contract artifacts, not production clinical document, census, consult or ASR runtime. No PHI is enabled and no AI output may autonomously diagnose, prescribe, triage, sign or approve.
+
+### Interdisciplinary workforce and voice architecture
+
+Carried forward from the earlier interdisciplinary increment:
+- [Workforce and care coordination](docs/architecture/interdisciplinary-workforce-and-care-coordination.md)
+- [Clinical interoperability adapters](docs/architecture/clinical-interoperability-adapter-platform.md)
+- [Voice-first capture and data quality](docs/architecture/voice-first-clinical-capture-and-data-quality.md)
+- [Workforce/interop/voice evidence](docs/research/workforce-interop-voice-evidence.md)
+- [Implementation plan](docs/roadmap/interdisciplinary-interop-voice-implementation-plan.md)
+
+The branch also carries the corresponding workforce, messaging, consultation, handoff, transport and voice-capture contract schemas and tests. Production endpoints, migrations, role workspaces, LIS/RIS/PACS connectors and ASR are still follow-on work.
