@@ -1,0 +1,480 @@
+{
+  "schema_version": "medflow.reference-institution-register.v1",
+  "register_version": "1.0.0-draft",
+  "as_of": "2026-12-18",
+  "status": "draft",
+  "region": {
+    "country": "México",
+    "state": "Querétaro",
+    "municipality_scope": "Santiago de Querétaro, El Marqués and San Juan del Río; state-network comparison scope."
+  },
+  "organization_count": 3,
+  "hospital_site_count": 5,
+  "organizations": [
+    {
+      "organization_code": "QRO.SESA",
+      "official_name": "Secretaría de Salud del Poder Ejecutivo del Estado de Querétaro / Servicios de Salud del Estado de Querétaro (SESEQ)",
+      "organization_type": "state_health_network",
+      "governance_model": "state_government_operated",
+      "operating_status": "operating",
+      "service_population_policy": "State public-health network. Institution-specific eligibility, access, funding and referral rules must be taken from current legal and local operational instruments.",
+      "funding_relationships": [
+        {
+          "funding_source": "Programa Presupuestario U013 — IMSS-Bienestar federal subsidy",
+          "relationship_type": "federal_subsidy_transfer",
+          "does_not_imply_operational_control": true,
+          "agreement_ref": "QRO.EV.SESEQ.IMSSB.U013.2026",
+          "evidence_refs": [
+            "QRO.EV.SESEQ.IMSSB.U013.2026"
+          ],
+          "notes": "The 2026 agreement is a resource-transfer/subsidy instrument for a non-concurrent state. Do not use it to reassign state hospital operations, personnel, procurement or clinical authority to IMSS-Bienestar."
+        }
+      ],
+      "evidence_refs": [
+        "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026",
+        "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+        "QRO.EV.SESEQ.IMSSB.U013.2026"
+      ],
+      "discovery_status": "not_started",
+      "notes": "Do not conflate SESA/SESEQ with the IMSS social-security provider or with the IMSS-Bienestar service operator."
+    },
+    {
+      "organization_code": "QRO.IMSS",
+      "official_name": "Instituto Mexicano del Seguro Social — Representación Querétaro",
+      "organization_type": "federal_social_security_institute",
+      "governance_model": "federal_institution_operated",
+      "operating_status": "operating",
+      "service_population_policy": "IMSS insured population and beneficiaries under current IMSS eligibility, referral and service rules; local eligibility and exception workflows remain to be discovered.",
+      "evidence_refs": [
+        "QRO.EV.IMSS.DIRECTORY.2026",
+        "QRO.EV.IMSS.HGR2.SNAPSHOT.2026"
+      ],
+      "discovery_status": "not_started",
+      "notes": "IMSS is one institution with multiple hospital sites in the state. Do not collapse HGR 1, HGR 2 and HGZ 3 into one hospital process."
+    },
+    {
+      "organization_code": "QRO.ISSSTE",
+      "official_name": "Instituto de Seguridad y Servicios Sociales de los Trabajadores del Estado — Representación Querétaro",
+      "organization_type": "federal_state_workers_institute",
+      "governance_model": "federal_institution_operated",
+      "operating_status": "operating",
+      "service_population_policy": "ISSSTE derechohabientes under ISSSTE eligibility, referral and service rules; local authorization and network referral processes remain to be discovered.",
+      "evidence_refs": [
+        "QRO.EV.ISSSTE.HGQ.STATUS.2026",
+        "QRO.EV.ISSSTE.HGQ.CARDIAC.2026",
+        "QRO.EV.ISSSTE.HGQ.EQUIPMENT.2024"
+      ],
+      "discovery_status": "not_started",
+      "notes": "Keep the operating Hospital General Querétaro distinct from the separate San Juan del Río CMFEQ facility that was reported in pre-operational testing."
+    }
+  ],
+  "facilities": [
+    {
+      "facility_code": "QRO.SESA.HGQ",
+      "official_name": "Hospital General de Querétaro",
+      "organization_code": "QRO.SESA",
+      "facility_type": "general_hospital",
+      "clues_code": "QTSSA001752",
+      "hospital_scope_role": "primary_reference_site",
+      "operational_status": "operational",
+      "address": "Av. José Antonio García Jimeno No. 1000, Col. Ex Hacienda la Capilla, C.P. 76180, Santiago de Querétaro, Querétaro, México.",
+      "service_hours_public_claim": "SESEQ lists Monday–Sunday, 24 hours.",
+      "public_listing_state": "officially_listed",
+      "service_discovery_state": "not_started",
+      "activation_state": "blocked",
+      "public_service_claims": [
+        {
+          "claim_id": "QRO.CLAIM.HGQ.01",
+          "claim": "SESEQ lists outpatient consultation, hospitalization, laboratory, imaging and emergency service for Hospital General de Querétaro.",
+          "claim_type": "published_service_line",
+          "evidence_refs": [
+            "QRO.EV.SESEQ.ADMIN.MANUALS.2026"
+          ],
+          "published_at": "2026-12-18",
+          "verification_level": "official_directory_listing",
+          "limitations": "Publicly listed service/standard document is a discovery lead; it does not prove current staffing, operating hours, complete activity sequence or current use."
+        },
+        {
+          "claim_id": "QRO.CLAIM.HGQ.02",
+          "claim": "Published specialty/service list includes internal medicine, gastroenterology/endoscopy, cardiology, dermatology, rheumatology, hematology, vascular surgery/angiology, medical and surgical oncology, general surgery, nephrology, transplantation, ophthalmology, maxillofacial surgery, otolaryngology, urology, plastic/reconstructive surgery, orthopedics/trauma, rehabilitation, psychiatry/psychology, nutrition, pain/palliative care, anesthesiology, neurology/neurosurgery, pulmonology, dialysis/hemodialysis, chemotherapy, inhalotherapy, hemodynamics, pathology and infectious diseases.",
+          "claim_type": "published_specialty",
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "published_at": "2026-12-18",
+          "verification_level": "official_institutional_communication",
+          "limitations": "Publicly listed service/standard document is a discovery lead; it does not prove current staffing, operating hours, complete activity sequence or current use."
+        },
+        {
+          "claim_id": "QRO.CLAIM.HGQ.03",
+          "claim": "The SESEQ portal lists separate hospital-specific procedures for epidemiology, surgical patients, nutrition/dietetics, clinical statistics/archive, RPBI and biomedical/technical services.",
+          "claim_type": "published_service_line",
+          "evidence_refs": [
+            "QRO.EV.SESEQ.ADMIN.MANUALS.2026"
+          ],
+          "published_at": "2026-12-18",
+          "verification_level": "official_directory_listing",
+          "limitations": "Publicly listed service/standard document is a discovery lead; it does not prove current staffing, operating hours, complete activity sequence or current use."
+        }
+      ],
+      "evidence_refs": [
+        "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026",
+        "QRO.EV.SESEQ.ADMIN.MANUALS.2026"
+      ],
+      "notes": "Primary state-network reference site. Preserve its state-government operating model; the U013 subsidy must not be interpreted as an operational transfer to IMSS-Bienestar."
+    },
+    {
+      "facility_code": "QRO.IMSS.HGR1",
+      "official_name": "Hospital General Regional No. 1 Querétaro",
+      "organization_code": "QRO.IMSS",
+      "facility_type": "regional_general_hospital",
+      "hospital_scope_role": "primary_network_comparator",
+      "operational_status": "operational",
+      "address": "Calle 5 de Febrero y Calzada Zaragoza s/n, Col. Centro, C.P. 76000, Santiago de Querétaro, Querétaro, México.",
+      "public_listing_state": "officially_listed",
+      "service_discovery_state": "not_started",
+      "activation_state": "blocked",
+      "public_service_claims": [
+        {
+          "claim_id": "QRO.CLAIM.HGR1.01",
+          "claim": "The IMSS official directory lists HGR 1 Querétaro as a hospital unit.",
+          "claim_type": "published_hospital_category",
+          "evidence_refs": [
+            "QRO.EV.IMSS.DIRECTORY.2026"
+          ],
+          "published_at": "2026-12-18",
+          "verification_level": "official_directory_listing",
+          "limitations": "The public directory does not establish a detailed current service portfolio."
+        }
+      ],
+      "evidence_refs": [
+        "QRO.EV.IMSS.DIRECTORY.2026"
+      ],
+      "notes": "Use as the first IMSS comparator in Santiago de Querétaro. Its detailed service portfolio, staffing, forms and systems remain to be collected."
+    },
+    {
+      "facility_code": "QRO.IMSS.HGR2",
+      "official_name": "Hospital General Regional No. 2 El Marqués",
+      "organization_code": "QRO.IMSS",
+      "facility_type": "regional_general_hospital",
+      "hospital_scope_role": "primary_network_comparator",
+      "operational_status": "operational",
+      "address": "Circuito Universidades 2.ª Etapa, km 1 s/n, Col. La Pradera, C.P. 76269, El Marqués, Querétaro, México.",
+      "public_service_claims": [
+        {
+          "claim_id": "QRO.CLAIM.HGR2.01",
+          "claim": "IMSS reports a hemodynamics unit and the ONCOCREAN pediatric oncology reference center at HGR No. 2 El Marqués.",
+          "claim_type": "published_service_line",
+          "evidence_refs": [
+            "QRO.EV.IMSS.HGR2.SNAPSHOT.2026"
+          ],
+          "published_at": "2026-04-30",
+          "verification_level": "official_institutional_communication",
+          "limitations": "Published status and scope must be confirmed at the facility."
+        },
+        {
+          "claim_id": "QRO.CLAIM.HGR2.02",
+          "claim": "IMSS reports specialties including internal medicine, nephrology, gynecology, trauma/orthopedics, physical rehabilitation, general surgery and anesthesiology.",
+          "claim_type": "published_specialty",
+          "evidence_refs": [
+            "QRO.EV.IMSS.HGR2.SNAPSHOT.2026"
+          ],
+          "published_at": "2026-04-30",
+          "verification_level": "official_institutional_communication",
+          "limitations": "This is a published snapshot, not a verified full portfolio."
+        },
+        {
+          "claim_id": "QRO.CLAIM.HGR2.03",
+          "claim": "IMSS reports 462 total beds and equipment including a digital mammograph, two X-ray units, two endoscopy rooms, a CT scanner and five ultrasound machines.",
+          "claim_type": "published_capacity_snapshot",
+          "evidence_refs": [
+            "QRO.EV.IMSS.HGR2.SNAPSHOT.2026"
+          ],
+          "published_at": "2026-04-30",
+          "verification_level": "official_institutional_communication",
+          "limitations": "Dated capacity/equipment figures must be checked against the current asset and bed registers."
+        }
+      ],
+      "public_listing_state": "officially_listed",
+      "service_discovery_state": "not_started",
+      "activation_state": "blocked",
+      "evidence_refs": [
+        "QRO.EV.IMSS.DIRECTORY.2026",
+        "QRO.EV.IMSS.HGR2.SNAPSHOT.2026"
+      ],
+      "notes": "High-value IMSS comparator because an official 2026 source names specialized processes and equipment. Treat bed/equipment counts as dated claims, not live inventory."
+    },
+    {
+      "facility_code": "QRO.IMSS.HGZ3.SJR",
+      "official_name": "Hospital General de Zona No. 3 San Juan del Río",
+      "organization_code": "QRO.IMSS",
+      "facility_type": "zone_general_hospital",
+      "hospital_scope_role": "phase_1b_extension",
+      "operational_status": "operational",
+      "address": "Calle Paseo Central km 0+600, Col. Los Arrayanes, C.P. 76908, San Juan del Río, Querétaro, México.",
+      "public_service_claims": [
+        {
+          "claim_id": "QRO.CLAIM.HGZ3.01",
+          "claim": "The IMSS official directory lists HGZ 3 San Juan del Río as a hospital unit.",
+          "claim_type": "published_hospital_category",
+          "evidence_refs": [
+            "QRO.EV.IMSS.DIRECTORY.2026"
+          ],
+          "published_at": "2026-12-18",
+          "verification_level": "official_directory_listing",
+          "limitations": "Detailed current service portfolio, operational capacity and paper/digital workflows have not been established."
+        }
+      ],
+      "public_listing_state": "officially_listed",
+      "service_discovery_state": "not_started",
+      "activation_state": "blocked",
+      "evidence_refs": [
+        "QRO.EV.IMSS.DIRECTORY.2026"
+      ],
+      "notes": "Include in the state-level IMSS institutional inventory; detailed on-site discovery is a later regional extension."
+    },
+    {
+      "facility_code": "QRO.ISSSTE.HGQ",
+      "official_name": "Hospital General Querétaro — ISSSTE",
+      "organization_code": "QRO.ISSSTE",
+      "facility_type": "general_hospital",
+      "hospital_scope_role": "primary_reference_site",
+      "operational_status": "operational",
+      "address": "Av. Tecnológico No. 101, Col. Las Campanas/Centro, C.P. 76000, Santiago de Querétaro, Querétaro, México.",
+      "public_listing_state": "official_press_coverage_only",
+      "service_discovery_state": "not_started",
+      "activation_state": "blocked",
+      "public_service_claims": [
+        {
+          "claim_id": "QRO.CLAIM.ISSSTE.01",
+          "claim": "ISSSTE reports that the rehabilitated operating rooms of Hospital General Querétaro were operating in October 2026.",
+          "claim_type": "published_operating_state",
+          "evidence_refs": [
+            "QRO.EV.ISSSTE.HGQ.STATUS.2026"
+          ],
+          "published_at": "2026-10-18",
+          "verification_level": "official_institutional_communication",
+          "limitations": "The actual number of rooms in operation and current roster require local confirmation."
+        },
+        {
+          "claim_id": "QRO.CLAIM.ISSSTE.02",
+          "claim": "ISSSTE reports beds distributed across gynecology/obstetrics, general surgery, internal medicine, pediatrics and adult ICU.",
+          "claim_type": "published_service_line",
+          "evidence_refs": [
+            "QRO.EV.ISSSTE.HGQ.STATUS.2026"
+          ],
+          "published_at": "2026-10-18",
+          "verification_level": "official_institutional_communication",
+          "limitations": "Does not establish current staffed-bed availability."
+        },
+        {
+          "claim_id": "QRO.CLAIM.ISSSTE.03",
+          "claim": "ISSSTE reports hemodynamics and pulse-field ablation/electroporation activity for arrhythmia care.",
+          "claim_type": "published_service_line",
+          "evidence_refs": [
+            "QRO.EV.ISSSTE.HGQ.CARDIAC.2026"
+          ],
+          "published_at": "2026-10-15",
+          "verification_level": "official_institutional_communication",
+          "limitations": "A public announcement does not establish all criteria, volumes or service availability."
+        }
+      ],
+      "evidence_refs": [
+        "QRO.EV.ISSSTE.HGQ.STATUS.2026",
+        "QRO.EV.ISSSTE.HGQ.CARDIAC.2026",
+        "QRO.EV.ISSSTE.HGQ.EQUIPMENT.2024"
+      ],
+      "notes": "Primary ISSSTE reference site. Obtain the current official directory/CLUES record, organizational chart, current service portfolio and on-site process documents before making further claims."
+    }
+  ],
+  "related_non_hospital_sites": [
+    {
+      "site_code": "QRO.ISSSTE.CMFEQ.SJR",
+      "official_name": "Clínica de Medicina Familiar con Especialidades y Quirófano — San Juan del Río",
+      "organization_code": "QRO.ISSSTE",
+      "site_type": "clinic_with_specialties_and_or",
+      "operational_readiness": "testing_pre_operation",
+      "baseline_inclusion": "readiness_watchlist",
+      "address": "San Juan del Río, Querétaro, México; exact operating address to be confirmed from ISSSTE's commissioning file.",
+      "evidence_refs": [
+        "QRO.EV.ISSSTE.HGQ.STATUS.2026"
+      ],
+      "notes": "ISSSTE reported construction/rehabilitation completed but the unit was in testing before the start of operations on 2026-10-18. It is not classified as an operational hospital and is excluded from the initial hospital activation baseline."
+    }
+  ],
+  "evidence_sources": [
+    {
+      "evidence_id": "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026",
+      "source_class": "official_directory",
+      "publisher": "Secretaría de Salud / SESEQ Querétaro",
+      "title": "Directorio de hospitales — SESEQ Querétaro",
+      "source_uri": "https://www.seseq.gob.mx/hospitales",
+      "published_or_checked_at": "2026-12-18",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "Lists Hospital General de Querétaro with CLUES QTSSA001752 and address Av. José Antonio García Jimeno 1000.",
+        "Lists outpatient consultation, specialties, hospitalization, laboratory, imaging and emergency service fields for Hospital General de Querétaro.",
+        "Publishes a specialty and service catalogue for Hospital General de Querétaro."
+      ],
+      "limitations": "Directory listing is evidence of public institutional listing, not a verified live staffing roster, active schedule, actual throughput or end-to-end process observation."
+    },
+    {
+      "evidence_id": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+      "source_class": "official_document_portal",
+      "publisher": "SESEQ Querétaro",
+      "title": "Portal de manuales administrativos y procedimientos SESEQ",
+      "source_uri": "https://www.seseq.gob.mx/organizacion",
+      "published_or_checked_at": "2026-12-18",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_metadata_only",
+      "claims_supported": [
+        "Lists the 2026 Manual de Organización General de SESEQ published 2026-12-01.",
+        "Lists a 2025 procedure for the Hospital General de Querétaro epidemiology service.",
+        "Lists the 2024 procedure for Hospital General surgical patients, nutrition/dietetics, biomedical engineering guidelines, RPBI handling and clinical archive/statistics procedures."
+      ],
+      "limitations": "Document titles and publication metadata were verified in the official portal; several individual download endpoints could not be retrieved by the research client. Full text and supersession status remain pending."
+    },
+    {
+      "evidence_id": "QRO.EV.SESEQ.ARCHIVE.INVENTORY.2026",
+      "source_class": "official_archival_register",
+      "publisher": "SESEQ Querétaro — Coordinación de Archivos",
+      "title": "Inventario General de Servicios de Salud del Estado de Querétaro 2026",
+      "source_uri": "https://www.seseq.gob.mx/img/varios/coord_arc/Inventario_General_de_Servicios_de_Salud_del_Estado_de_Queretaro_2026.pdf",
+      "published_or_checked_at": "2026-05-28",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "A formal 2026 general archive inventory exists and is issued by the SESEQ archive coordination unit."
+      ],
+      "limitations": "This is an archival inventory/control instrument, not a service task catalogue or patient-level clinical record inventory."
+    },
+    {
+      "evidence_id": "QRO.EV.SESEQ.ARCHIVE.CLASSIFICATION.2026",
+      "source_class": "official_archival_register",
+      "publisher": "SESEQ Querétaro — Coordinación de Archivos",
+      "title": "Cuadro General de Clasificación Archivística SESEQ 2026",
+      "source_uri": "https://www.seseq.gob.mx/img/varios/coord_arc/Cuadro_General_de_Clasificacion_Archivistica_2026.pdf",
+      "published_or_checked_at": "2026-05-29",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "SESEQ has a 2026 general archival classification instrument with documentary sections and series."
+      ],
+      "limitations": "Archive classification does not replace per-service form inventories, retention validation or the actual record lifecycle."
+    },
+    {
+      "evidence_id": "QRO.EV.SESEQ.ARCHIVE.DISPOSITION.2026",
+      "source_class": "official_archival_register",
+      "publisher": "SESEQ Querétaro — Coordinación de Archivos",
+      "title": "Catálogo de Disposición Documental SESEQ 2026",
+      "source_uri": "https://www.seseq.gob.mx/img/varios/coord_arc/Catalogo_de_Disposicion_Documental_2026.pdf",
+      "published_or_checked_at": "2026-05-29",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "SESEQ publishes a 2026 documentary disposition catalogue."
+      ],
+      "limitations": "The applicable series, retention periods and disposition triggers for each Hospital General service must be individually mapped and legally confirmed."
+    },
+    {
+      "evidence_id": "QRO.EV.SESEQ.IMSSB.U013.2026",
+      "source_class": "official_legal_instrument",
+      "publisher": "Gobierno de México / IMSS-Bienestar / Gobierno del Estado de Querétaro",
+      "title": "Acuerdo de coordinación U013 2026 — entidad federativa no concurrente",
+      "source_uri": "https://www.seseq.gob.mx/img/juridico/U013_2026_TOTAL_FIRMADO.pdf",
+      "published_or_checked_at": "2026-06-18",
+      "authority_level": "binding_legal_instrument",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "A 2026 U013 agreement concerns transfer of federal budgetary resources as a subsidy for public health services in Querétaro.",
+        "The agreement is framed for a non-concurrent state and must be represented as a financing relationship, not as evidence that hospital operation or employer authority was transferred to IMSS-Bienestar."
+      ],
+      "limitations": "Exact operational governance, property, workforce and contract arrangements still require institution-specific legal and administrative review."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.DIRECTORY.2026",
+      "source_class": "official_directory",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Directorio de instalaciones IMSS — Querétaro",
+      "source_uri": "https://www.imss.gob.mx/directorio",
+      "published_or_checked_at": "2026-12-18",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "Lists HGR 1 Querétaro as a hospital unit in the municipality of Querétaro.",
+        "Lists HGR 2 El Marqués as a hospital unit in El Marqués.",
+        "Lists HGZ 3 San Juan del Río as a hospital unit in San Juan del Río."
+      ],
+      "limitations": "The directory does not provide a complete per-service activity inventory or prove current operational capacity by shift."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.HGR2.SNAPSHOT.2026",
+      "source_class": "official_institutional_communication",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Recorrido e información de servicios del HGR No. 2 El Marqués",
+      "source_uri": "https://www.imss.gob.mx/prensa/archivo/202604/233",
+      "published_or_checked_at": "2026-04-30",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "Official IMSS communication describes the HGR No. 2 hemodynamics unit and its interventional procedures.",
+        "The communication names ONCOCREAN, selected specialties, reported beds, mammography, X-ray, endoscopy, CT and ultrasound equipment."
+      ],
+      "limitations": "Counts and workload are a dated published snapshot, not a validated current baseline. Each listed service and device requires current on-site confirmation."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.HGQ.STATUS.2026",
+      "source_class": "official_institutional_communication",
+      "publisher": "ISSSTE",
+      "title": "Fortalece ISSSTE infraestructura, quirófanos y atención médica en Querétaro",
+      "source_uri": "https://www.gob.mx/issste/prensa/fortalece-issste-infraestructura-y-atencion-medica-en-queretaro?idiom=es",
+      "published_or_checked_at": "2026-10-18",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "Reports that rehabilitated operating rooms at Hospital General Querétaro are operating.",
+        "Reports installation of new beds in gynecology/obstetrics, general surgery, internal medicine, pediatrics and adult ICU.",
+        "Distinguishes the San Juan del Río CMFEQ, whose works were complete but whose operating area was still under tests before start-up."
+      ],
+      "limitations": "Published report is an institutional snapshot; actual room/bed availability and current service coverage require direct confirmation."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.HGQ.CARDIAC.2026",
+      "source_class": "official_institutional_communication",
+      "publisher": "ISSSTE",
+      "title": "Incorpora el Hospital General del ISSSTE en Querétaro tecnología para tratar arritmias",
+      "source_uri": "https://www.gob.mx/issste/prensa/incorpora-hospital-general-del-issste-en-queretaro-tecnologia-de-ultima-generacion-para-tratar-arritmias-cardiacas",
+      "published_or_checked_at": "2026-10-15",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "ISSSTE reports a hemodynamics room and pulse-field ablation/electroporation activity at Hospital General Querétaro."
+      ],
+      "limitations": "Published activity does not establish the complete cardiology workflow, staffing coverage, volumes or all availability conditions."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.HGQ.EQUIPMENT.2024",
+      "source_class": "official_institutional_communication",
+      "publisher": "ISSSTE",
+      "title": "Nuevos equipos médicos en el Hospital General Querétaro",
+      "source_uri": "https://www.gob.mx/issste/videos/nuevos-equipos-medicos-en-el-hospital-general-queretaro",
+      "published_or_checked_at": "2024-12-08",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "ISSSTE published a list of equipment for its Querétaro general hospital, including hemodynamics, angiograph, CT, anesthesia equipment and ambulances."
+      ],
+      "limitations": "A historical equipment announcement cannot substitute for the current asset register, commissioning records or maintenance logs."
+    }
+  ],
+  "operating_model_constraints": [
+    "The state SESEQ/SESA network, IMSS and ISSSTE are separate institutional authorities. Do not merge their identity, workforce, legal, procurement, credentialing or clinical approval models.",
+    "The 2026 U013 subsidy relationship for Querétaro is a resource-transfer arrangement. It does not, by itself, establish operational or employer control by IMSS-Bienestar.",
+    "The three organizations do not automatically share patient identities, eligibility, referral routes, clinical source authority, forms, retention policies or information systems.",
+    "The current public service catalogues and press releases are discovery leads, not complete on-site process inventories or proof of live availability.",
+    "Each facility/service assignment starts unverified and blocked until its owner confirms actual availability, service scope, activities, documents, staffing, systems and exceptions.",
+    "The ISSSTE CMFEQ San Juan del Río remains a non-hospital readiness watchlist item based on the published pre-operational testing status; do not model it as a live hospital before commissioning evidence.",
+    "Historical and future legal instruments must be applied by effective date, jurisdiction, entity type, facility and activity."
+  ]
+}
