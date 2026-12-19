@@ -679,7 +679,12 @@ test("ISSSTE regionalization and dated hospital activity leads validate without 
   assert.equal(result.fullTextReviewedCount, 0);
   const dated = queretaroIsssteDocumentLeads.documents.filter(item => item.document_class === "dated_institutional_communication");
   assert.equal(dated.length, 7);
-  assert.ok(dated.every(item => item.supersession_status === "historical"));
+  const datedFacilityActivities = dated.filter(item => item.document_id.startsWith("QRO.DOC.ISSSTE.HGQ."));
+  const institutionalCommunications = dated.filter(item => item.document_id.startsWith("QRO.DOC.ISSSTE.HAND_") || item.document_id.startsWith("QRO.DOC.ISSSTE.TRIAGE."));
+  assert.equal(datedFacilityActivities.length, 5);
+  assert.ok(datedFacilityActivities.every(item => item.supersession_status === "historical"));
+  assert.equal(institutionalCommunications.length, 2);
+  assert.ok(institutionalCommunications.every(item => item.supersession_status === "unknown_pending_check"));
   assert.ok(dated.every(item => item.content_review_state !== "full_content_reviewed"));
   const regional = queretaroIsssteDocumentLeads.documents.find(item => item.document_class === "regional_operating_rule");
   assert.ok(regional.supporting_evidence_refs.includes("QRO.EV.ISSSTE.REGIONALIZATION.DOF.2025"));
