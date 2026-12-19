@@ -1,6 +1,6 @@
 {
   "schema_version": "medflow.facility-service-scope-register.v1",
-  "version": "1.0.0-draft",
+  "version": "1.0.1-draft",
   "as_of": "2026-12-18",
   "status": "discovery_backlog",
   "facility_count": 5,
@@ -118,11 +118,16 @@
         },
         {
           "service_code": "PAT.ADM",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.ADMIN.MANUALS.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.01"
+          ]
         },
         {
           "service_code": "PAT.EDREG",
@@ -166,11 +171,16 @@
         },
         {
           "service_code": "PAT.RECORDS",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.ADMIN.MANUALS.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.03"
+          ]
         },
         {
           "service_code": "PAT.USER",
@@ -190,11 +200,16 @@
         },
         {
           "service_code": "ACUTE.ED",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.ADMIN.MANUALS.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.01"
+          ]
         },
         {
           "service_code": "ACUTE.PED",
@@ -278,35 +293,55 @@
         },
         {
           "service_code": "MED.IM",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "MED.CARD",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "MED.PULM",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "MED.GI",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "MED.ENDO",
@@ -318,51 +353,81 @@
         },
         {
           "service_code": "MED.NEPH",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "MED.NEURO",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "MED.RHEUM",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "MED.HEM",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "MED.ID",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "MED.ONC",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "MED.GERI",
@@ -374,11 +439,16 @@
         },
         {
           "service_code": "MED.DERM",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "MED.ALLERGY",
@@ -390,35 +460,55 @@
         },
         {
           "service_code": "MED.PALL",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "MED.PAIN",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "MED.PSY",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "MED.PSYCH",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "MED.PREV",
@@ -438,27 +528,54 @@
         },
         {
           "service_code": "SURG.GEN",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "Q",
+            "R",
+            "O",
+            ".",
+            "C",
+            "L",
+            "A",
+            "I",
+            "M",
+            "H",
+            "G",
+            "0",
+            "3"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "SURG.ONC",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "SURG.NS",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "SURG.CARD",
@@ -478,67 +595,107 @@
         },
         {
           "service_code": "SURG.VASC",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "SURG.URO",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "SURG.ORTHO",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "SURG.ENT",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "SURG.OPHTH",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "SURG.PLAST",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "SURG.ANESTH",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "SURG.ENDO",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "SURG.CEYE",
@@ -550,11 +707,16 @@
         },
         {
           "service_code": "SURG.CATH",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "SURG.IR",
@@ -638,19 +800,29 @@
         },
         {
           "service_code": "NA.REHAB",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "NA.RESP",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "NA.OCC",
@@ -670,19 +842,41 @@
         },
         {
           "service_code": "NA.NUTR",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "Q",
+            "R",
+            "O",
+            ".",
+            "C",
+            "L",
+            "A",
+            "I",
+            "M",
+            "H",
+            "G",
+            "0",
+            "3"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "NA.DIET",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.ADMIN.MANUALS.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.03"
+          ]
         },
         {
           "service_code": "NA.PHYSIO",
@@ -694,11 +888,16 @@
         },
         {
           "service_code": "DIAG.LAB",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.ADMIN.MANUALS.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.01"
+          ]
         },
         {
           "service_code": "DIAG.MICRO",
@@ -710,11 +909,16 @@
         },
         {
           "service_code": "DIAG.PATH",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.02"
+          ]
         },
         {
           "service_code": "DIAG.CYTO",
@@ -734,11 +938,16 @@
         },
         {
           "service_code": "DIAG.RAD",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.ADMIN.MANUALS.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.01"
+          ]
         },
         {
           "service_code": "DIAG.US",
@@ -958,11 +1167,16 @@
         },
         {
           "service_code": "LOG.RPBI",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.ADMIN.MANUALS.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.03"
+          ]
         },
         {
           "service_code": "LOG.TRANSPORT",
@@ -982,11 +1196,16 @@
         },
         {
           "service_code": "LOG.BIOMED",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.ADMIN.MANUALS.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.03"
+          ]
         },
         {
           "service_code": "LOG.SECURITY",
@@ -1062,11 +1281,16 @@
         },
         {
           "service_code": "QPS.EPI",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.SESEQ.ADMIN.MANUALS.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.03"
+          ]
         },
         {
           "service_code": "QPS.IPC",
@@ -1792,8 +2016,10 @@
           "presence_state": "unknown",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.IMSS.HGR1.STERILIZATION.2024"
+          ],
+          "notes": "Contrato subrogado reportado en 2024. Histórico; se requiere confirmar modalidad vigente y relación con CEyE local. La presencia operativa actual permanece unknown hasta validación local."
         },
         {
           "service_code": "SURG.CATH",
@@ -2320,8 +2546,10 @@
           "presence_state": "unknown",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.IMSS.HGR1.HAND_HYGIENE.2022"
+          ],
+          "notes": "Actividad de higiene de manos reportada en 2022. Histórica; se requiere verificar programa actual. La presencia operativa actual permanece unknown hasta validación local."
         },
         {
           "service_code": "QPS.AMS",
@@ -2772,11 +3000,16 @@
         },
         {
           "service_code": "MED.IM",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.IMSS.HGR2.SNAPSHOT.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGR2.02"
+          ]
         },
         {
           "service_code": "MED.CARD",
@@ -2812,11 +3045,16 @@
         },
         {
           "service_code": "MED.NEPH",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.IMSS.HGR2.SNAPSHOT.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGR2.02"
+          ]
         },
         {
           "service_code": "MED.NEURO",
@@ -2932,11 +3170,16 @@
         },
         {
           "service_code": "SURG.GEN",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.IMSS.HGR2.SNAPSHOT.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGR2.02"
+          ]
         },
         {
           "service_code": "SURG.ONC",
@@ -2988,11 +3231,16 @@
         },
         {
           "service_code": "SURG.ORTHO",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.IMSS.HGR2.SNAPSHOT.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGR2.02"
+          ]
         },
         {
           "service_code": "SURG.ENT",
@@ -3020,19 +3268,29 @@
         },
         {
           "service_code": "SURG.ANESTH",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.IMSS.HGR2.SNAPSHOT.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGR2.02"
+          ]
         },
         {
           "service_code": "SURG.ENDO",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.IMSS.HGR2.SNAPSHOT.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGR2.03"
+          ]
         },
         {
           "service_code": "SURG.CEYE",
@@ -3044,11 +3302,16 @@
         },
         {
           "service_code": "SURG.CATH",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.IMSS.HGR2.SNAPSHOT.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGR2.01"
+          ]
         },
         {
           "service_code": "SURG.IR",
@@ -3060,11 +3323,16 @@
         },
         {
           "service_code": "WC.GYN",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.IMSS.HGR2.SNAPSHOT.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGR2.02"
+          ]
         },
         {
           "service_code": "WC.OB",
@@ -3132,11 +3400,16 @@
         },
         {
           "service_code": "NA.REHAB",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.IMSS.HGR2.SNAPSHOT.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGR2.02"
+          ]
         },
         {
           "service_code": "NA.RESP",
@@ -3228,27 +3501,42 @@
         },
         {
           "service_code": "DIAG.RAD",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.IMSS.HGR2.SNAPSHOT.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGR2.03"
+          ]
         },
         {
           "service_code": "DIAG.US",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.IMSS.HGR2.SNAPSHOT.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGR2.03"
+          ]
         },
         {
           "service_code": "DIAG.CT",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.IMSS.HGR2.SNAPSHOT.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGR2.03"
+          ]
         },
         {
           "service_code": "DIAG.MRI",
@@ -3260,11 +3548,16 @@
         },
         {
           "service_code": "DIAG.MAMMO",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.IMSS.HGR2.SNAPSHOT.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGR2.03"
+          ]
         },
         {
           "service_code": "DIAG.DXA",
@@ -5210,11 +5503,17 @@
         },
         {
           "service_code": "ACUTE.ICU",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.ISSSTE.HGQ.STATUS.2026",
+            "QRO.EV.ISSSTE.HGQ.BEDS.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.ISSSTE.02"
+          ]
         },
         {
           "service_code": "ACUTE.PICU",
@@ -5266,19 +5565,30 @@
         },
         {
           "service_code": "MED.IM",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.ISSSTE.HGQ.STATUS.2026",
+            "QRO.EV.ISSSTE.HGQ.BEDS.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.ISSSTE.02"
+          ]
         },
         {
           "service_code": "MED.CARD",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.ISSSTE.HGQ.CARDIAC.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.ISSSTE.03"
+          ]
         },
         {
           "service_code": "MED.PULM",
@@ -5426,11 +5736,17 @@
         },
         {
           "service_code": "SURG.GEN",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.ISSSTE.HGQ.STATUS.2026",
+            "QRO.EV.ISSSTE.HGQ.BEDS.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.ISSSTE.02"
+          ]
         },
         {
           "service_code": "SURG.ONC",
@@ -5498,11 +5814,16 @@
         },
         {
           "service_code": "SURG.OPHTH",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.ISSSTE.HGQ.CATARACT.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.ISSSTE.CATARACT.2026"
+          ]
         },
         {
           "service_code": "SURG.PLAST",
@@ -5538,11 +5859,16 @@
         },
         {
           "service_code": "SURG.CATH",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.ISSSTE.HGQ.CARDIAC.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.ISSSTE.03"
+          ]
         },
         {
           "service_code": "SURG.IR",
@@ -5554,19 +5880,31 @@
         },
         {
           "service_code": "WC.GYN",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.ISSSTE.HGQ.STATUS.2026",
+            "QRO.EV.ISSSTE.HGQ.BEDS.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.ISSSTE.02"
+          ]
         },
         {
           "service_code": "WC.OB",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.ISSSTE.HGQ.STATUS.2026",
+            "QRO.EV.ISSSTE.HGQ.BEDS.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.ISSSTE.02"
+          ]
         },
         {
           "service_code": "WC.MFM",
@@ -5578,11 +5916,17 @@
         },
         {
           "service_code": "WC.PED",
-          "presence_state": "unknown",
+          "presence_state": "published_as_offered",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.EV.ISSSTE.HGQ.STATUS.2026",
+            "QRO.EV.ISSSTE.HGQ.BEDS.2026"
+          ],
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.ISSSTE.02"
+          ]
         },
         {
           "service_code": "WC.NEO",
