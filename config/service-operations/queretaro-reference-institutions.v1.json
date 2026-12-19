@@ -1221,14 +1221,18 @@
       "source_class": "official_document_portal",
       "publisher": "Instituto Mexicano del Seguro Social",
       "title": "Procedimiento para la determinación de dotación fija, solicitud, suministro, guarda, custodia y control de medicamentos en unidades médicas hospitalarias de segundo nivel — 2660-003-023",
-      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-023.pdf",
+      "source_uri": "https://reposipot.imss.gob.mx/normatividad/DNMR/Procedimiento/2660-003-023.pdf",
       "published_or_checked_at": "2026-12-19",
       "authority_level": "official_public_listing",
-      "review_state": "source_verified_metadata_only",
+      "review_state": "source_verified_partial_content_reviewed",
       "claims_supported": [
-        "El catálogo oficial IMSS 2026 lista el procedimiento 2660-003-023 para dotación, solicitud, suministro, guarda, custodia y control de medicamentos en hospitales de segundo nivel."
+        "El PDF oficial de 69 páginas fue revisado parcialmente en las páginas impresas 16–22 y 26–30 de las 43 páginas procedimentales.",
+        "Las actividades 11–19 describen cálculo de consumo ajustado por merma, determinación de dotaciones fijas mediante DDFM/1/2004, análisis por el Comité de Farmacia y Terapéutica Médica y validación con Cuadro Básico, informes SIMO, perfil demográfico/epidemiológico y consumo histórico.",
+        "Las actividades 26–45 describen captura de catálogo/autorización de dotaciones en SAIF, conteo diario de existencias, cálculo de reposición, solicitud 2640-009-006, autorización, receta individual cuando aplica, control de folios, recepción por ASI y bitácora 2660-009-074.",
+        "Las actividades 56–62 describen control de folios, devoluciones, almacenamiento con PEPS/PVPS, resguardo de medicamentos de alto costo/controlados bajo llave, segregación de medicamentos de alto riesgo y control de temperatura/refrigeración.",
+        "Las actividades 63–74 describen control diario de consumos, pruebas selectivas mensuales/semanales de congruencia/suficiencia/oportunidad y verificación de caducidad/calidad, segregación de productos defectuosos y reporte 1082-014-003."
       ],
-      "limitations": "Metadatos de catálogo únicamente; el flujo local de farmacia, almacén, resurtimiento y control por lote debe obtenerse de la versión autorizada del HGR 1."
+      "limitations": "Revisión parcial de páginas seleccionadas; la entrega/recepción en Farmacia remite además al procedimiento administrativo 1082-003-001, que no se revisó. No se ha confirmado adopción local ni sistema SAIF vigente en HGR 1; aplicabilidad local pendiente."
     },
     {
       "evidence_id": "QRO.EV.IMSS.PROC.EPIDEMIOLOGY.2026",
