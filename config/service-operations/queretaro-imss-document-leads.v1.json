@@ -199,7 +199,7 @@
       "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-056.pdf",
       "checked_at": "2026-12-19",
       "source_evidence_id": "QRO.EV.IMSS.PROC.HOSPITALIZATION.2026",
-      "source_kind": "catalogue_listing",
+      "source_kind": "direct_document",
       "content_review_state": "metadata_only",
       "reviewed_sections": [],
       "supersession_status": "unknown_pending_check",
@@ -212,6 +212,9 @@
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "supporting_evidence_refs": [
+        "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026"
       ]
     },
     {
@@ -232,7 +235,7 @@
       "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-053.pdf",
       "checked_at": "2026-12-19",
       "source_evidence_id": "QRO.EV.IMSS.PROC.NURSING.2026",
-      "source_kind": "catalogue_listing",
+      "source_kind": "direct_document",
       "content_review_state": "metadata_only",
       "reviewed_sections": [],
       "supersession_status": "unknown_pending_check",
@@ -245,6 +248,9 @@
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "supporting_evidence_refs": [
+        "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026"
       ]
     },
     {
@@ -267,7 +273,7 @@
       "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-045.pdf",
       "checked_at": "2026-12-19",
       "source_evidence_id": "QRO.EV.IMSS.PROC.EMERGENCY.2026",
-      "source_kind": "catalogue_listing",
+      "source_kind": "direct_document",
       "content_review_state": "metadata_only",
       "reviewed_sections": [],
       "supersession_status": "unknown_pending_check",
@@ -280,6 +286,9 @@
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "supporting_evidence_refs": [
+        "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026"
       ]
     },
     {
@@ -300,7 +309,7 @@
       "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-027.pdf",
       "checked_at": "2026-12-19",
       "source_evidence_id": "QRO.EV.IMSS.PROC.SOCIALWORK.2026",
-      "source_kind": "catalogue_listing",
+      "source_kind": "direct_document",
       "content_review_state": "metadata_only",
       "reviewed_sections": [],
       "supersession_status": "unknown_pending_check",
@@ -313,6 +322,9 @@
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "supporting_evidence_refs": [
+        "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026"
       ]
     },
     {
@@ -333,7 +345,7 @@
       "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-012.pdf",
       "checked_at": "2026-12-19",
       "source_evidence_id": "QRO.EV.IMSS.PROC.NUTRITION.2026",
-      "source_kind": "catalogue_listing",
+      "source_kind": "direct_document",
       "content_review_state": "metadata_only",
       "reviewed_sections": [],
       "supersession_status": "unknown_pending_check",
@@ -346,6 +358,9 @@
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "supporting_evidence_refs": [
+        "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026"
       ]
     },
     {
@@ -367,7 +382,7 @@
       "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-013.pdf",
       "checked_at": "2026-12-19",
       "source_evidence_id": "QRO.EV.IMSS.PROC.FOOD.2026",
-      "source_kind": "catalogue_listing",
+      "source_kind": "direct_document",
       "content_review_state": "metadata_only",
       "reviewed_sections": [],
       "supersession_status": "unknown_pending_check",
@@ -380,6 +395,9 @@
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "supporting_evidence_refs": [
+        "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026"
       ]
     },
     {
@@ -401,7 +419,7 @@
       "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-023.pdf",
       "checked_at": "2026-12-19",
       "source_evidence_id": "QRO.EV.IMSS.PROC.PHARMACY.2026",
-      "source_kind": "catalogue_listing",
+      "source_kind": "direct_document",
       "content_review_state": "metadata_only",
       "reviewed_sections": [],
       "supersession_status": "unknown_pending_check",
@@ -414,6 +432,9 @@
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "supporting_evidence_refs": [
+        "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026"
       ]
     },
     {
@@ -434,7 +455,7 @@
       "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2B50-B03-001.pdf",
       "checked_at": "2026-12-19",
       "source_evidence_id": "QRO.EV.IMSS.PROC.EPIDEMIOLOGY.2026",
-      "source_kind": "catalogue_listing",
+      "source_kind": "direct_document",
       "content_review_state": "metadata_only",
       "reviewed_sections": [],
       "supersession_status": "unknown_pending_check",
@@ -447,6 +468,9 @@
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "supporting_evidence_refs": [
+        "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026"
       ]
     },
     {
@@ -467,7 +491,7 @@
       "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2K10-003-002.pdf",
       "checked_at": "2026-12-19",
       "source_evidence_id": "QRO.EV.IMSS.PROC.PATIENTSAFETY.2026",
-      "source_kind": "catalogue_listing",
+      "source_kind": "direct_document",
       "content_review_state": "metadata_only",
       "reviewed_sections": [],
       "supersession_status": "unknown_pending_check",
@@ -480,6 +504,9 @@
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "supporting_evidence_refs": [
+        "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026"
       ]
     },
     {
@@ -500,7 +527,7 @@
       "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2B52-003-003_0.pdf",
       "checked_at": "2026-12-19",
       "source_evidence_id": "QRO.EV.IMSS.PROC.CLINICALRECORD.2026",
-      "source_kind": "catalogue_listing",
+      "source_kind": "direct_document",
       "content_review_state": "metadata_only",
       "reviewed_sections": [],
       "supersession_status": "unknown_pending_check",
@@ -513,6 +540,9 @@
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "supporting_evidence_refs": [
+        "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026"
       ]
     },
     {
@@ -534,7 +564,7 @@
       "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2G00-003-002_0.pdf",
       "checked_at": "2026-12-19",
       "source_evidence_id": "QRO.EV.IMSS.PROC.DONATION.2026",
-      "source_kind": "catalogue_listing",
+      "source_kind": "direct_document",
       "content_review_state": "metadata_only",
       "reviewed_sections": [],
       "supersession_status": "unknown_pending_check",
@@ -547,6 +577,9 @@
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+      ],
+      "supporting_evidence_refs": [
+        "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026"
       ]
     },
     {
@@ -685,7 +718,9 @@
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
-      ]
+      ],
+      "reviewer_role_ref": "ROLE.RESEARCH_REVIEWER",
+      "reviewed_at": "2026-12-19T11:00:00-06:00"
     },
     {
       "document_id": "QRO.DOC.IMSS.HGR1.PATHOLOGY.PROCUREMENT.2024",
@@ -721,7 +756,9 @@
         "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
-      ]
+      ],
+      "reviewer_role_ref": "ROLE.RESEARCH_REVIEWER",
+      "reviewed_at": "2026-12-19T11:00:00-06:00"
     },
     {
       "document_id": "QRO.DOC.IMSS.HGR1.DONATION.ACTIVITY.2025",
@@ -758,7 +795,9 @@
         "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
         "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
       ],
-      "published_at": "2025-01-11"
+      "published_at": "2025-01-11",
+      "reviewer_role_ref": "ROLE.RESEARCH_REVIEWER",
+      "reviewed_at": "2026-12-19T11:00:00-06:00"
     },
     {
       "document_id": "QRO.DOC.IMSS.HGR1.HAND.HYGIENE.ACTIVITY.2022",
