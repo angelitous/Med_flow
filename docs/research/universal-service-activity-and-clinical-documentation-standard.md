@@ -231,11 +231,17 @@ Incorporado a la rama MEDFLOW:
 - registro de evidencia con 13 fuentes: NOM, leyes, sentencia, CONAMED y literatura de investigación;
 - protocolo universal con 8 capas, 9 clases de registro, 10 automatizaciones controladas y 10 gates.
 
-Pendiente de integración y validación automática:
-- registrar los contratos en `SCHEMA_FILES`;
-- añadir validadores transversales y pruebas positivas/negativas;
-- enlazar el protocolo con los paquetes de trabajo por servicio;
-- revisión de los tres hospitales sobre formatos, autoridad, firma, retención, especialidades y flujos locales;
-- aprobación clínica/jurídica/privacidad/archivo y CI de la nueva entrega.
+Integración de software incorporada en la rama:
+- cuatro contratos JSON Schema para el registro universal, protocolo, estándar de profundidad y evidencia;
+- cuatro validadores transversales en `src/service-operations/validator.js`;
+- prueba sintética de registro de actividad clínica de Urgencias, sin datos reales;
+- 155 paquetes de descubrimiento ahora referencian el protocolo universal, el contrato de actividad, el estándar clínico y la evidencia controlada;
+- pruebas positivas y adversariales para procedencia, identidad de institución/sede, tiempos, firma, addenda, handoffs, AI review, evidencia normativa y políticas de retención.
+
+Pendiente de validación institucional y despliegue:
+- CI de la nueva entrega aún en ejecución al momento de esta versión; no se declara aprobado hasta que todos los jobs concluyan;
+- revisión por SESEQ, IMSS e ISSSTE de formatos, autoridad, firma, retención, especialidades y flujos locales;
+- aprobación clínica, jurídica, privacidad, archivo y seguridad por cada institución;
+- observación de campo y validación de actividades reales antes de activar cualquier servicio.
 
 **Este estándar sirve para diseñar registros y auditorías; no es dictamen jurídico, póliza de seguro ni garantía contra reclamaciones.**
