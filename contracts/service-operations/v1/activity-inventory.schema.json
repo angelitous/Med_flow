@@ -264,7 +264,7 @@
         "properties": {
           "data_code": {
             "type": "string",
-            "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{1,95}$"
           },
           "description": {
             "type": "string",
@@ -337,7 +337,7 @@
         "properties": {
           "data_code": {
             "type": "string",
-            "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{1,95}$"
           },
           "description": {
             "type": "string",
