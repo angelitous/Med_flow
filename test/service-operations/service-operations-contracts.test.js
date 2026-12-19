@@ -619,3 +619,21 @@ test("CRUM remains an external prehospital coordination interface, not an intern
   assert.ok(crum.notes.includes("prehospital regulation/dispatch"));
   assert.equal(queretaroInstitutions.facilities.some(site => site.facility_code === "QRO.SESA.CRUM"), false);
 });
+
+test("institutional work observations must belong to the same organization and facility as the service dossier", () => {
+  const mutated = structuredClone(example);
+  mutated.work_observations[0].organization_code = "another-institution";
+  mutated.work_observations[0].facility_code = "another-facility";
+  const result = validateServiceDossier(mutated, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "OBSERVATION_ORGANIZATION_MISMATCH"));
+  assert.ok(result.errors.some(error => error.code === "OBSERVATION_FACILITY_MISMATCH"));
+});
+
+test("an institution-specific service dossier cannot claim a facility outside its declared scope", () => {
+  const mutated = structuredClone(example);
+  mutated.facility_code = "another-facility";
+  const result = validateServiceDossier(mutated, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "DOSSIER_FACILITY_NOT_IN_SERVICE_SCOPE"));
+});
