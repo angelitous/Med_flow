@@ -142,20 +142,157 @@ CREATE TABLE resolution.case_transitions (
   purpose_code text NOT NULL,
   id uuid NOT NULL DEFAULT gen_random_uuid(),
   case_id uuid NOT NULL,
-  from_status text,
-  to_status text NOT NULL CHECK (to_status = 'reported'),
-  reason_code text NOT NULL CHECK (reason_code = 'report_submitted'),
+  from_status text CHECK (from_status IS NULL OR from_status IN (
+    'reported', 'acknowledged', 'triage_required', 'triaged', 'assigned',
+    'in_progress', 'awaiting_verification', 'resolved', 'closed',
+    'blocked', 'reopened', 'cancelled', 'superseded'
+  )),
+  to_status text NOT NULL CHECK (to_status IN (
+    'reported', 'acknowledged', 'triage_required', 'triaged', 'assigned',
+    'in_progress', 'awaiting_verification', 'resolved', 'closed',
+    'blocked', 'reopened', 'cancelled', 'superseded'
+  )),
+  reason_code text NOT NULL CHECK (reason_code ~ '^[a-z][a-z0-9_.-]{1,63}
+
+CREATE INDEX resolution_case_transitions_history_idx
+  ON resolution.case_transitions(tenant_id, facility_id, purpose_code, case_id, occurred_at, id);
+
+-- Reporter identity is a separate, more restricted resource; general case readers cannot SELECT it.
+CREATE TABLE resolution.case_reporter_identities (
+  tenant_id uuid NOT NULL,
+  facility_id uuid NOT NULL,
+  purpose_code text NOT NULL,
+  case_id uuid NOT NULL,
+  reporter_issuer text NOT NULL,
+  reporter_subject text NOT NULL,
+  PRIMARY KEY (tenant_id, facility_id, purpose_code, case_id),
+  FOREIGN KEY (tenant_id, facility_id, purpose_code, case_id)
+    REFERENCES resolution.cases(tenant_id, facility_id, purpose_code, id),
+  FOREIGN KEY (reporter_issuer, reporter_subject)
+    REFERENCES identity.principals(issuer, subject)
+);
+
+ALTER TABLE resolution.cases ENABLE ROW LEVEL SECURITY;
+ALTER TABLE resolution.cases FORCE ROW LEVEL SECURITY;
+ALTER TABLE resolution.case_transitions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE resolution.case_transitions FORCE ROW LEVEL SECURITY;
+ALTER TABLE resolution.case_reporter_identities ENABLE ROW LEVEL SECURITY;
+ALTER TABLE resolution.case_reporter_identities FORCE ROW LEVEL SECURITY;
+
+CREATE POLICY resolution_case_select ON resolution.cases
+  FOR SELECT TO medflow_app
+  USING (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
+    AND (
+      current_setting('medflow.permission_code', true) IN (
+        'resolution.case.read', 'resolution.case.reporter_identity.read'
+      )
+      OR (
+        current_setting('medflow.permission_code', true) = 'resolution.case.create'
+        AND created_by_issuer = current_setting('medflow.actor_issuer', true)
+        AND created_by_subject = current_setting('medflow.actor_subject', true)
+      )
+    )
+  );
+
+CREATE POLICY resolution_case_insert ON resolution.cases
+  FOR INSERT TO medflow_app
+  WITH CHECK (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
+    AND current_setting('medflow.permission_code', true) = 'resolution.case.create'
+    AND created_by_issuer = current_setting('medflow.actor_issuer', true)
+    AND created_by_subject = current_setting('medflow.actor_subject', true)
+    AND record_version = 1
+    AND status = 'reported'
+  );
+
+CREATE POLICY resolution_case_transition_select ON resolution.case_transitions
+  FOR SELECT TO medflow_app
+  USING (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
+    AND current_setting('medflow.permission_code', true) IN (
+      'resolution.case.read', 'resolution.case.reporter_identity.read'
+    )
+  );
+
+CREATE POLICY resolution_case_transition_insert ON resolution.case_transitions
+  FOR INSERT TO medflow_app
+  WITH CHECK (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
+    AND current_setting('medflow.permission_code', true) = 'resolution.case.create'
+    AND actor_issuer = current_setting('medflow.actor_issuer', true)
+    AND actor_subject = current_setting('medflow.actor_subject', true)
+    AND to_status = 'reported'
+    AND from_status IS NULL
+    AND case_version = 1
+  );
+
+CREATE POLICY resolution_case_reporter_identity_insert ON resolution.case_reporter_identities
+  FOR INSERT TO medflow_app
+  WITH CHECK (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
+    AND current_setting('medflow.permission_code', true) = 'resolution.case.create'
+    AND reporter_issuer = current_setting('medflow.actor_issuer', true)
+    AND reporter_subject = current_setting('medflow.actor_subject', true)
+  );
+
+CREATE POLICY resolution_case_reporter_identity_select ON resolution.case_reporter_identities
+  FOR SELECT TO medflow_app
+  USING (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
+    AND (
+      current_setting('medflow.permission_code', true) = 'resolution.case.reporter_identity.read'
+      OR (
+        current_setting('medflow.permission_code', true) = 'resolution.case.read'
+        AND EXISTS (
+          SELECT 1 FROM resolution.cases AS case_record
+          WHERE case_record.tenant_id = case_reporter_identities.tenant_id
+            AND case_record.facility_id = case_reporter_identities.facility_id
+            AND case_record.purpose_code = case_reporter_identities.purpose_code
+            AND case_record.id = case_reporter_identities.case_id
+            AND case_record.reporter_visibility = 'identified'
+        )
+      )
+    )
+  );
+
+CREATE POLICY resolution_case_outbox_append ON integration.outbox_events
+  FOR INSERT TO medflow_app
+  WITH CHECK (
+    aggregate_type = 'resolution_case'
+    AND tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND current_setting('medflow.permission_code', true) = 'resolution.case.create'
+  );
+
+GRANT USAGE ON SCHEMA resolution TO medflow_app;
+GRANT SELECT, INSERT ON resolution.cases TO medflow_app;
+GRANT SELECT, INSERT ON resolution.case_transitions TO medflow_app;
+GRANT INSERT ON resolution.case_reporter_identities TO medflow_app;
+GRANT SELECT ON resolution.case_reporter_identities TO medflow_app;
+),
   actor_issuer text NOT NULL,
   actor_subject text NOT NULL,
-  case_version integer NOT NULL DEFAULT 1 CHECK (case_version = 1),
+  case_version integer NOT NULL DEFAULT 1 CHECK (case_version >= 1),
   correlation_id uuid NOT NULL,
   occurred_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (tenant_id, facility_id, purpose_code, id),
   FOREIGN KEY (tenant_id, facility_id, purpose_code, case_id)
     REFERENCES resolution.cases(tenant_id, facility_id, purpose_code, id),
   FOREIGN KEY (actor_issuer, actor_subject)
-    REFERENCES identity.principals(issuer, subject),
-  CHECK (from_status IS NULL)
+    REFERENCES identity.principals(issuer, subject)
 );
 
 CREATE INDEX resolution_case_transitions_history_idx
