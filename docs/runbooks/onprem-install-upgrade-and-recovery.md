@@ -18,6 +18,7 @@ The synthetic demonstration and institutional runtime are separate. Never run th
 - Hospital-controlled reverse proxy with HTTPS, trusted certificates, appropriate request limits and exact OIDC redirect URIs.
 - Institutional OIDC issuer, audience, JWKS, browser client and setup client. MFA and account lifecycle policies remain the institution's responsibility.
 - Distinct application and migration PostgreSQL roles; the application login must not be superuser or BYPASSRLS.
+- The migration/maintenance login owns the MEDFLOW schema objects it migrates; it is separate from the application login and is not used by the running service.
 - Hospital-managed key custody for identity HMAC material. Historical key versions must remain recoverable for the full retention period.
 - Separate data and backup filesystems or failure domains. The backup destination must be off-host or replicated according to institutional policy.
 - Protected secret files; never put secrets in environment files, shell history, tickets or Git.
