@@ -322,3 +322,39 @@ Synthetic command endpoint:
 - `POST /api/synthetic-hospital/commands` — version-checked, idempotent `bed.assign`, `patient.discharge`, `task.update` and `staff.setAvailability` operations.
 
 The commands and actorRole labels are demo controls, not production authorization. The runtime is volatile, synthetic-only and isolated from the PostgreSQL clinical Core and external systems. See [Operational Runtime](docs/architecture/synthetic-hospital-operational-runtime.md).
+
+
+## Clinical evolution, contextual intelligence and automatic hospital census (architecture / contracts)
+
+The current development branch adds a researched architecture and versioned contracts for:
+- **Clinical evolution:** voice, free text, structured forms, hybrid reconstruction and manual-only input; source evidence, fact candidates, professional interpretation and signed notes remain separate.
+- **Longitudinal patient context:** problem-oriented timeline, temporal status, evidence provenance, contradiction/freshness handling and source-linked clinical summaries.
+- **Automatic censuses:** distinct operational occupancy, service/care-team, disease cohort and capacity/workforce census families, with immutable definitions, snapshots, denominators, source watermarks and reconciliation.
+- **Specialist request governance:** accept, return for clarification, decline out of scope, not indicated, redirect, capacity unavailable and immediate escalation as distinct decisions with closed-loop ownership.
+- **Adaptive documentation quality:** hard requirements only for risk-critical actions; contextual, suggested and conditional fields elsewhere; emergency bypass; unknown/not assessed/not applicable/declined states.
+- **Non-punitive improvement:** team/service indicators and balanced measures; no raw individual score or incentive based on note length, field count, diagnosis count or consultation volume.
+
+**Implementation boundary:** this increment adds architecture, proposed ADRs, research evidence, JSON Schemas and positive/negative contract tests. It does not yet implement the production clinical-document repository/signature workflow, automatic census projection runtime, live ADT/LIS/RIS/PACS feeds, specialist triage APIs or ASR. The new contracts do not enable PHI or autonomous diagnosis, prescribing, triage or signing.
+
+Key documents:
+- [Clinical evolution and contextual intelligence](docs/architecture/clinical-evolution-and-context-intelligence.md)
+- [Automatic hospital census and population intelligence](docs/architecture/automatic-hospital-census-and-population-intelligence.md)
+- [Clinical request triage and governance](docs/architecture/clinical-request-triage-and-governance.md)
+- [Research evidence: clinical reasoning, documentation, census and incentives](docs/research/clinical-reasoning-census-and-documentation-governance.md)
+- [ADR-021: clinical evolution and contextual intelligence](docs/adr/ADR-021-clinical-evolution-and-contextual-intelligence.md)
+- [ADR-022: automatic census and population intelligence](docs/adr/ADR-022-automatic-census-and-population-intelligence.md)
+- [ADR-023: adaptive clinical request triage](docs/adr/ADR-023-adaptive-clinical-request-triage.md)
+- [Execution plan: clinical intelligence and census](docs/roadmap/clinical-intelligence-census-execution-plan.md)
+
+Contracts: clinical evolution draft creation/review, census definition/run and specialist request review response are in contracts/v1/. Contract tests run through the repository's npm test command.
+
+### Interdisciplinary and voice architecture carried forward
+
+This branch also carries the interdisciplinary workforce, on-prem communication, partner interoperability and supervised voice-capture architecture from ADR-019/ADR-020 lineage:
+- [Interdisciplinary workforce and care coordination](docs/architecture/interdisciplinary-workforce-and-care-coordination.md)
+- [Clinical interoperability adapter platform](docs/architecture/clinical-interoperability-adapter-platform.md)
+- [Voice-first clinical capture and data quality](docs/architecture/voice-first-clinical-capture-and-data-quality.md)
+- [Evidence register: workforce, interoperability and voice](docs/research/workforce-interop-voice-evidence.md)
+- [Interdisciplinary, interoperability and voice implementation plan](docs/roadmap/interdisciplinary-interop-voice-implementation-plan.md)
+
+Those prior contracts cover workforce assignment, secure messages, specialist consultation creation, operational task handoff, transport, voice capture session and source-linked voice extraction candidate. They remain architecture/contracts only until their durable APIs, migrations, UI and institutional validation are implemented.
