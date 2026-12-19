@@ -15,9 +15,10 @@ const validators = await createServiceOperationsValidators();
 const register = await readJson("../../config/service-operations/service-register.v1.json");
 const example = await readJson("../../examples/service-operations/pat-reg-dossier.synthetic.example.json");
 const discoveryPackages = await readJson("../../config/service-operations/service-discovery-work-packages.v1.json");
+const promptLibrary = await readJson("../../config/service-operations/service-discovery-prompt-library.v1.json");
 
 test("all service operations JSON Schema contracts compile under JSON Schema 2020-12", () => {
-  assert.equal(Object.keys(validators).length, 13);
+  assert.equal(Object.keys(validators).length, 14);
   for (const validator of Object.values(validators)) {
     assert.equal(typeof validator, "function");
   }
@@ -130,11 +131,14 @@ test("service register rejects duplicate service codes and unsafe activation", (
 });
 
 test("all 155 services have a strictly typed discovery work package", () => {
-  const result = validateServiceDiscoveryWorkPackages(discoveryPackages, register, validators);
+  const result = validateServiceDiscoveryWorkPackages(discoveryPackages, register, validators, promptLibrary);
   assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
   assert.equal(result.serviceCount, 155);
   assert.equal(result.workPackagesNotStarted, 155);
   assert.equal(result.activePackages, 0);
+  assert.equal(result.promptProfiles, 17);
+  assert.equal(result.taskHypothesisReviews, 930);
+  assert.equal(result.candidateFormatReviews, 1428);
   assert.equal(discoveryPackages.total_services, 155);
   assert.ok(discoveryPackages.services.every(item => item.status === "not_started"));
   assert.ok(discoveryPackages.services.every(item => item.readiness.activation_state === "blocked"));
@@ -193,4 +197,47 @@ test("decision table cannot assign a prohibited autonomous action without a huma
   assert.equal(result.valid, false);
   assert.ok(result.errors.some(error => error.code === "SCHEMA_VALIDATION"));
   assert.ok(result.errors.some(error => error.code === "PROHIBITED_AUTONOMOUS_DECISION"));
+});
+
+test("17 family prompt profiles define unverified task and document-format hypotheses", () => {
+  assert.equal(promptLibrary.profiles.length, 17);
+  assert.equal(new Set(promptLibrary.profiles.map(profile => profile.family_code)).size, 17);
+  assert.ok(promptLibrary.profiles.every(profile => profile.status === "unverified_template"));
+  assert.ok(promptLibrary.profiles.every(profile => profile.candidate_task_hypotheses.length >= 6));
+  assert.ok(promptLibrary.profiles.every(profile => profile.candidate_document_formats.length >= 6));
+  assert.ok(promptLibrary.profiles.every(profile => profile.candidate_task_hypotheses.every(task => task.verification_state === "unverified_candidate")));
+});
+
+test("each service-specific discovery package references the correct family profile and includes unresolved task/form reviews", () => {
+  const result = validateServiceDiscoveryWorkPackages(discoveryPackages, register, validators, promptLibrary);
+  assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
+  assert.ok(discoveryPackages.services.every(item => item.discovery_prompt_profile_ref === `PROMPT_PROFILE.${item.family_code}`));
+  assert.ok(discoveryPackages.services.every(item => item.service_specific_questions.length >= 5));
+  assert.ok(discoveryPackages.services.every(item => item.task_hypothesis_review.every(review => review.verification_state === "unverified_candidate")));
+  assert.ok(discoveryPackages.services.every(item => item.candidate_format_review.every(review => review.verification_state === "unverified_candidate")));
+});
+
+test("service package cannot be activated while even one task or format hypothesis remains unresolved", () => {
+  const mutated = structuredClone(discoveryPackages);
+  const item = mutated.services[0];
+  item.readiness.activation_state = "active";
+  item.readiness.blocking_gap_count = 0;
+  item.readiness.blocking_gaps = [];
+  item.status = "approved";
+  item.evidence_review.status = "approved";
+  item.baseline_measurement.status = "approved";
+  item.approval_state = "approved";
+  item.approval_refs = ["TEST.APPROVAL"];
+  item.readiness.activation_signoff_refs = ["TEST.SIGNOFF"];
+  for (const collection of [item.work_mode_inventory, item.process_domain_inventory, item.artifact_inventory, item.observation_context_inventory, item.discovery_method_plan]) {
+    for (const entry of collection) {
+      entry.status = "approved";
+      entry.evidence_refs ??= ["TEST.EVIDENCE"];
+      entry.observation_refs ??= ["TEST.EVIDENCE"];
+    }
+  }
+  item.task_hypothesis_review[0].verification_state = "unverified_candidate";
+  const result = validateServiceDiscoveryWorkPackages(mutated, register, validators, promptLibrary);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "ACTIVATION_TASK_HYPOTHESES_UNRESOLVED"));
 });
