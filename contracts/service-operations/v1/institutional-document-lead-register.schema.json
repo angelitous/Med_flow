@@ -1,0 +1,419 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/contracts/service-operations/v1/institutional-document-lead-register.schema.json",
+  "title": "MEDFLOW Institutional Document Lead Register v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "version",
+    "as_of",
+    "status",
+    "institution_code",
+    "organization_name",
+    "catalogue_uris",
+    "total_documents",
+    "partial_content_reviewed_count",
+    "full_text_reviewed_count",
+    "metadata_only_count",
+    "documents"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "medflow.institutional-document-lead-register.v1"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-z0-9.-]+)?$"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "status": {
+      "enum": [
+        "source_research_backlog",
+        "in_progress",
+        "institution_review",
+        "approved"
+      ]
+    },
+    "institution_code": {
+      "enum": [
+        "QRO.IMSS",
+        "QRO.ISSSTE"
+      ]
+    },
+    "organization_name": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 220
+    },
+    "catalogue_uris": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "format": "uri"
+      }
+    },
+    "total_documents": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "partial_content_reviewed_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "full_text_reviewed_count": {
+      "const": 0
+    },
+    "metadata_only_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "documents": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/document"
+      }
+    }
+  },
+  "$defs": {
+    "document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "document_id",
+        "title",
+        "publisher",
+        "institution_code",
+        "document_scope",
+        "document_class",
+        "document_code",
+        "candidate_facility_codes",
+        "candidate_service_codes",
+        "catalogue_uri",
+        "document_uri",
+        "source_evidence_id",
+        "source_kind",
+        "content_review_state",
+        "reviewed_sections",
+        "supersession_status",
+        "applicability_state",
+        "service_mapping_state",
+        "authority_limit",
+        "discovery_use",
+        "next_required_actions"
+      ],
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 350
+        },
+        "publisher": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 240
+        },
+        "institution_code": {
+          "enum": [
+            "QRO.IMSS",
+            "QRO.ISSSTE"
+          ]
+        },
+        "document_scope": {
+          "enum": [
+            "national_institution",
+            "national_second_level",
+            "regional_network",
+            "facility_specific",
+            "service_specific",
+            "procurement_specific",
+            "dated_facility_activity"
+          ]
+        },
+        "document_class": {
+          "enum": [
+            "organization_manual",
+            "operating_procedure",
+            "regional_operating_rule",
+            "technical_standard",
+            "catalogue_listing",
+            "procurement_record",
+            "dated_institutional_communication"
+          ]
+        },
+        "document_code": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "candidate_facility_codes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+          }
+        },
+        "candidate_service_codes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*\\.[A-Z0-9][A-Z0-9._-]{1,47}$"
+          }
+        },
+        "catalogue_uri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "document_uri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "published_at": {
+          "type": "string",
+          "format": "date"
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date"
+        },
+        "page_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source_evidence_id": {
+          "type": "string",
+          "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+        },
+        "source_kind": {
+          "enum": [
+            "direct_document",
+            "catalogue_listing",
+            "procurement_record",
+            "dated_communication",
+            "official_legal_publication"
+          ]
+        },
+        "content_review_state": {
+          "enum": [
+            "metadata_only",
+            "partial_content_reviewed",
+            "full_content_reviewed",
+            "document_not_retrievable"
+          ]
+        },
+        "reviewed_sections": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          }
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "reviewer_role_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+        },
+        "reviewed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "supersession_status": {
+          "enum": [
+            "unknown_pending_check",
+            "confirmed_current_as_of_source_date",
+            "historical",
+            "superseded",
+            "not_applicable"
+          ]
+        },
+        "applicability_state": {
+          "enum": [
+            "candidate_pending_local_confirmation",
+            "applicable_by_institutional_scope_pending_local_confirmation",
+            "confirmed_applicable",
+            "not_applicable",
+            "unknown"
+          ]
+        },
+        "applicability_rationale": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "service_mapping_state": {
+          "enum": [
+            "not_assessed",
+            "candidate_mapping",
+            "validated_mapping",
+            "no_canonical_service_mapping"
+          ]
+        },
+        "authority_limit": {
+          "type": "string",
+          "minLength": 15,
+          "maxLength": 1800
+        },
+        "discovery_use": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1500
+        },
+        "next_required_actions": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 700
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "content_review_state": {
+                "const": "partial_content_reviewed"
+              }
+            },
+            "required": [
+              "content_review_state"
+            ]
+          },
+          "then": {
+            "required": [
+              "reviewed_sections",
+              "reviewer_role_ref",
+              "reviewed_at"
+            ],
+            "properties": {
+              "reviewed_sections": {
+                "type": "array",
+                "minItems": 1
+              },
+              "reviewer_role_ref": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+              },
+              "reviewed_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "content_review_state": {
+                "const": "full_content_reviewed"
+              }
+            },
+            "required": [
+              "content_review_state"
+            ]
+          },
+          "then": {
+            "required": [
+              "content_sha256",
+              "reviewer_role_ref",
+              "reviewed_at"
+            ],
+            "properties": {
+              "content_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "reviewer_role_ref": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+              },
+              "reviewed_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "service_mapping_state": {
+                "const": "candidate_mapping"
+              }
+            },
+            "required": [
+              "service_mapping_state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "candidate_service_codes": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "service_mapping_state": {
+                "const": "validated_mapping"
+              }
+            },
+            "required": [
+              "service_mapping_state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "candidate_service_codes": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "service_mapping_state": {
+                "const": "no_canonical_service_mapping"
+              }
+            },
+            "required": [
+              "service_mapping_state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "candidate_service_codes": {
+                "type": "array",
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
