@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { createServiceOperationsValidators, validateServiceRegister, validateServiceDossier } from "../src/service-operations/validator.js";
+import { createServiceOperationsValidators, validateServiceRegister, validateServiceDossier, validateServiceDiscoveryWorkPackages } from "../src/service-operations/validator.js";
 
 const readJson = async relativePath =>
   JSON.parse(await readFile(new URL(relativePath, import.meta.url), "utf8"));
@@ -7,13 +7,16 @@ const readJson = async relativePath =>
 const validators = await createServiceOperationsValidators();
 const register = await readJson("../config/service-operations/service-register.v1.json");
 const example = await readJson("../examples/service-operations/pat-reg-dossier.synthetic.example.json");
+const discoveryPackages = await readJson("../config/service-operations/service-discovery-work-packages.v1.json");
 
 const registerResult = validateServiceRegister(register, validators);
 const dossierResult = validateServiceDossier(example, validators);
+const discoveryResult = validateServiceDiscoveryWorkPackages(discoveryPackages, register, validators);
 const failures = [];
 
 if (!registerResult.valid) failures.push({ artifact: "service-register", errors: registerResult.errors });
 if (!dossierResult.valid) failures.push({ artifact: "synthetic-example-dossier", errors: dossierResult.errors });
+if (!discoveryResult.valid) failures.push({ artifact: "service-discovery-work-packages", errors: discoveryResult.errors });
 
 if (register.status === "approved" && register.services.some(service => service.activation_state !== "active" && service.dossier_state === "approved")) {
   failures.push({
@@ -32,6 +35,9 @@ if (failures.length) {
     serviceCount: registerResult.serviceCount,
     activeServices,
     servicesRequiringDiscovery: register.services.filter(service => service.dossier_state === "not_started").length,
+    discoveryWorkPackages: discoveryResult.serviceCount,
+    discoveryPackagesNotStarted: discoveryResult.workPackagesNotStarted,
+    activeDiscoveryPackages: discoveryResult.activePackages,
     syntheticExample: dossierResult.counts,
     note: "Validation proves contract consistency only. It does not prove that current-state work has been observed or that any service is institutionally approved."
   }, null, 2) + "\n");
