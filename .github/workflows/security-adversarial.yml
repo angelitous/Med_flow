@@ -41,19 +41,23 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          for attempt in $(seq 1 30); do
-            if curl --fail --silent http://127.0.0.1:4173/healthz >/dev/null; then
-              break
-            fi
-            sleep 2
-          done
-          curl --fail --show-error http://127.0.0.1:4173/healthz
           internal="$(docker network inspect medflow-security_isolated-demo --format '{{.Internal}}')"
           test "$internal" = "true"
           echo "Verified internal-only Docker network: $internal"
+          docker run --rm \
+            --network medflow-security_isolated-demo \
+            --entrypoint node medflow:synthetic-demo \
+            -e "fetch('http://medflow-demo:4173/healthz').then(async r => { if (!r.ok) process.exit(1); console.log('Synthetic health check:', await r.text()); }).catch(() => process.exit(1))"
 
-      - name: Run adversarial boundary regression checks
-        run: node security/adversarial-smoke.mjs
+      - name: Run adversarial boundary regression checks inside isolated network
+        run: |
+          docker run --rm \
+            --network medflow-security_isolated-demo \
+            -e MEDFLOW_TEST_HOST=medflow-demo \
+            -e MEDFLOW_TEST_PORT=4173 \
+            -v "${GITHUB_WORKSPACE}/security/adversarial-smoke.mjs:/tmp/adversarial-smoke.mjs:ro" \
+            --entrypoint node medflow:synthetic-demo \
+            /tmp/adversarial-smoke.mjs
 
       - name: Run OWASP ZAP active scan against synthetic-only service
         run: |
