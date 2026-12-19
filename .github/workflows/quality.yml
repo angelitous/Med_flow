@@ -1,9 +1,9 @@
 name: MEDFLOW code quality
 on:
   push:
-    branches: [main, "feat/**"]
+    branches: ["**"]
   pull_request:
-    branches: [main, "feat/**"]
+    branches: ["**"]
   workflow_dispatch:
 
 permissions:
@@ -100,3 +100,28 @@ jobs:
         with:
           dockerfile: Dockerfile
           failure-threshold: error
+
+  quality-gate:
+    name: Required code quality gate
+    if: always()
+    needs: [biome, actionlint-review, shellcheck-review, hadolint]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+    steps:
+      - name: Enforce every applicable quality check
+        env:
+          BIOME_RESULT: ${{ needs.biome.result }}
+          ACTIONLINT_RESULT: ${{ needs.actionlint-review.result }}
+          SHELLCHECK_RESULT: ${{ needs.shellcheck-review.result }}
+          HADOLINT_RESULT: ${{ needs.hadolint.result }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -Eeuo pipefail
+          test "$BIOME_RESULT" = "success"
+          test "$HADOLINT_RESULT" = "success"
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            test "$ACTIONLINT_RESULT" = "success"
+            test "$SHELLCHECK_RESULT" = "success"
+          fi
