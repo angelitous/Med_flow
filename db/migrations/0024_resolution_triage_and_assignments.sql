@@ -52,6 +52,19 @@ ALTER TABLE identity.command_idempotency
     'resolution.case.assignment.respond', 'resolution.case.assignment.cancel'
   ));
 
+-- Audit actions are a controlled vocabulary. Extend it explicitly for
+-- human resolution commands without weakening resource/outcome constraints.
+ALTER TABLE audit.access_events
+  DROP CONSTRAINT IF EXISTS access_events_action_check;
+ALTER TABLE audit.access_events
+  ADD CONSTRAINT access_events_action_check
+  CHECK (action IN (
+    'read', 'create', 'update', 'deny',
+    'acknowledge', 'triage', 'offer_assignment',
+    'read_assignment_queue', 'accept_assignment',
+    'decline_assignment', 'cancel_assignment'
+  ));
+
 ALTER TABLE audit.access_events
   DROP CONSTRAINT IF EXISTS access_events_resource_type_check;
 ALTER TABLE audit.access_events
