@@ -1,0 +1,815 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/contracts/service-operations/v1/queretaro-cross-institutional-sus-framework.schema.json",
+  "title": "MEDFLOW Querétaro Cross-Institutional SUS Framework v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "version",
+    "as_of",
+    "status",
+    "governing_instrument",
+    "institution_participation",
+    "state_incorporation",
+    "legacy_agreements",
+    "access_routes",
+    "emergency_access",
+    "referral_navigation",
+    "interoperability_model",
+    "technical_components",
+    "compensation_model",
+    "institutional_obligations",
+    "complementary_instruments",
+    "activation_gates",
+    "non_assumptions"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "medflow.queretaro-cross-institutional-sus-framework.v1"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-z0-9.-]+)?$"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "general_framework_effective_complementary_instruments_pending",
+        "institutional_readiness_review",
+        "approved_for_limited_nonproduction_design"
+      ]
+    },
+    "governing_instrument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "document_title",
+        "evidence_ref",
+        "published_at",
+        "effective_at",
+        "first_implementation_stage_at",
+        "complementary_instruments_due_at",
+        "authority",
+        "general_instrument_reviewed"
+      ],
+      "properties": {
+        "document_title": {
+          "const": "Lineamientos para el acceso y la operación del Servicio Universal de Salud"
+        },
+        "evidence_ref": {
+          "const": "QRO.EV.SUS.LINEAMIENTOS.2026"
+        },
+        "published_at": {
+          "const": "2026-12-11"
+        },
+        "effective_at": {
+          "const": "2026-12-12"
+        },
+        "first_implementation_stage_at": {
+          "const": "2027-01-01"
+        },
+        "complementary_instruments_due_at": {
+          "const": "2026-12-31"
+        },
+        "authority": {
+          "const": "Secretaría de Salud; specialized interinstitutional committees propose technical instruments and the Grupo Estratégico y Coordinador approves them where required."
+        },
+        "general_instrument_reviewed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "institution_participation": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "organization_code",
+          "legal_participation_basis",
+          "participation_state",
+          "operating_identity_preserved",
+          "evidence_refs",
+          "limitations"
+        ],
+        "properties": {
+          "organization_code": {
+            "enum": [
+              "QRO.SESA",
+              "QRO.IMSS",
+              "QRO.ISSSTE"
+            ]
+          },
+          "legal_participation_basis": {
+            "enum": [
+              "mandatory_under_general_lineamientos",
+              "voluntary_state_incorporation_convenio_required"
+            ]
+          },
+          "participation_state": {
+            "enum": [
+              "in_scope_mandatory",
+              "voluntary_incorporation_not_verified",
+              "voluntary_incorporation_verified",
+              "not_in_scope"
+            ]
+          },
+          "operating_identity_preserved": {
+            "const": true
+          },
+          "incorporation_convenio_ref": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+          },
+          "incorporation_effective_at": {
+            "type": "string",
+            "format": "date"
+          },
+          "evidence_refs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+            }
+          },
+          "limitations": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 1800
+          }
+        }
+      }
+    },
+    "state_incorporation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "organization_code",
+        "legal_path",
+        "current_status",
+        "evidence_search_cutoff",
+        "legacy_exchange_convenio",
+        "required_activation_evidence",
+        "do_not_infer"
+      ],
+      "properties": {
+        "organization_code": {
+          "const": "QRO.SESA"
+        },
+        "legal_path": {
+          "const": "Voluntary incorporation of non-concurrent state health services through a specific incorporation agreement; the SUS general lineamientos do not automatically incorporate state services."
+        },
+        "current_status": {
+          "enum": [
+            "not_verified",
+            "formal_convenio_verified",
+            "not_incorporated_by_authoritative_confirmation"
+          ]
+        },
+        "evidence_search_cutoff": {
+          "type": "string",
+          "format": "date"
+        },
+        "incorporation_convenio_ref": {
+          "type": "string",
+          "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+        },
+        "legacy_exchange_convenio": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "convenio_code",
+            "official_listing_evidence_ref",
+            "archival_register_evidence_ref",
+            "recorded_parties",
+            "recorded_signature_date",
+            "recorded_term_at_archive_cutoff",
+            "current_scope_status",
+            "suspension_or_termination_check"
+          ],
+          "properties": {
+            "convenio_code": {
+              "const": "QRO-01-2021-ES"
+            },
+            "official_listing_evidence_ref": {
+              "const": "QRO.EV.SUS.QRO.CONVENIOS.2025"
+            },
+            "archival_register_evidence_ref": {
+              "const": "QRO.EV.SUS.QRO.CONVENIO.REGISTER.2022"
+            },
+            "recorded_parties": {
+              "type": "array",
+              "minItems": 3,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "Secretaría de Salud",
+                  "IMSS",
+                  "ISSSTE"
+                ]
+              }
+            },
+            "recorded_signature_date": {
+              "const": "2021-10-01"
+            },
+            "recorded_term_at_archive_cutoff": {
+              "const": "indefinida"
+            },
+            "current_scope_status": {
+              "enum": [
+                "listed_in_2025_official_page_full_terms_pending",
+                "full_terms_reviewed",
+                "not_current"
+              ]
+            },
+            "suspension_or_termination_check": {
+              "enum": [
+                "not_revalidated_after_2025_listing",
+                "confirmed_in_force",
+                "terminated_or_superseded"
+              ]
+            }
+          }
+        },
+        "required_activation_evidence": {
+          "type": "array",
+          "minItems": 4,
+          "items": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 700
+          }
+        },
+        "do_not_infer": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        }
+      }
+    },
+    "legacy_agreements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "agreement_code",
+          "agreement_type",
+          "institution_codes",
+          "evidence_refs",
+          "status",
+          "relationship_to_sus",
+          "required_review"
+        ],
+        "properties": {
+          "agreement_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+          },
+          "agreement_type": {
+            "enum": [
+              "pre_sus_exchange_agreement",
+              "service_provision_agreement",
+              "referral_agreement",
+              "other"
+            ]
+          },
+          "institution_codes": {
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "QRO.SESA",
+                "QRO.IMSS",
+                "QRO.ISSSTE"
+              ]
+            }
+          },
+          "facility_codes": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+            }
+          },
+          "evidence_refs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+            }
+          },
+          "status": {
+            "enum": [
+              "registered_scope_requires_full_agreement_review",
+              "full_agreement_reviewed",
+              "historical",
+              "unknown"
+            ]
+          },
+          "relationship_to_sus": {
+            "const": "Separate legal instrument; it is not evidence of SESA/SESEQ incorporation into SUS."
+          },
+          "required_review": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 500
+            }
+          }
+        }
+      }
+    },
+    "access_routes": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "route_code",
+          "name",
+          "scope",
+          "administrative_entry_rule",
+          "clinical_authority",
+          "system_requirements",
+          "implementation_status"
+        ],
+        "properties": {
+          "route_code": {
+            "enum": [
+              "immediate_risk",
+              "spontaneous_primary_contact_and_vaccination",
+              "scheduled_or_referred",
+              "continuity_treatment_retention"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 160
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 1500
+          },
+          "administrative_entry_rule": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 1200
+          },
+          "clinical_authority": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 1200
+          },
+          "system_requirements": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 600
+            }
+          },
+          "implementation_status": {
+            "enum": [
+              "general_rule_in_force_specific_operating_model_pending",
+              "local_workflow_not_confirmed"
+            ]
+          }
+        }
+      }
+    },
+    "emergency_access": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "covered_risk_routes",
+        "triage_required",
+        "administrative_registration_must_not_precede_urgent_care",
+        "insufficient_capability_response",
+        "pretransfer_availability_rule",
+        "human_gates"
+      ],
+      "properties": {
+        "covered_risk_routes": {
+          "type": "array",
+          "minItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "general_emergency",
+              "obstetric_emergency",
+              "code_heart",
+              "code_stroke"
+            ]
+          }
+        },
+        "triage_required": {
+          "const": true
+        },
+        "administrative_registration_must_not_precede_urgent_care": {
+          "const": true
+        },
+        "insufficient_capability_response": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1200
+        },
+        "pretransfer_availability_rule": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1200
+        },
+        "human_gates": {
+          "type": "array",
+          "minItems": 4,
+          "items": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        }
+      }
+    },
+    "referral_navigation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "end_to_end_traceability_required",
+        "institutional_liaison_required",
+        "receiving_availability_check",
+        "patient_not_responsible_for_interinstitutional_coordination",
+        "counter_referral_and_continuity",
+        "trajectory_interruption_register",
+        "minimum_referral_contract"
+      ],
+      "properties": {
+        "end_to_end_traceability_required": {
+          "const": true
+        },
+        "institutional_liaison_required": {
+          "const": true
+        },
+        "receiving_availability_check": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1500
+        },
+        "patient_not_responsible_for_interinstitutional_coordination": {
+          "const": true
+        },
+        "counter_referral_and_continuity": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1500
+        },
+        "trajectory_interruption_register": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1500
+        },
+        "minimum_referral_contract": {
+          "type": "array",
+          "minItems": 12,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 100
+          }
+        }
+      }
+    },
+    "interoperability_model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_of_truth_rule",
+        "clinical_record_exchange",
+        "encryption",
+        "recipient_access",
+        "centralized_database_prohibited",
+        "required_interoperability_levels",
+        "minimum_provenance",
+        "official_standards_state",
+        "production_connector_allowed"
+      ],
+      "properties": {
+        "source_of_truth_rule": {
+          "const": "Each institution retains responsibility for integrity, update, quality and availability of its own clinical records and origin systems."
+        },
+        "clinical_record_exchange": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1500
+        },
+        "encryption": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 800
+        },
+        "recipient_access": {
+          "const": "Authorized recipient personnel receive read-only consultation to the shared clinical information under the official SUS-specific rules."
+        },
+        "centralized_database_prohibited": {
+          "const": true
+        },
+        "required_interoperability_levels": {
+          "type": "array",
+          "minItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "technical",
+              "syntactic",
+              "semantic",
+              "organizational"
+            ]
+          }
+        },
+        "minimum_provenance": {
+          "type": "array",
+          "minItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 100
+          }
+        },
+        "official_standards_state": {
+          "enum": [
+            "general_obligation_in_force_detailed_specs_pending",
+            "official_specs_issued_and_reviewed"
+          ]
+        },
+        "production_connector_allowed": {
+          "const": false
+        }
+      }
+    },
+    "technical_components": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "component_code",
+          "name",
+          "purpose",
+          "authority_owner",
+          "specification_state",
+          "medflow_boundary"
+        ],
+        "properties": {
+          "component_code": {
+            "enum": [
+              "sus_interoperability_layer",
+              "sus_service_layer",
+              "standardized_procedure_reference",
+              "cross_attention_individual_register",
+              "financial_clearing_house"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 150
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 15,
+            "maxLength": 1000
+          },
+          "authority_owner": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 200
+          },
+          "specification_state": {
+            "enum": [
+              "named_in_general_lineamientos_detail_pending",
+              "detailed_specification_issued_and_reviewed"
+            ]
+          },
+          "medflow_boundary": {
+            "type": "string",
+            "minLength": 15,
+            "maxLength": 1200
+          }
+        }
+      }
+    },
+    "compensation_model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cross_attention_must_be_registered",
+        "tariff_source",
+        "tariff_status",
+        "clearinghouse_status",
+        "institution_executes_payment",
+        "medflow_restriction"
+      ],
+      "properties": {
+        "cross_attention_must_be_registered": {
+          "const": true
+        },
+        "tariff_source": {
+          "const": "Official SUS tariff schedule and financial-chamber instruments to be issued by the competent federal authorities."
+        },
+        "tariff_status": {
+          "enum": [
+            "pending_deadline_2026_12_31",
+            "published_and_reviewed"
+          ]
+        },
+        "clearinghouse_status": {
+          "enum": [
+            "detailed_operating_instruments_pending",
+            "detailed_instruments_reviewed"
+          ]
+        },
+        "institution_executes_payment": {
+          "const": true
+        },
+        "medflow_restriction": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1200
+        }
+      }
+    },
+    "institutional_obligations": {
+      "type": "array",
+      "minItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "obligation_code",
+          "owner",
+          "requirement",
+          "evidence_of_readiness",
+          "status"
+        ],
+        "properties": {
+          "obligation_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "requirement": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000
+          },
+          "evidence_of_readiness": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 500
+            }
+          },
+          "status": {
+            "enum": [
+              "institutional_confirmation_pending",
+              "in_progress",
+              "evidence_review_required",
+              "approved"
+            ]
+          }
+        }
+      }
+    },
+    "complementary_instruments": {
+      "type": "array",
+      "minItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "instrument_code",
+          "name",
+          "due_at",
+          "state_as_of_register",
+          "impact_if_missing"
+        ],
+        "properties": {
+          "instrument_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 200
+          },
+          "due_at": {
+            "type": "string",
+            "format": "date"
+          },
+          "state_as_of_register": {
+            "enum": [
+              "not_yet_due_pending",
+              "deadline_reached_status_to_verify",
+              "published_pending_full_review",
+              "reviewed_and_approved"
+            ]
+          },
+          "evidence_ref": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+          },
+          "impact_if_missing": {
+            "type": "string",
+            "minLength": 15,
+            "maxLength": 1000
+          }
+        }
+      }
+    },
+    "activation_gates": {
+      "type": "array",
+      "minItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "gate_id",
+          "name",
+          "must_be_true",
+          "failure_state"
+        ],
+        "properties": {
+          "gate_id": {
+            "type": "string",
+            "pattern": "^SUS-GATE-[0-9]{2}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 180
+          },
+          "must_be_true": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 500
+            }
+          },
+          "failure_state": {
+            "enum": [
+              "blocked",
+              "review_required",
+              "not_approved"
+            ]
+          }
+        }
+      }
+    },
+    "non_assumptions": {
+      "type": "array",
+      "minItems": 8,
+      "items": {
+        "type": "string",
+        "minLength": 10,
+        "maxLength": 800
+      }
+    }
+  }
+}
