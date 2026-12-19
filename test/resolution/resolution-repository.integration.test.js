@@ -231,6 +231,25 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
       error => error.code === "42501"
     );
 
+    const publicTransitionHistory = await withAuthorizedTransaction(app, readQuality, client =>
+      client.query(
+        "SELECT from_status, to_status, reason_code, case_version FROM resolution.case_transitions WHERE case_id = $1",
+        [first.id]
+      )
+    );
+    assert.equal(publicTransitionHistory.rowCount, 1);
+    assert.equal(publicTransitionHistory.rows[0].to_status, "reported");
+
+    await assert.rejects(
+      withAuthorizedTransaction(app, readQuality, client =>
+        client.query(
+          "SELECT actor_issuer, actor_subject FROM resolution.case_transitions WHERE case_id = $1",
+          [first.id]
+        )
+      ),
+      error => error.code === "42501"
+    );
+
     await assert.rejects(
       listResolutionCases(app, readQuality, {
         domain: "privacy_security",
