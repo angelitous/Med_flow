@@ -2,10 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { Pool } from "pg";
+import { createServer } from "node:http";
 import { createPostgresPool } from "../../src/infrastructure/postgres/pool.js";
 import { resolveAuthorizationContext } from "../../src/infrastructure/identity/resolve-authorization-context.js";
 import { IdempotencyConflictError } from "../../src/infrastructure/identity/errors.js";
 import { withAuthorizedTransaction } from "../../src/infrastructure/postgres/transaction.js";
+import { createCoreV1Handler } from "../../src/http/core-v1-router.js";
 import {
   createResolutionCase,
   listResolutionCases
@@ -33,6 +35,7 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
   const facilityId = randomUUID();
   const otherFacilityId = randomUUID();
   const actorSubject = "resolution-reporter-" + randomUUID();
+  let httpServer;
   const token = Object.freeze({
     issuer,
     subject: actorSubject,
@@ -213,7 +216,75 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
       [tenantId, facilityId, first.id]
     );
     assert.ok(audit.rows[0].count >= 2);
+
+    const apiToken = "synthetic-resolution-api-token";
+    const handler = createCoreV1Handler({
+      pool: app,
+      async verifyAccessToken(value) {
+        if (value !== apiToken) throw Object.assign(new Error("Invalid test token"), { status: 401 });
+        return token;
+      }
+    });
+    httpServer = createServer((req, res) => {
+      handler(req, res, new URL(req.url, "http://localhost"))
+        .catch(() => {
+          if (!res.headersSent) res.writeHead(500, { "content-type": "application/json" });
+          res.end(JSON.stringify({ error: { code: "TEST_HANDLER_FAILURE" } }));
+        });
+    });
+    httpServer.listen(0, "127.0.0.1");
+    await new Promise((resolve, reject) => {
+      httpServer.once("listening", resolve);
+      httpServer.once("error", reject);
+    });
+    const baseUrl = `http://127.0.0.1:${httpServer.address().port}`;
+    const apiHeaders = {
+      authorization: `Bearer ${apiToken}`,
+      "content-type": "application/json",
+      "x-medflow-tenant-id": tenantId,
+      "x-medflow-facility-id": facilityId,
+      "x-medflow-purpose": "operations"
+    };
+    const apiReport = {
+      domain: "technical",
+      event_type: "integration_failure",
+      category_code: "integration.delivery_failure",
+      summary: "Non-clinical integration delivery failed",
+      reported_severity: "low",
+      observed_at: "2026-12-18T16:00:00-06:00",
+      evidence_refs: [],
+      reporter_visibility: "identified",
+      source_channel: "staff_ui"
+    };
+    const apiCreate = await fetch(baseUrl + "/core/v1/resolution-cases", {
+      method: "POST",
+      headers: { ...apiHeaders, "idempotency-key": randomUUID() },
+      body: JSON.stringify(apiReport)
+    });
+    assert.equal(apiCreate.status, 201);
+    const apiCreated = (await apiCreate.json()).data;
+    assert.equal(apiCreated.domain, "technical");
+    assert.equal(apiCreated.status, "reported");
+
+    const apiList = await fetch(baseUrl + "/core/v1/resolution-cases?domain=technical&limit=10", {
+      headers: apiHeaders
+    });
+    assert.equal(apiList.status, 200);
+    const apiCases = (await apiList.json()).data;
+    assert.equal(apiCases.length, 1);
+    assert.equal(apiCases[0].id, apiCreated.id);
+
+    const spoofed = await fetch(baseUrl + "/core/v1/resolution-cases", {
+      method: "POST",
+      headers: { ...apiHeaders, "idempotency-key": randomUUID() },
+      body: JSON.stringify({ ...apiReport, tenant_id: randomUUID() })
+    });
+    assert.equal(spoofed.status, 400);
+    assert.equal((await spoofed.json()).error.code, "UNKNOWN_FIELD");
   } finally {
+    if (httpServer) {
+      await new Promise(resolve => httpServer.close(resolve));
+    }
     await app.end();
     await admin.end();
   }
