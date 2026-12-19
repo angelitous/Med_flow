@@ -305,6 +305,15 @@ export function validateQueretaroDocumentLeadRegister(documentRegister, institut
         pushError(errors, "UNKNOWN_DOCUMENT_SERVICE_REFERENCE", `${path}.candidate_service_codes`, `Unknown canonical service code: ${serviceCode}.`);
       }
     }
+    if (["candidate_mapping", "validated_mapping"].includes(document.service_mapping_state) && !(document.candidate_service_codes ?? []).length) {
+      pushError(errors, "DOCUMENT_SERVICE_MAPPING_EMPTY", `${path}.candidate_service_codes`, "Candidate/validated service mapping requires at least one canonical service reference.");
+    }
+    if (document.service_scope_level === "institution" && (document.candidate_service_codes ?? []).length) {
+      pushError(errors, "INSTITUTION_DOCUMENT_MAPPED_TO_SERVICE", `${path}.candidate_service_codes`, "Institution-level governance documents must not be automatically assigned to a clinical service.");
+    }
+    if (document.service_mapping_state === "no_canonical_service_mapping" && (document.candidate_service_codes ?? []).length) {
+      pushError(errors, "DOCUMENT_MAPPING_STATE_MISMATCH", `${path}.service_mapping_state`, "A document marked as having no canonical service mapping must not carry candidate service codes.");
+    }
     if (document.supersession_status === "confirmed_current" && document.full_text_review_status !== "reviewed") {
       pushError(errors, "DOCUMENT_CURRENT_STATUS_WITHOUT_REVIEW", `${path}.supersession_status`, "A document cannot be declared current without full-text review and version verification.");
     }
@@ -319,7 +328,11 @@ export function validateQueretaroDocumentLeadRegister(documentRegister, institut
     documentCount: documents.size,
     fullTextReviewedCount: reviewedCount,
     metadataOnlyCount: documentRegister.documents.filter(document => document.full_text_review_status !== "reviewed").length,
-    candidateServiceReferenceCount: documentRegister.documents.reduce((sum, document) => sum + (document.candidate_service_codes?.length ?? 0), 0)
+    candidateServiceReferenceCount: documentRegister.documents.reduce((sum, document) => sum + (document.candidate_service_codes?.length ?? 0), 0),
+    institutionalDocuments: documentRegister.documents.filter(document => document.service_scope_level === "institution").length,
+    networkDocuments: documentRegister.documents.filter(document => document.service_scope_level === "network").length,
+    serviceProcedureLeads: documentRegister.documents.filter(document => document.service_scope_level === "service").length,
+    candidateServiceMappings: documentRegister.documents.filter(document => document.service_mapping_state === "candidate_mapping").length
   };
 }
 
