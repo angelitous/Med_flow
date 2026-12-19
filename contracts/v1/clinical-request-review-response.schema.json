@@ -89,7 +89,8 @@
         ],
         "properties": {
           "missing_context_codes": {
-            "minItems": 1
+            "minItems": 1,
+            "type": "array"
           },
           "ack_required": {
             "const": true
