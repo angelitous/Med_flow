@@ -531,7 +531,8 @@
               "official_institutional_fact",
               "official_public_listing",
               "secondary_context_only",
-              "official_archival_record"
+              "official_archival_record",
+              "official_archival_register"
             ]
           },
           "review_state": {
