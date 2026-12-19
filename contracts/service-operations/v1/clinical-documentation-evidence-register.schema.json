@@ -44,7 +44,7 @@
           "title",
           "authors_or_publisher",
           "source_type",
-          "publication_date",
+          "publication_year",
           "source_uri",
           "jurisdiction",
           "review_state",
@@ -152,6 +152,15 @@
           },
           "local_hospital_validation_required": {
             "type": "boolean"
+          },
+          "publication_period": {
+            "type": "string",
+            "pattern": "^[0-9]{4}(-[0-9]{2})?$"
+          },
+          "publication_year": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2100
           }
         }
       }
