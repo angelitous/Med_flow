@@ -2061,8 +2061,7 @@
             "Signos vitales y somatometría comunicados y registrados"
           ],
           "form_codes": [
-            "2660-006-018",
-            "2660-009-144"
+            "2660-006-018"
           ],
           "human_authority_class": "nursing_action",
           "local_observation_state": "not_observed",
@@ -2616,7 +2615,7 @@
         "SURG.GEN",
         "NA.NURSING",
         "SURG.CEYE",
-        "MED.ANEST",
+        "SURG.ANESTH",
         "PAT.ADM",
         "PAT.RECORDS"
       ],
