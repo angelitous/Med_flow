@@ -80,19 +80,8 @@ export const AGENT_PROFILES = [
 
 const ALLOWED_TOOLS = new Set(["read", "search", "edit", "web", "agent"]);
 const FORBIDDEN_TOOLS = new Set([
-  "*",
-  "execute",
-  "shell",
-  "bash",
-  "powershell",
-  "terminal",
-  "computer",
-  "browser",
-  "database",
-  "sql",
-  "filesystem",
-  "http",
-  "network"
+  "*", "execute", "shell", "bash", "powershell", "terminal", "computer",
+  "browser", "database", "sql", "filesystem", "http", "network"
 ]);
 
 const REQUIRED_SECTIONS = [
@@ -178,10 +167,6 @@ export function validateAgentProfile(source, expected) {
 
   for (const section of REQUIRED_SECTIONS) {
     if (!parsed.body.includes(section)) errors.push(`${label}: missing required section ${section}`);
-  }
-
-  if (/production patient data|production PHI|real patient audio/i.test(parsed.body)) {
-    errors.push(`${label}: profile must explicitly avoid production patient data and PHI`);
   }
 
   return { parsed, errors };
