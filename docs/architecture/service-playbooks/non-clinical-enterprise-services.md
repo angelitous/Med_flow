@@ -183,7 +183,7 @@ Idea → protocol draft → departmental review → ethics/research committee su
 - Protocol/consent version binding and change history.
 - Participant visit/task reminders and source-document completeness.
 - Adverse event/deviation draft capture and escalation.
-- Dataset access request, privacy/ethics authorization, cohort specification and lineage.
+- Research data-access review, ethics clearance, cohort criteria and provenance.
 - Training/credential expiry and researcher access review.
 - Research dashboards and publication/protocol repository.
 
