@@ -26,7 +26,7 @@ ALTER SCHEMA identity_private OWNER TO medflow_resolution_target_checker;
 REVOKE ALL ON SCHEMA identity_private FROM PUBLIC;
 
 -- Before running migration 0024, grant membership to the exact non-superuser
--- migration login so it can transfer the recipient-check function to this role:
+-- migration login so migration 0024 can SET LOCAL ROLE to this role while creating the recipient-check function:
 --   GRANT medflow_resolution_target_checker TO medflow_migration_owner;
 -- Replace medflow_migration_owner with the actual MEDFLOW_MIGRATION_DATABASE_URL role.
 -- Do not grant this role to medflow_runtime or any other application login.
