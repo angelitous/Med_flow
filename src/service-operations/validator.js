@@ -18,7 +18,9 @@ const SCHEMA_FILES = {
   discoveryWorkPackageRegister: "service-discovery-work-package-register.schema.json",
   discoveryPromptLibrary: "service-discovery-prompt-library.schema.json",
   serviceSpecificDiscoveryProfile: "service-specific-discovery-profile.schema.json",
-  serviceSpecificDiscoveryProfileRegister: "service-specific-discovery-profile-register.schema.json"
+  serviceSpecificDiscoveryProfileRegister: "service-specific-discovery-profile-register.schema.json",
+  referenceInstitutionRegister: "reference-institution-register.schema.json",
+  facilityServiceScopeRegister: "facility-service-scope-register.schema.json"
 };
 
 const requiredCoverage = [
@@ -240,6 +242,183 @@ function validateNotApplicableEvidence(items, errors, path) {
       }
     }
   }
+}
+
+
+export function validateQuerétaroReferenceScope(institutionRegister, serviceRegister, facilityScopeRegister, validators) {
+  const errors = [];
+  validateAgainst(validators.referenceInstitutionRegister, institutionRegister, "Querétaro reference institution register", errors, "institutionRegister");
+  validateAgainst(validators.facilityServiceScopeRegister, facilityScopeRegister, "Facility service scope register", errors, "facilityScopeRegister");
+
+  if (!institutionRegister || !Array.isArray(institutionRegister.organizations) || !Array.isArray(institutionRegister.facilities)) {
+    pushError(errors, "REFERENCE_INSTITUTION_REGISTER_INVALID", "institutionRegister", "Institution register must contain organizations and facilities.");
+    return { valid: false, errors };
+  }
+  if (!facilityScopeRegister || !Array.isArray(facilityScopeRegister.facility_assignments)) {
+    pushError(errors, "FACILITY_SCOPE_REGISTER_INVALID", "facilityScopeRegister", "Facility scope register must contain facility assignments.");
+    return { valid: false, errors };
+  }
+  if (!serviceRegister || !Array.isArray(serviceRegister.services)) {
+    pushError(errors, "SERVICE_REGISTER_MISSING", "serviceRegister", "Canonical MEDFLOW service register is required.");
+    return { valid: false, errors };
+  }
+
+  const organizations = uniqueMap(institutionRegister.organizations, "organization_code", "organization_code", errors, "institutionRegister.organizations");
+  const facilities = uniqueMap(institutionRegister.facilities, "facility_code", "facility_code", errors, "institutionRegister.facilities");
+  const evidence = uniqueMap(institutionRegister.evidence_sources, "evidence_id", "evidence_id", errors, "institutionRegister.evidence_sources");
+  const canonicalServices = new Map(serviceRegister.services.map(service => [service.service_code, service]));
+  const facilityAssignments = uniqueMap(facilityScopeRegister.facility_assignments, "facility_code", "facility_code", errors, "facilityScopeRegister.facility_assignments");
+
+  if (institutionRegister.organization_count !== organizations.size) {
+    pushError(errors, "ORGANIZATION_COUNT_MISMATCH", "institutionRegister.organization_count", "organization_count must match the organization array.");
+  }
+  if (institutionRegister.hospital_site_count !== facilities.size) {
+    pushError(errors, "HOSPITAL_SITE_COUNT_MISMATCH", "institutionRegister.hospital_site_count", "hospital_site_count must match the facility array.");
+  }
+  if (facilityScopeRegister.facility_count !== facilities.size) {
+    pushError(errors, "FACILITY_COUNT_MISMATCH", "facilityScopeRegister.facility_count", "facility_count must match the canonical hospital facility count.");
+  }
+  if (facilityScopeRegister.service_count !== canonicalServices.size) {
+    pushError(errors, "SERVICE_COUNT_MISMATCH", "facilityScopeRegister.service_count", "service_count must match the canonical service register.");
+  }
+
+  const requiredOrganizations = ["QRO.SESA", "QRO.IMSS", "QRO.ISSSTE"];
+  for (const code of requiredOrganizations) {
+    if (!organizations.has(code)) {
+      pushError(errors, "MISSING_REFERENCE_ORGANIZATION", "institutionRegister.organizations", `Required Querétaro institution is missing: ${code}.`);
+    }
+  }
+
+  const requiredFacilities = [
+    "QRO.SESA.HGQ",
+    "QRO.IMSS.HGR1",
+    "QRO.IMSS.HGR2",
+    "QRO.IMSS.HGZ3.SJR",
+    "QRO.ISSSTE.HGQ"
+  ];
+  for (const code of requiredFacilities) {
+    if (!facilities.has(code)) {
+      pushError(errors, "MISSING_REFERENCE_HOSPITAL", "institutionRegister.facilities", `Required Querétaro reference hospital is missing: ${code}.`);
+    }
+    if (!facilityAssignments.has(code)) {
+      pushError(errors, "MISSING_FACILITY_SERVICE_SCOPE", "facilityScopeRegister.facility_assignments", `No service discovery scope exists for hospital ${code}.`);
+    }
+  }
+
+  for (const [index, organization] of institutionRegister.organizations.entries()) {
+    for (const evidenceRef of organization.evidence_refs ?? []) {
+      if (!evidence.has(evidenceRef)) {
+        pushError(errors, "UNKNOWN_INSTITUTION_EVIDENCE", `institutionRegister.organizations[${index}].evidence_refs`, `Unknown evidence reference: ${evidenceRef}.`);
+      }
+    }
+    for (const [relationshipIndex, relationship] of (organization.funding_relationships ?? []).entries()) {
+      for (const evidenceRef of relationship.evidence_refs ?? []) {
+        if (!evidence.has(evidenceRef)) {
+          pushError(errors, "UNKNOWN_FUNDING_EVIDENCE", `institutionRegister.organizations[${index}].funding_relationships[${relationshipIndex}]`, `Unknown funding evidence: ${evidenceRef}.`);
+        }
+      }
+      if (relationship.agreement_ref && !evidence.has(relationship.agreement_ref)) {
+        pushError(errors, "UNKNOWN_FUNDING_AGREEMENT", `institutionRegister.organizations[${index}].funding_relationships[${relationshipIndex}].agreement_ref`, `Unknown funding agreement: ${relationship.agreement_ref}.`);
+      }
+      if (relationship.relationship_type === "federal_subsidy_transfer" && relationship.does_not_imply_operational_control !== true) {
+        pushError(errors, "FUNDING_CONTROL_CONFLATION", `institutionRegister.organizations[${index}].funding_relationships[${relationshipIndex}]`, "A federal subsidy transfer must explicitly avoid implying institutional operational control.");
+      }
+    }
+  }
+
+  for (const [index, facility] of institutionRegister.facilities.entries()) {
+    if (!organizations.has(facility.organization_code)) {
+      pushError(errors, "UNKNOWN_FACILITY_ORGANIZATION", `institutionRegister.facilities[${index}].organization_code`, `Unknown organization: ${facility.organization_code}.`);
+    }
+    for (const evidenceRef of facility.evidence_refs ?? []) {
+      if (!evidence.has(evidenceRef)) {
+        pushError(errors, "UNKNOWN_FACILITY_EVIDENCE", `institutionRegister.facilities[${index}].evidence_refs`, `Unknown evidence reference: ${evidenceRef}.`);
+      }
+    }
+    for (const [claimIndex, claim] of (facility.public_service_claims ?? []).entries()) {
+      for (const evidenceRef of claim.evidence_refs ?? []) {
+        if (!evidence.has(evidenceRef)) {
+          pushError(errors, "UNKNOWN_PUBLIC_CLAIM_EVIDENCE", `institutionRegister.facilities[${index}].public_service_claims[${claimIndex}]`, `Unknown public claim evidence: ${evidenceRef}.`);
+        }
+      }
+    }
+  }
+
+  const expectedServiceCodes = new Set(canonicalServices.keys());
+  let assignmentCount = 0;
+  let unknownPresenceCount = 0;
+  let activeAssignmentCount = 0;
+
+  for (const [index, scope] of facilityScopeRegister.facility_assignments.entries()) {
+    const path = `facilityScopeRegister.facility_assignments[${index}]`;
+    const facility = facilities.get(scope.facility_code);
+    if (!facility) {
+      pushError(errors, "UNKNOWN_SCOPE_FACILITY", `${path}.facility_code`, `Unknown facility: ${scope.facility_code}.`);
+      continue;
+    }
+    if (scope.organization_code !== facility.organization_code || scope.scope_role !== facility.hospital_scope_role) {
+      pushError(errors, "FACILITY_SCOPE_BINDING_MISMATCH", path, "Facility scope organization and role must match the canonical institution register.");
+    }
+
+    const serviceAssignments = uniqueMap(scope.service_assignments ?? [], "service_code", "service_code", errors, `${path}.service_assignments`);
+    if (serviceAssignments.size !== expectedServiceCodes.size) {
+      pushError(errors, "FACILITY_SERVICE_COUNT_MISMATCH", `${path}.service_assignments`, "Every hospital facility must have exactly one discovery assignment for every canonical service.");
+    }
+
+    for (const [serviceIndex, assignment] of (scope.service_assignments ?? []).entries()) {
+      assignmentCount += 1;
+      if (!expectedServiceCodes.has(assignment.service_code)) {
+        pushError(errors, "UNKNOWN_FACILITY_SERVICE", `${path}.service_assignments[${serviceIndex}].service_code`, `Unknown canonical service: ${assignment.service_code}.`);
+      }
+      if (assignment.presence_state === "unknown") unknownPresenceCount += 1;
+      if (assignment.activation_state === "active") activeAssignmentCount += 1;
+      for (const evidenceRef of assignment.evidence_refs ?? []) {
+        if (!evidence.has(evidenceRef)) {
+          pushError(errors, "UNKNOWN_FACILITY_SERVICE_EVIDENCE", `${path}.service_assignments[${serviceIndex}].evidence_refs`, `Unknown site-service evidence: ${evidenceRef}.`);
+        }
+      }
+      if (assignment.presence_state === "unknown" && assignment.activation_state !== "blocked") {
+        pushError(errors, "UNKNOWN_SERVICE_MUST_REMAIN_BLOCKED", `${path}.service_assignments[${serviceIndex}]`, "An unknown site-service presence must remain blocked.");
+      }
+      if (assignment.presence_state === "confirmed_not_offered" && assignment.discovery_state !== "approved") {
+        pushError(errors, "UNVERIFIED_ABSENCE_CLAIM", `${path}.service_assignments[${serviceIndex}]`, "A service cannot be marked as not offered without an approved discovery decision.");
+      }
+      if (["published_as_offered", "confirmed_offered", "outsourced_or_shared"].includes(assignment.presence_state) && !(assignment.evidence_refs ?? []).length) {
+        pushError(errors, "MISSING_SERVICE_PRESENCE_EVIDENCE", `${path}.service_assignments[${serviceIndex}]`, "A claimed service presence/shared-delivery arrangement requires evidence.");
+      }
+      if (assignment.activation_state === "active" && (assignment.discovery_state !== "approved" || !(assignment.evidence_refs ?? []).length)) {
+        pushError(errors, "SITE_SERVICE_ACTIVATION_WITHOUT_APPROVAL", `${path}.service_assignments[${serviceIndex}]`, "A site-service assignment cannot be active without approved discovery and evidence.");
+      }
+    }
+
+    for (const serviceCode of expectedServiceCodes) {
+      if (!serviceAssignments.has(serviceCode)) {
+        pushError(errors, "MISSING_FACILITY_SERVICE", `${path}.service_assignments`, `Missing assignment for service ${serviceCode} at facility ${scope.facility_code}.`);
+      }
+    }
+  }
+
+  for (const facilityCode of facilities.keys()) {
+    if (!facilityAssignments.has(facilityCode)) {
+      pushError(errors, "MISSING_FACILITY_SCOPE", "facilityScopeRegister.facility_assignments", `Missing facility service scope for ${facilityCode}.`);
+    }
+  }
+
+  if (facilityScopeRegister.assignment_count !== assignmentCount) {
+    pushError(errors, "ASSIGNMENT_COUNT_MISMATCH", "facilityScopeRegister.assignment_count", "assignment_count must equal the number of facility-service assignments.");
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    organizationCount: organizations.size,
+    hospitalCount: facilities.size,
+    serviceCount: canonicalServices.size,
+    assignmentCount,
+    unknownPresenceCount,
+    activeAssignmentCount,
+    relatedNonHospitalSiteCount: institutionRegister.related_non_hospital_sites?.length ?? 0
+  };
 }
 
 export function validateServiceDiscoveryWorkPackages(workPackageRegister, serviceRegister, validators, promptLibrary, serviceSpecificProfileRegister) {
