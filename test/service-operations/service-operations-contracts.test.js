@@ -871,7 +871,7 @@ test("clinical documentation evidence register separates Mexican law, judicial p
   assert.equal(result.evidenceCount, 13);
   assert.equal(result.MexicanNormsAndLaws, 4);
   assert.equal(result.judicialSources, 1);
-  assert.equal(result.researchSources, 6);
+  assert.equal(result.researchSources, 7);
 });
 
 test("clinical documentation evidence cannot turn the inconclusive EHR claims study into a guarantee", () => {
