@@ -1,0 +1,369 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/contracts/service-operations/v1/service-dossier.schema.json",
+  "title": "MEDFLOW Governed Service Operations Dossier v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "dossier_id",
+    "service_code",
+    "service_definition",
+    "activity_inventory",
+    "form_templates",
+    "rules",
+    "process_models",
+    "evidence_register",
+    "discovery_coverage",
+    "approvals",
+    "activation"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "medflow.service-dossier.v1"
+    },
+    "dossier_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+    },
+    "service_code": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*\\.[A-Z0-9][A-Z0-9._-]{1,47}$"
+    },
+    "service_definition": {
+      "type": "object"
+    },
+    "activity_inventory": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object"
+      }
+    },
+    "form_templates": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "process_models": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object"
+      }
+    },
+    "evidence_register": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object"
+      }
+    },
+    "discovery_coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope_and_mandate",
+        "roles_and_credentials",
+        "process_inventory",
+        "work_as_done_observation",
+        "manual_and_digital_artifacts",
+        "data_and_source_authority",
+        "forms_and_records",
+        "rules_and_normative_mapping",
+        "exceptions_and_downtime",
+        "automation_safety",
+        "metrics_and_baseline",
+        "security_privacy_retention",
+        "integration_inventory",
+        "testing_and_acceptance"
+      ],
+      "properties": {
+        "scope_and_mandate": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "review_required",
+            "approved",
+            "not_applicable_with_evidence"
+          ]
+        },
+        "roles_and_credentials": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "review_required",
+            "approved",
+            "not_applicable_with_evidence"
+          ]
+        },
+        "process_inventory": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "review_required",
+            "approved",
+            "not_applicable_with_evidence"
+          ]
+        },
+        "work_as_done_observation": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "review_required",
+            "approved",
+            "not_applicable_with_evidence"
+          ]
+        },
+        "manual_and_digital_artifacts": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "review_required",
+            "approved",
+            "not_applicable_with_evidence"
+          ]
+        },
+        "data_and_source_authority": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "review_required",
+            "approved",
+            "not_applicable_with_evidence"
+          ]
+        },
+        "forms_and_records": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "review_required",
+            "approved",
+            "not_applicable_with_evidence"
+          ]
+        },
+        "rules_and_normative_mapping": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "review_required",
+            "approved",
+            "not_applicable_with_evidence"
+          ]
+        },
+        "exceptions_and_downtime": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "review_required",
+            "approved",
+            "not_applicable_with_evidence"
+          ]
+        },
+        "automation_safety": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "review_required",
+            "approved",
+            "not_applicable_with_evidence"
+          ]
+        },
+        "metrics_and_baseline": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "review_required",
+            "approved",
+            "not_applicable_with_evidence"
+          ]
+        },
+        "security_privacy_retention": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "review_required",
+            "approved",
+            "not_applicable_with_evidence"
+          ]
+        },
+        "integration_inventory": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "review_required",
+            "approved",
+            "not_applicable_with_evidence"
+          ]
+        },
+        "testing_and_acceptance": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "review_required",
+            "approved",
+            "not_applicable_with_evidence"
+          ]
+        }
+      }
+    },
+    "approvals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "approval_id",
+          "approval_role_ref",
+          "status"
+        ],
+        "properties": {
+          "approval_id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+          },
+          "approval_role_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "approved",
+              "rejected",
+              "not_applicable"
+            ]
+          },
+          "approver_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "decided_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "evidence_refs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+            }
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        }
+      }
+    },
+    "activation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "requested_at",
+        "activation_policy_ref"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "disabled",
+            "discovery",
+            "design",
+            "validation",
+            "active",
+            "suspended",
+            "retired"
+          ]
+        },
+        "requested_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "activated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "activation_policy_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+        },
+        "approved_work_as_done_sample_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        },
+        "authorized_signoff_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        }
+      }
+    },
+    "unresolved_gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "gap_id",
+          "description",
+          "severity",
+          "owner_role_ref",
+          "resolution_status"
+        ],
+        "properties": {
+          "gap_id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
+          },
+          "severity": {
+            "enum": [
+              "low",
+              "moderate",
+              "high",
+              "critical"
+            ]
+          },
+          "owner_role_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "resolution_status": {
+            "enum": [
+              "open",
+              "mitigated",
+              "accepted_by_authority",
+              "resolved"
+            ]
+          },
+          "due_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "evidence_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        }
+      }
+    }
+  }
+}
