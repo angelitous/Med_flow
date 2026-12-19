@@ -118,7 +118,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       [tenantA, facilityA, facilityA2, tenantB, issuer, subject, facilityB]
     );
     for (const tenantId of [tenantA, tenantB]) {
-      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign", "patient.identity.match", "patient.identity.adjudicate", "capture.import.create", "capture.import.read", "capture.import.review", "capture.media.create", "capture.media.read", "capture.media.review", "capture.media.delete", "capture.media.reconcile", "capture.media.retention", "workflow.definition.read", "workflow.instance.start", "workflow.instance.read", "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate", "workflow.stage.advance", "workflow.handoff.create", "workflow.handoff.read", "workflow.handoff.cancel"]) {
+      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign", "patient.identity.match", "patient.identity.adjudicate", "capture.import.create", "capture.import.read", "capture.import.review", "capture.media.create", "capture.media.read", "capture.media.review", "capture.media.delete", "capture.media.reconcile", "capture.media.retention", "workflow.definition.read", "workflow.instance.start", "workflow.instance.read", "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate", "workflow.stage.advance", "workflow.handoff.create", "workflow.handoff.read", "workflow.handoff.cancel", "clinical.document.read"]) {
         await admin.query(
           `INSERT INTO identity.role_permission_grants (
              tenant_id, role_code, permission_code, purpose_code, policy_version,
@@ -495,6 +495,45 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal(workflowStarted.instance.current_stage, "identity_resolution");
     assert.equal(workflowStarted.initial_task.status, "queued");
     assert.equal(workflowStarted.initial_task.requires_evidence, true);
+
+    // The task-level patient/encounter projection is derived from the authoritative workflow instance.
+    const taskScope = await withAuthorizedTransaction(app, workflowTaskReadContext, client =>
+      client.query(
+        `SELECT t.patient_id, t.encounter_id, i.patient_id AS instance_patient_id,
+            i.encounter_id AS instance_encounter_id
+           FROM workflow.tasks t
+           JOIN workflow.instances i
+             ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id
+            AND i.purpose_code=t.purpose_code AND i.id=t.workflow_instance_id
+          WHERE t.tenant_id=$1 AND t.facility_id=$2 AND t.purpose_code='treatment' AND t.id=$3`,
+        [tenantA, facilityA, workflowStarted.initial_task.id]
+      )
+    );
+    assert.equal(taskScope.rowCount, 1);
+    assert.equal(taskScope.rows[0].patient_id, createOne.id);
+    assert.equal(taskScope.rows[0].encounter_id, encounter.id);
+    assert.equal(taskScope.rows[0].patient_id, taskScope.rows[0].instance_patient_id);
+    assert.equal(taskScope.rows[0].encounter_id, taskScope.rows[0].instance_encounter_id);
+
+    // Even a privileged direct attempt cannot detach the task from its instance's patient/encounter.
+    await assert.rejects(
+      () => admin.query(
+        `UPDATE workflow.tasks
+            SET patient_id=$4, encounter_id=$5
+          WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='treatment' AND id=$3`,
+        [tenantA, facilityA, workflowStarted.initial_task.id, randomUUID(), randomUUID()]
+      ),
+      error => error.code === "42501"
+    );
+    const taskScopeAfterDeniedMutation = await withAuthorizedTransaction(app, workflowTaskReadContext, client =>
+      client.query(
+        `SELECT patient_id, encounter_id FROM workflow.tasks
+          WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='treatment' AND id=$3`,
+        [tenantA, facilityA, workflowStarted.initial_task.id]
+      )
+    );
+    assert.equal(taskScopeAfterDeniedMutation.rows[0].patient_id, createOne.id);
+    assert.equal(taskScopeAfterDeniedMutation.rows[0].encounter_id, encounter.id);
     const workflowReplay = await startWorkflowForEncounter(app, workflowStartContext, {
       encounterId: encounter.id, pathwayId: "patient-journey-core", pathwayVersion: 1,
       idempotencyKey: workflowStartKey, correlationId: randomUUID()
@@ -549,6 +588,49 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     });
     assert.equal(completedTask.task.status, "completed");
     assert.equal(completedTask.task.record_version, 4);
+
+    // Clinical-document permission exposes only completed tasks in the actor's active patient scope.
+    const clinicalDocumentReadContext = await resolveAuthorizationContext({
+      pool: app, verifiedToken: token, tenantId: tenantA, facilityId: facilityA,
+      purposeCode: "treatment", permissionCode: "clinical.document.read"
+    });
+    const clinicallyVisibleTasks = await withAuthorizedTransaction(app, clinicalDocumentReadContext, client =>
+      client.query(
+        `SELECT id, patient_id, encounter_id, status
+           FROM workflow.tasks
+          WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='treatment'
+            AND workflow_instance_id=$3`,
+        [tenantA, facilityA, workflowStarted.instance.id]
+      )
+    );
+    assert.equal(clinicallyVisibleTasks.rowCount, 1);
+    assert.equal(clinicallyVisibleTasks.rows[0].id, workflowStarted.initial_task.id);
+    assert.equal(clinicallyVisibleTasks.rows[0].patient_id, createOne.id);
+    assert.equal(clinicallyVisibleTasks.rows[0].encounter_id, encounter.id);
+    assert.equal(clinicallyVisibleTasks.rows[0].status, "completed");
+
+    // The same clinical-document reader can inspect the completed task's evidence ledger.
+    const clinicallyVisibleEvidence = await withAuthorizedTransaction(app, clinicalDocumentReadContext, client =>
+      client.query(
+        `SELECT id, task_id, source_resource_id, evidence_type
+           FROM workflow.task_evidence
+          WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='treatment' AND task_id=$3`,
+        [tenantA, facilityA, workflowStarted.initial_task.id]
+      )
+    );
+    assert.equal(clinicallyVisibleEvidence.rowCount, 1);
+    assert.equal(clinicallyVisibleEvidence.rows[0].task_id, workflowStarted.initial_task.id);
+    assert.equal(clinicallyVisibleEvidence.rows[0].evidence_type, "identity_decision");
+
+    // Source revalidation under clinical.document.read is scoped to the same patient authority.
+    const clinicallyVisibleSourceDecision = await withAuthorizedTransaction(app, clinicalDocumentReadContext, client =>
+      client.query(
+        `SELECT id FROM patient_administration.identity_match_decisions
+          WHERE tenant_id=$1 AND facility_id=$2 AND id=$3`,
+        [tenantA, facilityA, clinicallyVisibleEvidence.rows[0].source_resource_id]
+      )
+    );
+    assert.equal(clinicallyVisibleSourceDecision.rowCount, 1);
     const workflowDetail = await getWorkflowInstance(app, workflowReadContext, {
       instanceId: workflowStarted.instance.id, correlationId: randomUUID()
     });

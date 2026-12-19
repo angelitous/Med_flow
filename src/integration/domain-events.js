@@ -19,7 +19,7 @@ export function createDomainEvent(context, {
   occurredAt = new Date().toISOString(),
   actorType = "user"
 }) {
-  if (!["patient", "encounter", "capture_import", "capture_media_object", "workflow"].includes(aggregateType)) {
+  if (!["patient", "encounter", "capture_import", "capture_media_object", "workflow", "clinical_document"].includes(aggregateType)) {
     throw new TypeError("Unsupported domain event aggregate type");
   }
   if (typeof aggregateId !== "string" || typeof eventType !== "string" || typeof correlationId !== "string") {
@@ -58,6 +58,7 @@ export function createDomainEvent(context, {
     source: aggregateType === "capture_import" || aggregateType === "capture_media_object"
       ? "urn:medflow:core:capture"
       : aggregateType === "workflow" ? "urn:medflow:core:workflow"
+      : aggregateType === "clinical_document" ? "urn:medflow:core:clinical-documentation"
       : "urn:medflow:core:patient-administration",
     type: eventType,
     subject: aggregateType + "/" + aggregateId,
