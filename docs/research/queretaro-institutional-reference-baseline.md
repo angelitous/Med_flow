@@ -136,6 +136,52 @@ The same caution applies to dialysis: HGQ's public portfolio lists nephrology, d
 
 The 2026 SESEQ organization portal, as viewed on 2026-12-19, includes recent institutional entries such as the General Organization Manual (2026-12-01), the organigram (2026-03-09), and the procedure for authorizing administrative manuals (2026-09-28), as well as the Hospital General epidemiology procedure (2025-04-29) and specific service procedures. Portal metadata is not full-text review; download endpoints for several PDFs remain inaccessible to the research client. The 21 selected document leads therefore remain metadata-only, with zero PDFs marked reviewed or confirmed current.
 
+### 4.3 IMSS HGR 1 — manuales, procedimientos y evidencia local
+
+El catálogo institucional oficial **Normas, Manuales y Procedimientos IMSS 2026** (consulta del 19-12-2026) identifica claves y títulos de varios documentos de segundo nivel. Se creó el registro `config/service-operations/queretaro-imss-document-leads.v1.json` con **22 leads**: 15 solo con metadatos de catálogo y 7 con revisión parcial de contenido/expediente. Ninguno está marcado como revisión integral ni como adopción confirmada por HGR 1.
+
+| Clave / clase | Documento o evidencia | Estado del análisis | Uso en el levantamiento |
+|---|---|---|---|
+| 2000-002-005 | Manual de Organización de Unidades Médicas Hospitalarias de Segundo Nivel | 78 páginas; objetivo, alcance y extractos de funciones revisados parcialmente | Mapa inicial de Dirección, Subdirección, coordinación de turno, Enfermería, Trabajo Social, Nutrición y áreas administrativas; cotejar con organigrama y manual local |
+| 2660-003-052 | Consulta externa de especialidades | 107 páginas; revisión parcial de agenda, ARIMAC y referencias a formularios | Programación, agenda, expediente, solicitud de servicios, nota médica y referencia/contrarreferencia |
+| 2660-003-057 | Diálisis peritoneal y hemodiálisis | 178 páginas; extractos de comité, equipo multidisciplinario, Trabajo Social, Nutrición y censo revisados | Aplicar solo si HGR 1 confirma actividad local de diálisis/hemodiálisis; solicitar registros y formatos en blanco |
+| 2660-003-066 | Planeación, programación y atención pre/trans/postoperatoria | 129 páginas; objetivo, ámbito y anexos identificables revisados parcialmente | Solicitud quirúrgica, programa diario, registro de intervención, consentimiento y handoff con CEyE |
+| 2660-003-056 | Hospitalización | Metadatos del catálogo | Obtener texto completo y contrastar admisión, censo, traslados, egreso y archivo |
+| 2660-003-053 | Gestión directiva de Enfermería | Metadatos del catálogo | Verificar plantilla, supervisión, asignación, pase de guardia, formularios e indicadores |
+| 2660-003-045 | Urgencias de segundo nivel | Metadatos del catálogo | Solicitar procedimiento y formatos de recepción, atención, reevaluación, observación y disposición |
+| 2660-003-027 | Gestión directiva de Trabajo Social | Metadatos del catálogo | Solicitar formatos, valoración, seguimiento y coordinación intra/extra institucional |
+| 2660-003-012 / 013 | Gestión de Nutrición y Dietética / proceso de alimentos | Metadatos del catálogo | Distinguir dietoterapia, censo dietético, cocina, contratación, recepción y distribución |
+| 2660-003-023 | Dotación fija, solicitud, suministro y custodia de medicamentos | Metadatos del catálogo | Farmacia, almacén, resurtimiento, control por lote y devoluciones |
+| 2B50-B03-001 / 2K10-003-002 / 2B52-003-003 | Vigilancia epidemiológica / eventos de seguridad del paciente / expediente clínico en papel | Metadatos del catálogo | Epidemiología, Calidad/Seguridad y Archivo Clínico; no presumir que este procedimiento cubre el expediente electrónico |
+| 2G00-003-002 / 2000-001-035 / 2B60-003-001 | Procuración/donación / acciones esenciales de seguridad / recepción de insumos para la salud | Metadatos del catálogo | Solicitar procedimientos y formatos autorizados a Seguridad, Donación, Calidad, Almacén y Farmacia |
+
+#### Formatos y claves documentales que ya se identifican en extractos
+
+El procedimiento de Consulta Externa menciona, entre otros, Control e informe de consulta externa `4-30-6/17` (`2E10-009-001`), referencia/contrarreferencia `4-30-8/98`, nota médica/prescripción `4-30-128/72` y solicitud de servicio `4-30-200`. El procedimiento de diálisis referencia Expediente social del paciente `2660-009-154`, Ficha de identificación `2660-009-155` y Censo nominal `2660-009-156`. El de cirugía identifica solicitud/autorización/intervención `4-30-59/17` (`2E10-009-016`), registro de intervenciones en quirófano `4-30-27/17` (`2E10-009-012`) y programa diario de operaciones `4-30-IQ-1/87` (`2430-021-068`). Son identificadores encontrados en los documentos de red, no prueba de que esas ediciones sean las que HGR 1 usa actualmente. Se deben solicitar copias autorizadas en blanco y verificar anexos, versión, firma, retención y equivalencia digital.
+
+El paquete local de HGR 1 también registra antecedentes de contratación/actividad:
+- Contrato 2024 de esterilización subrogada de material, equipo e instrumental.
+- Contrato 2024 de desinfección de superficies a base de peróxido, cuyo cuadro de unidades incluye HGR 1, HGR 2 y HGZ 3.
+- Convocatoria 2024 de proceso e interpretación de piezas de Anatomía Patológica para HGR 1, HGR 2 y HGZ 3, con entrega física y electrónica de resultados.
+- Comunicación IMSS de enero de 2025 sobre procuración de órganos/tejidos en HGR 1 y comunicación de higiene de manos de 2022.
+
+Estos son contratos o actividades fechadas, no SOP ni demostración de que el proveedor/modelo de 2024 o el programa de 2022 sigan vigentes. Se usan para preguntar por el contrato actual, administrador, cadena de custodia, responsabilidades institucionales, servicio receptor, bitácoras y controles.
+
+### 4.4 ISSSTE Hospital General Querétaro — reglas de regionalización y evidencia fechada
+
+El registro `config/service-operations/queretaro-issste-document-leads.v1.json` contiene **6 leads**: un documento institucional regional y cinco comunicados de actividad/capacidad del Hospital General. Los seis tienen revisión parcial del contenido publicado; **ninguno es un procedimiento clínico local íntegramente revisado**.
+
+La fuente normativa-operativa más concreta localizada es **Reglas para la Regionalización Operativa del Sistema Institucional de Servicios de Salud en el ISSSTE**, revisión 0, elaborada el 06-06-2025 y publicada el 18-06-2025. Describe los tres niveles de atención, microregionalización, referencia/contrarreferencia y SIRECO. La tabla consultada ubica Querétaro en Región II e incluye al Hospital General Querétaro. Los indicadores agregados de Región II (población potencial, consultorios, camas y quirófanos) no deben asignarse sin más al Hospital General individual: el denominador y la distribución deben confirmarse con ISSSTE.
+
+Las comunicaciones institucionales de 2026 son fuentes para orientar entrevistas:
+- **18-10-2026:** quirófanos rehabilitados reportados en operación y camas/áreas de gineco-obstetricia, cirugía, medicina interna, pediatría y UCI de adultos; también refiere que la CMFEQ de San Juan del Río seguía en proceso previo a puesta en operación en esa fecha. El estado actual de CMFEQ continúa como desconocido por falta de una fuente posterior.
+- **15-10-2026:** sala de hemodinamia y actividad de electroporación/ablación por campo pulsado para arritmias.
+- **26-08-2026:** distribución reportada de 40 camas en cinco áreas del Hospital General.
+- **05-09-2026:** jornada de cirugía de catarata.
+- **31-10-2026:** dos procuraciones de tejido musculoesquelético y canalización a un banco de tejidos.
+
+Ninguno de estos comunicados sustituye manuales de quirófano, Anestesia, Enfermería, UCI, Cardiología/Hemodinamia, Oftalmología, donación, archivo, farmacia, laboratorio, ingeniería biomédica o mantenimiento. En la búsqueda pública actual no se recuperó un paquete equivalente de procedimientos locales específicos del Hospital General ISSSTE; esto **no significa que no existan**. Se deben solicitar al custodio normativo y a las jefaturas locales el organigrama, manual de organización, procedimientos vigentes, formatos en blanco, anexos y protocolos autorizados.
+
 ## 5. MEDFLOW data model for Querétaro
 
 The implementation maintains four distinct objects:
@@ -153,7 +199,7 @@ This produces 775 site-service assignments (5 hospitals × 155 services). As of 
 - the 21 SESEQ document leads include 2 institution-level, 3 network-level and 16 service-level candidates. Zero full-text PDFs have been reviewed; historical documentation must not be treated as current service confirmation.
 - HGR 1 and HGZ 3 have no service marked published-as-offered in this baseline; HGR 1 has separate historical evidence leads for sterilization contracting and hand hygiene.
 
-This is deliberate. `published_as_offered` means only that an official source publicly lists or reports a service/capability. It is not equivalent to `confirmed_offered`, staffed capacity, active hours, observed work-as-done or readiness for automation. Each public claim must be confirmed by the institution. The validator checks that each published service assignment references a claim belonging to the same facility, each historical procedure lead remains blocked and distinct from current presence, and activation requires institution-confirmed presence plus approved discovery. The SESEQ document-lead register also validates each document against its exact official source URI, portal metadata, evidence record and canonical service references.
+This is deliberate. `published_as_offered` means only that an official source publicly lists or reports a service/capability. It is not equivalent to `confirmed_offered`, staffed capacity, active hours, observed work-as-done or readiness for automation. Each public claim must be confirmed by the institution. The validator checks that each published service assignment references a claim belonging to the same facility, each historical procedure lead remains blocked and distinct from current presence, and activation requires institution-confirmed presence plus approved discovery. The SESEQ document-lead register validates each document against its official source and scope; institution-specific IMSS and ISSSTE registries separately validate 28 manual/procedure/procurement/dated-activity leads, source evidence, candidate facilities and service mappings.
 
 ## 6. Institutional discovery protocol
 
@@ -199,6 +245,14 @@ For each facility, collect the following, with source authority and responsible 
 - IMSS HGR 1 sterilization procurement record (2024): https://reposipot.imss.gob.mx/OOAD/QUERETARO/2%C2%B0%20Trimestre%202024/LICITACIONES%20E%20INVITACIONES/LA-50-GYR-050GYR075-N-84-2024/CONVOCATORIA%20esterilizacionB.pdf
 - IMSS HGR 1 hygiene-of-hands report (2022): https://www.imss.gob.mx/prensa/archivo/202211/573
 - IMSS HGR 2 official service/capacity snapshot (2026-04-30): https://www.imss.gob.mx/prensa/archivo/202604/233
+- ISSSTE regionalization rules and DOF publication (2025-06-18): https://dof.gob.mx/2025/ISSSTE/Reglas-Regionalizacion-Operativa-del-ISSSTE.pdf
+- IMSS official norms/manuals/procedures catalogue 2026: https://www.imss.gob.mx/normas-manuales-procedimientos-2026
+- IMSS second-level hospital organization manual 2000-002-005: https://www.imss.gob.mx/sites/all/statics/pdf/manualesynormas/2000-002-005.pdf
+- IMSS outpatient consultation procedure 2660-003-052: https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-052.pdf
+- IMSS dialysis procedure 2660-003-057: https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-057.pdf
+- IMSS perioperative procedure 2660-003-066: https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-066.pdf
+- IMSS HGR 1 HGR 2 HGZ 3 pathology procurement record (2024): https://reposipot.imss.gob.mx/OOAD/QUERETARO/1er%20Trimestre%202024/Licitaciones%20Publicas/LA-50-GYR-050GYR075-N-6-2024/CONVOCATORIA%20PATOLOGIA.pdf
+- IMSS HGR 1 peroxide disinfection contract (2024): https://reposipot.imss.gob.mx/OOAD/QUERETARO/2%C2%B0%20Trimestre%202024/ADJUDICACIONES%20DIRECTAS/AA-50-GYR-050GYR075-N-93-2024/S4M0088_DESINFECCI%C3%93N%20PEROXIDO.pdf
 - ISSSTE Querétaro infrastructure/service report (2026-10-18): https://www.gob.mx/issste/prensa/fortalece-issste-infraestructura-y-atencion-medica-en-queretaro?idiom=es
 - ISSSTE Querétaro hemodynamics/electroporation (2026-10-15): https://www.gob.mx/issste/prensa/incorpora-hospital-general-del-issste-en-queretaro-tecnologia-de-ultima-generacion-para-tratar-arritmias-cardiacas
 - ISSSTE Querétaro 40-bed area distribution (2026-08-26): https://www.gob.mx/issste/prensa/hospital-general-del-issste-en-queretaro-recibe-40-camas-nuevas-hospitalarias-se-instalaran-en-cinco-areas-de-atencion?state=published
