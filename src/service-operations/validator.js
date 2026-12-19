@@ -29,9 +29,7 @@ const SCHEMA_FILES = {
   universalServiceActivityRecord: "universal-service-activity-record.schema.json",
   universalServiceActivityProtocol: "universal-service-activity-protocol.schema.json",
   clinicalDocumentationDepthStandard: "clinical-documentation-depth-standard.schema.json",
-  clinicalDocumentationEvidenceRegister: "clinical-documentation-evidence-register.schema.json",
-  universalServiceActivityRecord: "universal-service-activity-record.schema.json",
-  universalServiceActivityProtocol: "universal-service-activity-protocol.schema.json"
+  clinicalDocumentationEvidenceRegister: "clinical-documentation-evidence-register.schema.json"
 };
 
 const requiredCoverage = [
