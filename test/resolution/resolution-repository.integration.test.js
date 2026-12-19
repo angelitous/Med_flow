@@ -342,6 +342,17 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
     assert.equal(eventJson.includes(report.summary), false);
     assert.equal(eventJson.includes(actorSubject), false);
 
+    const securityEventRow = await admin.query(
+      "SELECT envelope, aggregate_type, event_type FROM integration.outbox_events WHERE id = $1",
+      [securityCase.event_id]
+    );
+    assert.equal(securityEventRow.rowCount, 1);
+    assert.equal(securityEventRow.rows[0].aggregate_type, "resolution_case");
+    assert.equal(securityEventRow.rows[0].envelope.classification, "restricted");
+    const securityEventJson = JSON.stringify(securityEventRow.rows[0].envelope);
+    assert.equal(securityEventJson.includes(securityReport.summary), false);
+    assert.equal(securityEventJson.includes(actorSubject), false);
+
     const audit = await admin.query(
       "SELECT count(*)::int AS count FROM audit.access_events " +
       "WHERE tenant_id = $1 AND facility_id = $2 AND resource_type = 'resolution_case' AND resource_id = $3",
