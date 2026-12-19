@@ -8,8 +8,8 @@
   "catalogue_uris": [
     "https://dof.gob.mx/2025/ISSSTE/Reglas-Regionalizacion-Operativa-del-ISSSTE.pdf"
   ],
-  "total_documents": 6,
-  "partial_content_reviewed_count": 6,
+  "total_documents": 8,
+  "partial_content_reviewed_count": 8,
   "full_text_reviewed_count": 0,
   "metadata_only_count": 0,
   "documents": [
@@ -249,6 +249,75 @@
         "Observar el trabajo real autorizado y contrastarlo con la publicación y el documento institucional vigente."
       ],
       "published_at": "2026-10-31"
+    },
+    {
+      "document_id": "QRO.DOC.ISSSTE.MANUAL.GENERAL.ORGANIZATION.2010",
+      "title": "Manual de Organización General del Instituto de Seguridad y Servicios Sociales de los Trabajadores del Estado",
+      "publisher": "ISSSTE — Dirección General / SIDOF",
+      "institution_code": "QRO.ISSSTE",
+      "document_scope": "national_institution",
+      "document_class": "organization_manual",
+      "document_code": "MOG-ISSSTE-2010",
+      "candidate_facility_codes": [],
+      "candidate_service_codes": [],
+      "catalogue_uri": "https://sidof.segob.gob.mx/notas/docFuente/5173115",
+      "document_uri": "https://sidof.segob.gob.mx/notas/docFuente/5173115",
+      "source_evidence_id": "QRO.EV.ISSSTE.GENERAL.ORGANIZATION.2010",
+      "source_kind": "official_legal_publication",
+      "content_review_state": "partial_content_reviewed",
+      "reviewer_role_ref": "ROLE.RESEARCH_REVIEWER",
+      "reviewed_at": "2026-12-19T11:00:00-06:00",
+      "reviewed_sections": [
+        "Acuerdo de expedición, artículo primero: el Manual General es de observancia obligatoria para Unidades Administrativas Centrales.",
+        "Artículo segundo: hospitales regionales, CMN y delegaciones estatales/regionales se sujetan a sus respectivos Reglamentos Orgánicos.",
+        "Artículo tercero y transitorios: reglamentos orgánicos de unidades desconcentradas deben prever funciones hasta nivel Jefe de Departamento o equivalente; transitorio primero indica entrada en vigor 01-04-2011."
+      ],
+      "supersession_status": "unknown_pending_check",
+      "applicability_state": "not_applicable",
+      "applicability_rationale": "El manual se dirige a Unidades Administrativas Centrales. El artículo segundo indica que las unidades desconcentradas como los hospitales se rigen por sus respectivos Reglamentos Orgánicos. Para el Hospital General Querétaro se usa como criterio de búsqueda, no como sustituto del reglamento o manual local.",
+      "service_mapping_state": "no_canonical_service_mapping",
+      "authority_limit": "Instrumento publicado en 2010. Su estado jurídico actual debe comprobarse frente a reformas, abrogaciones y versiones posteriores. No permite asignar funciones a las jefaturas del Hospital General; el artículo segundo exige consultar el Reglamento Orgánico propio de la unidad desconcentrada.",
+      "discovery_use": "Justifica la solicitud de un Reglamento Orgánico/Manual de Organización específico del Hospital General Querétaro y la verificación de su jerarquía de atribuciones. Sirve para impedir que un manual central se use como organigrama local.",
+      "next_required_actions": [
+        "Solicitar al ISSSTE la versión vigente del Reglamento Orgánico de la unidad desconcentrada aplicable al Hospital General Querétaro y sus reformas.",
+        "Solicitar Manual de Organización específico de la unidad, organigrama autorizado, perfiles de puesto, delegaciones, suplencias y límites de firma.",
+        "Verificar en Normateca/DOF si el acuerdo de 2010 fue actualizado, reformado o sustituido."
+      ]
+    },
+    {
+      "document_id": "QRO.DOC.ISSSTE.PROGRAMA.INSTITUCIONAL.2025-2030",
+      "title": "Programa Institucional del Instituto de Seguridad y Servicios Sociales de los Trabajadores del Estado 2025–2030",
+      "publisher": "ISSSTE / Diario Oficial de la Federación",
+      "institution_code": "QRO.ISSSTE",
+      "document_scope": "national_institution",
+      "document_class": "institutional_programme",
+      "document_code": "PI-ISSSTE-2025-2030",
+      "candidate_facility_codes": [],
+      "candidate_service_codes": [],
+      "catalogue_uri": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5766817",
+      "document_uri": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5766817",
+      "source_evidence_id": "QRO.EV.ISSSTE.PROGRAMA.INSTITUCIONAL.2025-2030",
+      "source_kind": "official_legal_publication",
+      "content_review_state": "partial_content_reviewed",
+      "reviewer_role_ref": "ROLE.RESEARCH_REVIEWER",
+      "reviewed_at": "2026-12-19T11:00:00-06:00",
+      "reviewed_sections": [
+        "Fundamento normativo y naturaleza del programa como instrumento rector de planeación de mediano/largo plazo para unidades administrativas y órganos desconcentrados.",
+        "Estrategia 1.1.1: reuniones diarias con Oficinas de Representación, Hospitales Generales y Regionales sobre asuntos ordinarios y emergentes.",
+        "Estrategia 1.1.2: boletín informativo de indicadores de desempeño y productividad para supervisión de OR, HG y HR.",
+        "Estrategias 1.1.3–1.1.7: Cero Filas, encuestas de satisfacción, tablero digital de productividad médica, monitoreo de insumos vía Sistema Integral de Abasto y Medicamentos y alertas tempranas sobre incidencias."
+      ],
+      "supersession_status": "unknown_pending_check",
+      "applicability_state": "applicable_by_institutional_scope_pending_local_confirmation",
+      "applicability_rationale": "El programa institucional orienta a unidades administrativas y órganos desconcentrados. Las líneas de acción son pertinentes para investigar KPIs, tableros, abasto y gobierno operativo del Hospital General, pero no demuestran que dichas herramientas estén activas o implementadas en esa sede.",
+      "service_mapping_state": "no_canonical_service_mapping",
+      "authority_limit": "Programa estratégico, no procedimiento clínico/administrativo ni manual local. No define por sí mismo campos de datos, fórmulas, calendarios, responsables locales o el estado de despliegue de sistemas como Cero Filas/Sistema Integral de Abasto.",
+      "discovery_use": "Traducir objetivos y líneas de acción en preguntas verificables de disponibilidad de reuniones diarias, boletines, indicadores, tablero de productividad, métricas de satisfacción, sistema de abasto e incidencias; determinar qué existe, quién lo opera y qué fuente de datos tiene autoridad.",
+      "next_required_actions": [
+        "Solicitar al Hospital General y su representación institucional los boletines, agendas de reuniones, catálogos de indicadores, definiciones de denominador y reportes de productividad que se usan localmente.",
+        "Verificar en sitio o con el propietario de TI si el tablero digital, Cero Filas, SIMEF o Sistema Integral de Abasto están desplegados en la unidad y qué datos consumen.",
+        "Mapear responsables, frecuencia de reporte, escalamiento, auditoría y medidas de equilibrio; no cargar metas nacionales como KPI local sin autorización."
+      ]
     }
   ]
 }
