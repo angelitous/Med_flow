@@ -18,6 +18,7 @@ It reuses the current Core authorization context, forced RLS, PostgreSQL transac
 - Preserves workflow handoff, SLA and institutional profile permissions when extending allowlists.
 - Adds the clinical-document aggregate to outbox, inbox and consumer-position allowlists.
 - Keeps document policies scoped to tenant, facility, purpose and patient access.
+- Adds separate permissive read policies for completed task evidence and patient-scoped instances/tasks. It does not drop or replace PR #27 handoff/SLA task or instance policies.
 
 Existing migrations 0001–0018 are not modified.
 
