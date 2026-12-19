@@ -1,9 +1,9 @@
 name: MEDFLOW tests
 on:
   push:
-    branches: [main, "feat/**"]
+    branches: ["**"]
   pull_request:
-    branches: [main, "feat/**"]
+    branches: ["**"]
 permissions:
   contents: read
 concurrency:
