@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { createServiceOperationsValidators, validateServiceRegister, validateServiceDossier, validateServiceDiscoveryWorkPackages, validateQueretaroReferenceScope, validateQueretaroDocumentLeadRegister } from "../src/service-operations/validator.js";
+import { createServiceOperationsValidators, validateServiceRegister, validateServiceDossier, validateServiceDiscoveryWorkPackages, validateQueretaroReferenceScope, validateQueretaroDocumentLeadRegister, validateQueretaroFieldworkPlan } from "../src/service-operations/validator.js";
 
 const readJson = async relativePath =>
   JSON.parse(await readFile(new URL(relativePath, import.meta.url), "utf8"));
@@ -13,12 +13,14 @@ const serviceSpecificProfiles = await readJson("../config/service-operations/ser
 const queretaroInstitutions = await readJson("../config/service-operations/queretaro-reference-institutions.v1.json");
 const queretaroFacilityScope = await readJson("../config/service-operations/queretaro-facility-service-scope.v1.json");
 const queretaroSeseqDocumentLeads = await readJson("../config/service-operations/queretaro-seseq-hgq-document-leads.v1.json");
+const queretaroFieldworkPlan = await readJson("../config/service-operations/queretaro-institutional-fieldwork-plan.v1.json");
 
 const registerResult = validateServiceRegister(register, validators);
 const dossierResult = validateServiceDossier(example, validators);
 const discoveryResult = validateServiceDiscoveryWorkPackages(discoveryPackages, register, validators, promptLibrary, serviceSpecificProfiles);
 const queretaroResult = validateQueretaroReferenceScope(queretaroInstitutions, register, queretaroFacilityScope, validators);
 const documentLeadResult = validateQueretaroDocumentLeadRegister(queretaroSeseqDocumentLeads, queretaroInstitutions, register, validators);
+const fieldworkPlanResult = validateQueretaroFieldworkPlan(queretaroFieldworkPlan, queretaroInstitutions, register, queretaroFacilityScope, validators);
 const failures = [];
 
 if (!registerResult.valid) failures.push({ artifact: "service-register", errors: registerResult.errors });
@@ -26,6 +28,7 @@ if (!dossierResult.valid) failures.push({ artifact: "synthetic-example-dossier",
 if (!discoveryResult.valid) failures.push({ artifact: "service-discovery-work-packages", errors: discoveryResult.errors });
 if (!queretaroResult.valid) failures.push({ artifact: "queretaro-reference-scope", errors: queretaroResult.errors });
 if (!documentLeadResult.valid) failures.push({ artifact: "queretaro-seseq-document-leads", errors: documentLeadResult.errors });
+if (!fieldworkPlanResult.valid) failures.push({ artifact: "queretaro-fieldwork-plan", errors: fieldworkPlanResult.errors });
 
 if (register.status === "approved" && register.services.some(service => service.activation_state !== "active" && service.dossier_state === "approved")) {
   failures.push({
@@ -64,6 +67,13 @@ if (failures.length) {
     queretaroSeseqDocumentLeadsMetadataOnly: documentLeadResult.metadataOnlyCount,
     queretaroActiveAssignments: queretaroResult.activeAssignmentCount,
     queretaroRelatedNonHospitalSites: queretaroResult.relatedNonHospitalSiteCount,
+    queretaroPrimaryFieldworkSites: fieldworkPlanResult.primarySiteCount,
+    queretaroComparatorSites: fieldworkPlanResult.comparatorSiteCount,
+    queretaroPhase1bSites: fieldworkPlanResult.phase1bSiteCount,
+    queretaroFieldworkWorkstreams: fieldworkPlanResult.workstreamCount,
+    queretaroFieldworkPhases: fieldworkPlanResult.phaseCount,
+    queretaroInterviewRoles: fieldworkPlanResult.interviewRoleCount,
+    queretaroArtifactRequests: fieldworkPlanResult.artifactRequestCount,
     syntheticExample: dossierResult.counts,
     note: "Validation proves contract consistency only. It does not prove that current-state work has been observed or that any service is institutionally approved."
   }, null, 2) + "\n");
