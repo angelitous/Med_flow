@@ -327,6 +327,7 @@ test("Querétaro reference register keeps SESA, IMSS and ISSSTE as distinct auth
   assert.equal(result.unknownPresenceCount, 775);
   assert.equal(result.activeAssignmentCount, 0);
   assert.equal(result.relatedNonHospitalSiteCount, 1);
+  assert.equal(result.inactiveHistoricalSiteCount, 1);
   assert.equal(queretaroInstitutions.organizations.length, 3);
   assert.deepEqual(
     queretaroInstitutions.organizations.map(item => item.organization_code).sort(),
@@ -366,4 +367,21 @@ test("the ISSSTE San Juan del Río CMFEQ remains a non-hospital readiness watchl
   assert.equal(site.operational_readiness, "testing_pre_operation");
   assert.equal(site.baseline_inclusion, "readiness_watchlist");
   assert.equal(queretaroInstitutions.facilities.some(item => item.facility_code === site.site_code), false);
+});
+
+test("the former SESEQ Hospital General building is excluded from the operational hospital baseline", () => {
+  const oldSite = queretaroInstitutions.inactive_or_historical_sites.find(item => item.site_code === "QRO.SESA.HGQ.OLD");
+  assert.ok(oldSite);
+  assert.equal(oldSite.operational_status, "closed_since_2021");
+  assert.equal(oldSite.baseline_inclusion, "excluded_non_operational");
+  assert.equal(oldSite.organization_code, "QRO.SESA");
+  assert.equal(queretaroInstitutions.facilities.some(item => item.facility_code === oldSite.site_code), false);
+});
+
+test("historical hospital records must reference evidence and cannot become operational facilities", () => {
+  const mutated = structuredClone(queretaroInstitutions);
+  mutated.inactive_or_historical_sites[0].evidence_refs = ["QRO.EV.UNKNOWN"];
+  const result = validateQueretaroReferenceScope(mutated, register, queretaroFacilityScope, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "UNKNOWN_INACTIVE_SITE_EVIDENCE"));
 });
