@@ -171,6 +171,9 @@ The report does not expose credentials. It checks host/runtime facts, required c
 - [Mexico data governance assessment](docs/governance/data-governance-and-mexico.md)
 
 ## Core architecture
+- [Hospital Service Architecture Registry (HSAR)](docs/architecture/hospital-service-architecture-registry.md)
+- [ADR-024 — Hospital Service Architecture Registry](docs/adr/ADR-024-hospital-service-architecture-registry.md)
+- [Hospital Service Definition JSON Schema](contracts/v1/hospital-service-definition.schema.json)
 - [Core reference architecture](docs/architecture/core-reference-architecture.md)
 - [Domain boundaries and ownership](docs/architecture/core-domain-boundaries.md)
 - [Data ownership and persistence](docs/architecture/core-data-ownership.md)
