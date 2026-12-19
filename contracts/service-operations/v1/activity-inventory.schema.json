@@ -1,0 +1,796 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/contracts/service-operations/v1/activity-inventory.schema.json",
+  "title": "MEDFLOW Activity and Task Inventory v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "activity_id",
+    "service_code",
+    "process_id",
+    "name",
+    "purpose",
+    "activity_class",
+    "work_modes",
+    "trigger",
+    "actors",
+    "inputs",
+    "outputs",
+    "systems_and_tools",
+    "forms_refs",
+    "rule_refs",
+    "work_as_done",
+    "automation_assessment",
+    "risk",
+    "exceptions",
+    "completion_evidence",
+    "status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "medflow.activity-inventory.v1"
+    },
+    "activity_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+    },
+    "service_code": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*\\.[A-Z0-9][A-Z0-9._-]{1,47}$"
+    },
+    "process_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+    },
+    "parent_activity_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 180
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 2000
+    },
+    "activity_class": {
+      "enum": [
+        "clinical_assessment",
+        "clinical_decision",
+        "professional_intervention",
+        "administrative",
+        "registration",
+        "documentation",
+        "communication",
+        "coordination",
+        "physical_logistical",
+        "resource_management",
+        "technical_validation",
+        "quality_control",
+        "safety",
+        "governance",
+        "regulatory_reporting",
+        "data_processing",
+        "maintenance",
+        "other"
+      ]
+    },
+    "atomicity": {
+      "enum": [
+        "atomic_task",
+        "subprocess",
+        "process"
+      ]
+    },
+    "work_modes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "manual_paper",
+          "manual_digital_entry",
+          "manual_physical",
+          "manual_cognitive",
+          "manual_communication",
+          "digital_system",
+          "automated_system",
+          "device_generated",
+          "hybrid"
+        ]
+      }
+    },
+    "trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trigger_type",
+        "description"
+      ],
+      "properties": {
+        "trigger_type": {
+          "enum": [
+            "patient_arrival",
+            "request",
+            "order",
+            "referral",
+            "scheduled_time",
+            "event",
+            "threshold",
+            "human_decision",
+            "handoff",
+            "external_message",
+            "incident",
+            "resource_state_change",
+            "regulatory_deadline",
+            "other"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        },
+        "event_type_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+        }
+      }
+    },
+    "frequency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "basis",
+        "observed_volume_state"
+      ],
+      "properties": {
+        "basis": {
+          "enum": [
+            "per_patient",
+            "per_encounter",
+            "per_shift",
+            "per_day",
+            "per_week",
+            "per_month",
+            "per_event",
+            "per_resource",
+            "continuous",
+            "variable",
+            "unknown"
+          ]
+        },
+        "observed_volume_state": {
+          "enum": [
+            "not_measured",
+            "measured",
+            "estimated"
+          ]
+        },
+        "observed_count": {
+          "type": "number",
+          "minimum": 0
+        },
+        "observation_period_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365
+        },
+        "typical_duration_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "duration_p50_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "duration_p90_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "peak_variation_notes": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      }
+    },
+    "actors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role_ref",
+          "participation",
+          "authority_class"
+        ],
+        "properties": {
+          "role_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "participation": {
+            "enum": [
+              "accountable",
+              "responsible",
+              "consulted",
+              "informed",
+              "performs",
+              "verifies",
+              "approves",
+              "receives",
+              "external_partner"
+            ]
+          },
+          "authority_class": {
+            "enum": [
+              "administrative",
+              "clinical_professional",
+              "technical_professional",
+              "managerial",
+              "service_identity",
+              "patient_or_caregiver",
+              "external_authority"
+            ]
+          },
+          "credential_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "human_attestation_required": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data_code",
+          "description",
+          "source_authority_ref",
+          "format",
+          "required",
+          "classification"
+        ],
+        "properties": {
+          "data_code": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{1,95}$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "source_authority_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "format": {
+            "enum": [
+              "structured_data",
+              "free_text",
+              "clinical_document",
+              "paper_form",
+              "image",
+              "audio",
+              "video",
+              "barcode",
+              "device_measurement",
+              "message",
+              "physical_object",
+              "verbal_information",
+              "external_record",
+              "other"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "classification": {
+            "enum": [
+              "public",
+              "internal",
+              "confidential",
+              "sensitive_personal",
+              "health_data",
+              "restricted",
+              "secret"
+            ]
+          },
+          "freshness_seconds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "validation_rule_refs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+            }
+          }
+        }
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data_code",
+          "description",
+          "format",
+          "authoritative_owner_context"
+        ],
+        "properties": {
+          "data_code": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{1,95}$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "format": {
+            "enum": [
+              "record",
+              "form",
+              "document",
+              "event",
+              "task",
+              "order",
+              "result",
+              "resource_state",
+              "message",
+              "physical_deliverable",
+              "report",
+              "approval",
+              "other"
+            ]
+          },
+          "authoritative_owner_context": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "requires_human_attestation": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "systems_and_tools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool_type",
+          "name",
+          "system_owner_ref",
+          "current_use"
+        ],
+        "properties": {
+          "tool_type": {
+            "enum": [
+              "paper",
+              "printed_form",
+              "telephone",
+              "radio",
+              "email",
+              "messaging",
+              "spreadsheet",
+              "local_application",
+              "HIS",
+              "EHR",
+              "LIS",
+              "RIS",
+              "PACS",
+              "ERP",
+              "HRIS",
+              "device",
+              "barcode_scanner",
+              "physical_equipment",
+              "shared_drive",
+              "external_portal",
+              "other"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 180
+          },
+          "system_owner_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "current_use": {
+            "enum": [
+              "authoritative",
+              "transcription",
+              "communication",
+              "calculation",
+              "tracking",
+              "temporary_storage",
+              "reference_only",
+              "workaround",
+              "unknown"
+            ]
+          },
+          "integration_status": {
+            "enum": [
+              "none",
+              "manual_transfer",
+              "file_exchange",
+              "read_only_api",
+              "bidirectional_approved",
+              "unknown"
+            ]
+          }
+        }
+      }
+    },
+    "forms_refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+      }
+    },
+    "rule_refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+      }
+    },
+    "workflow_refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+      }
+    },
+    "evidence_refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+      }
+    },
+    "work_as_done": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "discovery_status",
+        "methods",
+        "observation_refs",
+        "variation_contexts",
+        "observed_by_role_refs"
+      ],
+      "properties": {
+        "discovery_status": {
+          "enum": [
+            "not_started",
+            "planned",
+            "observed",
+            "triangulated",
+            "validated",
+            "approved"
+          ]
+        },
+        "methods": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "direct_observation",
+              "shadowing",
+              "semi_structured_interview",
+              "focus_group",
+              "document_sampling",
+              "system_log_review",
+              "time_motion_sampling",
+              "process_workshop",
+              "incident_review",
+              "other"
+            ]
+          }
+        },
+        "observation_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        },
+        "variation_contexts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "day_shift",
+              "evening_shift",
+              "night_shift",
+              "weekend",
+              "holiday",
+              "surge",
+              "routine",
+              "downtime",
+              "high_acuity",
+              "low_volume",
+              "remote_or_external",
+              "other"
+            ]
+          }
+        },
+        "observed_by_role_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        },
+        "unobserved_variations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "workarounds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "rework_and_duplicate_entry": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "waiting_and_interruptions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "cognitive_decisions_and_judgement": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      }
+    },
+    "automation_assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "current_automation_level",
+        "candidate_action_class",
+        "eligibility_status",
+        "human_gate_required",
+        "manual_fallback_required",
+        "rationale"
+      ],
+      "properties": {
+        "current_automation_level": {
+          "enum": [
+            "fully_manual",
+            "paper_plus_digital",
+            "partially_digital",
+            "system_supported",
+            "automated",
+            "unknown"
+          ]
+        },
+        "candidate_action_class": {
+          "enum": [
+            "read_only",
+            "candidate_generation",
+            "reversible_administrative",
+            "human_approval_required",
+            "prohibited_autonomous_action",
+            "not_applicable"
+          ]
+        },
+        "eligibility_status": {
+          "enum": [
+            "not_assessed",
+            "not_eligible",
+            "eligible_for_design",
+            "pilot_only",
+            "approved_for_automation"
+          ]
+        },
+        "human_gate_required": {
+          "type": "boolean"
+        },
+        "human_gate_role_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        },
+        "manual_fallback_required": {
+          "type": "boolean"
+        },
+        "target_system_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "expected_benefit_hypothesis": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "safety_and_equity_risks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      }
+    },
+    "risk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "risk_level",
+        "hazard_refs",
+        "failure_impact"
+      ],
+      "properties": {
+        "risk_level": {
+          "enum": [
+            "low",
+            "moderate",
+            "high",
+            "critical",
+            "not_assessed"
+          ]
+        },
+        "hazard_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        },
+        "failure_impact": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 2000
+        },
+        "detectability": {
+          "enum": [
+            "easy",
+            "moderate",
+            "difficult",
+            "unknown"
+          ]
+        },
+        "reversibility": {
+          "enum": [
+            "reversible",
+            "compensable",
+            "irreversible",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "exceptions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "exception_code",
+          "condition",
+          "safe_disposition",
+          "owner_role_ref"
+        ],
+        "properties": {
+          "exception_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+          },
+          "condition": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          },
+          "safe_disposition": {
+            "enum": [
+              "stop_mutation_and_review",
+              "continue_emergency_path",
+              "route_to_alternate_service",
+              "hold_and_reconcile",
+              "retry_bounded",
+              "manual_fallback",
+              "quarantine",
+              "escalate"
+            ]
+          },
+          "owner_role_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "notification_template_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "recovery_procedure_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        }
+      }
+    },
+    "completion_evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 5,
+        "maxLength": 500
+      }
+    },
+    "status": {
+      "enum": [
+        "discovered",
+        "validated",
+        "approved",
+        "retired",
+        "not_started"
+      ]
+    },
+    "reviewer_role_ref": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

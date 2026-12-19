@@ -1,0 +1,581 @@
+{
+  "schema_version": "medflow.universal-service-activity-protocol.v1",
+  "version": "1.0.0-draft",
+  "as_of": "2026-12-19",
+  "status": "draft",
+  "scope": {
+    "institutions": [
+      "QRO.SESA",
+      "QRO.IMSS",
+      "QRO.ISSSTE"
+    ],
+    "service_catalogue_ref": "config/service-operations/service-register.v1.json",
+    "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+    "clinical_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+    "first_deployment_scope": "Reference standard for all 155 canonical service codes across the three first-wave institutions; all site-service and activity definitions require separate local discovery, source evidence, clinical/operational owner approval and facility binding before activation.",
+    "local_approval_required": true
+  },
+  "record_layers": [
+    {
+      "layer_code": "source_artifact",
+      "name": "Source evidence and original artifact",
+      "purpose": "Preserve the original source item: signed note, form, result, device report, image, document, paper scan, voice media when authorized, correspondence or external-system transaction.",
+      "mutable": false,
+      "authoritative_for": [
+        "what the source artifact contains",
+        "source hash and custody metadata"
+      ],
+      "not_authoritative_for": [
+        "derived clinical interpretation",
+        "current service workflow without observation"
+      ],
+      "references_only": false
+    },
+    {
+      "layer_code": "normalized_fact",
+      "name": "Normalized fact assertion",
+      "purpose": "Represent a single value/statement with code, value, unit, temporal scope, source, author, uncertainty and review status so it can support search and longitudinal analysis.",
+      "mutable": false,
+      "authoritative_for": [
+        "the fact assertion as recorded at that version",
+        "normalization and source lineage"
+      ],
+      "not_authoritative_for": [
+        "the legal source record",
+        "clinical truth before authorized verification"
+      ],
+      "references_only": true
+    },
+    {
+      "layer_code": "service_activity",
+      "name": "Universal service activity record",
+      "purpose": "Record an atomic event, actor, intent, work mode, inputs, outputs, action, decision, result, exception, risk, handoff, evidence, authority and attestation across clinical and non-clinical services.",
+      "mutable": false,
+      "authoritative_for": [
+        "that the activity was recorded as performed or attempted by the declared actor",
+        "outcome and handoff references"
+      ],
+      "not_authoritative_for": [
+        "a full clinical note when a clinical document is required",
+        "a source system record it only references"
+      ],
+      "references_only": true
+    },
+    {
+      "layer_code": "clinical_document",
+      "name": "Clinical document or regulated clinical record",
+      "purpose": "Store document-type-specific history, evolution, order, result, consent, surgical/anesthesia record, referral, discharge or other regulated record, attributable to its professional author and version.",
+      "mutable": false,
+      "authoritative_for": [
+        "the attested record within its source institution and legal scope"
+      ],
+      "not_authoritative_for": [
+        "other institution's source record",
+        "unreviewed AI candidates or derived summaries"
+      ],
+      "references_only": false
+    },
+    {
+      "layer_code": "workflow_state",
+      "name": "Workflow and responsibility state",
+      "purpose": "Represent open work, owner, due time, accepted/rejected handoff, escalation, waiting, closure and next action as a mutable read model backed by immutable state-transition events.",
+      "mutable": true,
+      "authoritative_for": [
+        "current queue/state view"
+      ],
+      "not_authoritative_for": [
+        "evidence of clinical care unless linked to an activity or document"
+      ],
+      "references_only": true
+    },
+    {
+      "layer_code": "audit_event",
+      "name": "Security and record audit event",
+      "purpose": "Record read, create, review, sign, export, amend, override, break-glass, correction, access denial and retention/hold actions.",
+      "mutable": false,
+      "authoritative_for": [
+        "who accessed or changed a controlled system record and when"
+      ],
+      "not_authoritative_for": [
+        "clinical care facts not represented by an authorized activity/document"
+      ],
+      "references_only": true
+    },
+    {
+      "layer_code": "derived_summary",
+      "name": "Derived longitudinal summary",
+      "purpose": "Provide a time-bounded problem-oriented summary or trend with atomic evidence links, coverage window, missingness, conflicting facts and generator/version metadata.",
+      "mutable": false,
+      "authoritative_for": [
+        "the generated summary version and its supporting source links"
+      ],
+      "not_authoritative_for": [
+        "the original legal record or an independently confirmed diagnosis"
+      ],
+      "references_only": true
+    },
+    {
+      "layer_code": "regulatory_export",
+      "name": "Regulatory or institutional export package",
+      "purpose": "Produce a scoped, authorized, immutable export of selected records and evidence for audit, authority request, legal hold, patient access or cross-institution exchange.",
+      "mutable": false,
+      "authoritative_for": [
+        "the content and selection manifest of that export version"
+      ],
+      "not_authoritative_for": [
+        "the source system record after export"
+      ],
+      "references_only": true
+    }
+  ],
+  "event_model": {
+    "envelope_schema_ref": "contracts/v2/event-envelope.schema.json",
+    "payload_policy": "Events contain opaque identifiers, classifications and secured references only; no patient clinical narrative or directly identifying health data in broker payloads.",
+    "required_envelope_fields": [
+      "specversion",
+      "id",
+      "source",
+      "type",
+      "subject",
+      "time",
+      "datacontenttype",
+      "dataschema",
+      "tenantid",
+      "facilityid",
+      "correlationid",
+      "causationid",
+      "aggregatetype",
+      "aggregateid",
+      "aggregateversion",
+      "actorid",
+      "actortype",
+      "classification",
+      "recordedat",
+      "data.payload_ref",
+      "data.sha256"
+    ],
+    "payload_location": "Clinical and restricted payloads are stored in institution-controlled, encrypted object or record stores behind authorization checks. The envelope carries payload_ref and hash; consumers resolve payload only with purpose/role authorization and audit logging.",
+    "transactional_publication": "Use transactional outbox or an equivalent commit-safe mechanism so a durable record and its event are not split by process failure. Consumer inbox/idempotency state prevents duplicate side effects.",
+    "idempotency": "Every create/command that changes service or clinical state requires an idempotency key scoped by institution/facility/actor/resource and an expected aggregate version. Duplicate retries return the existing result without duplicating the action.",
+    "replay_policy": "Replay rehydrates projections from immutable source events and is idempotent. It must not repeat an external clinical act, order, dispense, payment, notification or transfer without an explicit replay-safe command and human approval."
+  },
+  "minimum_activity_contract": [
+    "record_id",
+    "tenant_id",
+    "organization_code",
+    "facility_code",
+    "service_code",
+    "process_id",
+    "activity_id",
+    "subject_type_and_opaque_subject_ref",
+    "event_type_and_event_time",
+    "recorded_time_and_timezone",
+    "performer_ref_and_role_ref",
+    "authority_scope_ref",
+    "purpose_code_and_legal_basis_reference",
+    "trigger_and_action_summary",
+    "input_and_output_references",
+    "decision_rationale_when_a_decision_was_made",
+    "outcome_and_state_transition_references",
+    "evidence_and_source_provenance",
+    "privacy_classification_and_retention_policy",
+    "risk_and_exception_state",
+    "handoff_sender_receiver_acceptance",
+    "attestation_and_signature_state",
+    "content_hash_version_and_amendment_lineage"
+  ],
+  "record_taxonomy": [
+    {
+      "record_class": "clinical",
+      "examples": [
+        "clinical assessment",
+        "nursing intervention",
+        "medical order",
+        "consent",
+        "medication administration",
+        "clinical evolution"
+      ],
+      "additional_controls": [
+        "NOM-004 document profile",
+        "authorized professional role and signature",
+        "encounter/patient linkage",
+        "clinical source evidence and risk tier"
+      ],
+      "clinical_note_required_by_default": true
+    },
+    {
+      "record_class": "operational",
+      "examples": [
+        "queue assignment",
+        "service availability status",
+        "bed/room state transition"
+      ],
+      "additional_controls": [
+        "facility/service owner",
+        "capacity definition and timestamp",
+        "source-of-truth system",
+        "closure state"
+      ],
+      "clinical_note_required_by_default": false
+    },
+    {
+      "record_class": "administrative",
+      "examples": [
+        "registration",
+        "appointment",
+        "admission transaction",
+        "billing input"
+      ],
+      "additional_controls": [
+        "administrative actor/authority",
+        "patient and encounter identifiers only as references",
+        "legal purpose and retention"
+      ],
+      "clinical_note_required_by_default": false
+    },
+    {
+      "record_class": "technical",
+      "examples": [
+        "system outage",
+        "device interface acknowledgement",
+        "backup/restore event"
+      ],
+      "additional_controls": [
+        "system/device reference",
+        "version and correlation id",
+        "security log and recovery verification"
+      ],
+      "clinical_note_required_by_default": false
+    },
+    {
+      "record_class": "quality_safety",
+      "examples": [
+        "incident",
+        "near miss",
+        "CAPA",
+        "infection surveillance"
+      ],
+      "additional_controls": [
+        "restricted access",
+        "event classification",
+        "review owner and protected reporting pathway",
+        "no punitive individual ranking"
+      ],
+      "clinical_note_required_by_default": false
+    },
+    {
+      "record_class": "governance",
+      "examples": [
+        "policy approval",
+        "role delegation",
+        "rule activation",
+        "committee sign-off"
+      ],
+      "additional_controls": [
+        "source instrument and effective dates",
+        "approver role and quorum where applicable",
+        "approval evidence and scope"
+      ],
+      "clinical_note_required_by_default": false
+    },
+    {
+      "record_class": "logistical",
+      "examples": [
+        "specimen movement",
+        "device issue/return",
+        "sterile pack chain of custody"
+      ],
+      "additional_controls": [
+        "object/asset/specimen identifier",
+        "sender/receiver and timestamps",
+        "condition/custody evidence"
+      ],
+      "clinical_note_required_by_default": false
+    },
+    {
+      "record_class": "financial",
+      "examples": [
+        "requisition",
+        "stock issue",
+        "charge event",
+        "cross-attention reconciliation"
+      ],
+      "additional_controls": [
+        "authorized tariff or budget source",
+        "segregation of duties",
+        "accounting audit and dispute state"
+      ],
+      "clinical_note_required_by_default": false
+    },
+    {
+      "record_class": "regulatory",
+      "examples": [
+        "reportable event",
+        "mandatory statistics",
+        "authorized external disclosure"
+      ],
+      "additional_controls": [
+        "reporting rule and legal basis",
+        "approved recipient/authority",
+        "data minimization and submission receipt"
+      ],
+      "clinical_note_required_by_default": false
+    }
+  ],
+  "lifecycle_and_integrity": {
+    "states": [
+      "draft",
+      "in_review",
+      "attested",
+      "amended",
+      "entered_in_error",
+      "archived",
+      "under_legal_hold"
+    ],
+    "signed_record_update_rule": "Signed/attested records are append-only. Corrections create a new amendment/addendum linked to the original, preserving original bytes, author, time and signature.",
+    "amendment_required_fields": [
+      "original_record_ref",
+      "new_version",
+      "amendment_reason_code",
+      "amending_actor_ref",
+      "amendment_time",
+      "changed_content_ref_or_patch",
+      "new_content_sha256",
+      "review_or_signature_ref_when_required"
+    ],
+    "hash_rule": "Canonicalize the record payload and compute SHA-256 over the immutable content version. Store previous version and parent hash reference for amendments; keep media/original artifact hashes and transformation lineage separate.",
+    "legal_hold_rule": "Any complaint, claim, regulator request, incident investigation, audit, litigation hold, patient-rights request or other legal/institutional hold suspends scheduled destruction for the relevant series and preserves original versions, evidence references, event logs and access logs until the authorized release."
+  },
+  "source_and_provenance_rules": [
+    "Every material assertion must identify whether it is patient-reported, family/representative-reported, clinician-observed, measured by a device, imported from a source record, copied forward, transcribed, AI-extracted or system-derived.",
+    "Every imported or reused fact retains source institution, facility, system, record ID, source author, effective time, recorded time and source version where available.",
+    "A source hash proves byte identity, not truth, clinical correctness, author authority or authenticity; those require separate verification.",
+    "Unknown, not assessed, not asked, not applicable, declined, unavailable and conflicting are separate states and must not be collapsed to a negative finding.",
+    "Copied-forward content must be visibly identifiable, retain original source/time/author and be revalidated for current relevance before insertion into a signed document.",
+    "AI/ASR/OCR extraction remains a candidate with model/version, source span/time, transformation record and human review state.",
+    "A signed clinical note must not be built from unreviewed candidates or an unverified generated summary.",
+    "The original media/artifact is preserved immutably when the institution authorizes retention; every redaction, normalization, compression or derivative creates a new child artifact with hash and transform metadata.",
+    "Clinical corrections are new assertions or amendments; do not destructively overwrite an earlier observation, diagnosis, result or signed note.",
+    "MEDFLOW service codes, research tags and inferred labels are not official NOM, SUS, CIE, LOINC or institutional catalog codes unless an approved crosswalk links them with source/version."
+  ],
+  "time_and_sequence_rules": [
+    "Store clinical/event occurrence time separately from record creation time, review time, signature time and system ingestion time.",
+    "Store timezone/offset and original source timestamp; normalize to UTC for ordering without discarding local-time provenance.",
+    "Delayed entries require a reason code, actual event time and recorded time; never retro-date the transaction.",
+    "Every event in a care trajectory carries encounter/episode correlation and causation references where available.",
+    "Out-of-order events are preserved and reconciled using occurrence time and source sequence; never rewrite source chronology merely to force ingestion order.",
+    "Critical results, medications, transfusions, procedures, handoffs and emergency events need granular timestamps appropriate to the process and applicable standard.",
+    "Clock synchronization, time source and drift are monitored for clinical systems and devices that contribute to the legal record."
+  ],
+  "actor_authority_rules": [
+    "Every human act is linked to a unique actor account, named role, institution/facility scope and the authority/credential applicable to that action.",
+    "Shared accounts, generic signatures and delegation inferred from job title alone are prohibited.",
+    "Capture performer, author, recorder, reviewer, supervisor and signer separately when they are different people.",
+    "System-generated or device-generated records must identify system/device, version, operating context and any human validator.",
+    "AI agents and service accounts cannot attest clinical truth, sign consent, prescribe, diagnose, triage, discharge or release a regulated product.",
+    "Supervisory sign-off does not erase the identity of the person who performed the action; both roles and the relationship must be recorded.",
+    "Role changes, revocations, shift handoff and credential expiry must be effective-dated and auditable.",
+    "Access to a record requires current authorization, purpose, patient/care relationship where required, and a break-glass path with reason and retrospective review."
+  ],
+  "handoff_rules": [
+    "A handoff is a separate event with sender, receiver, payload reference, sent time, received time and acceptance state.",
+    "Message delivery is not proof of receipt, acceptance, clinical review or completed responsibility transfer.",
+    "The sending owner remains accountable until the authorized receiver accepts or an explicit exception/escalation resolves the transfer.",
+    "Unaccepted high-risk handoffs escalate to a named role and service-level time window.",
+    "A referral/consult request must include a clinical question, urgency, relevant evidence, expected response and requested action.",
+    "The receiver records acceptance, decline/return-for-clarification, out-of-scope or capacity-unavailable as distinct states with reason.",
+    "Pending results, critical notifications and follow-up recommendations require a named owner, due time, acknowledgement and closure evidence.",
+    "Interinstitutional handoffs preserve institution source authority and require the approved legal/technical interface; never assume patient must coordinate institutional referral."
+  ],
+  "privacy_and_retention": [
+    "Health data are classified as sensitive/restricted and protected by institution, facility, purpose and role-based access.",
+    "SESA/SESEQ, IMSS and ISSSTE keep separate legal authority, source records and data-controller decisions; a shared platform does not merge these roles.",
+    "The legal basis for each processing, exchange, research use, quality use or external processor is reviewed separately from clinical consent.",
+    "Collect the minimum data necessary for the specific purpose; record the purpose and authorized recipient.",
+    "Keep patient-identifiable payloads in encrypted, access-controlled stores; never place clinical narrative, CURP, full name or direct identifiers in general queues, logs or telemetry.",
+    "Record access, export, print, download, amendment, break-glass and disclosure in append-only audit logs.",
+    "Apply the NOM-004 five-year minimum from the last medical act only as a floor for applicable records, not as a universal purge date.",
+    "Public hospitals must also follow their archive classification, disposition schedule, legal hold and institutional preservation rules; each institution approves effective retention by record series.",
+    "Do not delete any record while a complaint, claim, incident, audit, authority request or litigation hold is active.",
+    "Deletion/destruction requires an approved institutional rule, completed hold check, authorized approval, secure method and evidence of destruction."
+  ],
+  "clinical_depth_binding": {
+    "standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+    "tiers": [
+      "T0",
+      "T1",
+      "T2",
+      "T3"
+    ],
+    "profile_count": 18,
+    "selection_policy": "Use the document profile first, then choose depth tier according to clinical/operational risk, uncertainty, invasiveness, irreversibility, decision complexity, patient vulnerability, interservice/interinstitutional handoff and applicable regulation. A higher tier supplements the applicable NOM minimum; it does not replace the specific document requirements.",
+    "no_global_word_count": true,
+    "emergency_bypass": "Urgent assessment, stabilization and time-critical intervention cannot be delayed for document completion. The system records an authorized exception, real event time, later-entry time, missing items, owner and deadline for safe reconciliation."
+  },
+  "automation_boundaries": [
+    {
+      "boundary_code": "UNIV-AUTO-01",
+      "rule": "Automation may capture, classify, structure and draft, but must not convert unverified content into an attested fact or record.",
+      "human_owner": "Authorized author/reviewer",
+      "technical_enforcement": "Only review endpoints can promote clinical candidates; no AI/system actor has sign or attestation permission."
+    },
+    {
+      "boundary_code": "UNIV-AUTO-02",
+      "rule": "No autonomous diagnosis, triage, prescription, medication substitution, treatment initiation, discharge, transfusion release or other professional act.",
+      "human_owner": "Authorized clinical/professional owner",
+      "technical_enforcement": "Role-based permission tests deny these actions for all model/service actors."
+    },
+    {
+      "boundary_code": "UNIV-AUTO-03",
+      "rule": "Do not automatically populate normal ROS or physical examination findings from templates, silence or prior notes.",
+      "human_owner": "Clinical template owner",
+      "technical_enforcement": "A finding requires source/author/time or explicit unknown/not-assessed status."
+    },
+    {
+      "boundary_code": "UNIV-AUTO-04",
+      "rule": "Copy-forward content must identify source and require confirmation of relevance and freshness.",
+      "human_owner": "Document author",
+      "technical_enforcement": "Copied section metadata stores source reference/date and requires review before signature."
+    },
+    {
+      "boundary_code": "UNIV-AUTO-05",
+      "rule": "A signed or attested record is never edited in place.",
+      "human_owner": "Record author and institutional archive custodian",
+      "technical_enforcement": "Optimistic-lock/version endpoint rejects mutation and exposes amendment/addendum only."
+    },
+    {
+      "boundary_code": "UNIV-AUTO-06",
+      "rule": "Clinical signature requires authenticated identity, current role authority, document scope and approved institutional signature mechanism.",
+      "human_owner": "Institutional identity/security owner",
+      "technical_enforcement": "Signature API verifies credential/role/scope, MFA or approved mechanism, timestamp and signature evidence."
+    },
+    {
+      "boundary_code": "UNIV-AUTO-07",
+      "rule": "High-risk decisions and exceptions require human owner, rationale and closure/attestation evidence.",
+      "human_owner": "Service/clinical owner",
+      "technical_enforcement": "Work queue cannot close a high-risk task without an authorized disposition."
+    },
+    {
+      "boundary_code": "UNIV-AUTO-08",
+      "rule": "Urgent care must not be blocked solely by incomplete administrative or non-critical documentation.",
+      "human_owner": "Emergency clinical lead",
+      "technical_enforcement": "Emergency bypass creates a delayed-documentation obligation; it does not suppress the urgent care workflow."
+    },
+    {
+      "boundary_code": "UNIV-AUTO-09",
+      "rule": "No automated score based solely on length, field count, diagnosis count or AI confidence may rank or sanction an individual clinician.",
+      "human_owner": "Clinical governance and quality committee",
+      "technical_enforcement": "Analytics catalog prohibits individual punitive leaderboards and requires denominator, case mix and balancing measures."
+    },
+    {
+      "boundary_code": "UNIV-AUTO-10",
+      "rule": "A message sent, result posted or referral submitted is not a completed handoff until acknowledgement/acceptance or explicit exception resolution.",
+      "human_owner": "Sending and receiving service owners",
+      "technical_enforcement": "Handoff remains pending until accepted/rejected/escalated with actor, time and reason."
+    }
+  ],
+  "audit_controls": [
+    "Sample records against exact document profile, NOM mapping, risk tier and institution/facility context.",
+    "Audit both missingness and false completion; a blank section and a fabricated normal finding are not equivalent failures.",
+    "Sample copied-forward statements for source identity, freshness, accuracy and relevance.",
+    "Review delayed entries, time discrepancies, amendments and overrides separately.",
+    "Review consent as a communication process: risks, benefits, alternatives, questions, understanding and decision when relevant.",
+    "Trace high-risk interventions through indication, professional authority, procedure record, findings, response and follow-up.",
+    "Trace orders, laboratory/imaging results and critical-result communication to acknowledgement and clinical disposition.",
+    "Review unaccepted referrals, unresolved handoffs, pending results and interruptions in care trajectory.",
+    "Audit access, exports, break-glass, AI-generated candidates, signature events, legal holds and retention exceptions.",
+    "Quality feedback must be non-punitive, context-aware and multidisciplinary; use case-mix and balancing measures and investigate template/workflow causes before attributing individual blame."
+  ],
+  "acceptance_gates": [
+    {
+      "gate_id": "UNIV-ACT-GATE-01",
+      "name": "Canonical service and institutional binding",
+      "must_be_true": [
+        "Activity record binds to the canonical service code and named organization/facility.",
+        "No cross-hospital or cross-institution observation is accepted without matching provenance."
+      ],
+      "failure_state": "blocked"
+    },
+    {
+      "gate_id": "UNIV-ACT-GATE-02",
+      "name": "Record taxonomy and layer separation",
+      "must_be_true": [
+        "Source artifact, normalized fact, activity record, clinical note, workflow state and audit event are distinct record classes/layers.",
+        "A service activity does not replace a legally required clinical document."
+      ],
+      "failure_state": "blocked"
+    },
+    {
+      "gate_id": "UNIV-ACT-GATE-03",
+      "name": "NOM and document-profile mapping",
+      "must_be_true": [
+        "Every clinical document type maps to current NOM-004 requirements and applicable service-specific rules.",
+        "A single universal note template is not used for all settings."
+      ],
+      "failure_state": "blocked"
+    },
+    {
+      "gate_id": "UNIV-ACT-GATE-04",
+      "name": "Time, author and authority integrity",
+      "must_be_true": [
+        "Occurred, recorded, reviewed and signed times are distinct and reliable.",
+        "Every professional action is linked to an authorized actor/role and effective authority."
+      ],
+      "failure_state": "blocked"
+    },
+    {
+      "gate_id": "UNIV-ACT-GATE-05",
+      "name": "Source provenance and copy-forward safety",
+      "must_be_true": [
+        "Imported, copied, transcribed, generated and original data are distinguishable.",
+        "Every material clinical assertion has source provenance and required review."
+      ],
+      "failure_state": "blocked"
+    },
+    {
+      "gate_id": "UNIV-ACT-GATE-06",
+      "name": "Consent, communication and refusal workflow",
+      "must_be_true": [
+        "Consent/refusal records are linked to the specific act and discussion, not only a static checkbox.",
+        "Decision-making capacity/representation and patient-specific risks are captured when relevant."
+      ],
+      "failure_state": "blocked"
+    },
+    {
+      "gate_id": "UNIV-ACT-GATE-07",
+      "name": "Append-only integrity, correction and legal hold",
+      "must_be_true": [
+        "Signed records cannot be overwritten; amendment/addendum preserves original evidence.",
+        "Retention and legal hold rules are approved by each institution."
+      ],
+      "failure_state": "blocked"
+    },
+    {
+      "gate_id": "UNIV-ACT-GATE-08",
+      "name": "Privacy and security",
+      "must_be_true": [
+        "Purpose, controller/processor role, legal basis, access and retention are approved.",
+        "PHI is absent from general event payloads, logs and telemetry."
+      ],
+      "failure_state": "blocked"
+    },
+    {
+      "gate_id": "UNIV-ACT-GATE-09",
+      "name": "Clinical safety and emergency bypass",
+      "must_be_true": [
+        "AI remains in draft/assistance mode and cannot perform clinical acts autonomously.",
+        "Urgent clinical pathways are not blocked by incomplete paperwork and late entries remain traceable."
+      ],
+      "failure_state": "blocked"
+    },
+    {
+      "gate_id": "UNIV-ACT-GATE-10",
+      "name": "Local institution approval and evidence",
+      "must_be_true": [
+        "SESA/SESEQ, IMSS and ISSSTE each approve profiles, roles, retention and signature policy in their own authority.",
+        "Field observations and synthetic validation are separated; no local process is declared observed without evidence."
+      ],
+      "failure_state": "blocked"
+    }
+  ]
+}

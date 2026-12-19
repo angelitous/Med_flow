@@ -1,0 +1,348 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/contracts/service-operations/v1/service-definition.schema.json",
+  "title": "MEDFLOW Service Definition v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "service_code",
+    "family_code",
+    "display_name",
+    "mandate",
+    "scope",
+    "accountability",
+    "operating_model",
+    "capability_refs",
+    "workflow_refs",
+    "status",
+    "governance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "medflow.service-definition.v1"
+    },
+    "service_code": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*\\.[A-Z0-9][A-Z0-9._-]{1,47}$"
+    },
+    "family_code": {
+      "enum": [
+        "GOV",
+        "PAT",
+        "ACUTE",
+        "MED",
+        "SURG",
+        "WC",
+        "NA",
+        "DIAG",
+        "RX",
+        "BLOOD",
+        "WF",
+        "LOG",
+        "FIN",
+        "QPS",
+        "RE",
+        "IT",
+        "SUPPORT"
+      ]
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 180
+    },
+    "mandate": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 4000
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "included_activities",
+        "excluded_activities",
+        "population_or_resource_scope"
+      ],
+      "properties": {
+        "included_activities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
+          }
+        },
+        "excluded_activities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
+          }
+        },
+        "population_or_resource_scope": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        },
+        "upstream_service_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*\\.[A-Z0-9][A-Z0-9._-]{1,47}$"
+          }
+        },
+        "downstream_service_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*\\.[A-Z0-9][A-Z0-9._-]{1,47}$"
+          }
+        },
+        "facility_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        }
+      }
+    },
+    "accountability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "accountable_owner_role_ref",
+        "operational_owner_role_ref",
+        "process_owner_role_refs"
+      ],
+      "properties": {
+        "accountable_owner_role_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+        },
+        "operational_owner_role_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+        },
+        "clinical_owner_role_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+        },
+        "process_owner_role_refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        },
+        "data_steward_role_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+        },
+        "quality_owner_role_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+        },
+        "professional_credential_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        },
+        "separation_of_duty_rules": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 500
+          }
+        }
+      }
+    },
+    "operating_model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "service_hours",
+        "coverage_model",
+        "entry_channels",
+        "closure_conditions"
+      ],
+      "properties": {
+        "service_hours": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 300
+        },
+        "coverage_model": {
+          "enum": [
+            "continuous_24x7",
+            "scheduled",
+            "on_call",
+            "appointment_only",
+            "event_driven",
+            "institution_configured"
+          ]
+        },
+        "entry_channels": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "in_person",
+              "telephone",
+              "paper",
+              "secure_message",
+              "web_portal",
+              "mobile",
+              "device",
+              "system_integration",
+              "scheduled_event",
+              "internal_referral",
+              "other"
+            ]
+          }
+        },
+        "locations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        },
+        "closure_conditions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
+          }
+        },
+        "downtime_procedure_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+        },
+        "surge_procedure_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+        }
+      }
+    },
+    "capability_refs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+      }
+    },
+    "workflow_refs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+      }
+    },
+    "integration_refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+      }
+    },
+    "regulation_review_refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+      }
+    },
+    "status": {
+      "enum": [
+        "discovery",
+        "design",
+        "validation",
+        "active",
+        "suspended",
+        "retired"
+      ]
+    },
+    "governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "definition_version",
+        "effective_from",
+        "approval_status",
+        "approval_refs",
+        "review_interval_days"
+      ],
+      "properties": {
+        "definition_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "effective_from": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "effective_to": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "approval_status": {
+          "enum": [
+            "draft",
+            "in_review",
+            "approved",
+            "rejected",
+            "superseded"
+          ]
+        },
+        "approval_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        },
+        "review_interval_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3650
+        },
+        "next_review_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "change_control_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+        }
+      }
+    }
+  }
+}

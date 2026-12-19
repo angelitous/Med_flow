@@ -1,0 +1,2058 @@
+# MEDFLOW — Service-by-Service Research Coverage Register
+version: "1.0.0-draft"
+status: "coverage_control_not_completed_systematic_review"
+as_of: "2026-12-18"
+service_catalogue: "docs/architecture/hospital-service-catalog.v1.yaml"
+process_blueprints: "docs/architecture/service-playbooks/per-service-enterprise-process-blueprints.md"
+evidence_review: "docs/research/hospital-enterprise-service-evidence-review.md"
+
+governance:
+  no_service_claims_deep_researched_until_all_required_reviews_approved: true
+  regulatory_applicability_requires_counsel_and_institution_owner_review: true
+  normative_source_must_include_exact_version_effective_date_and_scope: true
+  clinical_guidelines_require_population_and_intended_use_match: true
+  standards_summaries_are_not_full_conformity_evidence: true
+  candidate_anchors_are_not_automatic_legal_applicability_determinations: true
+  future_norms_must_be_effective_dated_and_not_applied_retroactively_without_legal_basis: true
+
+required_deep_review_package:
+  - "institutional service mandate and exact scope"
+  - "current-state process discovery (walkthrough, observation and exception sampling)"
+  - "target-state swimlane/state machine and handoff acceptance"
+  - "clinical guideline and professional standard review where service is clinical"
+  - "Mexican normative applicability and effective-date review"
+  - "role, credential, privilege and segregation-of-duty matrix"
+  - "data dictionary, terminology, source authority and freshness"
+  - "external device/system/interface inventory and conformance profile"
+  - "hazard analysis, privacy/security threat model and degraded-mode review"
+  - "manual-task inventory with automation authority, human gate and fallback"
+  - "service baseline, KPI formula, numerator/denominator and balancing measure"
+  - "synthetic scenarios, workflow tests, integration tests and institutional acceptance"
+
+research_status_definitions:
+  foundational_family_evidence_only_not_service_specific_deep_review: "Shared regulatory/standards anchors found; specialty-specific clinical/operational research not complete."
+  pending: "No institution-approved service-level evidence package or validated process map."
+  approved: "Only assigned by evidence reviewer after citations, owner review, exact applicability and tests are retained."
+
+service_research_coverage:
+  - service_code: "GOV.DIR"
+    evidence_family: "GOV"
+    candidate_regulatory_and_evidence_anchors: ["ISO-7101:2023", "ISO/IEC-27001:2022", "ISO-22301:2019", "LGPDPPSO-or-LFPDPPP-by-controller-type"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "GOV.MED"
+    evidence_family: "GOV"
+    candidate_regulatory_and_evidence_anchors: ["ISO-7101:2023", "ISO/IEC-27001:2022", "ISO-22301:2019", "LGPDPPSO-or-LFPDPPP-by-controller-type"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "GOV.NUR"
+    evidence_family: "GOV"
+    candidate_regulatory_and_evidence_anchors: ["ISO-7101:2023", "ISO/IEC-27001:2022", "ISO-22301:2019", "LGPDPPSO-or-LFPDPPP-by-controller-type"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "GOV.ADM"
+    evidence_family: "GOV"
+    candidate_regulatory_and_evidence_anchors: ["ISO-7101:2023", "ISO/IEC-27001:2022", "ISO-22301:2019", "LGPDPPSO-or-LFPDPPP-by-controller-type"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "GOV.OPS"
+    evidence_family: "GOV"
+    candidate_regulatory_and_evidence_anchors: ["ISO-7101:2023", "ISO/IEC-27001:2022", "ISO-22301:2019", "LGPDPPSO-or-LFPDPPP-by-controller-type"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "GOV.QUAL"
+    evidence_family: "GOV"
+    candidate_regulatory_and_evidence_anchors: ["ISO-7101:2023", "ISO/IEC-27001:2022", "ISO-22301:2019", "LGPDPPSO-or-LFPDPPP-by-controller-type"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "GOV.RISK"
+    evidence_family: "GOV"
+    candidate_regulatory_and_evidence_anchors: ["ISO-7101:2023", "ISO/IEC-27001:2022", "ISO-22301:2019", "LGPDPPSO-or-LFPDPPP-by-controller-type"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "GOV.LEGAL"
+    evidence_family: "GOV"
+    candidate_regulatory_and_evidence_anchors: ["ISO-7101:2023", "ISO/IEC-27001:2022", "ISO-22301:2019", "LGPDPPSO-or-LFPDPPP-by-controller-type"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "GOV.AUDIT"
+    evidence_family: "GOV"
+    candidate_regulatory_and_evidence_anchors: ["ISO-7101:2023", "ISO/IEC-27001:2022", "ISO-22301:2019", "LGPDPPSO-or-LFPDPPP-by-controller-type"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "GOV.COMMITTEE"
+    evidence_family: "GOV"
+    candidate_regulatory_and_evidence_anchors: ["ISO-7101:2023", "ISO/IEC-27001:2022", "ISO-22301:2019", "LGPDPPSO-or-LFPDPPP-by-controller-type"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "GOV.ETHICS"
+    evidence_family: "GOV"
+    candidate_regulatory_and_evidence_anchors: ["ISO-7101:2023", "ISO/IEC-27001:2022", "ISO-22301:2019", "LGPDPPSO-or-LFPDPPP-by-controller-type"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "PAT.ACCESS"
+    evidence_family: "PAT"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "NOM-035-SSA3-2012", "LGPDPPSO-or-LFPDPPP-by-controller-type"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "PAT.REG"
+    evidence_family: "PAT"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "NOM-035-SSA3-2012", "LGPDPPSO-or-LFPDPPP-by-controller-type"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "PAT.ADM"
+    evidence_family: "PAT"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "NOM-035-SSA3-2012", "LGPDPPSO-or-LFPDPPP-by-controller-type"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "PAT.EDREG"
+    evidence_family: "PAT"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "NOM-035-SSA3-2012", "LGPDPPSO-or-LFPDPPP-by-controller-type"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "PAT.APPT"
+    evidence_family: "PAT"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "NOM-035-SSA3-2012", "LGPDPPSO-or-LFPDPPP-by-controller-type"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "PAT.ADT"
+    evidence_family: "PAT"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "NOM-035-SSA3-2012", "LGPDPPSO-or-LFPDPPP-by-controller-type"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "PAT.BED"
+    evidence_family: "PAT"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "NOM-035-SSA3-2012", "LGPDPPSO-or-LFPDPPP-by-controller-type"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "PAT.REF"
+    evidence_family: "PAT"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "NOM-035-SSA3-2012", "LGPDPPSO-or-LFPDPPP-by-controller-type"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "PAT.RECORDS"
+    evidence_family: "PAT"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "NOM-035-SSA3-2012", "LGPDPPSO-or-LFPDPPP-by-controller-type"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "PAT.USER"
+    evidence_family: "PAT"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "NOM-035-SSA3-2012", "LGPDPPSO-or-LFPDPPP-by-controller-type"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "PAT.SOCIAL"
+    evidence_family: "PAT"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "NOM-035-SSA3-2012", "LGPDPPSO-or-LFPDPPP-by-controller-type"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "ACUTE.ED"
+    evidence_family: "ACUTE"
+    candidate_regulatory_and_evidence_anchors: ["NOM-027-SSA3-2013", "NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "ACUTE.PED"
+    evidence_family: "ACUTE"
+    candidate_regulatory_and_evidence_anchors: ["NOM-027-SSA3-2013", "NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "ACUTE.TRAUMA"
+    evidence_family: "ACUTE"
+    candidate_regulatory_and_evidence_anchors: ["NOM-027-SSA3-2013", "NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "ACUTE.RESUS"
+    evidence_family: "ACUTE"
+    candidate_regulatory_and_evidence_anchors: ["NOM-027-SSA3-2013", "NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "ACUTE.ICU"
+    evidence_family: "ACUTE"
+    candidate_regulatory_and_evidence_anchors: ["NOM-027-SSA3-2013", "NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "ACUTE.PICU"
+    evidence_family: "ACUTE"
+    candidate_regulatory_and_evidence_anchors: ["NOM-027-SSA3-2013", "NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "ACUTE.NICU"
+    evidence_family: "ACUTE"
+    candidate_regulatory_and_evidence_anchors: ["NOM-027-SSA3-2013", "NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "ACUTE.STEPDOWN"
+    evidence_family: "ACUTE"
+    candidate_regulatory_and_evidence_anchors: ["NOM-027-SSA3-2013", "NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "ACUTE.CORONARY"
+    evidence_family: "ACUTE"
+    candidate_regulatory_and_evidence_anchors: ["NOM-027-SSA3-2013", "NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "ACUTE.BURN"
+    evidence_family: "ACUTE"
+    candidate_regulatory_and_evidence_anchors: ["NOM-027-SSA3-2013", "NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "ACUTE.RRT"
+    evidence_family: "ACUTE"
+    candidate_regulatory_and_evidence_anchors: ["NOM-027-SSA3-2013", "NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "MED.IM"
+    evidence_family: "MED"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "service-specific-clinical-guidelines-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "MED.CARD"
+    evidence_family: "MED"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "service-specific-clinical-guidelines-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "MED.PULM"
+    evidence_family: "MED"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "service-specific-clinical-guidelines-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "MED.GI"
+    evidence_family: "MED"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "service-specific-clinical-guidelines-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "MED.ENDO"
+    evidence_family: "MED"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "service-specific-clinical-guidelines-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "MED.NEPH"
+    evidence_family: "MED"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "service-specific-clinical-guidelines-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "MED.NEURO"
+    evidence_family: "MED"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "service-specific-clinical-guidelines-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "MED.RHEUM"
+    evidence_family: "MED"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "service-specific-clinical-guidelines-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "MED.HEM"
+    evidence_family: "MED"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "service-specific-clinical-guidelines-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "MED.ID"
+    evidence_family: "MED"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "service-specific-clinical-guidelines-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "MED.ONC"
+    evidence_family: "MED"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "service-specific-clinical-guidelines-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "MED.GERI"
+    evidence_family: "MED"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "service-specific-clinical-guidelines-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "MED.DERM"
+    evidence_family: "MED"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "service-specific-clinical-guidelines-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "MED.ALLERGY"
+    evidence_family: "MED"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "service-specific-clinical-guidelines-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "MED.PALL"
+    evidence_family: "MED"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "service-specific-clinical-guidelines-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "MED.PAIN"
+    evidence_family: "MED"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "service-specific-clinical-guidelines-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "MED.PSY"
+    evidence_family: "MED"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "service-specific-clinical-guidelines-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "MED.PSYCH"
+    evidence_family: "MED"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "service-specific-clinical-guidelines-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "MED.PREV"
+    evidence_family: "MED"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "service-specific-clinical-guidelines-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "MED.OCC"
+    evidence_family: "MED"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012", "NOM-024-SSA3-2012", "service-specific-clinical-guidelines-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "SURG.GEN"
+    evidence_family: "SURG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-006-SSA3-2011", "NOM-016-SSA3-2012", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "SURG.ONC"
+    evidence_family: "SURG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-006-SSA3-2011", "NOM-016-SSA3-2012", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "SURG.NS"
+    evidence_family: "SURG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-006-SSA3-2011", "NOM-016-SSA3-2012", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "SURG.CARD"
+    evidence_family: "SURG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-006-SSA3-2011", "NOM-016-SSA3-2012", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "SURG.THOR"
+    evidence_family: "SURG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-006-SSA3-2011", "NOM-016-SSA3-2012", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "SURG.VASC"
+    evidence_family: "SURG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-006-SSA3-2011", "NOM-016-SSA3-2012", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "SURG.URO"
+    evidence_family: "SURG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-006-SSA3-2011", "NOM-016-SSA3-2012", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "SURG.ORTHO"
+    evidence_family: "SURG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-006-SSA3-2011", "NOM-016-SSA3-2012", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "SURG.ENT"
+    evidence_family: "SURG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-006-SSA3-2011", "NOM-016-SSA3-2012", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "SURG.OPHTH"
+    evidence_family: "SURG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-006-SSA3-2011", "NOM-016-SSA3-2012", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "SURG.PLAST"
+    evidence_family: "SURG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-006-SSA3-2011", "NOM-016-SSA3-2012", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "SURG.ANESTH"
+    evidence_family: "SURG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-006-SSA3-2011", "NOM-016-SSA3-2012", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "SURG.ENDO"
+    evidence_family: "SURG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-006-SSA3-2011", "NOM-016-SSA3-2012", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "SURG.CEYE"
+    evidence_family: "SURG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-006-SSA3-2011", "NOM-016-SSA3-2012", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "SURG.CATH"
+    evidence_family: "SURG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-006-SSA3-2011", "NOM-016-SSA3-2012", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "SURG.IR"
+    evidence_family: "SURG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-006-SSA3-2011", "NOM-016-SSA3-2012", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "WC.GYN"
+    evidence_family: "WC"
+    candidate_regulatory_and_evidence_anchors: ["NOM-007-SSA2-2016", "NOM-034-SSA2-2013", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "WC.OB"
+    evidence_family: "WC"
+    candidate_regulatory_and_evidence_anchors: ["NOM-007-SSA2-2016", "NOM-034-SSA2-2013", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "WC.MFM"
+    evidence_family: "WC"
+    candidate_regulatory_and_evidence_anchors: ["NOM-007-SSA2-2016", "NOM-034-SSA2-2013", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "WC.PED"
+    evidence_family: "WC"
+    candidate_regulatory_and_evidence_anchors: ["NOM-007-SSA2-2016", "NOM-034-SSA2-2013", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "WC.NEO"
+    evidence_family: "WC"
+    candidate_regulatory_and_evidence_anchors: ["NOM-007-SSA2-2016", "NOM-034-SSA2-2013", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "WC.PSURG"
+    evidence_family: "WC"
+    candidate_regulatory_and_evidence_anchors: ["NOM-007-SSA2-2016", "NOM-034-SSA2-2013", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "WC.GEN"
+    evidence_family: "WC"
+    candidate_regulatory_and_evidence_anchors: ["NOM-007-SSA2-2016", "NOM-034-SSA2-2013", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "WC.LACT"
+    evidence_family: "WC"
+    candidate_regulatory_and_evidence_anchors: ["NOM-007-SSA2-2016", "NOM-034-SSA2-2013", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "NA.NURSING"
+    evidence_family: "NA"
+    candidate_regulatory_and_evidence_anchors: ["NOM-019-SSA3-2013", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "NA.REHAB"
+    evidence_family: "NA"
+    candidate_regulatory_and_evidence_anchors: ["NOM-019-SSA3-2013", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "NA.RESP"
+    evidence_family: "NA"
+    candidate_regulatory_and_evidence_anchors: ["NOM-019-SSA3-2013", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "NA.OCC"
+    evidence_family: "NA"
+    candidate_regulatory_and_evidence_anchors: ["NOM-019-SSA3-2013", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "NA.SPEECH"
+    evidence_family: "NA"
+    candidate_regulatory_and_evidence_anchors: ["NOM-019-SSA3-2013", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "NA.NUTR"
+    evidence_family: "NA"
+    candidate_regulatory_and_evidence_anchors: ["NOM-019-SSA3-2013", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "NA.DIET"
+    evidence_family: "NA"
+    candidate_regulatory_and_evidence_anchors: ["NOM-019-SSA3-2013", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "NA.PHYSIO"
+    evidence_family: "NA"
+    candidate_regulatory_and_evidence_anchors: ["NOM-019-SSA3-2013", "NOM-004-SSA3-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "DIAG.LAB"
+    evidence_family: "DIAG"
+    candidate_regulatory_and_evidence_anchors: ["ISO-15189:2022", "NOM-024-SSA3-2012", "NOM-004-SSA3-2012", "IHE-Laboratory-Testing-Workflow", "IHE-Scheduled-Workflow", "DICOM-2026"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "DIAG.MICRO"
+    evidence_family: "DIAG"
+    candidate_regulatory_and_evidence_anchors: ["ISO-15189:2022", "NOM-024-SSA3-2012", "NOM-004-SSA3-2012", "IHE-Laboratory-Testing-Workflow", "IHE-Scheduled-Workflow", "DICOM-2026"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "DIAG.PATH"
+    evidence_family: "DIAG"
+    candidate_regulatory_and_evidence_anchors: ["ISO-15189:2022", "NOM-024-SSA3-2012", "NOM-004-SSA3-2012", "IHE-Laboratory-Testing-Workflow", "IHE-Scheduled-Workflow", "DICOM-2026"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "DIAG.CYTO"
+    evidence_family: "DIAG"
+    candidate_regulatory_and_evidence_anchors: ["ISO-15189:2022", "NOM-024-SSA3-2012", "NOM-004-SSA3-2012", "IHE-Laboratory-Testing-Workflow", "IHE-Scheduled-Workflow", "DICOM-2026"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "DIAG.MOLEC"
+    evidence_family: "DIAG"
+    candidate_regulatory_and_evidence_anchors: ["ISO-15189:2022", "NOM-024-SSA3-2012", "NOM-004-SSA3-2012", "IHE-Laboratory-Testing-Workflow", "IHE-Scheduled-Workflow", "DICOM-2026"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "DIAG.RAD"
+    evidence_family: "DIAG"
+    candidate_regulatory_and_evidence_anchors: ["ISO-15189:2022", "NOM-024-SSA3-2012", "NOM-004-SSA3-2012", "IHE-Laboratory-Testing-Workflow", "IHE-Scheduled-Workflow", "DICOM-2026"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "DIAG.US"
+    evidence_family: "DIAG"
+    candidate_regulatory_and_evidence_anchors: ["ISO-15189:2022", "NOM-024-SSA3-2012", "NOM-004-SSA3-2012", "IHE-Laboratory-Testing-Workflow", "IHE-Scheduled-Workflow", "DICOM-2026"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "DIAG.CT"
+    evidence_family: "DIAG"
+    candidate_regulatory_and_evidence_anchors: ["ISO-15189:2022", "NOM-024-SSA3-2012", "NOM-004-SSA3-2012", "IHE-Laboratory-Testing-Workflow", "IHE-Scheduled-Workflow", "DICOM-2026"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "DIAG.MRI"
+    evidence_family: "DIAG"
+    candidate_regulatory_and_evidence_anchors: ["ISO-15189:2022", "NOM-024-SSA3-2012", "NOM-004-SSA3-2012", "IHE-Laboratory-Testing-Workflow", "IHE-Scheduled-Workflow", "DICOM-2026"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "DIAG.MAMMO"
+    evidence_family: "DIAG"
+    candidate_regulatory_and_evidence_anchors: ["ISO-15189:2022", "NOM-024-SSA3-2012", "NOM-004-SSA3-2012", "IHE-Laboratory-Testing-Workflow", "IHE-Scheduled-Workflow", "DICOM-2026"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "DIAG.DXA"
+    evidence_family: "DIAG"
+    candidate_regulatory_and_evidence_anchors: ["ISO-15189:2022", "NOM-024-SSA3-2012", "NOM-004-SSA3-2012", "IHE-Laboratory-Testing-Workflow", "IHE-Scheduled-Workflow", "DICOM-2026"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "DIAG.NM"
+    evidence_family: "DIAG"
+    candidate_regulatory_and_evidence_anchors: ["ISO-15189:2022", "NOM-024-SSA3-2012", "NOM-004-SSA3-2012", "IHE-Laboratory-Testing-Workflow", "IHE-Scheduled-Workflow", "DICOM-2026"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "DIAG.CARD"
+    evidence_family: "DIAG"
+    candidate_regulatory_and_evidence_anchors: ["ISO-15189:2022", "NOM-024-SSA3-2012", "NOM-004-SSA3-2012", "IHE-Laboratory-Testing-Workflow", "IHE-Scheduled-Workflow", "DICOM-2026"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "DIAG.POCT"
+    evidence_family: "DIAG"
+    candidate_regulatory_and_evidence_anchors: ["ISO-15189:2022", "NOM-024-SSA3-2012", "NOM-004-SSA3-2012", "IHE-Laboratory-Testing-Workflow", "IHE-Scheduled-Workflow", "DICOM-2026"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "RX.PHARM"
+    evidence_family: "RX"
+    candidate_regulatory_and_evidence_anchors: ["NOM-220-SSA1-2016", "NOM-004-SSA3-2012", "WHO-Medication-Safety-in-Transitions-2019"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "RX.EXT"
+    evidence_family: "RX"
+    candidate_regulatory_and_evidence_anchors: ["NOM-220-SSA1-2016", "NOM-004-SSA3-2012", "WHO-Medication-Safety-in-Transitions-2019"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "RX.CLIN"
+    evidence_family: "RX"
+    candidate_regulatory_and_evidence_anchors: ["NOM-220-SSA1-2016", "NOM-004-SSA3-2012", "WHO-Medication-Safety-in-Transitions-2019"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "RX.ONC"
+    evidence_family: "RX"
+    candidate_regulatory_and_evidence_anchors: ["NOM-220-SSA1-2016", "NOM-004-SSA3-2012", "WHO-Medication-Safety-in-Transitions-2019"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "RX.COMPOUND"
+    evidence_family: "RX"
+    candidate_regulatory_and_evidence_anchors: ["NOM-220-SSA1-2016", "NOM-004-SSA3-2012", "WHO-Medication-Safety-in-Transitions-2019"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "RX.TPN"
+    evidence_family: "RX"
+    candidate_regulatory_and_evidence_anchors: ["NOM-220-SSA1-2016", "NOM-004-SSA3-2012", "WHO-Medication-Safety-in-Transitions-2019"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "BLOOD.BANK"
+    evidence_family: "BLOOD"
+    candidate_regulatory_and_evidence_anchors: ["NOM-253-SSA1-2012-until-2027-04-09", "NOM-253-SSA1-2025-from-2027-04-10", "NOM-004-SSA3-2012"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "BLOOD.TRANSF"
+    evidence_family: "BLOOD"
+    candidate_regulatory_and_evidence_anchors: ["NOM-253-SSA1-2012-until-2027-04-09", "NOM-253-SSA1-2025-from-2027-04-10", "NOM-004-SSA3-2012"]
+    applicability_review_required: true
+    service_specific_guideline_review: true
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "WF.HR"
+    evidence_family: "WF"
+    candidate_regulatory_and_evidence_anchors: ["NOM-019-SSA3-2013-where-nursing-practice-applies", "LGPDPPSO-or-LFPDPPP-by-controller-type", "labour-and-public-employment-rules-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "WF.CRED"
+    evidence_family: "WF"
+    candidate_regulatory_and_evidence_anchors: ["NOM-019-SSA3-2013-where-nursing-practice-applies", "LGPDPPSO-or-LFPDPPP-by-controller-type", "labour-and-public-employment-rules-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "WF.ROSTER"
+    evidence_family: "WF"
+    candidate_regulatory_and_evidence_anchors: ["NOM-019-SSA3-2013-where-nursing-practice-applies", "LGPDPPSO-or-LFPDPPP-by-controller-type", "labour-and-public-employment-rules-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "WF.EDU"
+    evidence_family: "WF"
+    candidate_regulatory_and_evidence_anchors: ["NOM-019-SSA3-2013-where-nursing-practice-applies", "LGPDPPSO-or-LFPDPPP-by-controller-type", "labour-and-public-employment-rules-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "WF.SECURE"
+    evidence_family: "WF"
+    candidate_regulatory_and_evidence_anchors: ["NOM-019-SSA3-2013-where-nursing-practice-applies", "LGPDPPSO-or-LFPDPPP-by-controller-type", "labour-and-public-employment-rules-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "LOG.PROC"
+    evidence_family: "LOG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-016-SSA3-2012", "NOM-087-SEMARNAT-SSA1-2002", "NOM-251-SSA1-2009", "NOM-240-SSA1-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "LOG.STORE"
+    evidence_family: "LOG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-016-SSA3-2012", "NOM-087-SEMARNAT-SSA1-2002", "NOM-251-SSA1-2009", "NOM-240-SSA1-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "LOG.SUPPLY"
+    evidence_family: "LOG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-016-SSA3-2012", "NOM-087-SEMARNAT-SSA1-2002", "NOM-251-SSA1-2009", "NOM-240-SSA1-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "LOG.FOOD"
+    evidence_family: "LOG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-016-SSA3-2012", "NOM-087-SEMARNAT-SSA1-2002", "NOM-251-SSA1-2009", "NOM-240-SSA1-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "LOG.LINEN"
+    evidence_family: "LOG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-016-SSA3-2012", "NOM-087-SEMARNAT-SSA1-2002", "NOM-251-SSA1-2009", "NOM-240-SSA1-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "LOG.CLEAN"
+    evidence_family: "LOG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-016-SSA3-2012", "NOM-087-SEMARNAT-SSA1-2002", "NOM-251-SSA1-2009", "NOM-240-SSA1-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "LOG.RPBI"
+    evidence_family: "LOG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-016-SSA3-2012", "NOM-087-SEMARNAT-SSA1-2002", "NOM-251-SSA1-2009", "NOM-240-SSA1-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "LOG.TRANSPORT"
+    evidence_family: "LOG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-016-SSA3-2012", "NOM-087-SEMARNAT-SSA1-2002", "NOM-251-SSA1-2009", "NOM-240-SSA1-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "LOG.FAC"
+    evidence_family: "LOG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-016-SSA3-2012", "NOM-087-SEMARNAT-SSA1-2002", "NOM-251-SSA1-2009", "NOM-240-SSA1-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "LOG.BIOMED"
+    evidence_family: "LOG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-016-SSA3-2012", "NOM-087-SEMARNAT-SSA1-2002", "NOM-251-SSA1-2009", "NOM-240-SSA1-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "LOG.SECURITY"
+    evidence_family: "LOG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-016-SSA3-2012", "NOM-087-SEMARNAT-SSA1-2002", "NOM-251-SSA1-2009", "NOM-240-SSA1-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "LOG.HVAC"
+    evidence_family: "LOG"
+    candidate_regulatory_and_evidence_anchors: ["NOM-016-SSA3-2012", "NOM-087-SEMARNAT-SSA1-2002", "NOM-251-SSA1-2009", "NOM-240-SSA1-2012", "NOM-045-SSA-2026-effective-2027-06-16"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "FIN.BUDGET"
+    evidence_family: "FIN"
+    candidate_regulatory_and_evidence_anchors: ["LGPDPPSO-or-LFPDPPP-by-controller-type", "public-or-private-procurement-and-financial-rules-pending", "ISO-7101:2023"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "FIN.ACCOUNT"
+    evidence_family: "FIN"
+    candidate_regulatory_and_evidence_anchors: ["LGPDPPSO-or-LFPDPPP-by-controller-type", "public-or-private-procurement-and-financial-rules-pending", "ISO-7101:2023"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "FIN.COST"
+    evidence_family: "FIN"
+    candidate_regulatory_and_evidence_anchors: ["LGPDPPSO-or-LFPDPPP-by-controller-type", "public-or-private-procurement-and-financial-rules-pending", "ISO-7101:2023"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "FIN.REVENUE"
+    evidence_family: "FIN"
+    candidate_regulatory_and_evidence_anchors: ["LGPDPPSO-or-LFPDPPP-by-controller-type", "public-or-private-procurement-and-financial-rules-pending", "ISO-7101:2023"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "FIN.CONTRACT"
+    evidence_family: "FIN"
+    candidate_regulatory_and_evidence_anchors: ["LGPDPPSO-or-LFPDPPP-by-controller-type", "public-or-private-procurement-and-financial-rules-pending", "ISO-7101:2023"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "FIN.ASSET"
+    evidence_family: "FIN"
+    candidate_regulatory_and_evidence_anchors: ["LGPDPPSO-or-LFPDPPP-by-controller-type", "public-or-private-procurement-and-financial-rules-pending", "ISO-7101:2023"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "QPS.SAFETY"
+    evidence_family: "QPS"
+    candidate_regulatory_and_evidence_anchors: ["NOM-045-SSA-2026-effective-2027-06-16", "NOM-017-SSA2-2012", "NOM-220-SSA1-2016", "NOM-240-SSA1-2012", "WHO-Global-Patient-Safety-Action-Plan-2021-2030"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "QPS.EPI"
+    evidence_family: "QPS"
+    candidate_regulatory_and_evidence_anchors: ["NOM-045-SSA-2026-effective-2027-06-16", "NOM-017-SSA2-2012", "NOM-220-SSA1-2016", "NOM-240-SSA1-2012", "WHO-Global-Patient-Safety-Action-Plan-2021-2030"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "QPS.IPC"
+    evidence_family: "QPS"
+    candidate_regulatory_and_evidence_anchors: ["NOM-045-SSA-2026-effective-2027-06-16", "NOM-017-SSA2-2012", "NOM-220-SSA1-2016", "NOM-240-SSA1-2012", "WHO-Global-Patient-Safety-Action-Plan-2021-2030"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "QPS.AMS"
+    evidence_family: "QPS"
+    candidate_regulatory_and_evidence_anchors: ["NOM-045-SSA-2026-effective-2027-06-16", "NOM-017-SSA2-2012", "NOM-220-SSA1-2016", "NOM-240-SSA1-2012", "WHO-Global-Patient-Safety-Action-Plan-2021-2030"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "QPS.QUALITY"
+    evidence_family: "QPS"
+    candidate_regulatory_and_evidence_anchors: ["NOM-045-SSA-2026-effective-2027-06-16", "NOM-017-SSA2-2012", "NOM-220-SSA1-2016", "NOM-240-SSA1-2012", "WHO-Global-Patient-Safety-Action-Plan-2021-2030"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "QPS.OCC"
+    evidence_family: "QPS"
+    candidate_regulatory_and_evidence_anchors: ["NOM-045-SSA-2026-effective-2027-06-16", "NOM-017-SSA2-2012", "NOM-220-SSA1-2016", "NOM-240-SSA1-2012", "WHO-Global-Patient-Safety-Action-Plan-2021-2030"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "RE.PMO"
+    evidence_family: "RE"
+    candidate_regulatory_and_evidence_anchors: ["NOM-012-SSA3-2012", "LGPDPPSO-or-LFPDPPP-by-controller-type", "ICH-GCP-and-ethics-requirements-when-trial-applies"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "RE.ETHICS"
+    evidence_family: "RE"
+    candidate_regulatory_and_evidence_anchors: ["NOM-012-SSA3-2012", "LGPDPPSO-or-LFPDPPP-by-controller-type", "ICH-GCP-and-ethics-requirements-when-trial-applies"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "RE.TRIAL"
+    evidence_family: "RE"
+    candidate_regulatory_and_evidence_anchors: ["NOM-012-SSA3-2012", "LGPDPPSO-or-LFPDPPP-by-controller-type", "ICH-GCP-and-ethics-requirements-when-trial-applies"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "RE.DATA"
+    evidence_family: "RE"
+    candidate_regulatory_and_evidence_anchors: ["NOM-012-SSA3-2012", "LGPDPPSO-or-LFPDPPP-by-controller-type", "ICH-GCP-and-ethics-requirements-when-trial-applies"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "RE.TEACH"
+    evidence_family: "RE"
+    candidate_regulatory_and_evidence_anchors: ["NOM-012-SSA3-2012", "LGPDPPSO-or-LFPDPPP-by-controller-type", "ICH-GCP-and-ethics-requirements-when-trial-applies"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "RE.INNOV"
+    evidence_family: "RE"
+    candidate_regulatory_and_evidence_anchors: ["NOM-012-SSA3-2012", "LGPDPPSO-or-LFPDPPP-by-controller-type", "ICH-GCP-and-ethics-requirements-when-trial-applies"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "IT.SERVICE"
+    evidence_family: "IT"
+    candidate_regulatory_and_evidence_anchors: ["NOM-024-SSA3-2012", "LGPDPPSO-or-LFPDPPP-by-controller-type", "ISO/IEC-27001:2022", "ISO-22301:2019"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "IT.INFRA"
+    evidence_family: "IT"
+    candidate_regulatory_and_evidence_anchors: ["NOM-024-SSA3-2012", "LGPDPPSO-or-LFPDPPP-by-controller-type", "ISO/IEC-27001:2022", "ISO-22301:2019"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "IT.SEC"
+    evidence_family: "IT"
+    candidate_regulatory_and_evidence_anchors: ["NOM-024-SSA3-2012", "LGPDPPSO-or-LFPDPPP-by-controller-type", "ISO/IEC-27001:2022", "ISO-22301:2019"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "IT.IAM"
+    evidence_family: "IT"
+    candidate_regulatory_and_evidence_anchors: ["NOM-024-SSA3-2012", "LGPDPPSO-or-LFPDPPP-by-controller-type", "ISO/IEC-27001:2022", "ISO-22301:2019"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "IT.INTEROP"
+    evidence_family: "IT"
+    candidate_regulatory_and_evidence_anchors: ["NOM-024-SSA3-2012", "LGPDPPSO-or-LFPDPPP-by-controller-type", "ISO/IEC-27001:2022", "ISO-22301:2019"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "IT.DATA"
+    evidence_family: "IT"
+    candidate_regulatory_and_evidence_anchors: ["NOM-024-SSA3-2012", "LGPDPPSO-or-LFPDPPP-by-controller-type", "ISO/IEC-27001:2022", "ISO-22301:2019"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "IT.APP"
+    evidence_family: "IT"
+    candidate_regulatory_and_evidence_anchors: ["NOM-024-SSA3-2012", "LGPDPPSO-or-LFPDPPP-by-controller-type", "ISO/IEC-27001:2022", "ISO-22301:2019"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "IT.BCP"
+    evidence_family: "IT"
+    candidate_regulatory_and_evidence_anchors: ["NOM-024-SSA3-2012", "LGPDPPSO-or-LFPDPPP-by-controller-type", "ISO/IEC-27001:2022", "ISO-22301:2019"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "SUPPORT.PATREL"
+    evidence_family: "SUPPORT"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012-where-clinical-record-applies", "LGPDPPSO-or-LFPDPPP-by-controller-type", "accessibility-and-patient-rights-review-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "SUPPORT.TAN"
+    evidence_family: "SUPPORT"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012-where-clinical-record-applies", "LGPDPPSO-or-LFPDPPP-by-controller-type", "accessibility-and-patient-rights-review-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "SUPPORT.SPIRIT"
+    evidence_family: "SUPPORT"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012-where-clinical-record-applies", "LGPDPPSO-or-LFPDPPP-by-controller-type", "accessibility-and-patient-rights-review-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "SUPPORT.DEATH"
+    evidence_family: "SUPPORT"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012-where-clinical-record-applies", "LGPDPPSO-or-LFPDPPP-by-controller-type", "accessibility-and-patient-rights-review-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+  - service_code: "SUPPORT.ACCESS"
+    evidence_family: "SUPPORT"
+    candidate_regulatory_and_evidence_anchors: ["NOM-004-SSA3-2012-where-clinical-record-applies", "LGPDPPSO-or-LFPDPPP-by-controller-type", "accessibility-and-patient-rights-review-pending"]
+    applicability_review_required: true
+    service_specific_guideline_review: false
+    process_observation_and_validation: "pending"
+    data_authority_and_terminology_review: "pending"
+    professional_scope_and_credential_review: "pending"
+    safety_hazard_and_failure_analysis: "pending"
+    automation_benefit_human_factors_and_equity_review: "pending"
+    integration_conformance_review: "pending"
+    metric_baseline_and_balancing_measures: "pending"
+    status: "foundational_family_evidence_only_not_service_specific_deep_review"
+
+research_sequence:
+  - "P0: patient access, identity, ADT, beds, emergency, clinical record, nursing, medication, diagnostics and blood traceability"
+  - "P1: surgery, anesthesia, ICU, maternal/newborn, laboratory, imaging, pathology, infection prevention and PROA"
+  - "P2: workforce, procurement, finance, stores, facilities, biomedical, cleaning, RPBI, food and transport"
+  - "P3: research, education, IT/security, legal, patient relations and support services"

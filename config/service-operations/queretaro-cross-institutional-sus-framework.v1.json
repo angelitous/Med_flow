@@ -1,0 +1,526 @@
+{
+  "schema_version": "medflow.queretaro-cross-institutional-sus-framework.v1",
+  "version": "1.0.0-draft",
+  "as_of": "2026-12-19",
+  "status": "general_framework_effective_complementary_instruments_pending",
+  "governing_instrument": {
+    "document_title": "Lineamientos para el acceso y la operación del Servicio Universal de Salud",
+    "evidence_ref": "QRO.EV.SUS.LINEAMIENTOS.2026",
+    "published_at": "2026-12-11",
+    "effective_at": "2026-12-12",
+    "first_implementation_stage_at": "2027-01-01",
+    "complementary_instruments_due_at": "2026-12-31",
+    "authority": "Secretaría de Salud; specialized interinstitutional committees propose technical instruments and the Grupo Estratégico y Coordinador approves them where required.",
+    "general_instrument_reviewed": true
+  },
+  "institution_participation": [
+    {
+      "organization_code": "QRO.IMSS",
+      "legal_participation_basis": "mandatory_under_general_lineamientos",
+      "participation_state": "in_scope_mandatory",
+      "operating_identity_preserved": true,
+      "evidence_refs": [
+        "QRO.EV.SUS.LINEAMIENTOS.2026",
+        "QRO.EV.IMSS.DIRECTORY.2026"
+      ],
+      "limitations": "IMSS is within the mandatory general scope. HGR No. 1 local readiness, exact universalized service catalog, personnel training, operational liaisons and technical integration are not verified by the general legal instrument."
+    },
+    {
+      "organization_code": "QRO.ISSSTE",
+      "legal_participation_basis": "mandatory_under_general_lineamientos",
+      "participation_state": "in_scope_mandatory",
+      "operating_identity_preserved": true,
+      "evidence_refs": [
+        "QRO.EV.SUS.LINEAMIENTOS.2026",
+        "QRO.EV.ISSSTE.HGQ.STATUS.2026"
+      ],
+      "limitations": "ISSSTE is within the mandatory general scope. Hospital General Querétaro local readiness, exact universalized service catalog, personnel training, operational liaisons and technical integration remain to be verified."
+    },
+    {
+      "organization_code": "QRO.SESA",
+      "legal_participation_basis": "voluntary_state_incorporation_convenio_required",
+      "participation_state": "voluntary_incorporation_not_verified",
+      "operating_identity_preserved": true,
+      "evidence_refs": [
+        "QRO.EV.SUS.LINEAMIENTOS.2026",
+        "QRO.EV.SESEQ.IMSSB.U013.2026",
+        "QRO.EV.SUS.QRO.CONVENIOS.2025",
+        "QRO.EV.SUS.QRO.CONVENIO.REGISTER.2022"
+      ],
+      "limitations": "The general lineamientos allow eligible non-concurrent state health services to adhere voluntarily through a formal incorporation agreement. No SUS incorporation agreement for SESA/SESEQ has been verified in this register as of 2026-12-19. The U013 resource-transfer agreement and the older QRO-01-2021-ES exchange convention are not evidence of SUS incorporation."
+    }
+  ],
+  "state_incorporation": {
+    "organization_code": "QRO.SESA",
+    "legal_path": "Voluntary incorporation of non-concurrent state health services through a specific incorporation agreement; the SUS general lineamientos do not automatically incorporate state services.",
+    "current_status": "not_verified",
+    "evidence_search_cutoff": "2026-12-19",
+    "legacy_exchange_convenio": {
+      "convenio_code": "QRO-01-2021-ES",
+      "official_listing_evidence_ref": "QRO.EV.SUS.QRO.CONVENIOS.2025",
+      "archival_register_evidence_ref": "QRO.EV.SUS.QRO.CONVENIO.REGISTER.2022",
+      "recorded_parties": [
+        "Secretaría de Salud",
+        "IMSS",
+        "ISSSTE"
+      ],
+      "recorded_signature_date": "2021-10-01",
+      "recorded_term_at_archive_cutoff": "indefinida",
+      "current_scope_status": "listed_in_2025_official_page_full_terms_pending",
+      "suspension_or_termination_check": "not_revalidated_after_2025_listing",
+      "relationship_to_sus": "Separate legal instrument; it is not evidence of SESA/SESEQ incorporation into SUS."
+    },
+    "required_activation_evidence": [
+      "Obtain a signed SUS incorporation agreement identifying the state health-service operator, participating facilities, scope, effective date and responsible authorities.",
+      "Verify whether the state agreement covers SESA/SESEQ, Hospital General de Querétaro and any separately listed state centers; do not infer coverage from a state-wide title alone.",
+      "Obtain the full QRO-01-2021-ES agreement and annexes, list units/services, parties, financial obligations, referral mechanisms and amendments.",
+      "Verify current enforceability, any termination/suspension, and the boundary between the legacy exchange agreement and the new SUS incorporation instrument."
+    ],
+    "do_not_infer": [
+      "The U013 IMSS-Bienestar subsidy is not proof of SESA/SESEQ SUS membership or transfer of state hospital operations.",
+      "The QRO-01-2021-ES legacy exchange convention is not a SUS incorporation agreement.",
+      "The existence of a convenio does not prove that every hospital, service, patient category or cross-attention workflow is covered."
+    ]
+  },
+  "legacy_agreements": [
+    {
+      "agreement_code": "QRO-01-2021-ES",
+      "agreement_type": "pre_sus_exchange_agreement",
+      "institution_codes": [
+        "QRO.SESA",
+        "QRO.IMSS",
+        "QRO.ISSSTE"
+      ],
+      "facility_codes": [
+        "QRO.SESA.HGQ",
+        "QRO.IMSS.HGR1",
+        "QRO.ISSSTE.HGQ"
+      ],
+      "evidence_refs": [
+        "QRO.EV.SUS.QRO.CONVENIOS.2025",
+        "QRO.EV.SUS.QRO.CONVENIO.REGISTER.2022"
+      ],
+      "status": "registered_scope_requires_full_agreement_review",
+      "relationship_to_sus": "Separate legal instrument; it is not evidence of SESA/SESEQ incorporation into SUS.",
+      "required_review": [
+        "Obtain signed agreement and all annexes; verify participating units, service catalog, referral rules, acceptance, eligibility, payment and dispute process.",
+        "Reconcile agreement scope against the current hospital facilities; do not assign the code to the three primary sites until each unit's participation is proven."
+      ]
+    }
+  ],
+  "access_routes": [
+    {
+      "route_code": "immediate_risk",
+      "name": "Vía inmediata por riesgo",
+      "scope": "Urgencias generales, urgencia obstétrica, Código Infarto y Código Cerebro; access without prior appointment to any unit in the integrated network that has the relevant service and capability.",
+      "administrative_entry_rule": "No prior appointment. Administrative identity/registration must not delay the urgent clinical assessment. Credential/CURP and assisted-registration rules apply as specified in the official SUS navigation model.",
+      "clinical_authority": "Triage and clinical prioritization remain with authorized clinical personnel. If the receiving unit lacks resolutive capability, it begins necessary care/stabilization and arranges safe referral or transfer.",
+      "system_requirements": [
+        "Urgent-arrival timestamp and route",
+        "Human triage attestation",
+        "Capability and safe-transfer record",
+        "Handoff acceptance and clinical continuity evidence"
+      ],
+      "implementation_status": "general_rule_in_force_specific_operating_model_pending"
+    },
+    {
+      "route_code": "spontaneous_primary_contact_and_vaccination",
+      "name": "Vía espontánea",
+      "scope": "Limited to SUS First Contact Clinics and vaccination services, apart from immediate-risk access, and only in units that offer the relevant service.",
+      "administrative_entry_rule": "The spontaneous route is not a generic walk-in entitlement for every specialty or hospital service; it is limited to the specified first-contact and vaccination services under the SUS stage in force.",
+      "clinical_authority": "Assessment, vaccination eligibility, contraindications and any clinical decision remain with authorized personnel under the applicable protocols.",
+      "system_requirements": [
+        "Service offer and unit eligibility",
+        "Availability of the service",
+        "Identity or assisted registration",
+        "Clinical record and vaccine/visit evidence"
+      ],
+      "implementation_status": "general_rule_in_force_specific_operating_model_pending"
+    },
+    {
+      "route_code": "scheduled_or_referred",
+      "name": "Vía programada o por referencia",
+      "scope": "Universalized services requiring appointment or referral. In second and third levels access is by referral, subject to the official SUS service catalog and detailed operating model.",
+      "administrative_entry_rule": "Before a scheduled referral, the responsible institution verifies receiving-unit capacity and effective availability and, where applicable, reserves the appointment or space. Cross-institution coordination is not shifted to the patient. The prior availability check does not apply to immediate-risk access.",
+      "clinical_authority": "Clinical indication, urgency, appropriateness and the referral/contra-referral decision remain with authorized professionals and institutional authorities.",
+      "system_requirements": [
+        "Service catalog and capability match",
+        "Requesting and receiving institution",
+        "Availability verification/reservation",
+        "Referral acceptance/decline/escalation",
+        "End-to-end status and counter-referral"
+      ],
+      "implementation_status": "general_rule_in_force_specific_operating_model_pending"
+    },
+    {
+      "route_code": "continuity_treatment_retention",
+      "name": "Vía de permanencia para continuidad de tratamiento",
+      "scope": "Ambulatory continuity for cancer, HIV, transplant, hemophilia and chronic kidney disease when the responsible institution changes because eligibility/right-holder status changes.",
+      "administrative_entry_rule": "The person may continue at the institution that initiated diagnosis/treatment for a minimum of one year, extendable by agreement, or transfer to the new responsible institution when clinically safe and without interruption. Associated cross-attention compensation follows the applicable instruments.",
+      "clinical_authority": "The treating team determines clinical safety and conditions for transfer; the receiving team must accept the handoff under the approved process.",
+      "system_requirements": [
+        "Treatment-continuity flag and eligible condition",
+        "Origin institution and treating episode",
+        "New responsible institution",
+        "Shared plan/medication/history",
+        "Transfer acceptance and compensation record"
+      ],
+      "implementation_status": "general_rule_in_force_specific_operating_model_pending"
+    }
+  ],
+  "emergency_access": {
+    "covered_risk_routes": [
+      "general_emergency",
+      "obstetric_emergency",
+      "code_heart",
+      "code_stroke"
+    ],
+    "triage_required": true,
+    "administrative_registration_must_not_precede_urgent_care": true,
+    "insufficient_capability_response": "The receiving unit assesses and stabilizes as indicated, records the clinical and capacity rationale, then coordinates the safest timely referral/transfer to an available unit with the required resolutive capability. The patient is not left to arrange the interinstitutional transfer.",
+    "pretransfer_availability_rule": "For scheduled referrals, verify actual receiver capacity and acceptance before sending the patient. This check is expressly not a precondition to immediate-risk access; urgent care and stabilization must not be delayed by administrative verification.",
+    "human_gates": [
+      "Triage classification and emergency clinical priority are human professional decisions.",
+      "Stabilization, transfer readiness, transport mode and receiving capability are approved by authorized clinicians/regulators.",
+      "Administrative identity mismatch or missing credential cannot delay an urgent clinical assessment.",
+      "Discharge, counter-referral and transfer acceptance require responsible professional/institutional attestation."
+    ]
+  },
+  "referral_navigation": {
+    "end_to_end_traceability_required": true,
+    "institutional_liaison_required": true,
+    "receiving_availability_check": "The responsible institution coordinates the receiving-unit availability check and, where relevant, reserves the visit/space. The patient is not the courier for interinstitutional coordination.",
+    "patient_not_responsible_for_interinstitutional_coordination": true,
+    "counter_referral_and_continuity": "Counter-referral is managed when clinically appropriate; it transfers the necessary clinical information and continuity plan. Patient/representative refusal must be documented with information on clinical reasons, ongoing care and alternatives; refusal alone is not automatic discharge or forced transfer.",
+    "trajectory_interruption_register": "Record interruption type, cause, detection time, last known owner, expected next action, delay threshold, escalation, resolution and patient-continuity outcome. Keep system/institution failure distinct from patient choice.",
+    "minimum_referral_contract": [
+      "referral_id",
+      "patient_identity_reference",
+      "origin_institution",
+      "origin_facility",
+      "destination_institution",
+      "destination_facility",
+      "service_or_procedure_code",
+      "clinical_indication_and_urgency",
+      "requested_time_window",
+      "availability_check_and_reservation",
+      "acceptance_status_and_receiver",
+      "clinical_summary_and_attachments",
+      "transfer_or_transport_plan",
+      "counter_referral_plan",
+      "trajectory_status_and_escalation",
+      "cross_attention_and_compensation_reference"
+    ]
+  },
+  "interoperability_model": {
+    "source_of_truth_rule": "Each institution retains responsibility for integrity, update, quality and availability of its own clinical records and origin systems.",
+    "clinical_record_exchange": "Authorized health personnel at participating institutions may consult an approved minimum dataset of relevant history, diagnoses, treatments, laboratory/imaging studies and immunization data for care continuity. The exact dataset and exchange profile are to be defined in the official SUS instruments.",
+    "encryption": "The originating institution encrypts/codes shared clinical information for exchange; exact cryptographic profiles, key management, certificates, transport and conformance details are pending official SUS technical specification.",
+    "recipient_access": "Authorized recipient personnel receive read-only consultation to the shared clinical information under the official SUS-specific rules.",
+    "centralized_database_prohibited": true,
+    "required_interoperability_levels": [
+      "technical",
+      "syntactic",
+      "semantic",
+      "organizational"
+    ],
+    "minimum_provenance": [
+      "patient identity link",
+      "source institution/facility",
+      "source system and record identifier",
+      "clinical time/context",
+      "record version or timestamp",
+      "author/attesting professional where applicable",
+      "integrity/hash or equivalent control",
+      "access/audit trail"
+    ],
+    "official_standards_state": "general_obligation_in_force_detailed_specs_pending",
+    "production_connector_allowed": false
+  },
+  "technical_components": [
+    {
+      "component_code": "sus_interoperability_layer",
+      "name": "Capa de Interoperabilidad del SUS",
+      "purpose": "Route standardized clinical-information requests and responses between participating institutional origin systems.",
+      "authority_owner": "Secretaría de Salud / SISCoSAM under the official technical instruments.",
+      "specification_state": "named_in_general_lineamientos_detail_pending",
+      "medflow_boundary": "Build a replaceable adapter boundary and conformance test harness only; do not invent API, FHIR profile, transport, identity, encryption or routing contracts."
+    },
+    {
+      "component_code": "sus_service_layer",
+      "name": "Capa de Servicios del SUS",
+      "purpose": "Allow participating institutions to consult necessary administrative eligibility/population-scope information from institution-held data without a centralized rights database.",
+      "authority_owner": "Secretaría de Salud / SISCoSAM and participating institutions.",
+      "specification_state": "named_in_general_lineamientos_detail_pending",
+      "medflow_boundary": "Do not create a new centralized patient eligibility database. Integrate only through the authorized future validation service and institution-owned source records."
+    },
+    {
+      "component_code": "standardized_procedure_reference",
+      "name": "Referencia estandarizada de procedimientos en salud",
+      "purpose": "Standardize reference terminology and codes used by the SUS access, procedure and service-routing processes.",
+      "authority_owner": "Secretaría de Salud and relevant interinstitutional committees.",
+      "specification_state": "named_in_general_lineamientos_detail_pending",
+      "medflow_boundary": "Maintain an internal crosswalk register with versioning and provenance; do not treat MEDFLOW service codes as official SUS procedure/catalogue codes."
+    },
+    {
+      "component_code": "cross_attention_individual_register",
+      "name": "Registro individual de prestación de servicios de salud universalizados",
+      "purpose": "Record cross-attentions and supply data required for financial validation and service-performance evaluation.",
+      "authority_owner": "Participating institutions under the Secretariat's specific instruments.",
+      "specification_state": "named_in_general_lineamientos_detail_pending",
+      "medflow_boundary": "Capture source-linked local event evidence in an isolated module; do not submit to a production endpoint until official schema, authorization, minimization and conformance requirements are issued."
+    },
+    {
+      "component_code": "financial_clearing_house",
+      "name": "Cámara de compensación financiera",
+      "purpose": "Aggregate cross-attention records, determine balances under the approved tariff schedule and coordinate interinstitutional settlement.",
+      "authority_owner": "Secretaría de Salud / SISCoSAM, with institutional and SHCP participation as provided by law.",
+      "specification_state": "named_in_general_lineamientos_detail_pending",
+      "medflow_boundary": "Support auditable draft ledgers and reconciliation only after approved tariffs/processes exist; MEDFLOW does not set prices, execute transfers or determine financial liability autonomously."
+    }
+  ],
+  "compensation_model": {
+    "cross_attention_must_be_registered": true,
+    "tariff_source": "Official SUS tariff schedule and financial-chamber instruments to be issued by the competent federal authorities.",
+    "tariff_status": "pending_deadline_2026_12_31",
+    "clearinghouse_status": "detailed_operating_instruments_pending",
+    "institution_executes_payment": true,
+    "medflow_restriction": "The clearinghouse is not a service provider or custodian of funds; participating institutions execute payments. MEDFLOW may reconcile approved source events and tariffs but must not calculate or post financial obligations as authoritative before the official tariff, validation and dispute rules are loaded and approved."
+  },
+  "institutional_obligations": [
+    {
+      "obligation_code": "SUS.OBL.01",
+      "owner": "Each participating institution",
+      "requirement": "Keep the official service to validate right-holder or population-target status updated and available through the SUS service layer where that duty applies.",
+      "evidence_of_readiness": [
+        "Service owner and source-of-truth declaration",
+        "Current interface/version documentation",
+        "Authorized positive/negative/unknown test evidence"
+      ],
+      "status": "institutional_confirmation_pending"
+    },
+    {
+      "obligation_code": "SUS.OBL.02",
+      "owner": "Each participating institution",
+      "requirement": "Register cross-attentions and transmit the information specified by the financial compensation instruments.",
+      "evidence_of_readiness": [
+        "Cross-attention event data dictionary",
+        "Approved event-to-service catalogue mapping",
+        "Reconciliation and correction procedure"
+      ],
+      "status": "institutional_confirmation_pending"
+    },
+    {
+      "obligation_code": "SUS.OBL.03",
+      "owner": "Each participating institution",
+      "requirement": "Designate liaisons for referral, counter-referral, trajectory interruptions and SUS information reporting.",
+      "evidence_of_readiness": [
+        "Signed designation and substitution matrix",
+        "Duty roster and escalation contact",
+        "Acceptance/response audit record"
+      ],
+      "status": "institutional_confirmation_pending"
+    },
+    {
+      "obligation_code": "SUS.OBL.04",
+      "owner": "Each participating institution",
+      "requirement": "Report installed capacity and current availability in the format and cadence determined by the Secretariat.",
+      "evidence_of_readiness": [
+        "Capability catalogue",
+        "Installed versus staffed versus operable capacity",
+        "Availability and downtime data contract"
+      ],
+      "status": "institutional_confirmation_pending"
+    },
+    {
+      "obligation_code": "SUS.OBL.05",
+      "owner": "Each participating institution",
+      "requirement": "Train affected personnel in access, navigation, referral, record and safety rules and verify competency.",
+      "evidence_of_readiness": [
+        "Role-based training plan",
+        "Training attendance and competency assessment",
+        "Go-live readiness signoff"
+      ],
+      "status": "institutional_confirmation_pending"
+    },
+    {
+      "obligation_code": "SUS.OBL.06",
+      "owner": "Each participating institution",
+      "requirement": "Maintain privacy, confidentiality, security, quality and availability controls for origin records and exchanged information.",
+      "evidence_of_readiness": [
+        "Data governance and controller/processor map",
+        "Access, encryption, logging and breach procedures",
+        "Retention and correction policy"
+      ],
+      "status": "institutional_confirmation_pending"
+    },
+    {
+      "obligation_code": "SUS.OBL.07",
+      "owner": "Each participating institution",
+      "requirement": "Supply the approved data for the evaluation of SUS performance and maintain definitions, denominators and source provenance.",
+      "evidence_of_readiness": [
+        "Indicator dictionary and data owner",
+        "Source/denominator lineage",
+        "Quality, completeness and correction controls"
+      ],
+      "status": "institutional_confirmation_pending"
+    },
+    {
+      "obligation_code": "SUS.OBL.08",
+      "owner": "Each participating institution",
+      "requirement": "Identify and implement changes to access, registration, referral/counter-referral and communication before each implementation stage.",
+      "evidence_of_readiness": [
+        "Change-impact assessment",
+        "Approved local procedures and downtime path",
+        "Staff/patient communication and readiness evidence"
+      ],
+      "status": "institutional_confirmation_pending"
+    }
+  ],
+  "complementary_instruments": [
+    {
+      "instrument_code": "SUS.INST.TARIFF",
+      "name": "Tabulador de Tarifas para atenciones cruzadas",
+      "due_at": "2026-12-31",
+      "state_as_of_register": "not_yet_due_pending",
+      "impact_if_missing": "Cannot calculate authoritative cross-attention tariffs, balances or payment claims."
+    },
+    {
+      "instrument_code": "SUS.INST.ACCESS.NAV",
+      "name": "Modelo de Regulación del Acceso y la Navegación",
+      "due_at": "2026-12-31",
+      "state_as_of_register": "not_yet_due_pending",
+      "impact_if_missing": "Cannot configure official scheduling quotas, availability checks, specific access windows or navigation pathways."
+    },
+    {
+      "instrument_code": "SUS.INST.INTERRUPTION",
+      "name": "Protocolo de interrupciones en la trayectoria de atención",
+      "due_at": "2026-12-31",
+      "state_as_of_register": "not_yet_due_pending",
+      "impact_if_missing": "Cannot configure official interruption categories, delay thresholds, escalation owners and closure logic."
+    },
+    {
+      "instrument_code": "SUS.INST.ASSISTED.REGISTRATION",
+      "name": "Mecanismo de registro asistido de personas sin Credencial de Salud",
+      "due_at": "2026-12-31",
+      "state_as_of_register": "not_yet_due_pending",
+      "impact_if_missing": "Cannot define a final eligibility/identity fallback or require a credential as a prerequisite for urgent care."
+    },
+    {
+      "instrument_code": "SUS.INST.QUALITY.SAFETY",
+      "name": "Estándares mínimos de calidad y seguridad del paciente",
+      "due_at": "2026-12-31",
+      "state_as_of_register": "not_yet_due_pending",
+      "impact_if_missing": "Cannot claim SUS-specific standardized quality/safety conformance or translate unspecified thresholds into rules."
+    },
+    {
+      "instrument_code": "SUS.INST.DATA.CYBER",
+      "name": "Marco técnico de gobernanza de datos y ciberseguridad",
+      "due_at": "2026-12-31",
+      "state_as_of_register": "not_yet_due_pending",
+      "impact_if_missing": "Cannot specify production crypto, key custody, technical exchange profile, security controls or full conformance."
+    },
+    {
+      "instrument_code": "SUS.INST.PERFORMANCE",
+      "name": "Indicadores de desempeño del SUS",
+      "due_at": "2026-12-31",
+      "state_as_of_register": "not_yet_due_pending",
+      "impact_if_missing": "Cannot assert official indicator definitions, targets, cadence or denominator choices."
+    },
+    {
+      "instrument_code": "SUS.INST.SPECIFIC.OPERATING",
+      "name": "Lineamientos específicos para la operación de los servicios universalizados",
+      "due_at": "2026-12-31",
+      "state_as_of_register": "not_yet_due_pending",
+      "impact_if_missing": "Cannot treat the general rules as complete operational procedures for all services and stages."
+    }
+  ],
+  "activation_gates": [
+    {
+      "gate_id": "SUS-GATE-01",
+      "name": "Institutional participation verified",
+      "must_be_true": [
+        "IMSS/ISSSTE authority and named facilities are confirmed for the applicable SUS stage.",
+        "SESA/SESEQ is not treated as a SUS participant until its formal incorporation agreement and effective date are verified.",
+        "Legacy exchange agreements are reviewed separately from SUS incorporation."
+      ],
+      "failure_state": "blocked"
+    },
+    {
+      "gate_id": "SUS-GATE-02",
+      "name": "SUS service catalogue and stage verified",
+      "must_be_true": [
+        "The currently approved SUS universalized service catalogue and applicable stage are loaded with effective dates.",
+        "Each hospital capability and staffed availability is locally confirmed; the MEDFLOW 155-service catalogue is not assumed equivalent to the SUS catalogue."
+      ],
+      "failure_state": "blocked"
+    },
+    {
+      "gate_id": "SUS-GATE-03",
+      "name": "Complementary instruments reviewed",
+      "must_be_true": [
+        "Tariff, access/navigation, interruption, assisted registration, safety, data governance/cybersecurity, indicator and specific operating instruments are obtained and versioned.",
+        "The authority, effective date, supersession and site applicability of every instrument are verified."
+      ],
+      "failure_state": "blocked"
+    },
+    {
+      "gate_id": "SUS-GATE-04",
+      "name": "Referral and navigation accepted",
+      "must_be_true": [
+        "Named institutional liaisons and substitutes are approved.",
+        "Availability, acceptance, transfer, counter-referral, continuity, interruption and escalation flows pass local tabletop and integration tests."
+      ],
+      "failure_state": "blocked"
+    },
+    {
+      "gate_id": "SUS-GATE-05",
+      "name": "Interoperability conformance proven",
+      "must_be_true": [
+        "Official SUS technical specifications and security profiles are loaded.",
+        "Identity, encryption, read-only receiver access, source provenance, semantics, audit and failure handling pass conformance tests."
+      ],
+      "failure_state": "blocked"
+    },
+    {
+      "gate_id": "SUS-GATE-06",
+      "name": "Data governance and source authority accepted",
+      "must_be_true": [
+        "Each organization retains its own source-of-truth records and approval authority.",
+        "Data controller, purpose, legal basis, minimization, access, retention and breach procedures are approved."
+      ],
+      "failure_state": "blocked"
+    },
+    {
+      "gate_id": "SUS-GATE-07",
+      "name": "Cross-attention financial process ready",
+      "must_be_true": [
+        "Official tariff and clearinghouse instruments are current and approved.",
+        "Cross-attention service, unit, event, evidence and correction data are reconciled; payment remains institutional."
+      ],
+      "failure_state": "blocked"
+    },
+    {
+      "gate_id": "SUS-GATE-08",
+      "name": "Training, baseline and limited pilot accepted",
+      "must_be_true": [
+        "Affected roles pass training and readiness assessment.",
+        "Baseline, quality/safety indicators, rollback and incident escalation are approved.",
+        "Pilot scope is restricted to one named institution/facility/service/role set with explicit expiry and acceptance."
+      ],
+      "failure_state": "blocked"
+    }
+  ],
+  "non_assumptions": [
+    "The SUS does not merge SESA/SESEQ, IMSS and ISSSTE into one legal, employer, procurement, governance or clinical authority.",
+    "The U013 IMSS-Bienestar subsidy is not a SUS incorporation agreement for SESA/SESEQ.",
+    "The QRO-01-2021-ES legacy exchange agreement is not equivalent to the SUS state incorporation convenio.",
+    "The 155 MEDFLOW hospital services are not automatically the SUS universalized service catalogue.",
+    "The general lineamientos do not provide a final API, FHIR profile, HL7 message, endpoint, cryptographic suite or technical certificate profile.",
+    "The interoperable clinical record does not establish a single centralized database; institutional source systems remain authoritative.",
+    "The 23 ISSSTE Triage Manchester rooms do not prove that the ISSSTE Hospital General Querétaro is among them.",
+    "Published capacity, equipment, a regional rule or a signed legacy agreement does not by itself prove current local staffing, service availability or a live workflow.",
+    "The existence of a referral does not transfer the patient's clinical decision or a provider's responsibility without an accepted and traceable handoff.",
+    "MEDFLOW does not issue SUS credentials, determine eligibility, make clinical triage decisions, assign official tariffs or execute payments autonomously."
+  ]
+}

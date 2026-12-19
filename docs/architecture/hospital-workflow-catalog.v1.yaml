@@ -1,0 +1,297 @@
+version: "1.0.0-draft"
+status: proposed
+as_of: "2026-12-18"
+governance:
+  workflow_definitions_are_versioned: true
+  institution_approval_required: true
+  commands_require_expected_version_and_idempotency: true
+  events_report_committed_facts_only: true
+  human_decisions_are_not_inferred_from_model_confidence: true
+  patient_data_in_queue_payloads: "opaque references and minimum necessary metadata"
+  source_authority: "declared per data element and transaction"
+  metrics_require_definition_owner_denominator_and_freshness: true
+
+# This catalogue is an execution-planning artifact, not a set of active runtime workflows.
+# Each process must be bound to an approved WorkflowDefinition and institution policy.
+workflow_families:
+  - family: "patient_access_and_flow"
+    workflows:
+      - id: "PAT.IDENTITY.RECONCILIATION"
+        owner_context: "patient_encounter"
+        trigger: "registration intake or identity conflict"
+        steps: ["capture minimum identifiers", "query trusted sources", "create match candidates", "route ambiguous cases", "authorized adjudication", "record decision and lineage", "notify dependent contexts"]
+        automation: ["format validation", "tokenized candidate search", "duplicate detection", "review queue", "downstream task creation"]
+        human_gates: ["ambiguous identity adjudication", "merge or unmerge decision"]
+        source_authorities: ["institution identity/MPI policy", "patient identity source per identifier"]
+        outputs: ["identity case", "adjudication evidence", "committed identity event"]
+        exceptions: ["source unavailable", "conflicting identifiers", "insufficient evidence", "suspected duplicate"]
+      - id: "PAT.APPOINTMENT.SCHEDULING"
+        owner_context: "patient_administration"
+        trigger: "authorized referral, visit request or follow-up plan"
+        steps: ["validate visit type", "check scope and authorization", "query service slots", "propose appointment", "confirm patient", "send reminder", "record arrival or cancellation", "reschedule or close"]
+        automation: ["slot proposal", "duplicate check", "reminders", "waitlist candidate list", "cancellation propagation"]
+        human_gates: ["clinical priority exception", "non-standard scheduling approval"]
+        source_authorities: ["service catalogue", "institution scheduling policy", "appointment source"]
+        outputs: ["appointment state", "notification delivery evidence", "waitlist status"]
+        exceptions: ["no capacity", "patient unreachable", "authorization pending", "service suspended"]
+      - id: "PAT.ADMISSION.INTAKE"
+        owner_context: "patient_encounter"
+        trigger: "authorized admission decision"
+        steps: ["resolve patient and encounter", "validate admission source", "collect administrative data", "check placement needs", "create admission", "route bed request", "confirm receiving unit"]
+        automation: ["prefill", "completeness checks", "duplicate prevention", "bed request task"]
+        human_gates: ["identity ambiguity", "clinical admission/placement decision", "exception approval"]
+        source_authorities: ["patient/encounter source", "admission authorization", "institution demographic source"]
+        outputs: ["encounter admission state", "bed request", "admission audit"]
+        exceptions: ["unknown identity", "no capacity", "source conflict", "downtime"]
+      - id: "PAT.BED.ASSIGNMENT"
+        owner_context: "patient_encounter"
+        trigger: "bed request or bed status change"
+        steps: ["read bed/resource status", "validate constraints", "propose placement", "authorized assignment", "receiving-unit acceptance", "update location", "reconcile occupancy"]
+        automation: ["availability projection", "constraint validation", "duplicate assignment detection", "stale-state alert"]
+        human_gates: ["clinical placement priority", "assignment exception", "receiving acceptance"]
+        source_authorities: ["local bed ledger", "authoritative ADT feed where connected", "facility resource registry"]
+        outputs: ["bed assignment", "location event", "occupancy projection"]
+        exceptions: ["bed not physically ready", "isolation mismatch", "source stale", "capacity unavailable"]
+      - id: "PAT.TRANSFER.HANDOFF"
+        owner_context: "workflow_orchestration"
+        trigger: "authorized inter-unit transfer request"
+        steps: ["create transfer task", "assemble source-linked summary", "route to recipient", "recipient reviews", "accept/clarify/decline", "physical transfer", "confirm arrival", "reconcile location and responsibility"]
+        automation: ["handoff packet draft", "routing", "timer/escalation", "status projection"]
+        human_gates: ["receiving acceptance", "clinical handoff", "transfer completion"]
+        source_authorities: ["encounter/location source", "sending clinical team", "receiving service"]
+        outputs: ["accepted transfer", "handoff evidence", "location update"]
+        exceptions: ["recipient unavailable", "capacity refusal", "transport delay", "patient deterioration"]
+      - id: "PAT.DISCHARGE.CLOSURE"
+        owner_context: "patient_encounter"
+        trigger: "authorized discharge decision"
+        steps: ["create discharge checklist", "collect required documents", "reconcile medication and follow-up", "resolve barriers", "authorized discharge attestation", "communicate plan", "close encounter", "trigger bed turnover"]
+        automation: ["checklist task generation", "missing-item alerts", "draft instructions", "follow-up scheduling", "bed turnover request"]
+        human_gates: ["clinical discharge readiness", "final authorization", "patient/caregiver education confirmation"]
+        source_authorities: ["clinical record", "medication source", "encounter source", "local discharge policy"]
+        outputs: ["discharge record", "follow-up tasks", "encounter transition", "bed turnover request"]
+        exceptions: ["pending critical result", "unresolved medication discrepancy", "social barrier", "patient refusal"]
+
+  - family: "clinical_documentation_and_care"
+    workflows:
+      - id: "CLINICAL.CAPTURE.SUPERVISED"
+        owner_context: "clinical_record_evidence"
+        trigger: "voice, text, structured form or imported source"
+        steps: ["preserve source", "record capture metadata", "transcribe/extract candidate", "link source spans", "normalize with uncertainty", "route for review", "professional correction/approval", "commit authorized record"]
+        automation: ["ASR draft", "entity candidates", "field mapping", "completeness and contradiction checks"]
+        human_gates: ["clinical fact validation", "interpretation", "attestation and record commit"]
+        source_authorities: ["original audio/text/document", "clinician's verified assessment"]
+        outputs: ["source manifest", "candidate facts", "review decision", "clinical document revision"]
+        exceptions: ["poor audio", "speaker ambiguity", "unknown term", "negation/laterality conflict", "unavailable media store"]
+      - id: "CLINICAL.EVOLUTION.REVISION"
+        owner_context: "clinical_record_evidence"
+        trigger: "new clinical encounter/evolution or amendment"
+        steps: ["load permitted prior context", "capture current evidence", "prepare draft", "review differences", "validate source lineage", "attest revision", "preserve prior version"]
+        automation: ["context summary", "draft organization", "missing-data prompts", "change comparison"]
+        human_gates: ["clinical authorship", "professional attestation", "amendment rationale"]
+        source_authorities: ["current encounter evidence", "authenticated prior records"]
+        outputs: ["versioned clinical document", "provenance", "amendment history"]
+        exceptions: ["conflicting history", "stale source", "missing evidence", "signer authorization failure"]
+      - id: "CLINICAL.CONSULT.REQUEST"
+        owner_context: "workflow_orchestration"
+        trigger: "authorized specialist consultation request"
+        steps: ["capture clinical question", "check recipient service", "assemble minimum context", "route request", "recipient accepts/clarifies/redirects/declines", "assign response owner", "deliver response", "close or escalate"]
+        automation: ["service directory lookup", "request completeness candidate", "task routing", "due timer"]
+        human_gates: ["clinical indication", "recipient disposition", "clinical response and responsibility transfer"]
+        source_authorities: ["requesting clinician", "receiving service directory", "clinical record"]
+        outputs: ["consult instance", "acceptance/disposition", "response evidence"]
+        exceptions: ["specialist unavailable", "capacity unavailable", "emergency escalation"]
+      - id: "NURSING.OBSERVATION.CAPTURE"
+        owner_context: "clinical_record_evidence"
+        trigger: "scheduled observation, clinical task or device feed"
+        steps: ["verify patient/encounter", "capture device or manual value", "validate unit/time/source", "review quality flag", "record observation", "route concerning values under approved policy"]
+        automation: ["device import", "unit normalization", "missing observation reminder", "trend presentation"]
+        human_gates: ["bedside patient/device association", "measurement correction", "clinical interpretation and response"]
+        source_authorities: ["validated medical device", "nurse observation"]
+        outputs: ["versioned observation", "device provenance", "review/response task"]
+        exceptions: ["device mismatch", "artifact", "sensor loss", "unit ambiguity"]
+      - id: "NURSING.SHIFT.HANDOFF"
+        owner_context: "workflow_orchestration"
+        trigger: "shift change or care-team reassignment"
+        steps: ["assemble active patient/task summary", "draft handoff", "sending nurse reviews", "receiving nurse accepts", "reconcile unresolved task ownership"]
+        automation: ["task/result/medication summary draft", "overdue list", "recipient routing"]
+        human_gates: ["handoff verification", "acceptance of responsibility"]
+        source_authorities: ["clinical record", "workflow tasks", "active encounter"]
+        outputs: ["handoff record", "new task owners", "acceptance timestamp"]
+        exceptions: ["recipient absent", "unresolved urgent task", "identity mismatch"]
+
+  - family: "diagnostics"
+    workflows:
+      - id: "DIAG.LAB.ORDER_TO_RESULT"
+        owner_context: "orders_diagnostics"
+        trigger: "authorized laboratory order"
+        steps: ["validate catalogue/order", "accession", "label specimen", "collect/receive", "identity and suitability check", "route to section", "analyze/QC", "technical/clinical validation", "report", "notify/acknowledge", "close"]
+        automation: ["accession/barcode", "worklist", "specimen tracking", "QC flags", "result interface", "TAT reporting"]
+        human_gates: ["specimen rejection exception", "required result validation", "interpretation", "critical-result response"]
+        source_authorities: ["ordering system", "LIS", "analyzer/method records"]
+        outputs: ["accession", "specimen state", "validated result", "report acknowledgement"]
+        exceptions: ["wrong patient/specimen", "insufficient sample", "QC failure", "critical result unacknowledged"]
+      - id: "DIAG.IMAGING.ORDER_TO_REPORT"
+        owner_context: "orders_diagnostics"
+        trigger: "authorized imaging request"
+        steps: ["validate request", "schedule", "safety screening", "create worklist/accession", "acquire", "technical QC", "store DICOM objects", "interpret", "release report", "route critical finding", "acknowledge"]
+        automation: ["DICOM worklist", "study reconciliation", "PACS transfer", "report distribution", "critical result timer"]
+        human_gates: ["patient/procedure verification", "safety screening exception", "interpretation", "clinical action"]
+        source_authorities: ["HIS/RIS order source", "modality", "PACS/VNA", "radiologist"]
+        outputs: ["Study/Series/SOP references", "DiagnosticReport", "acknowledgement"]
+        exceptions: ["wrong accession", "incomplete study", "storage failure", "urgent finding not acknowledged"]
+      - id: "DIAG.PATHOLOGY.SPECIMEN_TO_REPORT"
+        owner_context: "orders_diagnostics"
+        trigger: "pathology specimen receipt"
+        steps: ["accession", "verify source/site/laterality", "grossing/partition", "block/slide/assay tracking", "QC", "pathologist review", "final report", "amendment/retention"]
+        automation: ["barcode chain", "worklist", "pending ancillary test", "report draft fields", "specimen location"]
+        human_gates: ["specimen adequacy", "diagnostic interpretation", "final report"]
+        source_authorities: ["specimen label/collection", "pathology system", "pathologist"]
+        outputs: ["specimen chain", "block/slide records", "final report"]
+        exceptions: ["identity mismatch", "missing specimen", "assay failure", "pending stain"]
+      - id: "DIAG.CRITICAL_RESULT.CLOSED_LOOP"
+        owner_context: "workflow_orchestration"
+        trigger: "validated result meets institution-approved critical communication criteria"
+        steps: ["create critical result task", "resolve responsible team", "notify recipient", "record readback/acknowledgement", "escalate if overdue", "record clinical disposition link"]
+        automation: ["routing", "retry", "timer", "escalation", "audit"]
+        human_gates: ["result interpretation", "clinical action"]
+        source_authorities: ["validated diagnostic result", "current encounter/care team"]
+        outputs: ["acknowledgement", "escalation trail", "follow-up link"]
+        exceptions: ["recipient unavailable", "encounter closed", "result correction after notification"]
+
+  - family: "medication_and_blood"
+    workflows:
+      - id: "RX.MEDICATION.RECONCILIATION"
+        owner_context: "medication_pharmacy"
+        trigger: "admission, transfer, discharge or medication review"
+        steps: ["collect authorized medication sources", "normalize candidates", "detect discrepancies", "route for pharmacist/clinician review", "resolve with rationale", "commit reconciled list"]
+        automation: ["source aggregation", "duplicate/discrepancy candidate", "reminder", "draft reconciliation record"]
+        human_gates: ["clinical relevance judgement", "prescriber/pharmacist resolution"]
+        source_authorities: ["patient report", "prior records", "prescribing system", "pharmacy dispensing source"]
+        outputs: ["reconciled list", "discrepancy history", "review evidence"]
+        exceptions: ["unknown source", "conflicting dose", "unavailable external list"]
+      - id: "RX.DISPENSE"
+        owner_context: "medication_pharmacy"
+        trigger: "authorized medication order"
+        steps: ["validate order", "pharmacist verification", "check stock/lot/expiry", "pick/prepare", "independent check where required", "dispense/issue", "delivery/administration acknowledgement"]
+        automation: ["stock reservation proposal", "barcode matching", "label draft", "lot/expiry traceability", "worklist"]
+        human_gates: ["clinical/pharmacy verification", "compounding release", "controlled-drug handling"]
+        source_authorities: ["approved formulary", "authorized prescription", "inventory source"]
+        outputs: ["dispense record", "lot trace", "recipient acknowledgement"]
+        exceptions: ["allergy/interaction alert", "shortage", "recall", "mismatched product"]
+      - id: "BLOOD.TRANSFUSION.TRACEABILITY"
+        owner_context: "medication_pharmacy"
+        trigger: "authorized transfusion request"
+        steps: ["request", "patient/sample identification", "testing/compatibility", "component selection", "issue", "transport/storage", "bedside verification", "administration", "reaction monitoring/report", "reconcile/close"]
+        automation: ["barcode/lot link", "expiry/temperature check", "trace-back", "reaction report draft"]
+        human_gates: ["compatibility release", "bedside identity/product verification", "administration", "reaction assessment"]
+        source_authorities: ["blood service system", "laboratory testing", "clinical order"]
+        outputs: ["component-to-recipient chain", "administration evidence", "reaction case"]
+        exceptions: ["identity discrepancy", "temperature excursion", "reaction", "component recall"]
+
+  - family: "procedures_and_surgery"
+    workflows:
+      - id: "SURG.PERIOPERATIVE.CASE"
+        owner_context: "procedure_perioperative"
+        trigger: "authorized surgery/procedure request"
+        steps: ["case review", "preop workup", "anesthesia review", "resource scheduling", "day-of verification", "time-out", "procedure", "device/implant traceability", "PACU handoff", "recovery/disposition"]
+        automation: ["case schedule proposal", "missing readiness tasks", "room/equipment check", "implant lot capture", "post-op task generation"]
+        human_gates: ["indication/consent", "preanesthesia assessment", "time-out", "procedure and recovery decisions"]
+        source_authorities: ["surgeon request", "anesthesia record", "OR system", "implant/device source"]
+        outputs: ["case record", "procedure record", "implant chain", "handoff"]
+        exceptions: ["consent missing", "equipment shortage", "schedule overrun", "clinical deterioration"]
+      - id: "CEYE.STERILIZATION.LOAD_RELEASE"
+        owner_context: "facilities_biomedical"
+        trigger: "instrument set received for reprocessing"
+        steps: ["identify set", "decontaminate", "inspect/assemble", "package", "run approved cycle", "capture indicators", "qualified review", "release", "store/dispatch", "trace to use"]
+        automation: ["barcode tracking", "cycle data capture", "missing evidence block", "load recall trace"]
+        human_gates: ["physical inspection", "indicator review", "qualified release"]
+        source_authorities: ["sterilizer", "cycle record", "CEyE operator"]
+        outputs: ["sterilization batch", "release decision", "traceability"]
+        exceptions: ["cycle deviation", "indicator failure", "damaged instrument"]
+
+  - family: "workforce_and_enterprise_operations"
+    workflows:
+      - id: "WF.CREDENTIAL.RENEWAL"
+        owner_context: "workforce"
+        trigger: "credential approaching expiry or source status change"
+        steps: ["query trusted registry/source", "notify person/manager", "collect renewal evidence", "credentialing review", "approve/suspend role binding according to policy", "reconcile access"]
+        automation: ["expiry alerts", "evidence checklist", "role-impact report"]
+        human_gates: ["credential verification", "privilege determination", "access suspension exception"]
+        source_authorities: ["official credential/licensure source", "institution credentialing office"]
+        outputs: ["verified credential status", "access/assignment change request"]
+        exceptions: ["registry unavailable", "credential mismatch", "expired or restricted credential"]
+      - id: "WF.ROSTER.COVERAGE"
+        owner_context: "workforce"
+        trigger: "roster cycle, absence or coverage gap"
+        steps: ["load approved workforce availability", "apply constraints", "generate proposal", "supervisor review", "publish schedule", "monitor actual coverage", "reconcile deviations"]
+        automation: ["conflict detection", "coverage-gap alert", "schedule proposal", "reminders"]
+        human_gates: ["final schedule approval", "overtime/exception approval"]
+        source_authorities: ["HR roster", "credential registry", "attendance source"]
+        outputs: ["approved roster", "coverage projection"]
+        exceptions: ["no qualified coverage", "absence unconfirmed", "credential inactive"]
+      - id: "SUPPLY.REQUISITION_TO_RECEIPT"
+        owner_context: "supply_finance"
+        trigger: "stock threshold, service requisition or approved need"
+        steps: ["create requisition", "check budget/stock", "source supplier", "evaluate quotes/tender", "authorize award", "issue PO", "receive/inspect", "record lot/serial", "match invoice", "close"]
+        automation: ["reorder proposal", "document completeness", "delivery tracking", "three-way match candidate"]
+        human_gates: ["award", "purchase commitment", "nonconforming receipt", "payment"]
+        source_authorities: ["inventory ledger", "budget source", "procurement policy", "supplier documents"]
+        outputs: ["approved PO", "receipt", "asset/stock update", "finance reconciliation"]
+        exceptions: ["budget unavailable", "delivery partial", "price discrepancy", "quality failure"]
+      - id: "FACILITY.MAINTENANCE.WORK_ORDER"
+        owner_context: "facilities_biomedical"
+        trigger: "preventive due date, user report or sensor alarm"
+        steps: ["create asset-linked work order", "risk triage", "assign qualified technician", "isolate/mark downtime", "repair/maintain", "test and document", "authorize return to service", "close/review"]
+        automation: ["schedule", "worklist", "parts proposal", "downtime notification", "due reminders"]
+        human_gates: ["safety triage", "technical repair", "return-to-service authorization"]
+        source_authorities: ["asset register", "manufacturer schedule", "device/utility telemetry"]
+        outputs: ["work order", "maintenance evidence", "asset status"]
+        exceptions: ["critical equipment failure", "parts shortage", "test failure", "repeat fault"]
+
+  - family: "quality_infection_research_platform"
+    workflows:
+      - id: "QPS.IAAS.SURVEILLANCE"
+        owner_context: "patient_safety_governance"
+        trigger: "clinical/laboratory/device event or scheduled surveillance review"
+        steps: ["create candidate", "link source evidence", "route to UVEH", "authorized case review", "classify/confirm", "initiate prevention/control actions", "notify via applicable route", "follow-up", "close/outbreak review"]
+        automation: ["candidate detection", "duplicate control", "source linking", "due timers", "aggregate dashboard"]
+        human_gates: ["case confirmation", "outbreak declaration/management", "clinical/public-health action"]
+        source_authorities: ["clinical record", "microbiology result", "UVEH and current regulation"]
+        outputs: ["validated surveillance record", "notification evidence", "corrective actions"]
+        exceptions: ["incomplete criteria", "late source", "possible outbreak", "reporting endpoint unavailable"]
+      - id: "QPS.PROA.ANTIMICROBIAL_REVIEW"
+        owner_context: "patient_safety_governance"
+        trigger: "institution-approved review criterion met"
+        steps: ["identify candidate", "assemble medication/microbiology/context", "route to stewardship", "review", "record intervention or no-change rationale", "follow-up"]
+        automation: ["candidate list", "review timer", "microbiology and medication linkage", "metric computation"]
+        human_gates: ["antimicrobial selection/change/stop", "clinical exception"]
+        source_authorities: ["prescribing system", "LIS/microbiology", "institution PROA policy"]
+        outputs: ["stewardship review", "decision evidence", "follow-up"]
+        exceptions: ["missing microbiology", "unstable patient", "policy conflict"]
+      - id: "QPS.SAFETY.INCIDENT"
+        owner_context: "patient_safety_governance"
+        trigger: "incident, near miss, complaint or monitoring signal"
+        steps: ["restricted intake", "risk triage", "assign investigator", "collect evidence", "committee review", "corrective action", "effectiveness review", "close"]
+        automation: ["case number", "routing", "deadline", "trend signal", "action reminder"]
+        human_gates: ["risk assessment", "causal analysis", "disciplinary/legal decisions", "closure"]
+        source_authorities: ["reporter", "audit", "clinical/operational records"]
+        outputs: ["incident record", "finding", "corrective action", "learning item"]
+        exceptions: ["confidentiality breach", "high-severity event", "legal hold"]
+      - id: "RESEARCH.PROTOCOL.GOVERNANCE"
+        owner_context: "research_intelligence"
+        trigger: "new protocol, amendment, continuing review or safety report"
+        steps: ["submit version", "administrative validation", "departmental review", "ethics/research committee review", "institutional authorization", "track consent/visits/deviations", "continuing review", "closeout/archive"]
+        automation: ["document checklist", "version comparison", "deadline queue", "access expiry", "submission package draft"]
+        human_gates: ["ethics decision", "consent", "protocol approval", "safety judgement"]
+        source_authorities: ["PI", "ethics committee", "research office", "institutional authorization"]
+        outputs: ["approved protocol version", "review decision", "study event log"]
+        exceptions: ["approval expired", "protocol deviation", "unreported adverse event"]
+      - id: "IT.INTEGRATION.RECONCILIATION"
+        owner_context: "interoperability"
+        trigger: "outbox event, partner response, scheduled reconciliation or connection alert"
+        steps: ["validate endpoint/profile", "send/retrieve", "deduplicate", "record partner acknowledgement", "reconcile identifiers/status", "route conflict", "close or retry"]
+        automation: ["bounded retries", "dead-letter", "replay", "watermark", "delivery dashboard"]
+        human_gates: ["mapping conflict", "source-authority decision", "write-back approval"]
+        source_authorities: ["partner system per data element", "MEDFLOW owning context"]
+        outputs: ["integration receipt", "reconciliation result", "exception case"]
+        exceptions: ["partner outage", "schema mismatch", "duplicate/conflicting source record"]

@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/contracts/service-operations/v1/service-specific-discovery-profile-register.schema.json",
+  "title": "MEDFLOW Service-Specific Discovery Profile Register v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "version",
+    "as_of",
+    "status",
+    "total_services",
+    "total_capability_hypotheses",
+    "total_candidate_formats",
+    "profiles"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "medflow.service-specific-discovery-profile-register.v1"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-z0-9.-]+)?$"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "status": {
+      "enum": [
+        "discovery_backlog",
+        "in_progress",
+        "institution_review",
+        "approved"
+      ]
+    },
+    "total_services": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "total_capability_hypotheses": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000
+    },
+    "total_candidate_formats": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000
+    },
+    "profiles": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://medflow.local/contracts/service-operations/v1/service-specific-discovery-profile.schema.json"
+      }
+    }
+  }
+}

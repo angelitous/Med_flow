@@ -1,0 +1,860 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/contracts/service-operations/v1/queretaro-fieldwork-plan.schema.json",
+  "title": "MEDFLOW Querétaro Institutional Fieldwork Execution Plan v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "version",
+    "as_of",
+    "status",
+    "region",
+    "scope",
+    "institutional_separation_principles",
+    "site_selection",
+    "baseline_snapshot",
+    "discovery_workstreams",
+    "phases",
+    "interview_role_catalog",
+    "observation_plan",
+    "artifact_request_catalog",
+    "privacy_and_safety_controls",
+    "site_deliverables",
+    "acceptance_gates"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "medflow.queretaro-fieldwork-plan.v1"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-z0-9.-]+)?$"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "institutional_authorization_pending",
+        "fieldwork_ready",
+        "in_fieldwork",
+        "institution_review",
+        "approved"
+      ]
+    },
+    "region": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "country",
+        "state",
+        "municipality_scope"
+      ],
+      "properties": {
+        "country": {
+          "const": "México"
+        },
+        "state": {
+          "const": "Querétaro"
+        },
+        "municipality_scope": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reference_institution_register_ref",
+        "facility_service_scope_register_ref",
+        "canonical_service_register_ref",
+        "primary_site_count",
+        "comparator_site_count",
+        "phase_1b_site_count",
+        "non_hospital_watchlist_count",
+        "canonical_services_per_site"
+      ],
+      "properties": {
+        "reference_institution_register_ref": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        },
+        "facility_service_scope_register_ref": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        },
+        "canonical_service_register_ref": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        },
+        "primary_site_count": {
+          "const": 3
+        },
+        "comparator_site_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "phase_1b_site_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "non_hospital_watchlist_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "canonical_services_per_site": {
+          "const": 155
+        },
+        "exclusions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 800
+          }
+        },
+        "scope_note": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 2000
+        }
+      }
+    },
+    "institutional_separation_principles": {
+      "type": "array",
+      "minItems": 8,
+      "items": {
+        "type": "string",
+        "minLength": 10,
+        "maxLength": 1000
+      }
+    },
+    "site_selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primary_sites",
+        "comparator_sites",
+        "phase_1b_sites",
+        "related_non_hospital_watchlist"
+      ],
+      "properties": {
+        "primary_sites": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/site"
+          }
+        },
+        "comparator_sites": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/site"
+          }
+        },
+        "phase_1b_sites": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/site"
+          }
+        },
+        "related_non_hospital_watchlist": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/site"
+          }
+        }
+      }
+    },
+    "baseline_snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonical_service_count",
+        "hospital_site_count",
+        "facility_service_assignment_count",
+        "assignment_state_counts",
+        "by_site",
+        "as_of_note"
+      ],
+      "properties": {
+        "canonical_service_count": {
+          "const": 155
+        },
+        "hospital_site_count": {
+          "const": 5
+        },
+        "facility_service_assignment_count": {
+          "const": 775
+        },
+        "assignment_state_counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "unknown",
+            "published_as_offered",
+            "historical_procedure_documented",
+            "confirmed_offered",
+            "confirmed_not_offered",
+            "outsourced_or_shared",
+            "planned",
+            "suspended",
+            "active"
+          ],
+          "properties": {
+            "unknown": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "published_as_offered": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "historical_procedure_documented": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "confirmed_offered": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "confirmed_not_offered": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "outsourced_or_shared": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "planned": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "suspended": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "active": {
+              "const": 0
+            }
+          }
+        },
+        "by_site": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "facility_code",
+              "assignment_count",
+              "presence_counts",
+              "discovery_not_started",
+              "blocked_count",
+              "active_count"
+            ],
+            "properties": {
+              "facility_code": {
+                "type": "string",
+                "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+              },
+              "assignment_count": {
+                "const": 155
+              },
+              "presence_counts": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "unknown",
+                  "published_as_offered",
+                  "historical_procedure_documented"
+                ],
+                "properties": {
+                  "unknown": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "published_as_offered": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "historical_procedure_documented": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "discovery_not_started": {
+                "const": 155
+              },
+              "blocked_count": {
+                "const": 155
+              },
+              "active_count": {
+                "const": 0
+              }
+            }
+          }
+        },
+        "as_of_note": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1000
+        }
+      }
+    },
+    "discovery_workstreams": {
+      "type": "array",
+      "minItems": 11,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "workstream_id",
+          "name",
+          "objective",
+          "investigation_domains",
+          "required_outputs",
+          "evidence_to_collect",
+          "owner_roles",
+          "status"
+        ],
+        "properties": {
+          "workstream_id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 180
+          },
+          "objective": {
+            "type": "string",
+            "minLength": 15,
+            "maxLength": 1500
+          },
+          "investigation_domains": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 100
+            }
+          },
+          "required_outputs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 500
+            }
+          },
+          "evidence_to_collect": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 500
+            }
+          },
+          "owner_roles": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+            }
+          },
+          "service_family_codes": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]*$"
+            }
+          },
+          "status": {
+            "enum": [
+              "not_started",
+              "in_progress",
+              "review_required",
+              "approved"
+            ]
+          }
+        }
+      }
+    },
+    "phases": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "phase_id",
+          "name",
+          "objective",
+          "activities",
+          "entry_criteria",
+          "exit_criteria",
+          "required_approvals",
+          "status"
+        ],
+        "properties": {
+          "phase_id": {
+            "type": "string",
+            "pattern": "^QRO-PHASE-[0-9]{2}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 180
+          },
+          "objective": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000
+          },
+          "activities": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 500
+            }
+          },
+          "entry_criteria": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 500
+            }
+          },
+          "exit_criteria": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 500
+            }
+          },
+          "required_approvals": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+            }
+          },
+          "status": {
+            "enum": [
+              "not_started",
+              "in_progress",
+              "blocked",
+              "review_required",
+              "approved"
+            ]
+          }
+        }
+      }
+    },
+    "interview_role_catalog": {
+      "type": "array",
+      "minItems": 33,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role_code",
+          "role_title",
+          "institution_scope",
+          "interview_focus",
+          "requested_artifacts"
+        ],
+        "properties": {
+          "role_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+          },
+          "role_title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 160
+          },
+          "institution_scope": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "enum": [
+                "QRO.SESA",
+                "QRO.IMSS",
+                "QRO.ISSSTE",
+                "cross_institution",
+                "external_provider"
+              ]
+            }
+          },
+          "interview_focus": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 500
+            }
+          },
+          "requested_artifacts": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 300
+            }
+          },
+          "role_authority_must_be_verified": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "observation_plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_contexts",
+        "work_modes",
+        "methods",
+        "sampling_policy",
+        "recording_policy",
+        "completion_rule"
+      ],
+      "properties": {
+        "required_contexts": {
+          "type": "array",
+          "minItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "day_shift",
+              "evening_shift",
+              "night_shift",
+              "weekday",
+              "weekend",
+              "holiday",
+              "routine",
+              "surge",
+              "high_acuity",
+              "low_volume",
+              "downtime",
+              "external_handoff",
+              "cross_facility"
+            ]
+          }
+        },
+        "work_modes": {
+          "type": "array",
+          "minItems": 11,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "manual_paper",
+              "manual_digital_entry",
+              "telephone_or_radio",
+              "email_or_messaging",
+              "spreadsheet_or_shared_file",
+              "physical_movement_or_check",
+              "cognitive_review_or_judgement",
+              "device_generated_data",
+              "existing_software",
+              "system_integration",
+              "workaround_or_shadow_system"
+            ]
+          }
+        },
+        "methods": {
+          "type": "array",
+          "minItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "direct_observation",
+              "shadowing",
+              "semi_structured_interview",
+              "focus_group",
+              "document_sampling",
+              "system_log_review",
+              "time_motion_sampling",
+              "process_workshop",
+              "incident_review",
+              "usability_evaluation"
+            ]
+          }
+        },
+        "sampling_policy": {
+          "type": "string",
+          "minLength": 30,
+          "maxLength": 3000
+        },
+        "recording_policy": {
+          "type": "string",
+          "minLength": 30,
+          "maxLength": 2000
+        },
+        "completion_rule": {
+          "type": "string",
+          "minLength": 30,
+          "maxLength": 2000
+        }
+      }
+    },
+    "artifact_request_catalog": {
+      "type": "array",
+      "minItems": 22,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "artifact_code",
+          "artifact_name",
+          "priority",
+          "request_description",
+          "minimum_metadata",
+          "handling_controls",
+          "owner_roles"
+        ],
+        "properties": {
+          "artifact_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+          },
+          "artifact_name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 180
+          },
+          "priority": {
+            "enum": [
+              "P0",
+              "P1",
+              "P2"
+            ]
+          },
+          "request_description": {
+            "type": "string",
+            "minLength": 15,
+            "maxLength": 1200
+          },
+          "minimum_metadata": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 250
+            }
+          },
+          "handling_controls": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 500
+            }
+          },
+          "owner_roles": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+            }
+          }
+        }
+      }
+    },
+    "privacy_and_safety_controls": {
+      "type": "array",
+      "minItems": 10,
+      "items": {
+        "type": "string",
+        "minLength": 15,
+        "maxLength": 1000
+      }
+    },
+    "site_deliverables": {
+      "type": "array",
+      "minItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "deliverable_code",
+          "name",
+          "required_content",
+          "acceptance_owner_role",
+          "status"
+        ],
+        "properties": {
+          "deliverable_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 180
+          },
+          "required_content": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 500
+            }
+          },
+          "acceptance_owner_role": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+          },
+          "status": {
+            "enum": [
+              "not_started",
+              "in_progress",
+              "review_required",
+              "approved"
+            ]
+          }
+        }
+      }
+    },
+    "acceptance_gates": {
+      "type": "array",
+      "minItems": 9,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "gate_id",
+          "gate_name",
+          "must_be_true",
+          "failure_state"
+        ],
+        "properties": {
+          "gate_id": {
+            "type": "string",
+            "pattern": "^QRO-GATE-[0-9]{2}$"
+          },
+          "gate_name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 180
+          },
+          "must_be_true": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 500
+            }
+          },
+          "failure_state": {
+            "enum": [
+              "blocked",
+              "review_required",
+              "not_approved"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "site": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "facility_code",
+        "organization_code",
+        "official_name",
+        "role",
+        "service_discovery_status",
+        "activation_status",
+        "scope_note"
+      ],
+      "properties": {
+        "facility_code": {
+          "type": "string",
+          "pattern": "^[A-Z0-9][A-Z0-9._-]{2,79}$"
+        },
+        "organization_code": {
+          "enum": [
+            "QRO.SESA",
+            "QRO.IMSS",
+            "QRO.ISSSTE"
+          ]
+        },
+        "official_name": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "role": {
+          "enum": [
+            "primary_fieldwork_site",
+            "network_comparator",
+            "phase_1b_extension",
+            "related_non_hospital_watchlist"
+          ]
+        },
+        "service_discovery_status": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "review_required",
+            "approved"
+          ]
+        },
+        "activation_status": {
+          "enum": [
+            "blocked",
+            "discovery",
+            "design",
+            "validation",
+            "active"
+          ]
+        },
+        "scope_note": {
+          "type": "string",
+          "minLength": 15,
+          "maxLength": 1200
+        }
+      }
+    }
+  }
+}

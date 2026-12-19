@@ -1,0 +1,385 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/contracts/service-operations/v1/form-template.schema.json",
+  "title": "MEDFLOW Institutional Form and Record Template v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "form_id",
+    "service_code",
+    "form_name",
+    "form_purpose",
+    "form_type",
+    "version",
+    "status",
+    "channels",
+    "fields",
+    "source_authority_refs",
+    "attestation_policy",
+    "retention_policy",
+    "governance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "medflow.form-template.v1"
+    },
+    "form_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+    },
+    "service_code": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*\\.[A-Z0-9][A-Z0-9._-]{1,47}$"
+    },
+    "form_name": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 180
+    },
+    "form_purpose": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 2000
+    },
+    "form_type": {
+      "enum": [
+        "request",
+        "order",
+        "registration",
+        "assessment",
+        "clinical_note",
+        "checklist",
+        "handoff",
+        "result_report",
+        "authorization",
+        "consent",
+        "log",
+        "register",
+        "inventory_transaction",
+        "incident_report",
+        "audit_record",
+        "schedule",
+        "communication",
+        "approval",
+        "reconciliation",
+        "regulatory_submission",
+        "other"
+      ]
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in_review",
+        "approved",
+        "retired"
+      ]
+    },
+    "channels": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "digital",
+          "paper",
+          "printable_pdf",
+          "device_capture",
+          "external_exchange",
+          "voice_assisted"
+        ]
+      }
+    },
+    "fields": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field_code",
+          "label",
+          "data_type",
+          "required",
+          "classification",
+          "source_policy",
+          "unknown_value_policy"
+        ],
+        "properties": {
+          "field_code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "help_text": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "data_type": {
+            "enum": [
+              "string",
+              "integer",
+              "decimal",
+              "boolean",
+              "date",
+              "date_time",
+              "time",
+              "coded_value",
+              "reference",
+              "quantity",
+              "duration",
+              "attachment",
+              "signature",
+              "text"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "classification": {
+            "enum": [
+              "public",
+              "internal",
+              "confidential",
+              "sensitive_personal",
+              "health_data",
+              "restricted",
+              "secret"
+            ]
+          },
+          "source_policy": {
+            "enum": [
+              "manual_assertion",
+              "authoritative_system",
+              "device_generated",
+              "derived_with_lineage",
+              "external_record",
+              "professional_observation",
+              "not_applicable"
+            ]
+          },
+          "source_authority_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "terminology_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "value_set_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "validation_refs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+            }
+          },
+          "conditional_display_rule_ref": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{1,95}$"
+          },
+          "unknown_value_policy": {
+            "enum": [
+              "allow_explicit_unknown",
+              "allow_not_assessed",
+              "allow_not_applicable",
+              "prohibit",
+              "require_reason"
+            ]
+          },
+          "min_length": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_length": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minimum": {
+            "type": "number"
+          },
+          "maximum": {
+            "type": "number"
+          },
+          "unit_code": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "repeatable": {
+            "type": "boolean"
+          },
+          "data_element_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        }
+      }
+    },
+    "source_authority_refs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+      }
+    },
+    "attestation_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attestation_required",
+        "attestation_roles",
+        "signature_method",
+        "amendment_policy"
+      ],
+      "properties": {
+        "attestation_required": {
+          "type": "boolean"
+        },
+        "attestation_roles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        },
+        "signature_method": {
+          "enum": [
+            "none",
+            "institutional_authentication",
+            "qualified_electronic_signature",
+            "wet_signature_scanned",
+            "dual_attestation",
+            "institution_configured"
+          ]
+        },
+        "amendment_policy": {
+          "enum": [
+            "append_only_revision",
+            "new_version_and_preserve_prior",
+            "separate_addendum",
+            "not_applicable"
+          ]
+        },
+        "separation_of_duty_required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "retention_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "retention_policy_ref",
+        "retention_class",
+        "legal_hold_supported"
+      ],
+      "properties": {
+        "retention_policy_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+        },
+        "retention_class": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "legal_hold_supported": {
+          "type": "boolean"
+        },
+        "retention_days": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "disposition_approval_role_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+        }
+      }
+    },
+    "print_controls": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "printable": {
+          "type": "boolean"
+        },
+        "print_template_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+        },
+        "page_numbering_required": {
+          "type": "boolean"
+        },
+        "version_visible_on_print": {
+          "type": "boolean"
+        },
+        "barcode_or_qr_required": {
+          "type": "boolean"
+        },
+        "handwritten_fields_allowed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "owner_role_ref",
+        "effective_from",
+        "review_interval_days",
+        "approval_status",
+        "approval_refs"
+      ],
+      "properties": {
+        "owner_role_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+        },
+        "effective_from": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "effective_to": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "review_interval_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3650
+        },
+        "approval_status": {
+          "enum": [
+            "draft",
+            "in_review",
+            "approved",
+            "rejected",
+            "superseded"
+          ]
+        },
+        "approval_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        }
+      }
+    }
+  }
+}

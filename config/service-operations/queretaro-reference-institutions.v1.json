@@ -1,0 +1,1760 @@
+{
+  "schema_version": "medflow.reference-institution-register.v1",
+  "register_version": "1.0.0-draft",
+  "as_of": "2026-12-18",
+  "status": "draft",
+  "region": {
+    "country": "México",
+    "state": "Querétaro",
+    "municipality_scope": "Santiago de Querétaro, El Marqués and San Juan del Río; state-network comparison scope."
+  },
+  "organization_count": 3,
+  "hospital_site_count": 5,
+  "organizations": [
+    {
+      "organization_code": "QRO.SESA",
+      "official_name": "Secretaría de Salud del Poder Ejecutivo del Estado de Querétaro / Servicios de Salud del Estado de Querétaro (SESEQ)",
+      "organization_type": "state_health_network",
+      "governance_model": "state_government_operated",
+      "operating_status": "operating",
+      "service_population_policy": "State public-health network. Institution-specific eligibility, access, funding and referral rules must be taken from current legal and local operational instruments.",
+      "funding_relationships": [
+        {
+          "funding_source": "Programa Presupuestario U013 — IMSS-Bienestar federal subsidy",
+          "relationship_type": "federal_subsidy_transfer",
+          "does_not_imply_operational_control": true,
+          "agreement_ref": "QRO.EV.SESEQ.IMSSB.U013.2026",
+          "evidence_refs": [
+            "QRO.EV.SESEQ.IMSSB.U013.2026"
+          ],
+          "notes": "The 2026 agreement is a resource-transfer/subsidy instrument for a non-concurrent state. Do not use it to reassign state hospital operations, personnel, procurement or clinical authority to IMSS-Bienestar."
+        }
+      ],
+      "evidence_refs": [
+        "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026",
+        "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+        "QRO.EV.SESEQ.IMSSB.U013.2026"
+      ],
+      "discovery_status": "not_started",
+      "notes": "Do not conflate SESA/SESEQ with the IMSS social-security provider or with the IMSS-Bienestar service operator. El directorio SESEQ consultado el 2026-12-18 confirma cargos hospitalarios de Dirección, Administración, Recursos Humanos, Estadística, Enseñanza y Anestesiología; no equivale a un organigrama de competencias autorizado."
+    },
+    {
+      "organization_code": "QRO.IMSS",
+      "official_name": "Instituto Mexicano del Seguro Social — Representación Querétaro",
+      "organization_type": "federal_social_security_institute",
+      "governance_model": "federal_institution_operated",
+      "operating_status": "operating",
+      "service_population_policy": "IMSS insured population and beneficiaries under current IMSS eligibility, referral and service rules; local eligibility and exception workflows remain to be discovered.",
+      "evidence_refs": [
+        "QRO.EV.IMSS.DIRECTORY.2026",
+        "QRO.EV.IMSS.HGR2.SNAPSHOT.2026"
+      ],
+      "discovery_status": "not_started",
+      "notes": "IMSS is one institution with multiple hospital sites in the state. Do not collapse HGR 1, HGR 2 and HGZ 3 into one hospital process. El HGR 1 y HGR 2 son unidades hospitalarias distintas; HGR 1 tiene evidencia histórica de contrato subrogado de esterilización 2024 e higiene de manos 2022, sin inferir vigencia actual."
+    },
+    {
+      "organization_code": "QRO.ISSSTE",
+      "official_name": "Instituto de Seguridad y Servicios Sociales de los Trabajadores del Estado — Representación Querétaro",
+      "organization_type": "federal_state_workers_institute",
+      "governance_model": "federal_institution_operated",
+      "operating_status": "operating",
+      "service_population_policy": "ISSSTE derechohabientes under ISSSTE eligibility, referral and service rules; local authorization and network referral processes remain to be discovered.",
+      "evidence_refs": [
+        "QRO.EV.ISSSTE.HGQ.STATUS.2026",
+        "QRO.EV.ISSSTE.HGQ.CARDIAC.2026",
+        "QRO.EV.ISSSTE.HGQ.EQUIPMENT.2024"
+      ],
+      "discovery_status": "not_started",
+      "notes": "Keep the operating Hospital General Querétaro distinct from the separate San Juan del Río CMFEQ facility that was reported in pre-operational testing. Comunicados oficiales de 2026 documentan áreas de hospitalización, quirófanos, hemodinamia, actividad de cardiología, catarata y donación/procuración; deben tratarse como hechos publicados fechados, no como cartera exhaustiva."
+    }
+  ],
+  "facilities": [
+    {
+      "facility_code": "QRO.SESA.HGQ",
+      "official_name": "Hospital General de Querétaro",
+      "organization_code": "QRO.SESA",
+      "facility_type": "general_hospital",
+      "clues_code": "QTSSA001752",
+      "hospital_scope_role": "primary_reference_site",
+      "operational_status": "operational",
+      "address": "Av. José Antonio García Jimeno No. 1000, Col. Ex Hacienda la Capilla, C.P. 76180, Santiago de Querétaro, Querétaro, México.",
+      "service_hours_public_claim": "SESEQ lists Monday–Sunday, 24 hours.",
+      "public_listing_state": "officially_listed",
+      "service_discovery_state": "not_started",
+      "activation_state": "blocked",
+      "public_service_claims": [
+        {
+          "claim_id": "QRO.CLAIM.HGQ.01",
+          "claim": "SESEQ lists outpatient consultation, hospitalization, laboratory, imaging and emergency service for Hospital General de Querétaro.",
+          "claim_type": "published_service_line",
+          "evidence_refs": [
+            "QRO.EV.SESEQ.ADMIN.MANUALS.2026"
+          ],
+          "published_at": "2026-12-18",
+          "verification_level": "official_directory_listing",
+          "limitations": "Publicly listed service/standard document is a discovery lead; it does not prove current staffing, operating hours, complete activity sequence or current use."
+        },
+        {
+          "claim_id": "QRO.CLAIM.HGQ.02",
+          "claim": "Published specialty/service list includes internal medicine, gastroenterology/endoscopy, cardiology, dermatology, rheumatology, hematology, vascular surgery/angiology, medical and surgical oncology, general surgery, nephrology, transplantation, ophthalmology, maxillofacial surgery, otolaryngology, urology, plastic/reconstructive surgery, orthopedics/trauma, rehabilitation, psychiatry/psychology, nutrition, pain/palliative care, anesthesiology, neurology/neurosurgery, pulmonology, dialysis/hemodialysis, chemotherapy, inhalotherapy, hemodynamics, pathology and infectious diseases.",
+          "claim_type": "published_specialty",
+          "evidence_refs": [
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+          ],
+          "published_at": "2026-12-18",
+          "verification_level": "official_institutional_communication",
+          "limitations": "Publicly listed service/standard document is a discovery lead; it does not prove current staffing, operating hours, complete activity sequence or current use."
+        },
+        {
+          "claim_id": "QRO.CLAIM.HGQ.03",
+          "claim": "The SESEQ portal lists separate hospital-specific procedures for epidemiology, surgical patients, nutrition/dietetics, clinical statistics/archive, RPBI and biomedical/technical services.",
+          "claim_type": "published_service_line",
+          "evidence_refs": [
+            "QRO.EV.SESEQ.ADMIN.MANUALS.2026"
+          ],
+          "published_at": "2026-12-18",
+          "verification_level": "official_directory_listing",
+          "limitations": "Publicly listed service/standard document is a discovery lead; it does not prove current staffing, operating hours, complete activity sequence or current use."
+        },
+        {
+          "claim_id": "QRO.CLAIM.HGQ.ROLES.2026",
+          "claim": "El directorio SESEQ publica para el Hospital General de Querétaro los puestos de Dirección, Administración, responsable de Recursos Humanos, Jefatura de Estadística, Jefatura de Enseñanza y Jefatura de Anestesiología.",
+          "claim_type": "published_organizational_roles",
+          "role_titles": [
+            "Dirección del Hospital General de Querétaro",
+            "Administración",
+            "Responsable de Recursos Humanos",
+            "Jefatura de Estadística",
+            "Jefatura de Enseñanza",
+            "Jefatura de Anestesiología"
+          ],
+          "evidence_refs": [
+            "QRO.EV.SESEQ.DIRECTORY.ROLES.2026"
+          ],
+          "verification_level": "official_directory_listing",
+          "limitations": "Son títulos publicados; las atribuciones, adscripción actual, suplencias y autoridad de aprobación requieren organigrama y entrevistas oficiales."
+        },
+        {
+          "claim_id": "QRO.CLAIM.HGQ.RESIDENCY.2026",
+          "claim": "La convocatoria SESEQ de selección de residentes 2026–2027 menciona programas de Medicina de Urgencias y Traumatología y Ortopedia en el Nuevo Hospital General de Querétaro.",
+          "claim_type": "published_program_activity",
+          "evidence_refs": [
+            "QRO.EV.SESEQ.RESIDENCY.2026"
+          ],
+          "verification_level": "official_institutional_communication",
+          "limitations": "La convocatoria acredita actividad formativa anunciada, no la cartera exhaustiva, la disponibilidad 24/7 ni el volumen asistencial."
+        },
+        {
+          "claim_id": "QRO.CLAIM.HGQ.ICU_HISTORICAL_PROCEDURE.2023",
+          "claim": "El portal oficial SESEQ lista un Procedimiento para la atención de pacientes en la Unidad de Cuidados Intensivos Adultos (UCIA), publicado el 31 de marzo de 2023, asociado al Hospital General de Querétaro.",
+          "claim_type": "historical_procedure_documented",
+          "evidence_refs": [
+            "QRO.DOC.SESEQ.HGQ.ICU_ADULTS.2023"
+          ],
+          "published_at": "2023-03-31",
+          "verification_level": "official_procedure_metadata",
+          "limitations": "La ficha del portal acredita metadatos y un procedimiento histórico, no confirma que UCI adultos esté actualmente activa, dotada, disponible por turno ni que el procedimiento siga vigente. El PDF no se revisó."
+        },
+        {
+          "claim_id": "QRO.CLAIM.HGQ.OR_NURSING_HANDOFF_HISTORICAL.2023",
+          "claim": "El portal SESEQ lista una instrucción de trabajo para enlace de turno del personal de enfermería en quirófano del Hospital General de Querétaro, publicada el 9 de abril de 2023.",
+          "claim_type": "historical_procedure_documented",
+          "evidence_refs": [
+            "QRO.DOC.SESEQ.HGQ.OR_NURSING_HANDOFF.2023"
+          ],
+          "published_at": "2023-04-09",
+          "verification_level": "official_procedure_metadata",
+          "limitations": "La ficha documenta una instrucción histórica de handoff de enfermería en quirófano; no confirma plantilla, cartera de enfermería completa ni vigencia actual del procedimiento. El PDF no se revisó."
+        },
+        {
+          "claim_id": "QRO.CLAIM.HGQ.WATER_QUALITY_HISTORICAL.2024",
+          "claim": "El portal SESEQ lista una instrucción de trabajo para monitoreo de calidad del agua del Hospital General de Querétaro, publicada el 13 de mayo de 2024.",
+          "claim_type": "historical_procedure_documented",
+          "evidence_refs": [
+            "QRO.DOC.SESEQ.HGQ.WATER_QUALITY.2024"
+          ],
+          "published_at": "2024-05-13",
+          "verification_level": "official_procedure_metadata",
+          "limitations": "La ficha acredita un control documental histórico de calidad del agua; no confirma el sistema actual, la ubicación, frecuencia, responsables, límites, registros ni vigencia. El PDF no se revisó."
+        }
+      ],
+      "evidence_refs": [
+        "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026",
+        "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+        "QRO.EV.SESEQ.DIRECTORY.ROLES.2026",
+        "QRO.EV.SESEQ.RESIDENCY.2026"
+      ],
+      "notes": "Primary state-network reference site. Preserve its state-government operating model; the U013 subsidy must not be interpreted as an operational transfer to IMSS-Bienestar."
+    },
+    {
+      "facility_code": "QRO.IMSS.HGR1",
+      "official_name": "Hospital General Regional No. 1 Querétaro",
+      "organization_code": "QRO.IMSS",
+      "facility_type": "regional_general_hospital",
+      "hospital_scope_role": "primary_network_comparator",
+      "operational_status": "operational",
+      "address": "Calle 5 de Febrero y Calzada Zaragoza s/n, Col. Centro, C.P. 76000, Santiago de Querétaro, Querétaro, México.",
+      "public_listing_state": "officially_listed",
+      "service_discovery_state": "not_started",
+      "activation_state": "blocked",
+      "public_service_claims": [
+        {
+          "claim_id": "QRO.CLAIM.HGR1.01",
+          "claim": "The IMSS official directory lists HGR 1 Querétaro as a hospital unit.",
+          "claim_type": "published_hospital_category",
+          "evidence_refs": [
+            "QRO.EV.IMSS.DIRECTORY.2026"
+          ],
+          "published_at": "2026-12-18",
+          "verification_level": "official_directory_listing",
+          "limitations": "The public directory does not establish a detailed current service portfolio."
+        },
+        {
+          "claim_id": "QRO.CLAIM.HGR1.STERILIZATION.2024",
+          "claim": "Un expediente de contratación IMSS 2024 para servicio subrogado de esterilización de material, equipo e instrumental identifica al HGR 1 Querétaro como lugar de entrega/recepción.",
+          "claim_type": "historical_contract_or_externalization",
+          "evidence_refs": [
+            "QRO.EV.IMSS.HGR1.STERILIZATION.2024"
+          ],
+          "verification_level": "official_institutional_communication",
+          "limitations": "Dato histórico; no asumir que el contrato continúa vigente, que todo el servicio se externaliza o que no existe CEyE propia."
+        },
+        {
+          "claim_id": "QRO.CLAIM.HGR1.HAND_HYGIENE.2022",
+          "claim": "El IMSS publicó un reporte histórico sobre estrategia de higiene de manos y control de infecciones en el HGR No. 1 Querétaro.",
+          "claim_type": "published_program_activity",
+          "evidence_refs": [
+            "QRO.EV.IMSS.HGR1.HAND_HYGIENE.2022"
+          ],
+          "verification_level": "official_institutional_communication",
+          "limitations": "Debe confirmarse el programa actual, responsables, métricas, auditorías y protocolo vigente."
+        }
+      ],
+      "evidence_refs": [
+        "QRO.EV.IMSS.DIRECTORY.2026",
+        "QRO.EV.IMSS.HGR1.STERILIZATION.2024",
+        "QRO.EV.IMSS.HGR1.HAND_HYGIENE.2022"
+      ],
+      "notes": "Use as the first IMSS comparator in Santiago de Querétaro. Its detailed service portfolio, staffing, forms and systems remain to be collected."
+    },
+    {
+      "facility_code": "QRO.IMSS.HGR2",
+      "official_name": "Hospital General Regional No. 2 El Marqués",
+      "organization_code": "QRO.IMSS",
+      "facility_type": "regional_general_hospital",
+      "hospital_scope_role": "primary_network_comparator",
+      "operational_status": "operational",
+      "address": "Circuito Universidades 2.ª Etapa, km 1 s/n, Col. La Pradera, C.P. 76269, El Marqués, Querétaro, México.",
+      "public_service_claims": [
+        {
+          "claim_id": "QRO.CLAIM.HGR2.01",
+          "claim": "IMSS reports a hemodynamics unit and the ONCOCREAN pediatric oncology reference center at HGR No. 2 El Marqués.",
+          "claim_type": "published_service_line",
+          "evidence_refs": [
+            "QRO.EV.IMSS.HGR2.SNAPSHOT.2026"
+          ],
+          "published_at": "2026-04-30",
+          "verification_level": "official_institutional_communication",
+          "limitations": "Published status and scope must be confirmed at the facility."
+        },
+        {
+          "claim_id": "QRO.CLAIM.HGR2.02",
+          "claim": "IMSS reports specialties including internal medicine, nephrology, gynecology, trauma/orthopedics, physical rehabilitation, general surgery and anesthesiology.",
+          "claim_type": "published_specialty",
+          "evidence_refs": [
+            "QRO.EV.IMSS.HGR2.SNAPSHOT.2026"
+          ],
+          "published_at": "2026-04-30",
+          "verification_level": "official_institutional_communication",
+          "limitations": "This is a published snapshot, not a verified full portfolio."
+        },
+        {
+          "claim_id": "QRO.CLAIM.HGR2.03",
+          "claim": "IMSS reports 462 total beds and equipment including a digital mammograph, two X-ray units, two endoscopy rooms, a CT scanner and five ultrasound machines.",
+          "claim_type": "published_capacity_snapshot",
+          "evidence_refs": [
+            "QRO.EV.IMSS.HGR2.SNAPSHOT.2026"
+          ],
+          "published_at": "2026-04-30",
+          "verification_level": "official_institutional_communication",
+          "limitations": "Dated capacity/equipment figures must be checked against the current asset and bed registers."
+        }
+      ],
+      "public_listing_state": "officially_listed",
+      "service_discovery_state": "not_started",
+      "activation_state": "blocked",
+      "evidence_refs": [
+        "QRO.EV.IMSS.DIRECTORY.2026",
+        "QRO.EV.IMSS.HGR2.SNAPSHOT.2026"
+      ],
+      "notes": "High-value IMSS comparator because an official 2026 source names specialized processes and equipment. Treat bed/equipment counts as dated claims, not live inventory."
+    },
+    {
+      "facility_code": "QRO.IMSS.HGZ3.SJR",
+      "official_name": "Hospital General de Zona No. 3 San Juan del Río",
+      "organization_code": "QRO.IMSS",
+      "facility_type": "zone_general_hospital",
+      "hospital_scope_role": "phase_1b_extension",
+      "operational_status": "operational",
+      "address": "Calle Paseo Central km 0+600, Col. Los Arrayanes, C.P. 76908, San Juan del Río, Querétaro, México.",
+      "public_service_claims": [
+        {
+          "claim_id": "QRO.CLAIM.HGZ3.01",
+          "claim": "The IMSS official directory lists HGZ 3 San Juan del Río as a hospital unit.",
+          "claim_type": "published_hospital_category",
+          "evidence_refs": [
+            "QRO.EV.IMSS.DIRECTORY.2026"
+          ],
+          "published_at": "2026-12-18",
+          "verification_level": "official_directory_listing",
+          "limitations": "Detailed current service portfolio, operational capacity and paper/digital workflows have not been established."
+        }
+      ],
+      "public_listing_state": "officially_listed",
+      "service_discovery_state": "not_started",
+      "activation_state": "blocked",
+      "evidence_refs": [
+        "QRO.EV.IMSS.DIRECTORY.2026"
+      ],
+      "notes": "Include in the state-level IMSS institutional inventory; detailed on-site discovery is a later regional extension."
+    },
+    {
+      "facility_code": "QRO.ISSSTE.HGQ",
+      "official_name": "Hospital General Querétaro — ISSSTE",
+      "organization_code": "QRO.ISSSTE",
+      "facility_type": "general_hospital",
+      "hospital_scope_role": "primary_reference_site",
+      "operational_status": "operational",
+      "address": "Av. Tecnológico No. 101, Col. Las Campanas/Centro, C.P. 76000, Santiago de Querétaro, Querétaro, México.",
+      "public_listing_state": "official_press_coverage_only",
+      "service_discovery_state": "not_started",
+      "activation_state": "blocked",
+      "public_service_claims": [
+        {
+          "claim_id": "QRO.CLAIM.ISSSTE.01",
+          "claim": "ISSSTE reports that the rehabilitated operating rooms of Hospital General Querétaro were operating in October 2026.",
+          "claim_type": "published_operating_state",
+          "evidence_refs": [
+            "QRO.EV.ISSSTE.HGQ.STATUS.2026"
+          ],
+          "published_at": "2026-10-18",
+          "verification_level": "official_institutional_communication",
+          "limitations": "The actual number of rooms in operation and current roster require local confirmation."
+        },
+        {
+          "claim_id": "QRO.CLAIM.ISSSTE.02",
+          "claim": "ISSSTE reports beds distributed across gynecology/obstetrics, general surgery, internal medicine, pediatrics and adult ICU.",
+          "claim_type": "published_service_line",
+          "evidence_refs": [
+            "QRO.EV.ISSSTE.HGQ.STATUS.2026"
+          ],
+          "published_at": "2026-10-18",
+          "verification_level": "official_institutional_communication",
+          "limitations": "Does not establish current staffed-bed availability."
+        },
+        {
+          "claim_id": "QRO.CLAIM.ISSSTE.03",
+          "claim": "ISSSTE reports hemodynamics and pulse-field ablation/electroporation activity for arrhythmia care.",
+          "claim_type": "published_service_line",
+          "evidence_refs": [
+            "QRO.EV.ISSSTE.HGQ.CARDIAC.2026"
+          ],
+          "published_at": "2026-10-15",
+          "verification_level": "official_institutional_communication",
+          "limitations": "A public announcement does not establish all criteria, volumes or service availability."
+        },
+        {
+          "claim_id": "QRO.CLAIM.ISSSTE.BEDS.2026",
+          "claim": "ISSSTE reportó 40 camas distribuidas en ginecobstetricia, cirugía general, medicina interna, pediatría y UCI de adultos en el Hospital General Querétaro.",
+          "claim_type": "published_capacity_snapshot",
+          "evidence_refs": [
+            "QRO.EV.ISSSTE.HGQ.BEDS.2026"
+          ],
+          "published_at": "2026-08-26",
+          "verification_level": "official_institutional_communication",
+          "limitations": "Snapshot de distribución reportada; requiere validar camas censables, instaladas, disponibles, ocupación y plantilla actuales."
+        },
+        {
+          "claim_id": "QRO.CLAIM.ISSSTE.CATARACT.2026",
+          "claim": "ISSSTE reportó una jornada de cirugía de catarata en el Hospital General Querétaro para derechohabientes.",
+          "claim_type": "published_service_line",
+          "evidence_refs": [
+            "QRO.EV.ISSSTE.HGQ.CATARACT.2026"
+          ],
+          "published_at": "2026-09-05",
+          "verification_level": "official_institutional_communication",
+          "limitations": "Una jornada no confirma servicio permanente ni disponibilidad programada."
+        },
+        {
+          "claim_id": "QRO.CLAIM.ISSSTE.DONATION.2026",
+          "claim": "ISSSTE reportó procedimientos de donación/procuración de córneas y tejido musculoesquelético vinculados al Hospital General Querétaro.",
+          "claim_type": "published_program_activity",
+          "evidence_refs": [
+            "QRO.EV.ISSSTE.HGQ.DONATION.2026"
+          ],
+          "published_at": "2026-07-02",
+          "verification_level": "official_institutional_communication",
+          "limitations": "Requiere verificación local de comité, consentimiento, responsables, trazabilidad y relación con centros receptores."
+        }
+      ],
+      "evidence_refs": [
+        "QRO.EV.ISSSTE.HGQ.STATUS.2026",
+        "QRO.EV.ISSSTE.HGQ.CARDIAC.2026",
+        "QRO.EV.ISSSTE.HGQ.EQUIPMENT.2024",
+        "QRO.EV.ISSSTE.HGQ.BEDS.2026",
+        "QRO.EV.ISSSTE.HGQ.CATARACT.2026",
+        "QRO.EV.ISSSTE.HGQ.DONATION.2026"
+      ],
+      "notes": "Primary ISSSTE reference site. Obtain the current official directory/CLUES record, organizational chart, current service portfolio and on-site process documents before making further claims."
+    }
+  ],
+  "related_non_hospital_sites": [
+    {
+      "site_code": "QRO.ISSSTE.CMFEQ.SJR",
+      "official_name": "Clínica de Medicina Familiar con Especialidades y Quirófano — San Juan del Río",
+      "organization_code": "QRO.ISSSTE",
+      "site_type": "clinic_with_specialties_and_or",
+      "operational_readiness": "unknown",
+      "baseline_inclusion": "readiness_watchlist",
+      "address": "San Juan del Río, Querétaro, México; exact operating address to be confirmed from ISSSTE's commissioning file.",
+      "evidence_refs": [
+        "QRO.EV.ISSSTE.HGQ.STATUS.2026"
+      ],
+      "notes": "ISSSTE reported on 2026-10-18 that work in San Juan del Río had concluded and the unit was undergoing pre-operational testing before commissioning. No later authoritative commissioning/status evidence is currently recorded in this reference register; current operational readiness remains unknown and must be confirmed by ISSSTE."
+    },
+    {
+      "site_code": "QRO.SESA.CETS",
+      "official_name": "Centro Estatal de Transfusión Sanguínea (CETS)",
+      "organization_code": "QRO.SESA",
+      "site_type": "diagnostic_center",
+      "operational_readiness": "operational",
+      "baseline_inclusion": "readiness_watchlist",
+      "address": "Av. José Antonio García Jimeno No. 1000, Col. Ex Hacienda la Capilla, C.P. 76180, Santiago de Querétaro, Querétaro, México.",
+      "evidence_refs": [
+        "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+      ],
+      "notes": "SESEQ's official hospital directory gives CETS its own CLUES QTSSA012125 and a separate row at the same address as Hospital General de Querétaro. The directory marks donation as available for CETS and unavailable for the Hospital General row. Keep CETS as a separate related site/service owner until SESEQ confirms the governance, staffing, laboratory, custody, cross-service and transfusion interfaces. Do not automatically map CETS to the Hospital General BLOOD.BANK service."
+    },
+    {
+      "site_code": "QRO.SESA.HEMODIALYSIS",
+      "official_name": "Unidad Estatal de Hemodiálisis",
+      "organization_code": "QRO.SESA",
+      "site_type": "other_non_hospital",
+      "operational_readiness": "operational",
+      "baseline_inclusion": "readiness_watchlist",
+      "address": "Av. Fray Luis de León No. 2990, Col. Centro Sur, C.P. 76090, Santiago de Querétaro, Querétaro, México.",
+      "evidence_refs": [
+        "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+      ],
+      "notes": "The SESEQ directory lists this as a separate site with CLUES QTSSA012590 and a Monday-Friday schedule. Hospital General de Querétaro also publishes nephrology/dialysis among its specialty/service claims. Keep the dedicated unit and any hospital-based dialysis activity as separate location/workflow/ownership assignments until SESEQ confirms patient routing, staffing, equipment, medical records and cross-site responsibility."
+    },
+    {
+      "site_code": "QRO.SESA.CRUM",
+      "official_name": "Centro Regulador de Urgencias Médicas (CRUM) Querétaro",
+      "organization_code": "QRO.SESA",
+      "site_type": "other_non_hospital",
+      "operational_readiness": "operational",
+      "baseline_inclusion": "readiness_watchlist",
+      "address": "Av. 5 de Febrero No. 101 Sur, Col. Virreyes, C.P. 76170, Santiago de Querétaro, Querétaro, México.",
+      "evidence_refs": [
+        "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+      ],
+      "notes": "SESEQ lists CRUM separately from its hospital rows, with a 24-hour schedule and prehospital/urgency regulation functions. The directory does not show a CLUES for this entry. Model dispatch, referral and transfer interfaces to hospitals separately; do not assume CRUM is an internal Hospital General department."
+    }
+  ],
+  "evidence_sources": [
+    {
+      "evidence_id": "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026",
+      "source_class": "official_directory",
+      "publisher": "Secretaría de Salud / SESEQ Querétaro",
+      "title": "Directorio de hospitales — SESEQ Querétaro",
+      "source_uri": "https://www.seseq.gob.mx/hospitales",
+      "published_or_checked_at": "2026-12-18",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "Lists Hospital General de Querétaro with CLUES QTSSA001752 and address Av. José Antonio García Jimeno 1000.",
+        "Lists outpatient consultation, specialties, hospitalization, laboratory, imaging and emergency service fields for Hospital General de Querétaro.",
+        "Publishes a specialty and service catalogue for Hospital General de Querétaro.",
+        "Lists a separate Centro Estatal de Transfusión Sanguínea (CETS) record with CLUES QTSSA012125 at the same street address as Hospital General de Querétaro; the CETS row lists donation as available while the Hospital General row lists donation as unavailable.",
+        "Lists a separate Unidad Estatal de Hemodiálisis with CLUES QTSSA012590 at Av. Fray Luis de León No. 2990, Centro Sur, Monday through Friday; do not infer this unit is physically or operationally inside Hospital General de Querétaro.",
+        "Lists a separate Centro Regulador de Urgencias Médicas (CRUM) at Av. 5 de Febrero No. 101 Sur, Virreyes, with a 24-hour schedule; its prehospital regulation/dispatch work is not automatically a department inside Hospital General de Querétaro."
+      ],
+      "limitations": "Directory listing is evidence of public institutional listing, not a verified live staffing roster, active schedule, actual throughput or end-to-end process observation. The CETS has its own CLUES and directory row at the same address; co-location does not establish that its staff, governance, workflow or blood-product custody are part of the Hospital General service structure."
+    },
+    {
+      "evidence_id": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+      "source_class": "official_document_portal",
+      "publisher": "SESEQ Querétaro",
+      "title": "Portal de manuales administrativos y procedimientos SESEQ",
+      "source_uri": "https://www.seseq.gob.mx/organizacion",
+      "published_or_checked_at": "2026-12-18",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_metadata_only",
+      "claims_supported": [
+        "Lists the 2026 Manual de Organización General de SESEQ published 2026-12-01.",
+        "Lists a 2025 procedure for the Hospital General de Querétaro epidemiology service.",
+        "Lists the 2024 procedure for Hospital General surgical patients, nutrition/dietetics, biomedical engineering guidelines, RPBI handling and clinical archive/statistics procedures."
+      ],
+      "limitations": "Document titles and publication metadata were verified in the official portal; several individual download endpoints could not be retrieved by the research client. Full text and supersession status remain pending."
+    },
+    {
+      "evidence_id": "QRO.EV.SESEQ.ARCHIVE.INVENTORY.2026",
+      "source_class": "official_archival_register",
+      "publisher": "SESEQ Querétaro — Coordinación de Archivos",
+      "title": "Inventario General de Servicios de Salud del Estado de Querétaro 2026",
+      "source_uri": "https://www.seseq.gob.mx/img/varios/coord_arc/Inventario_General_de_Servicios_de_Salud_del_Estado_de_Queretaro_2026.pdf",
+      "published_or_checked_at": "2026-05-28",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "A formal 2026 general archive inventory exists and is issued by the SESEQ archive coordination unit."
+      ],
+      "limitations": "This is an archival inventory/control instrument, not a service task catalogue or patient-level clinical record inventory."
+    },
+    {
+      "evidence_id": "QRO.EV.SESEQ.ARCHIVE.CLASSIFICATION.2026",
+      "source_class": "official_archival_register",
+      "publisher": "SESEQ Querétaro — Coordinación de Archivos",
+      "title": "Cuadro General de Clasificación Archivística SESEQ 2026",
+      "source_uri": "https://www.seseq.gob.mx/img/varios/coord_arc/Cuadro_General_de_Clasificacion_Archivistica_2026.pdf",
+      "published_or_checked_at": "2026-05-29",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "SESEQ has a 2026 general archival classification instrument with documentary sections and series."
+      ],
+      "limitations": "Archive classification does not replace per-service form inventories, retention validation or the actual record lifecycle."
+    },
+    {
+      "evidence_id": "QRO.EV.SESEQ.ARCHIVE.DISPOSITION.2026",
+      "source_class": "official_archival_register",
+      "publisher": "SESEQ Querétaro — Coordinación de Archivos",
+      "title": "Catálogo de Disposición Documental SESEQ 2026",
+      "source_uri": "https://www.seseq.gob.mx/img/varios/coord_arc/Catalogo_de_Disposicion_Documental_2026.pdf",
+      "published_or_checked_at": "2026-05-29",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "SESEQ publishes a 2026 documentary disposition catalogue."
+      ],
+      "limitations": "The applicable series, retention periods and disposition triggers for each Hospital General service must be individually mapped and legally confirmed."
+    },
+    {
+      "evidence_id": "QRO.EV.SESEQ.IMSSB.U013.2026",
+      "source_class": "official_legal_instrument",
+      "publisher": "Gobierno de México / IMSS-Bienestar / Gobierno del Estado de Querétaro",
+      "title": "Acuerdo de coordinación U013 2026 — entidad federativa no concurrente",
+      "source_uri": "https://www.seseq.gob.mx/img/juridico/U013_2026_TOTAL_FIRMADO.pdf",
+      "published_or_checked_at": "2026-06-18",
+      "authority_level": "binding_legal_instrument",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "A 2026 U013 agreement concerns transfer of federal budgetary resources as a subsidy for public health services in Querétaro.",
+        "The agreement is framed for a non-concurrent state and must be represented as a financing relationship, not as evidence that hospital operation or employer authority was transferred to IMSS-Bienestar."
+      ],
+      "limitations": "Exact operational governance, property, workforce and contract arrangements still require institution-specific legal and administrative review."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.DIRECTORY.2026",
+      "source_class": "official_directory",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Directorio de instalaciones IMSS — Querétaro",
+      "source_uri": "https://www.imss.gob.mx/directorio",
+      "published_or_checked_at": "2026-12-18",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "Lists HGR 1 Querétaro as a hospital unit in the municipality of Querétaro.",
+        "Lists HGR 2 El Marqués as a hospital unit in El Marqués.",
+        "Lists HGZ 3 San Juan del Río as a hospital unit in San Juan del Río."
+      ],
+      "limitations": "The directory does not provide a complete per-service activity inventory or prove current operational capacity by shift."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.HGR2.SNAPSHOT.2026",
+      "source_class": "official_institutional_communication",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Recorrido e información de servicios del HGR No. 2 El Marqués",
+      "source_uri": "https://www.imss.gob.mx/prensa/archivo/202604/233",
+      "published_or_checked_at": "2026-04-30",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "Official IMSS communication describes the HGR No. 2 hemodynamics unit and its interventional procedures.",
+        "The communication names ONCOCREAN, selected specialties, reported beds, mammography, X-ray, endoscopy, CT and ultrasound equipment."
+      ],
+      "limitations": "Counts and workload are a dated published snapshot, not a validated current baseline. Each listed service and device requires current on-site confirmation."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.HGQ.STATUS.2026",
+      "source_class": "official_institutional_communication",
+      "publisher": "ISSSTE",
+      "title": "Fortalece ISSSTE infraestructura, quirófanos y atención médica en Querétaro",
+      "source_uri": "https://www.gob.mx/issste/prensa/fortalece-issste-infraestructura-y-atencion-medica-en-queretaro?idiom=es",
+      "published_or_checked_at": "2026-10-18",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "Reports that rehabilitated operating rooms at Hospital General Querétaro are operating.",
+        "Reports installation of new beds in gynecology/obstetrics, general surgery, internal medicine, pediatrics and adult ICU.",
+        "Distinguishes the San Juan del Río CMFEQ, whose works were complete but whose operating area was still under tests before start-up."
+      ],
+      "limitations": "Published report is an institutional snapshot; actual room/bed availability and current service coverage require direct confirmation."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.HGQ.CARDIAC.2026",
+      "source_class": "official_institutional_communication",
+      "publisher": "ISSSTE",
+      "title": "Incorpora el Hospital General del ISSSTE en Querétaro tecnología para tratar arritmias",
+      "source_uri": "https://www.gob.mx/issste/prensa/incorpora-hospital-general-del-issste-en-queretaro-tecnologia-de-ultima-generacion-para-tratar-arritmias-cardiacas",
+      "published_or_checked_at": "2026-10-15",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "ISSSTE reports a hemodynamics room and pulse-field ablation/electroporation activity at Hospital General Querétaro."
+      ],
+      "limitations": "Published activity does not establish the complete cardiology workflow, staffing coverage, volumes or all availability conditions."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.HGQ.EQUIPMENT.2024",
+      "source_class": "official_institutional_communication",
+      "publisher": "ISSSTE",
+      "title": "Nuevos equipos médicos en el Hospital General Querétaro",
+      "source_uri": "https://www.gob.mx/issste/videos/nuevos-equipos-medicos-en-el-hospital-general-queretaro",
+      "published_or_checked_at": "2024-12-08",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "ISSSTE published a list of equipment for its Querétaro general hospital, including hemodynamics, angiograph, CT, anesthesia equipment and ambulances."
+      ],
+      "limitations": "A historical equipment announcement cannot substitute for the current asset register, commissioning records or maintenance logs."
+    },
+    {
+      "evidence_id": "QRO.EV.SESEQ.HGQ.NEW_SITE.TRANSITION.2022",
+      "source_class": "official_legal_instrument",
+      "publisher": "Servicios de Salud del Estado de Querétaro / Gobierno del Estado de Querétaro",
+      "title": "Acuerdo de trámites y servicios médicos hospitalarios — traslado de operación al nuevo Hospital General de Querétaro",
+      "source_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2F%28110%29+Acuerdo+de+tramites+y+sevicios+medicos+hospitalarios.pdf",
+      "published_or_checked_at": "2022-12-07",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "The agreement states that the new Hospital General de Querétaro began operating on 2021-02-26.",
+        "It states that the old Hospital General site operated during the COVID transition and later ceased that operation, with severe patients continuing at the new hospital."
+      ],
+      "limitations": "The official agreement establishes the institutional transition to the new site. It does not establish current reuse, ownership or any non-hospital function of the former building."
+    },
+    {
+      "evidence_id": "QRO.EV.SESEQ.DIRECTORY.ROLES.2026",
+      "source_class": "official_directory",
+      "publisher": "Secretaría de Salud del Estado de Querétaro / SESEQ",
+      "title": "Directorio institucional SESEQ — cargos del Hospital General de Querétaro",
+      "source_uri": "https://www.seseq.gob.mx/directorio",
+      "published_or_checked_at": "2026-12-18",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "El directorio institucional publica cargos del Hospital General de Querétaro: Dirección, Administración, responsable de Recursos Humanos, Jefatura de Estadística, Jefatura de Enseñanza y Jefatura de Anestesiología."
+      ],
+      "limitations": "Se capturan únicamente títulos de puestos publicados. El directorio no sustituye organigrama autorizado, plantilla, delegaciones, suplencias, atribuciones ni autoridad vigente por proceso."
+    },
+    {
+      "evidence_id": "QRO.EV.FED.HOSPITALS.2026",
+      "source_class": "official_directory",
+      "publisher": "Secretaría de Salud, Gobierno de México",
+      "title": "Directorio de hospitales designados en Querétaro — eventos 2026",
+      "source_uri": "https://www.gob.mx/salud/articulos/recomendaciones-de-salud-durante-los-eventos-del-mundial-en-mexico-2026",
+      "published_or_checked_at": "2026-12-18",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "Lista Hospital General de Querétaro de Secretaría de Salud, HGR 1 Querétaro y HGR 2 El Marqués del IMSS, y HG Querétaro del ISSSTE, con domicilios y teléfonos."
+      ],
+      "limitations": "El listado es para planeación de atención durante eventos 2026; sirve como verificación cruzada de identidad/ubicación, no como cartera o autoridad operativa."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.HGR1.STERILIZATION.2024",
+      "source_class": "official_procurement_record",
+      "publisher": "IMSS — OOAD Querétaro",
+      "title": "Servicio subrogado de esterilización de material, equipo e instrumental — HGR 1 Querétaro",
+      "source_uri": "https://reposipot.imss.gob.mx/OOAD/QUERETARO/2%C2%B0%20Trimestre%202024/LICITACIONES%20E%20INVITACIONES/LA-50-GYR-050GYR075-N-84-2024/CONVOCATORIA%20esterilizacionB.pdf",
+      "published_or_checked_at": "2026-12-18",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "El expediente de contratación 2024 incluye al HGR 1 Querétaro como lugar de entrega/recepción del servicio subrogado de esterilización de material, equipo e instrumental."
+      ],
+      "limitations": "Evidencia histórica de un procedimiento contractual; no acredita contrato vigente en 2026, ausencia de CEyE local ni externalización total del proceso."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.HGR1.HAND_HYGIENE.2022",
+      "source_class": "official_institutional_communication",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "HGR No. 1 Querétaro — estrategia de higiene de manos y control de infecciones",
+      "source_uri": "https://www.imss.gob.mx/prensa/archivo/202211/573",
+      "published_or_checked_at": "2022-11-06",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "El IMSS publicó resultados y actividades relacionados con estrategia de higiene de manos en el HGR No. 1 Querétaro."
+      ],
+      "limitations": "Reporte histórico; se debe confirmar el programa actual, responsables, comité, indicadores, protocolos y flujo de reportes."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.HGQ.BEDS.2026",
+      "source_class": "official_institutional_communication",
+      "publisher": "ISSSTE",
+      "title": "Hospital General del ISSSTE en Querétaro recibe 40 camas nuevas hospitalarias",
+      "source_uri": "https://www.gob.mx/issste/prensa/hospital-general-del-issste-en-queretaro-recibe-40-camas-nuevas-hospitalarias-se-instalaran-en-cinco-areas-de-atencion?state=published",
+      "published_or_checked_at": "2026-08-26",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "ISSSTE informó la distribución de 40 camas en ginecobstetricia, cirugía general, medicina interna, pediatría y UCI de adultos en el Hospital General Querétaro."
+      ],
+      "limitations": "La distribución publicada no establece por sí sola camas censables/ocupables actuales, dotación de personal, cobertura ni capacidad efectiva."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.HGQ.CATARACT.2026",
+      "source_class": "official_institutional_communication",
+      "publisher": "ISSSTE",
+      "title": "Jornada de cirugía de catarata en el Hospital General Querétaro",
+      "source_uri": "https://www.gob.mx/issste/prensa/beneficia-hospital-general-del-issste-en-queretaro-a-109-derechohabientes-en-jornada-de-cirugia-de-catarata?idiom=es-MX",
+      "published_or_checked_at": "2026-09-05",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "ISSSTE reportó una jornada de cirugía de catarata para derechohabientes en el Hospital General Querétaro."
+      ],
+      "limitations": "Una jornada reportada no demuestra disponibilidad continua, volumen basal o cartera permanente de oftalmología."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.HGQ.DONATION.2026",
+      "source_class": "official_institutional_communication",
+      "publisher": "ISSSTE",
+      "title": "Donación de córneas y tejido musculoesquelético en el Hospital General Querétaro",
+      "source_uri": "https://www.gob.mx/issste/prensa/realiza-hospital-general-del-issste-en-queretaro-donaciones-de-corneas-y-tejido-musculoesqueletico",
+      "published_or_checked_at": "2026-07-02",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "ISSSTE reportó procuración/donación de córneas y tejido musculoesquelético vinculada al Hospital General Querétaro."
+      ],
+      "limitations": "Debe verificarse el proceso local, responsables, comité, consentimientos, cadena de custodia y acuerdos de recepción; la nota no acredita todos los pasos ni capacidad permanente."
+    },
+    {
+      "evidence_id": "QRO.EV.SESEQ.RESIDENCY.2026",
+      "source_class": "official_institutional_communication",
+      "publisher": "SESEQ / Secretaría de Salud del Estado de Querétaro",
+      "title": "Nuevo Hospital General de Querétaro — selección de residentes 2026–2027",
+      "source_uri": "https://www.seseq.gob.mx/images/sub_ensenanza/CONVOCATORIA_2026_3ra_1770394978.pdf",
+      "published_or_checked_at": "2026-12-18",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "Convocatoria de enseñanza 2026–2027 que menciona Medicina de Urgencias y Traumatología y Ortopedia."
+      ],
+      "limitations": "Es evidencia de convocatoria formativa, no una cartera exhaustiva ni capacidad asistencial actual."
+    },
+    {
+      "evidence_id": "QRO.DOC.SESEQ.MANUAL.ORGANIZATION.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Secretaría de Salud del Estado de Querétaro / SESEQ",
+      "title": "Manual de Organización General de SESEQ",
+      "source_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2FManual+Organizacion+SESEQ+PO+271126.pdf&nombre=Manual+de+Organizaci%C3%B3n+General+de+SESEQ",
+      "published_or_checked_at": "2026-12-01",
+      "authority_level": "official_public_listing",
+      "review_state": "listed_link_body_not_retrieved",
+      "claims_supported": [
+        "El portal oficial SESEQ lista el documento \"Manual de Organización General de SESEQ\", folio 4897, con fecha de publicación 2026-12-01."
+      ],
+      "limitations": "La ficha y el enlace se verificaron en el portal oficial; el cuerpo del PDF no fue recuperable por el cliente de investigación. No inferir tareas, formularios, roles, vigencia, aprobación o cumplimiento a partir del título. Obtener y revisar el documento completo, confirmar versión vigente y contrastar con trabajo observado."
+    },
+    {
+      "evidence_id": "QRO.DOC.SESEQ.ORGANIGRAM.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Secretaría de Salud del Estado de Querétaro / SESEQ",
+      "title": "Organigrama SESEQ",
+      "source_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2FORGANIGRAMA+PUBLICADO+27-FEB-2026.pdf&nombre=Organigrama+SESEQ",
+      "published_or_checked_at": "2026-03-09",
+      "authority_level": "official_public_listing",
+      "review_state": "listed_link_body_not_retrieved",
+      "claims_supported": [
+        "El portal oficial SESEQ lista el documento \"Organigrama SESEQ\", folio 4868, con fecha de publicación 2026-03-09."
+      ],
+      "limitations": "La ficha y el enlace se verificaron en el portal oficial; el cuerpo del PDF no fue recuperable por el cliente de investigación. No inferir tareas, formularios, roles, vigencia, aprobación o cumplimiento a partir del título. Obtener y revisar el documento completo, confirmar versión vigente y contrastar con trabajo observado."
+    },
+    {
+      "evidence_id": "QRO.DOC.SESEQ.HGQ.EPIDEMIOLOGY.2025",
+      "source_class": "official_document_portal",
+      "publisher": "Secretaría de Salud del Estado de Querétaro / SESEQ",
+      "title": "Procedimiento del servicio de epidemiología del Hospital General de Querétaro",
+      "source_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2F%28129%29+Proced+epidemiolog%C3%ADa+HGQ.pdf&nombre=Procedimiento+del+servicio+de+epidemiolog%C3%ADa+del+Hospital+General+de+Quer%C3%A9taro",
+      "published_or_checked_at": "2025-04-29",
+      "authority_level": "official_public_listing",
+      "review_state": "listed_link_body_not_retrieved",
+      "claims_supported": [
+        "El portal oficial SESEQ lista el documento \"Procedimiento del servicio de epidemiología del Hospital General de Querétaro\", folio 4839, con fecha de publicación 2025-04-29."
+      ],
+      "limitations": "La ficha y el enlace se verificaron en el portal oficial; el cuerpo del PDF no fue recuperable por el cliente de investigación. No inferir tareas, formularios, roles, vigencia, aprobación o cumplimiento a partir del título. Obtener y revisar el documento completo, confirmar versión vigente y contrastar con trabajo observado."
+    },
+    {
+      "evidence_id": "QRO.DOC.SESEQ.HGQ.NUTRITION_DIETETICS.2024",
+      "source_class": "official_document_portal",
+      "publisher": "Secretaría de Salud del Estado de Querétaro / SESEQ",
+      "title": "Procedimiento del servicio de nutrición y dietética del Hospital General de Querétaro",
+      "source_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2FPROCED.+SERVICIO+NUTRIC.+DIETETICA+HGQ+PUBLICADO+19-08-24.pdf&nombre=PROCED.+SERVICIO+NUTRIC.+DIETETICA+HGQ+PUBLICADO+19-08-24",
+      "published_or_checked_at": "2024-08-26",
+      "authority_level": "official_public_listing",
+      "review_state": "listed_link_body_not_retrieved",
+      "claims_supported": [
+        "El portal oficial SESEQ lista el documento \"Procedimiento del servicio de nutrición y dietética del Hospital General de Querétaro\", folio 4813, con fecha de publicación 2024-08-26."
+      ],
+      "limitations": "La ficha y el enlace se verificaron en el portal oficial; el cuerpo del PDF no fue recuperable por el cliente de investigación. No inferir tareas, formularios, roles, vigencia, aprobación o cumplimiento a partir del título. Obtener y revisar el documento completo, confirmar versión vigente y contrastar con trabajo observado."
+    },
+    {
+      "evidence_id": "QRO.DOC.SESEQ.HGQ.DIALYSIS.2024",
+      "source_class": "official_document_portal",
+      "publisher": "Secretaría de Salud del Estado de Querétaro / SESEQ",
+      "title": "Procedimiento atención pacientes terapia renal sustitutiva en unidad de hemodiálisis",
+      "source_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2FPROCED.+ATN.+PAC.+TER.+REN.+UNID.+ESTAT.+HEM.+HOSP.+2DO.+NIV.+ATN.+PUBLICADO+19-08-2024.pdf&nombre=PROCED.+ATN.+PAC.+TER.+REN.+UNID.+ESTAT.+HEM.+HOSP.+2DO.+NIV.+ATN.+PUBLICADO+19-08-2024",
+      "published_or_checked_at": "2024-08-26",
+      "authority_level": "official_public_listing",
+      "review_state": "listed_link_body_not_retrieved",
+      "claims_supported": [
+        "El portal oficial SESEQ lista el documento \"Procedimiento atención pacientes terapia renal sustitutiva en unidad de hemodiálisis\", folio 4812, con fecha de publicación 2024-08-26."
+      ],
+      "limitations": "La ficha y el enlace se verificaron en el portal oficial; el cuerpo del PDF no fue recuperable por el cliente de investigación. No inferir tareas, formularios, roles, vigencia, aprobación o cumplimiento a partir del título. Obtener y revisar el documento completo, confirmar versión vigente y contrastar con trabajo observado."
+    },
+    {
+      "evidence_id": "QRO.DOC.SESEQ.HGQ.RPBI.2024",
+      "source_class": "official_document_portal",
+      "publisher": "Secretaría de Salud del Estado de Querétaro / SESEQ",
+      "title": "IT manejo RPBI Hospital General de Querétaro",
+      "source_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2F%2826%29+IT+manejo+RPBI+HGQ.pdf&nombre=IT+manejo+RPBI+Hospital+General+de+Queretaro.pdf",
+      "published_or_checked_at": "2024-06-07",
+      "authority_level": "official_public_listing",
+      "review_state": "listed_link_body_not_retrieved",
+      "claims_supported": [
+        "El portal oficial SESEQ lista el documento \"IT manejo RPBI Hospital General de Querétaro\", folio 4803, con fecha de publicación 2024-06-07."
+      ],
+      "limitations": "La ficha y el enlace se verificaron en el portal oficial; el cuerpo del PDF no fue recuperable por el cliente de investigación. No inferir tareas, formularios, roles, vigencia, aprobación o cumplimiento a partir del título. Obtener y revisar el documento completo, confirmar versión vigente y contrastar con trabajo observado."
+    },
+    {
+      "evidence_id": "QRO.DOC.SESEQ.HGQ.WATER_QUALITY.2024",
+      "source_class": "official_document_portal",
+      "publisher": "Secretaría de Salud del Estado de Querétaro / SESEQ",
+      "title": "IT monitoreo calidad del agua Hospital General de Querétaro",
+      "source_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2F%2896%29+IT+monitoreo+calidad+del+agua+HGQ.pdf&nombre=IT+monitoreo+calidad+del+agua+Hospital+General+de+Queretaro.pdf",
+      "published_or_checked_at": "2024-05-13",
+      "authority_level": "official_public_listing",
+      "review_state": "listed_link_body_not_retrieved",
+      "claims_supported": [
+        "El portal oficial SESEQ lista el documento \"IT monitoreo calidad del agua Hospital General de Querétaro\", folio 4795, con fecha de publicación 2024-05-13."
+      ],
+      "limitations": "La ficha y el enlace se verificaron en el portal oficial; el cuerpo del PDF no fue recuperable por el cliente de investigación. No inferir tareas, formularios, roles, vigencia, aprobación o cumplimiento a partir del título. Obtener y revisar el documento completo, confirmar versión vigente y contrastar con trabajo observado."
+    },
+    {
+      "evidence_id": "QRO.DOC.SESEQ.HGQ.BIOMEDICAL.2024",
+      "source_class": "official_document_portal",
+      "publisher": "Secretaría de Salud del Estado de Querétaro / SESEQ",
+      "title": "Lineamientos Generales de operación de Ingeniería Biomédica Hospitalaria",
+      "source_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2F%2867%29+Lineamientos+Grales+de+operacion+de+Ing+Biomedica+Hospitalaria.pdf&nombre=Lineamientos+Generales+de+operacion+de+Ingenieria+Biomedica+Hospitalaria.pdf",
+      "published_or_checked_at": "2024-05-13",
+      "authority_level": "official_public_listing",
+      "review_state": "listed_link_body_not_retrieved",
+      "claims_supported": [
+        "El portal oficial SESEQ lista el documento \"Lineamientos Generales de operación de Ingeniería Biomédica Hospitalaria\", folio 4794, con fecha de publicación 2024-05-13."
+      ],
+      "limitations": "La ficha y el enlace se verificaron en el portal oficial; el cuerpo del PDF no fue recuperable por el cliente de investigación. No inferir tareas, formularios, roles, vigencia, aprobación o cumplimiento a partir del título. Obtener y revisar el documento completo, confirmar versión vigente y contrastar con trabajo observado."
+    },
+    {
+      "evidence_id": "QRO.DOC.SESEQ.HGQ.SURGICAL_PATIENTS.2024",
+      "source_class": "official_document_portal",
+      "publisher": "Secretaría de Salud del Estado de Querétaro / SESEQ",
+      "title": "Procedimiento para pacientes quirúrgicos del Hospital General de Querétaro",
+      "source_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2F%28108%29+Procedimiento+cirug%C3%ADa+HGQ.pdf&nombre=Procedimiento+para+pacientes+quirurgicos+del+Hospital+General+de+Queretaro.pdf",
+      "published_or_checked_at": "2024-04-03",
+      "authority_level": "official_public_listing",
+      "review_state": "listed_link_body_not_retrieved",
+      "claims_supported": [
+        "El portal oficial SESEQ lista el documento \"Procedimiento para pacientes quirúrgicos del Hospital General de Querétaro\", folio 4791, con fecha de publicación 2024-04-03."
+      ],
+      "limitations": "La ficha y el enlace se verificaron en el portal oficial; el cuerpo del PDF no fue recuperable por el cliente de investigación. No inferir tareas, formularios, roles, vigencia, aprobación o cumplimiento a partir del título. Obtener y revisar el documento completo, confirmar versión vigente y contrastar con trabajo observado."
+    },
+    {
+      "evidence_id": "QRO.DOC.SESEQ.HGQ.CLINICAL_STATISTICS_ARCHIVE.2023",
+      "source_class": "official_document_portal",
+      "publisher": "Secretaría de Salud del Estado de Querétaro / SESEQ",
+      "title": "Procedimiento de Estadística y Archivo clínico del Hospital General de Querétaro",
+      "source_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2F%28125%29+Procedimiento+de+la+unidad+de+estad%C3%ADstica+y+archivo+del+Hospital+General+de+Quer%C3%A9taro.pdf&nombre=Procedimiento+de+Estadistica+y+Archivo+clinico+del+Hospital+General+de+Queretaro.pdf",
+      "published_or_checked_at": "2023-12-26",
+      "authority_level": "official_public_listing",
+      "review_state": "listed_link_body_not_retrieved",
+      "claims_supported": [
+        "El portal oficial SESEQ lista el documento \"Procedimiento de Estadística y Archivo clínico del Hospital General de Querétaro\", folio 4763, con fecha de publicación 2023-12-26."
+      ],
+      "limitations": "La ficha y el enlace se verificaron en el portal oficial; el cuerpo del PDF no fue recuperable por el cliente de investigación. No inferir tareas, formularios, roles, vigencia, aprobación o cumplimiento a partir del título. Obtener y revisar el documento completo, confirmar versión vigente y contrastar con trabajo observado."
+    },
+    {
+      "evidence_id": "QRO.DOC.SESEQ.HGQ.URGENCIES.2023",
+      "source_class": "official_document_portal",
+      "publisher": "Secretaría de Salud del Estado de Querétaro / SESEQ",
+      "title": "Procedimiento para atención de pacientes servicio urgencias HGQ",
+      "source_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2FProcedimiento+para+atencion+pacientes+servicio+urgencias+HGQ.pdf&nombre=Procedimiento+para+atencion+pacientes+servicio+urgencias+HGQ.pdf",
+      "published_or_checked_at": "2023-01-27",
+      "authority_level": "official_public_listing",
+      "review_state": "listed_link_body_not_retrieved",
+      "claims_supported": [
+        "El portal oficial SESEQ lista el documento \"Procedimiento para atención de pacientes servicio urgencias HGQ\", folio 4703, con fecha de publicación 2023-01-27."
+      ],
+      "limitations": "La ficha y el enlace se verificaron en el portal oficial; el cuerpo del PDF no fue recuperable por el cliente de investigación. No inferir tareas, formularios, roles, vigencia, aprobación o cumplimiento a partir del título. Obtener y revisar el documento completo, confirmar versión vigente y contrastar con trabajo observado."
+    },
+    {
+      "evidence_id": "QRO.DOC.SESEQ.HGQ.ICU_ADULTS.2023",
+      "source_class": "official_document_portal",
+      "publisher": "Secretaría de Salud del Estado de Querétaro / SESEQ",
+      "title": "Procedimiento para la atención de pacientes en la Unidad de Cuidados Intensivos Adultos (UCIA)",
+      "source_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2F%28113%29Procedimiento+para+atenci%C3%B3n+de+pacientes+en+la+UCIA+HGQ_compressed.pdf&nombre=Procedimiento+para+la+atencion+de+pacientes+en+la+Unidad+de+Cuidados+Intensivos+Adultos+%28UCIA%29.pdf",
+      "published_or_checked_at": "2023-03-31",
+      "authority_level": "official_public_listing",
+      "review_state": "listed_link_body_not_retrieved",
+      "claims_supported": [
+        "El portal oficial SESEQ lista el documento \"Procedimiento para la atención de pacientes en la Unidad de Cuidados Intensivos Adultos (UCIA)\", folio 4672, con fecha de publicación 2023-03-31."
+      ],
+      "limitations": "La ficha y el enlace se verificaron en el portal oficial; el cuerpo del PDF no fue recuperable por el cliente de investigación. No inferir tareas, formularios, roles, vigencia, aprobación o cumplimiento a partir del título. Obtener y revisar el documento completo, confirmar versión vigente y contrastar con trabajo observado."
+    },
+    {
+      "evidence_id": "QRO.DOC.SESEQ.HGQ.INTERNAL_MEDICINE.2023",
+      "source_class": "official_document_portal",
+      "publisher": "Secretaría de Salud del Estado de Querétaro / SESEQ",
+      "title": "Procedimiento para la atención de pacientes del servicio de medicina interna en el Hospital General de Querétaro",
+      "source_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2F%28112%29+Procedimiento+medicina+interna+HGQ_compressed.pdf&nombre=Procedimiento+para+la+atencion+de+pacientes+del+servicio+de+medicina+interna+en+el+Hospital+General+de+Queretaro.pdf",
+      "published_or_checked_at": "2023-03-17",
+      "authority_level": "official_public_listing",
+      "review_state": "listed_link_body_not_retrieved",
+      "claims_supported": [
+        "El portal oficial SESEQ lista el documento \"Procedimiento para la atención de pacientes del servicio de medicina interna en el Hospital General de Querétaro\", folio 4671, con fecha de publicación 2023-03-17."
+      ],
+      "limitations": "La ficha y el enlace se verificaron en el portal oficial; el cuerpo del PDF no fue recuperable por el cliente de investigación. No inferir tareas, formularios, roles, vigencia, aprobación o cumplimiento a partir del título. Obtener y revisar el documento completo, confirmar versión vigente y contrastar con trabajo observado."
+    },
+    {
+      "evidence_id": "QRO.DOC.SESEQ.HGQ.PATHOLOGY.2020",
+      "source_class": "official_document_portal",
+      "publisher": "Secretaría de Salud del Estado de Querétaro / SESEQ",
+      "title": "Procedimiento de atención en el laboratorio de anatomía patológica",
+      "source_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2F%2887%29_compressed.pdf&nombre=Procedimiento+de+atencion+en+el+laboratorio+de+anatomia+patologica.pdf",
+      "published_or_checked_at": "2020-09-18",
+      "authority_level": "official_public_listing",
+      "review_state": "listed_link_body_not_retrieved",
+      "claims_supported": [
+        "El portal oficial SESEQ lista el documento \"Procedimiento de atención en el laboratorio de anatomía patológica\", folio 4667, con fecha de publicación 2020-09-18."
+      ],
+      "limitations": "La ficha y el enlace se verificaron en el portal oficial; el cuerpo del PDF no fue recuperable por el cliente de investigación. No inferir tareas, formularios, roles, vigencia, aprobación o cumplimiento a partir del título. Obtener y revisar el documento completo, confirmar versión vigente y contrastar con trabajo observado."
+    },
+    {
+      "evidence_id": "QRO.DOC.SESEQ.ORGAN_DONATION.2020",
+      "source_class": "official_document_portal",
+      "publisher": "Secretaría de Salud del Estado de Querétaro / SESEQ",
+      "title": "Procedimiento para la atención en el proceso de donación de órganos y tejidos con fines de trasplante en hospitales de SESEQ",
+      "source_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2F%2882%29_compressed.pdf&nombre=Procedimiento+para+la+atencion+en+el+proceso+de+donacion+de+organos+y+tejidos+con+fines+de+trasplante+en+hospitales+de+SESEQ.pdf",
+      "published_or_checked_at": "2020-03-06",
+      "authority_level": "official_public_listing",
+      "review_state": "listed_link_body_not_retrieved",
+      "claims_supported": [
+        "El portal oficial SESEQ lista el documento \"Procedimiento para la atención en el proceso de donación de órganos y tejidos con fines de trasplante en hospitales de SESEQ\", folio 4666, con fecha de publicación 2020-03-06."
+      ],
+      "limitations": "La ficha y el enlace se verificaron en el portal oficial; el cuerpo del PDF no fue recuperable por el cliente de investigación. No inferir tareas, formularios, roles, vigencia, aprobación o cumplimiento a partir del título. Obtener y revisar el documento completo, confirmar versión vigente y contrastar con trabajo observado."
+    },
+    {
+      "evidence_id": "QRO.DOC.SESEQ.HGQ.PAIN_PALLIATIVE.2020",
+      "source_class": "official_document_portal",
+      "publisher": "Secretaría de Salud del Estado de Querétaro / SESEQ",
+      "title": "Procedimiento para proporcionar atención médica en la Clínica del Dolor y Cuidados Paliativos",
+      "source_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2F%2881%29_compressed.pdf&nombre=Procedimiento+para+proporcionar+atencion+medica+en+la+Clinica+del+Dolor+y+Cuidados+Paliativos.pdf",
+      "published_or_checked_at": "2020-03-06",
+      "authority_level": "official_public_listing",
+      "review_state": "listed_link_body_not_retrieved",
+      "claims_supported": [
+        "El portal oficial SESEQ lista el documento \"Procedimiento para proporcionar atención médica en la Clínica del Dolor y Cuidados Paliativos\", folio 4665, con fecha de publicación 2020-03-06."
+      ],
+      "limitations": "La ficha y el enlace se verificaron en el portal oficial; el cuerpo del PDF no fue recuperable por el cliente de investigación. No inferir tareas, formularios, roles, vigencia, aprobación o cumplimiento a partir del título. Obtener y revisar el documento completo, confirmar versión vigente y contrastar con trabajo observado."
+    },
+    {
+      "evidence_id": "QRO.DOC.SESEQ.HGQ.SOCIAL_WORK.2023",
+      "source_class": "official_document_portal",
+      "publisher": "Secretaría de Salud del Estado de Querétaro / SESEQ",
+      "title": "Instrucción de trabajo para el desarrollo de funciones del área de Trabajo Social de la Dirección de Servicios Médicos Hospitalarios",
+      "source_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2F%28116%29+IT+para+el+desarrollo+de+funciones+del+area+de+trabajo+social+de+la+DSMH_compressed.pdf&nombre=Instruccion+de+trabajo+para+el+desarrollo+de+funciones+del+area+de+Trabajo+Social+de+la+Direccion+de+Servicios+Medicos+Hospitalarios.pdf",
+      "published_or_checked_at": "2023-04-09",
+      "authority_level": "official_public_listing",
+      "review_state": "listed_link_body_not_retrieved",
+      "claims_supported": [
+        "El portal oficial SESEQ lista el documento \"Instrucción de trabajo para el desarrollo de funciones del área de Trabajo Social de la Dirección de Servicios Médicos Hospitalarios\", folio 4674, con fecha de publicación 2023-04-09."
+      ],
+      "limitations": "La ficha y el enlace se verificaron en el portal oficial; el cuerpo del PDF no fue recuperable por el cliente de investigación. No inferir tareas, formularios, roles, vigencia, aprobación o cumplimiento a partir del título. Obtener y revisar el documento completo, confirmar versión vigente y contrastar con trabajo observado."
+    },
+    {
+      "evidence_id": "QRO.DOC.SESEQ.REFERRAL_COUNTERREFERRAL.2023",
+      "source_class": "official_document_portal",
+      "publisher": "Secretaría de Salud del Estado de Querétaro / SESEQ",
+      "title": "Procedimiento para el Sistema de Referencia y contrarreferencia de Servicios de Salud del Estado de Querétaro",
+      "source_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2F%28114%29+Procedimiento+referencia+y+contrareferencia+SESEQ_compressed.pdf&nombre=Procedimiento+para+el+Sistema+de+Referencia+y+contrarreferencia+de+Servicios+de+Salud+del+Estado+de+Queretaro.pdf",
+      "published_or_checked_at": "2023-03-17",
+      "authority_level": "official_public_listing",
+      "review_state": "listed_link_body_not_retrieved",
+      "claims_supported": [
+        "El portal oficial SESEQ lista el documento \"Procedimiento para el Sistema de Referencia y contrarreferencia de Servicios de Salud del Estado de Querétaro\", folio 4673, con fecha de publicación 2023-03-17."
+      ],
+      "limitations": "La ficha y el enlace se verificaron en el portal oficial; el cuerpo del PDF no fue recuperable por el cliente de investigación. No inferir tareas, formularios, roles, vigencia, aprobación o cumplimiento a partir del título. Obtener y revisar el documento completo, confirmar versión vigente y contrastar con trabajo observado."
+    },
+    {
+      "evidence_id": "QRO.DOC.SESEQ.HGQ.OR_NURSING_HANDOFF.2023",
+      "source_class": "official_document_portal",
+      "publisher": "Secretaría de Salud del Estado de Querétaro / SESEQ",
+      "title": "Instrucción de trabajo para enlace de turno del personal de enfermería en quirófano del Hospital General de Querétaro",
+      "source_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2F%28121%29+IT+para+enlace+de+turno+del+personal+de+enfermeria+en+quirofano+del+HGQ.pdf&nombre=Instruccion+de+trabajo+para+enlace+de+turno+del+paciente+de+turno+de+enfermeria+en+quirofano+del+Hospital+General+de+Queretaro.pdf",
+      "published_or_checked_at": "2023-04-09",
+      "authority_level": "official_public_listing",
+      "review_state": "listed_link_body_not_retrieved",
+      "claims_supported": [
+        "El portal oficial SESEQ lista el documento \"Instrucción de trabajo para enlace de turno del personal de enfermería en quirófano del Hospital General de Querétaro\", folio 4648, con fecha de publicación 2023-04-09."
+      ],
+      "limitations": "La ficha y el enlace se verificaron en el portal oficial; el cuerpo del PDF no fue recuperable por el cliente de investigación. No inferir tareas, formularios, roles, vigencia, aprobación o cumplimiento a partir del título. Obtener y revisar el documento completo, confirmar versión vigente y contrastar con trabajo observado."
+    },
+    {
+      "evidence_id": "QRO.DOC.SESEQ.HGQ.CEYE_MATERIAL_TRANSFER.2023",
+      "source_class": "official_document_portal",
+      "publisher": "Secretaría de Salud del Estado de Querétaro / SESEQ",
+      "title": "Instrucción de trabajo para solicitud, lavado, desinfección y entrega de material a CEyE",
+      "source_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2FInstrucci%C3%B3n+de+trabajo+para+solicitud+lavado+desinfeccion+y+entrega+de+material+a+CEyE.pdf",
+      "published_or_checked_at": "2023-06-09",
+      "authority_level": "official_public_listing",
+      "review_state": "listed_link_body_not_retrieved",
+      "claims_supported": [
+        "El portal oficial SESEQ lista el documento \"Instrucción de trabajo para solicitud, lavado, desinfección y entrega de material a CEyE\", folio 4706, con fecha de publicación 2023-06-09."
+      ],
+      "limitations": "La ficha y el enlace se verificaron en el portal oficial; el cuerpo del PDF no fue recuperable por el cliente de investigación. No inferir tareas, formularios, roles, vigencia, aprobación o cumplimiento a partir del título. Obtener y revisar el documento completo, confirmar versión vigente y contrastar con trabajo observado."
+    },
+    {
+      "evidence_id": "QRO.DOC.SESEQ.HGQ.MEDICAL_REPORTS.2023",
+      "source_class": "official_document_portal",
+      "publisher": "Secretaría de Salud del Estado de Querétaro / SESEQ",
+      "title": "Instrucción de trabajo para el otorgamiento de informes médicos en los Hospitales de SESEQ",
+      "source_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2F%28117%29+IT+para+el+otorgamiento+de+informes+medicos+en+hospitales+de+SESEQ_compressed.pdf&nombre=Instruccion+de+trabajo+para+el+otorgamiento+de+informes+medicos+en+los+Hospitales+de+Servicios+de+Salud+del+Estado+de+Queretaro.pdf",
+      "published_or_checked_at": "2023-04-09",
+      "authority_level": "official_public_listing",
+      "review_state": "listed_link_body_not_retrieved",
+      "claims_supported": [
+        "El portal oficial SESEQ lista el documento \"Instrucción de trabajo para el otorgamiento de informes médicos en los Hospitales de SESEQ\", folio 4675, con fecha de publicación 2023-04-09."
+      ],
+      "limitations": "La ficha y el enlace se verificaron en el portal oficial; el cuerpo del PDF no fue recuperable por el cliente de investigación. No inferir tareas, formularios, roles, vigencia, aprobación o cumplimiento a partir del título. Obtener y revisar el documento completo, confirmar versión vigente y contrastar con trabajo observado."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Normas, Manuales y Procedimientos IMSS — catálogo institucional 2026",
+      "source_uri": "https://www.imss.gob.mx/normas-manuales-procedimientos-2026",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "El catálogo institucional IMSS 2026 lista el Manual de Organización de las Unidades Médicas Hospitalarias de Segundo Nivel de Atención, clave 2000-002-005.",
+        "El catálogo lista los procedimientos 2660-003-066 (planeación, programación y atención preoperatoria, transoperatoria y postoperatoria), 2660-003-057 (diálisis peritoneal y hemodiálisis), 2660-003-056 (hospitalización), 2660-003-053 (gestión directiva de Enfermería), 2660-003-052 (consulta externa de especialidades) y 2660-003-045 (Urgencias).",
+        "El catálogo IMSS 2026 también lista procedimientos para Trabajo Social 2660-003-027, Nutrición/Dietética 2660-003-012, alimentos 2660-003-013, suministro/control de medicamentos 2660-003-023, vigilancia epidemiológica 2B50-B03-001, eventos de seguridad del paciente 2K10-003-002 y expediente clínico en papel 2B52-003-003.",
+        "El catálogo enumera documentos de alcance institucional/segundo nivel; no acredita por sí mismo la adopción, vigencia local o ejecución en HGR No. 1 Querétaro."
+      ],
+      "limitations": "El portal es una fuente oficial para identificar título y clave de documentos. Cada PDF requiere revisión completa de portada, aprobación, versión, vigencia, sustitución y aplicabilidad al OOAD/establecimiento HGR 1; el registro no deriva reglas locales del simple listado."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.MANUAL.SECOND_LEVEL.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Manual de Organización de las Unidades Médicas Hospitalarias de Segundo Nivel de Atención — clave 2000-002-005",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/manualesynormas/2000-002-005.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_partial_content_reviewed",
+      "claims_supported": [
+        "El PDF oficial contiene 78 páginas y establece políticas/funciones de unidades médicas hospitalarias de segundo nivel, definiendo estructura orgánica y funcional, responsabilidades y canales de comunicación.",
+        "Se revisaron extractos de las funciones de Dirección, Subdirección Médica, coordinación de turno, servicios médicos, Enfermería, Trabajo Social, Nutrición/Dietética y áreas administrativas.",
+        "La revisión parcial identifica una estructura institucional de segundo nivel útil como mapa inicial de entrevistas, no como organigrama vigente del HGR 1."
+      ],
+      "limitations": "Se revisaron portada/objetivo y extractos de secciones funcionales. No se completó una extracción cláusula por cláusula, no se calculó hash local del PDF y no se ha comprobado adopción o adaptación por el HGR 1. Las responsabilidades publicadas no sustituyen el organigrama, delegaciones ni perfiles locales vigentes."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.OUTPATIENT.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para otorgar Atención Médica en la Consulta Externa de Especialidades en Unidades Médicas de Segundo Nivel de Atención — 2660-003-052",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-052.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_partial_content_reviewed",
+      "claims_supported": [
+        "El PDF oficial consultado tiene 107 páginas y su objetivo declara estandarizar directrices para la atención médica y consulta externa de especialidades en unidades médicas de segundo nivel.",
+        "Los extractos revisados mencionan agenda y programación, expediente clínico, intercambio de agenda/expedientes con ARIMAC, hoja Control e informe de consulta externa 4-30-6/17 (2E10-009-001), referencia/contrarreferencia 4-30-8/98, nota médica/prescripción 4-30-128/72 y solicitud de servicio 4-30-200.",
+        "Estas claves de formatos son candidatos documentales para solicitar al HGR 1, no evidencia de que las versiones o formularios exactos sigan vigentes localmente."
+      ],
+      "limitations": "Revisión parcial del contenido accesible; no es una auditoría de los 107 folios ni demuestra que el HGR 1 ejecute actualmente cada paso o use esas versiones de formatos. Se requiere comparar la copia autorizada local con el trabajo observado."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.DIALYSIS.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para otorgar terapias de diálisis peritoneal y hemodiálisis en Unidades Médicas Hospitalarias de Segundo Nivel de Atención — 2660-003-057",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-057.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_partial_content_reviewed",
+      "claims_supported": [
+        "El PDF oficial consultado tiene 178 páginas y se refiere a diálisis peritoneal y hemodiálisis en hospitales IMSS de segundo nivel.",
+        "Los extractos revisados describen participación multidisciplinaria, Comité de Diálisis, intervención nutricional, Trabajo Social, registros y censo nominal de pacientes, así como actividades de limpieza de sala/estación.",
+        "Los extractos identifican los formatos Expediente social del paciente 2660-009-154, Ficha de identificación 2660-009-155 y Censo nominal de pacientes 2660-009-156, además de referencias a formatos de Trabajo Social."
+      ],
+      "limitations": "Revisión parcial de secciones seleccionadas; contiene ejemplos y formatos con datos personales sensibles. MEDFLOW no copia formularios completados ni datos identificables. El HGR 1 no tiene presencia de hemodiálisis confirmada en el baseline: este procedimiento solo es un candidato si IMSS confirma que la unidad presta ese servicio."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.SURGICAL.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para la planeación, programación y atención preoperatoria, transoperatoria y postoperatoria en las unidades médicas hospitalarias de segundo nivel de atención — 2660-003-066",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-066.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_partial_content_reviewed",
+      "claims_supported": [
+        "El documento oficial de 129 páginas define el flujo quirúrgico de segundo nivel y su ámbito incluye dirección de hospital, subdirección médica, coordinación de turno, quirófano, Anestesiología, Cirugía y Enfermería.",
+        "Los anexos identifican formatos de solicitud/autorización/intervención quirúrgica 4-30-59/17 (2E10-009-016), registro de intervenciones en quirófano 4-30-27/17 (2E10-009-012), consentimiento informado y programa diario de operaciones 4-30-IQ-1/87 (2430-021-068).",
+        "El documento incluye referencias a CEyE y trazabilidad de instrumental/material como interfaces del proceso quirúrgico."
+      ],
+      "limitations": "Se revisaron portada, ámbito, definiciones y anexos identificables; no se considera lectura integral ni copia vigente local. Los formatos se registran como solicitudes documentales para cotejo en HGR 1. No asumir servicio activo, capacidad quirúrgica o plantilla local por existir el procedimiento de red."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.HOSPITALIZATION.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para la atención médica en el proceso de hospitalización en las unidades médicas hospitalarias de segundo nivel de atención — 2660-003-056",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-056.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_metadata_only",
+      "claims_supported": [
+        "El catálogo oficial IMSS 2026 lista el procedimiento 2660-003-056 para el proceso de hospitalización en hospitales de segundo nivel."
+      ],
+      "limitations": "El PDF se mantiene como metadato de catálogo pendiente de recuperación y lectura completa. No inferir actividades, formatos, tiempos ni reglas de cama."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.NURSING.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para la Gestión Directiva de los Servicios de Enfermería en Unidades de Servicios Médicos de Segundo Nivel de Atención — 2660-003-053",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-053.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_metadata_only",
+      "claims_supported": [
+        "El catálogo oficial IMSS 2026 lista el procedimiento 2660-003-053 para la gestión directiva de los servicios de Enfermería en segundo nivel."
+      ],
+      "limitations": "Metadatos verificados en el catálogo; texto íntegro, versión, formularios y vigencia local pendientes."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.EMERGENCY.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para la atención en el Servicio de Urgencias en Unidades Médicas de Segundo Nivel de Atención — 2660-003-045",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-045.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_metadata_only",
+      "claims_supported": [
+        "El catálogo oficial IMSS 2026 lista el procedimiento 2660-003-045 para la atención en Urgencias de unidades médicas de segundo nivel."
+      ],
+      "limitations": "Metadatos verificados; el PDF no se marca como texto completo revisado. No incorporar un algoritmo de triage o una secuencia operativa a partir del título."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.SOCIALWORK.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para la gestión directiva del departamento de Trabajo Social en unidades médicas de segundo nivel — 2660-003-027",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-027.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_metadata_only",
+      "claims_supported": [
+        "El catálogo oficial IMSS 2026 lista el procedimiento 2660-003-027 para la gestión directiva del departamento de Trabajo Social en segundo nivel."
+      ],
+      "limitations": "No confundirlo con otros documentos históricos de intervención de Trabajo Social de distinta clave. El PDF, versión actual y anexos requieren revisión documental autorizada."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.NUTRITION.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para la gestión directiva del Departamento de Nutrición y Dietética en Unidades Médicas Hospitalarias de Segundo Nivel — 2660-003-012",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-012.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_metadata_only",
+      "claims_supported": [
+        "El catálogo oficial IMSS 2026 lista el procedimiento 2660-003-012 de gestión directiva de Nutrición y Dietética en hospitales de segundo nivel."
+      ],
+      "limitations": "Metadatos de catálogo únicamente; recuperar texto, anexos, formatos y vigencia antes de diseñar el flujo del HGR 1."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.FOOD.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para la planeación, solicitud, recepción, almacenamiento, conservación, control y distribución de alimentos en Unidades Médicas Hospitalarias de Segundo Nivel — 2660-003-013",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-013.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_metadata_only",
+      "claims_supported": [
+        "El catálogo oficial IMSS 2026 lista el procedimiento 2660-003-013 que cubre planeación, solicitud, recepción, almacenamiento, conservación, control y distribución de alimentos en hospitales de segundo nivel."
+      ],
+      "limitations": "Documento candidato para cadena de suministro de alimentos y nutrición; contenido completo y adaptación a HGR 1 pendientes."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.PHARMACY.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para la determinación de dotación fija, solicitud, suministro, guarda, custodia y control de medicamentos en unidades médicas hospitalarias de segundo nivel — 2660-003-023",
+      "source_uri": "https://reposipot.imss.gob.mx/normatividad/DNMR/Procedimiento/2660-003-023.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_partial_content_reviewed",
+      "claims_supported": [
+        "El PDF oficial de 69 páginas fue revisado parcialmente en las páginas impresas 16–22 y 26–30 de las 43 páginas procedimentales.",
+        "Las actividades 11–19 describen cálculo de consumo ajustado por merma, determinación de dotaciones fijas mediante DDFM/1/2004, análisis por el Comité de Farmacia y Terapéutica Médica y validación con Cuadro Básico, informes SIMO, perfil demográfico/epidemiológico y consumo histórico.",
+        "Las actividades 26–45 describen captura de catálogo/autorización de dotaciones en SAIF, conteo diario de existencias, cálculo de reposición, solicitud 2640-009-006, autorización, receta individual cuando aplica, control de folios, recepción por ASI y bitácora 2660-009-074.",
+        "Las actividades 56–62 describen control de folios, devoluciones, almacenamiento con PEPS/PVPS, resguardo de medicamentos de alto costo/controlados bajo llave, segregación de medicamentos de alto riesgo y control de temperatura/refrigeración.",
+        "Las actividades 63–74 describen control diario de consumos, pruebas selectivas mensuales/semanales de congruencia/suficiencia/oportunidad y verificación de caducidad/calidad, segregación de productos defectuosos y reporte 1082-014-003."
+      ],
+      "limitations": "Revisión parcial de páginas seleccionadas; la entrega/recepción en Farmacia remite además al procedimiento administrativo 1082-003-001, que no se revisó. No se ha confirmado adopción local ni sistema SAIF vigente en HGR 1; aplicabilidad local pendiente."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.EPIDEMIOLOGY.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para la vigilancia epidemiológica de enfermedades transmisibles y brotes — 2B50-B03-001",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2B50-B03-001.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_metadata_only",
+      "claims_supported": [
+        "El catálogo oficial IMSS 2026 lista el procedimiento 2B50-B03-001 para vigilancia epidemiológica de enfermedades transmisibles y brotes en unidades médicas del IMSS."
+      ],
+      "limitations": "El documento abarca vigilancia institucional y centros de prestación directa; confirmar aplicabilidad al HGR 1, autoridad y sistema de notificación local."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.PATIENTSAFETY.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para la notificación, análisis y gestión de los Eventos Relacionados con la Seguridad del Paciente — 2K10-003-002",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2K10-003-002.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_metadata_only",
+      "claims_supported": [
+        "El catálogo oficial IMSS 2026 lista el procedimiento 2K10-003-002 para notificación, análisis y gestión de eventos relacionados con la seguridad del paciente."
+      ],
+      "limitations": "Metadatos verificados; no se han revisado los formularios, taxonomía, severidad, responsables ni plazo de notificación del texto completo."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.CLINICALRECORD.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para apertura, integración, archivo, control, conservación y revisión de vigencia y valor documental del expediente clínico en papel — 2B52-003-003",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2B52-003-003_0.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_metadata_only",
+      "claims_supported": [
+        "El catálogo oficial IMSS 2026 lista el procedimiento 2B52-003-003 para el expediente clínico en papel en áreas de Información Médica y Archivo Clínico."
+      ],
+      "limitations": "El título refiere específicamente al expediente en papel. No presumir que describe todo el expediente electrónico ni los controles digitales del HGR 1."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.DONATION.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Procedimiento para entrevista familiar, distribución, extracción, resguardo, traslado y registro de órganos y tejidos de donación cadavérica — 2G00-003-002",
+      "source_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2G00-003-002_0.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_metadata_only",
+      "claims_supported": [
+        "El catálogo oficial IMSS 2026 lista el procedimiento 2G00-003-002 para entrevista familiar, distribución, extracción, resguardo, traslado y registro de órganos y tejidos procedentes de donación cadavérica en hospitales de segundo y tercer nivel."
+      ],
+      "limitations": "La existencia del procedimiento no confirma actividad de donación en HGR 1 en la fecha actual ni sustituye la revisión de autorizaciones, cadena de custodia y enlaces CENATRA."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.REGIONALIZATION.RULES.2025",
+      "source_class": "official_legal_instrument",
+      "publisher": "ISSSTE — Dirección Médica / Subdirección de Regulación y Atención Hospitalaria",
+      "title": "Reglas para la Regionalización Operativa del Sistema Institucional de Servicios de Salud en el ISSSTE",
+      "source_uri": "https://dof.gob.mx/2025/ISSSTE/Reglas-Regionalizacion-Operativa-del-ISSSTE.pdf",
+      "published_or_checked_at": "2025-06-18",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_partial_content_reviewed",
+      "claims_supported": [
+        "Documento institucional de 13 páginas, revisión 0, elaborado 2025-06-06 por Dirección Médica / Subdirección de Regulación y Atención Hospitalaria.",
+        "Describe reglas de regionalización operativa, los tres niveles de atención, microregionalización, referencias y contrarreferencias y el sistema SIRECO.",
+        "La tabla regional consultada ubica Querétaro en Región II y lista el Hospital General Querétaro entre sus unidades integrantes.",
+        "Los conteos agregados de población potencial, consultorios, camas y quirófanos corresponden al corte regional citado y no deben atribuirse sin más al Hospital General individual."
+      ],
+      "limitations": "Se revisaron secciones seleccionadas de la versión publicada en 2025; el documento debe verificarse contra la versión institucional actualmente aplicable y las reglas operativas locales. La asignación a Región II no define por sí sola cada ruta de referencia usada por el HG Querétaro."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.REGIONALIZATION.DOF.2025",
+      "source_class": "official_legal_instrument",
+      "publisher": "Diario Oficial de la Federación / SIDOF",
+      "title": "Publicación de las Reglas para la Regionalización Operativa del Sistema Institucional de Servicios de Salud en el ISSSTE",
+      "source_uri": "https://sidofqa.segob.gob.mx/notas/docFuente/5760411",
+      "published_or_checked_at": "2025-06-18",
+      "authority_level": "binding_legal_instrument",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "El aviso oficial publica las Reglas para la Regionalización Operativa del ISSSTE el 18 de junio de 2025 y señala su entrada en vigor a partir del día hábil siguiente.",
+        "La publicación indica que sustituye/revoca las reglas operativas previas de regionalización de 2016."
+      ],
+      "limitations": "Confirmar si existe una modificación, circular o instrumento posterior a la publicación de 2025. Este documento no sustituye los procedimientos clínicos ni las reglas de la sede."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.HGQ.OPERATIONS.OCT18.2026",
+      "source_class": "official_institutional_communication",
+      "publisher": "ISSSTE",
+      "title": "Fortalece ISSSTE infraestructura, equipamiento y atención médica en Querétaro",
+      "source_uri": "https://www.gob.mx/issste/prensa/fortalece-issste-infraestructura-y-atencion-medica-en-queretaro?idiom=es",
+      "published_or_checked_at": "2026-10-18",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "ISSSTE reportó que el área de quirófanos rehabilitada del Hospital General Querétaro estaba operando.",
+        "El comunicado distribuye camas nuevas en gineco-obstetricia, cirugía general, medicina interna, pediatría y UCI de adultos.",
+        "El comunicado refiere que en San Juan del Río concluyeron obras y avanzaba el proceso previo a la puesta en operación de la CMFEQ."
+      ],
+      "limitations": "Comunicación fechada, no manual ni procedimiento. Las cifras y estados solo se usan como pistas a cotejar con inventario, censo de camas, turnos, actas de puesta en marcha y servicio owner actual. Para CMFEQ, es el último estado encontrado; por falta de fuente posterior, el estado operativo actual permanece desconocido."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.HGQ.CARDIAC.OCT15.2026",
+      "source_class": "official_institutional_communication",
+      "publisher": "ISSSTE",
+      "title": "Incorpora Hospital General del ISSSTE en Querétaro tecnología para tratar arritmias cardíacas",
+      "source_uri": "https://www.gob.mx/issste/prensa/incorpora-hospital-general-del-issste-en-queretaro-tecnologia-de-ultima-generacion-para-tratar-arritmias-cardiacas",
+      "published_or_checked_at": "2026-10-15",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "ISSSTE reporta que el Hospital General Querétaro cuenta con sala de hemodinamia y que incorporó ablación por campo pulsado/electroporación mediante coordinación con el Centro Médico Nacional 20 de Noviembre.",
+        "El comunicado documenta actividad de cardiología/electrofisiología fechada, no el manual de operación, disponibilidad diaria ni criterios de aceptación del servicio."
+      ],
+      "limitations": "Actividad publicada en una fecha concreta. Confirmar cartera, equipamiento instalado, privilegios, personal, horarios, mantenimiento y protocolos de la sede."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.HGQ.BEDS.AUG26.2026",
+      "source_class": "official_institutional_communication",
+      "publisher": "ISSSTE",
+      "title": "Hospital General del ISSSTE en Querétaro recibe 40 camas nuevas hospitalarias",
+      "source_uri": "https://www.gob.mx/issste/prensa/hospital-general-del-issste-en-queretaro-recibe-40-camas-nuevas-hospitalarias-se-instalaran-en-cinco-areas-de-atencion?state=published",
+      "published_or_checked_at": "2026-08-26",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "ISSSTE informó que 40 camas eléctricas se distribuirían entre gineco-obstetricia, cirugía general, medicina interna, pediatría y UCI de adultos del Hospital General Querétaro."
+      ],
+      "limitations": "Una entrega/distribución publicada no equivale a camas instaladas, dotadas y operativas a la fecha. Cotejar con inventario patrimonial y censo de camas por turno."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.HGQ.TISSUE.DONATION.OCT31.2026",
+      "source_class": "official_institutional_communication",
+      "publisher": "ISSSTE",
+      "title": "Realiza Hospital General del ISSSTE en Querétaro dos procuraciones de tejido musculoesquelético para donación",
+      "source_uri": "https://www.gob.mx/issste/prensa/realiza-hospital-general-del-issste-en-queretaro-dos-procuraciones-de-tejido-musculoesqueletico-para-donacion?idiom=es",
+      "published_or_checked_at": "2026-10-31",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "ISSSTE informó dos procuraciones de tejido musculoesquelético en el Hospital General Querétaro y su canalización a un banco de tejidos."
+      ],
+      "limitations": "Actividad fechada. No inferir que el hospital mantiene programa permanente de donación/procuración ni asumir toda la cadena de custodia sin revisar el procedimiento y acuerdos vigentes."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.HGR1.DISINFECTION.2024",
+      "source_class": "official_procurement_record",
+      "publisher": "IMSS — OOAD Querétaro",
+      "title": "Contrato S4M0088 — servicio integral de desinfección de superficies a base de peróxido",
+      "source_uri": "https://reposipot.imss.gob.mx/OOAD/QUERETARO/2%C2%B0%20Trimestre%202024/ADJUDICACIONES%20DIRECTAS/AA-50-GYR-050GYR075-N-93-2024/S4M0088_DESINFECCI%C3%93N%20PEROXIDO.pdf",
+      "published_or_checked_at": "2024-06-01",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "El contrato de 2024 del OOAD Querétaro identifica al HGR No. 1, HGR No. 2 y HGZ No. 3 como lugares incluidos para servicio subrogado de desinfección de superficies a base de peróxido.",
+        "La tabla contractual especifica cantidades mensuales y calendario de servicio; el calendario corresponde a la contratación de 2024 y no acredita contrato vigente en 2026."
+      ],
+      "limitations": "Registro de contratación y alcance histórico; no es un procedimiento operativo interno ni confirma que el contrato siga vigente. Revisar contrato actual, anexos técnicos, bitácoras y responsable local antes de mapear el servicio actual."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.HGR1.PATHOLOGY.2024",
+      "source_class": "official_procurement_record",
+      "publisher": "IMSS — OOAD Querétaro",
+      "title": "Convocatoria LA-50-GYR-050GYR075-N-6-2024 — servicio de proceso e interpretación de piezas de anatomía patológica",
+      "source_uri": "https://reposipot.imss.gob.mx/OOAD/QUERETARO/1er%20Trimestre%202024/Licitaciones%20Publicas/LA-50-GYR-050GYR075-N-6-2024/CONVOCATORIA%20PATOLOGIA.pdf",
+      "published_or_checked_at": "2023-11-01",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "La convocatoria de contratación de 2024 describe un servicio de proceso e interpretación de piezas de anatomía patológica requerido para HGR No. 1, HGR No. 2 y HGZ No. 3.",
+        "El expediente de contratación describe la entrega de resultados en medios físicos y electrónicos y tiempos de entrega especificados en los términos de contratación.",
+        "El expediente muestra un modelo contratado/externo para una parte del proceso diagnóstico en ese periodo; no demuestra que el esquema continúe vigente."
+      ],
+      "limitations": "Registro de licitación y términos de contratación, no SOP clínico ni evidencia de la organización diagnóstica actual. No inferir ausencia de laboratorio propio o titularidad del resultado sin revisar el contrato vigente y la cadena de custodia actual."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.HGR1.DONATION.2025",
+      "source_class": "official_institutional_communication",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "Familia de joven en Querétaro dona órganos; se benefician seis personas",
+      "source_uri": "https://www.imss.gob.mx/prensa/archivo/202501/016",
+      "published_or_checked_at": "2025-01-11",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "IMSS reportó procuración de corazón, hígado, riñones y córneas en el HGR No. 1 Querétaro y participación interinstitucional de equipos externos.",
+        "La comunicación identifica una coordinación de Procuración, Donación y Trasplante en el HGR No. 1."
+      ],
+      "limitations": "Evento institucional fechado en 2025; no acredita programa permanente, disponibilidad actual, guardias, personal ni el procedimiento local vigente."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.HOSPITALIZATION.DETAILS.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social — Repositorio de Normatividad",
+      "title": "Procedimiento para la atención médica en el proceso de hospitalización en unidades médicas hospitalarias de segundo nivel — 2660-003-056",
+      "source_uri": "https://reposipot.imss.gob.mx/normatividad/DNMR/Procedimiento/2660-003-056.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_partial_content_reviewed",
+      "claims_supported": [
+        "El PDF oficial de 260 páginas contiene diez anexos, incluyendo Guía para acciones esenciales de seguridad del paciente 2660-006-018, Registro de pacientes hospitalizados 4-30-51/72, Solicitud de internamiento 2660-009-131, Registros clínicos e intervenciones de Enfermería 2660-009-144, Tarjeta de identificación 2660-009-002, Instrucciones para atención del paciente hospitalizado 2660-005-008, muestras de solicitudes de laboratorio 4-105-2001 y radiología 4-30-2/2000, interconsulta de especialidad 4-30-8/83 y criterios ADEC 2660-018-003.",
+        "En página 18, actividades 17–20, Admisión distingue hospitalización el mismo día y programada; verifica documentos, identifica el servicio solicitado, consulta disponibilidad de unidades, asigna número y registra la cama en la solicitud de internamiento; cuando no hay unidad disponible, informa que llamará al paciente cuando haya disponibilidad.",
+        "En página 39, el proceso contempla traslado del paciente identificado con medidas de seguridad, entrega de paciente y expediente a Enfermería responsable, verificación de interconsultas y egreso por alta voluntaria, traslado, defunción o mejoría; la nota de egreso se registra en Notas Médicas y Prescripción 4-30-128/72."
+      ],
+      "limitations": "Se revisaron índice, definiciones y páginas seleccionadas (incluidas 18 y 39) y se tomaron capturas de esas páginas. No se revisó íntegramente el PDF ni se comprobó su vigencia/adopción específica en HGR No. 1. No almacenar expedientes o formatos completados con datos identificables."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.DIALYSIS.DETAILS.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social — Repositorio de Normatividad",
+      "title": "Procedimiento para otorgar terapias de diálisis peritoneal y hemodiálisis — 2660-003-057",
+      "source_uri": "https://reposipot.imss.gob.mx/normatividad/DNMR/Procedimiento/2660-003-057.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_partial_content_reviewed",
+      "claims_supported": [
+        "El PDF oficial de 178 páginas incluye, entre otros, Minuta del Comité de diálisis 2660-009-169, consentimiento informado 2660-009-103, disentimiento 2660-009-170, control de diálisis peritoneal intrahospitalaria 2660-009-174, registros de Enfermería para consultoría 2660-009-099, registros de Enfermería para hemodiálisis 2660-009-102, formato individual de diálisis peritoneal automatizada 2660-009-100 y continua ambulatoria 2660-009-101.",
+        "La página 46 describe una secuencia de internamiento: el nefrólogo o internista emite Solicitud de internamiento 2660-009-131; la asistente médica del Control de Consulta Externa identifica al paciente, acompaña al paciente a Admisión y entrega solicitud/expediente a Enfermería; Enfermería asigna cama y responsable del cuidado.",
+        "La página 93 describe monitorización hemodinámica por Enfermería, documentación de parámetros durante la sesión, aviso al médico ante alteraciones, cuidados y desconexión aséptica del acceso vascular, peso y signos vitales al final, registro de egreso y educación de autocuidado.",
+        "El documento define Censo de Insuficiencia Renal Crónica (CIRC) como una plataforma electrónica institucional que registra pacientes que ingresan a diálisis y sus movimientos, incluyendo altas, bajas y cambios de modalidad.",
+        "La minuta del Comité de diálisis tiene campos para número de pacientes por modalidad, CIRC, ingresos/egresos, referencias para trasplante, problemas identificados, resoluciones y asistentes/firma."
+      ],
+      "limitations": "Se revisaron índice, definiciones y extractos de páginas 46, 93, 108–109, junto con capturas de la página 46. No se revisó íntegramente el PDF ni se verificó adopción local en HGR No. 1. El procedimiento aplica solo a las unidades de segundo nivel donde efectivamente se proporcionen terapias de diálisis; la presencia del servicio en HGR 1 sigue pendiente."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.OUTPATIENT.DETAILS.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social — Repositorio de Normatividad",
+      "title": "Procedimiento para otorgar Atención Médica en Consulta Externa de Especialidades — 2660-003-052",
+      "source_uri": "https://reposipot.imss.gob.mx/normatividad/DNMR/Procedimiento/2660-003-052.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_partial_content_reviewed",
+      "claims_supported": [
+        "El PDF oficial de 107 páginas se revisó parcialmente en páginas 26–27, 31–32, 35, 45 y 48, incluyendo capturas de pantalla de páginas 26 y 45.",
+        "La Etapa I distingue cita de primera vez y subsecuente; la primera vez cuenta con cuatro modalidades: modo automatizado, convencional/por mensajero, autorización por correo electrónico y continuación desde otros servicios/interconsulta.",
+        "El modo automatizado verifica nombre, número de afiliación, diagnóstico, especialidad, fecha y hora en el sistema electrónico; las modalidades por mensajero y correo registran relaciones de pacientes y formatos 4-30-8/98.",
+        "La modalidad de continuación desde Urgencias/Hospitalización recibe Cartilla Nacional de Salud y Nota de alta 4-30-128/72 o Solicitud de servicios 4-30-200, registra cita en agenda electrónica/4-30-7 y orienta al paciente.",
+        "Enfermería recibe Cartilla, prepara consultorio, realiza higiene de manos, identifica paciente, toma signos vitales y somatometría; los valores incluyen presión arterial, frecuencia cardiaca, temperatura, frecuencia respiratoria, peso y talla.",
+        "La referencia a Urgencias incluye nota con resumen médico/motivo de envío, solicitud de camillero, traslado al área de Triage y entrega del paciente por nombre, fecha de nacimiento y NSS a personal de Triage.",
+        "El flujo de referencia exige formato 4-30-8/98 original y dos copias; contempla verificación de vigencia, acuse/entrega y movimientos con ARIMAC/Coordinación de Asistentes Médicas."
+      ],
+      "limitations": "Revisión parcial de páginas seleccionadas, no lectura integral de 107 páginas ni validación local. Las claves de formato y modalidades deben contrastarse con la copia local autorizada en HGR 1, con especial atención a equivalentes electrónicos vigentes, permisos y retención. No constituye confirmación de cartera ni de volumen de Consulta Externa del hospital."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.PROC.SURGICAL.DETAILS.2026",
+      "source_class": "official_document_portal",
+      "publisher": "Instituto Mexicano del Seguro Social — Repositorio de Normatividad",
+      "title": "Procedimiento para planeación, programación y atención preoperatoria, transoperatoria y postoperatoria — 2660-003-066",
+      "source_uri": "https://reposipot.imss.gob.mx/normatividad/DNMR/Procedimiento/2660-003-066.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_partial_content_reviewed",
+      "claims_supported": [
+        "El PDF oficial de 129 páginas se revisó parcialmente en páginas 25, 31, 33, 34, 41 y 72, incluyendo capturas de páginas 25 y 33.",
+        "El equipo multidisciplinario determina el total semanal de cirugías factibles por turno/especialidad/servicio considerando personal, vacaciones, ausentismo, formatos, insumos, servicios integrales y disponibilidad de equipo.",
+        "La programación colegiada se evidencia mediante minuta con compromisos y firmas; el jefe de quirófano/cirugía asigna espacios, fecha y número de sala y el auxiliar captura fechas en INDOQ Central y Programa diario 4-30-IQ-1/87.",
+        "El Programa diario se entrega con 48 horas de anticipación a Dirección, Quirófano/Cirugía, Anestesia, Cirugía Ambulatoria, Enfermería, CEyE, Hospitalización, Trabajo Social, Admisión, ARIMAC, Patología y, si se requiere estudio transoperatorio, Imagenología/Laboratorio.",
+        "Trabajo Social localiza telefónicamente al paciente/familiar para informar fecha de cirugía y el tour quirúrgico.",
+        "Antes de procedimiento, Anestesiología revisa máquina, vía aérea, ventilación/gases, monitores, fármacos y equipo de urgencia. Si detecta fallas, notifica responsables, se verifica sala alternativa y, si no hay sala disponible, el procedimiento contempla suspensión y nota en 4-30-128/72.",
+        "El procedimiento identifica Lista de Verificación de la Seguridad de la Cirugía 2430-021-160, conteo de gasas/compresas/instrumental, registro de intervenciones 2E10-009-012, registro quirúrgico 2E10-009-016, Registro de anestesia y recuperación 4-30-60/72, Cuidados de Enfermería quirúrgica 2660-009-094 y Solicitud de estudio histopatológico/citológico 2660-009-001.",
+        "La recuperación, la cirugía y anestesia cierran los registros, anotan nombres/matrículas/firmas, documentan nota postoperatoria/indicaciones y anexan al expediente clínico."
+      ],
+      "limitations": "Revisión parcial de páginas seleccionadas, no lectura integral ni prueba de adopción local. La lista de distribución y formularios debe confirmarse con HGR 1; INDOQ Central y demás sistemas se registran como referencia documental, no como integración existente de MEDFLOW."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.GENERAL.ORGANIZATION.2010",
+      "source_class": "official_legal_instrument",
+      "publisher": "ISSSTE — Diario Oficial de la Federación / SIDOF",
+      "title": "Acuerdo por el que se expide el Manual de Organización General del ISSSTE",
+      "source_uri": "https://sidof.segob.gob.mx/notas/docFuente/5173115",
+      "published_or_checked_at": "2010-12-24",
+      "authority_level": "binding_legal_instrument",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "El acuerdo publicado el 24-12-2010 establece que el Manual General de Organización del ISSSTE es de observancia obligatoria para las Unidades Administrativas Centrales.",
+        "El artículo segundo establece que las unidades administrativas desconcentradas, incluidos los Hospitales Regionales y las delegaciones estatales/regionales, se sujetan a sus respectivos Reglamentos Orgánicos.",
+        "El artículo tercero establece que los Reglamentos Orgánicos de estas unidades deben prever las funciones de sus unidades administrativas hasta nivel de Jefe de Departamento o equivalente.",
+        "El manual general entró en vigor el 01-04-2011 según el transitorio primero."
+      ],
+      "limitations": "Documento de 2010; verificar modificaciones, abrogaciones y reformas posteriores antes de tratarlo como norma vigente. Su artículo segundo limita su alcance directo a unidades centrales y remite a reglamentos orgánicos propios de las unidades desconcentradas. No sustituye el Reglamento Orgánico ni manual de organización del Hospital General Querétaro."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.PROGRAMA.INSTITUCIONAL.2025-2030",
+      "source_class": "official_legal_instrument",
+      "publisher": "ISSSTE / Diario Oficial de la Federación",
+      "title": "Programa Institucional del Instituto de Seguridad y Servicios Sociales de los Trabajadores del Estado 2025–2030",
+      "source_uri": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5766817",
+      "published_or_checked_at": "2025-08-28",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "El programa institucional ISSSTE 2025–2030 se declara como instrumento rector de planeación de mediano/largo plazo, dirigido a alinear estrategias y metas de unidades administrativas y órganos desconcentrados.",
+        "El programa plantea cinco objetivos, incluidos acceso efectivo a servicios de salud, nacionalización de servicios ISSSTE y uso eficiente/transparente de recursos.",
+        "La estrategia 1.1 incluye reuniones diarias con Oficinas de Representación, Hospitales Generales y Regionales, boletines de indicadores de productividad y desempeño, Cero Filas, tableros digitales de productividad médica, monitoreo de insumos por el Sistema Integral de Abasto y Medicamentos, y alertas tempranas sobre incidencias."
+      ],
+      "limitations": "Instrumento de planeación institucional, no manual de procedimiento clínico. Las líneas de acción no demuestran que un tablero/sistema ya esté implementado en el Hospital General Querétaro ni definen campos, frecuencia operativa local o responsables individuales."
+    },
+    {
+      "evidence_id": "QRO.EV.SUS.LINEAMIENTOS.2026",
+      "source_class": "official_legal_instrument",
+      "publisher": "Secretaría de Salud — Diario Oficial / SIDOF",
+      "title": "Lineamientos para el acceso y la operación del Servicio Universal de Salud",
+      "source_uri": "https://sidof.segob.gob.mx/notas/docFuente/5807501",
+      "published_or_checked_at": "2026-12-11",
+      "authority_level": "binding_legal_instrument",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "Publicado el 11-12-2026; entra en vigor al día siguiente de su publicación y prevé primera etapa el 01-01-2027.",
+        "Los lineamientos son obligatorios para IMSS e ISSSTE y otras instituciones federales listadas; los servicios estatales no concurrentes con IMSS-Bienestar pueden adherirse voluntariamente mediante convenio de incorporación.",
+        "Cada institución conserva personalidad jurídica, atribuciones, personal, infraestructura, patrimonio, presupuesto, órganos de gobierno y administración de sus activos.",
+        "Los servicios de urgencias, urgencia obstétrica, Código Infarto y Código Cerebro tienen vía de acceso inmediato por riesgo; se requiere triage y, si falta capacidad resolutiva, estabilización y referencia/traslado seguro.",
+        "La institución responsable debe gestionar referencias, verificar disponibilidad de la unidad receptora y evitar trasladar al paciente esa coordinación; la vía inmediata por riesgo no queda condicionada a dicha verificación previa.",
+        "El expediente clínico interoperable debe permitir consulta cifrada y de solo lectura en la institución receptora; no implica sistema único ni base clínica centralizada y cada institución conserva el sistema de origen y su responsabilidad sobre registros.",
+        "La interoperabilidad se implementa progresivamente en niveles técnico, sintáctico, semántico y organizacional; sus estándares y protocolos deben provenir de instrumentos oficiales del SUS.",
+        "Las instituciones deben designar enlaces para referencia, contrarreferencia e interrupciones de trayectoria, registrar atenciones cruzadas, reportar capacidad/disponibilidad y capacitar al personal."
+      ],
+      "limitations": "El instrumento general ya está publicado y vigente. No demuestra por sí mismo que todos los instrumentos específicos, tarifas, estándares técnicos, interfaces o acuerdos de incorporación estatal estén emitidos ni que una función esté desplegada en una sede. Los transitorios fijan el 31-12-2026 como fecha límite para emitir instrumentos complementarios; deben verificarse antes de implementar conexiones productivas."
+    },
+    {
+      "evidence_id": "QRO.EV.SUS.QRO.CONVENIOS.2025",
+      "source_class": "official_document_portal",
+      "publisher": "Secretaría de Salud — Dirección General de Planeación y Desarrollo en Salud",
+      "title": "Convenios de Intercambio de Servicios Vigentes",
+      "source_uri": "https://www.gob.mx/salud/acciones-y-programas/convenios-de-intercambio-de-servicios-planificado-vigentes-301277",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "La página oficial publicada el 06-03-2025 lista el convenio específico QRO-01-2021-ES dentro del marco del Acuerdo General de Coordinación para Intercambio y/o Prestación Unilateral de Servicios.",
+        "La página registra QRO-01-2021-ES como convenio de Querétaro; el alcance detallado, sus anexos, unidades, prestaciones y vigencia operativa actual requieren revisión del instrumento firmado."
+      ],
+      "limitations": "El listado oficial de convenios específicos no sustituye el texto íntegro firmado ni acredita que el convenio sea un convenio de incorporación al SUS. No confundir el intercambio de servicios de 2021 con la adhesión estatal que requieren los lineamientos SUS."
+    },
+    {
+      "evidence_id": "QRO.EV.SUS.QRO.CONVENIO.REGISTER.2022",
+      "source_class": "official_archival_register",
+      "publisher": "Secretaría de Salud — Registro Nacional de Convenios de Intercambio y/o Prestación Unilateral de Servicios",
+      "title": "Registro Nacional de Convenios al 31 de marzo de 2022",
+      "source_uri": "https://www.gob.mx/cms/uploads/attachment/file/729209/Registro_de_Convenios_al_31-03-22.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_archival_register",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "La fila 14 del registro al 31-03-2022 identifica el convenio QRO-01-2021-ES para Querétaro.",
+        "La tabla marca participación de Secretaría de Salud, IMSS e ISSSTE; registra fecha de firma e inicio 01-10-2021 y una vigencia indicada como indefinida en ese corte documental."
+      ],
+      "limitations": "Es un registro histórico con corte al 31-03-2022. No acredita por sí solo el alcance completo, unidades participantes, anexos, modificaciones, terminación o vigencia efectiva en diciembre de 2026. No es prueba de adhesión al SUS."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.MEDICATION.REGULATION.2022",
+      "source_class": "official_legal_instrument",
+      "publisher": "ISSSTE — SIDOF / Diario Oficial",
+      "title": "Acuerdo 49.1379.2022 por el que se aprueba el Reglamento para el Surtimiento de Recetas y Abasto de Medicamentos del ISSSTE",
+      "source_uri": "https://sidof.segob.gob.mx/notas/docFuente/5676397",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "binding_legal_instrument",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "El Acuerdo 49.1379.2022 fue aprobado por la Junta Directiva del ISSSTE el 22-09-2022.",
+        "El artículo 1 regula el surtimiento de recetas de médicos tratantes y el abasto de medicamentos e insumos conforme a la demanda programada.",
+        "El artículo 2 hace obligatoria su observancia para representaciones estatales y regionales y para hospitales generales, regionales, clínicas hospital y otras unidades médicas del ISSSTE.",
+        "El reglamento define responsabilidades de planeación de demanda, catálogo institucional, recepción, almacenamiento, custodia y distribución; la operación local y la versión vigente deben confirmarse con el Hospital General Querétaro."
+      ],
+      "limitations": "Es una norma institucional aplicable al tipo de unidad, no un procedimiento local detallado de Farmacia del Hospital General Querétaro. Debe comprobarse su vigencia, actualizaciones, lineamientos subordinados y adaptación local."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.HAND_HYGIENE.2026",
+      "source_class": "official_institutional_communication",
+      "publisher": "ISSSTE — Gobierno de México",
+      "title": "Correcta higiene de manos previene hasta el 70% de infecciones durante atención médica: ISSSTE",
+      "source_uri": "https://www.gob.mx/issste/prensa/correcta-higiene-de-manos-previene-hasta-el-70-de-infecciones-durante-atencion-medica-issste?idiom=es",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "Comunicado institucional fechado 05-05-2026 describe tres protocolos difundidos por ISSSTE: lavado con agua y jabón, desinfección con alcohol en gel y los cinco momentos de higiene de manos.",
+        "El comunicado dirige la práctica a personal médico, de enfermería, técnico, radiología, laboratorio y administrativo de las unidades del Instituto.",
+        "Se describe capacitación continua y supervisión como actividades de soporte de la práctica; no se identifica evidencia de auditoría o cumplimiento específico en el Hospital General Querétaro."
+      ],
+      "limitations": "Comunicación institucional nacional, no procedimiento ni auditoría local del Hospital General Querétaro. Los protocolos, registros, responsables, frecuencias y resultados de adherencia deben verificarse en la unidad."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.TRIAGE.MANCHESTER.2026",
+      "source_class": "official_institutional_communication",
+      "publisher": "ISSSTE — Gobierno de México",
+      "title": "Con Triage Manchester, ISSSTE prioriza la atención en urgencias de acuerdo con la gravedad de cada paciente",
+      "source_uri": "https://www.gob.mx/issste/prensa/con-triage-manchester-issste-prioriza-la-atencion-en-urgencias-de-acuerdo-con-la-gravedad-de-cada-paciente?state=published",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "Comunicado ISSSTE del 17-09-2026 informa que Triage Manchester se utiliza en 23 salas de urgencias y clasifica cinco niveles identificados por colores.",
+        "El mismo comunicado dice que la primera etapa se implementó en tercer nivel y que se avanzaba hacia el segundo nivel —Hospitales Generales y Clínicas Hospital—.",
+        "El comunicado identifica al Hospital Regional Gral. Ignacio Zaragoza como ejemplo local, no al Hospital General Querétaro; la adopción en Querétaro debe confirmarse."
+      ],
+      "limitations": "El número de 23 salas y el avance al segundo nivel no identifican qué hospitales fueron incorporados. No asumir que el Hospital General Querétaro utiliza Manchester ni reutilizar sus tiempos/colores como regla local sin un procedimiento aprobado y evidencia del sitio."
+    },
+    {
+      "evidence_id": "QRO.EV.NOM.004.2012",
+      "source_class": "official_legal_instrument",
+      "publisher": "Secretaría de Salud — Diario Oficial de la Federación",
+      "title": "NOM-004-SSA3-2012, Del expediente clínico",
+      "source_uri": "https://www.dof.gob.mx/nota_detalle.php?codigo=5272787&fecha=15/10/2012",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "binding_legal_instrument",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "La ficha oficial de normalización consultada el 19-12-2026 marca la NOM-004-SSA3-2012 como vigente.",
+        "Define requisitos de integración y conservación del expediente clínico y requisitos por documento/tipo de atención.",
+        "La historia clínica incluye antecedentes pertinentes, padecimiento actual y tratamientos previos, interrogatorio, exploración física según corresponda, signos vitales, resultados, diagnósticos/problemas, pronóstico e indicaciones terapéuticas.",
+        "La NOM define contenidos diferenciados para consulta, urgencias, hospitalización, cirugía, anestesia, reportes diagnósticos, consentimiento, referencia/traslado y egreso voluntario.",
+        "La NOM fija un mínimo de conservación de cinco años desde el último acto médico."
+      ],
+      "limitations": "La NOM establece mínimos y documentos específicos; no exige repetir toda la historia en cada nota de evolución ni convertir todos los campos de todas las especialidades en un único formato universal. Las políticas de archivo público, otras disposiciones y legal holds pueden exigir periodos mayores. Aplicabilidad local requiere análisis institucional y legal."
+    },
+    {
+      "evidence_id": "QRO.EV.NOM.024.2012",
+      "source_class": "official_legal_instrument",
+      "publisher": "Secretaría de Salud — Diario Oficial de la Federación",
+      "title": "NOM-024-SSA3-2012, Sistemas de información de registro electrónico para la salud. Intercambio de información en salud",
+      "source_uri": "https://sidof.segob.gob.mx/notas/docFuente/5280847",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "binding_legal_instrument",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "La ficha oficial de normalización consultada el 19-12-2026 marca la NOM-024-SSA3-2012 como vigente.",
+        "Establece requerimientos de los SIRES y del intercambio de información electrónica en salud.",
+        "La información intercambiada debe conservar integridad, completitud, confidencialidad, origen y trazabilidad conforme a los estándares y guías aplicables.",
+        "La interoperabilidad requiere catálogos, estructuras, mecanismos de interconexión y seguridad; no se satisface únicamente con exportar documentos PDF."
+      ],
+      "limitations": "No identifica por sí sola un endpoint, API, perfil FHIR concreto ni implementación local en una de las tres sedes. Los estándares, guías, versiones y conexiones vigentes deben revisarse al diseñar cada interfaz."
+    },
+    {
+      "evidence_id": "QRO.EV.LGPDPPSO.2025",
+      "source_class": "official_legal_instrument",
+      "publisher": "Presidencia de la República — Diario Oficial de la Federación",
+      "title": "Ley General de Protección de Datos Personales en Posesión de Sujetos Obligados (Decreto de 20-03-2025)",
+      "source_uri": "https://dof.gob.mx/nota_detalle.php?codigo=5752569&fecha=20/03/2025",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "binding_legal_instrument",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "El decreto publicado el 20-03-2025 expide la Ley General de Protección de Datos Personales en Posesión de Sujetos Obligados.",
+        "El régimen aplica al tratamiento de datos personales por sujetos obligados públicos, con principios, deberes, derechos y medidas de seguridad.",
+        "La información concerniente a salud es dato personal sensible y exige tratamiento con fundamento jurídico, finalidad, proporcionalidad y salvaguardas aplicables."
+      ],
+      "limitations": "La base jurídica concreta de cada tratamiento, transferencia y excepción debe ser dictaminada por el área jurídica y la unidad de protección de datos de cada institución; no asumir consentimiento general como única base ni como requisito universal."
+    },
+    {
+      "evidence_id": "QRO.EV.LFPDPPP.2025",
+      "source_class": "official_legal_instrument",
+      "publisher": "Presidencia de la República — Diario Oficial de la Federación",
+      "title": "Ley Federal de Protección de Datos Personales en Posesión de los Particulares (Decreto de 20-03-2025)",
+      "source_uri": "https://dof.gob.mx/nota_detalle.php?codigo=5752569&fecha=20/03/2025",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "binding_legal_instrument",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "El decreto publicado el 20-03-2025 expide la Ley Federal de Protección de Datos Personales en Posesión de los Particulares.",
+        "El tratamiento privado de datos de salud se encuentra sujeto a obligaciones reforzadas por su carácter sensible, finalidad y medidas de seguridad."
+      ],
+      "limitations": "La ley aplicable depende de quién es responsable y de la función contractual real. MEDFLOW debe definir si actúa como encargado, responsable u otro rol antes de procesar datos reales; no asumir que cada institución queda bajo el mismo régimen."
+    },
+    {
+      "evidence_id": "QRO.EV.SCJN.AMPLARO.DIRECTO.7.2021",
+      "source_class": "official_legal_instrument",
+      "publisher": "Suprema Corte de Justicia de la Nación — Primera Sala",
+      "title": "Amparo Directo 7/2021",
+      "source_uri": "https://www2.scjn.gob.mx/juridica/engroses/1/2021/1/2_282000_6705_firmado.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_archival_record",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "En el caso concreto, la Primera Sala analizó el deber de informar y la relevancia probatoria del historial de comunicación con paciente y familiares.",
+        "La resolución valoró la importancia de acreditar el cumplimiento del deber de informar en el contexto de los riesgos individuales del caso.",
+        "La resolución identificó que la falta de registro de hallazgos y de condiciones del material retirado en el procedimiento impidió reconstruir con certeza aspectos relevantes de la actuación."
+      ],
+      "limitations": "Sentencia civil de caso específico; sus consideraciones no son una garantía contra demandas ni deben generalizarse como regla automática de responsabilidad para todos los hospitales/procedimientos. Requiere interpretación jurídica de ratio, fuerza y aplicabilidad."
+    },
+    {
+      "evidence_id": "QRO.EV.CONAMED.MODELO.ARBITRAJE.2023",
+      "source_class": "other",
+      "publisher": "Secretaría de Salud — Comisión Nacional de Arbitraje Médico (Revista CONAMED)",
+      "title": "Modelo Mexicano de Arbitraje Médico, edición 2023",
+      "source_uri": "https://www.medigraphic.com/pdfs/COMPLETOS/conamed/2023/con234.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "secondary_context_only",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "La edición 2023 de la Revista CONAMED describe el consentimiento informado como un proceso que requiere información suficiente e idónea y no se limita a una firma.",
+        "La lista de revisión del modelo arbitral contempla expediente, consentimiento, egreso voluntario, resultados diagnósticos, recetas, resúmenes, tratamiento y razonamiento clínico."
+      ],
+      "limitations": "Orientación institucional/profesional, no NOM ni obligación autónoma. Debe usarse como guía de preparación y auditoría, subordinada a la legislación, las NOM y la política vigente de cada institución."
+    }
+  ],
+  "operating_model_constraints": [
+    "The state SESEQ/SESA network, IMSS and ISSSTE are separate institutional authorities. Do not merge their identity, workforce, legal, procurement, credentialing or clinical approval models.",
+    "The 2026 U013 subsidy relationship for Querétaro is a resource-transfer arrangement. It does not, by itself, establish operational or employer control by IMSS-Bienestar.",
+    "The three organizations do not automatically share patient identities, eligibility, referral routes, clinical source authority, forms, retention policies or information systems.",
+    "The current public service catalogues and press releases are discovery leads, not complete on-site process inventories or proof of live availability.",
+    "Each facility/service assignment starts unverified and blocked until its owner confirms actual availability, service scope, activities, documents, staffing, systems and exceptions.",
+    "The ISSSTE CMFEQ San Juan del Río remains a non-hospital readiness watchlist item based on the published pre-operational testing status; do not model it as a live hospital before commissioning evidence.",
+    "Historical and future legal instruments must be applied by effective date, jurisdiction, entity type, facility and activity."
+  ],
+  "inactive_or_historical_sites": [
+    {
+      "site_code": "QRO.SESA.HGQ.OLD",
+      "official_name": "Antiguo Hospital General de Querétaro — inmueble histórico de avenida 5 de Febrero",
+      "organization_code": "QRO.SESA",
+      "site_type": "former_hospital_building",
+      "operational_status": "closed_since_2021",
+      "address": "Avenida 5 de Febrero, Santiago de Querétaro, Querétaro, México.",
+      "baseline_inclusion": "excluded_non_operational",
+      "evidence_refs": [
+        "QRO.EV.SESEQ.HGQ.NEW_SITE.TRANSITION.2022"
+      ],
+      "notes": "SESEQ records that the new Hospital General began operating on 2021-02-26 and that the former hospital's COVID-transition operation ended. Exclude this former building from the active Hospital General service baseline. Do not confuse it with the separately operating IMSS HGR No. 1. Any future reuse or change of ownership requires a new official source."
+    }
+  ]
+}
