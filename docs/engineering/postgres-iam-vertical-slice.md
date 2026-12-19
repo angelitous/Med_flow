@@ -86,7 +86,7 @@ The migration runner uses a separate MEDFLOW_MIGRATION_DATABASE_URL. The identit
 
 1. Select an institution-managed PostgreSQL 17 cluster and establish backup, restore, encryption-at-rest, monitoring and operator access controls.
 2. As a database administrator, run psql -f db/roles/001_medflow_app_role.sql and psql -f db/roles/003_resolution_target_checker.sql.
-3. Create a separate non-superuser migration owner. Grant only the ability to transfer the narrow target-checker function to that migration role:
+3. Create a separate non-superuser migration owner. Grant membership so the migration transaction can SET LOCAL ROLE while creating the narrow target-checker function:
    `GRANT medflow_resolution_target_checker TO medflow_migration_owner;`
    Replace the example role with the actual principal used by MEDFLOW_MIGRATION_DATABASE_URL. Do not grant this role to medflow_runtime or another application login. Then run migrations using MEDFLOW_MIGRATION_DATABASE_URL for that owner.
 4. Create a distinct login role for the service and grant it membership in medflow_app. Do not make the service login a schema/table owner or BYPASSRLS role.
