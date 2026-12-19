@@ -30,7 +30,7 @@ jobs:
         with:
           version: 2.6.11
       - name: Lint source and emit GitHub annotations
-        run: biome ci --reporter=github
+        run: biome ci --reporter=github --reporter=default
 
   actionlint-review:
     name: GitHub Actions and inline shell review
