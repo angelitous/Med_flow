@@ -5,7 +5,7 @@
   "institution_code": "QRO.SESA",
   "facility_code": "QRO.SESA.HGQ",
   "official_portal_uri": "https://www.seseq.gob.mx/organizacion",
-  "metadata_count": 22,
+  "metadata_count": 21,
   "full_text_reviewed_count": 0,
   "status": "metadata_verified_full_text_pending",
   "documents": [
@@ -34,7 +34,8 @@
         "Read complete procedure and extract roles, inputs, microtasks, forms, outputs, time limits, exceptions and evidence.",
         "Confirm with current service owner and directly observe representative work."
       ],
-      "source_reference": "SESEQ.MANUALS.PORTAL.2026"
+      "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+      "source_evidence_id": "QRO.DOC.SESEQ.MANUAL.ORGANIZATION.2026"
     },
     {
       "document_id": "QRO.DOC.SESEQ.ORGANIGRAM.2026",
@@ -61,7 +62,8 @@
         "Read complete procedure and extract roles, inputs, microtasks, forms, outputs, time limits, exceptions and evidence.",
         "Confirm with current service owner and directly observe representative work."
       ],
-      "source_reference": "SESEQ.MANUALS.PORTAL.2026"
+      "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+      "source_evidence_id": "QRO.DOC.SESEQ.ORGANIGRAM.2026"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.EPIDEMIOLOGY.2025",
@@ -88,7 +90,8 @@
         "Read complete procedure and extract roles, inputs, microtasks, forms, outputs, time limits, exceptions and evidence.",
         "Confirm with current service owner and directly observe representative work."
       ],
-      "source_reference": "SESEQ.MANUALS.PORTAL.2026"
+      "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.EPIDEMIOLOGY.2025"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.NUTRITION_DIETETICS.2024",
@@ -115,7 +118,8 @@
         "Read complete procedure and extract roles, inputs, microtasks, forms, outputs, time limits, exceptions and evidence.",
         "Confirm with current service owner and directly observe representative work."
       ],
-      "source_reference": "SESEQ.MANUALS.PORTAL.2026"
+      "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.NUTRITION_DIETETICS.2024"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.DIALYSIS.2024",
@@ -142,7 +146,8 @@
         "Read complete procedure and extract roles, inputs, microtasks, forms, outputs, time limits, exceptions and evidence.",
         "Confirm with current service owner and directly observe representative work."
       ],
-      "source_reference": "SESEQ.MANUALS.PORTAL.2026"
+      "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.DIALYSIS.2024"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.RPBI.2024",
@@ -169,7 +174,8 @@
         "Read complete procedure and extract roles, inputs, microtasks, forms, outputs, time limits, exceptions and evidence.",
         "Confirm with current service owner and directly observe representative work."
       ],
-      "source_reference": "SESEQ.MANUALS.PORTAL.2026"
+      "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.RPBI.2024"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.WATER_QUALITY.2024",
@@ -180,7 +186,7 @@
       "portal_uri": "https://www.seseq.gob.mx/organizacion",
       "folio": "4795",
       "published_at": "2024-05-13",
-      "download_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2F%28unverified%29.pdf",
+      "download_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2F%2896%29+IT+monitoreo+calidad+del+agua+HGQ.pdf&nombre=IT+monitoreo+calidad+del+agua+Hospital+General+de+Queretaro.pdf",
       "document_type": "service_procedure",
       "candidate_service_codes": [
         "LOG.HVAC"
@@ -196,7 +202,8 @@
         "Read complete procedure and extract roles, inputs, microtasks, forms, outputs, time limits, exceptions and evidence.",
         "Confirm with current service owner and directly observe representative work."
       ],
-      "source_reference": "SESEQ.MANUALS.PORTAL.2026"
+      "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.WATER_QUALITY.2024"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.BIOMEDICAL.2024",
@@ -223,7 +230,8 @@
         "Read complete procedure and extract roles, inputs, microtasks, forms, outputs, time limits, exceptions and evidence.",
         "Confirm with current service owner and directly observe representative work."
       ],
-      "source_reference": "SESEQ.MANUALS.PORTAL.2026"
+      "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.BIOMEDICAL.2024"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.SURGICAL_PATIENTS.2024",
@@ -250,7 +258,8 @@
         "Read complete procedure and extract roles, inputs, microtasks, forms, outputs, time limits, exceptions and evidence.",
         "Confirm with current service owner and directly observe representative work."
       ],
-      "source_reference": "SESEQ.MANUALS.PORTAL.2026"
+      "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.SURGICAL_PATIENTS.2024"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.CLINICAL_STATISTICS_ARCHIVE.2023",
@@ -277,7 +286,8 @@
         "Read complete procedure and extract roles, inputs, microtasks, forms, outputs, time limits, exceptions and evidence.",
         "Confirm with current service owner and directly observe representative work."
       ],
-      "source_reference": "SESEQ.MANUALS.PORTAL.2026"
+      "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.CLINICAL_STATISTICS_ARCHIVE.2023"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.URGENCIES.2023",
@@ -304,7 +314,8 @@
         "Read complete procedure and extract roles, inputs, microtasks, forms, outputs, time limits, exceptions and evidence.",
         "Confirm with current service owner and directly observe representative work."
       ],
-      "source_reference": "SESEQ.MANUALS.PORTAL.2026"
+      "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.URGENCIES.2023"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.ICU_ADULTS.2023",
@@ -331,7 +342,8 @@
         "Read complete procedure and extract roles, inputs, microtasks, forms, outputs, time limits, exceptions and evidence.",
         "Confirm with current service owner and directly observe representative work."
       ],
-      "source_reference": "SESEQ.MANUALS.PORTAL.2026"
+      "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.ICU_ADULTS.2023"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.INTERNAL_MEDICINE.2023",
@@ -358,7 +370,8 @@
         "Read complete procedure and extract roles, inputs, microtasks, forms, outputs, time limits, exceptions and evidence.",
         "Confirm with current service owner and directly observe representative work."
       ],
-      "source_reference": "SESEQ.MANUALS.PORTAL.2026"
+      "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.INTERNAL_MEDICINE.2023"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.PATHOLOGY.2020",
@@ -385,7 +398,8 @@
         "Read complete procedure and extract roles, inputs, microtasks, forms, outputs, time limits, exceptions and evidence.",
         "Confirm with current service owner and directly observe representative work."
       ],
-      "source_reference": "SESEQ.MANUALS.PORTAL.2026"
+      "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.PATHOLOGY.2020"
     },
     {
       "document_id": "QRO.DOC.SESEQ.ORGAN_DONATION.2020",
@@ -412,7 +426,8 @@
         "Read complete procedure and extract roles, inputs, microtasks, forms, outputs, time limits, exceptions and evidence.",
         "Confirm with current service owner and directly observe representative work."
       ],
-      "source_reference": "SESEQ.MANUALS.PORTAL.2026"
+      "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+      "source_evidence_id": "QRO.DOC.SESEQ.ORGAN_DONATION.2020"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.PAIN_PALLIATIVE.2020",
@@ -439,7 +454,8 @@
         "Read complete procedure and extract roles, inputs, microtasks, forms, outputs, time limits, exceptions and evidence.",
         "Confirm with current service owner and directly observe representative work."
       ],
-      "source_reference": "SESEQ.MANUALS.PORTAL.2026"
+      "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.PAIN_PALLIATIVE.2020"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.SOCIAL_WORK.2023",
@@ -466,7 +482,8 @@
         "Read complete procedure and extract roles, inputs, microtasks, forms, outputs, time limits, exceptions and evidence.",
         "Confirm with current service owner and directly observe representative work."
       ],
-      "source_reference": "SESEQ.MANUALS.PORTAL.2026"
+      "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.SOCIAL_WORK.2023"
     },
     {
       "document_id": "QRO.DOC.SESEQ.REFERRAL_COUNTERREFERRAL.2023",
@@ -493,7 +510,8 @@
         "Read complete procedure and extract roles, inputs, microtasks, forms, outputs, time limits, exceptions and evidence.",
         "Confirm with current service owner and directly observe representative work."
       ],
-      "source_reference": "SESEQ.MANUALS.PORTAL.2026"
+      "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+      "source_evidence_id": "QRO.DOC.SESEQ.REFERRAL_COUNTERREFERRAL.2023"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.OR_NURSING_HANDOFF.2023",
@@ -520,7 +538,8 @@
         "Read complete procedure and extract roles, inputs, microtasks, forms, outputs, time limits, exceptions and evidence.",
         "Confirm with current service owner and directly observe representative work."
       ],
-      "source_reference": "SESEQ.MANUALS.PORTAL.2026"
+      "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.OR_NURSING_HANDOFF.2023"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.CEYE_MATERIAL_TRANSFER.2023",
@@ -547,7 +566,8 @@
         "Read complete procedure and extract roles, inputs, microtasks, forms, outputs, time limits, exceptions and evidence.",
         "Confirm with current service owner and directly observe representative work."
       ],
-      "source_reference": "SESEQ.MANUALS.PORTAL.2026"
+      "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.CEYE_MATERIAL_TRANSFER.2023"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.MEDICAL_REPORTS.2023",
@@ -574,34 +594,8 @@
         "Read complete procedure and extract roles, inputs, microtasks, forms, outputs, time limits, exceptions and evidence.",
         "Confirm with current service owner and directly observe representative work."
       ],
-      "source_reference": "SESEQ.MANUALS.PORTAL.2026"
-    },
-    {
-      "document_id": "QRO.DOC.SESEQ.HGQ.URGENT_CARE.2023",
-      "title": "Procedimiento para atención de pacientes servicio urgencias HGQ",
-      "publisher": "SESEQ / Secretaría de Salud del Estado de Querétaro",
-      "institution_code": "QRO.SESA",
-      "facility_code": "QRO.SESA.HGQ",
-      "portal_uri": "https://www.seseq.gob.mx/organizacion",
-      "folio": "4703",
-      "published_at": "2023-01-27",
-      "download_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2FProcedimiento+para+atencion+pacientes+servicio+urgencias+HGQ.pdf&nombre=Procedimiento+para+atencion+pacientes+servicio+urgencias+HGQ.pdf",
-      "document_type": "service_procedure",
-      "candidate_service_codes": [
-        "ACUTE.ED"
-      ],
-      "candidate_discovery_focus": "emergency access, triage/assessment, care and handoffs; duplicate of URGENCIES entry, use one canonical record",
-      "metadata_verification": "official_portal_title_folio_publication_date_verified",
-      "full_text_review_status": "download_link_not_accessible_to_research_client",
-      "supersession_status": "unknown_pending_current_version_check",
-      "authority_limit": "A publication listing establishes that a document title and date are in SESEQ's official portal. It does not establish that the document remains in force or that the listed process matches current work-as-done.",
-      "next_required_actions": [
-        "Obtain PDF through an authorized institutional/public source route.",
-        "Verify signature/approval/version/effective date and supersession.",
-        "Read complete procedure and extract roles, inputs, microtasks, forms, outputs, time limits, exceptions and evidence.",
-        "Confirm with current service owner and directly observe representative work."
-      ],
-      "source_reference": "SESEQ.MANUALS.PORTAL.2026"
+      "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.MEDICAL_REPORTS.2023"
     }
   ]
 }
