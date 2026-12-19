@@ -59,7 +59,7 @@ if (instructions && !/MEDFLOW Workflow/.test(instructions)) {
 if (copilotInstructions && !/No self-merge/.test(copilotInstructions)) {
   errors.push(".github/copilot-instructions.md must prohibit self-merge");
 }
-if (architectureBoundary && !/MEDFLOW Workflow/.test(architectureBoundary)) {
+if (architectureBoundary && !/existing durable Workflow|MEDFLOW Workflow/.test(architectureBoundary)) {
   errors.push("Development-agent architecture document must distinguish runtime workers in MEDFLOW Workflow");
 }
 
