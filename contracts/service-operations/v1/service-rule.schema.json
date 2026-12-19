@@ -503,9 +503,6 @@
           "type": "number"
         },
         {
-          "type": "integer"
-        },
-        {
           "type": "boolean"
         },
         {
@@ -518,7 +515,6 @@
             "type": [
               "string",
               "number",
-              "integer",
               "boolean",
               "null"
             ]
