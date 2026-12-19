@@ -20,9 +20,7 @@
       "published_at": "2026-12-01",
       "download_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2FManual+Organizacion+SESEQ+PO+271126.pdf&nombre=Manual+de+Organizaci%C3%B3n+General+de+SESEQ",
       "document_type": "organization_or_governance",
-      "candidate_service_codes": [
-        "GOV.DIR"
-      ],
+      "candidate_service_codes": [],
       "candidate_discovery_focus": "institutional organization, responsibilities, organizational hierarchy and service governance",
       "metadata_verification": "official_portal_title_folio_publication_date_verified",
       "full_text_review_status": "download_link_not_accessible_to_research_client",
@@ -35,7 +33,9 @@
         "Confirm with current service owner and directly observe representative work."
       ],
       "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
-      "source_evidence_id": "QRO.DOC.SESEQ.MANUAL.ORGANIZATION.2026"
+      "source_evidence_id": "QRO.DOC.SESEQ.MANUAL.ORGANIZATION.2026",
+      "service_scope_level": "institution",
+      "service_mapping_state": "no_canonical_service_mapping"
     },
     {
       "document_id": "QRO.DOC.SESEQ.ORGANIGRAM.2026",
@@ -48,9 +48,7 @@
       "published_at": "2026-03-09",
       "download_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2FORGANIGRAMA+PUBLICADO+27-FEB-2026.pdf&nombre=Organigrama+SESEQ",
       "document_type": "organization_or_governance",
-      "candidate_service_codes": [
-        "GOV.DIR"
-      ],
+      "candidate_service_codes": [],
       "candidate_discovery_focus": "organizational units and reporting lines; must not infer delegated authority solely from an org chart",
       "metadata_verification": "official_portal_title_folio_publication_date_verified",
       "full_text_review_status": "download_link_not_accessible_to_research_client",
@@ -63,7 +61,9 @@
         "Confirm with current service owner and directly observe representative work."
       ],
       "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
-      "source_evidence_id": "QRO.DOC.SESEQ.ORGANIGRAM.2026"
+      "source_evidence_id": "QRO.DOC.SESEQ.ORGANIGRAM.2026",
+      "service_scope_level": "institution",
+      "service_mapping_state": "no_canonical_service_mapping"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.EPIDEMIOLOGY.2025",
@@ -91,7 +91,9 @@
         "Confirm with current service owner and directly observe representative work."
       ],
       "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
-      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.EPIDEMIOLOGY.2025"
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.EPIDEMIOLOGY.2025",
+      "service_scope_level": "service",
+      "service_mapping_state": "candidate_mapping"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.NUTRITION_DIETETICS.2024",
@@ -119,7 +121,9 @@
         "Confirm with current service owner and directly observe representative work."
       ],
       "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
-      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.NUTRITION_DIETETICS.2024"
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.NUTRITION_DIETETICS.2024",
+      "service_scope_level": "service",
+      "service_mapping_state": "candidate_mapping"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.DIALYSIS.2024",
@@ -147,7 +151,9 @@
         "Confirm with current service owner and directly observe representative work."
       ],
       "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
-      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.DIALYSIS.2024"
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.DIALYSIS.2024",
+      "service_scope_level": "service",
+      "service_mapping_state": "candidate_mapping"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.RPBI.2024",
@@ -175,7 +181,9 @@
         "Confirm with current service owner and directly observe representative work."
       ],
       "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
-      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.RPBI.2024"
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.RPBI.2024",
+      "service_scope_level": "service",
+      "service_mapping_state": "candidate_mapping"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.WATER_QUALITY.2024",
@@ -203,7 +211,9 @@
         "Confirm with current service owner and directly observe representative work."
       ],
       "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
-      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.WATER_QUALITY.2024"
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.WATER_QUALITY.2024",
+      "service_scope_level": "service",
+      "service_mapping_state": "candidate_mapping"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.BIOMEDICAL.2024",
@@ -231,7 +241,9 @@
         "Confirm with current service owner and directly observe representative work."
       ],
       "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
-      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.BIOMEDICAL.2024"
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.BIOMEDICAL.2024",
+      "service_scope_level": "service",
+      "service_mapping_state": "candidate_mapping"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.SURGICAL_PATIENTS.2024",
@@ -259,7 +271,9 @@
         "Confirm with current service owner and directly observe representative work."
       ],
       "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
-      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.SURGICAL_PATIENTS.2024"
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.SURGICAL_PATIENTS.2024",
+      "service_scope_level": "service",
+      "service_mapping_state": "candidate_mapping"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.CLINICAL_STATISTICS_ARCHIVE.2023",
@@ -287,7 +301,9 @@
         "Confirm with current service owner and directly observe representative work."
       ],
       "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
-      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.CLINICAL_STATISTICS_ARCHIVE.2023"
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.CLINICAL_STATISTICS_ARCHIVE.2023",
+      "service_scope_level": "service",
+      "service_mapping_state": "candidate_mapping"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.URGENCIES.2023",
@@ -315,7 +331,9 @@
         "Confirm with current service owner and directly observe representative work."
       ],
       "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
-      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.URGENCIES.2023"
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.URGENCIES.2023",
+      "service_scope_level": "service",
+      "service_mapping_state": "candidate_mapping"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.ICU_ADULTS.2023",
@@ -343,7 +361,9 @@
         "Confirm with current service owner and directly observe representative work."
       ],
       "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
-      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.ICU_ADULTS.2023"
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.ICU_ADULTS.2023",
+      "service_scope_level": "service",
+      "service_mapping_state": "candidate_mapping"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.INTERNAL_MEDICINE.2023",
@@ -371,7 +391,9 @@
         "Confirm with current service owner and directly observe representative work."
       ],
       "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
-      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.INTERNAL_MEDICINE.2023"
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.INTERNAL_MEDICINE.2023",
+      "service_scope_level": "service",
+      "service_mapping_state": "candidate_mapping"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.PATHOLOGY.2020",
@@ -399,7 +421,9 @@
         "Confirm with current service owner and directly observe representative work."
       ],
       "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
-      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.PATHOLOGY.2020"
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.PATHOLOGY.2020",
+      "service_scope_level": "service",
+      "service_mapping_state": "candidate_mapping"
     },
     {
       "document_id": "QRO.DOC.SESEQ.ORGAN_DONATION.2020",
@@ -427,7 +451,9 @@
         "Confirm with current service owner and directly observe representative work."
       ],
       "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
-      "source_evidence_id": "QRO.DOC.SESEQ.ORGAN_DONATION.2020"
+      "source_evidence_id": "QRO.DOC.SESEQ.ORGAN_DONATION.2020",
+      "service_scope_level": "network",
+      "service_mapping_state": "candidate_mapping"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.PAIN_PALLIATIVE.2020",
@@ -455,7 +481,9 @@
         "Confirm with current service owner and directly observe representative work."
       ],
       "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
-      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.PAIN_PALLIATIVE.2020"
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.PAIN_PALLIATIVE.2020",
+      "service_scope_level": "service",
+      "service_mapping_state": "candidate_mapping"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.SOCIAL_WORK.2023",
@@ -483,7 +511,9 @@
         "Confirm with current service owner and directly observe representative work."
       ],
       "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
-      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.SOCIAL_WORK.2023"
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.SOCIAL_WORK.2023",
+      "service_scope_level": "service",
+      "service_mapping_state": "candidate_mapping"
     },
     {
       "document_id": "QRO.DOC.SESEQ.REFERRAL_COUNTERREFERRAL.2023",
@@ -511,7 +541,9 @@
         "Confirm with current service owner and directly observe representative work."
       ],
       "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
-      "source_evidence_id": "QRO.DOC.SESEQ.REFERRAL_COUNTERREFERRAL.2023"
+      "source_evidence_id": "QRO.DOC.SESEQ.REFERRAL_COUNTERREFERRAL.2023",
+      "service_scope_level": "network",
+      "service_mapping_state": "candidate_mapping"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.OR_NURSING_HANDOFF.2023",
@@ -539,7 +571,9 @@
         "Confirm with current service owner and directly observe representative work."
       ],
       "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
-      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.OR_NURSING_HANDOFF.2023"
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.OR_NURSING_HANDOFF.2023",
+      "service_scope_level": "service",
+      "service_mapping_state": "candidate_mapping"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.CEYE_MATERIAL_TRANSFER.2023",
@@ -567,7 +601,9 @@
         "Confirm with current service owner and directly observe representative work."
       ],
       "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
-      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.CEYE_MATERIAL_TRANSFER.2023"
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.CEYE_MATERIAL_TRANSFER.2023",
+      "service_scope_level": "service",
+      "service_mapping_state": "candidate_mapping"
     },
     {
       "document_id": "QRO.DOC.SESEQ.HGQ.MEDICAL_REPORTS.2023",
@@ -595,7 +631,9 @@
         "Confirm with current service owner and directly observe representative work."
       ],
       "source_reference": "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
-      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.MEDICAL_REPORTS.2023"
+      "source_evidence_id": "QRO.DOC.SESEQ.HGQ.MEDICAL_REPORTS.2023",
+      "service_scope_level": "network",
+      "service_mapping_state": "candidate_mapping"
     }
   ]
 }
