@@ -206,6 +206,7 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
     assert.equal(eventRow.rowCount, 1);
     assert.equal(eventRow.rows[0].aggregate_type, "resolution_case");
     assert.equal(eventRow.rows[0].event_type, "com.medflow.resolution.case-reported.v1");
+    assert.equal(eventRow.rows[0].envelope.classification, "sensitive");
     const eventJson = JSON.stringify(eventRow.rows[0].envelope);
     assert.equal(eventJson.includes(report.summary), false);
     assert.equal(eventJson.includes(actorSubject), false);
@@ -265,6 +266,15 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
     const apiCreated = (await apiCreate.json()).data;
     assert.equal(apiCreated.domain, "technical");
     assert.equal(apiCreated.status, "reported");
+
+    const identifiedReporter = await withAuthorizedTransaction(app, readOperations, client =>
+      client.query(
+        "SELECT reporter_issuer, reporter_subject FROM resolution.case_reporter_identities WHERE case_id = $1",
+        [apiCreated.id]
+      )
+    );
+    assert.equal(identifiedReporter.rowCount, 1);
+    assert.equal(identifiedReporter.rows[0].reporter_subject, actorSubject);
 
     const apiList = await fetch(baseUrl + "/core/v1/resolution-cases?domain=technical&limit=10", {
       headers: apiHeaders
