@@ -280,6 +280,7 @@
             "then": {
               "properties": {
                 "candidate_service_codes": {
+                  "type": "array",
                   "maxItems": 0
                 },
                 "service_mapping_state": {
@@ -333,6 +334,7 @@
             "then": {
               "properties": {
                 "candidate_service_codes": {
+                  "type": "array",
                   "minItems": 1
                 }
               }
@@ -352,6 +354,7 @@
             "then": {
               "properties": {
                 "candidate_service_codes": {
+                  "type": "array",
                   "maxItems": 0
                 }
               }
