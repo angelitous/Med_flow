@@ -1010,6 +1010,18 @@ export function validateServiceDossier(dossier, validators) {
   validateAgainst(validators.serviceDefinition, dossier.service_definition, "Service definition", errors, "dossier.service_definition");
 
   const serviceCode = dossier.service_code;
+  const definedFacilityRefs = new Set(dossier.service_definition?.scope?.facility_refs ?? []);
+  if (!definedFacilityRefs.has(dossier.facility_code)) {
+    pushError(errors, "DOSSIER_FACILITY_NOT_IN_SERVICE_SCOPE", "dossier.facility_code", "The dossier facility_code must be listed in the service definition facility scope.");
+  }
+  for (const [index, observation] of (dossier.work_observations ?? []).entries()) {
+    if (observation.organization_code !== dossier.organization_code) {
+      pushError(errors, "OBSERVATION_ORGANIZATION_MISMATCH", `dossier.work_observations[${index}].organization_code`, "Work observation organization must match the service dossier organization.");
+    }
+    if (observation.facility_code !== dossier.facility_code) {
+      pushError(errors, "OBSERVATION_FACILITY_MISMATCH", `dossier.work_observations[${index}].facility_code`, "Work observation facility must match the service dossier facility.");
+    }
+  }
   if (dossier.service_definition?.service_code !== serviceCode) {
     pushError(errors, "SERVICE_CODE_MISMATCH", "dossier.service_definition.service_code", "Service definition must match dossier.service_code.");
   }
