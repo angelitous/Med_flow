@@ -149,9 +149,9 @@ Los registros y el validador separan `catalogue_listing`, `direct_document`, `pr
 
 ### 6.3 Primeros extractos de proceso y formularios
 
-Como puente entre la bibliografía y los expedientes de servicio, se añadió `config/service-operations/queretaro-imss-procedure-evidence-extracts.v1.json`: dos extractos del HGR 1 a nivel de candidatos (Hospitalización 2660-003-056 y Diálisis 2660-003-057), con **34 pasos, 21 referencias de formularios/anexos y el sistema CIRC**. El validador compara cada extracto con el documento fuente, la sede y los servicios canónicos; comprueba páginas, pasos y formularios y mantiene el estado de observación local en `not_observed`, la adopción en `unverified` y activación `blocked`.
+Como puente entre la bibliografía y los expedientes de servicio, se añadió `config/service-operations/queretaro-imss-procedure-evidence-extracts.v1.json`: cuatro extractos del HGR 1 a nivel de candidatos (Hospitalización 2660-003-056, Diálisis 2660-003-057, Consulta Externa 2660-003-052 y Cirugía 2660-003-066), con **73 pasos, 44 referencias de formularios/anexos y cuatro referencias de sistemas** (CIRC, MoCE, Agenda electrónica e INDOQ Central). El validador compara cada extracto con el documento fuente, la sede y los servicios canónicos; comprueba páginas, pasos y formularios y mantiene el estado de observación local en `not_observed`, la adopción en `unverified` y activación `blocked`.
 
-Este trabajo permite preparar guías de entrevista y formularios digitales candidatos, pero no sustituye la observación del HGR 1, la versión local de cada anexo, ni la verificación de servicios ofrecidos. En particular, la presencia de Diálisis y el uso del CIRC en HGR 1 siguen sin confirmar.
+Este trabajo permite preparar guías de entrevista y formularios digitales candidatos, pero no sustituye la observación del HGR 1, la versión local de cada anexo, ni la verificación de servicios ofrecidos. En particular, la presencia de Diálisis, el uso del CIRC, MoCE, Agenda electrónica e INDOQ Central en HGR 1 siguen sin confirmar.
 
 ## 7. Observación y muestreo
 
