@@ -187,7 +187,7 @@ El registro mantiene todos los pasos como `local_observation_state=not_observed`
 
 ### 4.4 ISSSTE Hospital General Querétaro — reglas de regionalización y evidencia fechada
 
-El registro `config/service-operations/queretaro-issste-document-leads.v1.json` contiene **6 leads**: un documento institucional regional y cinco comunicados de actividad/capacidad del Hospital General. Los seis tienen revisión parcial del contenido publicado; **ninguno es un procedimiento clínico local íntegramente revisado**.
+El registro `config/service-operations/queretaro-issste-document-leads.v1.json` contiene **8 leads**: un documento institucional regional, el Manual General de Organización del ISSSTE, el Programa Institucional 2025–2030 y cinco comunicados de actividad/capacidad del Hospital General. Los ocho tienen revisión parcial del contenido público; **ninguno es un procedimiento clínico local íntegramente revisado**.
 
 La fuente normativa-operativa más concreta localizada es **Reglas para la Regionalización Operativa del Sistema Institucional de Servicios de Salud en el ISSSTE**, revisión 0, elaborada el 06-06-2025 y publicada el 18-06-2025. Describe los tres niveles de atención, microregionalización, referencia/contrarreferencia y SIRECO. La tabla consultada ubica Querétaro en Región II e incluye al Hospital General Querétaro. Los indicadores agregados de Región II (población potencial, consultorios, camas y quirófanos) no deben asignarse sin más al Hospital General individual: el denominador y la distribución deben confirmarse con ISSSTE.
 
