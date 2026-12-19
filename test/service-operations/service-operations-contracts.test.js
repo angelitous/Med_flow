@@ -965,3 +965,22 @@ test("universal activity record rejects AI-assisted clinical entries not verifie
   assert.equal(result.valid, false);
   assert.ok(result.errors.some(error => error.code === "ACTIVITY_AI_CLINICAL_CANDIDATE_NOT_REVIEWED"));
 });
+
+test("all 155 discovery work packages bind the universal activity contract and risk-adaptive clinical depth standard", () => {
+  assert.equal(discoveryPackages.services.length, 155);
+  assert.ok(discoveryPackages.services.every(item =>
+    item.recording_policy_refs?.universal_activity_protocol_ref === "config/service-operations/universal-service-activity-protocol.v1.json" &&
+    item.recording_policy_refs?.activity_record_contract_ref === "contracts/service-operations/v1/universal-service-activity-record.schema.json" &&
+    item.recording_policy_refs?.clinical_documentation_depth_standard_ref === "config/service-operations/clinical-documentation-depth-standard.v1.json" &&
+    item.recording_policy_refs?.clinical_documentation_evidence_register_ref === "config/service-operations/clinical-documentation-evidence-register.v1.json"
+  ));
+  assert.ok(discoveryPackages.services.every(item => item.recording_policy_refs.clinical_applicability_rule.includes("non-clinical work")));
+});
+
+test("service discovery work package cannot substitute a local or unapproved clinical documentation policy", () => {
+  const mutated = structuredClone(discoveryPackages);
+  mutated.services[0].recording_policy_refs.clinical_documentation_depth_standard_ref = "local/unreviewed/clinical-policy.json";
+  const result = validateServiceDiscoveryWorkPackages(mutated, register, validators, promptLibrary, serviceSpecificProfiles);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "SERVICE_RECORDING_POLICY_BINDING_MISMATCH"));
+});
