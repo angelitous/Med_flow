@@ -66,9 +66,11 @@ The claims below are leads for interview, procedure/document sampling and direct
 
 ### 3.1 Hospital General de Querétaro — SESA/SESEQ
 
-The SESEQ directory publishes a broad specialty/service list including internal medicine, gastroenterology/endoscopy, cardiology, dermatology, rheumatology, hematology, angiologia/vascular surgery, medical and surgical oncology, general surgery, nephrology, transplantation, ophthalmology, maxillofacial surgery, ENT, urology, plastic/reconstructive surgery, trauma/orthopedics, rehabilitation, psychiatry/psychology, nutrition, pain/palliative care, anesthesiology, neurology/neurosurgery, pulmonology, wound/catheter clinics, dialysis/hemodialysis, chemotherapy, inhalotherapy, hemodynamics, pathology, infectious diseases, speech therapy and geriatrics. The portal also lists outpatient consultation, hospitalisation, laboratory, imaging and emergency service.
+The SESEQ directory publishes a broad specialty/service list including internal medicine, gastroenterology/endoscopy, cardiology, dermatology, rheumatology, hematology, angiología/cirugía vascular, medical and surgical oncology, general surgery, nephrology, transplantation, ophthalmology, maxillofacial surgery, otorhinolaryngology, urology, plastic/reconstructive surgery, trauma/orthopedics, rehabilitation, psychiatry/psychology, nutrition, pain/palliative care, anesthesiology, neurology/neurosurgery, pulmonology, wound/catheter clinics, dialysis/hemodialysis, chemotherapy, inhalotherapy, hemodynamics, pathology, infectious diseases, speech therapy and geriatrics. The portal also lists outpatient consultation, hospitalisation, laboratory, imaging and emergency service.
 
-The exact service list, location, staffing, opening/closing conditions, referral boundaries and whether a named clinic is separately staffed must be confirmed locally.
+A separate SESEQ directory lists the Hospital General's Director, Administrator, Human Resources responsible role, Statistics head, Teaching head and Anesthesiology head. These titles provide initial interview targets, not an approved organigram or complete authority matrix.
+
+The exact service list, location, staffing, opening/closing conditions, referral boundaries and whether a named clinic is separately staffed must be confirmed locally. A published service listing is recorded as `published_as_offered`, not `confirmed_offered`, until the hospital validates it.
 
 ### 3.2 IMSS HGR 2 El Marqués
 
@@ -76,11 +78,11 @@ An IMSS communication dated 2026-04-30 documents a hemodynamics unit and ONCOCRE
 
 ### 3.3 ISSSTE Hospital General Querétaro
 
-ISSSTE communications in 2026 document rehabilitated operating rooms in operation; beds allocated to gynecology/obstetrics, general surgery, internal medicine, pediatrics and adult ICU; and hemodynamics/electroporation activity for arrhythmia care. An earlier equipment announcement documents selected imaging, anesthesia and hemodynamics equipment. These public facts justify service-specific research prompts for cardiology/hemodynamics, surgical services, inpatient bed flow, ICU, diagnostics, biomedical engineering, equipment maintenance and supply logistics.
+ISSSTE communications in 2026 document rehabilitated operating rooms in operation; 40 beds distributed to gynecology/obstetrics, general surgery, internal medicine, pediatrics and adult ICU; and hemodynamics/electroporation activity for arrhythmia care. Separate official communications report a cataract-surgery campaign and donation/procuration of corneas and musculoskeletal tissue. An earlier equipment announcement documents selected imaging, anesthesia and hemodynamics equipment. These public facts justify service-specific research prompts for cardiology/hemodynamics, surgical services, inpatient bed flow, ICU, ophthalmology, donation/traceability, diagnostics, biomedical engineering, equipment maintenance and supply logistics.
 
 ### 3.4 HGR 1 and HGZ 3
 
-The IMSS directory verifies their hospital status and addresses. The current research packet does not yet have equally detailed site-specific public service inventories for both. Their processes and service portfolios remain unknown until the relevant IMSS unit records, manuals and local observation are obtained.
+The IMSS directory verifies their hospital status and addresses. For HGR 1, the public research packet additionally contains a 2024 procurement document for subrogated sterilization and a 2022 hygiene-of-hands/control-of-infections report. These are historical leads only: they do not prove the 2026/2027 operating model, the current sterilization contract or the current IPC programme. HGZ 3 is presently supported by the IMSS directory evidence only. The current packet does not have equally detailed site-specific public service inventories for HGR 1 or HGZ 3; their portfolios remain unknown until IMSS records, local manuals and observations are obtained.
 
 ## 4. Public document leads for Hospital General de Querétaro
 
@@ -112,13 +114,13 @@ The implementation maintains four distinct objects:
 3. **Related non-hospital readiness sites:** e.g. ISSSTE CMFEQ San Juan del Río; separately tagged and excluded from hospital activation.
 4. **Facility-to-service scope matrix:** exactly one discovery assignment for each of 155 canonical services at each hospital site.
 
-This produces 775 site-service assignments (5 hospitals × 155 services). They all begin with:
-- `presence_state = unknown`;
-- `discovery_state = not_started`;
-- `activation_state = blocked`;
-- no assumed service owner or evidence.
+This produces 775 site-service assignments (5 hospitals × 155 services). As of the current public-source pass:
+- 62 assignments are `published_as_offered` and cite a facility-level public portfolio claim: 40 at SESA/SESEQ Hospital General, 13 at IMSS HGR 2 and 9 at ISSSTE Hospital General;
+- 713 assignments remain `unknown` because no sufficiently specific public claim has been mapped;
+- all 775 remain `discovery_state = not_started` and `activation_state = blocked`;
+- HGR 1 and HGZ 3 have no service marked published-as-offered in this baseline; HGR 1 has separate historical evidence leads for sterilization contracting and hand hygiene.
 
-This is deliberate. A service listed by an institution's public directory is a discovery lead; it must be mapped by an institution reviewer to the canonical MEDFLOW service and approved evidence before the presence state changes.
+This is deliberate. `published_as_offered` means only that an official source publicly lists or reports a service/capability. It is not equivalent to `confirmed_offered`, staffed capacity, active hours, observed work-as-done or readiness for automation. Each public claim must be confirmed by the institution. The validator checks that each published service assignment references a claim belonging to the same facility and that it remains blocked until discovery and approval.
 
 ## 6. Institutional discovery protocol
 
@@ -152,15 +154,22 @@ For each facility, collect the following, with source authority and responsible 
 
 ## 7. Public-source references
 
-- SESEQ hospital directory: https://www.seseq.gob.mx/hospitales
+- SESEQ hospital directory and published portfolio: https://www.seseq.gob.mx/hospitales
+- SESEQ institutional directory and hospital roles: https://www.seseq.gob.mx/directorio
 - SESEQ administrative manuals and procedures: https://www.seseq.gob.mx/organizacion
 - SESEQ 2026 archive inventory: https://www.seseq.gob.mx/img/varios/coord_arc/Inventario_General_de_Servicios_de_Salud_del_Estado_de_Queretaro_2026.pdf
 - SESEQ 2026 archival classification: https://www.seseq.gob.mx/img/varios/coord_arc/Cuadro_General_de_Clasificacion_Archivistica_2026.pdf
 - SESEQ 2026 document disposition: https://www.seseq.gob.mx/img/varios/coord_arc/Catalogo_de_Disposicion_Documental_2026.pdf
 - IMSS directory: https://www.imss.gob.mx/directorio
+- IMSS HGR 1 sterilization procurement record (2024): https://reposipot.imss.gob.mx/OOAD/QUERETARO/2%C2%B0%20Trimestre%202024/LICITACIONES%20E%20INVITACIONES/LA-50-GYR-050GYR075-N-84-2024/CONVOCATORIA%20esterilizacionB.pdf
+- IMSS HGR 1 hygiene-of-hands report (2022): https://www.imss.gob.mx/prensa/archivo/202211/573
 - IMSS HGR 2 official service/capacity snapshot (2026-04-30): https://www.imss.gob.mx/prensa/archivo/202604/233
 - ISSSTE Querétaro infrastructure/service report (2026-10-18): https://www.gob.mx/issste/prensa/fortalece-issste-infraestructura-y-atencion-medica-en-queretaro?idiom=es
 - ISSSTE Querétaro hemodynamics/electroporation (2026-10-15): https://www.gob.mx/issste/prensa/incorpora-hospital-general-del-issste-en-queretaro-tecnologia-de-ultima-generacion-para-tratar-arritmias-cardiacas
+- ISSSTE Querétaro 40-bed area distribution (2026-08-26): https://www.gob.mx/issste/prensa/hospital-general-del-issste-en-queretaro-recibe-40-camas-nuevas-hospitalarias-se-instalaran-en-cinco-areas-de-atencion?state=published
+- ISSSTE Querétaro cataract campaign (2026-09-05): https://www.gob.mx/issste/prensa/beneficia-hospital-general-del-issste-en-queretaro-a-109-derechohabientes-en-jornada-de-cirugia-de-catarata?idiom=es-MX
+- ISSSTE Querétaro donation/procurement of corneas and musculoskeletal tissue (2026-07-02): https://www.gob.mx/issste/prensa/realiza-hospital-general-del-issste-en-queretaro-donaciones-de-corneas-y-tejido-musculoesqueletico
+- Federal 2026 Querétaro hospital designation list: https://www.gob.mx/salud/articulos/recomendaciones-de-salud-durante-los-eventos-del-mundial-en-mexico-2026
 - ISSSTE equipment report (2024-12-08): https://www.gob.mx/issste/videos/nuevos-equipos-medicos-en-el-hospital-general-queretaro
 - 2026 U013 coordination agreement (SESEQ/IMSS-Bienestar): https://www.seseq.gob.mx/img/juridico/U013_2026_TOTAL_FIRMADO.pdf
 
