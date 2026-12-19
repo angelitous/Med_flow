@@ -108,20 +108,10 @@
       "pattern": "^[a-zA-Z][a-zA-Z0-9_.\\[\\]-]*$"
     },
     "candidate_value": {
-      "oneOf": [
-        {
-          "type": "string",
-          "maxLength": 4000
-        },
-        {
-          "type": "number"
-        },
-        {
-          "type": "integer"
-        },
-        {
-          "type": "boolean"
-        }
+      "type": [
+        "string",
+        "number",
+        "boolean"
       ]
     },
     "unit_code": {
