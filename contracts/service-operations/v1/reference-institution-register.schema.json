@@ -530,7 +530,8 @@
               "binding_legal_instrument",
               "official_institutional_fact",
               "official_public_listing",
-              "secondary_context_only"
+              "secondary_context_only",
+              "official_archival_record"
             ]
           },
           "review_state": {
