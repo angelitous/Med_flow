@@ -49,6 +49,10 @@
         "Confirmar con Dirección Médica/Regulación y el área local de Referencia si existe modificación posterior a las reglas publicadas en 2025.",
         "Obtener manuales y procedimientos operativos actuales de SIRECO, referencia/contrarreferencia, traslado y aceptación de pacientes.",
         "Obtener los convenios y anexos que gobiernan intercambios con otras instituciones y mapear el flujo observado."
+      ],
+      "published_at": "2025-06-18",
+      "supporting_evidence_refs": [
+        "QRO.EV.ISSSTE.REGIONALIZATION.DOF.2025"
       ]
     },
     {
@@ -89,7 +93,8 @@
         "Solicitar al ISSSTE el procedimiento, manual local y formatos en blanco vigentes para el servicio/flujo citado.",
         "Verificar versión, aprobación, responsable, personal por turno, equipo y alcance actual con el dueño local.",
         "Observar el trabajo real autorizado y contrastarlo con la publicación y el documento institucional vigente."
-      ]
+      ],
+      "published_at": "2026-10-18"
     },
     {
       "document_id": "QRO.DOC.ISSSTE.HGQ.HEMODYNAMICS.2026-10-15",
@@ -126,7 +131,8 @@
         "Solicitar al ISSSTE el procedimiento, manual local y formatos en blanco vigentes para el servicio/flujo citado.",
         "Verificar versión, aprobación, responsable, personal por turno, equipo y alcance actual con el dueño local.",
         "Observar el trabajo real autorizado y contrastarlo con la publicación y el documento institucional vigente."
-      ]
+      ],
+      "published_at": "2026-10-15"
     },
     {
       "document_id": "QRO.DOC.ISSSTE.HGQ.BEDS.2026-08-26",
@@ -166,7 +172,8 @@
         "Solicitar al ISSSTE el procedimiento, manual local y formatos en blanco vigentes para el servicio/flujo citado.",
         "Verificar versión, aprobación, responsable, personal por turno, equipo y alcance actual con el dueño local.",
         "Observar el trabajo real autorizado y contrastarlo con la publicación y el documento institucional vigente."
-      ]
+      ],
+      "published_at": "2026-08-26"
     },
     {
       "document_id": "QRO.DOC.ISSSTE.HGQ.CATARACT.2026-09-05",
@@ -202,7 +209,8 @@
         "Solicitar al ISSSTE el procedimiento, manual local y formatos en blanco vigentes para el servicio/flujo citado.",
         "Verificar versión, aprobación, responsable, personal por turno, equipo y alcance actual con el dueño local.",
         "Observar el trabajo real autorizado y contrastarlo con la publicación y el documento institucional vigente."
-      ]
+      ],
+      "published_at": "2026-09-05"
     },
     {
       "document_id": "QRO.DOC.ISSSTE.HGQ.TISSUE.DONATION.2026-10-31",
@@ -239,7 +247,8 @@
         "Solicitar al ISSSTE el procedimiento, manual local y formatos en blanco vigentes para el servicio/flujo citado.",
         "Verificar versión, aprobación, responsable, personal por turno, equipo y alcance actual con el dueño local.",
         "Observar el trabajo real autorizado y contrastarlo con la publicación y el documento institucional vigente."
-      ]
+      ],
+      "published_at": "2026-10-31"
     }
   ]
 }
