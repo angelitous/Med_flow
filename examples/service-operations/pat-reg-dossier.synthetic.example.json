@@ -1441,7 +1441,6 @@
           "action_type": "open_exception_case",
           "target_ref": "identity_source_exception_queue",
           "reason_code": "identity_source_unavailable",
-          "owner_role_ref": "identity_supervisor",
           "human_gate_required": true,
           "human_gate_role_refs": [
             "identity_supervisor"
