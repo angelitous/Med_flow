@@ -200,6 +200,8 @@ The report does not expose credentials. It checks host/runtime facts, required c
 - [Service-by-service discovery methodology and evidence](docs/research/service-operations-discovery-methodology.md)
 - [Service operations contracts](contracts/service-operations/v1/)
 - [155 service discovery work packages](config/service-operations/service-discovery-work-packages.v1.json)
+- [Service discovery prompt library — 17 families, 102 task hypotheses, 160 candidate formats](config/service-operations/service-discovery-prompt-library.v1.json)
+- [Service discovery prompt library contract](contracts/service-operations/v1/service-discovery-prompt-library.schema.json)
 - [Service operations synthetic example](examples/service-operations/pat-reg-dossier.synthetic.example.json)
 - [Clinical service playbooks](docs/architecture/service-playbooks/clinical-services.md)
 - [Diagnostic, pharmacy, blood and therapeutic playbooks](docs/architecture/service-playbooks/diagnostics-pharmacy-blood.md)
