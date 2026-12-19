@@ -1,0 +1,171 @@
+# MEDFLOW — Querétaro Institutional Reference Baseline
+
+- **Document ID:** MEDFLOW-QRO-REF-001
+- **Version:** 1.0.0-draft
+- **Research cut-off:** 2026-12-18
+- **Status:** public-source baseline; institutional discovery not yet performed
+- **Canonical registry:** `config/service-operations/queretaro-reference-institutions.v1.json`
+- **Facility/service scope matrix:** `config/service-operations/queretaro-facility-service-scope.v1.json`
+- **Contracts:** `contracts/service-operations/v1/reference-institution-register.schema.json` and `facility-service-scope-register.schema.json`
+- **Validator:** `validateQuerétaroReferenceScope()` in `src/service-operations/validator.js`
+
+## 1. Decision and scope
+
+Querétaro is MEDFLOW's first institutional reference region. The baseline deliberately models three independent public healthcare authorities:
+
+1. State health network: Secretaría de Salud del Poder Ejecutivo del Estado de Querétaro / Servicios de Salud del Estado de Querétaro (SESA/SESEQ).
+2. Federal social security provider: Instituto Mexicano del Seguro Social (IMSS).
+3. Federal state-worker social security provider: Instituto de Seguridad y Servicios Sociales de los Trabajadores del Estado (ISSSTE).
+
+They are not one hospital network. Their patient eligibility, funding, governance, clinical authority, credentials, staffing, procurement, source systems, records, retention, and referral rules must remain separate unless a formal interinstitutional agreement explicitly governs a cross-organization process.
+
+### 1.1 Initial hospital reference set
+
+| Institution | Hospital site | Initial role | Public-source baseline |
+|---|---|---|---|
+| SESA/SESEQ | Hospital General de Querétaro (CLUES QTSSA001752) | Primary state-network reference | SESEQ lists outpatient consultation, specialty services, hospitalisation, lab, imaging and emergency care. |
+| IMSS | Hospital General Regional No. 1 Querétaro | Primary IMSS comparator | IMSS directory confirms the hospital and its Querétaro location; detailed current service inventory remains to be collected. |
+| IMSS | Hospital General Regional No. 2 El Marqués | Primary IMSS network comparator | IMSS 2026 communication names hemodynamics, ONCOCREAN, specialties, beds and equipment; use as a high-complexity comparator, not as the assumed portfolio for HGR 1. |
+| ISSSTE | Hospital General Querétaro | Primary ISSSTE reference | ISSSTE 2026 communication confirms operating rehabilitated operating rooms, specialty bed areas and hemodynamics activity. |
+
+The regional IMSS extension includes **Hospital General de Zona No. 3 San Juan del Río**. It is already a hospital unit in the official IMSS directory and must not be omitted from the statewide IMSS discovery backlog.
+
+The ISSSTE **Clínica de Medicina Familiar con Especialidades y Quirófano (CMFEQ) San Juan del Río** is a separate non-hospital readiness watchlist item. ISSSTE reported in October 2026 that works had concluded and the facility was under tests before start-up. It is not counted as an operational hospital or included in the initial hospital activation baseline.
+
+SESEQ also lists Hospital General de San Juan del Río, Hospital General de Cadereyta and Hospital General de Jalpan. These are potential later state-network extensions; this first baseline keeps the specifically requested Hospital General de Querétaro as its primary SESA site.
+
+## 2. Institutional ownership: critical distinction
+
+### 2.1 SESA/SESEQ is not the IMSS or ISSSTE
+
+The current SESEQ hospital directory lists Hospital General de Querétaro under the state health directory with CLUES QTSSA001752. The SESEQ administrative-manual portal publishes the General Organization Manual of SESEQ (2026) as well as Hospital General-specific procedures and working instructions.
+
+Querétaro's 2026 U013 agreement with IMSS-Bienestar is a budgetary resource-transfer/subsidy agreement for a non-concurrent state. It must be represented as a funding relationship. It does **not**, by itself, establish that IMSS-Bienestar became the hospital operator, employer, credential authority, contracting authority, medical-record owner or clinical governance authority of the Hospital General de Querétaro.
+
+Implementation rule: funding, employer, operator, facility owner, clinical authority, record controller, data processor and referral partner are separate institutional relationships. The reference register makes the funding relationship explicit and blocks its use as an inference of operational control.
+
+### 2.2 IMSS is one institution with several hospital sites
+
+The official IMSS directory identifies HGR 1 Querétaro, HGR 2 El Marqués and HGZ 3 San Juan del Río. Do not represent them as one hospital simply because they share the IMSS organization. Each site needs its own service-presence matrix, roles, processes, staffing, operating capacity, forms, device inventory, partner relationships and downtime profile.
+
+HGR 2 has a richer official public snapshot than HGR 1 in the research currently available. That asymmetry is a source-coverage gap, not proof that HGR 1 lacks a service.
+
+### 2.3 ISSSTE hospital and readiness watchlist
+
+The Hospital General Querétaro is the operating hospital reference. The separate CMFEQ San Juan del Río was still reported as under commissioning/testing in the 2026-10-18 communication. MEDFLOW must retain explicit site readiness states so that pre-operational equipment, staffing, cleaning, validation and commissioning tasks are not mistaken for patient-care activity.
+
+## 3. Publicly documented capabilities — discovery leads only
+
+The claims below are leads for interview, procedure/document sampling and direct observation. They do not prove that a service is continuously available, appropriately staffed on every shift or executed according to a published process.
+
+### 3.1 Hospital General de Querétaro — SESA/SESEQ
+
+The SESEQ directory publishes a broad specialty/service list including internal medicine, gastroenterology/endoscopy, cardiology, dermatology, rheumatology, hematology, angiologia/vascular surgery, medical and surgical oncology, general surgery, nephrology, transplantation, ophthalmology, maxillofacial surgery, ENT, urology, plastic/reconstructive surgery, trauma/orthopedics, rehabilitation, psychiatry/psychology, nutrition, pain/palliative care, anesthesiology, neurology/neurosurgery, pulmonology, wound/catheter clinics, dialysis/hemodialysis, chemotherapy, inhalotherapy, hemodynamics, pathology, infectious diseases, speech therapy and geriatrics. The portal also lists outpatient consultation, hospitalisation, laboratory, imaging and emergency service.
+
+The exact service list, location, staffing, opening/closing conditions, referral boundaries and whether a named clinic is separately staffed must be confirmed locally.
+
+### 3.2 IMSS HGR 2 El Marqués
+
+An IMSS communication dated 2026-04-30 documents a hemodynamics unit and ONCOCREAN pediatric oncology reference center, and names internal medicine, nephrology, gynecology, trauma/orthopedics, physical rehabilitation, general surgery and anesthesiology. It publishes a snapshot of beds and imaging/endoscopy equipment. Those quantities must be reconciled to current staffed beds and asset registers before use as operational baselines.
+
+### 3.3 ISSSTE Hospital General Querétaro
+
+ISSSTE communications in 2026 document rehabilitated operating rooms in operation; beds allocated to gynecology/obstetrics, general surgery, internal medicine, pediatrics and adult ICU; and hemodynamics/electroporation activity for arrhythmia care. An earlier equipment announcement documents selected imaging, anesthesia and hemodynamics equipment. These public facts justify service-specific research prompts for cardiology/hemodynamics, surgical services, inpatient bed flow, ICU, diagnostics, biomedical engineering, equipment maintenance and supply logistics.
+
+### 3.4 HGR 1 and HGZ 3
+
+The IMSS directory verifies their hospital status and addresses. The current research packet does not yet have equally detailed site-specific public service inventories for both. Their processes and service portfolios remain unknown until the relevant IMSS unit records, manuals and local observation are obtained.
+
+## 4. Public document leads for Hospital General de Querétaro
+
+The SESEQ portal at `https://www.seseq.gob.mx/organizacion` lists the following official documents. They should be retrieved from the institution, version-checked, sampled and mapped to owners before their contents become MEDFLOW rules.
+
+| Document lead | Portal publication date | Discovery use |
+|---|---:|---|
+| Manual de Organización General de SESEQ | 2026-12-01 | Network governance, organizational units, responsibilities and institutional escalation. |
+| Procedimiento del servicio de epidemiología del Hospital General de Querétaro | 2025-04-29 | Epidemiology, surveillance, notification and records. |
+| Procedimiento del servicio de nutrición y dietética del Hospital General de Querétaro | 2024-08-26 | Diet orders, nutrition assessment, meal coordination and records. |
+| Procedimiento para pacientes quirúrgicos del Hospital General de Querétaro | 2024-04-03 | Surgical intake, pre-op, scheduling, readiness and post-op handoff. |
+| Procedimiento de Estadística y Archivo Clínico del Hospital General de Querétaro | 2023-12-26 | Record indexing, statistics, data quality, retrieval, custody and reporting. |
+| Instrucción de trabajo: manejo RPBI Hospital General de Querétaro | 2024-06-07 | Waste segregation, custody, storage, manifests and handoffs. |
+| Lineamientos de Ingeniería Biomédica Hospitalaria | 2024-05-13 | Asset, maintenance, calibration, fault and return-to-service processes. |
+| IT: monitoreo de calidad del agua Hospital General de Querétaro | 2024-05-13 | Facility utility monitoring and evidence. |
+| IT: guía terapéutica antimicrobiana Hospital General de Querétaro | 2024-01-31 | Antimicrobial stewardship evidence and professional review. |
+| IT: manejo de ropa hospitalaria del Hospital General de Querétaro | 2024-01-31 | Linen logistics and infection-control coordination. |
+
+Metadata was verified in the official document portal. Some direct download endpoints could not be retrieved by the research client; therefore this baseline does not claim their full text has been reviewed or that they remain the current superseding versions.
+
+The 2026 SESEQ archive inventory, archival classification table and document disposition catalogue are additional control sources. They are archival governance instruments, not substitutes for the service-specific document register or records-retention approval.
+
+## 5. MEDFLOW data model for Querétaro
+
+The implementation maintains four distinct objects:
+
+1. **Institution register:** the three legal/organizational authorities and their governance/funding relationships.
+2. **Facility register:** five hospital sites with individual operational and public-evidence snapshots.
+3. **Related non-hospital readiness sites:** e.g. ISSSTE CMFEQ San Juan del Río; separately tagged and excluded from hospital activation.
+4. **Facility-to-service scope matrix:** exactly one discovery assignment for each of 155 canonical services at each hospital site.
+
+This produces 775 site-service assignments (5 hospitals × 155 services). They all begin with:
+- `presence_state = unknown`;
+- `discovery_state = not_started`;
+- `activation_state = blocked`;
+- no assumed service owner or evidence.
+
+This is deliberate. A service listed by an institution's public directory is a discovery lead; it must be mapped by an institution reviewer to the canonical MEDFLOW service and approved evidence before the presence state changes.
+
+## 6. Institutional discovery protocol
+
+For each facility, collect the following, with source authority and responsible owner:
+
+### Governance and legal
+- current legal operator, facility owner, delegated authorities, current organigram and organizational manual;
+- relationship between state, federal and social-security bodies;
+- financial flows, employer/contracting authority and inter-institutional service agreements;
+- access/eligibility rules, service population and cross-institution referral rules.
+
+### Service portfolio and scope
+- official service portfolio, specialty clinics, inpatient areas, urgent services, diagnostic areas, procedures and externalized services;
+- site vs network ownership: which service exists at this site, which is shared, referred, outsourced or not offered;
+- hours, shifts, coverage, on-call, staffed vs physical capacity and closures/suspensions.
+
+### Work-as-done
+- observation by shift/area, role interviews and safe form/system sampling;
+- manual registers, forms, copies, spreadsheets, whiteboards, phone/radio patterns, emails, handoff practices and workarounds;
+- actual task sequence, physical movement, waiting, re-entry, interruption, rework and exceptions.
+
+### Digital and technical systems
+- HIS/EHR, ADT, laboratory, radiology/PACS, pharmacy, billing, HR, payroll, inventory, maintenance, archive and external reporting systems;
+- local integrations, identifiers, source-of-truth, file/manual exchange, downtime and reconciliation;
+- medical devices, asset registers, maintenance logs, calibration, network and power dependencies.
+
+### Institutional rulebook
+- each rule linked to the applicable law/NOM, edition, clause, effective date, institutional policy, professional authority and test evidence;
+- differences between state SESA, IMSS and ISSSTE workflows must remain explicit;
+- cross-institution exchange is governed by agreement and receiving-system authority, not by a shared generic workflow assumption.
+
+## 7. Public-source references
+
+- SESEQ hospital directory: https://www.seseq.gob.mx/hospitales
+- SESEQ administrative manuals and procedures: https://www.seseq.gob.mx/organizacion
+- SESEQ 2026 archive inventory: https://www.seseq.gob.mx/img/varios/coord_arc/Inventario_General_de_Servicios_de_Salud_del_Estado_de_Queretaro_2026.pdf
+- SESEQ 2026 archival classification: https://www.seseq.gob.mx/img/varios/coord_arc/Cuadro_General_de_Clasificacion_Archivistica_2026.pdf
+- SESEQ 2026 document disposition: https://www.seseq.gob.mx/img/varios/coord_arc/Catalogo_de_Disposicion_Documental_2026.pdf
+- IMSS directory: https://www.imss.gob.mx/directorio
+- IMSS HGR 2 official service/capacity snapshot (2026-04-30): https://www.imss.gob.mx/prensa/archivo/202604/233
+- ISSSTE Querétaro infrastructure/service report (2026-10-18): https://www.gob.mx/issste/prensa/fortalece-issste-infraestructura-y-atencion-medica-en-queretaro?idiom=es
+- ISSSTE Querétaro hemodynamics/electroporation (2026-10-15): https://www.gob.mx/issste/prensa/incorpora-hospital-general-del-issste-en-queretaro-tecnologia-de-ultima-generacion-para-tratar-arritmias-cardiacas
+- ISSSTE equipment report (2024-12-08): https://www.gob.mx/issste/videos/nuevos-equipos-medicos-en-el-hospital-general-queretaro
+- 2026 U013 coordination agreement (SESEQ/IMSS-Bienestar): https://www.seseq.gob.mx/img/juridico/U013_2026_TOTAL_FIRMADO.pdf
+
+## 8. Acceptance boundary
+
+This baseline validates site identity, institutional separation, source references and discovery backlog completeness. It does not prove:
+- every named service is currently active or staffed;
+- any published equipment count is still current;
+- every procedure listed in SESEQ remains in force;
+- current facility organigrams or delegated authorities have been approved;
+- actual task steps, manual formats, EHR/HIS applications or interfaces have been observed;
+- any site is ready for MEDFLOW activation.
+
+No site or site-service assignment may become active until the institution has reviewed its evidence, actual processes, roles, forms, data authority, exception paths, risk controls, tests and sign-off.
