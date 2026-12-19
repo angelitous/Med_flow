@@ -6,7 +6,7 @@ import {
   validateServiceDossier,
   validateServiceRegister,
   validateServiceDiscoveryWorkPackages,
-  validateQuerétaroReferenceScope
+  validateQueretaroReferenceScope
 } from "../../src/service-operations/validator.js";
 
 const readJson = async relativePath =>
@@ -318,7 +318,7 @@ test("service package cannot be activated with unresolved service-specific capab
 });
 
 test("Querétaro reference register keeps SESA, IMSS and ISSSTE as distinct authorities", () => {
-  const result = validateQuerétaroReferenceScope(queretaroInstitutions, register, queretaroFacilityScope, validators);
+  const result = validateQueretaroReferenceScope(queretaroInstitutions, register, queretaroFacilityScope, validators);
   assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
   assert.equal(result.organizationCount, 3);
   assert.equal(result.hospitalCount, 5);
@@ -337,7 +337,7 @@ test("Querétaro reference register keeps SESA, IMSS and ISSSTE as distinct auth
 test("Querétaro state health network is not silently reassigned to IMSS-Bienestar by a funding agreement", () => {
   const mutated = structuredClone(queretaroInstitutions);
   mutated.organizations.find(item => item.organization_code === "QRO.SESA").funding_relationships[0].does_not_imply_operational_control = false;
-  const result = validateQuerétaroReferenceScope(mutated, register, queretaroFacilityScope, validators);
+  const result = validateQueretaroReferenceScope(mutated, register, queretaroFacilityScope, validators);
   assert.equal(result.valid, false);
   assert.ok(result.errors.some(error => error.code === "FUNDING_CONTROL_CONFLATION"));
 });
@@ -345,7 +345,7 @@ test("Querétaro state health network is not silently reassigned to IMSS-Bienest
 test("a hospital site cannot add a service not present in the canonical MEDFLOW service catalogue", () => {
   const mutated = structuredClone(queretaroFacilityScope);
   mutated.facility_assignments[0].service_assignments[0].service_code = "UNREGISTERED.SERVICE";
-  const result = validateQuerétaroReferenceScope(queretaroInstitutions, register, mutated, validators);
+  const result = validateQueretaroReferenceScope(queretaroInstitutions, register, mutated, validators);
   assert.equal(result.valid, false);
   assert.ok(result.errors.some(error => error.code === "UNKNOWN_FACILITY_SERVICE"));
   assert.ok(result.errors.some(error => error.code === "MISSING_FACILITY_SERVICE"));
@@ -354,7 +354,7 @@ test("a hospital site cannot add a service not present in the canonical MEDFLOW 
 test("a service of unknown presence cannot be activated at a Querétaro hospital", () => {
   const mutated = structuredClone(queretaroFacilityScope);
   mutated.facility_assignments[0].service_assignments[0].activation_state = "active";
-  const result = validateQuerétaroReferenceScope(queretaroInstitutions, register, mutated, validators);
+  const result = validateQueretaroReferenceScope(queretaroInstitutions, register, mutated, validators);
   assert.equal(result.valid, false);
   assert.ok(result.errors.some(error => error.code === "UNKNOWN_SERVICE_MUST_REMAIN_BLOCKED"));
 });
