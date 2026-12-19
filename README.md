@@ -322,3 +322,26 @@ Synthetic command endpoint:
 - `POST /api/synthetic-hospital/commands` — version-checked, idempotent `bed.assign`, `patient.discharge`, `task.update` and `staff.setAvailability` operations.
 
 The commands and actorRole labels are demo controls, not production authorization. The runtime is volatile, synthetic-only and isolated from the PostgreSQL clinical Core and external systems. See [Operational Runtime](docs/architecture/synthetic-hospital-operational-runtime.md).
+
+
+## Interdisciplinary workforce, care coordination and voice-first capture (architecture / contracts)
+
+The current development branch adds a researched target architecture and strict version-1 contracts for:
+- Workforce assignment separated from authentication identity, professional role/credential and authorization grants.
+- Role-scoped workspaces for interns, residents, attending physicians, nurses, nursing supervisors, porters, laboratory/imaging professionals and pharmacists.
+- Hospital service/specialist directory, internal secure messages, specialist consultation requests, clinical SBAR handoffs and least-privilege patient transport.
+- Partner-specific interoperability through HL7 v2, FHIR, IHE PaLM LTW, IHE Radiology Scheduled Workflow and DICOM/DICOMweb adapters.
+- Supervised voice-first capture with explicit recording control, source/transcript/candidate provenance, deterministic validation, field-level human review and clinical-error-oriented evaluation.
+
+**Implementation boundary:** this increment contributes architecture, ADRs, JSON Schemas and positive/negative schema tests. It does not yet add production workforce tables, APIs, role workspaces, message transport, consultation/handoff/porter runtime, LIS/RIS/PACS connectors or ASR. The voice contracts deliberately keep extraction candidates in pending_human_review; this is not a claim of clinically validated transcription or automatic clinical writing.
+
+See:
+- [Interdisciplinary workforce and care coordination](docs/architecture/interdisciplinary-workforce-and-care-coordination.md)
+- [Clinical interoperability adapter platform](docs/architecture/clinical-interoperability-adapter-platform.md)
+- [Voice-first clinical capture and data quality](docs/architecture/voice-first-clinical-capture-and-data-quality.md)
+- [Evidence register: workforce, interoperability and voice](docs/research/workforce-interop-voice-evidence.md)
+- [ADR-019: interdisciplinary workforce and secure communications](docs/adr/ADR-019-interdisciplinary-workforce-and-secure-communications.md)
+- [ADR-020: supervised voice-first capture](docs/adr/ADR-020-supervised-voice-first-clinical-capture.md)
+- [Interdisciplinary, interoperability and voice implementation plan](docs/roadmap/interdisciplinary-interop-voice-implementation-plan.md)
+
+Contracts: workforce assignment, secure message, clinical consultation, clinical handoff create/response, transport request, voice capture session and voice extraction candidate are in contracts/v1/. Contract tests run as part of npm test.
