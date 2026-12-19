@@ -127,8 +127,7 @@ CREATE TABLE resolution.cases (
     OR (domain = 'technical' AND event_type IN ('technical_incident', 'integration_failure', 'service_outage'))
     OR (domain = 'data_quality' AND event_type IN ('data_quality_exception', 'duplicate_record', 'incomplete_record', 'stale_record'))
     OR (domain = 'privacy_security' AND event_type IN ('security_incident', 'suspected_unauthorized_access', 'data_disclosure'))
-  ),
-  CHECK (record_version = 1 AND status = 'reported')
+  )
 );
 
 CREATE INDEX resolution_cases_queue_idx
