@@ -4,7 +4,8 @@ import { readFile } from "node:fs/promises";
 import {
   createServiceOperationsValidators,
   validateServiceDossier,
-  validateServiceRegister
+  validateServiceRegister,
+  validateServiceDiscoveryWorkPackages
 } from "../../src/service-operations/validator.js";
 
 const readJson = async relativePath =>
@@ -13,9 +14,10 @@ const readJson = async relativePath =>
 const validators = await createServiceOperationsValidators();
 const register = await readJson("../../config/service-operations/service-register.v1.json");
 const example = await readJson("../../examples/service-operations/pat-reg-dossier.synthetic.example.json");
+const discoveryPackages = await readJson("../../config/service-operations/service-discovery-work-packages.v1.json");
 
 test("all service operations JSON Schema contracts compile under JSON Schema 2020-12", () => {
-  assert.equal(Object.keys(validators).length, 10);
+  assert.equal(Object.keys(validators).length, 12);
   for (const validator of Object.values(validators)) {
     assert.equal(typeof validator, "function");
   }
@@ -124,4 +126,40 @@ test("service register rejects duplicate service codes and unsafe activation", (
   assert.equal(result.valid, false);
   assert.ok(result.errors.some(error => error.code === "DUPLICATE_ID"));
   assert.ok(result.errors.some(error => error.code === "ACTIVATION_WITHOUT_DOSSIER"));
+});
+
+test("all 155 services have a strictly typed discovery work package", () => {
+  const result = validateServiceDiscoveryWorkPackages(discoveryPackages, register, validators);
+  assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
+  assert.equal(result.serviceCount, 155);
+  assert.equal(result.workPackagesNotStarted, 155);
+  assert.equal(result.activePackages, 0);
+  assert.equal(discoveryPackages.total_services, 155);
+  assert.ok(discoveryPackages.services.every(item => item.status === "not_started"));
+  assert.ok(discoveryPackages.services.every(item => item.readiness.activation_state === "blocked"));
+});
+
+test("discovery work package must inventory all work modes, process domains and artefact formats", () => {
+  const mutated = structuredClone(discoveryPackages);
+  mutated.services[0].work_mode_inventory.pop();
+  const result = validateServiceDiscoveryWorkPackages(mutated, register, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "SCHEMA_VALIDATION" || error.code === "DISCOVERY_COVERAGE_MISSING"));
+});
+
+test("discovery work packages cannot drift from canonical service ownership and workflow bindings", () => {
+  const mutated = structuredClone(discoveryPackages);
+  mutated.services[0].primary_owner_context = "unowned_context";
+  const result = validateServiceDiscoveryWorkPackages(mutated, register, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "SERVICE_BINDING_MISMATCH"));
+});
+
+test("discovery work package cannot mark an artifact not applicable without evidence", () => {
+  const mutated = structuredClone(discoveryPackages);
+  mutated.services[0].artifact_inventory[0].status = "not_applicable_with_evidence";
+  mutated.services[0].artifact_inventory[0].not_applicable_rationale = "Assumed not used.";
+  const result = validateServiceDiscoveryWorkPackages(mutated, register, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "MISSING_NOT_APPLICABLE_EVIDENCE"));
 });
