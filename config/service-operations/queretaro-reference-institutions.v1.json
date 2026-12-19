@@ -1497,6 +1497,39 @@
         "La recuperación, la cirugía y anestesia cierran los registros, anotan nombres/matrículas/firmas, documentan nota postoperatoria/indicaciones y anexan al expediente clínico."
       ],
       "limitations": "Revisión parcial de páginas seleccionadas, no lectura integral ni prueba de adopción local. La lista de distribución y formularios debe confirmarse con HGR 1; INDOQ Central y demás sistemas se registran como referencia documental, no como integración existente de MEDFLOW."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.GENERAL.ORGANIZATION.2010",
+      "source_class": "official_legal_instrument",
+      "publisher": "ISSSTE — Diario Oficial de la Federación / SIDOF",
+      "title": "Acuerdo por el que se expide el Manual de Organización General del ISSSTE",
+      "source_uri": "https://sidof.segob.gob.mx/notas/docFuente/5173115",
+      "published_or_checked_at": "2010-12-24",
+      "authority_level": "binding_legal_instrument",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "El acuerdo publicado el 24-12-2010 establece que el Manual General de Organización del ISSSTE es de observancia obligatoria para las Unidades Administrativas Centrales.",
+        "El artículo segundo establece que las unidades administrativas desconcentradas, incluidos los Hospitales Regionales y las delegaciones estatales/regionales, se sujetan a sus respectivos Reglamentos Orgánicos.",
+        "El artículo tercero establece que los Reglamentos Orgánicos de estas unidades deben prever las funciones de sus unidades administrativas hasta nivel de Jefe de Departamento o equivalente.",
+        "El manual general entró en vigor el 01-04-2011 según el transitorio primero."
+      ],
+      "limitations": "Documento de 2010; verificar modificaciones, abrogaciones y reformas posteriores antes de tratarlo como norma vigente. Su artículo segundo limita su alcance directo a unidades centrales y remite a reglamentos orgánicos propios de las unidades desconcentradas. No sustituye el Reglamento Orgánico ni manual de organización del Hospital General Querétaro."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.PROGRAMA.INSTITUCIONAL.2025-2030",
+      "source_class": "official_legal_instrument",
+      "publisher": "ISSSTE / Diario Oficial de la Federación",
+      "title": "Programa Institucional del Instituto de Seguridad y Servicios Sociales de los Trabajadores del Estado 2025–2030",
+      "source_uri": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5766817",
+      "published_or_checked_at": "2025-08-28",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "El programa institucional ISSSTE 2025–2030 se declara como instrumento rector de planeación de mediano/largo plazo, dirigido a alinear estrategias y metas de unidades administrativas y órganos desconcentrados.",
+        "El programa plantea cinco objetivos, incluidos acceso efectivo a servicios de salud, nacionalización de servicios ISSSTE y uso eficiente/transparente de recursos.",
+        "La estrategia 1.1 incluye reuniones diarias con Oficinas de Representación, Hospitales Generales y Regionales, boletines de indicadores de productividad y desempeño, Cero Filas, tableros digitales de productividad médica, monitoreo de insumos por el Sistema Integral de Abasto y Medicamentos, y alertas tempranas sobre incidencias."
+      ],
+      "limitations": "Instrumento de planeación institucional, no manual de procedimiento clínico. Las líneas de acción no demuestran que un tablero/sistema ya esté implementado en el Hospital General Querétaro ni definen campos, frecuencia operativa local o responsables individuales."
     }
   ],
   "operating_model_constraints": [
