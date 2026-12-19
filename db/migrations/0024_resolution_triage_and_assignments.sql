@@ -323,6 +323,14 @@ CREATE POLICY resolution_case_transition_insert ON resolution.case_transitions
         AND case_record.record_version = resolution.case_transitions.case_version
         AND (
           (
+            current_setting('medflow.permission_code', true) = 'resolution.case.create'
+            AND from_status IS NULL
+            AND to_status = 'reported'
+            AND reason_code = 'report_submitted'
+            AND case_version = 1
+          )
+          OR
+          (
             case_record.domain <> 'privacy_security'
             AND (
               (current_setting('medflow.permission_code', true) = 'resolution.case.acknowledge'
