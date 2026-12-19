@@ -74,16 +74,16 @@ Rules:
 - composite institution scope: `tenant_id`, `facility_id`, `purpose_code`;
 - `id`, `case_id`, `case_record_version_at_offer`;
 - prior assignment reference where present; current schema keeps target/requester actor hashes and roles, not raw issuer/subject values in the assignment row;
-- target role code and optional target issuer/subject;
+- target role code and optional target actor hash derived from the issuer/subject pair; raw target identity is not persisted in the assignment row;
 - requester actor hash and role;
 - status `pending|accepted|declined|cancelled|expired`;
 - record version, expiry timestamp, created/updated/responded timestamps;
 - responder actor hash and role, reason code; audit event retains authenticated identity;
 - uniqueness: at most one pending offer per case;
-- foreign keys to institution-scoped case and identity principals.
+- foreign keys to institution-scoped case and prior assignment; the assignment stores no raw identity foreign key.
 
 ### `resolution.case_assignment_transitions`
-- assignment ID, prior/new status, actor identity/role, reason code, assignment version, case version, correlation ID and occurred timestamp;
+- assignment ID, prior/new status, actor hash/role, reason code, assignment version, case version, correlation ID and occurred timestamp; audit retains the authenticated actor identity;
 - one transition per assignment revision;
 - append-only for runtime role.
 
