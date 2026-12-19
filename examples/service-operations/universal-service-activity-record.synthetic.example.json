@@ -21,7 +21,6 @@
     "recorded_at": "2026-12-19T07:00:00-06:00",
     "timezone": "America/Mexico_City",
     "entry_timing": "contemporaneous",
-    "delay_reason_code": null,
     "sequence_number": 1,
     "correlation_id": "SYN.CORRELATION.ED.0001",
     "causation_id": null,
@@ -65,6 +64,10 @@
     "device_refs": [
       "SYN.DEVICE.VITALS.0001"
     ],
+    "communication_refs": [
+      "SYN.COMMUNICATION.PATIENT.EXPLANATION.0001"
+    ],
+    "consent_or_refusal_refs": [],
     "decision_record": {
       "decision_made": true,
       "decision_type": "clinical",
@@ -76,11 +79,7 @@
       "uncertainty_state": "partially_resolved",
       "decision_owner_ref": "SYN.ACTOR.CLINICIAN.0001",
       "decision_policy_ref": "SYN.POLICY.ED.LOCAL.PENDING"
-    },
-    "communication_refs": [
-      "SYN.COMMUNICATION.PATIENT.EXPLANATION.0001"
-    ],
-    "consent_or_refusal_refs": []
+    }
   },
   "outcome": {
     "outcome_state": "completed",
@@ -107,7 +106,6 @@
         "SYN.OUTPUT.ED.INITIAL.NOTE.0001"
       ],
       "acceptance_state": "accepted",
-      "rejection_reason_code": null,
       "escalation_ref": null
     }
   ],
@@ -138,7 +136,6 @@
     "human_verification_state": "reviewed",
     "ai_assistance_used": false,
     "ai_system_ref": null,
-    "ai_model_version": null,
     "transformation_refs": []
   },
   "privacy": {
