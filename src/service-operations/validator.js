@@ -362,6 +362,7 @@ export function validateQueretaroReferenceScope(institutionRegister, serviceRegi
   const expectedServiceCodes = new Set(canonicalServices.keys());
   let assignmentCount = 0;
   let unknownPresenceCount = 0;
+  let publishedAsOfferedCount = 0;
   let activeAssignmentCount = 0;
 
   for (const [index, scope] of facilityScopeRegister.facility_assignments.entries()) {
@@ -387,6 +388,7 @@ export function validateQueretaroReferenceScope(institutionRegister, serviceRegi
         pushError(errors, "UNKNOWN_FACILITY_SERVICE", `${path}.service_assignments[${serviceIndex}].service_code`, `Unknown canonical service: ${assignment.service_code}.`);
       }
       if (assignment.presence_state === "unknown") unknownPresenceCount += 1;
+      if (assignment.presence_state === "published_as_offered") publishedAsOfferedCount += 1;
       if (assignment.activation_state === "active") activeAssignmentCount += 1;
       for (const evidenceRef of assignment.evidence_refs ?? []) {
         if (!evidence.has(evidenceRef)) {
@@ -440,6 +442,7 @@ export function validateQueretaroReferenceScope(institutionRegister, serviceRegi
     serviceCount: canonicalServices.size,
     assignmentCount,
     unknownPresenceCount,
+    publishedAsOfferedCount,
     activeAssignmentCount,
     relatedNonHospitalSiteCount: institutionRegister.related_non_hospital_sites?.length ?? 0,
     inactiveHistoricalSiteCount: inactiveSiteMap.size
