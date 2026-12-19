@@ -238,6 +238,8 @@ No patient-safety outcome claim should be made from a synthetic environment or r
 
 **R5 — Patient-safety learning and analytics:** multidisciplinary review, de-identified feedback bulletins, action-effectiveness review and governed process-mining datasets.
 
+**R2 — Recipient-accepted assignment (design in ADR-020):** triage-gated case ownership, one pending offer per case, target-role authorization at offer and acceptance, explicit accept/decline/cancel/expiry, optimistic concurrency, idempotency, append-only transitions and domain-separated security permissions. A pending offer does not transfer ownership; assignment acceptance transfers case-investigation ownership only, never clinical-care authority.
+
 **R6 — AI assistance:** permission-filtered retrieval, draft classification/summaries and missing-field detection; evaluation, human review and kill switch before any operational use.
 
 This sequence avoids enabling automation before the institution's authority, data, recovery and evidence contracts exist.
