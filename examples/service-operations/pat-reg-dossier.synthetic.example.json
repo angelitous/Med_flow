@@ -1,0 +1,1369 @@
+{
+  "schema_version": "medflow.service-dossier.v1",
+  "dossier_id": "DOSSIER.PAT.REG.SYNTHETIC.EXAMPLE",
+  "service_code": "PAT.REG",
+  "service_definition": {
+    "schema_version": "medflow.service-definition.v1",
+    "service_code": "PAT.REG",
+    "family_code": "PAT",
+    "display_name": "Registro e identidad",
+    "mandate": "Receive and reconcile institutional identity evidence so that a patient record is correctly linked to the person seeking care, while preventing unsupported merges and preserving traceability.",
+    "scope": {
+      "included_activities": [
+        "Receive minimum identity data and supporting evidence.",
+        "Validate format and source metadata.",
+        "Generate possible match candidates.",
+        "Route ambiguity to authorized adjudication.",
+        "Record approved corrections and identifier lineage."
+      ],
+      "excluded_activities": [
+        "Clinical triage, diagnosis or treatment decisions.",
+        "Automatic patient merge based only on probabilistic similarity.",
+        "Determination of legal identity outside institutional authority."
+      ],
+      "population_or_resource_scope": "Persons presenting to or referred to the institution; exact minimum data requirements must be approved by the institution.",
+      "upstream_service_refs": [
+        "PAT.ACCESS",
+        "PAT.EDREG"
+      ],
+      "downstream_service_refs": [
+        "PAT.ADM",
+        "PAT.ADT",
+        "PAT.RECORDS"
+      ],
+      "facility_refs": [
+        "synthetic-facility"
+      ]
+    },
+    "accountability": {
+      "accountable_owner_role_ref": "identity_supervisor",
+      "operational_owner_role_ref": "registration_clerk",
+      "process_owner_role_refs": [
+        "identity_supervisor"
+      ],
+      "data_steward_role_ref": "identity_supervisor",
+      "quality_owner_role_ref": "identity_supervisor",
+      "professional_credential_refs": [],
+      "separation_of_duty_rules": [
+        "High-impact identity corrections require independent review."
+      ]
+    },
+    "operating_model": {
+      "service_hours": "Institution-configured; exact hours and after-hours coverage must be discovered.",
+      "coverage_model": "institution_configured",
+      "entry_channels": [
+        "in_person",
+        "telephone",
+        "paper",
+        "web_portal",
+        "system_integration",
+        "internal_referral"
+      ],
+      "locations": [
+        "synthetic-registration-desk"
+      ],
+      "resources": [
+        "identity-adjudication-queue"
+      ],
+      "closure_conditions": [
+        "An authorized identity decision is recorded, or the case is explicitly held/escalated with an accountable owner."
+      ],
+      "downtime_procedure_ref": "PAT.REG.DOWNTIME.PROCEDURE"
+    },
+    "capability_refs": [
+      "patient_identity_capture",
+      "identity_source_validation",
+      "identity_candidate_matching",
+      "human_identity_adjudication",
+      "identifier_lineage"
+    ],
+    "workflow_refs": [
+      "PAT.IDENTITY.RECONCILIATION"
+    ],
+    "integration_refs": [
+      "institution_identity_source",
+      "institution_MPI_if_present"
+    ],
+    "regulation_review_refs": [
+      "EVIDENCE.NOM024"
+    ],
+    "status": "discovery",
+    "governance": {
+      "definition_version": "0.1.0",
+      "effective_from": "2026-12-18T00:00:00-06:00",
+      "approval_status": "draft",
+      "approval_refs": [],
+      "review_interval_days": 180
+    }
+  },
+  "activity_inventory": [
+    {
+      "schema_version": "medflow.activity-inventory.v1",
+      "activity_id": "PAT.REG.ACT.INTAKE",
+      "service_code": "PAT.REG",
+      "process_id": "PAT.IDENTITY.RECONCILIATION",
+      "name": "Receive and register identity evidence",
+      "purpose": "Capture the minimum identity information and evidence needed to initiate identity resolution without asserting that a match has been proven.",
+      "activity_class": "registration",
+      "atomicity": "subprocess",
+      "work_modes": [
+        "manual_paper",
+        "manual_digital_entry",
+        "manual_communication",
+        "digital_system"
+      ],
+      "trigger": {
+        "trigger_type": "patient_arrival",
+        "description": "Synthetic example trigger; replace after institutional process discovery."
+      },
+      "frequency": {
+        "basis": "variable",
+        "observed_volume_state": "not_measured"
+      },
+      "actors": [
+        {
+          "role_ref": "registration_clerk",
+          "participation": "performs",
+          "authority_class": "administrative",
+          "human_attestation_required": false
+        }
+      ],
+      "inputs": [
+        {
+          "data_code": "identity.presented_evidence",
+          "description": "Identity information or document presented through an institution-approved channel.",
+          "source_authority_ref": "presented_identity_evidence",
+          "format": "paper_form",
+          "required": true,
+          "classification": "sensitive_personal"
+        }
+      ],
+      "outputs": [
+        {
+          "data_code": "identity.intake_record",
+          "description": "Draft intake record with source and timestamp.",
+          "format": "record",
+          "authoritative_owner_context": "patient_encounter",
+          "requires_human_attestation": false
+        }
+      ],
+      "systems_and_tools": [
+        {
+          "tool_type": "paper",
+          "name": "Paper identity artefact (presence to be verified)",
+          "system_owner_ref": "institution_records_owner",
+          "current_use": "unknown",
+          "integration_status": "none"
+        },
+        {
+          "tool_type": "local_application",
+          "name": "Institutional registration application (if present)",
+          "system_owner_ref": "institution_IT_owner",
+          "current_use": "unknown",
+          "integration_status": "unknown"
+        }
+      ],
+      "forms_refs": [
+        "PAT.REG.FORM.IDENTITY_INTAKE"
+      ],
+      "rule_refs": [
+        "PAT.REG.RULE.SOURCE_UNAVAILABLE"
+      ],
+      "workflow_refs": [
+        "PAT.IDENTITY.RECONCILIATION"
+      ],
+      "evidence_refs": [
+        "EVIDENCE.IDENTITY.POLICY_TEMPLATE"
+      ],
+      "work_as_done": {
+        "discovery_status": "not_started",
+        "methods": [
+          "process_workshop"
+        ],
+        "observation_refs": [
+          "PAT.REG.OBS.SYNTHETIC_EXAMPLE"
+        ],
+        "variation_contexts": [
+          "routine",
+          "downtime"
+        ],
+        "observed_by_role_refs": [
+          "process_analyst"
+        ],
+        "unobserved_variations": [
+          "All shift, weekend, surge and downtime variations remain unobserved."
+        ],
+        "workarounds": [],
+        "rework_and_duplicate_entry": [],
+        "waiting_and_interruptions": [],
+        "cognitive_decisions_and_judgement": []
+      },
+      "automation_assessment": {
+        "current_automation_level": "unknown",
+        "candidate_action_class": "candidate_generation",
+        "eligibility_status": "not_assessed",
+        "human_gate_required": false,
+        "human_gate_role_refs": [],
+        "manual_fallback_required": true,
+        "target_system_refs": [],
+        "rationale": "Synthetic design placeholder only. Observe actual work and perform risk assessment before automation selection.",
+        "expected_benefit_hypothesis": "To be measured against the observed baseline.",
+        "safety_and_equity_risks": [
+          "Potential identity mismatch or inequitable access if unresolved cases are silently rejected."
+        ]
+      },
+      "risk": {
+        "risk_level": "not_assessed",
+        "hazard_refs": [],
+        "failure_impact": "Identity errors may propagate to downstream patient and encounter records; institution-specific hazard analysis is required.",
+        "detectability": "unknown",
+        "reversibility": "unknown"
+      },
+      "exceptions": [
+        {
+          "exception_code": "PAT.REG.EX.SOURCE_UNAVAILABLE",
+          "condition": "Required source or identity evidence is unavailable, contradictory or ambiguous.",
+          "safe_disposition": "stop_mutation_and_review",
+          "owner_role_ref": "identity_supervisor",
+          "recovery_procedure_ref": "PAT.REG.DOWNTIME.PROCEDURE"
+        }
+      ],
+      "completion_evidence": [
+        "Source/evidence references are retained.",
+        "Authorized outcome or explicit exception owner is recorded."
+      ],
+      "status": "not_started"
+    },
+    {
+      "schema_version": "medflow.activity-inventory.v1",
+      "activity_id": "PAT.REG.ACT.MATCH_CANDIDATES",
+      "service_code": "PAT.REG",
+      "process_id": "PAT.IDENTITY.RECONCILIATION",
+      "name": "Generate identity match candidates",
+      "purpose": "Compare permitted identifiers against approved sources and return candidate matches with provenance and uncertainty; do not merge records.",
+      "activity_class": "data_processing",
+      "atomicity": "subprocess",
+      "work_modes": [
+        "digital_system",
+        "automated_system"
+      ],
+      "trigger": {
+        "trigger_type": "request",
+        "description": "Synthetic example trigger; replace after institutional process discovery."
+      },
+      "frequency": {
+        "basis": "variable",
+        "observed_volume_state": "not_measured"
+      },
+      "actors": [
+        {
+          "role_ref": "system_identity_match_worker",
+          "participation": "performs",
+          "authority_class": "service_identity",
+          "human_attestation_required": false
+        }
+      ],
+      "inputs": [
+        {
+          "data_code": "identity.presented_evidence",
+          "description": "Approved minimum identifiers and source references.",
+          "source_authority_ref": "presented_identity_evidence",
+          "format": "structured_data",
+          "required": true,
+          "classification": "sensitive_personal"
+        }
+      ],
+      "outputs": [
+        {
+          "data_code": "identity.match_candidate_count",
+          "description": "Number of possible matches returned by controlled matching.",
+          "format": "record",
+          "authoritative_owner_context": "patient_encounter",
+          "requires_human_attestation": false
+        }
+      ],
+      "systems_and_tools": [
+        {
+          "tool_type": "paper",
+          "name": "Paper identity artefact (presence to be verified)",
+          "system_owner_ref": "institution_records_owner",
+          "current_use": "unknown",
+          "integration_status": "none"
+        },
+        {
+          "tool_type": "local_application",
+          "name": "Institutional registration application (if present)",
+          "system_owner_ref": "institution_IT_owner",
+          "current_use": "unknown",
+          "integration_status": "unknown"
+        }
+      ],
+      "forms_refs": [],
+      "rule_refs": [
+        "PAT.REG.RULE.AMBIGUOUS_MATCH",
+        "PAT.REG.RULE.NO_AUTOMATIC_MERGE"
+      ],
+      "workflow_refs": [
+        "PAT.IDENTITY.RECONCILIATION"
+      ],
+      "evidence_refs": [
+        "EVIDENCE.IDENTITY.POLICY_TEMPLATE"
+      ],
+      "work_as_done": {
+        "discovery_status": "not_started",
+        "methods": [
+          "process_workshop"
+        ],
+        "observation_refs": [
+          "PAT.REG.OBS.SYNTHETIC_EXAMPLE"
+        ],
+        "variation_contexts": [
+          "routine",
+          "downtime"
+        ],
+        "observed_by_role_refs": [
+          "process_analyst"
+        ],
+        "unobserved_variations": [
+          "All shift, weekend, surge and downtime variations remain unobserved."
+        ],
+        "workarounds": [],
+        "rework_and_duplicate_entry": [],
+        "waiting_and_interruptions": [],
+        "cognitive_decisions_and_judgement": []
+      },
+      "automation_assessment": {
+        "current_automation_level": "unknown",
+        "candidate_action_class": "candidate_generation",
+        "eligibility_status": "not_assessed",
+        "human_gate_required": true,
+        "human_gate_role_refs": [
+          "identity_supervisor"
+        ],
+        "manual_fallback_required": true,
+        "target_system_refs": [],
+        "rationale": "Synthetic design placeholder only. Observe actual work and perform risk assessment before automation selection.",
+        "expected_benefit_hypothesis": "To be measured against the observed baseline.",
+        "safety_and_equity_risks": [
+          "Potential identity mismatch or inequitable access if unresolved cases are silently rejected."
+        ]
+      },
+      "risk": {
+        "risk_level": "not_assessed",
+        "hazard_refs": [],
+        "failure_impact": "Identity errors may propagate to downstream patient and encounter records; institution-specific hazard analysis is required.",
+        "detectability": "unknown",
+        "reversibility": "unknown"
+      },
+      "exceptions": [
+        {
+          "exception_code": "PAT.REG.EX.MATCH_SOURCE_FAILURE",
+          "condition": "Required source or identity evidence is unavailable, contradictory or ambiguous.",
+          "safe_disposition": "stop_mutation_and_review",
+          "owner_role_ref": "identity_supervisor",
+          "recovery_procedure_ref": "PAT.REG.DOWNTIME.PROCEDURE"
+        }
+      ],
+      "completion_evidence": [
+        "Source/evidence references are retained.",
+        "Authorized outcome or explicit exception owner is recorded."
+      ],
+      "status": "not_started"
+    },
+    {
+      "schema_version": "medflow.activity-inventory.v1",
+      "activity_id": "PAT.REG.ACT.ADJUDICATION",
+      "service_code": "PAT.REG",
+      "process_id": "PAT.IDENTITY.RECONCILIATION",
+      "name": "Review and adjudicate identity conflict",
+      "purpose": "Review the source evidence and candidate comparison, document a reasoned decision, and authorize only the specific permitted identifier correction or linkage.",
+      "activity_class": "administrative",
+      "atomicity": "subprocess",
+      "work_modes": [
+        "manual_cognitive",
+        "digital_system",
+        "manual_communication"
+      ],
+      "trigger": {
+        "trigger_type": "request",
+        "description": "Synthetic example trigger; replace after institutional process discovery."
+      },
+      "frequency": {
+        "basis": "variable",
+        "observed_volume_state": "not_measured"
+      },
+      "actors": [
+        {
+          "role_ref": "identity_supervisor",
+          "participation": "approves",
+          "authority_class": "managerial",
+          "human_attestation_required": true
+        }
+      ],
+      "inputs": [
+        {
+          "data_code": "identity.match_candidate_count",
+          "description": "Candidate count and evidence links.",
+          "source_authority_ref": "identity_match_engine",
+          "format": "structured_data",
+          "required": true,
+          "classification": "restricted"
+        }
+      ],
+      "outputs": [
+        {
+          "data_code": "identity.adjudication_decision",
+          "description": "Versioned, attributable identity decision with reason and evidence.",
+          "format": "approval",
+          "authoritative_owner_context": "patient_encounter",
+          "requires_human_attestation": true
+        }
+      ],
+      "systems_and_tools": [
+        {
+          "tool_type": "paper",
+          "name": "Paper identity artefact (presence to be verified)",
+          "system_owner_ref": "institution_records_owner",
+          "current_use": "unknown",
+          "integration_status": "none"
+        },
+        {
+          "tool_type": "local_application",
+          "name": "Institutional registration application (if present)",
+          "system_owner_ref": "institution_IT_owner",
+          "current_use": "unknown",
+          "integration_status": "unknown"
+        }
+      ],
+      "forms_refs": [
+        "PAT.REG.FORM.IDENTITY_ADJUDICATION"
+      ],
+      "rule_refs": [
+        "PAT.REG.RULE.AMBIGUOUS_MATCH",
+        "PAT.REG.RULE.NO_AUTOMATIC_MERGE"
+      ],
+      "workflow_refs": [
+        "PAT.IDENTITY.RECONCILIATION"
+      ],
+      "evidence_refs": [
+        "EVIDENCE.IDENTITY.POLICY_TEMPLATE"
+      ],
+      "work_as_done": {
+        "discovery_status": "not_started",
+        "methods": [
+          "process_workshop"
+        ],
+        "observation_refs": [
+          "PAT.REG.OBS.SYNTHETIC_EXAMPLE"
+        ],
+        "variation_contexts": [
+          "routine",
+          "downtime"
+        ],
+        "observed_by_role_refs": [
+          "process_analyst"
+        ],
+        "unobserved_variations": [
+          "All shift, weekend, surge and downtime variations remain unobserved."
+        ],
+        "workarounds": [],
+        "rework_and_duplicate_entry": [],
+        "waiting_and_interruptions": [],
+        "cognitive_decisions_and_judgement": []
+      },
+      "automation_assessment": {
+        "current_automation_level": "unknown",
+        "candidate_action_class": "human_approval_required",
+        "eligibility_status": "not_assessed",
+        "human_gate_required": true,
+        "human_gate_role_refs": [
+          "identity_supervisor"
+        ],
+        "manual_fallback_required": true,
+        "target_system_refs": [],
+        "rationale": "Synthetic design placeholder only. Observe actual work and perform risk assessment before automation selection.",
+        "expected_benefit_hypothesis": "To be measured against the observed baseline.",
+        "safety_and_equity_risks": [
+          "Potential identity mismatch or inequitable access if unresolved cases are silently rejected."
+        ]
+      },
+      "risk": {
+        "risk_level": "not_assessed",
+        "hazard_refs": [],
+        "failure_impact": "Identity errors may propagate to downstream patient and encounter records; institution-specific hazard analysis is required.",
+        "detectability": "unknown",
+        "reversibility": "unknown"
+      },
+      "exceptions": [
+        {
+          "exception_code": "PAT.REG.EX.INSUFFICIENT_EVIDENCE",
+          "condition": "Required source or identity evidence is unavailable, contradictory or ambiguous.",
+          "safe_disposition": "stop_mutation_and_review",
+          "owner_role_ref": "identity_supervisor",
+          "recovery_procedure_ref": "PAT.REG.DOWNTIME.PROCEDURE"
+        }
+      ],
+      "completion_evidence": [
+        "Source/evidence references are retained.",
+        "Authorized outcome or explicit exception owner is recorded."
+      ],
+      "status": "not_started"
+    }
+  ],
+  "form_templates": [
+    {
+      "schema_version": "medflow.form-template.v1",
+      "form_id": "PAT.REG.FORM.IDENTITY_INTAKE",
+      "service_code": "PAT.REG",
+      "form_name": "Identity intake — template",
+      "form_purpose": "Collect minimum identity and source information required for identity resolution; institution must approve field necessity and legal basis.",
+      "form_type": "registration",
+      "version": "0.1.0",
+      "status": "draft",
+      "channels": [
+        "digital",
+        "paper"
+      ],
+      "fields": [
+        {
+          "field_code": "presented_identifier_type",
+          "label": "Type of identifier presented",
+          "data_type": "coded_value",
+          "required": false,
+          "classification": "sensitive_personal",
+          "source_policy": "manual_assertion",
+          "source_authority_ref": "presented_identity_evidence",
+          "data_element_ref": "identity.presented_identifier_type",
+          "unknown_value_policy": "require_reason"
+        },
+        {
+          "field_code": "presented_identifier_value",
+          "label": "Identifier value",
+          "data_type": "string",
+          "required": false,
+          "classification": "sensitive_personal",
+          "source_policy": "manual_assertion",
+          "source_authority_ref": "presented_identity_evidence",
+          "data_element_ref": "identity.presented_identifier_value",
+          "unknown_value_policy": "require_reason",
+          "max_length": 100
+        },
+        {
+          "field_code": "source_document_reference",
+          "label": "Opaque source document reference",
+          "data_type": "reference",
+          "required": false,
+          "classification": "restricted",
+          "source_policy": "authoritative_system",
+          "source_authority_ref": "identity_evidence_store",
+          "data_element_ref": "identity.source_document_reference",
+          "unknown_value_policy": "allow_not_applicable"
+        }
+      ],
+      "source_authority_refs": [
+        "presented_identity_evidence",
+        "identity_evidence_store"
+      ],
+      "attestation_policy": {
+        "attestation_required": false,
+        "attestation_roles": [],
+        "signature_method": "none",
+        "amendment_policy": "append_only_revision",
+        "separation_of_duty_required": false
+      },
+      "retention_policy": {
+        "retention_policy_ref": "institution_identity_record_retention_policy",
+        "retention_class": "institution_defined_identity_record",
+        "legal_hold_supported": true
+      },
+      "print_controls": {
+        "printable": true,
+        "version_visible_on_print": true,
+        "page_numbering_required": true,
+        "barcode_or_qr_required": false,
+        "handwritten_fields_allowed": true
+      },
+      "governance": {
+        "owner_role_ref": "identity_supervisor",
+        "effective_from": "2026-12-18T00:00:00-06:00",
+        "review_interval_days": 180,
+        "approval_status": "draft",
+        "approval_refs": []
+      }
+    },
+    {
+      "schema_version": "medflow.form-template.v1",
+      "form_id": "PAT.REG.FORM.IDENTITY_ADJUDICATION",
+      "service_code": "PAT.REG",
+      "form_name": "Identity adjudication — template",
+      "form_purpose": "Capture the authorized human review, evidence considered, disposition and reason for an identity conflict.",
+      "form_type": "approval",
+      "version": "0.1.0",
+      "status": "draft",
+      "channels": [
+        "digital",
+        "printable_pdf"
+      ],
+      "fields": [
+        {
+          "field_code": "decision_code",
+          "label": "Adjudication decision",
+          "data_type": "coded_value",
+          "required": true,
+          "classification": "restricted",
+          "source_policy": "manual_assertion",
+          "data_element_ref": "identity.adjudication_decision",
+          "unknown_value_policy": "prohibit"
+        },
+        {
+          "field_code": "decision_reason",
+          "label": "Decision rationale",
+          "data_type": "text",
+          "required": true,
+          "classification": "restricted",
+          "source_policy": "manual_assertion",
+          "data_element_ref": "identity.adjudication_reason",
+          "unknown_value_policy": "prohibit",
+          "max_length": 2000
+        },
+        {
+          "field_code": "evidence_refs",
+          "label": "Evidence references reviewed",
+          "data_type": "reference",
+          "required": true,
+          "classification": "restricted",
+          "source_policy": "authoritative_system",
+          "data_element_ref": "identity.adjudication_evidence_refs",
+          "unknown_value_policy": "prohibit",
+          "repeatable": true
+        }
+      ],
+      "source_authority_refs": [
+        "identity_evidence_store",
+        "patient_identity_repository"
+      ],
+      "attestation_policy": {
+        "attestation_required": true,
+        "attestation_roles": [
+          "identity_supervisor"
+        ],
+        "signature_method": "institutional_authentication",
+        "amendment_policy": "new_version_and_preserve_prior",
+        "separation_of_duty_required": true
+      },
+      "retention_policy": {
+        "retention_policy_ref": "institution_identity_record_retention_policy",
+        "retention_class": "institution_defined_identity_adjudication_record",
+        "legal_hold_supported": true
+      },
+      "print_controls": {
+        "printable": true,
+        "version_visible_on_print": true,
+        "page_numbering_required": true,
+        "barcode_or_qr_required": true,
+        "handwritten_fields_allowed": false
+      },
+      "governance": {
+        "owner_role_ref": "identity_supervisor",
+        "effective_from": "2026-12-18T00:00:00-06:00",
+        "review_interval_days": 180,
+        "approval_status": "draft",
+        "approval_refs": []
+      }
+    }
+  ],
+  "rules": [
+    {
+      "schema_version": "medflow.service-rule.v1",
+      "rule_id": "PAT.REG.RULE.AMBIGUOUS_MATCH",
+      "service_code": "PAT.REG",
+      "rule_class": "identity",
+      "title": "Ambiguous identity candidate requires human review",
+      "rationale": "When one or more possible matches exist, the candidate must be routed for explicit review; similarity is not proof of identity.",
+      "priority": 100,
+      "when": {
+        "field_ref": "identity.match_candidate_count",
+        "operator": "gt",
+        "value": 0
+      },
+      "decision": "require_human_review",
+      "action": {
+        "action_type": "require_review_task",
+        "target_ref": "identity_adjudication_queue",
+        "reason_code": "pat_reg_rule_ambiguous_match",
+        "owner_role_ref": "identity_supervisor",
+        "reversible": false
+      },
+      "authority_class": "human_approval_required",
+      "applicability": {
+        "institution_refs": [
+          "synthetic-institution"
+        ],
+        "facility_refs": [
+          "synthetic-facility"
+        ],
+        "service_codes": [
+          "PAT.REG"
+        ],
+        "jurisdiction": "MX",
+        "effective_from": "2026-12-18T00:00:00-06:00",
+        "event_date_basis": "service_date"
+      },
+      "source_refs": [
+        {
+          "source_id": "EVIDENCE.IDENTITY.POLICY_TEMPLATE",
+          "source_type": "institutional_policy",
+          "title": "Synthetic identity resolution policy placeholder — not approved",
+          "uri": "urn:medflow:example:identity-resolution-policy-template",
+          "version": "0.1.0-draft",
+          "provision_ref": "No normative clause is asserted. Replace with institution-approved policy and legal applicability review.",
+          "authority_status": "not_applicable_pending_review",
+          "interpretation_owner_role_ref": "identity_supervisor"
+        }
+      ],
+      "approvals": [
+        {
+          "approval_id": "PAT.REG.RULE.AMBIGUOUS_MATCH.APPROVAL",
+          "approval_role_ref": "identity_supervisor",
+          "status": "pending"
+        }
+      ],
+      "test_cases": [
+        {
+          "test_id": "PAT.REG.RULE.AMBIGUOUS_MATCH.TEST.POS",
+          "scenario": "Synthetic positive case for the proposed rule.",
+          "expected_decision": "require_human_review",
+          "expected_action": "require_review_task",
+          "test_type": "positive",
+          "passed": false
+        },
+        {
+          "test_id": "PAT.REG.RULE.AMBIGUOUS_MATCH.TEST.NEG",
+          "scenario": "Synthetic negative or boundary case for the proposed rule.",
+          "expected_decision": "allow",
+          "expected_action": "no-op",
+          "test_type": "negative",
+          "passed": false
+        }
+      ],
+      "lifecycle": {
+        "status": "draft",
+        "version": "0.1.0",
+        "owner_role_ref": "identity_supervisor",
+        "created_at": "2026-12-18T12:00:00-06:00",
+        "change_reason": "Synthetic example only; not an institution-approved production rule."
+      }
+    },
+    {
+      "schema_version": "medflow.service-rule.v1",
+      "rule_id": "PAT.REG.RULE.NO_AUTOMATIC_MERGE",
+      "service_code": "PAT.REG",
+      "rule_class": "identity",
+      "title": "Automatic identity merge is prohibited",
+      "rationale": "A request to merge identities must not be executed by a matching worker; only an institution-authorized adjudication process may commit a permitted decision.",
+      "priority": 100,
+      "when": {
+        "field_ref": "identity.merge_requested",
+        "operator": "is_true",
+        "value": true
+      },
+      "decision": "block_software_mutation",
+      "action": {
+        "action_type": "reject_command",
+        "target_ref": "identity_adjudication_queue",
+        "reason_code": "pat_reg_rule_no_automatic_merge",
+        "owner_role_ref": "identity_supervisor",
+        "reversible": false
+      },
+      "authority_class": "prohibited_autonomous_action",
+      "applicability": {
+        "institution_refs": [
+          "synthetic-institution"
+        ],
+        "facility_refs": [
+          "synthetic-facility"
+        ],
+        "service_codes": [
+          "PAT.REG"
+        ],
+        "jurisdiction": "MX",
+        "effective_from": "2026-12-18T00:00:00-06:00",
+        "event_date_basis": "service_date"
+      },
+      "source_refs": [
+        {
+          "source_id": "EVIDENCE.IDENTITY.POLICY_TEMPLATE",
+          "source_type": "institutional_policy",
+          "title": "Synthetic identity resolution policy placeholder — not approved",
+          "uri": "urn:medflow:example:identity-resolution-policy-template",
+          "version": "0.1.0-draft",
+          "provision_ref": "No normative clause is asserted. Replace with institution-approved policy and legal applicability review.",
+          "authority_status": "not_applicable_pending_review",
+          "interpretation_owner_role_ref": "identity_supervisor"
+        }
+      ],
+      "approvals": [
+        {
+          "approval_id": "PAT.REG.RULE.NO_AUTOMATIC_MERGE.APPROVAL",
+          "approval_role_ref": "identity_supervisor",
+          "status": "pending"
+        }
+      ],
+      "test_cases": [
+        {
+          "test_id": "PAT.REG.RULE.NO_AUTOMATIC_MERGE.TEST.POS",
+          "scenario": "Synthetic positive case for the proposed rule.",
+          "expected_decision": "block_software_mutation",
+          "expected_action": "reject_command",
+          "test_type": "positive",
+          "passed": false
+        },
+        {
+          "test_id": "PAT.REG.RULE.NO_AUTOMATIC_MERGE.TEST.NEG",
+          "scenario": "Synthetic negative or boundary case for the proposed rule.",
+          "expected_decision": "allow",
+          "expected_action": "no-op",
+          "test_type": "negative",
+          "passed": false
+        }
+      ],
+      "lifecycle": {
+        "status": "draft",
+        "version": "0.1.0",
+        "owner_role_ref": "identity_supervisor",
+        "created_at": "2026-12-18T12:00:00-06:00",
+        "change_reason": "Synthetic example only; not an institution-approved production rule."
+      }
+    },
+    {
+      "schema_version": "medflow.service-rule.v1",
+      "rule_id": "PAT.REG.RULE.SOURCE_UNAVAILABLE",
+      "service_code": "PAT.REG",
+      "rule_class": "identity",
+      "title": "Identity source outage creates an owned exception",
+      "rationale": "When a required source is unavailable, preserve the case, make the limitation visible and route to the approved manual exception procedure; do not fabricate a match.",
+      "priority": 100,
+      "when": {
+        "field_ref": "identity.source_available",
+        "operator": "is_false",
+        "value": false
+      },
+      "decision": "route",
+      "action": {
+        "action_type": "create_workflow_task",
+        "target_ref": "identity_adjudication_queue",
+        "reason_code": "pat_reg_rule_source_unavailable",
+        "owner_role_ref": "identity_supervisor",
+        "reversible": false
+      },
+      "authority_class": "human_approval_required",
+      "applicability": {
+        "institution_refs": [
+          "synthetic-institution"
+        ],
+        "facility_refs": [
+          "synthetic-facility"
+        ],
+        "service_codes": [
+          "PAT.REG"
+        ],
+        "jurisdiction": "MX",
+        "effective_from": "2026-12-18T00:00:00-06:00",
+        "event_date_basis": "service_date"
+      },
+      "source_refs": [
+        {
+          "source_id": "EVIDENCE.IDENTITY.POLICY_TEMPLATE",
+          "source_type": "institutional_policy",
+          "title": "Synthetic identity resolution policy placeholder — not approved",
+          "uri": "urn:medflow:example:identity-resolution-policy-template",
+          "version": "0.1.0-draft",
+          "provision_ref": "No normative clause is asserted. Replace with institution-approved policy and legal applicability review.",
+          "authority_status": "not_applicable_pending_review",
+          "interpretation_owner_role_ref": "identity_supervisor"
+        }
+      ],
+      "approvals": [
+        {
+          "approval_id": "PAT.REG.RULE.SOURCE_UNAVAILABLE.APPROVAL",
+          "approval_role_ref": "identity_supervisor",
+          "status": "pending"
+        }
+      ],
+      "test_cases": [
+        {
+          "test_id": "PAT.REG.RULE.SOURCE_UNAVAILABLE.TEST.POS",
+          "scenario": "Synthetic positive case for the proposed rule.",
+          "expected_decision": "route",
+          "expected_action": "create_workflow_task",
+          "test_type": "positive",
+          "passed": false
+        },
+        {
+          "test_id": "PAT.REG.RULE.SOURCE_UNAVAILABLE.TEST.NEG",
+          "scenario": "Synthetic negative or boundary case for the proposed rule.",
+          "expected_decision": "allow",
+          "expected_action": "no-op",
+          "test_type": "negative",
+          "passed": false
+        }
+      ],
+      "lifecycle": {
+        "status": "draft",
+        "version": "0.1.0",
+        "owner_role_ref": "identity_supervisor",
+        "created_at": "2026-12-18T12:00:00-06:00",
+        "change_reason": "Synthetic example only; not an institution-approved production rule."
+      }
+    }
+  ],
+  "process_models": [
+    {
+      "schema_version": "medflow.process-model.v1",
+      "process_id": "PAT.IDENTITY.RECONCILIATION",
+      "service_code": "PAT.REG",
+      "process_name": "Identity resolution — proposed target-state template",
+      "process_type": "target_to_be",
+      "owner_role_ref": "identity_supervisor",
+      "trigger": "New identity intake, duplicate candidate or identity conflict.",
+      "preconditions": [
+        "Authenticated requester or approved intake channel.",
+        "Institution-approved minimum identifier and data-source policy.",
+        "Tenant and facility context resolved."
+      ],
+      "states": [
+        "received",
+        "validated",
+        "candidate_review",
+        "adjudicated",
+        "linked",
+        "manual_exception",
+        "closed"
+      ],
+      "transitions": [
+        {
+          "from_state": "received",
+          "to_state": "validated",
+          "trigger": "Required format and source checks pass.",
+          "actor_role_ref": "registration_clerk",
+          "guard_refs": [],
+          "evidence_requirements": [
+            "identity source reference"
+          ],
+          "automation_action_class": "candidate_generation"
+        },
+        {
+          "from_state": "validated",
+          "to_state": "candidate_review",
+          "trigger": "Match candidate search produces one or more possible matches.",
+          "actor_role_ref": "system_identity_match_worker",
+          "guard_refs": [
+            "PAT.REG.RULE.AMBIGUOUS_MATCH"
+          ],
+          "evidence_requirements": [
+            "matching source evidence"
+          ],
+          "automation_action_class": "candidate_generation"
+        },
+        {
+          "from_state": "candidate_review",
+          "to_state": "adjudicated",
+          "trigger": "Authorized supervisor records a disposition.",
+          "actor_role_ref": "identity_supervisor",
+          "guard_refs": [
+            "PAT.REG.RULE.NO_AUTOMATIC_MERGE"
+          ],
+          "evidence_requirements": [
+            "adjudication record",
+            "reviewed source references"
+          ],
+          "automation_action_class": "human_approval_required"
+        },
+        {
+          "from_state": "adjudicated",
+          "to_state": "linked",
+          "trigger": "Approved identity link/correction is committed through owning patient domain.",
+          "actor_role_ref": "identity_supervisor",
+          "guard_refs": [],
+          "evidence_requirements": [
+            "committed identity event"
+          ],
+          "automation_action_class": "human_approval_required"
+        },
+        {
+          "from_state": "received",
+          "to_state": "manual_exception",
+          "trigger": "Required source is unavailable.",
+          "actor_role_ref": "registration_clerk",
+          "guard_refs": [
+            "PAT.REG.RULE.SOURCE_UNAVAILABLE"
+          ],
+          "evidence_requirements": [
+            "exception owner",
+            "manual fallback record"
+          ],
+          "automation_action_class": "human_approval_required"
+        }
+      ],
+      "terminal_states": [
+        "linked",
+        "closed"
+      ],
+      "handoffs": [
+        {
+          "from_role_ref": "registration_clerk",
+          "to_role_ref": "identity_supervisor",
+          "acceptance_required": true,
+          "timeout_seconds": 1800,
+          "on_timeout": "escalate",
+          "transfer_of_responsibility": true
+        }
+      ],
+      "exception_routes": [
+        {
+          "exception_code": "PAT.REG.EX.SOURCE_UNAVAILABLE",
+          "condition": "A required identity source is unavailable.",
+          "disposition": "manual_fallback",
+          "owner_role_ref": "identity_supervisor",
+          "recovery_procedure_ref": "PAT.REG.DOWNTIME.PROCEDURE"
+        }
+      ],
+      "outputs": [
+        "Versioned identity intake record",
+        "Human adjudication decision or explicit unresolved exception",
+        "Committed identity event from the patient-encounter owner"
+      ],
+      "source_observation_refs": [
+        "PAT.REG.OBS.SYNTHETIC_EXAMPLE"
+      ],
+      "rule_refs": [
+        "PAT.REG.RULE.AMBIGUOUS_MATCH",
+        "PAT.REG.RULE.NO_AUTOMATIC_MERGE",
+        "PAT.REG.RULE.SOURCE_UNAVAILABLE"
+      ],
+      "governance": {
+        "version": "0.1.0",
+        "status": "draft",
+        "approval_refs": []
+      }
+    }
+  ],
+  "evidence_register": [
+    {
+      "schema_version": "medflow.evidence-source.v1",
+      "evidence_id": "EVIDENCE.NOM024",
+      "source_class": "official_standard",
+      "title": "NOM-024-SSA3-2012 — electronic health record information systems and health information exchange",
+      "version_or_edition": "NOM-024-SSA3-2012",
+      "issuing_body": "Secretaría de Salud",
+      "jurisdiction": "Mexico",
+      "authority_level": "binding_law_or_norm",
+      "source_uri": "https://platiica.economia.gob.mx/normalizacion/nom-024-ssa3-2012/",
+      "published_at": "2012-11-30",
+      "effective_from": "2013-01-29T00:00:00-06:00",
+      "provisions": [
+        "Potentially relevant to institutional health information systems and exchange; the precise applicability to this service must be reviewed against the full text."
+      ],
+      "applicability": {
+        "service_codes": [
+          "PAT.REG"
+        ],
+        "institution_types": [
+          "public",
+          "private"
+        ],
+        "determination": "requires_legal_review",
+        "determination_rationale": "Candidate system-level standard only; do not derive a service-specific identity rule without legal and institutional review."
+      },
+      "review_state": "source_verified",
+      "integrity": {
+        "captured_at": "2026-12-18T12:00:00-06:00",
+        "source_hash_state": "not_captured"
+      }
+    },
+    {
+      "schema_version": "medflow.evidence-source.v1",
+      "evidence_id": "EVIDENCE.IDENTITY.POLICY_TEMPLATE",
+      "source_class": "institutional_policy",
+      "title": "Synthetic identity resolution policy placeholder — not approved",
+      "version_or_edition": "0.1.0-draft",
+      "issuing_body": "Example only",
+      "jurisdiction": "Institution-specific",
+      "authority_level": "draft_or_proposed",
+      "source_uri": "urn:medflow:example:identity-resolution-policy-template",
+      "provisions": [
+        "No policy clause is asserted; institution-specific current-state procedure and legal interpretation must be collected."
+      ],
+      "applicability": {
+        "service_codes": [
+          "PAT.REG"
+        ],
+        "institution_types": [
+          "public",
+          "private"
+        ],
+        "determination": "unknown",
+        "determination_rationale": "Synthetic placeholder; no institution has been assessed."
+      },
+      "review_state": "unreviewed",
+      "integrity": {
+        "captured_at": "2026-12-18T12:00:00-06:00",
+        "source_hash_state": "not_captured"
+      }
+    }
+  ],
+  "work_observations": [
+    {
+      "schema_version": "medflow.work-observation.v1",
+      "observation_id": "PAT.REG.OBS.SYNTHETIC_EXAMPLE",
+      "service_code": "PAT.REG",
+      "activity_id": "PAT.REG.ACT.INTAKE",
+      "observation_method": "process_workshop",
+      "context": {
+        "shift": "day",
+        "workload_state": "routine",
+        "location_ref": "synthetic-registration-desk",
+        "service_mode": "in_person"
+      },
+      "observer_role_ref": "process_analyst",
+      "participant_role_refs": [
+        "registration_clerk",
+        "identity_supervisor"
+      ],
+      "observed_at": "2026-12-18T10:00:00-06:00",
+      "observation_window_seconds": 60,
+      "steps": [
+        {
+          "sequence": 1,
+          "actor_role_ref": "process_analyst",
+          "action": "Synthetic placeholder used to demonstrate the observation record format; this is not a real observation of hospital work.",
+          "work_mode": "workaround",
+          "tool_or_artifact": "synthetic-template",
+          "start_offset_seconds": 0,
+          "duration_seconds": 60,
+          "interruption": false,
+          "rework": false,
+          "duplicate_entry": false,
+          "data_reentered": false,
+          "outcome": "No factual workflow finding; institutional field observation is still required."
+        }
+      ],
+      "waiting_points": [],
+      "workarounds": [],
+      "missing_information": [
+        "Actual process steps are not yet observed."
+      ],
+      "failure_modes": [],
+      "privacy_controls": {
+        "contains_patient_data": false,
+        "raw_audio_video_capture": false,
+        "recording_authorized": false,
+        "data_minimization_confirmed": true
+      },
+      "evidence_status": "draft"
+    }
+  ],
+  "role_authority_matrices": [
+    {
+      "role_ref": "registration_clerk",
+      "service_code": "PAT.REG",
+      "role_name": "Registration clerk (synthetic role)",
+      "responsibility_assignments": [
+        "responsible",
+        "performer",
+        "recipient"
+      ],
+      "allowed_action_classes": [
+        "read",
+        "capture",
+        "draft",
+        "route"
+      ],
+      "prohibited_actions": [
+        "Cannot adjudicate ambiguous identity without delegated authority.",
+        "Cannot merge patient identities based on similarity alone."
+      ],
+      "credential_policy": {
+        "credential_required": false,
+        "verification_source_policy": "not_applicable",
+        "scope_validation_required": true,
+        "suspension_behavior": "disable_affected_authority"
+      },
+      "segregation_of_duty": {
+        "independent_review_required": false,
+        "separation_constraints": [
+          "Cannot approve own elevated identity-adjudication decision."
+        ],
+        "self_approval_prohibited": true
+      },
+      "approval_state": "draft",
+      "approval_refs": []
+    },
+    {
+      "role_ref": "identity_supervisor",
+      "service_code": "PAT.REG",
+      "role_name": "Identity supervisor (synthetic role)",
+      "responsibility_assignments": [
+        "accountable",
+        "responsible",
+        "verifier",
+        "approver",
+        "supervisor"
+      ],
+      "allowed_action_classes": [
+        "read",
+        "capture",
+        "draft",
+        "route",
+        "human_approved_commit"
+      ],
+      "prohibited_actions": [
+        "Cannot delegate professional clinical authority through this administrative role.",
+        "Cannot approve an identity merge without documented evidence and policy authority."
+      ],
+      "credential_policy": {
+        "credential_required": false,
+        "verification_source_policy": "not_applicable",
+        "scope_validation_required": true,
+        "suspension_behavior": "route_for_review"
+      },
+      "segregation_of_duty": {
+        "independent_review_required": true,
+        "separation_constraints": [
+          "Independent review required for high-impact identity correction or merge."
+        ],
+        "self_approval_prohibited": true
+      },
+      "approval_state": "draft",
+      "approval_refs": []
+    },
+    {
+      "role_ref": "system_identity_match_worker",
+      "service_code": "PAT.REG",
+      "role_name": "Identity match worker (synthetic service identity)",
+      "responsibility_assignments": [
+        "performer"
+      ],
+      "allowed_action_classes": [
+        "read",
+        "draft",
+        "route"
+      ],
+      "prohibited_actions": [
+        "Cannot merge or unmerge patient records.",
+        "Cannot adjudicate identity.",
+        "Cannot attest to human verification."
+      ],
+      "credential_policy": {
+        "credential_required": false,
+        "verification_source_policy": "not_applicable",
+        "scope_validation_required": true,
+        "suspension_behavior": "disable_affected_authority"
+      },
+      "segregation_of_duty": {
+        "independent_review_required": false,
+        "separation_constraints": [
+          "Service identity cannot approve or attest."
+        ],
+        "self_approval_prohibited": true
+      },
+      "approval_state": "draft",
+      "approval_refs": []
+    },
+    {
+      "role_ref": "process_analyst",
+      "service_code": "PAT.REG",
+      "role_name": "Process analyst (synthetic role)",
+      "responsibility_assignments": [
+        "consulted",
+        "observer"
+      ],
+      "allowed_action_classes": [
+        "read"
+      ],
+      "prohibited_actions": [
+        "Cannot access identifiable patient content for workflow observation.",
+        "Cannot approve service rules or clinical authority."
+      ],
+      "credential_policy": {
+        "credential_required": false,
+        "verification_source_policy": "not_applicable",
+        "scope_validation_required": true,
+        "suspension_behavior": "disable_affected_authority"
+      },
+      "segregation_of_duty": {
+        "independent_review_required": false,
+        "separation_constraints": [
+          "Observer cannot approve the process model they authored without independent review."
+        ],
+        "self_approval_prohibited": true
+      },
+      "approval_state": "draft",
+      "approval_refs": []
+    }
+  ],
+  "field_registry": [
+    {
+      "field_ref": "identity.match_candidate_count",
+      "data_type": "integer",
+      "source_authority_ref": "identity_match_engine",
+      "classification": "restricted",
+      "owning_context": "patient_encounter",
+      "description": "Count of possible identity matches; candidate output only."
+    },
+    {
+      "field_ref": "identity.merge_requested",
+      "data_type": "boolean",
+      "source_authority_ref": "workflow_command",
+      "classification": "restricted",
+      "owning_context": "patient_encounter",
+      "description": "Whether a merge command was requested."
+    },
+    {
+      "field_ref": "identity.source_available",
+      "data_type": "boolean",
+      "source_authority_ref": "identity_source_health",
+      "classification": "internal",
+      "owning_context": "interoperability",
+      "description": "Availability status of an approved identity source."
+    }
+  ],
+  "discovery_coverage": {
+    "scope_and_mandate": "not_started",
+    "roles_and_credentials": "not_started",
+    "process_inventory": "not_started",
+    "work_as_done_observation": "not_started",
+    "manual_and_digital_artifacts": "not_started",
+    "data_and_source_authority": "not_started",
+    "forms_and_records": "not_started",
+    "rules_and_normative_mapping": "not_started",
+    "exceptions_and_downtime": "not_started",
+    "automation_safety": "not_started",
+    "metrics_and_baseline": "not_started",
+    "security_privacy_retention": "not_started",
+    "integration_inventory": "not_started",
+    "testing_and_acceptance": "not_started"
+  },
+  "approvals": [
+    {
+      "approval_id": "DOSSIER.PAT.REG.APPROVAL",
+      "approval_role_ref": "identity_supervisor",
+      "status": "pending"
+    }
+  ],
+  "activation": {
+    "state": "discovery",
+    "requested_at": "2026-12-18T12:00:00-06:00",
+    "activation_policy_ref": "PAT.REG.ACTIVATION_POLICY",
+    "authorized_signoff_refs": []
+  },
+  "unresolved_gaps": [
+    {
+      "gap_id": "PAT.REG.GAP.WORK_AS_DONE",
+      "description": "No on-site observations, interviews or source-document sampling have been completed; this dossier is a synthetic contract example only.",
+      "severity": "high",
+      "owner_role_ref": "identity_supervisor",
+      "resolution_status": "open"
+    }
+  ]
+}
