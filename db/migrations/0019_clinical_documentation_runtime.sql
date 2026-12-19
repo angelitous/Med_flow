@@ -759,6 +759,11 @@ ALTER TABLE workflow.tasks
   ADD COLUMN patient_id uuid,
   ADD COLUMN encounter_id uuid;
 
+-- The existing task-update guard requires a workflow command and version increment.
+-- This schema backfill is executed by the migration owner, so disable only that
+-- user trigger for the duration of the controlled backfill and restore it immediately.
+ALTER TABLE workflow.tasks DISABLE TRIGGER workflow_task_update_guard;
+
 UPDATE workflow.tasks t
    SET patient_id = i.patient_id,
        encounter_id = i.encounter_id
@@ -767,6 +772,8 @@ UPDATE workflow.tasks t
    AND i.facility_id = t.facility_id
    AND i.purpose_code = t.purpose_code
    AND i.id = t.workflow_instance_id;
+
+ALTER TABLE workflow.tasks ENABLE TRIGGER workflow_task_update_guard;
 
 ALTER TABLE workflow.tasks
   ALTER COLUMN patient_id SET NOT NULL,
