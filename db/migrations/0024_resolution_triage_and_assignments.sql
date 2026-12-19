@@ -171,6 +171,16 @@ CREATE TABLE resolution.case_assignments (
   CHECK (expires_at IS NULL OR expires_at > created_at)
 );
 
+ALTER TABLE resolution.cases
+  ADD CONSTRAINT resolution_case_current_assignment_fk
+  FOREIGN KEY (tenant_id, facility_id, purpose_code, current_assignment_id)
+  REFERENCES resolution.case_assignments(tenant_id, facility_id, purpose_code, id);
+
+ALTER TABLE resolution.case_assignments
+  ADD CONSTRAINT resolution_case_assignment_previous_fk
+  FOREIGN KEY (tenant_id, facility_id, purpose_code, previous_assignment_id)
+  REFERENCES resolution.case_assignments(tenant_id, facility_id, purpose_code, id);
+
 CREATE UNIQUE INDEX resolution_case_one_pending_assignment_uq
   ON resolution.case_assignments(tenant_id, facility_id, purpose_code, case_id)
   WHERE status = 'pending';
