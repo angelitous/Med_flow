@@ -9,6 +9,7 @@ import {
   validateQueretaroReferenceScope,
   validateQueretaroDocumentLeadRegister,
   validateQueretaroFieldworkPlan,
+  validateQueretaroSusFramework,
   validateInstitutionalDocumentLeadRegister,
   validateInstitutionalProcedureExtractRegister
 } from "../../src/service-operations/validator.js";
@@ -26,12 +27,13 @@ const queretaroInstitutions = await readJson("../../config/service-operations/qu
 const queretaroFacilityScope = await readJson("../../config/service-operations/queretaro-facility-service-scope.v1.json");
 const queretaroSeseqDocumentLeads = await readJson("../../config/service-operations/queretaro-seseq-hgq-document-leads.v1.json");
 const queretaroFieldworkPlan = await readJson("../../config/service-operations/queretaro-institutional-fieldwork-plan.v1.json");
+const queretaroSusFramework = await readJson("../../config/service-operations/queretaro-cross-institutional-sus-framework.v1.json");
 const queretaroImssDocumentLeads = await readJson("../../config/service-operations/queretaro-imss-document-leads.v1.json");
 const queretaroImssProcedureExtracts = await readJson("../../config/service-operations/queretaro-imss-procedure-evidence-extracts.v1.json");
 const queretaroIsssteDocumentLeads = await readJson("../../config/service-operations/queretaro-issste-document-leads.v1.json");
 
 test("all service operations JSON Schema contracts compile under JSON Schema 2020-12", () => {
-  assert.equal(Object.keys(validators).length, 22);
+  assert.equal(Object.keys(validators).length, 23);
   for (const validator of Object.values(validators)) {
     assert.equal(typeof validator, "function");
   }
@@ -544,10 +546,10 @@ test("Querétaro fieldwork plan validates the three primary institutions without
   assert.equal(result.facilityCount, 5);
   assert.equal(result.canonicalServiceCount, 155);
   assert.equal(result.assignmentCount, 775);
-  assert.equal(result.workstreamCount, 10);
+  assert.equal(result.workstreamCount, 11);
   assert.equal(result.phaseCount, 9);
-  assert.equal(result.interviewRoleCount, 27);
-  assert.equal(result.artifactRequestCount, 16);
+  assert.equal(result.interviewRoleCount, 33);
+  assert.equal(result.artifactRequestCount, 22);
   assert.equal(result.assignmentStateCounts.unknown, 710);
   assert.equal(result.assignmentStateCounts.published_as_offered, 62);
   assert.equal(result.assignmentStateCounts.historical_procedure_documented, 3);
@@ -787,4 +789,65 @@ test("procedure steps cannot cite forms outside the procedure extract catalogue"
   const result = validateInstitutionalProcedureExtractRegister(mutated, queretaroInstitutions, register, queretaroFacilityScope, queretaroImssDocumentLeads, validators);
   assert.equal(result.valid, false);
   assert.ok(result.errors.some(error => error.code === "PROCEDURE_STEP_UNKNOWN_FORM"));
+});
+
+test("Querétaro SUS framework keeps IMSS/ISSSTE mandatory and SESA/SESEQ voluntary pending formal incorporation", () => {
+  const result = validateQueretaroSusFramework(queretaroSusFramework, queretaroInstitutions, validators);
+  assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
+  assert.equal(result.institutionCount, 3);
+  assert.equal(result.mandatoryInstitutions, 2);
+  assert.equal(result.stateIncorporationState, "not_verified");
+  assert.equal(result.legacyAgreements, 1);
+  assert.equal(result.accessRoutes, 4);
+  assert.equal(result.technicalComponents, 5);
+  assert.equal(result.complementaryInstruments, 8);
+  assert.equal(result.activationGates, 8);
+  assert.equal(result.productionConnectorAllowed, false);
+});
+
+test("SESA/SESEQ cannot be made a mandatory SUS participant by modifying the framework", () => {
+  const mutated = structuredClone(queretaroSusFramework);
+  const state = mutated.institution_participation.find(item => item.organization_code === "QRO.SESA");
+  state.legal_participation_basis = "mandatory_under_general_lineamientos";
+  state.participation_state = "in_scope_mandatory";
+  const result = validateQueretaroSusFramework(mutated, queretaroInstitutions, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "SUS_PARTICIPATION_BASIS_MISMATCH"));
+  assert.ok(result.errors.some(error => error.code === "SESA_AUTOMATIC_SUS_INCORPORATION_PROHIBITED"));
+});
+
+test("QRO-01-2021-ES cannot be treated as proof of SESA/SESEQ SUS incorporation", () => {
+  const mutated = structuredClone(queretaroSusFramework);
+  mutated.state_incorporation.current_status = "formal_convenio_verified";
+  mutated.state_incorporation.incorporation_convenio_ref = "QRO.EV.SUS.QRO.CONVENIO.REGISTER.2022";
+  const result = validateQueretaroSusFramework(mutated, queretaroInstitutions, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "SUS_STATE_INCORPORATION_EVIDENCE_INVALID"));
+});
+
+test("SUS interoperability cannot use a centralized clinical database or production connector before official specifications", () => {
+  const mutated = structuredClone(queretaroSusFramework);
+  mutated.interoperability_model.centralized_database_prohibited = false;
+  mutated.interoperability_model.production_connector_allowed = true;
+  const result = validateQueretaroSusFramework(mutated, queretaroInstitutions, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "SUS_INTEROPERABILITY_BOUNDARY_VIOLATION"));
+});
+
+test("a SUS tariff or technical specification cannot be marked reviewed without authoritative evidence", () => {
+  const mutated = structuredClone(queretaroSusFramework);
+  const tariff = mutated.complementary_instruments.find(item => item.instrument_code === "SUS.INST.TARIFF");
+  tariff.state_as_of_register = "published_pending_full_review";
+  const result = validateQueretaroSusFramework(mutated, queretaroInstitutions, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "SUS_COMPLEMENTARY_INSTRUMENT_EVIDENCE_MISSING"));
+});
+
+test("Querétaro fieldwork plan requires SUS-specific roles, artifacts, a dedicated workstream and a readiness gate", () => {
+  const result = validateQueretaroSusFramework(queretaroSusFramework, queretaroInstitutions, validators);
+  const fieldwork = validateQueretaroFieldworkPlan(queretaroFieldworkPlan, queretaroInstitutions, register, queretaroFacilityScope, validators);
+  assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
+  assert.equal(fieldwork.valid, true, JSON.stringify(fieldwork.errors, null, 2));
+  assert.ok(queretaroFieldworkPlan.discovery_workstreams.some(item => item.workstream_id === "QRO.WS.11"));
+  assert.ok(queretaroFieldworkPlan.acceptance_gates.some(item => item.gate_id === "QRO-GATE-09"));
 });
