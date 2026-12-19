@@ -284,6 +284,14 @@
             "minLength": 10,
             "maxLength": 700
           }
+        },
+        "supporting_evidence_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+          }
         }
       },
       "allOf": [
