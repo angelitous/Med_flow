@@ -34,6 +34,12 @@ The ISSSTE **Clínica de Medicina Familiar con Especialidades y Quirófano (CMFE
 
 SESEQ also lists Hospital General de San Juan del Río, Hospital General de Cadereyta and Hospital General de Jalpan. These are potential later state-network extensions; this first baseline keeps the specifically requested Hospital General de Querétaro as its primary SESA site.
 
+### 1.2 Current and former SESA Hospital General buildings
+
+The active Hospital General de Querétaro is the new site at Av. José Antonio García Jimeno No. 1000 (CLUES QTSSA001752). SESEQ's own 2022 agreement states that the new hospital began operating on 2021-02-26 and that the former Hospital General building on Av. 5 de Febrero concluded its hospital operation after the COVID transition. The historical building is therefore recorded separately as `QRO.SESA.HGQ.OLD` and excluded from the active hospital list. This distinction is important because the IMSS HGR No. 1 is another, different hospital site in the 5 de Febrero / Calzada Zaragoza area. Do not use an image, address or process from the old building as evidence for the current SESEQ Hospital General.
+
+Source: SESEQ, Acuerdo de trámites y servicios médicos hospitalarios — https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2F%28110%29+Acuerdo+de+tramites+y+sevicios+medicos+hospitalarios.pdf
+
 ## 2. Institutional ownership: critical distinction
 
 ### 2.1 SESA/SESEQ is not the IMSS or ISSSTE
