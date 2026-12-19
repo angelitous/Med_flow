@@ -21,11 +21,10 @@ Requirements: Docker Engine with Compose v2, Node.js 22+, and internet access on
 docker pull zaproxy/zap-stable:2.17.1
 docker pull grafana/k6:1.8.2
 docker compose -p medflow-security -f deployment/compose.demo.yaml up --build -d
-node security/adversarial-smoke.mjs
 docker network inspect medflow-security_isolated-demo --format '{{.Internal}}'
 ```
 
-The network inspection must print `true`. Run ZAP and k6 only as containers attached to that network; never replace the target with a hospital, public hostname, or production address.
+The network inspection must print `true`. The demo has no host-published port. Run the adversarial smoke checks, ZAP and k6 only as containers attached to that internal network. Never replace the target with a hospital, public hostname, or production address.
 
 ## Safety and interpretation
 
