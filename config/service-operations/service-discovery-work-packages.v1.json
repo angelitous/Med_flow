@@ -647,7 +647,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -1291,7 +1298,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -1935,7 +1949,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -2579,7 +2600,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -3223,7 +3251,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -3867,7 +3902,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -4511,7 +4553,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -5155,7 +5204,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -5799,7 +5855,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -6471,7 +6534,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -7115,7 +7185,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -7780,7 +7857,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -8445,7 +8529,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -9110,7 +9201,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -9775,7 +9873,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -10454,7 +10559,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -11133,7 +11245,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -11812,7 +11931,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -12491,7 +12617,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -13170,7 +13303,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -13849,7 +13989,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -14528,7 +14675,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -15214,7 +15368,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -15886,7 +16047,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -16544,7 +16712,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -17202,7 +17377,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -17860,7 +18042,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -18518,7 +18707,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -19176,7 +19372,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -19834,7 +20037,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -20478,7 +20688,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -21122,7 +21339,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -21794,7 +22018,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -22459,7 +22690,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -23124,7 +23362,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -23775,7 +24020,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -24426,7 +24678,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -25063,7 +25322,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -25714,7 +25980,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -26365,7 +26638,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -27002,7 +27282,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -27653,7 +27940,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -28304,7 +28598,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -28955,7 +29256,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -29606,7 +29914,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -30257,7 +30572,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -30908,7 +31230,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -31559,7 +31888,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -32196,7 +32532,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -32847,7 +33190,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -33498,7 +33848,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -34149,7 +34506,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -34800,7 +35164,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -35472,7 +35843,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -36130,7 +36508,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -36788,7 +37173,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -37446,7 +37838,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -38104,7 +38503,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -38762,7 +39168,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -39420,7 +39833,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -40078,7 +40498,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -40736,7 +41163,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -41394,7 +41828,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -42052,7 +42493,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -42710,7 +43158,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -43382,7 +43837,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -44040,7 +44502,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -44698,7 +45167,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -45356,7 +45832,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -46012,7 +46495,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -46668,7 +47158,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -47310,7 +47807,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -47966,7 +48470,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -48622,7 +49133,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -49264,7 +49782,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -49920,7 +50445,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -50576,7 +51108,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -51254,7 +51793,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -51904,7 +52450,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -52554,7 +53107,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -53204,7 +53764,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -53854,7 +54421,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -54504,7 +55078,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -55154,7 +55735,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -55804,7 +56392,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -56521,7 +57116,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -57196,7 +57798,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -57871,7 +58480,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -58532,7 +59148,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -59193,7 +59816,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -59882,7 +60512,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -60543,7 +61180,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -61218,7 +61862,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -61893,7 +62544,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -62568,7 +63226,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -63229,7 +63894,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -63890,7 +64562,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -64579,7 +65258,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -65254,7 +65940,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -65952,7 +66645,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -66608,7 +67308,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -67278,7 +67985,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -67934,7 +68648,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -68590,7 +69311,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -69260,7 +69988,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -69962,7 +70697,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -70650,7 +71392,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -71334,7 +72083,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -72004,7 +72760,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -72674,7 +73437,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -73330,7 +74100,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -74000,7 +74777,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -74710,7 +75494,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -75420,7 +76211,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -76102,7 +76900,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -76798,7 +77603,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -77480,7 +78292,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -78176,7 +78995,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -78858,7 +79684,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -79554,7 +80387,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -80250,7 +81090,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -80946,7 +81793,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -81642,7 +82496,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -82338,7 +83199,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -83020,7 +83888,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -83702,7 +84577,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -84384,7 +85266,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -85066,7 +85955,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -85748,7 +86644,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -86430,7 +87333,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -87109,7 +88019,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -87788,7 +88705,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -88467,7 +89391,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -89132,7 +90063,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -89811,7 +90749,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -90476,7 +91421,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -91152,7 +92104,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -91828,7 +92787,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -92504,7 +93470,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -93180,7 +94153,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -93856,7 +94836,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -94532,7 +95519,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -95220,7 +96214,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -95908,7 +96909,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -96596,7 +97604,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -97284,7 +98299,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -97972,7 +98994,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -98660,7 +99689,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -99348,7 +100384,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -100036,7 +101079,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -100712,7 +101762,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -101374,7 +102431,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -102036,7 +103100,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -102698,7 +103769,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     },
     {
       "schema_version": "medflow.discovery-work-package.v1",
@@ -103360,7 +104438,14 @@
           "artifact_refs": [],
           "evidence_refs": []
         }
-      ]
+      ],
+      "recording_policy_refs": {
+        "universal_activity_protocol_ref": "config/service-operations/universal-service-activity-protocol.v1.json",
+        "activity_record_contract_ref": "contracts/service-operations/v1/universal-service-activity-record.schema.json",
+        "clinical_documentation_depth_standard_ref": "config/service-operations/clinical-documentation-depth-standard.v1.json",
+        "clinical_documentation_evidence_register_ref": "config/service-operations/clinical-documentation-evidence-register.v1.json",
+        "clinical_applicability_rule": "Apply T0–T3 depth profiles only to clinical records and clinical activities; all non-clinical work uses the universal service activity contract without forcing a clinical note."
+      }
     }
   ]
 }
