@@ -2,10 +2,12 @@
 
 - **Document ID:** MEDFLOW-QRO-REF-001
 - **Version:** 1.0.0-draft
-- **Research cut-off:** 2026-12-18
+- **Research cut-off:** 2026-12-19
 - **Status:** public-source baseline; institutional discovery not yet performed
 - **Canonical registry:** `config/service-operations/queretaro-reference-institutions.v1.json`
 - **Facility/service scope matrix:** `config/service-operations/queretaro-facility-service-scope.v1.json`
+- **Institutional fieldwork plan:** `docs/research/queretaro-institutional-fieldwork-execution-plan.md`
+- **Fieldwork plan registry:** `config/service-operations/queretaro-institutional-fieldwork-plan.v1.json`
 - **Contracts:** `contracts/service-operations/v1/reference-institution-register.schema.json` and `facility-service-scope-register.schema.json`
 - **Validator:** `validateQuerétaroReferenceScope()` in `src/service-operations/validator.js`
 
@@ -117,6 +119,23 @@ Next steps for each item: obtain the complete PDF from the official institution,
 
 The 2026 SESEQ archive inventory, archival classification table and document disposition catalogue are additional control sources. They are archival governance instruments, not substitutes for the service-specific document register or records-retention approval.
 
+### 4.2 Additional SESEQ sites and service boundaries discovered on 2026-12-19
+
+The current SESEQ hospital directory presents several separate records that must remain distinct from the Hospital General facility record:
+
+| SESEQ record | CLUES / address | Publicly listed role | MEDFLOW treatment |
+|---|---|---|---|
+| Centro Estatal de Transfusión Sanguínea (CETS) | QTSSA012125; Av. José Antonio García Jimeno No. 1000, same street address as HGQ | Separate row; donation marked available, while the Hospital General row marks donation unavailable | Related diagnostic/service site; do not automatically map it to the Hospital General `BLOOD.BANK` service |
+| Unidad Estatal de Hemodiálisis | QTSSA012590; Av. Fray Luis de León No. 2990, Centro Sur | Separate unit and separate weekday schedule | Related service site; distinguish it from dialysis/hemodialysis activity listed in the HGQ portfolio until referral, staffing and clinical ownership are confirmed |
+| Centro Regulador de Urgencias Médicas (CRUM) | Av. 5 de Febrero No. 101 Sur, Virreyes | Separate 24-hour prehospital regulation/coordination centre | Related prehospital site; model dispatch, pre-alert and receiving-hospital interfaces separately from the HGQ Emergency Department |
+| Hospital de Especialidades del Niño y la Mujer Dr. Felipe Núñez Lara | QTSSA001740; Av. Luis Vega y Monroy No. 1000 | Separate state hospital with its own specialty portfolio | Future state-network expansion candidate; outside this first three-hospital fieldwork wave |
+
+The directory fields also show that an address can host multiple institutional records with different CLUES and functions. Co-location does not prove shared staffing, records, clinical responsibility or service ownership. For example, CETS is listed separately from HGQ; therefore the presence of a blood/transfusion workflow at the same address cannot be attributed to the Hospital General without a verified organizational relationship and custody/handoff process.
+
+The same caution applies to dialysis: HGQ's public portfolio lists nephrology, dialysis and hemodialysis, while SESEQ separately lists the Unidad Estatal de Hemodiálisis. The fieldwork must determine whether there are hospital-based sessions, referrals to the separate unit, multiple service paths or shared oversight.
+
+The 2026 SESEQ organization portal, as viewed on 2026-12-19, includes recent institutional entries such as the General Organization Manual (2026-12-01), the organigram (2026-03-09), and the procedure for authorizing administrative manuals (2026-09-28), as well as the Hospital General epidemiology procedure (2025-04-29) and specific service procedures. Portal metadata is not full-text review; download endpoints for several PDFs remain inaccessible to the research client. The 21 selected document leads therefore remain metadata-only, with zero PDFs marked reviewed or confirmed current.
+
 ## 5. MEDFLOW data model for Querétaro
 
 The implementation maintains four distinct objects:
@@ -137,6 +156,8 @@ This produces 775 site-service assignments (5 hospitals × 155 services). As of 
 This is deliberate. `published_as_offered` means only that an official source publicly lists or reports a service/capability. It is not equivalent to `confirmed_offered`, staffed capacity, active hours, observed work-as-done or readiness for automation. Each public claim must be confirmed by the institution. The validator checks that each published service assignment references a claim belonging to the same facility, each historical procedure lead remains blocked and distinct from current presence, and activation requires institution-confirmed presence plus approved discovery. The SESEQ document-lead register also validates each document against its exact official source URI, portal metadata, evidence record and canonical service references.
 
 ## 6. Institutional discovery protocol
+
+The execution sequence, 27 interview role profiles, 16 document request packages, observation contexts, 10 workstreams, 9 fieldwork phases and 8 acceptance gates are maintained in `config/service-operations/queretaro-institutional-fieldwork-plan.v1.json` and the corresponding fieldwork plan. The first deep-dive sites are SESEQ HGQ, IMSS HGR 1 and ISSSTE Hospital General; HGR 2 is the IMSS comparator and HGZ 3 the phase-1b extension.
 
 For each facility, collect the following, with source authority and responsible owner:
 
