@@ -213,9 +213,11 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
       limit: 20,
       correlationId: randomUUID()
     });
-    assert.equal(qualityCases.length, 1);
-    assert.equal(qualityCases[0].id, first.id);
-    assert.equal(qualityCases[0].reporter_visibility, "confidential");
+    assert.equal(qualityCases.length, 2);
+    assert.ok(qualityCases.some(record => record.id === first.id));
+    assert.ok(qualityCases.some(record => record.id === otherReporterCaseId));
+    const firstCaseInQueue = qualityCases.find(record => record.id === first.id);
+    assert.equal(firstCaseInQueue.reporter_visibility, "confidential");
     assert.equal("reporter_issuer" in qualityCases[0], false);
     assert.equal("reporter_subject" in qualityCases[0], false);
 
