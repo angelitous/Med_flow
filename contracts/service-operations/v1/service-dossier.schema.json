@@ -20,7 +20,9 @@
     "work_observations",
     "role_authority_matrices",
     "field_registry",
-    "decision_tables"
+    "decision_tables",
+    "organization_code",
+    "facility_code"
   ],
   "properties": {
     "schema_version": {
@@ -449,6 +451,14 @@
       "items": {
         "$ref": "https://medflow.local/contracts/service-operations/v1/decision-table.schema.json"
       }
+    },
+    "organization_code": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,79}$"
+    },
+    "facility_code": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,79}$"
     }
   }
 }
