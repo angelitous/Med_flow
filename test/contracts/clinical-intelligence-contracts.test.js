@@ -272,3 +272,17 @@ for (const entry of cases) {
     }
   });
 }
+
+
+test("evolution facts require source evidence and exception states require a reason", async () => {
+  const schema = JSON.parse(await readFile(new URL(cases[0].path, import.meta.url), "utf8"));
+  const validate = ajv.compile(schema);
+
+  const valid = structuredClone(cases[0].valid);
+  valid.sections[0].evidence_refs = [];
+  assert.equal(validate(valid), false, "present section must link to source evidence");
+
+  const exception = structuredClone(cases[0].valid);
+  delete exception.sections[1].exception_reason_code;
+  assert.equal(validate(exception), false, "not_assessed section must explain the exception");
+});
