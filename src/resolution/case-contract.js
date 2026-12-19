@@ -167,8 +167,20 @@ export function evaluateResolutionTransition(input = {}) {
     }
   }
 
-  if (targetStatus === "closed" && actorType !== "human" && domain !== "technical") {
-    return Object.freeze({ allowed: false, reason: "AUTOMATIC_CLOSURE_NOT_ALLOWED", nextVersion: null });
+  if (targetStatus === "closed" && actorType !== "human") {
+    if (domain !== "technical" || actorType !== "system" ||
+        verification?.automaticClosureApproved !== true ||
+        verification?.verified !== true ||
+        verification?.independent !== true ||
+        !assertOpaqueEvidenceRef(verification?.evidenceRef) ||
+        !Number.isInteger(verification?.consecutiveHealthyChecks) ||
+        verification.consecutiveHealthyChecks < 2) {
+      return Object.freeze({
+        allowed: false,
+        reason: "AUTOMATIC_CLOSURE_NOT_APPROVED_OR_VERIFIED",
+        nextVersion: null
+      });
+    }
   }
 
   return Object.freeze({
@@ -180,5 +192,5 @@ export function evaluateResolutionTransition(input = {}) {
   });
 }
 
-export const RESOLUTION_CASE_STATUSES = CASE_STATUSES;
-export const RESOLUTION_CASE_DOMAINS = DOMAINS;
+export const RESOLUTION_CASE_STATUSES = Object.freeze([...CASE_STATUSES]);
+export const RESOLUTION_CASE_DOMAINS = Object.freeze([...DOMAINS]);
