@@ -1,6 +1,6 @@
 # ADR-019 — Internal Resolution and Organizational Learning
 
-- **Status:** Accepted target direction; R0 policy kernel implemented; durable registry and operational workflows remain gated
+- **Status:** Accepted target direction; R0 policy kernel, report contract and lifecycle transition contract implemented; durable registry and operational workflows remain gated
 - **Date:** 2026-12-18
 - **Decision owners:** MEDFLOW product, engineering and institutional governance
 - **Evidence:** docs/research/internal-resolution-learning-evidence-review.md
@@ -26,7 +26,7 @@ The current Core already has institution-scoped authorization, PostgreSQL RLS, d
 8. Clinical record mutation, diagnosis, medication orders, triage override, clinical signing, patient-care resource allocation, security containment, data deletion, procurement and financial commitments remain outside autonomous resolution execution. They require their owning domain's human authority path.
 9. Keep AI outputs advisory or draft-only unless a separately approved use case has passed task-specific evaluation. Model confidence never grants authority.
 10. Reuse Core transaction, identity, RLS, outbox/inbox, workflow handoff and SLA primitives. A non-patient technical/facilities case must not be forced into an encounter-bound clinical workflow.
-11. The first implementation slice is R0: evidence review, architecture, ADR and deterministic action-policy kernel. Persistence, API, role workspaces, SLA policies, action-plan verification and process analytics are subsequent gates.
+11. The first implementation slice is R0: evidence review, architecture, ADR, deterministic action-policy kernel, report-envelope validation and versioned state-transition contract. Persistence, API, role workspaces, SLA policies, action-plan verification and process analytics are subsequent gates.
 12. No hospital outcome, patient-safety benefit, regulatory conformity or production readiness may be claimed from the policy kernel or synthetic simulation.
 
 ## Action authority
