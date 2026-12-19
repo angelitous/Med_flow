@@ -35,6 +35,7 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
   const facilityId = randomUUID();
   const otherFacilityId = randomUUID();
   const actorSubject = "resolution-reporter-" + randomUUID();
+  const responderSubject = "resolution-responder-" + randomUUID();
   let httpServer;
   const token = Object.freeze({
     issuer,
@@ -59,6 +60,10 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
       [issuer, actorSubject]
     );
     await admin.query(
+      "INSERT INTO identity.principals (issuer, subject, display_name) VALUES ($1, $2, 'Resolution test responder')",
+      [issuer, responderSubject]
+    );
+    await admin.query(
       "INSERT INTO identity.tenant_memberships (tenant_id, issuer, subject) VALUES ($1, $2, $3)",
       [tenantId, issuer, actorSubject]
     );
@@ -70,6 +75,18 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
       "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, 'resolution_reporter')",
       [tenantId, facilityId, issuer, actorSubject]
     );
+    await admin.query(
+      "INSERT INTO identity.tenant_memberships (tenant_id, issuer, subject) VALUES ($1, $2, $3)",
+      [tenantId, issuer, responderSubject]
+    );
+    await admin.query(
+      "INSERT INTO identity.facility_memberships (tenant_id, facility_id, issuer, subject) VALUES ($1, $2, $3, $4)",
+      [tenantId, facilityId, issuer, responderSubject]
+    );
+    await admin.query(
+      "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, 'resolution_responder')",
+      [tenantId, facilityId, issuer, responderSubject]
+    );
 
     const permissions = [
       ["resolution.case.create", "operations"],
@@ -78,7 +95,12 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
       ["resolution.case.read", "quality"],
       ["resolution.case.reporter_identity.read", "quality"],
       ["resolution.case.security.read", "quality"],
-      ["resolution.case.security.reporter_identity.read", "quality"]
+      ["resolution.case.security.reporter_identity.read", "quality"],
+      ["resolution.case.acknowledge", "operations"],
+      ["resolution.case.triage", "operations"],
+      ["resolution.case.assign", "operations"],
+      ["resolution.case.assignment.cancel", "operations"],
+      ["resolution.case.assignment.read", "operations"]
     ];
     for (const [permissionCode, purposeCode] of permissions) {
       await admin.query(
@@ -90,17 +112,36 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
       );
     }
 
-    const resolve = purposeCode => permissionCode =>
+    const resolve = verifiedToken => purposeCode => permissionCode =>
       resolveAuthorizationContext({
         pool: app,
-        verifiedToken: token,
+        verifiedToken,
         tenantId,
         facilityId,
         purposeCode,
         permissionCode
       });
-    const qualityContext = resolve("quality");
-    const operationsContext = resolve("operations");
+    const resolveActor = resolve(token);
+    const responderToken = Object.freeze({
+      issuer,
+      subject: responderSubject,
+      tokenJti: randomUUID(),
+      clientId: "medflow-resolution-test-responder",
+      expiresAt: Math.floor(Date.now() / 1000) + 300
+    });
+    const resolveResponder = resolve(responderToken);
+    await admin.query(
+      `INSERT INTO identity.role_permission_grants (
+         tenant_id, role_code, permission_code, purpose_code, policy_version,
+         approved_by_issuer, approved_by_subject, approved_at
+       ) VALUES
+         ($1, 'resolution_responder', 'resolution.case.assignment.respond', 'operations', 'resolution-test-policy-v1', $2, $3, now()),
+         ($1, 'resolution_responder', 'resolution.case.assignment.read', 'operations', 'resolution-test-policy-v1', $2, $3, now())`,
+      [tenantId, issuer, actorSubject]
+    );
+    const qualityContext = resolveActor("quality");
+    const operationsContext = resolveActor("operations");
+    const responderOperations = resolveResponder("operations");
     const createQuality = await qualityContext("resolution.case.create");
     const readQuality = await qualityContext("resolution.case.read");
     const readOperations = await operationsContext("resolution.case.read");
@@ -392,11 +433,13 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
     assert.ok(audit.rows[0].count >= 1);
 
     const apiToken = "eyJhbGciOiJub25lIn0.eyJzdWIiOiJyZXNvbHV0aW9uLXRlc3QifQ.c2lnbmF0dXJl";
+    const responderApiToken = "eyJhbGciOiJub25lIn0.eyJzdWIiOiJyZXNvbHV0aW9uLXJlc3BvbmRlciJ9.c2lnbmF0dXJl";
     const handler = createCoreV1Handler({
       pool: app,
       async verifyAccessToken(value) {
-        if (value !== apiToken) throw Object.assign(new Error("Invalid test token"), { status: 401 });
-        return token;
+        if (value === apiToken) return token;
+        if (value === responderApiToken) return responderToken;
+        throw Object.assign(new Error("Invalid test token"), { status: 401 });
       }
     });
     httpServer = createServer((req, res) => {
@@ -482,6 +525,96 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
     });
     assert.equal(spoofedMonitor.status, 403);
     assert.equal((await spoofedMonitor.json()).error.code, "SOURCE_CHANNEL_NOT_AUTHORIZED");
+
+    const acknowledgeResponse = await fetch(
+      baseUrl + "/core/v1/resolution-cases/" + apiCreated.id + "/acknowledge",
+      {
+        method: "POST",
+        headers: { ...apiHeaders, "idempotency-key": randomUUID() },
+        body: JSON.stringify({ expected_version: 1 })
+      }
+    );
+    assert.equal(acknowledgeResponse.status, 200);
+    const acknowledged = (await acknowledgeResponse.json()).data;
+    assert.equal(acknowledged.status, "acknowledged");
+    assert.equal(acknowledged.record_version, 2);
+
+    const triageResponse = await fetch(
+      baseUrl + "/core/v1/resolution-cases/" + apiCreated.id + "/triage",
+      {
+        method: "POST",
+        headers: { ...apiHeaders, "idempotency-key": randomUUID() },
+        body: JSON.stringify({
+          expected_version: 2,
+          triage_severity: "moderate",
+          triage_category_code: "integration.delivery",
+          triage_reason_code: "validated_operational_scope"
+        })
+      }
+    );
+    assert.equal(triageResponse.status, 200);
+    const triaged = (await triageResponse.json()).data;
+    assert.equal(triaged.status, "triaged");
+    assert.equal(triaged.record_version, 3);
+    assert.equal(triaged.triage_severity, "moderate");
+
+    const assignmentResponse = await fetch(
+      baseUrl + "/core/v1/resolution-cases/" + apiCreated.id + "/assignments",
+      {
+        method: "POST",
+        headers: { ...apiHeaders, "idempotency-key": randomUUID() },
+        body: JSON.stringify({
+          expected_version: 3,
+          target_role_code: "resolution_responder",
+          target_issuer: issuer,
+          target_subject: responderSubject,
+          reason_code: "specialist_integration_review"
+        })
+      }
+    );
+    assert.equal(assignmentResponse.status, 201);
+    const offered = (await assignmentResponse.json()).data;
+    assert.equal(offered.status, "pending");
+    assert.equal(offered.target_role_code, "resolution_responder");
+
+    const responderHeaders = {
+      ...apiHeaders,
+      authorization: "Bearer " + responderApiToken
+    };
+    const responderQueueResponse = await fetch(
+      baseUrl + "/core/v1/resolution-assignments?limit=10",
+      { headers: responderHeaders }
+    );
+    assert.equal(responderQueueResponse.status, 200);
+    const responderQueue = (await responderQueueResponse.json()).data;
+    assert.ok(responderQueue.some(item => item.id === offered.id));
+
+    const acceptResponse = await fetch(
+      baseUrl + "/core/v1/resolution-assignments/" + offered.id + "/respond",
+      {
+        method: "POST",
+        headers: { ...responderHeaders, "idempotency-key": randomUUID() },
+        body: JSON.stringify({
+          decision: "accepted",
+          expected_version: 1,
+          reason_code: "review_responsibility_accepted"
+        })
+      }
+    );
+    assert.equal(acceptResponse.status, 200);
+    const accepted = (await acceptResponse.json()).data;
+    assert.equal(accepted.status, "accepted");
+    assert.equal(accepted.record_version, 2);
+
+    const assignedCases = await listResolutionCases(app, readOperations, {
+      domain: "technical", limit: 10, correlationId: randomUUID()
+    });
+    const assignedCase = assignedCases.find(item => item.id === apiCreated.id);
+    assert.ok(assignedCase);
+    assert.equal(assignedCase.status, "assigned");
+    assert.equal(assignedCase.current_owner_role_code, "resolution_responder");
+    assert.equal(assignedCase.current_assignment_id, offered.id);
+    assert.equal(assignedCase.record_version, 4);
   } finally {
     if (httpServer) {
       await new Promise(resolve => httpServer.close(resolve));
