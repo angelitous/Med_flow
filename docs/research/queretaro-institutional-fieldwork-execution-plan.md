@@ -126,6 +126,27 @@ El portal SESEQ publica el Manual de Organización General 2026 (01-12-2026), el
 
 El registro de documentos mantiene 21 leads, pero **cero de sus PDFs está marcado como texto completo revisado** en el paquete actual: los enlaces directos no fueron recuperables por el cliente de investigación. Es necesario obtenerlos por una ruta oficial autorizada, verificar vigencia/supersesión y después contrastar cada procedimiento con el trabajo real. No derivar reglas de operación a partir del título del documento.
 
+### 6.2 Registros documentales específicos de IMSS e ISSSTE
+
+Además de las 21 pistas documentales de SESEQ, MEDFLOW mantiene dos registros institucionales independientes:
+
+| Institución | Leads | Revisión parcial del contenido | Solo metadatos | Revisión íntegra |
+|---|---:|---:|---:|---:|
+| IMSS — HGR 1 / marco de segundo nivel | 22 | 7 | 15 | 0 |
+| ISSSTE — Hospital General / Región II | 6 | 6 | 0 | 0 |
+
+**IMSS.** El catálogo normativo público 2026 identifica por clave y título el Manual de Organización de segundo nivel `2000-002-005`, Consulta Externa `2660-003-052`, Diálisis `2660-003-057`, proceso quirúrgico `2660-003-066`, Hospitalización `2660-003-056`, Enfermería `2660-003-053`, Urgencias `2660-003-045`, Trabajo Social `2660-003-027`, Nutrición/Dietética `2660-003-012`, distribución de alimentos `2660-003-013`, control de medicamentos `2660-003-023`, vigilancia epidemiológica `2B50-B03-001`, seguridad del paciente `2K10-003-002`, expediente clínico en papel `2B52-003-003`, procuración/donación `2G00-003-002`, seguridad del paciente `2000-001-035` y recepción de insumos `2B60-003-001`.
+
+Los PDFs de Manual, Consulta Externa, Diálisis y Cirugía tienen extractos revisados de manera parcial. Se identifican formatos candidatos (por ejemplo, `4-30-6/17`, `4-30-8/98`, `4-30-128/72`, `4-30-200`, `2660-009-154`, `2660-009-155`, `2660-009-156`, `4-30-59/17`, `4-30-27/17` y `4-30-IQ-1/87`). Ninguno se declara vigente en HGR 1 hasta obtener la copia local autorizada, anexos en blanco, versión y aprobación.
+
+El registro IMSS también preserva antecedentes de contratación/actividad del HGR 1: esterilización subrogada 2024, desinfección por peróxido 2024, contratación de proceso/interpretación de Anatomía Patológica 2024, procuración de órganos/tejidos 2025 e higiene de manos 2022. Los contratos y comunicados son evidencia fechada, no procedimientos ni prueba de contrato vigente. Debe confirmarse la modalidad real y actual de cada servicio, quién recibe, valida, custodia, presta, supervisa y cierra.
+
+**ISSSTE.** La fuente más concreta localizada son las Reglas para la Regionalización Operativa del ISSSTE, revisión 0, publicadas el 18-06-2025; sus extractos describen niveles de atención, microregionalización, referencias/contrarreferencias y SIRECO, e incluyen Querétaro en Región II. Se registraron además comunicados de 2026 sobre quirófanos/camas, hemodinamia/electroporación, distribución de camas, jornada de catarata y procuración de tejido musculoesquelético. Esos comunicados no sustituyen un procedimiento operativo local.
+
+No se recuperó en el paquete público actual un manual de organización o SOP clínico específico del Hospital General ISSSTE comparable a los procedimientos IMSS; eso no prueba que no existan. Deben pedirse al custodio normativo, Dirección Médica, Enfermería, Administración, Archivo y cada jefatura, junto con los formatos en blanco y su control de versiones.
+
+Los registros y el validador separan `catalogue_listing`, `direct_document`, `procurement_record`, `dated_communication` y `official_legal_publication`. También mantienen `candidate_pending_local_confirmation` o `applicable_by_institutional_scope_pending_local_confirmation`: los documentos nacionales de segundo nivel no se convierten por defecto en procedimientos aprobados de HGR 1 ni del HG ISSSTE.
+
 ## 7. Observación y muestreo
 
 Cada servicio debe observarse en las once modalidades contractuales: papel, captura manual digital, teléfono/radio, correo/mensajería, hojas de cálculo, acciones físicas, juicio cognitivo, datos de dispositivo, software, integración y workaround.
