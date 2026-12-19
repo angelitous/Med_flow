@@ -147,3 +147,41 @@ The architecture does not yet select a root-cause-analysis framework, process-mi
 ## 8. Next research gate
 
 Before a hospital pilot, extend the review with institutional database access, two independent screeners, full-text assessment, risk-of-bias/transferability assessment and a prospective local evaluation protocol. Obtain hospital safety, clinical, nursing, operations, IT, privacy/legal and labor/HR governance input. Re-check applicable Mexican law and standards with qualified institutional counsel.
+
+
+## 9. Additional evidence for R2 — assignment, handoff and transfer of responsibility
+
+These sources were added before designing the recipient-accepted case assignment flow. They concern **clinical handoffs**, not software ticket queues. Their transferable design principles are explicit responsibility, standardized minimum information, time for receiver questions, acknowledgment/synthesis, and measurement of handoff quality. They do not prove that a MEDFLOW assignment module will reduce patient harm.
+
+**R-15 — Starmer AJ, Spector ND, Srivastava R, et al.; I-PASS Study Group. (2014).** *Changes in Medical Errors after Implementation of a Handoff Program.* New England Journal of Medicine. 371:1803–1812. DOI: [10.1056/NEJMsa1405556](https://doi.org/10.1056/NEJMsa1405556).  
+**Method:** prospective multicenter intervention study in nine hospitals. The I-PASS bundle included standardized written and verbal handoff content, communication training, faculty development/observation and a sustainability campaign; error surveillance was active.  
+**Finding:** the bundle was associated with lower medical-error and preventable-adverse-event rates, alongside better handoff communication. As a bundled intervention, it does not isolate the effect of an electronic form or a single acknowledgment control.  
+**Design consequence:** the transfer protocol should include structured context, current condition/status, explicit next actions/contingencies, and confirmation by the receiving role. Implementation and feedback matter as much as the UI.
+
+**R-16 — Khan A, et al. (2023; electronic publication 2022).** *Implementation of the I-PASS handoff program in diverse clinical environments: A multicenter prospective effectiveness implementation study.* Journal of Hospital Medicine. PMID: 36326255. [PubMed record](https://pubmed.ncbi.nlm.nih.gov/36326255/).  
+**Method:** prospective effectiveness/implementation study across 32 hospitals, with longitudinal coaching, faculty champions, and monthly metric review.  
+**Finding:** implementation was associated with improved presence of key elements in written and verbal handoffs and a reduction in reported handoff-related adverse events. This is implementation evidence in clinical handoffs, not validation of an operational incident-management product.  
+**Design consequence:** do not regard a one-time "accept" click as sufficient. Include role onboarding, recipient confirmation, feedback, and ongoing measures for completeness and reliability.
+
+**R-17 — *Use of structured handoff protocols for within-hospital unit transitions: a systematic review from Making Healthcare Safer IV.* (2025).** BMJ Quality & Safety. DOI: [10.1136/bmjqs-2024-018385](https://doi.org/10.1136/bmjqs-2024-018385). [Full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC12232517/).  
+**Method:** systematic review of 12 handoff tools; GRADE-informed assessment.  
+**Finding:** moderate-certainty evidence that I-PASS reduces medical errors/adverse events; low-certainty evidence for SBAR. Other tools lacked repeated evidence across settings.  
+**Design consequence:** for cases that involve a clinical-care handoff, offer configurable I-PASS-compatible fields under clinical governance. For non-clinical operational, technical or facilities cases, use a smaller domain-specific transfer envelope rather than copying clinical data fields. Receiver acceptance and responsibility transfer must be explicit and auditable.
+
+**R-18 — AHRQ TeamSTEPPS. (2022).** *Tool: Handoff.* [AHRQ guidance](https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/handoff.html).  
+**Type:** implementation guidance, not a controlled evaluation.  
+**Finding:** a handoff transfers information together with authority and responsibility; unclear responsibility and the moment at which authority changes are recognized contributors to error. The tool promotes a structured transfer and opportunity for questions.  
+**Design consequence:** an assignment request does not transfer ownership. The pending owner remains accountable until the designated recipient accepts; decline, timeout, cancellation and escalation are explicit state transitions. MEDFLOW must record both the request and the acceptance actor/time.
+
+## 10. R2 architecture requirements derived from the additional sources
+
+| Requirement | Evidence | MEDFLOW response |
+|---|---|---|
+| ER-10 — explicit acceptance | R-15, R-17, R-18 | Offer a case to a role/person; the existing owner remains owner until an authorized recipient accepts. |
+| ER-11 — transfer context | R-15–R-17 | Include current case state, verified context, outstanding actions, due dates, dependencies, and safe opaque evidence references. Do not put clinical narrative in non-clinical queues. |
+| ER-12 — role-scoped receiver | R-16, R-18 | Validate active tenant/facility role bindings and case-domain permission at acceptance time, not only when the offer is created. |
+| ER-13 — auditable handoff lifecycle | R-15, R-18 | Persist pending/accepted/declined/cancelled transitions with actor, role, reason, version and correlation ID. Idempotency and optimistic concurrency prevent double acceptance. |
+| ER-14 — implementation feedback | R-16, R-17 | Measure complete/accepted handoffs, time-to-accept, declines, reassignment and missing transfer context; do not score individuals from raw report counts. |
+| ER-15 — keep clinical handoff separate | R-15–R-18 | Use I-PASS-compatible transfer only for a governed clinical-care handoff. Ordinary incident assignments use domain-specific case-transfer fields and opaque evidence references. |
+
+**Critical transferability boundary:** clinical handoff research supports careful transfer of information and responsibility in care transitions. It does not validate automated assignment, staffing optimization, incident triage, or transfer of clinical authority by software. MEDFLOW assignment will transfer *case-investigation ownership* only; it will not change who is responsible for a patient's care, diagnosis, order or clinical record.
