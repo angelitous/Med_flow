@@ -58,6 +58,7 @@ if (failures.length) {
     queretaroServiceSiteAssignments: queretaroResult.assignmentCount,
     queretaroUnverifiedPresenceAssignments: queretaroResult.unknownPresenceCount,
     queretaroPublishedAsOfferedAssignments: queretaroResult.publishedAsOfferedCount,
+    queretaroHistoricalProcedureDocumentedAssignments: queretaroResult.historicalProcedureDocumentedCount,
     queretaroSeseqDocumentLeads: documentLeadResult.documentCount,
     queretaroSeseqDocumentLeadsFullTextReviewed: documentLeadResult.fullTextReviewedCount,
     queretaroSeseqDocumentLeadsMetadataOnly: documentLeadResult.metadataOnlyCount,
