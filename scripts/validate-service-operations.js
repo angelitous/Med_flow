@@ -9,10 +9,11 @@ const register = await readJson("../config/service-operations/service-register.v
 const example = await readJson("../examples/service-operations/pat-reg-dossier.synthetic.example.json");
 const discoveryPackages = await readJson("../config/service-operations/service-discovery-work-packages.v1.json");
 const promptLibrary = await readJson("../config/service-operations/service-discovery-prompt-library.v1.json");
+const serviceSpecificProfiles = await readJson("../config/service-operations/service-specific-discovery-profiles.v1.json");
 
 const registerResult = validateServiceRegister(register, validators);
 const dossierResult = validateServiceDossier(example, validators);
-const discoveryResult = validateServiceDiscoveryWorkPackages(discoveryPackages, register, validators, promptLibrary);
+const discoveryResult = validateServiceDiscoveryWorkPackages(discoveryPackages, register, validators, promptLibrary, serviceSpecificProfiles);
 const failures = [];
 
 if (!registerResult.valid) failures.push({ artifact: "service-register", errors: registerResult.errors });
@@ -42,6 +43,9 @@ if (failures.length) {
     promptProfiles: discoveryResult.promptProfiles,
     taskHypothesisReviews: discoveryResult.taskHypothesisReviews,
     candidateFormatReviews: discoveryResult.candidateFormatReviews,
+    serviceSpecificProfiles: discoveryResult.serviceSpecificProfiles,
+    serviceCapabilityHypotheses: discoveryResult.serviceCapabilityHypotheses,
+    serviceSpecificCandidateFormats: discoveryResult.serviceSpecificCandidateFormats,
     syntheticExample: dossierResult.counts,
     note: "Validation proves contract consistency only. It does not prove that current-state work has been observed or that any service is institutionally approved."
   }, null, 2) + "\n");
