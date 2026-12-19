@@ -94,12 +94,14 @@
         },
         "required": [
           "notice_disposition"
-        ]
+        ],
+        "type": "object"
       },
       "then": {
         "required": [
           "notice_evidence_ref"
-        ]
+        ],
+        "type": "object"
       }
     },
     {
@@ -116,13 +118,15 @@
         },
         "required": [
           "capture_mode"
-        ]
+        ],
+        "type": "object"
       },
       "then": {
         "required": [
           "patient_ref",
           "encounter_ref"
-        ]
+        ],
+        "type": "object"
       }
     }
   ]
