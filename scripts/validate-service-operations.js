@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { createServiceOperationsValidators, validateServiceRegister, validateServiceDossier, validateServiceDiscoveryWorkPackages, validateQueretaroReferenceScope, validateQueretaroDocumentLeadRegister, validateQueretaroFieldworkPlan, validateQueretaroSusFramework, validateInstitutionalDocumentLeadRegister, validateInstitutionalProcedureExtractRegister } from "../src/service-operations/validator.js";
+import { createServiceOperationsValidators, validateServiceRegister, validateServiceDossier, validateServiceDiscoveryWorkPackages, validateQueretaroReferenceScope, validateQueretaroDocumentLeadRegister, validateQueretaroFieldworkPlan, validateQueretaroSusFramework, validateInstitutionalDocumentLeadRegister, validateInstitutionalProcedureExtractRegister, validateClinicalDocumentationEvidenceRegister, validateClinicalDocumentationDepthStandard, validateUniversalServiceActivityProtocol, validateUniversalServiceActivityRecord } from "../src/service-operations/validator.js";
 
 const readJson = async relativePath =>
   JSON.parse(await readFile(new URL(relativePath, import.meta.url), "utf8"));
@@ -18,6 +18,10 @@ const queretaroSusFramework = await readJson("../config/service-operations/quere
 const queretaroImssDocumentLeads = await readJson("../config/service-operations/queretaro-imss-document-leads.v1.json");
 const queretaroImssProcedureExtracts = await readJson("../config/service-operations/queretaro-imss-procedure-evidence-extracts.v1.json");
 const queretaroIsssteDocumentLeads = await readJson("../config/service-operations/queretaro-issste-document-leads.v1.json");
+const universalActivityProtocol = await readJson("../config/service-operations/universal-service-activity-protocol.v1.json");
+const clinicalDocumentationDepth = await readJson("../config/service-operations/clinical-documentation-depth-standard.v1.json");
+const clinicalDocumentationEvidence = await readJson("../config/service-operations/clinical-documentation-evidence-register.v1.json");
+const universalActivityRecordExample = await readJson("../examples/service-operations/universal-service-activity-record.synthetic.example.json");
 
 const registerResult = validateServiceRegister(register, validators);
 const dossierResult = validateServiceDossier(example, validators);
@@ -29,6 +33,10 @@ const susFrameworkResult = validateQueretaroSusFramework(queretaroSusFramework, 
 const imssDocumentResult = validateInstitutionalDocumentLeadRegister(queretaroImssDocumentLeads, queretaroInstitutions, register, validators);
 const isssteDocumentResult = validateInstitutionalDocumentLeadRegister(queretaroIsssteDocumentLeads, queretaroInstitutions, register, validators);
 const imssProcedureExtractResult = validateInstitutionalProcedureExtractRegister(queretaroImssProcedureExtracts, queretaroInstitutions, register, queretaroFacilityScope, queretaroImssDocumentLeads, validators);
+const documentationEvidenceResult = validateClinicalDocumentationEvidenceRegister(clinicalDocumentationEvidence, queretaroInstitutions, validators);
+const clinicalDepthResult = validateClinicalDocumentationDepthStandard(clinicalDocumentationDepth, clinicalDocumentationEvidence, queretaroInstitutions, validators);
+const universalActivityProtocolResult = validateUniversalServiceActivityProtocol(universalActivityProtocol, register, validators);
+const universalActivityRecordResult = validateUniversalServiceActivityRecord(universalActivityRecordExample, queretaroInstitutions, register, validators, queretaroFacilityScope);
 const failures = [];
 
 if (!registerResult.valid) failures.push({ artifact: "service-register", errors: registerResult.errors });
@@ -41,6 +49,10 @@ if (!susFrameworkResult.valid) failures.push({ artifact: "queretaro-sus-framewor
 if (!imssDocumentResult.valid) failures.push({ artifact: "queretaro-imss-document-leads", errors: imssDocumentResult.errors });
 if (!isssteDocumentResult.valid) failures.push({ artifact: "queretaro-issste-document-leads", errors: isssteDocumentResult.errors });
 if (!imssProcedureExtractResult.valid) failures.push({ artifact: "queretaro-imss-procedure-evidence-extracts", errors: imssProcedureExtractResult.errors });
+if (!documentationEvidenceResult.valid) failures.push({ artifact: "clinical-documentation-evidence-register", errors: documentationEvidenceResult.errors });
+if (!clinicalDepthResult.valid) failures.push({ artifact: "clinical-documentation-depth-standard", errors: clinicalDepthResult.errors });
+if (!universalActivityProtocolResult.valid) failures.push({ artifact: "universal-service-activity-protocol", errors: universalActivityProtocolResult.errors });
+if (!universalActivityRecordResult.valid) failures.push({ artifact: "synthetic-universal-service-activity-record", errors: universalActivityRecordResult.errors });
 
 if (register.status === "approved" && register.services.some(service => service.activation_state !== "active" && service.dossier_state === "approved")) {
   failures.push({
@@ -101,6 +113,14 @@ if (failures.length) {
     queretaroImssProcedureFormReferences: imssProcedureExtractResult.formReferenceCount,
     queretaroProcedureStepsNotObserved: imssProcedureExtractResult.allStepsNotObserved,
     queretaroProcedureExtractsBlocked: imssProcedureExtractResult.allExtractsBlocked,
+    clinicalDocumentationEvidenceSources: documentationEvidenceResult.evidenceCount,
+    clinicalDocumentProfiles: clinicalDepthResult.recordProfiles,
+    clinicalDocumentationDepthTiers: clinicalDepthResult.depthTiers,
+    clinicalMedicolegalControls: clinicalDepthResult.medicolegalControls,
+    universalActivityLayers: universalActivityProtocolResult.recordLayers,
+    universalActivityRecordClasses: universalActivityProtocolResult.recordClasses,
+    universalActivityMinimumFields: universalActivityProtocolResult.minimumActivityFields,
+    syntheticActivityRecordValid: universalActivityRecordResult.valid,
     syntheticExample: dossierResult.counts,
     note: "Validation proves contract consistency only. It does not prove that current-state work has been observed or that any service is institutionally approved."
   }, null, 2) + "\n");
