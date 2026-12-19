@@ -29,7 +29,7 @@ The institution must explicitly grant the required role/permission/purpose tuple
 
 Required permission: `resolution.case.create`.
 
-The JSON body follows `contracts/v2/resolution-case-report.schema.json`:
+The JSON body follows `contracts/v2/resolution-case-report.schema.json`. For this public staff endpoint, `source_channel` must be `staff_ui`; the server rejects client claims of `authorized_monitor`, `institutional_integration` or `workflow_handoff`. Those channels will be accepted only by dedicated server-authenticated adapters, not by a staff-supplied field:
 
 ```json
 {
@@ -73,6 +73,6 @@ Reporter identities are stored separately. Ordinary read permission can access i
 
 R1 implements report creation and listing only. It does not yet implement triage commands, assignment/handoff, case transition mutation, investigation and corrective action plans, reporter feedback, SLA escalation, role-specific production UIs or AI triage.
 
-The summary is stored as protected operational text but is **not automatically de-identified**. The API schema warns against including patient names, national IDs, credentials or unnecessary clinical detail. Link to appropriately secured evidence references rather than copying full source records into this field. Before hospital use, the institution must implement and validate its privacy, retention, evidence-resolution and reporting policies.
+The summary is stored as protected operational text but is **not automatically de-identified**. The current public intake also does not validate `category_code` against an institution's approved taxonomy; it validates only the normalized code syntax. The API schema warns against including patient names, national IDs, credentials or unnecessary clinical detail. Link to appropriately secured evidence references rather than copying full source records into this field. Before hospital use, the institution must implement and validate its privacy, retention, evidence-resolution and reporting policies.
 
 The API is not a substitute for the hospital's established emergency reporting or patient-safety escalation channels.
