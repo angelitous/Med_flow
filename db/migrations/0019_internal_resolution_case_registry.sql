@@ -249,7 +249,20 @@ CREATE POLICY resolution_case_reporter_identity_select ON resolution.case_report
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = current_setting('medflow.purpose_code', true)
-    AND current_setting('medflow.permission_code', true) = 'resolution.case.reporter_identity.read'
+    AND (
+      current_setting('medflow.permission_code', true) = 'resolution.case.reporter_identity.read'
+      OR (
+        current_setting('medflow.permission_code', true) = 'resolution.case.read'
+        AND EXISTS (
+          SELECT 1 FROM resolution.cases AS case_record
+          WHERE case_record.tenant_id = case_reporter_identities.tenant_id
+            AND case_record.facility_id = case_reporter_identities.facility_id
+            AND case_record.purpose_code = case_reporter_identities.purpose_code
+            AND case_record.id = case_reporter_identities.case_id
+            AND case_record.reporter_visibility = 'identified'
+        )
+      )
+    )
   );
 
 CREATE POLICY resolution_case_outbox_append ON integration.outbox_events
