@@ -1634,6 +1634,103 @@
         "El comunicado identifica al Hospital Regional Gral. Ignacio Zaragoza como ejemplo local, no al Hospital General Querétaro; la adopción en Querétaro debe confirmarse."
       ],
       "limitations": "El número de 23 salas y el avance al segundo nivel no identifican qué hospitales fueron incorporados. No asumir que el Hospital General Querétaro utiliza Manchester ni reutilizar sus tiempos/colores como regla local sin un procedimiento aprobado y evidencia del sitio."
+    },
+    {
+      "evidence_id": "QRO.EV.NOM.004.2012",
+      "source_class": "official_legal_instrument",
+      "publisher": "Secretaría de Salud — Diario Oficial de la Federación",
+      "title": "NOM-004-SSA3-2012, Del expediente clínico",
+      "source_uri": "https://www.dof.gob.mx/nota_detalle.php?codigo=5272787&fecha=15/10/2012",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "binding_legal_instrument",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "La ficha oficial de normalización consultada el 19-12-2026 marca la NOM-004-SSA3-2012 como vigente.",
+        "Define requisitos de integración y conservación del expediente clínico y requisitos por documento/tipo de atención.",
+        "La historia clínica incluye antecedentes pertinentes, padecimiento actual y tratamientos previos, interrogatorio, exploración física según corresponda, signos vitales, resultados, diagnósticos/problemas, pronóstico e indicaciones terapéuticas.",
+        "La NOM define contenidos diferenciados para consulta, urgencias, hospitalización, cirugía, anestesia, reportes diagnósticos, consentimiento, referencia/traslado y egreso voluntario.",
+        "La NOM fija un mínimo de conservación de cinco años desde el último acto médico."
+      ],
+      "limitations": "La NOM establece mínimos y documentos específicos; no exige repetir toda la historia en cada nota de evolución ni convertir todos los campos de todas las especialidades en un único formato universal. Las políticas de archivo público, otras disposiciones y legal holds pueden exigir periodos mayores. Aplicabilidad local requiere análisis institucional y legal."
+    },
+    {
+      "evidence_id": "QRO.EV.NOM.024.2012",
+      "source_class": "official_legal_instrument",
+      "publisher": "Secretaría de Salud — Diario Oficial de la Federación",
+      "title": "NOM-024-SSA3-2012, Sistemas de información de registro electrónico para la salud. Intercambio de información en salud",
+      "source_uri": "https://sidof.segob.gob.mx/notas/docFuente/5280847",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "binding_legal_instrument",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "La ficha oficial de normalización consultada el 19-12-2026 marca la NOM-024-SSA3-2012 como vigente.",
+        "Establece requerimientos de los SIRES y del intercambio de información electrónica en salud.",
+        "La información intercambiada debe conservar integridad, completitud, confidencialidad, origen y trazabilidad conforme a los estándares y guías aplicables.",
+        "La interoperabilidad requiere catálogos, estructuras, mecanismos de interconexión y seguridad; no se satisface únicamente con exportar documentos PDF."
+      ],
+      "limitations": "No identifica por sí sola un endpoint, API, perfil FHIR concreto ni implementación local en una de las tres sedes. Los estándares, guías, versiones y conexiones vigentes deben revisarse al diseñar cada interfaz."
+    },
+    {
+      "evidence_id": "QRO.EV.LGPDPPSO.2025",
+      "source_class": "official_legal_instrument",
+      "publisher": "Presidencia de la República — Diario Oficial de la Federación",
+      "title": "Ley General de Protección de Datos Personales en Posesión de Sujetos Obligados (Decreto de 20-03-2025)",
+      "source_uri": "https://dof.gob.mx/nota_detalle.php?codigo=5752569&fecha=20/03/2025",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "binding_legal_instrument",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "El decreto publicado el 20-03-2025 expide la Ley General de Protección de Datos Personales en Posesión de Sujetos Obligados.",
+        "El régimen aplica al tratamiento de datos personales por sujetos obligados públicos, con principios, deberes, derechos y medidas de seguridad.",
+        "La información concerniente a salud es dato personal sensible y exige tratamiento con fundamento jurídico, finalidad, proporcionalidad y salvaguardas aplicables."
+      ],
+      "limitations": "La base jurídica concreta de cada tratamiento, transferencia y excepción debe ser dictaminada por el área jurídica y la unidad de protección de datos de cada institución; no asumir consentimiento general como única base ni como requisito universal."
+    },
+    {
+      "evidence_id": "QRO.EV.LFPDPPP.2025",
+      "source_class": "official_legal_instrument",
+      "publisher": "Presidencia de la República — Diario Oficial de la Federación",
+      "title": "Ley Federal de Protección de Datos Personales en Posesión de los Particulares (Decreto de 20-03-2025)",
+      "source_uri": "https://dof.gob.mx/nota_detalle.php?codigo=5752569&fecha=20/03/2025",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "binding_legal_instrument",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "El decreto publicado el 20-03-2025 expide la Ley Federal de Protección de Datos Personales en Posesión de los Particulares.",
+        "El tratamiento privado de datos de salud se encuentra sujeto a obligaciones reforzadas por su carácter sensible, finalidad y medidas de seguridad."
+      ],
+      "limitations": "La ley aplicable depende de quién es responsable y de la función contractual real. MEDFLOW debe definir si actúa como encargado, responsable u otro rol antes de procesar datos reales; no asumir que cada institución queda bajo el mismo régimen."
+    },
+    {
+      "evidence_id": "QRO.EV.SCJN.AMPLARO.DIRECTO.7.2021",
+      "source_class": "official_legal_instrument",
+      "publisher": "Suprema Corte de Justicia de la Nación — Primera Sala",
+      "title": "Amparo Directo 7/2021",
+      "source_uri": "https://www2.scjn.gob.mx/juridica/engroses/1/2021/1/2_282000_6705_firmado.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_archival_record",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "En el caso concreto, la Primera Sala analizó el deber de informar y la relevancia probatoria del historial de comunicación con paciente y familiares.",
+        "La resolución valoró la importancia de acreditar el cumplimiento del deber de informar en el contexto de los riesgos individuales del caso.",
+        "La resolución identificó que la falta de registro de hallazgos y de condiciones del material retirado en el procedimiento impidió reconstruir con certeza aspectos relevantes de la actuación."
+      ],
+      "limitations": "Sentencia civil de caso específico; sus consideraciones no son una garantía contra demandas ni deben generalizarse como regla automática de responsabilidad para todos los hospitales/procedimientos. Requiere interpretación jurídica de ratio, fuerza y aplicabilidad."
+    },
+    {
+      "evidence_id": "QRO.EV.CONAMED.MODELO.ARBITRAJE.2023",
+      "source_class": "other",
+      "publisher": "Secretaría de Salud — Comisión Nacional de Arbitraje Médico (Revista CONAMED)",
+      "title": "Modelo Mexicano de Arbitraje Médico, edición 2023",
+      "source_uri": "https://www.medigraphic.com/pdfs/COMPLETOS/conamed/2023/con234.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "secondary_context_only",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "La edición 2023 de la Revista CONAMED describe el consentimiento informado como un proceso que requiere información suficiente e idónea y no se limita a una firma.",
+        "La lista de revisión del modelo arbitral contempla expediente, consentimiento, egreso voluntario, resultados diagnósticos, recetas, resúmenes, tratamiento y razonamiento clínico."
+      ],
+      "limitations": "Orientación institucional/profesional, no NOM ni obligación autónoma. Debe usarse como guía de preparación y auditoría, subordinada a la legislación, las NOM y la política vigente de cada institución."
     }
   ],
   "operating_model_constraints": [
