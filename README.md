@@ -191,6 +191,8 @@ The report does not expose credentials. It checks host/runtime facts, required c
 - [Service-to-workflow ownership and automation map — 155 services](docs/architecture/service-workflow-ownership-map.v1.yaml)
 - [Hospital service KPI dictionary v1](docs/architecture/hospital-service-kpi-dictionary.v1.md)
 - [Service-by-service research coverage register — 155 services](docs/research/service-by-service-research-coverage.v1.yaml)
+- [Hospital automation runtime and worker architecture](docs/architecture/hospital-automation-runtime.md)
+- [Hospital automation worker catalogue](docs/architecture/hospital-automation-worker-catalog.v1.yaml)
 - [Clinical service playbooks](docs/architecture/service-playbooks/clinical-services.md)
 - [Diagnostic, pharmacy, blood and therapeutic playbooks](docs/architecture/service-playbooks/diagnostics-pharmacy-blood.md)
 - [Non-clinical enterprise service playbooks](docs/architecture/service-playbooks/non-clinical-enterprise-services.md)
