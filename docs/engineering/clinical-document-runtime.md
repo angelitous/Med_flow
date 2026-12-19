@@ -18,6 +18,9 @@ It reuses the current Core authorization context, forced RLS, PostgreSQL transac
 - Preserves workflow handoff, SLA and institutional profile permissions when extending allowlists.
 - Adds the clinical-document aggregate to outbox, inbox and consumer-position allowlists.
 - Keeps document policies scoped to tenant, facility, purpose and patient access.
+- Materializes `patient_id` and `encounter_id` on workflow tasks through a trigger sourced from `workflow.instances`; a composite foreign key guarantees that the projection cannot diverge from its authoritative instance.
+- Uses the task-level patient/encounter projection for the additional clinical-document task SELECT policy. This avoids reciprocal task/instance RLS policy references and preserves existing handoff/SLA policy behavior.
+- The PostgreSQL integration suite checks derivation, tamper resistance and completed-task visibility under a clinical-document permission.
 - Adds separate permissive read policies for completed task evidence and patient-scoped instances/tasks. It does not drop or replace PR #27 handoff/SLA task or instance policies.
 
 Existing migrations 0001–0018 are not modified.
