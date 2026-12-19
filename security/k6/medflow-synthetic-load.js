@@ -24,6 +24,7 @@ export const options = {
 };
 
 const base = __ENV.MEDFLOW_BASE_URL || "http://medflow-demo:4173";
+const expectedNotFound = http.expectedStatuses(404);
 
 export default function () {
   const health = http.get(base + "/healthz", { tags: { probe: "health" } });
@@ -31,6 +32,7 @@ export default function () {
 
   const blockedCore = http.get(base + "/core/v1/patients", {
     headers: { "x-demo-role": "director" },
+    responseCallback: expectedNotFound,
     tags: { probe: "institutional-boundary" }
   });
   check(blockedCore, {
