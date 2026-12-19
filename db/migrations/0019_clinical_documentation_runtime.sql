@@ -748,6 +748,84 @@ CREATE POLICY outbox_append_by_domain_command ON integration.outbox_events
 -- completed workflow evidence associated with an actively scoped patient.
 -- Existing PR #27 handoff/SLA policies remain intact and continue to apply.
 
+-- Materialize the patient/encounter key on workflow tasks to avoid
+-- reciprocal RLS policy references between workflow.tasks and workflow.instances.
+-- workflow.instances remains authoritative; the composite FK makes this projection exact.
+ALTER TABLE workflow.instances
+  ADD CONSTRAINT workflow_instances_task_patient_scope_key
+  UNIQUE (tenant_id, facility_id, purpose_code, id, patient_id, encounter_id);
+
+ALTER TABLE workflow.tasks
+  ADD COLUMN patient_id uuid,
+  ADD COLUMN encounter_id uuid;
+
+UPDATE workflow.tasks t
+   SET patient_id = i.patient_id,
+       encounter_id = i.encounter_id
+  FROM workflow.instances i
+ WHERE i.tenant_id = t.tenant_id
+   AND i.facility_id = t.facility_id
+   AND i.purpose_code = t.purpose_code
+   AND i.id = t.workflow_instance_id;
+
+ALTER TABLE workflow.tasks
+  ALTER COLUMN patient_id SET NOT NULL,
+  ALTER COLUMN encounter_id SET NOT NULL,
+  ADD CONSTRAINT workflow_tasks_patient_scope_fk
+    FOREIGN KEY (
+      tenant_id, facility_id, purpose_code, workflow_instance_id, patient_id, encounter_id
+    )
+    REFERENCES workflow.instances (
+      tenant_id, facility_id, purpose_code, id, patient_id, encounter_id
+    )
+    ON UPDATE RESTRICT
+    ON DELETE RESTRICT;
+
+CREATE INDEX workflow_tasks_clinical_patient_scope_idx
+  ON workflow.tasks (
+    tenant_id, facility_id, purpose_code, patient_id, encounter_id, status
+  )
+  WHERE status = 'completed';
+
+CREATE OR REPLACE FUNCTION workflow.derive_task_patient_scope()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = pg_catalog, workflow
+AS $$
+DECLARE
+  v_patient_id uuid;
+  v_encounter_id uuid;
+BEGIN
+  SELECT i.patient_id, i.encounter_id
+    INTO v_patient_id, v_encounter_id
+    FROM workflow.instances i
+   WHERE i.tenant_id = NEW.tenant_id
+     AND i.facility_id = NEW.facility_id
+     AND i.purpose_code = NEW.purpose_code
+     AND i.id = NEW.workflow_instance_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'workflow instance is not available for task patient scope'
+      USING ERRCODE = '23503';
+  END IF;
+
+  NEW.patient_id := v_patient_id;
+  NEW.encounter_id := v_encounter_id;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER workflow_tasks_derive_patient_scope_insert
+  BEFORE INSERT ON workflow.tasks
+  FOR EACH ROW
+  EXECUTE FUNCTION workflow.derive_task_patient_scope();
+
+CREATE TRIGGER workflow_tasks_derive_patient_scope_update
+  BEFORE UPDATE OF tenant_id, facility_id, purpose_code, workflow_instance_id, patient_id, encounter_id
+  ON workflow.tasks
+  FOR EACH ROW
+  EXECUTE FUNCTION workflow.derive_task_patient_scope();
+
 CREATE POLICY clinical_document_patient_instance_select
   ON workflow.instances
   AS PERMISSIVE
@@ -788,16 +866,11 @@ CREATE POLICY clinical_document_completed_task_select
     AND status = 'completed'
     AND EXISTS (
       SELECT 1
-        FROM workflow.instances wi
-        JOIN patient_administration.patient_access_scopes pas
-          ON pas.tenant_id = wi.tenant_id
-         AND pas.patient_id = wi.patient_id
-         AND pas.facility_id = wi.facility_id
-         AND pas.purpose_code = wi.purpose_code
-       WHERE wi.tenant_id = workflow.tasks.tenant_id
-         AND wi.facility_id = workflow.tasks.facility_id
-         AND wi.purpose_code = workflow.tasks.purpose_code
-         AND wi.id = workflow.tasks.workflow_instance_id
+        FROM patient_administration.patient_access_scopes pas
+       WHERE pas.tenant_id = workflow.tasks.tenant_id
+         AND pas.patient_id = workflow.tasks.patient_id
+         AND pas.facility_id = workflow.tasks.facility_id
+         AND pas.purpose_code = workflow.tasks.purpose_code
          AND (pas.expires_at IS NULL OR pas.expires_at > now())
     )
   );
