@@ -7,7 +7,8 @@ import {
   validateServiceRegister,
   validateServiceDiscoveryWorkPackages,
   validateQueretaroReferenceScope,
-  validateQueretaroDocumentLeadRegister
+  validateQueretaroDocumentLeadRegister,
+  validateQueretaroFieldworkPlan
 } from "../../src/service-operations/validator.js";
 
 const readJson = async relativePath =>
@@ -22,9 +23,10 @@ const serviceSpecificProfiles = await readJson("../../config/service-operations/
 const queretaroInstitutions = await readJson("../../config/service-operations/queretaro-reference-institutions.v1.json");
 const queretaroFacilityScope = await readJson("../../config/service-operations/queretaro-facility-service-scope.v1.json");
 const queretaroSeseqDocumentLeads = await readJson("../../config/service-operations/queretaro-seseq-hgq-document-leads.v1.json");
+const queretaroFieldworkPlan = await readJson("../../config/service-operations/queretaro-institutional-fieldwork-plan.v1.json");
 
 test("all service operations JSON Schema contracts compile under JSON Schema 2020-12", () => {
-  assert.equal(Object.keys(validators).length, 19);
+  assert.equal(Object.keys(validators).length, 20);
   for (const validator of Object.values(validators)) {
     assert.equal(typeof validator, "function");
   }
@@ -524,4 +526,72 @@ test("historical procedure metadata cannot activate a service or masquerade as c
   const result = validateQueretaroReferenceScope(queretaroInstitutions, register, mutated, validators);
   assert.equal(result.valid, false);
   assert.ok(result.errors.some(error => error.code === "HISTORICAL_PROCEDURE_IS_NOT_CURRENT_CONFIRMATION"));
+});
+
+test("Querétaro fieldwork plan validates the three primary institutions without conflating their authority", () => {
+  const result = validateQueretaroFieldworkPlan(queretaroFieldworkPlan, queretaroInstitutions, register, queretaroFacilityScope, validators);
+  assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
+  assert.equal(result.primarySiteCount, 3);
+  assert.equal(result.comparatorSiteCount, 1);
+  assert.equal(result.phase1bSiteCount, 1);
+  assert.equal(result.relatedWatchlistCount, 2);
+  assert.equal(result.facilityCount, 5);
+  assert.equal(result.canonicalServiceCount, 155);
+  assert.equal(result.assignmentCount, 775);
+  assert.equal(result.workstreamCount, 10);
+  assert.equal(result.phaseCount, 9);
+  assert.equal(result.interviewRoleCount, 27);
+  assert.equal(result.artifactRequestCount, 16);
+  assert.equal(result.assignmentStateCounts.unknown, 710);
+  assert.equal(result.assignmentStateCounts.published_as_offered, 62);
+  assert.equal(result.assignmentStateCounts.historical_procedure_documented, 3);
+  assert.equal(result.assignmentStateCounts.active, 0);
+});
+
+test("Querétaro fieldwork primary sites must remain SESEQ HGQ, IMSS HGR1 and ISSSTE HGQ", () => {
+  const mutated = structuredClone(queretaroFieldworkPlan);
+  mutated.site_selection.primary_sites[1].facility_code = "QRO.IMSS.HGR2";
+  const result = validateQueretaroFieldworkPlan(mutated, queretaroInstitutions, register, queretaroFacilityScope, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "UNEXPECTED_FIELDWORK_SITE"));
+  assert.ok(result.errors.some(error => error.code === "MISSING_FIELDWORK_SITE"));
+});
+
+test("Querétaro work plan baseline must reconcile all 775 site-service assignments against the live scope matrix", () => {
+  const mutated = structuredClone(queretaroFieldworkPlan);
+  mutated.baseline_snapshot.assignment_state_counts.unknown -= 1;
+  const result = validateQueretaroFieldworkPlan(mutated, queretaroInstitutions, register, queretaroFacilityScope, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "FIELDWORK_BASELINE_STATE_COUNT_MISMATCH"));
+});
+
+test("Querétaro plan must keep CETS distinct from Hospital General and from hospital blood-bank presence", () => {
+  const cets = queretaroInstitutions.related_non_hospital_sites.find(site => site.site_code === "QRO.SESA.CETS");
+  const hospital = queretaroInstitutions.facilities.find(site => site.facility_code === "QRO.SESA.HGQ");
+  const cetsClaim = queretaroInstitutions.evidence_sources.find(source => source.evidence_id === "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026");
+  const seSeqScope = queretaroFacilityScope.facility_assignments.find(site => site.facility_code === "QRO.SESA.HGQ");
+  const bloodBank = seSeqScope.service_assignments.find(assignment => assignment.service_code === "BLOOD.BANK");
+  assert.ok(cets);
+  assert.equal(cets.site_type, "diagnostic_center");
+  assert.equal(cets.baseline_inclusion, "readiness_watchlist");
+  assert.equal(cetsClaim.claims_supported.some(claim => claim.includes("QTSSA012125")), true);
+  assert.equal(hospital.address, cets.address);
+  assert.equal(bloodBank.presence_state, "unknown");
+  assert.equal(bloodBank.activation_state, "blocked");
+});
+
+test("fieldwork plan cannot treat CETS as a primary hospital or activate a non-hospital watchlist site", () => {
+  const mutated = structuredClone(queretaroFieldworkPlan);
+  mutated.site_selection.primary_sites[0].facility_code = "QRO.SESA.CETS";
+  const result = validateQueretaroFieldworkPlan(mutated, queretaroInstitutions, register, queretaroFacilityScope, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "UNEXPECTED_FIELDWORK_SITE"));
+});
+
+test("fieldwork plan requires all nine phases in the approved sequence", () => {
+  const mutated = structuredClone(queretaroFieldworkPlan);
+  mutated.phases[0].phase_id = "QRO-PHASE-09";
+  const result = validateQueretaroFieldworkPlan(mutated, queretaroInstitutions, register, queretaroFacilityScope, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "FIELDWORK_PHASE_ORDER_INVALID"));
 });
