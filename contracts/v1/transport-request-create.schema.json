@@ -137,21 +137,25 @@
             },
             "required": [
               "escort_required"
-            ]
+            ],
+            "type": "object"
           }
         },
         "required": [
           "support_requirements"
-        ]
+        ],
+        "type": "object"
       },
       "then": {
         "properties": {
           "support_requirements": {
             "required": [
               "escort_role_code"
-            ]
+            ],
+            "type": "object"
           }
-        }
+        },
+        "type": "object"
       }
     }
   ]
