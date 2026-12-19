@@ -166,8 +166,10 @@
           "presence_state": "unknown",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.DOC.SESEQ.REFERRAL_COUNTERREFERRAL.2023"
+          ],
+          "notes": "Existe un documento oficial SESEQ de nivel network listado el 2023-03-17, pero ese documento no confirma la presencia actual de este servicio en este hospital ni la vigencia del procedimiento. La presencia permanece unknown hasta observación y confirmación institucional."
         },
         {
           "service_code": "PAT.RECORDS",
@@ -175,9 +177,11 @@
           "discovery_state": "not_started",
           "activation_state": "blocked",
           "evidence_refs": [
-            "QRO.EV.SESEQ.ADMIN.MANUALS.2026"
+            "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+            "QRO.DOC.SESEQ.HGQ.CLINICAL_STATISTICS_ARCHIVE.2023",
+            "QRO.DOC.SESEQ.HGQ.MEDICAL_REPORTS.2023"
           ],
-          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable. Evidencia procedimental histórica adicional: QRO.DOC.SESEQ.HGQ.CLINICAL_STATISTICS_ARCHIVE.2023 (2023-12-26); el PDF no se ha revisado y no confirma operación actual. Evidencia procedimental histórica adicional: QRO.DOC.SESEQ.HGQ.MEDICAL_REPORTS.2023 (2023-04-09); el PDF no se ha revisado y no confirma operación actual.",
           "public_portfolio_claim_refs": [
             "QRO.CLAIM.HGQ.03"
           ]
@@ -195,8 +199,10 @@
           "presence_state": "unknown",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.DOC.SESEQ.HGQ.SOCIAL_WORK.2023"
+          ],
+          "notes": "Existe un documento oficial SESEQ de nivel service listado el 2023-04-09, pero ese documento no confirma la presencia actual de este servicio en este hospital ni la vigencia del procedimiento. La presencia permanece unknown hasta observación y confirmación institucional."
         },
         {
           "service_code": "ACUTE.ED",
@@ -204,9 +210,10 @@
           "discovery_state": "not_started",
           "activation_state": "blocked",
           "evidence_refs": [
-            "QRO.EV.SESEQ.ADMIN.MANUALS.2026"
+            "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+            "QRO.DOC.SESEQ.HGQ.URGENCIES.2023"
           ],
-          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable. Evidencia procedimental histórica adicional: QRO.DOC.SESEQ.HGQ.URGENCIES.2023 (2023-01-27); el PDF no se ha revisado y no confirma operación actual.",
           "public_portfolio_claim_refs": [
             "QRO.CLAIM.HGQ.01"
           ]
@@ -237,11 +244,16 @@
         },
         {
           "service_code": "ACUTE.ICU",
-          "presence_state": "unknown",
+          "presence_state": "historical_procedure_documented",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.DOC.SESEQ.HGQ.ICU_ADULTS.2023"
+          ],
+          "notes": "El portal lista procedimiento histórico de UCIA publicado 2023-03-31. No confirma operación, dotación, horario ni vigencia actuales. Presencia y trabajo actual pendientes de verificación en sitio.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.ICU_HISTORICAL_PROCEDURE.2023"
+          ]
         },
         {
           "service_code": "ACUTE.PICU",
@@ -297,9 +309,10 @@
           "discovery_state": "not_started",
           "activation_state": "blocked",
           "evidence_refs": [
-            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026",
+            "QRO.DOC.SESEQ.HGQ.INTERNAL_MEDICINE.2023"
           ],
-          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable. Evidencia procedimental histórica adicional: QRO.DOC.SESEQ.HGQ.INTERNAL_MEDICINE.2023 (2023-03-17); el PDF no se ha revisado y no confirma operación actual.",
           "public_portfolio_claim_refs": [
             "QRO.CLAIM.HGQ.02"
           ]
@@ -357,9 +370,10 @@
           "discovery_state": "not_started",
           "activation_state": "blocked",
           "evidence_refs": [
-            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026",
+            "QRO.DOC.SESEQ.HGQ.DIALYSIS.2024"
           ],
-          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable. Evidencia procedimental histórica adicional: QRO.DOC.SESEQ.HGQ.DIALYSIS.2024 (2024-08-26); el PDF no se ha revisado y no confirma operación actual.",
           "public_portfolio_claim_refs": [
             "QRO.CLAIM.HGQ.02"
           ]
@@ -464,9 +478,10 @@
           "discovery_state": "not_started",
           "activation_state": "blocked",
           "evidence_refs": [
-            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026",
+            "QRO.DOC.SESEQ.HGQ.PAIN_PALLIATIVE.2020"
           ],
-          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable. Evidencia procedimental histórica adicional: QRO.DOC.SESEQ.HGQ.PAIN_PALLIATIVE.2020 (2020-03-06); el PDF no se ha revisado y no confirma operación actual.",
           "public_portfolio_claim_refs": [
             "QRO.CLAIM.HGQ.02"
           ]
@@ -533,9 +548,10 @@
           "activation_state": "blocked",
           "evidence_refs": [
             "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026",
-            "QRO.EV.SESEQ.ADMIN.MANUALS.2026"
+            "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+            "QRO.DOC.SESEQ.HGQ.SURGICAL_PATIENTS.2024"
           ],
-          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable. Evidencia procedimental histórica adicional: QRO.DOC.SESEQ.HGQ.SURGICAL_PATIENTS.2024 (2024-04-03); el PDF no se ha revisado y no confirma operación actual.",
           "public_portfolio_claim_refs": [
             "QRO.CLAIM.HGQ.02",
             "QRO.CLAIM.HGQ.03"
@@ -692,8 +708,10 @@
           "presence_state": "unknown",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.DOC.SESEQ.HGQ.CEYE_MATERIAL_TRANSFER.2023"
+          ],
+          "notes": "Existe un documento oficial SESEQ de nivel service listado el 2023-06-09, pero ese documento no confirma la presencia actual de este servicio en este hospital ni la vigencia del procedimiento. La presencia permanece unknown hasta observación y confirmación institucional."
         },
         {
           "service_code": "SURG.CATH",
@@ -782,11 +800,16 @@
         },
         {
           "service_code": "NA.NURSING",
-          "presence_state": "unknown",
+          "presence_state": "historical_procedure_documented",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.DOC.SESEQ.HGQ.OR_NURSING_HANDOFF.2023"
+          ],
+          "notes": "El portal lista instrucción histórica de enlace de turno de enfermería en quirófano publicada 2023-04-09. No confirma plantilla o procesos actuales. Presencia y trabajo actual pendientes de verificación en sitio.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.OR_NURSING_HANDOFF_HISTORICAL.2023"
+          ]
         },
         {
           "service_code": "NA.REHAB",
@@ -851,9 +874,10 @@
           "discovery_state": "not_started",
           "activation_state": "blocked",
           "evidence_refs": [
-            "QRO.EV.SESEQ.ADMIN.MANUALS.2026"
+            "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+            "QRO.DOC.SESEQ.HGQ.NUTRITION_DIETETICS.2024"
           ],
-          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable. Evidencia procedimental histórica adicional: QRO.DOC.SESEQ.HGQ.NUTRITION_DIETETICS.2024 (2024-08-26); el PDF no se ha revisado y no confirma operación actual.",
           "public_portfolio_claim_refs": [
             "QRO.CLAIM.HGQ.03"
           ]
@@ -893,9 +917,10 @@
           "discovery_state": "not_started",
           "activation_state": "blocked",
           "evidence_refs": [
-            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026"
+            "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026",
+            "QRO.DOC.SESEQ.HGQ.PATHOLOGY.2020"
           ],
-          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable. Evidencia procedimental histórica adicional: QRO.DOC.SESEQ.HGQ.PATHOLOGY.2020 (2020-09-18); el PDF no se ha revisado y no confirma operación actual.",
           "public_portfolio_claim_refs": [
             "QRO.CLAIM.HGQ.02"
           ]
@@ -1151,9 +1176,10 @@
           "discovery_state": "not_started",
           "activation_state": "blocked",
           "evidence_refs": [
-            "QRO.EV.SESEQ.ADMIN.MANUALS.2026"
+            "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+            "QRO.DOC.SESEQ.HGQ.RPBI.2024"
           ],
-          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable. Evidencia procedimental histórica adicional: QRO.DOC.SESEQ.HGQ.RPBI.2024 (2024-06-07); el PDF no se ha revisado y no confirma operación actual.",
           "public_portfolio_claim_refs": [
             "QRO.CLAIM.HGQ.03"
           ]
@@ -1180,9 +1206,10 @@
           "discovery_state": "not_started",
           "activation_state": "blocked",
           "evidence_refs": [
-            "QRO.EV.SESEQ.ADMIN.MANUALS.2026"
+            "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+            "QRO.DOC.SESEQ.HGQ.BIOMEDICAL.2024"
           ],
-          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable. Evidencia procedimental histórica adicional: QRO.DOC.SESEQ.HGQ.BIOMEDICAL.2024 (2024-05-13); el PDF no se ha revisado y no confirma operación actual.",
           "public_portfolio_claim_refs": [
             "QRO.CLAIM.HGQ.03"
           ]
@@ -1197,11 +1224,16 @@
         },
         {
           "service_code": "LOG.HVAC",
-          "presence_state": "unknown",
+          "presence_state": "historical_procedure_documented",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.DOC.SESEQ.HGQ.WATER_QUALITY.2024"
+          ],
+          "notes": "El portal lista instrucción histórica de monitoreo de calidad de agua publicada 2024-05-13. No confirma sistemas, frecuencias o controles actuales. Presencia y trabajo actual pendientes de verificación en sitio.",
+          "public_portfolio_claim_refs": [
+            "QRO.CLAIM.HGQ.WATER_QUALITY_HISTORICAL.2024"
+          ]
         },
         {
           "service_code": "FIN.BUDGET",
@@ -1256,8 +1288,10 @@
           "presence_state": "unknown",
           "discovery_state": "not_started",
           "activation_state": "blocked",
-          "evidence_refs": [],
-          "notes": "No institution-specific service-presence decision has been made. Verify actual delivery, shared/outsourced ownership, schedule, location, staffing, source systems and service owner before assigning a presence state."
+          "evidence_refs": [
+            "QRO.DOC.SESEQ.ORGAN_DONATION.2020"
+          ],
+          "notes": "Existe un documento oficial SESEQ de nivel network listado el 2020-03-06, pero ese documento no confirma la presencia actual de este servicio en este hospital ni la vigencia del procedimiento. La presencia permanece unknown hasta observación y confirmación institucional."
         },
         {
           "service_code": "QPS.EPI",
@@ -1265,9 +1299,10 @@
           "discovery_state": "not_started",
           "activation_state": "blocked",
           "evidence_refs": [
-            "QRO.EV.SESEQ.ADMIN.MANUALS.2026"
+            "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+            "QRO.DOC.SESEQ.HGQ.EPIDEMIOLOGY.2025"
           ],
-          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable.",
+          "notes": "Existe evidencia pública institucional de inclusión o actividad reportada para esta línea. Estado no equivale a validación de operación actual, plantilla, horario, capacidad, tareas ni proceso. Completar observación y confirmación con el servicio responsable. Evidencia procedimental histórica adicional: QRO.DOC.SESEQ.HGQ.EPIDEMIOLOGY.2025 (2025-04-29); el PDF no se ha revisado y no confirma operación actual.",
           "public_portfolio_claim_refs": [
             "QRO.CLAIM.HGQ.03"
           ]
