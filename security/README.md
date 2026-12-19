@@ -9,6 +9,7 @@ This directory contains **synthetic-only** adversarial and bounded-load checks. 
 - OSV-Scanner checks dependency lockfiles against known vulnerability advisories.
 - Trivy scans repository configuration and the exact built Distroless runtime image for vulnerabilities and misconfiguration. The runtime image uses the official Node 22 / Debian 13 nonroot variant; Gitleaks is the dedicated source/history secret scanner.
 - OpenSSF Scorecard assesses repository and software-supply-chain posture.
+- Biome linting intentionally retains control-character validation regexes in healthcare identifiers and OIDC configuration; its single `noControlCharactersInRegex` heuristic is disabled because those ranges are deliberate input-boundary controls. Other recommended rules remain active.
 - ZAP performs an active scan only against the ephemeral synthetic demo service on its isolated internal Docker network.
 - k6 runs a bounded 20-virtual-user ramp/burst and checks availability, latency and the synthetic/institutional boundary.
 - `adversarial-smoke.mjs` verifies request-size limits, malformed JSON rejection, method restrictions, security headers, path traversal handling, and that the synthetic runtime cannot expose institutional APIs even when a demo role header is supplied.
