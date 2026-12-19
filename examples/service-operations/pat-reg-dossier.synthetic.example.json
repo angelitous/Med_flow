@@ -1365,5 +1365,185 @@
       "owner_role_ref": "identity_supervisor",
       "resolution_status": "open"
     }
+  ],
+  "decision_tables": [
+    {
+      "schema_version": "medflow.decision-table.v1",
+      "decision_table_id": "PAT.REG.DT.IDENTITY_RESOLUTION",
+      "service_code": "PAT.REG",
+      "title": "Identity resolution disposition — synthetic draft",
+      "purpose": "Demonstrate a constrained decision table for routing identity resolution cases; this example is not an institution-approved policy or executable clinical/identity rule.",
+      "decision_question": "Given approved identity candidate evidence, should the case be sent for human review, block an autonomous merge request, or follow the approved source-unavailable exception?",
+      "decision_owner_role_ref": "identity_supervisor",
+      "version": "0.1.0",
+      "status": "draft",
+      "hit_policy": "UNIQUE",
+      "inputs": [
+        {
+          "input_id": "PAT.REG.IN.MATCH_COUNT",
+          "field_ref": "identity.match_candidate_count",
+          "label": "Possible identity match count",
+          "data_type": "integer",
+          "source_authority_ref": "identity_match_engine",
+          "unknown_policy": "route_human_review"
+        },
+        {
+          "input_id": "PAT.REG.IN.MERGE_REQUESTED",
+          "field_ref": "identity.merge_requested",
+          "label": "Patient identity merge request flag",
+          "data_type": "boolean",
+          "source_authority_ref": "workflow_command",
+          "unknown_policy": "block_software_mutation"
+        },
+        {
+          "input_id": "PAT.REG.IN.SOURCE_AVAILABLE",
+          "field_ref": "identity.source_available",
+          "label": "Approved identity source available",
+          "data_type": "boolean",
+          "source_authority_ref": "identity_source_health",
+          "unknown_policy": "route_human_review"
+        }
+      ],
+      "outputs": [
+        {
+          "output_id": "PAT.REG.OUT.HUMAN_REVIEW",
+          "label": "Require authorized human identity review",
+          "action_class": "human_approval_required",
+          "decision": "require_human_review",
+          "action_type": "require_review_task",
+          "target_ref": "identity_adjudication_queue",
+          "reason_code": "identity_review_required",
+          "human_gate_required": true,
+          "human_gate_role_refs": [
+            "identity_supervisor"
+          ],
+          "reversible": false
+        },
+        {
+          "output_id": "PAT.REG.OUT.BLOCK_MERGE",
+          "label": "Block autonomous patient identity merge",
+          "action_class": "prohibited_autonomous_action",
+          "decision": "block_software_mutation",
+          "action_type": "reject_command",
+          "target_ref": "patient_identity_domain",
+          "reason_code": "autonomous_merge_prohibited",
+          "human_gate_required": true,
+          "human_gate_role_refs": [
+            "identity_supervisor"
+          ],
+          "reversible": false
+        },
+        {
+          "output_id": "PAT.REG.OUT.SOURCE_EXCEPTION",
+          "label": "Route to controlled source-unavailable fallback",
+          "action_class": "human_approval_required",
+          "decision": "route",
+          "action_type": "open_exception_case",
+          "target_ref": "identity_source_exception_queue",
+          "reason_code": "identity_source_unavailable",
+          "owner_role_ref": "identity_supervisor",
+          "human_gate_required": true,
+          "human_gate_role_refs": [
+            "identity_supervisor"
+          ],
+          "reversible": false
+        }
+      ],
+      "rules": [
+        {
+          "rule_id": "PAT.REG.DT.RULE.MERGE",
+          "description": "Any request for an automatic merge must be blocked.",
+          "priority": 1,
+          "input_entries": [
+            {
+              "input_id": "PAT.REG.IN.MERGE_REQUESTED",
+              "operator": "EQ",
+              "value": true
+            }
+          ],
+          "output_ref": "PAT.REG.OUT.BLOCK_MERGE"
+        },
+        {
+          "rule_id": "PAT.REG.DT.RULE.SOURCE",
+          "description": "When an approved source is unavailable, stop and route to the controlled exception path.",
+          "priority": 2,
+          "input_entries": [
+            {
+              "input_id": "PAT.REG.IN.SOURCE_AVAILABLE",
+              "operator": "EQ",
+              "value": false
+            }
+          ],
+          "output_ref": "PAT.REG.OUT.SOURCE_EXCEPTION"
+        },
+        {
+          "rule_id": "PAT.REG.DT.RULE.MATCH",
+          "description": "A positive match candidate requires an authorized human adjudication.",
+          "priority": 3,
+          "input_entries": [
+            {
+              "input_id": "PAT.REG.IN.MATCH_COUNT",
+              "operator": "GT",
+              "value": 0
+            }
+          ],
+          "output_ref": "PAT.REG.OUT.HUMAN_REVIEW"
+        }
+      ],
+      "default_output_refs": [
+        "PAT.REG.OUT.HUMAN_REVIEW"
+      ],
+      "source_refs": [
+        {
+          "source_id": "EVIDENCE.IDENTITY.POLICY_TEMPLATE",
+          "source_type": "institutional_policy",
+          "version": "0.1.0-draft",
+          "provision_ref": "Synthetic placeholder; replace with approved institutional identity resolution policy.",
+          "authority_status": "not_applicable_pending_review"
+        }
+      ],
+      "test_cases": [
+        {
+          "test_id": "PAT.REG.DT.TEST.MERGE",
+          "input_values": {
+            "PAT.REG.IN.MERGE_REQUESTED": true
+          },
+          "expected_output_ref": "PAT.REG.OUT.BLOCK_MERGE",
+          "test_type": "security",
+          "passed": false
+        },
+        {
+          "test_id": "PAT.REG.DT.TEST.SOURCE",
+          "input_values": {
+            "PAT.REG.IN.SOURCE_AVAILABLE": false
+          },
+          "expected_output_ref": "PAT.REG.OUT.SOURCE_EXCEPTION",
+          "test_type": "exception",
+          "passed": false
+        },
+        {
+          "test_id": "PAT.REG.DT.TEST.MATCH",
+          "input_values": {
+            "PAT.REG.IN.MATCH_COUNT": 2
+          },
+          "expected_output_ref": "PAT.REG.OUT.HUMAN_REVIEW",
+          "test_type": "positive",
+          "passed": false
+        },
+        {
+          "test_id": "PAT.REG.DT.TEST.UNKNOWN",
+          "input_values": {},
+          "expected_output_ref": "PAT.REG.OUT.HUMAN_REVIEW",
+          "test_type": "unknown_input",
+          "passed": false
+        }
+      ],
+      "governance": {
+        "owner_role_ref": "identity_supervisor",
+        "effective_from": "2026-12-18T00:00:00-06:00",
+        "approval_refs": [],
+        "review_interval_days": 180
+      }
+    }
   ]
 }
