@@ -17,7 +17,7 @@ const example = await readJson("../../examples/service-operations/pat-reg-dossie
 const discoveryPackages = await readJson("../../config/service-operations/service-discovery-work-packages.v1.json");
 
 test("all service operations JSON Schema contracts compile under JSON Schema 2020-12", () => {
-  assert.equal(Object.keys(validators).length, 12);
+  assert.equal(Object.keys(validators).length, 13);
   for (const validator of Object.values(validators)) {
     assert.equal(typeof validator, "function");
   }
@@ -36,6 +36,7 @@ test("institutional service register is strict, complete and fail-disabled", () 
 test("synthetic PAT.REG dossier demonstrates the draft package contract without activating a service", () => {
   const result = validateServiceDossier(example, validators);
   assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
+  assert.equal(result.counts.decisionTables, 1);
   assert.equal(result.counts.activities, 3);
   assert.equal(result.counts.forms, 2);
   assert.equal(result.counts.rules, 3);
@@ -162,4 +163,34 @@ test("discovery work package cannot mark an artifact not applicable without evid
   const result = validateServiceDiscoveryWorkPackages(mutated, register, validators);
   assert.equal(result.valid, false);
   assert.ok(result.errors.some(error => error.code === "MISSING_NOT_APPLICABLE_EVIDENCE"));
+});
+
+test("service decision table is schema-valid and references declared fields, roles and evidence", () => {
+  const result = validateServiceDossier(example, validators);
+  assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
+  const table = example.decision_tables[0];
+  assert.equal(table.hit_policy, "UNIQUE");
+  assert.ok(table.outputs.some(output => output.action_class === "prohibited_autonomous_action" && output.human_gate_required));
+  assert.ok(table.test_cases.some(testCase => testCase.test_type === "unknown_input"));
+});
+
+test("decision table rejects undeclared input fields and unknown output references", () => {
+  const mutated = structuredClone(example);
+  mutated.decision_tables[0].inputs[0].field_ref = "identity.not_declared";
+  mutated.decision_tables[0].rules[0].output_ref = "PAT.REG.OUT.UNKNOWN";
+  const result = validateServiceDossier(mutated, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "UNDECLARED_DECISION_INPUT_FIELD"));
+  assert.ok(result.errors.some(error => error.code === "UNKNOWN_DECISION_OUTPUT"));
+});
+
+test("decision table cannot assign a prohibited autonomous action without a human gate", () => {
+  const mutated = structuredClone(example);
+  const output = mutated.decision_tables[0].outputs.find(item => item.action_class === "prohibited_autonomous_action");
+  output.human_gate_required = false;
+  output.human_gate_role_refs = [];
+  const result = validateServiceDossier(mutated, validators);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "SCHEMA_VALIDATION"));
+  assert.ok(result.errors.some(error => error.code === "PROHIBITED_AUTONOMOUS_DECISION"));
 });
