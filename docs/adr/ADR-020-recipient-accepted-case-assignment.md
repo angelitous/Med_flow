@@ -1,10 +1,25 @@
 # ADR-020 — Recipient-accepted assignment for internal resolution cases
 
-- **Status:** Accepted target design; implementation gated behind R1 validation
+- **Status:** Accepted target design; initial R2 commands implemented in PR #28, pending full CI/database validation and institution pilot gates
 - **Date:** 2026-12-18
 - **Evidence:** R-15 through R-18 in `docs/research/internal-resolution-learning-evidence-review.md`
 - **Architecture:** `docs/architecture/internal-resolution-and-learning-system.md`
-- **Depends on:** ADR-019, migrations 0019–0022, institutional authorization context
+- **Depends on:** ADR-019, migrations 0019–0024, institutional authorization context
+
+## Implementation status (initial R2 slice)
+
+The current branch implements:
+- human acknowledgement (reported → acknowledged);
+- human triage from acknowledged/triage_required with a separate triage severity, normalized category code and reason;
+- role- or principal-targeted assignment offers from triaged/assigned;
+- one pending offer per case, enforced by a partial unique index;
+- recipient-scoped pending queue, explicit accept/decline and requester-only cancellation;
+- accepted transfer of investigation ownership and case revision in one PostgreSQL transaction;
+- idempotency, expected-version checks, audit, opaque outbox events and domain-separated RLS.
+
+This is a partial implementation, not the full ADR target. The current database stores pseudonymous actor hashes in assignment records/transitions; the audit subsystem retains the authenticated actor identity. The API exposes the owner role and assignment ID, not the target principal hash or raw identity.
+
+Not implemented in this slice: assignment expiry scheduling, expiry execution, supervisor escalation, notifications, complete role workspaces, clinical handoff supplements, taxonomy version registry, evidence dereferencing, reporter feedback, corrective-action and effectiveness-review workflow. The reserved expired status is not automatically reached. Current migration 0024 and command integration still require successful PostgreSQL migration/integration tests and all CI/security workflows before this implementation can be considered validated.
 
 ## Context
 
@@ -24,15 +39,15 @@ These studies concern patient-care handoffs. They do not directly validate MEDFL
 2. **Offer != transfer.** Creating an assignment offer leaves current case ownership unchanged. The target accepts or declines. Ownership changes only in the same authorized transaction that records an acceptance, updates the case revision, appends the case transition, emits the outbox event and writes audit.
 3. **One pending offer per case.** Enforce this at database level with a partial unique index. A recipient cannot accept an expired, cancelled, declined, stale or superseded offer.
 4. **Target must be institutionally authorized.** Resolve target role and optional target principal against active tenant/facility membership, role binding, valid time window, purpose and domain-specific permission. Never accept a role or identity supplied by the client as proof of authorization.
-5. **Recipient acceptance is explicit.** The receiving user must be a distinct principal from the requester, have the target role at the same facility and have the appropriate permission at response time. Acceptance records recipient issuer/subject, role, timestamp, reason and expected revisions.
-6. **Decline/cancel never silently transfers ownership.** A decline or cancellation records a reason and leaves the current owner responsible. Reassignment is a new offer. Timeout creates an escalation/notification event to an institution-configured supervisor; it does not silently transfer the case.
+5. **Recipient acceptance is explicit.** The receiving user must be a distinct principal from the requester, have the target role at the same facility and have the appropriate permission at response time. The current implementation records a pseudonymous actor hash, role, timestamp, reason and expected revisions in assignment history; the audit subsystem retains the authenticated actor identity.
+6. **Decline/cancel never silently transfers ownership.** A decline or cancellation records a reason and leaves the current owner responsible. Reassignment is a new offer. The current implementation does not yet expire offers or escalate them; a future institution-configured expiry/escalation worker must create an escalation/notification event and must never silently transfer the case.
 7. **Use domain-separated management authority.** General operations/quality case assignment and privacy/security case assignment use separate grants and RLS predicates. A security-case reader must not become a security-case assigner by implication.
 8. **Use optimistic concurrency and idempotency.** Commands bind to case and offer record versions; duplicate requests replay the previous outcome; conflicting payloads return an idempotency conflict.
 9. **Keep an append-only assignment history.** Record offer created, accepted, declined, cancelled and escalated events with actor, active role, reason, timestamps, version and correlation/causation references.
 10. **Handoff content is minimal and domain-specific.** Include current case status, what is known, what remains, pending actions, due date, dependencies and opaque evidence references. Do not copy patient records or protected narrative into notifications or outbox event payloads.
 11. **Use clinical handoff structure only for clinical-care handoffs.** For a case linked to a patient-care transition, clinical governance may configure an I-PASS-compatible structured supplement. Non-clinical facilities, staffing, IT and security cases use their own domain schema; do not put clinical content in those queues.
 12. **Do not force case assignments into encounter-bound workflow tasks.** Existing workflow tasks/handoffs remain authoritative for encounter pathway work. Internal resolution case ownership stays in the resolution bounded context; it can emit events and notifications through shared Core infrastructure.
-13. **Separate triage from assignment.** A case must be acknowledged/triaged under the institution's taxonomy before an investigation owner can accept it. A report's self-declared severity is not a final triage result.
+13. **Separate triage from assignment.** A case must be acknowledged and human-triaged before an investigation owner can accept it. A report's self-declared severity is not a final triage result. The initial command validates category-code syntax only; institution-approved, versioned taxonomy validation remains a required gate.
 14. **Role-specific workspaces use one case identity.** Interns, residents, attending physicians, nurses, transport/orderly staff, quality/safety, operations, IT/security and biomedical engineering see the same case identity through their server-resolved role and purpose permissions, not through separate unsynchronized case databases.
 
 ## Target lifecycle
@@ -58,12 +73,12 @@ Rules:
 ### `resolution.case_assignments`
 - composite institution scope: `tenant_id`, `facility_id`, `purpose_code`;
 - `id`, `case_id`, `case_record_version_at_offer`;
-- source owner issuer/subject/role (nullable only for approved unassigned triage-queue offer);
+- prior assignment reference where present; current schema keeps target/requester actor hashes and roles, not raw issuer/subject values in the assignment row;
 - target role code and optional target issuer/subject;
-- requester issuer/subject/role;
+- requester actor hash and role;
 - status `pending|accepted|declined|cancelled|expired`;
 - record version, expiry timestamp, created/updated/responded timestamps;
-- responder issuer/subject/role and reason code;
+- responder actor hash and role, reason code; audit event retains authenticated identity;
 - uniqueness: at most one pending offer per case;
 - foreign keys to institution-scoped case and identity principals.
 
@@ -73,7 +88,7 @@ Rules:
 - append-only for runtime role.
 
 ### Case ownership columns
-- current owner role code, issuer/subject, assignment ID and assigned-at timestamp;
+- current owner role code, assignment ID and assigned-at timestamp;
 - nullable before first acceptance;
 - updated only by the accepted-offer command in a transaction that locks the case and assignment.
 
@@ -84,7 +99,7 @@ Rules:
 - `resolution.case.assignment.respond`
 - `resolution.case.assignment.cancel`
 
-Each has an explicit permission, request schema, idempotency type, audit resource, event type and negative RLS/authorization tests. Privacy/security variants are separately scoped.
+The initial R2 API wires these commands with explicit permissions, request validation, idempotency, audit and outbox. Privacy/security variants are separately scoped. PostgreSQL integration tests exercise the HTTP path, but final CI/database validation remains a merge gate.
 
 ## Transaction contract for acceptance
 
@@ -127,8 +142,8 @@ Do not interpret faster assignment as improved patient outcomes. Clinical outcom
 
 1. R1 migrations/API/RLS and current CI pass.
 2. Add R2 forward-only schema and domain contracts with migration/recovery tests.
-3. Add triage and assignment commands with idempotency, optimistic concurrency, audit/outbox and negative RLS tests.
-4. Add recipient queue and accept/decline UI using existing institutional identity; do not enable auto-assignment by AI.
+3. Validate migration 0024 and R2 triage/assignment commands with PostgreSQL integration tests, idempotency, optimistic concurrency, audit/outbox and negative RLS tests.
+4. Build recipient queue and accept/decline UI using existing institutional identity; do not enable auto-assignment by AI.
 5. Add timeout/escalation worker using the existing durable worker/lease infrastructure.
 6. Shadow-mode hospital simulation with synthetic and institution-approved operational scenarios before real users.
 7. Pilot only after quality/safety, medical, nursing, operations, IT/security and privacy/legal owners approve the taxonomy and assignments.
