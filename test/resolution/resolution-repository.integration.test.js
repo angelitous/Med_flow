@@ -141,7 +141,6 @@ test("resolution registry enforces tenant/facility/purpose scope, idempotency, r
     );
     const qualityContext = resolveActor("quality");
     const operationsContext = resolveActor("operations");
-    const responderOperations = resolveResponder("operations");
     const createQuality = await qualityContext("resolution.case.create");
     const readQuality = await qualityContext("resolution.case.read");
     const readOperations = await operationsContext("resolution.case.read");
