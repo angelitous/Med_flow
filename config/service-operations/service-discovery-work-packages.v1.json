@@ -513,9 +513,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.GOV",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Dirección General at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Dirección General at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Dirección General?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Dirección General?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Dirección General?",
         "How does work in Dirección General vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Dirección General can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -1110,9 +1110,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.GOV",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Dirección/Subdirección Médica at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Dirección/Subdirección Médica at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Dirección/Subdirección Médica?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Dirección/Subdirección Médica?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Dirección/Subdirección Médica?",
         "How does work in Dirección/Subdirección Médica vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Dirección/Subdirección Médica can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -1707,9 +1707,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.GOV",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Dirección de Enfermería at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Dirección de Enfermería at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Dirección de Enfermería?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Dirección de Enfermería?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Dirección de Enfermería?",
         "How does work in Dirección de Enfermería vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Dirección de Enfermería can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -2304,9 +2304,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.GOV",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Dirección Administrativa at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Dirección Administrativa at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Dirección Administrativa?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Dirección Administrativa?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Dirección Administrativa?",
         "How does work in Dirección Administrativa vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Dirección Administrativa can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -2901,9 +2901,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.GOV",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Dirección de Operaciones at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Dirección de Operaciones at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Dirección de Operaciones?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Dirección de Operaciones?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Dirección de Operaciones?",
         "How does work in Dirección de Operaciones vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Dirección de Operaciones can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -3498,9 +3498,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.GOV",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Calidad y Mejora Continua at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Calidad y Mejora Continua at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Calidad y Mejora Continua?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Calidad y Mejora Continua?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Calidad y Mejora Continua?",
         "How does work in Calidad y Mejora Continua vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Calidad y Mejora Continua can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -4095,9 +4095,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.GOV",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Riesgos y Seguridad Institucional at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Riesgos y Seguridad Institucional at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Riesgos y Seguridad Institucional?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Riesgos y Seguridad Institucional?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Riesgos y Seguridad Institucional?",
         "How does work in Riesgos y Seguridad Institucional vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Riesgos y Seguridad Institucional can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -4692,9 +4692,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.GOV",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Jurídico y Cumplimiento at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Jurídico y Cumplimiento at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Jurídico y Cumplimiento?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Jurídico y Cumplimiento?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Jurídico y Cumplimiento?",
         "How does work in Jurídico y Cumplimiento vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Jurídico y Cumplimiento can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -5289,9 +5289,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.GOV",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Auditoría Interna at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Auditoría Interna at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Auditoría Interna?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Auditoría Interna?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Auditoría Interna?",
         "How does work in Auditoría Interna vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Auditoría Interna can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -5886,9 +5886,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.GOV",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Comités y órganos colegiados at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Comités y órganos colegiados at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Comités y órganos colegiados?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Comités y órganos colegiados?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Comités y órganos colegiados?",
         "How does work in Comités y órganos colegiados vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Comités y órganos colegiados can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -6483,9 +6483,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.GOV",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Ética institucional at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Ética institucional at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Ética institucional?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Ética institucional?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Ética institucional?",
         "How does work in Ética institucional vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Ética institucional can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -7089,9 +7089,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.PAT",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Recepción y orientación at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Recepción y orientación at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Recepción y orientación?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Recepción y orientación?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Recepción y orientación?",
         "How does work in Recepción y orientación vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Recepción y orientación can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -7707,9 +7707,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.PAT",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Registro e identidad at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Registro e identidad at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Registro e identidad?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Registro e identidad?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Registro e identidad?",
         "How does work in Registro e identidad vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Registro e identidad can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -8325,9 +8325,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.PAT",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Admisión hospitalaria at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Admisión hospitalaria at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Admisión hospitalaria?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Admisión hospitalaria?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Admisión hospitalaria?",
         "How does work in Admisión hospitalaria vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Admisión hospitalaria can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -8943,9 +8943,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.PAT",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Admisión de urgencias at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Admisión de urgencias at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Admisión de urgencias?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Admisión de urgencias?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Admisión de urgencias?",
         "How does work in Admisión de urgencias vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Admisión de urgencias can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -9561,9 +9561,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.PAT",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Citas y programación ambulatoria at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Citas y programación ambulatoria at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Citas y programación ambulatoria?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Citas y programación ambulatoria?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Citas y programación ambulatoria?",
         "How does work in Citas y programación ambulatoria vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Citas y programación ambulatoria can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -10179,9 +10179,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.PAT",
       "service_specific_questions": [
-        "Which activities are genuinely performed by ADT: admisión, transferencia y egreso at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by ADT: admisión, transferencia y egreso at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by ADT: admisión, transferencia y egreso?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in ADT: admisión, transferencia y egreso?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in ADT: admisión, transferencia y egreso?",
         "How does work in ADT: admisión, transferencia y egreso vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of ADT: admisión, transferencia y egreso can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -10797,9 +10797,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.PAT",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Gestión de camas at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Gestión de camas at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Gestión de camas?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Gestión de camas?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Gestión de camas?",
         "How does work in Gestión de camas vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Gestión de camas can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -11415,9 +11415,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.PAT",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Referencia y contrarreferencia at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Referencia y contrarreferencia at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Referencia y contrarreferencia?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Referencia y contrarreferencia?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Referencia y contrarreferencia?",
         "How does work in Referencia y contrarreferencia vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Referencia y contrarreferencia can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -12033,9 +12033,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.PAT",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Archivo clínico at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Archivo clínico at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Archivo clínico?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Archivo clínico?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Archivo clínico?",
         "How does work in Archivo clínico vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Archivo clínico can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -12651,9 +12651,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.PAT",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Atención al usuario y familiares at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Atención al usuario y familiares at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Atención al usuario y familiares?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Atención al usuario y familiares?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Atención al usuario y familiares?",
         "How does work in Atención al usuario y familiares vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Atención al usuario y familiares can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -13269,9 +13269,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.PAT",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Trabajo social at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Trabajo social at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Trabajo social?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Trabajo social?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Trabajo social?",
         "How does work in Trabajo social vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Trabajo social can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -13880,9 +13880,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.ACUTE",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Urgencias adultos at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Urgencias adultos at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Urgencias adultos?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Urgencias adultos?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Urgencias adultos?",
         "How does work in Urgencias adultos vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Urgencias adultos can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -14491,9 +14491,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.ACUTE",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Urgencias pediátricas at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Urgencias pediátricas at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Urgencias pediátricas?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Urgencias pediátricas?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Urgencias pediátricas?",
         "How does work in Urgencias pediátricas vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Urgencias pediátricas can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -15102,9 +15102,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.ACUTE",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Trauma at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Trauma at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Trauma?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Trauma?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Trauma?",
         "How does work in Trauma vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Trauma can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -15713,9 +15713,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.ACUTE",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Reanimación at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Reanimación at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Reanimación?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Reanimación?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Reanimación?",
         "How does work in Reanimación vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Reanimación can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -16324,9 +16324,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.ACUTE",
       "service_specific_questions": [
-        "Which activities are genuinely performed by UCI adultos at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by UCI adultos at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by UCI adultos?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in UCI adultos?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in UCI adultos?",
         "How does work in UCI adultos vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of UCI adultos can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -16935,9 +16935,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.ACUTE",
       "service_specific_questions": [
-        "Which activities are genuinely performed by UCI pediátrica at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by UCI pediátrica at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by UCI pediátrica?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in UCI pediátrica?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in UCI pediátrica?",
         "How does work in UCI pediátrica vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of UCI pediátrica can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -17546,9 +17546,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.ACUTE",
       "service_specific_questions": [
-        "Which activities are genuinely performed by UCIN at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by UCIN at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by UCIN?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in UCIN?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in UCIN?",
         "How does work in UCIN vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of UCIN can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -18157,9 +18157,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.ACUTE",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Cuidados intermedios at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Cuidados intermedios at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Cuidados intermedios?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Cuidados intermedios?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Cuidados intermedios?",
         "How does work in Cuidados intermedios vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Cuidados intermedios can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -18768,9 +18768,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.ACUTE",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Unidad coronaria at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Unidad coronaria at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Unidad coronaria?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Unidad coronaria?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Unidad coronaria?",
         "How does work in Unidad coronaria vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Unidad coronaria can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -19379,9 +19379,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.ACUTE",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Unidad de quemados at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Unidad de quemados at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Unidad de quemados?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Unidad de quemados?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Unidad de quemados?",
         "How does work in Unidad de quemados vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Unidad de quemados can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -19990,9 +19990,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.ACUTE",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Respuesta rápida y códigos institucionales at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Respuesta rápida y códigos institucionales at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Respuesta rápida y códigos institucionales?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Respuesta rápida y códigos institucionales?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Respuesta rápida y códigos institucionales?",
         "How does work in Respuesta rápida y códigos institucionales vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Respuesta rápida y códigos institucionales can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -20600,9 +20600,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.MED",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Medicina Interna at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Medicina Interna at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Medicina Interna?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Medicina Interna?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Medicina Interna?",
         "How does work in Medicina Interna vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Medicina Interna can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -21204,9 +21204,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.MED",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Cardiología at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Cardiología at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Cardiología?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Cardiología?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Cardiología?",
         "How does work in Cardiología vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Cardiología can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -21808,9 +21808,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.MED",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Neumología at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Neumología at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Neumología?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Neumología?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Neumología?",
         "How does work in Neumología vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Neumología can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -22412,9 +22412,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.MED",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Gastroenterología at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Gastroenterología at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Gastroenterología?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Gastroenterología?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Gastroenterología?",
         "How does work in Gastroenterología vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Gastroenterología can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -23016,9 +23016,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.MED",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Endocrinología at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Endocrinología at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Endocrinología?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Endocrinología?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Endocrinología?",
         "How does work in Endocrinología vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Endocrinología can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -23620,9 +23620,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.MED",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Nefrología at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Nefrología at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Nefrología?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Nefrología?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Nefrología?",
         "How does work in Nefrología vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Nefrología can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -24224,9 +24224,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.MED",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Neurología at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Neurología at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Neurología?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Neurología?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Neurología?",
         "How does work in Neurología vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Neurología can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -24828,9 +24828,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.MED",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Reumatología at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Reumatología at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Reumatología?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Reumatología?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Reumatología?",
         "How does work in Reumatología vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Reumatología can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -25432,9 +25432,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.MED",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Hematología at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Hematología at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Hematología?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Hematología?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Hematología?",
         "How does work in Hematología vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Hematología can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -26036,9 +26036,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.MED",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Infectología at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Infectología at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Infectología?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Infectología?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Infectología?",
         "How does work in Infectología vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Infectología can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -26640,9 +26640,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.MED",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Oncología médica at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Oncología médica at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Oncología médica?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Oncología médica?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Oncología médica?",
         "How does work in Oncología médica vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Oncología médica can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -27244,9 +27244,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.MED",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Geriatría at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Geriatría at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Geriatría?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Geriatría?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Geriatría?",
         "How does work in Geriatría vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Geriatría can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -27848,9 +27848,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.MED",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Dermatología at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Dermatología at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Dermatología?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Dermatología?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Dermatología?",
         "How does work in Dermatología vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Dermatología can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -28452,9 +28452,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.MED",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Alergología e Inmunología at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Alergología e Inmunología at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Alergología e Inmunología?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Alergología e Inmunología?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Alergología e Inmunología?",
         "How does work in Alergología e Inmunología vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Alergología e Inmunología can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -29056,9 +29056,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.MED",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Cuidados paliativos at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Cuidados paliativos at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Cuidados paliativos?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Cuidados paliativos?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Cuidados paliativos?",
         "How does work in Cuidados paliativos vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Cuidados paliativos can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -29660,9 +29660,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.MED",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Clínica del dolor at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Clínica del dolor at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Clínica del dolor?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Clínica del dolor?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Clínica del dolor?",
         "How does work in Clínica del dolor vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Clínica del dolor can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -30264,9 +30264,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.MED",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Psiquiatría at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Psiquiatría at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Psiquiatría?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Psiquiatría?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Psiquiatría?",
         "How does work in Psiquiatría vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Psiquiatría can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -30868,9 +30868,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.MED",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Psicología clínica at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Psicología clínica at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Psicología clínica?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Psicología clínica?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Psicología clínica?",
         "How does work in Psicología clínica vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Psicología clínica can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -31472,9 +31472,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.MED",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Medicina preventiva at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Medicina preventiva at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Medicina preventiva?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Medicina preventiva?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Medicina preventiva?",
         "How does work in Medicina preventiva vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Medicina preventiva can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -32076,9 +32076,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.MED",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Salud ocupacional at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Salud ocupacional at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Salud ocupacional?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Salud ocupacional?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Salud ocupacional?",
         "How does work in Salud ocupacional vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Salud ocupacional can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -32681,9 +32681,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.SURG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Cirugía general at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Cirugía general at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Cirugía general?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Cirugía general?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Cirugía general?",
         "How does work in Cirugía general vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Cirugía general can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -33292,9 +33292,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.SURG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Cirugía oncológica at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Cirugía oncológica at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Cirugía oncológica?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Cirugía oncológica?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Cirugía oncológica?",
         "How does work in Cirugía oncológica vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Cirugía oncológica can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -33903,9 +33903,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.SURG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Neurocirugía at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Neurocirugía at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Neurocirugía?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Neurocirugía?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Neurocirugía?",
         "How does work in Neurocirugía vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Neurocirugía can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -34514,9 +34514,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.SURG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Cirugía cardiovascular at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Cirugía cardiovascular at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Cirugía cardiovascular?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Cirugía cardiovascular?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Cirugía cardiovascular?",
         "How does work in Cirugía cardiovascular vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Cirugía cardiovascular can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -35125,9 +35125,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.SURG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Cirugía torácica at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Cirugía torácica at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Cirugía torácica?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Cirugía torácica?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Cirugía torácica?",
         "How does work in Cirugía torácica vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Cirugía torácica can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -35736,9 +35736,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.SURG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Cirugía vascular at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Cirugía vascular at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Cirugía vascular?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Cirugía vascular?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Cirugía vascular?",
         "How does work in Cirugía vascular vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Cirugía vascular can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -36347,9 +36347,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.SURG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Urología at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Urología at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Urología?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Urología?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Urología?",
         "How does work in Urología vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Urología can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -36958,9 +36958,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.SURG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Traumatología y ortopedia at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Traumatología y ortopedia at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Traumatología y ortopedia?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Traumatología y ortopedia?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Traumatología y ortopedia?",
         "How does work in Traumatología y ortopedia vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Traumatología y ortopedia can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -37569,9 +37569,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.SURG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Otorrinolaringología at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Otorrinolaringología at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Otorrinolaringología?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Otorrinolaringología?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Otorrinolaringología?",
         "How does work in Otorrinolaringología vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Otorrinolaringología can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -38180,9 +38180,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.SURG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Oftalmología at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Oftalmología at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Oftalmología?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Oftalmología?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Oftalmología?",
         "How does work in Oftalmología vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Oftalmología can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -38791,9 +38791,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.SURG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Cirugía plástica y reconstructiva at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Cirugía plástica y reconstructiva at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Cirugía plástica y reconstructiva?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Cirugía plástica y reconstructiva?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Cirugía plástica y reconstructiva?",
         "How does work in Cirugía plástica y reconstructiva vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Cirugía plástica y reconstructiva can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -39402,9 +39402,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.SURG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Anestesiología at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Anestesiología at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Anestesiología?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Anestesiología?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Anestesiología?",
         "How does work in Anestesiología vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Anestesiología can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -40013,9 +40013,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.SURG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Endoscopia at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Endoscopia at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Endoscopia?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Endoscopia?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Endoscopia?",
         "How does work in Endoscopia vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Endoscopia can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -40624,9 +40624,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.SURG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Central de equipos y esterilización at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Central de equipos y esterilización at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Central de equipos y esterilización?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Central de equipos y esterilización?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Central de equipos y esterilización?",
         "How does work in Central de equipos y esterilización vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Central de equipos y esterilización can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -41235,9 +41235,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.SURG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Hemodinamia at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Hemodinamia at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Hemodinamia?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Hemodinamia?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Hemodinamia?",
         "How does work in Hemodinamia vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Hemodinamia can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -41846,9 +41846,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.SURG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Radiología intervencionista at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Radiología intervencionista at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Radiología intervencionista?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Radiología intervencionista?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Radiología intervencionista?",
         "How does work in Radiología intervencionista vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Radiología intervencionista can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -42455,9 +42455,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.WC",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Ginecología at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Ginecología at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Ginecología?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Ginecología?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Ginecología?",
         "How does work in Ginecología vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Ginecología can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -43064,9 +43064,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.WC",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Obstetricia at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Obstetricia at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Obstetricia?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Obstetricia?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Obstetricia?",
         "How does work in Obstetricia vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Obstetricia can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -43673,9 +43673,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.WC",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Medicina materno-fetal at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Medicina materno-fetal at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Medicina materno-fetal?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Medicina materno-fetal?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Medicina materno-fetal?",
         "How does work in Medicina materno-fetal vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Medicina materno-fetal can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -44282,9 +44282,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.WC",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Pediatría at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Pediatría at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Pediatría?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Pediatría?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Pediatría?",
         "How does work in Pediatría vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Pediatría can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -44891,9 +44891,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.WC",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Neonatología at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Neonatología at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Neonatología?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Neonatología?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Neonatología?",
         "How does work in Neonatología vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Neonatología can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -45500,9 +45500,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.WC",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Cirugía pediátrica at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Cirugía pediátrica at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Cirugía pediátrica?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Cirugía pediátrica?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Cirugía pediátrica?",
         "How does work in Cirugía pediátrica vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Cirugía pediátrica can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -46109,9 +46109,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.WC",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Genética médica at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Genética médica at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Genética médica?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Genética médica?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Genética médica?",
         "How does work in Genética médica vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Genética médica can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -46718,9 +46718,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.WC",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Lactario y banco de leche, cuando aplique at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Lactario y banco de leche, cuando aplique at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Lactario y banco de leche, cuando aplique?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Lactario y banco de leche, cuando aplique?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Lactario y banco de leche, cuando aplique?",
         "How does work in Lactario y banco de leche, cuando aplique vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Lactario y banco de leche, cuando aplique can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -47327,9 +47327,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.NA",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Servicios de enfermería at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Servicios de enfermería at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Servicios de enfermería?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Servicios de enfermería?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Servicios de enfermería?",
         "How does work in Servicios de enfermería vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Servicios de enfermería can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -47930,9 +47930,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.NA",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Medicina física y rehabilitación at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Medicina física y rehabilitación at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Medicina física y rehabilitación?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Medicina física y rehabilitación?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Medicina física y rehabilitación?",
         "How does work in Medicina física y rehabilitación vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Medicina física y rehabilitación can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -48533,9 +48533,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.NA",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Terapia respiratoria at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Terapia respiratoria at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Terapia respiratoria?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Terapia respiratoria?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Terapia respiratoria?",
         "How does work in Terapia respiratoria vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Terapia respiratoria can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -49136,9 +49136,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.NA",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Terapia ocupacional at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Terapia ocupacional at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Terapia ocupacional?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Terapia ocupacional?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Terapia ocupacional?",
         "How does work in Terapia ocupacional vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Terapia ocupacional can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -49739,9 +49739,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.NA",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Fonoaudiología at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Fonoaudiología at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Fonoaudiología?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Fonoaudiología?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Fonoaudiología?",
         "How does work in Fonoaudiología vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Fonoaudiología can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -50342,9 +50342,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.NA",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Nutrición clínica at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Nutrición clínica at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Nutrición clínica?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Nutrición clínica?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Nutrición clínica?",
         "How does work in Nutrición clínica vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Nutrición clínica can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -50945,9 +50945,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.NA",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Dietética y alimentación at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Dietética y alimentación at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Dietética y alimentación?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Dietética y alimentación?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Dietética y alimentación?",
         "How does work in Dietética y alimentación vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Dietética y alimentación can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -51548,9 +51548,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.NA",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Fisioterapia at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Fisioterapia at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Fisioterapia?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Fisioterapia?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Fisioterapia?",
         "How does work in Fisioterapia vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Fisioterapia can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -52156,9 +52156,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.DIAG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Laboratorio clínico at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Laboratorio clínico at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Laboratorio clínico?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Laboratorio clínico?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Laboratorio clínico?",
         "How does work in Laboratorio clínico vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Laboratorio clínico can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -52770,9 +52770,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.DIAG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Microbiología at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Microbiología at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Microbiología?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Microbiología?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Microbiología?",
         "How does work in Microbiología vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Microbiología can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -53384,9 +53384,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.DIAG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Anatomía patológica at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Anatomía patológica at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Anatomía patológica?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Anatomía patológica?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Anatomía patológica?",
         "How does work in Anatomía patológica vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Anatomía patológica can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -53998,9 +53998,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.DIAG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Citología at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Citología at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Citología?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Citología?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Citología?",
         "How does work in Citología vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Citología can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -54612,9 +54612,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.DIAG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Biología molecular y genética at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Biología molecular y genética at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Biología molecular y genética?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Biología molecular y genética?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Biología molecular y genética?",
         "How does work in Biología molecular y genética vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Biología molecular y genética can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -55226,9 +55226,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.DIAG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Radiología convencional at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Radiología convencional at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Radiología convencional?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Radiología convencional?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Radiología convencional?",
         "How does work in Radiología convencional vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Radiología convencional can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -55840,9 +55840,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.DIAG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Ultrasonido at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Ultrasonido at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Ultrasonido?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Ultrasonido?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Ultrasonido?",
         "How does work in Ultrasonido vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Ultrasonido can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -56454,9 +56454,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.DIAG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Tomografía at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Tomografía at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Tomografía?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Tomografía?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Tomografía?",
         "How does work in Tomografía vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Tomografía can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -57068,9 +57068,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.DIAG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Resonancia magnética at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Resonancia magnética at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Resonancia magnética?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Resonancia magnética?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Resonancia magnética?",
         "How does work in Resonancia magnética vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Resonancia magnética can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -57682,9 +57682,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.DIAG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Mastografía at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Mastografía at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Mastografía?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Mastografía?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Mastografía?",
         "How does work in Mastografía vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Mastografía can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -58296,9 +58296,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.DIAG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Densitometría ósea at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Densitometría ósea at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Densitometría ósea?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Densitometría ósea?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Densitometría ósea?",
         "How does work in Densitometría ósea vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Densitometría ósea can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -58910,9 +58910,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.DIAG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Medicina nuclear y PET-CT at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Medicina nuclear y PET-CT at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Medicina nuclear y PET-CT?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Medicina nuclear y PET-CT?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Medicina nuclear y PET-CT?",
         "How does work in Medicina nuclear y PET-CT vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Medicina nuclear y PET-CT can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -59524,9 +59524,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.DIAG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Diagnóstico cardiológico at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Diagnóstico cardiológico at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Diagnóstico cardiológico?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Diagnóstico cardiológico?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Diagnóstico cardiológico?",
         "How does work in Diagnóstico cardiológico vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Diagnóstico cardiológico can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -60138,9 +60138,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.DIAG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Point-of-care testing at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Point-of-care testing at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Point-of-care testing?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Point-of-care testing?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Point-of-care testing?",
         "How does work in Point-of-care testing vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Point-of-care testing can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -60747,9 +60747,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.RX",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Farmacia hospitalaria at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Farmacia hospitalaria at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Farmacia hospitalaria?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Farmacia hospitalaria?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Farmacia hospitalaria?",
         "How does work in Farmacia hospitalaria vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Farmacia hospitalaria can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -61356,9 +61356,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.RX",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Farmacia de consulta externa at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Farmacia de consulta externa at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Farmacia de consulta externa?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Farmacia de consulta externa?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Farmacia de consulta externa?",
         "How does work in Farmacia de consulta externa vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Farmacia de consulta externa can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -61965,9 +61965,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.RX",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Farmacia clínica at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Farmacia clínica at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Farmacia clínica?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Farmacia clínica?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Farmacia clínica?",
         "How does work in Farmacia clínica vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Farmacia clínica can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -62574,9 +62574,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.RX",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Farmacia oncológica at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Farmacia oncológica at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Farmacia oncológica?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Farmacia oncológica?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Farmacia oncológica?",
         "How does work in Farmacia oncológica vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Farmacia oncológica can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -63183,9 +63183,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.RX",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Farmacotecnia y preparación estéril at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Farmacotecnia y preparación estéril at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Farmacotecnia y preparación estéril?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Farmacotecnia y preparación estéril?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Farmacotecnia y preparación estéril?",
         "How does work in Farmacotecnia y preparación estéril vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Farmacotecnia y preparación estéril can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -63792,9 +63792,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.RX",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Nutrición parenteral at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Nutrición parenteral at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Nutrición parenteral?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Nutrición parenteral?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Nutrición parenteral?",
         "How does work in Nutrición parenteral vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Nutrición parenteral can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -64399,9 +64399,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.BLOOD",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Banco de sangre / servicio de sangre at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Banco de sangre / servicio de sangre at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Banco de sangre / servicio de sangre?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Banco de sangre / servicio de sangre?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Banco de sangre / servicio de sangre?",
         "How does work in Banco de sangre / servicio de sangre vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Banco de sangre / servicio de sangre can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -65012,9 +65012,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.BLOOD",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Medicina transfusional at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Medicina transfusional at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Medicina transfusional?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Medicina transfusional?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Medicina transfusional?",
         "How does work in Medicina transfusional vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Medicina transfusional can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -65627,9 +65627,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.WF",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Recursos Humanos at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Recursos Humanos at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Recursos Humanos?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Recursos Humanos?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Recursos Humanos?",
         "How does work in Recursos Humanos vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Recursos Humanos can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -66236,9 +66236,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.WF",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Credencialización y privilegios at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Credencialización y privilegios at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Credencialización y privilegios?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Credencialización y privilegios?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Credencialización y privilegios?",
         "How does work in Credencialización y privilegios vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Credencialización y privilegios can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -66845,9 +66845,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.WF",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Plantillas, turnos y cobertura at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Plantillas, turnos y cobertura at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Plantillas, turnos y cobertura?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Plantillas, turnos y cobertura?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Plantillas, turnos y cobertura?",
         "How does work in Plantillas, turnos y cobertura vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Plantillas, turnos y cobertura can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -67454,9 +67454,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.WF",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Capacitación y competencias at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Capacitación y competencias at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Capacitación y competencias?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Capacitación y competencias?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Capacitación y competencias?",
         "How does work in Capacitación y competencias vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Capacitación y competencias can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -68063,9 +68063,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.WF",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Comunicaciones institucionales seguras at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Comunicaciones institucionales seguras at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Comunicaciones institucionales seguras?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Comunicaciones institucionales seguras?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Comunicaciones institucionales seguras?",
         "How does work in Comunicaciones institucionales seguras vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Comunicaciones institucionales seguras can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -68680,9 +68680,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.LOG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Compras y adquisiciones at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Compras y adquisiciones at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Compras y adquisiciones?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Compras y adquisiciones?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Compras y adquisiciones?",
         "How does work in Compras y adquisiciones vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Compras y adquisiciones can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -69315,9 +69315,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.LOG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Almacén general at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Almacén general at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Almacén general?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Almacén general?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Almacén general?",
         "How does work in Almacén general vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Almacén general can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -69950,9 +69950,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.LOG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Abasto clínico at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Abasto clínico at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Abasto clínico?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Abasto clínico?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Abasto clínico?",
         "How does work in Abasto clínico vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Abasto clínico can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -70585,9 +70585,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.LOG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Servicios de alimentación at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Servicios de alimentación at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Servicios de alimentación?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Servicios de alimentación?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Servicios de alimentación?",
         "How does work in Servicios de alimentación vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Servicios de alimentación can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -71220,9 +71220,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.LOG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Lavandería y ropería at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Lavandería y ropería at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Lavandería y ropería?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Lavandería y ropería?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Lavandería y ropería?",
         "How does work in Lavandería y ropería vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Lavandería y ropería can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -71855,9 +71855,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.LOG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Limpieza y desinfección ambiental at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Limpieza y desinfección ambiental at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Limpieza y desinfección ambiental?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Limpieza y desinfección ambiental?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Limpieza y desinfección ambiental?",
         "How does work in Limpieza y desinfección ambiental vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Limpieza y desinfección ambiental can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -72490,9 +72490,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.LOG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Residuos y RPBI at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Residuos y RPBI at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Residuos y RPBI?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Residuos y RPBI?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Residuos y RPBI?",
         "How does work in Residuos y RPBI vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Residuos y RPBI can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -73125,9 +73125,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.LOG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Transporte interno y ambulancias at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Transporte interno y ambulancias at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Transporte interno y ambulancias?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Transporte interno y ambulancias?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Transporte interno y ambulancias?",
         "How does work in Transporte interno y ambulancias vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Transporte interno y ambulancias can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -73760,9 +73760,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.LOG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Infraestructura y mantenimiento at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Infraestructura y mantenimiento at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Infraestructura y mantenimiento?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Infraestructura y mantenimiento?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Infraestructura y mantenimiento?",
         "How does work in Infraestructura y mantenimiento vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Infraestructura y mantenimiento can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -74395,9 +74395,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.LOG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Ingeniería biomédica at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Ingeniería biomédica at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Ingeniería biomédica?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Ingeniería biomédica?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Ingeniería biomédica?",
         "How does work in Ingeniería biomédica vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Ingeniería biomédica can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -75030,9 +75030,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.LOG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Seguridad física y protección civil at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Seguridad física y protección civil at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Seguridad física y protección civil?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Seguridad física y protección civil?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Seguridad física y protección civil?",
         "How does work in Seguridad física y protección civil vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Seguridad física y protección civil can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -75665,9 +75665,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.LOG",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Gases medicinales, agua y climatización at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Gases medicinales, agua y climatización at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Gases medicinales, agua y climatización?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Gases medicinales, agua y climatización?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Gases medicinales, agua y climatización?",
         "How does work in Gases medicinales, agua y climatización vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Gases medicinales, agua y climatización can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -76292,9 +76292,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.FIN",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Presupuesto y planeación financiera at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Presupuesto y planeación financiera at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Presupuesto y planeación financiera?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Presupuesto y planeación financiera?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Presupuesto y planeación financiera?",
         "How does work in Presupuesto y planeación financiera vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Presupuesto y planeación financiera can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -76913,9 +76913,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.FIN",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Contabilidad y tesorería at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Contabilidad y tesorería at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Contabilidad y tesorería?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Contabilidad y tesorería?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Contabilidad y tesorería?",
         "How does work in Contabilidad y tesorería vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Contabilidad y tesorería can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -77534,9 +77534,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.FIN",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Costos hospitalarios at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Costos hospitalarios at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Costos hospitalarios?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Costos hospitalarios?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Costos hospitalarios?",
         "How does work in Costos hospitalarios vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Costos hospitalarios can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -78155,9 +78155,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.FIN",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Facturación, cobranza y recuperación, donde aplique at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Facturación, cobranza y recuperación, donde aplique at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Facturación, cobranza y recuperación, donde aplique?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Facturación, cobranza y recuperación, donde aplique?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Facturación, cobranza y recuperación, donde aplique?",
         "How does work in Facturación, cobranza y recuperación, donde aplique vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Facturación, cobranza y recuperación, donde aplique can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -78776,9 +78776,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.FIN",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Contratos y proveedores at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Contratos y proveedores at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Contratos y proveedores?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Contratos y proveedores?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Contratos y proveedores?",
         "How does work in Contratos y proveedores vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Contratos y proveedores can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -79397,9 +79397,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.FIN",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Patrimonio e inventario de activos at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Patrimonio e inventario de activos at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Patrimonio e inventario de activos?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Patrimonio e inventario de activos?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Patrimonio e inventario de activos?",
         "How does work in Patrimonio e inventario de activos vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Patrimonio e inventario de activos can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -80021,9 +80021,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.QPS",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Seguridad del paciente at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Seguridad del paciente at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Seguridad del paciente?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Seguridad del paciente?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Seguridad del paciente?",
         "How does work in Seguridad del paciente vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Seguridad del paciente can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -80639,9 +80639,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.QPS",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Epidemiología hospitalaria / UVEH at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Epidemiología hospitalaria / UVEH at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Epidemiología hospitalaria / UVEH?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Epidemiología hospitalaria / UVEH?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Epidemiología hospitalaria / UVEH?",
         "How does work in Epidemiología hospitalaria / UVEH vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Epidemiología hospitalaria / UVEH can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -81257,9 +81257,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.QPS",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Prevención y control de infecciones at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Prevención y control de infecciones at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Prevención y control de infecciones?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Prevención y control de infecciones?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Prevención y control de infecciones?",
         "How does work in Prevención y control de infecciones vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Prevención y control de infecciones can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -81875,9 +81875,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.QPS",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Optimización de antimicrobianos / PROA at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Optimización de antimicrobianos / PROA at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Optimización de antimicrobianos / PROA?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Optimización de antimicrobianos / PROA?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Optimización de antimicrobianos / PROA?",
         "How does work in Optimización de antimicrobianos / PROA vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Optimización de antimicrobianos / PROA can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -82493,9 +82493,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.QPS",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Gestión de calidad y auditoría at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Gestión de calidad y auditoría at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Gestión de calidad y auditoría?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Gestión de calidad y auditoría?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Gestión de calidad y auditoría?",
         "How does work in Gestión de calidad y auditoría vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Gestión de calidad y auditoría can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -83111,9 +83111,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.QPS",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Salud laboral y exposición ocupacional at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Salud laboral y exposición ocupacional at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Salud laboral y exposición ocupacional?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Salud laboral y exposición ocupacional?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Salud laboral y exposición ocupacional?",
         "How does work in Salud laboral y exposición ocupacional vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Salud laboral y exposición ocupacional can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -83726,9 +83726,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.RE",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Oficina de investigación at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Oficina de investigación at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Oficina de investigación?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Oficina de investigación?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Oficina de investigación?",
         "How does work in Oficina de investigación vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Oficina de investigación can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -84341,9 +84341,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.RE",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Comités de ética e investigación at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Comités de ética e investigación at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Comités de ética e investigación?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Comités de ética e investigación?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Comités de ética e investigación?",
         "How does work in Comités de ética e investigación vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Comités de ética e investigación can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -84956,9 +84956,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.RE",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Coordinación de ensayos clínicos at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Coordinación de ensayos clínicos at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Coordinación de ensayos clínicos?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Coordinación de ensayos clínicos?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Coordinación de ensayos clínicos?",
         "How does work in Coordinación de ensayos clínicos vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Coordinación de ensayos clínicos can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -85571,9 +85571,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.RE",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Gestión de datos de investigación at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Gestión de datos de investigación at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Gestión de datos de investigación?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Gestión de datos de investigación?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Gestión de datos de investigación?",
         "How does work in Gestión de datos de investigación vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Gestión de datos de investigación can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -86186,9 +86186,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.RE",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Enseñanza, internado y residencias at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Enseñanza, internado y residencias at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Enseñanza, internado y residencias?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Enseñanza, internado y residencias?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Enseñanza, internado y residencias?",
         "How does work in Enseñanza, internado y residencias vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Enseñanza, internado y residencias can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -86801,9 +86801,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.RE",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Innovación y evaluación tecnológica at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Innovación y evaluación tecnológica at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Innovación y evaluación tecnológica?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Innovación y evaluación tecnológica?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Innovación y evaluación tecnológica?",
         "How does work in Innovación y evaluación tecnológica vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Innovación y evaluación tecnológica can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -87422,9 +87422,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.IT",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Mesa de ayuda y soporte TI at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Mesa de ayuda y soporte TI at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Mesa de ayuda y soporte TI?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Mesa de ayuda y soporte TI?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Mesa de ayuda y soporte TI?",
         "How does work in Mesa de ayuda y soporte TI vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Mesa de ayuda y soporte TI can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -88049,9 +88049,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.IT",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Infraestructura, redes y centro de datos at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Infraestructura, redes y centro de datos at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Infraestructura, redes y centro de datos?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Infraestructura, redes y centro de datos?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Infraestructura, redes y centro de datos?",
         "How does work in Infraestructura, redes y centro de datos vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Infraestructura, redes y centro de datos can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -88676,9 +88676,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.IT",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Ciberseguridad y privacidad at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Ciberseguridad y privacidad at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Ciberseguridad y privacidad?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Ciberseguridad y privacidad?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Ciberseguridad y privacidad?",
         "How does work in Ciberseguridad y privacidad vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Ciberseguridad y privacidad can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -89303,9 +89303,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.IT",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Identidad y accesos at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Identidad y accesos at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Identidad y accesos?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Identidad y accesos?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Identidad y accesos?",
         "How does work in Identidad y accesos vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Identidad y accesos can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -89930,9 +89930,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.IT",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Interoperabilidad at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Interoperabilidad at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Interoperabilidad?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Interoperabilidad?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Interoperabilidad?",
         "How does work in Interoperabilidad vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Interoperabilidad can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -90557,9 +90557,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.IT",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Gobierno y analítica de datos at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Gobierno y analítica de datos at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Gobierno y analítica de datos?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Gobierno y analítica de datos?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Gobierno y analítica de datos?",
         "How does work in Gobierno y analítica de datos vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Gobierno y analítica de datos can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -91184,9 +91184,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.IT",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Sistemas clínicos y administrativos at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Sistemas clínicos y administrativos at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Sistemas clínicos y administrativos?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Sistemas clínicos y administrativos?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Sistemas clínicos y administrativos?",
         "How does work in Sistemas clínicos y administrativos vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Sistemas clínicos y administrativos can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -91811,9 +91811,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.IT",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Continuidad operativa y recuperación at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Continuidad operativa y recuperación at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Continuidad operativa y recuperación?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Continuidad operativa y recuperación?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Continuidad operativa y recuperación?",
         "How does work in Continuidad operativa y recuperación vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Continuidad operativa y recuperación can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -92432,9 +92432,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.SUPPORT",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Relación con pacientes y familiares at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Relación con pacientes y familiares at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Relación con pacientes y familiares?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Relación con pacientes y familiares?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Relación con pacientes y familiares?",
         "How does work in Relación con pacientes y familiares vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Relación con pacientes y familiares can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -93047,9 +93047,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.SUPPORT",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Tanatología y duelo, donde aplique at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Tanatología y duelo, donde aplique at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Tanatología y duelo, donde aplique?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Tanatología y duelo, donde aplique?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Tanatología y duelo, donde aplique?",
         "How does work in Tanatología y duelo, donde aplique vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Tanatología y duelo, donde aplique can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -93662,9 +93662,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.SUPPORT",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Acompañamiento espiritual, donde aplique at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Acompañamiento espiritual, donde aplique at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Acompañamiento espiritual, donde aplique?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Acompañamiento espiritual, donde aplique?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Acompañamiento espiritual, donde aplique?",
         "How does work in Acompañamiento espiritual, donde aplique vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Acompañamiento espiritual, donde aplique can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -94277,9 +94277,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.SUPPORT",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Gestión de defunciones at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Gestión de defunciones at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Gestión de defunciones?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Gestión de defunciones?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Gestión de defunciones?",
         "How does work in Gestión de defunciones vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Gestión de defunciones can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
@@ -94892,9 +94892,9 @@
       },
       "discovery_prompt_profile_ref": "PROMPT_PROFILE.SUPPORT",
       "service_specific_questions": [
-        "Which activities are genuinely performed by Accesibilidad y apoyo a discapacidad/idioma at this institution, and which are owned by another service or external partner?",
+        "Which activities are genuinely performed by Accesibilidad y apoyo a discapacidad/idioma at this institution, and which are owned by another service or an external partner?",
         "Which manual paperwork, digital forms, spreadsheets, phone/radio, messaging, physical checklists, labels and shadow systems are used by Accesibilidad y apoyo a discapacidad/idioma?",
-        "Which role is accountable for each decision, data element, document, resource, approval, exception and closure in Accesibilidad y apoyo a discapacidad/idioma?",
+        "Which role is accountable for every decision, data element, document, resource, approval, exception and closure in Accesibilidad y apoyo a discapacidad/idioma?",
         "How does work in Accesibilidad y apoyo a discapacidad/idioma vary by shift, volume, acuity, location, weekend, downtime and cross-facility operation?",
         "Which tasks of Accesibilidad y apoyo a discapacidad/idioma can be removed, standardized, digitized or automated only after observation, risk review and owner approval?"
       ],
