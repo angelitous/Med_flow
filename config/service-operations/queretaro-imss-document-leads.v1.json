@@ -9,9 +9,9 @@
     "https://www.imss.gob.mx/normas-manuales-procedimientos-2026"
   ],
   "total_documents": 22,
-  "partial_content_reviewed_count": 8,
+  "partial_content_reviewed_count": 9,
   "full_text_reviewed_count": 0,
-  "metadata_only_count": 14,
+  "metadata_only_count": 13,
   "documents": [
     {
       "document_id": "QRO.DOC.IMSS.MANUAL.SECOND_LEVEL.2000-002-005",
@@ -446,26 +446,37 @@
         "LOG.PROC"
       ],
       "catalogue_uri": "https://www.imss.gob.mx/normas-manuales-procedimientos-2026",
-      "document_uri": "https://www.imss.gob.mx/sites/all/statics/pdf/procedimientos/2660-003-023.pdf",
+      "document_uri": "https://reposipot.imss.gob.mx/normatividad/DNMR/Procedimiento/2660-003-023.pdf",
       "checked_at": "2026-12-19",
       "source_evidence_id": "QRO.EV.IMSS.PROC.PHARMACY.2026",
       "source_kind": "direct_document",
-      "content_review_state": "metadata_only",
-      "reviewed_sections": [],
+      "content_review_state": "partial_content_reviewed",
+      "reviewed_sections": [
+        "Portada, objetivo y ámbito de aplicación para hospitales IMSS de segundo nivel.",
+        "Páginas impresas 16–17: consumo ajustado por merma; DDFM/1/2004; evaluación del Comité de Farmacia y Terapéutica Médica contra Cuadro Básico, SIMO I/II, perfil demográfico/epidemiológico y consumo histórico.",
+        "Páginas impresas 19–22: catálogo de dotaciones y autorización en SAIF; conteo diario y reposición; solicitud ordinaria/extraordinaria 2640-009-006; autorización; receta individual; folio; entrega por ASI y recepción en Farmacia.",
+        "Página impresa 26: control de folios y devolución de solicitudes/recibos.",
+        "Páginas impresas 26–28: PEPS/PVPS, almacenamiento, medicamentos controlados/alto costo bajo llave, segregación de alto riesgo y control diario de temperatura según norma de red de frío.",
+        "Páginas impresas 29–30: registro de consumos controlados y alto costo; pruebas selectivas de abasto/congruencia; caducidad y calidad; segregación y devolución con reporte 1082-014-003."
+      ],
       "supersession_status": "unknown_pending_check",
       "applicability_state": "candidate_pending_local_confirmation",
-      "applicability_rationale": "El documento tiene alcance institucional o de segundo nivel; la adopción, adaptación y versión vigente en HGR No. 1 Querétaro deben verificarse con su propietario documental y de servicio.",
+      "applicability_rationale": "Procedimiento institucional de segundo nivel; confirma su ámbito general pero no que HGR 1 use esta versión, SAIF, formatos o estructura de autorización.",
       "service_mapping_state": "candidate_mapping",
-      "authority_limit": "Metadatos de catálogo únicamente; obtener anexos y catálogo local antes de diseñar automatizaciones de surtimiento.",
-      "discovery_use": "Investigar dotación fija, solicitud, surtimiento, recepción, custodia, lotes, caducidades, devoluciones y conciliación.",
+      "authority_limit": "Revisión parcial del PDF oficial de 69 páginas, páginas impresas 16–22 y 26–30. El flujo de entrega/recepción remite al procedimiento 1082-003-001, no revisado en este extracto. No se declara adopción local, equivalencia digital ni vigencia en HGR 1.",
+      "discovery_use": "Investigar dotación fija, consumo y merma, Comité de Farmacia y Terapéutica Médica, solicitudes ordinarias/extraordinarias, receta individual, folios, recepción por ASI, custodia, cadena de frío, controles especiales, auditorías y devoluciones por defectos.",
       "next_required_actions": [
-        "Obtener la versión autorizada aplicable al HGR No. 1 y comprobar aprobación, fecha efectiva, versión y sustitución.",
-        "Extraer todos los anexos y formatos en blanco, con claves, campos, firmas, retención y sistema de registro.",
-        "Entrevistar al dueño del proceso y a los ejecutores por turno y contrastar el procedimiento con el trabajo observado."
+        "Obtener copia local autorizada y el procedimiento vinculado 1082-003-001; verificar vigencia y anexos.",
+        "Solicitar formatos en blanco DDFM/1/2004, ADDFM/2/2004, 2640-009-006, 2660-009-074, 2660-009-003(a)/(b), 2660-009-075/(076), 1082-014-003, libreta de folios y registro de temperatura.",
+        "Confirmar con HGR 1 si SAIF está desplegado y qué sistema es fuente autoritativa del catálogo de dotaciones, existencias y pedidos.",
+        "Observar un ciclo de solicitud/recepción, un medicamento controlado, la cadena de frío, un movimiento de devolución y el cierre de folios por turno."
       ],
       "supporting_evidence_refs": [
         "QRO.EV.IMSS.NORMATIVE.CATALOGUE.2026"
-      ]
+      ],
+      "page_count": 69,
+      "reviewer_role_ref": "ROLE.RESEARCH_REVIEWER",
+      "reviewed_at": "2026-12-19T11:00:00-06:00"
     },
     {
       "document_id": "QRO.DOC.IMSS.PROC.EPIDEMIOLOGY.2B50-B03-001",
