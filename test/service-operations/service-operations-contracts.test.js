@@ -16,9 +16,10 @@ const register = await readJson("../../config/service-operations/service-registe
 const example = await readJson("../../examples/service-operations/pat-reg-dossier.synthetic.example.json");
 const discoveryPackages = await readJson("../../config/service-operations/service-discovery-work-packages.v1.json");
 const promptLibrary = await readJson("../../config/service-operations/service-discovery-prompt-library.v1.json");
+const serviceSpecificProfiles = await readJson("../../config/service-operations/service-specific-discovery-profiles.v1.json");
 
 test("all service operations JSON Schema contracts compile under JSON Schema 2020-12", () => {
-  assert.equal(Object.keys(validators).length, 14);
+  assert.equal(Object.keys(validators).length, 16);
   for (const validator of Object.values(validators)) {
     assert.equal(typeof validator, "function");
   }
@@ -131,7 +132,7 @@ test("service register rejects duplicate service codes and unsafe activation", (
 });
 
 test("all 155 services have a strictly typed discovery work package", () => {
-  const result = validateServiceDiscoveryWorkPackages(discoveryPackages, register, validators, promptLibrary);
+  const result = validateServiceDiscoveryWorkPackages(discoveryPackages, register, validators, promptLibrary, serviceSpecificProfiles);
   assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
   assert.equal(result.serviceCount, 155);
   assert.equal(result.workPackagesNotStarted, 155);
@@ -139,6 +140,9 @@ test("all 155 services have a strictly typed discovery work package", () => {
   assert.equal(result.promptProfiles, 17);
   assert.equal(result.taskHypothesisReviews, 930);
   assert.equal(result.candidateFormatReviews, 1428);
+  assert.equal(result.serviceSpecificProfiles, 155);
+  assert.equal(result.serviceCapabilityHypotheses, 542);
+  assert.equal(result.serviceSpecificCandidateFormats, 542);
   assert.equal(discoveryPackages.total_services, 155);
   assert.ok(discoveryPackages.services.every(item => item.status === "not_started"));
   assert.ok(discoveryPackages.services.every(item => item.readiness.activation_state === "blocked"));
@@ -240,4 +244,72 @@ test("service package cannot be activated while even one task or format hypothes
   const result = validateServiceDiscoveryWorkPackages(mutated, register, validators, promptLibrary);
   assert.equal(result.valid, false);
   assert.ok(result.errors.some(error => error.code === "ACTIVATION_TASK_HYPOTHESES_UNRESOLVED"));
+});
+
+test("every service has one capability-derived discovery profile and a matching source catalogue", () => {
+  assert.equal(serviceSpecificProfiles.total_services, 155);
+  assert.equal(serviceSpecificProfiles.profiles.length, 155);
+  assert.equal(serviceSpecificProfiles.total_capability_hypotheses, 542);
+  assert.equal(serviceSpecificProfiles.total_candidate_formats, 542);
+  assert.equal(new Set(serviceSpecificProfiles.profiles.map(profile => profile.service_code)).size, 155);
+  assert.ok(serviceSpecificProfiles.profiles.every(profile => profile.status === "unverified_service_specific_template"));
+  assert.ok(serviceSpecificProfiles.profiles.every(profile => profile.capabilities.length >= 1));
+});
+
+test("all service packages contain a separate review record for every capability and candidate artifact", () => {
+  const result = validateServiceDiscoveryWorkPackages(discoveryPackages, register, validators, promptLibrary, serviceSpecificProfiles);
+  assert.equal(result.valid, true, JSON.stringify(result.errors, null, 2));
+  assert.ok(discoveryPackages.services.every(item => item.service_task_profile_ref === `SERVICE_PROFILE.${item.service_code}`));
+  assert.equal(discoveryPackages.services.reduce((sum, item) => sum + item.capability_task_review.length, 0), 542);
+  assert.equal(discoveryPackages.services.reduce((sum, item) => sum + item.service_specific_format_review.length, 0), 542);
+  assert.ok(discoveryPackages.services.every(item => item.capability_task_review.every(review => review.verification_state === "unverified_candidate")));
+  assert.ok(discoveryPackages.services.every(item => item.service_specific_format_review.every(review => review.verification_state === "unverified_candidate")));
+});
+
+test("service-specific capability profile cannot drift from canonical service capabilities", () => {
+  const mutated = structuredClone(serviceSpecificProfiles);
+  mutated.profiles[0].capabilities[0].capability_code = "unapproved_capability";
+  const result = validateServiceDiscoveryWorkPackages(discoveryPackages, register, validators, promptLibrary, mutated);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "SERVICE_CAPABILITY_CATALOGUE_MISMATCH"));
+});
+
+test("service package cannot be activated with unresolved service-specific capability tasks or formats", () => {
+  const mutated = structuredClone(discoveryPackages);
+  const item = mutated.services[0];
+  item.readiness.activation_state = "active";
+  item.readiness.blocking_gap_count = 0;
+  item.readiness.blocking_gaps = [];
+  item.status = "approved";
+  item.evidence_review.status = "approved";
+  item.baseline_measurement.status = "approved";
+  item.approval_state = "approved";
+  item.approval_refs = ["TEST.APPROVAL"];
+  item.readiness.activation_signoff_refs = ["TEST.SIGNOFF"];
+  for (const collection of [item.work_mode_inventory, item.process_domain_inventory, item.artifact_inventory, item.observation_context_inventory, item.discovery_method_plan]) {
+    for (const entry of collection) {
+      entry.status = "approved";
+      entry.evidence_refs ??= ["TEST.EVIDENCE"];
+      entry.observation_refs ??= ["TEST.EVIDENCE"];
+    }
+  }
+  for (const review of item.task_hypothesis_review) {
+    review.verification_state = "observed_confirmed";
+    review.activity_refs = ["TEST.ACTIVITY"];
+    review.evidence_refs = ["TEST.EVIDENCE"];
+  }
+  for (const review of item.candidate_format_review) {
+    review.verification_state = "found_in_use";
+    review.artifact_refs = ["TEST.FORM"];
+    review.evidence_refs = ["TEST.EVIDENCE"];
+  }
+  for (const review of item.capability_task_review) {
+    review.verification_state = "observed_confirmed";
+    review.activity_refs = ["TEST.ACTIVITY"];
+    review.evidence_refs = ["TEST.EVIDENCE"];
+  }
+  item.capability_task_review[0].verification_state = "unverified_candidate";
+  const result = validateServiceDiscoveryWorkPackages(mutated, register, validators, promptLibrary, serviceSpecificProfiles);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.code === "ACTIVATION_CAPABILITY_TASKS_UNRESOLVED"));
 });
