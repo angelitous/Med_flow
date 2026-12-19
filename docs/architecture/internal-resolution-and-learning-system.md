@@ -228,7 +228,7 @@ No patient-safety outcome claim should be made from a synthetic environment or r
 
 **R0 — Evidence and authority foundation:** bibliographic evidence review, domain boundaries, authority matrix, deterministic remediation policy, report-envelope contract and versioned case lifecycle state machine.
 
-**R1 — Durable case registry:** database migration, RLS, permissions, API, append-only transitions, case history, idempotency, outbox events and role-aware read models.
+**R1 — Durable intake registry (partial):** migration 0019, tenant/facility/purpose RLS, create/read permissions, immutable initial report transition, separate reporter identity table, idempotent create/list API, audit and outbox. Assignment, general transition commands and full queue/read models are not yet implemented.
 
 **R2 — Intake and assignment:** resident/intern/attending/nursing/orderly/operations/IT intake experiences, acknowledgement, institution-defined routing, recipient-accepted handoffs and SLA escalation.
 
