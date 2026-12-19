@@ -466,6 +466,21 @@
         "ISSSTE published a list of equipment for its Querétaro general hospital, including hemodynamics, angiograph, CT, anesthesia equipment and ambulances."
       ],
       "limitations": "A historical equipment announcement cannot substitute for the current asset register, commissioning records or maintenance logs."
+    },
+    {
+      "evidence_id": "QRO.EV.SESEQ.HGQ.NEW_SITE.TRANSITION.2022",
+      "source_class": "official_legal_instrument",
+      "publisher": "Servicios de Salud del Estado de Querétaro / Gobierno del Estado de Querétaro",
+      "title": "Acuerdo de trámites y servicios médicos hospitalarios — traslado de operación al nuevo Hospital General de Querétaro",
+      "source_uri": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2F%28110%29+Acuerdo+de+tramites+y+sevicios+medicos+hospitalarios.pdf",
+      "published_or_checked_at": "2022-12-07",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "The agreement states that the new Hospital General de Querétaro began operating on 2021-02-26.",
+        "It states that the old Hospital General site operated during the COVID transition and later ceased that operation, with severe patients continuing at the new hospital."
+      ],
+      "limitations": "The official agreement establishes the institutional transition to the new site. It does not establish current reuse, ownership or any non-hospital function of the former building."
     }
   ],
   "operating_model_constraints": [
@@ -476,5 +491,20 @@
     "Each facility/service assignment starts unverified and blocked until its owner confirms actual availability, service scope, activities, documents, staffing, systems and exceptions.",
     "The ISSSTE CMFEQ San Juan del Río remains a non-hospital readiness watchlist item based on the published pre-operational testing status; do not model it as a live hospital before commissioning evidence.",
     "Historical and future legal instruments must be applied by effective date, jurisdiction, entity type, facility and activity."
+  ],
+  "inactive_or_historical_sites": [
+    {
+      "site_code": "QRO.SESA.HGQ.OLD",
+      "official_name": "Antiguo Hospital General de Querétaro — inmueble histórico de avenida 5 de Febrero",
+      "organization_code": "QRO.SESA",
+      "site_type": "former_hospital_building",
+      "operational_status": "closed_since_2021",
+      "address": "Avenida 5 de Febrero, Santiago de Querétaro, Querétaro, México.",
+      "baseline_inclusion": "excluded_non_operational",
+      "evidence_refs": [
+        "QRO.EV.SESEQ.HGQ.NEW_SITE.TRANSITION.2022"
+      ],
+      "notes": "SESEQ records that the new Hospital General began operating on 2021-02-26 and that the former hospital's COVID-transition operation ended. Exclude this former building from the active Hospital General service baseline. Do not confuse it with the separately operating IMSS HGR No. 1. Any future reuse or change of ownership requires a new official source."
+    }
   ]
 }
