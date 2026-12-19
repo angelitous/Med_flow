@@ -81,7 +81,9 @@
           "authority_limit",
           "next_required_actions",
           "source_reference",
-          "source_evidence_id"
+          "source_evidence_id",
+          "service_scope_level",
+          "service_mapping_state"
         ],
         "properties": {
           "document_id": {
@@ -133,7 +135,7 @@
           },
           "candidate_service_codes": {
             "type": "array",
-            "minItems": 1,
+            "minItems": 0,
             "uniqueItems": true,
             "items": {
               "type": "string",
@@ -204,6 +206,30 @@
           "source_evidence_id": {
             "type": "string",
             "pattern": "^[A-Z0-9][A-Z0-9._-]{2,119}$"
+          },
+          "service_scope_level": {
+            "enum": [
+              "institution",
+              "network",
+              "facility",
+              "service"
+            ]
+          },
+          "service_mapping_state": {
+            "enum": [
+              "not_assessed",
+              "candidate_mapping",
+              "validated_mapping",
+              "no_canonical_service_mapping"
+            ]
+          },
+          "service_mapping_reviewer_role_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          },
+          "service_mapping_reviewed_at": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "allOf": [
@@ -224,6 +250,56 @@
                 "full_text_reviewed_at",
                 "content_sha256"
               ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "service_scope_level": {
+                  "const": "institution"
+                }
+              },
+              "required": [
+                "service_scope_level"
+              ]
+            },
+            "then": {
+              "properties": {
+                "candidate_service_codes": {
+                  "maxItems": 0
+                },
+                "service_mapping_state": {
+                  "const": "no_canonical_service_mapping"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "service_mapping_state": {
+                  "const": "validated_mapping"
+                }
+              },
+              "required": [
+                "service_mapping_state"
+              ]
+            },
+            "then": {
+              "required": [
+                "service_mapping_reviewer_role_ref",
+                "service_mapping_reviewed_at"
+              ],
+              "properties": {
+                "service_mapping_reviewer_role_ref": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+                },
+                "service_mapping_reviewed_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
             }
           }
         ]
