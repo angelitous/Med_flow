@@ -444,6 +444,28 @@ Rationale is supported by PostgreSQL's RLS execution model: policy expressions r
 
 This is an implementation refinement, not a verified CI result. The latest branch commit must pass the full migration and PostgreSQL integration suite before the RLS design is accepted.
 
+## 10.1 Execution follow-up — clinical document runtime port
+
+Following the baseline audit, an implementation branch was created from the audited PR #27 HEAD:
+
+- **PR:** [#35 — durable clinical document lifecycle port](https://github.com/angelitous/Med_flow/pull/35)
+- **Branch:** `feat/clinical-documentation-runtime-port-20261218`
+- **New migration:** `0019_clinical_documentation_runtime.sql`
+- **State:** Draft; not merged.
+- **Safety:** synthetic-only; production attestation is not configured; no PHI is enabled.
+
+The first CI pass established that the complete migration chain 0001–0019 applies successfully, but `npm test` exposed two issues: the initial revision trigger's SELECT FOR UPDATE was incompatible with the create-only permission, and replacing the workflow task-evidence SELECT policy broke workflow inserts that use RETURNING.
+
+The implementation was corrected to:
+- use a non-locking parent lookup for the initial revision inserted in the same transaction, while preserving locking for subsequent revisions;
+- preserve the original workflow evidence SELECT policy from migration 0014 and add a distinct clinical-document read policy;
+- add source evidence read access only within the existing patient/facility/purpose restrictions;
+- test task evidence and source identity-decision reads under `clinical.document.read`.
+
+The new branch head is being re-run through CI. The correction is not considered accepted until the latest commit's tests, security scans and adversarial workflows finish successfully.
+
+This follow-up supersedes the earlier “next executable increment” status: the clinical-document runtime is now under implementation review in PR #35. The census runtime remains the next major product gap after the document lifecycle is validated.
+
 ## 10. Next executable engineering increment
 
 **Title:** `feat/clinical-document-lifecycle-port-onto-pr27`
