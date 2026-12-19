@@ -245,7 +245,7 @@ function validateNotApplicableEvidence(items, errors, path) {
 }
 
 
-export function validateQuerétaroReferenceScope(institutionRegister, serviceRegister, facilityScopeRegister, validators) {
+export function validateQueretaroReferenceScope(institutionRegister, serviceRegister, facilityScopeRegister, validators) {
   const errors = [];
   validateAgainst(validators.referenceInstitutionRegister, institutionRegister, "Querétaro reference institution register", errors, "institutionRegister");
   validateAgainst(validators.facilityServiceScopeRegister, facilityScopeRegister, "Facility service scope register", errors, "facilityScopeRegister");
