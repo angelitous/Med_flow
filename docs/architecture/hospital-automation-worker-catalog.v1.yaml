@@ -1,0 +1,306 @@
+# MEDFLOW — Hospital Automation Worker Catalogue
+version: "1.0.0-draft"
+status: "proposed_worker_patterns_not_deployed"
+as_of: "2026-12-18"
+runtime_architecture: "docs/architecture/hospital-automation-runtime.md"
+worker_definitions:
+  - worker_type: "WORKER.EVENT.PROJECTION"
+    trigger: "event commit or projection watermark"
+    task: "rebuild a versioned read model"
+    output: "read-only projection command"
+    action_authority: "policy_resolved_at_execution"
+    minimum_payload: "opaque references and minimum required metadata"
+    idempotency_required: true
+    bounded_execution_required: true
+    owner_port_required: true
+    audit_required: true
+    human_gate: "required_where_service_policy_or_action_class_demands" 
+  - worker_type: "WORKER.INTAKE.VALIDATE"
+    trigger: "intake received"
+    task: "validate and create reviewable intake candidate"
+    output: "candidate creation or clarification task"
+    action_authority: "policy_resolved_at_execution"
+    minimum_payload: "opaque references and minimum required metadata"
+    idempotency_required: true
+    bounded_execution_required: true
+    owner_port_required: true
+    audit_required: true
+    human_gate: "required_where_service_policy_or_action_class_demands" 
+  - worker_type: "WORKER.IDENTITY.MATCH_CANDIDATE"
+    trigger: "identity intake or data conflict"
+    task: "tokenized candidate matching only"
+    output: "identity review case"
+    action_authority: "policy_resolved_at_execution"
+    minimum_payload: "opaque references and minimum required metadata"
+    idempotency_required: true
+    bounded_execution_required: true
+    owner_port_required: true
+    audit_required: true
+    human_gate: "required_where_service_policy_or_action_class_demands" 
+  - worker_type: "WORKER.WORKFLOW.ROUTE"
+    trigger: "approved workflow task becomes routable"
+    task: "resolve destination from service/role/coverage config"
+    output: "workflow task assignment/handoff"
+    action_authority: "policy_resolved_at_execution"
+    minimum_payload: "opaque references and minimum required metadata"
+    idempotency_required: true
+    bounded_execution_required: true
+    owner_port_required: true
+    audit_required: true
+    human_gate: "required_where_service_policy_or_action_class_demands" 
+  - worker_type: "WORKER.NOTIFICATION.DELIVERY"
+    trigger: "approved notification intent"
+    task: "deliver through institution-approved channel"
+    output: "delivery receipt; not acceptance"
+    action_authority: "policy_resolved_at_execution"
+    minimum_payload: "opaque references and minimum required metadata"
+    idempotency_required: true
+    bounded_execution_required: true
+    owner_port_required: true
+    audit_required: true
+    human_gate: "required_where_service_policy_or_action_class_demands" 
+  - worker_type: "WORKER.SLA.DEADLINE"
+    trigger: "workflow due/deadline event"
+    task: "create reminder/escalation task"
+    output: "workflow escalation event"
+    action_authority: "policy_resolved_at_execution"
+    minimum_payload: "opaque references and minimum required metadata"
+    idempotency_required: true
+    bounded_execution_required: true
+    owner_port_required: true
+    audit_required: true
+    human_gate: "required_where_service_policy_or_action_class_demands" 
+  - worker_type: "WORKER.INTEROP.OUTBOUND"
+    trigger: "committed outbox event"
+    task: "translate/send partner-specific message"
+    output: "delivery attempt and partner response reference"
+    action_authority: "policy_resolved_at_execution"
+    minimum_payload: "opaque references and minimum required metadata"
+    idempotency_required: true
+    bounded_execution_required: true
+    owner_port_required: true
+    audit_required: true
+    human_gate: "required_where_service_policy_or_action_class_demands" 
+  - worker_type: "WORKER.INTEROP.INBOUND"
+    trigger: "partner message received"
+    task: "validate, dedupe and route to owning context"
+    output: "inbox record/domain command"
+    action_authority: "policy_resolved_at_execution"
+    minimum_payload: "opaque references and minimum required metadata"
+    idempotency_required: true
+    bounded_execution_required: true
+    owner_port_required: true
+    audit_required: true
+    human_gate: "required_where_service_policy_or_action_class_demands" 
+  - worker_type: "WORKER.INTEROP.RECONCILE"
+    trigger: "scheduled or conflict event"
+    task: "compare source/partner/owned state"
+    output: "discrepancy case or accepted reconciliation"
+    action_authority: "policy_resolved_at_execution"
+    minimum_payload: "opaque references and minimum required metadata"
+    idempotency_required: true
+    bounded_execution_required: true
+    owner_port_required: true
+    audit_required: true
+    human_gate: "required_where_service_policy_or_action_class_demands" 
+  - worker_type: "WORKER.MEDIA.SCAN_AND_CUSTODY"
+    trigger: "media object received"
+    task: "hash, scan, encrypt, quarantine and manifest"
+    output: "media state and evidence manifest"
+    action_authority: "policy_resolved_at_execution"
+    minimum_payload: "opaque references and minimum required metadata"
+    idempotency_required: true
+    bounded_execution_required: true
+    owner_port_required: true
+    audit_required: true
+    human_gate: "required_where_service_policy_or_action_class_demands" 
+  - worker_type: "WORKER.ASR.EXTRACT"
+    trigger: "approved media asset available"
+    task: "local ASR and extraction candidate"
+    output: "source-linked candidate only"
+    action_authority: "policy_resolved_at_execution"
+    minimum_payload: "opaque references and minimum required metadata"
+    idempotency_required: true
+    bounded_execution_required: true
+    owner_port_required: true
+    audit_required: true
+    human_gate: "required_where_service_policy_or_action_class_demands" 
+  - worker_type: "WORKER.CLINICAL.DRAFT_ASSEMBLER"
+    trigger: "authorized clinical drafting request"
+    task: "assemble source-linked structured draft"
+    output: "draft document for professional review"
+    action_authority: "policy_resolved_at_execution"
+    minimum_payload: "opaque references and minimum required metadata"
+    idempotency_required: true
+    bounded_execution_required: true
+    owner_port_required: true
+    audit_required: true
+    human_gate: "required_where_service_policy_or_action_class_demands" 
+  - worker_type: "WORKER.CENSUS.PROJECTION"
+    trigger: "committed events or scheduled watermark"
+    task: "build distinct versioned census snapshot"
+    output: "read-only census snapshot"
+    action_authority: "policy_resolved_at_execution"
+    minimum_payload: "opaque references and minimum required metadata"
+    idempotency_required: true
+    bounded_execution_required: true
+    owner_port_required: true
+    audit_required: true
+    human_gate: "required_where_service_policy_or_action_class_demands" 
+  - worker_type: "WORKER.DIAGNOSTIC.RESULT_ROUTE"
+    trigger: "validated result/report event"
+    task: "route result reference and critical flag"
+    output: "recipient task/notification"
+    action_authority: "policy_resolved_at_execution"
+    minimum_payload: "opaque references and minimum required metadata"
+    idempotency_required: true
+    bounded_execution_required: true
+    owner_port_required: true
+    audit_required: true
+    human_gate: "required_where_service_policy_or_action_class_demands" 
+  - worker_type: "WORKER.CRITICAL_RESULT.CLOSED_LOOP"
+    trigger: "validated critical result"
+    task: "notify, retry, escalate and track acknowledgement"
+    output: "acknowledgement and unresolved escalation"
+    action_authority: "policy_resolved_at_execution"
+    minimum_payload: "opaque references and minimum required metadata"
+    idempotency_required: true
+    bounded_execution_required: true
+    owner_port_required: true
+    audit_required: true
+    human_gate: "required_where_service_policy_or_action_class_demands" 
+  - worker_type: "WORKER.MEDICATION.DISCREPANCY"
+    trigger: "admission/transfer/discharge transition"
+    task: "candidate discrepancy detection"
+    output: "pharmacist/clinician reconciliation task"
+    action_authority: "policy_resolved_at_execution"
+    minimum_payload: "opaque references and minimum required metadata"
+    idempotency_required: true
+    bounded_execution_required: true
+    owner_port_required: true
+    audit_required: true
+    human_gate: "required_where_service_policy_or_action_class_demands" 
+  - worker_type: "WORKER.INVENTORY.REPLENISHMENT"
+    trigger: "stock threshold or schedule"
+    task: "calculate replenishment proposal"
+    output: "requisition draft for buyer approval"
+    action_authority: "policy_resolved_at_execution"
+    minimum_payload: "opaque references and minimum required metadata"
+    idempotency_required: true
+    bounded_execution_required: true
+    owner_port_required: true
+    audit_required: true
+    human_gate: "required_where_service_policy_or_action_class_demands" 
+  - worker_type: "WORKER.FACILITY.PREVENTIVE_MAINTENANCE"
+    trigger: "asset due date or telemetry"
+    task: "create work order and downtime alert"
+    output: "maintenance task"
+    action_authority: "policy_resolved_at_execution"
+    minimum_payload: "opaque references and minimum required metadata"
+    idempotency_required: true
+    bounded_execution_required: true
+    owner_port_required: true
+    audit_required: true
+    human_gate: "required_where_service_policy_or_action_class_demands" 
+  - worker_type: "WORKER.ENVIRONMENTAL.SCHEDULE"
+    trigger: "area risk, occupancy or scheduled cycle"
+    task: "create cleaning/linen/food/environmental tasks"
+    output: "task assignments and inspection queue"
+    action_authority: "policy_resolved_at_execution"
+    minimum_payload: "opaque references and minimum required metadata"
+    idempotency_required: true
+    bounded_execution_required: true
+    owner_port_required: true
+    audit_required: true
+    human_gate: "required_where_service_policy_or_action_class_demands" 
+  - worker_type: "WORKER.SERVICE.SCHEDULE"
+    trigger: "approved service request"
+    task: "propose slot/resource assignment"
+    output: "appointment/resource proposal"
+    action_authority: "policy_resolved_at_execution"
+    minimum_payload: "opaque references and minimum required metadata"
+    idempotency_required: true
+    bounded_execution_required: true
+    owner_port_required: true
+    audit_required: true
+    human_gate: "required_where_service_policy_or_action_class_demands" 
+  - worker_type: "WORKER.KPI.SNAPSHOT"
+    trigger: "metric schedule or source watermark"
+    task: "compute versioned measure"
+    output: "immutable KPI snapshot"
+    action_authority: "policy_resolved_at_execution"
+    minimum_payload: "opaque references and minimum required metadata"
+    idempotency_required: true
+    bounded_execution_required: true
+    owner_port_required: true
+    audit_required: true
+    human_gate: "required_where_service_policy_or_action_class_demands" 
+  - worker_type: "WORKER.COMPLIANCE.OBLIGATION_TIMER"
+    trigger: "effective-dated legal/policy schedule"
+    task: "notify owner and request evidence"
+    output: "obligation task"
+    action_authority: "policy_resolved_at_execution"
+    minimum_payload: "opaque references and minimum required metadata"
+    idempotency_required: true
+    bounded_execution_required: true
+    owner_port_required: true
+    audit_required: true
+    human_gate: "required_where_service_policy_or_action_class_demands" 
+  - worker_type: "WORKER.RESEARCH.MILESTONE"
+    trigger: "protocol milestone or due date"
+    task: "create review/renewal task"
+    output: "research governance task"
+    action_authority: "policy_resolved_at_execution"
+    minimum_payload: "opaque references and minimum required metadata"
+    idempotency_required: true
+    bounded_execution_required: true
+    owner_port_required: true
+    audit_required: true
+    human_gate: "required_where_service_policy_or_action_class_demands" 
+  - worker_type: "WORKER.SECURITY.EVENT"
+    trigger: "security telemetry or incident event"
+    task: "preserve metadata and route response"
+    output: "security incident task"
+    action_authority: "policy_resolved_at_execution"
+    minimum_payload: "opaque references and minimum required metadata"
+    idempotency_required: true
+    bounded_execution_required: true
+    owner_port_required: true
+    audit_required: true
+    human_gate: "required_where_service_policy_or_action_class_demands" 
+  - worker_type: "WORKER.BACKUP.INTEGRITY"
+    trigger: "backup schedule completed"
+    task: "verify checksum/manifest/restore-point metadata"
+    output: "backup evidence and restore-drill task"
+    action_authority: "policy_resolved_at_execution"
+    minimum_payload: "opaque references and minimum required metadata"
+    idempotency_required: true
+    bounded_execution_required: true
+    owner_port_required: true
+    audit_required: true
+    human_gate: "required_where_service_policy_or_action_class_demands" 
+  - worker_type: "WORKER.AUDIT.EVIDENCE_PACK"
+    trigger: "authorized audit/report request"
+    task: "assemble referenced records and integrity metadata"
+    output: "controlled evidence export draft"
+    action_authority: "policy_resolved_at_execution"
+    minimum_payload: "opaque references and minimum required metadata"
+    idempotency_required: true
+    bounded_execution_required: true
+    owner_port_required: true
+    audit_required: true
+    human_gate: "required_where_service_policy_or_action_class_demands" 
+default_runtime_controls:
+  delivery_semantics: "at_least_once"
+  idempotency: "mandatory_key_and_canonical_payload_digest"
+  worker_identity: "distinct_least_privilege_service_identity"
+  authorization: "re_resolve_tenant_facility_purpose_role_and_source_authority_at_execution"
+  queue_payload: "no raw clinical narrative media bytes credentials or unnecessary PHI"
+  lease: "bounded_lease_heartbeat_and_fencing_generation"
+  retry: "bounded_exponential_backoff_with_jitter"
+  dead_letter: "permanent_errors_and_retry_exhaustion_with_minimum_metadata"
+  replay: "authorized_idempotent_audited_and_source_version_checked"
+  concurrency: "bounded_per_worker_and_per_aggregate"
+  ordering: "per_aggregate_order_only_where_contract_requires"
+  side_effects: "no_claim_of_partner_success_without_partner_acknowledgement"
+  cross_context_writes: "prohibited_direct_sql_use_owner_application_port"
