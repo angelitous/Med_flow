@@ -1,0 +1,344 @@
+import { readFile } from "node:fs/promises";
+import Ajv2020 from "ajv/dist/2020.js";
+import addFormats from "ajv-formats";
+
+const SCHEMA_FILES = {
+  serviceDefinition: "service-definition.schema.json",
+  activity: "activity-inventory.schema.json",
+  form: "form-template.schema.json",
+  rule: "service-rule.schema.json",
+  dossier: "service-dossier.schema.json",
+  register: "service-register.schema.json",
+  observation: "work-observation.schema.json",
+  process: "process-model.schema.json",
+  evidence: "evidence-source.schema.json",
+  role: "role-authority.schema.json"
+};
+
+const requiredCoverage = [
+  "scope_and_mandate",
+  "roles_and_credentials",
+  "process_inventory",
+  "work_as_done_observation",
+  "manual_and_digital_artifacts",
+  "data_and_source_authority",
+  "forms_and_records",
+  "rules_and_normative_mapping",
+  "exceptions_and_downtime",
+  "automation_safety",
+  "metrics_and_baseline",
+  "security_privacy_retention",
+  "integration_inventory",
+  "testing_and_acceptance"
+];
+
+const completeStates = new Set(["approved", "not_applicable_with_evidence"]);
+
+function pushError(errors, code, path, message) {
+  errors.push({ code, path, message });
+}
+
+function uniqueMap(items, key, label, errors, path) {
+  const map = new Map();
+  for (const [index, item] of items.entries()) {
+    const value = item?.[key];
+    if (!value) {
+      pushError(errors, "MISSING_ID", `${path}[${index}].${key}`, `Missing ${key}.`);
+      continue;
+    }
+    if (map.has(value)) {
+      pushError(errors, "DUPLICATE_ID", `${path}[${index}].${key}`, `Duplicate ${label}: ${value}.`);
+      continue;
+    }
+    map.set(value, item);
+  }
+  return map;
+}
+
+function checkReferenceList(refs, known, errors, path, label) {
+  for (const [index, ref] of (refs ?? []).entries()) {
+    if (!known.has(ref)) {
+      pushError(errors, "UNKNOWN_REFERENCE", `${path}[${index}]`, `Unknown ${label} reference: ${ref}.`);
+    }
+  }
+}
+
+function collectConditionFields(condition, output = []) {
+  if (!condition || typeof condition !== "object") return output;
+  if (typeof condition.field_ref === "string") output.push(condition.field_ref);
+  for (const key of ["all_of", "any_of"]) {
+    if (Array.isArray(condition[key])) {
+      for (const child of condition[key]) collectConditionFields(child, output);
+    }
+  }
+  if (condition.not) collectConditionFields(condition.not, output);
+  return output;
+}
+
+function validateAgainst(validator, value, label, errors, path) {
+  if (!validator(value)) {
+    for (const issue of validator.errors ?? []) {
+      pushError(
+        errors,
+        "SCHEMA_VALIDATION",
+        `${path}${issue.instancePath || ""}`,
+        `${label}: ${issue.message ?? "invalid"}`
+      );
+    }
+  }
+}
+
+export async function createServiceOperationsValidators() {
+  const ajv = new Ajv2020({
+    allErrors: true,
+    strict: true,
+    validateFormats: true
+  });
+  addFormats(ajv);
+
+  const validators = {};
+  for (const [name, filename] of Object.entries(SCHEMA_FILES)) {
+    const schemaUrl = new URL(`../../contracts/service-operations/v1/${filename}`, import.meta.url);
+    const schema = JSON.parse(await readFile(schemaUrl, "utf8"));
+    validators[name] = ajv.compile(schema);
+  }
+  return validators;
+}
+
+export function validateServiceRegister(register, validators) {
+  const errors = [];
+  validateAgainst(validators.register, register, "Service register", errors, "register");
+
+  if (!register || !Array.isArray(register.services)) {
+    return { valid: false, errors };
+  }
+
+  if (register.service_count !== register.services.length) {
+    pushError(errors, "COUNT_MISMATCH", "register.service_count", "service_count must equal services.length.");
+  }
+
+  const serviceMap = uniqueMap(register.services, "service_code", "service_code", errors, "register.services");
+  if (register.status === "approved" && register.services.some(service => service.activation_state === "active" && service.dossier_state !== "approved")) {
+    pushError(errors, "UNAPPROVED_SERVICE_ACTIVE", "register.services", "An active service must have an approved dossier.");
+  }
+
+  for (const [index, service] of register.services.entries()) {
+    if (service.activation_state === "active" && service.dossier_state !== "approved") {
+      pushError(errors, "ACTIVATION_WITHOUT_DOSSIER", `register.services[${index}]`, "Service activation is prohibited until its dossier is approved.");
+    }
+  }
+
+  return { valid: errors.length === 0, errors, serviceCount: serviceMap.size };
+}
+
+export function validateServiceDossier(dossier, validators) {
+  const errors = [];
+  validateAgainst(validators.dossier, dossier, "Service dossier", errors, "dossier");
+  if (!dossier || typeof dossier !== "object") return { valid: false, errors };
+
+  validateAgainst(validators.serviceDefinition, dossier.service_definition, "Service definition", errors, "dossier.service_definition");
+
+  const serviceCode = dossier.service_code;
+  if (dossier.service_definition?.service_code !== serviceCode) {
+    pushError(errors, "SERVICE_CODE_MISMATCH", "dossier.service_definition.service_code", "Service definition must match dossier.service_code.");
+  }
+
+  const activities = Array.isArray(dossier.activity_inventory) ? dossier.activity_inventory : [];
+  const forms = Array.isArray(dossier.form_templates) ? dossier.form_templates : [];
+  const rules = Array.isArray(dossier.rules) ? dossier.rules : [];
+  const processes = Array.isArray(dossier.process_models) ? dossier.process_models : [];
+  const evidence = Array.isArray(dossier.evidence_register) ? dossier.evidence_register : [];
+  const observations = Array.isArray(dossier.work_observations) ? dossier.work_observations : [];
+  const roles = Array.isArray(dossier.role_authority_matrices) ? dossier.role_authority_matrices : [];
+  const fields = Array.isArray(dossier.field_registry) ? dossier.field_registry : [];
+
+  const activityMap = uniqueMap(activities, "activity_id", "activity_id", errors, "dossier.activity_inventory");
+  const formMap = uniqueMap(forms, "form_id", "form_id", errors, "dossier.form_templates");
+  const ruleMap = uniqueMap(rules, "rule_id", "rule_id", errors, "dossier.rules");
+  const processMap = uniqueMap(processes, "process_id", "process_id", errors, "dossier.process_models");
+  const evidenceMap = uniqueMap(evidence, "evidence_id", "evidence_id", errors, "dossier.evidence_register");
+  const observationMap = uniqueMap(observations, "observation_id", "observation_id", errors, "dossier.work_observations");
+  const roleMap = uniqueMap(roles, "role_ref", "role_ref", errors, "dossier.role_authority_matrices");
+  const fieldMap = uniqueMap(fields, "field_ref", "field_ref", errors, "dossier.field_registry");
+
+  for (const [index, activity] of activities.entries()) {
+    const path = `dossier.activity_inventory[${index}]`;
+    validateAgainst(validators.activity, activity, "Activity inventory", errors, path);
+    if (activity.service_code !== serviceCode) {
+      pushError(errors, "SERVICE_CODE_MISMATCH", `${path}.service_code`, "Activity must belong to the dossier service.");
+    }
+    if (activity.process_id && !processMap.has(activity.process_id)) {
+      pushError(errors, "UNKNOWN_PROCESS", `${path}.process_id`, `Unknown process model: ${activity.process_id}.`);
+    }
+    checkReferenceList(activity.forms_refs, formMap, errors, `${path}.forms_refs`, "form");
+    checkReferenceList(activity.rule_refs, ruleMap, errors, `${path}.rule_refs`, "rule");
+    checkReferenceList(activity.evidence_refs, evidenceMap, errors, `${path}.evidence_refs`, "evidence");
+    checkReferenceList(activity.workflow_refs, new Set(dossier.service_definition?.workflow_refs ?? []), errors, `${path}.workflow_refs`, "workflow");
+    checkReferenceList(activity.work_as_done?.observation_refs, observationMap, errors, `${path}.work_as_done.observation_refs`, "work observation");
+    for (const [actorIndex, actor] of (activity.actors ?? []).entries()) {
+      if (!roleMap.has(actor.role_ref)) {
+        pushError(errors, "UNKNOWN_ROLE", `${path}.actors[${actorIndex}].role_ref`, `Unknown role: ${actor.role_ref}.`);
+      }
+    }
+  }
+
+  for (const [index, form] of forms.entries()) {
+    const path = `dossier.form_templates[${index}]`;
+    validateAgainst(validators.form, form, "Form template", errors, path);
+    if (form.service_code !== serviceCode) {
+      pushError(errors, "SERVICE_CODE_MISMATCH", `${path}.service_code`, "Form must belong to the dossier service.");
+    }
+    const fieldCodes = (form.fields ?? []).map(field => field.field_code);
+    if (new Set(fieldCodes).size !== fieldCodes.length) {
+      pushError(errors, "DUPLICATE_FORM_FIELD", `${path}.fields`, "Form field_code values must be unique.");
+    }
+    for (const [fieldIndex, field] of (form.fields ?? []).entries()) {
+      if (field.source_authority_ref && !evidenceMap.has(field.source_authority_ref) && !field.data_element_ref) {
+        pushError(errors, "UNTRACED_FORM_FIELD", `${path}.fields[${fieldIndex}]`, "A field source must link to evidence or a governed data element.");
+      }
+    }
+  }
+
+  for (const [index, rule] of rules.entries()) {
+    const path = `dossier.rules[${index}]`;
+    validateAgainst(validators.rule, rule, "Service rule", errors, path);
+    if (rule.service_code !== serviceCode) {
+      pushError(errors, "SERVICE_CODE_MISMATCH", `${path}.service_code`, "Rule must belong to the dossier service.");
+    }
+    if (!(rule.applicability?.service_codes ?? []).includes(serviceCode)) {
+      pushError(errors, "RULE_SCOPE_MISMATCH", `${path}.applicability.service_codes`, "Rule applicability must explicitly include the dossier service.");
+    }
+    for (const fieldRef of collectConditionFields(rule.when)) {
+      if (!fieldMap.has(fieldRef)) {
+        pushError(errors, "UNDECLARED_RULE_FIELD", `${path}.when`, `Rule uses an undeclared field: ${fieldRef}.`);
+      }
+    }
+    for (const [sourceIndex, source] of (rule.source_refs ?? []).entries()) {
+      if (!evidenceMap.has(source.source_id)) {
+        pushError(errors, "UNKNOWN_RULE_SOURCE", `${path}.source_refs[${sourceIndex}].source_id`, `Rule source is missing from evidence register: ${source.source_id}.`);
+      }
+    }
+    for (const [approvalIndex, approval] of (rule.approvals ?? []).entries()) {
+      if (!roleMap.has(approval.approval_role_ref)) {
+        pushError(errors, "UNKNOWN_APPROVAL_ROLE", `${path}.approvals[${approvalIndex}]`, `Unknown approval role: ${approval.approval_role_ref}.`);
+      }
+    }
+  }
+
+  for (const [index, process] of processes.entries()) {
+    const path = `dossier.process_models[${index}]`;
+    validateAgainst(validators.process, process, "Process model", errors, path);
+    if (process.service_code !== serviceCode) {
+      pushError(errors, "SERVICE_CODE_MISMATCH", `${path}.service_code`, "Process model must belong to the dossier service.");
+    }
+    const states = new Set(process.states ?? []);
+    for (const [transitionIndex, transition] of (process.transitions ?? []).entries()) {
+      if (!states.has(transition.from_state) || !states.has(transition.to_state)) {
+        pushError(errors, "UNKNOWN_PROCESS_STATE", `${path}.transitions[${transitionIndex}]`, "Every transition endpoint must be declared in process.states.");
+      }
+      if (!roleMap.has(transition.actor_role_ref)) {
+        pushError(errors, "UNKNOWN_PROCESS_ROLE", `${path}.transitions[${transitionIndex}].actor_role_ref`, `Unknown transition role: ${transition.actor_role_ref}.`);
+      }
+    }
+    for (const terminal of process.terminal_states ?? []) {
+      if (!states.has(terminal)) {
+        pushError(errors, "UNKNOWN_TERMINAL_STATE", `${path}.terminal_states`, `Terminal state is not declared: ${terminal}.`);
+      }
+    }
+    for (const [handoffIndex, handoff] of (process.handoffs ?? []).entries()) {
+      if (!roleMap.has(handoff.from_role_ref) || !roleMap.has(handoff.to_role_ref)) {
+        pushError(errors, "UNKNOWN_HANDOFF_ROLE", `${path}.handoffs[${handoffIndex}]`, "Handoff sender and recipient must be declared roles.");
+      }
+    }
+  }
+
+  for (const [index, source] of evidence.entries()) {
+    validateAgainst(validators.evidence, source, "Evidence source", errors, `dossier.evidence_register[${index}]`);
+  }
+  for (const [index, observation] of observations.entries()) {
+    validateAgainst(validators.observation, observation, "Work observation", errors, `dossier.work_observations[${index}]`);
+    if (observation.service_code !== serviceCode) {
+      pushError(errors, "SERVICE_CODE_MISMATCH", `dossier.work_observations[${index}].service_code`, "Observation must belong to the dossier service.");
+    }
+  }
+  for (const [index, role] of roles.entries()) {
+    validateAgainst(validators.role, role, "Role authority", errors, `dossier.role_authority_matrices[${index}]`);
+    if (role.service_code !== serviceCode) {
+      pushError(errors, "SERVICE_CODE_MISMATCH", `dossier.role_authority_matrices[${index}].service_code`, "Role matrix must belong to the dossier service.");
+    }
+  }
+
+  for (const [index, role] of (dossier.service_definition?.accountability?.process_owner_role_refs ?? []).entries()) {
+    if (!roleMap.has(role)) {
+      pushError(errors, "UNKNOWN_SERVICE_OWNER_ROLE", `dossier.service_definition.accountability.process_owner_role_refs[${index}]`, `Unknown process owner role: ${role}.`);
+    }
+  }
+
+  if (dossier.activation?.state === "active") {
+    const coverage = dossier.discovery_coverage ?? {};
+    for (const key of requiredCoverage) {
+      if (!completeStates.has(coverage[key])) {
+        pushError(errors, "ACTIVATION_COVERAGE_GAP", `dossier.discovery_coverage.${key}`, "Every required discovery domain must be approved or explicitly not applicable with evidence before activation.");
+      }
+    }
+    if (dossier.service_definition?.status !== "active" || dossier.service_definition?.governance?.approval_status !== "approved") {
+      pushError(errors, "SERVICE_NOT_APPROVED", "dossier.service_definition", "Active service requires an approved active service definition.");
+    }
+    if (activities.length === 0 || activities.some(activity => activity.status !== "approved" || activity.work_as_done?.discovery_status !== "approved" || !(activity.work_as_done?.observation_refs ?? []).length)) {
+      pushError(errors, "ACTIVITY_DISCOVERY_INCOMPLETE", "dossier.activity_inventory", "Every activity must be observed, triangulated, approved and linked to observation evidence before activation.");
+    }
+    if (forms.length === 0 || forms.some(form => form.status !== "approved" || form.governance?.approval_status !== "approved")) {
+      pushError(errors, "FORM_APPROVAL_INCOMPLETE", "dossier.form_templates", "Every operational form/record template must be approved before activation.");
+    }
+    if (rules.length === 0 || rules.some(rule =>
+      rule.lifecycle?.status !== "active" ||
+      (rule.approvals ?? []).some(approval => approval.status !== "approved") ||
+      (rule.test_cases ?? []).some(testCase => testCase.passed !== true || !testCase.evidence_ref) ||
+      (rule.source_refs ?? []).some(source => !["binding_applicable", "institution_approved"].includes(source.authority_status))
+    )) {
+      pushError(errors, "RULE_GOVERNANCE_INCOMPLETE", "dossier.rules", "Active rules require approved authorities, completed tests and human approvals.");
+    }
+    if (processes.length === 0 || processes.some(process => process.governance?.status !== "active" || !process.governance?.approval_refs?.length)) {
+      pushError(errors, "PROCESS_APPROVAL_INCOMPLETE", "dossier.process_models", "Every executable process model must be approved and active.");
+    }
+    if (observations.length === 0 || observations.some(item => item.evidence_status !== "approved")) {
+      pushError(errors, "OBSERVATION_EVIDENCE_INCOMPLETE", "dossier.work_observations", "Approved work-as-done observation evidence is required for all activities before activation.");
+    }
+    if (roles.length === 0 || roles.some(role => role.approval_state !== "approved" || !role.approval_refs?.length)) {
+      pushError(errors, "ROLE_GOVERNANCE_INCOMPLETE", "dossier.role_authority_matrices", "Role authority matrices must be institutionally approved.");
+    }
+    const criticalGaps = (dossier.unresolved_gaps ?? []).filter(gap =>
+      ["critical", "high"].includes(gap.severity) && !["resolved", "accepted_by_authority"].includes(gap.resolution_status)
+    );
+    if (criticalGaps.length) {
+      pushError(errors, "UNRESOLVED_CRITICAL_GAPS", "dossier.unresolved_gaps", "Critical/high gaps must be resolved or explicitly accepted by an authorized owner before activation.");
+    }
+    if (!(dossier.activation?.authorized_signoff_refs ?? []).length) {
+      pushError(errors, "MISSING_ACTIVATION_SIGNOFF", "dossier.activation.authorized_signoff_refs", "Institutional sign-off evidence is required.");
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    counts: {
+      activities: activityMap.size,
+      forms: formMap.size,
+      rules: ruleMap.size,
+      processes: processMap.size,
+      evidenceSources: evidenceMap.size,
+      observations: observationMap.size,
+      roles: roleMap.size,
+      declaredFields: fieldMap.size
+    }
+  };
+}
+
+export function assertValidServiceDossier(dossier, validators) {
+  const result = validateServiceDossier(dossier, validators);
+  if (!result.valid) {
+    const summary = result.errors.map(error => `${error.code} at ${error.path}: ${error.message}`).join("\n");
+    throw new Error(`MEDFLOW service dossier validation failed:\n${summary}`);
+  }
+  return result;
+}
