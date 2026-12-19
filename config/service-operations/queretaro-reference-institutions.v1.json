@@ -1534,6 +1534,106 @@
         "La estrategia 1.1 incluye reuniones diarias con Oficinas de Representación, Hospitales Generales y Regionales, boletines de indicadores de productividad y desempeño, Cero Filas, tableros digitales de productividad médica, monitoreo de insumos por el Sistema Integral de Abasto y Medicamentos, y alertas tempranas sobre incidencias."
       ],
       "limitations": "Instrumento de planeación institucional, no manual de procedimiento clínico. Las líneas de acción no demuestran que un tablero/sistema ya esté implementado en el Hospital General Querétaro ni definen campos, frecuencia operativa local o responsables individuales."
+    },
+    {
+      "evidence_id": "QRO.EV.SUS.LINEAMIENTOS.2026",
+      "source_class": "official_legal_instrument",
+      "publisher": "Secretaría de Salud — Diario Oficial / SIDOF",
+      "title": "Lineamientos para el acceso y la operación del Servicio Universal de Salud",
+      "source_uri": "https://sidof.segob.gob.mx/notas/docFuente/5807501",
+      "published_or_checked_at": "2026-12-11",
+      "authority_level": "binding_legal_instrument",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "Publicado el 11-12-2026; entra en vigor al día siguiente de su publicación y prevé primera etapa el 01-01-2027.",
+        "Los lineamientos son obligatorios para IMSS e ISSSTE y otras instituciones federales listadas; los servicios estatales no concurrentes con IMSS-Bienestar pueden adherirse voluntariamente mediante convenio de incorporación.",
+        "Cada institución conserva personalidad jurídica, atribuciones, personal, infraestructura, patrimonio, presupuesto, órganos de gobierno y administración de sus activos.",
+        "Los servicios de urgencias, urgencia obstétrica, Código Infarto y Código Cerebro tienen vía de acceso inmediato por riesgo; se requiere triage y, si falta capacidad resolutiva, estabilización y referencia/traslado seguro.",
+        "La institución responsable debe gestionar referencias, verificar disponibilidad de la unidad receptora y evitar trasladar al paciente esa coordinación; la vía inmediata por riesgo no queda condicionada a dicha verificación previa.",
+        "El expediente clínico interoperable debe permitir consulta cifrada y de solo lectura en la institución receptora; no implica sistema único ni base clínica centralizada y cada institución conserva el sistema de origen y su responsabilidad sobre registros.",
+        "La interoperabilidad se implementa progresivamente en niveles técnico, sintáctico, semántico y organizacional; sus estándares y protocolos deben provenir de instrumentos oficiales del SUS.",
+        "Las instituciones deben designar enlaces para referencia, contrarreferencia e interrupciones de trayectoria, registrar atenciones cruzadas, reportar capacidad/disponibilidad y capacitar al personal."
+      ],
+      "limitations": "El instrumento general ya está publicado y vigente. No demuestra por sí mismo que todos los instrumentos específicos, tarifas, estándares técnicos, interfaces o acuerdos de incorporación estatal estén emitidos ni que una función esté desplegada en una sede. Los transitorios fijan el 31-12-2026 como fecha límite para emitir instrumentos complementarios; deben verificarse antes de implementar conexiones productivas."
+    },
+    {
+      "evidence_id": "QRO.EV.SUS.QRO.CONVENIOS.2025",
+      "source_class": "official_document_portal",
+      "publisher": "Secretaría de Salud — Dirección General de Planeación y Desarrollo en Salud",
+      "title": "Convenios de Intercambio de Servicios Vigentes",
+      "source_uri": "https://www.gob.mx/salud/acciones-y-programas/convenios-de-intercambio-de-servicios-planificado-vigentes-301277",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "La página oficial publicada el 06-03-2025 lista el convenio específico QRO-01-2021-ES dentro del marco del Acuerdo General de Coordinación para Intercambio y/o Prestación Unilateral de Servicios.",
+        "La página registra QRO-01-2021-ES como convenio de Querétaro; el alcance detallado, sus anexos, unidades, prestaciones y vigencia operativa actual requieren revisión del instrumento firmado."
+      ],
+      "limitations": "El listado oficial de convenios específicos no sustituye el texto íntegro firmado ni acredita que el convenio sea un convenio de incorporación al SUS. No confundir el intercambio de servicios de 2021 con la adhesión estatal que requieren los lineamientos SUS."
+    },
+    {
+      "evidence_id": "QRO.EV.SUS.QRO.CONVENIO.REGISTER.2022",
+      "source_class": "official_archival_register",
+      "publisher": "Secretaría de Salud — Registro Nacional de Convenios de Intercambio y/o Prestación Unilateral de Servicios",
+      "title": "Registro Nacional de Convenios al 31 de marzo de 2022",
+      "source_uri": "https://www.gob.mx/cms/uploads/attachment/file/729209/Registro_de_Convenios_al_31-03-22.pdf",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_archival_register",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "La fila 14 del registro al 31-03-2022 identifica el convenio QRO-01-2021-ES para Querétaro.",
+        "La tabla marca participación de Secretaría de Salud, IMSS e ISSSTE; registra fecha de firma e inicio 01-10-2021 y una vigencia indicada como indefinida en ese corte documental."
+      ],
+      "limitations": "Es un registro histórico con corte al 31-03-2022. No acredita por sí solo el alcance completo, unidades participantes, anexos, modificaciones, terminación o vigencia efectiva en diciembre de 2026. No es prueba de adhesión al SUS."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.MEDICATION.REGULATION.2022",
+      "source_class": "official_legal_instrument",
+      "publisher": "ISSSTE — SIDOF / Diario Oficial",
+      "title": "Acuerdo 49.1379.2022 por el que se aprueba el Reglamento para el Surtimiento de Recetas y Abasto de Medicamentos del ISSSTE",
+      "source_uri": "https://sidof.segob.gob.mx/notas/docFuente/5676397",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "binding_legal_instrument",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "El Acuerdo 49.1379.2022 fue aprobado por la Junta Directiva del ISSSTE el 22-09-2022.",
+        "El artículo 1 regula el surtimiento de recetas de médicos tratantes y el abasto de medicamentos e insumos conforme a la demanda programada.",
+        "El artículo 2 hace obligatoria su observancia para representaciones estatales y regionales y para hospitales generales, regionales, clínicas hospital y otras unidades médicas del ISSSTE.",
+        "El reglamento define responsabilidades de planeación de demanda, catálogo institucional, recepción, almacenamiento, custodia y distribución; la operación local y la versión vigente deben confirmarse con el Hospital General Querétaro."
+      ],
+      "limitations": "Es una norma institucional aplicable al tipo de unidad, no un procedimiento local detallado de Farmacia del Hospital General Querétaro. Debe comprobarse su vigencia, actualizaciones, lineamientos subordinados y adaptación local."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.HAND_HYGIENE.2026",
+      "source_class": "official_institutional_communication",
+      "publisher": "ISSSTE — Gobierno de México",
+      "title": "Correcta higiene de manos previene hasta el 70% de infecciones durante atención médica: ISSSTE",
+      "source_uri": "https://www.gob.mx/issste/prensa/correcta-higiene-de-manos-previene-hasta-el-70-de-infecciones-durante-atencion-medica-issste?idiom=es",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "Comunicado institucional fechado 05-05-2026 describe tres protocolos difundidos por ISSSTE: lavado con agua y jabón, desinfección con alcohol en gel y los cinco momentos de higiene de manos.",
+        "El comunicado dirige la práctica a personal médico, de enfermería, técnico, radiología, laboratorio y administrativo de las unidades del Instituto.",
+        "Se describe capacitación continua y supervisión como actividades de soporte de la práctica; no se identifica evidencia de auditoría o cumplimiento específico en el Hospital General Querétaro."
+      ],
+      "limitations": "Comunicación institucional nacional, no procedimiento ni auditoría local del Hospital General Querétaro. Los protocolos, registros, responsables, frecuencias y resultados de adherencia deben verificarse en la unidad."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.TRIAGE.MANCHESTER.2026",
+      "source_class": "official_institutional_communication",
+      "publisher": "ISSSTE — Gobierno de México",
+      "title": "Con Triage Manchester, ISSSTE prioriza la atención en urgencias de acuerdo con la gravedad de cada paciente",
+      "source_uri": "https://www.gob.mx/issste/prensa/con-triage-manchester-issste-prioriza-la-atencion-en-urgencias-de-acuerdo-con-la-gravedad-de-cada-paciente?state=published",
+      "published_or_checked_at": "2026-12-19",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "Comunicado ISSSTE del 17-09-2026 informa que Triage Manchester se utiliza en 23 salas de urgencias y clasifica cinco niveles identificados por colores.",
+        "El mismo comunicado dice que la primera etapa se implementó en tercer nivel y que se avanzaba hacia el segundo nivel —Hospitales Generales y Clínicas Hospital—.",
+        "El comunicado identifica al Hospital Regional Gral. Ignacio Zaragoza como ejemplo local, no al Hospital General Querétaro; la adopción en Querétaro debe confirmarse."
+      ],
+      "limitations": "El número de 23 salas y el avance al segundo nivel no identifican qué hospitales fueron incorporados. No asumir que el Hospital General Querétaro utiliza Manchester ni reutilizar sus tiempos/colores como regla local sin un procedimiento aprobado y evidencia del sitio."
     }
   ],
   "operating_model_constraints": [
