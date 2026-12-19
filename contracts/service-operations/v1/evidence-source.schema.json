@@ -171,7 +171,8 @@
         "scope_reviewed",
         "legal_or_professional_approved",
         "rejected",
-        "superseded"
+        "superseded",
+        "partial_content_reviewed"
       ]
     },
     "reviewer_role_ref": {
