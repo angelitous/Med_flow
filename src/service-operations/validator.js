@@ -24,7 +24,8 @@ const SCHEMA_FILES = {
   queretaroSeseqDocumentLeadRegister: "queretaro-seseq-document-lead-register.schema.json",
   queretaroFieldworkPlan: "queretaro-fieldwork-plan.schema.json",
   institutionalDocumentLeadRegister: "institutional-document-lead-register.schema.json",
-  institutionalProcedureExtractRegister: "institutional-procedure-extract-register.schema.json"
+  institutionalProcedureExtractRegister: "institutional-procedure-extract-register.schema.json",
+  queretaroCrossInstitutionalSusFramework: "queretaro-cross-institutional-sus-framework.schema.json"
 };
 
 const requiredCoverage = [
@@ -251,6 +252,150 @@ function validateNotApplicableEvidence(items, errors, path) {
 
 
 
+
+export function validateQueretaroSusFramework(framework, institutionRegister, validators) {
+  const errors = [];
+  validateAgainst(
+    validators.queretaroCrossInstitutionalSusFramework,
+    framework,
+    "Querétaro cross-institutional SUS framework",
+    errors,
+    "susFramework"
+  );
+  if (!framework || !Array.isArray(framework.institution_participation)) {
+    pushError(errors, "SUS_FRAMEWORK_INVALID", "susFramework", "SUS framework must include institution participation.");
+    return { valid: false, errors };
+  }
+  if (!institutionRegister || !Array.isArray(institutionRegister.organizations) ||
+      !Array.isArray(institutionRegister.evidence_sources)) {
+    pushError(errors, "SUS_INSTITUTION_REGISTER_MISSING", "institutionRegister", "Canonical organization and evidence references are required.");
+    return { valid: false, errors };
+  }
+
+  const organizations = new Map(institutionRegister.organizations.map(item => [item.organization_code, item]));
+  const evidence = uniqueMap(institutionRegister.evidence_sources, "evidence_id", "evidence_id", errors, "institutionRegister.evidence_sources");
+  const participants = uniqueMap(framework.institution_participation, "organization_code", "organization_code", errors, "susFramework.institution_participation");
+  const expected = new Map([
+    ["QRO.SESA", "voluntary_state_incorporation_convenio_required"],
+    ["QRO.IMSS", "mandatory_under_general_lineamientos"],
+    ["QRO.ISSSTE", "mandatory_under_general_lineamientos"]
+  ]);
+  if (participants.size !== expected.size || [...expected.keys()].some(code => !participants.has(code))) {
+    pushError(errors, "SUS_INSTITUTION_PARTICIPATION_COVERAGE_MISMATCH", "susFramework.institution_participation", "Exactly SESA/SESEQ, IMSS and ISSSTE must be represented separately.");
+  }
+
+  for (const [code, basis] of expected.entries()) {
+    const participant = participants.get(code);
+    if (!participant) continue;
+    if (!organizations.has(code)) {
+      pushError(errors, "SUS_UNKNOWN_ORGANIZATION", "susFramework.institution_participation", `Unknown organization ${code}.`);
+    }
+    if (participant.legal_participation_basis !== basis) {
+      pushError(errors, "SUS_PARTICIPATION_BASIS_MISMATCH", `susFramework.institution_participation.${code}.legal_participation_basis`, `Incorrect legal participation basis for ${code}.`);
+    }
+    if (participant.operating_identity_preserved !== true) {
+      pushError(errors, "SUS_INSTITUTION_IDENTITY_NOT_PRESERVED", `susFramework.institution_participation.${code}`, "SUS integration cannot merge or override the institution's legal and operational identity.");
+    }
+    for (const evidenceRef of participant.evidence_refs ?? []) {
+      if (!evidence.has(evidenceRef)) {
+        pushError(errors, "SUS_UNKNOWN_PARTICIPATION_EVIDENCE", `susFramework.institution_participation.${code}.evidence_refs`, `Unknown evidence ${evidenceRef}.`);
+      }
+    }
+    if (code === "QRO.SESA") {
+      if (participant.participation_state === "in_scope_mandatory") {
+        pushError(errors, "SESA_AUTOMATIC_SUS_INCORPORATION_PROHIBITED", "susFramework.institution_participation.QRO.SESA", "SESA/SESEQ must not be treated as mandatory SUS member without its formal voluntary incorporation agreement.");
+      }
+      if (participant.participation_state === "voluntary_incorporation_verified") {
+        const agreementRef = participant.incorporation_convenio_ref;
+        if (!agreementRef || !evidence.has(agreementRef) || !participant.incorporation_effective_at) {
+          pushError(errors, "SESA_SUS_INCORPORATION_EVIDENCE_MISSING", "susFramework.institution_participation.QRO.SESA", "Verified state incorporation requires the signed agreement evidence and effective date.");
+        }
+      } else if (participant.participation_state !== "voluntary_incorporation_not_verified") {
+        pushError(errors, "SESA_SUS_STATUS_INVALID", "susFramework.institution_participation.QRO.SESA.participation_state", "SESA must remain unverified until a formal SUS incorporation agreement is evidenced.");
+      }
+    } else if (participant.participation_state !== "in_scope_mandatory") {
+      pushError(errors, "MANDATORY_FEDERAL_SUS_STATUS_MISMATCH", `susFramework.institution_participation.${code}.participation_state`, `${code} falls within the mandatory general SUS scope.`);
+    }
+  }
+
+  const governingEvidence = evidence.get(framework.governing_instrument?.evidence_ref);
+  if (!governingEvidence || governingEvidence.source_class !== "official_legal_instrument" ||
+      governingEvidence.review_state !== "source_verified_content_reviewed" ||
+      governingEvidence.source_uri !== "https://sidof.segob.gob.mx/notas/docFuente/5807501") {
+    pushError(errors, "SUS_GOVERNING_INSTRUMENT_EVIDENCE_INVALID", "susFramework.governing_instrument.evidence_ref", "The general SUS lineamientos must bind to the current official SIDOF legal source.");
+  }
+
+  const state = framework.state_incorporation;
+  if (state?.current_status === "formal_convenio_verified") {
+    const ref = state.incorporation_convenio_ref;
+    if (!ref || !evidence.has(ref)) {
+      pushError(errors, "SUS_STATE_INCORPORATION_EVIDENCE_INVALID", "susFramework.state_incorporation.incorporation_convenio_ref", "A formally incorporated state requires a verified signed incorporation agreement.");
+    }
+    if (participants.get("QRO.SESA")?.participation_state !== "voluntary_incorporation_verified") {
+      pushError(errors, "SUS_STATE_PARTICIPATION_STATE_MISMATCH", "susFramework.state_incorporation.current_status", "State framework status and organization participation state must agree.");
+    }
+  } else if (state?.current_status === "not_verified" &&
+      participants.get("QRO.SESA")?.participation_state !== "voluntary_incorporation_not_verified") {
+    pushError(errors, "SUS_STATE_NOT_VERIFIED_MISMATCH", "susFramework.state_incorporation.current_status", "State incorporation remains unverified and cannot be represented as active.");
+  }
+
+  const legacy = state?.legacy_exchange_convenio;
+  if (legacy) {
+    for (const ref of [legacy.official_listing_evidence_ref, legacy.archival_register_evidence_ref]) {
+      if (!evidence.has(ref)) {
+        pushError(errors, "SUS_LEGACY_AGREEMENT_EVIDENCE_MISSING", "susFramework.state_incorporation.legacy_exchange_convenio", `Unknown legacy agreement evidence: ${ref}.`);
+      }
+    }
+    if (legacy.convenio_code !== "QRO-01-2021-ES" ||
+        legacy.relationship_to_sus !== "Separate legal instrument; it is not evidence of SESA/SESEQ incorporation into SUS.") {
+      pushError(errors, "SUS_LEGACY_AGREEMENT_CONFLATED", "susFramework.state_incorporation.legacy_exchange_convenio", "The 2021 Querétaro exchange agreement must remain separate from state SUS incorporation.");
+    }
+    if (legacy.current_scope_status === "full_terms_reviewed" && legacy.suspension_or_termination_check !== "confirmed_in_force") {
+      pushError(errors, "SUS_LEGACY_AGREEMENT_CURRENT_STATUS_UNSUPPORTED", "susFramework.state_incorporation.legacy_exchange_convenio", "A legacy agreement cannot be treated as current before full terms and current validity are confirmed.");
+    }
+  }
+
+  if (framework.interoperability_model?.centralized_database_prohibited !== true ||
+      framework.interoperability_model?.production_connector_allowed !== false) {
+    pushError(errors, "SUS_INTEROPERABILITY_BOUNDARY_VIOLATION", "susFramework.interoperability_model", "SUS architecture must preserve institutional source systems and keep production connectors disabled until official specifications are approved.");
+  }
+  if (framework.interoperability_model?.official_standards_state === "official_specs_issued_and_reviewed" &&
+      !framework.complementary_instruments?.some(item => item.instrument_code === "SUS.INST.DATA.CYBER" && item.state_as_of_register === "reviewed_and_approved" && item.evidence_ref && evidence.has(item.evidence_ref))) {
+    pushError(errors, "SUS_TECHNICAL_SPECIFICATION_WITHOUT_EVIDENCE", "susFramework.interoperability_model.official_standards_state", "Claiming reviewed official interoperability specifications requires evidence for the data/cybersecurity instruments.");
+  }
+
+  for (const [index, instrument] of (framework.complementary_instruments ?? []).entries()) {
+    if (instrument.state_as_of_register === "published_pending_full_review" ||
+        instrument.state_as_of_register === "reviewed_and_approved") {
+      if (!instrument.evidence_ref || !evidence.has(instrument.evidence_ref)) {
+        pushError(errors, "SUS_COMPLEMENTARY_INSTRUMENT_EVIDENCE_MISSING", `susFramework.complementary_instruments[${index}]`, "A published or reviewed complementary instrument requires an official evidence reference.");
+      }
+    }
+  }
+
+  const components = new Set((framework.technical_components ?? []).map(component => component.component_code));
+  const requiredComponents = ["sus_interoperability_layer", "sus_service_layer", "standardized_procedure_reference", "cross_attention_individual_register", "financial_clearing_house"];
+  for (const component of requiredComponents) {
+    if (!components.has(component)) {
+      pushError(errors, "SUS_TECHNICAL_COMPONENT_MISSING", "susFramework.technical_components", `Required SUS component missing: ${component}.`);
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    institutionCount: participants.size,
+    mandatoryInstitutions: framework.institution_participation.filter(item => item.legal_participation_basis === "mandatory_under_general_lineamientos").length,
+    stateIncorporationState: state?.current_status,
+    legacyAgreements: framework.legacy_agreements?.length ?? 0,
+    accessRoutes: framework.access_routes?.length ?? 0,
+    technicalComponents: components.size,
+    complementaryInstruments: framework.complementary_instruments?.length ?? 0,
+    activationGates: framework.activation_gates?.length ?? 0,
+    productionConnectorAllowed: framework.interoperability_model?.production_connector_allowed
+  };
+}
+
 export function validateQueretaroFieldworkPlan(plan, institutionRegister, serviceRegister, facilityScopeRegister, validators) {
   const errors = [];
   validateAgainst(validators.queretaroFieldworkPlan, plan, "Querétaro institutional fieldwork plan", errors, "fieldworkPlan");
@@ -435,10 +580,18 @@ export function validateQueretaroFieldworkPlan(plan, institutionRegister, servic
   if (new Set(workstreamIds).size !== workstreamIds.length || workstreamIds.length < 10) {
     pushError(errors, "FIELDWORK_WORKSTREAM_COVERAGE_INVALID", "fieldworkPlan.discovery_workstreams", "Workstream identifiers must be unique and the full investigation coverage retained.");
   }
+  if (!workstreamIds.includes("QRO.WS.11")) {
+    pushError(errors, "FIELDWORK_SUS_WORKSTREAM_MISSING", "fieldworkPlan.discovery_workstreams", "The SUS cross-institutional operating model must be investigated as a separate workstream.");
+  }
   const roleCodes = new Set((plan.interview_role_catalog ?? []).map(item => item.role_code));
   for (const requiredRole of ["ROLE.DIRECTOR", "ROLE.MEDICAL_DIRECTOR", "ROLE.NURSING_DIRECTOR", "ROLE.ADMIN_DIRECTOR", "ROLE.IT_DIRECTOR", "ROLE.QUALITY_HEAD", "ROLE.ARCHIVE_HEAD", "ROLE.DATA_STEWARD"]) {
     if (!roleCodes.has(requiredRole)) {
       pushError(errors, "FIELDWORK_INTERVIEW_ROLE_MISSING", "fieldworkPlan.interview_role_catalog", `Required role interview not covered: ${requiredRole}.`);
+    }
+  }
+  for (const requiredRole of ["ROLE.SUS.INSTITUTIONAL_LIAISON", "ROLE.SUS.REFERRAL_LIAISON", "ROLE.SUS.INTEROPERABILITY_OWNER", "ROLE.SUS.DATA_GOVERNANCE", "ROLE.SUS.FINANCIAL_SETTLEMENT", "ROLE.SUS.ACCESS_NAVIGATION"]) {
+    if (!roleCodes.has(requiredRole)) {
+      pushError(errors, "FIELDWORK_SUS_ROLE_MISSING", "fieldworkPlan.interview_role_catalog", `Required SUS role interview not covered: ${requiredRole}.`);
     }
   }
   const artifactCodes = new Set((plan.artifact_request_catalog ?? []).map(item => item.artifact_code));
@@ -446,6 +599,15 @@ export function validateQueretaroFieldworkPlan(plan, institutionRegister, servic
     if (!artifactCodes.has(requiredArtifact)) {
       pushError(errors, "FIELDWORK_ARTIFACT_REQUEST_MISSING", "fieldworkPlan.artifact_request_catalog", `Required artifact request missing: ${requiredArtifact}.`);
     }
+  }
+
+  for (const requiredArtifact of ["ART.SUS.INCORPORATION.CONVENIO", "ART.SUS.SERVICE.CATALOGUE", "ART.SUS.REFERRAL.NAVIGATION", "ART.SUS.INTEROP.SPECS", "ART.SUS.CROSSATTENTION.FINANCE", "ART.SUS.CAPACITY.AVAILABILITY"]) {
+    if (!artifactCodes.has(requiredArtifact)) {
+      pushError(errors, "FIELDWORK_SUS_ARTIFACT_MISSING", "fieldworkPlan.artifact_request_catalog", `Required SUS artifact request missing: ${requiredArtifact}.`);
+    }
+  }
+  if (!(plan.acceptance_gates ?? []).some(gate => gate.gate_id === "QRO-GATE-09")) {
+    pushError(errors, "FIELDWORK_SUS_GATE_MISSING", "fieldworkPlan.acceptance_gates", "SUS participation and interoperability require a dedicated acceptance gate.");
   }
 
   const primaryAssignments = plan.site_selection.primary_sites.map(site => ({
