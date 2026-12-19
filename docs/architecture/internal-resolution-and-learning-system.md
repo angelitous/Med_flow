@@ -186,7 +186,7 @@ Reuse, do not duplicate:
 - simulation-first validation from ADR-012;
 - governed AI gateway and bounded-agent rules from ADR-014.
 
-The resolution bounded context is introduced in migration 0019, with its own aggregate and permission codes. Reporter identity is stored in a separately protected table, while events carry only an opaque reference. The registry and repository remain subject to negative RLS/authorization integration tests as commands are added. Do not write directly to workflow, ADT, clinical-record or source-domain tables from an AI worker.
+The resolution bounded context is introduced in migrations 0019–0021, with its own aggregate and permission codes. Reporter identity is stored in a separately protected table. Privacy/security case content and reporter identity use dedicated permissions distinct from general quality queues; reporter-identity permissions do not grant access to case summaries or transition history. Events carry only an opaque reference. The registry and repository remain subject to negative RLS/authorization integration tests as commands are added. Do not write directly to workflow, ADT, clinical-record or source-domain tables from an AI worker.
 
 ## 7. Information lifecycle and privacy controls
 
