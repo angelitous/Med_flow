@@ -36,7 +36,7 @@
         "QRO.EV.SESEQ.IMSSB.U013.2026"
       ],
       "discovery_status": "not_started",
-      "notes": "Do not conflate SESA/SESEQ with the IMSS social-security provider or with the IMSS-Bienestar service operator."
+      "notes": "Do not conflate SESA/SESEQ with the IMSS social-security provider or with the IMSS-Bienestar service operator. El directorio SESEQ consultado el 2026-12-18 confirma cargos hospitalarios de Dirección, Administración, Recursos Humanos, Estadística, Enseñanza y Anestesiología; no equivale a un organigrama de competencias autorizado."
     },
     {
       "organization_code": "QRO.IMSS",
@@ -50,7 +50,7 @@
         "QRO.EV.IMSS.HGR2.SNAPSHOT.2026"
       ],
       "discovery_status": "not_started",
-      "notes": "IMSS is one institution with multiple hospital sites in the state. Do not collapse HGR 1, HGR 2 and HGZ 3 into one hospital process."
+      "notes": "IMSS is one institution with multiple hospital sites in the state. Do not collapse HGR 1, HGR 2 and HGZ 3 into one hospital process. El HGR 1 y HGR 2 son unidades hospitalarias distintas; HGR 1 tiene evidencia histórica de contrato subrogado de esterilización 2024 e higiene de manos 2022, sin inferir vigencia actual."
     },
     {
       "organization_code": "QRO.ISSSTE",
@@ -65,7 +65,7 @@
         "QRO.EV.ISSSTE.HGQ.EQUIPMENT.2024"
       ],
       "discovery_status": "not_started",
-      "notes": "Keep the operating Hospital General Querétaro distinct from the separate San Juan del Río CMFEQ facility that was reported in pre-operational testing."
+      "notes": "Keep the operating Hospital General Querétaro distinct from the separate San Juan del Río CMFEQ facility that was reported in pre-operational testing. Comunicados oficiales de 2026 documentan áreas de hospitalización, quirófanos, hemodinamia, actividad de cardiología, catarata y donación/procuración; deben tratarse como hechos publicados fechados, no como cartera exhaustiva."
     }
   ],
   "facilities": [
@@ -115,11 +115,41 @@
           "published_at": "2026-12-18",
           "verification_level": "official_directory_listing",
           "limitations": "Publicly listed service/standard document is a discovery lead; it does not prove current staffing, operating hours, complete activity sequence or current use."
+        },
+        {
+          "claim_id": "QRO.CLAIM.HGQ.ROLES.2026",
+          "claim": "El directorio SESEQ publica para el Hospital General de Querétaro los puestos de Dirección, Administración, responsable de Recursos Humanos, Jefatura de Estadística, Jefatura de Enseñanza y Jefatura de Anestesiología.",
+          "claim_type": "published_organizational_roles",
+          "role_titles": [
+            "Dirección del Hospital General de Querétaro",
+            "Administración",
+            "Responsable de Recursos Humanos",
+            "Jefatura de Estadística",
+            "Jefatura de Enseñanza",
+            "Jefatura de Anestesiología"
+          ],
+          "evidence_refs": [
+            "QRO.EV.SESEQ.DIRECTORY.ROLES.2026"
+          ],
+          "verification_level": "official_directory_listing",
+          "limitations": "Son títulos publicados; las atribuciones, adscripción actual, suplencias y autoridad de aprobación requieren organigrama y entrevistas oficiales."
+        },
+        {
+          "claim_id": "QRO.CLAIM.HGQ.RESIDENCY.2026",
+          "claim": "La convocatoria SESEQ de selección de residentes 2026–2027 menciona programas de Medicina de Urgencias y Traumatología y Ortopedia en el Nuevo Hospital General de Querétaro.",
+          "claim_type": "published_program_activity",
+          "evidence_refs": [
+            "QRO.EV.SESEQ.RESIDENCY.2026"
+          ],
+          "verification_level": "official_institutional_communication",
+          "limitations": "La convocatoria acredita actividad formativa anunciada, no la cartera exhaustiva, la disponibilidad 24/7 ni el volumen asistencial."
         }
       ],
       "evidence_refs": [
         "QRO.EV.SESEQ.HOSPITAL.DIRECTORY.2026",
-        "QRO.EV.SESEQ.ADMIN.MANUALS.2026"
+        "QRO.EV.SESEQ.ADMIN.MANUALS.2026",
+        "QRO.EV.SESEQ.DIRECTORY.ROLES.2026",
+        "QRO.EV.SESEQ.RESIDENCY.2026"
       ],
       "notes": "Primary state-network reference site. Preserve its state-government operating model; the U013 subsidy must not be interpreted as an operational transfer to IMSS-Bienestar."
     },
@@ -145,10 +175,32 @@
           "published_at": "2026-12-18",
           "verification_level": "official_directory_listing",
           "limitations": "The public directory does not establish a detailed current service portfolio."
+        },
+        {
+          "claim_id": "QRO.CLAIM.HGR1.STERILIZATION.2024",
+          "claim": "Un expediente de contratación IMSS 2024 para servicio subrogado de esterilización de material, equipo e instrumental identifica al HGR 1 Querétaro como lugar de entrega/recepción.",
+          "claim_type": "historical_contract_or_externalization",
+          "evidence_refs": [
+            "QRO.EV.IMSS.HGR1.STERILIZATION.2024"
+          ],
+          "verification_level": "official_institutional_communication",
+          "limitations": "Dato histórico; no asumir que el contrato continúa vigente, que todo el servicio se externaliza o que no existe CEyE propia."
+        },
+        {
+          "claim_id": "QRO.CLAIM.HGR1.HAND_HYGIENE.2022",
+          "claim": "El IMSS publicó un reporte histórico sobre estrategia de higiene de manos y control de infecciones en el HGR No. 1 Querétaro.",
+          "claim_type": "published_program_activity",
+          "evidence_refs": [
+            "QRO.EV.IMSS.HGR1.HAND_HYGIENE.2022"
+          ],
+          "verification_level": "official_institutional_communication",
+          "limitations": "Debe confirmarse el programa actual, responsables, métricas, auditorías y protocolo vigente."
         }
       ],
       "evidence_refs": [
-        "QRO.EV.IMSS.DIRECTORY.2026"
+        "QRO.EV.IMSS.DIRECTORY.2026",
+        "QRO.EV.IMSS.HGR1.STERILIZATION.2024",
+        "QRO.EV.IMSS.HGR1.HAND_HYGIENE.2022"
       ],
       "notes": "Use as the first IMSS comparator in Santiago de Querétaro. Its detailed service portfolio, staffing, forms and systems remain to be collected."
     },
@@ -277,12 +329,48 @@
           "published_at": "2026-10-15",
           "verification_level": "official_institutional_communication",
           "limitations": "A public announcement does not establish all criteria, volumes or service availability."
+        },
+        {
+          "claim_id": "QRO.CLAIM.ISSSTE.BEDS.2026",
+          "claim": "ISSSTE reportó 40 camas distribuidas en ginecobstetricia, cirugía general, medicina interna, pediatría y UCI de adultos en el Hospital General Querétaro.",
+          "claim_type": "published_capacity_snapshot",
+          "evidence_refs": [
+            "QRO.EV.ISSSTE.HGQ.BEDS.2026"
+          ],
+          "published_at": "2026-08-26",
+          "verification_level": "official_institutional_communication",
+          "limitations": "Snapshot de distribución reportada; requiere validar camas censables, instaladas, disponibles, ocupación y plantilla actuales."
+        },
+        {
+          "claim_id": "QRO.CLAIM.ISSSTE.CATARACT.2026",
+          "claim": "ISSSTE reportó una jornada de cirugía de catarata en el Hospital General Querétaro para derechohabientes.",
+          "claim_type": "published_service_line",
+          "evidence_refs": [
+            "QRO.EV.ISSSTE.HGQ.CATARACT.2026"
+          ],
+          "published_at": "2026-09-05",
+          "verification_level": "official_institutional_communication",
+          "limitations": "Una jornada no confirma servicio permanente ni disponibilidad programada."
+        },
+        {
+          "claim_id": "QRO.CLAIM.ISSSTE.DONATION.2026",
+          "claim": "ISSSTE reportó procedimientos de donación/procuración de córneas y tejido musculoesquelético vinculados al Hospital General Querétaro.",
+          "claim_type": "published_program_activity",
+          "evidence_refs": [
+            "QRO.EV.ISSSTE.HGQ.DONATION.2026"
+          ],
+          "published_at": "2026-07-02",
+          "verification_level": "official_institutional_communication",
+          "limitations": "Requiere verificación local de comité, consentimiento, responsables, trazabilidad y relación con centros receptores."
         }
       ],
       "evidence_refs": [
         "QRO.EV.ISSSTE.HGQ.STATUS.2026",
         "QRO.EV.ISSSTE.HGQ.CARDIAC.2026",
-        "QRO.EV.ISSSTE.HGQ.EQUIPMENT.2024"
+        "QRO.EV.ISSSTE.HGQ.EQUIPMENT.2024",
+        "QRO.EV.ISSSTE.HGQ.BEDS.2026",
+        "QRO.EV.ISSSTE.HGQ.CATARACT.2026",
+        "QRO.EV.ISSSTE.HGQ.DONATION.2026"
       ],
       "notes": "Primary ISSSTE reference site. Obtain the current official directory/CLUES record, organizational chart, current service portfolio and on-site process documents before making further claims."
     }
@@ -481,6 +569,118 @@
         "It states that the old Hospital General site operated during the COVID transition and later ceased that operation, with severe patients continuing at the new hospital."
       ],
       "limitations": "The official agreement establishes the institutional transition to the new site. It does not establish current reuse, ownership or any non-hospital function of the former building."
+    },
+    {
+      "evidence_id": "QRO.EV.SESEQ.DIRECTORY.ROLES.2026",
+      "source_class": "official_directory",
+      "publisher": "Secretaría de Salud del Estado de Querétaro / SESEQ",
+      "title": "Directorio institucional SESEQ — cargos del Hospital General de Querétaro",
+      "source_uri": "https://www.seseq.gob.mx/directorio",
+      "published_or_checked_at": "2026-12-18",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "El directorio institucional publica cargos del Hospital General de Querétaro: Dirección, Administración, responsable de Recursos Humanos, Jefatura de Estadística, Jefatura de Enseñanza y Jefatura de Anestesiología."
+      ],
+      "limitations": "Se capturan únicamente títulos de puestos publicados. El directorio no sustituye organigrama autorizado, plantilla, delegaciones, suplencias, atribuciones ni autoridad vigente por proceso."
+    },
+    {
+      "evidence_id": "QRO.EV.FED.HOSPITALS.2026",
+      "source_class": "official_directory",
+      "publisher": "Secretaría de Salud, Gobierno de México",
+      "title": "Directorio de hospitales designados en Querétaro — eventos 2026",
+      "source_uri": "https://www.gob.mx/salud/articulos/recomendaciones-de-salud-durante-los-eventos-del-mundial-en-mexico-2026",
+      "published_or_checked_at": "2026-12-18",
+      "authority_level": "official_public_listing",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "Lista Hospital General de Querétaro de Secretaría de Salud, HGR 1 Querétaro y HGR 2 El Marqués del IMSS, y HG Querétaro del ISSSTE, con domicilios y teléfonos."
+      ],
+      "limitations": "El listado es para planeación de atención durante eventos 2026; sirve como verificación cruzada de identidad/ubicación, no como cartera o autoridad operativa."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.HGR1.STERILIZATION.2024",
+      "source_class": "official_procurement_record",
+      "publisher": "IMSS — OOAD Querétaro",
+      "title": "Servicio subrogado de esterilización de material, equipo e instrumental — HGR 1 Querétaro",
+      "source_uri": "https://reposipot.imss.gob.mx/OOAD/QUERETARO/2%C2%B0%20Trimestre%202024/LICITACIONES%20E%20INVITACIONES/LA-50-GYR-050GYR075-N-84-2024/CONVOCATORIA%20esterilizacionB.pdf",
+      "published_or_checked_at": "2024-06-30",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "El expediente de contratación 2024 incluye al HGR 1 Querétaro como lugar de entrega/recepción del servicio subrogado de esterilización de material, equipo e instrumental."
+      ],
+      "limitations": "Evidencia histórica de un procedimiento contractual; no acredita contrato vigente en 2026, ausencia de CEyE local ni externalización total del proceso."
+    },
+    {
+      "evidence_id": "QRO.EV.IMSS.HGR1.HAND_HYGIENE.2022",
+      "source_class": "official_institutional_communication",
+      "publisher": "Instituto Mexicano del Seguro Social",
+      "title": "HGR No. 1 Querétaro — estrategia de higiene de manos y control de infecciones",
+      "source_uri": "https://www.imss.gob.mx/prensa/archivo/202211/573",
+      "published_or_checked_at": "2022-11-06",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "El IMSS publicó resultados y actividades relacionados con estrategia de higiene de manos en el HGR No. 1 Querétaro."
+      ],
+      "limitations": "Reporte histórico; se debe confirmar el programa actual, responsables, comité, indicadores, protocolos y flujo de reportes."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.HGQ.BEDS.2026",
+      "source_class": "official_institutional_communication",
+      "publisher": "ISSSTE",
+      "title": "Hospital General del ISSSTE en Querétaro recibe 40 camas nuevas hospitalarias",
+      "source_uri": "https://www.gob.mx/issste/prensa/hospital-general-del-issste-en-queretaro-recibe-40-camas-nuevas-hospitalarias-se-instalaran-en-cinco-areas-de-atencion?state=published",
+      "published_or_checked_at": "2026-08-26",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "ISSSTE informó la distribución de 40 camas en ginecobstetricia, cirugía general, medicina interna, pediatría y UCI de adultos en el Hospital General Querétaro."
+      ],
+      "limitations": "La distribución publicada no establece por sí sola camas censables/ocupables actuales, dotación de personal, cobertura ni capacidad efectiva."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.HGQ.CATARACT.2026",
+      "source_class": "official_institutional_communication",
+      "publisher": "ISSSTE",
+      "title": "Jornada de cirugía de catarata en el Hospital General Querétaro",
+      "source_uri": "https://www.gob.mx/issste/prensa/beneficia-hospital-general-del-issste-en-queretaro-a-109-derechohabientes-en-jornada-de-cirugia-de-catarata?idiom=es-MX",
+      "published_or_checked_at": "2026-09-05",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "ISSSTE reportó una jornada de cirugía de catarata para derechohabientes en el Hospital General Querétaro."
+      ],
+      "limitations": "Una jornada reportada no demuestra disponibilidad continua, volumen basal o cartera permanente de oftalmología."
+    },
+    {
+      "evidence_id": "QRO.EV.ISSSTE.HGQ.DONATION.2026",
+      "source_class": "official_institutional_communication",
+      "publisher": "ISSSTE",
+      "title": "Donación de córneas y tejido musculoesquelético en el Hospital General Querétaro",
+      "source_uri": "https://www.gob.mx/issste/prensa/realiza-hospital-general-del-issste-en-queretaro-donaciones-de-corneas-y-tejido-musculoesqueletico",
+      "published_or_checked_at": "2026-07-02",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "ISSSTE reportó procuración/donación de córneas y tejido musculoesquelético vinculada al Hospital General Querétaro."
+      ],
+      "limitations": "Debe verificarse el proceso local, responsables, comité, consentimientos, cadena de custodia y acuerdos de recepción; la nota no acredita todos los pasos ni capacidad permanente."
+    },
+    {
+      "evidence_id": "QRO.EV.SESEQ.RESIDENCY.2026",
+      "source_class": "official_institutional_communication",
+      "publisher": "SESEQ / Secretaría de Salud del Estado de Querétaro",
+      "title": "Nuevo Hospital General de Querétaro — selección de residentes 2026–2027",
+      "source_uri": "https://www.seseq.gob.mx/images/sub_ensenanza/CONVOCATORIA_2026_3ra_1770394978.pdf",
+      "published_or_checked_at": "2026-02-01",
+      "authority_level": "official_institutional_fact",
+      "review_state": "source_verified_content_reviewed",
+      "claims_supported": [
+        "Convocatoria de enseñanza 2026–2027 que menciona Medicina de Urgencias y Traumatología y Ortopedia."
+      ],
+      "limitations": "Es evidencia de convocatoria formativa, no una cartera exhaustiva ni capacidad asistencial actual."
     }
   ],
   "operating_model_constraints": [
