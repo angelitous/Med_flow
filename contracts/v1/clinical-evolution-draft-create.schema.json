@@ -156,7 +156,56 @@
             "format": "date-time",
             "maxLength": 40
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "const": "present"
+                }
+              },
+              "required": [
+                "state"
+              ]
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "evidence_refs": {
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "enum": [
+                    "unknown",
+                    "not_assessed",
+                    "not_applicable",
+                    "patient_declined",
+                    "unavailable",
+                    "needs_clarification"
+                  ]
+                }
+              },
+              "required": [
+                "state"
+              ]
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "exception_reason_code"
+              ]
+            }
+          }
+        ]
       }
     },
     "expected_encounter_version": {
