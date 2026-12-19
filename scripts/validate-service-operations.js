@@ -8,10 +8,11 @@ const validators = await createServiceOperationsValidators();
 const register = await readJson("../config/service-operations/service-register.v1.json");
 const example = await readJson("../examples/service-operations/pat-reg-dossier.synthetic.example.json");
 const discoveryPackages = await readJson("../config/service-operations/service-discovery-work-packages.v1.json");
+const promptLibrary = await readJson("../config/service-operations/service-discovery-prompt-library.v1.json");
 
 const registerResult = validateServiceRegister(register, validators);
 const dossierResult = validateServiceDossier(example, validators);
-const discoveryResult = validateServiceDiscoveryWorkPackages(discoveryPackages, register, validators);
+const discoveryResult = validateServiceDiscoveryWorkPackages(discoveryPackages, register, validators, promptLibrary);
 const failures = [];
 
 if (!registerResult.valid) failures.push({ artifact: "service-register", errors: registerResult.errors });
@@ -38,6 +39,9 @@ if (failures.length) {
     discoveryWorkPackages: discoveryResult.serviceCount,
     discoveryPackagesNotStarted: discoveryResult.workPackagesNotStarted,
     activeDiscoveryPackages: discoveryResult.activePackages,
+    promptProfiles: discoveryResult.promptProfiles,
+    taskHypothesisReviews: discoveryResult.taskHypothesisReviews,
+    candidateFormatReviews: discoveryResult.candidateFormatReviews,
     syntheticExample: dossierResult.counts,
     note: "Validation proves contract consistency only. It does not prove that current-state work has been observed or that any service is institutionally approved."
   }, null, 2) + "\n");
