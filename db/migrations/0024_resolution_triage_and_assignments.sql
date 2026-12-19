@@ -503,25 +503,28 @@ CREATE POLICY resolution_case_assignment_update ON resolution.case_assignments
 -- The normal application RLS intentionally exposes only the current principal's
 -- identity rows. A narrow SECURITY DEFINER broker validates a prospective
 -- recipient without relaxing those policies or returning identity attributes.
-DO $roles$
+DO $preflight$
 DECLARE
-  existing_role record;
+  checker_role record;
 BEGIN
   SELECT rolsuper, rolbypassrls, rolcanlogin, rolcreatedb, rolcreaterole
-    INTO existing_role
+    INTO checker_role
     FROM pg_roles
    WHERE rolname = 'medflow_resolution_target_checker';
 
-  IF NOT FOUND THEN
-    EXECUTE 'CREATE ROLE medflow_resolution_target_checker NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE BYPASSRLS NOINHERIT';
-  ELSIF existing_role.rolsuper OR NOT existing_role.rolbypassrls
-     OR existing_role.rolcanlogin OR existing_role.rolcreatedb OR existing_role.rolcreaterole THEN
-    RAISE EXCEPTION 'Existing medflow_resolution_target_checker role has unsafe or insufficient attributes';
+  IF NOT FOUND OR checker_role.rolsuper OR NOT checker_role.rolbypassrls
+     OR checker_role.rolcanlogin OR checker_role.rolcreatedb OR checker_role.rolcreaterole
+     OR NOT pg_has_role(current_user, 'medflow_resolution_target_checker', 'MEMBER')
+     OR NOT EXISTS (
+       SELECT 1 FROM pg_namespace
+        WHERE nspname = 'identity_private'
+          AND nspowner = (SELECT oid FROM pg_roles WHERE rolname = 'medflow_resolution_target_checker')
+     ) THEN
+    RAISE EXCEPTION 'Run db/roles/003_resolution_target_checker.sql and grant its role to the migration owner before migration 0024';
   END IF;
 END;
-$roles$;
+$preflight$;
 
-CREATE SCHEMA identity_private AUTHORIZATION medflow_resolution_target_checker;
 GRANT USAGE ON SCHEMA identity, organization TO medflow_resolution_target_checker;
 GRANT USAGE ON SCHEMA identity_private TO medflow_app;
 
