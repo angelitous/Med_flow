@@ -147,6 +147,12 @@ No se recuperó en el paquete público actual un manual de organización o SOP c
 
 Los registros y el validador separan `catalogue_listing`, `direct_document`, `procurement_record`, `dated_communication` y `official_legal_publication`. También mantienen `candidate_pending_local_confirmation` o `applicable_by_institutional_scope_pending_local_confirmation`: los documentos nacionales de segundo nivel no se convierten por defecto en procedimientos aprobados de HGR 1 ni del HG ISSSTE.
 
+### 6.3 Primeros extractos de proceso y formularios
+
+Como puente entre la bibliografía y los expedientes de servicio, se añadió `config/service-operations/queretaro-imss-procedure-evidence-extracts.v1.json`: dos extractos del HGR 1 a nivel de candidatos (Hospitalización 2660-003-056 y Diálisis 2660-003-057), con **34 pasos, 21 referencias de formularios/anexos y el sistema CIRC**. El validador compara cada extracto con el documento fuente, la sede y los servicios canónicos; comprueba páginas, pasos y formularios y mantiene el estado de observación local en `not_observed`, la adopción en `unverified` y activación `blocked`.
+
+Este trabajo permite preparar guías de entrevista y formularios digitales candidatos, pero no sustituye la observación del HGR 1, la versión local de cada anexo, ni la verificación de servicios ofrecidos. En particular, la presencia de Diálisis y el uso del CIRC en HGR 1 siguen sin confirmar.
+
 ## 7. Observación y muestreo
 
 Cada servicio debe observarse en las once modalidades contractuales: papel, captura manual digital, teléfono/radio, correo/mensajería, hojas de cálculo, acciones físicas, juicio cognitivo, datos de dispositivo, software, integración y workaround.
