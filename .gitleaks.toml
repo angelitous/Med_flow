@@ -1,0 +1,14 @@
+title = "MEDFLOW Gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+[rules.allowlist]
+description = "Narrow false-positive exception for one documented research-workflow sentence. The match is constrained to the exact full line and exact Markdown path; the default generic-api-key detector remains enabled everywhere else."
+condition = "AND"
+regexTarget = "line"
+paths = ['''docs/architecture/service-playbooks/non-clinical-enterprise-services\.md$''']
+regexes = ['''^\s*- Dataset access request, privacy/ethics authorization, cohort specification and lineage\.\s*$''']
