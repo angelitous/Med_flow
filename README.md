@@ -189,6 +189,7 @@ The report does not expose credentials. It checks host/runtime facts, required c
 - [Per-service enterprise process blueprints](docs/architecture/service-playbooks/per-service-enterprise-process-blueprints.md)
 - [Versioned hospital workflow catalogue](docs/architecture/hospital-workflow-catalog.v1.yaml)
 - [Service-to-workflow ownership and automation map — 155 services](docs/architecture/service-workflow-ownership-map.v1.yaml)
+- [Hospital service KPI dictionary v1](docs/architecture/hospital-service-kpi-dictionary.v1.md)
 - [Clinical service playbooks](docs/architecture/service-playbooks/clinical-services.md)
 - [Diagnostic, pharmacy, blood and therapeutic playbooks](docs/architecture/service-playbooks/diagnostics-pharmacy-blood.md)
 - [Non-clinical enterprise service playbooks](docs/architecture/service-playbooks/non-clinical-enterprise-services.md)
