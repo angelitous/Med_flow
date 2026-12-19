@@ -685,7 +685,7 @@ test("ISSSTE regionalization and dated hospital activity leads validate without 
   const manual = queretaroIsssteDocumentLeads.documents.find(item => item.document_code === "MOG-ISSSTE-2010");
   assert.equal(manual.document_class, "organization_manual");
   assert.equal(manual.applicability_state, "not_applicable");
-  assert.ok(manual.reviewed_sections.some(section => section.includes("artículo segundo")));
+  assert.ok(manual.reviewed_sections.some(section => section.toLowerCase().includes("artículo segundo")));
   assert.ok(manual.authority_limit.includes("Reglamento Orgánico"));
   const programme = queretaroIsssteDocumentLeads.documents.find(item => item.document_code === "PI-ISSSTE-2025-2030");
   assert.equal(programme.document_class, "institutional_programme");
