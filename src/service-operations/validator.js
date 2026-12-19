@@ -912,10 +912,9 @@ export function validateServiceDiscoveryWorkPackages(workPackageRegister, servic
     return { valid: false, errors };
   }
 
-  validateAgainst(validators.discoveryPromptLibrary, promptLibrary, "Service discovery prompt library", errors, "promptLibrary");
-  if (!promptLibrary || !Array.isArray(promptLibrary.profiles)) {
-    pushError(errors, "PROMPT_LIBRARY_MISSING", "promptLibrary.profiles", "A valid service discovery prompt library is required.");
-    return { valid: false, errors };
+  const hasPromptLibrary = Boolean(promptLibrary && Array.isArray(promptLibrary.profiles));
+  if (hasPromptLibrary) {
+    validateAgainst(validators.discoveryPromptLibrary, promptLibrary, "Service discovery prompt library", errors, "promptLibrary");
   }
   const hasServiceSpecificProfileRegister = Boolean(
     serviceSpecificProfileRegister && Array.isArray(serviceSpecificProfileRegister.profiles)
@@ -936,7 +935,9 @@ export function validateServiceDiscoveryWorkPackages(workPackageRegister, servic
 
   const packageMap = uniqueMap(workPackageRegister.services, "service_code", "service_code", errors, "workPackageRegister.services");
   const sourceServices = new Map((serviceRegister?.services ?? []).map(service => [service.service_code, service]));
-  const promptProfileMap = uniqueMap(promptLibrary.profiles, "profile_id", "profile_id", errors, "promptLibrary.profiles");
+  const promptProfileMap = hasPromptLibrary
+    ? uniqueMap(promptLibrary.profiles, "profile_id", "profile_id", errors, "promptLibrary.profiles")
+    : new Map();
   const serviceSpecificProfileMap = hasServiceSpecificProfileRegister
     ? uniqueMap(serviceSpecificProfileRegister.profiles, "profile_id", "profile_id", errors, "serviceSpecificProfileRegister.profiles")
     : new Map();
@@ -944,16 +945,18 @@ export function validateServiceDiscoveryWorkPackages(workPackageRegister, servic
     ? new Map(serviceSpecificProfileRegister.profiles.map(profile => [profile.service_code, profile]))
     : new Map();
   const promptProfileByFamily = new Map();
-  for (const profile of promptLibrary.profiles) {
-    if (promptProfileByFamily.has(profile.family_code)) {
-      pushError(errors, "DUPLICATE_PROMPT_FAMILY", "promptLibrary.profiles", `More than one prompt profile for family ${profile.family_code}.`);
+  if (hasPromptLibrary) {
+    for (const profile of promptLibrary.profiles) {
+      if (promptProfileByFamily.has(profile.family_code)) {
+        pushError(errors, "DUPLICATE_PROMPT_FAMILY", "promptLibrary.profiles", `More than one prompt profile for family ${profile.family_code}.`);
+      }
+      promptProfileByFamily.set(profile.family_code, profile);
     }
-    promptProfileByFamily.set(profile.family_code, profile);
-  }
-  const requiredFamilies = ["GOV", "PAT", "ACUTE", "MED", "SURG", "WC", "NA", "DIAG", "RX", "BLOOD", "WF", "LOG", "FIN", "QPS", "RE", "IT", "SUPPORT"];
-  for (const family of requiredFamilies) {
-    if (!promptProfileByFamily.has(family)) {
-      pushError(errors, "MISSING_PROMPT_FAMILY", "promptLibrary.profiles", `Missing discovery prompt profile for family ${family}.`);
+    const requiredFamilies = ["GOV", "PAT", "ACUTE", "MED", "SURG", "WC", "NA", "DIAG", "RX", "BLOOD", "WF", "LOG", "FIN", "QPS", "RE", "IT", "SUPPORT"];
+    for (const family of requiredFamilies) {
+      if (!promptProfileByFamily.has(family)) {
+        pushError(errors, "MISSING_PROMPT_FAMILY", "promptLibrary.profiles", `Missing discovery prompt profile for family ${family}.`);
+      }
     }
   }
   if (packageMap.size !== sourceServices.size) {
@@ -996,7 +999,7 @@ export function validateServiceDiscoveryWorkPackages(workPackageRegister, servic
       }
     }
 
-    const expectedProfile = promptProfileByFamily.get(item.family_code);
+    const expectedProfile = hasPromptLibrary ? promptProfileByFamily.get(item.family_code) : undefined;
     const serviceSpecificProfile = serviceSpecificProfileByService.get(item.service_code);
     if (hasServiceSpecificProfileRegister && !serviceSpecificProfile) {
       pushError(errors, "MISSING_SERVICE_SPECIFIC_PROFILE", `${path}.service_task_profile_ref`, "A service-specific discovery profile is required.");
@@ -1034,9 +1037,9 @@ export function validateServiceDiscoveryWorkPackages(workPackageRegister, servic
       }
     }
 
-    if (!expectedProfile || item.discovery_prompt_profile_ref !== expectedProfile.profile_id || !promptProfileMap.has(item.discovery_prompt_profile_ref)) {
+    if (hasPromptLibrary && (!expectedProfile || item.discovery_prompt_profile_ref !== expectedProfile.profile_id || !promptProfileMap.has(item.discovery_prompt_profile_ref))) {
       pushError(errors, "PROMPT_PROFILE_BINDING_MISMATCH", `${path}.discovery_prompt_profile_ref`, "Discovery package must reference the canonical prompt profile for its service family.");
-    } else {
+    } else if (hasPromptLibrary && expectedProfile) {
       const expectedTaskIds = new Set(expectedProfile.candidate_task_hypotheses.map(prompt => prompt.prompt_id));
       const actualTaskIds = new Set((item.task_hypothesis_review ?? []).map(review => review.prompt_id));
       for (const id of expectedTaskIds) {
