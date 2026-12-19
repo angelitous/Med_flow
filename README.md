@@ -193,6 +193,11 @@ The report does not expose credentials. It checks host/runtime facts, required c
 - [Service-by-service research coverage register — 155 services](docs/research/service-by-service-research-coverage.v1.yaml)
 - [Hospital automation runtime and worker architecture](docs/architecture/hospital-automation-runtime.md)
 - [Hospital automation worker catalogue](docs/architecture/hospital-automation-worker-catalog.v1.yaml)
+- [Service operations discovery and strict rulebook](docs/architecture/service-operations-discovery-and-rulebook.md)
+- [Service-by-service discovery methodology and evidence](docs/research/service-operations-discovery-methodology.md)
+- [Service operations contracts](contracts/service-operations/v1/)
+- [155 service discovery work packages](config/service-operations/service-discovery-work-packages.v1.json)
+- [Service operations synthetic example](examples/service-operations/pat-reg-dossier.synthetic.example.json)
 - [Clinical service playbooks](docs/architecture/service-playbooks/clinical-services.md)
 - [Diagnostic, pharmacy, blood and therapeutic playbooks](docs/architecture/service-playbooks/diagnostics-pharmacy-blood.md)
 - [Non-clinical enterprise service playbooks](docs/architecture/service-playbooks/non-clinical-enterprise-services.md)
@@ -218,6 +223,12 @@ The report does not expose credentials. It checks host/runtime facts, required c
 - [Core domain model](docs/architecture/core-domain-model.md)
 - [Capture, clinical record and situational intelligence](docs/architecture/capture-clinical-record-situational-intelligence.md)
 - [Patient safety and medico-legal pathway](docs/architecture/patient-safety-medico-legal-pathway.md)
+
+### Service operations discovery and contract validation
+
+The enterprise discovery package defines versioned service, activity, form, observation, role, source-evidence, process and rule contracts under `contracts/service-operations/v1/`. The canonical register includes 155 services; each has a discovery work package that explicitly inventories 11 work modes, 14 process domains, 20 artifact classes, 12 operating contexts and 10 discovery methods. All packages currently remain `not_started` and `blocked`; this is intentional until institutional observation and approval are completed.
+
+Run `npm run medflow:service-operations:validate` to validate service-register consistency, cross-service bindings, dossier references and discovery work-package coverage. This validates the contract package only; it does not prove that a real hospital process has been observed, that a NOM is applicable, or that a service is ready for patient-care production.
 
 ## Architecture rules
 - Domain-oriented modular monolith first; workers can scale independently when evidence supports it.
