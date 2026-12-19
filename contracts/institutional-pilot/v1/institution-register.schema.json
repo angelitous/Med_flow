@@ -13,7 +13,8 @@
     "institution_count",
     "service_catalogue_ref",
     "institutions",
-    "network_notes"
+    "network_notes",
+    "sources"
   ],
   "properties": {
     "schema_version": {
@@ -107,6 +108,14 @@
             }
           }
         }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://medflow.local/contracts/institutional-pilot/v1/public-source-record.schema.json"
       }
     }
   }
