@@ -319,7 +319,7 @@
     },
     "discovery_workstreams": {
       "type": "array",
-      "minItems": 10,
+      "minItems": 11,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -482,7 +482,7 @@
     },
     "interview_role_catalog": {
       "type": "array",
-      "minItems": 15,
+      "minItems": 33,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -632,7 +632,7 @@
     },
     "artifact_request_catalog": {
       "type": "array",
-      "minItems": 15,
+      "minItems": 22,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -707,7 +707,7 @@
     },
     "site_deliverables": {
       "type": "array",
-      "minItems": 12,
+      "minItems": 16,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -754,7 +754,7 @@
     },
     "acceptance_gates": {
       "type": "array",
-      "minItems": 8,
+      "minItems": 9,
       "items": {
         "type": "object",
         "additionalProperties": false,
