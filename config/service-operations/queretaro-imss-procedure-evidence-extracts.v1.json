@@ -1,0 +1,1704 @@
+{
+  "schema_version": "medflow.institutional-procedure-extract-register.v1",
+  "version": "1.0.0-draft",
+  "as_of": "2026-12-19",
+  "status": "source_extract_only_blocked",
+  "institution_code": "QRO.IMSS",
+  "facility_code": "QRO.IMSS.HGR1",
+  "total_extracts": 2,
+  "total_steps": 35,
+  "total_form_references": 20,
+  "extracts": [
+    {
+      "extract_id": "QRO.IMSS.HGR1.HOSPITALIZATION.EVIDENCE.EXTRACT.2026",
+      "source_document_id": "QRO.DOC.IMSS.PROC.HOSPITALIZATION.2660-003-056",
+      "source_document_code": "2660-003-056",
+      "source_evidence_id": "QRO.EV.IMSS.PROC.HOSPITALIZATION.DETAILS.2026",
+      "source_uri": "https://reposipot.imss.gob.mx/normatividad/DNMR/Procedimiento/2660-003-056.pdf",
+      "document_page_count": 260,
+      "service_codes": [
+        "PAT.ADM",
+        "PAT.BED",
+        "PAT.RECORDS",
+        "NA.NURSING",
+        "PAT.REF"
+      ],
+      "review_scope": [
+        {
+          "pdf_page_number": 18,
+          "printed_page_label": "18 de 260",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 20,
+          "printed_page_label": "20 de 260",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 21,
+          "printed_page_label": "21 de 260",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 35,
+          "printed_page_label": "35 de 260",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 36,
+          "printed_page_label": "36 de 260",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 39,
+          "printed_page_label": "39 de 260",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 42,
+          "printed_page_label": "42 de 260",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 136,
+          "printed_page_label": "136 de 260",
+          "review_state": "selected_page_reviewed"
+        }
+      ],
+      "source_review_state": "partial_content_reviewed",
+      "applicability_state": "candidate_pending_hospital_confirmation",
+      "process_steps": [
+        {
+          "step_code": "HOSP.ADM.017",
+          "source_step_number": 17,
+          "source_pages": [
+            {
+              "pdf_page_number": 18,
+              "printed_page_label": "18 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Asistente Médica de Admisión Hospitalaria",
+          "activity_title": "Clasificar modalidad de ingreso",
+          "activity_description": "Identifica en la Solicitud de internamiento el tipo de hospitalización y dirige el flujo a hospitalización el mismo día o programada.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Solicitud de internamiento",
+            "Servicio solicitado y contexto de programación"
+          ],
+          "outputs": [
+            "Rama de ingreso seleccionada",
+            "Solicitud encaminada a actividad correspondiente"
+          ],
+          "form_codes": [
+            "2660-009-131"
+          ],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked",
+          "exception_or_branch": "Hospitalización el mismo día versus hospitalización programada."
+        },
+        {
+          "step_code": "HOSP.ADM.018",
+          "source_step_number": 18,
+          "source_pages": [
+            {
+              "pdf_page_number": 18,
+              "printed_page_label": "18 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Asistente Médica de Admisión Hospitalaria",
+          "activity_title": "Solicitar documentos de identificación",
+          "activity_description": "Solicita Cartilla Nacional de Salud e identificación oficial al paciente, familiar o persona legalmente responsable, según el procedimiento.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Paciente/familiar",
+            "Cartilla Nacional de Salud",
+            "Identificación oficial"
+          ],
+          "outputs": [
+            "Documentos presentados para el trámite de ingreso"
+          ],
+          "form_codes": [],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "HOSP.ADM.019",
+          "source_step_number": 19,
+          "source_pages": [
+            {
+              "pdf_page_number": 18,
+              "printed_page_label": "18 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Asistente Médica de Admisión Hospitalaria",
+          "activity_title": "Identificar el servicio solicitado",
+          "activity_description": "Identifica el servicio al que se solicita internamiento en la Solicitud de internamiento.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Solicitud de internamiento"
+          ],
+          "outputs": [
+            "Servicio de hospitalización identificado"
+          ],
+          "form_codes": [
+            "2660-009-131"
+          ],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "HOSP.ADM.020",
+          "source_step_number": 20,
+          "source_pages": [
+            {
+              "pdf_page_number": 18,
+              "printed_page_label": "18 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Asistente Médica de Admisión Hospitalaria",
+          "activity_title": "Consultar disponibilidad y asignar unidad",
+          "activity_description": "Consulta disponibilidad de unidades para el paciente; de acuerdo con sus características asigna una, anota el número en la solicitud y la integra al expediente clínico. Si no hay unidad disponible informa que se comunicará por teléfono cuando exista disponibilidad.",
+          "work_mode": "manual_digital_entry",
+          "inputs": [
+            "Solicitud de internamiento",
+            "Características del paciente",
+            "Disponibilidad de unidades/camas"
+          ],
+          "outputs": [
+            "Número de unidad asignada en la solicitud",
+            "Solicitud integrada al expediente clínico",
+            "O instrucción de llamada cuando exista disponibilidad"
+          ],
+          "form_codes": [
+            "2660-009-131"
+          ],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked",
+          "exception_or_branch": "Si no hay unidad disponible, informar al paciente/familia y establecer contacto posterior cuando se libere una unidad. El criterio local de prioridad/capacidad debe verificarse por separado."
+        },
+        {
+          "step_code": "HOSP.ADM.026",
+          "source_step_number": 26,
+          "source_pages": [
+            {
+              "pdf_page_number": 20,
+              "printed_page_label": "20 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Asistente Médica de Admisión Hospitalaria",
+          "activity_title": "Registrar hospitalización programada en agenda",
+          "activity_description": "Registra nombre completo, número de afiliación, fecha de nacimiento, fecha y hora de hospitalización en la agenda de citas médicas indicada por el procedimiento.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Datos de identificación",
+            "Fecha prevista y hora de hospitalización"
+          ],
+          "outputs": [
+            "Registro de hospitalización programada en agenda"
+          ],
+          "form_codes": [
+            "4-30/7"
+          ],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "HOSP.ADM.027",
+          "source_step_number": 27,
+          "source_pages": [
+            {
+              "pdf_page_number": 20,
+              "printed_page_label": "20 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Asistente Médica de Admisión Hospitalaria",
+          "activity_title": "Anotar datos del internamiento programado",
+          "activity_description": "Anota en la Cartilla Nacional de Salud y en la Solicitud de internamiento fecha, hora, servicio de internamiento y clave de la Asistente Médica.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Fecha y hora programadas",
+            "Servicio de internamiento",
+            "Clave de Asistente Médica"
+          ],
+          "outputs": [
+            "Cartilla y solicitud actualizadas"
+          ],
+          "form_codes": [
+            "2660-009-131"
+          ],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "HOSP.ADM.029",
+          "source_step_number": 29,
+          "source_pages": [
+            {
+              "pdf_page_number": 20,
+              "printed_page_label": "20 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Asistente Médica de Admisión Hospitalaria",
+          "activity_title": "Canalizar a orientación de Trabajo Social",
+          "activity_description": "Solicita al paciente y familiar/persona legalmente responsable acudir a Trabajo Social para orientación acerca de la atención hospitalaria.",
+          "work_mode": "physical_movement_or_check",
+          "inputs": [
+            "Paciente y familiar/persona responsable",
+            "Trámite de internamiento"
+          ],
+          "outputs": [
+            "Paciente canalizado a Trabajo Social"
+          ],
+          "form_codes": [],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked",
+          "handoff_target_role": "Trabajadora Social / Trabajador Social Clínico"
+        },
+        {
+          "step_code": "HOSP.ADM.034",
+          "source_step_number": 34,
+          "source_pages": [
+            {
+              "pdf_page_number": 21,
+              "printed_page_label": "21 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Asistente Médica de Admisión Hospitalaria",
+          "activity_title": "Registrar ingreso hospitalario diario",
+          "activity_description": "Llena en original y copia el formato Ingresos–Registro Diario Hospital, anota el número de unidad asignada y conserva la trazabilidad del ingreso.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Solicitud de internamiento",
+            "Número de unidad asignada"
+          ],
+          "outputs": [
+            "Original y copia del registro diario de ingreso"
+          ],
+          "form_codes": [
+            "2E10-009-003"
+          ],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "HOSP.ADM.035",
+          "source_step_number": 35,
+          "source_pages": [
+            {
+              "pdf_page_number": 21,
+              "printed_page_label": "21 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Asistente Médica de Admisión Hospitalaria",
+          "activity_title": "Entregar registro diario a control institucional",
+          "activity_description": "Entrega al final de la jornada el registro diario de ingresos a la Coordinadora de Asistentes Médicas, según el procedimiento descrito.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Registro diario de ingresos original y copia"
+          ],
+          "outputs": [
+            "Registro entregado a coordinación"
+          ],
+          "form_codes": [
+            "2E10-009-003"
+          ],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked",
+          "handoff_target_role": "Coordinadora de Asistentes Médicas"
+        },
+        {
+          "step_code": "HOSP.INT.132",
+          "source_step_number": 132,
+          "source_pages": [
+            {
+              "pdf_page_number": 35,
+              "printed_page_label": "35 de 260",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 36,
+              "printed_page_label": "36 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Jefe de Servicio / Responsable del Servicio que solicita la interconsulta",
+          "activity_title": "Remitir solicitud de interconsulta",
+          "activity_description": "Entrega original y copia del formato de Interconsulta de especialidad a la Asistente Médica para su entrega al servicio consultado. En turnos vespertino/nocturno y jornada acumulada, interviene el Coordinador Clínico de Turno en las gestiones entre médicos no familiares.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Necesidad de interconsulta",
+            "Solicitud de interconsulta elaborada"
+          ],
+          "outputs": [
+            "Original y copia remitidos al servicio receptor"
+          ],
+          "form_codes": [
+            "4-30-8/83"
+          ],
+          "human_authority_class": "professional_decision",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked",
+          "handoff_target_role": "Asistente Médica / Jefe de Servicio consultado"
+        },
+        {
+          "step_code": "HOSP.INT.134",
+          "source_step_number": 134,
+          "source_pages": [
+            {
+              "pdf_page_number": 36,
+              "printed_page_label": "36 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Jefe de Servicio / Responsable del Servicio Solicitado",
+          "activity_title": "Acusar recepción y asignar profesional",
+          "activity_description": "Firma de recibido en la copia del formato; conserva el original, registra al paciente en la libreta de control interno, asigna al médico no familiar y entrega la solicitud al profesional asignado.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Formato de interconsulta original y copia",
+            "Datos del paciente"
+          ],
+          "outputs": [
+            "Acuse de recepción",
+            "Registro en libreta interna",
+            "Profesional asignado"
+          ],
+          "form_codes": [
+            "4-30-8/83",
+            "LIBRETA.CONTROL.INTERNO"
+          ],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "HOSP.INT.137",
+          "source_step_number": 137,
+          "source_pages": [
+            {
+              "pdf_page_number": 36,
+              "printed_page_label": "36 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Médico No Familiar del Servicio Solicitado",
+          "activity_title": "Atender interconsulta",
+          "activity_description": "Acude al servicio donde realizará la interconsulta el mismo día y durante su jornada; atiende de forma inmediata si las condiciones del paciente lo requieren.",
+          "work_mode": "physical_movement_or_check",
+          "inputs": [
+            "Solicitud de interconsulta aceptada",
+            "Paciente ubicado en servicio solicitante"
+          ],
+          "outputs": [
+            "Valoración por servicio consultado"
+          ],
+          "form_codes": [
+            "4-30-8/83"
+          ],
+          "human_authority_class": "professional_decision",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked",
+          "exception_or_branch": "Atención inmediata cuando las condiciones del paciente lo requieren."
+        },
+        {
+          "step_code": "HOSP.INT.142",
+          "source_step_number": 142,
+          "source_pages": [
+            {
+              "pdf_page_number": 36,
+              "printed_page_label": "36 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Médico No Familiar del Servicio Solicitado",
+          "activity_title": "Documentar hallazgos y plan de interconsulta",
+          "activity_description": "Elabora la Nota de Interconsulta con hallazgos, plan y seguimiento en Notas Médicas y Prescripción o en el propio formato de interconsulta, firma y anexa al expediente clínico.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Hallazgos de interconsulta",
+            "Plan/seguimiento indicado"
+          ],
+          "outputs": [
+            "Nota de interconsulta firmada en expediente clínico"
+          ],
+          "form_codes": [
+            "4-30-128/72",
+            "4-30-8/83"
+          ],
+          "human_authority_class": "professional_decision",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "HOSP.TRANS.160",
+          "source_step_number": 160,
+          "source_pages": [
+            {
+              "pdf_page_number": 39,
+              "printed_page_label": "39 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Camillero en Unidades Hospitalarias / personal auxiliar de traslado y limpieza",
+          "activity_title": "Trasladar paciente con identificación y medidas de seguridad",
+          "activity_description": "Identifica al paciente y aplica medidas para disminuir riesgos de caídas e infecciones con apego a las acciones esenciales de seguridad del paciente; realiza el traslado.",
+          "work_mode": "physical_movement_or_check",
+          "inputs": [
+            "Paciente identificado",
+            "Destino y condición de traslado",
+            "Guía de acciones esenciales 2660-006-018"
+          ],
+          "outputs": [
+            "Paciente trasladado con medidas de seguridad"
+          ],
+          "form_codes": [
+            "2660-006-018"
+          ],
+          "human_authority_class": "transport_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "HOSP.TRANS.161",
+          "source_step_number": 161,
+          "source_pages": [
+            {
+              "pdf_page_number": 39,
+              "printed_page_label": "39 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera responsable del paciente",
+          "activity_title": "Recibir paciente y expediente",
+          "activity_description": "Entrega al paciente y expediente clínico a la Enfermera que será responsable del paciente en el servicio receptor.",
+          "work_mode": "physical_movement_or_check",
+          "inputs": [
+            "Paciente trasladado",
+            "Expediente clínico"
+          ],
+          "outputs": [
+            "Handoff del paciente y expediente aceptado por Enfermería"
+          ],
+          "form_codes": [],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked",
+          "handoff_target_role": "Enfermera responsable del servicio receptor"
+        },
+        {
+          "step_code": "HOSP.EGR.164",
+          "source_step_number": 164,
+          "source_pages": [
+            {
+              "pdf_page_number": 39,
+              "printed_page_label": "39 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Médico No Familiar",
+          "activity_title": "Determinar tipo de egreso y documentarlo",
+          "activity_description": "Determina el tipo de egreso según evolución y condiciones clínicas y registra los motivos en el formato Notas Médicas y Prescripción. El procedimiento distingue alta voluntaria, traslado a otra unidad, defunción y mejoría.",
+          "work_mode": "cognitive_review_or_judgement",
+          "inputs": [
+            "Evolución y condiciones clínicas",
+            "Expediente clínico"
+          ],
+          "outputs": [
+            "Tipo de egreso y motivo documentados por el médico"
+          ],
+          "form_codes": [
+            "4-30-128/72"
+          ],
+          "human_authority_class": "professional_decision",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked",
+          "exception_or_branch": "Modalidad A: alta voluntaria; B: traslado; C: defunción; D: mejoría."
+        },
+        {
+          "step_code": "HOSP.EGR.176",
+          "source_step_number": 176,
+          "source_pages": [
+            {
+              "pdf_page_number": 42,
+              "printed_page_label": "42 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Personal responsable de Hospitalización / Asistente Médica",
+          "activity_title": "Registrar salida por alta voluntaria",
+          "activity_description": "Registra en el Registro de Pacientes Hospitalizados la salida por alta voluntaria, fecha de salida, persona que recibe al paciente y documentos entregados; solicita la firma correspondiente.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Alta voluntaria",
+            "Fecha/hora de salida",
+            "Persona que recibe",
+            "Documentos entregados"
+          ],
+          "outputs": [
+            "Salida registrada y firma del familiar/persona legalmente responsable"
+          ],
+          "form_codes": [
+            "4-30-51/72"
+          ],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "HOSP.NUR.OBS",
+          "source_step_number": 11,
+          "source_pages": [
+            {
+              "pdf_page_number": 136,
+              "printed_page_label": "136 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera Especialista / Enfermera General / Auxiliar de Enfermería",
+          "activity_title": "Completar registros clínicos y esquema terapéutico",
+          "activity_description": "El instructivo del anexo de Enfermería identifica campos de unidad médica, servicio/área, cama/camilla/cuna/incubadora, fecha y días de hospitalización; el formato también registra parámetros clínicos y dispositivos. Este extracto documenta la forma, no una observación local.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Identificador institucional del paciente",
+            "Unidad/servicio/cama",
+            "Fecha y registros de Enfermería"
+          ],
+          "outputs": [
+            "Registros clínicos y terapéuticos actualizados"
+          ],
+          "form_codes": [
+            "2660-009-144"
+          ],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        }
+      ],
+      "form_references": [
+        {
+          "form_code": "2660-009-131",
+          "official_title": "Solicitud de internamiento",
+          "source_pages": [
+            {
+              "pdf_page_number": 18,
+              "printed_page_label": "18 de 260",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 20,
+              "printed_page_label": "20 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "HOSP.ADM.017",
+            "HOSP.ADM.019",
+            "HOSP.ADM.020",
+            "HOSP.ADM.027"
+          ],
+          "form_role": "Solicitud que identifica servicio y modalidad; registra fecha, hora, servicio de internamiento, clave de Asistente Médica y número de unidad asignada.",
+          "known_fields_or_data": [
+            "modalidad de hospitalización",
+            "servicio solicitado",
+            "diagnóstico de internamiento",
+            "verificación de vigencia de derechos",
+            "identidad de quien indica internamiento",
+            "fecha y hora",
+            "servicio de internamiento",
+            "clave de Asistente Médica",
+            "número de unidad asignada"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "4-30/7",
+          "official_title": "Agenda de citas médicas",
+          "source_pages": [
+            {
+              "pdf_page_number": 20,
+              "printed_page_label": "20 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "HOSP.ADM.026"
+          ],
+          "form_role": "Agenda de programación para ingreso hospitalario programado.",
+          "known_fields_or_data": [
+            "nombre completo",
+            "número de afiliación",
+            "fecha de nacimiento",
+            "fecha y hora de hospitalización"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "may_contain_personal_data"
+        },
+        {
+          "form_code": "2E10-009-003",
+          "official_title": "Ingresos–Registro Diario Hospital 4-30-21/17-I",
+          "source_pages": [
+            {
+              "pdf_page_number": 21,
+              "printed_page_label": "21 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "HOSP.ADM.034",
+            "HOSP.ADM.035"
+          ],
+          "form_role": "Registro diario de ingresos hospitalarios en original y copia; incluye unidad asignada y se entrega a coordinación al cierre de la jornada.",
+          "known_fields_or_data": [
+            "ingreso hospitalario",
+            "unidad asignada",
+            "original y copia",
+            "entrega a coordinación"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "listed_in_procedure",
+          "data_sensitivity": "operational_non_patient_data"
+        },
+        {
+          "form_code": "4-30-51/72",
+          "official_title": "Registro de Pacientes Hospitalizados",
+          "source_pages": [
+            {
+              "pdf_page_number": 42,
+              "printed_page_label": "42 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "HOSP.EGR.176"
+          ],
+          "form_role": "Registro administrativo de pacientes hospitalizados; el procedimiento describe el registro de salida, hora, receptor, documentos entregados y firma.",
+          "known_fields_or_data": [
+            "tipo de alta voluntaria",
+            "fecha y hora de salida",
+            "nombre de persona que recibe al paciente",
+            "documentos entregados",
+            "firma de familiar/persona legalmente responsable"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "may_contain_personal_data"
+        },
+        {
+          "form_code": "4-30-128/72",
+          "official_title": "Notas Médicas y Prescripción",
+          "source_pages": [
+            {
+              "pdf_page_number": 39,
+              "printed_page_label": "39 de 260",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 36,
+              "printed_page_label": "36 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "HOSP.INT.142",
+            "HOSP.EGR.164"
+          ],
+          "form_role": "Registro médico de notas de interconsulta, evolución y motivo/tipo de egreso.",
+          "known_fields_or_data": [
+            "nota de interconsulta",
+            "hallazgos",
+            "plan y seguimiento",
+            "tipo de egreso",
+            "motivo del egreso",
+            "firma del médico"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "cited_by_procedure",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "4-30-8/83",
+          "official_title": "Interconsulta de especialidad",
+          "source_pages": [
+            {
+              "pdf_page_number": 35,
+              "printed_page_label": "35 de 260",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 36,
+              "printed_page_label": "36 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "HOSP.INT.132",
+            "HOSP.INT.134",
+            "HOSP.INT.137",
+            "HOSP.INT.142"
+          ],
+          "form_role": "Formato de solicitud y recepción de interconsulta; se maneja original/copia y acuse de recepción por el servicio solicitado.",
+          "known_fields_or_data": [
+            "servicio solicitante",
+            "servicio consultado",
+            "original/copia",
+            "firma de recepción",
+            "hallazgos y plan/seguimiento"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "2660-009-144",
+          "official_title": "Registros clínicos, esquema terapéutico e intervenciones de Enfermería",
+          "source_pages": [
+            {
+              "pdf_page_number": 136,
+              "printed_page_label": "136 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "HOSP.NUR.OBS"
+          ],
+          "form_role": "Registros de Enfermería; extracto de instructivo identifica unidad médica, servicio/área, cama, fecha y días de hospitalización; anexos posteriores detallan parámetros y dispositivos.",
+          "known_fields_or_data": [
+            "unidad médica",
+            "servicio o área",
+            "unidad/cama/camilla/cuna/incubadora",
+            "fecha",
+            "días de hospitalización",
+            "signos vitales y registros de Enfermería"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "2660-009-002",
+          "official_title": "Tarjeta de identificación",
+          "source_pages": [
+            {
+              "pdf_page_number": 2,
+              "printed_page_label": "2 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "HOSP.TRANS.160"
+          ],
+          "form_role": "Anexo del procedimiento citado para identificación del paciente; contenido detallado del formato no fue revisado en este extracto.",
+          "known_fields_or_data": [
+            "identificador/tarjeta de paciente (campos no extraídos)"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "may_contain_personal_data"
+        },
+        {
+          "form_code": "4-105-2001",
+          "official_title": "Solicitud de exámenes de laboratorio",
+          "source_pages": [
+            {
+              "pdf_page_number": 2,
+              "printed_page_label": "2 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "HOSP.ADM.034"
+          ],
+          "form_role": "Formato citado en el catálogo de anexos como muestra de solicitud de laboratorio.",
+          "known_fields_or_data": [
+            "solicitud de examen (campos no extraídos)"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "4-30-2/2000",
+          "official_title": "Solicitud de estudios radiográficos",
+          "source_pages": [
+            {
+              "pdf_page_number": 2,
+              "printed_page_label": "2 de 260",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "HOSP.ADM.034"
+          ],
+          "form_role": "Formato citado en el catálogo de anexos como muestra de solicitud radiológica.",
+          "known_fields_or_data": [
+            "solicitud de estudio radiográfico (campos no extraídos)"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        }
+      ],
+      "system_references": [],
+      "work_as_done_state": "not_observed",
+      "activation_state": "blocked",
+      "limits": [
+        "Este extracto deriva de un procedimiento IMSS de segundo nivel y páginas seleccionadas; no confirma que HGR 1 haya adoptado esta versión o ejecute el flujo exactamente así.",
+        "La existencia de un formato listado no confirma que la unidad lo use hoy, si es papel o digital, ni que tenga un anexo local equivalente.",
+        "La asignación de cama y la determinación del tipo de egreso deben mantener autoridad humana y reglas institucionales; MEDFLOW no puede decidir prioridad clínica ni admisión autónoma.",
+        "Todos los campos personales/salud se describen por nombre de dato, no se copian registros llenos, ejemplos identificables ni expedientes."
+      ]
+    },
+    {
+      "extract_id": "QRO.IMSS.HGR1.DIALYSIS.EVIDENCE.EXTRACT.2026",
+      "source_document_id": "QRO.DOC.IMSS.PROC.DIALYSIS.2660-003-057",
+      "source_document_code": "2660-003-057",
+      "source_evidence_id": "QRO.EV.IMSS.PROC.DIALYSIS.DETAILS.2026",
+      "source_uri": "https://reposipot.imss.gob.mx/normatividad/DNMR/Procedimiento/2660-003-057.pdf",
+      "document_page_count": 178,
+      "service_codes": [
+        "MED.NEPH",
+        "NA.NURSING",
+        "NA.DIET",
+        "PAT.SOCIAL",
+        "PAT.ADM",
+        "PAT.BED"
+      ],
+      "review_scope": [
+        {
+          "pdf_page_number": 4,
+          "printed_page_label": "4 de 178",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 46,
+          "printed_page_label": "46 de 178",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 93,
+          "printed_page_label": "93 de 178",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 108,
+          "printed_page_label": "108 de 178",
+          "review_state": "selected_page_reviewed"
+        },
+        {
+          "pdf_page_number": 109,
+          "printed_page_label": "109 de 178",
+          "review_state": "selected_page_reviewed"
+        }
+      ],
+      "source_review_state": "partial_content_reviewed",
+      "applicability_state": "candidate_pending_hospital_confirmation",
+      "process_steps": [
+        {
+          "step_code": "DIAL.ADM.075",
+          "source_step_number": 75,
+          "source_pages": [
+            {
+              "pdf_page_number": 46,
+              "printed_page_label": "46 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Médico No Familiar Nefrólogo o Médico No Familiar de Medicina Interna",
+          "activity_title": "Emitir solicitud de internamiento",
+          "activity_description": "Emite Solicitud de internamiento para el paciente que requiere hospitalización y envía al paciente con la Asistente Médica del Control de Consulta Externa de Especialidades y expediente clínico integrado.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Valoración médica",
+            "Necesidad de hospitalización",
+            "Expediente clínico integrado"
+          ],
+          "outputs": [
+            "Solicitud de internamiento",
+            "Paciente y expediente enviados a Admisión"
+          ],
+          "form_codes": [
+            "2660-009-131"
+          ],
+          "human_authority_class": "professional_decision",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "DIAL.ADM.076",
+          "source_step_number": 76,
+          "source_pages": [
+            {
+              "pdf_page_number": 46,
+              "printed_page_label": "46 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Asistente Médica del Control de Consulta Externa de Especialidades",
+          "activity_title": "Acompañar al paciente a Admisión",
+          "activity_description": "Recibe expediente clínico integrado, identifica al paciente de acuerdo con guía de seguridad, acompaña a Admisión hospitalaria y entrega Solicitud de internamiento y expediente a Enfermería Jefe de Piso o responsable.",
+          "work_mode": "physical_movement_or_check",
+          "inputs": [
+            "Paciente",
+            "Solicitud de internamiento",
+            "Expediente clínico integrado",
+            "Guía de seguridad 2660-006-018"
+          ],
+          "outputs": [
+            "Paciente y documentos entregados a Enfermería responsable"
+          ],
+          "form_codes": [
+            "2660-009-131",
+            "2660-006-018"
+          ],
+          "human_authority_class": "administrative_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "DIAL.ADM.077",
+          "source_step_number": 77,
+          "source_pages": [
+            {
+              "pdf_page_number": 46,
+              "printed_page_label": "46 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera Jefe de Piso o Enfermera responsable",
+          "activity_title": "Recibir ingreso para hospitalización",
+          "activity_description": "Recibe Solicitud de internamiento, paciente y expediente clínico integrado.",
+          "work_mode": "physical_movement_or_check",
+          "inputs": [
+            "Solicitud de internamiento",
+            "Paciente",
+            "Expediente clínico integrado"
+          ],
+          "outputs": [
+            "Ingreso recibido por Enfermería"
+          ],
+          "form_codes": [
+            "2660-009-131"
+          ],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "DIAL.ADM.078",
+          "source_step_number": 78,
+          "source_pages": [
+            {
+              "pdf_page_number": 46,
+              "printed_page_label": "46 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera Jefe de Piso o Enfermera responsable",
+          "activity_title": "Asignar cama y enfermera responsable",
+          "activity_description": "Conduce al paciente acompañado de familiar o persona legalmente responsable hasta la cama correspondiente y asigna a una Enfermera General responsable del paciente.",
+          "work_mode": "physical_movement_or_check",
+          "inputs": [
+            "Paciente y familiar/persona responsable",
+            "Cama correspondiente",
+            "Solicitud/expediente"
+          ],
+          "outputs": [
+            "Paciente ubicado en cama",
+            "Enfermera responsable asignada"
+          ],
+          "form_codes": [],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "DIAL.ADM.079",
+          "source_step_number": 79,
+          "source_pages": [
+            {
+              "pdf_page_number": 46,
+              "printed_page_label": "46 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera General",
+          "activity_title": "Recibir al paciente y notificar al médico",
+          "activity_description": "Se presenta al paciente, informa que será responsable de sus cuidados, aplica medidas de seguridad del paciente y notifica al Nefrólogo o Médico de Medicina Interna.",
+          "work_mode": "manual_communication",
+          "inputs": [
+            "Paciente recibido",
+            "Datos y expediente clínico",
+            "Guía de acciones esenciales"
+          ],
+          "outputs": [
+            "Responsable de Enfermería informado",
+            "Inicio de cuidados de Enfermería"
+          ],
+          "form_codes": [
+            "2660-006-018"
+          ],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "DIAL.HEMO.147",
+          "source_step_number": 147,
+          "source_pages": [
+            {
+              "pdf_page_number": 93,
+              "printed_page_label": "93 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera Especialista en Nefrología / Enfermera General",
+          "activity_title": "Preparar material y equipo para la sesión",
+          "activity_description": "Prepara material, equipo, consumibles e insumos necesarios para el tratamiento de pacientes programados y urgentes.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Agenda/programación de hemodiálisis",
+            "Material, equipo, consumibles e insumos"
+          ],
+          "outputs": [
+            "Estación y material preparados"
+          ],
+          "form_codes": [],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "DIAL.HEMO.148",
+          "source_step_number": 148,
+          "source_pages": [
+            {
+              "pdf_page_number": 93,
+              "printed_page_label": "93 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera Especialista en Nefrología / Enfermera General",
+          "activity_title": "Registrar peso pre-sesión",
+          "activity_description": "Anota el peso corporal y envía al paciente a la estación de hemodiálisis asignada en el formato de registros clínicos e intervenciones de Enfermería.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Peso corporal",
+            "Estación asignada"
+          ],
+          "outputs": [
+            "Peso registrado y paciente dirigido a estación"
+          ],
+          "form_codes": [
+            "2660-009-102"
+          ],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "DIAL.HEMO.150",
+          "source_step_number": 150,
+          "source_pages": [
+            {
+              "pdf_page_number": 93,
+              "printed_page_label": "93 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera Especialista en Nefrología / Enfermera General",
+          "activity_title": "Verificar integridad del acceso vascular",
+          "activity_description": "Verifica y registra la integridad y funcionalidad del acceso vascular antes de conectar al paciente.",
+          "work_mode": "cognitive_review_or_judgement",
+          "inputs": [
+            "Acceso vascular del paciente",
+            "Valoración pre-sesión"
+          ],
+          "outputs": [
+            "Integridad/funcionalidad verificada y registrada"
+          ],
+          "form_codes": [
+            "2660-009-102"
+          ],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "DIAL.HEMO.151",
+          "source_step_number": 151,
+          "source_pages": [
+            {
+              "pdf_page_number": 93,
+              "printed_page_label": "93 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera Especialista en Nefrología / Enfermera General",
+          "activity_title": "Informar estado clínico y signos vitales",
+          "activity_description": "Informa al médico no familiar nefrólogo o internista el estado clínico, signos vitales y eventualidades previas al tratamiento; lo anota en registros clínicos de hemodiálisis.",
+          "work_mode": "manual_communication",
+          "inputs": [
+            "Estado clínico",
+            "Signos vitales",
+            "Eventualidades pretratamiento"
+          ],
+          "outputs": [
+            "Médico notificado",
+            "Registro en formato de Enfermería"
+          ],
+          "form_codes": [
+            "2660-009-102"
+          ],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "DIAL.HEMO.152",
+          "source_step_number": 152,
+          "source_pages": [
+            {
+              "pdf_page_number": 93,
+              "printed_page_label": "93 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Médico No Familiar Nefrólogo o Médico No Familiar de Medicina Interna",
+          "activity_title": "Revisar condición y prescribir tratamiento",
+          "activity_description": "Identifica las condiciones del paciente de acuerdo con datos clínicos y de laboratorio antes de la sesión de hemodiálisis y prescribe el tratamiento en Notas Médicas y Prescripción.",
+          "work_mode": "cognitive_review_or_judgement",
+          "inputs": [
+            "Datos clínicos",
+            "Datos de laboratorio",
+            "Estado hemodinámico"
+          ],
+          "outputs": [
+            "Prescripción médica en expediente clínico"
+          ],
+          "form_codes": [
+            "4-30-128/72"
+          ],
+          "human_authority_class": "professional_decision",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "DIAL.HEMO.156",
+          "source_step_number": 156,
+          "source_pages": [
+            {
+              "pdf_page_number": 93,
+              "printed_page_label": "93 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera Especialista en Nefrología / Enfermera General",
+          "activity_title": "Vigilar parámetros hemodinámicos",
+          "activity_description": "Vigila y controla en coordinación con el médico los parámetros hemodinámicos durante la sesión y registra los valores en el formato de Enfermería para hemodiálisis.",
+          "work_mode": "device_generated_data",
+          "inputs": [
+            "Parámetros hemodinámicos durante sesión",
+            "Indicaciones médicas"
+          ],
+          "outputs": [
+            "Parámetros monitorizados y registrados"
+          ],
+          "form_codes": [
+            "2660-009-102"
+          ],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "DIAL.HEMO.157",
+          "source_step_number": 157,
+          "source_pages": [
+            {
+              "pdf_page_number": 93,
+              "printed_page_label": "93 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera Especialista en Nefrología / Enfermera General",
+          "activity_title": "Escalar alteraciones hemodinámicas",
+          "activity_description": "Mantiene informado al médico tratante de alteraciones hemodinámicas que pongan en riesgo la vida del paciente antes, durante o después de la sesión.",
+          "work_mode": "manual_communication",
+          "inputs": [
+            "Alteración hemodinámica",
+            "Parámetros monitorizados"
+          ],
+          "outputs": [
+            "Médico tratante informado"
+          ],
+          "form_codes": [],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked",
+          "exception_or_branch": "Aviso ante alteraciones con riesgo vital; protocolo y tiempo de respuesta local deben verificarse."
+        },
+        {
+          "step_code": "DIAL.HEMO.158",
+          "source_step_number": 158,
+          "source_pages": [
+            {
+              "pdf_page_number": 93,
+              "printed_page_label": "93 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera Especialista en Nefrología / Enfermera General",
+          "activity_title": "Cuidar acceso vascular durante la sesión",
+          "activity_description": "Realiza cuidados del acceso vascular y da seguimiento a los riesgos identificados durante la sesión.",
+          "work_mode": "physical_movement_or_check",
+          "inputs": [
+            "Acceso vascular",
+            "Riesgos identificados"
+          ],
+          "outputs": [
+            "Cuidados de acceso y seguimiento registrados"
+          ],
+          "form_codes": [
+            "2660-009-102"
+          ],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "DIAL.HEMO.159",
+          "source_step_number": 159,
+          "source_pages": [
+            {
+              "pdf_page_number": 93,
+              "printed_page_label": "93 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera Especialista en Nefrología / Enfermera General",
+          "activity_title": "Desconectar acceso vascular con técnica aséptica",
+          "activity_description": "Realiza la desconexión del acceso vascular de manera aséptica.",
+          "work_mode": "physical_movement_or_check",
+          "inputs": [
+            "Finalización de sesión",
+            "Acceso vascular"
+          ],
+          "outputs": [
+            "Acceso desconectado con técnica aséptica"
+          ],
+          "form_codes": [
+            "2660-009-102"
+          ],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "DIAL.HEMO.160",
+          "source_step_number": 160,
+          "source_pages": [
+            {
+              "pdf_page_number": 93,
+              "printed_page_label": "93 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera Especialista en Nefrología / Enfermera General",
+          "activity_title": "Registrar peso y signos vitales posteriores",
+          "activity_description": "Toma signos vitales y peso corporal al finalizar la sesión y los registra en el formato de Enfermería para hemodiálisis.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Signos vitales posteriores",
+            "Peso corporal posterior"
+          ],
+          "outputs": [
+            "Registros post-sesión completos"
+          ],
+          "form_codes": [
+            "2660-009-102"
+          ],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "DIAL.HEMO.161",
+          "source_step_number": 161,
+          "source_pages": [
+            {
+              "pdf_page_number": 93,
+              "printed_page_label": "93 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera Especialista en Nefrología / Enfermera General",
+          "activity_title": "Orientar autocuidado y adherencia",
+          "activity_description": "Orienta al paciente sobre cuidados del acceso vascular, autocuidado de la salud y adherencia al tratamiento.",
+          "work_mode": "manual_communication",
+          "inputs": [
+            "Plan educativo",
+            "Condición del acceso vascular"
+          ],
+          "outputs": [
+            "Orientación al paciente"
+          ],
+          "form_codes": [],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        },
+        {
+          "step_code": "DIAL.HEMO.162",
+          "source_step_number": 162,
+          "source_pages": [
+            {
+              "pdf_page_number": 93,
+              "printed_page_label": "93 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "responsible_role_title": "Enfermera Especialista en Nefrología / Enfermera General",
+          "activity_title": "Registrar egreso de la unidad de hemodiálisis",
+          "activity_description": "Registra el egreso del paciente de la unidad de hemodiálisis en el formato de Enfermería correspondiente.",
+          "work_mode": "manual_paper",
+          "inputs": [
+            "Finalización de sesión",
+            "Registros de Enfermería"
+          ],
+          "outputs": [
+            "Egreso de sesión registrado"
+          ],
+          "form_codes": [
+            "2660-009-102"
+          ],
+          "human_authority_class": "nursing_action",
+          "local_observation_state": "not_observed",
+          "local_adoption_state": "unverified",
+          "activation_state": "blocked"
+        }
+      ],
+      "form_references": [
+        {
+          "form_code": "2660-009-169",
+          "official_title": "Minuta del Comité de diálisis",
+          "source_pages": [
+            {
+              "pdf_page_number": 108,
+              "printed_page_label": "108 de 178",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 109,
+              "printed_page_label": "109 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [],
+          "form_role": "Registra folio, paciente, NSS, modalidad, observaciones, conteos por modalidad, CIRC, ingresos/egresos, referencias para trasplante, problemática, resolución y asistentes/firma.",
+          "known_fields_or_data": [
+            "folio",
+            "nombre de paciente",
+            "NSS",
+            "modalidad",
+            "observaciones",
+            "número de pacientes por modalidad",
+            "CIRC del mes anterior",
+            "ingresos/egresos",
+            "pacientes enviados a trasplante",
+            "problemática",
+            "resolución del comité",
+            "asistentes y firmas"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "2660-009-103",
+          "official_title": "Carta de consentimiento informado",
+          "source_pages": [
+            {
+              "pdf_page_number": 2,
+              "printed_page_label": "2 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [],
+          "form_role": "Anexo de consentimiento para el inicio de tratamiento dialítico.",
+          "known_fields_or_data": [
+            "consentimiento informado (campos no extraídos en este extracto)"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "2660-009-170",
+          "official_title": "Carta de disentimiento informado",
+          "source_pages": [
+            {
+              "pdf_page_number": 2,
+              "printed_page_label": "2 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [],
+          "form_role": "Anexo de registro de rechazo/disentimiento al procedimiento.",
+          "known_fields_or_data": [
+            "disentimiento informado (campos no extraídos)"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "2660-009-174",
+          "official_title": "Formato de control de diálisis peritoneal intrahospitalaria",
+          "source_pages": [
+            {
+              "pdf_page_number": 2,
+              "printed_page_label": "2 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [],
+          "form_role": "Control de sesiones de diálisis peritoneal intrahospitalaria.",
+          "known_fields_or_data": [
+            "control de tratamiento (campos no extraídos)"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "2660-009-099",
+          "official_title": "Registros clínicos e intervenciones de Enfermería para pacientes en la consultoría",
+          "source_pages": [
+            {
+              "pdf_page_number": 2,
+              "printed_page_label": "2 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [],
+          "form_role": "Registro de Enfermería para educación/consultoría y seguimiento de diálisis peritoneal.",
+          "known_fields_or_data": [
+            "registros de consultoría y capacitación (campos no extraídos)"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "2660-009-102",
+          "official_title": "Registros clínicos e intervenciones de Enfermería para pacientes en hemodiálisis",
+          "source_pages": [
+            {
+              "pdf_page_number": 2,
+              "printed_page_label": "2 de 178",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 93,
+              "printed_page_label": "93 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "DIAL.HEMO.148",
+            "DIAL.HEMO.150",
+            "DIAL.HEMO.151",
+            "DIAL.HEMO.156",
+            "DIAL.HEMO.158",
+            "DIAL.HEMO.159",
+            "DIAL.HEMO.160",
+            "DIAL.HEMO.162"
+          ],
+          "form_role": "Registra peso, signos vitales, parámetros hemodinámicos, acceso vascular, intervenciones y egreso de sesión.",
+          "known_fields_or_data": [
+            "peso pre/post sesión",
+            "signos vitales",
+            "parámetros hemodinámicos",
+            "integridad del acceso vascular",
+            "cuidados del acceso",
+            "registro de egreso"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "2660-009-100",
+          "official_title": "Formato individual del paciente con diálisis peritoneal automatizada (DPA)",
+          "source_pages": [
+            {
+              "pdf_page_number": 2,
+              "printed_page_label": "2 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [],
+          "form_role": "Registro individual asociado a modalidad DPA.",
+          "known_fields_or_data": [
+            "formato individual DPA (campos no extraídos)"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "2660-009-101",
+          "official_title": "Formato individual del paciente con diálisis peritoneal continua ambulatoria (DPCA)",
+          "source_pages": [
+            {
+              "pdf_page_number": 2,
+              "printed_page_label": "2 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [],
+          "form_role": "Registro individual asociado a modalidad DPCA.",
+          "known_fields_or_data": [
+            "formato individual DPCA (campos no extraídos)"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "annex_identified",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "2660-009-131",
+          "official_title": "Solicitud de internamiento",
+          "source_pages": [
+            {
+              "pdf_page_number": 46,
+              "printed_page_label": "46 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "DIAL.ADM.075",
+            "DIAL.ADM.076",
+            "DIAL.ADM.077"
+          ],
+          "form_role": "Solicitud emitida por Nefrología/Medicina Interna para hospitalización cuando el paciente requiere cama.",
+          "known_fields_or_data": [
+            "servicio de hospitalización",
+            "solicitud médica",
+            "entrega a Admisión/Enfermería"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "cited_by_procedure",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        },
+        {
+          "form_code": "4-30-128/72",
+          "official_title": "Notas Médicas y Prescripción",
+          "source_pages": [
+            {
+              "pdf_page_number": 93,
+              "printed_page_label": "93 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "used_by_step_codes": [
+            "DIAL.HEMO.152"
+          ],
+          "form_role": "El médico registra la prescripción del tratamiento dialítico antes de la sesión.",
+          "known_fields_or_data": [
+            "valoración clínica",
+            "datos de laboratorio",
+            "prescripción médica"
+          ],
+          "facility_version_state": "not_confirmed_at_facility",
+          "current_use_state": "cited_by_procedure",
+          "data_sensitivity": "may_contain_sensitive_health_data"
+        }
+      ],
+      "system_references": [
+        {
+          "system_code": "IMSS.CIRC",
+          "system_name": "Censo de Insuficiencia Renal Crónica (CIRC)",
+          "system_type": "institutional_platform",
+          "source_pages": [
+            {
+              "pdf_page_number": 4,
+              "printed_page_label": "4 de 178",
+              "review_state": "selected_page_reviewed"
+            },
+            {
+              "pdf_page_number": 108,
+              "printed_page_label": "108 de 178",
+              "review_state": "selected_page_reviewed"
+            }
+          ],
+          "source_document_statement": "El procedimiento define CIRC como plataforma electrónica institucional para registrar pacientes que ingresan a diálisis y sus movimientos (altas, bajas y cambios de modalidad); la minuta del Comité consulta conteos de CIRC.",
+          "facility_confirmation_state": "not_confirmed_at_facility"
+        }
+      ],
+      "work_as_done_state": "not_observed",
+      "activation_state": "blocked",
+      "limits": [
+        "Este extracto deriva de un procedimiento IMSS de segundo nivel y páginas seleccionadas; no confirma que el HGR 1 proporcione actualmente diálisis, ni hemodiálisis interna/externa o DPA/DPCA.",
+        "El procedimiento solo aplica en unidades donde se proporcionan terapias de diálisis; primero debe confirmarse la presencia y el propietario local del servicio, el equipo, los turnos y el alcance.",
+        "La definición de CIRC corresponde a una plataforma institucional; no inferir acceso, integración ni autoridad de datos de MEDFLOW sobre ese sistema.",
+        "Las actividades de monitorización, acceso vascular, prescripción y complicaciones son acciones clínicas/profesionales y no deben automatizarse como decisiones sin autorización humana.",
+        "No se incorporan expedientes, NSS, nombres ni formatos llenos; los campos se describen únicamente en términos generales."
+      ]
+    }
+  ]
+}
