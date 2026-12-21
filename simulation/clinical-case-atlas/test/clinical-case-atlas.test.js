@@ -21,7 +21,7 @@ const byId=id=>records.find(record=>record.case_id===id);
 test('all synthetic seeds pass schema and semantic validation',()=>{
   const result=validateCaseCorpus(records,schema);
   assert.equal(result.valid,true,JSON.stringify(result.errors,null,2));
-  assert.equal(result.case_count,10);
+  assert.equal(result.case_count,13);
 });
 
 test('manifest, fixture count and aggregate counts are coherent',()=>{
@@ -120,10 +120,10 @@ test('initial histories expose missing domains rather than inventing negatives',
 
 test('complexity tiers span the intended progressive range',()=>{
   const tiers=records.map(record=>record.complexity.tier).sort((a,b)=>a-b);
-  assert.deepEqual(tiers,[1,2,3,3,4,4,4,4,4,5]);
+  assert.deepEqual(tiers,[1,2,3,3,4,4,4,4,4,4,5,5,5]);
 });
 
-test('all seven expanded specialty cases cite at least one guideline source',()=>{
+test('all ten expanded specialty cases cite at least one guideline source',()=>{
   const expandedIds=new Set([
     'SYN-CASE-STROKE-LVO-0004',
     'SYN-CASE-ACS-INFERIOR-0005',
@@ -131,10 +131,13 @@ test('all seven expanded specialty cases cite at least one guideline source',()=
     'SYN-CASE-COPD-HYPERCAPNIC-0007',
     'SYN-CASE-PREECLAMPSIA-SEVERE-0008',
     'SYN-CASE-RSV-BRONCHIOLITIS-0009',
-    'SYN-CASE-MCRC-00010'
+    'SYN-CASE-MCRC-00010',
+    'SYN-CASE-BILIARY-PANCREATITIS-CHOLANGITIS-0011',
+    'SYN-CASE-VARICEAL-BLEED-CIRRHOSIS-0012',
+    'SYN-CASE-POSTPARTUM-HEMORRHAGE-ATONY-0013'
   ]);
   const expanded=records.filter(record=>expandedIds.has(record.case_id));
-  assert.equal(expanded.length,7);
+  assert.equal(expanded.length,10);
   for(const record of expanded){
     assert.ok(Array.isArray(record.provenance.source_guidelines),record.case_id+' lacks source_guidelines');
     assert.ok(record.provenance.source_guidelines.length>0,record.case_id+' has no cited guideline');
@@ -226,4 +229,38 @@ test('result events cannot predate the result becoming available',()=>{
   event.evidence_refs.push('stroke-mri-04');
   const result=validateCaseCorpus([record],schema);
   assert.ok(codes(result).has('RESULT_EVENT_PRECEDES_EVIDENCE'));
+});
+
+test('biliary pancreatitis seed distinguishes pancreatic inflammation from biliary source control',()=>{
+  const record=byId('SYN-CASE-BILIARY-PANCREATITIS-CHOLANGITIS-0011');
+  assert.ok(record.evidence.some(item=>item.evidence_id==='pan-ercp-11'));
+  assert.ok(record.evidence.some(item=>item.evidence_id==='pan-chole-11'));
+  assert.ok(record.notes.every(note=>note.status==='draft_for_clinical_review'));
+});
+
+test('variceal bleed seed documents endoscopic hemostasis and longitudinal follow-up',()=>{
+  const record=byId('SYN-CASE-VARICEAL-BLEED-CIRRHOSIS-0012');
+  assert.ok(record.evidence.some(item=>item.evidence_id==='var-egd-12'));
+  assert.equal(record.followups.length,2);
+  assert.ok(record.outcome.limitations.some(item=>item.includes('Child-Pugh/MELD-Na')));
+});
+
+test('postpartum hemorrhage uses quantified blood loss and separates transfusion start from completion',()=>{
+  const record=byId('SYN-CASE-POSTPARTUM-HEMORRHAGE-ATONY-0013');
+  const loss=record.evidence.find(item=>item.evidence_id==='pph-bleeding-13');
+  const started=record.evidence.find(item=>item.evidence_id==='pph-transfusion-start-13');
+  const completed=record.evidence.find(item=>item.evidence_id==='pph-transfusion-13');
+  assert.equal(loss.raw_data.estimated_quantified_blood_loss_mL,1250);
+  assert.equal(started.raw_data.status,'started');
+  assert.equal(completed.raw_data.status,'completed');
+  assert.ok(Date.parse(completed.resulted_at)>Date.parse(started.resulted_at));
+  assert.equal(record.followups.length,2);
+});
+
+test('MCRC unavailable vital signs do not cite later colonoscopy, pathology or staging evidence',()=>{
+  const record=byId('SYN-CASE-MCRC-00010');
+  const vitals=record.notes[0].sections.find(section=>section.section_code==='vitals');
+  assert.equal(vitals.state,'unavailable');
+  assert.deepEqual(vitals.evidence_refs,[]);
+  assert.ok(vitals.exception_reason);
 });
