@@ -78,7 +78,7 @@ CREATE TABLE intelligence.piset_observations (
   geography_code text NOT NULL CHECK (length(geography_code) BETWEEN 1 AND 80),
   geography_label text NOT NULL CHECK (length(geography_label) BETWEEN 1 AND 120),
   measure_code text NOT NULL CHECK (measure_code IN (
-    'population','disease_cases','disease_deaths','available_beds','staff_fte',
+    'population','disease_cases','incident_cases','prevalent_cases','disease_deaths','available_beds','staff_fte',
     'equipment_units','service_capacity','cost_mxn','budget_mxn','expenditure_mxn',
     'tariff_mxn','compensation_mxn','stock_units','dispensed_units','prescribed_units',
     'population_travel_time_gt_30m','accessible_population','travel_time_minutes'
@@ -99,8 +99,8 @@ CREATE TABLE intelligence.piset_observations (
     REFERENCES intelligence.piset_import_batches(tenant_id,facility_id,purpose_code,id),
   CHECK (period_end >= period_start),
   CHECK (
-    (measure_code IN ('disease_cases','disease_deaths') AND case_definition_ref IS NOT NULL)
-    OR (measure_code NOT IN ('disease_cases','disease_deaths') AND case_definition_ref IS NULL)
+    (measure_code IN ('disease_cases','incident_cases','prevalent_cases','disease_deaths') AND case_definition_ref IS NOT NULL)
+    OR (measure_code NOT IN ('disease_cases','incident_cases','prevalent_cases','disease_deaths') AND case_definition_ref IS NULL)
   )
 );
 CREATE INDEX piset_observations_measure_geo_period_idx
