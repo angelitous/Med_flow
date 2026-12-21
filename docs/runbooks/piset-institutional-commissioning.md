@@ -2,7 +2,7 @@
 
 **Version:** 0.1 · **Date:** 2026-12-21  
 **Status:** engineering prototype; synthetic demo and authenticated aggregate Core slice. Not a production clinical release.  
-**Depends on:** ADR-022, ADR-023, PISET architecture v0.1, migrations 0019–0021.
+**Depends on:** ADR-022, ADR-023, PISET architecture v0.1, migrations 0019–0022.
 
 ## 1. What is implemented
 
@@ -65,7 +65,7 @@ Use the separate on-premises deployment profile described in [deployment/README.
 
 ## 4. Database migration and access provisioning
 
-1. Review migrations `db/migrations/0019_piset_aggregate_intelligence.sql`, `db/migrations/0020_piset_database_privacy_invariants.sql` and `db/migrations/0021_piset_additional_privacy_checks.sql` and their checksums with the institution's DBA.
+1. Review migrations `db/migrations/0019_piset_aggregate_intelligence.sql`, `db/migrations/0020_piset_database_privacy_invariants.sql` and `db/migrations/0021_piset_additional_privacy_checks.sql`, `db/migrations/0022_piset_privacy_regex_correction.sql` and their checksums with the institution's DBA.
 2. Confirm the earlier MEDFLOW schema and the non-login `medflow_app` role are installed.
 3. Apply migrations with the separate maintenance connection:
 
