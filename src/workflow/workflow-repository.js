@@ -1555,14 +1555,14 @@ export async function startWorkflowForMaintenanceRequest(pool, context, {
     if (command.replayed) return { ...command.response, replayed: true };
 
     const request = await client.query(
-      \`SELECT r.id, r.asset_id, r.due_at, r.workflow_instance_id,
+      `SELECT r.id, r.asset_id, r.due_at, r.workflow_instance_id,
           a.status AS asset_status
          FROM operations.maintenance_requests r
          JOIN operations.maintenance_assets a
            ON a.tenant_id=r.tenant_id AND a.facility_id=r.facility_id AND a.id=r.asset_id
         WHERE r.tenant_id=$1 AND r.facility_id=$2 AND r.purpose_code='operations'
           AND r.id=$3
-        FOR UPDATE OF r\`,
+        FOR UPDATE OF r`,
       [context.tenantId, context.facilityId, requestId]
     );
     if (request.rowCount !== 1) {
@@ -1576,9 +1576,9 @@ export async function startWorkflowForMaintenanceRequest(pool, context, {
     }
 
     const definitionRow = await client.query(
-      \`SELECT definition, definition_sha256 FROM workflow.pathway_definitions
+      `SELECT definition, definition_sha256 FROM workflow.pathway_definitions
         WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='operations'
-          AND pathway_id=$3 AND version=$4 AND status='approved'\`,
+          AND pathway_id=$3 AND version=$4 AND status='approved'`,
       [context.tenantId, context.facilityId, pathwayId, pathwayVersion]
     );
     if (definitionRow.rowCount !== 1) {
@@ -1607,7 +1607,7 @@ export async function startWorkflowForMaintenanceRequest(pool, context, {
     const instanceId = randomUUID();
     const taskId = randomUUID();
     const instance = await client.query(
-      \`INSERT INTO workflow.instances (
+      `INSERT INTO workflow.instances (
          tenant_id, facility_id, purpose_code, id, pathway_id, pathway_version,
          definition_sha256, patient_id, encounter_id, subject_type, subject_id,
          current_stage, status, record_version, correlation_id,
@@ -1616,7 +1616,7 @@ export async function startWorkflowForMaintenanceRequest(pool, context, {
          'maintenance_request',$7,$8,'in_progress',1,$9,$10,$11)
        RETURNING id, pathway_id, pathway_version, definition_sha256,
          patient_id, encounter_id, subject_type, subject_id, current_stage,
-         status, record_version, correlation_id, created_at, updated_at\`,
+         status, record_version, correlation_id, created_at, updated_at`,
       [
         context.tenantId, context.facilityId, instanceId, pathwayId, pathwayVersion,
         definitionRow.rows[0].definition_sha256, requestId, stage.stage_id,
@@ -1625,12 +1625,12 @@ export async function startWorkflowForMaintenanceRequest(pool, context, {
     );
 
     const taskResult = await client.query(
-      \`INSERT INTO workflow.tasks (
+      `INSERT INTO workflow.tasks (
          tenant_id, facility_id, purpose_code, id, workflow_instance_id,
          stage_id, task_type, title, status, priority, owner_role_code,
          requires_evidence, due_at, created_by_issuer, created_by_subject
        ) VALUES ($1,$2,'operations',$3,$4,$5,$5,$6,'queued',$7,$8,false,$9,$10,$11)
-       RETURNING *\`,
+       RETURNING *`,
       [
         context.tenantId, context.facilityId, taskId, instanceId, stage.stage_id,
         stage.title, stage.priority, stage.owner_role_code, dueAt,
@@ -1639,12 +1639,12 @@ export async function startWorkflowForMaintenanceRequest(pool, context, {
     );
 
     await client.query(
-      \`INSERT INTO workflow.task_transitions (
+      `INSERT INTO workflow.task_transitions (
          tenant_id, facility_id, purpose_code, task_id, from_status, to_status,
          actor_issuer, actor_subject, reason_code, evidence_refs,
          task_record_version, correlation_id
        ) VALUES ($1,$2,'operations',$3,NULL,'queued',$4,$5,
-         'workflow_started','[]'::jsonb,1,$6)\`,
+         'workflow_started','[]'::jsonb,1,$6)`,
       [context.tenantId, context.facilityId, taskId, context.actorIssuer, context.actorSubject, correlationId]
     );
 
@@ -1655,12 +1655,12 @@ export async function startWorkflowForMaintenanceRequest(pool, context, {
     }
 
     const linked = await client.query(
-      \`UPDATE operations.maintenance_requests
+      `UPDATE operations.maintenance_requests
           SET workflow_instance_id=$4,
               record_version=record_version+1, updated_at=now()
         WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='operations'
           AND id=$3 AND workflow_instance_id IS NULL
-        RETURNING id, record_version\`,
+        RETURNING id, record_version`,
       [context.tenantId, context.facilityId, requestId, instanceId]
     );
     if (linked.rowCount !== 1) {
