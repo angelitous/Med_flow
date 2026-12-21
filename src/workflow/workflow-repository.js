@@ -270,7 +270,7 @@ export async function startWorkflowForEncounter(pool, context, {
       `INSERT INTO workflow.instances (
          tenant_id, facility_id, purpose_code, id, pathway_id, pathway_version, definition_sha256,
          safety_policy_code, safety_policy_version, safety_policy_sha256,
-         patient_id, encounter_id, current_stage, status, record_version, correlation_id,
+         patient_id, encounter_id, subject_type, subject_id, current_stage, status, record_version, correlation_id,
          started_by_issuer, started_by_subject
        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 'in_progress', 1, $14, $15, $16)
        RETURNING id, pathway_id, pathway_version, definition_sha256,
@@ -342,7 +342,7 @@ export async function listWorkflowTasks(pool, context, { limit = 100, correlatio
   assertCorrelationId(correlationId);
   return withAuthorizedTransaction(pool, context, async client => {
     const result = await client.query(
-      `SELECT t.*, i.pathway_id, i.pathway_version, i.encounter_id, i.patient_id
+      `SELECT t.*, i.pathway_id, i.pathway_version, i.encounter_id, i.patient_id, i.subject_type, i.subject_id
          FROM workflow.tasks AS t
          JOIN workflow.instances AS i
            ON i.tenant_id = t.tenant_id AND i.facility_id = t.facility_id
@@ -378,7 +378,7 @@ export async function getWorkflowInstance(pool, context, { instanceId, correlati
     );
     if (instance.rowCount !== 1) throw httpError(404, "WORKFLOW_INSTANCE_NOT_FOUND", "Workflow instance was not found");
     const tasks = await client.query(
-      `SELECT t.*, i.pathway_id, i.pathway_version, i.encounter_id, i.patient_id
+      `SELECT t.*, i.pathway_id, i.pathway_version, i.encounter_id, i.patient_id, i.subject_type, i.subject_id
          FROM workflow.tasks t JOIN workflow.instances i
            ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id AND i.purpose_code=t.purpose_code AND i.id=t.workflow_instance_id
         WHERE t.tenant_id=$1 AND t.facility_id=$2 AND t.purpose_code=$3 AND t.workflow_instance_id=$4
@@ -463,7 +463,7 @@ export async function claimWorkflowTask(pool, context, {
     if (command.replayed) return { ...command.response, replayed: true };
     const selected = await client.query(
       `SELECT t.*, i.record_version AS instance_version, i.pathway_id, i.pathway_version,
-          i.encounter_id, i.patient_id
+          i.encounter_id, i.patient_id, i.subject_type, i.subject_id
          FROM workflow.tasks t JOIN workflow.instances i
            ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id AND i.purpose_code=t.purpose_code AND i.id=t.workflow_instance_id
         WHERE t.tenant_id=$1 AND t.facility_id=$2 AND t.purpose_code=$3 AND t.id=$4 FOR UPDATE OF t, i`,
@@ -545,7 +545,7 @@ export async function transitionWorkflowTask(pool, context, {
     if (command.replayed) return { ...command.response, replayed: true };
     const selected = await client.query(
       `SELECT t.*, i.record_version AS instance_version, i.pathway_id, i.pathway_version,
-          i.encounter_id, i.patient_id
+          i.encounter_id, i.patient_id, i.subject_type, i.subject_id
          FROM workflow.tasks t JOIN workflow.instances i
            ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id AND i.purpose_code=t.purpose_code AND i.id=t.workflow_instance_id
         WHERE t.tenant_id=$1 AND t.facility_id=$2 AND t.purpose_code=$3 AND t.id=$4 FOR UPDATE OF t, i`,
@@ -1029,7 +1029,7 @@ export async function createWorkflowTaskHandoff(pool, context, {
 
     const selected = await client.query(
       `SELECT t.*, i.record_version AS instance_version, i.pathway_id, i.pathway_version,
-          i.encounter_id, i.patient_id
+          i.encounter_id, i.patient_id, i.subject_type, i.subject_id
          FROM workflow.tasks t
          JOIN workflow.instances i
            ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id
@@ -1240,7 +1240,7 @@ export async function respondWorkflowHandoff(pool, context, {
     }
     const selectedTask = await client.query(
       `SELECT t.*, i.record_version AS instance_version, i.id AS workflow_instance_id,
-          i.pathway_id, i.pathway_version, i.encounter_id, i.patient_id
+          i.pathway_id, i.pathway_version, i.encounter_id, i.patient_id, i.subject_type, i.subject_id
          FROM workflow.tasks t
          JOIN workflow.instances i
            ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id
@@ -1413,7 +1413,7 @@ export async function cancelWorkflowHandoff(pool, context, {
     }
     const selectedTask = await client.query(
       `SELECT t.*, i.id AS workflow_instance_id,
-          i.pathway_id, i.pathway_version, i.encounter_id, i.patient_id
+          i.pathway_id, i.pathway_version, i.encounter_id, i.patient_id, i.subject_type, i.subject_id
          FROM workflow.tasks t
          JOIN workflow.instances i
            ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id
