@@ -44,7 +44,8 @@
         "used_for": "Cronología de ictus, evaluación inicial, imagen vascular, tratamiento endovascular y seguimiento funcional.",
         "temporal_role": "published_after_episode_current_audit"
       }
-    ]
+    ],
+    "problem_reference_temporal_audit": "reviewed"
   },
   "patient": {
     "synthetic_ref": "SYN-PAT-STROKE-0004",
@@ -74,8 +75,7 @@
       "first_recorded_at": "2026-01-18T08:30:00Z",
       "evidence_refs": [
         "stroke-ct-04",
-        "stroke-cta-04",
-        "stroke-mri-04"
+        "stroke-cta-04"
       ]
     },
     {
@@ -87,8 +87,7 @@
       "code": null,
       "first_recorded_at": "2026-01-18T08:24:00Z",
       "evidence_refs": [
-        "stroke-cta-04",
-        "stroke-angio-04"
+        "stroke-cta-04"
       ]
     },
     {

@@ -1,6 +1,6 @@
 {
-  "manifest_version": "medflow.synthetic-clinical-case-atlas/0.6.0",
-  "created_at": "2026-12-21T21:15:00Z",
+  "manifest_version": "medflow.synthetic-clinical-case-atlas/0.7.0",
+  "created_at": "2026-12-21T21:30:00Z",
   "synthetic_only": true,
   "case_count": 16,
   "complexity_tiers": [
@@ -23,7 +23,8 @@
       "release_state": "draft",
       "review_status": "clinical_review_pending",
       "git_blob_sha": "b4d209d4088cbf39fe154d2fdbc4642358690912",
-      "encoding": "gzip"
+      "encoding": "gzip",
+      "problem_reference_temporal_audit": "pending"
     },
     {
       "file": "case-0002-hf-af-ckd.json.gz",
@@ -36,7 +37,8 @@
       "release_state": "draft",
       "review_status": "clinical_review_pending",
       "git_blob_sha": "e95fdab2ae32d8989c3d2bebb680c17f5d3bae63",
-      "encoding": "gzip"
+      "encoding": "gzip",
+      "problem_reference_temporal_audit": "pending"
     },
     {
       "file": "case-0003-dka-pyelonephritis-sepsis.json.gz",
@@ -49,7 +51,8 @@
       "release_state": "draft",
       "review_status": "clinical_review_pending",
       "git_blob_sha": "2f88fcbc397f8298c9e9376d34c614ff6fc25b43",
-      "encoding": "gzip"
+      "encoding": "gzip",
+      "problem_reference_temporal_audit": "pending"
     },
     {
       "file": "case-stroke-lvo-0004.json",
@@ -61,7 +64,8 @@
       "followup_count": 1,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "c12f2c63a24d0bc214e5aab129d3c22a29f7a6e7"
+      "git_blob_sha": "e9a56fc65aed3868e6286bdd4e1b2bae0bc44743",
+      "problem_reference_temporal_audit": "reviewed"
     },
     {
       "file": "case-acs-inferior-0005.json",
@@ -73,7 +77,8 @@
       "followup_count": 1,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "91e6f32f475cd110a0d3d6ac341dbf75aedb9a34"
+      "git_blob_sha": "d05fc77eb6a3231336a44f962db18169879cf74d",
+      "problem_reference_temporal_audit": "reviewed"
     },
     {
       "file": "case-appendicitis-perforated-0006.json",
@@ -85,7 +90,8 @@
       "followup_count": 1,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "464bf8fac8344dd9b52fe65778b1772d506429da"
+      "git_blob_sha": "0165e3229ddb66ea0ae1e226c5410d16f6cebef6",
+      "problem_reference_temporal_audit": "reviewed"
     },
     {
       "file": "case-copd-hypercapnic-0007.json",
@@ -97,7 +103,8 @@
       "followup_count": 1,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "93bd4990d0cf679ac4eac84b02db307d345a5423"
+      "git_blob_sha": "7ed6b2ce817dd8958a288125f72791a0b9d503af",
+      "problem_reference_temporal_audit": "reviewed"
     },
     {
       "file": "case-preeclampsia-severe-0008.json",
@@ -109,7 +116,8 @@
       "followup_count": 1,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "ba88bc5294428acb3af4708be06288643f318a43"
+      "git_blob_sha": "81f99c63bfbc1c471106aa60122db965d446a0d4",
+      "problem_reference_temporal_audit": "reviewed"
     },
     {
       "file": "case-rsv-bronchiolitis-0009.json",
@@ -121,7 +129,8 @@
       "followup_count": 1,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "51b6367b22b4af8aa8c670593d52048b015067a6"
+      "git_blob_sha": "8767c8c52a5d1e6069b493c0df7a7716022d0d5a",
+      "problem_reference_temporal_audit": "reviewed"
     },
     {
       "file": "case-mcrc-00010.json",
@@ -133,7 +142,8 @@
       "followup_count": 1,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "dd5d575bff1ae756126b189d90991882d09ed02a"
+      "git_blob_sha": "1ffc1bec12bbdd2fa3bfdca40a10871ee6925b42",
+      "problem_reference_temporal_audit": "reviewed"
     },
     {
       "file": "case-biliary-pancreatitis-cholangitis-0011.json",
@@ -145,7 +155,8 @@
       "followup_count": 1,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "a06644236d8f25a314e964d7541d678ffb0026a6"
+      "git_blob_sha": "9da328e86365193cfa4bfbeb502939b532760d85",
+      "problem_reference_temporal_audit": "reviewed"
     },
     {
       "file": "case-variceal-bleed-cirrhosis-0012.json",
@@ -157,7 +168,8 @@
       "followup_count": 2,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "7cac0991fbfef84b17711653cce270ec3c37d610"
+      "git_blob_sha": "ec24da6442a9bddfd1a34339858c60d8b519cbc3",
+      "problem_reference_temporal_audit": "reviewed"
     },
     {
       "file": "case-postpartum-hemorrhage-atony-0013.json",
@@ -169,7 +181,8 @@
       "followup_count": 2,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "b5d747dd9697976582b5bd05ab44bcc3a15208c9"
+      "git_blob_sha": "c1f12e32889f578621994527e8897ea34ffc0088",
+      "problem_reference_temporal_audit": "reviewed"
     },
     {
       "file": "case-neonatal-sepsis-meningitis-0014.json",
@@ -181,7 +194,8 @@
       "followup_count": 2,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "e46f126ff4f8d4d4151fc972dc90101b14d6a5a2"
+      "git_blob_sha": "3a0b8352506e684887bc1afbb5d67be02e5965b7",
+      "problem_reference_temporal_audit": "reviewed"
     },
     {
       "file": "case-tb-mdr-pulmonary-0015.json",
@@ -193,7 +207,8 @@
       "followup_count": 2,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "ed242e66cfda94a0e17a5015e0cf580950cde7df"
+      "git_blob_sha": "515d327848e61835c5af1853c4b8d70b5866385f",
+      "problem_reference_temporal_audit": "reviewed"
     },
     {
       "file": "case-polytrauma-splenic-pelvic-tbi-0016.json",
@@ -205,7 +220,8 @@
       "followup_count": 2,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "eb68ddf69373bc916c6996770a0b0083fff58a5a"
+      "git_blob_sha": "bfeabd60f4b5f276a2e88f18943274711e7099b1",
+      "problem_reference_temporal_audit": "reviewed"
     }
   ],
   "note_count": 59,
@@ -249,6 +265,21 @@
       "version": "0.6.0",
       "change": "Completed evidence/guideline audit across cases 0004–0016; introduced temporal_role for cited guidelines; corrected source-result diagnostic chronology, RSV assay provenance, neonatal GBS confirmation, MDR-TB confirmation timing, PPH follow-up cutoff, uncertain Mexican CIE-10 mappings, and trauma-response limitations. Added specialist bibliography and clinical-foundation audit.",
       "commit": "pending"
+    },
+    {
+      "version": "0.7.0",
+      "change": "Audited problem-list temporal provenance for cases 0004–0016. Added explicit problem_reference_temporal_audit metadata and validator enforcement; separated initial diagnosis from later microbiological, imaging, procedural, pathology and follow-up confirmation. The original compressed cases 0001–0003 remain pending.",
+      "commit": "pending"
     }
-  ]
+  ],
+  "problem_reference_temporal_audit": {
+    "reviewed_cases": 13,
+    "pending_cases": 3,
+    "pending_case_ids": [
+      "SYN-CASE-CAP-0001",
+      "SYN-CASE-HF-AF-CKD-0002",
+      "SYN-CASE-DKA-PYELO-BACTEREMIA-0003"
+    ],
+    "definition": "For reviewed cases, every problem_list.evidence_refs entry has resulted_at <= problem.first_recorded_at. The three original compressed seed cases remain pending manual audit."
+  }
 }

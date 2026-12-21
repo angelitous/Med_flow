@@ -73,3 +73,20 @@ La ficha de NOM-006 consultada la marca vigente, mientras el Programa Nacional d
 6. Aprobación institucional, jurídica, seguridad y privacidad antes de cualquier dato real.
 
 **Conclusión:** el corpus es una infraestructura de pruebas sintética en evolución, no una base clínica gold. El progreso de software debe quedar subordinado a procedencia verificable y adjudicación clínica independiente.
+
+## 8. Temporal audit of the problem list (21 Dec 2026)
+
+A second audit compared each `problem_list.first_recorded_at` with the `resulted_at` of all evidence referenced by that row. It found and corrected the following patterns in cases 0004–0016:
+- Stroke and LVO rows no longer cite next-day MRI or later angiography results as evidence available at initial diagnosis.
+- STEMI first recognition now cites the diagnostic ECG; serial troponins and PCI remain later events.
+- Appendicitis initially uses CT/operative findings; subsequent pathology and peritoneal culture are kept as separate later confirmation. A culture result is not backdated to surgery.
+- COPD respiratory failure is dated when the initial gasometry was available; atrial fibrillation is not supported by a later echocardiogram as if available at arrival.
+- Preeclampsia, postpartum and neonatal problem rows no longer cite next-day/post-discharge evidence as initial support.
+- Bronchiolitis feeding support is dated to the first documented observation; hypoxemia uses the initial oximetry.
+- Biliary pancreatitis is established from initial clinical/lab/ultrasound evidence; later CT morphology is a separate problem. E. coli bacteremia follows final culture.
+- Variceal bleeding confirmation follows endoscopy; cirrhosis, encephalopathy and AKI reference only data available at their first record.
+- PPH atony, acute anemia and puerperium do not cite later balloon placement, postpartum labs or follow-up as initial evidence.
+- Neonatal seizures and abnormal hearing screen are recorded after EEG and hearing-test results respectively; TB-MDR is recorded at molecular confirmation, with phenotypic DST later corroborating.
+- Trauma injury rows describe the CT-established lesions only; embolization, pelvic fixation, femoral ORIF and repeat cranial CT remain subsequent treatment/evolution evidence.
+
+The schema now permits `problem_reference_temporal_audit=pending|reviewed`; the validator applies the hard source-time rule only to reviewed cases. Thirteen JSON cases are marked reviewed. The three original gzip cases (0001–0003) remain pending so the audit does not overstate work that has not yet been completed.

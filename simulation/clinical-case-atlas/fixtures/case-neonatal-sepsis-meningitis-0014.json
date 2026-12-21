@@ -45,7 +45,8 @@
     ],
     "created_at": "2026-12-21T20:15:00Z",
     "review_status": "clinical_review_pending",
-    "review_notes": "Caso sintético; requiere adjudicación por neonatología, infectología pediátrica, neurología y audiología. No aporta prescripción neonatal detallada."
+    "review_notes": "Caso sintético; requiere adjudicación por neonatología, infectología pediátrica, neurología y audiología. No aporta prescripción neonatal detallada.",
+    "problem_reference_temporal_audit": "reviewed"
   },
   "patient": {
     "synthetic_ref": "SYN-PAT-NEONATAL-0014",
@@ -98,7 +99,7 @@
       "certainty": "confirmed",
       "code_system": null,
       "code": null,
-      "first_recorded_at": "2026-12-06T10:00:00Z",
+      "first_recorded_at": "2026-12-06T12:00:00Z",
       "evidence_refs": [
         "neo-eeg-14"
       ]
@@ -110,7 +111,7 @@
       "certainty": "under_evaluation",
       "code_system": null,
       "code": null,
-      "first_recorded_at": "2026-12-16T10:00:00Z",
+      "first_recorded_at": "2026-12-16T10:30:00Z",
       "evidence_refs": [
         "neo-hearing-14"
       ]

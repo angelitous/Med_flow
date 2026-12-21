@@ -80,7 +80,7 @@
       "adjudication_id": "ADJ-SYN-CASE-STROKE-LVO-0004",
       "case_id": "SYN-CASE-STROKE-LVO-0004",
       "case_file": "case-stroke-lvo-0004.json",
-      "case_git_blob_sha": "c12f2c63a24d0bc214e5aab129d3c22a29f7a6e7",
+      "case_git_blob_sha": "e9a56fc65aed3868e6286bdd4e1b2bae0bc44743",
       "complexity_tier": 4,
       "required_review_roles": [
         "specialty_reviewer",
@@ -104,7 +104,7 @@
       "adjudication_id": "ADJ-SYN-CASE-ACS-INFERIOR-0005",
       "case_id": "SYN-CASE-ACS-INFERIOR-0005",
       "case_file": "case-acs-inferior-0005.json",
-      "case_git_blob_sha": "91e6f32f475cd110a0d3d6ac341dbf75aedb9a34",
+      "case_git_blob_sha": "d05fc77eb6a3231336a44f962db18169879cf74d",
       "complexity_tier": 4,
       "required_review_roles": [
         "specialty_reviewer",
@@ -128,7 +128,7 @@
       "adjudication_id": "ADJ-SYN-CASE-APPENDICITIS-PERFORATED-0006",
       "case_id": "SYN-CASE-APPENDICITIS-PERFORATED-0006",
       "case_file": "case-appendicitis-perforated-0006.json",
-      "case_git_blob_sha": "464bf8fac8344dd9b52fe65778b1772d506429da",
+      "case_git_blob_sha": "0165e3229ddb66ea0ae1e226c5410d16f6cebef6",
       "complexity_tier": 4,
       "required_review_roles": [
         "specialty_reviewer",
@@ -152,7 +152,7 @@
       "adjudication_id": "ADJ-SYN-CASE-COPD-HYPERCAPNIC-0007",
       "case_id": "SYN-CASE-COPD-HYPERCAPNIC-0007",
       "case_file": "case-copd-hypercapnic-0007.json",
-      "case_git_blob_sha": "93bd4990d0cf679ac4eac84b02db307d345a5423",
+      "case_git_blob_sha": "7ed6b2ce817dd8958a288125f72791a0b9d503af",
       "complexity_tier": 4,
       "required_review_roles": [
         "specialty_reviewer",
@@ -176,7 +176,7 @@
       "adjudication_id": "ADJ-SYN-CASE-PREECLAMPSIA-SEVERE-0008",
       "case_id": "SYN-CASE-PREECLAMPSIA-SEVERE-0008",
       "case_file": "case-preeclampsia-severe-0008.json",
-      "case_git_blob_sha": "ba88bc5294428acb3af4708be06288643f318a43",
+      "case_git_blob_sha": "81f99c63bfbc1c471106aa60122db965d446a0d4",
       "complexity_tier": 4,
       "required_review_roles": [
         "specialty_reviewer",
@@ -200,7 +200,7 @@
       "adjudication_id": "ADJ-SYN-CASE-RSV-BRONCHIOLITIS-0009",
       "case_id": "SYN-CASE-RSV-BRONCHIOLITIS-0009",
       "case_file": "case-rsv-bronchiolitis-0009.json",
-      "case_git_blob_sha": "51b6367b22b4af8aa8c670593d52048b015067a6",
+      "case_git_blob_sha": "8767c8c52a5d1e6069b493c0df7a7716022d0d5a",
       "complexity_tier": 3,
       "required_review_roles": [
         "specialty_reviewer",
@@ -224,7 +224,7 @@
       "adjudication_id": "ADJ-SYN-CASE-MCRC-00010",
       "case_id": "SYN-CASE-MCRC-00010",
       "case_file": "case-mcrc-00010.json",
-      "case_git_blob_sha": "dd5d575bff1ae756126b189d90991882d09ed02a",
+      "case_git_blob_sha": "1ffc1bec12bbdd2fa3bfdca40a10871ee6925b42",
       "complexity_tier": 5,
       "required_review_roles": [
         "specialty_reviewer",
@@ -248,7 +248,7 @@
       "adjudication_id": "ADJ-SYN-CASE-BILIARY-PANCREATITIS-CHOLANGITIS-0011",
       "case_id": "SYN-CASE-BILIARY-PANCREATITIS-CHOLANGITIS-0011",
       "case_file": "case-biliary-pancreatitis-cholangitis-0011.json",
-      "case_git_blob_sha": "a06644236d8f25a314e964d7541d678ffb0026a6",
+      "case_git_blob_sha": "9da328e86365193cfa4bfbeb502939b532760d85",
       "complexity_tier": 4,
       "required_review_roles": [
         "specialty_reviewer",
@@ -272,7 +272,7 @@
       "adjudication_id": "ADJ-SYN-CASE-VARICEAL-BLEED-CIRRHOSIS-0012",
       "case_id": "SYN-CASE-VARICEAL-BLEED-CIRRHOSIS-0012",
       "case_file": "case-variceal-bleed-cirrhosis-0012.json",
-      "case_git_blob_sha": "7cac0991fbfef84b17711653cce270ec3c37d610",
+      "case_git_blob_sha": "ec24da6442a9bddfd1a34339858c60d8b519cbc3",
       "complexity_tier": 5,
       "required_review_roles": [
         "specialty_reviewer",
@@ -296,7 +296,7 @@
       "adjudication_id": "ADJ-SYN-CASE-POSTPARTUM-HEMORRHAGE-ATONY-0013",
       "case_id": "SYN-CASE-POSTPARTUM-HEMORRHAGE-ATONY-0013",
       "case_file": "case-postpartum-hemorrhage-atony-0013.json",
-      "case_git_blob_sha": "b5d747dd9697976582b5bd05ab44bcc3a15208c9",
+      "case_git_blob_sha": "c1f12e32889f578621994527e8897ea34ffc0088",
       "complexity_tier": 5,
       "required_review_roles": [
         "specialty_reviewer",
@@ -320,7 +320,7 @@
       "adjudication_id": "ADJ-SYN-CASE-NEONATAL-SEPSIS-MENINGITIS-0014",
       "case_id": "SYN-CASE-NEONATAL-SEPSIS-MENINGITIS-0014",
       "case_file": "case-neonatal-sepsis-meningitis-0014.json",
-      "case_git_blob_sha": "e46f126ff4f8d4d4151fc972dc90101b14d6a5a2",
+      "case_git_blob_sha": "3a0b8352506e684887bc1afbb5d67be02e5965b7",
       "complexity_tier": 5,
       "required_review_roles": [
         "specialty_reviewer",
@@ -344,7 +344,7 @@
       "adjudication_id": "ADJ-SYN-CASE-TB-MDR-PULMONARY-0015",
       "case_id": "SYN-CASE-TB-MDR-PULMONARY-0015",
       "case_file": "case-tb-mdr-pulmonary-0015.json",
-      "case_git_blob_sha": "ed242e66cfda94a0e17a5015e0cf580950cde7df",
+      "case_git_blob_sha": "515d327848e61835c5af1853c4b8d70b5866385f",
       "complexity_tier": 5,
       "required_review_roles": [
         "specialty_reviewer",
@@ -368,7 +368,7 @@
       "adjudication_id": "ADJ-SYN-CASE-POLYTRAUMA-SPLENIC-PELVIC-TBI-0016",
       "case_id": "SYN-CASE-POLYTRAUMA-SPLENIC-PELVIC-TBI-0016",
       "case_file": "case-polytrauma-splenic-pelvic-tbi-0016.json",
-      "case_git_blob_sha": "eb68ddf69373bc916c6996770a0b0083fff58a5a",
+      "case_git_blob_sha": "bfeabd60f4b5f276a2e88f18943274711e7099b1",
       "complexity_tier": 5,
       "required_review_roles": [
         "specialty_reviewer",

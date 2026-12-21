@@ -23,7 +23,7 @@ To validate another directory containing .json or .json.gz files:
 
     node simulation/clinical-case-atlas/scripts/validate-clinical-case-corpus.js path/to/json-files
 
-The validator performs JSON Schema 2020-12 validation, note/source chronology, result-event chronology, evidence-reference resolution, lab/imaging/microbiology metadata checks, missingness checks, draft-only constraints, duplicate-ID checks and direct-identifier-key screening. Timeline event time is the time of the clinical event; source collection/result time may follow it when the source is documented later. A note, unlike a clinical event, cannot cite evidence that had not resulted by the note's authored time. The validator does not establish physiologic plausibility, guideline concordance, linguistic quality, absence of free-text identifiers, or clinical safety.
+The validator performs JSON Schema 2020-12 validation, note/source chronology, result-event chronology, problem-list first-recorded/source-result chronology for cases explicitly marked reviewed, evidence-reference resolution, lab/imaging/microbiology metadata checks, missingness checks, draft-only constraints, duplicate-ID checks and direct-identifier-key screening. Timeline event time is the time of the clinical event; source collection/result time may follow it when the source is documented later. A note, unlike a clinical event, cannot cite evidence that had not resulted by the note's authored time. The validator does not establish physiologic plausibility, guideline concordance, linguistic quality, absence of free-text identifiers, or clinical safety.
 
 ## Seed cases
 
@@ -79,3 +79,7 @@ The validator cannot prove clinical correctness or detect every implausible narr
 ## Evidencia y guía de referencia
 
 La matriz por especialidad y la auditoría de fundamentos clínicos están en `docs/research/clinical-case-atlas/05-specialty-guideline-matrix.md` y `docs/research/clinical-case-atlas/08-clinical-guideline-and-foundation-audit.md`. Cada fuente debe identificar si estaba disponible en la fecha simulada del episodio, si se incorporó solo como auditoría retrospectiva o si es contexto normativo mexicano. La cita de una guía no valida por sí sola los valores sintéticos ni sustituye adjudicación clínica independiente.
+
+## Problem-list evidence chronology
+
+For cases marked `problem_reference_temporal_audit: reviewed`, every evidence item referenced by a problem row must have a `resulted_at` no later than that problem's `first_recorded_at`. Later pathology, cultures, procedures and follow-up findings belong in later problem rows, notes or timeline events; they must not be back-projected into the initial diagnosis. Cases 0001–0003 are compressed legacy seeds and remain explicitly `pending` for this audit until their full payloads are manually reviewed.

@@ -36,7 +36,8 @@
         "used_for": "Evaluación de apendicitis complicada, imagen, control del foco, patología y seguimiento.",
         "temporal_role": "available_at_episode"
       }
-    ]
+    ],
+    "problem_reference_temporal_audit": "reviewed"
   },
   "patient": {
     "synthetic_ref": "SYN-PAT-APPENDICITIS-0006",
@@ -66,21 +67,19 @@
       "first_recorded_at": "2026-03-11T18:20:00Z",
       "evidence_refs": [
         "app-ct-06",
-        "app-op-06",
-        "app-path-06"
+        "app-op-06"
       ]
     },
     {
       "problem_id": "app-infection-06",
-      "label": "Infección intraabdominal localizada con flora entérica mixta",
+      "label": "Infección intraabdominal purulenta localizada; etiología microbiológica pendiente",
       "status": "resolved",
-      "certainty": "confirmed",
+      "certainty": "probable",
       "code_system": null,
       "code": null,
       "first_recorded_at": "2026-03-11T18:20:00Z",
       "evidence_refs": [
-        "app-op-06",
-        "app-culture-06"
+        "app-op-06"
       ]
     },
     {
@@ -92,8 +91,19 @@
       "code": null,
       "first_recorded_at": "2026-03-11T18:20:00Z",
       "evidence_refs": [
-        "app-op-06",
-        "app-followup-06"
+        "app-op-06"
+      ]
+    },
+    {
+      "problem_id": "app-mixed-flora-06",
+      "label": "Cultivo de colección peritoneal con flora entérica mixta",
+      "status": "resolved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-03-14T09:00:00Z",
+      "evidence_refs": [
+        "app-culture-06"
       ]
     }
   ],

@@ -60,7 +60,8 @@
         "used_for": "Fuente publicada después del episodio, utilizada solo para auditoría retrospectiva actual.",
         "temporal_role": "available_at_episode"
       }
-    ]
+    ],
+    "problem_reference_temporal_audit": "reviewed"
   },
   "patient": {
     "synthetic_ref": "SYN-PAT-PREECLAMPSIA-0008",
@@ -104,8 +105,7 @@
       "code": null,
       "first_recorded_at": "2026-05-07T07:25:00Z",
       "evidence_refs": [
-        "ob-labs-08",
-        "ob-postpartum-08"
+        "ob-labs-08"
       ]
     },
     {
@@ -117,8 +117,7 @@
       "code": null,
       "first_recorded_at": "2026-05-07T15:30:00Z",
       "evidence_refs": [
-        "ob-delivery-08",
-        "ob-followup-08"
+        "ob-delivery-08"
       ]
     }
   ],

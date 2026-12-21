@@ -26,6 +26,7 @@
         "authorship_mode": {"enum": ["human_authored_synthetic", "constrained_synthetic_generation"]},
         "real_patient_data_used": {"const": false},
         "generator_version": {"type": ["string", "null"]},
+        "problem_reference_temporal_audit": {"enum": ["pending", "reviewed"]},
         "seed": {"type": ["integer", "null"]},
         "parameter_set_ref": {"type": ["string", "null"]},
         "source_guidelines": {

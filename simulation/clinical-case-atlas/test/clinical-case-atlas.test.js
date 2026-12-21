@@ -345,3 +345,29 @@ test('clinical guidelines and Mexican regulations use distinct provenance roles'
   assert.equal(who.temporal_role,'available_at_episode');
   assert.equal(nom.temporal_role,'mexican_regulatory_context');
 });
+
+test('problem-list references in temporally audited cases were available by first_recorded_at',()=>{
+  const audited=records.filter(record=>record.provenance.problem_reference_temporal_audit==='reviewed');
+  assert.equal(audited.length,13);
+  for(const record of audited){
+    const evidence=new Map(record.evidence.map(item=>[item.evidence_id,item]));
+    for(const problem of record.problem_list){
+      for(const ref of problem.evidence_refs){
+        const source=evidence.get(ref);
+        assert.ok(source,record.case_id+' '+problem.problem_id+' missing '+ref);
+        assert.ok(
+          Date.parse(source.resulted_at)<=Date.parse(problem.first_recorded_at),
+          record.case_id+' '+problem.problem_id+' cites future evidence '+ref
+        );
+      }
+    }
+  }
+});
+
+test('validator rejects future evidence in a reviewed problem record',()=>{
+  const record=clone(byId('SYN-CASE-STROKE-LVO-0004'));
+  const problem=record.problem_list.find(item=>item.problem_id==='stroke-ischemic-04');
+  problem.first_recorded_at='2026-01-18T08:10:00Z';
+  const result=validateCaseCorpus([record],schema);
+  assert.ok(codes(result).has('PROBLEM_CITES_FUTURE_EVIDENCE'));
+});

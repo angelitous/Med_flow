@@ -48,7 +48,8 @@
     ],
     "created_at": "2026-12-21T20:15:00Z",
     "review_status": "clinical_review_pending",
-    "review_notes": "Caso sintético de trauma; requiere revisión por cirugía de trauma, ortopedia, neurocirugía, radiología intervencionista, medicina transfusional y rehabilitación. Los productos sanguíneos se modelan como eventos sintéticos y no como protocolo."
+    "review_notes": "Caso sintético de trauma; requiere revisión por cirugía de trauma, ortopedia, neurocirugía, radiología intervencionista, medicina transfusional y rehabilitación. Los productos sanguíneos se modelan como eventos sintéticos y no como protocolo.",
+    "problem_reference_temporal_audit": "reviewed"
   },
   "patient": {
     "synthetic_ref": "SYN-PAT-POLYTRAUMA-0016",
@@ -70,68 +71,64 @@
   "problem_list": [
     {
       "problem_id": "trauma-bleed-16",
-      "label": "Choque hemorrágico traumático con respuesta a reanimación y control de fuente",
+      "label": "Choque hemorrágico traumático probable, sustentado por fisiología y eFAST positivo",
       "status": "improved",
-      "certainty": "confirmed",
+      "certainty": "probable",
       "code_system": null,
       "code": null,
-      "first_recorded_at": "2026-10-18T18:25:00Z",
+      "first_recorded_at": "2026-10-18T18:55:00Z",
       "evidence_refs": [
         "trauma-vitals-16",
         "trauma-labs-16",
-        "trauma-transfusion-16"
+        "trauma-efast-16"
       ]
     },
     {
       "problem_id": "trauma-spleen-16",
-      "label": "Lesión esplénica grado IV con extravasación activa tratada mediante embolización",
+      "label": "Lesión esplénica grado IV con extravasación activa identificada por tomografía",
       "status": "active",
       "certainty": "confirmed",
       "code_system": null,
       "code": null,
       "first_recorded_at": "2026-10-18T20:30:00Z",
       "evidence_refs": [
-        "trauma-ct-16",
-        "trauma-embolization-16"
+        "trauma-ct-16"
       ]
     },
     {
       "problem_id": "trauma-pelvis-16",
-      "label": "Fractura inestable del anillo pélvico con estabilización temporal",
+      "label": "Fractura inestable del anillo pélvico identificada por tomografía",
       "status": "improved",
       "certainty": "confirmed",
       "code_system": null,
       "code": null,
       "first_recorded_at": "2026-10-18T20:30:00Z",
       "evidence_refs": [
-        "trauma-ct-16",
-        "trauma-pelvic-fix-16"
+        "trauma-ct-16"
       ]
     },
     {
       "problem_id": "trauma-femur-16",
-      "label": "Fractura diafisaria de fémur derecho tratada mediante osteosíntesis",
+      "label": "Fractura diafisaria de fémur derecho identificada por tomografía",
       "status": "improved",
       "certainty": "confirmed",
       "code_system": null,
       "code": null,
       "first_recorded_at": "2026-10-18T20:30:00Z",
       "evidence_refs": [
-        "trauma-ct-16",
-        "trauma-femur-orif-16"
+        "trauma-ct-16"
       ]
     },
     {
       "problem_id": "trauma-sdh-16",
-      "label": "Hematoma subdural agudo laminar sin efecto de masa, con estabilidad en control",
+      "label": "Hematoma subdural agudo laminar de 4 mm, sin efecto de masa en la tomografía inicial",
       "status": "improved",
       "certainty": "confirmed",
       "code_system": null,
       "code": null,
       "first_recorded_at": "2026-10-18T20:30:00Z",
       "evidence_refs": [
-        "trauma-head-ct-16",
-        "trauma-head-ct-repeat-16"
+        "trauma-head-ct-16"
       ]
     }
   ],

@@ -35,7 +35,8 @@
         "used_for": "Caracterización de EPOC basal, exacerbación grave, gasometría, soporte ventilatorio y seguimiento.",
         "temporal_role": "available_at_episode"
       }
-    ]
+    ],
+    "problem_reference_temporal_audit": "reviewed"
   },
   "patient": {
     "synthetic_ref": "SYN-PAT-COPD-0007",
@@ -62,7 +63,7 @@
       "certainty": "confirmed",
       "code_system": "CIE-10",
       "code": "J44.1",
-      "first_recorded_at": "2026-04-02T09:10:00Z",
+      "first_recorded_at": "2026-04-02T09:30:00Z",
       "evidence_refs": [
         "copd-history-07",
         "copd-vitals-07",
@@ -78,8 +79,8 @@
       "code": "I48.91",
       "first_recorded_at": "2026-04-02T09:10:00Z",
       "evidence_refs": [
-        "copd-vitals-07",
-        "copd-echo-07"
+        "copd-history-07",
+        "copd-vitals-07"
       ]
     },
     {

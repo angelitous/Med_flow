@@ -46,7 +46,22 @@ function semantics(record) {
     if(item.kind==='imaging') for(const key of ['modality','body_region','findings','impression']) if(typeof item.raw_data[key]!=='string'||!item.raw_data[key].trim()) push(errors,'IMAGING_REPORT_INCOMPLETE',`Missing ${key}.`,item.evidence_id);
     if(item.kind==='microbiology') for(const key of ['specimens','method']) if(!item.raw_data[key]||(Array.isArray(item.raw_data[key])&&!item.raw_data[key].length)) push(errors,'MICROBIOLOGY_METADATA_MISSING',`Missing ${key}.`,item.evidence_id);
   }
-  for(const problem of record.problem_list){ addId('problem',problem.problem_id,problem.problem_id); refs(problem.evidence_refs,problem.problem_id); }
+  for(const problem of record.problem_list){
+    addId('problem',problem.problem_id,problem.problem_id);
+    refs(problem.evidence_refs,problem.problem_id);
+    if(record.provenance.problem_reference_temporal_audit==='reviewed'){
+      const firstRecorded=Date.parse(problem.first_recorded_at);
+      if(firstRecorded<Date.parse(record.episode.started_at)){
+        push(errors,'PROBLEM_BEFORE_EPISODE','Problem first recorded before episode start.',problem.problem_id);
+      }
+      for(const ref of problem.evidence_refs??[]){
+        const source=evidenceById.get(ref);
+        if(source&&Date.parse(source.resulted_at)>firstRecorded){
+          push(errors,'PROBLEM_CITES_FUTURE_EVIDENCE',`Problem ${problem.problem_id} first recorded ${problem.first_recorded_at} cites ${ref} (resulted ${source.resulted_at}).`,problem.problem_id);
+        }
+      }
+    }
+  }
   let prior=-Infinity;
   for(const event of record.timeline){
     addId('timeline_event',event.event_id,event.event_id); const time=Date.parse(event.occurred_at);

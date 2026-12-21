@@ -52,7 +52,8 @@
     ],
     "created_at": "2026-12-21T20:00:00Z",
     "review_status": "clinical_review_pending",
-    "review_notes": "Escenario sintético; requiere revisión por gastroenterología, cirugía general, infectología y medicina interna. No fija prescripción."
+    "review_notes": "Escenario sintético; requiere revisión por gastroenterología, cirugía general, infectología y medicina interna. No fija prescripción.",
+    "problem_reference_temporal_audit": "reviewed"
   },
   "patient": {
     "synthetic_ref": "SYN-PAT-BILIARY-0011",
@@ -74,16 +75,16 @@
   "problem_list": [
     {
       "problem_id": "pan-ap-11",
-      "label": "Pancreatitis aguda de probable etiología biliar, intersticial edematosa sin necrosis documentada",
+      "label": "Pancreatitis aguda, con etiología biliar probable",
       "status": "improved",
       "certainty": "confirmed",
       "code_system": "CIE-10",
       "code": "K85.1",
       "first_recorded_at": "2026-08-01T12:00:00Z",
       "evidence_refs": [
+        "pan-history-11",
         "pan-labs-11",
-        "pan-us-11",
-        "pan-ct-11"
+        "pan-us-11"
       ]
     },
     {
@@ -124,6 +125,18 @@
       "first_recorded_at": "2026-08-03T10:00:00Z",
       "evidence_refs": [
         "pan-blood-culture-11"
+      ]
+    },
+    {
+      "problem_id": "pan-interstitial-11",
+      "label": "Fenotipo tomográfico de pancreatitis intersticial edematosa sin necrosis ni colección organizada",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-08-04T11:00:00Z",
+      "evidence_refs": [
+        "pan-ct-11"
       ]
     }
   ],

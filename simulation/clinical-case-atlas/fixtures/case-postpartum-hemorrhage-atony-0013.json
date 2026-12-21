@@ -53,7 +53,8 @@
     ],
     "created_at": "2026-12-21T20:00:00Z",
     "review_status": "clinical_review_pending",
-    "review_notes": "Caso sintético de alta complejidad; requiere revisión por obstetricia, anestesia, medicina transfusional y enfermería obstétrica."
+    "review_notes": "Caso sintético de alta complejidad; requiere revisión por obstetricia, anestesia, medicina transfusional y enfermería obstétrica.",
+    "problem_reference_temporal_audit": "reviewed"
   },
   "patient": {
     "synthetic_ref": "SYN-PAT-PPH-0013",
@@ -82,9 +83,8 @@
       "code": "O72.1",
       "first_recorded_at": "2026-11-15T08:15:00Z",
       "evidence_refs": [
-        "pph-bleeding-13",
-        "pph-meds-13",
-        "pph-balloon-13"
+        "pph-delivery-13",
+        "pph-vitals-13"
       ]
     },
     {
@@ -96,8 +96,7 @@
       "code": null,
       "first_recorded_at": "2026-11-15T09:00:00Z",
       "evidence_refs": [
-        "pph-labs-13",
-        "pph-postpartum-labs-13"
+        "pph-labs-13"
       ]
     },
     {
@@ -107,10 +106,10 @@
       "certainty": "confirmed",
       "code_system": null,
       "code": null,
-      "first_recorded_at": "2026-11-15T07:55:00Z",
+      "first_recorded_at": "2026-11-15T08:00:00Z",
       "evidence_refs": [
-        "pph-delivery-13",
-        "pph-followup-13"
+        "pph-history-13",
+        "pph-delivery-13"
       ]
     }
   ],

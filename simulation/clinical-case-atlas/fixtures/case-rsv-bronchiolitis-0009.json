@@ -34,7 +34,8 @@
         "used_for": "Fenotipo clínico, oximetría, alimentación, criterios de ingreso y soporte de bronquiolitis.",
         "temporal_role": "available_at_episode"
       }
-    ]
+    ],
+    "problem_reference_temporal_audit": "reviewed"
   },
   "patient": {
     "synthetic_ref": "SYN-PAT-BRONCHIOLITIS-0009",
@@ -77,8 +78,7 @@
       "code": null,
       "first_recorded_at": "2026-06-16T07:40:00Z",
       "evidence_refs": [
-        "bronch-vitals-09",
-        "bronch-observation-09"
+        "bronch-vitals-09"
       ]
     },
     {
@@ -88,10 +88,10 @@
       "certainty": "confirmed",
       "code_system": null,
       "code": null,
-      "first_recorded_at": "2026-06-16T07:30:00Z",
+      "first_recorded_at": "2026-06-16T18:00:00Z",
       "evidence_refs": [
         "bronch-history-09",
-        "bronch-feeding-09"
+        "bronch-observation-09"
       ]
     }
   ],

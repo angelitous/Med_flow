@@ -50,3 +50,7 @@ Referencias primarias:
 - FDA/IMDRF, Good Machine Learning Practice for Medical Device Development: https://www.fda.gov/medical-devices/software-medical-device-samd/good-machine-learning-practice-medical-device-development-guiding-principles
 
 Estas referencias apoyan procedencia, trazabilidad, evaluación y distinción entre eventos y solicitudes; no convierten casos sintéticos en evidencia clínica ni validan este esquema como estándar FHIR completo.
+
+## Temporal audit of problem-list evidence
+
+Cases 0004–0016 have `provenance.problem_reference_temporal_audit=reviewed`. The validator enforces `evidence.resulted_at <= problem.first_recorded_at` for each referenced source. A later pathology result, final culture, intervention or follow-up must be represented as later evidence and cannot be used to make the initial problem row look confirmed earlier than it was. The compressed seed cases 0001–0003 remain marked pending for this specific audit; their being parsed by CI does not imply manual source-level review.

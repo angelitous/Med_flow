@@ -43,7 +43,8 @@
         "used_for": "Evaluación del síndrome coronario agudo, reperfusión, PCI y continuidad cardiovascular.",
         "temporal_role": "available_at_episode"
       }
-    ]
+    ],
+    "problem_reference_temporal_audit": "reviewed"
   },
   "patient": {
     "synthetic_ref": "SYN-PAT-ACS-0005",
@@ -72,11 +73,7 @@
       "code": "I21.1",
       "first_recorded_at": "2026-02-03T06:49:00Z",
       "evidence_refs": [
-        "acs-ecg-05",
-        "acs-troponin-05-a",
-        "acs-troponin-05-b",
-        "acs-troponin-05-c",
-        "acs-cath-05"
+        "acs-ecg-05"
       ]
     },
     {

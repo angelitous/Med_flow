@@ -46,7 +46,8 @@
     ],
     "created_at": "2026-12-21T20:00:00Z",
     "review_status": "clinical_review_pending",
-    "review_notes": "Caso sintético de alta complejidad; requiere adjudicación por hepatología, gastroenterología, terapia intensiva y medicina transfusional."
+    "review_notes": "Caso sintético de alta complejidad; requiere adjudicación por hepatología, gastroenterología, terapia intensiva y medicina transfusional.",
+    "problem_reference_temporal_audit": "reviewed"
   },
   "patient": {
     "synthetic_ref": "SYN-PAT-VARICEAL-0012",
@@ -87,9 +88,7 @@
       "code": null,
       "first_recorded_at": "2026-09-10T08:00:00Z",
       "evidence_refs": [
-        "var-history-12",
-        "var-us-12",
-        "var-labs-12"
+        "var-history-12"
       ]
     },
     {
@@ -102,7 +101,7 @@
       "first_recorded_at": "2026-09-10T08:30:00Z",
       "evidence_refs": [
         "var-history-12",
-        "var-observation-12"
+        "var-vitals-12"
       ]
     },
     {
@@ -114,8 +113,7 @@
       "code": null,
       "first_recorded_at": "2026-09-10T08:55:00Z",
       "evidence_refs": [
-        "var-labs-12",
-        "var-labs-follow-12"
+        "var-labs-12"
       ]
     }
   ],

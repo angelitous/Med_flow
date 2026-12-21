@@ -36,7 +36,8 @@
         "used_for": "Histopatología, caracterización molecular, estadificación por imagen y evaluación longitudinal de enfermedad metastásica.",
         "temporal_role": "available_at_episode"
       }
-    ]
+    ],
+    "problem_reference_temporal_audit": "reviewed"
   },
   "patient": {
     "synthetic_ref": "SYN-PAT-MCRC-0010",

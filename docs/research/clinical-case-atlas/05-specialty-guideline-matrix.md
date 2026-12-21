@@ -135,3 +135,7 @@ El catálogo oficial DGIS/CEMECE de CIE-10 (última actualización indicada: abr
 ## Límites de esta revisión
 
 Las guías establecen criterios y recomendaciones; no validan los valores numéricos inventados para cada fixture. Ninguna cita convierte payloads sintéticos en registros fuente reales, cohortes gold, protocolos institucionales ni evidencia de efectividad. Las tres fixtures iniciales .json.gz fueron parseadas por CI pero permanecen pendientes de auditoría clínica textual independiente en este corte. Todas las historias siguen en borrador y requieren adjudicación por especialistas antes de cualquier uso educativo de alto riesgo, evaluación de modelos o piloto institucional.
+
+## Problem-list source chronology
+
+For reviewed fixtures, the diagnosis/problem is dated when it first becomes supportable from information available to the team. Later pathology, final microbiology, procedure, imaging evolution and follow-up are not placed in the initial evidence references. The validator enforces this invariant for cases 0004–0016. The compressed original seeds 0001–0003 remain pending manual review.
