@@ -136,7 +136,7 @@ test("requires authoritative readback before declaring a case resolved", () => {
     source_ref: "urn:medflow:maintenance-ledger:work-order-001",
     actual_state_sha256: "f".repeat(64)
   };
-  assert.equal(planCaseResolution(input).state, "verification_pending");
+  assert.equal(planCaseResolution(input).state, "reconciliation_required");
   input.readback.actual_state_sha256 = "e".repeat(64);
   const resolved = planCaseResolution(input);
   assert.equal(resolved.state, "resolved");
