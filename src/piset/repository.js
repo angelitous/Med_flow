@@ -102,7 +102,8 @@ async function persistCandidateAlerts(client, context, observations, correlation
       geography_code:candidate.geography_code, measure_code:candidate.measure_code,
       period_start:candidate.evidence?.period_start || null, as_of:candidate.as_of,
       dimension_code:candidate.evidence?.dimension_code || null, dimension_value:candidate.evidence?.dimension_value || null,
-      case_definition_ref:candidate.evidence?.case_definition_ref || null
+      case_definition_ref:candidate.evidence?.case_definition_ref || null,
+      denominator_source_code:candidate.evidence?.denominator_source_code || null
     }));
     const inserted = await client.query(
       `INSERT INTO intelligence.piset_alerts (
