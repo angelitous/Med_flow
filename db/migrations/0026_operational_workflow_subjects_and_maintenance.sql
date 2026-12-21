@@ -200,16 +200,44 @@ ALTER TABLE audit.access_events
 
 DROP POLICY IF EXISTS workflow_instance_scoped_select ON workflow.instances;
 DROP POLICY IF EXISTS workflow_instance_task_version_update ON workflow.instances;
+DROP POLICY IF EXISTS maintenance_workflow_instance_closeout ON workflow.instances;
+DROP POLICY IF EXISTS workflow_instance_scoped_insert ON workflow.instances;
+CREATE POLICY workflow_instance_scoped_insert ON workflow.instances
+  FOR INSERT TO medflow_app
+  WITH CHECK (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
+    AND current_setting('medflow.permission_code', true) = 'workflow.instance.start'
+    AND started_by_issuer = current_setting('medflow.actor_issuer', true)
+    AND started_by_subject = current_setting('medflow.actor_subject', true)
+    AND (
+      (subject_type = 'encounter' AND subject_id = encounter_id
+        AND patient_id IS NOT NULL AND encounter_id IS NOT NULL)
+      OR
+      (subject_type = 'maintenance_request' AND purpose_code = 'operations'
+        AND patient_id IS NULL AND encounter_id IS NULL
+        AND subject_id = NULLIF(current_setting('medflow.maintenance_request_id', true), '')::uuid)
+    )
+  );
+
 CREATE POLICY workflow_instance_scoped_select ON workflow.instances
   FOR SELECT TO medflow_app
   USING (
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = current_setting('medflow.purpose_code', true)
-    AND current_setting('medflow.permission_code', true) IN (
-      'workflow.instance.start', 'workflow.instance.read', 'workflow.task.read',
-      'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate',
-      'operations.maintenance.request.read', 'operations.maintenance.request.verify'
+    AND (
+      current_setting('medflow.permission_code', true) IN (
+        'workflow.instance.start', 'workflow.instance.read', 'workflow.task.read',
+        'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate'
+      )
+      OR (
+        current_setting('medflow.permission_code', true) IN (
+          'operations.maintenance.request.read', 'operations.maintenance.request.verify'
+        )
+        AND subject_type = 'maintenance_request'
+      )
     )
   );
 
@@ -220,14 +248,34 @@ CREATE POLICY workflow_instance_task_version_update ON workflow.instances
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) IN (
-      'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate',
-      'operations.maintenance.request.verify'
+      'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate'
     )
   )
   WITH CHECK (
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = current_setting('medflow.purpose_code', true)
+  );
+
+CREATE POLICY maintenance_workflow_instance_closeout ON workflow.instances
+  FOR UPDATE TO medflow_app
+  USING (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = 'operations'
+    AND subject_type = 'maintenance_request'
+    AND subject_id = NULLIF(current_setting('medflow.maintenance_request_id', true), '')::uuid
+    AND status = 'in_progress'
+    AND current_setting('medflow.permission_code', true) = 'operations.maintenance.request.verify'
+  )
+  WITH CHECK (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = 'operations'
+    AND subject_type = 'maintenance_request'
+    AND subject_id = NULLIF(current_setting('medflow.maintenance_request_id', true), '')::uuid
+    AND status = 'completed'
+    AND current_setting('medflow.permission_code', true) = 'operations.maintenance.request.verify'
   );
 
 DROP POLICY IF EXISTS workflow_task_scoped_select ON workflow.tasks;
@@ -237,10 +285,24 @@ CREATE POLICY workflow_task_scoped_select ON workflow.tasks
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = current_setting('medflow.purpose_code', true)
-    AND current_setting('medflow.permission_code', true) IN (
-      'workflow.instance.start', 'workflow.instance.read', 'workflow.task.read',
-      'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate',
-      'operations.maintenance.request.read', 'operations.maintenance.request.verify'
+    AND (
+      current_setting('medflow.permission_code', true) IN (
+        'workflow.instance.start', 'workflow.instance.read', 'workflow.task.read',
+        'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate'
+      )
+      OR (
+        current_setting('medflow.permission_code', true) IN (
+          'operations.maintenance.request.read', 'operations.maintenance.request.verify'
+        )
+        AND EXISTS (
+          SELECT 1 FROM workflow.instances i
+           WHERE i.tenant_id = workflow.tasks.tenant_id
+             AND i.facility_id = workflow.tasks.facility_id
+             AND i.purpose_code = workflow.tasks.purpose_code
+             AND i.id = workflow.tasks.workflow_instance_id
+             AND i.subject_type = 'maintenance_request'
+        )
+      )
     )
   );
 
@@ -270,8 +332,20 @@ CREATE POLICY outbox_append_by_domain_command ON integration.outbox_events
       OR
       (aggregate_type = 'workflow' AND current_setting('medflow.permission_code', true) IN (
         'workflow.instance.start', 'workflow.task.claim', 'workflow.task.update',
-        'workflow.task.escalate', 'operations.maintenance.request.verify'
+        'workflow.task.escalate'
       ))
+      OR
+      (aggregate_type = 'workflow'
+       AND current_setting('medflow.permission_code', true) = 'operations.maintenance.request.verify'
+       AND EXISTS (
+         SELECT 1 FROM workflow.instances i
+          WHERE i.tenant_id = integration.outbox_events.tenant_id
+            AND i.facility_id = integration.outbox_events.facility_id
+            AND i.purpose_code = 'operations'
+            AND i.id = integration.outbox_events.aggregate_id
+            AND i.subject_type = 'maintenance_request'
+            AND i.subject_id = NULLIF(current_setting('medflow.maintenance_request_id', true), '')::uuid
+       ))
     )
   );
 
@@ -286,10 +360,21 @@ CREATE POLICY maintenance_asset_select_scoped ON operations.maintenance_assets
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND current_setting('medflow.purpose_code', true) = 'operations'
-    AND current_setting('medflow.permission_code', true) IN (
-      'operations.maintenance.asset.read', 'operations.maintenance.asset.create',
-      'operations.maintenance.request.read', 'operations.maintenance.request.create',
-      'workflow.instance.start', 'operations.maintenance.request.verify'
+    AND (
+      current_setting('medflow.permission_code', true) IN (
+        'operations.maintenance.asset.read', 'operations.maintenance.asset.create',
+        'operations.maintenance.request.read', 'operations.maintenance.request.create'
+      )
+      OR (
+        current_setting('medflow.permission_code', true) = 'workflow.instance.start'
+        AND EXISTS (
+          SELECT 1 FROM operations.maintenance_requests r
+           WHERE r.tenant_id = operations.maintenance_assets.tenant_id
+             AND r.facility_id = operations.maintenance_assets.facility_id
+             AND r.asset_id = operations.maintenance_assets.id
+             AND r.id = NULLIF(current_setting('medflow.maintenance_request_id', true), '')::uuid
+        )
+      )
     )
   );
 
@@ -311,9 +396,14 @@ CREATE POLICY maintenance_request_select_scoped ON operations.maintenance_reques
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = current_setting('medflow.purpose_code', true)
     AND purpose_code = 'operations'
-    AND current_setting('medflow.permission_code', true) IN (
-      'operations.maintenance.request.read', 'operations.maintenance.request.create',
-      'operations.maintenance.request.verify', 'workflow.instance.start'
+    AND (
+      current_setting('medflow.permission_code', true) = 'operations.maintenance.request.read'
+      OR (
+        current_setting('medflow.permission_code', true) IN (
+          'workflow.instance.start', 'operations.maintenance.request.verify'
+        )
+        AND id = NULLIF(current_setting('medflow.maintenance_request_id', true), '')::uuid
+      )
     )
   );
 
@@ -337,6 +427,7 @@ CREATE POLICY maintenance_request_attach_workflow ON operations.maintenance_requ
     AND purpose_code = current_setting('medflow.purpose_code', true)
     AND purpose_code = 'operations'
     AND current_setting('medflow.permission_code', true) = 'workflow.instance.start'
+    AND id = NULLIF(current_setting('medflow.maintenance_request_id', true), '')::uuid
     AND workflow_instance_id IS NULL
     AND verified_at IS NULL
   )
@@ -344,8 +435,18 @@ CREATE POLICY maintenance_request_attach_workflow ON operations.maintenance_requ
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = 'operations'
+    AND id = NULLIF(current_setting('medflow.maintenance_request_id', true), '')::uuid
     AND workflow_instance_id IS NOT NULL
     AND verified_at IS NULL
+    AND EXISTS (
+      SELECT 1 FROM workflow.instances i
+       WHERE i.tenant_id = operations.maintenance_requests.tenant_id
+         AND i.facility_id = operations.maintenance_requests.facility_id
+         AND i.purpose_code = 'operations'
+         AND i.id = workflow_instance_id
+         AND i.subject_type = 'maintenance_request'
+         AND i.subject_id = operations.maintenance_requests.id
+    )
   );
 
 CREATE POLICY maintenance_request_verify_scoped ON operations.maintenance_requests
@@ -356,6 +457,7 @@ CREATE POLICY maintenance_request_verify_scoped ON operations.maintenance_reques
     AND purpose_code = current_setting('medflow.purpose_code', true)
     AND purpose_code = 'operations'
     AND current_setting('medflow.permission_code', true) = 'operations.maintenance.request.verify'
+    AND id = NULLIF(current_setting('medflow.maintenance_request_id', true), '')::uuid
     AND workflow_instance_id IS NOT NULL
     AND verified_at IS NULL
   )
@@ -363,6 +465,7 @@ CREATE POLICY maintenance_request_verify_scoped ON operations.maintenance_reques
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = 'operations'
+    AND id = NULLIF(current_setting('medflow.maintenance_request_id', true), '')::uuid
     AND workflow_instance_id IS NOT NULL
     AND verification_evidence_type IS NOT NULL
     AND verification_source_code IS NOT NULL
