@@ -288,7 +288,7 @@
   "timeline": [
     {
       "event_id": "stroke-event-01",
-      "occurred_at": "2026-01-18T08:04:00Z",
+      "occurred_at": "2026-01-18T08:20:00Z",
       "event_type": "presentation",
       "title": "Activación código ictus",
       "narrative": "Déficit neurológico focal con NIHSS 16 y última vez visto sin déficit a las 07:35.",
@@ -534,7 +534,7 @@
     {
       "note_id": "stroke-note-02",
       "note_type": "daily_evolution",
-      "authored_at": "2026-01-19T12:00:00Z",
+      "authored_at": "2026-01-20T12:00:00Z",
       "author_role": "neurologia",
       "status": "draft_for_clinical_review",
       "sections": [
