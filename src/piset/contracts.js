@@ -12,6 +12,8 @@ const GEO_LEVELS = new Set(["national", "state", "municipality", "locality", "fa
 const UNITS = new Set(["person", "case", "death", "bed", "fte", "equipment", "service_unit", "MXN", "unit", "minutes"]);
 const DIMENSIONS = new Set(["none", "condition_code", "age_band", "sex", "service_code", "resource_type", "cost_center_code", "medication_class"]);
 const FORBIDDEN_KEY = /(patient|person_id|curp|name|address|phone|email|birth|record_id|encounter|clinical_note|free_text|identifier)/i;
+const MINIMUM_AGGREGATE_CELL_SIZE = 5;
+const PRIVACY_SENSITIVE_COUNT_MEASURES = new Set(["population","accessible_population","population_travel_time_gt_30m","incident_cases","prevalent_cases","disease_cases","disease_deaths"]);
 
 function fail(status, code, message) { const error = new Error(message); error.status = status; error.code = code; throw error; }
 function exactKeys(value, allowed, label) {
@@ -99,6 +101,9 @@ export function assertAggregateImport(command, { allowSynthetic = false } = {}) 
     if (!DIMENSIONS.has(dimensionCode)) fail(400, "INVALID_DIMENSION", "dimension_code is not supported");
     if (typeof dimensionValue !== "string" || !dimensionValue.trim() || dimensionValue.length > 100) fail(400, "INVALID_DIMENSION_VALUE", "dimension_value must be a short coded value");
     if (!Number.isFinite(row.value) || row.value < 0 || row.value > 1e12) fail(400, "INVALID_VALUE", "value must be a finite non-negative number");
+    if (PRIVACY_SENSITIVE_COUNT_MEASURES.has(measureCode) && row.value > 0 && row.value < MINIMUM_AGGREGATE_CELL_SIZE) {
+      fail(422, "SMALL_CELL_SUPPRESSION_REQUIRED", "Counts below the minimum cell size of " + MINIMUM_AGGREGATE_CELL_SIZE + " must be suppressed before import");
+    }
     if (!UNITS.has(row.unit_code)) fail(400, "INVALID_UNIT", "unit_code is not supported");
     if (row.unit_code !== expectedUnit(measureCode, row.unit_code)) fail(422, "MEASURE_UNIT_MISMATCH", "unit_code does not match measure_code");
     if (["incident_cases","prevalent_cases","disease_cases","disease_deaths"].includes(measureCode)) {
