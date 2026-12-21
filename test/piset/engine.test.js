@@ -127,4 +127,20 @@ test("keeps pharmacy classes separate instead of pooling unlike inventory units"
   "GEO-A|ANTIBIOTIC_A":10,"GEO-B|ANTIBIOTIC_A":20,
   "GEO-A|ANTIBIOTIC_B":5,"GEO-B|ANTIBIOTIC_B":15
  });
+ assert.equal(result.resource_measure_row_count,4);
+ assert.equal(result.resource_measure_rows_truncated,false);
+});
+
+test("bounds resource snapshot rows and declares truncation instead of implying completeness",()=>{
+ const rows=Array.from({length:205},(_,index)=>({
+  geo_code:"GEO-"+String(index).padStart(3,"0"),geo_label:"Zona "+index,
+  geography_level:"municipality",source_code:"INSTITUTION_AGGREGATE",
+  measure_code:"equipment_units",dimension_code:"resource_type",
+  dimension_value:"CT_SCANNER",value:6,unit_code:"equipment",
+  period_start:"2026-01-01",period_end:"2026-12-31"
+ }));
+ const result=buildPisetOverview(rows);
+ assert.equal(result.resource_measure_row_count,205);
+ assert.equal(result.resource_measure_rows.length,200);
+ assert.equal(result.resource_measure_rows_truncated,true);
 });
