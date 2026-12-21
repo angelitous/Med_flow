@@ -82,6 +82,8 @@ function expectedUnit(measureCode, fallback) {
   if (measureCode === "equipment_units") return "equipment";
   if (["cost_mxn","budget_mxn","expenditure_mxn","tariff_mxn","compensation_mxn"].includes(measureCode)) return "MXN";
   if (measureCode === "travel_time_minutes") return "minutes";
+  if (["stock_units","dispensed_units","prescribed_units"].includes(measureCode)) return "unit";
+  if (measureCode === "service_capacity") return "service_unit";
   return fallback;
 }
 
