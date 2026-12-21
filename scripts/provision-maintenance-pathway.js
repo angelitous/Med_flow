@@ -128,8 +128,8 @@ try {
       "WHERE tenant_id=$1 AND purpose_code='operations' AND status='active'",
       [tenantId]
     );
-    const granted = new Set(grants.rows.map(row => row.role_code + "\\u0000" + row.permission_code));
-    const missingGrants = requiredGrants.filter(([role, permission]) => !granted.has(role + "\\u0000" + permission));
+    const granted = new Set(grants.rows.map(row => row.role_code + "|" + row.permission_code));
+    const missingGrants = requiredGrants.filter(([role, permission]) => !granted.has(role + "|" + permission));
     if (missingGrants.length) {
       throw new Error("Missing approved role grants: " + missingGrants.map(([role, permission]) => role + "=" + permission).join(", "));
     }
