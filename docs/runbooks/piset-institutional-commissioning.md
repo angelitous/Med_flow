@@ -55,7 +55,7 @@ Use the separate on-premises deployment profile described in [deployment/README.
 
 ## 4. Database migration and access provisioning
 
-1. Review migration `db/migrations/0019_piset_aggregate_intelligence.sql` and its checksum with the institution's DBA.
+1. Review migrations `db/migrations/0019_piset_aggregate_intelligence.sql` and `db/migrations/0020_piset_database_privacy_invariants.sql` and their checksums with the institution's DBA.
 2. Confirm the earlier MEDFLOW schema and the non-login `medflow_app` role are installed.
 3. Apply migrations with the separate maintenance connection:
 
@@ -134,9 +134,12 @@ For finance, use separate dataset/measure pairs:
 
 All non-synthetic imports must carry persisted source provenance: source version/release, optional publication timestamp, extraction timestamp, approved license classification, methodology reference and coverage note. The exact table/dataset metadata and source file checksum should also be retained in the controlled source register. For finance, the aggregate row contract still does not encode the full accounting basis, price-year, cost-pool drivers or case-mix adjustment; therefore the source manifest and Finance sign-off remain mandatory, and values must not be used for reimbursement, tariff setting or procurement decisions.
 
-The endpoint rejects:
+The API and PostgreSQL jointly reject:
 - imports with missing source metadata, impossible dates, missing timezone, or a license classified as pending review;
-- positive population and disease-count cells smaller than five; institutions may set a stricter suppression threshold and must not lower their own disclosure policy;
+- direct database writes with pending/unapproved license classifications or the synthetic-only source code;
+- positive population and disease-count cells smaller than five; both the API contract and a PostgreSQL CHECK constraint enforce this floor. Institutions may set a stricter suppression threshold and must not lower their own disclosure policy;
+- fractional values for discrete population, case, death, bed, equipment and stock counts, mismatched measure/unit pairs, duplicate geography/measure/dimension rows within a source batch, and invalid disease-definition dimensions;
+- identifier-like patterns in import labels, source notes and review notes at the API layer; PostgreSQL repeats basic pattern checks for persisted coverage and review notes;
 - person-level fields (including patient ID, CURP, encounter ID, name, address, phone, email, date of birth, free-text clinical notes) and identifier-like content detected in geographic labels, source notes or alert-review comments;
 - unknown fields, unregistered source codes and unsupported dataset/measure combinations;
 - incompatible units, duplicate geography/measure/dimension rows, invalid dates and negative values;
