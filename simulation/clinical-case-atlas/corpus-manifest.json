@@ -67,7 +67,7 @@
       "followup_count": 1,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "9ed094c00b4b594aa65d9cb674dab574ed83c4bb"
+      "git_blob_sha": "30b81fa6e68f7f0c57a282eadc4ad4fdcd92a8dc"
     },
     {
       "file": "case-appendicitis-perforated-0006.json",
@@ -91,7 +91,7 @@
       "followup_count": 1,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "1a259e393934ebafa930befc89c0cfc36cfe7a12"
+      "git_blob_sha": "121d73b4202a4cc1a21d487155813e7754be850e"
     },
     {
       "file": "case-preeclampsia-severe-0008.json",
@@ -127,7 +127,7 @@
       "followup_count": 1,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "bbb7b4e47e2387336a4c2aa419e552872c0eb57e"
+      "git_blob_sha": "b1da81f6553f0000b8b6696c125d2b49370ce5c2"
     }
   ],
   "note_count": 35,
