@@ -357,3 +357,25 @@ Carried forward from the earlier interdisciplinary increment:
 - [Implementation plan](docs/roadmap/interdisciplinary-interop-voice-implementation-plan.md)
 
 The branch also carries the corresponding workforce, messaging, consultation, handoff, transport and voice-capture contract schemas and tests. Production endpoints, migrations, role workspaces, LIS/RIS/PACS connectors and ASR are still follow-on work.
+
+
+## PISET — Economic, epidemiological and territorial intelligence
+
+The branch `feat/piset-economic-epidemiological-territorial-20261221` adds a PISET workspace at `/core/piset.html` and the first aggregate-intelligence Core slice.
+
+Implemented:
+- Synthetic PISET workspace linked from the command center; all demo values are fictional and in-memory.
+- Institutional Core routes for overview, source/import batch summaries, aggregate JSON ingestion and human alert review.
+- PostgreSQL `intelligence` schema (migration `0019_piset_aggregate_intelligence.sql`) with forced RLS, tenant/facility/purpose partitioning, idempotency and audit.
+- Separate incident/prevalent disease counts and population denominators.
+- Separate cost, budget, expenditure, tariff and compensation measures.
+- Candidate alert generation, explicit limitations, versioned human review and audit.
+- Aggregate-only input validation that rejects person-level identity and free-text clinical fields.
+- PISET commissioning runbook, source register, indicator registry, alert catalogue, ADR-023 and architecture specification.
+
+Open locally:
+- `http://localhost:4173/core/piset.html`
+
+For institutional commissioning and exact permissions, environment configuration, API contracts and data boundaries, see [PISET commissioning runbook](docs/runbooks/piset-institutional-commissioning.md).
+
+**Delivery boundary:** the source codes are registered but live external connectors are not activated. Aggregate packages are uploaded by an authorized data steward. Official GIS polygons, travel-time accessibility models, governed case-definition approval registry, direct INEGI/SINBA/SINAVE refresh, full TDABC cost capture and intervention-effect evaluation remain future work. The current workspace is suitable for controlled engineering demonstration and synthetic/public aggregate validation; it is not a live surveillance service or a clinical production release. Do not import PHI or use the prototype to direct clinical care.

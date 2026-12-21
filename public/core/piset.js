@@ -1,0 +1,227 @@
+import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-pkce-client.js";
+
+(() => {
+  "use strict";
+  const $ = selector => document.querySelector(selector);
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  let mode="unknown", config=null, accessToken=null, tokenExpiresAt=0, overview=null, alerts=[], sources=null, selectedAlert=null;
+  const demoRole=()=>$("#demo-role").value;
+  const money=value=>value==null?"—":new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:0}).format(value);
+  const number=value=>value==null?"—":new Intl.NumberFormat("es-MX",{maximumFractionDigits:1}).format(value);
+  function feedback(message,kind=""){const node=$("#feedback");node.textContent=message||"";node.className="feedback"+(kind?" "+kind:"");node.hidden=!message;}
+  function modeMessage(message,kind=""){const node=$("#mode-banner");node.textContent=message;node.className="mode-banner"+(kind?" "+kind:"");}
+  function safeEndpoint(value,label){
+    const url=new URL(value);
+    const loopback=url.protocol==="http:"&&["localhost","127.0.0.1","[::1]"].includes(url.hostname);
+    if((url.protocol!=="https:"&&!loopback)||url.username||url.password||url.hash)throw new Error("Configuración OIDC inválida: "+label);
+    return url;
+  }
+  async function loadConfig(){
+    const response=await fetch("/core/piset/config",{cache:"no-store",credentials:"omit"});
+    const payload=await response.json();
+    if(!response.ok)throw new Error(payload.error?.message||"No fue posible consultar el modo PISET.");
+    mode=payload.mode;
+    if(mode==="demo"){
+      $("#auth-panel").hidden=true;$("#workspace").hidden=false;$("#demo-role-wrap").hidden=false;$("#demo-samples").hidden=false;$("#demo-samples").hidden=false;
+      modeMessage("ENTORNO SINTÉTICO DE DEMOSTRACIÓN. Los registros, tasas, costos y alertas son ficticios y no representan Querétaro ni una institución real.","");
+      await refreshAll();return;
+    }
+    if(mode!=="institutional")throw new Error("Modo de ejecución no reconocido.");
+    config=payload.oidc;
+    if(!config)throw new Error("Proveedor OIDC de PISET no configurado.");
+    const callback=new URL(config.redirect_uri);
+    if(callback.origin!==window.location.origin||callback.pathname!==window.location.pathname||callback.search||callback.hash)throw new Error("El URI de retorno OIDC no coincide con esta pantalla.");
+    safeEndpoint(config.authorization_endpoint,"authorization endpoint");safeEndpoint(config.token_endpoint,"token endpoint");
+    $("#auth-panel").hidden=false;$("#workspace").hidden=true;$("#demo-samples").hidden=true;
+    modeMessage("ENTORNO INSTITUCIONAL. Los datos y las acciones están limitados por la institución, unidad, finalidad y permisos del usuario.","institutional");
+    $("#config-status").textContent="Proveedor institucional configurado. Se utilizará Authorization Code + PKCE.";
+    $("#login").disabled=false;
+    await completeLogin();
+  }
+  async function beginLogin(){
+    if(!config)throw new Error("La configuración institucional no está disponible.");
+    const url=await createPkceAuthorizationUrl(config,{storage:window.sessionStorage,cryptoApi:window.crypto});
+    window.location.assign(url);
+  }
+  async function completeLogin(){
+    const callback=new URL(window.location.href);
+    if(!callback.searchParams.has("code")&&!callback.searchParams.has("error"))return false;
+    window.history.replaceState({},document.title,window.location.pathname);
+    const session=await redeemPkceAuthorizationCode({callbackUrl:callback.toString(),config,storage:window.sessionStorage,fetchImpl:window.fetch.bind(window)});
+    if(!session)return false;
+    accessToken=session.accessToken;tokenExpiresAt=session.expiresAt;
+    $("#auth-panel").hidden=true;$("#workspace").hidden=false;$("#logout").hidden=false;
+    feedback("Sesión de identidad establecida. El Core verificará permisos en cada operación.","success");
+    return true;
+  }
+  function scopeHeaders(){
+    const tenantId=$("#tenant-id").value.trim(),facilityId=$("#facility-id").value.trim(),purpose=$("#purpose").value;
+    if(!UUID.test(tenantId)||!UUID.test(facilityId))throw new Error("Tenant ID y Facility ID deben ser UUID institucionales.");
+    if(!["operations","quality","research"].includes(purpose))throw new Error("Finalidad PISET no válida.");
+    return {"x-medflow-tenant-id":tenantId,"x-medflow-facility-id":facilityId,"x-medflow-purpose":purpose};
+  }
+  function ensureToken(){
+    if(!accessToken||Date.now()>=tokenExpiresAt-5000){
+      accessToken=null;tokenExpiresAt=0;$("#workspace").hidden=true;$("#auth-panel").hidden=false;$("#logout").hidden=true;
+      throw new Error("La sesión de acceso expiró. Inicia sesión nuevamente.");
+    }
+  }
+  async function api(path,options={}){
+    if(mode==="demo"){
+      const response=await fetch(path,{method:options.method||"GET",headers:{"content-type":"application/json","x-demo-role":demoRole(),...(options.headers||{})},body:options.body?JSON.stringify(options.body):undefined,cache:"no-store",credentials:"omit"});
+      const payload=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(payload.error?.message||"La solicitud PISET falló.");
+      return payload.data;
+    }
+    ensureToken();
+    const headers={...(options.headers||{}),...scopeHeaders(),authorization:"Bearer "+accessToken};
+    if(options.body)headers["content-type"]="application/json";
+    const response=await fetch(path,{method:options.method||"GET",headers,body:options.body?JSON.stringify(options.body):undefined,cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});
+    const payload=await response.json().catch(()=>({}));
+    if(!response.ok){
+      const error=new Error(payload.error?.message||"La solicitud PISET falló.");error.status=response.status;error.code=payload.error?.code||"REQUEST_FAILED";
+      if(response.status===401){accessToken=null;tokenExpiresAt=0;$("#workspace").hidden=true;$("#auth-panel").hidden=false;$("#logout").hidden=true;}
+      throw error;
+    }
+    return payload.data;
+  }
+  function el(tag,className,text){
+    const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined&&text!==null)node.textContent=String(text);return node;
+  }
+  function metricText(selector,value){$(selector).textContent=value;}
+  function renderOverview(payload){
+    overview=payload.overview;
+    const totals=overview?.totals||{};
+    metricText("#m-population",number(totals.population));
+    metricText("#m-cases",number(totals.incident_cases));
+    metricText("#m-prevalence",number(totals.prevalent_cases));
+    metricText("#m-beds",number(totals.available_beds));
+    metricText("#m-cost",money(totals.cost_mxn));
+    metricText("#m-budget",money(totals.budget_mxn));
+    const measures=overview?.measure_totals||{};
+    const periodLabel=code=>measures[code] ? ("Corte "+(measures[code].period_end||"ND")+" · "+(measures[code].source_code||"fuente no indicada")) : "Sin observaciones para este indicador";
+    $("#m-population-meta").textContent=periodLabel("population")+" · no es padrón nominal";
+    $("#m-cases-meta").textContent=periodLabel("incident_cases")+" · requiere definición aprobada";
+    $("#m-prevalence-meta").textContent=periodLabel("prevalent_cases")+" · cohorte separada";
+    $("#m-beds-meta").textContent=periodLabel("available_beds")+" · validar capacidad funcional";
+    $("#m-cost-meta").textContent=periodLabel("cost_mxn")+" · MXN; validar método y año";
+    $("#m-budget-meta").textContent=periodLabel("budget_mxn")+" · no equivale a gasto pagado";
+    renderEconomicBreakdown(measures);
+    $("#geo-period").textContent=overview?.as_of||"Sin periodo";
+    renderGeography(overview?.geography||[]);
+    renderDiseaseRates(overview?.disease_rates||[]);
+  }
+  function renderEconomicBreakdown(measures){
+    const root=$("#economic-breakdown");root.replaceChildren();
+    const items=[["Costo real","cost_mxn","Costo de recursos observado; no es tarifa."],["Presupuesto","budget_mxn","Autorizado/modificado según la fuente."],["Gasto ejercido","expenditure_mxn","Conservar base contable: devengado o pagado."],["Tarifa","tariff_mxn","Monto reconocido por servicio, no costo real."],["Compensación","compensation_mxn","Importe de liquidación interinstitucional reportado."]];
+    let count=0;for(const [label,code,description] of items){if(!measures[code])continue;const row=el("tr");row.append(el("td","",label),el("td","",money(measures[code].value)),el("td","",description));root.append(row);count++;}
+    if(!count){const row=el("tr"),cell=el("td","empty-state","No hay componentes económicos cargados.");cell.colSpan=3;row.append(cell);root.append(row);}
+  }
+  function renderGeography(rows){
+    const root=$("#geography");root.replaceChildren();
+    if(!rows.length){root.append(el("div","empty-state","No hay observaciones agregadas. Importa un conjunto o revisa el alcance."));return;}
+    const max=Math.max(1,...rows.map(row=>Number(row.incident_cohort_memberships)||0));
+    for(const row of rows){
+      const item=el("div","geo-row");const top=el("div","geo-top");
+      top.append(el("span","geo-name",(row.geography_level||"nivel desconocido")+" · "+row.geography_label),el("span","geo-stats",(Number(row.incident_cohort_memberships)||0)?number(row.incident_cohort_memberships)+" registros de cohorte":"Sin cohorte incidente"));
+      const bar=el("div","geo-bar"),fill=el("span");fill.style.width=Math.min(100,Math.max(1,(Number(row.incident_cohort_memberships||0)/max)*100))+"%";bar.append(fill);
+      item.append(top,bar,el("div","geo-foot","Población: "+number(row.population)+" · Membresías de cohorte incidente: "+number(row.incident_cohort_memberships)+" · Camas reportadas: "+number(row.capacity_beds)+" · Costo agregado: "+money(row.cost_mxn)));
+      root.append(item);
+    }
+  }
+  function renderDiseaseRates(rows){
+    const root=$("#disease-rates");root.replaceChildren();
+    if(!rows.length){const tr=el("tr");const td=el("td","empty-state","Sin cohortes epidemiológicas agregadas.");td.colSpan=5;tr.append(td);root.append(tr);return;}
+    for(const row of rows){
+      const tr=el("tr");tr.append(el("td","",row.geography_label),el("td","",row.measure_code+" · "+row.condition_code),el("td","",number(row.count)),el("td","",row.rate_per_100000==null?"ND":number(row.rate_per_100000)),el("td","",row.period_end||"ND"));
+      root.append(tr);
+    }
+  }
+  function statusLabel(status){return ({candidate:"Candidata",accepted:"Aceptada para revisión",false_positive:"Falso positivo",deferred:"Aplazada"})[status]||status;}
+  function renderAlerts(rows){
+    alerts=rows;const root=$("#alerts");root.replaceChildren();$("#review-panel").hidden=true;selectedAlert=null;
+    if(!rows.length){root.append(el("div","empty-state","No hay alertas persistidas. Importa datos y ejecuta la revisión de calidad."));return;}
+    for(const item of rows){
+      const row=el("article","alert-row");const marker=el("span","alert-severity "+(item.severity||"low"));
+      const content=el("div","alert-content");content.append(el("div","alert-title",item.title||item.alert_code));
+      content.append(el("div","alert-meta",[item.alert_code,item.geography_label||item.geography_code||"Ámbito no especificado",item.as_of||"Periodo no disponible"].filter(Boolean).join(" · ")));
+      content.append(el("div","alert-summary",item.summary||"Señal agregada pendiente de validación."));
+      const limitations=Array.isArray(item.limitations)?item.limitations:[];
+      if(limitations.length)content.append(el("div","alert-meta","Limitaciones: "+limitations.join("; ")));
+      const actions=el("div","alert-actions");
+      if(item.status==="candidate"){
+        const button=el("button","mini-button","Revisar alerta");button.type="button";
+        button.addEventListener("click",()=>selectAlert(item));actions.append(button);
+      }
+      content.append(actions);
+      row.append(marker,content,el("span","alert-status "+(item.status||"candidate"),statusLabel(item.status)));
+      root.append(row);
+    }
+  }
+  function selectAlert(item){
+    selectedAlert=item;$("#review-panel").hidden=false;$("#selected-alert-id").textContent=item.id;
+    $("#review-reason").value=item.alert_code?.startsWith("EPI")?"epidemiology_review":"operational_review";
+    $("#review-notes").value="";
+    $("#review-panel").scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  function renderSources(payload){
+    sources=payload;const root=$("#sources");root.replaceChildren();
+    const registered=payload.registered||[];
+    for(const code of registered){
+      const row=el("div","source-row");const left=el("div");left.append(el("div","source-name",code));
+      const imported=(payload.imports||payload.batches||[]).filter(item=>item.source_code===code);
+      const detail=imported.length?imported.map(item=>item.dataset_code+" · "+number(item.row_count||item.rows)+" filas"+(item.source_version?" · "+item.source_version:"")+(item.extracted_at?" · extracción "+String(item.extracted_at).slice(0,10):"")).join(" | "):"Registrado · sin lote institucional conectado";
+      left.append(el("div","source-sub",detail));
+      row.append(left,el("span","source-state",imported.length?"Con importaciones":"No conectado"));root.append(row);
+    }
+    if(!registered.length)root.append(el("div","empty-state","El catálogo de fuentes está vacío."));
+  }
+  async function refreshAll(){
+    try{
+      feedback("Actualizando indicadores, alertas y linaje…");
+      const [overviewData,alertData,sourceData]=await Promise.all([
+        api(mode==="demo"?"/api/piset/overview":"/core/v1/piset/overview"),
+        api(mode==="demo"?"/api/piset/alerts":"/core/v1/piset/alerts"),
+        api(mode==="demo"?"/api/piset/sources":"/core/v1/piset/sources")
+      ]);
+      renderOverview(overviewData);renderAlerts(alertData);renderSources(sourceData);
+      const aggregation=overviewData.overview?.aggregation_state;
+      const flags=overviewData.overview?.data_quality_flags||[];
+      const suffix=aggregation==="requires_data_review"?" Se requiere revisión de comparabilidad; se omitieron totales agregados no válidos ("+flags.length+" bandera(s)).":"";
+      feedback("PISET actualizado. Periodo analítico: "+(overviewData.overview?.as_of||"sin datos")+"."+suffix,aggregation==="requires_data_review"?"warning":"success");
+    }catch(error){feedback(error.message,"error");}
+  }
+  async function importFile(){
+    const file=$("#import-file").files?.[0];if(!file)throw new Error("Selecciona un archivo JSON.");
+    if(file.size>2097152)throw new Error("El archivo excede 2 MB.");
+    const text=await file.text();let command;
+    try{command=JSON.parse(text);}catch{throw new Error("El archivo no contiene JSON válido.");}
+    const headers=mode==="demo"?{}:{"idempotency-key":window.crypto.randomUUID()};
+    const result=await api(mode==="demo"?"/api/piset/imports":"/core/v1/piset/imports",{method:"POST",headers,body:command});
+    $("#import-result").hidden=false;$("#import-result").textContent=JSON.stringify(result,null,2);
+    await refreshAll();
+    return result;
+  }
+  async function reviewSelected(event){
+    event.preventDefault();if(!selectedAlert)throw new Error("Selecciona una alerta candidata.");
+    const command={decision:$("#review-decision").value,expected_version:selectedAlert.record_version||1,
+      reason_code:$("#review-reason").value.trim(),notes:$("#review-notes").value.trim()};
+    const headers=mode==="demo"?{}:{"idempotency-key":window.crypto.randomUUID()};
+    await api(mode==="demo"?"/api/piset/alerts/"+encodeURIComponent(selectedAlert.id)+"/reviews":"/core/v1/piset/alerts/"+encodeURIComponent(selectedAlert.id)+"/reviews",
+      {method:"POST",headers,body:command});
+    feedback("La revisión quedó registrada. No se ejecutó ninguna acción clínica ni operativa automáticamente.","success");
+    await refreshAll();
+  }
+  function bind(){
+    $("#login").addEventListener("click",()=>beginLogin().catch(error=>feedback(error.message,"error")));
+    $("#logout").addEventListener("click",()=>{accessToken=null;tokenExpiresAt=0;window.location.assign("/core/piset.html");});
+    $("#scope-form").addEventListener("submit",event=>{event.preventDefault();refreshAll();});
+    $("#demo-role").addEventListener("change",()=>{refreshAll();});
+    $("#refresh-alerts").addEventListener("click",()=>refreshAll());
+    $("#import-file").addEventListener("change",()=>{$("#file-name").textContent=$("#import-file").files?.[0]?.name||"Ningún archivo seleccionado.";$("#import-button").disabled=!$("#import-file").files?.length;});
+    $("#import-button").addEventListener("click",()=>importFile().catch(error=>feedback(error.message,"error")));
+    $("#review-form").addEventListener("submit",event=>reviewSelected(event).catch(error=>feedback(error.message,"error")));
+  }
+  bind();
+  loadConfig().catch(error=>{modeMessage(error.message,"error");feedback(error.message,"error");});
+})();

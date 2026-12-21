@@ -5,7 +5,10 @@ const CORE_ASSETS = new Set([
   "core/institution-setup.html",
   "core/institution-setup.css",
   "core/institution-setup.js",
-  "core/oidc-pkce-client.js"
+  "core/oidc-pkce-client.js",
+  "core/piset.html",
+  "core/piset.css",
+  "core/piset.js"
 ]);
 
 export function resolveRuntimeMode(env = process.env) {

@@ -20,6 +20,11 @@ test("unsupported runtime modes are rejected", () => {
 test("institutional static resources use an exact allowlist", () => {
   assert.equal(isInstitutionalStaticAsset("core/identity-review.html"), true);
   assert.equal(isInstitutionalStaticAsset("/core/institution-setup.js"), true);
+  assert.equal(isInstitutionalStaticAsset("/core/piset.html"), true);
+  assert.equal(isInstitutionalStaticAsset("/core/piset.css"), true);
+  assert.equal(isInstitutionalStaticAsset("/core/piset.js"), true);
+  assert.equal(isInstitutionalStaticAsset("/samples/piset-demo-population.json"), false);
+  assert.equal(isInstitutionalStaticAsset("/samples/piset-demo-incident-cases.json"), false);
   assert.equal(isInstitutionalStaticAsset("index.html"), false);
   assert.equal(isInstitutionalStaticAsset("synthetic-hospital.html"), false);
   assert.equal(isInstitutionalStaticAsset("core/../index.html"), false);

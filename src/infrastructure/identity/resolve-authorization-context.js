@@ -13,7 +13,8 @@ const PERMISSION_CODES = new Set([
   "workflow.sla.process",
   "organization.profile.read", "organization.profile.create",
   "organization.profile.revise", "organization.profile.approve",
-  "organization.profile.activate", "organization.commissioning.read"
+  "organization.profile.activate", "organization.commissioning.read",
+  "piset.read", "piset.aggregate.import", "piset.alert.review"
 ]);
 
 export async function resolveAuthorizationContext({

@@ -18,6 +18,8 @@ import {
   approveInstitutionProfile, activateInstitutionProfile
 } from "../institutional-bootstrap/profile-registry-repository.js";
 import { runInstitutionalCommissioningPreflight } from "../commissioning/preflight-repository.js";
+import { assertAggregateImport, assertAlertReview } from "../piset/contracts.js";
+import { createPisetAggregateImport, getPisetOverview, listPisetAlerts, listPisetSources, reviewPisetAlert } from "../piset/repository.js";
 
 const PURPOSE_CODES = new Set(["treatment", "payment", "operations", "quality", "research"]);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -187,6 +189,9 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
     const institutionProfileActivateMatch = req.method === "POST"
       ? url.pathname.match(/^\/core\/v1\/institution-profiles\/([0-9a-f-]{36})\/activate$/i)
       : null;
+    const pisetAlertReviewMatch = req.method === "POST"
+      ? url.pathname.match(new RegExp("^/core/v1/piset/alerts/([0-9a-f-]{36})/reviews$","i"))
+      : null;
     const route = req.method === "GET" && url.pathname === "/core/v1/patients" ? "patient.read"
       : req.method === "POST" && url.pathname === "/core/v1/patients" ? "patient.create"
       : req.method === "GET" && url.pathname === "/core/v1/encounters" ? "encounter.read"
@@ -218,6 +223,11 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       : institutionProfileRevisionMatch ? "organization.profile.revise"
       : institutionProfileApproveMatch ? "organization.profile.approve"
       : institutionProfileActivateMatch ? "organization.profile.activate"
+      : req.method === "GET" && url.pathname === "/core/v1/piset/overview" ? "piset.read"
+      : req.method === "GET" && url.pathname === "/core/v1/piset/alerts" ? "piset.read"
+      : req.method === "GET" && url.pathname === "/core/v1/piset/sources" ? "piset.read"
+      : req.method === "POST" && url.pathname === "/core/v1/piset/imports" ? "piset.aggregate.import"
+      : pisetAlertReviewMatch ? "piset.alert.review"
       : bedAssignmentMatch ? "bed.assign"
       : encounterIdMatch ? "encounter.update"
       : null;
@@ -236,6 +246,10 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         ...requestContextHeaders(req),
         permissionCode: route
       });
+
+      if (route.startsWith("piset.") && !["operations", "quality", "research"].includes(context.purposeCode)) {
+        throw Object.assign(new Error("PISET requires operations, quality or research purpose"), { status: 403, code: "AUTHORIZATION_DENIED" });
+      }
 
       if ((route.startsWith("organization.profile.") || route === "organization.commissioning.read") && context.purposeCode !== "operations") {
         throw Object.assign(new Error("Institution profile administration requires operations purpose"), {
@@ -268,6 +282,26 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         const body = await readJsonBody(req, { maxBytes: 131072 });
         assertExactKeys(body, ["profile"]);
         const result = await validateInstitutionProfileCommand(body.profile);
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+
+      if (route === "piset.read" && req.method === "GET" && url.pathname === "/core/v1/piset/overview") {
+        const result = await getPisetOverview(pool, context, { correlationId: traceId });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+      if (route === "piset.read" && req.method === "GET" && url.pathname === "/core/v1/piset/alerts") {
+        const rawLimit = url.searchParams.get("limit");
+        const limit = rawLimit === null ? 100 : Number(rawLimit);
+        const result = await listPisetAlerts(pool, context, { limit, correlationId: traceId });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+      if (route === "piset.read" && req.method === "GET" && url.pathname === "/core/v1/piset/sources") {
+        const rawLimit = url.searchParams.get("limit");
+        const limit = rawLimit === null ? 100 : Number(rawLimit);
+        const result = await listPisetSources(pool, context, { limit, correlationId: traceId });
         sendJson(res, 200, traceId, result);
         return true;
       }
@@ -319,8 +353,27 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       }
 
       const body = await readJsonBody(req, {
-        maxBytes: route.startsWith("organization.profile.") ? 131072 : 8192
+        maxBytes: route === "piset.aggregate.import" ? 2097152 : route.startsWith("organization.profile.") ? 131072 : 8192
       });
+
+      if (route === "piset.aggregate.import") {
+        const command = assertAggregateImport(body);
+        const result = await createPisetAggregateImport(pool, context, command, {
+          idempotencyKey: req.headers["idempotency-key"], correlationId: traceId
+        });
+        sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
+
+      if (route === "piset.alert.review") {
+        const command = assertAlertReview(body);
+        const result = await reviewPisetAlert(pool, context, {
+          alertId: pisetAlertReviewMatch[1], command,
+          idempotencyKey: req.headers["idempotency-key"], correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
       if (route === "organization.profile.create") {
         assertExactKeys(body, ["profile"]);
         const result = await createInstitutionProfile(pool, context, {
