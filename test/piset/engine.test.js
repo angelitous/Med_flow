@@ -177,3 +177,12 @@ test("requires a declared denominator source and matches it exactly",()=>{
  const noReference={...rows[1],denominator_source_code:null};
  assert.equal(buildPisetOverview([matchingPopulation,noReference]).disease_rates[0].rate_per_100000,null);
 });
+
+test("withholds rates when the same numerator cohort is imported with conflicting denominator sources",()=>{
+ const duplicate=[...rows,{...rows[1],denominator_source_code:"CONAPO"}];
+ const result=buildPisetOverview(duplicate);
+ assert.equal(result.disease_rates.length,2);
+ assert.ok(result.disease_rates.every(item=>item.denominator_status==="ambiguous_numerator"));
+ assert.ok(result.disease_rates.every(item=>item.rate_per_100000===null));
+ assert.ok(result.data_quality_flags.includes("DUPLICATE_OR_CONFLICTING_DISEASE_NUMERATOR"));
+});
