@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:medflow:schema:module-operation-contracts:1.0.0",
+  "title": "MEDFLOW Core API Module Operation Contracts",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "registry_status",
+    "source_router",
+    "operations",
+    "event_contracts"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "registry_status": {
+      "const": "repository_implementation_inventory"
+    },
+    "source_router": {
+      "const": "src/http/core-v1-router.js"
+    },
+    "operations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "operation_id",
+          "module_id",
+          "method",
+          "path_template",
+          "route_anchor",
+          "path_anchor",
+          "permission_code",
+          "purpose_policy",
+          "operation_kind",
+          "request_validator",
+          "request_fields",
+          "repository_path",
+          "transaction_boundary",
+          "audit_mode",
+          "idempotency_header_required",
+          "expected_version_field",
+          "outbox_event_types"
+        ],
+        "properties": {
+          "operation_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{2,95}$"
+          },
+          "module_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "method": {
+            "enum": [
+              "GET",
+              "POST",
+              "PATCH",
+              "PUT",
+              "DELETE"
+            ]
+          },
+          "path_template": {
+            "type": "string",
+            "pattern": "^/core/v1/[a-z0-9_./{}-]+$"
+          },
+          "route_anchor": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 500
+          },
+          "path_anchor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          },
+          "permission_code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._-]{2,95}$"
+          },
+          "purpose_policy": {
+            "enum": [
+              "permission_grant",
+              "operations_only",
+              "operations_quality_research"
+            ]
+          },
+          "operation_kind": {
+            "enum": [
+              "query",
+              "command",
+              "validation"
+            ]
+          },
+          "request_validator": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 160
+          },
+          "request_fields": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,63}$"
+            }
+          },
+          "repository_path": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(src/|null$)[A-Za-z0-9_./-]*$"
+          },
+          "transaction_boundary": {
+            "enum": [
+              "authorized_postgres_transaction",
+              "none"
+            ]
+          },
+          "audit_mode": {
+            "enum": [
+              "same_transaction",
+              "none"
+            ]
+          },
+          "idempotency_header_required": {
+            "type": "boolean"
+          },
+          "expected_version_field": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "expected_version",
+              null
+            ]
+          },
+          "outbox_event_types": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^com\\.medflow(?:\\.[a-z0-9-]+)+\\.v[1-9][0-9]*$"
+            }
+          }
+        }
+      }
+    },
+    "event_contracts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "module_id",
+          "source_path",
+          "event_type",
+          "aggregate_type",
+          "delivery_semantics",
+          "payload_policy"
+        ],
+        "properties": {
+          "module_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "source_path": {
+            "type": "string",
+            "pattern": "^src/[A-Za-z0-9_./-]+\\.js$"
+          },
+          "event_type": {
+            "type": "string",
+            "pattern": "^com\\.medflow(?:\\.[a-z0-9-]+)+\\.v[1-9][0-9]*$"
+          },
+          "aggregate_type": {
+            "enum": [
+              "patient",
+              "encounter",
+              "capture_import",
+              "capture_media_object",
+              "workflow"
+            ]
+          },
+          "delivery_semantics": {
+            "const": "at_least_once_idempotent_consumer"
+          },
+          "payload_policy": {
+            "const": "opaque_payload_ref_only"
+          }
+        }
+      }
+    }
+  }
+}
