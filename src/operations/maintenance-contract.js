@@ -113,6 +113,7 @@ export function assertMaintenanceVerification(body) {
 
 export function assertMaintenancePathwayDefinition(definition) {
   object(definition, "maintenance_pathway");
+  exactKeys(definition, ["operational_domain", "subject_type", "initial_stage", "transitions", "stages"]);
   if (
     definition.operational_domain !== "maintenance" ||
     definition.subject_type !== "maintenance_request" ||
@@ -128,6 +129,7 @@ export function assertMaintenancePathwayDefinition(definition) {
   }
   const stage = definition.stages[0];
   object(stage, "maintenance_stage");
+  exactKeys(stage, ["id", "owner", "title", "automation_class", "requires_evidence", "terminal", "priority", "due_at"]);
   if (
     typeof stage.id !== "string" || !/^[a-z][a-z0-9_-]{1,63}$/.test(stage.id) ||
     typeof stage.owner !== "string" || !CODE.test(stage.owner) ||
