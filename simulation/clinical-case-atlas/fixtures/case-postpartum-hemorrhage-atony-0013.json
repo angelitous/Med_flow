@@ -31,7 +31,8 @@
         "organization_or_author": "World Health Organization",
         "version_or_date": "2025-10-05",
         "url": "https://www.who.int/publications/i/item/9789240115637",
-        "used_for": "Diseño de documentación de pérdida hemática cuantificada, tono uterino, criterios de detección, paquete de primera respuesta y seguimiento."
+        "used_for": "Diseño de documentación de pérdida hemática cuantificada, tono uterino, criterios de detección, paquete de primera respuesta y seguimiento.",
+        "temporal_role": "available_at_episode"
       }
     ],
     "created_at": "2026-12-21T20:00:00Z",
@@ -58,7 +59,7 @@
   "problem_list": [
     {
       "problem_id": "pph-atony-13",
-      "label": "Hemorragia posparto primaria por atonía uterina, con pérdida hemática cuantificada mayor de 1,000 mL",
+      "label": "Hemorragia posparto primaria por atonía uterina con compromiso hemodinámico",
       "status": "resolved",
       "certainty": "confirmed",
       "code_system": "CIE-10",
@@ -379,13 +380,13 @@
       }
     },
     {
-      "evidence_id": "pph-followup-13-6w",
+      "evidence_id": "pph-followup-13-5w",
       "kind": "clinical_observation",
-      "title": "Revisión puerperal a seis semanas",
+      "title": "Revisión puerperal a cinco semanas",
       "source_type": "synthetic_raw",
       "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
-      "collected_at": "2026-12-27T10:00:00Z",
-      "resulted_at": "2026-12-27T10:00:00Z",
+      "collected_at": "2026-12-20T10:00:00Z",
+      "resulted_at": "2026-12-20T10:00:00Z",
       "status": "final",
       "raw_data": {
         "bleeding": "resuelto",
@@ -496,10 +497,10 @@
     },
     {
       "event_id": "pph-event-08",
-      "occurred_at": "2026-12-27T10:00:00Z",
+      "occurred_at": "2026-12-20T10:00:00Z",
       "event_type": "followup",
-      "title": "Revisión puerperal a seis semanas",
-      "narrative": "Sangrado resuelto, actividad habitual en recuperación y hemoglobina 11.2 g/dL.",
+      "title": "Revisión puerperal a cinco semanas",
+      "narrative": "Sangrado resuelto, actividad habitual en recuperación y hemoglobina 11.2 g/dL en la revisión de cinco semanas.",
       "actor_role": "consulta_puerperal",
       "evidence_refs": [
         "pph-followup-13-6w"
@@ -700,16 +701,16 @@
     {
       "note_id": "pph-note-04",
       "note_type": "outpatient_followup",
-      "authored_at": "2026-12-27T12:00:00Z",
+      "authored_at": "2026-12-20T12:00:00Z",
       "author_role": "consulta_puerperal",
       "status": "draft_for_clinical_review",
       "sections": [
         {
           "section_code": "response",
           "state": "present",
-          "content": "A seis semanas se documenta resolución del sangrado, mejoría funcional y hemoglobina de 11.2 g/dL.",
+          "content": "A cinco semanas se documenta resolución del sangrado, mejoría funcional y hemoglobina de 11.2 g/dL.",
           "evidence_refs": [
-            "pph-followup-13-6w"
+            "pph-followup-13-5w"
           ]
         },
         {
@@ -717,7 +718,7 @@
           "state": "present",
           "content": "Recuperación puerperal favorable tras hemorragia posparto por atonía, con anemia en mejoría.",
           "evidence_refs": [
-            "pph-followup-13-6w"
+            "pph-followup-13-5w"
           ]
         },
         {
@@ -725,11 +726,11 @@
           "state": "present",
           "content": "Continuar atención puerperal y seguimiento de salud mental; el resultado del tamizaje no se encuentra incluido en esta fuente.",
           "evidence_refs": [
-            "pph-followup-13-6w"
+            "pph-followup-13-5w"
           ]
         }
       ],
-      "rendered_narrative": "En la revisión puerperal a seis semanas, el sangrado está resuelto, la paciente recupera progresivamente su actividad habitual y la hemoglobina asciende a 11.2 g/dL. Se conserva la necesidad de seguimiento integral, incluido el bienestar emocional; el resultado de tamizaje no forma parte de la evidencia entregada."
+      "rendered_narrative": "En la revisión puerperal a cinco semanas, el sangrado está resuelto, la paciente recupera progresivamente su actividad habitual y la hemoglobina es de 11.2 g/dL. Se conserva la necesidad de seguimiento integral, incluido el bienestar emocional; el resultado de tamizaje no forma parte de la evidencia entregada."
     }
   ],
   "followups": [
@@ -745,13 +746,13 @@
       "responsible_role": "Consulta puerperal"
     },
     {
-      "followup_id": "pph-fu-6w-13",
-      "scheduled_or_observed_at": "2026-12-27T10:00:00Z",
-      "purpose": "Evaluar recuperación puerperal, anemia y bienestar integral.",
+      "followup_id": "pph-fu-5w-13",
+      "scheduled_or_observed_at": "2026-12-20T10:00:00Z",
+      "purpose": "Evaluar recuperación puerperal, anemia y bienestar integral a cinco semanas.",
       "status": "completed",
       "narrative": "Sangrado resuelto, hemoglobina 11.2 g/dL y actividad habitual en recuperación.",
       "evidence_refs": [
-        "pph-followup-13-6w"
+        "pph-followup-13-5w"
       ],
       "responsible_role": "Consulta puerperal"
     }

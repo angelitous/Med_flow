@@ -30,14 +30,24 @@
         "organization_or_author": "American College of Gastroenterology; Tenner et al.",
         "version_or_date": "2024",
         "url": "https://doi.org/10.14309/ajg.0000000000002645",
-        "used_for": "Estructura de evaluación inicial, seguimiento de gravedad, imagen selectiva y control definitivo de pancreatitis biliar."
+        "used_for": "Estructura de evaluación inicial, seguimiento de gravedad, imagen selectiva y control definitivo de pancreatitis biliar.",
+        "temporal_role": "available_at_episode"
       },
       {
         "title": "ASGE guideline on the management of cholangitis",
         "organization_or_author": "American Society for Gastrointestinal Endoscopy",
         "version_or_date": "2021",
         "url": "https://doi.org/10.1016/j.gie.2020.12.032",
-        "used_for": "Documentar colangitis, descompresión biliar y procedimiento endoscópico como evento distinto."
+        "used_for": "Documentar colangitis, descompresión biliar y procedimiento endoscópico como evento distinto.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "International Association of Pancreatology Revised Guidelines on Acute Pancreatitis 2025",
+        "organization_or_author": "IAP/APA/EPC/IPC/JPS Working Group",
+        "version_or_date": "2025-09; Pancreatology 25(6):770-814",
+        "url": "https://doi.org/10.1016/j.pan.2025.04.020",
+        "used_for": "Consenso multidisciplinario GRADE sobre diagnóstico, soporte, gravedad, nutrición, intervenciones, egreso y prevención de recurrencia; disponible antes del episodio de Aug 2026.",
+        "temporal_role": "available_at_episode"
       }
     ],
     "created_at": "2026-12-21T20:00:00Z",
@@ -78,31 +88,42 @@
     },
     {
       "problem_id": "pan-cholangitis-11",
-      "label": "Colangitis aguda asociada a obstrucción biliar por coledocolitiasis, con hemocultivo positivo para Escherichia coli",
+      "label": "Colangitis aguda asociada a obstrucción biliar probable por coledocolitiasis",
       "status": "resolved",
       "certainty": "confirmed",
       "code_system": "CIE-10",
       "code": "K83.0",
       "first_recorded_at": "2026-08-01T12:00:00Z",
       "evidence_refs": [
+        "pan-history-11",
         "pan-vitals-11",
         "pan-labs-11",
-        "pan-blood-culture-11",
-        "pan-ercp-11"
+        "pan-us-11"
       ]
     },
     {
       "problem_id": "pan-choledocho-11",
-      "label": "Coledocolitiasis tratada mediante CPRE y extracción endoscópica",
+      "label": "Coledocolitiasis confirmada y extracción endoscópica mediante CPRE",
       "status": "resolved",
       "certainty": "confirmed",
       "code_system": null,
       "code": null,
-      "first_recorded_at": "2026-08-01T12:00:00Z",
+      "first_recorded_at": "2026-08-02T10:20:00Z",
       "evidence_refs": [
         "pan-us-11",
-        "pan-ercp-11",
-        "pan-path-11"
+        "pan-ercp-11"
+      ]
+    },
+    {
+      "problem_id": "pan-bacteremia-11",
+      "label": "Bacteriemia por Escherichia coli en hemocultivos periféricos",
+      "status": "resolved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-08-03T10:00:00Z",
+      "evidence_refs": [
+        "pan-blood-culture-11"
       ]
     }
   ],

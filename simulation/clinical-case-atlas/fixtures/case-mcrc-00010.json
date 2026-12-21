@@ -33,7 +33,8 @@
         "organization_or_author": "ESMO Guidelines Committee",
         "version_or_date": "2026",
         "url": "https://doi.org/10.1016/j.annonc.2026.03.005",
-        "used_for": "Histopatología, caracterización molecular, estadificación por imagen y evaluación longitudinal de enfermedad metastásica."
+        "used_for": "Histopatología, caracterización molecular, estadificación por imagen y evaluación longitudinal de enfermedad metastásica.",
+        "temporal_role": "available_at_episode"
       }
     ]
   },
