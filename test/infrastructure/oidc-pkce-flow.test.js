@@ -318,3 +318,24 @@ test("institution setup redirect uses the same PKCE state and exact callback val
     fetchImpl: async () => { throw new Error("must not exchange a mismatched callback"); }
   }), /callback URI mismatch/);
 });
+
+test("PISET browser client accepts its exact callback URI using PKCE S256", async () => {
+  const config = {
+    authorization_endpoint: "https://id.synthetic.medflow.test/authorize",
+    token_endpoint: "https://id.synthetic.medflow.test/token",
+    client_id: CLIENT_ID,
+    redirect_uri: "https://medflow.synthetic.test/core/piset.html",
+    audience: AUDIENCE,
+    audience_parameter: "audience",
+    scope: "openid profile"
+  };
+  const storage = new MemoryStorage();
+  const authorizationUrl = new URL(await createPkceAuthorizationUrl(config, {
+    storage,
+    cryptoApi: webcrypto
+  }));
+  assert.equal(authorizationUrl.searchParams.get("redirect_uri"), config.redirect_uri);
+  assert.equal(authorizationUrl.searchParams.get("code_challenge_method"), "S256");
+  assert.ok(storage.has("medflow.identity-review.oauth-state"));
+  assert.ok(storage.has("medflow.identity-review.pkce-verifier"));
+});
