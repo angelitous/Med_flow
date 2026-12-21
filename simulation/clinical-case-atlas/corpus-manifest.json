@@ -186,7 +186,7 @@
     {
       "file": "case-tb-mdr-pulmonary-0015.json",
       "case_id": "SYN-CASE-TB-MDR-PULMONARY-0015",
-      "family_id": "pulmonary-multidrug-resistant-tuberculosis-cavitary-disease-culture-conversion-followup",
+      "family_id": "pulmonary-mdr-tb-cavitary-culture-conversion-followup",
       "complexity_tier": 5,
       "note_count": 4,
       "evidence_item_count": 12,
@@ -198,7 +198,7 @@
     {
       "file": "case-polytrauma-splenic-pelvic-tbi-0016.json",
       "case_id": "SYN-CASE-POLYTRAUMA-SPLENIC-PELVIC-TBI-0016",
-      "family_id": "polytrauma-hemorrhagic-shock-splenic-injury-pelvic-femur-fracture-tbi-rehabilitation",
+      "family_id": "polytrauma-hemorrhagic-splenic-pelvic-femur-tbi-rehab",
       "complexity_tier": 5,
       "note_count": 4,
       "evidence_item_count": 14,
