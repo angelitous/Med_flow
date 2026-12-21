@@ -11,6 +11,7 @@ import {assertStructuredIntakeImport,buildStructuredIntakePreview} from "./intak
 import {loadIdentifierKeyring} from "./patient-administration/identifier-tokenization.js";
 import {loadOidcBrowserConfig} from "./infrastructure/identity/oidc-browser-config.js";
 import {createSyntheticHospitalService} from "./synthetic-hospital/service.js";
+import {createPisetDemoService} from "./piset/demo-service.js";
 import {loadFileSecrets} from "./infrastructure/config/load-file-secrets.js";
 import {resolveRuntimeMode,isInstitutionalStaticAsset,securityHeadersFor,statusForError} from "./infrastructure/security/runtime-policy.js";
 await loadFileSecrets(process.env);
@@ -40,20 +41,26 @@ if(runtimeMode==="institutional"&&(!verifyAccessToken||!identityKeyring)){
   throw new Error("Institutional runtime requires complete OIDC verification and identity HMAC key configuration");
 }
 const oidcBrowserConfig = loadOidcBrowserConfig(process.env);
+const oidcPisetBrowserConfig = loadOidcBrowserConfig(process.env, {
+  redirectPath: "/core/piset.html",
+  redirectUriEnv: "MEDFLOW_OIDC_PISET_REDIRECT_URI",
+  clientIdEnv: "MEDFLOW_OIDC_PISET_CLIENT_ID"
+});
 const oidcSetupBrowserConfig = loadOidcBrowserConfig(process.env, {
   redirectPath: "/core/institution-setup.html",
   redirectUriEnv: "MEDFLOW_OIDC_SETUP_REDIRECT_URI",
   clientIdEnv: "MEDFLOW_OIDC_SETUP_CLIENT_ID"
 });
-if(runtimeMode==="institutional"&&(!oidcBrowserConfig||!oidcSetupBrowserConfig)){
+if(runtimeMode==="institutional"&&(!oidcBrowserConfig||!oidcSetupBrowserConfig||!oidcPisetBrowserConfig)){
   throw new Error("Institutional runtime requires both identity-review and institution-setup browser OIDC clients");
 }
 const handleCoreV1 = createCoreV1Handler({pool:corePool,verifyAccessToken,identityKeyring});
 const syntheticHospital = runtimeMode==="demo" ? createSyntheticHospitalService() : null;
+const pisetDemo = runtimeMode==="demo" ? createPisetDemoService() : null;
 const workspaceData = {"diagnostics":{"title":"Diagnóstico y laboratorio","description":"Seguimiento de solicitudes y resultados sintéticos.","columns":["Solicitud","Paciente","Servicio","Estado","Responsable"],"rows":[["LAB-DEMO-201","DEMO-002","Laboratorio","Pendiente de reconocimiento","Equipo médico"],["IMG-DEMO-114","DEMO-004","Imagenología","Estudio realizado · informe pendiente","Radiología"],["LAB-DEMO-202","DEMO-001","Laboratorio","En proceso","Laboratorio"]]},"pharmacy":{"title":"Farmacia y medicamentos","description":"Vista operativa de conciliación, dispensación e inventario ficticio. No permite prescribir.","columns":["Elemento","Referencia","Existencia","Estado"],"rows":[["Medicamento DEMO A","MED-001","120 unidades","Disponible"],["Medicamento DEMO B","MED-002","18 unidades","Reposición sugerida"],["Conciliación DEMO-001","ENC-DEMO-1001","Pendiente","Revisión profesional"]]},"workforce":{"title":"Personal y cobertura","description":"Cobertura de turnos y asignaciones de demostración.","columns":["Servicio","Turno","Cobertura","Estado"],"rows":[["Urgencias","Vespertino","12 / 14","2 vacantes"],["Medicina Interna","Vespertino","8 / 8","Completo"],["Enfermería","Nocturno","10 / 12","Cobertura parcial"]]},"supply":{"title":"Abasto y suministros","description":"Existencias y solicitudes de reposición de ejemplo.","columns":["Insumo","Almacén","Existencia","Estado"],"rows":[["Material de curación","Central","64 cajas","Disponible"],["Equipo de protección","Central","12 cajas","Reposición sugerida"],["Solución DEMO","Farmacia","31 unidades","Disponible"]]},"finance":{"title":"Finanzas y ciclo de ingresos","description":"Indicadores administrativos sintéticos; no representan contabilidad oficial.","columns":["Proceso","Referencia","Estado","Área responsable"],"rows":[["Cuenta hospitalaria","FIN-DEMO-01","En conciliación","Finanzas"],["Autorización","FIN-DEMO-02","Pendiente","Trabajo social"],["Corte operativo","FIN-DEMO-03","Preparado","Administración"]]},"facilities":{"title":"Infraestructura y biomédica","description":"Disponibilidad de equipo e incidencias de mantenimiento ficticias.","columns":["Activo","Ubicación","Orden","Estado"],"rows":[["Monitor DEMO-01","Urgencias","MTTO-101","Operativo"],["Bomba DEMO-04","Medicina Interna","MTTO-102","Mantenimiento programado"],["Elevador DEMO-02","Edificio A","MTTO-103","Operativo"]]},"intelligence":{"title":"Inteligencia institucional","description":"Indicadores descriptivos de ejemplo; requieren definición y validación institucional.","columns":["Indicador","Valor DEMO","Ventana","Nota"],"rows":[["Ocupación hospitalaria","78.9%","Corte diario","Denominador sintético"],["Tiempo de asignación de cama","42 min","Últimos 7 días","No validado"],["Tareas con responsable","94%","Corte diario","Indicador de workflow"]]}};
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".svg":"image/svg+xml"};
 const json=(res,status,payload)=>{res.writeHead(status,{"content-type":"application/json; charset=utf-8","cache-control":"no-store"});res.end(JSON.stringify(payload));};
-const readBody=async req=>{let raw="";for await(const chunk of req){raw+=chunk;if(raw.length>8192)throw Object.assign(new Error("Payload demasiado grande"),{status:413,code:"PAYLOAD_TOO_LARGE"});}try{return JSON.parse(raw||"{}");}catch{throw Object.assign(new Error("JSON inválido"),{status:400,code:"INVALID_JSON"});}};
+const readBody=async(req,maxBytes=8192)=>{let raw="";for await(const chunk of req){raw+=chunk;if(Buffer.byteLength(raw)>maxBytes)throw Object.assign(new Error("Payload demasiado grande"),{status:413,code:"PAYLOAD_TOO_LARGE"});}try{return JSON.parse(raw||"{}");}catch{throw Object.assign(new Error("JSON inválido"),{status:400,code:"INVALID_JSON"});}};
 function roleOf(req){return assertRole(req.headers["x-demo-role"]||"director");}
 function can(role,permission){const map={task_update:["director","nurse","admissions","medical_records","quality","it_admin"],clinical:["doctor","nurse","medical_records"],beds:["director","nurse","admissions"],admissions:["director","nurse","admissions"],governance:["director","medical_records","quality","it_admin"]};return (map[permission]||[]).includes(role);}
 const server=http.createServer(async(req,res)=>{
@@ -71,6 +78,10 @@ const server=http.createServer(async(req,res)=>{
       if(!oidcBrowserConfig||!verifyAccessToken)return json(res,503,{error:{code:"OIDC_BROWSER_NOT_CONFIGURED",message:"Institutional browser OIDC is not configured"}});
       return json(res,200,{oidc:oidcBrowserConfig});
     }
+    if(req.method==="GET"&&url.pathname==="/core/piset/config"){
+      if(runtimeMode==="institutional"&&!oidcPisetBrowserConfig)return json(res,503,{error:{code:"OIDC_BROWSER_NOT_CONFIGURED",message:"PISET browser OIDC is not configured"}});
+      return json(res,200,{mode:runtimeMode,oidc:oidcPisetBrowserConfig});
+    }
     if(runtimeMode==="institutional"&&req.method==="GET"&&url.pathname==="/core/institution-setup/config"){
       if(!oidcSetupBrowserConfig||!verifyAccessToken)return json(res,503,{error:{code:"OIDC_BROWSER_NOT_CONFIGURED",message:"Institutional setup OIDC is not configured"}});
       return json(res,200,{oidc:oidcSetupBrowserConfig});
@@ -82,6 +93,29 @@ const server=http.createServer(async(req,res)=>{
     if(runtimeMode==="demo"&&req.method==="GET"&&url.pathname==="/api/health")return json(res,200,envelope("health",{status:"ok",mode:"synthetic-demo",persistence:"volatile-memory",database:"not-configured"}));
     if(runtimeMode==="demo"&&url.pathname.startsWith("/api/")){
       const role=roleOf(req);
+      if(url.pathname==="/api/piset/overview"&&req.method==="GET"){
+        if(!["director","quality","it_admin"].includes(role))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no tiene acceso a inteligencia institucional PISET."}});
+        return json(res,200,envelope("piset-overview",pisetDemo.overview()));
+      }
+      if(url.pathname==="/api/piset/alerts"&&req.method==="GET"){
+        if(!["director","quality","it_admin"].includes(role))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no tiene acceso a alertas PISET."}});
+        return json(res,200,envelope("piset-alerts",pisetDemo.alerts()));
+      }
+      if(url.pathname==="/api/piset/sources"&&req.method==="GET"){
+        if(!["director","quality","it_admin"].includes(role))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no tiene acceso a fuentes PISET."}});
+        return json(res,200,envelope("piset-sources",pisetDemo.sources()));
+      }
+      if(url.pathname==="/api/piset/imports"&&req.method==="POST"){
+        if(role!=="it_admin")return json(res,403,{error:{code:"FORBIDDEN",message:"Solo administración TI puede importar conjuntos agregados en el entorno DEMO."}});
+        const result=pisetDemo.import(await readBody(req,2097152));
+        return json(res,201,envelope("piset-import",result));
+      }
+      const pisetReviewMatch=url.pathname.match(/^\\/api\\/piset\\/alerts\\/([A-Za-z0-9-]+)\\/reviews$/);
+      if(pisetReviewMatch&&req.method==="POST"){
+        if(!["director","quality"].includes(role))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no puede revisar alertas PISET."}});
+        const result=pisetDemo.review(pisetReviewMatch[1],await readBody(req));
+        return json(res,200,envelope("piset-alert-review",result));
+      }
       if(req.method==="GET"&&url.pathname==="/api/session")return json(res,200,envelope("session",{role,label:ROLE_LABELS[role],modules:MODULES[role],institution:state.institution}));
       if(req.method==="GET"&&url.pathname==="/api/overview")return json(res,200,envelope("overview",{institution:state.institution,metrics:state.metrics,activity:state.activity,tasks:state.tasks.filter(t=>t.status!=="completed").slice(0,5)}));
       if(req.method==="GET"&&url.pathname==="/api/patients")return json(res,200,envelope("patients",state.patients));
