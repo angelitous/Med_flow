@@ -384,7 +384,7 @@ test('older-adult AML preserves culture-result chronology and does not overstate
   assert.ok(Date.parse(culture.resulted_at)>Date.parse(fever.authored_at));
   assert.equal(/Escherichia coli/.test(fever.rendered_narrative),false);
   assert.equal(marrow.raw_data.abnormal_population_by_flow_percent,0.4);
-  assert.ok(record.outcome.limitations.some(item=>item.includes('No se incluye el expediente completo')));
+  assert.ok(record.outcome.limitations.some(item=>item.includes('No se incorpora el expediente completo')));
   assert.equal(/remisión completa confirmada/i.test(record.notes.map(note=>note.rendered_narrative).join(' ')),false);
 });
 
@@ -407,6 +407,6 @@ test('geriatric hip fracture case distinguishes postoperative delirium from base
   assert.ok(head.raw_data.impression.includes('Sin evidencia tomográfica de lesión intracraneal aguda'));
   assert.equal(delirium.raw_data.screening_tool,'4AT');
   assert.equal(delirium.raw_data.score,8);
-  assert.ok(initial.rendered_narrative.includes('no cuantifica'));
+  assert.ok(record.outcome.limitations.some(item=>item.includes('INR no cuantifica')));
   assert.ok(record.outcome.limitations.some(item=>item.includes('no se adjuntan receta, dispensación')));
 });
