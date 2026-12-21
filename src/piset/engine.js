@@ -274,6 +274,26 @@ export function buildPisetCandidateAlerts(observations = []) {
   for (const row of observations.filter(item => CASE_MEASURES.has(item.measure_code))) {
     const latestRows = latestRowsForMeasure(observations, row.measure_code);
     if (!latestRows.includes(row)) continue;
+    const numeratorMatches=latestRows.filter(candidate=>
+      candidate.source_code===row.source_code &&
+      keyOf(candidate)===keyOf(row) &&
+      candidate.dimension_value===row.dimension_value &&
+      candidate.case_definition_ref===row.case_definition_ref &&
+      periodKey(candidate)===periodKey(row)
+    );
+    if(numeratorMatches.length>1){
+      alerts.push({
+        alert_code:"EPI_NUMERATOR_DUPLICATE_CANDIDATE",severity:"medium",status:"candidate",
+        title:"Conteo epidemiológico duplicado o con denominador conflictivo",
+        summary:"La misma cohorte, geografía, fuente y periodo aparece más de una vez. Se retienen los registros para conciliación y no se calcula una razón hasta resolver el duplicado.",
+        geography_code:row.geo_code,geography_label:row.geo_label,geography_level:row.geography_level||"unknown",
+        measure_code:row.measure_code,as_of:row.period_end,
+        evidence:{count:Number(row.value),rows:numeratorMatches.length,case_definition_ref:row.case_definition_ref||null,
+          source_code:row.source_code||"unknown",denominator_source_code:row.denominator_source_code||null},
+        limitations:["No sumar filas duplicadas como personas distintas","Conciliar lotes, versiones y fuente de denominador"]
+      });
+      continue;
+    }
     const denominators = denominatorRows(observations, row);
     if (denominators.length !== 1) alerts.push({
       alert_code:denominators.length>1 ? "EPI_DENOMINATOR_AMBIGUOUS" : "EPI_DENOMINATOR_MISSING",
