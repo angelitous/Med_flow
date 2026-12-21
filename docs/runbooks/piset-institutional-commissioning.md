@@ -66,7 +66,7 @@ Use the separate on-premises deployment profile described in [deployment/README.
 
 ## 4. Database migration and access provisioning
 
-1. Review migrations `db/migrations/0019_piset_aggregate_intelligence.sql` through `db/migrations/0025_piset_explicit_denominator_source.sql`, plus `db/roles/003_medflow_piset_aggregator_role.sql`, with the institution's DBA. Migration 0025 deliberately aborts if existing disease observations have no curator-approved denominator source; backfill only after validating the historical denominator source, geography and period. Do not guess a backfill from the disease numerator source.
+1. Review migrations `db/migrations/0019_piset_aggregate_intelligence.sql` through `db/migrations/0025_piset_explicit_denominator_source.sql`, plus `db/roles/003_medflow_piset_aggregator_role.sql`, with the institution's DBA. Migration 0025 adds the denominator-source CHECK as `NOT VALID`: it rejects new disease observations without an approved denominator source while allowing legacy rows to remain pending review. Before enabling epidemiological rates, the data steward must identify historical disease rows lacking this field, validate the population source, universe, geography and period, then backfill and validate the constraint. Never infer the denominator source from the disease numerator source.
 2. Confirm the earlier MEDFLOW schema and the non-login `medflow_app` role are installed.
 3. As a database administrator, run `db/roles/003_medflow_piset_aggregator_role.sql`. This creates `medflow_piset_aggregator` as `NOLOGIN`, `NOSUPERUSER` and `NOBYPASSRLS`; it must never be granted to the application login or `medflow_app`.
 4. Temporarily grant `medflow_piset_aggregator` to the separate migration login so the migration runner can transfer ownership of the aggregate function:
@@ -87,7 +87,25 @@ Immediately after successful migration, revoke the temporary role membership:
 REVOKE medflow_piset_aggregator FROM <migration_login>;
 ```
 
-The function remains owned by the non-login aggregate role. The `medflow_app` role receives only `EXECUTE` on the aggregate function and does not receive direct SELECT permission on bed assignments for PISET. The migration runner requires `MEDFLOW_MIGRATION_DATABASE_URL`; it takes an advisory lock, verifies existing checksums and refuses to modify an already-applied migration. Do not edit a migration after it has been applied; add a forward migration.
+The function remains owned by the non-login aggregate role. The `medflow_app` role receives only `EXECUTE` on the aggregate function and does not receive direct SELECT permission on bed assignments for PISET.
+
+After migration 0025, inspect legacy disease observations:
+
+```sql
+SELECT count(*) AS disease_rows_without_denominator_source
+FROM intelligence.piset_observations
+WHERE measure_code IN ('disease_cases','incident_cases','prevalent_cases','disease_deaths')
+  AND denominator_source_code IS NULL;
+```
+
+Backfill each historical cohort only from an approved, documented source crosswalk after confirming reporting period, population universe and geography. Do not blanket-copy the disease numerator source. After the steward signs off, validate the database invariant:
+
+```sql
+ALTER TABLE intelligence.piset_observations
+  VALIDATE CONSTRAINT piset_observations_denominator_source_check;
+```
+
+Until that validation is complete, legacy rows without a denominator source remain ineligible for a calculated rate; new rows are already required to specify an allowlisted denominator source. The migration runner requires `MEDFLOW_MIGRATION_DATABASE_URL`; it takes an advisory lock, verifies existing checksums and refuses to modify an already-applied migration. Do not edit a migration after it has been applied; add a forward migration.
 
 6. Use the institution's approved IAM process to provision `identity.role_permission_grants` for:
    - `piset.read` for approved Operations, Quality or Research roles with the corresponding purpose.
