@@ -71,6 +71,10 @@ test("waits for missing or stale evidence instead of preparing a command", () =>
   const stale = structuredClone(base);
   stale.evidence[0].observed_at = "2026-12-19T00:00:00.000Z";
   assert.equal(planCaseResolution(stale).state, "awaiting_evidence");
+
+  const future = structuredClone(base);
+  future.evidence[0].observed_at = "2026-12-22T12:00:00.000Z";
+  assert.equal(planCaseResolution(future).state, "needs_human_review");
 });
 
 test("routes conflicting evidence to human review", () => {
