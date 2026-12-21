@@ -33,6 +33,13 @@ function text(value, name, max = 120) {
   if (typeof value !== "string" || !value.trim() || value.length > max) fail(400, "INVALID_" + name.toUpperCase(), name + " is required and must be <= " + max + " characters");
   return value.trim();
 }
+function assertNoPersonalIdentifier(value,label) {
+  const textValue=String(value || "");
+  const containsEmail=/\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/i.test(textValue);
+  const containsCurp=/\\b[A-Z][AEIOU][A-Z]{2}\\d{6}[HM][A-Z]{2}[B-DF-HJ-NP-TV-Z]{3}[A-Z0-9]\\d\\b/i.test(textValue);
+  const containsPhone=/(?:\\+?52[\\s-]?)?(?:\\d[\\s-]?){10,12}/.test(textValue);
+  if(containsEmail || containsCurp || containsPhone) fail(422,"PERSONAL_IDENTIFIER_IN_AGGREGATE","Potential personal identifier is not allowed in "+label);
+}
 
 const LICENSE_CODES = new Set(["PUBLIC_OFFICIAL","CC_BY_4_0","INSTITUTIONAL_AUTHORIZED","LICENSE_REVIEW_REQUIRED","DEMO_SYNTHETIC"]);
 function dateTime(value,name) {
@@ -41,7 +48,7 @@ function dateTime(value,name) {
   if(!match || !/(Z|[+-]\d{2}:\d{2})$/.test(value) || Number.isNaN(Date.parse(value))) {
     fail(400,"INVALID_"+name.toUpperCase(),name+" must be an ISO-8601 timestamp with timezone");
   }
-  const [,year,month,day]=match.map((part,index)=>index===0?part:part);
+  const year=match[1],month=match[2],day=match[3];
   const calendarDate=new Date(Date.UTC(Number(year),Number(month)-1,Number(day)));
   if(calendarDate.getUTCFullYear()!==Number(year) || calendarDate.getUTCMonth()!==Number(month)-1 || calendarDate.getUTCDate()!==Number(day)) {
     fail(400,"INVALID_"+name.toUpperCase(),name+" contains an invalid calendar date");
@@ -61,6 +68,8 @@ function assertSourceMetadata(metadata,{allowSynthetic=false}={}) {
   }
   const methodologyRef=text(metadata.methodology_ref,"methodology_ref",512);
   const coverageNote=text(metadata.coverage_note,"coverage_note",500);
+  assertNoPersonalIdentifier(methodologyRef,"methodology_ref");
+  assertNoPersonalIdentifier(coverageNote,"coverage_note");
   return {source_version:sourceVersion,published_at:publishedAt,extracted_at:metadata.extracted_at,
     license_code:metadata.license_code,methodology_ref:methodologyRef,coverage_note:coverageNote};
 }
@@ -95,6 +104,7 @@ export function assertAggregateImport(command, { allowSynthetic = false } = {}) 
     exactKeys(row, ["geo_code", "geo_label", "measure_code", "dimension_code", "dimension_value", "value", "unit_code", "case_definition_ref"], "Row " + index);
     const geoCode = text(row.geo_code, "geo_code", 80);
     const geoLabel = text(row.geo_label, "geo_label", 120);
+    assertNoPersonalIdentifier(geoLabel,"geo_label");
     const measureCode = text(row.measure_code, "measure_code", 48);
     if (!DATASETS[datasetCode].has(measureCode)) fail(422, "MEASURE_DATASET_MISMATCH", "Measure " + measureCode + " is not permitted for dataset " + datasetCode);
     const dimensionCode = row.dimension_code ?? "none";
@@ -136,5 +146,6 @@ export function assertAlertReview(command) {
   if (typeof command.reason_code !== "string" || !/^[a-z][a-z0-9_-]{2,63}$/.test(command.reason_code)) fail(400, "INVALID_REASON_CODE", "reason_code must be a coded value");
   const notes = command.notes ?? "";
   if (typeof notes !== "string" || notes.length > 500) fail(400, "INVALID_NOTES", "notes must be <= 500 characters");
+  assertNoPersonalIdentifier(notes,"review notes");
   return { ...command, notes: notes.trim() };
 }
