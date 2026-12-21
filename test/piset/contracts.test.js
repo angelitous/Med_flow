@@ -5,6 +5,7 @@ import { assertAggregateImport, assertAlertReview } from "../../src/piset/contra
 const base={
   source_code:"INEGI_EIC",dataset_code:"population",period_start:"2025-01-01",
   period_end:"2025-12-31",geography_level:"municipality",
+  source_metadata:{source_version:"EIC-2025-v1",published_at:"2026-09-22T00:00:00Z",extracted_at:"2026-12-21T12:00:00Z",license_code:"PUBLIC_OFFICIAL",methodology_ref:"INEGI-EIC-2025:metadata",coverage_note:"Fixture for contract tests only; not an official municipality estimate."},
   rows:[{geo_code:"22-014",geo_label:"Municipio de prueba",measure_code:"population",
     dimension_code:"none",dimension_value:"all",value:120000,unit_code:"person"}]
 };
@@ -52,4 +53,11 @@ test("institutional aggregate contract rejects demo-only source and impossible c
  const synthetic={...base,source_code:"DEMO_SYNTHETIC"};
  assert.throws(()=>assertAggregateImport(synthetic),{code:"SOURCE_NOT_ALLOWLISTED"});
  assert.throws(()=>assertAggregateImport({...base,period_start:"2025-02-31"}),{code:"INVALID_PERIOD_START"});
+});
+
+test("requires source version, timestamp, license and coverage provenance",()=>{
+ const missing={...base};delete missing.source_metadata;
+ assert.throws(()=>assertAggregateImport(missing),{code:"SOURCE_METADATA_REQUIRED"});
+ assert.throws(()=>assertAggregateImport({...base,source_metadata:{...base.source_metadata,extracted_at:"2025-02-31T00:00:00Z"}}),{code:"INVALID_EXTRACTED_AT"});
+ assert.throws(()=>assertAggregateImport({...base,source_metadata:{...base.source_metadata,license_code:"LICENSE_REVIEW_REQUIRED"}}),{code:"LICENSE_NOT_APPROVED"});
 });
