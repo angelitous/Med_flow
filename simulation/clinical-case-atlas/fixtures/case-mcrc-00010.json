@@ -677,6 +677,16 @@
             "crc-followup-cea-10"
           ],
           "exception_reason": null
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Mantener seguimiento oncológico con reevaluación radiológica, CEA, estado funcional, tolerancia y toxicidad según protocolo acordado por el comité. No asignar respuesta RECIST sin evaluación completa de lesiones diana y no diana.",
+          "evidence_refs": [
+            "crc-followup-10",
+            "crc-followup-cea-10"
+          ],
+          "exception_reason": null
         }
       ],
       "rendered_narrative": "Se revisan de forma multidisciplinaria las imágenes y el marcador tumoral. Persiste enfermedad medible, aunque con disminución de lesiones. El seguimiento debe mantener un intervalo definido por el tratamiento y el objetivo clínico; los biomarcadores no reemplazan la valoración radiológica."
