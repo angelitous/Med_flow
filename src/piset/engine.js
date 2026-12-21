@@ -45,6 +45,7 @@ function denominatorRows(rows, diseaseRow) {
     row.unit_code === "person" &&
     keyOf(row) === keyOf(diseaseRow) &&
     periodKey(row) === periodKey(diseaseRow) &&
+    row.source_code === diseaseRow.denominator_source_code &&
     Number(row.value) > 0
   );
 }
@@ -119,6 +120,7 @@ export function buildPisetOverview(observations = []) {
       denominator_status:denominatorStatus,
       rate_semantics:row.measure_code === "incident_cases" ? "incidence_count_per_100000" : "period_prevalence_count_per_100000",
       source_code:row.source_code || "unknown",
+      denominator_source_code:row.denominator_source_code || null,
       period_start:row.period_start || null,
       period_end:row.period_end || null,
       case_definition_ref:row.case_definition_ref || null
@@ -272,7 +274,8 @@ export function buildPisetCandidateAlerts(observations = []) {
       geography_code:row.geo_code,geography_label:row.geo_label,geography_level:row.geography_level || "unknown",
       measure_code:row.measure_code,as_of:row.period_end,
       evidence:{count:Number(row.value),unit:row.unit_code,denominator_rows:denominators.length,
-        case_definition_ref:row.case_definition_ref || null,source_code:row.source_code || "unknown"},
+        case_definition_ref:row.case_definition_ref || null,source_code:row.source_code || "unknown",
+        denominator_source_code:row.denominator_source_code || null},
       limitations:["No permite estimar incidencia o prevalencia","La compatibilidad del universo requiere revisión epidemiológica"]
     });
   }
