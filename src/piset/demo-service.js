@@ -24,7 +24,7 @@ function makeObservations() {
         if (condYear!==year) continue;
         const factor = 1 + geos.findIndex(g=>g[0]===geo)*0.07;
         rows.push({geo_code:geo,geo_label:label,measure_code:"incident_cases",dimension_code:"condition_code",dimension_value:icd,
-          case_definition_ref:"demo-condition-"+icd+"-v1",value:Math.round(population*rate*factor),unit_code:"case",
+          case_definition_ref:"demo-condition-"+icd+"-v1",denominator_source_code:"DEMO_SYNTHETIC",value:Math.round(population*rate*factor),unit_code:"case",
           period_start:year+"-01-01",period_end:year+"-12-31",geography_level:"municipality",
           source_code:"DEMO_SYNTHETIC",dataset_code:"disease_cases"});
       }
