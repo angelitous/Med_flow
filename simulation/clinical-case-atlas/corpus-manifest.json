@@ -1,8 +1,8 @@
 {
-  "manifest_version": "medflow.synthetic-clinical-case-atlas/0.9.0",
+  "manifest_version": "medflow.synthetic-clinical-case-atlas/1.0.0",
   "created_at": "2026-12-21T21:30:00Z",
   "synthetic_only": true,
-  "case_count": 22,
+  "case_count": 25,
   "complexity_tiers": [
     1,
     2,
@@ -300,11 +300,50 @@
       "review_status": "clinical_review_pending",
       "git_blob_sha": "55c389179c9f0f282d9c0b98356c78a5d0eed81e",
       "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-acute-pe-rv-dysfunction-0023.json",
+      "case_id": "SYN-CASE-ACUTE-PE-RV-DYSFUNCTION-0023",
+      "family_id": "acute-pulmonary-embolism-right-ventricular-dysfunction-risk-stratification-followup",
+      "complexity_tier": 5,
+      "note_count": 4,
+      "evidence_item_count": 10,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "3d8bc3b1c3c6c011453b7485fb111f854520d5c9",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-hbss-acute-chest-syndrome-0024.json",
+      "case_id": "SYN-CASE-HBSS-ACUTE-CHEST-SYNDROME-EXCHANGE-0024",
+      "family_id": "sickle-cell-disease-hbss-rapidly-progressive-acute-chest-syndrome-red-cell-exchange",
+      "complexity_tier": 5,
+      "note_count": 4,
+      "evidence_item_count": 16,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "34fe7b1737d5f535e486665c4f2ec1c8753d1cbd",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-acute-liver-failure-0025.json",
+      "case_id": "SYN-CASE-ACUTE-LIVER-FAILURE-ACETAMINOPHEN-0025",
+      "family_id": "acute-liver-failure-probable-acetaminophen-injury-encephalopathy-crrt-transplant-assessment",
+      "complexity_tier": 5,
+      "note_count": 4,
+      "evidence_item_count": 14,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "bfa91094cf4c04c93ddf98ca2492b7845c45de91",
+      "problem_reference_temporal_audit": "reviewed"
     }
   ],
-  "note_count": 83,
-  "evidence_item_count": 237,
-  "followup_count": 34,
+  "note_count": 95,
+  "evidence_item_count": 277,
+  "followup_count": 40,
   "integrity": {
     "hash_type": "git-blob-sha1",
     "meaning": "Git object identity for the committed file bytes; not a digital signature, provenance authority, clinical approval or trust attestation.",
@@ -357,6 +396,11 @@
     {
       "version": "0.9.0",
       "change": "Added nonvariceal peptic-ulcer hemorrhage under anticoagulant exposure, immune TTP with pre-TPE ADAMTS13 chronology and cardiac/neurologic involvement, and native aortic MSSA endocarditis with periannular abscess, splenic embolism and surgery. Added guideline and temporal-provenance regression tests.",
+      "commit": "pending"
+    },
+    {
+      "version": "1.0.0",
+      "change": "Added acute pulmonary embolism with RV dysfunction under the 2026 AHA/ACC framework, HbSS rapidly progressive acute chest syndrome with RCE, and acute liver failure with encephalopathy, NAC/CRRT and transplant evaluation. Added chronology and guideline-regression tests.",
       "commit": "pending"
     }
   ],
