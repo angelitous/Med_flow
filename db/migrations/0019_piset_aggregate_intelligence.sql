@@ -24,6 +24,17 @@ ALTER TABLE identity.role_permission_grants
   ));
 
 ALTER TABLE audit.access_events
+  DROP CONSTRAINT IF EXISTS access_events_action_check;
+ALTER TABLE audit.access_events
+  ADD CONSTRAINT access_events_action_check
+  CHECK (action IN (
+    'read','create','update','deny',
+    'piset.aggregate_import.created',
+    'piset.candidate_alert.generated',
+    'piset.alert.reviewed'
+  ));
+
+ALTER TABLE audit.access_events
   DROP CONSTRAINT IF EXISTS access_events_resource_type_check;
 ALTER TABLE audit.access_events
   ADD CONSTRAINT access_events_resource_type_check
