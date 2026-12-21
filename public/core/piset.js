@@ -98,7 +98,15 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
     metricText("#m-beds",number(totals.available_beds));
     metricText("#m-cost",money(totals.cost_mxn));
     metricText("#m-budget",money(totals.budget_mxn));
-    renderEconomicBreakdown(overview?.measure_totals||{});
+    const measures=overview?.measure_totals||{};
+    const periodLabel=code=>measures[code] ? ("Corte "+(measures[code].period_end||"ND")+" · "+(measures[code].source_code||"fuente no indicada")) : "Sin observaciones para este indicador";
+    $("#m-population-meta").textContent=periodLabel("population")+" · no es padrón nominal";
+    $("#m-cases-meta").textContent=periodLabel("incident_cases")+" · requiere definición aprobada";
+    $("#m-prevalence-meta").textContent=periodLabel("prevalent_cases")+" · cohorte separada";
+    $("#m-beds-meta").textContent=periodLabel("available_beds")+" · validar capacidad funcional";
+    $("#m-cost-meta").textContent=periodLabel("cost_mxn")+" · MXN; validar método y año";
+    $("#m-budget-meta").textContent=periodLabel("budget_mxn")+" · no equivale a gasto pagado";
+    renderEconomicBreakdown(measures);
     $("#geo-period").textContent=overview?.as_of||"Sin periodo";
     renderGeography(overview?.geography||[]);
     renderDiseaseRates(overview?.disease_rates||[]);
@@ -123,7 +131,7 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
   }
   function renderDiseaseRates(rows){
     const root=$("#disease-rates");root.replaceChildren();
-    if(!rows.length){const tr=el("tr");const td=el("td","empty-state","Sin cohortes epidemiológicas agregadas.");td.colSpan=4;tr.append(td);root.append(tr);return;}
+    if(!rows.length){const tr=el("tr");const td=el("td","empty-state","Sin cohortes epidemiológicas agregadas.");td.colSpan=5;tr.append(td);root.append(tr);return;}
     for(const row of rows){
       const tr=el("tr");tr.append(el("td","",row.geography_label),el("td","",row.measure_code+" · "+row.condition_code),el("td","",number(row.count)),el("td","",row.rate_per_100000==null?"ND":number(row.rate_per_100000)),el("td","",row.period_end||"ND"));
       root.append(tr);
@@ -178,7 +186,7 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
       ]);
       renderOverview(overviewData);renderAlerts(alertData);renderSources(sourceData);
       const aggregation=overviewData.overview?.aggregation_state;
-      const suffix=aggregation==="mixed_geography_levels"?" Hay varios niveles geográficos: no se sumaron en indicadores globales.":"";
+      const suffix=aggregation==="requires_data_review"?" Hay fuentes, niveles o periodos no comparables; los totales combinados se omiten.":"";
       feedback("PISET actualizado. Periodo analítico: "+(overviewData.overview?.as_of||"sin datos")+"."+suffix,"success");
     }catch(error){feedback(error.message,"error");}
   }
