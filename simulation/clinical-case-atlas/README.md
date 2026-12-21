@@ -6,9 +6,9 @@ Synthetic-only longitudinal clinical cases with source-linked evidence, professi
 
 - All records are authored synthetic scenarios, not real patient records. They must never be imported into a real patient's chart.
 - All clinical notes remain `draft_for_clinical_review`. No generator approves, attests to, prescribes, diagnoses, or signs for a clinician.
-- The current nineteen seed cases are engineering examples, not clinically adjudicated gold standards. They require independent specialty review before educational release or use in model evaluation.
+- The current twenty-two seed cases are engineering examples, not clinically adjudicated gold standards. They require independent specialty review before educational release or use in model evaluation.
 - No raw DICOM/pixels, ECG waveform, instrument binary, complete medication administration record (MAR), or minute-level flowsheet is bundled. Some cases include explicitly synthetic medication-administration events for testing provenance; those are not real regimens or care recommendations.
-- Nineteen cases are not one million cases. Scaling is gated by specialty adjudication, lineage-aware splits, independent quality measures and release manifests.
+- Twenty-two cases are not one million cases. Scaling is gated by specialty adjudication, lineage-aware splits, independent quality measures and release manifests.
 
 ## Validate
 
@@ -48,8 +48,11 @@ The validator performs JSON Schema 2020-12 validation, note/source chronology, r
 | case-aml-older-adult-neutropenic-bacteremia-0017.json | 5 | Older-adult AML, molecular diagnosis, febrile neutropenia, E. coli bacteremia and residual-disease assessment | Draft / clinical review pending |
 | case-lupus-nephritis-class-iv-v-0018.json | 5 | Proliferative class IV-G plus membranous class V lupus nephritis, biopsy and renal trajectory | Draft / clinical review pending |
 | case-geriatric-hip-fracture-delirium-0019.json | 5 | Displaced femoral-neck fracture, anticoagulation, postoperative delirium and rehabilitation | Draft / clinical review pending |
+| case-nonvariceal-peptic-ulcer-bleed-0020.json | 5 | Nonvariceal gastric-ulcer hemorrhage, anticoagulant exposure, endoscopic hemostasis and H. pylori | Draft / clinical review pending |
+| case-immune-ttp-adamts13-0021.json | 5 | Immune TTP, pre-TPE ADAMTS13 sampling, neurologic/cardiac involvement and platelet recovery | Draft / clinical review pending |
+| case-native-aortic-endocarditis-abscess-0022.json | 5 | Native aortic MSSA endocarditis, periannular abscess, splenic embolus, valve surgery and tissue microbiology | Draft / clinical review pending |
 
-Current volume: **19 cases; 71 clinical notes; 198 evidence records; 28 follow-up records.** See `corpus-manifest.json` for per-case counts and Git object references.
+Current volume: **22 cases; 83 clinical notes; 237 evidence records; 34 follow-up records.** See `corpus-manifest.json` for per-case counts and Git object references.
 
 The tier is a design-complexity label, not a measure of patient worth, prognosis or clinician performance.
 
