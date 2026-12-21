@@ -35,6 +35,9 @@ export function createMissionState(dispatch, now = new Date().toISOString()) {
   requireString(dispatch.mission_id, "mission_id");
   requireString(dispatch.workflow_task_ref, "workflow_task_ref");
   requireString(dispatch.expires_at, "expires_at");
+  if (!Number.isFinite(Date.parse(dispatch.expires_at))) {
+    throw new MissionTransitionError("INVALID_TIME", "expires_at must be a valid timestamp");
+  }
 
   return Object.freeze({
     mission_id: dispatch.mission_id,
@@ -85,6 +88,9 @@ export function transitionMission(state, nextStatus, evidence = {}, now = new Da
   if (nextStatus === "dispatched") {
     if (!state.authorization || state.authorization.decision !== "allow") {
       throw new MissionTransitionError("AUTHORIZATION_REQUIRED", "mission cannot dispatch without authorization");
+    }
+    if (!state.authorization.expires_at || !Number.isFinite(Date.parse(state.authorization.expires_at)) || timestamp >= Date.parse(state.authorization.expires_at)) {
+      throw new MissionTransitionError("AUTHORIZATION_EXPIRED", "policy authorization has expired before dispatch");
     }
     if (timestamp >= Date.parse(state.dispatch_expires_at)) {
       throw new MissionTransitionError("MISSION_EXPIRED", "dispatch request has expired");
