@@ -36,6 +36,15 @@ test("dispatch requires current authorization", () => {
   assert.equal(sent.version, 3);
 });
 
+test("expired policy authorization cannot be used at dispatch", () => {
+  const initial = createMissionState(dispatch, "2026-12-21T10:00:00.000Z");
+  const authorized = transitionMission(initial, "authorized", {}, "2026-12-21T10:01:00.000Z");
+  assert.throws(
+    () => transitionMission(authorized, "dispatched", {}, "2026-12-21T10:11:00.000Z"),
+    error => error instanceof MissionTransitionError && error.code === "AUTHORIZATION_EXPIRED"
+  );
+});
+
 test("expired dispatch cannot be sent", () => {
   const initial = createMissionState(dispatch, "2026-12-21T10:00:00.000Z");
   const authorized = transitionMission(initial, "authorized", {}, "2026-12-21T10:01:00.000Z");
