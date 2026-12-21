@@ -24,3 +24,30 @@ test("keeps period and geographic count units explicit",()=>{
  assert.equal(result.geography[0].geography_code,"GEO-A");
  assert.equal(result.geography[0].incident_cases,30);
 });
+
+test("does not combine denominators or totals across geographic levels",()=>{
+ const mixed=[
+  {...rows[0],geography_level:"municipality"},
+  {...rows[1],geography_level:"municipality"},
+  {...rows[0],geo_code:"STATE-22",geo_label:"Querétaro estatal",geography_level:"state",value:50000}
+ ];
+ const result=buildPisetOverview(mixed);
+ assert.equal(result.aggregation_state,"mixed_geography_levels");
+ assert.equal(result.totals.population,null);
+ assert.equal(result.disease_rates[0].population,10000);
+});
+test("does not present sums of different disease cohorts as unique people",()=>{
+ const multiple=[...rows,{...rows[1],dimension_value:"I10",value:20}];
+ const result=buildPisetOverview(multiple);
+ assert.equal(result.totals.incident_cases,null);
+ assert.equal(result.disease_rates.length,2);
+});
+test("budget overrun creates an explainable candidate, not an automatic finding",()=>{
+ const finance=[
+  {geo_code:"GEO-A",geo_label:"Zona A",geography_level:"municipality",measure_code:"budget_mxn",dimension_code:"none",dimension_value:"all",value:100000,unit_code:"MXN",period_start:"2026-01-01",period_end:"2026-12-31"},
+  {geo_code:"GEO-A",geo_label:"Zona A",geography_level:"municipality",measure_code:"expenditure_mxn",dimension_code:"none",dimension_value:"all",value:115000,unit_code:"MXN",period_start:"2026-01-01",period_end:"2026-12-31"}
+ ];
+ const alerts=buildPisetCandidateAlerts(finance);
+ assert.equal(alerts[0].alert_code,"ECON_EXPENDITURE_ABOVE_BUDGET_CANDIDATE");
+ assert.equal(alerts[0].evidence.variance_mxn,15000);
+});
