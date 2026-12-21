@@ -110,7 +110,7 @@ const server=http.createServer(async(req,res)=>{
         const result=pisetDemo.import(await readBody(req,2097152));
         return json(res,201,envelope("piset-import",result));
       }
-      const pisetReviewMatch=url.pathname.match(/^\\/api\\/piset\\/alerts\\/([A-Za-z0-9-]+)\\/reviews$/);
+      const pisetReviewMatch=url.pathname.match(new RegExp("^/api/piset/alerts/([A-Za-z0-9-]+)/reviews$"));
       if(pisetReviewMatch&&req.method==="POST"){
         if(!["director","quality"].includes(role))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no puede revisar alertas PISET."}});
         const result=pisetDemo.review(pisetReviewMatch[1],await readBody(req));
