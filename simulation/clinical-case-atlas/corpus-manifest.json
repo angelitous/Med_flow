@@ -1,0 +1,61 @@
+{
+  "manifest_version": "medflow.synthetic-clinical-case-atlas/0.1",
+  "created_at": "2026-12-21T12:00:00Z",
+  "synthetic_only": true,
+  "case_count": 3,
+  "complexity_tiers": [1, 2, 3],
+  "clinical_release_state": "draft_pending_independent_review",
+  "records": [
+    {
+      "file": "case-0001-cap.json.gz",
+      "case_id": "SYN-CASE-CAP-0001",
+      "family_id": "community-acquired-pneumonia",
+      "complexity_tier": 1,
+      "note_count": 2,
+      "evidence_item_count": 8,
+      "followup_count": 1,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "sha256": "b176df95d59cbc668387d96b4df02b55b6fb31539516affb43dde752576f5cd5",
+      "encoding": "gzip",
+      "canonical_json_sha256": "5dd7509da80f01711cc250f16bb2f4b08f853deef7c65646ef4655c362ba1f35"
+    },
+    {
+      "file": "case-0002-hf-af-ckd.json.gz",
+      "case_id": "SYN-CASE-HF-AF-CKD-0002",
+      "family_id": "acute-heart-failure-with-atrial-fibrillation-and-ckd",
+      "complexity_tier": 2,
+      "note_count": 4,
+      "evidence_item_count": 10,
+      "followup_count": 1,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "sha256": "b2f743d93a9e6908fc99b0b7d26c55c7b5d964c81108c9ef346ee40447c01520",
+      "encoding": "gzip",
+      "canonical_json_sha256": "1a16b2041df5833026f554a994f83898a4117cc2d08cc236a10422cea2238d3f"
+    },
+    {
+      "file": "case-0003-dka-pyelonephritis-sepsis.json.gz",
+      "case_id": "SYN-CASE-DKA-PYELO-BACTEREMIA-0003",
+      "family_id": "diabetic-ketoacidosis-complicated-pyelonephritis-sepsis-aki",
+      "complexity_tier": 3,
+      "note_count": 5,
+      "evidence_item_count": 12,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "sha256": "e2efbb51cf286579f412c78a1bd202173744fcbe1f2b251bbb9e886bd1d6b0ff",
+      "encoding": "gzip",
+      "canonical_json_sha256": "f96e99210ee30cf53957d85a723471087e3b9f0d9ae4ed050fe57b45b2441826"
+    }
+  ],
+  "evidence_item_count": 30,
+  "note_count": 11,
+  "followup_count": 4,
+  "limitations": [
+    "No raw DICOM/pixel data, ECG waveform, or source instrument binaries are included.",
+    "Medication administration records, complete flowsheets, and all order-to-administration events are not included.",
+    "Seed cases are not clinically adjudicated and are not a gold standard.",
+    "No model-generated clinical decision, diagnosis, prescription, or signature is authorized."
+  ]
+}
