@@ -1,0 +1,79 @@
+const SOURCES = new Set(["INEGI_EIC", "INEGI_CSSSM", "INEGI_ENIGH", "INEGI_DEFUNCIONES", "DGIS_SINBA", "SINAVE_SUIVE", "RHOVE", "CLUES", "CONAPO", "INSTITUTION_AGGREGATE", "DEMO_SYNTHETIC"]);
+const DATASETS = {
+  population: new Set(["population"]),
+  disease_cases: new Set(["disease_cases"]),
+  disease_deaths: new Set(["disease_deaths"]),
+  capacity: new Set(["available_beds", "staff_fte", "equipment_units", "service_capacity"]),
+  economic_cost: new Set(["cost_mxn", "budget_mxn", "expenditure_mxn", "tariff_mxn", "compensation_mxn"]),
+  pharmacy_stock: new Set(["stock_units", "dispensed_units", "prescribed_units"]),
+  access: new Set(["population_travel_time_gt_30m", "accessible_population", "travel_time_minutes"])
+};
+const GEO_LEVELS = new Set(["national", "state", "municipality", "locality", "facility"]);
+const UNITS = new Set(["person", "case", "death", "bed", "fte", "equipment", "service_unit", "MXN", "unit", "minutes"]);
+const DIMENSIONS = new Set(["none", "condition_code", "age_band", "sex", "service_code", "resource_type", "cost_center_code", "medication_class"]);
+const FORBIDDEN_KEY = /(patient|person_id|curp|name|address|phone|email|birth|record_id|encounter|clinical_note|free_text|identifier)/i;
+
+function fail(status, code, message) { const error = new Error(message); error.status = status; error.code = code; throw error; }
+function exactKeys(value, allowed, label) {
+  for (const key of Object.keys(value)) {
+    if (FORBIDDEN_KEY.test(key)) fail(422, "PHI_FIELD_FORBIDDEN", label + " contains a field that may identify a person");
+    if (!allowed.includes(key)) fail(400, "UNKNOWN_FIELD", label + " contains unsupported field: " + key);
+  }
+}
+function date(value, name) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value + "T00:00:00Z"))) {
+    fail(400, "INVALID_" + name.toUpperCase(), name + " must be an ISO date (YYYY-MM-DD)");
+  }
+}
+function text(value, name, max = 120) {
+  if (typeof value !== "string" || !value.trim() || value.length > max) fail(400, "INVALID_" + name.toUpperCase(), name + " is required and must be <= " + max + " characters");
+  return value.trim();
+}
+
+export function assertAggregateImport(command) {
+  if (!command || typeof command !== "object" || Array.isArray(command)) fail(400, "INVALID_IMPORT", "A JSON object is required");
+  exactKeys(command, ["source_code", "dataset_code", "period_start", "period_end", "geography_level", "rows"], "Import");
+  const sourceCode = text(command.source_code, "source_code", 48);
+  const datasetCode = text(command.dataset_code, "dataset_code", 48);
+  if (!SOURCES.has(sourceCode)) fail(422, "SOURCE_NOT_ALLOWLISTED", "source_code is not in the PISET source registry");
+  if (!DATASETS[datasetCode]) fail(422, "DATASET_NOT_SUPPORTED", "dataset_code is not supported");
+  date(command.period_start, "period_start");
+  date(command.period_end, "period_end");
+  if (command.period_end < command.period_start) fail(400, "INVALID_PERIOD", "period_end must not precede period_start");
+  if (!GEO_LEVELS.has(command.geography_level)) fail(400, "INVALID_GEOGRAPHY_LEVEL", "geography_level is not supported");
+  if (!Array.isArray(command.rows) || command.rows.length < 1 || command.rows.length > 10000) fail(400, "INVALID_ROWS", "rows must contain between 1 and 10000 aggregate rows");
+  const rows = command.rows.map((row, index) => {
+    if (!row || typeof row !== "object" || Array.isArray(row)) fail(400, "INVALID_ROW", "Row " + index + " must be an object");
+    exactKeys(row, ["geo_code", "geo_label", "measure_code", "dimension_code", "dimension_value", "value", "unit_code", "case_definition_ref"], "Row " + index);
+    const geoCode = text(row.geo_code, "geo_code", 80);
+    const geoLabel = text(row.geo_label, "geo_label", 120);
+    const measureCode = text(row.measure_code, "measure_code", 48);
+    if (!DATASETS[datasetCode].has(measureCode)) fail(422, "MEASURE_DATASET_MISMATCH", "Measure " + measureCode + " is not permitted for dataset " + datasetCode);
+    const dimensionCode = row.dimension_code ?? "none";
+    const dimensionValue = row.dimension_value ?? "all";
+    if (!DIMENSIONS.has(dimensionCode)) fail(400, "INVALID_DIMENSION", "dimension_code is not supported");
+    if (typeof dimensionValue !== "string" || !dimensionValue.trim() || dimensionValue.length > 100) fail(400, "INVALID_DIMENSION_VALUE", "dimension_value must be a short coded value");
+    if (!Number.isFinite(row.value) || row.value < 0 || row.value > 1e12) fail(400, "INVALID_VALUE", "value must be a finite non-negative number");
+    if (!UNITS.has(row.unit_code)) fail(400, "INVALID_UNIT", "unit_code is not supported");
+    const caseDefinitionRef = row.case_definition_ref ?? null;
+    if (["disease_cases", "disease_deaths"].includes(measureCode) &&
+        (typeof caseDefinitionRef !== "string" || !/^[a-z0-9][a-z0-9._:-]{2,99}$/i.test(caseDefinitionRef))) {
+      fail(422, "CASE_DEFINITION_REQUIRED", "Disease counts require an approved coded case_definition_ref");
+    }
+    return { geo_code: geoCode, geo_label: geoLabel, measure_code: measureCode, dimension_code: dimensionCode,
+      dimension_value: dimensionValue.trim(), value: row.value, unit_code: row.unit_code, case_definition_ref: caseDefinitionRef };
+  });
+  return { source_code: sourceCode, dataset_code: datasetCode, period_start: command.period_start,
+    period_end: command.period_end, geography_level: command.geography_level, rows };
+}
+
+export function assertAlertReview(command) {
+  if (!command || typeof command !== "object" || Array.isArray(command)) fail(400, "INVALID_ALERT_REVIEW", "A JSON object is required");
+  exactKeys(command, ["decision", "expected_version", "reason_code", "notes"], "Alert review");
+  if (!["accept_for_action", "false_positive", "defer"].includes(command.decision)) fail(400, "INVALID_DECISION", "Unsupported alert review decision");
+  if (!Number.isInteger(command.expected_version) || command.expected_version < 1) fail(400, "INVALID_VERSION", "expected_version must be a positive integer");
+  if (typeof command.reason_code !== "string" || !/^[a-z][a-z0-9_-]{2,63}$/.test(command.reason_code)) fail(400, "INVALID_REASON_CODE", "reason_code must be a coded value");
+  const notes = command.notes ?? "";
+  if (typeof notes !== "string" || notes.length > 500) fail(400, "INVALID_NOTES", "notes must be <= 500 characters");
+  return { ...command, notes: notes.trim() };
+}
