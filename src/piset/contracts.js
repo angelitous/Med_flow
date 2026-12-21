@@ -14,6 +14,7 @@ const DIMENSIONS = new Set(["none", "condition_code", "age_band", "sex", "servic
 const FORBIDDEN_KEY = /(patient|person_id|curp|name|address|phone|email|birth|record_id|encounter|clinical_note|free_text|identifier)/i;
 const MINIMUM_AGGREGATE_CELL_SIZE = 5;
 const PRIVACY_SENSITIVE_COUNT_MEASURES = new Set(["population","accessible_population","population_travel_time_gt_30m","incident_cases","prevalent_cases","disease_cases","disease_deaths"]);
+const INTEGER_COUNT_MEASURES = new Set(["population","accessible_population","population_travel_time_gt_30m","incident_cases","prevalent_cases","disease_cases","disease_deaths","available_beds","equipment_units"]);
 
 function fail(status, code, message) { const error = new Error(message); error.status = status; error.code = code; throw error; }
 function exactKeys(value, allowed, label) {
@@ -106,6 +107,7 @@ export function assertAggregateImport(command, { allowSynthetic = false } = {}) 
     }
     if (!UNITS.has(row.unit_code)) fail(400, "INVALID_UNIT", "unit_code is not supported");
     if (row.unit_code !== expectedUnit(measureCode, row.unit_code)) fail(422, "MEASURE_UNIT_MISMATCH", "unit_code does not match measure_code");
+    if (INTEGER_COUNT_MEASURES.has(measureCode) && !Number.isInteger(row.value)) fail(422, "NON_INTEGER_COUNT", "Population, case, death, bed and equipment counts must be integers");
     if (["incident_cases","prevalent_cases","disease_cases","disease_deaths"].includes(measureCode)) {
       if (dimensionCode !== "condition_code") fail(422, "DISEASE_DIMENSION_REQUIRED", "Disease measures require a coded condition_code dimension");
       if (typeof row.case_definition_ref !== "string" || !/^[a-z0-9][a-z0-9._:-]{2,99}$/i.test(row.case_definition_ref)) {
