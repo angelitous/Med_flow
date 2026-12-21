@@ -77,8 +77,12 @@ async function selectObservations(client, context, limit = 50000) {
         AND b.purpose_code=o.purpose_code AND b.id=o.batch_id
       WHERE o.tenant_id=$1 AND o.facility_id=$2 AND o.purpose_code=$3
       ORDER BY o.period_end DESC,o.created_at DESC LIMIT $4`,
-    [context.tenantId,context.facilityId,context.purposeCode,limit]
+    [context.tenantId,context.facilityId,context.purposeCode,limit+1]
   );
+  if (result.rows.length > limit) {
+    throw httpError(503,"ANALYTICS_ROW_LIMIT_EXCEEDED",
+      "This PISET calculation exceeds the configured " + limit + " observation limit. Partition or pre-aggregate the dataset before retrying; partial indicators are never returned.");
+  }
   return result.rows;
 }
 async function persistCandidateAlerts(client, context, observations, correlationId) {
