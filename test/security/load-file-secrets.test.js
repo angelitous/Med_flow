@@ -30,7 +30,17 @@ test("rejects relative paths and symbolic links", async t => {
   const directory = await fixture(t);
   const actual = join(directory, "actual"), link = join(directory, "link");
   await writeFile(actual, "value");
-  await symlink(actual, link);
+  try {
+    await symlink(actual, link);
+  } catch (error) {
+    // Creating symbolic links on Windows requires Developer Mode or an
+    // elevated process. Keep the relative-path assertion active everywhere,
+    // and skip only the symlink-specific assertion when the OS denies creation.
+    if (process.platform === "win32" && ["EPERM", "EACCES"].includes(error.code)) {
+      return;
+    }
+    throw error;
+  }
   await assert.rejects(loadFileSecrets({ MEDFLOW_DATABASE_URL_FILE: link }), /regular file/);
 });
 test("rejects empty, oversized and NUL-containing files", async t => {
