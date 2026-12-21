@@ -9,7 +9,7 @@ const pool = new Pool({ connectionString, max: 1, application_name: "medflow-tes
 try {
   await pool.query(
     "DO $$ DECLARE role_name text; existing_role record; BEGIN " +
-    "FOREACH role_name IN ARRAY ARRAY['medflow_app', 'medflow_relay', 'medflow_consumer'] LOOP " +
+    "FOREACH role_name IN ARRAY ARRAY['medflow_app', 'medflow_relay', 'medflow_consumer', 'medflow_piset_aggregator'] LOOP " +
     "SELECT rolsuper, rolbypassrls, rolcanlogin INTO existing_role FROM pg_roles WHERE rolname = role_name; " +
     "IF NOT FOUND THEN EXECUTE format('CREATE ROLE %I NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS INHERIT', role_name); " +
     "ELSIF existing_role.rolsuper OR existing_role.rolbypassrls OR existing_role.rolcanlogin THEN " +
@@ -26,6 +26,8 @@ try {
   );
 
   await pool.query("GRANT medflow_app TO medflow_runtime");
+  const appAggregatorMembership=await pool.query("SELECT pg_has_role('medflow_app','medflow_piset_aggregator','MEMBER') AS is_member");
+  if(appAggregatorMembership.rows[0].is_member)throw new Error("medflow_app must not inherit medflow_piset_aggregator");
   await pool.query("GRANT medflow_relay TO medflow_relay_runtime");
   await pool.query("GRANT medflow_consumer TO medflow_consumer_runtime");
 
