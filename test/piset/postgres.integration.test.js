@@ -146,6 +146,27 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
       error=>error.code==="23514"&&error.constraint==="piset_batch_metadata_no_identifiers_check"
     );
 
+    const smallPharmacyImport={
+      source_code:"INSTITUTION_AGGREGATE",dataset_code:"pharmacy_stock",
+      source_metadata:{...sourceMetadata,source_version:"PHARMACY-SNAPSHOT-v1",methodology_ref:"HOSPITAL-PHARMACY:stock-snapshot-v1",
+        coverage_note:"Conteo agregado de existencias por clase farmacológica; sin lote individual."},
+      period_start:"2025-01-01",period_end:"2025-12-31",geography_level:"facility",
+      rows:[{geo_code:"FACILITY-A",geo_label:"Farmacia agregada",measure_code:"stock_units",
+        dimension_code:"medication_class",dimension_value:"MED_CLASS_A",value:4,unit_code:"unit"}]
+    };
+    const smallPharmacyResponse=await fetch(base+"/core/v1/piset/imports",{method:"POST",
+      headers:{...headers(),"content-type":"application/json","idempotency-key":randomUUID()},
+      body:JSON.stringify(smallPharmacyImport)});
+    assert.equal(smallPharmacyResponse.status,422);
+    assert.equal((await smallPharmacyResponse.json()).error.code,"SMALL_CELL_SUPPRESSION_REQUIRED");
+    await assert.rejects(
+      withAuthorizedTransaction(app,importContext,client=>client.query(
+        "INSERT INTO intelligence.piset_observations (tenant_id,facility_id,purpose_code,batch_id,row_number,geography_level,geography_code,geography_label,measure_code,dimension_code,dimension_value,value_numeric,unit_code,period_start,period_end) VALUES ($1,$2,'operations',$3,997,'facility','FACILITY-A','Farmacia agregada','stock_units','medication_class','MED_CLASS_A',4,'unit','2025-01-01','2025-12-31')",
+        [tenantA,facilityA,batchId]
+      )),
+      error=>error.code==="23514"&&error.constraint==="piset_observations_small_cell_suppression_check"
+    );
+
     const importDisease={
       source_code:"SINAVE_SUIVE",dataset_code:"disease_cases",
       source_metadata:{...sourceMetadata,source_version:"SINAVE-2025-v1",methodology_ref:"SINAVE-SUIVE:case-count-v1",
@@ -211,7 +232,7 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
     assert.equal(Object.hasOwn(overviewPayload.operational_capacity,"patient_id"),false);
     assert.equal(Object.hasOwn(overviewPayload.operational_capacity,"encounter_id"),false);
     assert.ok(overviewPayload.resource_integrations.some(item=>item.domain==="bed_capacity"&&item.state==="connected_live_aggregate"));
-    assert.ok(overviewPayload.resource_integrations.some(item=>item.domain==="workforce"&&item.state==="not_implemented"));
+    assert.ok(overviewPayload.resource_integrations.some(item=>item.domain==="workforce"&&item.state==="aggregate_import_only"));
 
     // Application role cannot read assignment rows directly with piset.read.
     const directRows=await withAuthorizedTransaction(app,readContext,client=>
