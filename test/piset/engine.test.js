@@ -135,16 +135,30 @@ test("keeps pharmacy classes separate instead of pooling unlike inventory units"
  assert.equal(result.resource_measure_rows_truncated,false);
 });
 
-test("bounds resource snapshot rows and declares truncation instead of implying completeness",()=>{
- const rows=Array.from({length:205},(_,index)=>({
-  geo_code:"GEO-"+String(index).padStart(3,"0"),geo_label:"Zona "+index,
-  geography_level:"municipality",source_code:"INSTITUTION_AGGREGATE",
-  measure_code:"equipment_units",dimension_code:"resource_type",
-  dimension_value:"CT_SCANNER",value:6,unit_code:"equipment",
-  period_start:"2026-01-01",period_end:"2026-12-31"
- }));
+test("bounds resource snapshot rows fairly across domains and declares truncation",()=>{
+ const measures=[
+  ["staff_fte","resource_type","nursing","fte"],
+  ["equipment_units","resource_type","CT_SCANNER","equipment"],
+  ["stock_units","medication_class","MED_CLASS_A","unit"],
+  ["dispensed_units","medication_class","MED_CLASS_A","unit"],
+  ["prescribed_units","medication_class","MED_CLASS_A","unit"],
+  ["accessible_population","none","all","person"],
+  ["population_travel_time_gt_30m","none","all","person"],
+  ["travel_time_minutes","none","median","minutes"]
+ ];
+ const rows=measures.flatMap(([measure_code,dimension_code,dimension_value,unit_code],measureIndex)=>
+  Array.from({length:30},(_,index)=>({
+   geo_code:"GEO-"+measureIndex+"-"+String(index).padStart(3,"0"),geo_label:"Zona "+index,
+   geography_level:"municipality",source_code:"INSTITUTION_AGGREGATE",
+   measure_code,dimension_code,dimension_value,value:measure_code==="staff_fte"?2.5:6,unit_code,
+   period_start:"2026-01-01",period_end:"2026-12-31"
+  }))
+ );
  const result=buildPisetOverview(rows);
- assert.equal(result.resource_measure_row_count,205);
+ assert.equal(result.resource_measure_row_count,240);
  assert.equal(result.resource_measure_rows.length,200);
  assert.equal(result.resource_measure_rows_truncated,true);
+ for(const [measure_code] of measures){
+  assert.equal(result.resource_measure_rows.filter(item=>item.measure_code===measure_code).length,25);
+ }
 });
