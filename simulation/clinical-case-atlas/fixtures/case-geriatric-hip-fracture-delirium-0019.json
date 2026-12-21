@@ -1,0 +1,962 @@
+{
+  "schema_version": "medflow.clinical-case/0.1",
+  "case_id": "SYN-CASE-GERIATRIC-HIP-FRACTURE-DELIRIUM-0019",
+  "family_id": "older-adult-displaced-femoral-neck-fracture-anticoagulation-delirium-rehabilitation",
+  "family_version": 1,
+  "synthetic": true,
+  "release_state": "draft",
+  "complexity": {
+    "tier": 5,
+    "dimensions": [
+      "comorbidity",
+      "multi_system",
+      "serial_evidence",
+      "multiple_services",
+      "perioperative",
+      "diagnostic_uncertainty",
+      "longitudinal_followup",
+      "adverse_event",
+      "care_transition"
+    ],
+    "rationale": "Integra fragilidad y dependencia funcional basal, caída de bajo impacto, fractura intracapsular desplazada, anticoagulación por fibrilación auricular, evaluación perioperatoria, artroplastia, delirium posoperatorio hipoactivo, anemia, deterioro renal transitorio y rehabilitación longitudinal."
+  },
+  "provenance": {
+    "authorship_mode": "human_authored_synthetic",
+    "real_patient_data_used": false,
+    "generator_version": null,
+    "seed": null,
+    "parameter_set_ref": null,
+    "problem_reference_temporal_audit": "reviewed",
+    "source_guidelines": [
+      {
+        "title": "Management of Hip Fractures in Older Adults – Clinical Practice Guideline",
+        "organization_or_author": "American Academy of Orthopaedic Surgeons",
+        "version_or_date": "Published 3 December 2021",
+        "url": "https://www.aaos.org/quality/quality-programs/hip-fractures-in-older-adults/",
+        "used_for": "Fractura de cuello femoral desplazada, selección de artroplastia, prevención de tromboembolismo y principios perioperatorios.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "Hip fracture: management (CG124)",
+        "organization_or_author": "National Institute for Health and Care Excellence",
+        "version_or_date": "2011; amended 2014",
+        "url": "https://www.nice.org.uk/guidance/cg124/chapter/Recommendations",
+        "used_for": "Evaluación de imagen, oportunidad de cirugía y corrección temprana de comorbilidades que pueden retrasar el procedimiento.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "Guidelines for the Provision of Anaesthesia Services for Trauma and Orthopaedic Surgery – Chapter 16",
+        "organization_or_author": "Royal College of Anaesthetists",
+        "version_or_date": "GPAS 2025",
+        "url": "https://www.rcoa.ac.uk/gpas/chapter-16",
+        "used_for": "Ruta multidisciplinaria de fractura por fragilidad, evaluación de riesgo, analgesia y participación ortogeriátrica.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "Delirium: prevention, diagnosis and management in hospital and long-term care (CG103)",
+        "organization_or_author": "National Institute for Health and Care Excellence",
+        "version_or_date": "2010; recommendations amended 2023",
+        "url": "https://www.nice.org.uk/guidance/cg103/chapter/Recommendations",
+        "used_for": "Riesgo de delirium en adultos mayores con fractura de cadera, detección de cambios agudos y prevención multicomponente.",
+        "temporal_role": "available_at_episode"
+      }
+    ],
+    "created_at": "2026-12-21T21:45:00Z",
+    "review_status": "clinical_review_pending",
+    "review_notes": "Caso sintético; requiere adjudicación por ortogeriatría, anestesiología, traumatología/ortopedia, medicina interna, rehabilitación y farmacia clínica. No sustituye protocolos institucionales de anticoagulación ni de fractura de cadera."
+  },
+  "patient": {
+    "synthetic_ref": "SYN-PAT-HIP-0019",
+    "age_years": 86,
+    "sex_at_birth": "female",
+    "gender_identity": null,
+    "weight_kg": 54,
+    "height_cm": 154,
+    "pregnancy_context": null
+  },
+  "episode": {
+    "setting": "perioperative",
+    "service": "Urgencias / Ortopedia / Anestesiología / Ortogeriatría / Rehabilitación",
+    "institution_profile": "hospital_publico_mexico_sintetico",
+    "started_at": "2026-11-02T08:00:00Z",
+    "chief_complaint": "Dolor intenso en cadera derecha e incapacidad para apoyar la extremidad tras caída desde su propia altura.",
+    "clinical_question": "Documentar una fractura intracapsular desplazada en una persona mayor frágil con fibrilación auricular anticoagulada, el proceso perioperatorio, delirium hipoactivo, cambios hematológicos y renales y recuperación funcional, diferenciando riesgo basal de complicaciones nuevas."
+  },
+  "problem_list": [
+    {
+      "problem_id": "hip-fracture-19",
+      "label": "Fractura intracapsular desplazada de cuello femoral derecho tras caída de bajo impacto",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-11-02T10:00:00Z",
+      "evidence_refs": [
+        "hip-radiograph-19"
+      ]
+    },
+    {
+      "problem_id": "hip-af-19",
+      "label": "Fibrilación auricular conocida en tratamiento anticoagulante referido con apixabán",
+      "status": "historical",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-11-02T11:00:00Z",
+      "evidence_refs": [
+        "hip-history-19",
+        "hip-ecg-19"
+      ]
+    },
+    {
+      "problem_id": "hip-postop-delirium-19",
+      "label": "Cambio agudo y fluctuante de atención y alerta compatible con delirium posoperatorio, con predominio hipoactivo",
+      "status": "improved",
+      "certainty": "probable",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-11-04T10:00:00Z",
+      "evidence_refs": [
+        "hip-delirium-19"
+      ]
+    },
+    {
+      "problem_id": "hip-aki-19",
+      "label": "Aumento posoperatorio de creatinina sobre basal referida, compatible con lesión renal aguda probable",
+      "status": "improved",
+      "certainty": "probable",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-11-04T08:00:00Z",
+      "evidence_refs": [
+        "hip-postop-labs-19"
+      ]
+    },
+    {
+      "problem_id": "hip-anemia-19",
+      "label": "Anemia posoperatoria documentada por descenso de hemoglobina",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-11-04T08:00:00Z",
+      "evidence_refs": [
+        "hip-postop-labs-19"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "hip-history-19",
+      "kind": "clinical_observation",
+      "title": "Historia del evento, función basal y conciliación referida",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-11-02T08:00:00Z",
+      "resulted_at": "2026-11-02T08:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "presentation": "Caída desde propia altura al girar en domicilio; dolor inmediato en cadera derecha e incapacidad para apoyar.",
+        "baseline_function": "Caminaba distancias cortas con bastón; requería ayuda para algunas actividades instrumentales; vive con familiar.",
+        "cognition": "Familiar refiere olvidos leves, sin diagnóstico formal de demencia ni dependencia cognitiva completa.",
+        "anticoagulation": "Fibrilación auricular conocida; apixabán referido como tratamiento habitual. Última toma reportada a las 20:00 del 1 de noviembre de 2026; falta verificar con receta y dispensación originales.",
+        "prior_bone_health": "No se adjunta densitometría ni expediente de osteoporosis; fractura ocurre tras traumatismo de bajo impacto."
+      }
+    },
+    {
+      "evidence_id": "hip-vitals-19",
+      "kind": "clinical_observation",
+      "title": "Signos vitales y exploración inicial",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-ED-FLOWSHEET",
+      "collected_at": "2026-11-02T08:35:00Z",
+      "resulted_at": "2026-11-02T08:35:00Z",
+      "status": "final",
+      "raw_data": {
+        "blood_pressure_mmHg": "146/78",
+        "heart_rate_per_min": 96,
+        "respiratory_rate_per_min": 19,
+        "temperature_C": 36.6,
+        "spo2_percent": 97,
+        "pain_score": 8,
+        "exam": "Extremidad inferior derecha acortada y en rotación externa; dolor con movilización de cadera; pulsos distales palpables y sensibilidad distal conservada según nota."
+      }
+    },
+    {
+      "evidence_id": "hip-labs-19",
+      "kind": "laboratory",
+      "title": "Laboratorio preoperatorio inicial",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-11-02T08:45:00Z",
+      "resulted_at": "2026-11-02T09:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica",
+        "method": "hemograma y química clínica automatizados",
+        "analytes": [
+          {
+            "name": "Hemoglobina",
+            "value": 11.2,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 12,
+              "high": 16
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Plaquetas",
+            "value": 188,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 150,
+              "high": 400
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Leucocitos",
+            "value": 8.1,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 4,
+              "high": 11
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Creatinina",
+            "value": 1.2,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 1
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Sodio",
+            "value": 133,
+            "unit": "mmol/L",
+            "reference_interval": {
+              "low": 135,
+              "high": 145
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Potasio",
+            "value": 4.3,
+            "unit": "mmol/L",
+            "reference_interval": {
+              "low": 3.5,
+              "high": 5.1
+            },
+            "flag": "normal"
+          }
+        ],
+        "baseline_creatinine_reported_mg_dL": 0.9,
+        "baseline_source": "Valor referido de control externo; documento original no adjunto.",
+        "coagulation": "INR 1.2; no debe utilizarse como medida cuantitativa del efecto de apixabán."
+      }
+    },
+    {
+      "evidence_id": "hip-radiograph-19",
+      "kind": "imaging",
+      "title": "Radiografías de pelvis y cadera derecha",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-IMAGING",
+      "collected_at": "2026-11-02T09:10:00Z",
+      "resulted_at": "2026-11-02T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "radiografía digital",
+        "body_region": "pelvis y cadera derecha",
+        "findings": "Fractura intracapsular del cuello femoral derecho con desplazamiento completo y angulación; sin fractura acetabular visible en las proyecciones aportadas.",
+        "impression": "Fractura desplazada de cuello femoral derecho; clasificación radiográfica compatible con Garden IV según informe sintético."
+      }
+    },
+    {
+      "evidence_id": "hip-head-ct-19",
+      "kind": "imaging",
+      "title": "Tomografía de cráneo por caída en paciente anticoagulada",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-IMAGING",
+      "collected_at": "2026-11-02T09:45:00Z",
+      "resulted_at": "2026-11-02T10:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "tomografía computarizada sin contraste",
+        "body_region": "cráneo",
+        "findings": "Sin hemorragia intracraneal aguda ni efecto de masa; cambios involutivos crónicos descritos.",
+        "impression": "Sin evidencia tomográfica de lesión intracraneal aguda en el estudio realizado."
+      }
+    },
+    {
+      "evidence_id": "hip-ecg-19",
+      "kind": "ecg",
+      "title": "Electrocardiograma de 12 derivaciones",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CARDIOLOGY",
+      "collected_at": "2026-11-02T10:15:00Z",
+      "resulted_at": "2026-11-02T10:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "rhythm": "Fibrilación auricular",
+        "ventricular_rate_per_min": 92,
+        "qrs_ms": 92,
+        "qtc_ms": 448,
+        "interpretation": "Fibrilación auricular con respuesta ventricular no rápida en el trazado aportado.",
+        "waveform": "No se incluye archivo de señal ECG ni imagen vectorial original."
+      }
+    },
+    {
+      "evidence_id": "hip-preop-19",
+      "kind": "consultation",
+      "title": "Valoración preoperatoria y conciliación de anticoagulación",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-PREOPERATIVE",
+      "collected_at": "2026-11-02T12:00:00Z",
+      "resulted_at": "2026-11-02T13:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "frailty": "Fragilidad clínica referida; función basal y apoyo familiar documentados parcialmente.",
+        "cardiac": "Sin dolor torácico ni insuficiencia cardiaca descompensada descrita; fibrilación auricular conocida.",
+        "anticoagulation": "Última dosis de apixabán referida 20:00 del 1 de noviembre; hora pendiente de corroborar en receta/dispensación. No se dispone de anti-Xa calibrado.",
+        "renal": "eGFR estimada reducida en laboratorio inicial; valorar junto con función renal y riesgo hemorrágico.",
+        "plan_context": "Discusión multidisciplinaria de oportunidad quirúrgica, riesgo trombótico/hemorrágico, anestesia y objetivos funcionales."
+      }
+    },
+    {
+      "evidence_id": "hip-operation-19",
+      "kind": "procedure",
+      "title": "Hemiartroplastia de cadera derecha",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-OPERATING-ROOM",
+      "collected_at": "2026-11-03T06:30:00Z",
+      "resulted_at": "2026-11-03T11:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "procedure": "Hemiartroplastia cementada de cadera derecha por fractura intracapsular desplazada.",
+        "anesthesia": "Anestesia general según resumen operatorio sintético.",
+        "blood_loss_mL": 250,
+        "implant": "Componente femoral cementado; referencia del implante no incluida.",
+        "intraoperative_events": "Sin complicación mayor descrita en el resumen disponible.",
+        "source_limit": "No se incluye hoja anestésica íntegra, imágenes intraoperatorias, implante serializado ni registro completo de hemoderivados."
+      }
+    },
+    {
+      "evidence_id": "hip-delirium-19",
+      "kind": "clinical_observation",
+      "title": "Valoración cognitiva y de delirium posoperatorio",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-GERIATRIC-FLOWSHEET",
+      "collected_at": "2026-11-04T09:00:00Z",
+      "resulted_at": "2026-11-04T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "change_from_baseline": "Familiar y enfermería describen respuesta lenta, menor interacción, dificultad para mantener atención y fluctuación respecto al estado basal.",
+        "screening_tool": "4AT",
+        "score": 8,
+        "clinical_interpretation": "Tamiz positivo y cambio agudo compatible con delirium; predominio hipoactivo. Requiere evaluación clínica de causas y factores precipitantes.",
+        "causes_assessed": "Dolor, privación de sueño, fármacos, retención urinaria, estreñimiento, hipoxemia, infección y alteraciones metabólicas deben valorarse; la fuente no documenta evaluación completa de todos."
+      }
+    },
+    {
+      "evidence_id": "hip-postop-labs-19",
+      "kind": "laboratory",
+      "title": "Biometría y función renal posoperatorias",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-11-04T06:30:00Z",
+      "resulted_at": "2026-11-04T07:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica",
+        "method": "hemograma y química clínica automatizados",
+        "analytes": [
+          {
+            "name": "Hemoglobina",
+            "value": 8.4,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 12,
+              "high": 16
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Plaquetas",
+            "value": 160,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 150,
+              "high": 400
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Creatinina",
+            "value": 1.5,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 1
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Sodio",
+            "value": 130,
+            "unit": "mmol/L",
+            "reference_interval": {
+              "low": 135,
+              "high": 145
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Potasio",
+            "value": 4.5,
+            "unit": "mmol/L",
+            "reference_interval": {
+              "low": 3.5,
+              "high": 5.1
+            },
+            "flag": "normal"
+          }
+        ],
+        "interpretation_limit": "El descenso de hemoglobina y ascenso de creatinina requieren correlación con pérdidas, volumen, diuresis y valores basales; no se infiere hemorragia activa ni etiología renal solo por estos resultados."
+      }
+    },
+    {
+      "evidence_id": "hip-physio-19",
+      "kind": "clinical_observation",
+      "title": "Valoración de fisioterapia y movilidad",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-REHABILITATION",
+      "collected_at": "2026-11-06T10:00:00Z",
+      "resulted_at": "2026-11-06T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "mobility": "Transferencia cama-silla con asistencia de dos personas; bipedestación breve con andador y supervisión.",
+        "pain": "Dolor referido durante movilización, sin escala completa seriada disponible.",
+        "cognition": "Atención fluctuante pero mayor interacción que en la valoración inicial de delirium.",
+        "weight_bearing": "Indicaciones de carga y precauciones deben verificarse en el protocolo operatorio original; no se infieren desde esta nota."
+      }
+    },
+    {
+      "evidence_id": "hip-discharge-19",
+      "kind": "clinical_observation",
+      "title": "Resumen de egreso a rehabilitación",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-DISCHARGE",
+      "collected_at": "2026-11-09T12:00:00Z",
+      "resulted_at": "2026-11-09T12:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "disposition": "Traslado a unidad de rehabilitación geriátrica.",
+        "wound": "Herida quirúrgica sin infección descrita en la nota de egreso.",
+        "delirium": "Mejoría de atención y alerta; no se declara recuperación cognitiva completa.",
+        "renal": "Creatinina en descenso referido, sin serie final adjunta.",
+        "function": "Requiere asistencia para marcha y actividades básicas; apoyo familiar coordinado.",
+        "medication_reconciliation": "Lista de egreso parcial; conciliación final y anticoagulación posoperatoria deben verificarse en el expediente original."
+      }
+    },
+    {
+      "evidence_id": "hip-followup-2w-19",
+      "kind": "clinical_observation",
+      "title": "Seguimiento ortogeriátrico a dos semanas",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-11-16T10:00:00Z",
+      "resulted_at": "2026-11-16T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "wound": "Herida seca, sin eritema o drenaje descrito.",
+        "pain": "Dolor menor respecto al egreso.",
+        "mobility": "Marcha corta con andador y asistencia.",
+        "cognition": "Familiar refiere retorno cercano al estado cognitivo basal, con episodios ocasionales de desorientación nocturna."
+      }
+    },
+    {
+      "evidence_id": "hip-followup-6w-19",
+      "kind": "clinical_observation",
+      "title": "Seguimiento funcional a seis semanas",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-12-14T10:00:00Z",
+      "resulted_at": "2026-12-14T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "mobility": "Camina distancias cortas con andador y supervisión; requiere ayuda para actividades instrumentales.",
+        "wound": "Sin signos de infección de herida descritos.",
+        "pain": "Dolor leve durante actividad.",
+        "cognition": "Sin fluctuación aguda documentada en esta consulta; no se realiza batería neurocognitiva formal.",
+        "bone_health": "Se mantiene pendiente evaluación de salud ósea y prevención secundaria de fractura por fragilidad."
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": "hip-event-01",
+      "occurred_at": "2026-11-02T08:35:00Z",
+      "event_type": "presentation",
+      "title": "Caída de bajo impacto con incapacidad para apoyar",
+      "narrative": "Mujer de 86 años sufre caída desde propia altura, con dolor y deformidad funcional de cadera derecha; recibe anticoagulación oral referida.",
+      "actor_role": "urgencias",
+      "evidence_refs": [
+        "hip-history-19",
+        "hip-vitals-19"
+      ]
+    },
+    {
+      "event_id": "hip-event-02",
+      "occurred_at": "2026-11-02T10:30:00Z",
+      "event_type": "result",
+      "title": "Fractura desplazada de cuello femoral y TC de cráneo sin hemorragia aguda",
+      "narrative": "Radiografía confirma fractura intracapsular desplazada; tomografía de cráneo no muestra hemorragia intracraneal aguda.",
+      "actor_role": "radiologia",
+      "evidence_refs": [
+        "hip-radiograph-19",
+        "hip-head-ct-19"
+      ]
+    },
+    {
+      "event_id": "hip-event-03",
+      "occurred_at": "2026-11-02T13:00:00Z",
+      "event_type": "consultation",
+      "title": "Evaluación perioperatoria multidisciplinaria",
+      "narrative": "Se integran fragilidad, fibrilación auricular, última toma referida de apixabán, función renal y objetivos funcionales para planear la cirugía.",
+      "actor_role": "ortopedia_anestesiologia_y_ortogeriatria",
+      "evidence_refs": [
+        "hip-history-19",
+        "hip-preop-19",
+        "hip-labs-19",
+        "hip-ecg-19"
+      ]
+    },
+    {
+      "event_id": "hip-event-04",
+      "occurred_at": "2026-11-03T11:30:00Z",
+      "event_type": "procedure",
+      "title": "Hemiartroplastia cementada",
+      "narrative": "Se realiza hemiartroplastia cementada de cadera derecha; el resumen operatorio no informa complicación mayor.",
+      "actor_role": "ortopedia_y_anestesiologia",
+      "evidence_refs": [
+        "hip-operation-19"
+      ]
+    },
+    {
+      "event_id": "hip-event-05",
+      "occurred_at": "2026-11-04T10:00:00Z",
+      "event_type": "deterioration",
+      "title": "Cambio cognitivo agudo compatible con delirium hipoactivo",
+      "narrative": "Se documenta fluctuación de atención y alerta respecto al estado basal, con tamiz 4AT positivo; se evalúan factores precipitantes.",
+      "actor_role": "ortogeriatria_y_enfermeria",
+      "evidence_refs": [
+        "hip-delirium-19"
+      ]
+    },
+    {
+      "event_id": "hip-event-06",
+      "occurred_at": "2026-11-04T10:00:00Z",
+      "event_type": "result",
+      "title": "Anemia y elevación posoperatoria de creatinina",
+      "narrative": "Hemoglobina 8.4 g/dL y creatinina 1.5 mg/dL; requieren vigilancia y correlación con evolución clínica.",
+      "actor_role": "laboratorio",
+      "evidence_refs": [
+        "hip-postop-labs-19"
+      ]
+    },
+    {
+      "event_id": "hip-event-07",
+      "occurred_at": "2026-11-06T10:00:00Z",
+      "event_type": "improvement",
+      "title": "Inicio de movilización asistida",
+      "narrative": "Fisioterapia documenta transferencia y bipedestación con asistencia; la recuperación funcional continúa limitada.",
+      "actor_role": "rehabilitacion",
+      "evidence_refs": [
+        "hip-physio-19"
+      ]
+    },
+    {
+      "event_id": "hip-event-08",
+      "occurred_at": "2026-11-09T12:00:00Z",
+      "event_type": "discharge",
+      "title": "Egreso a rehabilitación geriátrica",
+      "narrative": "Se traslada a rehabilitación con necesidad de asistencia para marcha y actividades básicas.",
+      "actor_role": "ortogeriatria_y_trabajo_social",
+      "evidence_refs": [
+        "hip-discharge-19"
+      ]
+    },
+    {
+      "event_id": "hip-event-09",
+      "occurred_at": "2026-11-16T10:00:00Z",
+      "event_type": "followup",
+      "title": "Control a dos semanas",
+      "narrative": "Herida sin signos de infección descritos, dolor menor y marcha corta con andador y asistencia.",
+      "actor_role": "ortopedia_y_ortogeriatria",
+      "evidence_refs": [
+        "hip-followup-2w-19"
+      ]
+    },
+    {
+      "event_id": "hip-event-10",
+      "occurred_at": "2026-12-14T10:00:00Z",
+      "event_type": "followup",
+      "title": "Seguimiento a seis semanas",
+      "narrative": "Marcha corta con andador y supervisión; persiste dependencia instrumental y queda pendiente evaluación de salud ósea.",
+      "actor_role": "ortopedia_y_rehabilitacion",
+      "evidence_refs": [
+        "hip-followup-6w-19"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "note_id": "hip-note-01",
+      "note_type": "emergency_note",
+      "authored_at": "2026-11-02T11:15:00Z",
+      "author_role": "medicina_de_urgencias",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "chief_complaint",
+          "state": "present",
+          "content": "Dolor intenso en cadera derecha e incapacidad para apoyar después de una caída desde propia altura.",
+          "evidence_refs": [
+            "hip-history-19"
+          ]
+        },
+        {
+          "section_code": "history_of_present_illness",
+          "state": "present",
+          "content": "Caída al girar en domicilio con dolor inmediato y deformidad funcional. La paciente utiliza bastón para distancias cortas y requiere ayuda en algunas actividades instrumentales. Familiar refiere fibrilación auricular y apixabán; última toma reportada a las 20:00 del día previo, pendiente de corroborar.",
+          "evidence_refs": [
+            "hip-history-19"
+          ]
+        },
+        {
+          "section_code": "family_history",
+          "state": "not_assessed",
+          "content": "Antecedentes heredofamiliares no interrogados.",
+          "evidence_refs": [],
+          "exception_reason": "No fueron interrogados ni corroborados en la fuente de urgencias."
+        },
+        {
+          "section_code": "personal_history",
+          "state": "needs_clarification",
+          "content": "Fragilidad y dependencia instrumental parciales; deterioro cognitivo leve referido por familiar, sin diagnóstico formal aportado. Historia de osteoporosis o fracturas previas no disponible.",
+          "evidence_refs": [
+            "hip-history-19"
+          ],
+          "exception_reason": "La fuente no incluye expediente geriátrico ni densitometría."
+        },
+        {
+          "section_code": "medications_allergies",
+          "state": "needs_clarification",
+          "content": "Apixabán referido como tratamiento habitual; conciliación completa, dosis, dispensación y alergias pendientes.",
+          "evidence_refs": [
+            "hip-history-19"
+          ],
+          "exception_reason": "La fuente incluye una referencia familiar, no la receta ni el registro de dispensación."
+        },
+        {
+          "section_code": "review_of_systems",
+          "state": "needs_clarification",
+          "content": "Dolor de cadera y limitación funcional aguda; revisión completa por aparatos y sistemas no registrada.",
+          "evidence_refs": [
+            "hip-history-19"
+          ],
+          "exception_reason": "No se deben inferir síntomas negativos no documentados."
+        },
+        {
+          "section_code": "vitals",
+          "state": "present",
+          "content": "TA 146/78 mmHg, FC 96/min, FR 19/min, temperatura 36.6 °C, SpO2 97% y dolor 8/10.",
+          "evidence_refs": [
+            "hip-vitals-19"
+          ]
+        },
+        {
+          "section_code": "physical_exam",
+          "state": "present",
+          "content": "Extremidad derecha acortada y en rotación externa, dolor con movilización; pulsos distales y sensibilidad conservados en la exploración descrita.",
+          "evidence_refs": [
+            "hip-vitals-19"
+          ]
+        },
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Radiografía con fractura intracapsular desplazada de cuello femoral derecho, compatible con Garden IV. TC de cráneo sin hemorragia aguda. Hemoglobina 11.2 g/dL, creatinina 1.2 mg/dL, sodio 133 mmol/L.",
+          "evidence_refs": [
+            "hip-radiograph-19",
+            "hip-head-ct-19",
+            "hip-labs-19"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Fractura desplazada de cuello femoral derecho tras caída de bajo impacto, confirmada radiográficamente; fibrilación auricular anticoagulada referida y fragilidad basal relevante para el plan perioperatorio.",
+          "evidence_refs": [
+            "hip-radiograph-19",
+            "hip-history-19",
+            "hip-ecg-19"
+          ]
+        },
+        {
+          "section_code": "differential",
+          "state": "present",
+          "content": "La lesión radiográfica explica la incapacidad para apoyar; se deben considerar lesiones concomitantes por caída y causas médicas precipitantes, sin evidencia aportada de hemorragia intracraneal aguda.",
+          "evidence_refs": [
+            "hip-radiograph-19",
+            "hip-head-ct-19"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La fractura desplazada requiere evaluación ortopédica y perioperatoria oportuna. La última toma de anticoagulante es referida y la función renal puede modificar su persistencia; INR normal no cuantifica el efecto de apixabán.",
+          "evidence_refs": [
+            "hip-history-19",
+            "hip-labs-19",
+            "hip-preop-19"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Ingreso, analgesia y valoración por ortopedia, anestesiología y ortogeriatría. Verificar hora y dosis de última toma de anticoagulante, función renal, riesgo hemorrágico/trombótico y objetivos funcionales; no retrasar decisiones por asumir equivalencia del INR con actividad anti-Xa.",
+          "evidence_refs": [
+            "hip-preop-19",
+            "hip-labs-19"
+          ]
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "Pronóstico funcional depende de estado basal, complicaciones perioperatorias, delirium y rehabilitación.",
+          "evidence_refs": [],
+          "exception_reason": "No existe aún evolución quirúrgica o rehabilitadora."
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Revaloración perioperatoria tras integración de radiología, laboratorio y conciliación farmacológica.",
+          "evidence_refs": [
+            "hip-radiograph-19",
+            "hip-preop-19"
+          ]
+        },
+        {
+          "section_code": "precautions",
+          "state": "present",
+          "content": "Vigilancia de delirium, sangrado, tromboembolismo, función renal, dolor, movilidad y lesiones por presión; conservar la fuente original de anticoagulación y anestesia.",
+          "evidence_refs": [
+            "hip-history-19",
+            "hip-labs-19"
+          ]
+        }
+      ],
+      "rendered_narrative": "Mujer sintética de 86 años que ingresa tras caída desde propia altura, con dolor intenso e incapacidad para apoyar la extremidad derecha. La radiografía confirma fractura intracapsular desplazada de cuello femoral, compatible con Garden IV. La TC de cráneo no muestra hemorragia aguda. Presenta fibrilación auricular conocida y apixabán referido por familiar, con última toma reportada la noche previa; la conciliación con receta y dispensación originales sigue pendiente. La función renal está reducida y el estado funcional basal muestra fragilidad, elementos que requieren integración perioperatoria multidisciplinaria."
+    },
+    {
+      "note_id": "hip-note-02",
+      "note_type": "procedure_note",
+      "authored_at": "2026-11-03T12:30:00Z",
+      "author_role": "ortopedia_y_anestesiologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "La valoración preoperatoria integra fibrilación auricular, apixabán referido, eGFR estimada reducida y fragilidad. Se realiza hemiartroplastia cementada de cadera derecha bajo anestesia general; pérdida sanguínea estimada 250 mL.",
+          "evidence_refs": [
+            "hip-preop-19",
+            "hip-labs-19",
+            "hip-ecg-19",
+            "hip-operation-19"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Fractura intracapsular desplazada tratada mediante hemiartroplastia cementada; sin complicación mayor descrita en el resumen operatorio.",
+          "evidence_refs": [
+            "hip-operation-19"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La elección y oportunidad quirúrgicas quedan sujetas al perfil funcional, desplazamiento, comorbilidad y anticoagulación. El resumen disponible no contiene suficiente detalle para auditar todos los tiempos farmacológicos ni la técnica anestésica completa.",
+          "evidence_refs": [
+            "hip-preop-19",
+            "hip-operation-19"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuar cuidados posoperatorios, vigilancia de sangrado, función renal, dolor, movilidad, delirium y profilaxis tromboembólica conforme a órdenes reales; verificar reinicio de anticoagulación en las fuentes institucionales.",
+          "evidence_refs": [
+            "hip-operation-19",
+            "hip-preop-19"
+          ]
+        }
+      ],
+      "rendered_narrative": "Tras evaluación por ortopedia, anestesiología y ortogeriatría se realiza hemiartroplastia cementada de cadera derecha el 3 de noviembre, con pérdida sanguínea estimada de 250 mL y sin complicación mayor descrita en el resumen operatorio. La documentación recibida no incluye hoja anestésica íntegra ni conciliación completa de anticoagulación; por ello no se reconstruyen tiempos de suspensión o reinicio de apixabán ni se derivan órdenes farmacológicas."
+    },
+    {
+      "note_id": "hip-note-03",
+      "note_type": "daily_evolution",
+      "authored_at": "2026-11-05T10:30:00Z",
+      "author_role": "ortogeriatria_y_medicina_interna",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "En el primer día posoperatorio se identifica cambio agudo y fluctuante de atención y alerta, con tamiz 4AT de 8. La hemoglobina es 8.4 g/dL y creatinina 1.5 mg/dL frente a basal referida de 0.9.",
+          "evidence_refs": [
+            "hip-delirium-19",
+            "hip-postop-labs-19"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Delirium posoperatorio probable con predominio hipoactivo, anemia posoperatoria y aumento de creatinina que requiere vigilancia como lesión renal aguda probable.",
+          "evidence_refs": [
+            "hip-delirium-19",
+            "hip-postop-labs-19"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La edad, fractura y cambio fluctuante respecto al estado basal aumentan la probabilidad de delirium; el tamiz positivo no reemplaza la valoración etiológica. El ascenso de creatinina y el descenso de hemoglobina deben correlacionarse con volumen, pérdidas, diuresis, fármacos y evolución clínica.",
+          "evidence_refs": [
+            "hip-history-19",
+            "hip-delirium-19",
+            "hip-postop-labs-19"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Evaluar causas precipitantes reversibles, dolor, sueño, hidratación, oxigenación, retención urinaria, estreñimiento, medicación y posible infección. Mantener medidas no farmacológicas multicomponente, orientación, movilización y apoyo familiar; revisar función renal y hemograma seriados.",
+          "evidence_refs": [
+            "hip-delirium-19",
+            "hip-postop-labs-19"
+          ]
+        },
+        {
+          "section_code": "precautions",
+          "state": "present",
+          "content": "Evitar atribuir el cambio cognitivo a demencia basal sin evidencia; vigilar progresión de delirium, sangrado, caídas, lesión renal y complicaciones de inmovilidad.",
+          "evidence_refs": [
+            "hip-history-19",
+            "hip-delirium-19",
+            "hip-postop-labs-19"
+          ]
+        }
+      ],
+      "rendered_narrative": "En la evolución posoperatoria se documenta cambio agudo y fluctuante de la atención y alerta con tamiz 4AT de 8, compatible con delirium de predominio hipoactivo. La hemoglobina desciende a 8.4 g/dL y la creatinina asciende a 1.5 mg/dL frente a un basal referido de 0.9, sin que el extracto permita atribuir una etiología única. Se requiere búsqueda estructurada de precipitantes, vigilancia hematológica y renal, medidas no farmacológicas de prevención/tratamiento y participación familiar. No se confunde delirium con deterioro cognitivo crónico."
+    },
+    {
+      "note_id": "hip-note-04",
+      "note_type": "outpatient_followup",
+      "authored_at": "2026-12-14T12:00:00Z",
+      "author_role": "ortopedia_ortogeriatria_y_rehabilitacion",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "A seis semanas camina distancias cortas con andador y supervisión; el dolor es leve durante la actividad y la herida se describe sin signos de infección.",
+          "evidence_refs": [
+            "hip-followup-6w-19"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Recuperación funcional parcial tras hemiartroplastia; persiste dependencia para actividades instrumentales. No se documenta delirium agudo fluctuante en esta consulta, pero no se realizó evaluación neurocognitiva formal.",
+          "evidence_refs": [
+            "hip-followup-6w-19"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La evolución debe medirse respecto a movilidad y actividades previas a la fractura. Una fractura por bajo impacto requiere evaluación de salud ósea, pero la ausencia de densitometría impide afirmar osteoporosis por este expediente sintético.",
+          "evidence_refs": [
+            "hip-history-19",
+            "hip-followup-6w-19"
+          ]
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Continuar rehabilitación y seguimiento ortogeriátrico; completar evaluación de salud ósea, prevención secundaria de caídas y conciliación de anticoagulación/medicación con el expediente original.",
+          "evidence_refs": [
+            "hip-followup-6w-19"
+          ]
+        },
+        {
+          "section_code": "prognosis",
+          "state": "present",
+          "content": "Recuperación parcial al corte de seis semanas; independencia previa no recuperada de forma completa en la fuente disponible.",
+          "evidence_refs": [
+            "hip-followup-6w-19"
+          ]
+        }
+      ],
+      "rendered_narrative": "A seis semanas de la hemiartroplastia, la paciente camina distancias cortas con andador y supervisión; presenta dolor leve con actividad y herida sin signos de infección descritos. La recuperación funcional es parcial y persiste dependencia para actividades instrumentales. No se reporta fluctuación cognitiva aguda en esta consulta, aunque no se realiza evaluación neurocognitiva formal. La fractura por bajo impacto hace necesaria una evaluación de salud ósea y prevención de caídas, pero no se diagnostica osteoporosis sin estudios o antecedentes corroborados."
+    }
+  ],
+  "followups": [
+    {
+      "followup_id": "hip-fu-2w-19",
+      "scheduled_or_observed_at": "2026-11-16T10:00:00Z",
+      "purpose": "Revisar herida, dolor, movilidad, cognición y complicaciones tempranas.",
+      "status": "completed",
+      "narrative": "Herida seca, dolor menor, marcha corta con andador y asistencia; familiar refiere mejoría cognitiva con episodios ocasionales de desorientación nocturna.",
+      "evidence_refs": [
+        "hip-followup-2w-19"
+      ],
+      "responsible_role": "Ortopedia y Ortogeriatría"
+    },
+    {
+      "followup_id": "hip-fu-6w-19",
+      "scheduled_or_observed_at": "2026-12-14T12:00:00Z",
+      "purpose": "Evaluar función, marcha, dolor, herida y plan de salud ósea seis semanas después de la fractura.",
+      "status": "completed",
+      "narrative": "Marcha corta con andador y supervisión, dolor leve, herida sin infección descrita y evaluación de salud ósea pendiente.",
+      "evidence_refs": [
+        "hip-followup-6w-19"
+      ],
+      "responsible_role": "Ortopedia y Rehabilitación"
+    }
+  ],
+  "outcome": {
+    "episode_status": "improved",
+    "disposition": "Egreso a rehabilitación geriátrica y seguimiento ortopédico/ortogeriátrico; mantiene necesidad de asistencia para movilidad y actividades instrumentales.",
+    "summary": "Fractura intracapsular desplazada de cuello femoral derecho tras caída de bajo impacto en paciente de 86 años con fragilidad y fibrilación auricular anticoagulada. Se realizó hemiartroplastia cementada, con evolución complicada por delirium posoperatorio probable, anemia y aumento de creatinina; la recuperación funcional a seis semanas es parcial.",
+    "limitations": [
+      "No se incluye radiografía DICOM original, imágenes de TC, trazado ECG digital, implante serializado ni hoja anestésica completa.",
+      "La última toma de apixabán y la función renal basal son referidas; no se adjuntan receta, dispensación, nivel anti-Xa ni MAR completo. INR no cuantifica el efecto de apixabán.",
+      "No se incluye serie completa de signos vitales, balance, diuresis, pérdidas sanguíneas seriadas, administración de hemoderivados, función renal diaria ni registro de reinicio de anticoagulación.",
+      "El tamiz 4AT positivo y el cambio de atención apoyan sospecha de delirium, pero no reemplazan evaluación clínica de causas precipitantes ni establecen demencia.",
+      "La creatinina basal es referida y la causa del ascenso posoperatorio no queda establecida de manera definitiva.",
+      "La fractura por bajo impacto no confirma por sí sola osteoporosis; no se adjuntan densitometría ni evaluación metabólica ósea.",
+      "No se incluyen escalas funcionales estandarizadas seriadas, informe radiográfico posoperatorio ni evaluación neurocognitiva formal a seis semanas."
+    ]
+  }
+}
