@@ -73,3 +73,9 @@ test("rejects fractional values for discrete epidemiological and capacity counts
  assert.throws(()=>assertAggregateImport({...base,rows:[{...base.rows[0],value:120000.5}]}),{code:"NON_INTEGER_COUNT"});
  assert.throws(()=>assertAggregateImport({...base,dataset_code:"capacity",rows:[{...base.rows[0],measure_code:"available_beds",value:6.5,unit_code:"bed"}]}),{code:"NON_INTEGER_COUNT"});
 });
+
+test("rejects likely personal identifiers in geographic labels, source notes and alert review notes",()=>{
+ assert.throws(()=>assertAggregateImport({...base,rows:[{...base.rows[0],geo_label:"4421234567"}]}),{code:"PERSONAL_IDENTIFIER_IN_AGGREGATE"});
+ assert.throws(()=>assertAggregateImport({...base,source_metadata:{...base.source_metadata,coverage_note:"Contacto usuario@example.org"}}),{code:"PERSONAL_IDENTIFIER_IN_AGGREGATE"});
+ assert.throws(()=>assertAlertReview({decision:"defer",expected_version:1,reason_code:"need_more_data",notes:"CURP MALX900101HQTXXX09"}),{code:"PERSONAL_IDENTIFIER_IN_AGGREGATE"});
+});
