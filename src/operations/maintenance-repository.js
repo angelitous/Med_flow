@@ -282,6 +282,11 @@ export async function verifyMaintenanceRequest(pool, context, {
     const existing = await beginCommand(client, context, commandType, idempotencyKey, digest);
     if (existing.replayed) return { ...existing.response, replayed: true };
 
+    await client.query(
+      "SELECT set_config('medflow.maintenance_request_id', $1, true)",
+      [requestId]
+    );
+
     const selected = await client.query(
       `SELECT r.*, i.subject_type, i.subject_id, i.status AS workflow_status,
           i.record_version AS workflow_record_version
