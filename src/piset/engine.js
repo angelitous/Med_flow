@@ -70,7 +70,7 @@ export function buildPisetOverview(observations = []) {
       continue;
     }
     const dimensionKeys=new Set(rows.map(row=>[row.dimension_code||"none",row.dimension_value||"all"].join("|")));
-    if(dimensionKeys.size>1){
+    if(dimensionKeys.size>1 || [...dimensionKeys].some(key=>key!=="none|all")){
       nonPooledMeasures.add(code);
       continue;
     }
