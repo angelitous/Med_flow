@@ -167,6 +167,10 @@ test("bounds resource snapshot rows fairly across domains and declares truncatio
  for(const [measure_code] of measures){
   assert.equal(result.resource_measure_rows.filter(item=>item.measure_code===measure_code).length,25);
  }
+ const singleMeasure=buildPisetOverview(rows.filter(item=>item.measure_code==="equipment_units"));
+ assert.equal(singleMeasure.resource_measure_row_count,30);
+ assert.equal(singleMeasure.resource_measure_rows.length,25);
+ assert.equal(singleMeasure.resource_measure_rows_truncated,true);
 });
 
 test("requires a declared denominator source and matches it exactly",()=>{
