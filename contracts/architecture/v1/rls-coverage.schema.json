@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:medflow:schema:rls-coverage-registry:1.0.0",
+  "title": "MEDFLOW PostgreSQL RLS Coverage Registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "registry_status",
+    "protected_schemas",
+    "expected_security",
+    "tables"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "registry_status": {
+      "enum": [
+        "baseline_inventory",
+        "reviewed",
+        "approved"
+      ]
+    },
+    "protected_schemas": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{1,62}$"
+      }
+    },
+    "expected_security": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "row_level_security_enabled",
+        "row_level_security_forced",
+        "minimum_policy_count"
+      ],
+      "properties": {
+        "row_level_security_enabled": {
+          "const": true
+        },
+        "row_level_security_forced": {
+          "const": true
+        },
+        "minimum_policy_count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "tables": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "table",
+          "owner_module_id",
+          "introduced_by_migration"
+        ],
+        "properties": {
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,62}$"
+          },
+          "table": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,62}$"
+          },
+          "owner_module_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "introduced_by_migration": {
+            "type": "string",
+            "pattern": "^db/migrations/[0-9]{4}_[a-z0-9_-]+\\.sql$"
+          }
+        }
+      }
+    }
+  }
+}
