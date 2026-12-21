@@ -371,7 +371,7 @@ Implemented:
 - Separate cost, budget, expenditure, tariff and compensation measures.
 - Candidate alert generation, explicit limitations, versioned human review and audit.
 - Read-only internal `MEDFLOW_BED_LEDGER` projection for facility-wide bed totals under operations purpose, implemented in migration 0023. It uses a dedicated NOLOGIN aggregate function owner, FORCE RLS, no direct PISET access to assignment rows, reconciliation status and minimum-cell suppression.
-- Workforce, pharmacy, diagnostics-equipment and finance can display curated aggregate snapshots; live HR/payroll, pharmacy lot/expiry, biomedical CMMS and ERP/ledger connectors are not implemented. The UI never converts missing integrations into numeric zero.
+- Workforce, pharmacy, diagnostics-equipment and finance can display curated aggregate observations with geography/dimension/source/period preserved; resource preview is bounded at 200 rows with explicit total/truncation metadata. Live HR/payroll, pharmacy lot/expiry, biomedical CMMS and ERP/ledger connectors are not implemented. The UI never converts missing integrations into numeric zero.
 - PISET commissioning runbook, source register, indicator registry, alert catalogue, ADR-023, ADR-024 and architecture specification.
 
 Open locally:
