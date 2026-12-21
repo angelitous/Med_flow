@@ -3,13 +3,15 @@ import assert from "node:assert/strict";
 import { buildPisetOverview, buildPisetCandidateAlerts } from "../../src/piset/engine.js";
 
 const rows=[
- {geo_code:"GEO-A",geo_label:"Zona A",measure_code:"population",dimension_code:"none",dimension_value:"all",value:10000,unit_code:"person",period_end:"2026-12-31"},
- {geo_code:"GEO-A",geo_label:"Zona A",measure_code:"incident_cases",dimension_code:"condition_code",dimension_value:"N18",case_definition_ref:"ckd.v1",value:30,unit_code:"case",period_end:"2026-12-31"}
+ {geo_code:"GEO-A",geo_label:"Zona A",source_code:"INEGI_EIC",measure_code:"population",dimension_code:"none",dimension_value:"all",value:10000,unit_code:"person",period_end:"2026-12-31"},
+ {geo_code:"GEO-A",geo_label:"Zona A",source_code:"SINAVE_SUIVE",denominator_source_code:"INEGI_EIC",measure_code:"incident_cases",dimension_code:"condition_code",dimension_value:"N18",case_definition_ref:"ckd.v1",value:30,unit_code:"case",period_end:"2026-12-31"}
 ];
 test("computes crude rate only when a compatible denominator exists",()=>{
  const result=buildPisetOverview(rows);
  assert.equal(result.totals.population,10000);
  assert.equal(result.disease_rates[0].rate_per_100000,300);
+ assert.equal(result.disease_rates[0].source_code,"SINAVE_SUIVE");
+ assert.equal(result.disease_rates[0].denominator_source_code,"INEGI_EIC");
 });
 test("does not fabricate a rate when population denominator is absent",()=>{
  const result=buildPisetOverview([rows[1]]);
@@ -161,4 +163,17 @@ test("bounds resource snapshot rows fairly across domains and declares truncatio
  for(const [measure_code] of measures){
   assert.equal(result.resource_measure_rows.filter(item=>item.measure_code===measure_code).length,25);
  }
+});
+
+test("requires a declared denominator source and matches it exactly",()=>{
+ const otherSourcePopulation={...rows[0],source_code:"CONAPO",value:20000};
+ const result=buildPisetOverview([otherSourcePopulation,rows[1]]);
+ assert.equal(result.disease_rates[0].rate_per_100000,null);
+ assert.equal(result.disease_rates[0].denominator_status,"missing");
+ const matchingPopulation={...rows[0],source_code:"INEGI_EIC",value:10000};
+ const matched=buildPisetOverview([otherSourcePopulation,matchingPopulation,rows[1]]);
+ assert.equal(matched.disease_rates[0].denominator_status,"ambiguous");
+ assert.equal(matched.disease_rates[0].rate_per_100000,null);
+ const noReference={...rows[1],denominator_source_code:null};
+ assert.equal(buildPisetOverview([matchingPopulation,noReference]).disease_rates[0].rate_per_100000,null);
 });
