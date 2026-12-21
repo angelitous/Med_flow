@@ -25,13 +25,19 @@ export function buildPisetOverview(observations = []) {
   const aggregationState = levels.length > 1 ? "mixed_geography_levels" : current.length ? "single_geography_level" : "empty";
   const canAggregateAcrossGeography = levels.length === 1;
 
-  const populationByGeo = new Map();
+  const populationRowsByGeo = new Map();
   for (const row of current) {
     if (row.measure_code === "population" && row.dimension_code === "none" &&
         row.dimension_value === "all" && row.unit_code === "person") {
-      populationByGeo.set(keyOf(row), Number(row.value));
+      const key=keyOf(row);
+      const candidates=populationRowsByGeo.get(key)||[];
+      candidates.push(row);
+      populationRowsByGeo.set(key,candidates);
     }
   }
+  const populationByGeo = new Map([...populationRowsByGeo.entries()]
+    .filter(([,rows])=>rows.length===1).map(([key,rows])=>[key,Number(rows[0].value)]));
+  const hasAmbiguousPopulation = [...populationRowsByGeo.values()].some(rows=>rows.length>1);
 
   const diseaseRates = current.filter(row => CASE_MEASURES.has(row.measure_code)).map(row => {
     const population = populationByGeo.get(keyOf(row)) ?? null;
@@ -42,6 +48,7 @@ export function buildPisetOverview(observations = []) {
       count:Number(row.value), population,
       rate_per_100000:population !== null && population > 0
         ? Number((Number(row.value) / population * 100000).toFixed(2)) : null,
+      denominator_status:populationByGeo.has(keyOf(row))?"unique":(populationRowsByGeo.get(keyOf(row))||[]).length>1?"ambiguous":"missing",
       rate_semantics:row.measure_code === "incident_cases" ? "incidence_count_per_100000" : "period_prevalence_count_per_100000",
       period_start:row.period_start || null, period_end:row.period_end || null,
       case_definition_ref:row.case_definition_ref || null
@@ -82,7 +89,7 @@ export function buildPisetOverview(observations = []) {
     for (const code of measureCodes) {
       const rows = current.filter(row => row.measure_code === code &&
         (code !== "population" || (row.dimension_code === "none" && row.dimension_value === "all")));
-      if (rows.length) measureTotals[code] = {
+      if (rows.length && !(code === "population" && hasAmbiguousPopulation)) measureTotals[code] = {
         measure_code:code, value:sum(rows.map(row => row.value)),
         unit_code:rows[0].unit_code, rows:rows.length,
         geography_level:levels[0]
@@ -121,6 +128,7 @@ export function buildPisetOverview(observations = []) {
       compensation_mxn:measureTotals.compensation_mxn?.value ?? null
     },
     measure_totals:measureTotals,
+    data_quality_flags:hasAmbiguousPopulation?["POPULATION_DENOMINATOR_DUPLICATE_OR_CONFLICTING"]:[],
     disease_rates:diseaseRates,
     geography
   };
@@ -136,22 +144,23 @@ export function buildPisetCandidateAlerts(observations = []) {
   const currentDisease = currentRows.filter(row => CASE_MEASURES.has(row.measure_code));
 
   for (const row of currentDisease) {
-    const denominator = observations.find(item =>
+    const denominators = observations.filter(item =>
       (item.period_start || null) === overview.period_start &&
       (item.period_end || null) === overview.period_end &&
       keyOf(item) === keyOf(row) &&
       item.measure_code === "population" &&
       item.dimension_code === "none" &&
       item.dimension_value === "all" &&
+      item.unit_code === "person" &&
       Number(item.value) > 0
     );
-    if (!denominator) alerts.push({
-      alert_code:"EPI_DENOMINATOR_MISSING",severity:"medium",status:"candidate",
-      title:"Cohorte sin denominador poblacional compatible",
-      summary:"El conteo no se publicará como tasa ni foco territorial hasta incorporar un denominador del mismo nivel geográfico y periodo.",
+    if (denominators.length !== 1) alerts.push({
+      alert_code:denominators.length>1?"EPI_DENOMINATOR_AMBIGUOUS":"EPI_DENOMINATOR_MISSING",severity:"medium",status:"candidate",
+      title:denominators.length>1?"Denominador poblacional duplicado o conflictivo":"Cohorte sin denominador poblacional compatible",
+      summary:denominators.length>1?"Hay más de un denominador para la misma unidad geográfica y periodo. El sistema no elegirá uno automáticamente.":"El conteo no se publicará como tasa ni foco territorial hasta incorporar un denominador único del mismo nivel geográfico y periodo.",
       geography_code:row.geo_code,geography_label:row.geo_label,geography_level:row.geography_level || "unknown",
       measure_code:row.measure_code,as_of:overview.period_end,
-      evidence:{count:Number(row.value),unit:row.unit_code,case_definition_ref:row.case_definition_ref || null},
+      evidence:{count:Number(row.value),unit:row.unit_code,denominator_rows:denominators.length,case_definition_ref:row.case_definition_ref || null},
       limitations:["No permite estimar incidencia o prevalencia","La compatibilidad del universo requiere revisión epidemiológica"]
     });
   }
