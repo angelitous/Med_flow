@@ -2,7 +2,7 @@
 
 **Version:** 0.1 · **Date:** 2026-12-21  
 **Status:** engineering prototype; synthetic demo and authenticated aggregate Core slice. Not a production clinical release.  
-**Depends on:** ADR-022, ADR-023, PISET architecture v0.1, migrations 0019–0024; ADR-024 PISET operational capacity bridge.
+**Depends on:** ADR-022, ADR-023, PISET architecture v0.1, migrations 0019–0025; ADR-024 PISET operational capacity bridge.
 
 ## 1. What is implemented
 
@@ -66,7 +66,7 @@ Use the separate on-premises deployment profile described in [deployment/README.
 
 ## 4. Database migration and access provisioning
 
-1. Review migrations `db/migrations/0019_piset_aggregate_intelligence.sql` through `db/migrations/0024_piset_resource_small_cell_suppression.sql`, plus `db/roles/003_medflow_piset_aggregator_role.sql`, with the institution's DBA.
+1. Review migrations `db/migrations/0019_piset_aggregate_intelligence.sql` through `db/migrations/0025_piset_explicit_denominator_source.sql`, plus `db/roles/003_medflow_piset_aggregator_role.sql`, with the institution's DBA.
 2. Confirm the earlier MEDFLOW schema and the non-login `medflow_app` role are installed.
 3. As a database administrator, run `db/roles/003_medflow_piset_aggregator_role.sql`. This creates `medflow_piset_aggregator` as `NOLOGIN`, `NOSUPERUSER` and `NOBYPASSRLS`; it must never be granted to the application login or `medflow_app`.
 4. Temporarily grant `medflow_piset_aggregator` to the separate migration login so the migration runner can transfer ownership of the aggregate function:
@@ -157,7 +157,7 @@ This illustrative package is synthetic and is not a claim about any Querétaro m
 }
 ```
 
-Disease counts use `dataset_code: disease_cases`, `measure_code: incident_cases` or `prevalent_cases`, `dimension_code: condition_code`, a coded value such as `N18`, `unit_code: case` and a coded `case_definition_ref`. The reference is syntactically checked, not automatically certified as an approved epidemiological definition. Institutional commissioning must separately approve the exact definition, source coverage, numerator, denominator, deduplication and period logic.
+Disease counts use `dataset_code: disease_cases`, `measure_code: incident_cases` or `prevalent_cases`, `dimension_code: condition_code`, a coded value such as `N18`, `unit_code: case`, a coded `case_definition_ref` and an explicit `denominator_source_code` identifying the allowlisted population source to use (for example `INEGI_EIC`). The engine calculates a rate only when exactly one population row from that declared source matches the same geography and full reporting period. It does not infer the denominator source from the disease numerator source. Institutional commissioning must separately approve the exact definition, source coverage, numerator, denominator, deduplication and period logic.
 
 For finance, use separate dataset/measure pairs:
 - `economic_cost / cost_mxn`
@@ -197,7 +197,7 @@ The present temporal increase rule is a deliberately simple descriptive screen (
 ## 8. Current limitations and release gates
 
 Not yet delivered in PISET 0.1:
-- age/sex-stratified disease denominators and direct standardization; current crude rates require matching all-population denominator period and geography;
+- age/sex-stratified disease denominators and direct standardization; current crude rates require explicit allowlisted denominator source plus matching geography, full period and all-population universe;
 - the synchronous PISET projection is currently bounded at 50,000 observations per calculation; larger installations require partitioned/pre-aggregated queries or a dedicated analytical read model. The Core fails closed and returns `ANALYTICS_ROW_LIMIT_EXCEEDED` rather than publishing partial totals;
 - direct public-data ETL/API adapters and scheduled refresh;
 - official INEGI geography boundary import and map layers;
