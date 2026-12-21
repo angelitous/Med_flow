@@ -98,6 +98,14 @@ This illustrative package is synthetic and is not a claim about any Querétaro m
 {
   "source_code": "INEGI_EIC",
   "dataset_code": "population",
+  "source_metadata": {
+    "source_version": "EIC-2025-release-or-table-version",
+    "published_at": null,
+    "extracted_at": "2026-12-21T12:00:00Z",
+    "license_code": "PUBLIC_OFFICIAL",
+    "methodology_ref": "INEGI-EIC-2025:exact-table-and-variable-methodology",
+    "coverage_note": "Describe the exact table universe, population definition and known exclusions."
+  },
   "period_start": "2025-01-01",
   "period_end": "2025-12-31",
   "geography_level": "municipality",
@@ -124,9 +132,10 @@ For finance, use separate dataset/measure pairs:
 - `economic_cost / tariff_mxn`
 - `economic_cost / compensation_mxn`
 
-All monetary values must be in MXN and carry their accounting basis, price-year, cost methodology and source details in the institution's controlled source register. The current row contract does not yet store all of those contextual fields; until the extended provenance contract is released, use only a controlled internal source manifest and do not use the outputs for reimbursement, tariff setting or procurement decisions.
+All non-synthetic imports must carry persisted source provenance: source version/release, optional publication timestamp, extraction timestamp, approved license classification, methodology reference and coverage note. The exact table/dataset metadata and source file checksum should also be retained in the controlled source register. For finance, the aggregate row contract still does not encode the full accounting basis, price-year, cost-pool drivers or case-mix adjustment; therefore the source manifest and Finance sign-off remain mandatory, and values must not be used for reimbursement, tariff setting or procurement decisions.
 
 The endpoint rejects:
+- imports with missing source metadata, impossible dates, missing timezone, or a license classified as pending review;
 - person-level fields (including patient ID, CURP, encounter ID, name, address, phone, email, date of birth, free-text clinical notes);
 - unknown fields, unregistered source codes and unsupported dataset/measure combinations;
 - incompatible units, duplicate geography/measure/dimension rows, invalid dates and negative values;
