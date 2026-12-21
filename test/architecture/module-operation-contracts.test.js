@@ -51,6 +51,19 @@ test("Core API operation registry compiles and every route maps to a real module
         operation.operation_id + " path matcher drifted from core-v1-router.js");
     }
 
+    const requestSource = operation.request_validator_path
+      ? await readText(operation.request_validator_path)
+      : router;
+    if (operation.request_validator_path) await assertRepoFileExists(operation.request_validator_path);
+    if (operation.request_validator !== "none") {
+      assert.ok(requestSource.includes(operation.request_validator),
+        operation.operation_id + " validator must exist at its declared validation boundary");
+    }
+    for (const field of operation.request_fields) {
+      assert.ok(requestSource.includes(field),
+        operation.operation_id + " request field must be present at its declared validation boundary: " + field);
+    }
+
     if (operation.repository_path) {
       await assertRepoFileExists(operation.repository_path);
       const source = await readText(operation.repository_path);
@@ -61,13 +74,6 @@ test("Core API operation registry compiles and every route maps to a real module
       if (operation.audit_mode === "same_transaction") {
         assert.ok(source.includes("INSERT INTO audit.access_events"),
           operation.operation_id + " must retain its transactional audit write");
-      }
-      if (operation.request_validator !== "none") {
-        assert.ok(source.includes(operation.request_validator) || router.includes(operation.request_validator),
-          operation.operation_id + " validator is not connected to the implementation");
-      }
-      for (const field of operation.request_fields) {
-        assert.ok(router.includes(field), operation.operation_id + " request field is not referenced by the route adapter: " + field);
       }
       if (operation.idempotency_header_required) {
         assert.ok(source.toLowerCase().includes("idempotency"),
