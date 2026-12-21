@@ -3508,7 +3508,7 @@
       "inventory_id": "SRC-SYN-CASE-ANTI-GBM-PULMONARY-RENAL-DAH-RPGN-0026",
       "case_id": "SYN-CASE-ANTI-GBM-PULMONARY-RENAL-DAH-RPGN-0026",
       "case_file": "case-anti-gbm-pulmonary-renal-dah-0026.json",
-      "case_git_blob_sha": "ce9d25309448f3053c198f76119d1b0804d14d9d",
+      "case_git_blob_sha": "c0489c05cbeb01880755261116d6b01917564eaf",
       "inventory_state": "not_started",
       "assessed_at": null,
       "assessor_ref": null,
@@ -3603,12 +3603,10 @@
         {
           "domain": "medication_requests",
           "applicability": "conditional",
-          "status": "present_in_fixture",
-          "evidence_refs": [
-            "gbm-immunosuppression-26"
-          ],
+          "status": "not_assessed",
+          "evidence_refs": [],
           "artifact_refs": [],
-          "reason": "Existe representación sintética en la fixture; no demuestra disponibilidad del artefacto original del sistema."
+          "reason": "El evento de medicación sintético registra una decisión/resumen parcial, no una orden médica original verificable."
         },
         {
           "domain": "medication_dispenses",

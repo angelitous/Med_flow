@@ -608,7 +608,7 @@
       "adjudication_id": "ADJ-SYN-CASE-ANTI-GBM-PULMONARY-RENAL-DAH-RPGN-0026",
       "case_id": "SYN-CASE-ANTI-GBM-PULMONARY-RENAL-DAH-RPGN-0026",
       "case_file": "case-anti-gbm-pulmonary-renal-dah-0026.json",
-      "case_git_blob_sha": "ce9d25309448f3053c198f76119d1b0804d14d9d",
+      "case_git_blob_sha": "c0489c05cbeb01880755261116d6b01917564eaf",
       "complexity_tier": 5,
       "required_review_roles": [
         "specialty_reviewer",

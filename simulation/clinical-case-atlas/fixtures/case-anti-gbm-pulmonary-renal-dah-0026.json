@@ -1356,7 +1356,7 @@
         {
           "section_code": "plan",
           "state": "present",
-          "content": "Se registra primera sesión de TPE e inicio de estrategia inmunosupresora empírica por decisión del equipo; detalles de aféresis y MAR incompletos.",
+          "content": "Se registra la primera sesión de TPE y se plantea valorar inmunosupresión urgente según decisión del equipo. El momento de emisión de órdenes y cualquier administración deben verificarse en los registros originales; esta nota no afirma que la inmunosupresión ya se hubiera administrado.",
           "evidence_refs": [
             "gbm-plex-first-26",
             "gbm-serology-collection-26"
@@ -1396,7 +1396,7 @@
           ]
         }
       ],
-      "rendered_narrative": "La broncoscopia apoya DAH. En paralelo hay lesión renal con sedimento glomerular, por lo que se integra síndrome pulmón-riñón con enfermedad anti-GBM como posibilidad prioritaria. La serología sigue pendiente. Se documenta TPE urgente y estrategia inmunosupresora empírica; progresa la hipoxemia y requiere ventilación invasiva."
+      "rendered_narrative": "La broncoscopia apoya DAH. En paralelo hay lesión renal con sedimento glomerular, por lo que se integra síndrome pulmón-riñón con enfermedad anti-GBM como posibilidad prioritaria. La serología sigue pendiente. Se documenta TPE urgente y se plantea valorar inmunosupresión empírica; la nota no afirma administración farmacológica ya efectuada. Progresa la hipoxemia y requiere ventilación invasiva."
     },
     {
       "note_id": "gbm-note-03",
