@@ -22,7 +22,7 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
     if(!response.ok)throw new Error(payload.error?.message||"No fue posible consultar el modo PISET.");
     mode=payload.mode;
     if(mode==="demo"){
-      $("#auth-panel").hidden=true;$("#workspace").hidden=false;$("#demo-role-wrap").hidden=false;$("#demo-samples").hidden=false;
+      $("#auth-panel").hidden=true;$("#workspace").hidden=false;$("#demo-role-wrap").hidden=false;$("#demo-samples").hidden=false;$("#demo-samples").hidden=false;
       modeMessage("ENTORNO SINTÉTICO DE DEMOSTRACIÓN. Los registros, tasas, costos y alertas son ficticios y no representan Querétaro ni una institución real.","");
       await refreshAll();return;
     }
@@ -32,7 +32,7 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
     const callback=new URL(config.redirect_uri);
     if(callback.origin!==window.location.origin||callback.pathname!==window.location.pathname||callback.search||callback.hash)throw new Error("El URI de retorno OIDC no coincide con esta pantalla.");
     safeEndpoint(config.authorization_endpoint,"authorization endpoint");safeEndpoint(config.token_endpoint,"token endpoint");
-    $("#auth-panel").hidden=false;$("#workspace").hidden=true;
+    $("#auth-panel").hidden=false;$("#workspace").hidden=true;$("#demo-samples").hidden=true;
     modeMessage("ENTORNO INSTITUCIONAL. Los datos y las acciones están limitados por la institución, unidad, finalidad y permisos del usuario.","institutional");
     $("#config-status").textContent="Proveedor institucional configurado. Se utilizará Authorization Code + PKCE.";
     $("#login").disabled=false;
