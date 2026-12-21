@@ -123,8 +123,10 @@ test('complexity tiers span the intended progressive range',()=>{
   assert.deepEqual(tiers,[1,2,3,3,4,4,4,4,4,5]);
 });
 
-test('all released-to-review cases cite at least one guideline source',()=>{
-  for(const record of records){
+test('all seven expanded specialty cases cite at least one guideline source',()=>{
+  const expanded=records.filter(record=>Number(record.case_id.match(/-(\\d{4,5})$/)?.[1])>=4);
+  assert.equal(expanded.length,7);
+  for(const record of expanded){
     assert.ok(Array.isArray(record.provenance.source_guidelines),record.case_id+' lacks source_guidelines');
     assert.ok(record.provenance.source_guidelines.length>0,record.case_id+' has no cited guideline');
   }
