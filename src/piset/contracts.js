@@ -126,6 +126,7 @@ export function assertAggregateImport(command, { allowSynthetic = false } = {}) 
       if (typeof row.case_definition_ref !== "string" || !/^[a-z0-9][a-z0-9._:-]{2,99}$/i.test(row.case_definition_ref)) {
         fail(422, "CASE_DEFINITION_REQUIRED", "Disease counts require a coded case_definition_ref; registry approval remains a commissioning gate");
       }
+      if(typeof row.denominator_source_code!=="string" || !row.denominator_source_code.trim()) fail(422,"DENOMINATOR_SOURCE_REQUIRED","Disease counts require an explicit population denominator source");
       denominatorSourceCode=text(row.denominator_source_code,"denominator_source_code",48);
       if(!SOURCES.has(denominatorSourceCode) ||
          (denominatorSourceCode==="DEMO_SYNTHETIC" && !(allowSynthetic && sourceCode==="DEMO_SYNTHETIC"))){
