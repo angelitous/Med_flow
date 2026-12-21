@@ -61,3 +61,10 @@ test("requires source version, timestamp, license and coverage provenance",()=>{
  assert.throws(()=>assertAggregateImport({...base,source_metadata:{...base.source_metadata,extracted_at:"2025-02-31T00:00:00Z"}}),{code:"INVALID_EXTRACTED_AT"});
  assert.throws(()=>assertAggregateImport({...base,source_metadata:{...base.source_metadata,license_code:"LICENSE_REVIEW_REQUIRED"}}),{code:"LICENSE_NOT_APPROVED"});
 });
+
+test("suppresses small population and disease cells before aggregate ingestion",()=>{
+ assert.throws(()=>assertAggregateImport({...base,rows:[{...base.rows[0],value:4}]}),{code:"SMALL_CELL_SUPPRESSION_REQUIRED"});
+ const smallDisease={...base,dataset_code:"disease_cases",rows:[{...base.rows[0],measure_code:"incident_cases",
+  dimension_code:"condition_code",dimension_value:"N18",value:3,unit_code:"case",case_definition_ref:"ckd.case-definition.v1"}]};
+ assert.throws(()=>assertAggregateImport(smallDisease),{code:"SMALL_CELL_SUPPRESSION_REQUIRED"});
+});
