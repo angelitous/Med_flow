@@ -361,7 +361,7 @@
     {
       "note_id": "copd-note-01",
       "note_type": "emergency_note",
-      "authored_at": "2026-04-02T09:45:00Z",
+      "authored_at": "2026-04-02T10:15:00Z",
       "author_role": "urgencias_neumologia",
       "status": "draft_for_clinical_review",
       "sections": [
@@ -526,7 +526,7 @@
     {
       "note_id": "copd-note-02",
       "note_type": "daily_evolution",
-      "authored_at": "2026-04-03T12:00:00Z",
+      "authored_at": "2026-04-04T12:00:00Z",
       "author_role": "neumologia_terapia_respiratoria",
       "status": "draft_for_clinical_review",
       "sections": [
