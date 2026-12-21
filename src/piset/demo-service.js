@@ -23,7 +23,7 @@ function makeObservations() {
       for (const [icd, condYear, rate] of conditions) {
         if (condYear!==year) continue;
         const factor = 1 + geos.findIndex(g=>g[0]===geo)*0.07;
-        rows.push({geo_code:geo,geo_label:label,measure_code:"disease_cases",dimension_code:"condition_code",dimension_value:icd,
+        rows.push({geo_code:geo,geo_label:label,measure_code:"incident_cases",dimension_code:"condition_code",dimension_value:icd,
           case_definition_ref:"demo-condition-"+icd+"-v1",value:Math.round(population*rate*factor),unit_code:"case",
           period_start:year+"-01-01",period_end:year+"-12-31",geography_level:"municipality",
           source_code:"DEMO_SYNTHETIC",dataset_code:"disease_cases"});
@@ -50,7 +50,7 @@ export function createPisetDemoService() {
       geography_code:"QRO-DEMO-C",geography_label:"Zona demostrativa centro",as_of:"2026-12-31",
       evidence:{source:"DEMO_SYNTHETIC",stock_days:4},limitations:["No representa inventario institucional"],record_version:1}
   ];
-  const batches=[{id:"DEMO-BATCH-001",source_code:"DEMO_SYNTHETIC",dataset_code:"population",row_count:16,
+  const batches=[{id:"DEMO-BATCH-001",source_code:"DEMO_SYNTHETIC",dataset_code:"population",row_count:72,
     period_start:"2023-01-01",period_end:"2026-12-31",created_at:"2026-12-21T12:00:00.000Z",status:"synthetic"}];
   const reviews=[];
   return {
