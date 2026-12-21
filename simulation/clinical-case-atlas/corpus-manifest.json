@@ -1,150 +1,43 @@
 {
-  "manifest_version": "medflow.synthetic-clinical-case-atlas/0.2",
-  "created_at": "2026-12-21T19:50:00Z",
+  "manifest_version": "medflow.synthetic-clinical-case-atlas/0.4",
+  "created_at": "2026-12-21T20:00:00Z",
   "synthetic_only": true,
-  "case_count": 10,
+  "case_count": 13,
+  "complexity_tiers": [1, 2, 3, 4, 5],
   "clinical_release_state": "draft_pending_independent_review",
-  "integrity": {
-    "algorithm": "git-blob-sha1",
-    "description": "GitHub Git blob object identifier. This is not SHA-256 and is used as a repository content identity, not as a cryptographic provenance signature."
-  },
   "records": [
-    {
-      "file": "case-0001-cap.json.gz",
-      "case_id": "SYN-CASE-CAP-0001",
-      "family_id": "community-acquired-pneumonia",
-      "complexity_tier": 1,
-      "note_count": 2,
-      "evidence_item_count": 8,
-      "followup_count": 1,
-      "release_state": "draft",
-      "review_status": "clinical_review_pending",
-      "git_blob_sha": "b4d209d4088cbf39fe154d2fdbc4642358690912"
-    },
-    {
-      "file": "case-0002-hf-af-ckd.json.gz",
-      "case_id": "SYN-CASE-HF-AF-CKD-0002",
-      "family_id": "acute-heart-failure-with-atrial-fibrillation-and-ckd",
-      "complexity_tier": 2,
-      "note_count": 4,
-      "evidence_item_count": 10,
-      "followup_count": 1,
-      "release_state": "draft",
-      "review_status": "clinical_review_pending",
-      "git_blob_sha": "e95fdab2ae32d8989c3d2bebb680c17f5d3bae63"
-    },
-    {
-      "file": "case-0003-dka-pyelonephritis-sepsis.json.gz",
-      "case_id": "SYN-CASE-DKA-PYELO-BACTEREMIA-0003",
-      "family_id": "diabetic-ketoacidosis-complicated-pyelonephritis-sepsis-aki",
-      "complexity_tier": 3,
-      "note_count": 5,
-      "evidence_item_count": 12,
-      "followup_count": 2,
-      "release_state": "draft",
-      "review_status": "clinical_review_pending",
-      "git_blob_sha": "2f88fcbc397f8298c9e9376d34c614ff6fc25b43"
-    },
-    {
-      "file": "case-stroke-lvo-0004.json",
-      "case_id": "SYN-CASE-STROKE-LVO-0004",
-      "family_id": "acute-ischemic-stroke-large-vessel-occlusion",
-      "complexity_tier": 4,
-      "note_count": 3,
-      "evidence_item_count": 9,
-      "followup_count": 1,
-      "release_state": "draft",
-      "review_status": "clinical_review_pending",
-      "git_blob_sha": "19fa9f77ff9169a84f000d9d3bba7d329e54deb8"
-    },
-    {
-      "file": "case-acs-inferior-0005.json",
-      "case_id": "SYN-CASE-ACS-INFERIOR-0005",
-      "family_id": "inferior-stemi-multivessel-coronary-disease-reduced-renal-function",
-      "complexity_tier": 4,
-      "note_count": 3,
-      "evidence_item_count": 10,
-      "followup_count": 1,
-      "release_state": "draft",
-      "review_status": "clinical_review_pending",
-      "git_blob_sha": "fa2274700415dc117a7740f0557d5965d7135624"
-    },
-    {
-      "file": "case-appendicitis-perforated-0006.json",
-      "case_id": "SYN-CASE-APPENDICITIS-PERFORATED-0006",
-      "family_id": "perforated-appendicitis-localized-abscess-operative-source-control",
-      "complexity_tier": 4,
-      "note_count": 4,
-      "evidence_item_count": 8,
-      "followup_count": 1,
-      "release_state": "draft",
-      "review_status": "clinical_review_pending",
-      "git_blob_sha": "444a889471865db464afba3aebf72732a321741d"
-    },
-    {
-      "file": "case-copd-hypercapnic-0007.json",
-      "case_id": "SYN-CASE-COPD-HYPERCAPNIC-0007",
-      "family_id": "copd-exacerbation-acute-hypercapnic-respiratory-failure-af",
-      "complexity_tier": 4,
-      "note_count": 3,
-      "evidence_item_count": 8,
-      "followup_count": 1,
-      "release_state": "draft",
-      "review_status": "clinical_review_pending",
-      "git_blob_sha": "b01efdab1871dc75bbadcd045a2333a9131cfc72"
-    },
-    {
-      "file": "case-preeclampsia-severe-0008.json",
-      "case_id": "SYN-CASE-PREECLAMPSIA-SEVERE-0008",
-      "family_id": "preeclampsia-severe-features-delivery-postpartum-followup",
-      "complexity_tier": 4,
-      "note_count": 4,
-      "evidence_item_count": 8,
-      "followup_count": 1,
-      "release_state": "draft",
-      "review_status": "clinical_review_pending",
-      "git_blob_sha": "595be97d3a8021a7bd1f9d2c8522d3070abf4cac"
-    },
-    {
-      "file": "case-rsv-bronchiolitis-0009.json",
-      "case_id": "SYN-CASE-RSV-BRONCHIOLITIS-0009",
-      "family_id": "infant-rsv-bronchiolitis-hypoxemia-feeding-support",
-      "complexity_tier": 3,
-      "note_count": 3,
-      "evidence_item_count": 6,
-      "followup_count": 1,
-      "release_state": "draft",
-      "review_status": "clinical_review_pending",
-      "git_blob_sha": "6f667f3a5518a547726af1e17a11a07f0c958c5f"
-    },
-    {
-      "file": "case-mcrc-00010.json",
-      "case_id": "SYN-CASE-MCRC-00010",
-      "family_id": "metastatic-colorectal-cancer-liver-molecular-profile-treatment-response",
-      "complexity_tier": 5,
-      "note_count": 4,
-      "evidence_item_count": 9,
-      "followup_count": 1,
-      "release_state": "draft",
-      "review_status": "clinical_review_pending",
-      "git_blob_sha": "6aa57ec090021c2ba6c18202e16ed8b69ad81f86"
-    }
+    {"file":"case-0001-cap.json.gz","case_id":"SYN-CASE-CAP-0001","family_id":"community-acquired-pneumonia","complexity_tier":1,"note_count":2,"evidence_item_count":8,"followup_count":1,"release_state":"draft","review_status":"clinical_review_pending","git_blob_sha":"b4d209d4088cbf39fe154d2fdbc4642358690912","encoding":"gzip"},
+    {"file":"case-0002-hf-af-ckd.json.gz","case_id":"SYN-CASE-HF-AF-CKD-0002","family_id":"acute-heart-failure-with-atrial-fibrillation-and-ckd","complexity_tier":2,"note_count":4,"evidence_item_count":10,"followup_count":1,"release_state":"draft","review_status":"clinical_review_pending","git_blob_sha":"e95fdab2ae32d8989c3d2bebb680c17f5d3bae63","encoding":"gzip"},
+    {"file":"case-0003-dka-pyelonephritis-sepsis.json.gz","case_id":"SYN-CASE-DKA-PYELO-BACTEREMIA-0003","family_id":"diabetic-ketoacidosis-complicated-pyelonephritis-sepsis-aki","complexity_tier":3,"note_count":5,"evidence_item_count":12,"followup_count":2,"release_state":"draft","review_status":"clinical_review_pending","git_blob_sha":"2f88fcbc397f8298c9e9376d34c614ff6fc25b43","encoding":"gzip"},
+    {"file":"case-stroke-lvo-0004.json","case_id":"SYN-CASE-STROKE-LVO-0004","family_id":"acute-left-mca-large-vessel-occlusion-stroke","complexity_tier":4,"note_count":3,"evidence_item_count":9,"followup_count":1,"release_state":"draft","review_status":"clinical_review_pending","git_blob_sha":"19fa9f77ff9169a84f000d9d3bba7d329e54deb8"},
+    {"file":"case-acs-inferior-0005.json","case_id":"SYN-CASE-ACS-INFERIOR-0005","family_id":"inferior-stemi-primary-pci-residual-coronary-disease","complexity_tier":4,"note_count":3,"evidence_item_count":10,"followup_count":1,"release_state":"draft","review_status":"clinical_review_pending","git_blob_sha":"fa2274700415dc117a7740f0557d5965d7135624"},
+    {"file":"case-appendicitis-perforated-0006.json","case_id":"SYN-CASE-APPENDICITIS-PERFORATED-0006","family_id":"perforated-appendicitis-abscess-source-control","complexity_tier":4,"note_count":4,"evidence_item_count":8,"followup_count":1,"release_state":"draft","review_status":"clinical_review_pending","git_blob_sha":"444a889471865db464afba3aebf72732a321741d"},
+    {"file":"case-copd-hypercapnic-0007.json","case_id":"SYN-CASE-COPD-HYPERCAPNIC-0007","family_id":"copd-exacerbation-hypercapnic-respiratory-failure","complexity_tier":4,"note_count":3,"evidence_item_count":8,"followup_count":1,"release_state":"draft","review_status":"clinical_review_pending","git_blob_sha":"b01efdab1871dc75bbadcd045a2333a9131cfc72"},
+    {"file":"case-preeclampsia-severe-0008.json","case_id":"SYN-CASE-PREECLAMPSIA-SEVERE-0008","family_id":"severe-preeclampsia-late-preterm-delivery-postpartum","complexity_tier":4,"note_count":4,"evidence_item_count":8,"followup_count":1,"release_state":"draft","review_status":"clinical_review_pending","git_blob_sha":"595be97d3a8021a7bd1f9d2c8522d3070abf4cac"},
+    {"file":"case-rsv-bronchiolitis-0009.json","case_id":"SYN-CASE-RSV-BRONCHIOLITIS-0009","family_id":"infant-rsv-bronchiolitis-hypoxemia-feeding-support","complexity_tier":3,"note_count":3,"evidence_item_count":6,"followup_count":1,"release_state":"draft","review_status":"clinical_review_pending","git_blob_sha":"6f667f3a5518a547726af1e17a11a07f0c958c5f"},
+    {"file":"case-mcrc-00010.json","case_id":"SYN-CASE-MCRC-00010","family_id":"metastatic-rectosigmoid-adenocarcinoma-molecular-restaging","complexity_tier":5,"note_count":4,"evidence_item_count":10,"followup_count":1,"release_state":"draft","review_status":"clinical_review_pending","git_blob_sha":"4104f16348aceb715178e497f8197e417cd64729"},
+    {"file":"case-biliary-pancreatitis-cholangitis-0011.json","case_id":"SYN-CASE-BILIARY-PANCREATITIS-CHOLANGITIS-0011","family_id":"acute-biliary-pancreatitis-choledocholithiasis-cholangitis-source-control","complexity_tier":4,"note_count":4,"evidence_item_count":10,"followup_count":1,"release_state":"draft","review_status":"clinical_review_pending","git_blob_sha":"28c7320ff9380985e45c8955c9abc16902a69e1a"},
+    {"file":"case-variceal-bleed-cirrhosis-0012.json","case_id":"SYN-CASE-VARICEAL-BLEED-CIRRHOSIS-0012","family_id":"decompensated-cirrhosis-acute-variceal-bleeding-encephalopathy-aki","complexity_tier":5,"note_count":4,"evidence_item_count":12,"followup_count":2,"release_state":"draft","review_status":"clinical_review_pending","git_blob_sha":"bf210de9b842ab82d32acf26769c0e4a58a13008"},
+    {"file":"case-postpartum-hemorrhage-atony-0013.json","case_id":"SYN-CASE-POSTPARTUM-HEMORRHAGE-ATONY-0013","family_id":"postpartum-hemorrhage-uterine-atony-balloon-transfusion-followup","complexity_tier":5,"note_count":4,"evidence_item_count":12,"followup_count":2,"release_state":"draft","review_status":"clinical_review_pending","git_blob_sha":"e0149b9c2e1e84817d6c5056ddd04f48da68566f"}
   ],
-  "note_count": 35,
-  "evidence_item_count": 88,
-  "followup_count": 11,
+  "note_count": 47,
+  "evidence_item_count": 122,
+  "followup_count": 16,
+  "integrity": {
+    "hash_type": "git-blob-sha1",
+    "meaning": "Git object identity for the committed file bytes; not a digital signature, provenance authority, clinical approval or trust attestation.",
+    "clinical_signoff": "none"
+  },
   "limitations": [
-    "No raw DICOM/pixel data, ECG waveform or source instrument binaries.",
-    "No complete medication administration records, administration timestamps, minute-level flowsheets or full order-to-administration chains.",
-    "All ten seed cases are synthetic and await independent specialty adjudication.",
-    "No generator/model is authorized to attest, diagnose, prescribe or sign.",
-    "A Git object identifier is repository identity metadata, not a substitute for signed provenance or a SHA-256 release manifest."
+    "No raw DICOM/pixel data, ECG waveform or source instrument binaries are included.",
+    "Complete medication administration records, all order-to-administration events and minute-level flowsheets are not included for every case.",
+    "Medication events that are present are explicitly synthetic engineering examples, not real prescriptions or care recommendations.",
+    "The seed cases are not clinically adjudicated and are not a gold standard.",
+    "No generated clinical decision, diagnosis, prescription or signature is authorized.",
+    "The temporal validator checks note-time evidence availability and result-event chronology; it does not validate all clinical causality or physiology."
   ],
   "changelog": [
-    {
-      "version": "0.3",
-      "change": "Corrected note/event source chronology, restricted initial oncology note to evidence available on authoring date, removed a non-specific postpartum classification code, and introduced automated temporal evidence guards.",
-      "commit": "49d601766a019bdda64004ba6a12028e55cb1b8f"
-    }
+    {"version":"0.3","change":"Corrected temporal source errors in seven expanded cases and introduced future-evidence guards for notes and result events.","commit":"49d601766a019bdda64004ba6a12028e55cb1b8f"},
+    {"version":"0.4","change":"Expanded to 13 trajectories, added biliary pancreatitis/cholangitis, variceal hemorrhage/decompensated cirrhosis and postpartum hemorrhage/uterine atony. Refined event-time semantics and added specialty-specific acceptance tests.","commit":"pending"}
   ]
 }
