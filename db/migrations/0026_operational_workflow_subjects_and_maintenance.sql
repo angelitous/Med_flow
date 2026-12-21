@@ -202,9 +202,8 @@ ALTER TABLE audit.access_events
     'maintenance_asset', 'maintenance_request'
   ));
 
-ALTER TABLE workflow.instances
-  DROP POLICY IF EXISTS workflow_instance_scoped_select,
-  DROP POLICY IF EXISTS workflow_instance_task_version_update;
+DROP POLICY IF EXISTS workflow_instance_scoped_select ON workflow.instances;
+DROP POLICY IF EXISTS workflow_instance_task_version_update ON workflow.instances;
 CREATE POLICY workflow_instance_scoped_select ON workflow.instances
   FOR SELECT TO medflow_app
   USING (
@@ -235,8 +234,7 @@ CREATE POLICY workflow_instance_task_version_update ON workflow.instances
     AND purpose_code = current_setting('medflow.purpose_code', true)
   );
 
-ALTER TABLE workflow.tasks
-  DROP POLICY IF EXISTS workflow_task_scoped_select;
+DROP POLICY IF EXISTS workflow_task_scoped_select ON workflow.tasks;
 CREATE POLICY workflow_task_scoped_select ON workflow.tasks
   FOR SELECT TO medflow_app
   USING (
