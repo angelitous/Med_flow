@@ -816,8 +816,7 @@
           "state": "present",
           "content": "Se documenta inicio de NAC intravenosa, ingreso a terapia intensiva, valoración por toxicología/hepatología y activación de centro de trasplante. Vigilar glucosa, coagulación, estado neurológico, amonio, función renal y etiología.",
           "evidence_refs": [
-            "alf-nac-25",
-            "alf-transplant-25"
+            "alf-nac-25"
           ]
         },
         {
