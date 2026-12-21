@@ -217,10 +217,10 @@ export async function getPisetOverview(pool,context,{correlationId=randomUUID()}
       {domain:"bed_capacity",state:operationalCapacity.status==="available"?"connected_live_aggregate":
         operationalCapacity.status==="not_provisioned"?"adapter_connected_source_not_provisioned":operationalCapacity.status,
         source_code:"MEDFLOW_BED_LEDGER",mode:"read_only_facility_aggregate"},
-      {domain:"workforce",state:"not_implemented",source_code:null,mode:"not_available"},
-      {domain:"pharmacy_inventory",state:"not_implemented",source_code:null,mode:"not_available"},
-      {domain:"diagnostics_equipment",state:"not_implemented",source_code:null,mode:"not_available"},
-      {domain:"financial_ledger",state:"aggregate_import_only",source_code:"INSTITUTION_AGGREGATE",mode:"no_ledger_reconciliation"}
+      {domain:"workforce",state:"aggregate_import_only",source_code:"INSTITUTION_AGGREGATE",mode:"staff_fte_snapshot_only_no_HR_or_shift_connector"},
+      {domain:"pharmacy_inventory",state:"aggregate_import_only",source_code:"INSTITUTION_AGGREGATE",mode:"aggregate_stock_dispense_counts_only_no_lot_or_expiry_connector"},
+      {domain:"diagnostics_equipment",state:"aggregate_import_only",source_code:"INSTITUTION_AGGREGATE",mode:"equipment_unit_counts_only_no_CMMS_or_functional_state_connector"},
+      {domain:"financial_ledger",state:"aggregate_import_only",source_code:"INSTITUTION_AGGREGATE",mode:"aggregate_values_only_no_ERP_reconciliation"}
     ];
     await audit(client,context,{action:"read",resourceType:"piset_import_batch",resourceId:null,correlationId});
     return {mode:"institutional",overview,batches:batches.rows,operational_capacity:operationalCapacity,
