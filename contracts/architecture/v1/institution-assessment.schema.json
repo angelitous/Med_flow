@@ -750,7 +750,8 @@
                   },
                   "required": [
                     "status"
-                  ]
+                  ],
+                  "type": "object"
                 },
                 "then": {
                   "properties": {
