@@ -512,7 +512,7 @@
       "adjudication_id": "ADJ-SYN-CASE-NATIVE-AORTIC-VALVE-ENDOCARDITIS-ABSCESS-0022",
       "case_id": "SYN-CASE-NATIVE-AORTIC-VALVE-ENDOCARDITIS-ABSCESS-0022",
       "case_file": "case-native-aortic-endocarditis-abscess-0022.json",
-      "case_git_blob_sha": "47a1a5104c2291debd0fa0ab63cb8dbcfe86ebc5",
+      "case_git_blob_sha": "873211157fc4f6cbe837db7ddc10741ff4514bd0",
       "complexity_tier": 5,
       "required_review_roles": [
         "specialty_reviewer",
