@@ -393,7 +393,7 @@
     {
       "note_id": "acs-note-01",
       "note_type": "emergency_note",
-      "authored_at": "2026-02-03T07:20:00Z",
+      "authored_at": "2026-02-03T07:40:00Z",
       "author_role": "urgencias_cardiologia",
       "status": "draft_for_clinical_review",
       "sections": [
@@ -402,13 +402,7 @@
           "state": "present",
           "content": "Identidad sintética; información no vinculable a una persona real.",
           "evidence_refs": [
-            "acs-history-05",
-            "acs-vitals-05",
-            "acs-ecg-05",
-            "acs-troponin-05-a",
-            "acs-troponin-05-b",
-            "acs-troponin-05-c",
-            "acs-chem-05"
+            "acs-history-05"
           ],
           "exception_reason": null
         },
@@ -417,13 +411,7 @@
           "state": "present",
           "content": "Dolor opresivo retroesternal intenso acompañado de diaforesis y náusea.",
           "evidence_refs": [
-            "acs-history-05",
-            "acs-vitals-05",
-            "acs-ecg-05",
-            "acs-troponin-05-a",
-            "acs-troponin-05-b",
-            "acs-troponin-05-c",
-            "acs-chem-05"
+            "acs-history-05"
           ],
           "exception_reason": null
         },
@@ -432,13 +420,7 @@
           "state": "present",
           "content": "Inicio súbito a las 05:58, irradiado a brazo izquierdo, persistente durante más de 40 minutos. Antecedentes de diabetes, hipertensión y dislipidemia; antecedente de función renal reducida en controles previos.",
           "evidence_refs": [
-            "acs-history-05",
-            "acs-vitals-05",
-            "acs-ecg-05",
-            "acs-troponin-05-a",
-            "acs-troponin-05-b",
-            "acs-troponin-05-c",
-            "acs-chem-05"
+            "acs-history-05"
           ],
           "exception_reason": null
         },
@@ -475,13 +457,7 @@
           "state": "present",
           "content": "Paciente diaforética, consciente, sin datos aportados de edema pulmonar ni choque. La exploración cardiovascular detallada requiere cotejo con nota fuente.",
           "evidence_refs": [
-            "acs-history-05",
-            "acs-vitals-05",
-            "acs-ecg-05",
-            "acs-troponin-05-a",
-            "acs-troponin-05-b",
-            "acs-troponin-05-c",
-            "acs-chem-05"
+            "acs-vitals-05"
           ],
           "exception_reason": null
         },
@@ -490,28 +466,19 @@
           "state": "present",
           "content": "TA 104/68 mmHg, FC 88/min, FR 20/min, SpO2 96% en aire ambiente.",
           "evidence_refs": [
-            "acs-history-05",
-            "acs-vitals-05",
-            "acs-ecg-05",
-            "acs-troponin-05-a",
-            "acs-troponin-05-b",
-            "acs-troponin-05-c",
-            "acs-chem-05"
+            "acs-vitals-05"
           ],
           "exception_reason": null
         },
         {
           "section_code": "studies",
           "state": "present",
-          "content": "ECG con elevación del ST en II, III y aVF y cambios recíprocos. hs-TnI asciende de 86 a 7,200 ng/L. Creatinina 1.42 mg/dL, eGFR calculada 52.",
+          "content": "ECG con elevación del ST en II, III y aVF y cambios recíprocos. hs-TnI inicial 86 ng/L (muestra de 06:55, resultado 07:18); curva seriada pendiente al momento de esta nota. Creatinina 1.42 mg/dL y eGFR calculada 52 mL/min/1.73 m².",
           "evidence_refs": [
-            "acs-history-05",
-            "acs-vitals-05",
             "acs-ecg-05",
             "acs-troponin-05-a",
-            "acs-troponin-05-b",
-            "acs-troponin-05-c",
-            "acs-chem-05"
+            "acs-chem-05",
+            "acs-cath-05"
           ],
           "exception_reason": null
         },
@@ -520,28 +487,19 @@
           "state": "present",
           "content": "Síndrome coronario agudo con elevación del ST de cara inferior, con lesión culpable trombótica en coronaria derecha.",
           "evidence_refs": [
-            "acs-history-05",
-            "acs-vitals-05",
             "acs-ecg-05",
             "acs-troponin-05-a",
-            "acs-troponin-05-b",
-            "acs-troponin-05-c",
-            "acs-chem-05"
+            "acs-cath-05"
           ],
           "exception_reason": null
         },
         {
           "section_code": "differential",
           "state": "present",
-          "content": "Pericarditis aguda, disección aórtica y causas no coronarias de dolor deben considerarse según evaluación completa; el ECG y la curva de troponina favorecen fuertemente infarto agudo.",
+          "content": "Pericarditis aguda, disección aórtica y causas no coronarias de dolor deben considerarse según evaluación completa; la clínica y el ECG favorecen fuertemente un síndrome coronario agudo con elevación del ST.",
           "evidence_refs": [
-            "acs-history-05",
-            "acs-vitals-05",
             "acs-ecg-05",
-            "acs-troponin-05-a",
-            "acs-troponin-05-b",
-            "acs-troponin-05-c",
-            "acs-chem-05"
+            "acs-troponin-05-a"
           ],
           "exception_reason": null
         },
@@ -550,13 +508,8 @@
           "state": "present",
           "content": "La síntesis se limita a hallazgos y resultados documentados; las hipótesis no se presentan como hechos confirmados.",
           "evidence_refs": [
-            "acs-history-05",
-            "acs-vitals-05",
             "acs-ecg-05",
-            "acs-troponin-05-a",
-            "acs-troponin-05-b",
-            "acs-troponin-05-c",
-            "acs-chem-05"
+            "acs-troponin-05-a"
           ],
           "exception_reason": null
         },
@@ -565,13 +518,7 @@
           "state": "present",
           "content": "Activación de reperfusión coronaria y angioplastia primaria de lesión culpable. Documentar antiagregación, anticoagulación, contraste y vigilancia renal con MAR y registro de hemodinamia.",
           "evidence_refs": [
-            "acs-history-05",
-            "acs-vitals-05",
-            "acs-ecg-05",
-            "acs-troponin-05-a",
-            "acs-troponin-05-b",
-            "acs-troponin-05-c",
-            "acs-chem-05"
+            "acs-cath-05"
           ],
           "exception_reason": null
         },
@@ -583,7 +530,7 @@
           "exception_reason": "No se registra estimación pronóstica formal; no debe inferirse."
         }
       ],
-      "rendered_narrative": "Mujer sintética de 62 años con diabetes tipo 2, hipertensión, dislipidemia y antecedente documentado de filtrado glomerular reducido, que consulta por dolor opresivo retroesternal de inicio reciente, irradiado a brazo izquierdo y acompañado de diaforesis y náusea. El ECG muestra elevación del ST en II, III y aVF con cambios recíprocos en I y aVL. La troponina I de alta sensibilidad asciende de 86 a 7,200 ng/L. Se activa estrategia de reperfusión; la coronariografía identifica oclusión trombótica proximal de coronaria derecha y se realiza intervención coronaria percutánea con flujo final TIMI 3."
+      "rendered_narrative": "Mujer sintética de 62 años con diabetes tipo 2, hipertensión, dislipidemia y antecedente referido de filtrado glomerular reducido, que consulta por dolor opresivo retroesternal de inicio reciente, irradiado a brazo izquierdo y acompañado de diaforesis y náusea. El ECG muestra elevación del ST en II, III y aVF con cambios recíprocos en I y aVL. La hs-TnI inicial es de 86 ng/L; la curva seriada permanece pendiente al momento de esta nota. La creatinina es 1.42 mg/dL y el eGFR calculado 52 mL/min/1.73 m². La coronariografía identifica oclusión trombótica proximal de coronaria derecha y se realiza intervención coronaria percutánea con flujo final TIMI 3. Los resultados posteriores de troponina se registran en eventos de laboratorio separados."
     },
     {
       "note_id": "acs-note-02",
