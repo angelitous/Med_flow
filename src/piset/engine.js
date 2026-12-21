@@ -177,35 +177,41 @@ export function buildPisetOverview(observations = []) {
     "staff_fte","equipment_units","stock_units","dispensed_units","prescribed_units",
     "accessible_population","population_travel_time_gt_30m","travel_time_minutes"
   ];
-  const resourceMeasureTotals=[];
+  const resourceMeasureRows=[];
+  const resourceMeasureDuplicateKeys=new Set();
   for(const code of resourceMeasureCodes){
-    const groups=new Map();
     for(const row of latestByMeasure[code]){
       const key=[
-        row.source_code||"unknown",row.geography_level||"unknown",periodKey(row),
-        row.dimension_code||"none",row.dimension_value||"all",row.unit_code||"unknown"
+        row.source_code||"unknown",keyOf(row),code,
+        row.dimension_code||"none",row.dimension_value||"all",
+        row.case_definition_ref||"",periodKey(row)
       ].join("|");
-      const group=groups.get(key)||[];
-      group.push(row);groups.set(key,group);
-    }
-    for(const [key,group] of groups){
-      const geoCodes=group.map(row=>row.geo_code);
-      if(new Set(geoCodes).size!==geoCodes.length){
+      if(resourceMeasureDuplicateKeys.has(key)){
         dataQualityFlags.add("DUPLICATE_OR_CONFLICTING_RESOURCE_ROWS:"+code);
         continue;
       }
-      const first=group[0];
-      resourceMeasureTotals.push({
+      resourceMeasureDuplicateKeys.add(key);
+      const duplicates=latestByMeasure[code].filter(candidate=>[
+        candidate.source_code||"unknown",keyOf(candidate),code,
+        candidate.dimension_code||"none",candidate.dimension_value||"all",
+        candidate.case_definition_ref||"",periodKey(candidate)
+      ].join("|")===key);
+      if(duplicates.length!==1){
+        dataQualityFlags.add("DUPLICATE_OR_CONFLICTING_RESOURCE_ROWS:"+code);
+        continue;
+      }
+      resourceMeasureRows.push({
         measure_code:code,
-        dimension_code:first.dimension_code||"none",
-        dimension_value:first.dimension_value||"all",
-        value:sum(group.map(row=>row.value)),
-        unit_code:first.unit_code||"unknown",
-        rows:group.length,
-        geography_level:first.geography_level||"unknown",
-        source_code:first.source_code||"unknown",
-        period_start:first.period_start||null,
-        period_end:first.period_end||null
+        dimension_code:row.dimension_code||"none",
+        dimension_value:row.dimension_value||"all",
+        geography_code:row.geo_code,
+        geography_label:row.geo_label||row.geo_code,
+        geography_level:row.geography_level||"unknown",
+        value:Number(row.value),
+        unit_code:row.unit_code||"unknown",
+        source_code:row.source_code||"unknown",
+        period_start:row.period_start||null,
+        period_end:row.period_end||null
       });
     }
   }
@@ -234,7 +240,7 @@ export function buildPisetOverview(observations = []) {
     },
     measure_totals:measureTotals,
     non_pooled_measures:[...nonPooledMeasures],
-    resource_measure_totals:resourceMeasureTotals,
+    resource_measure_rows:resourceMeasureRows,
     data_quality_flags:[...dataQualityFlags],
     disease_rates:diseaseRates,
     geography
