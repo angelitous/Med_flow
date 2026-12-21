@@ -172,8 +172,8 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
       "SELECT action,resource_type FROM audit.access_events WHERE tenant_id=$1 AND facility_id=$2 AND action LIKE 'piset.%'",
       [tenantA,facilityA]
     );
-    assert.ok(audit.rows.some(row=>row.action==="piset.aggregate_import.created"&&row.resource_type==="piset_import_batch"));
-    assert.ok(audit.rows.some(row=>row.action==="piset.alert.reviewed"&&row.resource_type==="piset_alert"));
+    assert.ok(audit.rows.some(row=>row.action==="create"&&row.resource_type==="piset_import_batch"));
+    assert.ok(audit.rows.some(row=>row.action==="update"&&row.resource_type==="piset_alert"));
 
     const sourceRead=await fetch(base+"/core/v1/piset/sources",{headers:headers()});
     assert.equal(sourceRead.status,200);
