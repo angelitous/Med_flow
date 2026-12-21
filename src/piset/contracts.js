@@ -35,9 +35,9 @@ function text(value, name, max = 120) {
 }
 function assertNoPersonalIdentifier(value,label) {
   const textValue=String(value || "");
-  const containsEmail=/\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/i.test(textValue);
-  const containsCurp=/\\b[A-Z][AEIOU][A-Z]{2}\\d{6}[HM][A-Z]{2}[B-DF-HJ-NP-TV-Z]{3}[A-Z0-9]\\d\\b/i.test(textValue);
-  const containsPhone=/(?:\\+?52[\\s-]?)?(?:\\d[\\s-]?){10,12}/.test(textValue);
+  const containsEmail=/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i.test(textValue);
+  const containsCurp=/\b[A-Z][AEIOU][A-Z]{2}\d{6}[HM][A-Z]{2}[B-DF-HJ-NP-TV-Z]{3}[A-Z0-9]\d\b/i.test(textValue);
+  const containsPhone=/(?:\+?52[\s-]?)?(?:\d[\s-]?){10,12}/.test(textValue);
   if(containsEmail || containsCurp || containsPhone) fail(422,"PERSONAL_IDENTIFIER_IN_AGGREGATE","Potential personal identifier is not allowed in "+label);
 }
 
