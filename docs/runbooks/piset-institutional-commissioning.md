@@ -137,7 +137,7 @@ All non-synthetic imports must carry persisted source provenance: source version
 The endpoint rejects:
 - imports with missing source metadata, impossible dates, missing timezone, or a license classified as pending review;
 - positive population and disease-count cells smaller than five; institutions may set a stricter suppression threshold and must not lower their own disclosure policy;
-- person-level fields (including patient ID, CURP, encounter ID, name, address, phone, email, date of birth, free-text clinical notes);
+- person-level fields (including patient ID, CURP, encounter ID, name, address, phone, email, date of birth, free-text clinical notes) and identifier-like content detected in geographic labels, source notes or alert-review comments;
 - unknown fields, unregistered source codes and unsupported dataset/measure combinations;
 - incompatible units, duplicate geography/measure/dimension rows, invalid dates and negative values;
 - disease case counts without a coded disease-definition reference and condition dimension.
