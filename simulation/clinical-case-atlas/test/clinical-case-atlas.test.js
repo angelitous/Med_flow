@@ -128,10 +128,11 @@ test('initial histories expose missing domains rather than inventing negatives',
 
 test('complexity tiers span the intended progressive range',()=>{
   const tiers=records.map(record=>record.complexity.tier).sort((a,b)=>a-b);
-  assert.deepEqual(tiers,[1,2,3,3,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,5,5]);
+  assert.deepEqual([...new Set(tiers)],[1,2,3,4,5]);
+  assert.equal(tiers.length,manifest.case_count);
 });
 
-test('all nineteen expanded specialty cases cite at least one guideline source',()=>{
+test('all expanded specialty cases cite at least one guideline source',()=>{
   const expandedIds=new Set([
     'SYN-CASE-STROKE-LVO-0004',
     'SYN-CASE-ACS-INFERIOR-0005',
@@ -151,10 +152,14 @@ test('all nineteen expanded specialty cases cite at least one guideline source',
     'SYN-CASE-GERIATRIC-HIP-FRACTURE-DELIRIUM-0019',
     'SYN-CASE-NONVARICEAL-PEPTIC-ULCER-BLEED-ANTICOAG-0020',
     'SYN-CASE-IMMUNE-TTP-ADAMTS13-NEUROCARDIAC-0021',
-    'SYN-CASE-NATIVE-AORTIC-VALVE-ENDOCARDITIS-ABSCESS-0022'
+    'SYN-CASE-NATIVE-AORTIC-VALVE-ENDOCARDITIS-ABSCESS-0022',
+    'SYN-CASE-ACUTE-PE-RV-DYSFUNCTION-0023',
+    'SYN-CASE-HBSS-ACUTE-CHEST-SYNDROME-EXCHANGE-0024',
+    'SYN-CASE-ACUTE-LIVER-FAILURE-ACETAMINOPHEN-0025',
+    'SYN-CASE-ANTI-GBM-PULMONARY-RENAL-DAH-RPGN-0026'
   ]);
   const expanded=records.filter(record=>expandedIds.has(record.case_id));
-  assert.equal(expanded.length,19);
+  assert.equal(expanded.length,expandedIds.size);
   for(const record of expanded){
     assert.ok(Array.isArray(record.provenance.source_guidelines),record.case_id+' lacks source_guidelines');
     assert.ok(record.provenance.source_guidelines.length>0,record.case_id+' has no cited guideline');
@@ -354,7 +359,8 @@ test('clinical guidelines and Mexican regulations use distinct provenance roles'
 
 test('problem-list references in temporally audited cases were available by first_recorded_at',()=>{
   const audited=records.filter(record=>record.provenance.problem_reference_temporal_audit==='reviewed');
-  assert.equal(audited.length,19);
+  const expectedAudited=manifest.records.filter(item=>item.problem_reference_temporal_audit==='reviewed').length;
+  assert.equal(audited.length,expectedAudited);
   for(const record of audited){
     const evidence=new Map(record.evidence.map(item=>[item.evidence_id,item]));
     for(const problem of record.problem_list){

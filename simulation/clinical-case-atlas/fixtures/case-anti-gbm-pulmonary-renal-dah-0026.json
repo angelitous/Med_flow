@@ -1,7 +1,7 @@
 {
-  "schema_version": "medflow.synthetic-clinical-case/1.0",
+  "schema_version": "medflow.clinical-case/0.1",
   "case_id": "SYN-CASE-ANTI-GBM-PULMONARY-RENAL-DAH-RPGN-0026",
-  "family_id": "anti-glomerular-basement-membrane-disease-pulmonary-renal-syndrome-diffuse-alveolar-hemorrhage-rapidly-progressive-crescentic-glomerulonephritis",
+  "family_id": "anti-gbm-pulmonary-renal-dah-rpgn",
   "family_version": 1,
   "synthetic": true,
   "release_state": "draft",

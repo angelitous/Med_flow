@@ -58,7 +58,7 @@
     "pregnancy_context": null
   },
   "episode": {
-    "setting": "acute",
+    "setting": "mixed",
     "service": "Urgencias / Hematología / Neumología / Terapia Intensiva / Medicina Transfusional",
     "institution_profile": "hospital_publico_mexico_sintetico",
     "started_at": "2026-11-08T05:30:00Z",

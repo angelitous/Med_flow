@@ -536,7 +536,7 @@
       "adjudication_id": "ADJ-SYN-CASE-ACUTE-PE-RV-DYSFUNCTION-0023",
       "case_id": "SYN-CASE-ACUTE-PE-RV-DYSFUNCTION-0023",
       "case_file": "case-acute-pe-rv-dysfunction-0023.json",
-      "case_git_blob_sha": "1acf52c0cf6bbb0ebedce8bed420f6f29c0fd6a5",
+      "case_git_blob_sha": "5c59f84964ecf776860a2b64a66a1c73dc6f0208",
       "complexity_tier": 5,
       "required_review_roles": [
         "specialty_reviewer",
@@ -560,7 +560,7 @@
       "adjudication_id": "ADJ-SYN-CASE-HBSS-ACUTE-CHEST-SYNDROME-EXCHANGE-0024",
       "case_id": "SYN-CASE-HBSS-ACUTE-CHEST-SYNDROME-EXCHANGE-0024",
       "case_file": "case-hbss-acute-chest-syndrome-0024.json",
-      "case_git_blob_sha": "480c9c4f5ac8f851d4ea1dc924a7684d8f4b2e26",
+      "case_git_blob_sha": "8f31ab1cf0068b3a73b807bf046ed7bbc996e839",
       "complexity_tier": 5,
       "required_review_roles": [
         "specialty_reviewer",
@@ -584,7 +584,7 @@
       "adjudication_id": "ADJ-SYN-CASE-ACUTE-LIVER-FAILURE-ACETAMINOPHEN-0025",
       "case_id": "SYN-CASE-ACUTE-LIVER-FAILURE-ACETAMINOPHEN-0025",
       "case_file": "case-acute-liver-failure-0025.json",
-      "case_git_blob_sha": "aabc77df7f23b59c17bb2c2e207ac23199e77257",
+      "case_git_blob_sha": "ae2ef63201f2b6253e07ee3887a508a9f02ccc72",
       "complexity_tier": 5,
       "required_review_roles": [
         "specialty_reviewer",
@@ -608,7 +608,7 @@
       "adjudication_id": "ADJ-SYN-CASE-ANTI-GBM-PULMONARY-RENAL-DAH-RPGN-0026",
       "case_id": "SYN-CASE-ANTI-GBM-PULMONARY-RENAL-DAH-RPGN-0026",
       "case_file": "case-anti-gbm-pulmonary-renal-dah-0026.json",
-      "case_git_blob_sha": "c0489c05cbeb01880755261116d6b01917564eaf",
+      "case_git_blob_sha": "ab69b39af70bef072fbc14312c8d5194b3c680c4",
       "complexity_tier": 5,
       "required_review_roles": [
         "specialty_reviewer",

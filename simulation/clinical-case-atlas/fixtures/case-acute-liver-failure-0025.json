@@ -84,7 +84,7 @@
     {
       "problem_id": "alf-toxic-25",
       "label": "Lesión hepatocelular aguda probablemente asociada a exposición repetida a paracetamol; causalidad no confirmada",
-      "status": "under_evaluation",
+      "status": "suspected",
       "certainty": "probable",
       "code_system": null,
       "code": null,
