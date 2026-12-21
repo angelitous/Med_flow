@@ -41,6 +41,14 @@ const createdByIssuer = required("--created-by-issuer");
 const createdBySubject = required("--created-by-subject");
 const approvedByIssuer = required("--approved-by-issuer");
 const approvedBySubject = required("--approved-by-subject");
+const assetRole = required("--asset-role");
+const requestRole = required("--request-role");
+const startRole = required("--start-role");
+const verifierRole = required("--verifier-role");
+const ROLE = /^[a-z][a-z0-9_]{1,63}$/;
+for (const [name, role] of Object.entries({ assetRole, requestRole, startRole, verifierRole })) {
+  if (!ROLE.test(role)) throw new Error("--" + name.replace(/[A-Z]/g, value => "-" + value.toLowerCase()) + " has an invalid role code");
+}
 if (createdByIssuer === approvedByIssuer && createdBySubject === approvedBySubject) {
   throw new Error("Pathway author and approver must be different principals");
 }
@@ -91,6 +99,32 @@ try {
     const approver = principalMap.get(approvedByIssuer + "\u0000" + approvedBySubject);
     if (!author || author.status !== "active" || !approver || approver.status !== "active") {
       throw new Error("Author and approver must be active MEDFLOW principals");
+    }
+
+    const requiredGrants = [
+      [assetRole, "operations.maintenance.asset.create"],
+      [assetRole, "operations.maintenance.asset.read"],
+      [requestRole, "operations.maintenance.request.create"],
+      [requestRole, "operations.maintenance.request.read"],
+      [startRole, "workflow.instance.start"],
+      [definition.stages[0].owner, "workflow.task.read"],
+      [definition.stages[0].owner, "workflow.task.claim"],
+      [definition.stages[0].owner, "workflow.task.update"],
+      [verifierRole, "operations.maintenance.request.read"],
+      [verifierRole, "operations.maintenance.request.verify"]
+    ];
+    if (verifierRole === definition.stages[0].owner) {
+      throw new Error("The verification role must differ from the maintenance execution role");
+    }
+    const grants = await client.query(
+      "SELECT role_code, permission_code FROM identity.role_permission_grants " +
+      "WHERE tenant_id=$1 AND purpose_code='operations' AND status='active'",
+      [tenantId]
+    );
+    const granted = new Set(grants.rows.map(row => row.role_code + "\\u0000" + row.permission_code));
+    const missingGrants = requiredGrants.filter(([role, permission]) => !granted.has(role + "\\u0000" + permission));
+    if (missingGrants.length) {
+      throw new Error("Missing approved role grants: " + missingGrants.map(([role, permission]) => role + "=" + permission).join(", "));
     }
 
     const existing = await client.query(
