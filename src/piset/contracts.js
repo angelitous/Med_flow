@@ -13,7 +13,7 @@ const UNITS = new Set(["person", "case", "death", "bed", "fte", "equipment", "se
 const DIMENSIONS = new Set(["none", "condition_code", "age_band", "sex", "service_code", "resource_type", "cost_center_code", "medication_class"]);
 const FORBIDDEN_KEY = /(patient|person_id|curp|name|address|phone|email|birth|record_id|encounter|clinical_note|free_text|identifier)/i;
 const MINIMUM_AGGREGATE_CELL_SIZE = 5;
-const PRIVACY_SENSITIVE_COUNT_MEASURES = new Set(["population","accessible_population","population_travel_time_gt_30m","incident_cases","prevalent_cases","disease_cases","disease_deaths"]);
+const PRIVACY_SENSITIVE_COUNT_MEASURES = new Set(["population","accessible_population","population_travel_time_gt_30m","incident_cases","prevalent_cases","disease_cases","disease_deaths","available_beds","equipment_units","stock_units","dispensed_units","prescribed_units"]);
 const INTEGER_COUNT_MEASURES = new Set(["population","accessible_population","population_travel_time_gt_30m","incident_cases","prevalent_cases","disease_cases","disease_deaths","available_beds","equipment_units","stock_units","dispensed_units","prescribed_units"]);
 
 function fail(status, code, message) { const error = new Error(message); error.status = status; error.code = code; throw error; }
