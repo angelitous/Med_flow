@@ -11,7 +11,7 @@ const base = {
     facility_id: "facility-a",
     version: 4,
     idempotency_key: "00000000-0000-4000-8000-000000000001",
-    correlation_id: "correlation-0001"
+    correlation_id: "00000000-0000-4000-8000-000000000002"
   },
   pathway: {
     id: "maintenance-work-order",
