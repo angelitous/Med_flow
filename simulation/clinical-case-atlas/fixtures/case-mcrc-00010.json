@@ -315,10 +315,10 @@
   "timeline": [
     {
       "event_id": "crc-event-01",
-      "occurred_at": "2026-07-01T10:00:00Z",
+      "occurred_at": "2026-07-01T11:00:00Z",
       "event_type": "presentation",
-      "title": "Consulta por síntomas digestivos y anemia",
-      "narrative": "Cambio del hábito intestinal, rectorragia, fatiga y pérdida ponderal.",
+      "title": "Evaluación inicial y resultados de laboratorio",
+      "narrative": "Cambio del hábito intestinal, rectorragia, fatiga y pérdida ponderal; la biometría evidencia anemia microcítica y el CEA se conserva como valor basal complementario.",
       "actor_role": "oncologia_gastroenterologia",
       "evidence_refs": [
         "crc-history-10",
@@ -396,11 +396,7 @@
           "state": "present",
           "content": "Identidad sintética; información no vinculable a una persona real.",
           "evidence_refs": [
-            "crc-history-10",
-            "crc-cbc-10",
-            "crc-colonoscopy-10",
-            "crc-path-10",
-            "crc-ct-10"
+            "crc-history-10"
           ],
           "exception_reason": null
         },
@@ -409,11 +405,7 @@
           "state": "present",
           "content": "Cambio del hábito intestinal, rectorragia intermitente, fatiga y pérdida ponderal.",
           "evidence_refs": [
-            "crc-history-10",
-            "crc-cbc-10",
-            "crc-colonoscopy-10",
-            "crc-path-10",
-            "crc-ct-10"
+            "crc-history-10"
           ],
           "exception_reason": null
         },
@@ -422,11 +414,7 @@
           "state": "present",
           "content": "Cuatro meses de cambio del hábito intestinal y rectorragia intermitente, acompañados de fatiga y pérdida no intencionada de 7 kg. Se solicita colonoscopia y caracterización sistémica.",
           "evidence_refs": [
-            "crc-history-10",
-            "crc-cbc-10",
-            "crc-colonoscopy-10",
-            "crc-path-10",
-            "crc-ct-10"
+            "crc-history-10"
           ],
           "exception_reason": null
         },
@@ -463,11 +451,7 @@
           "state": "present",
           "content": "Exploración física completa no incluida en este resumen; ECOG 1 documentado por oncología.",
           "evidence_refs": [
-            "crc-history-10",
-            "crc-cbc-10",
-            "crc-colonoscopy-10",
-            "crc-path-10",
-            "crc-ct-10"
+            "crc-history-10"
           ],
           "exception_reason": null
         },
@@ -487,39 +471,30 @@
         {
           "section_code": "studies",
           "state": "present",
-          "content": "Hemoglobina 9.6 g/dL, VCM 72 fL, ferritina 8 ng/mL y CEA 68 ng/mL. Colonoscopia con lesión rectosigmoidea; biopsia con adenocarcinoma moderadamente diferenciado. TC con múltiples lesiones hepáticas.",
+          "content": "Hemoglobina 9.6 g/dL, VCM 72 fL, ferritina 8 ng/mL y CEA basal 68 ng/mL. La colonoscopia y la imagen de extensión permanecen pendientes al momento de esta nota.",
           "evidence_refs": [
-            "crc-history-10",
             "crc-cbc-10",
-            "crc-colonoscopy-10",
-            "crc-path-10",
-            "crc-ct-10"
+            "crc-cea-10"
           ],
           "exception_reason": null
         },
         {
           "section_code": "assessment",
           "state": "present",
-          "content": "Adenocarcinoma rectosigmoideo confirmado histológicamente, con enfermedad hepática metastásica radiológicamente sospechada. Caracterización molecular pendiente al momento de la estadificación inicial.",
+          "content": "Cambio persistente del hábito intestinal, rectorragia y anemia microcítica con ferritina baja, altamente sugestivos de patología orgánica colorrectal. Neoplasia colorrectal en estudio; aún no existe confirmación histológica ni estadificación por imagen en esta fecha.",
           "evidence_refs": [
             "crc-history-10",
-            "crc-cbc-10",
-            "crc-colonoscopy-10",
-            "crc-path-10",
-            "crc-ct-10"
+            "crc-cbc-10"
           ],
           "exception_reason": null
         },
         {
           "section_code": "differential",
           "state": "present",
-          "content": "Considerar origen metastásico alternativo para lesiones hepáticas, neoplasia sincrónica y causas benignas de lesiones hepáticas; la concordancia clínico-radiológica favorece metástasis, pero no todas las lesiones cuentan con biopsia.",
+          "content": "Neoplasia colorrectal, enfermedad inflamatoria intestinal, enfermedad diverticular y otras causas de sangrado digestivo bajo/anemia ferropénica; la colonoscopia con biopsia es necesaria para establecer etiología.",
           "evidence_refs": [
             "crc-history-10",
-            "crc-cbc-10",
-            "crc-colonoscopy-10",
-            "crc-path-10",
-            "crc-ct-10"
+            "crc-cbc-10"
           ],
           "exception_reason": null
         },
@@ -529,23 +504,17 @@
           "content": "La síntesis se limita a hallazgos y resultados documentados; las hipótesis no se presentan como hechos confirmados.",
           "evidence_refs": [
             "crc-history-10",
-            "crc-cbc-10",
-            "crc-colonoscopy-10",
-            "crc-path-10",
-            "crc-ct-10"
+            "crc-cbc-10"
           ],
           "exception_reason": null
         },
         {
           "section_code": "plan",
           "state": "present",
-          "content": "Comité multidisciplinario para completar estadificación, revisar patología, caracterización molecular y opciones sistémicas/locales según biomarcadores, estado funcional, acceso y objetivos del paciente.",
+          "content": "Completar colonoscopia con biopsia, caracterizar extensión según hallazgos y revisar la anemia ferropénica. CEA se conserva como valor basal auxiliar, no como prueba diagnóstica aislada.",
           "evidence_refs": [
             "crc-history-10",
-            "crc-cbc-10",
-            "crc-colonoscopy-10",
-            "crc-path-10",
-            "crc-ct-10"
+            "crc-cbc-10"
           ],
           "exception_reason": null
         },
@@ -557,7 +526,7 @@
           "exception_reason": "No se registra estimación pronóstica formal; no debe inferirse."
         }
       ],
-      "rendered_narrative": "Paciente sintético de 59 años con cuatro meses de modificación del hábito intestinal, rectorragia intermitente, fatiga y pérdida ponderal involuntaria de 7 kg. La biometría revela anemia microcítica con ferritina baja, compatible con deficiencia de hierro. Se inicia estudio endoscópico y de extensión. El CEA basal es 68 ng/mL; se conserva como marcador de seguimiento y no como prueba diagnóstica aislada."
+      "rendered_narrative": "Paciente sintético de 59 años con cuatro meses de modificación del hábito intestinal, rectorragia intermitente, fatiga y pérdida ponderal involuntaria de 7 kg. La biometría revela anemia microcítica con ferritina baja, compatible con deficiencia de hierro. El CEA basal es 68 ng/mL; se conserva como marcador auxiliar y no como prueba diagnóstica aislada. Al momento de esta nota se solicita completar el estudio endoscópico e imagenológico; todavía no existe confirmación histológica."
     },
     {
       "note_id": "crc-note-02",
