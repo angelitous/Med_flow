@@ -51,3 +51,13 @@ test("budget overrun creates an explainable candidate, not an automatic finding"
  assert.equal(alerts[0].alert_code,"ECON_EXPENDITURE_ABOVE_BUDGET_CANDIDATE");
  assert.equal(alerts[0].evidence.variance_mxn,15000);
 });
+
+test("does not select one of conflicting population denominators",()=>{
+ const duplicatePopulation=[...rows,{...rows[0],value:12000}];
+ const result=buildPisetOverview(duplicatePopulation);
+ assert.equal(result.disease_rates[0].rate_per_100000,null);
+ assert.equal(result.disease_rates[0].denominator_status,"ambiguous");
+ assert.equal(result.totals.population,null);
+ const alerts=buildPisetCandidateAlerts(duplicatePopulation);
+ assert.ok(alerts.some(item=>item.alert_code==="EPI_DENOMINATOR_AMBIGUOUS"));
+});
