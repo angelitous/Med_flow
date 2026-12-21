@@ -30,6 +30,29 @@ function text(value, name, max = 120) {
   if (typeof value !== "string" || !value.trim() || value.length > max) fail(400, "INVALID_" + name.toUpperCase(), name + " is required and must be <= " + max + " characters");
   return value.trim();
 }
+
+const LICENSE_CODES = new Set(["PUBLIC_OFFICIAL","CC_BY_4_0","INSTITUTIONAL_AUTHORIZED","LICENSE_REVIEW_REQUIRED","DEMO_SYNTHETIC"]);
+function dateTime(value,name) {
+  if(typeof value!=="string" || !/^\\d{4}-\\d{2}-\\d{2}T/.test(value) || Number.isNaN(Date.parse(value)) ||
+     !/(Z|[+-]\\d{2}:\\d{2})$/.test(value)) {
+    fail(400,"INVALID_"+name.toUpperCase(),name+" must be an ISO-8601 timestamp with timezone");
+  }
+}
+function assertSourceMetadata(metadata,{allowSynthetic=false}={}) {
+  if(metadata===undefined && allowSynthetic)return null;
+  if(!metadata || typeof metadata!=="object" || Array.isArray(metadata))fail(422,"SOURCE_METADATA_REQUIRED","Source metadata is required for non-synthetic imports");
+  exactKeys(metadata,["source_version","published_at","extracted_at","license_code","methodology_ref","coverage_note"],"Source metadata");
+  const sourceVersion=text(metadata.source_version,"source_version",100);
+  if(!/^[A-Za-z0-9][A-Za-z0-9._:-]{1,99}$/.test(sourceVersion))fail(400,"INVALID_SOURCE_VERSION","source_version must be a coded version identifier");
+  dateTime(metadata.extracted_at,"extracted_at");
+  const publishedAt=metadata.published_at??null;
+  if(publishedAt!==null)dateTime(publishedAt,"published_at");
+  if(!LICENSE_CODES.has(metadata.license_code))fail(422,"LICENSE_CODE_REQUIRED","license_code must use a registered PISET license classification");
+  const methodologyRef=text(metadata.methodology_ref,"methodology_ref",512);
+  const coverageNote=text(metadata.coverage_note,"coverage_note",500);
+  return {source_version:sourceVersion,published_at:publishedAt,extracted_at:metadata.extracted_at,
+    license_code:metadata.license_code,methodology_ref:methodologyRef,coverage_note:coverageNote};
+}
 function expectedUnit(measureCode, fallback) {
   if (["population","accessible_population","population_travel_time_gt_30m"].includes(measureCode)) return "person";
   if (["incident_cases","prevalent_cases","disease_cases"].includes(measureCode)) return "case";
@@ -44,10 +67,11 @@ function expectedUnit(measureCode, fallback) {
 
 export function assertAggregateImport(command, { allowSynthetic = false } = {}) {
   if (!command || typeof command !== "object" || Array.isArray(command)) fail(400, "INVALID_IMPORT", "A JSON object is required");
-  exactKeys(command, ["source_code", "dataset_code", "period_start", "period_end", "geography_level", "rows"], "Import");
+  exactKeys(command, ["source_code", "dataset_code", "source_metadata", "period_start", "period_end", "geography_level", "rows"], "Import");
   const sourceCode = text(command.source_code, "source_code", 48);
   const datasetCode = text(command.dataset_code, "dataset_code", 48);
   if (!SOURCES.has(sourceCode) || (sourceCode === "DEMO_SYNTHETIC" && !allowSynthetic)) fail(422, "SOURCE_NOT_ALLOWLISTED", "source_code is not permitted in this runtime or is not in the PISET source registry");
+  const sourceMetadata=assertSourceMetadata(command.source_metadata,{allowSynthetic:allowSynthetic && sourceCode==="DEMO_SYNTHETIC"});
   if (!DATASETS[datasetCode]) fail(422, "DATASET_NOT_SUPPORTED", "dataset_code is not supported");
   date(command.period_start, "period_start");
   date(command.period_end, "period_end");
@@ -85,7 +109,7 @@ export function assertAggregateImport(command, { allowSynthetic = false } = {}) 
       dimension_value:dimensionValue.trim(), value:row.value, unit_code:row.unit_code,
       case_definition_ref:row.case_definition_ref ?? null };
   });
-  return { source_code:sourceCode,dataset_code:datasetCode,period_start:command.period_start,
+  return { source_code:sourceCode,dataset_code:datasetCode,source_metadata:sourceMetadata,period_start:command.period_start,
     period_end:command.period_end,geography_level:command.geography_level,rows };
 }
 
