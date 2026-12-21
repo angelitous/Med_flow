@@ -80,6 +80,19 @@ test("rejects likely personal identifiers in geographic labels, source notes and
  assert.throws(()=>assertAlertReview({decision:"defer",expected_version:1,reason_code:"need_more_data",notes:"CURP MALX900101HQTXXX09"}),{code:"PERSONAL_IDENTIFIER_IN_AGGREGATE"});
 });
 
+test("suppresses small bed, equipment and pharmacy quantity cells",()=>{
+ for(const [dataset_code,measure_code,dimension_code,unit_code] of [
+  ["capacity","available_beds","resource_type","bed"],
+  ["capacity","equipment_units","resource_type","equipment"],
+  ["pharmacy_stock","stock_units","medication_class","unit"],
+  ["pharmacy_stock","dispensed_units","medication_class","unit"],
+  ["pharmacy_stock","prescribed_units","medication_class","unit"]
+ ]){
+  const command={...base,dataset_code,rows:[{...base.rows[0],measure_code,
+   dimension_code,dimension_value:"MED_CLASS",value:3,unit_code}]};
+  assert.throws(()=>assertAggregateImport(command),{code:"SMALL_CELL_SUPPRESSION_REQUIRED"});
+ }
+});
 test("rejects fractional pharmacy inventory and dispensing counts",()=>{
  for(const measure_code of ["stock_units","dispensed_units","prescribed_units"]){
   const command={...base,dataset_code:"pharmacy_stock",rows:[{...base.rows[0],
