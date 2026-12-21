@@ -164,6 +164,7 @@ The present temporal increase rule is a deliberately simple descriptive screen (
 
 Not yet delivered in PISET 0.1:
 - age/sex-stratified disease denominators and direct standardization; current crude rates require matching all-population denominator period and geography;
+- the synchronous PISET projection is currently bounded at 50,000 observations per calculation; larger installations require partitioned/pre-aggregated queries or a dedicated analytical read model. The Core fails closed and returns `ANALYTICS_ROW_LIMIT_EXCEEDED` rather than publishing partial totals;
 - direct public-data ETL/API adapters and scheduled refresh;
 - official INEGI geography boundary import and map layers;
 - travel-time routing/2SFCA/AccessMod implementation;
