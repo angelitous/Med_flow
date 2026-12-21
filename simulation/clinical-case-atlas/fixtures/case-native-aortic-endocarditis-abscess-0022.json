@@ -244,6 +244,25 @@
       }
     },
     {
+      "evidence_id": "ie-blood-culture-collection-22",
+      "kind": "clinical_observation",
+      "title": "Registro de recolección de hemocultivos antes de antimicrobianos",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-MICROBIOLOGY-TRACKING",
+      "collected_at": "2026-12-01T08:00:00Z",
+      "resulted_at": "2026-12-01T08:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimens": [
+          "Dos juegos de hemocultivos periféricos de sitios distintos"
+        ],
+        "collection_context": "Recolectados antes del inicio de terapia antimicrobiana intravenosa.",
+        "result_state": "pendiente",
+        "result_source_id": "ie-blood-culture-22",
+        "interpretation": "Este registro demuestra solo la toma de muestra; no contiene el resultado microbiológico."
+      }
+    },
+    {
       "evidence_id": "ie-blood-culture-22",
       "kind": "microbiology",
       "title": "Hemocultivos periféricos antes de antimicrobianos",
@@ -635,7 +654,7 @@
           "content": "Leucocitos 17.8×10^9/L, hemoglobina 10.1 g/dL, PCR 186 mg/L y creatinina 1.4 mg/dL. Hemocultivos recolectados y pendientes al momento de esta nota.",
           "evidence_refs": [
             "ie-labs-22",
-            "ie-blood-culture-22"
+            "ie-blood-culture-collection-22"
           ]
         },
         {
@@ -662,7 +681,7 @@
           "state": "present",
           "content": "Fiebre, factor predisponente valvular y soplo justifican hemocultivos antes del antimicrobiano y estudio ecocardiográfico. El microorganismo y la presencia de vegetación no se deben anticipar antes de los resultados.",
           "evidence_refs": [
-            "ie-blood-culture-22",
+            "ie-blood-culture-collection-22",
             "ie-labs-22"
           ]
         },
@@ -671,7 +690,7 @@
           "state": "present",
           "content": "Se documenta recolección de dos juegos de hemocultivos y posterior inicio de terapia antimicrobiana intravenosa empírica. Solicitar ecocardiografía y valoración por cardiología e infectología.",
           "evidence_refs": [
-            "ie-blood-culture-22",
+            "ie-blood-culture-collection-22",
             "ie-antibiotic-22"
           ]
         },
@@ -756,7 +775,7 @@
     {
       "note_id": "ie-note-03",
       "note_type": "procedure_note",
-      "authored_at": "2026-12-06T14:00:00Z",
+      "authored_at": "2026-12-07T10:00:00Z",
       "author_role": "cirugia_cardiaca_y_infectologia",
       "status": "draft_for_clinical_review",
       "sections": [
@@ -795,7 +814,7 @@
           "state": "present",
           "content": "Continuar recuperación posoperatoria y terapia antimicrobiana prolongada según infectología; verificar órdenes, duración y administración en MAR institucional. Vigilar función renal, prótesis y complicaciones de conducción.",
           "evidence_refs": [
-            "ie-postop-22"
+            "ie-surgery-22"
           ]
         },
         {
