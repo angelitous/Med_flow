@@ -68,10 +68,9 @@ The Compose file requires a pre-created external network, institutional OIDC set
 
 1. Create the institution database, roles, grants and network policy from the database runbook. Never run migrations as the application role.
 2. For the PISET bed-capacity projection, have the DBA run `db/roles/003_medflow_piset_aggregator_role.sql` before migrations. It creates a NOLOGIN/NOSUPERUSER/NOBYPASSRLS owner role. Never grant it to `medflow_app` or the application login.
-3. Temporarily grant `medflow_piset_aggregator` to the migration login so it can become the owner of the aggregate function during migration. Revoke this membership immediately after migration 0023 succeeds:
-   
+3. Temporarily grant `medflow_piset_aggregator` to the migration login so it can become the owner of the aggregate function during migration 0023:
+
        GRANT medflow_piset_aggregator TO <migration_login>;
-       REVOKE medflow_piset_aggregator FROM <migration_login>;
 
 4. Validate configuration and image availability:
 
@@ -81,6 +80,10 @@ The Compose file requires a pre-created external network, institutional OIDC set
 5. Apply versioned migrations with the separate maintenance role:
 
        docker compose --env-file deployment/onprem.env -f deployment/compose.onprem.yaml --profile maintenance run --rm medflow-migrate
+
+Immediately after migration succeeds, revoke the temporary membership:
+
+       REVOKE medflow_piset_aggregator FROM <migration_login>;
 
 6. Start the institutional service:
 
