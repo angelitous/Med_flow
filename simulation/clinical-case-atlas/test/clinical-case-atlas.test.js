@@ -264,3 +264,23 @@ test('MCRC unavailable vital signs do not cite later colonoscopy, pathology or s
   assert.deepEqual(vitals.evidence_refs,[]);
   assert.ok(vitals.exception_reason);
 });
+
+test('plan may cite a previously collected culture while its final result is pending',()=>{
+  const record=clone(byId('SYN-CASE-DKA-PYELO-BACTEREMIA-0003'));
+  const note=record.notes.find(item=>item.note_id==='dka-note-01');
+  const plan=note.sections.find(section=>section.section_code==='plan');
+  assert.ok(plan.evidence_refs.includes('dka-cultures-01'));
+  assert.ok(Date.parse(record.evidence.find(item=>item.evidence_id==='dka-cultures-01').collected_at)<=Date.parse(note.authored_at));
+  assert.ok(Date.parse(record.evidence.find(item=>item.evidence_id==='dka-cultures-01').resulted_at)>Date.parse(note.authored_at));
+  const result=validateCaseCorpus([record],schema);
+  assert.equal(codes(result).has('NOTE_CITES_FUTURE_EVIDENCE'),false);
+});
+
+test('plan cannot state a final culture result that was not available when written',()=>{
+  const record=clone(byId('SYN-CASE-DKA-PYELO-BACTEREMIA-0003'));
+  const note=record.notes.find(item=>item.note_id==='dka-note-01');
+  const plan=note.sections.find(section=>section.section_code==='plan');
+  plan.content += ' El cultivo definitivo fue positivo para Escherichia coli y el antibiograma confirma sensibilidad.';
+  const result=validateCaseCorpus([record],schema);
+  assert.ok(codes(result).has('NOTE_CITES_FUTURE_EVIDENCE'));
+});
