@@ -22,7 +22,7 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
     if(!response.ok)throw new Error(payload.error?.message||"No fue posible consultar el modo PISET.");
     mode=payload.mode;
     if(mode==="demo"){
-      $("#auth-panel").hidden=true;$("#workspace").hidden=false;$("#demo-role-wrap").hidden=false;$("#demo-samples").hidden=false;$("#demo-samples").hidden=false;
+      $("#auth-panel").hidden=true;$("#workspace").hidden=false;$("#demo-role-wrap").hidden=false;$("#demo-samples").hidden=false;
       modeMessage("ENTORNO SINTÉTICO DE DEMOSTRACIÓN. Los registros, tasas, costos y alertas son ficticios y no representan Querétaro ni una institución real.","");
       await refreshAll();return;
     }
@@ -103,13 +103,88 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
     $("#m-population-meta").textContent=periodLabel("population")+" · no es padrón nominal";
     $("#m-cases-meta").textContent=periodLabel("incident_cases")+" · requiere definición aprobada";
     $("#m-prevalence-meta").textContent=periodLabel("prevalent_cases")+" · cohorte separada";
-    $("#m-beds-meta").textContent=periodLabel("available_beds")+" · validar capacidad funcional";
+    $("#m-beds-meta").textContent=periodLabel("available_beds")+" · importación agregada, no ocupación en vivo";
     $("#m-cost-meta").textContent=periodLabel("cost_mxn")+" · MXN; validar método y año";
     $("#m-budget-meta").textContent=periodLabel("budget_mxn")+" · no equivale a gasto pagado";
+    renderOperationalCapacity(payload.operational_capacity||null);
+    renderResourceIntegrations(payload.resource_integrations||[]);
     renderEconomicBreakdown(measures);
     $("#geo-period").textContent=overview?.as_of||"Sin periodo";
     renderGeography(overview?.geography||[]);
     renderDiseaseRates(overview?.disease_rates||[]);
+  }
+  function renderOperationalCapacity(snapshot){
+    const statusNode=$("#capacity-status"),root=$("#capacity-metrics"),watermark=$("#capacity-watermark");
+    root.replaceChildren();watermark.textContent="";
+    const status=snapshot?.status||"not_connected";
+    const label={
+      available:"Conectado · proyección agregada del ledger de camas.",
+      not_provisioned:"El adaptador está instalado, pero esta instalación aún no tiene inventario de camas provisionado.",
+      suppressed_small_cell:"Los conteos se omitieron porque al menos una celda está entre 1 y 4. No se publican totales parciales.",
+      reconciliation_required:"Se detectó una asignación activa sobre una cama bloqueada o en mantenimiento. Requiere conciliación antes de mostrar totales.",
+      purpose_restricted:"La consulta operativa solo está disponible bajo finalidad institucional de operaciones.",
+      demo_synthetic_only:"La demostración contiene datos ficticios y no consulta el ledger hospitalario.",
+      unavailable:"La fuente operativa no está disponible."
+    }[status]||"Estado de capacidad no reconocido: "+status;
+    statusNode.textContent=label;
+    statusNode.className="capacity-status "+(status==="available"?"success":["not_provisioned","suppressed_small_cell","reconciliation_required","purpose_restricted","demo_synthetic_only"].includes(status)?"warning":"error");
+    if(status==="available"&&snapshot.totals){
+      const metrics=[
+        ["Total de camas",snapshot.totals.total_beds],
+        ["Funcionales",snapshot.totals.functional_beds],
+        ["Ocupadas",snapshot.totals.occupied_beds],
+        ["Disponibles",snapshot.totals.available_beds],
+        ["Bloqueadas",snapshot.totals.blocked_beds],
+        ["Mantenimiento",snapshot.totals.maintenance_beds]
+      ];
+      for(const [label,value] of metrics){
+        const node=el("div","capacity-metric");node.append(el("span","",label),el("strong","",number(value)));root.append(node);
+      }
+      watermark.textContent="Fuente: "+(snapshot.source_code||"MEDFLOW_BED_LEDGER")+
+        " · Corte de origen: "+(snapshot.source_watermark?new Date(snapshot.source_watermark).toLocaleString("es-MX"):"no disponible")+
+        " · Observado: "+(snapshot.observed_at?new Date(snapshot.observed_at).toLocaleString("es-MX"):"no disponible")+
+        " · Granularidad: instalación completa; sin desgloses de unidades en esta versión.";
+    }else if(status==="available"){
+      root.append(el("div","empty-state","El snapshot no contiene un bloque de totales válido."));
+    }else if(status==="not_provisioned"){
+      root.append(el("div","empty-state","Pendiente de alta institucional de unidades, habitaciones y camas."));
+    }else if(status==="suppressed_small_cell"){
+      root.append(el("div","empty-state","Supresión complementaria aplicada a todos los totales de la instalación."));
+      watermark.textContent="Umbral de supresión mínimo: 5. La institución puede exigir un umbral mayor.";
+    }else if(status==="reconciliation_required"){
+      root.append(el("div","empty-state","No se muestran ocupación ni disponibilidad hasta conciliar asignaciones."));
+    }else{
+      root.append(el("div","empty-state","No se publican cifras operativas para este contexto."));
+    }
+  }
+  function renderResourceIntegrations(rows){
+    const root=$("#resource-integrations");root.replaceChildren();
+    const names={
+      bed_capacity:"Camas y ocupación",
+      workforce:"Personal y turnos",
+      pharmacy_inventory:"Farmacia e inventario",
+      diagnostics_equipment:"Equipo diagnóstico",
+      financial_ledger:"Contabilidad y costos"
+    };
+    const labels={
+      connected_live_aggregate:["Lectura viva · agregada","connected"],
+      adapter_connected_source_not_provisioned:["Adaptador listo · inventario pendiente","warning"],
+      not_provisioned:["Sin inventario institucional","warning"],
+      suppressed_small_cell:["Cifras suprimidas","warning"],
+      reconciliation_required:["Requiere conciliación","warning"],
+      not_implemented:["No implementado","warning"],
+      aggregate_import_only:["Solo importación agregada","warning"],
+      purpose_restricted:["Restringido por finalidad","warning"],
+      demo_synthetic_only:["Solo datos sintéticos","warning"]
+    };
+    for(const item of rows){
+      const row=el("div","resource-integration"),left=el("div");
+      left.append(el("div","resource-integration-name",names[item.domain]||item.domain),
+        el("div","resource-integration-detail",(item.source_code||"Sin fuente registrada")+" · "+(item.mode||"sin adaptador")));
+      const [textLabel,kind]=labels[item.state]||[item.state||"Sin estado","warning"];
+      row.append(left,el("span","resource-integration-state "+kind,textLabel));root.append(row);
+    }
+    if(!rows.length)root.append(el("div","empty-state","No hay contratos de integración declarados."));
   }
   function renderEconomicBreakdown(measures){
     const root=$("#economic-breakdown");root.replaceChildren();
@@ -170,9 +245,11 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
     for(const code of registered){
       const row=el("div","source-row");const left=el("div");left.append(el("div","source-name",code));
       const imported=(payload.imports||payload.batches||[]).filter(item=>item.source_code===code);
-      const detail=imported.length?imported.map(item=>item.dataset_code+" · "+number(item.row_count||item.rows)+" filas"+(item.source_version?" · "+item.source_version:"")+(item.extracted_at?" · extracción "+String(item.extracted_at).slice(0,10):"")).join(" | "):"Registrado · sin lote institucional conectado";
+      const live=(payload.connected||[]).find(item=>item.source_code===code);
+      const detail=imported.length?imported.map(item=>item.dataset_code+" · "+number(item.row_count||item.rows)+" filas"+(item.source_version?" · "+item.source_version:"")+(item.extracted_at?" · extracción "+String(item.extracted_at).slice(0,10):"")).join(" | "):
+        live?"Adaptador "+(live.mode||"conectado")+" · "+(live.status||"sin estado"):"Registrado · sin lote ni adaptador conectado";
       left.append(el("div","source-sub",detail));
-      row.append(left,el("span","source-state",imported.length?"Con importaciones":"No conectado"));root.append(row);
+      row.append(left,el("span","source-state",imported.length?"Con importaciones":live?"Adaptador":"No conectado"));root.append(row);
     }
     if(!registered.length)root.append(el("div","empty-state","El catálogo de fuentes está vacío."));
   }
