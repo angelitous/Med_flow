@@ -118,11 +118,14 @@ export async function createPisetAggregateImport(pool, context, command, { idemp
     const batchId = randomUUID();
     await client.query(
       `INSERT INTO intelligence.piset_import_batches (
-        tenant_id,facility_id,purpose_code,id,source_code,dataset_code,period_start,period_end,
+        tenant_id,facility_id,purpose_code,id,source_code,dataset_code,source_version,published_at,
+        extracted_at,license_code,methodology_ref,coverage_note,period_start,period_end,
         geography_level,row_count,content_sha256,created_by_issuer,created_by_subject
-      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)`,
       [context.tenantId,context.facilityId,context.purposeCode,batchId,command.source_code,
-        command.dataset_code,command.period_start,command.period_end,command.geography_level,
+        command.dataset_code,command.source_metadata.source_version,command.source_metadata.published_at,
+        command.source_metadata.extracted_at,command.source_metadata.license_code,command.source_metadata.methodology_ref,
+        command.source_metadata.coverage_note,command.period_start,command.period_end,command.geography_level,
         command.rows.length,digest,context.actorIssuer,context.actorSubject]
     );
     const rows = command.rows.map((row,index)=>({
@@ -152,7 +155,7 @@ export async function createPisetAggregateImport(pool, context, command, { idemp
     const candidateAlertsCreated = await persistCandidateAlerts(client,context,observations,correlationId);
     const response = {
       batch:{id:batchId,source_code:command.source_code,dataset_code:command.dataset_code,
-        period_start:command.period_start,period_end:command.period_end,
+        source_metadata:command.source_metadata,period_start:command.period_start,period_end:command.period_end,
         geography_level:command.geography_level,row_count:command.rows.length,status:"accepted"},
       observations_imported:command.rows.length,candidate_alerts_created:candidateAlertsCreated,replayed:false
     };
@@ -168,7 +171,8 @@ export async function getPisetOverview(pool,context,{correlationId=randomUUID()}
     const observations=await selectObservations(client,context);
     const overview=buildPisetOverview(observations);
     const batches=await client.query(
-      `SELECT id,source_code,dataset_code,period_start,period_end,geography_level,row_count,status,created_at
+      `SELECT id,source_code,dataset_code,source_version,published_at,extracted_at,license_code,methodology_ref,coverage_note,
+              period_start,period_end,geography_level,row_count,status,created_at
          FROM intelligence.piset_import_batches
         WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3
         ORDER BY created_at DESC LIMIT 20`,
