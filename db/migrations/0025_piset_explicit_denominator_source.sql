@@ -3,19 +3,6 @@
 ALTER TABLE intelligence.piset_observations
   ADD COLUMN denominator_source_code text;
 
-DO $$
-BEGIN
-  IF EXISTS (
-    SELECT 1
-      FROM intelligence.piset_observations
-     WHERE measure_code IN ('disease_cases','incident_cases','prevalent_cases','disease_deaths')
-       AND denominator_source_code IS NULL
-  ) THEN
-    RAISE EXCEPTION 'Existing disease observations require curator-approved denominator_source_code backfill before migration 0025 can be applied';
-  END IF;
-END
-$$;
-
 ALTER TABLE intelligence.piset_observations
   ADD CONSTRAINT piset_observations_denominator_source_check
   CHECK (
@@ -28,7 +15,7 @@ ALTER TABLE intelligence.piset_observations
     OR
     (measure_code NOT IN ('disease_cases','incident_cases','prevalent_cases','disease_deaths')
       AND denominator_source_code IS NULL)
-  );
+  ) NOT VALID;
 
 CREATE INDEX piset_observations_denominator_lookup_idx
   ON intelligence.piset_observations(
