@@ -269,3 +269,14 @@ The first live operational resource adapter reads the existing `patient_administ
 - Source freshness: `source_watermark` reflects the maximum bed or assignment timestamp visible to the aggregate reader; `observed_at` is the snapshot query time. This is not an external ADT real-time feed SLA.
 
 Workforce, pharmacy, diagnostic equipment and financial-ledger reconciliation remain separate source domains and are explicitly not connected by this increment. Their UI states must remain `not_implemented` or `aggregate_import_only`; absence must not be visualized as zero capacity or zero stock.
+
+
+## 17. Aggregate resource snapshots beyond the bed ledger
+
+The aggregate JSON contract already supports:
+- `staff_fte` (FTE) under `capacity` snapshots;
+- `equipment_units` under `capacity` snapshots;
+- `stock_units`, `dispensed_units` and `prescribed_units` under `pharmacy_stock`;
+- accessibility population and travel-time aggregate measures under `access`.
+
+The PISET resource snapshot panel renders only source/period/unit-compatible totals from those imports. These are curated aggregate observations, not operational source connectors: they do not provide staff rosters/shift assignments, pharmacy lot/caducity/usable-stock reconciliation, prescribing-to-dispensing patient-level linkage, equipment functional status/maintenance events or finance subledger reconciliation. Migration 0024 extends both API and PostgreSQL small-cell suppression to these resource counts. The institution remains responsible for source authority, denominator/coverage definitions and approval of all imports.
