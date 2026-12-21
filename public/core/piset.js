@@ -247,9 +247,10 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
       const imported=(payload.imports||payload.batches||[]).filter(item=>item.source_code===code);
       const live=(payload.connected||[]).find(item=>item.source_code===code);
       const detail=imported.length?imported.map(item=>item.dataset_code+" · "+number(item.row_count||item.rows)+" filas"+(item.source_version?" · "+item.source_version:"")+(item.extracted_at?" · extracción "+String(item.extracted_at).slice(0,10):"")).join(" | "):
-        live?"Adaptador "+(live.mode||"conectado")+" · "+(live.status||"sin estado"):"Registrado · sin lote ni adaptador conectado";
+        live?"Adaptador "+(live.mode||"conectado")+" · "+(live.status==="purpose_restricted"?"restringido por finalidad":live.status||"sin estado"):"Registrado · sin lote ni adaptador conectado";
+      const connectionState=imported.length?"Con importaciones":live?.status==="live_adapter"?"Adaptador":live?"Restringido":"No conectado";
       left.append(el("div","source-sub",detail));
-      row.append(left,el("span","source-state",imported.length?"Con importaciones":live?"Adaptador":"No conectado"));root.append(row);
+      row.append(left,el("span","source-state",connectionState));root.append(row);
     }
     if(!registered.length)root.append(el("div","empty-state","El catálogo de fuentes está vacío."));
   }
