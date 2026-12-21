@@ -619,7 +619,7 @@
     {
       "note_id": "hip-note-01",
       "note_type": "emergency_note",
-      "authored_at": "2026-11-02T11:15:00Z",
+      "authored_at": "2026-11-02T14:00:00Z",
       "author_role": "medicina_de_urgencias",
       "status": "draft_for_clinical_review",
       "sections": [
