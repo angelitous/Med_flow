@@ -126,6 +126,18 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
       error=>error.code==="23514"&&error.constraint==="piset_observations_small_cell_suppression_check"
     );
 
+    await assert.rejects(
+      withAuthorizedTransaction(app,importContext,client=>client.query(
+        "INSERT INTO intelligence.piset_observations (tenant_id,facility_id,purpose_code,batch_id,row_number,geography_level,geography_code,geography_label,measure_code,dimension_code,dimension_value,value_numeric,unit_code,period_start,period_end) VALUES ($1,$2,'operations',$3,998,'municipality','22-998','Contacto 4421234567','population','none','all',12000,'person','2025-01-01','2025-12-31')",
+        [tenantA,facilityA,batchId]
+      )),
+      error=>error.code==="23514"&&error.constraint==="piset_observations_geography_label_no_identifiers_check"
+    );
+    await assert.rejects(
+      admin.query("UPDATE intelligence.piset_import_batches SET methodology_ref='personal.contact@example.org' WHERE tenant_id=$1 AND facility_id=$2 AND id=$3",[tenantA,facilityA,batchId]),
+      error=>error.code==="23514"&&error.constraint==="piset_batch_methodology_no_identifiers_check"
+    );
+
     const importDisease={
       source_code:"SINAVE_SUIVE",dataset_code:"disease_cases",
       source_metadata:{...sourceMetadata,source_version:"SINAVE-2025-v1",methodology_ref:"SINAVE-SUIVE:case-count-v1",
