@@ -1,0 +1,516 @@
+{
+  "schema_version": "medflow.clinical-case/0.1",
+  "case_id": "SYN-CASE-RSV-BRONCHIOLITIS-0009",
+  "family_id": "infant-rsv-bronchiolitis-hypoxemia-feeding-support",
+  "family_version": 1,
+  "synthetic": true,
+  "release_state": "draft",
+  "complexity": {
+    "tier": 3,
+    "dimensions": [
+      "comorbidity",
+      "serial_evidence",
+      "multiple_services",
+      "care_transition",
+      "longitudinal_followup"
+    ],
+    "rationale": "Paciente pediátrico con antecedente de prematuridad, hipoxemia, ingesta reducida y soporte enteral, que exige aplicar criterios por edad/contexto y evitar estudios o tratamientos no indicados."
+  },
+  "provenance": {
+    "authorship_mode": "human_authored_synthetic",
+    "real_patient_data_used": false,
+    "generator_version": null,
+    "seed": null,
+    "parameter_set_ref": null,
+    "created_at": "2026-12-21T19:30:00Z",
+    "review_status": "clinical_review_pending",
+    "review_notes": "Semilla de ingeniería compuesta desde cero. Pendiente de revisión clínica independiente; no constituye orden médica ni guía de tratamiento.",
+    "source_guidelines": [
+      {
+        "title": "Bronchiolitis in children: diagnosis and management (NG9)",
+        "organization_or_author": "National Institute for Health and Care Excellence",
+        "version_or_date": "2021-08-09",
+        "url": "https://www.nice.org.uk/guidance/ng9/chapter/Recommendations",
+        "used_for": "Fenotipo clínico, oximetría, alimentación, criterios de ingreso y soporte de bronquiolitis."
+      }
+    ]
+  },
+  "patient": {
+    "synthetic_ref": "SYN-PAT-BRONCHIOLITIS-0009",
+    "age_years": 0.58,
+    "sex_at_birth": "female",
+    "gender_identity": null,
+    "weight_kg": 7.2,
+    "height_cm": null,
+    "pregnancy_context": null
+  },
+  "episode": {
+    "setting": "inpatient",
+    "service": "Pediatría / Enfermería pediátrica / Consulta externa",
+    "institution_profile": "hospital_publico_mexico_sintético",
+    "started_at": "2026-06-16T07:30:00Z",
+    "chief_complaint": "Tos, sibilancias, tiraje y menor ingesta oral.",
+    "clinical_question": "Documentar bronquiolitis por VRS, hipoxemia, hidratación, soporte alimentario y criterios de egreso en lactante prematura."
+  },
+  "problem_list": [
+    {
+      "problem_id": "bronch-bronchiolitis-09",
+      "label": "Bronquiolitis aguda por virus respiratorio sincitial",
+      "status": "improved",
+      "certainty": "probable",
+      "code_system": "CIE-10",
+      "code": "J21.0",
+      "first_recorded_at": "2026-06-16T08:30:00Z",
+      "evidence_refs": [
+        "bronch-history-09",
+        "bronch-vitals-09",
+        "bronch-rsv-09"
+      ]
+    },
+    {
+      "problem_id": "bronch-hypoxemia-09",
+      "label": "Hipoxemia transitoria durante bronquiolitis",
+      "status": "resolved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-06-16T07:40:00Z",
+      "evidence_refs": [
+        "bronch-vitals-09",
+        "bronch-observation-09"
+      ]
+    },
+    {
+      "problem_id": "bronch-feeding-09-problem",
+      "label": "Ingesta oral reducida con necesidad temporal de alimentación enteral",
+      "status": "resolved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-06-16T07:30:00Z",
+      "evidence_refs": [
+        "bronch-history-09",
+        "bronch-feeding-09"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "bronch-history-09",
+      "kind": "clinical_observation",
+      "title": "Infant respiratory and feeding history",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-06-16T07:30:00Z",
+      "resulted_at": "2026-06-16T07:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "age_months": 7,
+        "gestational_age_at_birth_weeks": 34,
+        "corrected_age_months": 6.5,
+        "illness_day": 4,
+        "prodrome": "rhinorrhea and cough",
+        "current": "cough, wheeze, subcostal retractions and reduced feeding",
+        "usual_feed_percent_current": 55,
+        "wet_diapers_last_24h": 3,
+        "apnea": "not reported"
+      }
+    },
+    {
+      "evidence_id": "bronch-vitals-09",
+      "kind": "clinical_observation",
+      "title": "Initial pediatric assessment",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-06-16T07:40:00Z",
+      "resulted_at": "2026-06-16T07:40:00Z",
+      "status": "final",
+      "raw_data": {
+        "heart_rate_per_min": 158,
+        "respiratory_rate_per_min": 58,
+        "temperature_C": 37.8,
+        "spo2_percent": 88,
+        "oxygen_support": "room air",
+        "weight_kg": 7.2,
+        "hydration": "mildly reduced urine output; mucous membranes moist"
+      }
+    },
+    {
+      "evidence_id": "bronch-rsv-09",
+      "kind": "other",
+      "title": "Respiratory virus molecular test",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-SPECIALTY-SOURCE",
+      "collected_at": "2026-06-16T08:10:00Z",
+      "resulted_at": "2026-06-16T08:10:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "nasopharyngeal swab",
+        "method": "multiplex respiratory PCR",
+        "results": {
+          "RSV": "detected",
+          "influenza_A": "not detected",
+          "influenza_B": "not detected",
+          "SARS_CoV_2": "not detected"
+        }
+      }
+    },
+    {
+      "evidence_id": "bronch-observation-09",
+      "kind": "clinical_observation",
+      "title": "Respiratory observation after supportive care",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-06-16T18:00:00Z",
+      "resulted_at": "2026-06-16T18:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "respiratory_rate_per_min": 46,
+        "spo2_percent": 94,
+        "oxygen_support": "low-flow nasal cannula",
+        "retractions": "mild",
+        "feeding": "tolerates nasogastric feeds",
+        "apnea": "none observed"
+      }
+    },
+    {
+      "evidence_id": "bronch-feeding-09",
+      "kind": "clinical_observation",
+      "title": "Hydration and feeding monitoring",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-06-17T08:00:00Z",
+      "resulted_at": "2026-06-17T08:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "nasogastric_feed_tolerance": "tolerated",
+        "urine_output_mL_kg_h": 1.5,
+        "fluid_balance": "monitored",
+        "vomiting": "none documented"
+      }
+    },
+    {
+      "evidence_id": "bronch-followup-09",
+      "kind": "clinical_observation",
+      "title": "Pediatric follow-up after discharge",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-06-23T09:00:00Z",
+      "resulted_at": "2026-06-23T09:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "oxygen": "room air",
+        "feeding": "returned to usual volume",
+        "respiratory_rate_per_min": 32,
+        "spo2_percent": 97,
+        "work_of_breathing": "no retractions",
+        "growth_weight_kg": 7.25
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": "bronch-event-01",
+      "occurred_at": "2026-06-16T07:40:00Z",
+      "event_type": "presentation",
+      "title": "Ingreso por bronquiolitis e hipoxemia",
+      "narrative": "SpO2 88% en aire ambiente y alimentación reducida.",
+      "actor_role": "pediatria",
+      "evidence_refs": [
+        "bronch-history-09",
+        "bronch-vitals-09"
+      ]
+    },
+    {
+      "event_id": "bronch-event-02",
+      "occurred_at": "2026-06-16T08:10:00Z",
+      "event_type": "result",
+      "title": "Prueba molecular respiratoria",
+      "narrative": "VRS detectado en muestra nasofaríngea.",
+      "actor_role": "microbiologia",
+      "evidence_refs": [
+        "bronch-rsv-09"
+      ]
+    },
+    {
+      "event_id": "bronch-event-03",
+      "occurred_at": "2026-06-16T18:00:00Z",
+      "event_type": "improvement",
+      "title": "Mejoría inicial con soporte",
+      "narrative": "Saturación 94% con oxígeno bajo flujo y alimentación enteral tolerada.",
+      "actor_role": "pediatria_enfermeria",
+      "evidence_refs": [
+        "bronch-observation-09",
+        "bronch-feeding-09"
+      ]
+    },
+    {
+      "event_id": "bronch-event-04",
+      "occurred_at": "2026-06-23T09:00:00Z",
+      "event_type": "followup",
+      "title": "Recuperación ambulatoria",
+      "narrative": "Saturación 97% en aire ambiente e ingesta habitual.",
+      "actor_role": "pediatria",
+      "evidence_refs": [
+        "bronch-followup-09"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "note_id": "bronch-note-01",
+      "note_type": "emergency_note",
+      "authored_at": "2026-06-16T08:30:00Z",
+      "author_role": "pediatria_urgencias",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "identification_context",
+          "state": "present",
+          "content": "Identidad sintética; información no vinculable a una persona real.",
+          "evidence_refs": [
+            "bronch-history-09",
+            "bronch-vitals-09",
+            "bronch-rsv-09"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "chief_complaint",
+          "state": "present",
+          "content": "Tos, rinorrea, sibilancias y dificultad para alimentarse en lactante.",
+          "evidence_refs": [
+            "bronch-history-09",
+            "bronch-vitals-09",
+            "bronch-rsv-09"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "history_of_present_illness",
+          "state": "present",
+          "content": "Lactante de siete meses, prematura de 34 semanas, con cuatro días de coriza y tos seguidos por sibilancias, tiraje subcostal y reducción de ingesta a aproximadamente 55% del volumen habitual. Tres pañales mojados en 24 horas; apnea no referida.",
+          "evidence_refs": [
+            "bronch-history-09",
+            "bronch-vitals-09",
+            "bronch-rsv-09"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "family_history",
+          "state": "not_assessed",
+          "content": "Antecedentes heredofamiliares no desarrollados en la fuente de este caso.",
+          "evidence_refs": [],
+          "exception_reason": "No fueron aportados en el escenario sintético; no equivalen a antecedentes negativos."
+        },
+        {
+          "section_code": "personal_history",
+          "state": "needs_clarification",
+          "content": "Antecedentes personales incompletos o limitados a los datos expresamente citados.",
+          "evidence_refs": [],
+          "exception_reason": "Antecedentes personales completos no recogidos en la fuente sintética; no se deben inferir ni registrar como negativos."
+        },
+        {
+          "section_code": "medications_allergies",
+          "state": "needs_clarification",
+          "content": "Conciliación farmacológica/alergológica: revisar el detalle de la fuente antes de asumir dosis o adherencia.",
+          "evidence_refs": [],
+          "exception_reason": "Conciliación farmacológica y alergológica no completada; cotejar expediente y fuentes primarias."
+        },
+        {
+          "section_code": "review_of_systems",
+          "state": "not_assessed",
+          "content": "Interrogatorio dirigido; no se simuló una revisión exhaustiva de todos los aparatos y sistemas.",
+          "evidence_refs": [],
+          "exception_reason": "La fuente solo aporta síntomas pertinentes al problema principal."
+        },
+        {
+          "section_code": "physical_exam",
+          "state": "present",
+          "content": "Taquipnea, sibilancias y tiraje subcostal. Hidratación clínica discretamente disminuida, mucosas húmedas.",
+          "evidence_refs": [
+            "bronch-history-09",
+            "bronch-vitals-09",
+            "bronch-rsv-09"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "vitals",
+          "state": "present",
+          "content": "FC 158/min, FR 58/min, T 37.8 °C, SpO2 88% en aire ambiente, peso 7.2 kg.",
+          "evidence_refs": [
+            "bronch-history-09",
+            "bronch-vitals-09",
+            "bronch-rsv-09"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "PCR nasofaríngea positiva para VRS y negativa para influenza A/B y SARS-CoV-2. No se solicita radiografía ni gasometría por ausencia de indicación registrada en el escenario.",
+          "evidence_refs": [
+            "bronch-history-09",
+            "bronch-vitals-09",
+            "bronch-rsv-09"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Bronquiolitis aguda con hipoxemia y dificultad de alimentación, en lactante con antecedente de prematuridad.",
+          "evidence_refs": [
+            "bronch-history-09",
+            "bronch-vitals-09",
+            "bronch-rsv-09"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "differential",
+          "state": "present",
+          "content": "Neumonía bacteriana, sibilancias virales recurrentes y cardiopatía deben reconsiderarse si aparecen focalidad persistente, fiebre alta, deterioro o curso atípico; no hay datos para afirmarlas en este caso.",
+          "evidence_refs": [
+            "bronch-history-09",
+            "bronch-vitals-09",
+            "bronch-rsv-09"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La síntesis se limita a hallazgos y resultados documentados; las hipótesis no se presentan como hechos confirmados.",
+          "evidence_refs": [
+            "bronch-history-09",
+            "bronch-vitals-09",
+            "bronch-rsv-09"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Ingreso para soporte respiratorio, vigilancia de apneas, aspiración selectiva si secreciones interfieren con respiración/alimentación y soporte hídrico enteral mientras la ingesta sea insuficiente. No se documenta indicación de broncodilatador, antibiótico o esteroide.",
+          "evidence_refs": [
+            "bronch-history-09",
+            "bronch-vitals-09",
+            "bronch-rsv-09"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "No se establece pronóstico formal.",
+          "evidence_refs": [],
+          "exception_reason": "No se registra estimación pronóstica formal; no debe inferirse."
+        }
+      ],
+      "rendered_narrative": "Lactante sintética de siete meses, antecedente de nacimiento a las 34 semanas, con cuatro días de rinorrea y tos, seguidos de sibilancias, taquipnea, tiraje subcostal y disminución de la ingesta a cerca del 55% del volumen habitual. A su ingreso, SpO2 88% en aire ambiente y frecuencia respiratoria de 58/min. La prueba molecular nasofaríngea detecta VRS. El cuadro es compatible con bronquiolitis, con hipoxemia y compromiso de alimentación; se decide ingreso para soporte y vigilancia."
+    },
+    {
+      "note_id": "bronch-note-02",
+      "note_type": "daily_evolution",
+      "authored_at": "2026-06-17T12:00:00Z",
+      "author_role": "pediatria_hospitalizacion",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "En las primeras horas, la saturación alcanza 94% con oxígeno de bajo flujo; disminuye la frecuencia respiratoria y tolera alimentación nasogástrica. No se observan apneas.",
+          "evidence_refs": [
+            "bronch-observation-09",
+            "bronch-feeding-09"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Bronquiolitis por VRS con mejoría gradual bajo tratamiento de soporte; sin indicación documentada de estudios de imagen o antibióticos.",
+          "evidence_refs": [
+            "bronch-rsv-09",
+            "bronch-observation-09"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuar destete de oxígeno según saturación sostenida y trabajo respiratorio; retirar soporte enteral cuando recupere ingesta suficiente y verificar criterios de egreso.",
+          "evidence_refs": [
+            "bronch-observation-09",
+            "bronch-feeding-09"
+          ],
+          "exception_reason": null
+        }
+      ],
+      "rendered_narrative": "La evolución inicial es favorable con soporte de oxígeno de bajo flujo y alimentación enteral. No se observan apneas. Se continúa vigilancia y se evita atribuir beneficio a medicamentos no indicados ni administrados."
+    },
+    {
+      "note_id": "bronch-note-03",
+      "note_type": "outpatient_followup",
+      "authored_at": "2026-06-23T09:30:00Z",
+      "author_role": "pediatria_ambulatoria",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Saturación 97% en aire ambiente, FR 32/min, sin tiraje y con ingesta habitual recuperada.",
+          "evidence_refs": [
+            "bronch-followup-09"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Resolución clínica de hipoxemia y recuperación de alimentación tras bronquiolitis.",
+          "evidence_refs": [
+            "bronch-followup-09"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Seguimiento pediátrico habitual, vigilancia de alimentación, respiración y crecimiento; educación sobre signos de alarma.",
+          "evidence_refs": [
+            "bronch-followup-09"
+          ],
+          "exception_reason": null
+        }
+      ],
+      "rendered_narrative": "En seguimiento una semana después del egreso, el lactante mantiene saturación de 97% en aire ambiente, frecuencia respiratoria de 32/min, sin tiraje y con alimentación habitual recuperada. La evolución respiratoria es favorable."
+    }
+  ],
+  "followups": [
+    {
+      "followup_id": "bronch-fu-7d-09",
+      "scheduled_or_observed_at": "2026-06-23T09:00:00Z",
+      "purpose": "Confirmar recuperación respiratoria y de alimentación.",
+      "status": "completed",
+      "narrative": "Saturación y alimentación recuperadas; no hay tiraje.",
+      "evidence_refs": [
+        "bronch-followup-09"
+      ],
+      "responsible_role": "Pediatría ambulatoria"
+    }
+  ],
+  "outcome": {
+    "episode_status": "resolved",
+    "disposition": "Egreso tras recuperación de oxigenación y alimentación; seguimiento pediátrico.",
+    "summary": "Bronquiolitis por VRS en lactante de siete meses, con hipoxemia e ingesta reducida que requirió soporte de oxígeno y alimentación nasogástrica transitorios.",
+    "limitations": [
+      "No se incluyen curvas continuas de oximetría ni bitácora de enfermería completa.",
+      "No se incluye estudio radiológico, gasometría o prueba instrumental no indicada en el escenario.",
+      "El peso se conserva en kg y edad en años decimales a efectos de esquema; la edad clínica se aporta en la historia."
+    ]
+  }
+}

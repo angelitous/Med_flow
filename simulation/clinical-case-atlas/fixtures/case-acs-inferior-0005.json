@@ -1,0 +1,690 @@
+{
+  "schema_version": "medflow.clinical-case/0.1",
+  "case_id": "SYN-CASE-ACS-INFERIOR-0005",
+  "family_id": "inferior-stemi-multivessel-coronary-disease-reduced-renal-function",
+  "family_version": 1,
+  "synthetic": true,
+  "release_state": "draft",
+  "complexity": {
+    "tier": 4,
+    "dimensions": [
+      "comorbidity",
+      "serial_evidence",
+      "multiple_services",
+      "procedure",
+      "care_transition",
+      "longitudinal_followup"
+    ],
+    "rationale": "Urgencia tiempo-dependiente con ECG y biomarcadores seriados, reperfusión invasiva, lesión coronaria residual, función renal crónica y seguimiento cardiovascular."
+  },
+  "provenance": {
+    "authorship_mode": "human_authored_synthetic",
+    "real_patient_data_used": false,
+    "generator_version": null,
+    "seed": null,
+    "parameter_set_ref": null,
+    "created_at": "2026-12-21T19:30:00Z",
+    "review_status": "clinical_review_pending",
+    "review_notes": "Semilla de ingeniería compuesta desde cero. Pendiente de revisión clínica independiente; no constituye orden médica ni guía de tratamiento.",
+    "source_guidelines": [
+      {
+        "title": "2025 ACC/AHA/ACEP/NAEMSP/SCAI Guideline for the Management of Patients With Acute Coronary Syndromes",
+        "organization_or_author": "ACC/AHA/ACEP/NAEMSP/SCAI",
+        "version_or_date": "2025-02-27",
+        "url": "https://doi.org/10.1161/CIR.0000000000001309",
+        "used_for": "Evaluación del síndrome coronario agudo, reperfusión, PCI y continuidad cardiovascular."
+      }
+    ]
+  },
+  "patient": {
+    "synthetic_ref": "SYN-PAT-ACS-0005",
+    "age_years": 62,
+    "sex_at_birth": "female",
+    "gender_identity": null,
+    "weight_kg": 72,
+    "height_cm": 160,
+    "pregnancy_context": null
+  },
+  "episode": {
+    "setting": "mixed",
+    "service": "Urgencias / Cardiología intervencionista / Hospitalización cardiológica",
+    "institution_profile": "hospital_publico_mexico_sintético",
+    "started_at": "2026-02-03T06:45:00Z",
+    "chief_complaint": "Dolor torácico opresivo prolongado con diaforesis.",
+    "clinical_question": "Integrar ECG, troponina y coronariografía, documentar reperfusión, lesión residual y continuidad en paciente con enfermedad renal."
+  },
+  "problem_list": [
+    {
+      "problem_id": "acs-stemi-05",
+      "label": "Infarto agudo de miocardio con elevación del ST de cara inferior",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": "CIE-10",
+      "code": "I21.1",
+      "first_recorded_at": "2026-02-03T06:49:00Z",
+      "evidence_refs": [
+        "acs-ecg-05",
+        "acs-troponin-05-a",
+        "acs-troponin-05-b",
+        "acs-troponin-05-c",
+        "acs-cath-05"
+      ]
+    },
+    {
+      "problem_id": "acs-cad-05",
+      "label": "Enfermedad coronaria multivaso con lesión residual de descendente anterior",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-02-03T07:30:00Z",
+      "evidence_refs": [
+        "acs-cath-05"
+      ]
+    },
+    {
+      "problem_id": "acs-ckd-05",
+      "label": "Filtrado glomerular reducido previamente referido, con creatinina actual cercana al valor basal disponible; enfermedad renal crónica no confirmada longitudinalmente en esta semilla",
+      "status": "under_evaluation",
+      "certainty": "not_established",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-02-03T07:25:00Z",
+      "evidence_refs": [
+        "acs-chem-05"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "acs-history-05",
+      "kind": "clinical_observation",
+      "title": "Chest pain history and cardiovascular risk profile",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-02-03T06:45:00Z",
+      "resulted_at": "2026-02-03T06:45:00Z",
+      "status": "final",
+      "raw_data": {
+        "symptom_onset": "2026-02-03T05:58:00Z",
+        "symptoms": "retrosternal pressure with diaphoresis and nausea",
+        "radiation": "left arm",
+        "duration_at_arrival_min": 47,
+        "risk_factors": [
+          "type 2 diabetes",
+          "hypertension",
+          "dyslipidemia",
+          "former tobacco use"
+        ],
+        "known_ckd": "baseline eGFR approximately 52 mL/min/1.73m2 in prior outpatient record"
+      }
+    },
+    {
+      "evidence_id": "acs-vitals-05",
+      "kind": "clinical_observation",
+      "title": "Initial vital signs",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-02-03T06:45:00Z",
+      "resulted_at": "2026-02-03T06:45:00Z",
+      "status": "final",
+      "raw_data": {
+        "blood_pressure_mmHg": "104/68",
+        "heart_rate_per_min": 88,
+        "respiratory_rate_per_min": 20,
+        "temperature_C": 36.4,
+        "spo2_percent": 96,
+        "pain_score_0_10": 8
+      }
+    },
+    {
+      "evidence_id": "acs-ecg-05",
+      "kind": "ecg",
+      "title": "Twelve-lead electrocardiogram",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-SPECIALTY-SOURCE",
+      "collected_at": "2026-02-03T06:49:00Z",
+      "resulted_at": "2026-02-03T06:49:00Z",
+      "status": "final",
+      "raw_data": {
+        "rhythm": "sinus rhythm",
+        "rate_per_min": 88,
+        "findings": "ST-segment elevation in II, III and aVF with reciprocal ST depression in I and aVL.",
+        "interpretation": "Acute inferior ST-elevation myocardial infarction pattern.",
+        "raw_waveform_available": false
+      }
+    },
+    {
+      "evidence_id": "acs-chem-05",
+      "kind": "laboratory",
+      "title": "Renal and hematology profile",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-02-03T06:55:00Z",
+      "resulted_at": "2026-02-03T07:25:00Z",
+      "status": "final",
+      "raw_data": {
+        "panel": "Renal and hematology profile",
+        "specimen": "sangre venosa",
+        "method": "química automatizada y citometría",
+        "analytes": [
+          {
+            "name": "Creatinina",
+            "value": 1.42,
+            "unit": "mg/dL"
+          },
+          {
+            "name": "eGFR CKD-EPI",
+            "value": 52,
+            "unit": "mL/min/1.73m2"
+          },
+          {
+            "name": "Potasio",
+            "value": 4.4,
+            "unit": "mmol/L"
+          },
+          {
+            "name": "Hemoglobina",
+            "value": 13.2,
+            "unit": "g/dL"
+          },
+          {
+            "name": "Plaquetas",
+            "value": 244,
+            "unit": "10^3/µL"
+          }
+        ],
+        "baseline_creatinine_mg_dL": 1.38
+      }
+    },
+    {
+      "evidence_id": "acs-cath-05",
+      "kind": "procedure",
+      "title": "Coronary angiography and primary PCI",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-SPECIALTY-SOURCE",
+      "collected_at": "2026-02-03T07:30:00Z",
+      "resulted_at": "2026-02-03T07:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "culprit": "proximal right coronary artery",
+        "finding": "acute thrombotic occlusion",
+        "intervention": "drug-eluting stent implanted in culprit RCA lesion",
+        "final_flow": "TIMI 3",
+        "additional_disease": "residual 70% mid-LAD stenosis; no intervention to LAD during index procedure",
+        "contrast_volume_mL": 105,
+        "complications": "none documented"
+      }
+    },
+    {
+      "evidence_id": "acs-echo-05",
+      "kind": "clinical_observation",
+      "title": "Transthoracic echocardiogram after PCI",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-SPECIALTY-SOURCE",
+      "collected_at": "2026-02-04T09:00:00Z",
+      "resulted_at": "2026-02-04T09:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "lvef_percent": 46,
+        "regional_wall_motion": "inferior hypokinesia",
+        "right_ventricular_function": "preserved",
+        "mechanical_complication": "not identified"
+      }
+    },
+    {
+      "evidence_id": "acs-followup-05",
+      "kind": "clinical_observation",
+      "title": "Thirty-day cardiology review",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-03-05T10:00:00Z",
+      "resulted_at": "2026-03-05T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "symptoms": "no recurrent angina or resting dyspnea reported",
+        "functional_status": "walking 20 minutes daily",
+        "rehabilitation": "cardiac rehabilitation initiated",
+        "creatinine_mg_dL": 1.45,
+        "followup_plan": "heart-team review of residual LAD disease and ongoing secondary prevention"
+      }
+    },
+    {
+      "evidence_id": "acs-troponin-05-a",
+      "kind": "laboratory",
+      "title": "High-sensitivity troponin I serial sample 1",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-02-03T06:55:00Z",
+      "resulted_at": "2026-02-03T07:18:00Z",
+      "status": "final",
+      "raw_data": {
+        "panel": "High-sensitivity troponin I",
+        "specimen": "plasma heparinizado",
+        "method": "inmunoensayo de alta sensibilidad",
+        "analytes": [
+          {
+            "name": "hs-Troponina I",
+            "value": 86,
+            "unit": "ng/L",
+            "reference_interval": {
+              "high": 26
+            },
+            "flag": "high",
+            "collection_time": "2026-02-03T06:55:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "acs-troponin-05-b",
+      "kind": "laboratory",
+      "title": "High-sensitivity troponin I serial sample 2",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-02-03T09:10:00Z",
+      "resulted_at": "2026-02-03T09:35:00Z",
+      "status": "final",
+      "raw_data": {
+        "panel": "High-sensitivity troponin I",
+        "specimen": "plasma heparinizado",
+        "method": "inmunoensayo de alta sensibilidad",
+        "analytes": [
+          {
+            "name": "hs-Troponina I",
+            "value": 1540,
+            "unit": "ng/L",
+            "reference_interval": {
+              "high": 26
+            },
+            "flag": "high",
+            "collection_time": "2026-02-03T09:10:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "acs-troponin-05-c",
+      "kind": "laboratory",
+      "title": "High-sensitivity troponin I serial sample 3",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-02-03T15:00:00Z",
+      "resulted_at": "2026-02-03T15:25:00Z",
+      "status": "final",
+      "raw_data": {
+        "panel": "High-sensitivity troponin I",
+        "specimen": "plasma heparinizado",
+        "method": "inmunoensayo de alta sensibilidad",
+        "analytes": [
+          {
+            "name": "hs-Troponina I",
+            "value": 7200,
+            "unit": "ng/L",
+            "reference_interval": {
+              "high": 26
+            },
+            "flag": "high",
+            "collection_time": "2026-02-03T15:00:00Z"
+          }
+        ]
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": "acs-event-01",
+      "occurred_at": "2026-02-03T06:45:00Z",
+      "event_type": "presentation",
+      "title": "Ingreso por dolor torácico",
+      "narrative": "Dolor opresivo de 47 minutos con diaforesis y náusea.",
+      "actor_role": "urgencias",
+      "evidence_refs": [
+        "acs-history-05",
+        "acs-vitals-05"
+      ]
+    },
+    {
+      "event_id": "acs-event-02",
+      "occurred_at": "2026-02-03T06:49:00Z",
+      "event_type": "result",
+      "title": "ECG compatible con STEMI inferior",
+      "narrative": "Elevación del ST en II, III y aVF con cambios recíprocos.",
+      "actor_role": "cardiologia",
+      "evidence_refs": [
+        "acs-ecg-05"
+      ]
+    },
+    {
+      "event_id": "acs-event-03",
+      "occurred_at": "2026-02-03T07:30:00Z",
+      "event_type": "procedure",
+      "title": "Coronariografía y PCI primaria",
+      "narrative": "Angioplastia y stent de coronaria derecha culpable; flujo final TIMI 3; enfermedad LAD residual.",
+      "actor_role": "cardiologia_intervencionista",
+      "evidence_refs": [
+        "acs-cath-05"
+      ]
+    },
+    {
+      "event_id": "acs-event-04",
+      "occurred_at": "2026-02-04T09:00:00Z",
+      "event_type": "result",
+      "title": "Evaluación de función ventricular",
+      "narrative": "FEVI 46%, hipocinesia inferior; sin complicación mecánica reportada.",
+      "actor_role": "cardiologia",
+      "evidence_refs": [
+        "acs-echo-05"
+      ]
+    },
+    {
+      "event_id": "acs-event-05",
+      "occurred_at": "2026-03-05T10:00:00Z",
+      "event_type": "followup",
+      "title": "Seguimiento cardiovascular a 30 días",
+      "narrative": "Sin angina recurrente, rehabilitación iniciada y creatinina cercana al basal.",
+      "actor_role": "cardiologia_ambulatoria",
+      "evidence_refs": [
+        "acs-followup-05"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "note_id": "acs-note-01",
+      "note_type": "emergency_note",
+      "authored_at": "2026-02-03T07:20:00Z",
+      "author_role": "urgencias_cardiologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "identification_context",
+          "state": "present",
+          "content": "Identidad sintética; información no vinculable a una persona real.",
+          "evidence_refs": [
+            "acs-history-05",
+            "acs-vitals-05",
+            "acs-ecg-05",
+            "acs-troponin-05-a",
+            "acs-troponin-05-b",
+            "acs-troponin-05-c",
+            "acs-chem-05"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "chief_complaint",
+          "state": "present",
+          "content": "Dolor opresivo retroesternal intenso acompañado de diaforesis y náusea.",
+          "evidence_refs": [
+            "acs-history-05",
+            "acs-vitals-05",
+            "acs-ecg-05",
+            "acs-troponin-05-a",
+            "acs-troponin-05-b",
+            "acs-troponin-05-c",
+            "acs-chem-05"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "history_of_present_illness",
+          "state": "present",
+          "content": "Inicio súbito a las 05:58, irradiado a brazo izquierdo, persistente durante más de 40 minutos. Antecedentes de diabetes, hipertensión y dislipidemia; antecedente de función renal reducida en controles previos.",
+          "evidence_refs": [
+            "acs-history-05",
+            "acs-vitals-05",
+            "acs-ecg-05",
+            "acs-troponin-05-a",
+            "acs-troponin-05-b",
+            "acs-troponin-05-c",
+            "acs-chem-05"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "family_history",
+          "state": "not_assessed",
+          "content": "Antecedentes heredofamiliares no desarrollados en la fuente de este caso.",
+          "evidence_refs": [],
+          "exception_reason": "No fueron aportados en el escenario sintético; no equivalen a antecedentes negativos."
+        },
+        {
+          "section_code": "personal_history",
+          "state": "needs_clarification",
+          "content": "Antecedentes personales incompletos o limitados a los datos expresamente citados.",
+          "evidence_refs": [],
+          "exception_reason": "Antecedentes personales completos no recogidos en la fuente sintética; no se deben inferir ni registrar como negativos."
+        },
+        {
+          "section_code": "medications_allergies",
+          "state": "needs_clarification",
+          "content": "Conciliación farmacológica/alergológica: revisar el detalle de la fuente antes de asumir dosis o adherencia.",
+          "evidence_refs": [],
+          "exception_reason": "Conciliación farmacológica y alergológica no completada; cotejar expediente y fuentes primarias."
+        },
+        {
+          "section_code": "review_of_systems",
+          "state": "not_assessed",
+          "content": "Interrogatorio dirigido; no se simuló una revisión exhaustiva de todos los aparatos y sistemas.",
+          "evidence_refs": [],
+          "exception_reason": "La fuente solo aporta síntomas pertinentes al problema principal."
+        },
+        {
+          "section_code": "physical_exam",
+          "state": "present",
+          "content": "Paciente diaforética, consciente, sin datos aportados de edema pulmonar ni choque. La exploración cardiovascular detallada requiere cotejo con nota fuente.",
+          "evidence_refs": [
+            "acs-history-05",
+            "acs-vitals-05",
+            "acs-ecg-05",
+            "acs-troponin-05-a",
+            "acs-troponin-05-b",
+            "acs-troponin-05-c",
+            "acs-chem-05"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "vitals",
+          "state": "present",
+          "content": "TA 104/68 mmHg, FC 88/min, FR 20/min, SpO2 96% en aire ambiente.",
+          "evidence_refs": [
+            "acs-history-05",
+            "acs-vitals-05",
+            "acs-ecg-05",
+            "acs-troponin-05-a",
+            "acs-troponin-05-b",
+            "acs-troponin-05-c",
+            "acs-chem-05"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "ECG con elevación del ST en II, III y aVF y cambios recíprocos. hs-TnI asciende de 86 a 7,200 ng/L. Creatinina 1.42 mg/dL, eGFR calculada 52.",
+          "evidence_refs": [
+            "acs-history-05",
+            "acs-vitals-05",
+            "acs-ecg-05",
+            "acs-troponin-05-a",
+            "acs-troponin-05-b",
+            "acs-troponin-05-c",
+            "acs-chem-05"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Síndrome coronario agudo con elevación del ST de cara inferior, con lesión culpable trombótica en coronaria derecha.",
+          "evidence_refs": [
+            "acs-history-05",
+            "acs-vitals-05",
+            "acs-ecg-05",
+            "acs-troponin-05-a",
+            "acs-troponin-05-b",
+            "acs-troponin-05-c",
+            "acs-chem-05"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "differential",
+          "state": "present",
+          "content": "Pericarditis aguda, disección aórtica y causas no coronarias de dolor deben considerarse según evaluación completa; el ECG y la curva de troponina favorecen fuertemente infarto agudo.",
+          "evidence_refs": [
+            "acs-history-05",
+            "acs-vitals-05",
+            "acs-ecg-05",
+            "acs-troponin-05-a",
+            "acs-troponin-05-b",
+            "acs-troponin-05-c",
+            "acs-chem-05"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La síntesis se limita a hallazgos y resultados documentados; las hipótesis no se presentan como hechos confirmados.",
+          "evidence_refs": [
+            "acs-history-05",
+            "acs-vitals-05",
+            "acs-ecg-05",
+            "acs-troponin-05-a",
+            "acs-troponin-05-b",
+            "acs-troponin-05-c",
+            "acs-chem-05"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Activación de reperfusión coronaria y angioplastia primaria de lesión culpable. Documentar antiagregación, anticoagulación, contraste y vigilancia renal con MAR y registro de hemodinamia.",
+          "evidence_refs": [
+            "acs-history-05",
+            "acs-vitals-05",
+            "acs-ecg-05",
+            "acs-troponin-05-a",
+            "acs-troponin-05-b",
+            "acs-troponin-05-c",
+            "acs-chem-05"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "No emitido formalmente en el registro inicial.",
+          "evidence_refs": [],
+          "exception_reason": "No se registra estimación pronóstica formal; no debe inferirse."
+        }
+      ],
+      "rendered_narrative": "Mujer sintética de 62 años con diabetes tipo 2, hipertensión, dislipidemia y antecedente documentado de filtrado glomerular reducido, que consulta por dolor opresivo retroesternal de inicio reciente, irradiado a brazo izquierdo y acompañado de diaforesis y náusea. El ECG muestra elevación del ST en II, III y aVF con cambios recíprocos en I y aVL. La troponina I de alta sensibilidad asciende de 86 a 7,200 ng/L. Se activa estrategia de reperfusión; la coronariografía identifica oclusión trombótica proximal de coronaria derecha y se realiza intervención coronaria percutánea con flujo final TIMI 3."
+    },
+    {
+      "note_id": "acs-note-02",
+      "note_type": "daily_evolution",
+      "authored_at": "2026-02-04T12:00:00Z",
+      "author_role": "cardiologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Sin recurrencia de dolor torácico reportada. Ecocardiograma con FEVI 46% e hipocinesia inferior; sin complicación mecánica identificada.",
+          "evidence_refs": [
+            "acs-cath-05",
+            "acs-echo-05"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Infarto inferior reperfundido con enfermedad coronaria residual en LAD. Función ventricular izquierda moderadamente reducida. Función renal similar al basal documentado.",
+          "evidence_refs": [
+            "acs-cath-05",
+            "acs-echo-05",
+            "acs-chem-05"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuar manejo post-PCI y prevención secundaria según prescripción validada. Registrar conciliación farmacológica, plan para enfermedad residual, rehabilitación y vigilancia renal.",
+          "evidence_refs": [
+            "acs-cath-05",
+            "acs-chem-05"
+          ],
+          "exception_reason": null
+        }
+      ],
+      "rendered_narrative": "Tras angioplastia primaria, no se registra recurrencia de angina. Ecocardiograma con fracción de eyección de 46% e hipocinesia inferior. La coronariografía documenta enfermedad residual de descendente anterior que requiere decisión por equipo cardiológico; no se intervino durante el procedimiento índice. Creatinina permanece próxima al basal disponible."
+    },
+    {
+      "note_id": "acs-note-03",
+      "note_type": "outpatient_followup",
+      "authored_at": "2026-03-05T10:30:00Z",
+      "author_role": "cardiologia_ambulatoria",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "A 30 días, no refiere nueva angina ni disnea en reposo; inició rehabilitación cardiaca y camina diariamente.",
+          "evidence_refs": [
+            "acs-followup-05"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Recuperación clínica inicial posterior a STEMI y PCI. Enfermedad coronaria residual pendiente de decisión por equipo cardiaco.",
+          "evidence_refs": [
+            "acs-followup-05"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Revisar adherencia y tolerancia de medicamentos, función renal, lípidos, diabetes, rehabilitación y decisión sobre la lesión LAD.",
+          "evidence_refs": [
+            "acs-followup-05"
+          ],
+          "exception_reason": null
+        }
+      ],
+      "rendered_narrative": "En la revisión de 30 días, la paciente no refiere angina recurrente ni disnea de reposo. La creatinina es 1.45 mg/dL, cercana a los valores previos. Continúa en rehabilitación cardiaca y queda programada revisión del equipo para la lesión residual de descendente anterior."
+    }
+  ],
+  "followups": [
+    {
+      "followup_id": "acs-fu-30d-05",
+      "scheduled_or_observed_at": "2026-03-05T10:00:00Z",
+      "purpose": "Revisar síntomas, función renal, rehabilitación y enfermedad coronaria residual.",
+      "status": "completed",
+      "narrative": "Sin angina recurrente; inició rehabilitación; requiere revisión de lesión LAD residual y conciliación de medicación.",
+      "evidence_refs": [
+        "acs-followup-05"
+      ],
+      "responsible_role": "Cardiología ambulatoria"
+    }
+  ],
+  "outcome": {
+    "episode_status": "improved",
+    "disposition": "Egreso hospitalario simulado y seguimiento cardiológico.",
+    "summary": "STEMI inferior tratado mediante PCI primaria de coronaria derecha con flujo TIMI 3. Se identificó lesión residual de descendente anterior y FEVI 46%; función renal sin cambio sustancial respecto al basal documentado.",
+    "limitations": [
+      "No se incluyen angiogramas DICOM ni hoja íntegra de hemodinamia.",
+      "No se incluyen órdenes y administración real de antiagregantes/anticoagulantes.",
+      "La decisión sobre lesión LAD residual queda pendiente del equipo tratante."
+    ]
+  }
+}

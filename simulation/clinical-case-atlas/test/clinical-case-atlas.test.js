@@ -8,6 +8,7 @@ import { validateCaseCorpus } from '../scripts/validate-clinical-case-corpus.js'
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const schema=JSON.parse(fs.readFileSync(path.join(ROOT,'clinical-case.schema.json'),'utf8'));
+const manifest=JSON.parse(fs.readFileSync(path.join(ROOT,'corpus-manifest.json'),'utf8'));
 const names=fs.readdirSync(path.join(ROOT,'fixtures')).filter(n=>n.endsWith('.json')||n.endsWith('.json.gz')).sort();
 const records=names.map(name=>{
   const bytes=fs.readFileSync(path.join(ROOT,'fixtures',name));
@@ -15,20 +16,179 @@ const records=names.map(name=>{
 });
 const clone=value=>structuredClone(value);
 const codes=result=>new Set(result.errors.map(x=>x.code));
+const byId=id=>records.find(record=>record.case_id===id);
 
-test('all synthetic seeds pass schema and semantic validation',()=>{const r=validateCaseCorpus(records,schema);assert.equal(r.valid,true,JSON.stringify(r.errors,null,2));assert.equal(r.case_count,3);});
-test('case IDs must be unique across the corpus',()=>{const r=validateCaseCorpus([records[0],clone(records[0])],schema);assert.ok(codes(r).has('DUPLICATE_CASE_ID'));});
-test('synthetic data cannot claim to contain real patient records',()=>{const x=clone(records[0]);x.provenance.real_patient_data_used=true;assert.ok(codes(validateCaseCorpus([x],schema)).has('SCHEMA_VALIDATION'));});
-test('unresolved evidence references are rejected',()=>{const x=clone(records[0]);x.notes[0].sections[0].evidence_refs=['missing-ref'];assert.ok(codes(validateCaseCorpus([x],schema)).has('UNRESOLVED_EVIDENCE_REF'));});
-test('chronology reversals are rejected',()=>{const x=clone(records[0]);x.timeline.reverse();assert.ok(codes(validateCaseCorpus([x],schema)).has('TIMELINE_NOT_SORTED'));});
-test('present sections without evidence are rejected',()=>{const x=clone(records[0]);x.notes[0].sections.find(s=>s.state==='present').evidence_refs=[];assert.ok(codes(validateCaseCorpus([x],schema)).has('PRESENT_SECTION_UNSOURCED'));});
-test('missing or unassessed domains need explicit explanations',()=>{const x=clone(records[1]);x.notes[0].sections.find(s=>s.state!=='present').exception_reason=null;assert.ok(codes(validateCaseCorpus([x],schema)).has('MISSINGNESS_UNEXPLAINED'));});
-test('raw laboratory analytes require units',()=>{const x=clone(records[0]);x.evidence.find(e=>e.kind==='laboratory').raw_data.analytes[0].unit='';assert.ok(codes(validateCaseCorpus([x],schema)).has('LAB_UNIT_MISSING'));});
-test('a laboratory result cannot precede specimen collection',()=>{const x=clone(records[0]);x.evidence.find(e=>e.kind==='laboratory').resulted_at='2024-11-30T07:00:00Z';assert.ok(codes(validateCaseCorpus([x],schema)).has('EVIDENCE_TIME_REVERSAL'));});
-test('direct identifiers are rejected by schema or key screening',()=>{const x=clone(records[0]);x.patient.curp='ABCD000000HQRXXX00';const c=codes(validateCaseCorpus([x],schema));assert.ok(c.has('SCHEMA_VALIDATION')||c.has('SYNTHETIC_PII_FIELD'));});
-test('generated notes cannot be signed by the generator',()=>{const x=clone(records[0]);x.notes[0].status='signed';const c=codes(validateCaseCorpus([x],schema));assert.ok(c.has('SCHEMA_VALIDATION')||c.has('UNAUTHORIZED_NOTE_ATTESTATION'));});
-test('imaging evidence requires modality, region, findings and impression',()=>{const x=clone(records[0]);x.evidence.find(e=>e.kind==='imaging').raw_data.impression='';assert.ok(codes(validateCaseCorpus([x],schema)).has('IMAGING_REPORT_INCOMPLETE'));});
-test('microbiology evidence requires specimen and method provenance',()=>{const x=clone(records[2]);x.evidence.find(e=>e.kind==='microbiology').raw_data.method='';assert.ok(codes(validateCaseCorpus([x],schema)).has('MICROBIOLOGY_METADATA_MISSING'));});
-test('initial histories expose missing domains rather than inventing negatives',()=>{for(const x of records){const sections=new Map(x.notes[0].sections.map(s=>[s.section_code,s]));for(const code of ['chief_complaint','family_history','personal_history','review_of_systems','vitals','prognosis'])assert.ok(sections.has(code),x.case_id+' missing '+code);for(const code of ['family_history','personal_history','review_of_systems','prognosis'])assert.ok(sections.get(code).exception_reason,x.case_id+' unexplained '+code);}});
-test('seed complexity is progressively tiered',()=>assert.deepEqual(records.map(x=>x.complexity.tier),[1,2,3]));
-test('DKA case does not assert septic shock without primary evidence',()=>{const x=records.find(r=>r.case_id.includes('DKA-PYELO'));const text=[...x.problem_list.map(p=>p.label),...x.timeline.map(e=>e.narrative),...x.notes.map(n=>n.rendered_narrative)].join(' ').toLowerCase();assert.equal(/choque séptico confirmado|requerimiento vasopresor transitorio/.test(text),false);});
+test('all synthetic seeds pass schema and semantic validation',()=>{
+  const result=validateCaseCorpus(records,schema);
+  assert.equal(result.valid,true,JSON.stringify(result.errors,null,2));
+  assert.equal(result.case_count,10);
+});
+
+test('manifest, fixture count and aggregate counts are coherent',()=>{
+  assert.equal(manifest.case_count,records.length);
+  assert.equal(manifest.records.length,records.length);
+  assert.equal(manifest.note_count,records.reduce((n,r)=>n+r.notes.length,0));
+  assert.equal(manifest.evidence_item_count,records.reduce((n,r)=>n+r.evidence.length,0));
+  assert.equal(manifest.followup_count,records.reduce((n,r)=>n+r.followups.length,0));
+  assert.equal(manifest.records.every(item=>typeof item.git_blob_sha==='string'&&item.git_blob_sha.length===40),true);
+});
+
+test('case identifiers are unique across the corpus',()=>{
+  const result=validateCaseCorpus([records[0],clone(records[0])],schema);
+  assert.ok(codes(result).has('DUPLICATE_CASE_ID'));
+});
+
+test('synthetic data cannot claim to contain real patient records',()=>{
+  const altered=clone(records[0]);
+  altered.provenance.real_patient_data_used=true;
+  assert.ok(codes(validateCaseCorpus([altered],schema)).has('SCHEMA_VALIDATION'));
+});
+
+test('unresolved evidence references are rejected',()=>{
+  const altered=clone(records[0]);
+  altered.notes[0].sections[0].evidence_refs=['missing-ref'];
+  assert.ok(codes(validateCaseCorpus([altered],schema)).has('UNRESOLVED_EVIDENCE_REF'));
+});
+
+test('chronology reversals are rejected',()=>{
+  const altered=clone(records[0]);
+  altered.timeline.reverse();
+  assert.ok(codes(validateCaseCorpus([altered],schema)).has('TIMELINE_NOT_SORTED'));
+});
+
+test('present sections without evidence are rejected',()=>{
+  const altered=clone(records[0]);
+  altered.notes[0].sections.find(section=>section.state==='present').evidence_refs=[];
+  assert.ok(codes(validateCaseCorpus([altered],schema)).has('PRESENT_SECTION_UNSOURCED'));
+});
+
+test('missing or unassessed domains need explicit explanations',()=>{
+  const altered=clone(records[1]);
+  altered.notes[0].sections.find(section=>section.state!=='present').exception_reason=null;
+  assert.ok(codes(validateCaseCorpus([altered],schema)).has('MISSINGNESS_UNEXPLAINED'));
+});
+
+test('raw laboratory analytes require units',()=>{
+  const altered=clone(records[0]);
+  altered.evidence.find(item=>item.kind==='laboratory').raw_data.analytes[0].unit='';
+  assert.ok(codes(validateCaseCorpus([altered],schema)).has('LAB_UNIT_MISSING'));
+});
+
+test('a laboratory result cannot precede specimen collection',()=>{
+  const altered=clone(records[0]);
+  altered.evidence.find(item=>item.kind==='laboratory').resulted_at='2024-11-30T07:00:00Z';
+  assert.ok(codes(validateCaseCorpus([altered],schema)).has('EVIDENCE_TIME_REVERSAL'));
+});
+
+test('direct identifiers are rejected by schema or key screening',()=>{
+  const altered=clone(records[0]);
+  altered.patient.curp='ABCD000000HQRXXX00';
+  const found=codes(validateCaseCorpus([altered],schema));
+  assert.ok(found.has('SCHEMA_VALIDATION')||found.has('SYNTHETIC_PII_FIELD'));
+});
+
+test('generated notes cannot be signed by the generator',()=>{
+  const altered=clone(records[0]);
+  altered.notes[0].status='signed';
+  const found=codes(validateCaseCorpus([altered],schema));
+  assert.ok(found.has('SCHEMA_VALIDATION')||found.has('UNAUTHORIZED_NOTE_ATTESTATION'));
+});
+
+test('imaging evidence requires modality, region, findings and impression',()=>{
+  const altered=clone(records[0]);
+  altered.evidence.find(item=>item.kind==='imaging').raw_data.impression='';
+  assert.ok(codes(validateCaseCorpus([altered],schema)).has('IMAGING_REPORT_INCOMPLETE'));
+});
+
+test('microbiology evidence requires specimen and method provenance',()=>{
+  const altered=clone(byId('SYN-CASE-DKA-PYELO-BACTEREMIA-0003'));
+  altered.evidence.find(item=>item.kind==='microbiology').raw_data.method='';
+  assert.ok(codes(validateCaseCorpus([altered],schema)).has('MICROBIOLOGY_METADATA_MISSING'));
+});
+
+test('initial histories expose missing domains rather than inventing negatives',()=>{
+  for(const record of records){
+    const sections=new Map(record.notes[0].sections.map(section=>[section.section_code,section]));
+    for(const code of ['chief_complaint','family_history','personal_history','review_of_systems','vitals','prognosis']){
+      assert.ok(sections.has(code),record.case_id+' missing '+code);
+    }
+    for(const code of ['family_history','personal_history','review_of_systems','prognosis']){
+      assert.ok(sections.get(code).exception_reason,record.case_id+' unexplained '+code);
+    }
+  }
+});
+
+test('complexity tiers span the intended progressive range',()=>{
+  const tiers=records.map(record=>record.complexity.tier).sort((a,b)=>a-b);
+  assert.deepEqual(tiers,[1,2,3,3,4,4,4,4,4,5]);
+});
+
+test('all released-to-review cases cite at least one guideline source',()=>{
+  for(const record of records){
+    assert.ok(Array.isArray(record.provenance.source_guidelines),record.case_id+' lacks source_guidelines');
+    assert.ok(record.provenance.source_guidelines.length>0,record.case_id+' has no cited guideline');
+  }
+});
+
+test('DKA seed does not assert septic shock without primary evidence',()=>{
+  const record=byId('SYN-CASE-DKA-PYELO-BACTEREMIA-0003');
+  const text=[...record.problem_list.map(item=>item.label),...record.timeline.map(item=>item.narrative),...record.notes.map(item=>item.rendered_narrative)].join(' ').toLowerCase();
+  assert.equal(/choque séptico confirmado|requerimiento vasopresor transitorio/.test(text),false);
+});
+
+test('stroke case does not claim IV thrombolysis without a primary order or MAR',()=>{
+  const record=byId('SYN-CASE-STROKE-LVO-0004');
+  const text=record.notes.map(note=>note.rendered_narrative).join(' ').toLowerCase();
+  assert.equal(/se administró trombólisis intravenosa|trombólisis intravenosa administrada/.test(text),false);
+  assert.ok(record.outcome.limitations.some(item=>item.includes('trombólisis intravenosa')));
+});
+
+test('STEMI case does not establish CKD from one reduced eGFR value',()=>{
+  const record=byId('SYN-CASE-ACS-INFERIOR-0005');
+  const renal=record.problem_list.find(item=>item.problem_id==='acs-ckd-05');
+  assert.equal(renal.certainty,'not_established');
+  assert.equal(renal.code,null);
+  assert.equal(/enfermedad renal crónica g3a/i.test(renal.label),false);
+});
+
+test('serial troponin samples are represented as separate timed source events',()=>{
+  const record=byId('SYN-CASE-ACS-INFERIOR-0005');
+  const samples=record.evidence.filter(item=>item.evidence_id.startsWith('acs-troponin-05-'));
+  assert.equal(samples.length,3);
+  for(const sample of samples){
+    assert.equal(sample.raw_data.analytes.length,1);
+    assert.ok(Date.parse(sample.resulted_at)>=Date.parse(sample.collected_at));
+  }
+});
+
+test('appendix culture collection precedes final identification',()=>{
+  const record=byId('SYN-CASE-APPENDICITIS-PERFORATED-0006');
+  const culture=record.evidence.find(item=>item.evidence_id==='app-culture-06');
+  assert.ok(Date.parse(culture.resulted_at)>Date.parse(culture.collected_at));
+});
+
+test('COPD case does not assert chronic hypercapnia without a stable-state baseline gas',()=>{
+  const record=byId('SYN-CASE-COPD-HYPERCAPNIC-0007');
+  const text=record.notes.map(note=>note.rendered_narrative).join(' ').toLowerCase();
+  assert.equal(/hipercapnia crónica confirmada/.test(text),false);
+  assert.ok(record.outcome.limitations.some(item=>item.includes('gasometría basal')||item.includes('gasometría')));
+});
+
+test('preeclampsia seed does not label HELLP as confirmed without hemolysis data',()=>{
+  const record=byId('SYN-CASE-PREECLAMPSIA-SEVERE-0008');
+  const text=[...record.problem_list.map(item=>item.label),...record.notes.map(note=>note.rendered_narrative)].join(' ').toLowerCase();
+  assert.equal(/síndrome hellp confirmado|hellp completo confirmado/.test(text),false);
+});
+
+test('bronchiolitis seed does not invent routine antibiotic, steroid or bronchodilator therapy',()=>{
+  const record=byId('SYN-CASE-RSV-BRONCHIOLITIS-0009');
+  const text=record.notes.map(note=>note.rendered_narrative).join(' ').toLowerCase();
+  assert.equal(/se administró salbutamol|se inició antibiótico|se administró corticosteroide/.test(text),false);
+});
+
+test('colorectal cancer case does not claim formal RECIST response from a single lesion measurement',()=>{
+  const record=byId('SYN-CASE-MCRC-00010');
+  const text=record.notes.map(note=>note.rendered_narrative).join(' ').toLowerCase();
+  assert.equal(/respuesta parcial recist|recist 1\.1 parcial/.test(text),false);
+  assert.ok(text.includes('recist')||record.outcome.limitations.some(item=>item.toLowerCase().includes('recist')));
+});
