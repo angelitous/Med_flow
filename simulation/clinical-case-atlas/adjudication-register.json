@@ -386,6 +386,78 @@
         "No existe adjudicación independiente documentada para este caso.",
         "La completitud de fuentes originales no ha sido auditada a nivel de caso."
       ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-AML-IDH-WT-NEUTROPENIC-INFECTION-0017",
+      "case_id": "SYN-CASE-AML-IDH-WT-NEUTROPENIC-INFECTION-0017",
+      "case_file": "case-aml-older-adult-neutropenic-bacteremia-0017.json",
+      "case_git_blob_sha": "f7c06ef6974689cb24e4770f1ac48447c947876d",
+      "complexity_tier": 5,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-LUPUS-NEPHRITIS-CLASS-IV-V-0018",
+      "case_id": "SYN-CASE-LUPUS-NEPHRITIS-CLASS-IV-V-0018",
+      "case_file": "case-lupus-nephritis-class-iv-v-0018.json",
+      "case_git_blob_sha": "0a7da66180c24d04f21b0cd9fbc0002612d42d3b",
+      "complexity_tier": 5,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-GERIATRIC-HIP-FRACTURE-DELIRIUM-0019",
+      "case_id": "SYN-CASE-GERIATRIC-HIP-FRACTURE-DELIRIUM-0019",
+      "case_file": "case-geriatric-hip-fracture-delirium-0019.json",
+      "case_git_blob_sha": "4354fd3cc909ebe06f193015054da90d2b3b5cbf",
+      "complexity_tier": 5,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
     }
   ]
 }
