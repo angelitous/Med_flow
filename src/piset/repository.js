@@ -86,8 +86,10 @@ async function persistCandidateAlerts(client, context, observations, correlation
   let created = 0;
   for (const candidate of candidates) {
     const fingerprint = sha256(canonicalize({
-      alert_code:candidate.alert_code, geography_code:candidate.geography_code,
-      measure_code:candidate.measure_code, as_of:candidate.as_of,
+      alert_code:candidate.alert_code, source_code:candidate.evidence?.source_code || null,
+      geography_code:candidate.geography_code, measure_code:candidate.measure_code,
+      period_start:candidate.evidence?.period_start || null, as_of:candidate.as_of,
+      dimension_code:candidate.evidence?.dimension_code || null, dimension_value:candidate.evidence?.dimension_value || null,
       case_definition_ref:candidate.evidence?.case_definition_ref || null
     }));
     const inserted = await client.query(
