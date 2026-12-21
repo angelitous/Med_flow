@@ -172,8 +172,8 @@ test("requires a declared denominator source and matches it exactly",()=>{
  assert.equal(result.disease_rates[0].denominator_status,"missing");
  const matchingPopulation={...rows[0],source_code:"INEGI_EIC",value:10000};
  const matched=buildPisetOverview([otherSourcePopulation,matchingPopulation,rows[1]]);
- assert.equal(matched.disease_rates[0].denominator_status,"ambiguous");
- assert.equal(matched.disease_rates[0].rate_per_100000,null);
+ assert.equal(matched.disease_rates[0].denominator_status,"unique");
+ assert.equal(matched.disease_rates[0].rate_per_100000,300);
  const noReference={...rows[1],denominator_source_code:null};
  assert.equal(buildPisetOverview([matchingPopulation,noReference]).disease_rates[0].rate_per_100000,null);
 });
