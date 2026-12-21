@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:medflow:schema:module-boundary-registry:1.0.0",
+  "title": "MEDFLOW Module Boundary Registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "registry_status",
+    "modules"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "registry_status": {
+      "enum": [
+        "baseline_inventory",
+        "reviewed",
+        "approved"
+      ]
+    },
+    "modules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "module_id",
+          "lifecycle_state",
+          "responsibility",
+          "code_paths",
+          "database_schemas",
+          "authorized_interaction_modes",
+          "source_of_truth_policy",
+          "known_limitations"
+        ],
+        "properties": {
+          "module_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "lifecycle_state": {
+            "enum": [
+              "partial",
+              "planned"
+            ]
+          },
+          "responsibility": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 600
+          },
+          "code_paths": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^(src/|test/)[A-Za-z0-9_./-]+$"
+            }
+          },
+          "database_schemas": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{1,62}$"
+            }
+          },
+          "authorized_interaction_modes": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "owning_application_port",
+                "versioned_domain_event",
+                "read_only_projection",
+                "platform_adapter"
+              ]
+            }
+          },
+          "source_of_truth_policy": {
+            "enum": [
+              "owns_write_model",
+              "adapter_only",
+              "read_only",
+              "cross_cutting_evidence",
+              "none"
+            ]
+          },
+          "known_limitations": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 1000
+          }
+        }
+      }
+    }
+  }
+}
