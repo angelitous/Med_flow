@@ -320,7 +320,7 @@
       "adjudication_id": "ADJ-SYN-CASE-NEONATAL-SEPSIS-MENINGITIS-0014",
       "case_id": "SYN-CASE-NEONATAL-SEPSIS-MENINGITIS-0014",
       "case_file": "case-neonatal-sepsis-meningitis-0014.json",
-      "case_git_blob_sha": "9c5feab2107b870308c7d056815d7bcefc645a68",
+      "case_git_blob_sha": "1fd190c4513710aafff9d90aa9976bd96fa6c937",
       "complexity_tier": 5,
       "required_review_roles": [
         "specialty_reviewer",
@@ -344,7 +344,7 @@
       "adjudication_id": "ADJ-SYN-CASE-TB-MDR-PULMONARY-0015",
       "case_id": "SYN-CASE-TB-MDR-PULMONARY-0015",
       "case_file": "case-tb-mdr-pulmonary-0015.json",
-      "case_git_blob_sha": "0870edca2e173017353a8c9b74792d6c4653e77a",
+      "case_git_blob_sha": "a09b4e0924f0ee9780918ccc358f02d500de3f01",
       "complexity_tier": 5,
       "required_review_roles": [
         "specialty_reviewer",
@@ -368,7 +368,7 @@
       "adjudication_id": "ADJ-SYN-CASE-POLYTRAUMA-SPLENIC-PELVIC-TBI-0016",
       "case_id": "SYN-CASE-POLYTRAUMA-SPLENIC-PELVIC-TBI-0016",
       "case_file": "case-polytrauma-splenic-pelvic-tbi-0016.json",
-      "case_git_blob_sha": "904741b00332d36acca333fb0571b56096fc27b9",
+      "case_git_blob_sha": "4228dc5c875c3cb8135e38aea603f711ed015e91",
       "complexity_tier": 5,
       "required_review_roles": [
         "specialty_reviewer",

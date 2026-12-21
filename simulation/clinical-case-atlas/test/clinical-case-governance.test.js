@@ -51,6 +51,10 @@ test('resolved disagreement requires a third-party adjudicator, timestamp and ra
   {review_id:'REV-B-0001',reviewer_ref:'REVIEWER-BBB22222',role:'specialty_reviewer',specialty:'Oncología',qualification_state:'institutionally_verified',independent_from_author:true,status:'completed',decision:'revise',started_at:'2026-12-21T10:00:00Z',completed_at:'2026-12-21T11:30:00Z',dimensions_reviewed:DIMENSIONS,findings:[]}
  ];
  record.disagreements=[{disagreement_id:'DIS-0001',review_refs:['REV-A-0001','REV-B-0001'],statement:'Discordancia sobre la suficiencia de evidencia longitudinal.',status:'resolved',adjudicator_ref:'REVIEWER-CCC33333',resolved_at:'2026-12-21T13:00:00Z',resolution:'Se requiere evidencia longitudinal adicional antes de aceptar.'}];
+ record.status='adjudicated';
+ record.release_decision='accepted';
+ record.adjudicated_at='2026-12-21T13:30:00Z';
+ record.adjudicator_ref='REVIEWER-CCC33333';
  const result=validateAdjudicationRecord(record,reviewValidate);
  assert.ok(result.errors.some(x=>x.code==='ADJUDICATOR_RESOLUTION_MISSING'));
 });
