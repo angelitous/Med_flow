@@ -1,0 +1,985 @@
+{
+  "schema_version": "medflow.clinical-case/0.1",
+  "case_id": "SYN-CASE-LUPUS-NEPHRITIS-CLASS-IV-V-0018",
+  "family_id": "systemic-lupus-erythematosus-proliferative-membranous-nephritis-renal-monitoring",
+  "family_version": 1,
+  "synthetic": true,
+  "release_state": "draft",
+  "complexity": {
+    "tier": 5,
+    "dimensions": [
+      "comorbidity",
+      "multi_system",
+      "serial_evidence",
+      "multiple_services",
+      "diagnostic_uncertainty",
+      "longitudinal_followup",
+      "adverse_event",
+      "care_transition"
+    ],
+    "rationale": "Integra enfermedad autoinmune sistémica, síndrome nefrítico-nefrótico, deterioro de función renal, serología inmunológica, biopsia renal con lesión proliferativa y membranosa, selección compartida de inmunosupresión y seguimiento seriado sin sobreinterpretar una respuesta renal temprana."
+  },
+  "provenance": {
+    "authorship_mode": "human_authored_synthetic",
+    "real_patient_data_used": false,
+    "generator_version": null,
+    "seed": null,
+    "parameter_set_ref": null,
+    "problem_reference_temporal_audit": "reviewed",
+    "source_guidelines": [
+      {
+        "title": "2024 American College of Rheumatology Guideline for the Screening, Treatment, and Management of Lupus Nephritis",
+        "organization_or_author": "American College of Rheumatology",
+        "version_or_date": "First published 24 March 2025",
+        "url": "https://doi.org/10.1002/acr.25528",
+        "used_for": "Marco de biopsia renal ante proteinuria mayor de 0.5 g/g o función renal inexplicada, tratamiento combinado y seguimiento cuantitativo de proteinuria.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "KDIGO 2024 Clinical Practice Guideline for the Management of Lupus Nephritis",
+        "organization_or_author": "KDIGO",
+        "version_or_date": "2024",
+        "url": "https://kdigo.org/guidelines/lupus-nephritis/",
+        "used_for": "Clasificación histopatológica, tratamiento de clase III/IV con o sin componente membranoso, cautela con inhibidores de calcineurina cuando la función renal está severamente reducida y definiciones de respuesta de ensayos.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "KDIGO 2024 Lupus Nephritis Guideline – response and relapse considerations",
+        "organization_or_author": "KDIGO",
+        "version_or_date": "2024",
+        "url": "https://kdigo.org/wp-content/uploads/2024/01/KDIGO-2024-Lupus-Nephritis-Guideline.pdf",
+        "used_for": "Evitar etiquetar remisión completa o respuesta parcial antes del intervalo y los criterios de proteinuria y función renal correspondientes; conservar la trayectoria numérica.",
+        "temporal_role": "available_at_episode"
+      }
+    ],
+    "created_at": "2026-12-21T21:40:00Z",
+    "review_status": "clinical_review_pending",
+    "review_notes": "Caso sintético; requiere adjudicación independiente por nefrología, reumatología y nefropatología. Los valores y la evolución son artefactos de ingeniería sintéticos, no registros fuente ni una pauta de inmunosupresión."
+  },
+  "patient": {
+    "synthetic_ref": "SYN-PAT-LN-0018",
+    "age_years": 29,
+    "sex_at_birth": "female",
+    "gender_identity": null,
+    "weight_kg": 58,
+    "height_cm": 162,
+    "pregnancy_context": "Prueba de embarazo negativa al inicio; planeación reproductiva y riesgos teratogénicos requieren documentación individual y seguimiento."
+  },
+  "episode": {
+    "setting": "mixed",
+    "service": "Urgencias / Nefrología / Reumatología / Nefropatología",
+    "institution_profile": "hospital_publico_mexico_sintetico",
+    "started_at": "2026-08-05T07:30:00Z",
+    "chief_complaint": "Edema progresivo de miembros inferiores, orina espumosa, artralgias y elevación reciente de creatinina.",
+    "clinical_question": "Documentar sospecha y confirmación histológica de nefritis lúpica proliferativa con componente membranoso, distinguir actividad inflamatoria de cronicidad, registrar decisión inmunosupresora y medir la trayectoria renal sin declarar una respuesta terapéutica prematura."
+  },
+  "problem_list": [
+    {
+      "problem_id": "ln-proteinuria-18",
+      "label": "Proteinuria en rango nefrótico documentada por relación proteína/creatinina urinaria",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-08-06T14:00:00Z",
+      "evidence_refs": [
+        "ln-renal-labs-18",
+        "ln-urinalysis-18"
+      ]
+    },
+    {
+      "problem_id": "ln-suspected-18",
+      "label": "Nefritis lúpica activa probable ante deterioro renal, sedimento urinario activo y serología compatible",
+      "status": "active",
+      "certainty": "probable",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-08-06T14:00:00Z",
+      "evidence_refs": [
+        "ln-renal-labs-18",
+        "ln-urinalysis-18",
+        "ln-serology-18"
+      ]
+    },
+    {
+      "problem_id": "ln-class-18",
+      "label": "Nefritis lúpica ISN/RPS clase IV-G activa con componente clase V, confirmada por biopsia renal",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-08-10T16:00:00Z",
+      "evidence_refs": [
+        "ln-biopsy-18"
+      ]
+    },
+    {
+      "problem_id": "ln-hypertension-18",
+      "label": "Presión arterial elevada en contexto de glomerulonefritis activa y retención de volumen",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-08-05T08:00:00Z",
+      "evidence_refs": [
+        "ln-vitals-18"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ln-history-18",
+      "kind": "clinical_observation",
+      "title": "Interrogatorio y evolución de enfermedad autoinmune",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-08-05T07:30:00Z",
+      "resulted_at": "2026-08-05T07:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "history": "Mujer de 29 años con lupus eritematoso sistémico diagnosticado cinco años antes; seguimiento irregular durante los últimos seis meses. Refiere edema maleolar progresivo, orina espumosa, artralgias y fatiga de tres semanas.",
+        "prior_renal_function": "Creatinina de 0.8 mg/dL en un estudio externo referido cuatro meses antes; el informe original no está adjunto.",
+        "medication_reconciliation": "Incompleta; adherencia y tratamientos previos deben conciliarse con fuentes institucionales.",
+        "reproductive_context": "Desea preservar fertilidad; no se dispone aún de valoración reproductiva formal."
+      }
+    },
+    {
+      "evidence_id": "ln-vitals-18",
+      "kind": "clinical_observation",
+      "title": "Signos vitales y exploración inicial",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-NEPHROLOGY-FLOWSHEET",
+      "collected_at": "2026-08-05T08:00:00Z",
+      "resulted_at": "2026-08-05T08:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "blood_pressure_mmHg": "156/96",
+        "heart_rate_per_min": 92,
+        "respiratory_rate_per_min": 18,
+        "temperature_C": 36.8,
+        "spo2_percent": 98,
+        "edema": "edema con fóvea bilateral hasta tercio medio de piernas",
+        "exam": "Edema palpebral leve, artritis dolorosa en pequeñas articulaciones según exploración, sin datos aportados de edema pulmonar ni compromiso neurológico agudo."
+      }
+    },
+    {
+      "evidence_id": "ln-renal-labs-18",
+      "kind": "laboratory",
+      "title": "Química renal, albúmina y cuantificación de proteinuria",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-08-05T08:20:00Z",
+      "resulted_at": "2026-08-05T11:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica y orina de muestra aislada",
+        "method": "química clínica automatizada y relación proteína/creatinina urinaria",
+        "analytes": [
+          {
+            "name": "Creatinina sérica",
+            "value": 1.72,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 1
+            },
+            "flag": "high"
+          },
+          {
+            "name": "eGFR CKD-EPI",
+            "value": 39,
+            "unit": "mL/min/1.73 m2",
+            "reference_interval": {
+              "low": 90,
+              "high": 120
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Albúmina sérica",
+            "value": 2,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 3.5,
+              "high": 5
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Relación proteína/creatinina urinaria",
+            "value": 4.2,
+            "unit": "g/g",
+            "reference_interval": {
+              "low": 0,
+              "high": 0.2
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Potasio",
+            "value": 4.7,
+            "unit": "mmol/L",
+            "reference_interval": {
+              "low": 3.5,
+              "high": 5.1
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Hemoglobina",
+            "value": 9.8,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 12,
+              "high": 16
+            },
+            "flag": "low"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "ln-urinalysis-18",
+      "kind": "clinical_observation",
+      "title": "EGO y sedimento urinario",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-08-05T08:25:00Z",
+      "resulted_at": "2026-08-05T10:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "orina de primera mañana",
+        "method": "tira reactiva, microscopía de sedimento y cuantificación de relación proteína/creatinina",
+        "dipstick": "Proteínas 3+, sangre 2+; nitritos negativos.",
+        "sediment": "Eritrocitos dismórficos y cilindros hemáticos ocasionales descritos; no se aporta imagen microscópica original.",
+        "interpretation": "Sedimento activo en contexto de deterioro de función renal y proteinuria."
+      }
+    },
+    {
+      "evidence_id": "ln-serology-18",
+      "kind": "laboratory",
+      "title": "Autoinmunidad y complemento",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-IMMUNOLOGY-LAB",
+      "collected_at": "2026-08-05T09:00:00Z",
+      "resulted_at": "2026-08-06T12:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "suero",
+        "method": "inmunoensayo y nefelometría según analito",
+        "analytes": [
+          {
+            "name": "ANA",
+            "value": "1:1280 patrón homogéneo",
+            "unit": "título",
+            "reference_interval": {
+              "low": "negativo",
+              "high": "negativo"
+            },
+            "flag": "positive"
+          },
+          {
+            "name": "Anti-dsDNA",
+            "value": 180,
+            "unit": "IU/mL",
+            "reference_interval": {
+              "low": 0,
+              "high": 30
+            },
+            "flag": "high"
+          },
+          {
+            "name": "C3",
+            "value": 38,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 90,
+              "high": 180
+            },
+            "flag": "low"
+          },
+          {
+            "name": "C4",
+            "value": 5,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 10,
+              "high": 40
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Anti-Sm",
+            "value": "positivo",
+            "unit": "cualitativo",
+            "reference_interval": {
+              "low": "negativo",
+              "high": "negativo"
+            },
+            "flag": "positive"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "ln-pregnancy-18",
+      "kind": "laboratory",
+      "title": "Prueba de embarazo previa a decisión inmunosupresora",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-08-10T08:00:00Z",
+      "resulted_at": "2026-08-10T09:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "orina",
+        "method": "inmunoensayo cualitativo de hCG",
+        "analytes": [
+          {
+            "name": "hCG cualitativa",
+            "value": "negativa",
+            "unit": "cualitativo",
+            "reference_interval": {
+              "low": "negativa",
+              "high": "negativa"
+            },
+            "flag": "normal"
+          }
+        ],
+        "limitations": "La consejería reproductiva y la documentación de preferencias requieren evaluación individual; una prueba negativa aislada no sustituye dicha valoración."
+      }
+    },
+    {
+      "evidence_id": "ln-biopsy-18",
+      "kind": "pathology",
+      "title": "Biopsia renal con clasificación ISN/RPS",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-RENAL-PATHOLOGY",
+      "collected_at": "2026-08-07T09:00:00Z",
+      "resulted_at": "2026-08-10T15:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "biopsia renal percutánea",
+        "method": "microscopía óptica, inmunofluorescencia y microscopía electrónica",
+        "glomeruli_sampled": 24,
+        "findings": "Hipercelularidad endocapilar en múltiples glomérulos, depósitos subendoteliales y subepiteliales; componente membranoso acompañante. Se describen lesiones activas segmentarias y semilunas celulares en seis glomérulos.",
+        "classification": "Nefritis lúpica ISN/RPS clase IV-G activa con componente clase V.",
+        "activity_index": "10/24",
+        "chronicity_index": "2/12",
+        "thrombotic_microangiopathy": "No identificada en los cortes examinados.",
+        "interpretation_limit": "La clasificación se limita al material examinado; la actividad histológica no equivale por sí sola a una medida longitudinal de respuesta."
+      }
+    },
+    {
+      "evidence_id": "ln-treatment-18",
+      "kind": "medication_record",
+      "title": "Inicio de tratamiento combinado tras discusión multidisciplinaria",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-IMMUNOSUPPRESSION-MAR",
+      "collected_at": "2026-08-11T13:00:00Z",
+      "resulted_at": "2026-08-11T13:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "decision": "El equipo documenta glucocorticoide más análogo de ácido micofenólico y belimumab como estrategia combinada acordada tras revisión histológica y decisión compartida.",
+        "administration_detail": "El extracto no contiene dosis, velocidad de infusión, dispensaciones, ajustes, eventos adversos ni MAR completo.",
+        "counseling": "Se registra discusión de riesgo infeccioso, seguimiento de función renal, planificación reproductiva y necesidad de conciliación farmacológica.",
+        "source_limit": "Registro sintético de decisión/inicio; no es una orden ni pauta terapéutica para un paciente real."
+      }
+    },
+    {
+      "evidence_id": "ln-labs-6w-18",
+      "kind": "laboratory",
+      "title": "Control renal y proteinuria a seis semanas",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-09-22T08:00:00Z",
+      "resulted_at": "2026-09-22T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica y orina de primera mañana",
+        "method": "química clínica y relación proteína/creatinina urinaria",
+        "analytes": [
+          {
+            "name": "Creatinina",
+            "value": 1.42,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 1
+            },
+            "flag": "high"
+          },
+          {
+            "name": "eGFR CKD-EPI",
+            "value": 50,
+            "unit": "mL/min/1.73 m2",
+            "reference_interval": {
+              "low": 90,
+              "high": 120
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Albúmina",
+            "value": 2.8,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 3.5,
+              "high": 5
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Relación proteína/creatinina urinaria",
+            "value": 2.6,
+            "unit": "g/g",
+            "reference_interval": {
+              "low": 0,
+              "high": 0.2
+            },
+            "flag": "high"
+          },
+          {
+            "name": "C3",
+            "value": 61,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 90,
+              "high": 180
+            },
+            "flag": "low"
+          },
+          {
+            "name": "C4",
+            "value": 10,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 10,
+              "high": 40
+            },
+            "flag": "low"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "ln-labs-13w-18",
+      "kind": "laboratory",
+      "title": "Control renal y proteinuria a trece semanas",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-11-10T08:00:00Z",
+      "resulted_at": "2026-11-10T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica y orina de primera mañana",
+        "method": "química clínica y relación proteína/creatinina urinaria",
+        "analytes": [
+          {
+            "name": "Creatinina",
+            "value": 1.31,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 1
+            },
+            "flag": "high"
+          },
+          {
+            "name": "eGFR CKD-EPI",
+            "value": 54,
+            "unit": "mL/min/1.73 m2",
+            "reference_interval": {
+              "low": 90,
+              "high": 120
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Albúmina",
+            "value": 3,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 3.5,
+              "high": 5
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Relación proteína/creatinina urinaria",
+            "value": 1.7,
+            "unit": "g/g",
+            "reference_interval": {
+              "low": 0,
+              "high": 0.2
+            },
+            "flag": "high"
+          },
+          {
+            "name": "C3",
+            "value": 72,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 90,
+              "high": 180
+            },
+            "flag": "low"
+          },
+          {
+            "name": "C4",
+            "value": 12,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 10,
+              "high": 40
+            },
+            "flag": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "ln-followup-13w-18",
+      "kind": "clinical_observation",
+      "title": "Consulta conjunta de nefrología y reumatología a trece semanas",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-11-10T11:00:00Z",
+      "resulted_at": "2026-11-10T11:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "edema": "Disminución clínica del edema; persiste edema maleolar leve al final del día.",
+        "blood_pressure_mmHg": "132/82",
+        "adherence": "La conciliación refiere adherencia mayoritaria; no se aporta dispensación ni registro de administración completo.",
+        "adverse_events": "No se documenta infección grave en esta consulta; se mantiene vigilancia de toxicidad y laboratorio.",
+        "assessment_limit": "La tendencia de proteinuria y eGFR mejora, pero aún no cumple una etiqueta temporal de respuesta completa; no se realiza biopsia repetida."
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": "ln-event-01",
+      "occurred_at": "2026-08-05T08:00:00Z",
+      "event_type": "presentation",
+      "title": "Edema, hipertensión y orina espumosa",
+      "narrative": "Consulta por edema progresivo, artralgias y cambios urinarios en contexto de lupus conocido.",
+      "actor_role": "urgencias_y_nefrologia",
+      "evidence_refs": [
+        "ln-history-18",
+        "ln-vitals-18"
+      ]
+    },
+    {
+      "event_id": "ln-event-02",
+      "occurred_at": "2026-08-06T12:00:00Z",
+      "event_type": "result",
+      "title": "Proteinuria nefrótica, sedimento activo y serología compatible",
+      "narrative": "Química renal y orina documentan proteinuria importante y función renal deteriorada; la serología informa hipocomplementemia y anti-dsDNA elevado.",
+      "actor_role": "laboratorio_y_reumatologia",
+      "evidence_refs": [
+        "ln-renal-labs-18",
+        "ln-urinalysis-18",
+        "ln-serology-18"
+      ]
+    },
+    {
+      "event_id": "ln-event-03",
+      "occurred_at": "2026-08-10T15:00:00Z",
+      "event_type": "result",
+      "title": "Biopsia confirma clase proliferativa con componente membranoso",
+      "narrative": "La biopsia informa nefritis lúpica ISN/RPS clase IV-G activa con componente clase V y puntuaciones de actividad y cronicidad.",
+      "actor_role": "nefropatologia",
+      "evidence_refs": [
+        "ln-biopsy-18"
+      ]
+    },
+    {
+      "event_id": "ln-event-04",
+      "occurred_at": "2026-08-11T13:00:00Z",
+      "event_type": "treatment",
+      "title": "Inicio de estrategia combinada acordada",
+      "narrative": "Se registra decisión multidisciplinaria de tratamiento inmunosupresor combinado tras revisión histológica, función renal y preferencias.",
+      "actor_role": "nefrologia_y_reumatologia",
+      "evidence_refs": [
+        "ln-treatment-18",
+        "ln-pregnancy-18"
+      ]
+    },
+    {
+      "event_id": "ln-event-05",
+      "occurred_at": "2026-09-22T10:00:00Z",
+      "event_type": "followup",
+      "title": "Control renal a seis semanas",
+      "narrative": "La creatinina disminuye a 1.42 mg/dL y la relación proteína/creatinina a 2.6 g/g; persiste proteinuria importante.",
+      "actor_role": "nefrologia",
+      "evidence_refs": [
+        "ln-labs-6w-18"
+      ]
+    },
+    {
+      "event_id": "ln-event-06",
+      "occurred_at": "2026-11-10T11:00:00Z",
+      "event_type": "followup",
+      "title": "Control renal a trece semanas",
+      "narrative": "La proteinuria desciende a 1.7 g/g y la función renal mejora respecto al inicio, sin que se asigne respuesta formal de ensayo a esta revisión temprana.",
+      "actor_role": "nefrologia_y_reumatologia",
+      "evidence_refs": [
+        "ln-labs-13w-18",
+        "ln-followup-13w-18"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "note_id": "ln-note-01",
+      "note_type": "initial_history",
+      "authored_at": "2026-08-06T14:00:00Z",
+      "author_role": "medicina_interna_y_nefrologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "chief_complaint",
+          "state": "present",
+          "content": "Edema de extremidades inferiores y orina espumosa de tres semanas de evolución.",
+          "evidence_refs": [
+            "ln-history-18"
+          ]
+        },
+        {
+          "section_code": "history_of_present_illness",
+          "state": "present",
+          "content": "Paciente con lupus eritematoso sistémico conocido, seguimiento irregular, edema progresivo, orina espumosa, artralgias y fatiga. Refiere creatinina externa previa de 0.8 mg/dL, cuyo informe original no está incorporado.",
+          "evidence_refs": [
+            "ln-history-18",
+            "ln-renal-labs-18"
+          ]
+        },
+        {
+          "section_code": "family_history",
+          "state": "not_assessed",
+          "content": "Antecedentes heredofamiliares no interrogados en la fuente inicial.",
+          "evidence_refs": [],
+          "exception_reason": "No fueron interrogados ni corroborados; no equivale a antecedentes negativos."
+        },
+        {
+          "section_code": "personal_history",
+          "state": "needs_clarification",
+          "content": "Lupus eritematoso sistémico referido desde hace cinco años; otros antecedentes renales, trombóticos y obstétricos requieren completar interrogatorio.",
+          "evidence_refs": [
+            "ln-history-18"
+          ],
+          "exception_reason": "La fuente presenta antecedentes parciales; no se deben asumir negaciones."
+        },
+        {
+          "section_code": "medications_allergies",
+          "state": "needs_clarification",
+          "content": "Conciliación de inmunomoduladores previos, fármacos concomitantes y alergias pendiente.",
+          "evidence_refs": [],
+          "exception_reason": "El listado completo no forma parte de la fuente recibida."
+        },
+        {
+          "section_code": "review_of_systems",
+          "state": "needs_clarification",
+          "content": "Se documentan edema, artralgias y fatiga; no hay revisión sistemática completa por aparatos y sistemas.",
+          "evidence_refs": [
+            "ln-history-18"
+          ],
+          "exception_reason": "Solo se conservan síntomas interrogados explícitamente."
+        },
+        {
+          "section_code": "vitals",
+          "state": "present",
+          "content": "TA 156/96 mmHg, FC 92/min, FR 18/min, temperatura 36.8 °C y SpO2 98%.",
+          "evidence_refs": [
+            "ln-vitals-18"
+          ]
+        },
+        {
+          "section_code": "physical_exam",
+          "state": "present",
+          "content": "Edema con fóvea bilateral, edema palpebral leve y artralgias; sin edema pulmonar descrito en la exploración aportada.",
+          "evidence_refs": [
+            "ln-vitals-18"
+          ]
+        },
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Creatinina 1.72 mg/dL, eGFR estimada 39 mL/min/1.73 m², albúmina 2.0 g/dL, relación proteína/creatinina 4.2 g/g; EGO con proteinuria, hematuria y cilindros hemáticos descritos.",
+          "evidence_refs": [
+            "ln-renal-labs-18",
+            "ln-urinalysis-18",
+            "ln-serology-18"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Deterioro de función renal y proteinuria en rango nefrótico con sedimento activo en paciente con lupus; nefritis lúpica activa probable, pendiente de confirmación histológica.",
+          "evidence_refs": [
+            "ln-renal-labs-18",
+            "ln-urinalysis-18",
+            "ln-serology-18"
+          ]
+        },
+        {
+          "section_code": "differential",
+          "state": "present",
+          "content": "Nefritis lúpica proliferativa o membranosa, otras glomerulopatías, microangiopatía trombótica y causas concomitantes de lesión renal; la biopsia permitirá caracterizar clase y actividad.",
+          "evidence_refs": [
+            "ln-renal-labs-18",
+            "ln-urinalysis-18"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La proteinuria mayor de 0.5 g/g y la función renal alterada sin explicación alternativa inmediata justifican valoración nefrológica y biopsia si no existe contraindicación. La serología apoya actividad autoinmune, pero no reemplaza la histología.",
+          "evidence_refs": [
+            "ln-renal-labs-18",
+            "ln-serology-18"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Completar cuantificación y sedimento urinario, serología, evaluación de embarazo y riesgo infeccioso; discutir biopsia renal con nefrología y reumatología. Conciliar fármacos y antecedentes reproductivos.",
+          "evidence_refs": [
+            "ln-renal-labs-18",
+            "ln-urinalysis-18",
+            "ln-serology-18"
+          ]
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "Pronóstico renal no determinable antes de conocer clase histológica, actividad, cronicidad y respuesta longitudinal.",
+          "evidence_refs": [],
+          "exception_reason": "Falta integración histológica y seguimiento."
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Revisión prioritaria por nefrología y reumatología tras resultados de autoinmunidad y biopsia.",
+          "evidence_refs": [
+            "ln-serology-18"
+          ]
+        },
+        {
+          "section_code": "precautions",
+          "state": "present",
+          "content": "Vigilar presión arterial, edema, función renal, proteinuria y posibles complicaciones trombóticas o infecciosas; no asumir embarazo ausente hasta completar prueba.",
+          "evidence_refs": [
+            "ln-vitals-18",
+            "ln-renal-labs-18"
+          ]
+        }
+      ],
+      "rendered_narrative": "Mujer sintética de 29 años con lupus eritematoso sistémico conocido, que consulta por edema progresivo, orina espumosa, artralgias y fatiga. Presenta TA 156/96 mmHg, creatinina 1.72 mg/dL, eGFR estimada 39 mL/min/1.73 m², albúmina 2.0 g/dL y relación proteína/creatinina urinaria 4.2 g/g. El sedimento muestra hematuria dismórfica y cilindros hemáticos ocasionales; la serología informa anti-dsDNA elevado y consumo de complemento. La impresión inicial es de nefritis lúpica activa probable, pendiente de clasificación histológica. Se solicita evaluación conjunta y biopsia renal, manteniendo sin completar la conciliación farmacológica y reproductiva."
+    },
+    {
+      "note_id": "ln-note-02",
+      "note_type": "consultation_note",
+      "authored_at": "2026-08-11T16:00:00Z",
+      "author_role": "nefrologia_y_reumatologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Biopsia renal con 24 glomérulos: nefritis lúpica ISN/RPS clase IV-G activa con componente clase V; índice de actividad 10/24 e índice de cronicidad 2/12. No se identifica microangiopatía trombótica en los cortes examinados. Prueba cualitativa de hCG negativa.",
+          "evidence_refs": [
+            "ln-biopsy-18",
+            "ln-pregnancy-18"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Nefritis lúpica proliferativa clase IV-G con componente membranoso clase V, confirmada histológicamente, con proteinuria nefrótica y función renal reducida al inicio.",
+          "evidence_refs": [
+            "ln-biopsy-18",
+            "ln-renal-labs-18"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "El componente proliferativo dirige la integración terapéutica; la función renal reducida condiciona la valoración de opciones y la cautela con fármacos dependientes de filtración. La actividad y cronicidad histológicas son dimensiones distintas y deben conservarse.",
+          "evidence_refs": [
+            "ln-biopsy-18",
+            "ln-renal-labs-18"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Se registra decisión compartida de estrategia combinada con glucocorticoide, análogo de ácido micofenólico y belimumab. Se documenta consejería reproductiva y de seguridad; dosis, dispensación y administración completas deben verificarse en fuentes institucionales.",
+          "evidence_refs": [
+            "ln-treatment-18",
+            "ln-pregnancy-18"
+          ]
+        },
+        {
+          "section_code": "precautions",
+          "state": "present",
+          "content": "Seguimiento de proteinuria cuantificada, creatinina/eGFR, albúmina, complemento, presión arterial, infección y toxicidad; conciliación reproductiva y farmacológica continua.",
+          "evidence_refs": [
+            "ln-treatment-18",
+            "ln-renal-labs-18"
+          ]
+        }
+      ],
+      "rendered_narrative": "La biopsia renal confirma nefritis lúpica ISN/RPS clase IV-G activa con componente clase V, con índice de actividad 10/24 e índice de cronicidad 2/12. No se identifica microangiopatía trombótica en el material examinado. Tras discusión conjunta entre nefrología y reumatología, y evaluación reproductiva inicial con hCG negativa, se registra una estrategia combinada con glucocorticoide, análogo de ácido micofenólico y belimumab. El registro no contiene dosis ni MAR completo. Se mantiene vigilancia estrecha de proteinuria, filtración, complemento, presión arterial, seguridad y preferencias."
+    },
+    {
+      "note_id": "ln-note-03",
+      "note_type": "daily_evolution",
+      "authored_at": "2026-09-22T13:00:00Z",
+      "author_role": "nefrologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "A seis semanas: creatinina 1.42 mg/dL, eGFR estimada 50 mL/min/1.73 m², albúmina 2.8 g/dL y relación proteína/creatinina 2.6 g/g; C3 61 mg/dL y C4 10 mg/dL.",
+          "evidence_refs": [
+            "ln-labs-6w-18"
+          ]
+        },
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Disminución de la proteinuria respecto al valor basal de 4.2 g/g y mejoría de creatinina y albúmina; persiste proteinuria relevante e hipocomplementemia.",
+          "evidence_refs": [
+            "ln-labs-6w-18"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Trayectoria bioquímica inicial favorable, sin evidencia suficiente para declarar respuesta renal completa ni parcial formal en este momento temprano.",
+          "evidence_refs": [
+            "ln-labs-6w-18"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La reducción observada aún no debe confundirse con los endpoints de respuesta utilizados en ensayos, que consideran magnitud y persistencia del descenso de proteinuria junto con estabilidad o mejoría de función renal en un intervalo más prolongado.",
+          "evidence_refs": [
+            "ln-labs-6w-18"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuar monitorización conjunta y reconciliación de tolerancia, adherencia y seguridad; repetir cuantificación de proteinuria y función renal según el plan del equipo tratante.",
+          "evidence_refs": [
+            "ln-labs-6w-18"
+          ]
+        }
+      ],
+      "rendered_narrative": "A seis semanas se observa descenso de la relación proteína/creatinina de 4.2 a 2.6 g/g, creatinina de 1.72 a 1.42 mg/dL y albúmina de 2.0 a 2.8 g/dL. Persiste proteinuria importante y C3 permanece bajo. La trayectoria es favorable en los parámetros medidos, pero no se etiqueta remisión completa ni respuesta parcial formal: el intervalo es temprano y aún no se ha documentado una respuesta sostenida."
+    },
+    {
+      "note_id": "ln-note-04",
+      "note_type": "outpatient_followup",
+      "authored_at": "2026-11-10T12:00:00Z",
+      "author_role": "nefrologia_y_reumatologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "A trece semanas: creatinina 1.31 mg/dL, eGFR estimada 54 mL/min/1.73 m², albúmina 3.0 g/dL y relación proteína/creatinina 1.7 g/g; C3 72 mg/dL y C4 12 mg/dL.",
+          "evidence_refs": [
+            "ln-labs-13w-18"
+          ]
+        },
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Proteinuria desciende de 4.2 a 1.7 g/g y función renal mejora respecto al inicio; persiste proteinuria por encima del rango normal y eGFR aún reducida.",
+          "evidence_refs": [
+            "ln-labs-13w-18",
+            "ln-followup-13w-18"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Nefritis lúpica clase IV-G más V en seguimiento temprano con mejoría cuantitativa, sin evidencia suficiente para afirmar remisión histológica o renal completa.",
+          "evidence_refs": [
+            "ln-biopsy-18",
+            "ln-labs-13w-18"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La trayectoria de proteína urinaria y eGFR es más informativa que una etiqueta aislada; no se ha realizado nueva biopsia y el periodo observado no permite asegurar desaparición de actividad histológica.",
+          "evidence_refs": [
+            "ln-labs-13w-18",
+            "ln-followup-13w-18"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Mantener continuidad nefro-reumatológica, vigilancia cuantitativa y conciliación de toxicidad/adherencia y planificación reproductiva; reevaluar histología solo si el curso clínico lo indica.",
+          "evidence_refs": [
+            "ln-followup-13w-18"
+          ]
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Seguimiento posterior programado para monitorizar proteinuria, eGFR, complemento, presión arterial y tolerancia.",
+          "evidence_refs": [
+            "ln-followup-13w-18"
+          ]
+        }
+      ],
+      "rendered_narrative": "A trece semanas, la relación proteína/creatinina urinaria es 1.7 g/g frente a 4.2 g/g al inicio; creatinina 1.31 mg/dL, eGFR estimada 54 mL/min/1.73 m² y albúmina 3.0 g/dL. El edema ha disminuido, aunque persiste de forma leve. La mejoría cuantitativa es clara, pero no se afirma remisión completa ni respuesta histológica: la proteinuria continúa elevada, no se ha repetido biopsia y el seguimiento es temprano. Se mantiene continuidad por nefrología y reumatología."
+    }
+  ],
+  "followups": [
+    {
+      "followup_id": "ln-fu-6w-18",
+      "scheduled_or_observed_at": "2026-09-22T13:00:00Z",
+      "purpose": "Evaluar tendencia inicial de proteinuria, eGFR, albúmina y complemento tras inicio de terapia.",
+      "status": "completed",
+      "narrative": "Proteinuria desciende a 2.6 g/g y creatinina a 1.42 mg/dL; persiste proteinuria e hipocomplementemia.",
+      "evidence_refs": [
+        "ln-labs-6w-18"
+      ],
+      "responsible_role": "Nefrología"
+    },
+    {
+      "followup_id": "ln-fu-13w-18",
+      "scheduled_or_observed_at": "2026-11-10T12:00:00Z",
+      "purpose": "Revisar evolución renal temprana, adherencia, seguridad y planificación reproductiva.",
+      "status": "completed",
+      "narrative": "Proteinuria 1.7 g/g, creatinina 1.31 mg/dL; mejoría cuantitativa sin declarar remisión formal.",
+      "evidence_refs": [
+        "ln-labs-13w-18",
+        "ln-followup-13w-18"
+      ],
+      "responsible_role": "Nefrología y Reumatología"
+    }
+  ],
+  "outcome": {
+    "episode_status": "improved",
+    "disposition": "Continuidad ambulatoria conjunta por nefrología y reumatología con monitorización renal, inmunológica, farmacológica y reproductiva.",
+    "summary": "Nefritis lúpica proliferativa ISN/RPS clase IV-G activa con componente clase V, confirmada por biopsia, que se presentó con proteinuria en rango nefrótico, hipoalbuminemia y deterioro renal. Tras estrategia combinada acordada, los controles hasta trece semanas muestran mejoría de proteinuria y función renal, sin demostrar remisión completa ni resolución histológica.",
+    "limitations": [
+      "No se adjuntan imágenes de microscopía óptica, inmunofluorescencia ni microscopía electrónica; la biopsia se representa como informe sintético.",
+      "No se incluye recolección original de orina de 24 horas, sedimento digital, curvas de presión arterial ni series completas de creatinina; los datos son payloads sintéticos resumidos.",
+      "No se incorpora orden médica, dispensación ni MAR completo de inmunosupresión; no pueden reconstruirse dosis, adherencia ni exposición farmacológica exacta.",
+      "La función renal previa de 0.8 mg/dL es referida y no se adjunta el informe externo; no se etiqueta enfermedad renal crónica por un único intervalo de seguimiento.",
+      "La mejoría de proteinuria y creatinina en trece semanas no equivale a remisión completa, respuesta histológica ni endpoint sostenido de ensayo.",
+      "No se realiza biopsia repetida, no se reportan complicaciones infecciosas graves y no se asigna un pronóstico renal definitivo.",
+      "Las decisiones de inmunosupresión, anticoagulación, fertilidad y prevención infecciosa requieren valoración individual y autoridad del equipo tratante."
+    ]
+  }
+}
