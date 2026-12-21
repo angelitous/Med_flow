@@ -366,8 +366,8 @@ The PISET workspace at `/core/piset.html` extends the governed census and instit
 Implemented:
 - Synthetic PISET workspace linked from the command center; demo values are fictional and in-memory.
 - Institutional Core routes for overview, source/import batch summaries, aggregate JSON ingestion and human alert review.
-- PostgreSQL `intelligence` schema and migrations 0019–0022 plus migrations 0023–0024 for the operational bed-capacity bridge and expanded resource small-cell suppression: forced RLS, tenant/facility/purpose partitioning, idempotency, provenance, audit, small-cell suppression and identifier screening.
-- Separate incident/prevalent disease counts and population denominators; source/geography/period comparability flags.
+- PostgreSQL `intelligence` schema and migrations 0019–0022 plus migrations 0023–0025 for operational bed-capacity, expanded resource small-cell suppression and explicit epidemiological denominator provenance: forced RLS, tenant/facility/purpose partitioning, idempotency, provenance, audit, small-cell suppression and identifier screening.
+- Separate incident/prevalent disease counts and population denominators; disease observations explicitly declare `denominator_source_code`, and crude rates require exact source, geography and reporting-period matching.
 - Separate cost, budget, expenditure, tariff and compensation measures.
 - Candidate alert generation, explicit limitations, versioned human review and audit.
 - Read-only internal `MEDFLOW_BED_LEDGER` projection for facility-wide bed totals under operations purpose, implemented in migration 0023. It uses a dedicated NOLOGIN aggregate function owner, FORCE RLS, no direct PISET access to assignment rows, reconciliation status and minimum-cell suppression.
