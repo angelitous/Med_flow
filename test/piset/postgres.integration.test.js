@@ -70,6 +70,10 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
     const createContext=async(tenantId,facilityId,permissionCode)=>resolveAuthorizationContext({
       pool:app,verifiedToken:token,tenantId,facilityId,purposeCode:"operations",permissionCode
     });
+    await admin.query(
+      "INSERT INTO identity.role_permission_grants (tenant_id,role_code,permission_code,purpose_code,policy_version,approved_by_issuer,approved_by_subject,approved_at) VALUES ($1,'piset_steward','piset.read','quality','piset-test-policy-v1',$2,$3,now())",
+      [tenantA,issuer,subject]
+    );
     const importContext=await createContext(tenantA,facilityA,"piset.aggregate.import");
     const readContext=await createContext(tenantA,facilityA,"piset.read");
     const reviewContext=await createContext(tenantA,facilityA,"piset.alert.review");
@@ -82,9 +86,9 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
     server.listen(0,"127.0.0.1");
     await once(server,"listening");
     const base="http://127.0.0.1:"+server.address().port;
-    const headers=(tenantId=tenantA,facilityId=facilityA)=>({
+    const headers=(tenantId=tenantA,facilityId=facilityA,purpose="operations")=>({
       authorization:"Bearer a.b.c","x-medflow-tenant-id":tenantId,
-      "x-medflow-facility-id":facilityId,"x-medflow-purpose":"operations"
+      "x-medflow-facility-id":facilityId,"x-medflow-purpose":purpose
     });
     const importPopulation={
       source_code:"INEGI_EIC",dataset_code:"population",source_metadata:sourceMetadata,
@@ -220,6 +224,23 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
     assert.equal(suppressed.status,"suppressed_small_cell");
     assert.equal(suppressed.totals,null);
     assert.equal(suppressed.suppression_threshold,5);
+
+    // An active assignment on a blocked bed is a data-integrity conflict.
+    // The projection must withhold every total until the source ledger is reconciled.
+    await admin.query("UPDATE patient_administration.beds SET operational_status='blocked' WHERE tenant_id=$1 AND facility_id=$2 AND id=$3",
+      [tenantA,facilityA,bedIds[0]]);
+    const reconciliationResponse=await fetch(base+"/core/v1/piset/overview",{headers:headers()});
+    assert.equal(reconciliationResponse.status,200);
+    const reconciliation=(await reconciliationResponse.json()).data.operational_capacity;
+    assert.equal(reconciliation.status,"reconciliation_required");
+    assert.equal(reconciliation.totals,null);
+    assert.deepEqual(reconciliation.quality_flags,["ACTIVE_ASSIGNMENT_ON_BLOCKED_OR_MAINTENANCE_BED"]);
+
+    const qualityOverviewResponse=await fetch(base+"/core/v1/piset/overview",{headers:headers(tenantA,facilityA,"quality")});
+    assert.equal(qualityOverviewResponse.status,200);
+    const qualityCapacity=(await qualityOverviewResponse.json()).data.operational_capacity;
+    assert.equal(qualityCapacity.status,"purpose_restricted");
+    assert.equal(qualityCapacity.totals,null);
 
     const alertsResponse=await fetch(base+"/core/v1/piset/alerts",{headers:headers()});
     assert.equal(alertsResponse.status,200);
