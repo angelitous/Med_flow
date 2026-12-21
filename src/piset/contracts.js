@@ -29,6 +29,17 @@ function text(value, name, max = 120) {
   if (typeof value !== "string" || !value.trim() || value.length > max) fail(400, "INVALID_" + name.toUpperCase(), name + " is required and must be <= " + max + " characters");
   return value.trim();
 }
+function expectedUnit(measureCode, fallback) {
+  if (["population","accessible_population","population_travel_time_gt_30m"].includes(measureCode)) return "person";
+  if (["incident_cases","prevalent_cases","disease_cases"].includes(measureCode)) return "case";
+  if (measureCode === "disease_deaths") return "death";
+  if (measureCode === "available_beds") return "bed";
+  if (measureCode === "staff_fte") return "fte";
+  if (measureCode === "equipment_units") return "equipment";
+  if (["cost_mxn","budget_mxn","expenditure_mxn","tariff_mxn","compensation_mxn"].includes(measureCode)) return "MXN";
+  if (measureCode === "travel_time_minutes") return "minutes";
+  return fallback;
+}
 
 export function assertAggregateImport(command) {
   if (!command || typeof command !== "object" || Array.isArray(command)) fail(400, "INVALID_IMPORT", "A JSON object is required");
@@ -42,7 +53,8 @@ export function assertAggregateImport(command) {
   if (command.period_end < command.period_start) fail(400, "INVALID_PERIOD", "period_end must not precede period_start");
   if (!GEO_LEVELS.has(command.geography_level)) fail(400, "INVALID_GEOGRAPHY_LEVEL", "geography_level is not supported");
   if (!Array.isArray(command.rows) || command.rows.length < 1 || command.rows.length > 10000) fail(400, "INVALID_ROWS", "rows must contain between 1 and 10000 aggregate rows");
-  const seen = new Set();\n  const rows = command.rows.map((row, index) => {
+  const seen = new Set();
+  const rows = command.rows.map((row, index) => {
     if (!row || typeof row !== "object" || Array.isArray(row)) fail(400, "INVALID_ROW", "Row " + index + " must be an object");
     exactKeys(row, ["geo_code", "geo_label", "measure_code", "dimension_code", "dimension_value", "value", "unit_code", "case_definition_ref"], "Row " + index);
     const geoCode = text(row.geo_code, "geo_code", 80);
@@ -55,31 +67,25 @@ export function assertAggregateImport(command) {
     if (typeof dimensionValue !== "string" || !dimensionValue.trim() || dimensionValue.length > 100) fail(400, "INVALID_DIMENSION_VALUE", "dimension_value must be a short coded value");
     if (!Number.isFinite(row.value) || row.value < 0 || row.value > 1e12) fail(400, "INVALID_VALUE", "value must be a finite non-negative number");
     if (!UNITS.has(row.unit_code)) fail(400, "INVALID_UNIT", "unit_code is not supported");
-    const caseDefinitionRef = row.case_definition_ref ?? null;
-    if (["disease_cases", "incident_cases", "prevalent_cases", "disease_deaths"].includes(measureCode) &&
-        (typeof caseDefinitionRef !== "string" || !/^[a-z0-9][a-z0-9._:-]{2,99}$/i.test(caseDefinitionRef))) {
-      fail(422, "CASE_DEFINITION_REQUIRED", "Disease counts require a coded case_definition_ref; registry approval remains a commissioning gate");
-    }
-    const expectedUnit = measureCode === "population" || measureCode === "accessible_population" || measureCode === "population_travel_time_gt_30m" ? "person"
-      : measureCode === "incident_cases" || measureCode === "prevalent_cases" || measureCode === "disease_cases" ? "case"
-      : measureCode === "disease_deaths" ? "death"
-      : measureCode === "available_beds" ? "bed"
-      : measureCode === "staff_fte" ? "fte"
-      : measureCode === "equipment_units" ? "equipment"
-      : ["cost_mxn","budget_mxn","expenditure_mxn","tariff_mxn","compensation_mxn"].includes(measureCode) ? "MXN"
-      : measureCode === "travel_time_minutes" ? "minutes" : row.unit_code;
-    if (row.unit_code !== expectedUnit) fail(422, "MEASURE_UNIT_MISMATCH", "unit_code does not match measure_code");
-    if (["incident_cases","prevalent_cases","disease_cases","disease_deaths"].includes(measureCode) && dimensionCode !== "condition_code") {
-      fail(422, "DISEASE_DIMENSION_REQUIRED", "Disease measures require a coded condition_code dimension");
+    if (row.unit_code !== expectedUnit(measureCode, row.unit_code)) fail(422, "MEASURE_UNIT_MISMATCH", "unit_code does not match measure_code");
+    if (["incident_cases","prevalent_cases","disease_cases","disease_deaths"].includes(measureCode)) {
+      if (dimensionCode !== "condition_code") fail(422, "DISEASE_DIMENSION_REQUIRED", "Disease measures require a coded condition_code dimension");
+      if (typeof row.case_definition_ref !== "string" || !/^[a-z0-9][a-z0-9._:-]{2,99}$/i.test(row.case_definition_ref)) {
+        fail(422, "CASE_DEFINITION_REQUIRED", "Disease counts require a coded case_definition_ref; registry approval remains a commissioning gate");
+      }
     }
     if (dimensionValue.includes(" ") || !/^[A-Za-z0-9._:-]{1,100}$/.test(dimensionValue.trim())) {
       fail(422, "DIMENSION_VALUE_MUST_BE_CODED", "dimension_value must be a coded value, not free text");
     }
-    const uniqueKey = [geoCode, measureCode, dimensionCode, dimensionValue, row.case_definition_ref || ""].join("|");\n    if (seen.has(uniqueKey)) fail(422, "DUPLICATE_AGGREGATE_ROW", "The import contains duplicate geography/measure/dimension rows");\n    seen.add(uniqueKey);\n    return { geo_code: geoCode, geo_label: geoLabel, measure_code: measureCode, dimension_code: dimensionCode,
-      dimension_value: dimensionValue.trim(), value: row.value, unit_code: row.unit_code, case_definition_ref: caseDefinitionRef };
+    const uniqueKey = [geoCode, measureCode, dimensionCode, dimensionValue, row.case_definition_ref || ""].join("|");
+    if (seen.has(uniqueKey)) fail(422, "DUPLICATE_AGGREGATE_ROW", "The import contains duplicate geography/measure/dimension rows");
+    seen.add(uniqueKey);
+    return { geo_code:geoCode, geo_label:geoLabel, measure_code:measureCode, dimension_code:dimensionCode,
+      dimension_value:dimensionValue.trim(), value:row.value, unit_code:row.unit_code,
+      case_definition_ref:row.case_definition_ref ?? null };
   });
-  return { source_code: sourceCode, dataset_code: datasetCode, period_start: command.period_start,
-    period_end: command.period_end, geography_level: command.geography_level, rows };
+  return { source_code:sourceCode,dataset_code:datasetCode,period_start:command.period_start,
+    period_end:command.period_end,geography_level:command.geography_level,rows };
 }
 
 export function assertAlertReview(command) {
