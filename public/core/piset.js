@@ -125,7 +125,7 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
     const root=$("#disease-rates");root.replaceChildren();
     if(!rows.length){const tr=el("tr");const td=el("td","empty-state","Sin cohortes epidemiológicas agregadas.");td.colSpan=4;tr.append(td);root.append(tr);return;}
     for(const row of rows){
-      const tr=el("tr");tr.append(el("td","",row.geography_label),el("td","",row.measure_code+" · "+row.condition_code),el("td","",number(row.count)),el("td","",row.rate_per_100000==null?"ND":number(row.rate_per_100000)));
+      const tr=el("tr");tr.append(el("td","",row.geography_label),el("td","",row.measure_code+" · "+row.condition_code),el("td","",number(row.count)),el("td","",row.rate_per_100000==null?"ND":number(row.rate_per_100000)),el("td","",row.period_end||"ND"));
       root.append(tr);
     }
   }
@@ -162,7 +162,7 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
     for(const code of registered){
       const row=el("div","source-row");const left=el("div");left.append(el("div","source-name",code));
       const imported=(payload.imports||payload.batches||[]).filter(item=>item.source_code===code);
-      const detail=imported.length?imported.map(item=>item.dataset_code+" · "+number(item.row_count||item.rows)+" filas").join(" | "):"Registrado · sin lote institucional conectado";
+      const detail=imported.length?imported.map(item=>item.dataset_code+" · "+number(item.row_count||item.rows)+" filas"+(item.source_version?" · "+item.source_version:"")+(item.extracted_at?" · extracción "+String(item.extracted_at).slice(0,10):"")).join(" | "):"Registrado · sin lote institucional conectado";
       left.append(el("div","source-sub",detail));
       row.append(left,el("span","source-state",imported.length?"Con importaciones":"No conectado"));root.append(row);
     }
