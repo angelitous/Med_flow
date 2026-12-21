@@ -79,3 +79,11 @@ test("rejects likely personal identifiers in geographic labels, source notes and
  assert.throws(()=>assertAggregateImport({...base,source_metadata:{...base.source_metadata,coverage_note:"Contacto usuario@example.org"}}),{code:"PERSONAL_IDENTIFIER_IN_AGGREGATE"});
  assert.throws(()=>assertAlertReview({decision:"defer",expected_version:1,reason_code:"need_more_data",notes:"CURP MALX900101HQTXXX09"}),{code:"PERSONAL_IDENTIFIER_IN_AGGREGATE"});
 });
+
+test("rejects fractional pharmacy inventory and dispensing counts",()=>{
+ for(const measure_code of ["stock_units","dispensed_units","prescribed_units"]){
+  const command={...base,dataset_code:"pharmacy_stock",rows:[{...base.rows[0],
+   measure_code,value:2.5,unit_code:"unit"}]};
+  assert.throws(()=>assertAggregateImport(command),{code:"NON_INTEGER_COUNT"});
+ }
+});
