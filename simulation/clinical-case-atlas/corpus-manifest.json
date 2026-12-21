@@ -324,7 +324,7 @@
       "followup_count": 2,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "8f31ab1cf0068b3a73b807bf046ed7bbc996e839",
+      "git_blob_sha": "99dfd72c7b958ddd2833aceb2727385913ddae65",
       "problem_reference_temporal_audit": "reviewed"
     },
     {
@@ -337,7 +337,7 @@
       "followup_count": 2,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "ae2ef63201f2b6253e07ee3887a508a9f02ccc72",
+      "git_blob_sha": "08b13181e505f2cfd95b23c4fb6c15fbfaa4a050",
       "problem_reference_temporal_audit": "reviewed"
     },
     {

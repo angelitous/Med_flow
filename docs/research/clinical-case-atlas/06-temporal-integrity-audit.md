@@ -47,3 +47,10 @@ Case 0026 preserves separate serology-collection, antibody-result and biopsy-rep
 ## 4. Current scope and limitations
 
 The automated suite tests the temporal distinctions described above. A passing test means the implemented invariants held for the tested corpus; it does not prove all clinical narratives are physiologically plausible, therapeutically appropriate, causally complete or legally valid. Independent specialty adjudication remains mandatory before educational release or gold-standard use.
+
+
+## Additional correction — cases 0024 and 0025 (21 Dec 2026)
+
+- **Case 0024 (HbSS):** the initial HbSS history and vaso-occlusive pain syndrome were already supported by the history taken at 05:30. References to baseline hemoglobin fractionation released at 07:00 and vital signs captured at 06:10 were removed from problem rows recorded at 06:00. Those later data remain available to subsequent notes.
+- **Case 0025 (acute liver failure):** the initial differential note was authored on 12 September at 11:00 and described etiologies under evaluation. The viral/autoimmune panel was not released until 13 September at 08:00. Its future-result reference was removed from the initial differential; the history and initial liver panel still support an open differential. Later notes can cite the final etiologic workup.
+- No diagnosis was backdated. The audit marker remains `reviewed` because the source references were reconciled to the actual availability timestamps.

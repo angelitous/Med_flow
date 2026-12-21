@@ -75,8 +75,7 @@
       "code": null,
       "first_recorded_at": "2026-11-08T06:00:00Z",
       "evidence_refs": [
-        "scd-history-24",
-        "scd-baseline-24"
+        "scd-history-24"
       ]
     },
     {
@@ -88,8 +87,7 @@
       "code": null,
       "first_recorded_at": "2026-11-08T06:00:00Z",
       "evidence_refs": [
-        "scd-history-24",
-        "scd-vitals-24"
+        "scd-history-24"
       ]
     },
     {

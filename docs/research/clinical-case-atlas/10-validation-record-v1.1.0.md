@@ -36,3 +36,12 @@ All fixtures remain drafts. No record is clinically adjudicated, no educational 
 ## Non-claims
 
 Passing JSON/schema/chronology tests does not establish physiological plausibility, guideline concordance, pharmacotherapy correctness, linguistic quality or clinical safety. Independent specialty review and artifact-level source audit remain release gates.
+
+
+## Follow-up temporal correction after CI run
+
+The corrected full-suite run initially reached 252/254 passing tests. The two remaining failures were traceable to reviewed fixtures:
+- Case 0024 had two problem rows at 06:00 citing an Hb fractionation result at 07:00 and vital signs recorded at 06:10. Those later references were removed; the already available history at 05:30 remains the support for HbSS history and the presenting pain crisis.
+- Case 0025's initial differential note at 11:00 on 12 September cited an etiologic panel released on 13 September. That future-result reference was removed; the contemporaneous history and initial laboratory panel remain cited.
+
+Fixture and governance hashes were synchronized. The full CI suite must be rerun to verify that these two corrections clear the remaining failures.
