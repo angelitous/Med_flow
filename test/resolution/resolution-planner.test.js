@@ -156,6 +156,7 @@ test("treats unknown command outcome as reconciliation, not success", () => {
 test("rejects expired policy evaluations", () => {
   const input = structuredClone(base);
   input.policy.evaluated_at = "2026-12-21T11:00:00.000Z";
+  input.policy.evaluated_at = "2026-12-21T11:00:00.000Z";
   input.policy.expires_at = "2026-12-21T11:59:00.000Z";
   assert.throws(
     () => planCaseResolution(input),
