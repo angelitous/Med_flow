@@ -104,7 +104,7 @@ async function persistCandidateAlerts(client, context, observations, correlation
     );
     if (inserted.rowCount) {
       created += 1;
-      await audit(client,context,{action:"piset.candidate_alert.generated",resourceType:"piset_alert",resourceId:inserted.rows[0].id,correlationId});
+      await audit(client,context,{action:"create",resourceType:"piset_alert",resourceId:inserted.rows[0].id,correlationId});
     }
   }
   return created;
@@ -161,7 +161,7 @@ export async function createPisetAggregateImport(pool, context, command, { idemp
         geography_level:command.geography_level,row_count:command.rows.length,status:"accepted"},
       observations_imported:command.rows.length,candidate_alerts_created:candidateAlertsCreated,replayed:false
     };
-    await audit(client,context,{action:"piset.aggregate_import.created",resourceType:"piset_import_batch",resourceId:batchId,correlationId});
+    await audit(client,context,{action:"create",resourceType:"piset_import_batch",resourceId:batchId,correlationId});
     await finishIdempotent(client,context,"aggregate_import",idempotencyKey,response);
     return response;
   });
@@ -266,7 +266,7 @@ export async function reviewPisetAlert(pool,context,{alertId,command,idempotency
       [context.tenantId,context.facilityId,context.purposeCode,alertId,toStatus,command.reason_code,
         command.notes,context.actorIssuer,context.actorSubject,correlationId]
     );
-    await audit(client,context,{action:"piset.alert.reviewed",resourceType:"piset_alert",resourceId:alertId,correlationId});
+    await audit(client,context,{action:"update",resourceType:"piset_alert",resourceId:alertId,correlationId});
     const response={alert:{id:updated.rows[0].id,alert_code:updated.rows[0].alert_code,
       severity:updated.rows[0].severity,status:updated.rows[0].status,
       ...updated.rows[0].payload,record_version:updated.rows[0].record_version},
