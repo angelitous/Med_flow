@@ -212,10 +212,18 @@ test('clinical notes cannot cite evidence whose result became available later',(
   assert.ok(codes(result).has('NOTE_CITES_FUTURE_EVIDENCE'));
 });
 
-test('timeline events cannot cite evidence that resulted after the event',()=>{
+test('presentation events may cite evidence documented after the clinical event',()=>{
   const record=clone(byId('SYN-CASE-STROKE-LVO-0004'));
   const event=record.timeline.find(item=>item.event_id==='stroke-event-01');
+  event.evidence_refs.push('stroke-history-04');
+  const result=validateCaseCorpus([record],schema);
+  assert.equal(codes(result).has('EVENT_PRECEDES_EVIDENCE'),false);
+});
+
+test('result events cannot predate the result becoming available',()=>{
+  const record=clone(byId('SYN-CASE-STROKE-LVO-0004'));
+  const event=record.timeline.find(item=>item.event_type==='result');
   event.evidence_refs.push('stroke-mri-04');
   const result=validateCaseCorpus([record],schema);
-  assert.ok(codes(result).has('EVENT_PRECEDES_EVIDENCE'));
+  assert.ok(codes(result).has('RESULT_EVENT_PRECEDES_EVIDENCE'));
 });
