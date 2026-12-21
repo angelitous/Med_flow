@@ -33,16 +33,18 @@ export function validateAdjudicationRecord(record,validateSchema){
   }
  }
  const completed=(record.reviews??[]).filter(x=>x.status==='completed');
- const specialty=completed.filter(x=>x.role==='specialty_reviewer'&&x.independent_from_author);
+ const specialty=completed.filter(x=>['specialty_reviewer','independent_specialty_reviewer'].includes(x.role)&&x.independent_from_author);
  const independentDoc=completed.filter(x=>x.role==='independent_documentation_reviewer'&&x.independent_from_author);
  const adjudicators=completed.filter(x=>x.role==='adjudicator'&&x.independent_from_author);
  if(record.status==='adjudicated'||record.educational_release_authorized){
   if(record.complexity_tier<=2){
    if(!specialty.length||!independentDoc.length) errors.push({code:'REVIEW_QUORUM_NOT_MET',path:'reviews',message:'Tier 1-2 requires a completed specialty review and independent documentation review.'});
-  } else if(new Set(specialty.map(x=>x.reviewer_ref)).size<2){
-   errors.push({code:'REVIEW_QUORUM_NOT_MET',path:'reviews',message:'Tier 3-5 requires two distinct independent specialty reviewers.'});
+  } else if(new Set(specialty.map(x=>x.reviewer_ref)).size<2||!specialty.some(x=>x.role==='specialty_reviewer')||!specialty.some(x=>x.role==='independent_specialty_reviewer')){
+   errors.push({code:'REVIEW_QUORUM_NOT_MET',path:'reviews',message:'Tier 3-5 requires two distinct independent specialty reviewers: one primary specialty review and one independent specialty review.'});
   }
+  const knownReviewIds=new Set((record.reviews??[]).map(x=>x.review_id));
   for(const disagreement of record.disagreements??[]){
+   if((disagreement.review_refs??[]).some(ref=>!knownReviewIds.has(ref))) errors.push({code:'UNKNOWN_DISAGREEMENT_REVIEW',path:disagreement.disagreement_id,message:'Disagreement references an unknown review.'});
    if(disagreement.status==='open') errors.push({code:'UNRESOLVED_DISAGREEMENT',path:disagreement.disagreement_id,message:'Open disagreement blocks adjudication.'});
    if(disagreement.status==='resolved'){
     const adjudicatorHasReviewed=adjudicators.some(x=>x.reviewer_ref===disagreement.adjudicator_ref);
