@@ -1,6 +1,7 @@
 const sum = values => values.reduce((total, value) => total + Number(value || 0), 0);
 const CASE_MEASURES = new Set(["incident_cases", "prevalent_cases"]);
 const keyOf = row => [row.geography_level || "unknown", row.geo_code].join("|");
+const sourceGeoKey = row => [row.source_code || "unknown",keyOf(row)].join("|");
 const periodKey = row => [row.period_start || "", row.period_end || ""].join("|");
 const groupKey = row => [row.source_code || "unknown", keyOf(row), row.measure_code,
   row.dimension_code || "none", row.dimension_value || "all", row.case_definition_ref || ""].join("|");
@@ -118,9 +119,9 @@ export function buildPisetOverview(observations = []) {
   });
 
   const latestRows = measureCodes.flatMap(code => latestByMeasure[code]);
-  const geographyKeys = [...new Set(latestRows.map(keyOf))];
+  const geographyKeys = [...new Set(latestRows.map(sourceGeoKey))];
   const geography = geographyKeys.map(key => {
-    const rows = latestRows.filter(row => keyOf(row) === key);
+    const rows = latestRows.filter(row => sourceGeoKey(row) === key);
     const incidentRows = rows.filter(row => row.measure_code === "incident_cases");
     const prevalentRows = rows.filter(row => row.measure_code === "prevalent_cases");
     const populationRows = rows.filter(row => row.measure_code === "population" &&
@@ -129,6 +130,7 @@ export function buildPisetOverview(observations = []) {
       geography_code:rows[0]?.geo_code,
       geography_label:rows[0]?.geo_label || rows[0]?.geo_code,
       geography_level:rows[0]?.geography_level || "unknown",
+      source_code:rows[0]?.source_code || "unknown",
       population:populationRows.length === 1 ? Number(populationRows[0].value) : null,
       population_period_end:populationRows.length === 1 ? populationRows[0].period_end : null,
       incident_cohort_memberships:sum(incidentRows.map(row => row.value)),
