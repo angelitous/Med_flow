@@ -58,10 +58,10 @@ export function createPisetDemoService() {
       operational_capacity:{source_code:"DEMO_SYNTHETIC",scope:"synthetic",status:"demo_synthetic_only",totals:null,observed_at:new Date().toISOString()},
       resource_integrations:[
         {domain:"bed_capacity",state:"demo_synthetic_only",source_code:"DEMO_SYNTHETIC",mode:"synthetic_only_not_ledger"},
-        {domain:"workforce",state:"not_implemented",source_code:null,mode:"not_available"},
-        {domain:"pharmacy_inventory",state:"not_implemented",source_code:null,mode:"not_available"},
-        {domain:"diagnostics_equipment",state:"not_implemented",source_code:null,mode:"not_available"},
-        {domain:"financial_ledger",state:"aggregate_import_only",source_code:"DEMO_SYNTHETIC",mode:"no_ledger_reconciliation"}
+        {domain:"workforce",state:"aggregate_import_only",source_code:"DEMO_SYNTHETIC",mode:"synthetic_FTE_import_only"},
+        {domain:"pharmacy_inventory",state:"aggregate_import_only",source_code:"DEMO_SYNTHETIC",mode:"synthetic_stock_dispense_counts_only"},
+        {domain:"diagnostics_equipment",state:"aggregate_import_only",source_code:"DEMO_SYNTHETIC",mode:"synthetic_equipment_counts_only"},
+        {domain:"financial_ledger",state:"aggregate_import_only",source_code:"DEMO_SYNTHETIC",mode:"synthetic_aggregate_values_only"}
       ],
       alerts_summary:{candidate:alerts.filter(a=>a.status==="candidate").length,accepted:alerts.filter(a=>a.status==="accepted").length},
       sources:[...new Set(observations.map(x=>x.source_code))],batches};},
