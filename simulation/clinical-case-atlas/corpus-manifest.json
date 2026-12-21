@@ -1,8 +1,8 @@
 {
-  "manifest_version": "medflow.synthetic-clinical-case-atlas/0.7.0",
+  "manifest_version": "medflow.synthetic-clinical-case-atlas/0.8.0",
   "created_at": "2026-12-21T21:30:00Z",
   "synthetic_only": true,
-  "case_count": 16,
+  "case_count": 19,
   "complexity_tiers": [
     1,
     2,
@@ -222,11 +222,50 @@
       "review_status": "clinical_review_pending",
       "git_blob_sha": "bfeabd60f4b5f276a2e88f18943274711e7099b1",
       "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-aml-older-adult-neutropenic-bacteremia-0017.json",
+      "case_id": "SYN-CASE-AML-IDH-WT-NEUTROPENIC-INFECTION-0017",
+      "family_id": "older-adult-acute-myeloid-leukemia-intensive-supportive-care-residual-disease",
+      "complexity_tier": 5,
+      "note_count": 4,
+      "evidence_item_count": 14,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "f7c06ef6974689cb24e4770f1ac48447c947876d",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-lupus-nephritis-class-iv-v-0018.json",
+      "case_id": "SYN-CASE-LUPUS-NEPHRITIS-CLASS-IV-V-0018",
+      "family_id": "systemic-lupus-erythematosus-proliferative-membranous-nephritis-renal-monitoring",
+      "complexity_tier": 5,
+      "note_count": 4,
+      "evidence_item_count": 11,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "0a7da66180c24d04f21b0cd9fbc0002612d42d3b",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-geriatric-hip-fracture-delirium-0019.json",
+      "case_id": "SYN-CASE-GERIATRIC-HIP-FRACTURE-DELIRIUM-0019",
+      "family_id": "older-adult-displaced-femoral-neck-fracture-anticoagulation-delirium-rehabilitation",
+      "complexity_tier": 5,
+      "note_count": 4,
+      "evidence_item_count": 14,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "4354fd3cc909ebe06f193015054da90d2b3b5cbf",
+      "problem_reference_temporal_audit": "reviewed"
     }
   ],
-  "note_count": 59,
-  "evidence_item_count": 159,
-  "followup_count": 22,
+  "note_count": 71,
+  "evidence_item_count": 198,
+  "followup_count": 28,
   "integrity": {
     "hash_type": "git-blob-sha1",
     "meaning": "Git object identity for the committed file bytes; not a digital signature, provenance authority, clinical approval or trust attestation.",
@@ -269,6 +308,11 @@
     {
       "version": "0.7.0",
       "change": "Audited problem-list temporal provenance for cases 0004–0016. Added explicit problem_reference_temporal_audit metadata and validator enforcement; separated initial diagnosis from later microbiological, imaging, procedural, pathology and follow-up confirmation. The original compressed cases 0001–0003 remain pending.",
+      "commit": "pending"
+    },
+    {
+      "version": "0.8.0",
+      "change": "Added older-adult AML with febrile neutropenia and residual disease assessment; proliferative/membranous lupus nephritis with renal trajectory; and geriatric displaced femoral neck fracture with anticoagulation, postoperative delirium and rehabilitation. Incorporated 2027 ELN as retrospective audit only for an episode predating publication.",
       "commit": "pending"
     }
   ],
