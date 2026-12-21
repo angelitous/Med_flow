@@ -29,11 +29,36 @@
     "review_notes": "Semilla de ingeniería compuesta desde cero. Pendiente de revisión clínica independiente; no constituye orden médica ni guía de tratamiento.",
     "source_guidelines": [
       {
+        "title": "Gestational Hypertension and Preeclampsia: ACOG Practice Bulletin No. 222",
+        "organization_or_author": "American College of Obstetricians and Gynecologists",
+        "version_or_date": "2020-06",
+        "url": "https://doi.org/10.1097/AOG.0000000000003891",
+        "used_for": "Criterios diagnósticos de preeclampsia con datos de severidad; disponible antes del episodio del 7 May 2026.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "The 2021 ISSHP classification, diagnosis & management recommendations for international practice",
+        "organization_or_author": "International Society for the Study of Hypertension in Pregnancy; Magee et al.",
+        "version_or_date": "2022; recommendations issued 2021",
+        "url": "https://doi.org/10.1016/j.preghy.2021.09.008",
+        "used_for": "Técnica y repetición de PA; repetir una PA de rango severo en 15 minutos; disponible antes del episodio.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "NOM-007-SSA2-2016, Para la atención de la mujer durante el embarazo, parto y puerperio, y de la persona recién nacida",
+        "organization_or_author": "Secretaría de Salud; Diario Oficial de la Federación",
+        "version_or_date": "2016-04-07; vigente en el registro consultado",
+        "url": "https://platiica.economia.gob.mx/normalizacion/NOM-007-SSA2-2016/",
+        "used_for": "Contexto regulatorio mexicano del embarazo, parto, puerperio y atención neonatal.",
+        "temporal_role": "mexican_regulatory_context"
+      },
+      {
         "title": "Pre-eclampsia Fact Sheet",
         "organization_or_author": "World Health Organization",
         "version_or_date": "2026-10-06",
         "url": "https://www.who.int/news-room/fact-sheets/detail/pre-eclampsia",
-        "used_for": "Criterios de hipertensión en embarazo, síntomas de severidad y riesgo materno."
+        "used_for": "Fuente publicada después del episodio, utilizada solo para auditoría retrospectiva actual.",
+        "temporal_role": "available_at_episode"
       }
     ]
   },
@@ -88,8 +113,8 @@
       "label": "Puerperio posterior a parto vaginal pretérmino tardío",
       "status": "improved",
       "certainty": "confirmed",
-      "code_system": "CIE-10",
-      "code": "O80",
+      "code_system": null,
+      "code": null,
       "first_recorded_at": "2026-05-07T15:30:00Z",
       "evidence_refs": [
         "ob-delivery-08",
@@ -136,7 +161,7 @@
           "168/112",
           "166/110"
         ],
-        "measurement_interval_min": 18,
+        "measurement_interval_min": 12,
         "heart_rate_per_min": 104,
         "respiratory_rate_per_min": 20,
         "temperature_C": 36.8,

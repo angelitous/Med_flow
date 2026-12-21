@@ -60,9 +60,9 @@
       "label": "Apendicitis aguda gangrenosa perforada con absceso pericecal localizado",
       "status": "resolved",
       "certainty": "confirmed",
-      "code_system": "CIE-10",
-      "code": "K35.32",
-      "first_recorded_at": "2026-03-11T15:40:00Z",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-03-11T18:20:00Z",
       "evidence_refs": [
         "app-ct-06",
         "app-op-06",

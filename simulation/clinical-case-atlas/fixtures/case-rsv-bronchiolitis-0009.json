@@ -137,22 +137,20 @@
     },
     {
       "evidence_id": "bronch-rsv-09",
-      "kind": "other",
+      "kind": "microbiology",
       "title": "Respiratory virus molecular test",
       "source_type": "synthetic_raw",
-      "source_system": "MEDFLOW-SYNTHETIC-SPECIALTY-SOURCE",
+      "source_system": "MEDFLOW-SYNTHETIC-MOLECULAR-LAB",
       "collected_at": "2026-06-16T08:10:00Z",
       "resulted_at": "2026-06-16T08:10:00Z",
       "status": "final",
       "raw_data": {
-        "specimen": "nasopharyngeal swab",
-        "method": "multiplex respiratory PCR",
-        "results": {
-          "RSV": "detected",
-          "influenza_A": "not detected",
-          "influenza_B": "not detected",
-          "SARS_CoV_2": "not detected"
-        }
+        "specimen": "hisopado nasofaríngeo",
+        "method": "ensayo molecular de amplificación de ácidos nucleicos para virus respiratorios",
+        "target": "virus respiratorio sincitial (VRS)",
+        "result": "VRS detectado",
+        "result_type": "cualitativo",
+        "synthetic_source_note": "Resultado construido para una prueba de ingeniería; no representa un ensayo comercial ni un paciente real."
       }
     },
     {

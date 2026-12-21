@@ -29,11 +29,20 @@
     "review_notes": "Semilla de ingeniería compuesta desde cero. Pendiente de revisión clínica independiente; no constituye orden médica ni guía de tratamiento.",
     "source_guidelines": [
       {
+        "title": "2019 Update to the 2018 Guidelines for the Early Management of Acute Ischemic Stroke",
+        "organization_or_author": "AHA/ASA; Powers et al.",
+        "version_or_date": "2019-10-30",
+        "url": "https://doi.org/10.1161/STR.0000000000000211",
+        "used_for": "Guía disponible antes del episodio sintético del 18 Jan 2026; marco temporal de la atención simulada.",
+        "temporal_role": "available_at_episode"
+      },
+      {
         "title": "2026 Guideline for the Early Management of Patients With Acute Ischemic Stroke",
         "organization_or_author": "AHA/ASA",
         "version_or_date": "2026-01-26",
         "url": "https://doi.org/10.1161/STR.0000000000000513",
-        "used_for": "Cronología de ictus, evaluación inicial, imagen vascular, tratamiento endovascular y seguimiento funcional."
+        "used_for": "Cronología de ictus, evaluación inicial, imagen vascular, tratamiento endovascular y seguimiento funcional.",
+        "temporal_role": "published_after_episode_current_audit"
       }
     ]
   },
@@ -60,8 +69,8 @@
       "label": "Infarto cerebral isquémico agudo en territorio de arteria cerebral media izquierda",
       "status": "improved",
       "certainty": "confirmed",
-      "code_system": "CIE-10",
-      "code": "I63.512",
+      "code_system": null,
+      "code": null,
       "first_recorded_at": "2026-01-18T08:30:00Z",
       "evidence_refs": [
         "stroke-ct-04",
@@ -87,8 +96,8 @@
       "label": "Fibrilación auricular observada durante hospitalización; su papel etiológico en el infarto aún no está determinado",
       "status": "active",
       "certainty": "confirmed",
-      "code_system": "CIE-10",
-      "code": "I48.91",
+      "code_system": null,
+      "code": null,
       "first_recorded_at": "2026-01-20T10:00:00Z",
       "evidence_refs": [
         "stroke-echo-04"
