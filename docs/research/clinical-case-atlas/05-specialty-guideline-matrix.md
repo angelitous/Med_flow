@@ -145,6 +145,28 @@ La fecha de publicación de la guía no es la fecha del caso. Una guía contempo
 - La fixture distingue función cognitiva basal referida del cambio agudo posoperatorio, conserva el 4AT como tamiz positivo y no diagnostica demencia. La exposición a apixabán es referida y no verificada; INR no cuantifica su actividad. No se declara osteoporosis por fractura de bajo impacto sin evaluación ósea.
 - Límite: no están incluidos DICOM, hoja anestésica, receta/dispensación y MAR completo, serie de signos vitales, balance, diuresis, imagen posoperatoria ni evaluación cognitiva formal.
 
+
+### 0020 — Hemorragia digestiva alta no variceal por úlcera gástrica
+- Laine et al. *ACG Clinical Guideline: Upper Gastrointestinal and Ulcer Bleeding*. *Am J Gastroenterol*. 2021;116:899-917. DOI: https://doi.org/10.14309/ajg.0000000000001245
+- Gralnek et al. *ESGE Guideline – Update 2021: Endoscopic diagnosis and management of nonvariceal upper gastrointestinal hemorrhage*. *Endoscopy*. 2021;53:300-332. DOI: https://doi.org/10.1055/a-1369-5274
+- La fixture diferencia hemorragia sospechada en urgencias de úlcera confirmada por endoscopia y de H. pylori identificado por histología posterior. El vaso visible Forrest IIa y la hemostasia endoscópica se documentan como resultados del procedimiento, no como información previa.
+- El paciente recibe anticoagulante y AINE referidos; la última toma no está verificada y el INR no cuantifica apixabán. La decisión de reintroducción es un registro de evaluación compartida, no una orden universal.
+- Límite: no se incluyen imágenes endoscópicas, biopsia digital, MAR ni receta completa; el control de erradicación/cicatrización continúa pendiente en el horizonte actual.
+
+### 0021 — Púrpura trombótica trombocitopénica inmunomediada
+- Zheng et al. *ISTH guidelines for the diagnosis of thrombotic thrombocytopenic purpura*. *J Thromb Haemost*. 2020;18:2486-2495. https://pmc.ncbi.nlm.nih.gov/articles/PMC8146131/
+- Zheng et al. *2025 focused update of the 2020 ISTH guidelines for management of thrombotic thrombocytopenic purpura*. *J Thromb Haemost*. 2025;23(11):3711-3732. DOI: https://doi.org/10.1016/j.jtha.2025.06.002
+- La muestra para ADAMTS13 se recolecta antes del primer intercambio plasmático. La nota inicial registra sospecha de microangiopatía y tratamiento urgente documentado sin presentar la actividad de ADAMTS13 como ya disponible; la confirmación de iTTP ocurre tras el resultado de 3% e inhibidor positivo.
+- La troponina elevada se conserva como lesión miocárdica bioquímica, sin forzar una etiqueta de infarto tipo 1. El seguimiento temprano con ADAMTS13 62% no excluye recaída futura.
+- Límite: no se incluyen frotis digital, informes completos de ADAMTS13, parámetros del equipo de aféresis ni MAR completo; los medicamentos citados no constituyen una pauta terapéutica.
+
+### 0022 — Endocarditis aórtica nativa por MSSA con absceso periannular
+- Delgado et al. *2023 ESC Guidelines for the management of endocarditis*. *Eur Heart J*. 2023;44(39):3948-4042. DOI: https://doi.org/10.1093/eurheartj/ehad193
+- Fowler et al. *The 2023 Duke-ISCVID Criteria for Infective Endocarditis: Updating the Modified Duke Criteria*. *Clin Infect Dis*. 2023;77(4):518-526. DOI: https://doi.org/10.1093/cid/ciad271
+- La fixture separa colección de hemocultivos antes de antibiótico de la identificación posterior de MSSA. TTE/TEE, CT y microbiología se registran con disponibilidad temporal independiente. Dos juegos periféricos positivos para MSSA y lesión valvular en imagen permiten una integración diagnóstica concordante; el infarto esplénico se registra después de la CT.
+- El absceso periannular y la insuficiencia aórtica severa llevan a cirugía cardiaca documentada; patología y cultivo tisular se liberan después del procedimiento. Los hemocultivos negativos se limitan a los juegos y fechas indicados.
+- Límite: no se adjuntan imágenes DICOM, ecocardiogramas en video, informes quirúrgicos completos, aislados microbiológicos ni MAR antimicrobiano íntegro; seguimiento a dos semanas no equivale a curación definitiva.
+
 ## Normativa mexicana transversal
 
 - NOM-004-SSA3-2012: expediente clínico. Registro de norma: https://platiica.economia.gob.mx/normalizacion/nom-004-ssa3-2012/
