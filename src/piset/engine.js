@@ -59,6 +59,7 @@ export function buildPisetOverview(observations = []) {
   for (const code of measureCodes) latestByMeasure[code] = latestRowsForMeasure(observations, code);
 
   const dataQualityFlags = new Set();
+  const nonPooledMeasures = new Set();
   const measureTotals = {};
   for (const code of measureCodes) {
     let rows = latestByMeasure[code];
@@ -68,11 +69,17 @@ export function buildPisetOverview(observations = []) {
       dataQualityFlags.add("MIXED_SOURCE_GEOGRAPHY_OR_PERIOD:" + code);
       continue;
     }
+    const dimensionKeys=new Set(rows.map(row=>[row.dimension_code||"none",row.dimension_value||"all"].join("|")));
+    if(dimensionKeys.size>1){
+      nonPooledMeasures.add(code);
+      continue;
+    }
     const byGeo = new Map();
     for (const row of rows) {
-      const group = byGeo.get(keyOf(row)) || [];
+      const uniqueGeoDimension=[keyOf(row),row.dimension_code||"none",row.dimension_value||"all"].join("|");
+      const group = byGeo.get(uniqueGeoDimension) || [];
       group.push(row);
-      byGeo.set(keyOf(row), group);
+      byGeo.set(uniqueGeoDimension, group);
     }
     const duplicateGeo = [...byGeo.values()].some(group => group.length !== 1);
     if (duplicateGeo) {
@@ -226,6 +233,7 @@ export function buildPisetOverview(observations = []) {
       compensation_mxn:measureTotals.compensation_mxn?.value ?? null
     },
     measure_totals:measureTotals,
+    non_pooled_measures:[...nonPooledMeasures],
     resource_measure_totals:resourceMeasureTotals,
     data_quality_flags:[...dataQualityFlags],
     disease_rates:diseaseRates,
