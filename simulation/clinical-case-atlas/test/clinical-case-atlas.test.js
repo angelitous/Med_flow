@@ -21,7 +21,7 @@ const byId=id=>records.find(record=>record.case_id===id);
 test('all synthetic seeds pass schema and semantic validation',()=>{
   const result=validateCaseCorpus(records,schema);
   assert.equal(result.valid,true,JSON.stringify(result.errors,null,2));
-  assert.equal(result.case_count,19);
+  assert.equal(result.case_count,22);
 });
 
 test('manifest, fixture count and aggregate counts are coherent',()=>{
@@ -128,10 +128,10 @@ test('initial histories expose missing domains rather than inventing negatives',
 
 test('complexity tiers span the intended progressive range',()=>{
   const tiers=records.map(record=>record.complexity.tier).sort((a,b)=>a-b);
-  assert.deepEqual(tiers,[1,2,3,3,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5]);
+  assert.deepEqual(tiers,[1,2,3,3,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,5,5]);
 });
 
-test('all sixteen expanded specialty cases cite at least one guideline source',()=>{
+test('all nineteen expanded specialty cases cite at least one guideline source',()=>{
   const expandedIds=new Set([
     'SYN-CASE-STROKE-LVO-0004',
     'SYN-CASE-ACS-INFERIOR-0005',
@@ -148,10 +148,13 @@ test('all sixteen expanded specialty cases cite at least one guideline source',(
     'SYN-CASE-POLYTRAUMA-SPLENIC-PELVIC-TBI-0016',
     'SYN-CASE-AML-IDH-WT-NEUTROPENIC-INFECTION-0017',
     'SYN-CASE-LUPUS-NEPHRITIS-CLASS-IV-V-0018',
-    'SYN-CASE-GERIATRIC-HIP-FRACTURE-DELIRIUM-0019'
+    'SYN-CASE-GERIATRIC-HIP-FRACTURE-DELIRIUM-0019',
+    'SYN-CASE-NONVARICEAL-PEPTIC-ULCER-BLEED-ANTICOAG-0020',
+    'SYN-CASE-IMMUNE-TTP-ADAMTS13-NEUROCARDIAC-0021',
+    'SYN-CASE-NATIVE-AORTIC-VALVE-ENDOCARDITIS-ABSCESS-0022'
   ]);
   const expanded=records.filter(record=>expandedIds.has(record.case_id));
-  assert.equal(expanded.length,16);
+  assert.equal(expanded.length,19);
   for(const record of expanded){
     assert.ok(Array.isArray(record.provenance.source_guidelines),record.case_id+' lacks source_guidelines');
     assert.ok(record.provenance.source_guidelines.length>0,record.case_id+' has no cited guideline');
@@ -351,7 +354,7 @@ test('clinical guidelines and Mexican regulations use distinct provenance roles'
 
 test('problem-list references in temporally audited cases were available by first_recorded_at',()=>{
   const audited=records.filter(record=>record.provenance.problem_reference_temporal_audit==='reviewed');
-  assert.equal(audited.length,16);
+  assert.equal(audited.length,19);
   for(const record of audited){
     const evidence=new Map(record.evidence.map(item=>[item.evidence_id,item]));
     for(const problem of record.problem_list){
@@ -409,4 +412,49 @@ test('geriatric hip fracture case distinguishes postoperative delirium from base
   assert.equal(delirium.raw_data.score,8);
   assert.ok(record.outcome.limitations.some(item=>item.includes('INR no cuantifica')));
   assert.ok(record.outcome.limitations.some(item=>item.includes('no se adjuntan receta, dispensación')));
+});
+
+test('nonvariceal ulcer bleed preserves endoscopy and H. pylori result chronology',()=>{
+  const record=byId('SYN-CASE-NONVARICEAL-PEPTIC-ULCER-BLEED-ANTICOAG-0020');
+  const initial=record.notes.find(note=>note.note_id==='ugib-note-01');
+  const endoscopy=record.evidence.find(item=>item.evidence_id==='ugib-endoscopy-20');
+  const pathology=record.evidence.find(item=>item.evidence_id==='ugib-pathology-20');
+  const endoscopyNote=record.notes.find(note=>note.note_id==='ugib-note-02');
+  assert.equal(initial.rendered_narrative.toLowerCase().includes('forrest ii'),false);
+  assert.ok(Date.parse(endoscopy.resulted_at)<=Date.parse(endoscopyNote.authored_at));
+  assert.ok(Date.parse(pathology.resulted_at)>Date.parse(endoscopyNote.authored_at));
+  assert.equal(initial.rendered_narrative.toLowerCase().includes('helicobacter pylori'),false);
+  assert.ok(record.followups.some(item=>item.status==='scheduled'));
+  assert.ok(record.outcome.limitations.some(item=>item.includes('no prueba cicatrización endoscópica')));
+});
+
+test('immune TTP case collects ADAMTS13 before plasma exchange and confirms diagnosis only after result',()=>{
+  const record=byId('SYN-CASE-IMMUNE-TTP-ADAMTS13-NEUROCARDIAC-0021');
+  const draw=record.evidence.find(item=>item.evidence_id==='ttp-adamts13-draw-21');
+  const tpe=record.evidence.find(item=>item.evidence_id==='ttp-tpe-21');
+  const result=record.evidence.find(item=>item.evidence_id==='ttp-adamts13-21');
+  const initial=record.notes.find(note=>note.note_id==='ttp-note-01');
+  const confirmation=record.notes.find(note=>note.note_id==='ttp-note-03');
+  assert.ok(Date.parse(draw.collected_at)<Date.parse(tpe.collected_at));
+  assert.ok(Date.parse(draw.collected_at)<Date.parse(result.resulted_at));
+  assert.ok(Date.parse(result.resulted_at)>Date.parse(initial.authored_at));
+  assert.equal(initial.rendered_narrative.includes('3%'),false);
+  assert.ok(confirmation.rendered_narrative.includes('3%'));
+  assert.equal(result.raw_data.analytes[0].value,3);
+});
+
+test('native aortic endocarditis separates blood-culture collection from later MSSA identification',()=>{
+  const record=byId('SYN-CASE-NATIVE-AORTIC-VALVE-ENDOCARDITIS-ABSCESS-0022');
+  const collection=record.evidence.find(item=>item.evidence_id==='ie-blood-culture-collection-22');
+  const culture=record.evidence.find(item=>item.evidence_id==='ie-blood-culture-22');
+  const initial=record.notes.find(note=>note.note_id==='ie-note-01');
+  const diagnosis=record.notes.find(note=>note.note_id==='ie-note-02');
+  const tee=record.evidence.find(item=>item.evidence_id==='ie-tee-22');
+  assert.ok(Date.parse(collection.collected_at)<Date.parse(record.evidence.find(item=>item.evidence_id==='ie-antibiotic-22').collected_at));
+  assert.ok(Date.parse(culture.resulted_at)>Date.parse(initial.authored_at));
+  assert.equal(initial.rendered_narrative.includes('MSSA'),false);
+  assert.ok(diagnosis.rendered_narrative.includes('MSSA'));
+  assert.ok(tee.raw_data.impression.toLowerCase().includes('absceso periannular'));
+  assert.ok(record.evidence.some(item=>item.evidence_id==='ie-valve-culture-22'));
+  assert.ok(record.evidence.some(item=>item.evidence_id==='ie-followup-cultures-22'));
 });
