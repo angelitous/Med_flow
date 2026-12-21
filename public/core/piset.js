@@ -93,14 +93,23 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
     overview=payload.overview;
     const totals=overview?.totals||{};
     metricText("#m-population",number(totals.population));
-    metricText("#m-cases",number(totals.incident_cases));\n    metricText("#m-prevalence",number(totals.prevalent_cases));
+    metricText("#m-cases",number(totals.incident_cases));
+    metricText("#m-prevalence",number(totals.prevalent_cases));
     metricText("#m-beds",number(totals.available_beds));
-    metricText("#m-cost",money(totals.cost_mxn));\n    metricText("#m-budget",money(totals.budget_mxn));\n    renderEconomicBreakdown(overview?.measure_totals||{});
+    metricText("#m-cost",money(totals.cost_mxn));
+    metricText("#m-budget",money(totals.budget_mxn));
+    renderEconomicBreakdown(overview?.measure_totals||{});
     $("#geo-period").textContent=overview?.as_of||"Sin periodo";
     renderGeography(overview?.geography||[]);
     renderDiseaseRates(overview?.disease_rates||[]);
   }
-  function renderEconomicBreakdown(measures){\n    const root=$("#economic-breakdown");root.replaceChildren();\n    const items=[["Costo real","cost_mxn","Costo de recursos observado; no es tarifa."],["Presupuesto","budget_mxn","Autorizado/modificado según la fuente."],["Gasto ejercido","expenditure_mxn","Conservar base contable: devengado o pagado."],["Tarifa","tariff_mxn","Monto reconocido por servicio, no costo real."],["Compensación","compensation_mxn","Importe de liquidación interinstitucional reportado."]];\n    let count=0;for(const [label,code,description] of items){if(!measures[code])continue;const row=el("tr");row.append(el("td","",label),el("td","",money(measures[code].value)),el("td","",description));root.append(row);count++;}\n    if(!count){const row=el("tr"),cell=el("td","empty-state","No hay componentes económicos cargados.");cell.colSpan=3;row.append(cell);root.append(row);}\n  }\n  function renderGeography(rows){
+  function renderEconomicBreakdown(measures){
+    const root=$("#economic-breakdown");root.replaceChildren();
+    const items=[["Costo real","cost_mxn","Costo de recursos observado; no es tarifa."],["Presupuesto","budget_mxn","Autorizado/modificado según la fuente."],["Gasto ejercido","expenditure_mxn","Conservar base contable: devengado o pagado."],["Tarifa","tariff_mxn","Monto reconocido por servicio, no costo real."],["Compensación","compensation_mxn","Importe de liquidación interinstitucional reportado."]];
+    let count=0;for(const [label,code,description] of items){if(!measures[code])continue;const row=el("tr");row.append(el("td","",label),el("td","",money(measures[code].value)),el("td","",description));root.append(row);count++;}
+    if(!count){const row=el("tr"),cell=el("td","empty-state","No hay componentes económicos cargados.");cell.colSpan=3;row.append(cell);root.append(row);}
+  }
+  function renderGeography(rows){
     const root=$("#geography");root.replaceChildren();
     if(!rows.length){root.append(el("div","empty-state","No hay observaciones agregadas. Importa un conjunto o revisa el alcance."));return;}
     const max=Math.max(1,...rows.map(row=>Number(row.case_rate_per_100000)||0));
