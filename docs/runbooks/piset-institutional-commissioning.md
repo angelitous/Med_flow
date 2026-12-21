@@ -66,7 +66,7 @@ Use the separate on-premises deployment profile described in [deployment/README.
 
 ## 4. Database migration and access provisioning
 
-1. Review migrations `db/migrations/0019_piset_aggregate_intelligence.sql` through `db/migrations/0025_piset_explicit_denominator_source.sql`, plus `db/roles/003_medflow_piset_aggregator_role.sql`, with the institution's DBA.
+1. Review migrations `db/migrations/0019_piset_aggregate_intelligence.sql` through `db/migrations/0025_piset_explicit_denominator_source.sql`, plus `db/roles/003_medflow_piset_aggregator_role.sql`, with the institution's DBA. Migration 0025 deliberately aborts if existing disease observations have no curator-approved denominator source; backfill only after validating the historical denominator source, geography and period. Do not guess a backfill from the disease numerator source.
 2. Confirm the earlier MEDFLOW schema and the non-login `medflow_app` role are installed.
 3. As a database administrator, run `db/roles/003_medflow_piset_aggregator_role.sql`. This creates `medflow_piset_aggregator` as `NOLOGIN`, `NOSUPERUSER` and `NOBYPASSRLS`; it must never be granted to the application login or `medflow_app`.
 4. Temporarily grant `medflow_piset_aggregator` to the separate migration login so the migration runner can transfer ownership of the aggregate function:
@@ -166,7 +166,7 @@ For finance, use separate dataset/measure pairs:
 - `economic_cost / tariff_mxn`
 - `economic_cost / compensation_mxn`
 
-All non-synthetic imports must carry persisted source provenance: source version/release, optional publication timestamp, extraction timestamp, approved license classification, methodology reference and coverage note. The exact table/dataset metadata and source file checksum should also be retained in the controlled source register. For finance, the aggregate row contract still does not encode the full accounting basis, price-year, cost-pool drivers or case-mix adjustment; therefore the source manifest and Finance sign-off remain mandatory, and values must not be used for reimbursement, tariff setting or procurement decisions.
+All non-synthetic imports must carry persisted source provenance: source version/release, optional publication timestamp, extraction timestamp, approved license classification, methodology reference and coverage note. For every disease-count observation, set `denominator_source_code` to the registered source that supplies its population denominator (for example `INEGI_EIC` for a `SINAVE_SUIVE` case numerator). The rate engine matches numerator and denominator by that exact source code, geography and full reporting period; missing, ambiguous or mismatched denominators result in no rate. The exact table/dataset metadata and source file checksum should also be retained in the controlled source register. For finance, the aggregate row contract still does not encode the full accounting basis, price-year, cost-pool drivers or case-mix adjustment; therefore the source manifest and Finance sign-off remain mandatory, and values must not be used for reimbursement, tariff setting or procurement decisions.
 
 The API and PostgreSQL jointly reject:
 - imports with missing source metadata, impossible dates, missing timezone, or a license classified as pending review;
