@@ -166,6 +166,43 @@ export function buildPisetOverview(observations = []) {
     }
   }
 
+  const resourceMeasureCodes=[
+    "staff_fte","equipment_units","stock_units","dispensed_units","prescribed_units",
+    "accessible_population","population_travel_time_gt_30m","travel_time_minutes"
+  ];
+  const resourceMeasureTotals=[];
+  for(const code of resourceMeasureCodes){
+    const groups=new Map();
+    for(const row of latestByMeasure[code]){
+      const key=[
+        row.source_code||"unknown",row.geography_level||"unknown",periodKey(row),
+        row.dimension_code||"none",row.dimension_value||"all",row.unit_code||"unknown"
+      ].join("|");
+      const group=groups.get(key)||[];
+      group.push(row);groups.set(key,group);
+    }
+    for(const [key,group] of groups){
+      const geoCodes=group.map(row=>row.geo_code);
+      if(new Set(geoCodes).size!==geoCodes.length){
+        dataQualityFlags.add("DUPLICATE_OR_CONFLICTING_RESOURCE_ROWS:"+code);
+        continue;
+      }
+      const first=group[0];
+      resourceMeasureTotals.push({
+        measure_code:code,
+        dimension_code:first.dimension_code||"none",
+        dimension_value:first.dimension_value||"all",
+        value:sum(group.map(row=>row.value)),
+        unit_code:first.unit_code||"unknown",
+        rows:group.length,
+        geography_level:first.geography_level||"unknown",
+        source_code:first.source_code||"unknown",
+        period_start:first.period_start||null,
+        period_end:first.period_end||null
+      });
+    }
+  }
+
   const globalPeriod = latest ? {period_start:latest.period_start || null,period_end:latest.period_end || null} : null;
   return {
     as_of:globalPeriod?.period_end || null,
@@ -189,6 +226,7 @@ export function buildPisetOverview(observations = []) {
       compensation_mxn:measureTotals.compensation_mxn?.value ?? null
     },
     measure_totals:measureTotals,
+    resource_measure_totals:resourceMeasureTotals,
     data_quality_flags:[...dataQualityFlags],
     disease_rates:diseaseRates,
     geography
