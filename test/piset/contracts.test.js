@@ -68,3 +68,8 @@ test("suppresses small population and disease cells before aggregate ingestion",
   dimension_code:"condition_code",dimension_value:"N18",value:3,unit_code:"case",case_definition_ref:"ckd.case-definition.v1"}]};
  assert.throws(()=>assertAggregateImport(smallDisease),{code:"SMALL_CELL_SUPPRESSION_REQUIRED"});
 });
+
+test("rejects fractional values for discrete epidemiological and capacity counts",()=>{
+ assert.throws(()=>assertAggregateImport({...base,rows:[{...base.rows[0],value:120000.5}]}),{code:"NON_INTEGER_COUNT"});
+ assert.throws(()=>assertAggregateImport({...base,dataset_code:"capacity",rows:[{...base.rows[0],measure_code:"available_beds",value:6.5,unit_code:"bed"}]}),{code:"NON_INTEGER_COUNT"});
+});
