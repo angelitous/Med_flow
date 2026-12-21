@@ -202,8 +202,8 @@ export async function listPisetAlerts(pool,context,{limit=100}={}) {
           created_at DESC LIMIT $4`,
       [context.tenantId,context.facilityId,context.purposeCode,limit]
     );
-    return result.rows.map(row=>({id:row.id,alert_code:row.alert_code,severity:row.severity,status:row.status,
-      ...row.payload,record_version:row.record_version,created_at:row.created_at,reviewed_at:row.reviewed_at}));
+    return result.rows.map(row=>({...row.payload,id:row.id,alert_code:row.alert_code,severity:row.severity,
+      status:row.status,record_version:row.record_version,created_at:row.created_at,reviewed_at:row.reviewed_at}));
   });
 }
 
@@ -267,9 +267,9 @@ export async function reviewPisetAlert(pool,context,{alertId,command,idempotency
         command.notes,context.actorIssuer,context.actorSubject,correlationId]
     );
     await audit(client,context,{action:"update",resourceType:"piset_alert",resourceId:alertId,correlationId});
-    const response={alert:{id:updated.rows[0].id,alert_code:updated.rows[0].alert_code,
-      severity:updated.rows[0].severity,status:updated.rows[0].status,
-      ...updated.rows[0].payload,record_version:updated.rows[0].record_version},
+    const response={alert:{...updated.rows[0].payload,id:updated.rows[0].id,
+      alert_code:updated.rows[0].alert_code,severity:updated.rows[0].severity,
+      status:updated.rows[0].status,record_version:updated.rows[0].record_version},
       review:{decision:command.decision,reason_code:command.reason_code,created_at:updated.rows[0].reviewed_at},replayed:false};
     await finishIdempotent(client,context,"alert_review",idempotencyKey,response);
     return response;
