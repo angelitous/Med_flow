@@ -31,14 +31,16 @@
         "organization_or_author": "National Institute for Health and Care Excellence",
         "version_or_date": "2021; updated 13 May 2026",
         "url": "https://www.nice.org.uk/guidance/ng195",
-        "used_for": "Estructura de evaluación y seguimiento del neonato con infección bacteriana sospechada/confirmada, sin convertir la guía internacional en pauta local automática."
+        "used_for": "Estructura de evaluación y seguimiento del neonato con infección bacteriana sospechada/confirmada, sin convertir la guía internacional en pauta local automática.",
+        "temporal_role": "available_at_episode"
       },
       {
         "title": "WHO recommendations for management of serious bacterial infections in infants aged 0–59 days",
         "organization_or_author": "World Health Organization",
         "version_or_date": "8 December 2024",
         "url": "https://www.who.int/publications/i/item/9789240102903",
-        "used_for": "Marco diagnóstico de sepsis/meningitis neonatal y continuidad asistencial."
+        "used_for": "Marco diagnóstico de sepsis/meningitis neonatal y continuidad asistencial.",
+        "temporal_role": "available_at_episode"
       }
     ],
     "created_at": "2026-12-21T20:15:00Z",
@@ -65,30 +67,28 @@
   "problem_list": [
     {
       "problem_id": "neo-sepsis-14",
-      "label": "Sepsis neonatal tardía con bacteriemia por Streptococcus agalactiae",
+      "label": "Sepsis neonatal tardía probable con datos de infección bacteriana invasiva",
       "status": "resolved",
-      "certainty": "confirmed",
+      "certainty": "probable",
       "code_system": null,
       "code": null,
       "first_recorded_at": "2026-12-05T08:30:00Z",
       "evidence_refs": [
-        "neo-blood-culture-14",
         "neo-vitals-14",
         "neo-labs-14"
       ]
     },
     {
       "problem_id": "neo-meningitis-14",
-      "label": "Meningitis bacteriana neonatal por Streptococcus agalactiae",
+      "label": "Meningitis bacteriana neonatal probable por perfil de líquido cefalorraquídeo",
       "status": "improved",
-      "certainty": "confirmed",
+      "certainty": "probable",
       "code_system": null,
       "code": null,
-      "first_recorded_at": "2026-12-05T08:30:00Z",
+      "first_recorded_at": "2026-12-05T08:10:00Z",
       "evidence_refs": [
         "neo-csf-14",
-        "neo-csf-culture-14",
-        "neo-mri-14"
+        "neo-vitals-14"
       ]
     },
     {
@@ -113,6 +113,31 @@
       "first_recorded_at": "2026-12-16T10:00:00Z",
       "evidence_refs": [
         "neo-hearing-14"
+      ]
+    },
+    {
+      "problem_id": "neo-gbs-bacteremia-14",
+      "label": "Bacteriemia neonatal por Streptococcus agalactiae confirmada por hemocultivo",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-12-06T10:30:00Z",
+      "evidence_refs": [
+        "neo-blood-culture-14"
+      ]
+    },
+    {
+      "problem_id": "neo-gbs-meningitis-14",
+      "label": "Meningitis por Streptococcus agalactiae confirmada por cultivo de líquido cefalorraquídeo",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-12-06T11:00:00Z",
+      "evidence_refs": [
+        "neo-csf-culture-14",
+        "neo-csf-14"
       ]
     }
   ],

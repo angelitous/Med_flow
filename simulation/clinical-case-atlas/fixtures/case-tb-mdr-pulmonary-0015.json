@@ -26,25 +26,44 @@
     "parameter_set_ref": null,
     "source_guidelines": [
       {
+        "title": "WHO consolidated guidelines on tuberculosis: Module 3: Diagnosis",
+        "organization_or_author": "World Health Organization",
+        "version_or_date": "2025-04-16",
+        "url": "https://www.who.int/publications/i/item/9789240107984",
+        "used_for": "Guía diagnóstica disponible al inicio del episodio, incluida la detección de TB y resistencia a rifampicina.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "WHO consolidated guidelines on tuberculosis: Module 4: Treatment and care",
+        "organization_or_author": "World Health Organization",
+        "version_or_date": "2025-04-15",
+        "url": "https://www.who.int/publications/i/item/9789240107243",
+        "used_for": "Guía de tratamiento y atención disponible al inicio del episodio; emplea metodología GRADE.",
+        "temporal_role": "available_at_episode"
+      },
+      {
         "title": "WHO consolidated guidelines on tuberculosis: module 3: diagnosis, second edition",
         "organization_or_author": "World Health Organization",
         "version_or_date": "3 November 2026",
         "url": "https://www.who.int/publications/i/item/9789240125421",
-        "used_for": "Diseño de pruebas moleculares, identificación de resistencia a rifampicina, muestras respiratorias y confirmación microbiológica."
+        "used_for": "Diseño de pruebas moleculares, identificación de resistencia a rifampicina, muestras respiratorias y confirmación microbiológica.",
+        "temporal_role": "published_after_episode_current_audit"
       },
       {
         "title": "WHO consolidated guidelines on tuberculosis: module 4: treatment and care, second edition",
         "organization_or_author": "World Health Organization",
         "version_or_date": "25 September 2026",
         "url": "https://www.who.int/publications/i/item/9789240125124",
-        "used_for": "Marco de atención de TB farmacorresistente, soporte centrado en persona y seguimiento, sin especificar régimen de tratamiento en el caso sintético."
+        "used_for": "Marco de atención de TB farmacorresistente, soporte centrado en persona y seguimiento, sin especificar régimen de tratamiento en el caso sintético.",
+        "temporal_role": "published_after_episode_current_audit"
       },
       {
         "title": "NOM-006-SSA2-2013, Para la prevención y control de la tuberculosis",
         "organization_or_author": "Secretaría de Salud / Diario Oficial de la Federación",
         "version_or_date": "13 November 2013; vigente en el registro consultado al 21 December 2026; proyecto de modificación programado",
         "url": "https://platiica.economia.gob.mx/normalizacion/nom-006-ssa2-2013/",
-        "used_for": "Contexto regulatorio mexicano, con obligación de revalidar cambios antes de un piloto institucional."
+        "used_for": "Contexto regulatorio mexicano, con obligación de revalidar cambios antes de un piloto institucional.",
+        "temporal_role": "mexican_regulatory_context"
       }
     ],
     "created_at": "2026-12-21T20:15:00Z",
@@ -71,12 +90,12 @@
   "problem_list": [
     {
       "problem_id": "tb-mdr-15",
-      "label": "Tuberculosis pulmonar bacteriológicamente confirmada con resistencia a rifampicina e isoniazida (TB-MDR)",
+      "label": "Tuberculosis pulmonar con resistencia molecular a rifampicina e isoniazida (criterio bacteriológico de TB-MDR), con confirmación fenotípica posterior",
       "status": "active",
       "certainty": "confirmed",
       "code_system": "CIE-10",
       "code": "A15.0",
-      "first_recorded_at": "2026-03-20T12:00:00Z",
+      "first_recorded_at": "2026-02-12T12:00:00Z",
       "evidence_refs": [
         "tb-naat-15",
         "tb-lineprobe-15",
