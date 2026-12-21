@@ -74,7 +74,7 @@
       "certainty": "confirmed",
       "code_system": null,
       "code": null,
-      "first_recorded_at": "2026-09-12T10:00:00Z",
+      "first_recorded_at": "2026-09-12T11:00:00Z",
       "evidence_refs": [
         "alf-labs-25",
         "alf-neuro-25",
@@ -102,7 +102,7 @@
       "certainty": "confirmed",
       "code_system": null,
       "code": null,
-      "first_recorded_at": "2026-09-12T10:00:00Z",
+      "first_recorded_at": "2026-09-12T11:00:00Z",
       "evidence_refs": [
         "alf-neuro-25"
       ]
@@ -114,7 +114,7 @@
       "certainty": "probable",
       "code_system": null,
       "code": null,
-      "first_recorded_at": "2026-09-12T10:00:00Z",
+      "first_recorded_at": "2026-09-12T14:00:00Z",
       "evidence_refs": [
         "alf-labs-25",
         "alf-crrt-25"
@@ -702,7 +702,7 @@
     {
       "note_id": "alf-note-01",
       "note_type": "emergency_note",
-      "authored_at": "2026-09-12T09:30:00Z",
+      "authored_at": "2026-09-12T11:00:00Z",
       "author_role": "medicina_de_urgencias_y_hepatologia",
       "status": "draft_for_clinical_review",
       "sections": [
@@ -851,7 +851,7 @@
     {
       "note_id": "alf-note-02",
       "note_type": "consultation_note",
-      "authored_at": "2026-09-12T17:00:00Z",
+      "authored_at": "2026-09-13T10:00:00Z",
       "author_role": "hepatologia_y_terapia_intensiva",
       "status": "draft_for_clinical_review",
       "sections": [
