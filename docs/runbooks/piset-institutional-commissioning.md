@@ -75,7 +75,7 @@ Use the separate on-premises deployment profile described in [deployment/README.
 GRANT medflow_piset_aggregator TO <migration_login>;
 ```
 
-6. Apply migrations with the separate maintenance connection:
+5. Apply migrations with the separate maintenance connection:
 
 ```bash
 npm run migrate
@@ -89,13 +89,13 @@ REVOKE medflow_piset_aggregator FROM <migration_login>;
 
 The function remains owned by the non-login aggregate role. The `medflow_app` role receives only `EXECUTE` on the aggregate function and does not receive direct SELECT permission on bed assignments for PISET. The migration runner requires `MEDFLOW_MIGRATION_DATABASE_URL`; it takes an advisory lock, verifies existing checksums and refuses to modify an already-applied migration. Do not edit a migration after it has been applied; add a forward migration.
 
-7. Use the institution's approved IAM process to provision `identity.role_permission_grants` for:
+6. Use the institution's approved IAM process to provision `identity.role_permission_grants` for:
    - `piset.read` for approved Operations, Quality or Research roles with the corresponding purpose.
    - `piset.aggregate.import` only for designated data stewards/authorized importers.
    - `piset.alert.review` only for named reviewers (for example Epidemiology, Quality or approved Operations leads).
-8. Keep tenant, facility, role, purpose and policy version explicit. Do not grant the three permissions to every role. The browser's tenant/facility headers select context; they never grant access.
-9. Register the exact PISET callback URI at the institution's IdP. Verify Authorization Code + PKCE and the access-token audience.
-10. Run the existing commissioning preflight, authentication and RLS tests before enabling the service.
+7. Keep tenant, facility, role, purpose and policy version explicit. Do not grant the three permissions to every role. The browser's tenant/facility headers select context; they never grant access.
+8. Register the exact PISET callback URI at the institution's IdP. Verify Authorization Code + PKCE and the access-token audience.
+9. Run the existing commissioning preflight, authentication and RLS tests before enabling the service.
 
 ### Operational bed capacity bridge
 
@@ -217,7 +217,7 @@ Do not describe PISET as production-ready or as a national surveillance source. 
 
 ## 9. Evidence and traceability
 
-- Architecture and decisions: [ADR-022](../adr/ADR-022-automatic-census-and-population-intelligence.md), [ADR-023](../adr/ADR-023-piset-economic-epidemiological-territorial-intelligence.md).
+- Architecture and decisions: [ADR-022](../adr/ADR-022-automatic-census-and-population-intelligence.md), [ADR-023](../adr/ADR-023-piset-economic-epidemiological-territorial-intelligence.md), [ADR-024](../adr/ADR-024-piset-operational-capacity-bridge.md).
 - Technical architecture: [PISET architecture](../architecture/piset-economic-epidemiological-territorial-intelligence.md).
 - Source inventory: [PISET source register](../data/piset-source-register-v0.1.csv).
 - Indicator definitions: [PISET indicator registry](../indicators/piset-indicator-registry-v0.1.csv).
