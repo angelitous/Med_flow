@@ -472,7 +472,7 @@
       "actor_role": "laboratorio_y_microbiologia",
       "evidence_refs": [
         "ie-labs-22",
-        "ie-blood-culture-22"
+        "ie-blood-culture-collection-22"
       ]
     },
     {
@@ -703,9 +703,10 @@
         },
         {
           "section_code": "followup",
-          "state": "present",
+          "state": "needs_clarification",
           "content": "Revisión de hemocultivos y ecocardiograma al liberarse.",
-          "evidence_refs": []
+          "evidence_refs": [],
+          "exception_reason": "La revisión de resultados ecocardiográficos y microbiológicos se planifica para una fecha posterior; al momento de esta nota esos informes no estaban disponibles."
         }
       ],
       "rendered_narrative": "Hombre sintético de 59 años con válvula aórtica bicúspide conocida que ingresa por dos semanas de fiebre, sudoración nocturna y disnea progresiva, además de dolor en cuadrante superior izquierdo. Presenta fiebre de 39 °C, taquicardia y soplo diastólico aórtico. Los laboratorios muestran leucocitosis y PCR elevada; dos juegos de hemocultivos se recolectaron antes del antimicrobiano y permanecen pendientes en esta nota. La endocarditis infecciosa es una sospecha prioritaria, pero no se anticipa microorganismo ni hallazgo ecocardiográfico antes de sus resultados."
@@ -819,7 +820,7 @@
           "state": "present",
           "content": "Conservar seguimiento de prótesis, cultivos, función renal, bloqueo de conducción y signos de recaída o infección protésica.",
           "evidence_refs": [
-            "ie-postop-22"
+            "ie-surgery-22"
           ]
         }
       ],
