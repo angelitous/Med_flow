@@ -108,6 +108,8 @@ test("disease counts require an allowlisted denominator source and non-disease m
   dimension_code:"condition_code",dimension_value:"N18",value:30,unit_code:"case",
   case_definition_ref:"ckd.case-definition.v1",denominator_source_code:"CONAPO"}]};
  assert.equal(assertAggregateImport(disease).rows[0].denominator_source_code,"CONAPO");
+ const missing={...disease,rows:[{...disease.rows[0]}]};delete missing.rows[0].denominator_source_code;
+ assert.throws(()=>assertAggregateImport(missing),{code:"DENOMINATOR_SOURCE_REQUIRED"});
  assert.throws(()=>assertAggregateImport({...disease,rows:[{...disease.rows[0],denominator_source_code:"UNKNOWN"}]}),
   {code:"DENOMINATOR_SOURCE_NOT_ALLOWLISTED"});
  assert.throws(()=>assertAggregateImport({...base,rows:[{...base.rows[0],denominator_source_code:"INEGI_EIC"}]}),
