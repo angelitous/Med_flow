@@ -1,0 +1,284 @@
+{
+  "schema_version": "1.0.0",
+  "registry_status": "baseline_inventory",
+  "modules": [
+    {
+      "module_id": "organization_facility",
+      "lifecycle_state": "partial",
+      "responsibility": "Owns institution, facility and governed institutional-profile records and their controlled bootstrap/commissioning flows.",
+      "code_paths": [
+        "src/institutional-bootstrap",
+        "src/commissioning"
+      ],
+      "database_schemas": [
+        "organization"
+      ],
+      "authorized_interaction_modes": [
+        "owning_application_port",
+        "versioned_domain_event",
+        "read_only_projection"
+      ],
+      "source_of_truth_policy": "owns_write_model",
+      "known_limitations": "Institutional profile and commissioning slices exist; complete organizational hierarchy, departments, service units and locally approved role/service catalogues still require institution workflow discovery."
+    },
+    {
+      "module_id": "identity_access",
+      "lifecycle_state": "partial",
+      "responsibility": "Verifies institutional access tokens and resolves active principal, tenant membership, facility membership, role, purpose and permission context.",
+      "code_paths": [
+        "src/infrastructure/identity"
+      ],
+      "database_schemas": [
+        "identity"
+      ],
+      "authorized_interaction_modes": [
+        "platform_adapter",
+        "owning_application_port"
+      ],
+      "source_of_truth_policy": "owns_write_model",
+      "known_limitations": "The adapter and database foundation exist; IdP selection, complete personnel lifecycle, MFA policy, department/care-relationship rules, break-glass workflow and institution-approved role matrices are not yet commissioned."
+    },
+    {
+      "module_id": "patient_administration",
+      "lifecycle_state": "partial",
+      "responsibility": "Owns patient references, identity matching/adjudication, encounter lifecycle and bed/room/unit administration.",
+      "code_paths": [
+        "src/patient-administration"
+      ],
+      "database_schemas": [
+        "patient_administration"
+      ],
+      "authorized_interaction_modes": [
+        "owning_application_port",
+        "versioned_domain_event",
+        "read_only_projection"
+      ],
+      "source_of_truth_policy": "owns_write_model",
+      "known_limitations": "Persisted synthetic vertical slices and PostgreSQL tests exist; complete ADT, registration reconciliation and hospital-specific workflows require further specification."
+    },
+    {
+      "module_id": "capture_evidence",
+      "lifecycle_state": "partial",
+      "responsibility": "Owns intake imports, capture media custody, provenance, review and authorization-protected object references.",
+      "code_paths": [
+        "src/capture-media",
+        "src/intake"
+      ],
+      "database_schemas": [
+        "capture"
+      ],
+      "authorized_interaction_modes": [
+        "owning_application_port",
+        "versioned_domain_event",
+        "read_only_projection",
+        "platform_adapter"
+      ],
+      "source_of_truth_policy": "owns_write_model",
+      "known_limitations": "Persisted intake/media slices exist; complete clinical-document authoring, amendments and all storage providers remain outside this context's current implementation."
+    },
+    {
+      "module_id": "workflow_safety",
+      "lifecycle_state": "partial",
+      "responsibility": "Owns durable workflow definitions, instances, tasks, evidence, safety-policy evaluations, stage transitions, handoffs and SLA events.",
+      "code_paths": [
+        "src/workflow",
+        "src/clinical-pathways",
+        "src/automation"
+      ],
+      "database_schemas": [
+        "workflow"
+      ],
+      "authorized_interaction_modes": [
+        "owning_application_port",
+        "versioned_domain_event",
+        "read_only_projection"
+      ],
+      "source_of_truth_policy": "owns_write_model",
+      "known_limitations": "The persisted workflow kernel is partial. Institution governance and clinical validation of each pathway, task ownership and service-level policy are still required; this is not permission for autonomous clinical decisions."
+    },
+    {
+      "module_id": "interoperability",
+      "lifecycle_state": "partial",
+      "responsibility": "Owns durable event relay/inbox, event-contract validation and integration delivery/reconciliation infrastructure.",
+      "code_paths": [
+        "src/integration"
+      ],
+      "database_schemas": [
+        "integration"
+      ],
+      "authorized_interaction_modes": [
+        "versioned_domain_event",
+        "platform_adapter"
+      ],
+      "source_of_truth_policy": "owns_write_model",
+      "known_limitations": "The durable outbox/inbox core exists; partner-specific FHIR, HL7, DICOM, LIS, RIS, PACS, ERP and identity integrations require explicit adapters and institutional tests."
+    },
+    {
+      "module_id": "audit_governance",
+      "lifecycle_state": "partial",
+      "responsibility": "Owns the protected audit persistence namespace and institution-level evidence of access and consequential actions.",
+      "code_paths": [],
+      "database_schemas": [
+        "audit"
+      ],
+      "authorized_interaction_modes": [
+        "owning_application_port",
+        "read_only_projection"
+      ],
+      "source_of_truth_policy": "cross_cutting_evidence",
+      "known_limitations": "The audit table and RLS foundation exist, but there is no dedicated audit domain module or independently administered tamper-evident archive in the current code tree; writers remain within owning domain transactions."
+    },
+    {
+      "module_id": "population_intelligence",
+      "lifecycle_state": "partial",
+      "responsibility": "Owns governed aggregate PISET import, observations, candidate alerts and review history without accepting individual-level patient facts.",
+      "code_paths": [
+        "src/piset"
+      ],
+      "database_schemas": [
+        "intelligence"
+      ],
+      "authorized_interaction_modes": [
+        "owning_application_port",
+        "read_only_projection"
+      ],
+      "source_of_truth_policy": "owns_write_model",
+      "known_limitations": "Aggregate-only persistence and rules exist; provenance quality, institution-specific source governance and independent epidemiological review remain commissioning requirements."
+    },
+    {
+      "module_id": "platform_transport",
+      "lifecycle_state": "partial",
+      "responsibility": "Composes the server and exposes HTTP routing and shared request/response contracts without owning clinical domain records.",
+      "code_paths": [
+        "src/server.js",
+        "src/http",
+        "src/contracts"
+      ],
+      "database_schemas": [],
+      "authorized_interaction_modes": [
+        "platform_adapter"
+      ],
+      "source_of_truth_policy": "adapter_only",
+      "known_limitations": "This is a composition and transport boundary; the legacy/demo API must not be treated as institutional authentication or clinical authority."
+    },
+    {
+      "module_id": "platform_infrastructure",
+      "lifecycle_state": "partial",
+      "responsibility": "Provides PostgreSQL transactions/pools, runtime configuration, secrets-file loading, key and object-storage adapters, runtime security and malware-scanning ports.",
+      "code_paths": [
+        "src/infrastructure/config",
+        "src/infrastructure/postgres",
+        "src/infrastructure/security",
+        "src/infrastructure/storage"
+      ],
+      "database_schemas": [],
+      "authorized_interaction_modes": [
+        "platform_adapter"
+      ],
+      "source_of_truth_policy": "adapter_only",
+      "known_limitations": "The current infrastructure adapters are not proof of institution KMS/HSM integration, production key ceremony, high-availability storage or host hardening."
+    },
+    {
+      "module_id": "synthetic_validation",
+      "lifecycle_state": "partial",
+      "responsibility": "Provides synthetic demo data and hospital simulation for testing and non-production demonstrations.",
+      "code_paths": [
+        "src/demo",
+        "src/synthetic-hospital"
+      ],
+      "database_schemas": [],
+      "authorized_interaction_modes": [
+        "read_only_projection",
+        "platform_adapter"
+      ],
+      "source_of_truth_policy": "none",
+      "known_limitations": "Synthetic-only scope. Must not be connected to real patient records or promoted as production clinical evidence."
+    },
+    {
+      "module_id": "clinical_documentation",
+      "lifecycle_state": "planned",
+      "responsibility": "Target context for authored clinical documents, observations, amendments, attestations and longitudinal clinical record lifecycle.",
+      "code_paths": [],
+      "database_schemas": [],
+      "authorized_interaction_modes": [
+        "owning_application_port",
+        "versioned_domain_event",
+        "read_only_projection"
+      ],
+      "source_of_truth_policy": "none",
+      "known_limitations": "Contracts and architecture concepts exist; no complete dedicated persisted clinical-record module is registered in the current code tree."
+    },
+    {
+      "module_id": "diagnostics",
+      "lifecycle_state": "planned",
+      "responsibility": "Target context for diagnostic orders, status, results, acknowledgements and governed links to external LIS/RIS/PACS authorities.",
+      "code_paths": [],
+      "database_schemas": [],
+      "authorized_interaction_modes": [
+        "owning_application_port",
+        "versioned_domain_event",
+        "read_only_projection",
+        "platform_adapter"
+      ],
+      "source_of_truth_policy": "none",
+      "known_limitations": "No complete diagnostics domain module or institution-validated LIS/RIS/PACS adapter is registered."
+    },
+    {
+      "module_id": "medication_pharmacy",
+      "lifecycle_state": "planned",
+      "responsibility": "Target context for medication reconciliation, pharmacy operations, formulary and stock/dispense references under institution policy.",
+      "code_paths": [],
+      "database_schemas": [],
+      "authorized_interaction_modes": [
+        "owning_application_port",
+        "versioned_domain_event",
+        "read_only_projection",
+        "platform_adapter"
+      ],
+      "source_of_truth_policy": "none",
+      "known_limitations": "No complete medication/pharmacy write model is registered. Prescribing authority and clinical decision support are excluded from this baseline."
+    },
+    {
+      "module_id": "supply_finance",
+      "lifecycle_state": "planned",
+      "responsibility": "Target context for procurement, inventory movements, cost centers, budgeting, approvals and financial reconciliation.",
+      "code_paths": [],
+      "database_schemas": [],
+      "authorized_interaction_modes": [
+        "owning_application_port",
+        "versioned_domain_event",
+        "read_only_projection"
+      ],
+      "source_of_truth_policy": "none",
+      "known_limitations": "No complete supply/finance write model is registered; local public-sector accounting, procurement and budget rules require discovery."
+    },
+    {
+      "module_id": "education_workforce",
+      "lifecycle_state": "planned",
+      "responsibility": "Target context for workforce assignment, credentials, training, competence and education operations.",
+      "code_paths": [],
+      "database_schemas": [],
+      "authorized_interaction_modes": [
+        "owning_application_port",
+        "versioned_domain_event",
+        "read_only_projection"
+      ],
+      "source_of_truth_policy": "none",
+      "known_limitations": "No complete workforce/education write model is registered; identity-provider roles are not a substitute for professional credentialing."
+    },
+    {
+      "module_id": "research_workspace",
+      "lifecycle_state": "planned",
+      "responsibility": "Target context for institution-approved secondary use, cohorts, research datasets, model registry and research governance.",
+      "code_paths": [],
+      "database_schemas": [],
+      "authorized_interaction_modes": [
+        "owning_application_port",
+        "versioned_domain_event",
+        "read_only_projection"
+      ],
+      "source_of_truth_policy": "none",
+      "known_limitations": "No persisted research workspace is registered. Research and model training remain separate, disabled-by-default purposes pending approvals."
+    }
+  ]
+}
