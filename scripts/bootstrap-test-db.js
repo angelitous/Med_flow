@@ -43,7 +43,7 @@ try {
     }
   }
 
-  process.stdout.write("Disposable application, relay and consumer runtime roles created and privilege-checked.\n");
+  process.stdout.write("Disposable application, relay, consumer and PISET aggregate roles created and privilege-checked.\n");
 } finally {
   await pool.end();
 }
