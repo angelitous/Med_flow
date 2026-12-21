@@ -103,10 +103,21 @@ export function buildPisetOverview(observations = []) {
     ...latestByMeasure.incident_cases,
     ...latestByMeasure.prevalent_cases
   ];
+  const numeratorCohortCounts=new Map();
+  for(const row of diseaseLatest){
+    const key=[row.source_code||"unknown",keyOf(row),row.measure_code,
+      row.dimension_code||"none",row.dimension_value||"all",row.case_definition_ref||"",periodKey(row)].join("|");
+    numeratorCohortCounts.set(key,(numeratorCohortCounts.get(key)||0)+1);
+  }
   const diseaseRates = diseaseLatest.map(row => {
+    const numeratorKey=[row.source_code||"unknown",keyOf(row),row.measure_code,
+      row.dimension_code||"none",row.dimension_value||"all",row.case_definition_ref||"",periodKey(row)].join("|");
+    const duplicateNumerator=numeratorCohortCounts.get(numeratorKey)>1;
+    if(duplicateNumerator)dataQualityFlags.add("DUPLICATE_OR_CONFLICTING_DISEASE_NUMERATOR");
     const denominators = denominatorRows(observations, row);
-    const population = denominators.length === 1 ? Number(denominators[0].value) : null;
-    const denominatorStatus = denominators.length === 1 ? "unique" : denominators.length > 1 ? "ambiguous" : "missing";
+    const population = !duplicateNumerator&&denominators.length === 1 ? Number(denominators[0].value) : null;
+    const denominatorStatus = duplicateNumerator?"ambiguous_numerator":
+      denominators.length === 1 ? "unique" : denominators.length > 1 ? "ambiguous" : "missing";
     return {
       geography_code:row.geo_code,
       geography_label:row.geo_label,
