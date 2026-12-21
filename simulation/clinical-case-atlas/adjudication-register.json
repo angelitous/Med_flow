@@ -200,7 +200,7 @@
       "adjudication_id": "ADJ-SYN-CASE-RSV-BRONCHIOLITIS-0009",
       "case_id": "SYN-CASE-RSV-BRONCHIOLITIS-0009",
       "case_file": "case-rsv-bronchiolitis-0009.json",
-      "case_git_blob_sha": "cef66eadf5e0a11458a89bf3b14175f8ed7f627f",
+      "case_git_blob_sha": "51b6367b22b4af8aa8c670593d52048b015067a6",
       "complexity_tier": 3,
       "required_review_roles": [
         "specialty_reviewer",
