@@ -20,7 +20,8 @@
       "audit_mode": "same_transaction",
       "idempotency_header_required": false,
       "expected_version_field": null,
-      "outbox_event_types": []
+      "outbox_event_types": [],
+      "request_validator_path": null
     },
     {
       "operation_id": "patient-create",
@@ -41,7 +42,8 @@
       "expected_version_field": null,
       "outbox_event_types": [
         "com.medflow.patient-administration.patient-registered.v1"
-      ]
+      ],
+      "request_validator_path": "src/http/core-v1-router.js"
     },
     {
       "operation_id": "encounter-list",
@@ -60,7 +62,8 @@
       "audit_mode": "same_transaction",
       "idempotency_header_required": false,
       "expected_version_field": null,
-      "outbox_event_types": []
+      "outbox_event_types": [],
+      "request_validator_path": null
     },
     {
       "operation_id": "encounter-create",
@@ -83,7 +86,8 @@
       "expected_version_field": null,
       "outbox_event_types": [
         "com.medflow.patient-administration.encounter-registered.v1"
-      ]
+      ],
+      "request_validator_path": "src/http/core-v1-router.js"
     },
     {
       "operation_id": "encounter-update",
@@ -107,7 +111,8 @@
       "expected_version_field": "expected_version",
       "outbox_event_types": [
         "com.medflow.patient-administration.encounter-status-changed.v1"
-      ]
+      ],
+      "request_validator_path": "src/http/core-v1-router.js"
     },
     {
       "operation_id": "bed-list",
@@ -126,7 +131,8 @@
       "audit_mode": "same_transaction",
       "idempotency_header_required": false,
       "expected_version_field": null,
-      "outbox_event_types": []
+      "outbox_event_types": [],
+      "request_validator_path": null
     },
     {
       "operation_id": "bed-assignment-change",
@@ -151,7 +157,8 @@
       "expected_version_field": "expected_version",
       "outbox_event_types": [
         "com.medflow.patient-administration.bed-assignment-changed.v1"
-      ]
+      ],
+      "request_validator_path": "src/http/core-v1-router.js"
     },
     {
       "operation_id": "intake-import-create",
@@ -172,7 +179,8 @@
       "expected_version_field": null,
       "outbox_event_types": [
         "com.medflow.capture.intake-import-created.v1"
-      ]
+      ],
+      "request_validator_path": "src/intake/persisted-intake-contract.js"
     },
     {
       "operation_id": "intake-import-read",
@@ -191,7 +199,8 @@
       "audit_mode": "same_transaction",
       "idempotency_header_required": false,
       "expected_version_field": null,
-      "outbox_event_types": []
+      "outbox_event_types": [],
+      "request_validator_path": null
     },
     {
       "operation_id": "intake-field-review",
@@ -215,7 +224,8 @@
       "expected_version_field": "expected_version",
       "outbox_event_types": [
         "com.medflow.capture.intake-candidate-reviewed.v1"
-      ]
+      ],
+      "request_validator_path": "src/http/core-v1-router.js"
     },
     {
       "operation_id": "identity-case-list",
@@ -234,7 +244,8 @@
       "audit_mode": "same_transaction",
       "idempotency_header_required": false,
       "expected_version_field": null,
-      "outbox_event_types": []
+      "outbox_event_types": [],
+      "request_validator_path": null
     },
     {
       "operation_id": "identity-case-read",
@@ -253,7 +264,8 @@
       "audit_mode": "same_transaction",
       "idempotency_header_required": false,
       "expected_version_field": null,
-      "outbox_event_types": []
+      "outbox_event_types": [],
+      "request_validator_path": null
     },
     {
       "operation_id": "identity-case-create",
@@ -280,7 +292,8 @@
       "expected_version_field": "expected_version",
       "outbox_event_types": [
         "com.medflow.patient-administration.identity-match-candidate-created.v1"
-      ]
+      ],
+      "request_validator_path": "src/http/core-v1-router.js"
     },
     {
       "operation_id": "identity-case-adjudicate",
@@ -305,7 +318,8 @@
       "expected_version_field": "expected_version",
       "outbox_event_types": [
         "com.medflow.patient-administration.identity-match-case-adjudicated.v1"
-      ]
+      ],
+      "request_validator_path": "src/http/core-v1-router.js"
     },
     {
       "operation_id": "workflow-task-list",
@@ -324,7 +338,8 @@
       "audit_mode": "same_transaction",
       "idempotency_header_required": false,
       "expected_version_field": null,
-      "outbox_event_types": []
+      "outbox_event_types": [],
+      "request_validator_path": null
     },
     {
       "operation_id": "workflow-instance-read",
@@ -343,7 +358,8 @@
       "audit_mode": "same_transaction",
       "idempotency_header_required": false,
       "expected_version_field": null,
-      "outbox_event_types": []
+      "outbox_event_types": [],
+      "request_validator_path": null
     },
     {
       "operation_id": "workflow-stage-advance",
@@ -368,7 +384,8 @@
       "expected_version_field": "expected_version",
       "outbox_event_types": [
         "com.medflow.workflow.stage-advanced.v1"
-      ]
+      ],
+      "request_validator_path": "src/http/core-v1-router.js"
     },
     {
       "operation_id": "workflow-instance-start",
@@ -392,7 +409,8 @@
       "expected_version_field": null,
       "outbox_event_types": [
         "com.medflow.workflow.instance-started.v1"
-      ]
+      ],
+      "request_validator_path": "src/http/core-v1-router.js"
     },
     {
       "operation_id": "workflow-task-claim",
@@ -415,7 +433,8 @@
       "expected_version_field": "expected_version",
       "outbox_event_types": [
         "com.medflow.workflow.task-claimed.v1"
-      ]
+      ],
+      "request_validator_path": "src/http/core-v1-router.js"
     },
     {
       "operation_id": "workflow-task-transition",
@@ -441,7 +460,8 @@
       "expected_version_field": "expected_version",
       "outbox_event_types": [
         "com.medflow.workflow.task-transitioned.v1"
-      ]
+      ],
+      "request_validator_path": "src/http/core-v1-router.js"
     },
     {
       "operation_id": "workflow-task-escalate",
@@ -466,7 +486,8 @@
       "expected_version_field": "expected_version",
       "outbox_event_types": [
         "com.medflow.workflow.task-escalated.v1"
-      ]
+      ],
+      "request_validator_path": "src/http/core-v1-router.js"
     },
     {
       "operation_id": "workflow-handoff-list",
@@ -485,7 +506,8 @@
       "audit_mode": "same_transaction",
       "idempotency_header_required": false,
       "expected_version_field": null,
-      "outbox_event_types": []
+      "outbox_event_types": [],
+      "request_validator_path": null
     },
     {
       "operation_id": "workflow-handoff-create",
@@ -510,7 +532,8 @@
       "expected_version_field": "expected_version",
       "outbox_event_types": [
         "com.medflow.workflow.handoff-requested.v1"
-      ]
+      ],
+      "request_validator_path": "src/http/core-v1-router.js"
     },
     {
       "operation_id": "workflow-handoff-respond",
@@ -536,7 +559,8 @@
       "outbox_event_types": [
         "com.medflow.workflow.handoff-accepted.v1",
         "com.medflow.workflow.handoff-declined.v1"
-      ]
+      ],
+      "request_validator_path": "src/http/core-v1-router.js"
     },
     {
       "operation_id": "workflow-handoff-cancel",
@@ -560,7 +584,8 @@
       "expected_version_field": "expected_version",
       "outbox_event_types": [
         "com.medflow.workflow.handoff-cancelled.v1"
-      ]
+      ],
+      "request_validator_path": "src/http/core-v1-router.js"
     },
     {
       "operation_id": "commissioning-preflight-read",
@@ -579,7 +604,8 @@
       "audit_mode": "same_transaction",
       "idempotency_header_required": false,
       "expected_version_field": null,
-      "outbox_event_types": []
+      "outbox_event_types": [],
+      "request_validator_path": null
     },
     {
       "operation_id": "institution-profile-validate",
@@ -600,7 +626,8 @@
       "audit_mode": "none",
       "idempotency_header_required": false,
       "expected_version_field": null,
-      "outbox_event_types": []
+      "outbox_event_types": [],
+      "request_validator_path": "src/institutional-bootstrap/profile-registry-repository.js"
     },
     {
       "operation_id": "institution-profile-list",
@@ -619,7 +646,8 @@
       "audit_mode": "same_transaction",
       "idempotency_header_required": false,
       "expected_version_field": null,
-      "outbox_event_types": []
+      "outbox_event_types": [],
+      "request_validator_path": null
     },
     {
       "operation_id": "institution-profile-read",
@@ -638,7 +666,8 @@
       "audit_mode": "same_transaction",
       "idempotency_header_required": false,
       "expected_version_field": null,
-      "outbox_event_types": []
+      "outbox_event_types": [],
+      "request_validator_path": null
     },
     {
       "operation_id": "institution-profile-create",
@@ -659,7 +688,8 @@
       "audit_mode": "same_transaction",
       "idempotency_header_required": true,
       "expected_version_field": null,
-      "outbox_event_types": []
+      "outbox_event_types": [],
+      "request_validator_path": "src/http/core-v1-router.js"
     },
     {
       "operation_id": "institution-profile-revise",
@@ -681,7 +711,8 @@
       "audit_mode": "same_transaction",
       "idempotency_header_required": true,
       "expected_version_field": "expected_version",
-      "outbox_event_types": []
+      "outbox_event_types": [],
+      "request_validator_path": "src/http/core-v1-router.js"
     },
     {
       "operation_id": "institution-profile-approve",
@@ -702,7 +733,8 @@
       "audit_mode": "same_transaction",
       "idempotency_header_required": true,
       "expected_version_field": "expected_version",
-      "outbox_event_types": []
+      "outbox_event_types": [],
+      "request_validator_path": "src/http/core-v1-router.js"
     },
     {
       "operation_id": "institution-profile-activate",
@@ -723,7 +755,8 @@
       "audit_mode": "same_transaction",
       "idempotency_header_required": true,
       "expected_version_field": "expected_version",
-      "outbox_event_types": []
+      "outbox_event_types": [],
+      "request_validator_path": "src/http/core-v1-router.js"
     },
     {
       "operation_id": "piset-overview",
@@ -742,7 +775,8 @@
       "audit_mode": "same_transaction",
       "idempotency_header_required": false,
       "expected_version_field": null,
-      "outbox_event_types": []
+      "outbox_event_types": [],
+      "request_validator_path": null
     },
     {
       "operation_id": "piset-alert-list",
@@ -761,7 +795,8 @@
       "audit_mode": "same_transaction",
       "idempotency_header_required": false,
       "expected_version_field": null,
-      "outbox_event_types": []
+      "outbox_event_types": [],
+      "request_validator_path": null
     },
     {
       "operation_id": "piset-source-list",
@@ -780,7 +815,8 @@
       "audit_mode": "same_transaction",
       "idempotency_header_required": false,
       "expected_version_field": null,
-      "outbox_event_types": []
+      "outbox_event_types": [],
+      "request_validator_path": null
     },
     {
       "operation_id": "piset-aggregate-import",
@@ -806,7 +842,8 @@
       "audit_mode": "same_transaction",
       "idempotency_header_required": true,
       "expected_version_field": null,
-      "outbox_event_types": []
+      "outbox_event_types": [],
+      "request_validator_path": "src/piset/contracts.js"
     },
     {
       "operation_id": "piset-alert-review",
@@ -830,7 +867,8 @@
       "audit_mode": "same_transaction",
       "idempotency_header_required": true,
       "expected_version_field": "expected_version",
-      "outbox_event_types": []
+      "outbox_event_types": [],
+      "request_validator_path": "src/piset/contracts.js"
     }
   ],
   "event_contracts": [
