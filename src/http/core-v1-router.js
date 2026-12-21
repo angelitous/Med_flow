@@ -294,14 +294,14 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       if (route === "piset.read" && req.method === "GET" && url.pathname === "/core/v1/piset/alerts") {
         const rawLimit = url.searchParams.get("limit");
         const limit = rawLimit === null ? 100 : Number(rawLimit);
-        const result = await listPisetAlerts(pool, context, { limit });
+        const result = await listPisetAlerts(pool, context, { limit, correlationId: traceId });
         sendJson(res, 200, traceId, result);
         return true;
       }
       if (route === "piset.read" && req.method === "GET" && url.pathname === "/core/v1/piset/sources") {
         const rawLimit = url.searchParams.get("limit");
         const limit = rawLimit === null ? 100 : Number(rawLimit);
-        const result = await listPisetSources(pool, context, { limit });
+        const result = await listPisetSources(pool, context, { limit, correlationId: traceId });
         sendJson(res, 200, traceId, result);
         return true;
       }
