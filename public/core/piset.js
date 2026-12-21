@@ -247,9 +247,13 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
   }
   function renderDiseaseRates(rows){
     const root=$("#disease-rates");root.replaceChildren();
-    if(!rows.length){const tr=el("tr");const td=el("td","empty-state","Sin cohortes epidemiológicas agregadas.");td.colSpan=5;tr.append(td);root.append(tr);return;}
+    if(!rows.length){const tr=el("tr");const td=el("td","empty-state","Sin cohortes epidemiológicas agregadas.");td.colSpan=6;tr.append(td);root.append(tr);return;}
     for(const row of rows){
-      const tr=el("tr");tr.append(el("td","",row.geography_label),el("td","",row.measure_code+" · "+row.condition_code),el("td","",number(row.count)),el("td","",row.rate_per_100000==null?"ND":number(row.rate_per_100000)),el("td","",row.period_end||"ND"));
+      const tr=el("tr");
+      const sources=(row.source_code||"ND")+" / "+(row.denominator_source_code||"no declarado");
+      tr.append(el("td","",row.geography_label),el("td","",row.measure_code+" · "+row.condition_code),
+        el("td","",number(row.count)),el("td","",row.rate_per_100000==null?"ND":number(row.rate_per_100000)),
+        el("td","",sources),el("td","",row.period_end||"ND"));
       root.append(tr);
     }
   }
