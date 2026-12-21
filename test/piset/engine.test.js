@@ -80,3 +80,29 @@ test("does not produce a pooled financial alert across different source systems"
  ];
  assert.equal(buildPisetCandidateAlerts(finance).length,0);
 });
+
+test("aggregates workforce, pharmacy, equipment and access snapshots without mixing units",()=>{
+ const shared={geo_code:"GEO-A",geo_label:"Zona A",geography_level:"municipality",
+  source_code:"INSTITUTION_AGGREGATE",period_start:"2026-01-01",period_end:"2026-12-31"};
+ const measures=[
+  {...shared,measure_code:"staff_fte",dimension_code:"resource_type",dimension_value:"all_staff",value:22.5,unit_code:"fte"},
+  {...shared,measure_code:"equipment_units",dimension_code:"resource_type",dimension_value:"diagnostic_equipment",value:8,unit_code:"equipment"},
+  {...shared,measure_code:"stock_units",dimension_code:"medication_class",dimension_value:"MED_CLASS_A",value:150,unit_code:"unit"},
+  {...shared,measure_code:"dispensed_units",dimension_code:"medication_class",dimension_value:"MED_CLASS_A",value:44,unit_code:"unit"},
+  {...shared,measure_code:"prescribed_units",dimension_code:"medication_class",dimension_value:"MED_CLASS_A",value:60,unit_code:"unit"},
+  {...shared,measure_code:"accessible_population",dimension_code:"none",dimension_value:"all",value:5000,unit_code:"person"},
+  {...shared,measure_code:"population_travel_time_gt_30m",dimension_code:"none",dimension_value:"all",value:1200,unit_code:"person"},
+  {...shared,measure_code:"travel_time_minutes",dimension_code:"none",dimension_value:"median",value:35,unit_code:"minutes"}
+ ];
+ const result=buildPisetOverview(measures);
+ assert.equal(result.measure_totals.staff_fte.value,22.5);
+ assert.equal(result.measure_totals.equipment_units.value,8);
+ assert.equal(result.measure_totals.stock_units.value,150);
+ assert.equal(result.measure_totals.dispensed_units.value,44);
+ assert.equal(result.measure_totals.prescribed_units.value,60);
+ assert.equal(result.measure_totals.accessible_population.value,5000);
+ assert.equal(result.measure_totals.population_travel_time_gt_30m.value,1200);
+ assert.equal(result.measure_totals.travel_time_minutes.value,35);
+ assert.equal(result.measure_totals.staff_fte.unit_code,"fte");
+ assert.equal(result.measure_totals.stock_units.unit_code,"unit");
+});
