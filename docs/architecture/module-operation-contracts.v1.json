@@ -814,7 +814,7 @@
       "method": "POST",
       "path_template": "/core/v1/piset/alerts/{alert_id}/reviews",
       "route_anchor": ": pisetAlertReviewMatch ? \"piset.alert.review\"",
-      "path_anchor": "url.pathname.match(/^\\\\\\/core\\\\\\/v1\\\\\\/piset\\\\\\/alerts\\\\\\/([0-9a-f-]{36})\\\\\\/reviews$/i)",
+      "path_anchor": "const pisetAlertReviewMatch = req.method === \"POST\"",
       "permission_code": "piset.alert.review",
       "purpose_policy": "operations_quality_research",
       "operation_kind": "command",
