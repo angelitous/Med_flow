@@ -121,6 +121,30 @@ La fecha de publicación de la guía no es la fecha del caso. Una guía contempo
 - WSES describe la angioembolización como opción en adultos hemodinámicamente estables con lesión esplénica y extravasación/blush en centros con recursos; la recomendación es condicional y depende de estabilidad y capacidad local.
 - Limitación reforzada: no hay serie de signos vitales/respuesta a hemoderivados documentada entre inicio de transfusión y CT; no se puede inferir retrospectivamente estabilidad para traslado ni validar la decisión de imagen con los datos aportados.
 
+
+### 0017 — Leucemia mieloide aguda en adulto mayor, neutropenia febril y MRD
+- American Society of Hematology. *2025 guidelines for treating newly diagnosed acute myeloid leukemia in older adults*. *Blood Advances*. DOI: https://doi.org/10.1182/bloodadvances.2025017934
+- AGIHO/DGHO. *2024 update of the guideline on diagnosis and empirical treatment of fever of unknown origin in adult neutropenic patients*. https://pmc.ncbi.nlm.nih.gov/articles/PMC11836497/
+- European LeukemiaNet. *2027 Recommendations for the Diagnosis and Management of Acute Myeloid Leukemia in Adults*. DOI: https://doi.org/10.1182/blood.2026036780. Publicada en línea en diciembre de 2026, después del episodio sintético de octubre-noviembre; se usa solo como auditoría retrospectiva.
+- La fixture conserva diagnóstico integrado por morfología, inmunofenotipo y biología molecular. Fiebre neutropénica y bacteriemia por E. coli se separan: la primera nota no atribuye organismo hasta que el hemocultivo libera el resultado. La médula de evaluación temprana informa 4% de blastos por morfología y 0.4% de población aberrante por citometría, con recuperación incompleta; no se etiqueta remisión completa.
+- Límite: los payloads son datos sintéticos, no informes de laboratorio, citometría, NGS o MAR originales. Las mutaciones y resultados no constituyen estimaciones pronósticas validadas.
+
+### 0018 — Nefritis lúpica proliferativa clase IV-G con componente clase V
+- American College of Rheumatology. *2024 Guideline for the Screening, Treatment, and Management of Lupus Nephritis*. First published 24 Mar 2025. DOI: https://doi.org/10.1002/acr.25528
+- KDIGO. *2024 Clinical Practice Guideline for the Management of Lupus Nephritis*. https://kdigo.org/guidelines/lupus-nephritis/ ; PDF: https://kdigo.org/wp-content/uploads/2024/01/KDIGO-2024-Lupus-Nephritis-Guideline.pdf
+- ACR recomienda considerar biopsia renal ante proteinuria >0.5 g/g o función renal alterada sin explicación alternativa. KDIGO distingue nefritis proliferativa con o sin componente membranoso, y define respuestas renales con criterios cuantitativos de proteinuria y función renal en ventanas longitudinales.
+- La fixture documenta clase IV-G activa más clase V, con índices de actividad y cronicidad separados. Los controles de seis y trece semanas muestran tendencia favorable, pero no se asigna respuesta completa ni parcial formal, ni se infiere remisión histológica sin biopsia repetida.
+- Límite: valores sintéticos; no están empaquetados los cortes de microscopía, inmunofluorescencia, microscopía electrónica, el informe original de biopsia, el panel serológico completo ni órdenes/MAR de inmunosupresión. La elección terapéutica es un evento narrativo sintético, no una recomendación.
+
+### 0019 — Fractura desplazada de cuello femoral, anticoagulación y delirium posoperatorio
+- AAOS. *Management of Hip Fractures in Older Adults – Clinical Practice Guideline*. Published 3 Dec 2021. https://www.aaos.org/quality/quality-programs/hip-fractures-in-older-adults/
+- NICE CG124. *Hip fracture: management*. https://www.nice.org.uk/guidance/cg124/chapter/Recommendations
+- Royal College of Anaesthetists. *Guidelines for the Provision of Anaesthesia Services for Trauma and Orthopaedic Surgery*, GPAS Chapter 16 (2025). https://www.rcoa.ac.uk/gpas/chapter-16
+- NICE CG103. *Delirium: prevention, diagnosis and management*. https://www.nice.org.uk/guidance/cg103/chapter/Recommendations
+- AAOS recomienda artroplastia para fractura desplazada de cuello femoral en pacientes apropiados; NICE señala cirugía el día del ingreso o al siguiente, corrigiendo con rapidez comorbilidades modificables. NICE CG103 considera la fractura de cadera y edad avanzada factores de riesgo para delirium y promueve prevención multicomponente.
+- La fixture distingue función cognitiva basal referida del cambio agudo posoperatorio, conserva el 4AT como tamiz positivo y no diagnostica demencia. La exposición a apixabán es referida y no verificada; INR no cuantifica su actividad. No se declara osteoporosis por fractura de bajo impacto sin evaluación ósea.
+- Límite: no están incluidos DICOM, hoja anestésica, receta/dispensación y MAR completo, serie de signos vitales, balance, diuresis, imagen posoperatoria ni evaluación cognitiva formal.
+
 ## Normativa mexicana transversal
 
 - NOM-004-SSA3-2012: expediente clínico. Registro de norma: https://platiica.economia.gob.mx/normalizacion/nom-004-ssa3-2012/
