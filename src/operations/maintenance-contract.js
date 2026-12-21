@@ -142,6 +142,10 @@ export function assertMaintenancePathwayDefinition(definition) {
       "Maintenance task must be human-owned, terminal, and use no clinical evidence resolver"
     );
   }
+  if (stage.due_at !== undefined && stage.due_at !== null &&
+      (typeof stage.due_at !== "string" || !Number.isFinite(Date.parse(stage.due_at)))) {
+    throw new MaintenanceContractError("INVALID_MAINTENANCE_DUE_AT", "Maintenance stage due_at must be a valid timestamp");
+  }
   if (definition.initial_stage !== undefined && definition.initial_stage !== stage.id) {
     throw new MaintenanceContractError("INVALID_INITIAL_STAGE", "Maintenance initial_stage must name the only stage");
   }
