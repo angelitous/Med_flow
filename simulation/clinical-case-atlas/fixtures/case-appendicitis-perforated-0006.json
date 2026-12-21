@@ -285,8 +285,7 @@
       "narrative": "Dolor migratorio a fosa iliaca derecha, fiebre y vómitos.",
       "actor_role": "urgencias",
       "evidence_refs": [
-        "app-history-06",
-        "app-vitals-06"
+        "app-history-06"
       ]
     },
     {
@@ -531,8 +530,7 @@
           "state": "present",
           "content": "Vigilar evolución, tolerancia oral, dolor, fiebre, herida y resultados de cultivo; verificar antibióticos prescritos y administrados en registros primarios.",
           "evidence_refs": [
-            "app-op-06",
-            "app-culture-06"
+            "app-op-06"
           ],
           "exception_reason": null
         }
