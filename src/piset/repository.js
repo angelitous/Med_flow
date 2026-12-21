@@ -1,0 +1,258 @@
+import { createHash, randomUUID } from "node:crypto";
+import { withAuthorizedTransaction } from "../infrastructure/postgres/transaction.js";
+import { buildPisetOverview, buildPisetCandidateAlerts } from "./engine.js";
+
+function httpError(status, code, message) {
+  const error = new Error(message); error.status = status; error.code = code; return error;
+}
+function assertPermission(context, permission) {
+  if (!context || context.permissionCode !== permission ||
+      !["operations", "quality", "research"].includes(context.purposeCode)) {
+    throw httpError(403, "AUTHORIZATION_DENIED", "PISET permission and approved purpose are required");
+  }
+}
+function canonicalize(value) {
+  if (Array.isArray(value)) return "[" + value.map(canonicalize).join(",") + "]";
+  if (value && typeof value === "object") return "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + canonicalize(value[key])).join(",") + "}";
+  return JSON.stringify(value);
+}
+function sha256(value) { return createHash("sha256").update(value).digest("hex"); }
+function assertIdempotency(key) {
+  if (typeof key !== "string" || !/^[A-Za-z0-9._~-]{8,128}$/.test(key)) {
+    throw httpError(400, "INVALID_IDEMPOTENCY_KEY", "A valid Idempotency-Key header is required");
+  }
+}
+function assertUuid(value, name) {
+  if (typeof value !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)) {
+    throw httpError(400, "INVALID_" + name.toUpperCase(), name + " must be a UUID");
+  }
+}
+async function beginIdempotent(client, context, operation, key, digest) {
+  const inserted = await client.query(
+    `INSERT INTO intelligence.piset_idempotency (
+       tenant_id,facility_id,purpose_code,actor_issuer,actor_subject,operation_code,idempotency_key,request_sha256
+     ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING RETURNING idempotency_key`,
+    [context.tenantId,context.facilityId,context.purposeCode,context.actorIssuer,context.actorSubject,operation,key,digest]
+  );
+  if (inserted.rowCount === 1) return { replayed:false };
+  const existing = await client.query(
+    `SELECT request_sha256,response_payload FROM intelligence.piset_idempotency
+      WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND actor_issuer=$4
+        AND actor_subject=$5 AND operation_code=$6 AND idempotency_key=$7 FOR UPDATE`,
+    [context.tenantId,context.facilityId,context.purposeCode,context.actorIssuer,context.actorSubject,operation,key]
+  );
+  if (existing.rowCount !== 1) throw new Error("PISET idempotency state could not be reconciled");
+  if (existing.rows[0].request_sha256 !== digest) throw httpError(409,"IDEMPOTENCY_CONFLICT","Idempotency-Key was used with a different request");
+  if (!existing.rows[0].response_payload) throw new Error("PISET idempotency response is incomplete");
+  return { replayed:true,response:existing.rows[0].response_payload };
+}
+async function finishIdempotent(client, context, operation, key, response) {
+  const result = await client.query(
+    `UPDATE intelligence.piset_idempotency SET response_payload=$8::jsonb
+      WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND actor_issuer=$4
+        AND actor_subject=$5 AND operation_code=$6 AND idempotency_key=$7`,
+    [context.tenantId,context.facilityId,context.purposeCode,context.actorIssuer,context.actorSubject,operation,key,JSON.stringify(response)]
+  );
+  if (result.rowCount !== 1) throw new Error("PISET idempotency response could not be persisted");
+}
+async function audit(client, context, { action, resourceType, resourceId, correlationId }) {
+  await client.query(
+    `INSERT INTO audit.access_events (
+      tenant_id,facility_id,actor_issuer,actor_subject,purpose_code,permission_code,
+      action,resource_type,resource_id,outcome,policy_version,correlation_id
+    ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'allowed',$10,$11)`,
+    [context.tenantId,context.facilityId,context.actorIssuer,context.actorSubject,
+      context.purposeCode,context.permissionCode,action,resourceType,resourceId,context.policyVersion,correlationId]
+  );
+}
+async function selectObservations(client, context, limit = 50000) {
+  const result = await client.query(
+    `SELECT geography_code AS geo_code, geography_label AS geo_label, geography_level,
+            measure_code,dimension_code,dimension_value,value_numeric::float8 AS value,
+            unit_code,case_definition_ref,period_start::text,period_end::text
+       FROM intelligence.piset_observations
+      WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3
+      ORDER BY period_end DESC,created_at DESC LIMIT $4`,
+    [context.tenantId,context.facilityId,context.purposeCode,limit]
+  );
+  return result.rows;
+}
+async function persistCandidateAlerts(client, context, observations, correlationId) {
+  const candidates = buildPisetCandidateAlerts(observations);
+  let created = 0;
+  for (const candidate of candidates) {
+    const fingerprint = sha256(canonicalize({
+      alert_code:candidate.alert_code, geography_code:candidate.geography_code,
+      measure_code:candidate.measure_code, as_of:candidate.as_of,
+      case_definition_ref:candidate.evidence?.case_definition_ref || null
+    }));
+    const inserted = await client.query(
+      `INSERT INTO intelligence.piset_alerts (
+        tenant_id,facility_id,purpose_code,alert_fingerprint,alert_code,severity,status,payload,
+        created_by_issuer,created_by_subject
+      ) VALUES ($1,$2,$3,$4,$5,$6,'candidate',$7::jsonb,$8,$9)
+      ON CONFLICT (tenant_id,facility_id,purpose_code,alert_fingerprint) DO NOTHING
+      RETURNING id`,
+      [context.tenantId,context.facilityId,context.purposeCode,fingerprint,candidate.alert_code,
+        candidate.severity,JSON.stringify(candidate),context.actorIssuer,context.actorSubject]
+    );
+    if (inserted.rowCount) created += 1;
+  }
+  if (created) await audit(client,context,{action:"piset.candidate_alerts.generated",
+    resourceType:"piset_alert",resourceId:"00000000-0000-4000-8000-000000000000",correlationId});
+  return created;
+}
+
+export async function createPisetAggregateImport(pool, context, command, { idempotencyKey, correlationId }) {
+  assertPermission(context,"piset.aggregate.import");
+  assertIdempotency(idempotencyKey); assertUuid(correlationId,"correlation_id");
+  const digest = sha256(canonicalize(command));
+  return withAuthorizedTransaction(pool,context,async client=>{
+    const idem = await beginIdempotent(client,context,"aggregate_import",idempotencyKey,digest);
+    if (idem.replayed) return { ...idem.response,replayed:true };
+    const batchId = randomUUID();
+    await client.query(
+      `INSERT INTO intelligence.piset_import_batches (
+        tenant_id,facility_id,purpose_code,id,source_code,dataset_code,period_start,period_end,
+        geography_level,row_count,content_sha256,created_by_issuer,created_by_subject
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+      [context.tenantId,context.facilityId,context.purposeCode,batchId,command.source_code,
+        command.dataset_code,command.period_start,command.period_end,command.geography_level,
+        command.rows.length,digest,context.actorIssuer,context.actorSubject]
+    );
+    const rows = command.rows.map((row,index)=>({
+      row_number:index+1, geography_level:command.geography_level,
+      geography_code:row.geo_code, geography_label:row.geo_label,
+      measure_code:row.measure_code,dimension_code:row.dimension_code,
+      dimension_value:row.dimension_value,value_numeric:row.value,unit_code:row.unit_code,
+      case_definition_ref:row.case_definition_ref ?? null,
+      period_start:command.period_start,period_end:command.period_end
+    }));
+    await client.query(
+      `INSERT INTO intelligence.piset_observations (
+        tenant_id,facility_id,purpose_code,batch_id,row_number,geography_level,geography_code,geography_label,
+        measure_code,dimension_code,dimension_value,value_numeric,unit_code,case_definition_ref,period_start,period_end
+      )
+      SELECT $1,$2,$3,$4,r.row_number,r.geography_level,r.geography_code,r.geography_label,
+        r.measure_code,r.dimension_code,r.dimension_value,r.value_numeric,r.unit_code,r.case_definition_ref,
+        r.period_start::date,r.period_end::date
+      FROM jsonb_to_recordset($5::jsonb) AS r(
+        row_number integer,geography_level text,geography_code text,geography_label text,
+        measure_code text,dimension_code text,dimension_value text,value_numeric numeric,
+        unit_code text,case_definition_ref text,period_start text,period_end text
+      )`,
+      [context.tenantId,context.facilityId,context.purposeCode,batchId,JSON.stringify(rows)]
+    );
+    const observations = await selectObservations(client,context);
+    const candidateAlertsCreated = await persistCandidateAlerts(client,context,observations,correlationId);
+    const response = {
+      batch:{id:batchId,source_code:command.source_code,dataset_code:command.dataset_code,
+        period_start:command.period_start,period_end:command.period_end,
+        geography_level:command.geography_level,row_count:command.rows.length,status:"accepted"},
+      observations_imported:command.rows.length,candidate_alerts_created:candidateAlertsCreated,replayed:false
+    };
+    await audit(client,context,{action:"piset.aggregate_import.created",resourceType:"piset_import_batch",resourceId:batchId,correlationId});
+    await finishIdempotent(client,context,"aggregate_import",idempotencyKey,response);
+    return response;
+  });
+}
+
+export async function getPisetOverview(pool,context,{correlationId=randomUUID()}={}) {
+  assertPermission(context,"piset.read"); assertUuid(correlationId,"correlation_id");
+  return withAuthorizedTransaction(pool,context,async client=>{
+    const observations=await selectObservations(client,context);
+    const overview=buildPisetOverview(observations);
+    const batches=await client.query(
+      `SELECT id,source_code,dataset_code,period_start,period_end,geography_level,row_count,status,created_at
+         FROM intelligence.piset_import_batches
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3
+        ORDER BY created_at DESC LIMIT 20`,
+      [context.tenantId,context.facilityId,context.purposeCode]
+    );
+    const alertCounts=await client.query(
+      `SELECT status,count(*)::int AS count FROM intelligence.piset_alerts
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 GROUP BY status`,
+      [context.tenantId,context.facilityId,context.purposeCode]
+    );
+    return {mode:"institutional",overview,batches:batches.rows,
+      alerts_summary:Object.fromEntries(alertCounts.rows.map(row=>[row.status,row.count]))};
+  });
+}
+
+export async function listPisetAlerts(pool,context,{limit=100}={}) {
+  assertPermission(context,"piset.read");
+  if(!Number.isInteger(limit)||limit<1||limit>200)throw httpError(400,"INVALID_LIMIT","limit must be between 1 and 200");
+  return withAuthorizedTransaction(pool,context,async client=>{
+    const result=await client.query(
+      `SELECT id,alert_code,severity,status,payload,record_version,created_at,reviewed_at
+         FROM intelligence.piset_alerts
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3
+        ORDER BY CASE severity WHEN 'critical' THEN 1 WHEN 'high' THEN 2 WHEN 'medium' THEN 3 WHEN 'low' THEN 4 ELSE 5 END,
+          created_at DESC LIMIT $4`,
+      [context.tenantId,context.facilityId,context.purposeCode,limit]
+    );
+    return result.rows.map(row=>({id:row.id,alert_code:row.alert_code,severity:row.severity,status:row.status,
+      ...row.payload,record_version:row.record_version,created_at:row.created_at,reviewed_at:row.reviewed_at}));
+  });
+}
+
+export async function listPisetSources(pool,context,{limit=100}={}) {
+  assertPermission(context,"piset.read");
+  if(!Number.isInteger(limit)||limit<1||limit>200)throw httpError(400,"INVALID_LIMIT","limit must be between 1 and 200");
+  return withAuthorizedTransaction(pool,context,async client=>{
+    const result=await client.query(
+      `SELECT source_code,dataset_code,count(*)::int AS batches,
+              sum(row_count)::int AS rows,max(created_at) AS last_import
+         FROM intelligence.piset_import_batches
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3
+        GROUP BY source_code,dataset_code ORDER BY last_import DESC LIMIT $4`,
+      [context.tenantId,context.facilityId,context.purposeCode,limit]
+    );
+    return {registered:["INEGI_EIC","INEGI_CSSSM","INEGI_ENIGH","INEGI_DEFUNCIONES","DGIS_SINBA",
+      "SINAVE_SUIVE","RHOVE","CLUES","CONAPO","INSTITUTION_AGGREGATE"],connected:[],imports:result.rows};
+  });
+}
+
+export async function reviewPisetAlert(pool,context,{alertId,command,idempotencyKey,correlationId}) {
+  assertPermission(context,"piset.alert.review"); assertUuid(alertId,"alert_id");
+  assertIdempotency(idempotencyKey); assertUuid(correlationId,"correlation_id");
+  const digest=sha256(canonicalize({alertId,command}));
+  return withAuthorizedTransaction(pool,context,async client=>{
+    const idem=await beginIdempotent(client,context,"alert_review",idempotencyKey,digest);
+    if(idem.replayed)return {...idem.response,replayed:true};
+    const toStatus=command.decision==="accept_for_action"?"accepted":command.decision==="false_positive"?"false_positive":"deferred";
+    const updated=await client.query(
+      `UPDATE intelligence.piset_alerts SET status=$5,record_version=record_version+1,
+        reviewed_by_issuer=$6,reviewed_by_subject=$7,reviewed_at=now()
+       WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4
+         AND record_version=$8 AND status='candidate'
+       RETURNING id,alert_code,severity,status,payload,record_version,reviewed_at`,
+      [context.tenantId,context.facilityId,context.purposeCode,alertId,toStatus,
+        context.actorIssuer,context.actorSubject,command.expected_version]
+    );
+    if(updated.rowCount!==1){
+      const exists=await client.query(
+        `SELECT record_version FROM intelligence.piset_alerts
+          WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4`,
+        [context.tenantId,context.facilityId,context.purposeCode,alertId]
+      );
+      if(!exists.rowCount)throw httpError(404,"ALERT_NOT_FOUND","PISET alert not found");
+      throw httpError(409,"ALERT_VERSION_CONFLICT","Alert changed or is no longer a candidate");
+    }
+    await client.query(
+      `INSERT INTO intelligence.piset_alert_reviews (
+        tenant_id,facility_id,purpose_code,alert_id,from_status,to_status,reason_code,notes,
+        actor_issuer,actor_subject,correlation_id
+      ) VALUES ($1,$2,$3,$4,'candidate',$5,$6,$7,$8,$9,$10)`,
+      [context.tenantId,context.facilityId,context.purposeCode,alertId,toStatus,command.reason_code,
+        command.notes,context.actorIssuer,context.actorSubject,correlationId]
+    );
+    await audit(client,context,{action:"piset.alert.reviewed",resourceType:"piset_alert",resourceId:alertId,correlationId});
+    const response={alert:{id:updated.rows[0].id,alert_code:updated.rows[0].alert_code,
+      severity:updated.rows[0].severity,status:updated.rows[0].status,
+      ...updated.rows[0].payload,record_version:updated.rows[0].record_version},
+      review:{decision:command.decision,reason_code:command.reason_code,created_at:updated.rows[0].reviewed_at},replayed:false};
+    await finishIdempotent(client,context,"alert_review",idempotencyKey,response);
+    return response;
+  });
+}
