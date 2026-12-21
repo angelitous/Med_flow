@@ -2242,6 +2242,426 @@
           "reason": "Inventario individual a nivel de artefacto fuente pendiente. Un objeto JSON sintético no demuestra que exista el archivo original del sistema clínico."
         }
       ]
+    },
+    {
+      "schema_version": "medflow.clinical-source-completeness/0.1",
+      "inventory_id": "SRC-SYN-CASE-AML-IDH-WT-NEUTROPENIC-INFECTION-0017",
+      "case_id": "SYN-CASE-AML-IDH-WT-NEUTROPENIC-INFECTION-0017",
+      "case_file": "case-aml-older-adult-neutropenic-bacteremia-0017.json",
+      "case_git_blob_sha": "f7c06ef6974689cb24e4770f1ac48447c947876d",
+      "inventory_state": "not_started",
+      "assessed_at": null,
+      "assessor_ref": null,
+      "items": [
+        {
+          "domain": "laboratory_results",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "microbiology_results",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "imaging_reports",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "dicom_instances",
+          "applicability": "conditional",
+          "status": "known_not_retained",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "El atlas declara que no incluye instancias DICOM ni píxeles originales."
+        },
+        {
+          "domain": "ecg_interpretations",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "ecg_waveforms",
+          "applicability": "conditional",
+          "status": "known_not_retained",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "El atlas declara que no incluye trazos ECG originales."
+        },
+        {
+          "domain": "pathology_reports",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "procedure_reports",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "medication_requests",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "medication_dispenses",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "medication_administrations",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "complete_mar",
+          "applicability": "conditional",
+          "status": "known_not_retained",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "El atlas declara que no contiene MAR completo ni la secuencia completa orden-a-administración."
+        },
+        {
+          "domain": "nursing_flowsheets",
+          "applicability": "conditional",
+          "status": "known_not_retained",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "El atlas declara que no incluye hojas de enfermería minuto a minuto."
+        },
+        {
+          "domain": "device_logs",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "consultation_records",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "discharge_followup_records",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        }
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-source-completeness/0.1",
+      "inventory_id": "SRC-SYN-CASE-LUPUS-NEPHRITIS-CLASS-IV-V-0018",
+      "case_id": "SYN-CASE-LUPUS-NEPHRITIS-CLASS-IV-V-0018",
+      "case_file": "case-lupus-nephritis-class-iv-v-0018.json",
+      "case_git_blob_sha": "0a7da66180c24d04f21b0cd9fbc0002612d42d3b",
+      "inventory_state": "not_started",
+      "assessed_at": null,
+      "assessor_ref": null,
+      "items": [
+        {
+          "domain": "laboratory_results",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "microbiology_results",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "imaging_reports",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "dicom_instances",
+          "applicability": "conditional",
+          "status": "known_not_retained",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "El atlas declara que no incluye instancias DICOM ni píxeles originales."
+        },
+        {
+          "domain": "ecg_interpretations",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "ecg_waveforms",
+          "applicability": "conditional",
+          "status": "known_not_retained",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "El atlas declara que no incluye trazos ECG originales."
+        },
+        {
+          "domain": "pathology_reports",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "procedure_reports",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "medication_requests",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "medication_dispenses",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "medication_administrations",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "complete_mar",
+          "applicability": "conditional",
+          "status": "known_not_retained",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "El atlas declara que no contiene MAR completo ni la secuencia completa orden-a-administración."
+        },
+        {
+          "domain": "nursing_flowsheets",
+          "applicability": "conditional",
+          "status": "known_not_retained",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "El atlas declara que no incluye hojas de enfermería minuto a minuto."
+        },
+        {
+          "domain": "device_logs",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "consultation_records",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "discharge_followup_records",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        }
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-source-completeness/0.1",
+      "inventory_id": "SRC-SYN-CASE-GERIATRIC-HIP-FRACTURE-DELIRIUM-0019",
+      "case_id": "SYN-CASE-GERIATRIC-HIP-FRACTURE-DELIRIUM-0019",
+      "case_file": "case-geriatric-hip-fracture-delirium-0019.json",
+      "case_git_blob_sha": "4354fd3cc909ebe06f193015054da90d2b3b5cbf",
+      "inventory_state": "not_started",
+      "assessed_at": null,
+      "assessor_ref": null,
+      "items": [
+        {
+          "domain": "laboratory_results",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "microbiology_results",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "imaging_reports",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "dicom_instances",
+          "applicability": "conditional",
+          "status": "known_not_retained",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "El atlas declara que no incluye instancias DICOM ni píxeles originales."
+        },
+        {
+          "domain": "ecg_interpretations",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "ecg_waveforms",
+          "applicability": "conditional",
+          "status": "known_not_retained",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "El atlas declara que no incluye trazos ECG originales."
+        },
+        {
+          "domain": "pathology_reports",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "procedure_reports",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "medication_requests",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "medication_dispenses",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "medication_administrations",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "complete_mar",
+          "applicability": "conditional",
+          "status": "known_not_retained",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "El atlas declara que no contiene MAR completo ni la secuencia completa orden-a-administración."
+        },
+        {
+          "domain": "nursing_flowsheets",
+          "applicability": "conditional",
+          "status": "known_not_retained",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "El atlas declara que no incluye hojas de enfermería minuto a minuto."
+        },
+        {
+          "domain": "device_logs",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "consultation_records",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        },
+        {
+          "domain": "discharge_followup_records",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
+        }
+      ]
     }
   ]
 }
