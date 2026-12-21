@@ -34,11 +34,19 @@ function validateEnvelope({ caseRecord, pathway, policy, now }) {
   if (!caseRecord || typeof caseRecord !== "object" || Array.isArray(caseRecord)) {
     throw new ResolutionPlanningError("INVALID_CASE", "caseRecord is required");
   }
-  requiredString(caseRecord.case_ref, "case_ref");
-  requiredString(caseRecord.tenant_id, "tenant_id");
-  requiredString(caseRecord.facility_id, "facility_id");
-  requiredString(caseRecord.idempotency_key, "idempotency_key");
-  requiredString(caseRecord.correlation_id, "correlation_id");
+  if (!REF.test(caseRecord.case_ref || "")) {
+    throw new ResolutionPlanningError("INVALID_CASE_REFERENCE", "case_ref must be an opaque MEDFLOW reference");
+  }
+  if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{1,127}$/.test(caseRecord.tenant_id || "") ||
+      !/^[A-Za-z0-9][A-Za-z0-9._:-]{1,127}$/.test(caseRecord.facility_id || "")) {
+    throw new ResolutionPlanningError("INVALID_CASE_SCOPE", "tenant_id and facility_id must be opaque identifiers");
+  }
+  if (typeof caseRecord.idempotency_key !== "string" || caseRecord.idempotency_key.length < 16 || caseRecord.idempotency_key.length > 200) {
+    throw new ResolutionPlanningError("INVALID_IDEMPOTENCY_KEY", "idempotency_key must be 16 to 200 characters");
+  }
+  if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$/.test(caseRecord.correlation_id || "")) {
+    throw new ResolutionPlanningError("INVALID_CORRELATION_ID", "correlation_id must be an opaque identifier");
+  }
   if (!Number.isInteger(caseRecord.version) || caseRecord.version < 1) {
     throw new ResolutionPlanningError("INVALID_CASE_VERSION", "case version must be a positive integer");
   }
@@ -69,9 +77,12 @@ function validateEnvelope({ caseRecord, pathway, policy, now }) {
   if (!SHA256.test(policy.policy_sha256 || "")) {
     throw new ResolutionPlanningError("INVALID_POLICY_HASH", "policy hash must be SHA-256");
   }
-  validTimestamp(policy.evaluated_at, "policy.evaluated_at");
+  const policyEvaluatedAt = validTimestamp(policy.evaluated_at, "policy.evaluated_at");
   const policyExpiry = validTimestamp(policy.expires_at, "policy.expires_at");
   const currentTime = validTimestamp(now, "now");
+  if (policyEvaluatedAt > currentTime || policyExpiry <= policyEvaluatedAt) {
+    throw new ResolutionPlanningError("INVALID_POLICY_TIME", "policy evaluation time and expiry are inconsistent");
+  }
   if (policyExpiry <= currentTime) {
     throw new ResolutionPlanningError("POLICY_EXPIRED", "policy evaluation has expired");
   }
@@ -122,6 +133,10 @@ export function planCaseResolution(input) {
     const maxAge = requirement.max_age_seconds;
     if (maxAge !== undefined && (!Number.isInteger(maxAge) || maxAge < 0)) {
       throw new ResolutionPlanningError("INVALID_EVIDENCE_REQUIREMENT", "max_age_seconds must be a non-negative integer");
+    }
+    if (observedAt > currentTime) {
+      conflicted.push(requirement.key);
+      continue;
     }
     if (Number.isInteger(maxAge) && maxAge > 0 && currentTime - observedAt > maxAge * 1000) {
       missing.push(requirement.key);
@@ -187,8 +202,8 @@ export function planCaseResolution(input) {
   if (execution.status === "unknown") {
     return Object.freeze({ state: "reconciliation_required", reason: "execution_outcome_unknown", command: null });
   }
-  if (execution.status !== "accepted" || !REF.test(execution.result_ref || "")) {
-    throw new ResolutionPlanningError("INVALID_EXECUTION_RESULT", "execution must be accepted with an opaque result reference");
+  if (execution.status !== "accepted" || !REF.test(execution.result_ref || "") || !SHA256.test(execution.expected_state_sha256 || "")) {
+    throw new ResolutionPlanningError("INVALID_EXECUTION_RESULT", "execution must be accepted with an opaque result reference and expected state hash");
   }
 
   if (!readback || readback.status === "unavailable") {
@@ -197,9 +212,11 @@ export function planCaseResolution(input) {
   if (readback.status === "mismatch") {
     return Object.freeze({ state: "reconciliation_required", reason: "authoritative_state_mismatch", command: null });
   }
-  if (readback.status !== "verified" || !REF.test(readback.source_ref || "") ||
-      readback.actual_state_sha256 !== execution.expected_state_sha256) {
+  if (readback.status !== "verified" || !REF.test(readback.source_ref || "") || !SHA256.test(readback.actual_state_sha256 || "")) {
     return Object.freeze({ state: "verification_pending", reason: "authoritative_state_not_verified", command: null });
+  }
+  if (readback.actual_state_sha256 !== execution.expected_state_sha256) {
+    return Object.freeze({ state: "reconciliation_required", reason: "authoritative_state_hash_mismatch", command: null });
   }
 
   return Object.freeze({
