@@ -44,7 +44,8 @@
           "audit_mode",
           "idempotency_header_required",
           "expected_version_field",
-          "outbox_event_types"
+          "outbox_event_types",
+          "request_validator_path"
         ],
         "properties": {
           "operation_id": {
@@ -150,6 +151,13 @@
               "type": "string",
               "pattern": "^com\\.medflow(?:\\.[a-z0-9-]+)+\\.v[1-9][0-9]*$"
             }
+          },
+          "request_validator_path": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(src/|null$)[A-Za-z0-9_./-]*$"
           }
         }
       }
