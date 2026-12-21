@@ -24,7 +24,9 @@ test("requires disease case definition and matching dataset measure",()=>{
   const command={...base,dataset_code:"disease_cases",rows:[{...base.rows[0],measure_code:"incident_cases",dimension_code:"condition_code",dimension_value:"N18",unit_code:"case"}]};
   assert.throws(()=>assertAggregateImport(command),{code:"CASE_DEFINITION_REQUIRED"});
   command.rows[0].case_definition_ref="ckd.case-definition.v1";
+  command.rows[0].denominator_source_code="INEGI_EIC";
   assert.equal(assertAggregateImport(command).rows[0].case_definition_ref,"ckd.case-definition.v1");
+  assert.equal(assertAggregateImport(command).rows[0].denominator_source_code,"INEGI_EIC");
   assert.throws(()=>assertAggregateImport({...base,rows:[{...base.rows[0],measure_code:"cost_mxn",unit_code:"MXN"}]}),{code:"MEASURE_DATASET_MISMATCH"});
 });
 test("rejects malformed dates, negative values and unsupported source",()=>{
@@ -99,4 +101,15 @@ test("rejects fractional pharmacy inventory and dispensing counts",()=>{
    measure_code,value:5.5,unit_code:"unit"}]};
   assert.throws(()=>assertAggregateImport(command),{code:"NON_INTEGER_COUNT"});
  }
+});
+
+test("disease counts require an allowlisted denominator source and non-disease measures reject it",()=>{
+ const disease={...base,dataset_code:"disease_cases",rows:[{...base.rows[0],measure_code:"incident_cases",
+  dimension_code:"condition_code",dimension_value:"N18",value:30,unit_code:"case",
+  case_definition_ref:"ckd.case-definition.v1",denominator_source_code:"CONAPO"}]};
+ assert.equal(assertAggregateImport(disease).rows[0].denominator_source_code,"CONAPO");
+ assert.throws(()=>assertAggregateImport({...disease,rows:[{...disease.rows[0],denominator_source_code:"UNKNOWN"}]}),
+  {code:"DENOMINATOR_SOURCE_NOT_ALLOWLISTED"});
+ assert.throws(()=>assertAggregateImport({...base,rows:[{...base.rows[0],denominator_source_code:"INEGI_EIC"}]}),
+  {code:"DENOMINATOR_SOURCE_NOT_APPLICABLE"});
 });
