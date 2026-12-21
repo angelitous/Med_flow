@@ -37,7 +37,8 @@
               "organization_or_author": {"type": "string", "minLength": 2},
               "version_or_date": {"type": "string", "minLength": 2},
               "url": {"type": "string", "format": "uri"},
-              "used_for": {"type": "string", "minLength": 5}
+              "used_for": {"type": "string", "minLength": 5},
+              "temporal_role": {"enum": ["available_at_episode", "published_after_episode_current_audit", "mexican_regulatory_context"]}
             }
           }
         },

@@ -28,11 +28,20 @@
     "review_notes": "Semilla de ingeniería compuesta desde cero. Pendiente de revisión clínica independiente; no constituye orden médica ni guía de tratamiento.",
     "source_guidelines": [
       {
+        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
+        "organization_or_author": "European Society of Cardiology; Byrne et al.",
+        "version_or_date": "2023-08-25",
+        "url": "https://doi.org/10.1093/eurheartj/ehad191",
+        "used_for": "Recomendaciones de SCA disponibles antes del episodio sintético del 3 Feb 2026; marco temporal para su contexto clínico.",
+        "temporal_role": "available_at_episode"
+      },
+      {
         "title": "2025 ACC/AHA/ACEP/NAEMSP/SCAI Guideline for the Management of Patients With Acute Coronary Syndromes",
         "organization_or_author": "ACC/AHA/ACEP/NAEMSP/SCAI",
         "version_or_date": "2025-02-27",
         "url": "https://doi.org/10.1161/CIR.0000000000001309",
-        "used_for": "Evaluación del síndrome coronario agudo, reperfusión, PCI y continuidad cardiovascular."
+        "used_for": "Evaluación del síndrome coronario agudo, reperfusión, PCI y continuidad cardiovascular.",
+        "temporal_role": "published_after_episode_current_audit"
       }
     ]
   },
