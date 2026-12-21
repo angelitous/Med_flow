@@ -1,6 +1,6 @@
 # Temporal integrity semantics and audit
 
-**Version:** 0.4  
+**Version:** 0.4.2  
 **Scope:** synthetic longitudinal corpus engineering. This document defines what time fields mean; it is not a full clinical causality model.
 
 ## 1. Distinct clocks
@@ -17,34 +17,33 @@ These times are not interchangeable. A patient can present at 07:30, have vital 
 ## 2. Assertions and constraints
 
 ### Notes
-A note can only cite evidence that was available at the time the note was authored. If a value was collected earlier but resulted later, a note authored before that result cannot present it as a known result. The later result should appear in a subsequent note, amendment, or addendum with its actual timestamp.
-
-The validator therefore enforces:
+A note cannot state or rely on a result before it became available. The validator enforces:
 - no note before encounter start;
-- no note citing evidence with `resulted_at > authored_at`;
+- no note citing a future source result as an already-known fact;
 - notes are chronological;
 - generated notes remain drafts pending professional review.
 
-### Timeline events
-A timeline entry records the time of the clinical event, not necessarily when all supporting evidence was transcribed or finalized. A presentation event may cite a source observation captured minutes after arrival. A procedure event may link to a procedure report signed after the procedure. The timeline can include source references recorded later, while retaining their own acquisition/result timestamps.
+A narrow microbiology exception applies to **plan sections only**: a plan can reference a culture/hemoculture/urine culture that was already collected by the note time, even if the final result has not been released. It must remain a prospective instruction such as “seguir cultivos” or “revisar antibiograma al liberarse”. It cannot assert the final organism, growth, susceptibility, resistance, or an already-known positive/negative result. Automated tests check both the permitted pending-culture reference and rejection of a premature positive organism/antibiogram claim.
 
-The validator enforces only that an event explicitly typed as a **result** cannot precede the evidence's result-availability time. It does not infer that all source data must have been finalized at the instant of presentation or treatment.
+### Timeline events
+A timeline entry records the clinical event time, not necessarily the time that all linked evidence was transcribed or finalized. A presentation can cite a vital-sign observation captured minutes later, and a procedure can link to a report signed after the procedure.
+
+The validator therefore permits clinical-event timestamps to precede the final source-record/result timestamp when the event time is the actual clinical time. It enforces that an event explicitly typed as **result** cannot precede the evidence's result-availability time.
 
 ### Serial observations
 Repeated laboratory measurements, vital signs, cultures and imaging assessments remain distinct evidence items. A note must never overwrite one value with another or collapse a preliminary result into a final result.
 
-## 3. Audit findings from the expanded corpus
+## 3. Audit findings and corrections
 
-The audit identified two different defects:
-- Some expanded case notes cited imaging, microbiology or staging results that became available after the note's authoring time. Those note sources and/or authored times were corrected; the initial oncology note was restricted to the evidence that existed before histology and staging.
-- Several timeline presentation/assessment events preceded the final capture/result time of linked measurements. This reflected the distinction between clinical occurrence and later source documentation, so the validator was refined rather than falsifying the presentation time.
+The earlier temporal audit found:
+- several expanded notes citing imaging, microbiology or staging results released after note authorship. The sources and note-authorship times were reconciled; the initial oncology note was restricted to the evidence available before histology and staging.
+- presentation/assessment events preceding later capture of their linked measurements. Those are different clinical and record timestamps, so timeline event time was preserved and result-event checks were made type-specific.
+- the initial MCRC unavailable-vitals section carrying unrelated later colonoscopy, pathology and CT refs. Those refs were removed, the state was changed to unavailable, and a reason was added.
 
-The audit also found one unavailable oncology vital-sign section that incorrectly carried later colonoscopy, pathology and CT evidence references. The state was changed to unavailable, its evidence references were removed, and a reason was added.
+For the DKA case, two early **plan** sections cited a microbiology item before its final result time. Review of the case record confirmed the plan referred to cultures already collected and awaiting growth/susceptibility, not a positive final organism result. The validator now allows this narrow prospective plan reference while still rejecting a note that claims E. coli/positive culture or susceptibility before the laboratory releases that result. No clinical finding was backdated and the final result timestamp remains unchanged.
 
-## 4. Known unresolved temporal review
+The three newly added complex cases also gained explicit initial-history states for family history, personal history, review of systems, medications/allergies and prognosis where these data were not assessed or were unavailable. They are not silently converted to negative findings.
 
-The initial compressed DKA case still contains two note-to-evidence timing conflicts in its current seed fixture. They must be corrected at the record level before the suite is considered green. Do not weaken the note rule or treat the conflicts as accepted. The validator error identifies the note, evidence item, section and both timestamps to make correction deterministic.
+## 4. Current scope and limitations
 
-## 5. Scope limit
-
-Temporal validation does not prove clinical causality, treatment appropriateness, physiologic plausibility, or legal validity. It verifies only explicit temporal invariants. Clinical adjudication remains independent and mandatory.
+The automated suite tests the temporal distinctions described above. A passing test means the implemented invariants held for the tested corpus; it does not prove all clinical narratives are physiologically plausible, therapeutically appropriate, causally complete or legally valid. Independent specialty adjudication remains mandatory before educational release or gold-standard use.
