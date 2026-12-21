@@ -190,7 +190,7 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       ? url.pathname.match(/^\/core\/v1\/institution-profiles\/([0-9a-f-]{36})\/activate$/i)
       : null;
     const pisetAlertReviewMatch = req.method === "POST"
-      ? url.pathname.match(/^\\/core\\/v1\\/piset\\/alerts\\/([0-9a-f-]{36})\\/reviews$/i)
+      ? url.pathname.match(new RegExp("^/core/v1/piset/alerts/([0-9a-f-]{36})/reviews$","i"))
       : null;
     const route = req.method === "GET" && url.pathname === "/core/v1/patients" ? "patient.read"
       : req.method === "POST" && url.pathname === "/core/v1/patients" ? "patient.create"
