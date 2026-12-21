@@ -2,7 +2,7 @@
 
 **Version:** 0.1 · **Date:** 2026-12-21  
 **Status:** engineering prototype; synthetic demo and authenticated aggregate Core slice. Not a production clinical release.  
-**Depends on:** ADR-022, ADR-023, PISET architecture v0.1, migrations 0019–0022.
+**Depends on:** ADR-022, ADR-023, PISET architecture v0.1, migrations 0019–0023; ADR-024 PISET operational capacity bridge.
 
 ## 1. What is implemented
 
@@ -11,11 +11,12 @@ PISET currently provides:
 - A synthetic DEMO service with population, disease-incidence, capacity and cost observations; data are fictional, in-memory and reset on restart.
 - Authenticated Core API endpoints for overview, source/import batches, aggregate observations, candidate alerts and human review.
 - PostgreSQL persistence scoped by tenant, facility and purpose with forced RLS.
+- Read-only facility-level live bed-capacity projection from the MEDFLOW bed ledger for `operations` purpose, using a dedicated NOLOGIN aggregate-function owner, FORCE RLS and minimum-cell suppression. No patient or encounter identifiers are returned.
 - Import contract that rejects individual identifiers/free-text fields and requires coded disease definition references for disease counts.
 - Versioned alert review, idempotency, checksums and audit events.
 - Separate indicators for incident cases, prevalent cases, population, capacity, cost, budget, expenditure, tariff and compensation.
 
-The source registry is metadata only. No live INEGI, SINBA, SINAVE, CLUES, IMSS, ISSSTE or state-hospital connector is activated. External datasets are currently imported as curated aggregate JSON. The UI uses geographic rows and relative bars; it does not yet render official municipal polygons or travel-time isochrones.
+The public-source registry remains metadata only: no live INEGI, SINBA, SINAVE, CLUES, IMSS, ISSSTE or state-hospital connector is activated. External datasets are imported as curated aggregate JSON. The internal `MEDFLOW_BED_LEDGER` adapter is read-only and reports facility-wide bed inventory/occupancy only when MEDFLOW has been provisioned and explicitly authorized as the source of record for that ledger. If an external HIS/ADT owns occupancy, do not seed MEDFLOW with an unverified copy; implement and validate a source-specific adapter instead. Workforce, pharmacy, diagnostics-equipment and finance-ledger integrations are not implemented. The UI uses geographic rows and relative bars; it does not yet render official municipal polygons or travel-time isochrones.
 
 ## 2. Safe local demonstration
 
@@ -65,15 +66,28 @@ Use the separate on-premises deployment profile described in [deployment/README.
 
 ## 4. Database migration and access provisioning
 
-1. Review migrations `db/migrations/0019_piset_aggregate_intelligence.sql`, `db/migrations/0020_piset_database_privacy_invariants.sql` and `db/migrations/0021_piset_additional_privacy_checks.sql`, `db/migrations/0022_piset_privacy_regex_correction.sql` and their checksums with the institution's DBA.
+1. Review migrations `db/migrations/0019_piset_aggregate_intelligence.sql` through `db/migrations/0023_piset_live_bed_capacity_projection.sql`, plus `db/roles/003_medflow_piset_aggregator_role.sql`, with the institution's DBA.
 2. Confirm the earlier MEDFLOW schema and the non-login `medflow_app` role are installed.
-3. Apply migrations with the separate maintenance connection:
+3. As a database administrator, run `db/roles/003_medflow_piset_aggregator_role.sql`. This creates `medflow_piset_aggregator` as `NOLOGIN`, `NOSUPERUSER` and `NOBYPASSRLS`; it must never be granted to the application login or `medflow_app`.
+4. Temporarily grant `medflow_piset_aggregator` to the separate migration login so the migration runner can transfer ownership of the aggregate function:
+
+```sql
+GRANT medflow_piset_aggregator TO <migration_login>;
+```
+
+5. Apply migrations with the separate maintenance connection:
 
 ```bash
 npm run migrate
 ```
 
-The migration runner requires `MEDFLOW_MIGRATION_DATABASE_URL`; it takes an advisory lock, verifies existing checksums and refuses to modify an already-applied migration. Do not edit a migration after it has been applied; add a forward migration.
+Immediately after successful migration, revoke the temporary role membership:
+
+```sql
+REVOKE medflow_piset_aggregator FROM <migration_login>;
+```
+
+The function remains owned by the non-login aggregate role. The `medflow_app` role receives only `EXECUTE` on the aggregate function and does not receive direct SELECT permission on bed assignments for PISET. The migration runner requires `MEDFLOW_MIGRATION_DATABASE_URL`; it takes an advisory lock, verifies existing checksums and refuses to modify an already-applied migration. Do not edit a migration after it has been applied; add a forward migration.
 
 4. Use the institution's approved IAM process to provision `identity.role_permission_grants` for:
    - `piset.read` for approved Operations, Quality or Research roles with the corresponding purpose.
@@ -82,6 +96,16 @@ The migration runner requires `MEDFLOW_MIGRATION_DATABASE_URL`; it takes an advi
 5. Keep tenant, facility, role, purpose and policy version explicit. Do not grant the three permissions to every role. The browser's tenant/facility headers select context; they never grant access.
 6. Register the exact PISET callback URI at the institution's IdP. Verify Authorization Code + PKCE and the access-token audience.
 7. Run the existing commissioning preflight, authentication and RLS tests before enabling the service.
+
+### Operational bed capacity bridge
+
+The `MEDFLOW_BED_LEDGER` projection reads `hospital_units`, `rooms`, `beds`, `bed_assignments` and the linked treatment encounter state through `patient_administration.piset_bed_capacity_snapshot()`. The function is `SECURITY DEFINER`, owned by `medflow_piset_aggregator` (a non-login, non-superuser, non-BYPASSRLS role), with a fixed `search_path`. Its owner receives narrowly scoped SELECT grants and role-specific RLS policies; `medflow_app` receives function EXECUTE only. Do not grant the aggregator role to the application login.
+
+The snapshot exposes `total_beds`, `functional_beds`, `occupied_beds`, `available_beds`, `blocked_beds` and `maintenance_beds`, plus `source_watermark` and `observed_at`. It does not expose patient IDs, encounter IDs, bed IDs or unit-level breakdowns. If an active assignment is found on a blocked/maintenance bed, all totals are withheld with `reconciliation_required`. If any non-zero count is 1–4, all totals are withheld with `suppressed_small_cell`; institution policy may require a higher threshold. An empty inventory is `not_provisioned`, not zero capacity. The watermark is derived from bed and assignment timestamps; it is not a guarantee of a real-time ADT feed.
+
+Inventory provisioning is deliberately separate from PISET. The current bed inventory schema has no general hospital topology administration endpoint. A hospital must provision/validate the unit-room-bed catalogue through its approved DBA/operations procedure before enabling this projection, and formally name the single writer for bed assignments. Never allow MEDFLOW and an external HIS/ADT to write the same assignment independently.
+
+`MEDFLOW_BED_LEDGER` is an internal source. It is not a live IMSS, ISSSTE or state-hospital connector and it does not establish that MEDFLOW is the operational source of record in a customer hospital.
 
 ## 5. Core API
 
@@ -92,7 +116,7 @@ All institutional calls require:
 - `x-medflow-purpose: operations|quality|research`
 
 Routes:
-- `GET /core/v1/piset/overview` — aggregate measures and geography summary.
+- `GET /core/v1/piset/overview` — aggregate measures/geography plus `operational_capacity` for `operations` purpose. Bed capacity is returned only as facility-wide totals; `quality` and `research` calls receive `purpose_restricted` for this source.
 - `GET /core/v1/piset/sources` — registered source codes and imported batch totals.
 - `GET /core/v1/piset/alerts?limit=100` — candidate/reviewed alerts.
 - `POST /core/v1/piset/imports` — import a bounded aggregate package; requires `piset.aggregate.import` and `Idempotency-Key`.
@@ -181,6 +205,8 @@ Not yet delivered in PISET 0.1:
 - a governed case-definition registry with clinical/epidemiological approval lifecycle;
 - full source provenance (source release/hash, extraction timestamp, license, data dictionary, source coverage, revisions and methodology) persisted on every import;
 - financial ledger reconciliation and TDABC time/resource capture; current measures are aggregate inputs only;
+- persistent workforce/shift, pharmacy inventory and diagnostics-equipment adapters; the current workspace labels these `not_implemented` instead of reporting zero;
+- unit/ward/room bed-capacity breakdown, hospital topology provisioning workflow and external HIS/ADT bed adapter; current internal bridge is facility-wide only;
 - validated staffing, bed, equipment and pharmaceutical forecasting;
 - seasonal/spatial statistical models with false-discovery controls and out-of-sample evaluation;
 - alert escalation/assignment workflow integration;
