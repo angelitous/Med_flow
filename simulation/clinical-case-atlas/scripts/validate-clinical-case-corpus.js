@@ -27,7 +27,7 @@ function screenKeys(value, errors, at='$') {
   }
 }
 function semantics(record) {
-  const errors=[], evidenceIds=new Set(record.evidence.map(x=>x.evidence_id)), seen=new Set();
+  const errors=[], evidenceById=new Map(record.evidence.map(x=>[x.evidence_id,x])), evidenceIds=new Set(evidenceById.keys()), seen=new Set();
   const addId=(id,at)=>{ if(seen.has(id)) push(errors,'DUPLICATE_RECORD_ID',`Duplicate id: ${id}`,at); seen.add(id); };
   const refs=(items,at)=>{ for(const ref of items??[]) if(!evidenceIds.has(ref)) push(errors,'UNRESOLVED_EVIDENCE_REF',`Unknown evidence ref: ${ref}`,at); };
   for(const item of record.evidence) {
@@ -53,15 +53,28 @@ function semantics(record) {
     if(time<prior) push(errors,'TIMELINE_NOT_SORTED','Timeline must be chronological.',event.event_id);
     if(time<Date.parse(record.episode.started_at)) push(errors,'EVENT_BEFORE_EPISODE','Event precedes episode start.',event.event_id);
     prior=time; refs(event.evidence_refs,event.event_id);
+    for(const ref of event.evidence_refs??[]){
+      const source=evidenceById.get(ref);
+      if(source&&Date.parse(source.resulted_at)>time){
+        push(errors,'EVENT_PRECEDES_EVIDENCE',`Timeline event precedes evidence result ${source.resulted_at}.`,event.event_id);
+      }
+    }
   }
   prior=-Infinity;
   for(const note of record.notes){
     addId(note.note_id,note.note_id); const time=Date.parse(note.authored_at);
     if(time<prior) push(errors,'NOTES_NOT_SORTED','Notes must be chronological.',note.note_id);
     prior=time;
+    if(time<Date.parse(record.episode.started_at)) push(errors,'NOTE_BEFORE_EPISODE','Note authored before episode start.',note.note_id);
     if(note.status!=='draft_for_clinical_review') push(errors,'UNAUTHORIZED_NOTE_ATTESTATION','Generated notes must stay draft.',note.note_id);
     note.sections.forEach((section,i)=>{
       const at=`${note.note_id}.sections[${i}]`; refs(section.evidence_refs,at);
+      for(const ref of section.evidence_refs??[]){
+        const source=evidenceById.get(ref);
+        if(source&&Date.parse(source.resulted_at)>time){
+          push(errors,'NOTE_CITES_FUTURE_EVIDENCE',`Note cites evidence not resulted until ${source.resulted_at}.`,at);
+        }
+      }
       if(section.state==='present'&&!section.evidence_refs.length) push(errors,'PRESENT_SECTION_UNSOURCED','Present facts require evidence refs.',at);
       if(section.state!=='present'&&(!section.exception_reason||!section.exception_reason.trim())) push(errors,'MISSINGNESS_UNEXPLAINED','Missingness requires a reason.',at);
     });
