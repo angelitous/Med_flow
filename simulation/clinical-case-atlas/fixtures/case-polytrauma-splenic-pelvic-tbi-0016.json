@@ -1,7 +1,7 @@
 {
   "schema_version": "medflow.clinical-case/0.1",
   "case_id": "SYN-CASE-POLYTRAUMA-SPLENIC-PELVIC-TBI-0016",
-  "family_id": "polytrauma-hemorrhagic-shock-splenic-injury-pelvic-femur-fracture-tbi-rehabilitation",
+  "family_id": "polytrauma-hemorrhagic-splenic-pelvic-femur-tbi-rehab",
   "family_version": 1,
   "synthetic": true,
   "release_state": "draft",

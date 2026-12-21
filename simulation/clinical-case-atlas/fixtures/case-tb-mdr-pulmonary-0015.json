@@ -1,7 +1,7 @@
 {
   "schema_version": "medflow.clinical-case/0.1",
   "case_id": "SYN-CASE-TB-MDR-PULMONARY-0015",
-  "family_id": "pulmonary-multidrug-resistant-tuberculosis-cavitary-disease-culture-conversion-followup",
+  "family_id": "pulmonary-mdr-tb-cavitary-culture-conversion-followup",
   "family_version": 1,
   "synthetic": true,
   "release_state": "draft",
@@ -590,11 +590,12 @@
         },
         {
           "section_code": "personal_history",
-          "state": "present",
-          "content": "Tabaquismo de baja carga; antecedente de TB previa no documentado; exposición domiciliaria a tos crónica en estudio.",
+          "state": "needs_clarification",
+          "content": "Se documenta tabaquismo de baja carga y exposición domiciliaria a tos crónica; antecedente de TB previa, exposiciones adicionales y profilaxis no se encuentran completamente interrogados.",
           "evidence_refs": [
             "tb-history-15"
-          ]
+          ],
+          "exception_reason": "La fuente inicial aporta datos parciales, pero no contiene una historia personal completa. Mantener la información conocida y completar los dominios pendientes; no equivale a antecedentes negativos."
         },
         {
           "section_code": "review_of_systems",
