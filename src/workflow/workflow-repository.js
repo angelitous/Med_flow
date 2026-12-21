@@ -272,15 +272,16 @@ export async function startWorkflowForEncounter(pool, context, {
          safety_policy_code, safety_policy_version, safety_policy_sha256,
          patient_id, encounter_id, subject_type, subject_id, current_stage, status, record_version, correlation_id,
          started_by_issuer, started_by_subject
-       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 'in_progress', 1, $14, $15, $16)
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'encounter', $13, $14, 'in_progress', 1, $15, $16, $17)
        RETURNING id, pathway_id, pathway_version, definition_sha256,
          safety_policy_code, safety_policy_version, safety_policy_sha256,
-         patient_id, encounter_id, current_stage, status, record_version, correlation_id, created_at, updated_at`,
+         patient_id, encounter_id, subject_type, subject_id, current_stage,
+         status, record_version, correlation_id, created_at, updated_at`,
       [
         context.tenantId, context.facilityId, context.purposeCode, instanceId, pathwayId, pathwayVersion,
         definitionRow.rows[0].definition_sha256,
         stageInfo.safetyPolicyCode, stageInfo.safetyPolicyVersion, safetyPolicyRow.rows[0].policy_sha256,
-        encounter.rows[0].patient_id, encounterId, stageInfo.stage.id, correlationId,
+        encounter.rows[0].patient_id, encounterId, encounterId, stageInfo.stage.id, correlationId,
         context.actorIssuer, context.actorSubject
       ]
     );
@@ -371,7 +372,7 @@ export async function getWorkflowInstance(pool, context, { instanceId, correlati
     const instance = await client.query(
       `SELECT id, pathway_id, pathway_version, definition_sha256,
           safety_policy_code, safety_policy_version, safety_policy_sha256,
-          patient_id, encounter_id, current_stage, status, record_version, correlation_id,
+          patient_id, encounter_id, subject_type, subject_id, current_stage, status, record_version, correlation_id,
           created_at, updated_at, completed_at
          FROM workflow.instances WHERE tenant_id = $1 AND facility_id = $2 AND purpose_code = $3 AND id = $4`,
       [context.tenantId, context.facilityId, context.purposeCode, instanceId]
