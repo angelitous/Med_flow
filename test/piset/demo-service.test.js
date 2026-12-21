@@ -34,6 +34,6 @@ test("bundled synthetic sample files produce a denominator-compatible crude rati
  const overview=service.overview().overview;
  const row=overview.disease_rates.find(item=>item.geography_code==="QRO-DEMO-IMPORT");
  assert.ok(row);
- assert.equal(row.denominator_status,"available");
+ assert.equal(row.denominator_status,"unique");
  assert.equal(row.rate_per_100000,500);
 });
