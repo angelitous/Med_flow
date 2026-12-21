@@ -206,7 +206,10 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
       total_beds:10,functional_beds:10,occupied_beds:5,available_beds:5,blocked_beds:0,maintenance_beds:0
     });
     assert.equal(overviewPayload.operational_capacity.source_code,"MEDFLOW_BED_LEDGER");
+    assert.deepEqual(Object.keys(overviewPayload.operational_capacity).sort(),
+      ["observed_at","scope","source_code","source_watermark","status","totals"].sort());
     assert.equal(Object.hasOwn(overviewPayload.operational_capacity,"patient_id"),false);
+    assert.equal(Object.hasOwn(overviewPayload.operational_capacity,"encounter_id"),false);
     assert.ok(overviewPayload.resource_integrations.some(item=>item.domain==="bed_capacity"&&item.state==="connected_live_aggregate"));
     assert.ok(overviewPayload.resource_integrations.some(item=>item.domain==="workforce"&&item.state==="not_implemented"));
 
@@ -214,6 +217,10 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
     const directRows=await withAuthorizedTransaction(app,readContext,client=>
       client.query("SELECT encounter_id,bed_id FROM patient_administration.bed_assignments"));
     assert.equal(directRows.rowCount,0);
+    await assert.rejects(
+      withAuthorizedTransaction(app,readContext,client=>client.query("SET LOCAL ROLE medflow_piset_aggregator")),
+      error=>error.code==="42501"
+    );
 
     // A small cell forces complementary suppression of all facility totals.
     await admin.query("UPDATE patient_administration.beds SET operational_status='blocked' WHERE tenant_id=$1 AND facility_id=$2 AND id=$3",
