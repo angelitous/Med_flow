@@ -22,5 +22,5 @@ test("keeps period and geographic count units explicit",()=>{
  const result=buildPisetOverview(rows);
  assert.equal(result.as_of,"2026-12-31");
  assert.equal(result.geography[0].geography_code,"GEO-A");
- assert.equal(result.geography[0].cases,30);
+ assert.equal(result.geography[0].incident_cases,30);
 });
