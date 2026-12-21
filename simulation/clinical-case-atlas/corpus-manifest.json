@@ -1,8 +1,8 @@
 {
-  "manifest_version": "medflow.synthetic-clinical-case-atlas/0.8.0",
+  "manifest_version": "medflow.synthetic-clinical-case-atlas/0.9.0",
   "created_at": "2026-12-21T21:30:00Z",
   "synthetic_only": true,
-  "case_count": 19,
+  "case_count": 22,
   "complexity_tiers": [
     1,
     2,
@@ -261,11 +261,50 @@
       "review_status": "clinical_review_pending",
       "git_blob_sha": "4354fd3cc909ebe06f193015054da90d2b3b5cbf",
       "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-nonvariceal-peptic-ulcer-bleed-0020.json",
+      "case_id": "SYN-CASE-NONVARICEAL-PEPTIC-ULCER-BLEED-ANTICOAG-0020",
+      "family_id": "older-adult-nonvariceal-peptic-ulcer-hemorrhage-anticoagulation-endoscopic-hemostasis",
+      "complexity_tier": 5,
+      "note_count": 4,
+      "evidence_item_count": 12,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "871bda950079669c7623d75fe40c84a9bc1dbcb5",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-immune-ttp-adamts13-0021.json",
+      "case_id": "SYN-CASE-IMMUNE-TTP-ADAMTS13-NEUROCARDIAC-0021",
+      "family_id": "immune-thrombotic-thrombocytopenic-purpura-adamts13-neurologic-cardiac-involvement",
+      "complexity_tier": 5,
+      "note_count": 4,
+      "evidence_item_count": 12,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "dcccbfcf629a1fcee3859ccaa43266987291d9bc",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-native-aortic-endocarditis-abscess-0022.json",
+      "case_id": "SYN-CASE-NATIVE-AORTIC-VALVE-ENDOCARDITIS-ABSCESS-0022",
+      "family_id": "native-aortic-valve-staphylococcus-aureus-endocarditis-periannular-abscess-embolic-infarct-surgery",
+      "complexity_tier": 5,
+      "note_count": 4,
+      "evidence_item_count": 15,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "47a1a5104c2291debd0fa0ab63cb8dbcfe86ebc5",
+      "problem_reference_temporal_audit": "reviewed"
     }
   ],
-  "note_count": 71,
-  "evidence_item_count": 198,
-  "followup_count": 28,
+  "note_count": 83,
+  "evidence_item_count": 237,
+  "followup_count": 34,
   "integrity": {
     "hash_type": "git-blob-sha1",
     "meaning": "Git object identity for the committed file bytes; not a digital signature, provenance authority, clinical approval or trust attestation.",
@@ -313,6 +352,11 @@
     {
       "version": "0.8.0",
       "change": "Added older-adult AML with febrile neutropenia and residual disease assessment; proliferative/membranous lupus nephritis with renal trajectory; and geriatric displaced femoral neck fracture with anticoagulation, postoperative delirium and rehabilitation. Incorporated 2027 ELN as retrospective audit only for an episode predating publication.",
+      "commit": "pending"
+    },
+    {
+      "version": "0.9.0",
+      "change": "Added nonvariceal peptic-ulcer hemorrhage under anticoagulant exposure, immune TTP with pre-TPE ADAMTS13 chronology and cardiac/neurologic involvement, and native aortic MSSA endocarditis with periannular abscess, splenic embolism and surgery. Added guideline and temporal-provenance regression tests.",
       "commit": "pending"
     }
   ],
