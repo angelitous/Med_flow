@@ -1,0 +1,901 @@
+{
+  "schema_version": "medflow.clinical-case/0.1",
+  "case_id": "SYN-CASE-NATIVE-AORTIC-VALVE-ENDOCARDITIS-ABSCESS-0022",
+  "family_id": "native-aortic-valve-staphylococcus-aureus-endocarditis-periannular-abscess-embolic-infarct-surgery",
+  "family_version": 1,
+  "synthetic": true,
+  "release_state": "draft",
+  "complexity": {
+    "tier": 5,
+    "dimensions": [
+      "comorbidity",
+      "multi_system",
+      "serial_evidence",
+      "multiple_services",
+      "critical_care",
+      "diagnostic_uncertainty",
+      "longitudinal_followup",
+      "adverse_event",
+      "care_transition",
+      "procedure"
+    ],
+    "rationale": "Integra bacteriemia persistente por S. aureus, lesión valvular nativa, insuficiencia aórtica severa, absceso periannular, embolización esplénica, cirugía cardiaca urgente, cultivos tisulares, terapia antimicrobiana prolongada y seguimiento posoperatorio."
+  },
+  "provenance": {
+    "authorship_mode": "human_authored_synthetic",
+    "real_patient_data_used": false,
+    "generator_version": null,
+    "seed": null,
+    "parameter_set_ref": null,
+    "problem_reference_temporal_audit": "reviewed",
+    "source_guidelines": [
+      {
+        "title": "2023 ESC Guidelines for the management of endocarditis",
+        "organization_or_author": "European Society of Cardiology",
+        "version_or_date": "2023-08-25; European Heart Journal 44(39):3948-4042",
+        "url": "https://doi.org/10.1093/eurheartj/ehad193",
+        "used_for": "Marco multidisciplinario diagnóstico, microbiología e imagen, identificación de complicaciones periannulares, embolización y decisión de cirugía.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "The 2023 Duke-International Society for Cardiovascular Infectious Diseases Criteria for Infective Endocarditis",
+        "organization_or_author": "ISCVID / Infectious Diseases Society of America",
+        "version_or_date": "2023-08-22; Clinical Infectious Diseases 77(4):518-526",
+        "url": "https://doi.org/10.1093/cid/ciad271",
+        "used_for": "Integración de criterios microbiológicos e imagenológicos mayores, y evidencia vascular para clasificar endocarditis definida.",
+        "temporal_role": "available_at_episode"
+      }
+    ],
+    "created_at": "2026-12-21T22:20:00Z",
+    "review_status": "clinical_review_pending",
+    "review_notes": "Caso sintético de alta complejidad; requiere adjudicación por infectología, cardiología, cirugía cardiaca, microbiología y cuidados intensivos. La selección de antibióticos no se especifica con dosis ni se presenta como recomendación."
+  },
+  "patient": {
+    "synthetic_ref": "SYN-PAT-ENDOCARDITIS-0022",
+    "age_years": 59,
+    "sex_at_birth": "male",
+    "gender_identity": null,
+    "weight_kg": 78,
+    "height_cm": 176,
+    "pregnancy_context": null
+  },
+  "episode": {
+    "setting": "critical_care",
+    "service": "Urgencias / Infectología / Cardiología / Cirugía Cardiaca / Terapia Intensiva",
+    "institution_profile": "hospital_publico_mexico_sintetico",
+    "started_at": "2026-12-01T06:30:00Z",
+    "chief_complaint": "Fiebre persistente, sudoración nocturna, disnea progresiva y dolor abdominal en cuadrante superior izquierdo.",
+    "clinical_question": "Documentar endocarditis infecciosa de válvula aórtica nativa por Staphylococcus aureus con absceso periannular e infarto esplénico, preservando la cronología de hemocultivos, ecocardiografía, cirugía y cultivos tisulares; no inferir exposición antimicrobiana exacta desde registros parciales."
+  },
+  "problem_list": [
+    {
+      "problem_id": "ie-suspicion-22",
+      "label": "Síndrome febril con bacteriemia por Staphylococcus aureus y sospecha de infección endovascular",
+      "status": "resolved",
+      "certainty": "probable",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-12-01T10:00:00Z",
+      "evidence_refs": [
+        "ie-history-22",
+        "ie-vitals-22",
+        "ie-labs-22"
+      ]
+    },
+    {
+      "problem_id": "ie-native-aortic-22",
+      "label": "Endocarditis infecciosa definida de válvula aórtica nativa por Staphylococcus aureus",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-12-02T10:30:00Z",
+      "evidence_refs": [
+        "ie-blood-culture-22",
+        "ie-tee-22"
+      ]
+    },
+    {
+      "problem_id": "ie-abscess-22",
+      "label": "Absceso periannular aórtico asociado a endocarditis",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-12-02T10:30:00Z",
+      "evidence_refs": [
+        "ie-tee-22"
+      ]
+    },
+    {
+      "problem_id": "ie-splenic-infarct-22",
+      "label": "Infarto esplénico compatible con fenómeno embólico sistémico",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-12-02T12:30:00Z",
+      "evidence_refs": [
+        "ie-abdominal-ct-22"
+      ]
+    },
+    {
+      "problem_id": "ie-aortic-regurgitation-22",
+      "label": "Insuficiencia aórtica severa secundaria a lesión valvular infecciosa",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-12-02T10:30:00Z",
+      "evidence_refs": [
+        "ie-tee-22"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ie-history-22",
+      "kind": "clinical_observation",
+      "title": "Historia inicial y factor predisponente valvular",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-ED-SOURCE",
+      "collected_at": "2026-12-01T06:30:00Z",
+      "resulted_at": "2026-12-01T06:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "presentation": "Dos semanas de fiebre intermitente, escalofríos, sudoración nocturna, fatiga y disnea progresiva; dolor en cuadrante superior izquierdo desde la víspera.",
+        "predisposing_condition": "Válvula aórtica bicúspide conocida, sin cirugía valvular previa documentada.",
+        "risk_factors": "No se dispone de historia dental, accesos vasculares recientes, consumo de sustancias ni procedimientos invasivos completos.",
+        "medications": "Lista farmacológica incompleta."
+      }
+    },
+    {
+      "evidence_id": "ie-vitals-22",
+      "kind": "clinical_observation",
+      "title": "Signos vitales y exploración inicial",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-ED-FLOWSHEET",
+      "collected_at": "2026-12-01T07:00:00Z",
+      "resulted_at": "2026-12-01T07:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "blood_pressure_mmHg": "104/62",
+        "heart_rate_per_min": 112,
+        "respiratory_rate_per_min": 22,
+        "temperature_C": 39,
+        "spo2_percent": 94,
+        "exam": "Soplo diastólico aórtico referido en exploración, palidez, dolor abdominal en cuadrante superior izquierdo y sin focalidad neurológica persistente descrita."
+      }
+    },
+    {
+      "evidence_id": "ie-labs-22",
+      "kind": "laboratory",
+      "title": "Biometría, inflamación y función renal",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-12-01T07:20:00Z",
+      "resulted_at": "2026-12-01T09:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica",
+        "method": "hemograma y química clínica automatizados",
+        "analytes": [
+          {
+            "name": "Leucocitos",
+            "value": 17.8,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 4,
+              "high": 11
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Hemoglobina",
+            "value": 10.1,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 13,
+              "high": 17
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Plaquetas",
+            "value": 128,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 150,
+              "high": 400
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Creatinina",
+            "value": 1.4,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.7,
+              "high": 1.3
+            },
+            "flag": "high"
+          },
+          {
+            "name": "PCR",
+            "value": 186,
+            "unit": "mg/L",
+            "reference_interval": {
+              "low": 0,
+              "high": 5
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Lactato",
+            "value": 2.2,
+            "unit": "mmol/L",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 2
+            },
+            "flag": "high"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "ie-blood-culture-22",
+      "kind": "microbiology",
+      "title": "Hemocultivos periféricos antes de antimicrobianos",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-MICROBIOLOGY",
+      "collected_at": "2026-12-01T08:00:00Z",
+      "resulted_at": "2026-12-01T20:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimens": [
+          "Dos juegos de hemocultivos periféricos de sitios distintos"
+        ],
+        "method": "Cultivo automatizado, identificación y sensibilidad antimicrobiana",
+        "organism": "Staphylococcus aureus",
+        "identification": "Staphylococcus aureus sensible a meticilina (MSSA)",
+        "result": "Crecimiento en cuatro frascos de dos juegos periféricos; susceptibilidad reportada por microbiología.",
+        "interpretation_limit": "El resultado no determina por sí solo el sitio anatómico ni la extensión intracardiaca."
+      }
+    },
+    {
+      "evidence_id": "ie-antibiotic-22",
+      "kind": "medication_record",
+      "title": "Inicio de antimicrobiano intravenoso tras recolección de cultivos",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-MAR",
+      "collected_at": "2026-12-01T09:15:00Z",
+      "resulted_at": "2026-12-01T09:15:00Z",
+      "status": "final",
+      "raw_data": {
+        "event": "Se registra inicio de terapia antimicrobiana intravenosa empírica después de la toma de hemocultivos.",
+        "regimen_detail": "Los agentes, dosis, ajuste renal, cambios posteriores, duración y administraciones no se incluyen en este extracto.",
+        "source_limit": "No reconstruir cobertura, dosis ni duración sin orden médica y MAR originales."
+      }
+    },
+    {
+      "evidence_id": "ie-tte-22",
+      "kind": "imaging",
+      "title": "Ecocardiograma transtorácico inicial",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CARDIOLOGY",
+      "collected_at": "2026-12-01T10:00:00Z",
+      "resulted_at": "2026-12-01T12:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "ecocardiograma transtorácico",
+        "body_region": "corazón y válvula aórtica",
+        "findings": "Válvula aórtica bicúspide con imagen móvil compatible con vegetación de aproximadamente 12×8 mm y regurgitación aórtica al menos moderada; ventanas limitadas para región periannular.",
+        "impression": "Hallazgos sospechosos de endocarditis aórtica; se recomienda ecocardiografía transesofágica para caracterización y complicaciones."
+      }
+    },
+    {
+      "evidence_id": "ie-tee-22",
+      "kind": "imaging",
+      "title": "Ecocardiograma transesofágico y evaluación periannular",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CARDIOLOGY",
+      "collected_at": "2026-12-02T08:00:00Z",
+      "resulted_at": "2026-12-02T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "ecocardiograma transesofágico",
+        "body_region": "válvula aórtica y raíz aórtica",
+        "findings": "Vegetación móvil de 15×9 mm sobre válvula aórtica nativa bicúspide, regurgitación aórtica severa y colección periannular de 7 mm compatible con absceso.",
+        "impression": "Endocarditis infecciosa aórtica con destrucción valvular, insuficiencia aórtica severa y probable absceso periannular."
+      }
+    },
+    {
+      "evidence_id": "ie-abdominal-ct-22",
+      "kind": "imaging",
+      "title": "Tomografía abdominal por dolor en cuadrante superior izquierdo",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-IMAGING",
+      "collected_at": "2026-12-02T10:45:00Z",
+      "resulted_at": "2026-12-02T12:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "tomografía computarizada contrastada",
+        "body_region": "abdomen",
+        "findings": "Área periférica hipodensa en bazo compatible con infarto segmentario; sin colección intraabdominal.",
+        "impression": "Infarto esplénico probable de mecanismo embólico en contexto de endocarditis sospechada."
+      }
+    },
+    {
+      "evidence_id": "ie-surgery-22",
+      "kind": "procedure",
+      "title": "Reemplazo valvular aórtico y desbridamiento periannular",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CARDIAC-SURGERY",
+      "collected_at": "2026-12-04T07:00:00Z",
+      "resulted_at": "2026-12-04T14:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "procedure": "Reemplazo valvular aórtico y desbridamiento de tejido periannular infectado.",
+        "intraoperative_findings": "Tejido friable y cavidad periannular compatible con absceso descrito en ecocardiografía.",
+        "specimen": "Tejido valvular y periannular enviado a microbiología y patología.",
+        "source_limit": "No incluye parte operatorio íntegro, material audiovisual, implante serializado ni registro completo de circulación extracorpórea."
+      }
+    },
+    {
+      "evidence_id": "ie-valve-pathology-22",
+      "kind": "pathology",
+      "title": "Histopatología de tejido valvular",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-PATHOLOGY",
+      "collected_at": "2026-12-04T08:00:00Z",
+      "resulted_at": "2026-12-06T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "tejido de válvula aórtica y región periannular",
+        "method": "histopatología convencional con tinciones especiales",
+        "findings": "Inflamación aguda con destrucción tisular y material fibrinoso compatible con vegetación infecciosa.",
+        "interpretation": "Hallazgos compatibles con endocarditis infecciosa en el contexto microbiológico y ecocardiográfico."
+      }
+    },
+    {
+      "evidence_id": "ie-valve-culture-22",
+      "kind": "microbiology",
+      "title": "Cultivo de tejido valvular/periannular",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-MICROBIOLOGY",
+      "collected_at": "2026-12-04T08:00:00Z",
+      "resulted_at": "2026-12-06T12:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimens": [
+          "Tejido valvular aórtico",
+          "Tejido periannular"
+        ],
+        "method": "Cultivo aerobio/anaerobio con identificación y sensibilidad",
+        "organism": "Staphylococcus aureus",
+        "identification": "Staphylococcus aureus sensible a meticilina (MSSA)",
+        "result": "Crecimiento del mismo microorganismo identificado en hemocultivos previos.",
+        "interpretation_limit": "El cultivo tisular se integra con histología; no sustituye trazabilidad del antimicrobiano administrado."
+      }
+    },
+    {
+      "evidence_id": "ie-followup-cultures-22",
+      "kind": "microbiology",
+      "title": "Hemocultivos de control posteriores a tratamiento y cirugía",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-MICROBIOLOGY",
+      "collected_at": "2026-12-05T06:00:00Z",
+      "resulted_at": "2026-12-07T09:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimens": [
+          "Dos juegos de hemocultivos periféricos"
+        ],
+        "method": "Cultivo automatizado con incubación protocolizada",
+        "result": "Sin crecimiento a la fecha de informe.",
+        "interpretation_limit": "Resultado negativo en los juegos recolectados; no equivale a demostrar esterilización de todo tejido ni ausencia de complicaciones futuras."
+      }
+    },
+    {
+      "evidence_id": "ie-postop-22",
+      "kind": "clinical_observation",
+      "title": "Evolución posoperatoria y seguimiento inmediato",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CARDIAC-ICU",
+      "collected_at": "2026-12-10T10:00:00Z",
+      "resulted_at": "2026-12-10T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "course": "Afebril en los registros aportados, sin nuevo evento embólico clínicamente documentado. Función renal estable respecto al posoperatorio inmediato referido.",
+        "cardiac": "Ecocardiograma posoperatorio sintético con prótesis en posición y sin colección periannular residual descrita.",
+        "antimicrobial": "Terapia antimicrobiana prolongada continúa según plan del equipo; extracto no incluye esquema, dosis ni duración individual.",
+        "disposition": "Continúa hospitalización para recuperación y completar plan especializado."
+      }
+    },
+    {
+      "evidence_id": "ie-followup-22",
+      "kind": "clinical_observation",
+      "title": "Seguimiento clínico tras cirugía",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINIC",
+      "collected_at": "2026-12-18T10:00:00Z",
+      "resulted_at": "2026-12-18T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "symptoms": "Sin fiebre ni escalofríos referidos desde el egreso hospitalario; fatiga en mejoría.",
+        "wound": "Herida esternal sin eritema o drenaje descrito en la fuente.",
+        "labs": "PCR en descenso según nota; resultado cuantitativo no adjunto.",
+        "antimicrobial": "Seguimiento de terapia antimicrobiana pendiente de conciliación con receta y MAR completos.",
+        "limitations": "No se dispone de ecocardiograma original, cultivos adicionales ni evaluación funcional formal completa."
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": "ie-event-01",
+      "occurred_at": "2026-12-01T07:00:00Z",
+      "event_type": "presentation",
+      "title": "Fiebre persistente, disnea y dolor abdominal",
+      "narrative": "Paciente con válvula aórtica bicúspide conocida presenta fiebre de dos semanas, soplo diastólico y dolor en cuadrante superior izquierdo.",
+      "actor_role": "urgencias",
+      "evidence_refs": [
+        "ie-history-22",
+        "ie-vitals-22"
+      ]
+    },
+    {
+      "event_id": "ie-event-02",
+      "occurred_at": "2026-12-01T09:00:00Z",
+      "event_type": "result",
+      "title": "Respuesta inflamatoria y hemocultivos iniciales recolectados",
+      "narrative": "Leucocitosis, PCR elevada y función renal discretamente alterada; hemocultivos recolectados antes de iniciar antimicrobiano, resultados pendientes.",
+      "actor_role": "laboratorio_y_microbiologia",
+      "evidence_refs": [
+        "ie-labs-22",
+        "ie-blood-culture-22"
+      ]
+    },
+    {
+      "event_id": "ie-event-03",
+      "occurred_at": "2026-12-01T12:00:00Z",
+      "event_type": "result",
+      "title": "TTE con vegetación y regurgitación aórtica",
+      "narrative": "Ecocardiograma transtorácico sospechoso de vegetación en válvula aórtica bicúspide y regurgitación al menos moderada.",
+      "actor_role": "cardiologia",
+      "evidence_refs": [
+        "ie-tte-22"
+      ]
+    },
+    {
+      "event_id": "ie-event-04",
+      "occurred_at": "2026-12-01T20:00:00Z",
+      "event_type": "result",
+      "title": "Hemocultivos positivos para MSSA",
+      "narrative": "Cuatro frascos de dos juegos periféricos informan Staphylococcus aureus sensible a meticilina.",
+      "actor_role": "microbiologia",
+      "evidence_refs": [
+        "ie-blood-culture-22"
+      ]
+    },
+    {
+      "event_id": "ie-event-05",
+      "occurred_at": "2026-12-02T10:00:00Z",
+      "event_type": "result",
+      "title": "TEE confirma endocarditis con absceso periannular",
+      "narrative": "Vegetación móvil de 15×9 mm, insuficiencia aórtica severa y colección compatible con absceso periannular.",
+      "actor_role": "cardiologia",
+      "evidence_refs": [
+        "ie-tee-22"
+      ]
+    },
+    {
+      "event_id": "ie-event-06",
+      "occurred_at": "2026-12-02T12:00:00Z",
+      "event_type": "result",
+      "title": "Infarto esplénico probable",
+      "narrative": "TC abdominal identifica defecto periférico compatible con infarto esplénico en contexto de endocarditis.",
+      "actor_role": "radiologia",
+      "evidence_refs": [
+        "ie-abdominal-ct-22"
+      ]
+    },
+    {
+      "event_id": "ie-event-07",
+      "occurred_at": "2026-12-04T14:00:00Z",
+      "event_type": "procedure",
+      "title": "Cirugía cardiaca con reemplazo valvular y desbridamiento",
+      "narrative": "Se realiza reemplazo valvular aórtico y desbridamiento de región periannular; tejidos se envían a microbiología y patología.",
+      "actor_role": "cirugia_cardiaca",
+      "evidence_refs": [
+        "ie-surgery-22"
+      ]
+    },
+    {
+      "event_id": "ie-event-08",
+      "occurred_at": "2026-12-06T12:00:00Z",
+      "event_type": "result",
+      "title": "Patología y cultivo tisular compatibles con MSSA",
+      "narrative": "Histopatología confirma inflamación destructiva compatible con vegetación y cultivo tisular identifica MSSA.",
+      "actor_role": "patologia_y_microbiologia",
+      "evidence_refs": [
+        "ie-valve-pathology-22",
+        "ie-valve-culture-22"
+      ]
+    },
+    {
+      "event_id": "ie-event-09",
+      "occurred_at": "2026-12-07T09:00:00Z",
+      "event_type": "result",
+      "title": "Hemocultivos de control sin crecimiento",
+      "narrative": "Los juegos de control recolectados tras el inicio de terapia no muestran crecimiento a la fecha del informe.",
+      "actor_role": "microbiologia",
+      "evidence_refs": [
+        "ie-followup-cultures-22"
+      ]
+    },
+    {
+      "event_id": "ie-event-10",
+      "occurred_at": "2026-12-10T10:00:00Z",
+      "event_type": "improvement",
+      "title": "Evolución posoperatoria inicial estable",
+      "narrative": "Afebril en registros aportados y ecocardiograma posoperatorio sin colección residual descrita.",
+      "actor_role": "terapia_intensiva_cardiaca",
+      "evidence_refs": [
+        "ie-postop-22"
+      ]
+    },
+    {
+      "event_id": "ie-event-11",
+      "occurred_at": "2026-12-18T10:00:00Z",
+      "event_type": "followup",
+      "title": "Seguimiento clínico tras cirugía",
+      "narrative": "Sin fiebre referida, herida sin signos de infección descritos y terapia prolongada en seguimiento.",
+      "actor_role": "infectologia_y_cardiologia",
+      "evidence_refs": [
+        "ie-followup-22"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "note_id": "ie-note-01",
+      "note_type": "emergency_note",
+      "authored_at": "2026-12-01T10:00:00Z",
+      "author_role": "medicina_de_urgencias",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "chief_complaint",
+          "state": "present",
+          "content": "Fiebre persistente, sudoración nocturna, disnea progresiva y dolor en cuadrante superior izquierdo.",
+          "evidence_refs": [
+            "ie-history-22"
+          ]
+        },
+        {
+          "section_code": "history_of_present_illness",
+          "state": "present",
+          "content": "Dos semanas de fiebre intermitente y fatiga con disnea progresiva; dolor abdominal desde el día previo. Tiene válvula aórtica bicúspide conocida.",
+          "evidence_refs": [
+            "ie-history-22"
+          ]
+        },
+        {
+          "section_code": "family_history",
+          "state": "not_assessed",
+          "content": "Antecedentes heredofamiliares no interrogados en la fuente inicial.",
+          "evidence_refs": [],
+          "exception_reason": "No se documentan antecedentes familiares."
+        },
+        {
+          "section_code": "personal_history",
+          "state": "needs_clarification",
+          "content": "Válvula aórtica bicúspide conocida; procedimientos dentales, accesos vasculares, uso de drogas y otros factores predisponentes no completamente interrogados.",
+          "evidence_refs": [
+            "ie-history-22"
+          ],
+          "exception_reason": "La fuente inicial no cubre todos los factores predisponentes."
+        },
+        {
+          "section_code": "medications_allergies",
+          "state": "not_assessed",
+          "content": "Lista farmacológica y alergias pendientes de conciliación.",
+          "evidence_refs": [],
+          "exception_reason": "No se adjunta listado verificado."
+        },
+        {
+          "section_code": "review_of_systems",
+          "state": "needs_clarification",
+          "content": "Fiebre, escalofríos, sudoración, disnea y dolor abdominal; revisión completa no documentada.",
+          "evidence_refs": [
+            "ie-history-22"
+          ],
+          "exception_reason": "No se infieren síntomas negativos."
+        },
+        {
+          "section_code": "vitals",
+          "state": "present",
+          "content": "TA 104/62 mmHg, FC 112/min, FR 22/min, temperatura 39.0 °C y SpO2 94%.",
+          "evidence_refs": [
+            "ie-vitals-22"
+          ]
+        },
+        {
+          "section_code": "physical_exam",
+          "state": "present",
+          "content": "Soplo diastólico aórtico referido, palidez y dolor en cuadrante superior izquierdo; sin focalidad neurológica persistente en la nota.",
+          "evidence_refs": [
+            "ie-vitals-22"
+          ]
+        },
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Leucocitos 17.8×10^9/L, hemoglobina 10.1 g/dL, PCR 186 mg/L y creatinina 1.4 mg/dL. Hemocultivos recolectados y pendientes al momento de esta nota.",
+          "evidence_refs": [
+            "ie-labs-22",
+            "ie-blood-culture-22"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Síndrome febril prolongado en paciente con cardiopatía valvular predisponente y soplo; endocarditis infecciosa es una posibilidad prioritaria, aún no confirmada microbiológicamente ni por ecocardiografía completa.",
+          "evidence_refs": [
+            "ie-history-22",
+            "ie-vitals-22",
+            "ie-labs-22"
+          ]
+        },
+        {
+          "section_code": "differential",
+          "state": "present",
+          "content": "Endocarditis infecciosa, infección bacteriana no endovascular, infección osteoarticular, neoplasia y otras causas de fiebre prolongada; evaluar lesión esplénica y cardiaca.",
+          "evidence_refs": [
+            "ie-history-22",
+            "ie-labs-22"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "Fiebre, factor predisponente valvular y soplo justifican hemocultivos antes del antimicrobiano y estudio ecocardiográfico. El microorganismo y la presencia de vegetación no se deben anticipar antes de los resultados.",
+          "evidence_refs": [
+            "ie-blood-culture-22",
+            "ie-labs-22"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Se documenta recolección de dos juegos de hemocultivos y posterior inicio de terapia antimicrobiana intravenosa empírica. Solicitar ecocardiografía y valoración por cardiología e infectología.",
+          "evidence_refs": [
+            "ie-blood-culture-22",
+            "ie-antibiotic-22"
+          ]
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "No estimable antes de confirmar etiología, lesión valvular y presencia de complicaciones.",
+          "evidence_refs": [],
+          "exception_reason": "Faltan microbiología e imagen cardiaca."
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Revisión de hemocultivos y ecocardiograma al liberarse.",
+          "evidence_refs": [
+            "ie-blood-culture-22",
+            "ie-tte-22"
+          ]
+        }
+      ],
+      "rendered_narrative": "Hombre sintético de 59 años con válvula aórtica bicúspide conocida que ingresa por dos semanas de fiebre, sudoración nocturna y disnea progresiva, además de dolor en cuadrante superior izquierdo. Presenta fiebre de 39 °C, taquicardia y soplo diastólico aórtico. Los laboratorios muestran leucocitosis y PCR elevada; dos juegos de hemocultivos se recolectaron antes del antimicrobiano y permanecen pendientes en esta nota. La endocarditis infecciosa es una sospecha prioritaria, pero no se anticipa microorganismo ni hallazgo ecocardiográfico antes de sus resultados."
+    },
+    {
+      "note_id": "ie-note-02",
+      "note_type": "consultation_note",
+      "authored_at": "2026-12-02T13:00:00Z",
+      "author_role": "infectologia_y_cardiologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Hemocultivos positivos en cuatro frascos para MSSA; TTE y TEE muestran vegetación aórtica, insuficiencia severa y absceso periannular; TC abdominal identifica infarto esplénico.",
+          "evidence_refs": [
+            "ie-blood-culture-22",
+            "ie-tte-22",
+            "ie-tee-22",
+            "ie-abdominal-ct-22"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Endocarditis infecciosa definida de válvula aórtica nativa por MSSA, complicada con absceso periannular, insuficiencia aórtica severa y fenómeno embólico esplénico.",
+          "evidence_refs": [
+            "ie-blood-culture-22",
+            "ie-tee-22",
+            "ie-abdominal-ct-22"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La microbiología típica en juegos separados y la lesión valvular por imagen proporcionan evidencia mayor concordante; el infarto esplénico constituye un fenómeno vascular periférico. La colección periannular y la disfunción valvular requieren discusión urgente multidisciplinaria.",
+          "evidence_refs": [
+            "ie-blood-culture-22",
+            "ie-tee-22",
+            "ie-abdominal-ct-22"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Discusión por equipo de endocarditis y cirugía cardiaca. La terapia antimicrobiana continúa bajo infectología; se decide evaluación quirúrgica por absceso periannular y destrucción valvular. Los agentes y dosis no están en el extracto.",
+          "evidence_refs": [
+            "ie-antibiotic-22",
+            "ie-tee-22"
+          ]
+        },
+        {
+          "section_code": "precautions",
+          "state": "present",
+          "content": "Vigilar insuficiencia cardiaca, bloqueo de conducción, nuevos embolismos, persistencia de bacteriemia y deterioro renal.",
+          "evidence_refs": [
+            "ie-tee-22",
+            "ie-labs-22"
+          ]
+        }
+      ],
+      "rendered_narrative": "Los hemocultivos iniciales informan MSSA en cuatro frascos de dos juegos periféricos. TTE y TEE documentan una vegetación aórtica móvil de 15×9 mm, regurgitación severa y colección periannular compatible con absceso; la TC muestra infarto esplénico. La integración es consistente con endocarditis infecciosa definida de válvula aórtica nativa, complicada por extensión periannular y embolización. El equipo de endocarditis y cirugía cardiaca evalúa intervención urgente. Los detalles antimicrobianos deben verificarse en el expediente original."
+    },
+    {
+      "note_id": "ie-note-03",
+      "note_type": "procedure_note",
+      "authored_at": "2026-12-06T14:00:00Z",
+      "author_role": "cirugia_cardiaca_y_infectologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Tras cirugía, histopatología del tejido valvular muestra inflamación aguda destructiva compatible con vegetación y cultivo de tejido identifica MSSA; hemocultivos de control no muestran crecimiento a la fecha de informe.",
+          "evidence_refs": [
+            "ie-valve-pathology-22",
+            "ie-valve-culture-22",
+            "ie-followup-cultures-22"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Endocarditis aórtica MSSA tratada con reemplazo valvular y desbridamiento periannular; confirmación tisular concordante y hemocultivos de control negativos en el periodo informado.",
+          "evidence_refs": [
+            "ie-surgery-22",
+            "ie-valve-culture-22",
+            "ie-followup-cultures-22"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La confirmación histopatológica y microbiológica del tejido complementa la evidencia preoperatoria. Los hemocultivos negativos corresponden a muestras y fechas concretas y no sustituyen vigilancia clínica ni documentación del curso antimicrobiano.",
+          "evidence_refs": [
+            "ie-valve-pathology-22",
+            "ie-valve-culture-22",
+            "ie-followup-cultures-22"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuar recuperación posoperatoria y terapia antimicrobiana prolongada según infectología; verificar órdenes, duración y administración en MAR institucional. Vigilar función renal, prótesis y complicaciones de conducción.",
+          "evidence_refs": [
+            "ie-postop-22"
+          ]
+        },
+        {
+          "section_code": "precautions",
+          "state": "present",
+          "content": "Conservar seguimiento de prótesis, cultivos, función renal, bloqueo de conducción y signos de recaída o infección protésica.",
+          "evidence_refs": [
+            "ie-postop-22"
+          ]
+        }
+      ],
+      "rendered_narrative": "Se realizó reemplazo valvular aórtico y desbridamiento de tejido periannular el 4 de diciembre. Histopatología de tejido muestra inflamación aguda destructiva compatible con vegetación, y cultivo tisular identifica MSSA concordante con hemocultivos iniciales. Los hemocultivos de control posteriores no muestran crecimiento a la fecha del informe. Continúa recuperación posoperatoria y terapia antimicrobiana prolongada bajo infectología; el extracto no contiene el esquema completo ni el MAR."
+    },
+    {
+      "note_id": "ie-note-04",
+      "note_type": "outpatient_followup",
+      "authored_at": "2026-12-18T12:00:00Z",
+      "author_role": "infectologia_y_cardiologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Sin fiebre ni escalofríos referidos desde el egreso; herida esternal sin signos de infección descritos y fatiga en mejoría.",
+          "evidence_refs": [
+            "ie-followup-22"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Endocarditis MSSA tratada con cirugía valvular y desbridamiento; evolución clínica temprana favorable en la fuente disponible.",
+          "evidence_refs": [
+            "ie-followup-22",
+            "ie-followup-cultures-22"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "El control a dos semanas es temprano y no permite declarar curación microbiológica definitiva ni excluir recaída o infección protésica futura.",
+          "evidence_refs": [
+            "ie-followup-22"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuar seguimiento por infectología y cardiología, confirmar terapia antimicrobiana en fuentes originales, revisar ecocardiografía de control y monitorizar función renal y prótesis.",
+          "evidence_refs": [
+            "ie-followup-22"
+          ]
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "Evolución inicial favorable; pronóstico a largo plazo depende de control microbiológico, función de prótesis y ausencia de complicaciones tardías.",
+          "evidence_refs": [],
+          "exception_reason": "El seguimiento aún es corto."
+        }
+      ],
+      "rendered_narrative": "En el seguimiento del 18 de diciembre, el paciente refiere ausencia de fiebre y escalofríos, con fatiga en mejoría y herida esternal sin signos de infección descritos. La evolución temprana es favorable tras reemplazo valvular y desbridamiento. La consulta a dos semanas no permite declarar curación definitiva ni excluir infección protésica futura. Se mantiene seguimiento por infectología y cardiología y conciliación del tratamiento antimicrobiano en las fuentes originales."
+    }
+  ],
+  "followups": [
+    {
+      "followup_id": "ie-fu-postop-22",
+      "scheduled_or_observed_at": "2026-12-10T10:00:00Z",
+      "purpose": "Revisar estabilidad posoperatoria, fiebre, cultivos y función de prótesis.",
+      "status": "completed",
+      "narrative": "Afebril en registros aportados y ecocardiograma posoperatorio sin colección residual descrita.",
+      "evidence_refs": [
+        "ie-postop-22",
+        "ie-followup-cultures-22"
+      ],
+      "responsible_role": "Terapia Intensiva Cardiaca e Infectología"
+    },
+    {
+      "followup_id": "ie-fu-2w-22",
+      "scheduled_or_observed_at": "2026-12-18T12:00:00Z",
+      "purpose": "Control temprano de herida, síntomas infecciosos, función cardiaca y terapia antimicrobiana.",
+      "status": "completed",
+      "narrative": "Sin fiebre referida, herida sin drenaje y fatiga en mejoría; se mantiene seguimiento por equipo multidisciplinario.",
+      "evidence_refs": [
+        "ie-followup-22"
+      ],
+      "responsible_role": "Infectología y Cardiología"
+    }
+  ],
+  "outcome": {
+    "episode_status": "improved",
+    "disposition": "Continuidad por infectología y cardiología después de cirugía valvular y recuperación hospitalaria; terapia antimicrobiana prolongada debe verificarse en órdenes y MAR originales.",
+    "summary": "Endocarditis infecciosa definida de válvula aórtica nativa por MSSA, con vegetación, insuficiencia aórtica severa, absceso periannular e infarto esplénico. Se realizó reemplazo valvular y desbridamiento, con tejido valvular positivo para MSSA y hemocultivos de control sin crecimiento en el periodo informado.",
+    "limitations": [
+      "No se incluyen imágenes originales de TTE/TEE, DICOM de TC, parte operatorio completo ni implante valvular serializado.",
+      "No se empaquetan aislados microbiológicos, antibiogramas crudos, hemocultivos completos, registros de incubación ni trazabilidad de cada frasco.",
+      "No se incluyen órdenes completas, dosis, duración, dispensación ni MAR de la terapia antimicrobiana; no reconstruir esquema desde las notas sintéticas.",
+      "Hemocultivos negativos aplican a los juegos y fechas documentados; no equivalen a garantía de esterilización tisular o ausencia de recaída.",
+      "La valoración posoperatoria a dos semanas es temprana; no establece curación definitiva ni ausencia de infección protésica.",
+      "La función renal, bloqueo de conducción, función ventricular y rehabilitación requieren series longitudinales más completas."
+    ]
+  }
+}
