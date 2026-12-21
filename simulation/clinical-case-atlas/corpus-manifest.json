@@ -272,7 +272,7 @@
       "followup_count": 2,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "871bda950079669c7623d75fe40c84a9bc1dbcb5",
+      "git_blob_sha": "396fc7ac63434b4510db31aaf7301e9c26f8adbe",
       "problem_reference_temporal_audit": "reviewed"
     },
     {
@@ -285,7 +285,7 @@
       "followup_count": 2,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "dcccbfcf629a1fcee3859ccaa43266987291d9bc",
+      "git_blob_sha": "654112abef5cf632c3ee16f6cfc1e51eba110bd8",
       "problem_reference_temporal_audit": "reviewed"
     },
     {
@@ -298,7 +298,7 @@
       "followup_count": 2,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "873211157fc4f6cbe837db7ddc10741ff4514bd0",
+      "git_blob_sha": "55c389179c9f0f282d9c0b98356c78a5d0eed81e",
       "problem_reference_temporal_audit": "reviewed"
     }
   ],
