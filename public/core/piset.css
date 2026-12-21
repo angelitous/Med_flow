@@ -25,3 +25,6 @@
 .feedback.warning{background:#fff7e9;border-color:#f0dfbd;color:#89601e}
 
 .demo-samples{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;color:#8291a1;font-size:9px}.demo-samples a{color:#3b6684;text-decoration:none;border:1px solid #dbe5ec;background:#f7fafc;border-radius:6px;padding:6px 8px;font-size:9px;font-weight:700}.demo-samples a:hover{background:#eef4f8}
+
+.demo-samples{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:0 0 13px;padding:9px 10px;border-radius:7px;background:#f4f7f9;color:#718397;font-size:9px}
+.demo-samples a{color:#315e79;text-decoration:underline;text-underline-offset:2px;font-weight:700}
