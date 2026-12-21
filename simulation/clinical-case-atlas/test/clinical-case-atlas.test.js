@@ -124,7 +124,16 @@ test('complexity tiers span the intended progressive range',()=>{
 });
 
 test('all seven expanded specialty cases cite at least one guideline source',()=>{
-  const expanded=records.filter(record=>Number(record.case_id.match(/-(\\d{4,5})$/)?.[1])>=4);
+  const expandedIds=new Set([
+    'SYN-CASE-STROKE-LVO-0004',
+    'SYN-CASE-ACS-INFERIOR-0005',
+    'SYN-CASE-APPENDICITIS-PERFORATED-0006',
+    'SYN-CASE-COPD-HYPERCAPNIC-0007',
+    'SYN-CASE-PREECLAMPSIA-SEVERE-0008',
+    'SYN-CASE-RSV-BRONCHIOLITIS-0009',
+    'SYN-CASE-MCRC-00010'
+  ]);
+  const expanded=records.filter(record=>expandedIds.has(record.case_id));
   assert.equal(expanded.length,7);
   for(const record of expanded){
     assert.ok(Array.isArray(record.provenance.source_guidelines),record.case_id+' lacks source_guidelines');
