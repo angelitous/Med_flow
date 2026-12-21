@@ -4,7 +4,7 @@ import { buildPisetOverview, buildPisetCandidateAlerts } from "../../src/piset/e
 
 const rows=[
  {geo_code:"GEO-A",geo_label:"Zona A",measure_code:"population",dimension_code:"none",dimension_value:"all",value:10000,unit_code:"person",period_end:"2026-12-31"},
- {geo_code:"GEO-A",geo_label:"Zona A",measure_code:"disease_cases",dimension_code:"condition_code",dimension_value:"N18",case_definition_ref:"ckd.v1",value:30,unit_code:"case",period_end:"2026-12-31"}
+ {geo_code:"GEO-A",geo_label:"Zona A",measure_code:"incident_cases",dimension_code:"condition_code",dimension_value:"N18",case_definition_ref:"ckd.v1",value:30,unit_code:"case",period_end:"2026-12-31"}
 ];
 test("computes crude rate only when a compatible denominator exists",()=>{
  const result=buildPisetOverview(rows);
