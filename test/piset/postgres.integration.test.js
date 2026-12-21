@@ -137,6 +137,10 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
       admin.query("UPDATE intelligence.piset_import_batches SET methodology_ref='personal.contact@example.org' WHERE tenant_id=$1 AND facility_id=$2 AND id=$3",[tenantA,facilityA,batchId]),
       error=>error.code==="23514"&&error.constraint==="piset_batch_methodology_no_identifiers_check"
     );
+    await assert.rejects(
+      admin.query("UPDATE intelligence.piset_import_batches SET coverage_note='personal.contact@example.org' WHERE tenant_id=$1 AND facility_id=$2 AND id=$3",[tenantA,facilityA,batchId]),
+      error=>error.code==="23514"&&error.constraint==="piset_batch_metadata_no_identifiers_check"
+    );
 
     const importDisease={
       source_code:"SINAVE_SUIVE",dataset_code:"disease_cases",
@@ -173,6 +177,10 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
     const reviewed=(await reviewResponse.json()).data;
     assert.equal(reviewed.alert.status,"deferred");
     assert.equal(reviewed.alert.record_version,alert.record_version+1);
+    await assert.rejects(
+      admin.query("UPDATE intelligence.piset_alert_reviews SET notes='personal.contact@example.org' WHERE alert_id=$1",[alert.id]),
+      error=>error.code==="23514"&&error.constraint==="piset_alert_review_notes_no_identifiers_check"
+    );
 
     const isolated=await fetch(base+"/core/v1/piset/overview",{headers:headers(tenantB,facilityB)});
     assert.equal(isolated.status,200);
