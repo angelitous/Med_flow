@@ -177,7 +177,7 @@ export function buildPisetOverview(observations = []) {
     "staff_fte","equipment_units","stock_units","dispensed_units","prescribed_units",
     "accessible_population","population_travel_time_gt_30m","travel_time_minutes"
   ];
-  const resourceMeasureRows=[];
+  const resourceMeasureRowsByCode=new Map();
   for(const code of resourceMeasureCodes){
     const groups=new Map();
     for(const row of latestByMeasure[code]){
@@ -189,13 +189,14 @@ export function buildPisetOverview(observations = []) {
       const group=groups.get(key)||[];
       group.push(row);groups.set(key,group);
     }
+    const rowsForMeasure=[];
     for(const group of groups.values()){
       if(group.length!==1){
         dataQualityFlags.add("DUPLICATE_OR_CONFLICTING_RESOURCE_ROWS:"+code);
         continue;
       }
       const row=group[0];
-      resourceMeasureRows.push({
+      rowsForMeasure.push({
         measure_code:code,
         dimension_code:row.dimension_code||"none",
         dimension_value:row.dimension_value||"all",
@@ -209,10 +210,16 @@ export function buildPisetOverview(observations = []) {
         period_end:row.period_end||null
       });
     }
+    resourceMeasureRowsByCode.set(code,rowsForMeasure);
   }
-  const resourceMeasureRowCount=resourceMeasureRows.length;
+  const resourceMeasureRowCount=[...resourceMeasureRowsByCode.values()]
+    .reduce((total,rows)=>total+rows.length,0);
   const resourceMeasureRowsTruncated=resourceMeasureRowCount>200;
-  const visibleResourceMeasureRows=resourceMeasureRows.slice(0,200);
+  // Allocate a bounded preview across domains rather than allowing one large
+  // measure (for example staff FTE) to displace every other resource type.
+  const visibleResourceMeasureRows=resourceMeasureCodes.flatMap(code=>
+    (resourceMeasureRowsByCode.get(code)||[]).slice(0,25)
+  ).slice(0,200);
 
   const globalPeriod = latest ? {period_start:latest.period_start || null,period_end:latest.period_end || null} : null;
   return {
