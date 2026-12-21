@@ -21,7 +21,7 @@ const byId=id=>records.find(record=>record.case_id===id);
 test('all synthetic seeds pass schema and semantic validation',()=>{
   const result=validateCaseCorpus(records,schema);
   assert.equal(result.valid,true,JSON.stringify(result.errors,null,2));
-  assert.equal(result.case_count,16);
+  assert.equal(result.case_count,19);
 });
 
 test('manifest, fixture count and aggregate counts are coherent',()=>{
@@ -128,10 +128,10 @@ test('initial histories expose missing domains rather than inventing negatives',
 
 test('complexity tiers span the intended progressive range',()=>{
   const tiers=records.map(record=>record.complexity.tier).sort((a,b)=>a-b);
-  assert.deepEqual(tiers,[1,2,3,3,4,4,4,4,4,4,5,5,5,5,5,5]);
+  assert.deepEqual(tiers,[1,2,3,3,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5]);
 });
 
-test('all thirteen expanded specialty cases cite at least one guideline source',()=>{
+test('all sixteen expanded specialty cases cite at least one guideline source',()=>{
   const expandedIds=new Set([
     'SYN-CASE-STROKE-LVO-0004',
     'SYN-CASE-ACS-INFERIOR-0005',
@@ -145,10 +145,13 @@ test('all thirteen expanded specialty cases cite at least one guideline source',
     'SYN-CASE-POSTPARTUM-HEMORRHAGE-ATONY-0013',
     'SYN-CASE-NEONATAL-SEPSIS-MENINGITIS-0014',
     'SYN-CASE-TB-MDR-PULMONARY-0015',
-    'SYN-CASE-POLYTRAUMA-SPLENIC-PELVIC-TBI-0016'
+    'SYN-CASE-POLYTRAUMA-SPLENIC-PELVIC-TBI-0016',
+    'SYN-CASE-AML-IDH-WT-NEUTROPENIC-INFECTION-0017',
+    'SYN-CASE-LUPUS-NEPHRITIS-CLASS-IV-V-0018',
+    'SYN-CASE-GERIATRIC-HIP-FRACTURE-DELIRIUM-0019'
   ]);
   const expanded=records.filter(record=>expandedIds.has(record.case_id));
-  assert.equal(expanded.length,13);
+  assert.equal(expanded.length,16);
   for(const record of expanded){
     assert.ok(Array.isArray(record.provenance.source_guidelines),record.case_id+' lacks source_guidelines');
     assert.ok(record.provenance.source_guidelines.length>0,record.case_id+' has no cited guideline');
@@ -348,7 +351,7 @@ test('clinical guidelines and Mexican regulations use distinct provenance roles'
 
 test('problem-list references in temporally audited cases were available by first_recorded_at',()=>{
   const audited=records.filter(record=>record.provenance.problem_reference_temporal_audit==='reviewed');
-  assert.equal(audited.length,13);
+  assert.equal(audited.length,16);
   for(const record of audited){
     const evidence=new Map(record.evidence.map(item=>[item.evidence_id,item]));
     for(const problem of record.problem_list){
@@ -370,4 +373,40 @@ test('validator rejects future evidence in a reviewed problem record',()=>{
   problem.first_recorded_at='2026-01-18T08:10:00Z';
   const result=validateCaseCorpus([record],schema);
   assert.ok(codes(result).has('PROBLEM_CITES_FUTURE_EVIDENCE'));
+});
+
+test('older-adult AML preserves culture-result chronology and does not overstate marrow remission',()=>{
+  const record=byId('SYN-CASE-AML-IDH-WT-NEUTROPENIC-INFECTION-0017');
+  const fever=record.notes.find(note=>note.note_id==='aml-note-03');
+  const culture=record.evidence.find(item=>item.evidence_id==='aml-blood-culture-17');
+  const marrow=record.evidence.find(item=>item.evidence_id==='aml-response-marrow-17');
+  assert.ok(Date.parse(culture.collected_at)<=Date.parse(fever.authored_at));
+  assert.ok(Date.parse(culture.resulted_at)>Date.parse(fever.authored_at));
+  assert.equal(/Escherichia coli/.test(fever.rendered_narrative),false);
+  assert.equal(marrow.raw_data.abnormal_population_by_flow_percent,0.4);
+  assert.ok(record.outcome.limitations.some(item=>item.includes('No se incluye el expediente completo')));
+  assert.equal(/remisión completa confirmada/i.test(record.notes.map(note=>note.rendered_narrative).join(' ')),false);
+});
+
+test('lupus nephritis case preserves class IV plus V histology and avoids premature formal response labels',()=>{
+  const record=byId('SYN-CASE-LUPUS-NEPHRITIS-CLASS-IV-V-0018');
+  const biopsy=record.evidence.find(item=>item.evidence_id==='ln-biopsy-18');
+  const latest=record.notes.find(note=>note.note_id==='ln-note-04');
+  assert.equal(biopsy.raw_data.classification,'Nefritis lúpica ISN/RPS clase IV-G activa con componente clase V.');
+  assert.equal(biopsy.raw_data.activity_index,'10/24');
+  assert.equal(biopsy.raw_data.chronicity_index,'2/12');
+  assert.ok(latest.rendered_narrative.includes('no se afirma remisión completa'));
+  assert.ok(record.outcome.limitations.some(item=>item.includes('no equivale a remisión completa')));
+});
+
+test('geriatric hip fracture case distinguishes postoperative delirium from baseline dementia and avoids inferring apixaban activity from INR',()=>{
+  const record=byId('SYN-CASE-GERIATRIC-HIP-FRACTURE-DELIRIUM-0019');
+  const head=record.evidence.find(item=>item.evidence_id==='hip-head-ct-19');
+  const delirium=record.evidence.find(item=>item.evidence_id==='hip-delirium-19');
+  const initial=record.notes.find(note=>note.note_id==='hip-note-01');
+  assert.ok(head.raw_data.impression.includes('Sin evidencia tomográfica de lesión intracraneal aguda'));
+  assert.equal(delirium.raw_data.screening_tool,'4AT');
+  assert.equal(delirium.raw_data.score,8);
+  assert.ok(initial.rendered_narrative.includes('no cuantifica'));
+  assert.ok(record.outcome.limitations.some(item=>item.includes('no se adjuntan receta, dispensación')));
 });
