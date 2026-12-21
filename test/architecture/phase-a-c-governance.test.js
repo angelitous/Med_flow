@@ -24,6 +24,12 @@ test("Phase A institution assessment schema compiles and its template remains ex
   assert.equal(validate(template), true, JSON.stringify(validate.errors));
   assert.equal(template.assessment_status, "incomplete");
   assert.equal(template.patient_data_embedded, false);
+  const missingPrivacyFlag = structuredClone(template);
+  delete missingPrivacyFlag.patient_data_embedded;
+  assert.equal(validate(missingPrivacyFlag), false, "the privacy declaration must be explicit");
+  const falselyApproved = structuredClone(template);
+  falselyApproved.assessment_status = "approved";
+  assert.equal(validate(falselyApproved), false, "approval requires all institutional sign-offs");
   assert.equal(template.workflow_inventory.length, 0);
   assert.equal(template.asset_inventory.length, 0);
   assert.equal(template.dependency_inventory.length, 0);
