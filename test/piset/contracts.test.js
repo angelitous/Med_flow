@@ -47,3 +47,9 @@ test("rejects duplicate aggregate geography-measure rows",()=>{
   const duplicate={...base,rows:[...base.rows,base.rows[0]]};
   assert.throws(()=>assertAggregateImport(duplicate),{code:"DUPLICATE_AGGREGATE_ROW"});
 });
+
+test("institutional aggregate contract rejects demo-only source and impossible calendar dates",()=>{
+ const synthetic={...base,source_code:"DEMO_SYNTHETIC"};
+ assert.throws(()=>assertAggregateImport(synthetic),{code:"SOURCE_NOT_ALLOWLISTED"});
+ assert.throws(()=>assertAggregateImport({...base,period_start:"2025-02-31"}),{code:"INVALID_PERIOD_START"});
+});
