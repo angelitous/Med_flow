@@ -178,28 +178,23 @@ export function buildPisetOverview(observations = []) {
     "accessible_population","population_travel_time_gt_30m","travel_time_minutes"
   ];
   const resourceMeasureRows=[];
-  const resourceMeasureDuplicateKeys=new Set();
   for(const code of resourceMeasureCodes){
+    const groups=new Map();
     for(const row of latestByMeasure[code]){
       const key=[
         row.source_code||"unknown",keyOf(row),code,
         row.dimension_code||"none",row.dimension_value||"all",
         row.case_definition_ref||"",periodKey(row)
       ].join("|");
-      if(resourceMeasureDuplicateKeys.has(key)){
+      const group=groups.get(key)||[];
+      group.push(row);groups.set(key,group);
+    }
+    for(const group of groups.values()){
+      if(group.length!==1){
         dataQualityFlags.add("DUPLICATE_OR_CONFLICTING_RESOURCE_ROWS:"+code);
         continue;
       }
-      resourceMeasureDuplicateKeys.add(key);
-      const duplicates=latestByMeasure[code].filter(candidate=>[
-        candidate.source_code||"unknown",keyOf(candidate),code,
-        candidate.dimension_code||"none",candidate.dimension_value||"all",
-        candidate.case_definition_ref||"",periodKey(candidate)
-      ].join("|")===key);
-      if(duplicates.length!==1){
-        dataQualityFlags.add("DUPLICATE_OR_CONFLICTING_RESOURCE_ROWS:"+code);
-        continue;
-      }
+      const row=group[0];
       resourceMeasureRows.push({
         measure_code:code,
         dimension_code:row.dimension_code||"none",
@@ -215,6 +210,9 @@ export function buildPisetOverview(observations = []) {
       });
     }
   }
+  const resourceMeasureRowCount=resourceMeasureRows.length;
+  const resourceMeasureRowsTruncated=resourceMeasureRowCount>200;
+  const visibleResourceMeasureRows=resourceMeasureRows.slice(0,200);
 
   const globalPeriod = latest ? {period_start:latest.period_start || null,period_end:latest.period_end || null} : null;
   return {
@@ -240,7 +238,9 @@ export function buildPisetOverview(observations = []) {
     },
     measure_totals:measureTotals,
     non_pooled_measures:[...nonPooledMeasures],
-    resource_measure_rows:resourceMeasureRows,
+    resource_measure_rows:visibleResourceMeasureRows,
+    resource_measure_row_count:resourceMeasureRowCount,
+    resource_measure_rows_truncated:resourceMeasureRowsTruncated,
     data_quality_flags:[...dataQualityFlags],
     disease_rates:diseaseRates,
     geography
