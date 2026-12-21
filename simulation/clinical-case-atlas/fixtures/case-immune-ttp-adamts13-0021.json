@@ -360,7 +360,20 @@
       "resulted_at": "2026-12-05T11:00:00Z",
       "status": "final",
       "raw_data": {
-        "troponin_I_ng_mL": 0.21,
+        "specimen": "suero",
+        "method": "ensayo inmunológico de troponina I cardiaca de alta sensibilidad",
+        "analytes": [
+          {
+            "name": "Troponina I cardiaca",
+            "value": 0.21,
+            "unit": "ng/mL",
+            "reference_interval": {
+              "low": 0,
+              "high": 0.04
+            },
+            "flag": "high"
+          }
+        ],
         "ecg_interpretation": "Ritmo sinusal, cambios inespecíficos de repolarización sin elevación persistente del ST.",
         "echo": "Ecocardiograma posterior sin disfunción sistólica severa; no se incorpora imagen original.",
         "interpretation_limit": "La elevación de troponina sugiere lesión miocárdica; no se etiqueta infarto tipo 1 sin criterios adicionales."
