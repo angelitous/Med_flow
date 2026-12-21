@@ -109,7 +109,7 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
     renderOperationalCapacity(payload.operational_capacity||null);
     renderResourceIntegrations(payload.resource_integrations||[]);
     renderEconomicBreakdown(measures);
-    renderImportedResources(overview?.resource_measure_rows||[]);
+    renderImportedResources(overview?.resource_measure_rows||[],overview?.resource_measure_row_count??0,overview?.resource_measure_rows_truncated===true);
     $("#geo-period").textContent=overview?.as_of||"Sin periodo";
     renderGeography(overview?.geography||[]);
     renderDiseaseRates(overview?.disease_rates||[]);
@@ -187,7 +187,7 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
     }
     if(!rows.length)root.append(el("div","empty-state","No hay contratos de integración declarados."));
   }
-  function renderImportedResources(rows){
+  function renderImportedResources(rows,totalCount=rows.length,truncated=false){
     const root=$("#resource-measures"),status=$("#resource-measures-status");root.replaceChildren();
     const domainByMeasure={
       staff_fte:"Personal",equipment_units:"Equipo diagnóstico",
@@ -221,10 +221,10 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
       const tr=el("tr"),td=el("td","empty-state","Sin snapshots agregados de personal, farmacia, equipo o acceso.");
       td.colSpan=6;tr.append(td);root.append(tr);
       status.textContent="No hay observaciones agregadas de estos dominios para los periodos consultados.";
-    }else if(rows.length>maxRows){
-      status.textContent="Mostrando "+maxRows+" de "+number(rows.length)+" observaciones. La vista conserva geografía y dimensión; el API no mezcla categorías incompatibles.";
+    }else if(truncated){
+      status.textContent="Mostrando "+number(visible.length)+" de "+number(totalCount)+" observaciones. La respuesta está acotada; la vista conserva geografía y dimensión y no mezcla categorías incompatibles.";
     }else{
-      status.textContent=number(rows.length)+" observaciones agregadas. No constituyen inventario transaccional ni conexión en vivo al sistema fuente.";
+      status.textContent=number(totalCount)+" observaciones agregadas. No constituyen inventario transaccional ni conexión en vivo al sistema fuente.";
     }
   }
   function renderEconomicBreakdown(measures){
