@@ -1,0 +1,769 @@
+{
+  "schema_version": "medflow.clinical-case/0.1",
+  "case_id": "SYN-CASE-ACUTE-PE-RV-DYSFUNCTION-0023",
+  "family_id": "acute-pulmonary-embolism-right-ventricular-dysfunction-risk-stratification-followup",
+  "family_version": 1,
+  "synthetic": true,
+  "release_state": "draft",
+  "complexity": {
+    "tier": 5,
+    "dimensions": [
+      "comorbidity",
+      "multi_system",
+      "serial_evidence",
+      "multiple_services",
+      "critical_care",
+      "diagnostic_uncertainty",
+      "longitudinal_followup",
+      "care_transition"
+    ],
+    "rationale": "Integra presentación respiratoria aguda, evaluación pretest, dímero D, angio-TC, disfunción ventricular derecha, biomarcadores de lesión miocárdica, trombosis venosa profunda concomitante, riesgo de deterioro, tratamiento anticoagulante con documentación parcial y seguimiento para secuelas tromboembólicas crónicas."
+  },
+  "provenance": {
+    "authorship_mode": "human_authored_synthetic",
+    "real_patient_data_used": false,
+    "generator_version": null,
+    "seed": null,
+    "parameter_set_ref": null,
+    "problem_reference_temporal_audit": "reviewed",
+    "source_guidelines": [
+      {
+        "title": "2026 AHA/ACC/ACCP/ACEP/CHEST/SCAI/SHM/SIR/SVM/SVN Guideline for the Evaluation and Management of Acute Pulmonary Embolism in Adults",
+        "organization_or_author": "AHA/ACC and collaborating societies",
+        "version_or_date": "Published online 19 February 2026; J Am Coll Cardiol; DOI 10.1016/j.jacc.2025.11.005",
+        "url": "https://doi.org/10.1016/j.jacc.2025.11.005",
+        "used_for": "Clinical categories A–E, hospitalization for category C or greater, PERT, anticoagulation, and longitudinal screening for CTEPD/CTEPH symptoms.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "2026 Guideline for the Evaluation and Management of Acute Pulmonary Embolism in Adults – Top Things to Know",
+        "organization_or_author": "American Heart Association / American College of Cardiology",
+        "version_or_date": "2026-02-19",
+        "url": "https://professional.heart.org/en/science-news/2026-guideline-for-the-evaluation-and-management-of-acute-pulmonary-embolism-in-adults",
+        "used_for": "Clinical categories and current risk-based management concepts; not an independent medication order.",
+        "temporal_role": "available_at_episode"
+      }
+    ],
+    "created_at": "2026-12-21T22:45:00Z",
+    "review_status": "clinical_review_pending",
+    "review_notes": "Caso sintético; requiere revisión de medicina vascular, urgencias, cardiología e imagen. No contiene órdenes ni MAR suficientes para reconstruir anticoagulante, dosis o duración."
+  },
+  "patient": {
+    "synthetic_ref": "SYN-PAT-PE-0023",
+    "age_years": 61,
+    "sex_at_birth": "female",
+    "gender_identity": null,
+    "weight_kg": 74,
+    "height_cm": 166,
+    "pregnancy_context": "Prueba de embarazo negativa referida; informe original no incluido."
+  },
+  "episode": {
+    "setting": "acute",
+    "service": "Urgencias / Medicina Interna / Cardiología / Equipo de Respuesta a Embolia Pulmonar",
+    "institution_profile": "hospital_publico_mexico_sintetico",
+    "started_at": "2026-10-18T06:30:00Z",
+    "chief_complaint": "Disnea súbita, dolor torácico pleurítico y presíncope tras inmovilización relativa de extremidad inferior.",
+    "clinical_question": "Documentar embolia pulmonar aguda con disfunción ventricular derecha y biomarcadores elevados, clasificar el riesgo con datos explícitos, registrar anticoagulación y vigilancia sin sobrediagnosticar choque ni indicar reperfusión sistémica sin criterios documentados."
+  },
+  "problem_list": [
+    {
+      "problem_id": "pe-acute-23",
+      "label": "Embolia pulmonar aguda bilateral confirmada por angio-TC",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-10-18T11:00:00Z",
+      "evidence_refs": [
+        "pe-ctpa-23"
+      ]
+    },
+    {
+      "problem_id": "pe-rv-23",
+      "label": "Disfunción ventricular derecha y biomarcadores elevados asociados a embolia pulmonar",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-10-18T14:30:00Z",
+      "evidence_refs": [
+        "pe-echo-23",
+        "pe-cardiac-markers-23"
+      ]
+    },
+    {
+      "problem_id": "pe-dvt-23",
+      "label": "Trombosis venosa profunda proximal de miembro inferior izquierdo",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-10-19T10:00:00Z",
+      "evidence_refs": [
+        "pe-duplex-23"
+      ]
+    },
+    {
+      "problem_id": "pe-postthrombotic-23",
+      "label": "Seguimiento de síntomas respiratorios y limitación funcional postembolia pendiente",
+      "status": "active",
+      "certainty": "under_evaluation",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-10-18T15:00:00Z",
+      "evidence_refs": [
+        "pe-ctpa-23",
+        "pe-echo-23"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "pe-history-23",
+      "kind": "clinical_observation",
+      "title": "Historia inicial, inmovilización y factores de riesgo",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-ED-SOURCE",
+      "collected_at": "2026-10-18T06:30:00Z",
+      "resulted_at": "2026-10-18T06:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "presentation": "Disnea súbita de 12 horas, dolor pleurítico derecho y presíncope al levantarse.",
+        "risk_factor": "Esguince de tobillo izquierdo tres semanas antes con reducción de la movilidad y uso intermitente de inmovilizador; no cirugía mayor documentada.",
+        "thrombosis_history": "Sin antecedente confirmado de VTE previo.",
+        "medications": "Anticoncepción hormonal y medicación habitual requieren conciliación; listado original no adjunto.",
+        "malignancy": "Sin neoplasia conocida en el interrogatorio sintético."
+      }
+    },
+    {
+      "evidence_id": "pe-vitals-23",
+      "kind": "clinical_observation",
+      "title": "Signos vitales y exploración inicial",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-ED-FLOWSHEET",
+      "collected_at": "2026-10-18T07:00:00Z",
+      "resulted_at": "2026-10-18T07:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "blood_pressure_mmHg": "112/72",
+        "heart_rate_per_min": 116,
+        "respiratory_rate_per_min": 26,
+        "temperature_C": 36.8,
+        "spo2_percent": 91,
+        "oxygen_support": "aire ambiente",
+        "exam": "Taquipnea, taquicardia y dolor pleurítico; edema leve unilateral de pantorrilla izquierda; sin hipotensión persistente ni alteración del estado mental."
+      }
+    },
+    {
+      "evidence_id": "pe-labs-23",
+      "kind": "laboratory",
+      "title": "Biometría y química clínica inicial",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-10-18T07:15:00Z",
+      "resulted_at": "2026-10-18T08:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica",
+        "method": "hemograma y química clínica automatizados",
+        "analytes": [
+          {
+            "name": "Hemoglobina",
+            "value": 12.4,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 12,
+              "high": 16
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Plaquetas",
+            "value": 234,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 150,
+              "high": 400
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Leucocitos",
+            "value": 10.6,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 4,
+              "high": 11
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Creatinina",
+            "value": 0.9,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 1
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Dímero D",
+            "value": 4260,
+            "unit": "ng/mL FEU",
+            "reference_interval": {
+              "low": 0,
+              "high": 500
+            },
+            "flag": "high"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "pe-cardiac-markers-23",
+      "kind": "laboratory",
+      "title": "Biomarcadores de lesión y estrés miocárdico",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-10-18T08:00:00Z",
+      "resulted_at": "2026-10-18T09:15:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "suero y plasma",
+        "method": "inmunoensayo de troponina I y NT-proBNP",
+        "analytes": [
+          {
+            "name": "Troponina I de alta sensibilidad",
+            "value": 96,
+            "unit": "ng/L",
+            "reference_interval": {
+              "low": 0,
+              "high": 16
+            },
+            "flag": "high"
+          },
+          {
+            "name": "NT-proBNP",
+            "value": 1840,
+            "unit": "pg/mL",
+            "reference_interval": {
+              "low": 0,
+              "high": 125
+            },
+            "flag": "high"
+          }
+        ],
+        "interpretation_limit": "Biomarcadores elevados indican lesión/estrés miocárdico en contexto de PE; no constituyen por sí solos un diagnóstico de infarto tipo 1."
+      }
+    },
+    {
+      "evidence_id": "pe-ctpa-23",
+      "kind": "imaging",
+      "title": "Angio-TC pulmonar",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-IMAGING",
+      "collected_at": "2026-10-18T09:30:00Z",
+      "resulted_at": "2026-10-18T11:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "angiotomografía computarizada pulmonar con contraste",
+        "body_region": "arterias pulmonares y tórax",
+        "findings": "Defectos de llenado en arterias pulmonares lobares bilaterales y ramas segmentarias; relación ventrículo derecho/izquierdo aproximada de 1.25 con rectificación septal.",
+        "impression": "Embolia pulmonar aguda bilateral con signos tomográficos de sobrecarga de ventrículo derecho."
+      }
+    },
+    {
+      "evidence_id": "pe-echo-23",
+      "kind": "imaging",
+      "title": "Ecocardiograma transtorácico",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CARDIOLOGY",
+      "collected_at": "2026-10-18T12:30:00Z",
+      "resulted_at": "2026-10-18T14:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "ecocardiograma transtorácico",
+        "body_region": "corazón y ventrículo derecho",
+        "findings": "Ventrículo derecho moderadamente dilatado con reducción de función sistólica; TAPSE 14 mm. Ventrículo izquierdo con fracción de eyección conservada.",
+        "impression": "Disfunción sistólica de ventrículo derecho en contexto de embolia pulmonar aguda."
+      }
+    },
+    {
+      "evidence_id": "pe-duplex-23",
+      "kind": "imaging",
+      "title": "Ultrasonido Doppler venoso de extremidad inferior izquierda",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-VASCULAR-IMAGING",
+      "collected_at": "2026-10-19T08:00:00Z",
+      "resulted_at": "2026-10-19T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "ultrasonido Doppler venoso",
+        "body_region": "miembro inferior izquierdo",
+        "findings": "Vena poplítea y segmento femoral distal no compresibles con material ecogénico intraluminal.",
+        "impression": "Trombosis venosa profunda proximal de miembro inferior izquierdo."
+      }
+    },
+    {
+      "evidence_id": "pe-anticoag-23",
+      "kind": "medication_record",
+      "title": "Inicio de anticoagulación parenteral bajo orden clínica",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-MAR",
+      "collected_at": "2026-10-18T11:30:00Z",
+      "resulted_at": "2026-10-18T11:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "event": "Se documenta inicio de anticoagulación parenteral tras confirmación radiológica y revisión de riesgo hemorrágico.",
+        "source_limit": "No se incluyen fármaco, dosis, peso utilizado, velocidad, modificaciones ni administración sucesiva; requiere orden médica y MAR institucionales.",
+        "decision_context": "La estrategia queda a cargo del equipo tratante; no debe reconstruirse desde el fixture."
+      }
+    },
+    {
+      "evidence_id": "pe-discharge-23",
+      "kind": "clinical_observation",
+      "title": "Resumen de egreso y tratamiento oral referido",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-DISCHARGE",
+      "collected_at": "2026-10-24T12:00:00Z",
+      "resulted_at": "2026-10-24T12:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "course": "Sin hipotensión sostenida ni deterioro hemodinámico durante la observación aportada; oxigenación y frecuencia cardiaca mejoran.",
+        "disposition": "Egreso con anticoagulación oral documentada en resumen parcial, seguimiento de VTE y educación sobre signos de alarma.",
+        "medication_detail": "El nombre, dosis, duración y dispensación no se incluyen; confirmar en receta y MAR.",
+        "risk_plan": "Clasificación de factor precipitante y duración total de anticoagulación deben individualizarse."
+      }
+    },
+    {
+      "evidence_id": "pe-followup-3mo-23",
+      "kind": "clinical_observation",
+      "title": "Seguimiento a tres meses y evaluación de secuelas",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-VTE-CLINIC",
+      "collected_at": "2027-01-18T10:00:00Z",
+      "resulted_at": "2027-01-18T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "symptoms": "Sin disnea en reposo; refiere fatiga al subir escaleras, sin síncope ni dolor torácico.",
+        "functional_status": "Limitación funcional leve; no se dispone de prueba de ejercicio formal.",
+        "recurrent_vte": "No se documenta recurrencia clínica de VTE en la nota disponible.",
+        "anticoagulation": "Adherencia y plan de duración requieren conciliación con prescripción/dispensación; no se afirma exposición continua sin fuente."
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": "pe-event-01",
+      "occurred_at": "2026-10-18T07:00:00Z",
+      "event_type": "presentation",
+      "title": "Disnea súbita, dolor pleurítico e hipoxemia",
+      "narrative": "Paciente con movilidad reducida reciente consulta por disnea súbita, taquicardia y dolor pleurítico.",
+      "actor_role": "urgencias",
+      "evidence_refs": [
+        "pe-history-23",
+        "pe-vitals-23"
+      ]
+    },
+    {
+      "event_id": "pe-event-02",
+      "occurred_at": "2026-10-18T09:15:00Z",
+      "event_type": "result",
+      "title": "Dímero D elevado y biomarcadores cardiacos positivos",
+      "narrative": "Dímero D 4260 ng/mL FEU, troponina elevada y NT-proBNP elevado.",
+      "actor_role": "laboratorio",
+      "evidence_refs": [
+        "pe-labs-23",
+        "pe-cardiac-markers-23"
+      ]
+    },
+    {
+      "event_id": "pe-event-03",
+      "occurred_at": "2026-10-18T11:00:00Z",
+      "event_type": "result",
+      "title": "Angio-TC confirma embolia pulmonar bilateral",
+      "narrative": "Defectos de llenado bilaterales y relación VD/VI 1.25, con signos de sobrecarga derecha.",
+      "actor_role": "radiologia",
+      "evidence_refs": [
+        "pe-ctpa-23"
+      ]
+    },
+    {
+      "event_id": "pe-event-04",
+      "occurred_at": "2026-10-18T14:30:00Z",
+      "event_type": "result",
+      "title": "Ecocardiograma confirma disfunción ventricular derecha",
+      "narrative": "VD moderadamente dilatado y TAPSE 14 mm; FEVI conservada.",
+      "actor_role": "cardiologia",
+      "evidence_refs": [
+        "pe-echo-23"
+      ]
+    },
+    {
+      "event_id": "pe-event-05",
+      "occurred_at": "2026-10-19T10:00:00Z",
+      "event_type": "result",
+      "title": "TVP proximal en Doppler venoso",
+      "narrative": "Trombosis venosa profunda femoropoplítea izquierda.",
+      "actor_role": "radiologia_vascular",
+      "evidence_refs": [
+        "pe-duplex-23"
+      ]
+    },
+    {
+      "event_id": "pe-event-06",
+      "occurred_at": "2026-10-24T12:00:00Z",
+      "event_type": "discharge",
+      "title": "Egreso tras estabilización clínica",
+      "narrative": "Egreso con plan de anticoagulación oral y seguimiento, con detalles de prescripción no incluidos en el fixture.",
+      "actor_role": "medicina_interna",
+      "evidence_refs": [
+        "pe-discharge-23"
+      ]
+    },
+    {
+      "event_id": "pe-event-07",
+      "occurred_at": "2027-01-18T10:00:00Z",
+      "event_type": "followup",
+      "title": "Consulta de tres meses y revisión de limitación funcional",
+      "narrative": "Sin recurrencia clínica documentada; persiste fatiga de esfuerzo, requiere evaluar causa si persiste.",
+      "actor_role": "medicina_vascular_y_cardiologia",
+      "evidence_refs": [
+        "pe-followup-3mo-23"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "note_id": "pe-note-01",
+      "note_type": "emergency_note",
+      "authored_at": "2026-10-18T10:00:00Z",
+      "author_role": "medicina_de_urgencias",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "chief_complaint",
+          "state": "present",
+          "content": "Disnea súbita, dolor pleurítico derecho y presíncope.",
+          "evidence_refs": [
+            "pe-history-23"
+          ]
+        },
+        {
+          "section_code": "history_of_present_illness",
+          "state": "present",
+          "content": "Disnea de 12 horas con dolor pleurítico y presíncope. Movilidad reducida tras esguince reciente; usa inmovilizador de forma intermitente.",
+          "evidence_refs": [
+            "pe-history-23"
+          ]
+        },
+        {
+          "section_code": "family_history",
+          "state": "not_assessed",
+          "content": "Antecedentes heredofamiliares trombóticos no interrogados.",
+          "evidence_refs": [],
+          "exception_reason": "No fueron documentados."
+        },
+        {
+          "section_code": "personal_history",
+          "state": "needs_clarification",
+          "content": "Sin VTE previo confirmado; exposición hormonal y factores de riesgo requieren conciliación.",
+          "evidence_refs": [
+            "pe-history-23"
+          ],
+          "exception_reason": "La historia clínica inicial es incompleta."
+        },
+        {
+          "section_code": "medications_allergies",
+          "state": "not_assessed",
+          "content": "Conciliación farmacológica y alergias pendiente.",
+          "evidence_refs": [],
+          "exception_reason": "No existe lista verificada."
+        },
+        {
+          "section_code": "review_of_systems",
+          "state": "needs_clarification",
+          "content": "Disnea, dolor pleurítico y presíncope; revisión completa no documentada.",
+          "evidence_refs": [
+            "pe-history-23"
+          ],
+          "exception_reason": "No se infieren síntomas negativos."
+        },
+        {
+          "section_code": "vitals",
+          "state": "present",
+          "content": "TA 112/72 mmHg, FC 116/min, FR 26/min, SpO2 91% al aire ambiente.",
+          "evidence_refs": [
+            "pe-vitals-23"
+          ]
+        },
+        {
+          "section_code": "physical_exam",
+          "state": "present",
+          "content": "Taquipnea, taquicardia y edema unilateral leve de pantorrilla izquierda; sin hipotensión persistente.",
+          "evidence_refs": [
+            "pe-vitals-23"
+          ]
+        },
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Dímero D 4260 ng/mL FEU, troponina I 96 ng/L y NT-proBNP 1840 pg/mL; función renal conservada en la muestra inicial.",
+          "evidence_refs": [
+            "pe-labs-23",
+            "pe-cardiac-markers-23"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Sospecha clínica elevada de embolia pulmonar aguda por disnea súbita, hipoxemia y factores de riesgo trombótico; pendiente confirmación por imagen.",
+          "evidence_refs": [
+            "pe-history-23",
+            "pe-vitals-23",
+            "pe-labs-23"
+          ]
+        },
+        {
+          "section_code": "differential",
+          "state": "present",
+          "content": "Embolia pulmonar, neumonía, síndrome coronario agudo, insuficiencia cardiaca y neumotórax; la imagen torácica se encuentra solicitada.",
+          "evidence_refs": [
+            "pe-history-23",
+            "pe-vitals-23"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "Taquicardia, hipoxemia y dímero D elevado en contexto de movilidad reducida justifican imagen confirmatoria. La hemodinamia está conservada en esta valoración; no se describe choque ni hipotensión sostenida.",
+          "evidence_refs": [
+            "pe-vitals-23",
+            "pe-labs-23"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Realizar angio-TC pulmonar y evaluación cardiaca de VD; monitorizar oxigenación y hemodinamia. Estrategia anticoagulante queda bajo decisión clínica tras revisar contraindicación hemorrágica y órdenes institucionales.",
+          "evidence_refs": [
+            "pe-labs-23"
+          ]
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "No estimable antes de confirmación radiológica y evaluación de función ventricular derecha.",
+          "evidence_refs": [],
+          "exception_reason": "Faltan imagen y ecocardiograma."
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Revisión de angio-TC y biomarcadores al liberarse; escalar a equipo especializado si se confirma PE con riesgo elevado.",
+          "evidence_refs": [
+            "pe-labs-23"
+          ]
+        },
+        {
+          "section_code": "precautions",
+          "state": "present",
+          "content": "Vigilar hipotensión, deterioro respiratorio, síncope y signos de sangrado; no inferir indicación de trombólisis sistémica sin datos de categoría y riesgo completos.",
+          "evidence_refs": [
+            "pe-vitals-23"
+          ]
+        }
+      ],
+      "rendered_narrative": "Mujer sintética de 61 años con disnea súbita, dolor pleurítico y presíncope, con taquicardia e hipoxemia leve. Presenta movilidad reducida reciente por lesión de tobillo. Dímero D y biomarcadores cardiacos están elevados. La hemodinamia se mantiene sin hipotensión persistente. La embolia pulmonar es una sospecha prioritaria pendiente de angio-TC; todavía no se asigna subcategoría definitiva ni se infiere una intervención avanzada."
+    },
+    {
+      "note_id": "pe-note-02",
+      "note_type": "consultation_note",
+      "authored_at": "2026-10-18T15:00:00Z",
+      "author_role": "medicina_interna_y_cardiologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Angio-TC confirma embolia pulmonar bilateral con relación VD/VI 1.25. Ecocardiograma con VD moderadamente dilatado y TAPSE 14 mm; troponina y NT-proBNP elevados.",
+          "evidence_refs": [
+            "pe-ctpa-23",
+            "pe-echo-23",
+            "pe-cardiac-markers-23"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Embolia pulmonar aguda bilateral con disfunción ventricular derecha y biomarcadores elevados; características de riesgo que justifican hospitalización y monitorización.",
+          "evidence_refs": [
+            "pe-ctpa-23",
+            "pe-echo-23",
+            "pe-cardiac-markers-23"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "Los hallazgos de VD y biomarcadores sitúan el episodio en un perfil clínico de riesgo elevado, compatible con categoría C de la guía AHA/ACC 2026; la subcategoría requiere completar formalmente el score clínico y el resto de datos. No hay hipotensión persistente que documente categoría E.",
+          "evidence_refs": [
+            "pe-ctpa-23",
+            "pe-echo-23",
+            "pe-cardiac-markers-23",
+            "pe-vitals-23"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Se registra anticoagulación parenteral bajo orden médica y evaluación multidisciplinaria/PERT. Los fármacos, dosis y administraciones no están incluidos. La decisión de terapias de reperfusión debe basarse en deterioro y criterios completos, no solo en la presencia de VD dilatado.",
+          "evidence_refs": [
+            "pe-anticoag-23"
+          ]
+        },
+        {
+          "section_code": "precautions",
+          "state": "present",
+          "content": "Vigilancia de deterioro hemodinámico, hipoxemia, sangrado y recurrencia; evaluar etiología del evento y plan de anticoagulación a largo plazo con fuentes completas.",
+          "evidence_refs": [
+            "pe-ctpa-23",
+            "pe-echo-23"
+          ]
+        }
+      ],
+      "rendered_narrative": "La angio-TC confirma embolia pulmonar bilateral con relación VD/VI aproximada de 1.25. Ecocardiograma muestra disfunción ventricular derecha y los biomarcadores cardiacos están elevados. El perfil es compatible con categoría C de riesgo según la guía AHA/ACC 2026 y requiere hospitalización/monitorización; la subcategoría final debe integrar un score validado. No se documenta hipotensión persistente. Se registra anticoagulación parenteral bajo orden del equipo y evaluación PERT, sin que el fixture contenga dosis ni datos suficientes para reconstruir una pauta."
+    },
+    {
+      "note_id": "pe-note-03",
+      "note_type": "discharge_summary",
+      "authored_at": "2026-10-24T14:00:00Z",
+      "author_role": "medicina_interna",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Sin hipotensión persistente ni deterioro respiratorio progresivo en la evolución aportada; mejoría clínica y oxigenación suficiente para egreso.",
+          "evidence_refs": [
+            "pe-discharge-23"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Embolia pulmonar bilateral con disfunción VD y TVP proximal concomitante; estabilidad clínica al egreso.",
+          "evidence_refs": [
+            "pe-ctpa-23",
+            "pe-echo-23",
+            "pe-duplex-23"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Egreso con anticoagulación oral documentada en resumen parcial y seguimiento de VTE; comprobar receta, dispensación y duración en expediente original.",
+          "evidence_refs": [
+            "pe-discharge-23"
+          ]
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Seguimiento clínico y funcional a 3 meses, con interrogatorio de disnea persistente, intolerancia al ejercicio, síncope y signos de CTEPD/CTEPH.",
+          "evidence_refs": [
+            "pe-discharge-23"
+          ]
+        }
+      ],
+      "rendered_narrative": "Tras hospitalización y monitorización, se documenta mejoría clínica sin hipotensión persistente. El Doppler confirma TVP proximal izquierda asociada. El resumen de egreso refiere anticoagulación oral y seguimiento, pero no incorpora nombre, dosis, dispensación ni duración; deben verificarse en la prescripción original. Se planifica evaluación de síntomas y limitación funcional al menos durante el seguimiento longitudinal."
+    },
+    {
+      "note_id": "pe-note-04",
+      "note_type": "outpatient_followup",
+      "authored_at": "2027-01-18T12:00:00Z",
+      "author_role": "medicina_vascular_y_cardiologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Sin recurrencia clínica documentada; persiste fatiga al subir escaleras sin disnea en reposo.",
+          "evidence_refs": [
+            "pe-followup-3mo-23"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Seguimiento a tres meses posterior a embolia pulmonar con limitación funcional leve; no hay evaluación formal de capacidad de ejercicio ni estudio de perfusión pulmonar.",
+          "evidence_refs": [
+            "pe-followup-3mo-23"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "Los síntomas persistentes requieren evaluación clínica y seguimiento para descartar enfermedad tromboembólica pulmonar crónica u otras causas; no se diagnostica CTEPD/CTEPH sin estudios apropiados.",
+          "evidence_refs": [
+            "pe-followup-3mo-23"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuar seguimiento y conciliación farmacológica; revisar duración de anticoagulación y estudiar disnea persistente según evolución y protocolo especializado.",
+          "evidence_refs": [
+            "pe-followup-3mo-23"
+          ]
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "Evolución inicial favorable con fatiga residual; estado a largo plazo indeterminado.",
+          "evidence_refs": [],
+          "exception_reason": "Seguimiento funcional corto y sin estudio especializado completo."
+        }
+      ],
+      "rendered_narrative": "A tres meses no se documenta recurrencia clínica, pero persiste fatiga al subir escaleras. No se dispone de prueba de ejercicio ni estudio específico para enfermedad tromboembólica pulmonar crónica. Se mantiene vigilancia clínica, revisión de anticoagulación y evaluación de causas si persiste la limitación funcional; no se etiqueta CTEPD/CTEPH sin confirmación."
+    }
+  ],
+  "followups": [
+    {
+      "followup_id": "pe-fu-discharge-23",
+      "scheduled_or_observed_at": "2026-10-24T14:00:00Z",
+      "purpose": "Coordinar seguimiento anticoagulante y vigilancia de recurrencia.",
+      "status": "completed",
+      "narrative": "Egreso con plan parcial de anticoagulación y seguimiento de VTE; detalles farmacológicos deben verificarse.",
+      "evidence_refs": [
+        "pe-discharge-23"
+      ],
+      "responsible_role": "Medicina Interna"
+    },
+    {
+      "followup_id": "pe-fu-3mo-23",
+      "scheduled_or_observed_at": "2027-01-18T12:00:00Z",
+      "purpose": "Interrogar síntomas y limitación funcional post-PE al control de tres meses.",
+      "status": "completed",
+      "narrative": "Sin recurrencia documentada, pero con fatiga de esfuerzo; requiere seguimiento de síntomas persistentes.",
+      "evidence_refs": [
+        "pe-followup-3mo-23"
+      ],
+      "responsible_role": "Medicina Vascular y Cardiología"
+    }
+  ],
+  "outcome": {
+    "episode_status": "improved",
+    "disposition": "Egreso tras estabilización con seguimiento de VTE y revisión de duración de anticoagulación; control de tres meses con fatiga residual.",
+    "summary": "Embolia pulmonar bilateral confirmada con signos de sobrecarga y disfunción ventricular derecha, biomarcadores elevados y TVP proximal izquierda. Hemodinamia estable sin hipotensión persistente, con hospitalización y monitorización; la anticoagulación se documenta como evento parcial sin dosis ni MAR completo.",
+    "limitations": [
+      "No se adjuntan imágenes DICOM de angio-TC, ecocardiograma original ni archivos del Doppler venoso.",
+      "No se incluye receta, dispensación ni MAR completo de anticoagulación parenteral/oral; no reconstruir dosis ni duración desde el fixture.",
+      "La clasificación categoría C es una integración clínica basada en los datos resumidos; la subcategoría final requiere score completo y documentación clínica independiente.",
+      "No se documenta trombólisis sistémica ni intervención mecánica; el caso no implica que estén indicadas en pacientes con PE y disfunción de VD de manera automática.",
+      "La fatiga a tres meses no confirma CTEPD/CTEPH; no se adjuntan ecocardiograma de seguimiento, V/Q, CTPA de control ni prueba cardiopulmonar.",
+      "La etiología provocadora debe revisarse; inmovilización y terapia hormonal son datos referidos y no sustituyen una historia trombótica completa."
+    ]
+  }
+}
