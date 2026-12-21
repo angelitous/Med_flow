@@ -27,11 +27,11 @@ function screenKeys(value, errors, at='$') {
   }
 }
 function semantics(record) {
-  const errors=[], evidenceById=new Map(record.evidence.map(x=>[x.evidence_id,x])), evidenceIds=new Set(evidenceById.keys()), seen=new Set();
-  const addId=(id,at)=>{ if(seen.has(id)) push(errors,'DUPLICATE_RECORD_ID',`Duplicate id: ${id}`,at); seen.add(id); };
+  const errors=[], evidenceById=new Map(record.evidence.map(x=>[x.evidence_id,x])), evidenceIds=new Set(evidenceById.keys()), seen=new Map();
+  const addId=(namespace,id,at)=>{ let values=seen.get(namespace); if(!values){ values=new Set(); seen.set(namespace,values); } if(values.has(id)) push(errors,'DUPLICATE_RECORD_ID',`Duplicate ${namespace} id: ${id}`,at); values.add(id); };
   const refs=(items,at)=>{ for(const ref of items??[]) if(!evidenceIds.has(ref)) push(errors,'UNRESOLVED_EVIDENCE_REF',`Unknown evidence ref: ${ref}`,at); };
   for(const item of record.evidence) {
-    addId(item.evidence_id,`evidence.${item.evidence_id}`);
+    addId('evidence',item.evidence_id,`evidence.${item.evidence_id}`);
     if(Date.parse(item.resulted_at)<Date.parse(item.collected_at)) push(errors,'EVIDENCE_TIME_REVERSAL','Result precedes collection.',item.evidence_id);
     if(item.kind==='laboratory') {
       const raw=item.raw_data;
@@ -46,10 +46,10 @@ function semantics(record) {
     if(item.kind==='imaging') for(const key of ['modality','body_region','findings','impression']) if(typeof item.raw_data[key]!=='string'||!item.raw_data[key].trim()) push(errors,'IMAGING_REPORT_INCOMPLETE',`Missing ${key}.`,item.evidence_id);
     if(item.kind==='microbiology') for(const key of ['specimens','method']) if(!item.raw_data[key]||(Array.isArray(item.raw_data[key])&&!item.raw_data[key].length)) push(errors,'MICROBIOLOGY_METADATA_MISSING',`Missing ${key}.`,item.evidence_id);
   }
-  for(const problem of record.problem_list){ addId(problem.problem_id,problem.problem_id); refs(problem.evidence_refs,problem.problem_id); }
+  for(const problem of record.problem_list){ addId('problem',problem.problem_id,problem.problem_id); refs(problem.evidence_refs,problem.problem_id); }
   let prior=-Infinity;
   for(const event of record.timeline){
-    addId(event.event_id,event.event_id); const time=Date.parse(event.occurred_at);
+    addId('timeline_event',event.event_id,event.event_id); const time=Date.parse(event.occurred_at);
     if(time<prior) push(errors,'TIMELINE_NOT_SORTED','Timeline must be chronological.',event.event_id);
     if(time<Date.parse(record.episode.started_at)) push(errors,'EVENT_BEFORE_EPISODE','Event precedes episode start.',event.event_id);
     prior=time; refs(event.evidence_refs,event.event_id);
@@ -64,7 +64,7 @@ function semantics(record) {
   }
   prior=-Infinity;
   for(const note of record.notes){
-    addId(note.note_id,note.note_id); const time=Date.parse(note.authored_at);
+    addId('note',note.note_id,note.note_id); const time=Date.parse(note.authored_at);
     if(time<prior) push(errors,'NOTES_NOT_SORTED','Notes must be chronological.',note.note_id);
     prior=time;
     if(time<Date.parse(record.episode.started_at)) push(errors,'NOTE_BEFORE_EPISODE','Note authored before episode start.',note.note_id);
@@ -93,7 +93,7 @@ function semantics(record) {
       if(section.state!=='present'&&(!section.exception_reason||!section.exception_reason.trim())) push(errors,'MISSINGNESS_UNEXPLAINED','Missingness requires a reason.',at);
     });
   }
-  for(const item of record.followups){ addId(item.followup_id,item.followup_id); refs(item.evidence_refs,item.followup_id); }
+  for(const item of record.followups){ addId('followup',item.followup_id,item.followup_id); refs(item.evidence_refs,item.followup_id); }
   screenKeys(record,errors);
   return errors;
 }
