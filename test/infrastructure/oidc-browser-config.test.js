@@ -70,3 +70,23 @@ test("OIDC setup config accepts a specifically registered setup client and rejec
   }), /same MEDFLOW origin/);
 });
 
+
+test("PISET has a dedicated, exact institutional browser callback", () => {
+  const env = {
+    MEDFLOW_OIDC_AUTHORIZATION_ENDPOINT: "https://id.example.test/authorize",
+    MEDFLOW_OIDC_TOKEN_ENDPOINT: "https://id.example.test/token",
+    MEDFLOW_OIDC_CLIENT_ID: "medflow-main-client",
+    MEDFLOW_OIDC_AUDIENCE: "https://api.medflow.example.test",
+    MEDFLOW_OIDC_REDIRECT_URI: "https://medflow.example.test/core/identity-review.html",
+    MEDFLOW_OIDC_PISET_CLIENT_ID: "medflow-piset-client",
+    MEDFLOW_OIDC_PISET_REDIRECT_URI: "https://medflow.example.test/core/piset.html"
+  };
+  const config = loadOidcBrowserConfig(env, {
+    redirectPath: "/core/piset.html",
+    redirectUriEnv: "MEDFLOW_OIDC_PISET_REDIRECT_URI",
+    clientIdEnv: "MEDFLOW_OIDC_PISET_CLIENT_ID"
+  });
+  assert.equal(config.redirect_uri, env.MEDFLOW_OIDC_PISET_REDIRECT_URI);
+  assert.equal(config.client_id, env.MEDFLOW_OIDC_PISET_CLIENT_ID);
+  assert.equal(config.audience, env.MEDFLOW_OIDC_AUDIENCE);
+});
