@@ -130,6 +130,16 @@ These semantics remain governed by ADR-009 and `core-transaction-model.md`. Do n
 
 The registry test is an ownership/catalogue fitness function. It does not yet enforce every JavaScript import edge. Before enforcing import restrictions, the current dependency graph must be measured and explicit approved edges written; a naive blanket ban would break existing intended adapters and event-port imports.
 
+### Phase C API operation contracts added
+
+- `contracts/architecture/v1/module-operation-contracts.schema.json` and `docs/architecture/module-operation-contracts.v1.json` register the 38 currently exposed authenticated Core API operations.
+- `docs/architecture/core-api-operation-contracts.md` documents ownership, actual validators, transaction/audit/idempotency semantics and explicit exclusions.
+- `docs/adr/ADR-027-executable-core-api-operation-registry.md` governs the registry.
+- `test/architecture/module-operation-contracts.test.js` compiles the registry and checks route/permission anchors, module owners, repository transaction and audit boundaries, idempotency, version fields and event producers.
+- The registry records 17 event types from current producers. It does not infer events for domains that do not currently publish them.
+- Media-object repository functions remain unexposed through the Core API and are not represented as HTTP operations.
+- The registry is a CI fitness contract; runtime dispatch remains in the existing router until a separately tested migration justifies route generation.
+
 ## 6. Implementation sequence after this package
 
 1. Populate Phase A from an actual hospital's approved workflow/service inventory; do not use fabricated hospital data.
