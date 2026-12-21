@@ -593,7 +593,7 @@
     {
       "note_id": "aml-note-01",
       "note_type": "emergency_note",
-      "authored_at": "2026-10-06T09:10:00Z",
+      "authored_at": "2026-10-06T10:15:00Z",
       "author_role": "medicina_de_urgencias",
       "status": "draft_for_clinical_review",
       "sections": [
