@@ -85,7 +85,7 @@
     {
       "problem_id": "acs-ckd-05",
       "label": "Filtrado glomerular reducido previamente referido, con creatinina actual cercana al valor basal disponible; enfermedad renal crónica no confirmada longitudinalmente en esta semilla",
-      "status": "under_evaluation",
+      "status": "active",
       "certainty": "not_established",
       "code_system": null,
       "code": null,
