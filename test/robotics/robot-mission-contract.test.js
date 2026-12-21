@@ -45,7 +45,7 @@ const validMission = {
     expires_at: "2026-12-21T10:10:00.000Z"
   },
   approval_ref: "urn:medflow:approval:approval-0001",
-  idempotency_key: "idempotency-mission-0001",
+  idempotency_key: "00000000-0000-4000-8000-000000000001",
   correlation_id: "correlation-0001",
   created_at: "2026-12-21T10:00:00.000Z",
   expires_at: "2026-12-21T10:10:00.000Z"
