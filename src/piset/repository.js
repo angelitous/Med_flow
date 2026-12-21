@@ -67,12 +67,16 @@ async function audit(client, context, { action, resourceType, resourceId, correl
 }
 async function selectObservations(client, context, limit = 50000) {
   const result = await client.query(
-    `SELECT geography_code AS geo_code, geography_label AS geo_label, geography_level,
-            measure_code,dimension_code,dimension_value,value_numeric::float8 AS value,
-            unit_code,case_definition_ref,period_start::text,period_end::text
-       FROM intelligence.piset_observations
-      WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3
-      ORDER BY period_end DESC,created_at DESC LIMIT $4`,
+    `SELECT b.source_code,b.dataset_code,
+            o.geography_code AS geo_code,o.geography_label AS geo_label,o.geography_level,
+            o.measure_code,o.dimension_code,o.dimension_value,o.value_numeric::float8 AS value,
+            o.unit_code,o.case_definition_ref,o.period_start::text,o.period_end::text
+       FROM intelligence.piset_observations o
+       JOIN intelligence.piset_import_batches b
+         ON b.tenant_id=o.tenant_id AND b.facility_id=o.facility_id
+        AND b.purpose_code=o.purpose_code AND b.id=o.batch_id
+      WHERE o.tenant_id=$1 AND o.facility_id=$2 AND o.purpose_code=$3
+      ORDER BY o.period_end DESC,o.created_at DESC LIMIT $4`,
     [context.tenantId,context.facilityId,context.purposeCode,limit]
   );
   return result.rows;
