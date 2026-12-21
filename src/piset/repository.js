@@ -268,8 +268,14 @@ export async function listPisetSources(pool,context,{limit=100,correlationId=ran
       [context.tenantId,context.facilityId,context.purposeCode,limit]
     );
     await audit(client,context,{action:"read",resourceType:"piset_import_batch",resourceId:null,correlationId});
+    const internalAdapter={
+      source_code:"MEDFLOW_BED_LEDGER",dataset_code:"capacity",
+      mode:"read_only_facility_aggregate",
+      status:context.purposeCode==="operations"?"live_adapter":"purpose_restricted"
+    };
     return {registered:["INEGI_EIC","INEGI_CSSSM","INEGI_ENIGH","INEGI_DEFUNCIONES","DGIS_SINBA",
-      "SINAVE_SUIVE","RHOVE","CLUES","CONAPO","INSTITUTION_AGGREGATE"],connected:[],import_summary:result.rows,imports:batches.rows};
+      "SINAVE_SUIVE","RHOVE","CLUES","CONAPO","INSTITUTION_AGGREGATE","MEDFLOW_BED_LEDGER"],
+      connected:[internalAdapter],import_summary:result.rows,imports:batches.rows};
   });
 }
 
