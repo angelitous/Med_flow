@@ -23,3 +23,5 @@
 @media(max-width:620px){.topbar{padding:0 14px}.environment{display:none}.shell{padding:22px 13px}.intro h1{font-size:25px}.section-heading,.panel-head{align-items:flex-start}.server-enforced{display:none}.scope-grid{grid-template-columns:1fr}.scope-grid .secondary-button{grid-column:auto}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric{padding:12px;min-height:96px}.metric strong{font-size:21px}.alert-row{grid-template-columns:7px minmax(0,1fr)}.alert-status{grid-column:2;justify-self:start}.review-form{grid-template-columns:1fr}.review-form .notes-field{grid-column:auto}.boundary{display:block}.boundary span:last-child{display:block;text-align:left;margin-top:6px}}
 
 .feedback.warning{background:#fff7e9;border-color:#f0dfbd;color:#89601e}
+
+.demo-samples{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;color:#8291a1;font-size:9px}.demo-samples a{color:#3b6684;text-decoration:none;border:1px solid #dbe5ec;background:#f7fafc;border-radius:6px;padding:6px 8px;font-size:9px;font-weight:700}.demo-samples a:hover{background:#eef4f8}
