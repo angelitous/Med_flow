@@ -78,7 +78,7 @@ function semantics(record) {
           const raw=source.raw_data??{};
           const finalClaims=[raw.final,raw.result,raw.organism,raw.identification].filter(value=>typeof value==='string'&&value.trim().length>=4);
           const assertsFinalResult=finalClaims.some(value=>content.includes(value.toLocaleLowerCase('es')))
-            || /\\b(positivo|positiva|creci[oó]|aisl[oó]|identific[oó]|susceptible|resistente|antibiograma final)\\b/i.test(content);
+            || /\b(positivo|positiva|creci[oó]|aisl[oó]|identific[oó]|susceptible|resistente|antibiograma final)\b/i.test(content);
           const refersToCollectedCulture=section.section_code==='plan'
             && source.kind==='microbiology'
             && Date.parse(source.collected_at)<=time
