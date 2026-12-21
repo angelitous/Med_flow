@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0.0",
+  "assessment_id": "PENDING-INSTITUTION-ASSESSMENT",
+  "assessment_status": "incomplete",
+  "institution": {
+    "institution_code": "PENDING-CODE",
+    "institution_type": "unknown",
+    "jurisdiction": "MX",
+    "state_code": null
+  },
+  "scope": {
+    "deployment_mode": "on_premises",
+    "environment": "prototype",
+    "facility_codes": [],
+    "services_in_scope": []
+  },
+  "workflow_inventory": [],
+  "asset_inventory": [],
+  "dependency_inventory": [],
+  "data_flows": [],
+  "risk_register": [],
+  "approvals": [
+    {
+      "approval_role": "clinical_safety",
+      "status": "pending",
+      "institutional_actor_ref": null,
+      "approved_at": null,
+      "evidence_ref": null
+    },
+    {
+      "approval_role": "it_security",
+      "status": "pending",
+      "institutional_actor_ref": null,
+      "approved_at": null,
+      "evidence_ref": null
+    },
+    {
+      "approval_role": "privacy_legal",
+      "status": "pending",
+      "institutional_actor_ref": null,
+      "approved_at": null,
+      "evidence_ref": null
+    },
+    {
+      "approval_role": "biomedical_engineering",
+      "status": "pending",
+      "institutional_actor_ref": null,
+      "approved_at": null,
+      "evidence_ref": null
+    },
+    {
+      "approval_role": "operations",
+      "status": "pending",
+      "institutional_actor_ref": null,
+      "approved_at": null,
+      "evidence_ref": null
+    },
+    {
+      "approval_role": "information_governance",
+      "status": "pending",
+      "institutional_actor_ref": null,
+      "approved_at": null,
+      "evidence_ref": null
+    }
+  ],
+  "evidence_refs": [],
+  "patient_data_embedded": false
+}
