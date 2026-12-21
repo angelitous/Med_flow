@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/contracts/v1/robot-mission-dispatch.schema.json",
+  "title": "MEDFLOW Robot Mission Dispatch v1",
+  "description": "Typed, policy-authorized request for a non-clinical logistics mission. Opaque institutional references only; not a motion-control protocol.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "mission_id",
+    "tenant_id",
+    "facility_id",
+    "workflow_task_ref",
+    "mission_type",
+    "payload_class",
+    "origin_location_id",
+    "destination_location_id",
+    "priority",
+    "robot_capability_profile_id",
+    "route_constraints",
+    "safety_controls",
+    "authorization",
+    "idempotency_key",
+    "correlation_id",
+    "created_at",
+    "expires_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "mission_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$"
+    },
+    "tenant_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{1,127}$"
+    },
+    "facility_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{1,127}$"
+    },
+    "workflow_task_ref": {
+      "type": "string",
+      "pattern": "^urn:medflow:workflow-task:[A-Za-z0-9._:-]{1,160}$"
+    },
+    "mission_type": {
+      "enum": [
+        "delivery",
+        "collection",
+        "replenishment",
+        "equipment_transfer"
+      ]
+    },
+    "payload_class": {
+      "enum": [
+        "clean_linen",
+        "clean_nonsterile_supplies",
+        "empty_nonclinical_equipment",
+        "approved_maintenance_parts",
+        "non_sensitive_administrative_materials"
+      ]
+    },
+    "origin_location_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{1,127}$"
+    },
+    "destination_location_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{1,127}$"
+    },
+    "priority": {
+      "enum": [
+        "routine",
+        "priority",
+        "urgent"
+      ]
+    },
+    "robot_capability_profile_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{1,127}$"
+    },
+    "route_constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allowed_zone_ids",
+        "restricted_zone_ids",
+        "max_speed_m_s"
+      ],
+      "properties": {
+        "allowed_zone_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{1,127}$"
+          }
+        },
+        "restricted_zone_ids": {
+          "type": "array",
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{1,127}$"
+          }
+        },
+        "max_speed_m_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1.5
+        }
+      }
+    },
+    "safety_controls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stop_on_link_loss",
+        "require_human_pickup_confirmation",
+        "require_human_delivery_confirmation",
+        "require_delivery_evidence",
+        "manual_fallback_profile_id"
+      ],
+      "properties": {
+        "stop_on_link_loss": {
+          "const": true
+        },
+        "require_human_pickup_confirmation": {
+          "const": true
+        },
+        "require_human_delivery_confirmation": {
+          "const": true
+        },
+        "require_delivery_evidence": {
+          "const": true
+        },
+        "manual_fallback_profile_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{1,127}$"
+        }
+      }
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "policy_id",
+        "policy_version",
+        "policy_sha256",
+        "authorization_ref",
+        "evaluated_at",
+        "expires_at"
+      ],
+      "properties": {
+        "decision": {
+          "const": "allow"
+        },
+        "policy_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "policy_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "policy_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "authorization_ref": {
+          "type": "string",
+          "pattern": "^urn:medflow:authorization:[A-Za-z0-9._:-]{1,160}$"
+        },
+        "evaluated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "approval_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^urn:medflow:approval:[A-Za-z0-9._:-]{1,160}$"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 200
+    },
+    "correlation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
