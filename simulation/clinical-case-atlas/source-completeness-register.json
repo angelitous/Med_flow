@@ -3368,7 +3368,7 @@
       "inventory_id": "SRC-SYN-CASE-ACUTE-LIVER-FAILURE-ACETAMINOPHEN-0025",
       "case_id": "SYN-CASE-ACUTE-LIVER-FAILURE-ACETAMINOPHEN-0025",
       "case_file": "case-acute-liver-failure-0025.json",
-      "case_git_blob_sha": "bfa91094cf4c04c93ddf98ca2492b7845c45de91",
+      "case_git_blob_sha": "d511dc1af23848c1d8ad34b016fa5d9e58c1e216",
       "inventory_state": "not_started",
       "assessed_at": null,
       "assessor_ref": null,
