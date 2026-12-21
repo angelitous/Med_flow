@@ -146,6 +146,14 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
       error=>error.code==="23514"&&error.constraint==="piset_batch_metadata_no_identifiers_check"
     );
 
+    await assert.rejects(
+      withAuthorizedTransaction(app,importContext,client=>client.query(
+        "INSERT INTO intelligence.piset_observations (tenant_id,facility_id,purpose_code,batch_id,row_number,geography_level,geography_code,geography_label,measure_code,dimension_code,dimension_value,value_numeric,unit_code,case_definition_ref,period_start,period_end) VALUES ($1,$2,'operations',$3,995,'municipality','22-014','Municipio de prueba','incident_cases','condition_code','N18',9,'case','ckd.no-denominator.v1','2025-01-01','2025-12-31')",
+        [tenantA,facilityA,batchId]
+      )),
+      error=>error.code==="23514"&&error.constraint==="piset_observations_denominator_source_check"
+    );
+
     const smallPharmacyImport={
       source_code:"INSTITUTION_AGGREGATE",dataset_code:"pharmacy_stock",
       source_metadata:{...sourceMetadata,source_version:"PHARMACY-SNAPSHOT-v1",methodology_ref:"HOSPITAL-PHARMACY:stock-snapshot-v1",
