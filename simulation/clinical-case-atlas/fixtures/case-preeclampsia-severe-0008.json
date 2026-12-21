@@ -577,8 +577,7 @@
           "state": "present",
           "content": "Vigilancia posparto de presión arterial, síntomas neurológicos, sangrado, diuresis y tendencia de plaquetas, transaminasas y creatinina; conciliación terapéutica con registro farmacológico.",
           "evidence_refs": [
-            "ob-delivery-08",
-            "ob-postpartum-08"
+            "ob-delivery-08"
           ],
           "exception_reason": null
         }
