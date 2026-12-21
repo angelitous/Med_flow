@@ -1,0 +1,348 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/schemas/clinical-case-atlas/adjudication/0.1.json",
+  "title": "MEDFLOW Clinical Case Adjudication Record 0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "adjudication_id",
+    "case_id",
+    "case_file",
+    "case_git_blob_sha",
+    "complexity_tier",
+    "required_review_roles",
+    "status",
+    "release_decision",
+    "educational_release_authorized",
+    "clinical_use_authorized",
+    "reviews",
+    "disagreements",
+    "adjudicated_at",
+    "adjudicator_ref",
+    "release_blockers"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "medflow.clinical-case-adjudication/0.1"
+    },
+    "adjudication_id": {
+      "type": "string",
+      "pattern": "^ADJ-SYN-CASE-[A-Z0-9-]{4,90}$"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^SYN-CASE-[A-Z0-9-]{4,80}$"
+    },
+    "case_file": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 200
+    },
+    "case_git_blob_sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "complexity_tier": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "required_review_roles": {
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "specialty_reviewer",
+          "independent_documentation_reviewer",
+          "independent_specialty_reviewer"
+        ]
+      }
+    },
+    "status": {
+      "enum": [
+        "not_started",
+        "in_progress",
+        "awaiting_adjudicator",
+        "revision_requested",
+        "adjudicated",
+        "rejected"
+      ]
+    },
+    "release_decision": {
+      "enum": [
+        "pending",
+        "accepted",
+        "accepted_with_conditions",
+        "revision_required",
+        "rejected"
+      ]
+    },
+    "educational_release_authorized": {
+      "type": "boolean"
+    },
+    "clinical_use_authorized": {
+      "const": false
+    },
+    "reviews": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "review_id",
+          "reviewer_ref",
+          "role",
+          "specialty",
+          "qualification_state",
+          "independent_from_author",
+          "status",
+          "decision",
+          "started_at",
+          "completed_at",
+          "dimensions_reviewed",
+          "findings"
+        ],
+        "properties": {
+          "review_id": {
+            "type": "string",
+            "pattern": "^REV-[A-Z0-9-]{4,100}$"
+          },
+          "reviewer_ref": {
+            "type": "string",
+            "pattern": "^REVIEWER-[A-Z0-9-]{6,32}$"
+          },
+          "role": {
+            "enum": [
+              "specialty_reviewer",
+              "independent_documentation_reviewer",
+              "independent_specialty_reviewer",
+              "adjudicator"
+            ]
+          },
+          "specialty": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "qualification_state": {
+            "enum": [
+              "institutionally_verified",
+              "verification_pending",
+              "not_recorded"
+            ]
+          },
+          "independent_from_author": {
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "in_progress",
+              "completed",
+              "withdrawn"
+            ]
+          },
+          "decision": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "approve",
+              "revise",
+              "reject",
+              "abstain",
+              null
+            ]
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "dimensions_reviewed": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "structural_integrity",
+                "source_traceability",
+                "temporal_integrity",
+                "clinical_factuality",
+                "physiological_coherence",
+                "pharmacotherapy_documentation",
+                "terminology_and_writing",
+                "regulatory_alignment",
+                "safety_boundaries"
+              ]
+            }
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "finding_id",
+                "category",
+                "severity",
+                "statement",
+                "evidence_refs",
+                "status",
+                "resolution_note"
+              ],
+              "properties": {
+                "finding_id": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9-]{4,100}$"
+                },
+                "category": {
+                  "enum": [
+                    "source_integrity",
+                    "factuality",
+                    "temporal_integrity",
+                    "physiology",
+                    "pharmacotherapy",
+                    "diagnostic_reasoning",
+                    "documentation",
+                    "terminology",
+                    "regulatory",
+                    "privacy",
+                    "safety",
+                    "other"
+                  ]
+                },
+                "severity": {
+                  "enum": [
+                    "critical",
+                    "major",
+                    "minor",
+                    "observation"
+                  ]
+                },
+                "statement": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 3000
+                },
+                "evidence_refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "uniqueItems": true
+                },
+                "status": {
+                  "enum": [
+                    "open",
+                    "resolved",
+                    "accepted_risk",
+                    "not_applicable"
+                  ]
+                },
+                "resolution_note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 3000
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "disagreements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "disagreement_id",
+          "review_refs",
+          "statement",
+          "status",
+          "adjudicator_ref",
+          "resolved_at",
+          "resolution"
+        ],
+        "properties": {
+          "disagreement_id": {
+            "type": "string",
+            "pattern": "^DIS-[A-Z0-9-]{4,100}$"
+          },
+          "review_refs": {
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 3000
+          },
+          "status": {
+            "enum": [
+              "open",
+              "resolved"
+            ]
+          },
+          "adjudicator_ref": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^REVIEWER-[A-Z0-9-]{6,32}$"
+          },
+          "resolved_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "resolution": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 3000
+          }
+        }
+      }
+    },
+    "adjudicated_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "adjudicator_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^REVIEWER-[A-Z0-9-]{6,32}$"
+    },
+    "release_blockers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 5,
+        "maxLength": 500
+      }
+    }
+  }
+}
