@@ -33,9 +33,15 @@ function text(value, name, max = 120) {
 
 const LICENSE_CODES = new Set(["PUBLIC_OFFICIAL","CC_BY_4_0","INSTITUTIONAL_AUTHORIZED","LICENSE_REVIEW_REQUIRED","DEMO_SYNTHETIC"]);
 function dateTime(value,name) {
-  if(typeof value!=="string" || !/^\\d{4}-\\d{2}-\\d{2}T/.test(value) || Number.isNaN(Date.parse(value)) ||
-     !/(Z|[+-]\\d{2}:\\d{2})$/.test(value)) {
+  if(typeof value!=="string")fail(400,"INVALID_"+name.toUpperCase(),name+" must be an ISO-8601 timestamp with timezone");
+  const match=value.match(/^(\d{4})-(\d{2})-(\d{2})T/);
+  if(!match || !/(Z|[+-]\d{2}:\d{2})$/.test(value) || Number.isNaN(Date.parse(value))) {
     fail(400,"INVALID_"+name.toUpperCase(),name+" must be an ISO-8601 timestamp with timezone");
+  }
+  const [,year,month,day]=match.map((part,index)=>index===0?part:part);
+  const calendarDate=new Date(Date.UTC(Number(year),Number(month)-1,Number(day)));
+  if(calendarDate.getUTCFullYear()!==Number(year) || calendarDate.getUTCMonth()!==Number(month)-1 || calendarDate.getUTCDate()!==Number(day)) {
+    fail(400,"INVALID_"+name.toUpperCase(),name+" contains an invalid calendar date");
   }
 }
 function assertSourceMetadata(metadata,{allowSynthetic=false}={}) {
@@ -47,7 +53,9 @@ function assertSourceMetadata(metadata,{allowSynthetic=false}={}) {
   dateTime(metadata.extracted_at,"extracted_at");
   const publishedAt=metadata.published_at??null;
   if(publishedAt!==null)dateTime(publishedAt,"published_at");
-  if(!LICENSE_CODES.has(metadata.license_code))fail(422,"LICENSE_CODE_REQUIRED","license_code must use a registered PISET license classification");
+  if(!LICENSE_CODES.has(metadata.license_code) || metadata.license_code==="LICENSE_REVIEW_REQUIRED" || metadata.license_code==="DEMO_SYNTHETIC") {
+    fail(422,"LICENSE_NOT_APPROVED","The source license must be approved before institutional import");
+  }
   const methodologyRef=text(metadata.methodology_ref,"methodology_ref",512);
   const coverageNote=text(metadata.coverage_note,"coverage_note",500);
   return {source_version:sourceVersion,published_at:publishedAt,extracted_at:metadata.extracted_at,
