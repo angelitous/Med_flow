@@ -13,17 +13,18 @@ const reviewSchema=read('clinical-adjudication.schema.json');
 const sourceSchema=read('source-completeness.schema.json');
 const reviewRegister=read('adjudication-register.json');
 const sourceRegister=read('source-completeness-register.json');
+const manifest=read('corpus-manifest.json');
 function compile(schema){const ajv=new Ajv2020({allErrors:true,strict:false});addFormats(ajv);return ajv.compile(schema);}
 const reviewValidate=compile(reviewSchema),sourceValidate=compile(sourceSchema);
 const clone=value=>structuredClone(value);
 const DIMENSIONS=['structural_integrity','source_traceability','temporal_integrity','clinical_factuality','physiological_coherence','pharmacotherapy_documentation','terminology_and_writing','regulatory_alignment','safety_boundaries'];
 
-test('all 22 atlas cases have lineage-matched pending adjudication and source inventories',()=>{
+test('all atlas cases have lineage-matched pending adjudication and source inventories',()=>{
  const result=validateGovernanceRepository();
  assert.equal(result.valid,true,JSON.stringify(result.errors,null,2));
- assert.equal(result.case_count,22);
- assert.equal(result.review_record_count,22);
- assert.equal(result.source_inventory_count,22);
+ assert.equal(result.case_count,manifest.case_count);
+ assert.equal(result.review_record_count,manifest.case_count);
+ assert.equal(result.source_inventory_count,manifest.case_count);
  assert.equal(reviewRegister.records.every(x=>x.status==='not_started'&&x.reviews.length===0&&x.educational_release_authorized===false),true);
  assert.equal(sourceRegister.records.every(x=>x.inventory_state==='not_started'),true);
 });

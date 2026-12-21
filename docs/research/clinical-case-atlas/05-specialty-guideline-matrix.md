@@ -185,3 +185,13 @@ Las guías establecen criterios y recomendaciones; no validan los valores numér
 ## Problem-list source chronology
 
 For reviewed fixtures, the diagnosis/problem is dated when it first becomes supportable from information available to the team. Later pathology, final microbiology, procedure, imaging evolution and follow-up are not placed in the initial evidence references. The validator enforces this invariant for cases 0004–0016. The compressed original seeds 0001–0003 remain pending manual review.
+
+
+### 0026 — Enfermedad anti-GBM con hemorragia alveolar difusa y glomerulonefritis rápidamente progresiva
+- KDIGO. *2021 Clinical Practice Guideline for the Management of Glomerular Diseases*, capítulo 11. https://kdigo.org/wp-content/uploads/2024/05/KDIGO-2021-Glomerular-Diseases-Guideline_English_2024-Chapter-Updates.pdf
+- Zantek ND, et al. ASFA. *Guidelines on the Use of Therapeutic Apheresis in Clinical Practice: The Tenth Special Issue*. *J Clin Apher*. Published 16 Sep 2026. DOI: https://doi.org/10.1002/jca.70141
+- McAdoo SP, Pusey CD. *Anti-glomerular basement membrane disease—treatment standard*. *Nephrol Dial Transplant*. Published online 18 Sep 2025. DOI: https://doi.org/10.1093/ndt/gfaf190
+- NOM-004-SSA3-2012, expediente clínico: https://platiica.economia.gob.mx/normalizacion/nom-004-ssa3-2012/
+- ASFA 10th edition precedes the 7 Dec 2026 episode. TPE is Category I / Grade 1C for DAH, Category I / Grade 1B for dialysis-independence and Category III / Grade 2B for dialysis-dependence without DAH. This fixture links the indication to DAH supported by bronchoscopy.
+- Invariantes: síndrome pulmón-riñón inicial bajo evaluación; anti-GBM released 8 Dec; biopsy released 9 Dec; sample collection is not a result; hemodialysis begins during admission, not at presentation. Seronegativity is not renal recovery.
+- Límite: datos e histología sintéticos; no DICOM, láminas, hojas de aféresis, prescripciones completas, MAR ni datos ventilatorios originales.

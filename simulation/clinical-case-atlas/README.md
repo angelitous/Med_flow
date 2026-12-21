@@ -52,7 +52,7 @@ The validator performs JSON Schema 2020-12 validation, note/source chronology, r
 | case-immune-ttp-adamts13-0021.json | 5 | Immune TTP, pre-TPE ADAMTS13 sampling, neurologic/cardiac involvement and platelet recovery | Draft / clinical review pending |
 | case-native-aortic-endocarditis-abscess-0022.json | 5 | Native aortic MSSA endocarditis, periannular abscess, splenic embolus, valve surgery and tissue microbiology | Draft / clinical review pending |
 
-Current volume: **22 cases; 83 clinical notes; 237 evidence records; 34 follow-up records.** See `corpus-manifest.json` for per-case counts and Git object references.
+Current volume: **26 cases; 99 clinical notes; 300 evidence records; 42 follow-up records.** See `corpus-manifest.json` for per-case counts and Git object references.
 
 The tier is a design-complexity label, not a measure of patient worth, prognosis or clinician performance.
 
@@ -85,6 +85,8 @@ The validator cannot prove clinical correctness or detect every implausible narr
 ## Evidencia y guía de referencia
 
 La matriz por especialidad y la auditoría de fundamentos clínicos están en `docs/research/clinical-case-atlas/05-specialty-guideline-matrix.md` y `docs/research/clinical-case-atlas/08-clinical-guideline-and-foundation-audit.md`. Cada fuente debe identificar si estaba disponible en la fecha simulada del episodio, si se incorporó solo como auditoría retrospectiva o si es contexto normativo mexicano. La cita de una guía no valida por sí sola los valores sintéticos ni sustituye adjudicación clínica independiente.
+
+| case-anti-gbm-pulmonary-renal-dah-0026.json | 5 | Anti-GBM pulmonary-renal syndrome, diffuse alveolar hemorrhage, crescentic GN, dialysis and respiratory follow-up | Draft / clinical review pending |
 
 ## Problem-list evidence chronology
 

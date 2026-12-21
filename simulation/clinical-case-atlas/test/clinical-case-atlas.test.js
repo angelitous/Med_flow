@@ -21,7 +21,7 @@ const byId=id=>records.find(record=>record.case_id===id);
 test('all synthetic seeds pass schema and semantic validation',()=>{
   const result=validateCaseCorpus(records,schema);
   assert.equal(result.valid,true,JSON.stringify(result.errors,null,2));
-  assert.equal(result.case_count,22);
+  assert.equal(result.case_count,manifest.case_count);
 });
 
 test('manifest, fixture count and aggregate counts are coherent',()=>{
@@ -457,4 +457,18 @@ test('native aortic endocarditis separates blood-culture collection from later M
   assert.ok(tee.raw_data.impression.toLowerCase().includes('absceso periannular'));
   assert.ok(record.evidence.some(item=>item.evidence_id==='ie-valve-culture-22'));
   assert.ok(record.evidence.some(item=>item.evidence_id==='ie-followup-cultures-22'));
+});
+
+
+test('case 0026 preserves problem-list chronology and does not backdate anti-GBM confirmation',()=>{
+  const record=byId('SYN-CASE-ANTI-GBM-PULMONARY-RENAL-DAH-RPGN-0026');
+  assert.ok(record);
+  const evidence=new Map(record.evidence.map(x=>[x.evidence_id,x]));
+  for(const problem of record.problem_list) for(const ref of problem.evidence_refs) {
+    assert.ok(Date.parse(evidence.get(ref).resulted_at)<=Date.parse(problem.first_recorded_at),problem.problem_id+' cites future evidence '+ref);
+  }
+  const antibody=evidence.get('gbm-antibody-panel-26');
+  assert.ok(Date.parse(record.notes[0].authored_at)<Date.parse(antibody.resulted_at));
+  assert.equal(record.notes[0].sections.some(x=>x.evidence_refs.includes('gbm-antibody-panel-26')),false);
+  assert.ok(Date.parse(record.notes[2].authored_at)>=Date.parse(antibody.resulted_at));
 });

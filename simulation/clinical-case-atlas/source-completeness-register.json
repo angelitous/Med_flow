@@ -3502,6 +3502,173 @@
           "reason": "Inventario individual a nivel de artefacto fuente pendiente. La presencia de un objeto JSON sintético de evidencia no demuestra la disponibilidad del archivo original del sistema clínico."
         }
       ]
+    },
+    {
+      "schema_version": "medflow.clinical-source-completeness/0.1",
+      "inventory_id": "SRC-SYN-CASE-ANTI-GBM-PULMONARY-RENAL-DAH-RPGN-0026",
+      "case_id": "SYN-CASE-ANTI-GBM-PULMONARY-RENAL-DAH-RPGN-0026",
+      "case_file": "case-anti-gbm-pulmonary-renal-dah-0026.json",
+      "case_git_blob_sha": "ce9d25309448f3053c198f76119d1b0804d14d9d",
+      "inventory_state": "not_started",
+      "assessed_at": null,
+      "assessor_ref": null,
+      "items": [
+        {
+          "domain": "laboratory_results",
+          "applicability": "conditional",
+          "status": "present_in_fixture",
+          "evidence_refs": [
+            "gbm-initial-labs-26",
+            "gbm-urinalysis-26",
+            "gbm-abg-26",
+            "gbm-antibody-panel-26",
+            "gbm-renal-deterioration-26",
+            "gbm-day14-labs-26",
+            "gbm-day19-labs-26"
+          ],
+          "artifact_refs": [],
+          "reason": "Existe representación sintética en la fixture; no demuestra disponibilidad del artefacto original del sistema."
+        },
+        {
+          "domain": "microbiology_results",
+          "applicability": "conditional",
+          "status": "present_in_fixture",
+          "evidence_refs": [
+            "gbm-cultures-26"
+          ],
+          "artifact_refs": [],
+          "reason": "Existe representación sintética en la fixture; no demuestra disponibilidad del artefacto original del sistema."
+        },
+        {
+          "domain": "imaging_reports",
+          "applicability": "conditional",
+          "status": "present_in_fixture",
+          "evidence_refs": [
+            "gbm-chest-ct-26",
+            "gbm-respiratory-imaging-26"
+          ],
+          "artifact_refs": [],
+          "reason": "Existe representación sintética en la fixture; no demuestra disponibilidad del artefacto original del sistema."
+        },
+        {
+          "domain": "dicom_instances",
+          "applicability": "conditional",
+          "status": "known_not_retained",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "No se incluyen instancias DICOM ni píxeles originales."
+        },
+        {
+          "domain": "ecg_interpretations",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual pendiente; la fixture sintética no demuestra que el artefacto original exista o esté disponible."
+        },
+        {
+          "domain": "ecg_waveforms",
+          "applicability": "conditional",
+          "status": "known_not_retained",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "No se generó ni retuvo trazo ECG original."
+        },
+        {
+          "domain": "pathology_reports",
+          "applicability": "conditional",
+          "status": "present_in_fixture",
+          "evidence_refs": [
+            "gbm-biopsy-pathology-26"
+          ],
+          "artifact_refs": [],
+          "reason": "Existe representación sintética en la fixture; no demuestra disponibilidad del artefacto original del sistema."
+        },
+        {
+          "domain": "procedure_reports",
+          "applicability": "conditional",
+          "status": "present_in_fixture",
+          "evidence_refs": [
+            "gbm-bronchoscopy-26",
+            "gbm-biopsy-procedure-26",
+            "gbm-hemodialysis-26",
+            "gbm-plex-first-26",
+            "gbm-plex-course-26",
+            "gbm-intubation-26",
+            "gbm-extubation-26"
+          ],
+          "artifact_refs": [],
+          "reason": "Existe representación sintética en la fixture; no demuestra disponibilidad del artefacto original del sistema."
+        },
+        {
+          "domain": "medication_requests",
+          "applicability": "conditional",
+          "status": "present_in_fixture",
+          "evidence_refs": [
+            "gbm-immunosuppression-26"
+          ],
+          "artifact_refs": [],
+          "reason": "Existe representación sintética en la fixture; no demuestra disponibilidad del artefacto original del sistema."
+        },
+        {
+          "domain": "medication_dispenses",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual pendiente; la fixture sintética no demuestra que el artefacto original exista o esté disponible."
+        },
+        {
+          "domain": "medication_administrations",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual pendiente; la fixture sintética no demuestra que el artefacto original exista o esté disponible."
+        },
+        {
+          "domain": "complete_mar",
+          "applicability": "conditional",
+          "status": "known_not_retained",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "No se incluye MAR íntegro ni secuencia completa orden-a-administración."
+        },
+        {
+          "domain": "nursing_flowsheets",
+          "applicability": "conditional",
+          "status": "known_not_retained",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "No se incluyen hojas de enfermería minuto a minuto."
+        },
+        {
+          "domain": "device_logs",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual pendiente; la fixture sintética no demuestra que el artefacto original exista o esté disponible."
+        },
+        {
+          "domain": "consultation_records",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual pendiente; la fixture sintética no demuestra que el artefacto original exista o esté disponible."
+        },
+        {
+          "domain": "discharge_followup_records",
+          "applicability": "conditional",
+          "status": "present_in_fixture",
+          "evidence_refs": [
+            "gbm-final-followup-26"
+          ],
+          "artifact_refs": [],
+          "reason": "Existe representación sintética en la fixture; no demuestra disponibilidad del artefacto original del sistema."
+        }
+      ]
     }
   ]
 }

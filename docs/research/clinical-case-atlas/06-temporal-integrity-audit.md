@@ -42,7 +42,7 @@ The earlier temporal audit found:
 
 For the DKA case, two early **plan** sections cited a microbiology item before its final result time. Review of the case record confirmed the plan referred to cultures already collected and awaiting growth/susceptibility, not a positive final organism result. The validator now allows this narrow prospective plan reference while still rejecting a note that claims E. coli/positive culture or susceptibility before the laboratory releases that result. No clinical finding was backdated and the final result timestamp remains unchanged.
 
-The three newly added complex cases also gained explicit initial-history states for family history, personal history, review of systems, medications/allergies and prognosis where these data were not assessed or were unavailable. They are not silently converted to negative findings.
+Case 0026 preserves separate serology-collection, antibody-result and biopsy-report timestamps; anti-GBM diagnosis is not backdated. The three newly added complex cases also gained explicit initial-history states for family history, personal history, review of systems, medications/allergies and prognosis where these data were not assessed or were unavailable. They are not silently converted to negative findings.
 
 ## 4. Current scope and limitations
 

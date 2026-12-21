@@ -131,3 +131,12 @@ The schema now permits `problem_reference_temporal_audit=pending|reviewed`; the 
 - 2023 Duke-ISCVID criteria: https://doi.org/10.1093/cid/ciad271
 - Review invariants: blood-culture collection and organism identification are distinct events; imaging findings become available at their report times; valve pathology and tissue culture follow surgery; negative follow-up blood cultures apply only to those collections and cannot alone establish definitive cure.
 
+
+
+## 12. New specialty family v1.1.0 — Case 0026: anti-GBM pulmonary-renal syndrome
+
+- KDIGO 2021 Chapter 11 remains the disease-specific anti-GBM reference in the chapter-update document. The fixture separates urgent action under suspicion from serologic and histologic confirmation.
+- ASFA Tenth Special Issue was published 16 September 2026, before the episode. It retains TPE Category I / Grade 1C for DAH, Category I / Grade 1B for dialysis-independence, and Category III / Grade 2B for dialysis-dependence without DAH. The synthetic TPE indication is linked to DAH.
+- Initial note records the syndrome under evaluation. Anti-GBM becomes available on 8 December; pathology on 9 December. The problem-list diagnosis is not backdated. Hemodialysis begins during admission.
+- Respiratory improvement and seronegativity remain separate from renal recovery; dialysis dependence persists at episode cutoff.
+- Original DICOM, bronchoscopy media, pathology slides, apheresis worksheets, ventilator logs, full medication orders/MAR and minute-level flowsheets are not retained. Independent review is required; no clinical use is authorized.

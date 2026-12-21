@@ -1,8 +1,8 @@
 {
-  "manifest_version": "medflow.synthetic-clinical-case-atlas/1.0.0",
+  "manifest_version": "medflow.synthetic-clinical-case-atlas/1.1.0",
   "created_at": "2026-12-21T21:30:00Z",
   "synthetic_only": true,
-  "case_count": 25,
+  "case_count": 26,
   "complexity_tiers": [
     1,
     2,
@@ -339,11 +339,24 @@
       "review_status": "clinical_review_pending",
       "git_blob_sha": "aabc77df7f23b59c17bb2c2e207ac23199e77257",
       "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-anti-gbm-pulmonary-renal-dah-0026.json",
+      "case_id": "SYN-CASE-ANTI-GBM-PULMONARY-RENAL-DAH-RPGN-0026",
+      "family_id": "anti-glomerular-basement-membrane-disease-pulmonary-renal-syndrome-diffuse-alveolar-hemorrhage-rapidly-progressive-crescentic-glomerulonephritis",
+      "complexity_tier": 5,
+      "note_count": 4,
+      "evidence_item_count": 23,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "ce9d25309448f3053c198f76119d1b0804d14d9d",
+      "problem_reference_temporal_audit": "reviewed"
     }
   ],
-  "note_count": 95,
-  "evidence_item_count": 277,
-  "followup_count": 40,
+  "note_count": 99,
+  "evidence_item_count": 300,
+  "followup_count": 42,
   "integrity": {
     "hash_type": "git-blob-sha1",
     "meaning": "Git object identity for the committed file bytes; not a digital signature, provenance authority, clinical approval or trust attestation.",
@@ -402,10 +415,15 @@
       "version": "1.0.0",
       "change": "Added acute pulmonary embolism with RV dysfunction under the 2026 AHA/ACC framework, HbSS rapidly progressive acute chest syndrome with RCE, and acute liver failure with encephalopathy, NAC/CRRT and transplant evaluation. Added chronology and guideline-regression tests.",
       "commit": "pending"
+    },
+    {
+      "version": "1.1.0",
+      "change": "Added anti-GBM pulmonary-renal syndrome with DAH, crescentic GN, serology/biopsy chronology, organ support and follow-up; incorporated ASFA Tenth Special Issue evidence available before the synthetic December 2026 episode; updated governance lineage and count tests.",
+      "commit": "pending"
     }
   ],
   "problem_reference_temporal_audit": {
-    "reviewed_cases": 13,
+    "reviewed_cases": 23,
     "pending_cases": 3,
     "pending_case_ids": [
       "SYN-CASE-CAP-0001",
