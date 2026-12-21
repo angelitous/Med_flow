@@ -5,6 +5,18 @@ import { buildPisetOverview, buildPisetCandidateAlerts } from "./engine.js";
 function httpError(status, code, message) {
   const error = new Error(message); error.status = status; error.code = code; return error;
 }
+
+export const PISET_ANALYTICS_OBSERVATION_LIMIT = 50000;
+export function assertPisetAnalyticsObservationLimit(rows, limit = PISET_ANALYTICS_OBSERVATION_LIMIT) {
+  if (!Array.isArray(rows) || !Number.isInteger(limit) || limit < 1) {
+    throw new TypeError("PISET observation limit requires an array and a positive integer limit");
+  }
+  if (rows.length > limit) {
+    throw httpError(503,"ANALYTICS_ROW_LIMIT_EXCEEDED",
+      "This PISET calculation exceeds the configured " + limit + " observation limit. Partition or pre-aggregate the dataset before retrying; partial indicators are never returned.");
+  }
+  return rows;
+}
 function assertPermission(context, permission) {
   if (!context || context.permissionCode !== permission ||
       !["operations", "quality", "research"].includes(context.purposeCode)) {
@@ -65,7 +77,7 @@ async function audit(client, context, { action, resourceType, resourceId, correl
       context.purposeCode,context.permissionCode,action,resourceType,resourceId,context.policyVersion,correlationId]
   );
 }
-async function selectObservations(client, context, limit = 50000) {
+async function selectObservations(client, context, limit = PISET_ANALYTICS_OBSERVATION_LIMIT) {
   const result = await client.query(
     `SELECT b.source_code,b.dataset_code,
             o.geography_code AS geo_code,o.geography_label AS geo_label,o.geography_level,
@@ -79,11 +91,7 @@ async function selectObservations(client, context, limit = 50000) {
       ORDER BY o.period_end DESC,o.created_at DESC LIMIT $4`,
     [context.tenantId,context.facilityId,context.purposeCode,limit+1]
   );
-  if (result.rows.length > limit) {
-    throw httpError(503,"ANALYTICS_ROW_LIMIT_EXCEEDED",
-      "This PISET calculation exceeds the configured " + limit + " observation limit. Partition or pre-aggregate the dataset before retrying; partial indicators are never returned.");
-  }
-  return result.rows;
+  return assertPisetAnalyticsObservationLimit(result.rows,limit);
 }
 async function persistCandidateAlerts(client, context, observations, correlationId) {
   const candidates = buildPisetCandidateAlerts(observations);
