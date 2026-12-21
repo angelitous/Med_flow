@@ -1,6 +1,6 @@
 {
   "manifest_version": "medflow.synthetic-clinical-case-atlas/0.2",
-  "created_at": "2026-12-21T19:45:00Z",
+  "created_at": "2026-12-21T19:50:00Z",
   "synthetic_only": true,
   "case_count": 10,
   "clinical_release_state": "draft_pending_independent_review",
@@ -55,7 +55,7 @@
       "followup_count": 1,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "88528e3dd4d4dad29206fb3824d275069f0ee4d7"
+      "git_blob_sha": "19fa9f77ff9169a84f000d9d3bba7d329e54deb8"
     },
     {
       "file": "case-acs-inferior-0005.json",
@@ -67,7 +67,7 @@
       "followup_count": 1,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "30b81fa6e68f7f0c57a282eadc4ad4fdcd92a8dc"
+      "git_blob_sha": "fa2274700415dc117a7740f0557d5965d7135624"
     },
     {
       "file": "case-appendicitis-perforated-0006.json",
@@ -79,7 +79,7 @@
       "followup_count": 1,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "cd4e7df8fb7bca36445e53e8bf35d276f4eada3b"
+      "git_blob_sha": "444a889471865db464afba3aebf72732a321741d"
     },
     {
       "file": "case-copd-hypercapnic-0007.json",
@@ -91,7 +91,7 @@
       "followup_count": 1,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "121d73b4202a4cc1a21d487155813e7754be850e"
+      "git_blob_sha": "b01efdab1871dc75bbadcd045a2333a9131cfc72"
     },
     {
       "file": "case-preeclampsia-severe-0008.json",
@@ -103,7 +103,7 @@
       "followup_count": 1,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "ea4749922c289b34f04d71ffe7ef943b8cd16531"
+      "git_blob_sha": "595be97d3a8021a7bd1f9d2c8522d3070abf4cac"
     },
     {
       "file": "case-rsv-bronchiolitis-0009.json",
@@ -115,7 +115,7 @@
       "followup_count": 1,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "16553f61cd871068c8ea3315d64d7081d52d8472"
+      "git_blob_sha": "6f667f3a5518a547726af1e17a11a07f0c958c5f"
     },
     {
       "file": "case-mcrc-00010.json",
@@ -127,7 +127,7 @@
       "followup_count": 1,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "b1da81f6553f0000b8b6696c125d2b49370ce5c2"
+      "git_blob_sha": "6aa57ec090021c2ba6c18202e16ed8b69ad81f86"
     }
   ],
   "note_count": 35,
@@ -139,5 +139,12 @@
     "All ten seed cases are synthetic and await independent specialty adjudication.",
     "No generator/model is authorized to attest, diagnose, prescribe or sign.",
     "A Git object identifier is repository identity metadata, not a substitute for signed provenance or a SHA-256 release manifest."
+  ],
+  "changelog": [
+    {
+      "version": "0.3",
+      "change": "Corrected note/event source chronology, restricted initial oncology note to evidence available on authoring date, removed a non-specific postpartum classification code, and introduced automated temporal evidence guards.",
+      "commit": "49d601766a019bdda64004ba6a12028e55cb1b8f"
+    }
   ]
 }
