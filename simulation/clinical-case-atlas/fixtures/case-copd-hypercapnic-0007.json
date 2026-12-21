@@ -32,7 +32,8 @@
         "organization_or_author": "Global Initiative for Chronic Obstructive Lung Disease",
         "version_or_date": "2026",
         "url": "https://goldcopd.org/2026-gold-report-and-pocket-guide/",
-        "used_for": "Caracterización de EPOC basal, exacerbación grave, gasometría, soporte ventilatorio y seguimiento."
+        "used_for": "Caracterización de EPOC basal, exacerbación grave, gasometría, soporte ventilatorio y seguimiento.",
+        "temporal_role": "available_at_episode"
       }
     ]
   },

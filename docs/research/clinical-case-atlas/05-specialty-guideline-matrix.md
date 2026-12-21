@@ -1,58 +1,137 @@
-# Specialty evidence matrix — Clinical Case Atlas tranche 3
+# Matriz de evidencia clínica y normativa — MEDFLOW Synthetic Clinical Case Atlas
 
-**Review date:** 21 December 2026.  
-**Use:** trace the new clinical case design constraints to published guidance. This is not a local Mexican hospital protocol, not an authorization to prescribe, and not a substitute for adjudication by the relevant specialty.
+**Corte de revisión:** 21 de diciembre de 2026.  
+**Objeto:** comprobar que la estructura de cada trayectoria esté vinculada a fuentes identificables, con fecha y jurisdicción explícitas. La matriz no certifica los valores sintéticos ni convierte las guías internacionales en protocolos de un hospital mexicano.
 
-## Acute biliary pancreatitis with cholangitis — SYN-CASE-BILIARY-PANCREATITIS-CHOLANGITIS-0011
+## Regla de temporalidad de fuentes
 
-**Sources:**
-- Tenner S, Vege SS, Sheth SG, et al. American College of Gastroenterology Guidelines: Management of Acute Pancreatitis. *Am J Gastroenterol*. 2024;119(3):419–437. DOI: https://doi.org/10.14309/ajg.0000000000002645. Official highlights: https://webfiles.gi.org/links/journals/AJG-Clinical-Guidelines-Highlights-Acute-Pancreatitis-2024-FINAL.pdf
-- Buxbaum JL, Buitrago C, Lee A, et al. ASGE guideline on the management of cholangitis. *Gastrointest Endosc*. 2021;94(2):207–221.e14. DOI: https://doi.org/10.1016/j.gie.2020.12.032. Official guidance: https://www.asge.org/home/resources/publications/guidelines/asge-guideline-on-the-management-of-cholangitis
+Cada referencia incorporada en el caso debe indicar `temporal_role`:
 
-The ACG highlights reserve CT in acute pancreatitis for uncertain diagnosis or failure to improve after 48–72 hours, recommend ultrasound for biliary assessment, and indicate ERCP within 24 hours when pancreatitis is complicated by cholangitis. ASGE addresses biliary drainage modality, timing and extent; it suggests endoscopic rather than percutaneous drainage and biliary decompression within 48 hours, with sphincterotomy/stone removal when stability permits. The fixture separates the pancreatitis diagnosis from cholangitis and the mechanical obstruction, records the ERCP as a discrete source-control procedure, keeps serial cultures/labs separate, and does not equate duct decompression with resolution of pancreatic inflammation. The synthetic antimicrobial record remains incomplete; no regimen is prescribed by the corpus.
+- `available_at_episode`: publicación disponible en la fecha simulada del episodio.
+- `published_after_episode_current_audit`: publicada después del episodio; sirve para auditar el diseño con conocimiento actual, no para justificar retrospectivamente decisiones como si ya existiera.
+- `mexican_regulatory_context`: norma o catálogo mexicano que debe revisarse por vigencia, alcance y aplicabilidad local.
 
-## Variceal hemorrhage in decompensated cirrhosis — SYN-CASE-VARICEAL-BLEED-CIRRHOSIS-0012
+La fecha de publicación de la guía no es la fecha del caso. Una guía contemporánea posterior no puede utilizarse como soporte histórico de un acto clínico anterior.
 
-**Sources:**
-- de Franchis R, Bosch J, Garcia-Tsao G, et al. Baveno VII — Renewing consensus in portal hypertension. *J Hepatol*. 2022;76(4):959–974. Full text: https://pmc.ncbi.nlm.nih.gov/articles/PMC11090185/
-- AASLD. Practice Guidance on risk stratification and management of portal hypertension and varices in cirrhosis. *Hepatology*. 2024. DOI: https://doi.org/10.1097/HEP.0000000000000647
+## Casos 0001–0003 — primera tanda comprimida
 
-Baveno VII addresses resuscitation, conservative packed-red-cell transfusion with individualization, early vasoactive medication, antibiotic prophylaxis, endoscopic hemostasis and the limitations of conventional INR as a global measure of hemostasis in advanced liver disease. The case preserves hematemesis/melena, hemodynamics, hemoglobin, renal function, ascites, mental status, endoscopic source confirmation, ligation, paracentesis and longitudinal follow-up as independent evidence. It does not calculate Child-Pugh/MELD-Na from incomplete data, does not use ammonia alone to diagnose encephalopathy, and does not label spontaneous bacterial peritonitis when the reported ascitic PMN count is below 250/mm³. The medication, transfusion and endoscopy records are synthetic examples requiring professional adjudication.
+**Estado de auditoría:** revisión bibliográfica y de arquitectura completada; auditoría textual de los payloads originales comprimidos aún pendiente. Las pruebas de CI descomprimen y parsean las fixtures, pero esta matriz no afirma una revisión manual línea por línea de su contenido.
 
-## Primary postpartum hemorrhage due to uterine atony — SYN-CASE-POSTPARTUM-HEMORRHAGE-ATONY-0013
+### 0001 — Neumonía adquirida en la comunidad (CAP)
+- Metlay JP, et al. ATS/IDSA. *Diagnosis and Treatment of Adults with Community-acquired Pneumonia*. 2019. https://doi.org/10.1164/rccm.201908-1581ST
+- Utilidad: evaluación, microbiología selectiva, estratificación y tratamiento de CAP del adulto.
+- Límite: guía de EE. UU.; adaptar selección antimicrobiana a antibiograma, resistencias y formularios locales mexicanos. No extrapolar a neumonía pediátrica.
 
-**Source:** World Health Organization. *Consolidated guidelines for the prevention, diagnosis and treatment of postpartum haemorrhage*. Geneva: WHO; 2025. Official publication: https://www.who.int/publications/i/item/9789240115637. NCBI Bookshelf: https://www.ncbi.nlm.nih.gov/books/NBK619233/
+### 0002 — HFrEF, fibrilación auricular y función renal
+- Maddox TM, et al. ACC Expert Consensus Decision Pathway for Treatment of HFrEF. *J Am Coll Cardiol*. 2024. https://www.acc.org/latest-in-cardiology/ten-points-to-remember/2024/03/06/19/22/2024-acc-expert-consensus-hfref
+- Joglar JA, et al. 2023 ACC/AHA/ACCP/HRS Guideline for Diagnosis and Management of AF. *Circulation*. 2024;149:e1–e156. https://doi.org/10.1161/CIR.0000000000001193
+- KDIGO. *2024 Clinical Practice Guideline for Evaluation and Management of CKD*. *Kidney Int*. 2024. https://kdigo.org/guidelines/ckd-evaluation-and-management/
+- Utilidad: tratamiento dirigido por guías de HFrEF; diagnóstico y vigilancia de FA, incluida la detectada durante enfermedad aguda; y criterio longitudinal de CKD.
+- Límite: un eGFR aislado o una creatinina durante descompensación no establecen CKD crónica sin persistencia u otros marcadores durante al menos tres meses. La fixture original .json.gz requiere revisión de sus afirmaciones, fuentes y códigos.
 
-The 2025 guideline recommends objective quantification of blood loss and uses a threshold of at least 300 mL with an abnormal hemodynamic sign or at least 500 mL, whichever occurs first, to trigger first-response treatment; the first-response bundle includes uterine massage, an oxytocic agent, tranexamic acid, IV fluids, genital tract examination and escalation. The case stores calibrated-drape/pesaje data, a time window, shock index, uterine tone, placental/genital tract review, laboratory trend, synthetic administration events, balloon tamponade, transfusion start/completion and postpartum follow-up separately. It does not assert DIC or a specific coagulopathy without adequate evidence. Dose/route/administration events are engineering fixtures, not clinical orders or universal recommendations.
+### 0003 — Cetoacidosis diabética, pielonefritis complicada y sepsis
+- Umpierrez GE, et al. *Hyperglycemic Crises in Adults With Diabetes: A Consensus Report*. *Diabetes Care*. 2024;47(8):1257–1275. https://doi.org/10.2337/dci24-0032
+- IDSA. *2025 Guideline Update on Complicated Urinary Tract Infections*. https://www.idsociety.org/practice-guideline/complicated-urinary-tract-infections/
+- Utilidad: DKA requiere hiperglucemia/diabetes previa, cetosis y acidosis metabólica; la selección antimicrobiana para cUTI/sepsis depende de gravedad, resistencia previa, factores del paciente y antibiograma.
+- Límite: no inferir infección bacteriana por biomarcadores aislados; la fixture original .json.gz requiere auditoría manual adicional.
 
-## Cross-case boundary
+## Casos 0004–0016 — revisión de fuentes y limitaciones
 
-These sources support the design of evidence fields and the educational questions. They do not independently validate the numerical trajectory, constitute a Mexico-specific institutional protocol, create clinical gold data, or authorize an AI system to diagnose, prescribe, treat or sign.
+### 0004 — Ictus isquémico con oclusión M1
+- Powers WJ, et al. AHA/ASA 2019 Update to the 2018 AIS Guideline. *Stroke*. 2019;50:e344–e418. https://doi.org/10.1161/STR.0000000000000211
+- Prabhakaran S, et al. AHA/ASA 2026 AIS Guideline. *Stroke*. Published 26 Jan 2026. https://doi.org/10.1161/STR.0000000000000513
+- Temporalidad: la guía de 2019 estaba disponible el 18 Jan 2026; la guía 2026 se publicó el 26 Jan, después de la fecha simulada y solo se usa para auditoría actual.
+- Límite: no afirmar trombólisis intravenosa ni elegibilidad si no hay hora de última vez bien, contraindicación, presión/glucosa, imagen y registro de fármaco. La FA encontrada después no demuestra por sí sola cardioembolia.
 
-## Late-onset neonatal sepsis and bacterial meningitis — SYN-CASE-NEONATAL-SEPSIS-MENINGITIS-0014
+### 0005 — STEMI inferior, PCI primaria y enfermedad residual
+- Byrne RA, et al. 2023 ESC Guidelines for Acute Coronary Syndromes. *Eur Heart J*. 2023;44:3720–3826. https://doi.org/10.1093/eurheartj/ehad191
+- Rao SV, et al. 2025 ACC/AHA/ACEP/NAEMSP/SCAI ACS Guideline. *Circulation*. 2025;151:e771–e862. https://doi.org/10.1161/CIR.0000000000001309
+- Temporalidad: ambas guías estaban disponibles antes del episodio simulado del 3 Feb 2026. La guía ACC/AHA 2025 se publicó el 27 Feb 2025, casi un año antes del episodio.
+- Límite: no transformar “filtrado reducido referido” en CKD sin criterios longitudinales; no inferir antiagregación ni anticoagulación a partir de un plan; exigir reporte de hemodinamia y MAR para reconstruir el proceso.
 
-**Sources:**
-- NICE. Neonatal infection: antibiotics for prevention and treatment (NG195). Published 20 April 2021; last updated 13 May 2026. https://www.nice.org.uk/guidance/ng195
-- WHO. Recommendations for management of serious bacterial infections in infants aged 0–59 days. 8 December 2024. https://www.who.int/publications/i/item/9789240102903
+### 0006 — Apendicitis perforada y absceso
+- Podda M, et al. WSES Jerusalem Guidelines 2025 Edition. *JAMA Surg*. Published online 28 Jan 2026; issue 2026;161(3):283–295. https://doi.org/10.1001/jamasurg.2025.6218
+- Utilidad: recomendaciones basadas en GRADE para diagnóstico y tratamiento de apendicitis, incluidos grupos especiales y enfermedad complicada.
+- Corrección de temporalidad: gangrena y perforación quirúrgicas se registran cuando se documentan en la nota operatoria (11 Mar 2026, 18:20), no en el informe de CT anterior. La histopatología (13 Mar) es corroboración posterior.
+- Límite: el código anterior K35.32 no se retiene como CIE-10 mexicano sin cotejo exacto del catálogo DGIS; es una extensión que parece corresponder a ICD-10-CM.
 
-NICE NG195 applies to babies up to and including 28 days corrected gestational age and was updated in May 2026. WHO guidance covers serious bacterial infections including sepsis, meningitis and pneumonia in infants aged 0–59 days. The case separates clinical presentation, CBC/inflammatory markers, CSF indices/Gram stain, blood/CSF culture collection and final organism identification, electrographic seizures, neuroimaging and auditory follow-up. It does not include an antibiotic dose schedule, a full neonatal MAR, or a definitive long-term hearing outcome. Culture specimens are collected before the first note; final GBS identification is timestamped later and cannot be asserted in the initial note.
+### 0007 — EPOC con insuficiencia respiratoria hipercápnica
+- GOLD. *Global Strategy for the Diagnosis, Management, and Prevention of COPD: 2026 Report*. https://goldcopd.org/2026-gold-report-and-pocket-guide/
+- Utilidad: evaluación de exacerbación, gasometría, soporte ventilatorio y NIV ante insuficiencia respiratoria hipercápnica.
+- Límite: el expediente no contiene parámetros/flujo completo de NIV, gasometría estable previa, ni MAR de broncodilatadores, esteroides o antibióticos; no inferir oxígeno domiciliario a partir de SpO2 en fase aguda.
 
-## Multidrug-resistant pulmonary tuberculosis — SYN-CASE-TB-MDR-PULMONARY-0015
+### 0008 — Preeclampsia con datos de severidad
+- ACOG. Practice Bulletin No. 222. *Gestational Hypertension and Preeclampsia*. 2020. https://doi.org/10.1097/AOG.0000000000003891
+- Magee LA, et al. ISSHP 2021 recommendations. *Pregnancy Hypertens*. 2022;27:148–169. https://doi.org/10.1016/j.preghy.2021.09.008
+- NICE NG133. *Hypertension in pregnancy: diagnosis and management*. https://www.nice.org.uk/guidance/ng133/chapter/Recommendations
+- NOM-007-SSA2-2016 (México). https://platiica.economia.gob.mx/normalizacion/NOM-007-SSA2-2016/
+- ISSHP recomienda confirmar PA de rango severo con repetición dentro de 15 min. En la fixture el intervalo se corrigió de 18 a 12 min. La trombocitopenia <100,000/µL y PA severa sustentan datos de severidad; no etiquetar HELLP completo sin hemólisis documentada.
+- Corrección: se retiró O80 del problema “puerperio”, porque ese código no describe por sí mismo un estado puerperal complicado; no se asigna un código sin revisión CIE-10 local.
 
-**Sources:**
-- WHO. Consolidated guidelines on tuberculosis: Module 3: Diagnosis, second edition. 3 November 2026. https://www.who.int/publications/i/item/9789240125421
-- WHO. Consolidated guidelines on tuberculosis: Module 4: Treatment and care, second edition. 25 September 2026. https://www.who.int/publications/i/item/9789240125124
-- Secretaría de Economía / DOF. NOM-006-SSA2-2013 registry record, current status marked “Vigente” in the registry: https://platiica.economia.gob.mx/normalizacion/nom-006-ssa2-2013/
-- DOF. Programa Nacional de Infraestructura de la Calidad 2026, which lists modification of NOM-006-SSA2-2013 among planned standards work: https://dof.gob.mx/nota_detalle.php?codigo=5780781&fecha=24/02/2026
+### 0009 — Bronquiolitis por VRS
+- NICE NG9. *Bronchiolitis in children: diagnosis and management*. https://www.nice.org.uk/guidance/ng9/chapter/Recommendations
+- Utilidad: oximetría, ingesta, criterios de ingreso y soporte. En mayores de seis semanas, NICE recomienda oxígeno si la saturación permanece <90% en aire ambiente; existen umbrales distintos para menores de seis semanas o comorbilidad.
+- Corrección: se pobló la evidencia molecular nasofaríngea con espécimen, método cualitativo y resultado sintético VRS detectado; ahora el diagnóstico no depende de una afirmación sin payload.
+- Límite: la prueba no justifica antibióticos ni broncodilatadores; el caso debe permanecer en el fenotipo de soporte documentado.
 
-The 2026 WHO Module 3 second edition expands near-point-of-care NAAT guidance and specimen strategies; Module 4 second edition updates TB treatment and care, including drug-resistant TB. The synthetic case distinguishes initial molecular detection of rifampicin resistance from later evidence of isoniazid resistance and phenotypic culture/DST confirmation. Serial smear and culture are separate evidence records; culture conversion is not inferred from symptom improvement alone. The Mexican registry marks NOM-006 vigente, but the 2026 DOF programme lists modification as planned; the applicable version must be revalidated before institutional use. The case deliberately omits drug regimens and doses.
+### 0010 — Adenocarcinoma colorrectal metastásico
+- Cremolini C, et al. ESMO Metastatic Colorectal Cancer Clinical Practice Guideline. *Ann Oncol*. 2026;37(6):759–776. Living Guideline v2.0, Jun 2026. https://www.esmo.org/guidelines/living-guidelines/esmo-living-guideline-metastatic-colorectal-cancer
+- Utilidad: histopatología, MMR/MSI, RAS/BRAF/HER2, estadificación y seguimiento.
+- La fixture incluye inmunohistoquímica pMMR y perfil molecular sintético con KRAS G12D, NRAS sin variantes reportables en exones declarados, BRAF V600E no detectada, HER2 IHC 0 y MSI-MSS por NGS; se conserva la limitación de que el informe analítico íntegro, cobertura, límites de detección y validación del ensayo no están empaquetados.
+- Límite: lesiones hepáticas son radiológicamente compatibles, no biopsiadas; no adjudicar RECIST 1.1 formal sin la evaluación completa de lesiones diana/no diana.
 
-## Hemorrhagic polytrauma with splenic, pelvic, femoral and intracranial injuries — SYN-CASE-POLYTRAUMA-SPLENIC-PELVIC-TBI-0016
+### 0011 — Pancreatitis biliar, colangitis y coledocolitiasis
+- Tenner S, et al. ACG Acute Pancreatitis Guideline. *Am J Gastroenterol*. 2024;119:419–437. https://doi.org/10.14309/ajg.0000000000002645
+- IAP/APA/EPC/IPC/JPS Working Group. Revised Guidelines on Acute Pancreatitis 2025. *Pancreatology*. 2025;25(6):770–814. https://doi.org/10.1016/j.pan.2025.04.020
+- Buxbaum JL, et al. ASGE Cholangitis Guideline. *Gastrointest Endosc*. 2021;94:207–221.e14. https://doi.org/10.1016/j.gie.2020.12.032
+- La ACG reserva CT para diagnóstico incierto o falta de mejora a 48–72 h y señala ERCP temprana ante pancreatitis complicada por colangitis. La fixture tiene CT alrededor de 72 h y CPRE al día siguiente.
+- Corrección: E. coli se registra como bacteriemia cuando libera el hemocultivo (3 Aug), no en la primera nota; la coledocolitiasis se confirma con CPRE (2 Aug), no por el ultrasonido que solo la sospecha.
 
-**Source:** Rossaint R, Afshari A, Bouillon B, et al. The European guideline on management of major bleeding and coagulopathy following trauma: sixth edition. *Critical Care*. Published 1 March 2023. https://link.springer.com/article/10.1186/S13054-023-04327-7
+### 0012 — Hemorragia variceal y cirrosis descompensada
+- de Franchis R, et al. Baveno VII. *J Hepatol*. 2022;76:959–974. https://pmc.ncbi.nlm.nih.gov/articles/PMC11090185/
+- AASLD Practice Guidance. *Hepatology*. 2024. https://doi.org/10.1097/HEP.0000000000000647
+- Baveno VII describe transfusión conservadora, meta orientativa Hb 7–8 g/dL individualizada, fármacos vasoactivos y endoscopia.
+- Corrección: fuente variceal confirmada se fecha después de la endoscopia (10 Sep 14:45). La presentación inicial se trata como hemorragia alta de etiología variceal probable.
+- Límite: no se calcula Child-Pugh/MELD-Na con información incompleta; ascitis PMN <250/mm³ no sustenta PBE.
 
-The guideline recommends assessing traumatic hemorrhage through combined physiology, anatomical injury pattern, mechanism and response to initial resuscitation; shock index and pulse pressure can support assessment of hypovolemic shock and transfusion needs. The case preserves initial physiology, eFAST, contrast CT injury pattern, blood-product events, splenic angioembolization, temporary pelvic stabilization, repeat cranial imaging, femoral fixation, serial lactate/hemoglobin and functional rehabilitation. It does not imply that a single laboratory value proves hemorrhage control, that transfusion quantities form a protocol, or that fractures have united without follow-up imaging.
+### 0013 — Hemorragia posparto por atonía
+- WHO. *Consolidated guidelines for prevention, diagnosis and treatment of postpartum haemorrhage*. 2025. https://www.who.int/publications/i/item/9789240115637
+- WHO Recommendation 22 recomienda QBL ≥300 mL con signo hemodinámico anormal (pulso >100, shock index >1, SBP <100 o DBP <60) o QBL ≥500 mL, lo que ocurra primero dentro de 24 h; base de evidencia: meta-análisis IPD de >300,000 mujeres en 12 datasets de 23 países, certeza moderada.
+- NOM-007-SSA2-2016 y NOM-253-SSA1-2012 se incluyen como contexto normativo mexicano de puerperio/transfusión.
+- Corrección: la fila diagnóstica ya no incorpora QBL final antes de liberar la medición. La revisión que figuraba a seis semanas el 27 Dec (después del corte 21 Dec) se reprogramó como observación completada a cinco semanas (20 Dec).
 
-## Cross-case boundary
+### 0014 — Sepsis neonatal tardía y meningitis por GBS
+- WHO. *Recommendations for management of serious bacterial infections in infants aged 0–59 days*. 2024. https://www.who.int/publications/i/item/9789240102903
+- NICE NG195. *Neonatal infection: antibiotics for prevention and treatment*. Published 20 Apr 2021; updated 13 May 2026. https://www.nice.org.uk/guidance/ng195
+- NICE recomienda identificar necesidades de seguimiento tras meningitis bacteriana, incluyendo complicaciones auditivas, neurológicas, cognitivas, del desarrollo, psicosociales y renales; valoración audiológica dentro de 4 semanas de estar apto para evaluación.
+- Corrección: la sepsis/meningitis inicial se mantiene como probable; bacteriemia y meningitis por GBS se registran como confirmadas tras los resultados finales de hemocultivo y LCR (6 Dec). No se retrotrae la certeza microbiológica a la primera nota.
 
-Guidelines and regulatory sources support data-field design and educational review questions. They do not independently validate the synthetic numeric trajectories, constitute a Mexican institutional protocol, create clinical gold data, or authorize an AI system to diagnose, prescribe, treat or sign.
+### 0015 — Tuberculosis pulmonar multidrogorresistente
+- WHO. Module 3: Diagnosis, second edition. 3 Nov 2026. https://www.who.int/publications/i/item/9789240125421
+- WHO. Module 4: Treatment and care, second edition. 25 Sep 2026. https://www.who.int/publications/i/item/9789240125124
+- WHO. Module 3: Diagnosis, 2025 edition. 16 Apr 2025. https://www.who.int/publications/i/item/9789240107984
+- WHO. Module 4: Treatment and care, 2025 edition. 15 Apr 2025. https://www.who.int/publications/i/item/9789240107243
+- NOM-006-SSA2-2013. Registro mexicano de normalización la mantiene como vigente: https://platiica.economia.gob.mx/normalizacion/nom-006-ssa2-2013/
+- El Programa Nacional de Infraestructura de la Calidad 2026 incluye su modificación entre las normas programadas, pero no equivale a una modificación ya vigente: https://dof.gob.mx/nota_detalle.php?codigo=5780781&fecha=24/02/2026
+- Corrección: TB-MDR se registra el 12 Feb al estar disponible el ensayo molecular con resistencia a rifampicina e isoniazida; cultivo/DST fenotípico posterior (20 Mar) corrobora. Las guías OMS de 2026 se etiquetan como auditoría retrospectiva, porque se publicaron después del inicio del episodio.
+
+### 0016 — Politrauma y lesión esplénica
+- Rossaint R, et al. European Guideline on Management of Major Bleeding and Coagulopathy Following Trauma, sixth edition. *Crit Care*. 2023. https://doi.org/10.1186/S13054-023-04327-7
+- WSES. Follow-up strategies for patients with splenic trauma managed non-operatively: 2022 consensus. https://pmc.ncbi.nlm.nih.gov/articles/PMC9560023/
+- WSES describe la angioembolización como opción en adultos hemodinámicamente estables con lesión esplénica y extravasación/blush en centros con recursos; la recomendación es condicional y depende de estabilidad y capacidad local.
+- Limitación reforzada: no hay serie de signos vitales/respuesta a hemoderivados documentada entre inicio de transfusión y CT; no se puede inferir retrospectivamente estabilidad para traslado ni validar la decisión de imagen con los datos aportados.
+
+## Normativa mexicana transversal
+
+- NOM-004-SSA3-2012: expediente clínico. Registro de norma: https://platiica.economia.gob.mx/normalizacion/nom-004-ssa3-2012/
+- NOM-024-SSA3-2012: sistemas de información de registro electrónico para la salud e intercambio. Registro: https://platiica.economia.gob.mx/normalizacion/nom-024-ssa3-2012/
+- NOM-007-SSA2-2016: embarazo, parto, puerperio y recién nacido.
+- NOM-006-SSA2-2013: prevención y control de tuberculosis.
+- NOM-253-SSA1-2012: disposición de sangre humana y componentes con fines terapéuticos.
+- NOM-220-SSA1-2016: instalación y operación de farmacovigilancia.
+
+El catálogo oficial DGIS/CEMECE de CIE-10 (última actualización indicada: abril de 2024) especifica que CIE-10 no sustituye el texto diagnóstico y que deben observarse las reglas de inclusión/exclusión: https://www.dgis.salud.gob.mx/contenidos/intercambio/diagnostico_gobmx.html. Los códigos que parecen extensiones ICD-10-CM o que no fueron cotejados con el archivo de catálogo mexicano quedan sin código, conservando texto clínico.
+
+## Límites de esta revisión
+
+Las guías establecen criterios y recomendaciones; no validan los valores numéricos inventados para cada fixture. Ninguna cita convierte payloads sintéticos en registros fuente reales, cohortes gold, protocolos institucionales ni evidencia de efectividad. Las tres fixtures iniciales .json.gz fueron parseadas por CI pero permanecen pendientes de auditoría clínica textual independiente en este corte. Todas las historias siguen en borrador y requieren adjudicación por especialistas antes de cualquier uso educativo de alto riesgo, evaluación de modelos o piloto institucional.

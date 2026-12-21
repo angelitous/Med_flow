@@ -31,7 +31,8 @@
         "organization_or_author": "National Institute for Health and Care Excellence",
         "version_or_date": "2021-08-09",
         "url": "https://www.nice.org.uk/guidance/ng9/chapter/Recommendations",
-        "used_for": "Fenotipo clínico, oximetría, alimentación, criterios de ingreso y soporte de bronquiolitis."
+        "used_for": "Fenotipo clínico, oximetría, alimentación, criterios de ingreso y soporte de bronquiolitis.",
+        "temporal_role": "available_at_episode"
       }
     ]
   },

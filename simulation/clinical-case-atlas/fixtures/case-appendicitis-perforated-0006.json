@@ -33,7 +33,8 @@
         "organization_or_author": "World Society of Emergency Surgery",
         "version_or_date": "2026-03-01",
         "url": "https://doi.org/10.1001/jamasurg.2025.6218",
-        "used_for": "Evaluación de apendicitis complicada, imagen, control del foco, patología y seguimiento."
+        "used_for": "Evaluación de apendicitis complicada, imagen, control del foco, patología y seguimiento.",
+        "temporal_role": "available_at_episode"
       }
     ]
   },

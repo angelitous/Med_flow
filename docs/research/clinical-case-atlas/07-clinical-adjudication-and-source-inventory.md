@@ -2,9 +2,9 @@
 
 ## Propósito y estado actual
 
-Esta capa separa tres objetos: el caso sintético; el inventario verificable de artefactos fuente; y la adjudicación humana independiente. Los 13 casos tienen registros iniciales con estado not_started. No se han creado identidades ficticias de médicos revisores ni decisiones clínicas.
+Esta capa separa tres objetos: el caso sintético; el inventario verificable de artefactos fuente; y la adjudicación humana independiente. Los 16 casos tienen registros iniciales con estado not_started. No se han creado identidades ficticias de médicos revisores ni decisiones clínicas.
 
-Los 122 objetos de evidencia son payloads sintéticos JSON. No prueban que exista el archivo original del laboratorio, una imagen DICOM, el trazo ECG, la orden médica, un MAR completo o un expediente fuente.
+Los 159 objetos de evidencia son payloads sintéticos JSON. No prueban que exista el archivo original del laboratorio, una imagen DICOM, el trazo ECG, la orden médica, un MAR completo o un expediente fuente.
 
 ## Protocolo de revisión
 

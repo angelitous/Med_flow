@@ -75,3 +75,7 @@ See `docs/research/clinical-case-atlas/07-clinical-adjudication-and-source-inven
 ## Limits
 
 The validator cannot prove clinical correctness or detect every implausible narrative. Independent clinical adjudication remains a release requirement. The current corpus does not demonstrate model safety, local prevalence, practice patterns in Mexican hospitals, or readiness for clinical deployment.
+
+## Evidencia y guía de referencia
+
+La matriz por especialidad y la auditoría de fundamentos clínicos están en `docs/research/clinical-case-atlas/05-specialty-guideline-matrix.md` y `docs/research/clinical-case-atlas/08-clinical-guideline-and-foundation-audit.md`. Cada fuente debe identificar si estaba disponible en la fecha simulada del episodio, si se incorporó solo como auditoría retrospectiva o si es contexto normativo mexicano. La cita de una guía no valida por sí sola los valores sintéticos ni sustituye adjudicación clínica independiente.

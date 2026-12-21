@@ -33,6 +33,22 @@
         "url": "https://www.who.int/publications/i/item/9789240115637",
         "used_for": "Diseño de documentación de pérdida hemática cuantificada, tono uterino, criterios de detección, paquete de primera respuesta y seguimiento.",
         "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "NOM-007-SSA2-2016, Para la atención de la mujer durante el embarazo, parto y puerperio, y de la persona recién nacida",
+        "organization_or_author": "Secretaría de Salud; Diario Oficial de la Federación",
+        "version_or_date": "2016-04-07; vigente en el registro consultado",
+        "url": "https://platiica.economia.gob.mx/normalizacion/NOM-007-SSA2-2016/",
+        "used_for": "Contexto normativo mexicano del puerperio y atención obstétrica.",
+        "temporal_role": "mexican_regulatory_context"
+      },
+      {
+        "title": "NOM-253-SSA1-2012, Para la disposición de sangre humana y sus componentes con fines terapéuticos",
+        "organization_or_author": "Secretaría de Salud; Diario Oficial de la Federación",
+        "version_or_date": "2012; vigente en el registro consultado",
+        "url": "https://platiica.economia.gob.mx/normalizacion/NOM-253-SSA1-2012/",
+        "used_for": "Contexto normativo mexicano de banco de sangre y trazabilidad transfusional.",
+        "temporal_role": "mexican_regulatory_context"
       }
     ],
     "created_at": "2026-12-21T20:00:00Z",

@@ -41,7 +41,7 @@
         "version_or_date": "2025-02-27",
         "url": "https://doi.org/10.1161/CIR.0000000000001309",
         "used_for": "Evaluación del síndrome coronario agudo, reperfusión, PCI y continuidad cardiovascular.",
-        "temporal_role": "published_after_episode_current_audit"
+        "temporal_role": "available_at_episode"
       }
     ]
   },

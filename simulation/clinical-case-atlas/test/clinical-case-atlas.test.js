@@ -330,3 +330,18 @@ test('polytrauma case links hemorrhagic physiology to anatomical source control 
   assert.equal(record.followups.length,2);
   assert.ok(record.outcome.limitations.some(item=>item.toLowerCase().includes('consolidación ósea')));
 });
+
+test('2025 ACS guideline was available before the February 2026 synthetic STEMI episode',()=>{
+  const record=byId('SYN-CASE-ACS-INFERIOR-0005');
+  const guideline=record.provenance.source_guidelines.find(item=>item.title.startsWith('2025 ACC/AHA'));
+  assert.ok(Date.parse(guideline.version_or_date)<=Date.parse(record.episode.started_at));
+  assert.equal(guideline.temporal_role,'available_at_episode');
+});
+
+test('clinical guidelines and Mexican regulations use distinct provenance roles',()=>{
+  const record=byId('SYN-CASE-POSTPARTUM-HEMORRHAGE-ATONY-0013');
+  const who=record.provenance.source_guidelines.find(item=>item.title.startsWith('Consolidated guidelines'));
+  const nom=record.provenance.source_guidelines.find(item=>item.title.startsWith('NOM-007'));
+  assert.equal(who.temporal_role,'available_at_episode');
+  assert.equal(nom.temporal_role,'mexican_regulatory_context');
+});
