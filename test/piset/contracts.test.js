@@ -96,7 +96,7 @@ test("suppresses small bed, equipment and pharmacy quantity cells",()=>{
 test("rejects fractional pharmacy inventory and dispensing counts",()=>{
  for(const measure_code of ["stock_units","dispensed_units","prescribed_units"]){
   const command={...base,dataset_code:"pharmacy_stock",rows:[{...base.rows[0],
-   measure_code,value:2.5,unit_code:"unit"}]};
+   measure_code,value:5.5,unit_code:"unit"}]};
   assert.throws(()=>assertAggregateImport(command),{code:"NON_INTEGER_COUNT"});
  }
 });
