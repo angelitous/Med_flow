@@ -232,7 +232,14 @@ export async function listMaintenanceRequests(pool, context, {
           CASE
             WHEN r.verified_at IS NOT NULL THEN 'completed'
             WHEN r.workflow_instance_id IS NULL THEN 'workflow_pending'
+            WHEN i.status = 'cancelled' THEN 'cancelled'
+            WHEN i.status = 'failed_terminal' THEN 'failed'
+            WHEN i.status IN ('blocked', 'failed_recoverable') THEN 'blocked'
+            WHEN i.status = 'needs_human_review' THEN 'needs_human_review'
             WHEN t.status = 'completed' THEN 'awaiting_verification'
+            WHEN t.status = 'escalated' THEN 'escalated'
+            WHEN t.status = 'blocked' THEN 'blocked'
+            WHEN t.status = 'cancelled' THEN 'cancelled'
             ELSE 'in_progress'
           END AS status
          FROM operations.maintenance_requests r
