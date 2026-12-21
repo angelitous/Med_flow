@@ -366,7 +366,7 @@ The PISET workspace at `/core/piset.html` extends the governed census and instit
 Implemented:
 - Synthetic PISET workspace linked from the command center; demo values are fictional and in-memory.
 - Institutional Core routes for overview, source/import batch summaries, aggregate JSON ingestion and human alert review.
-- PostgreSQL `intelligence` schema and migrations 0019–0022: forced RLS, tenant/facility/purpose partitioning, idempotency, provenance, audit, small-cell suppression and identifier screening.
+- PostgreSQL `intelligence` schema and migrations 0019–0022 plus migration 0023 for the operational bed-capacity bridge: forced RLS, tenant/facility/purpose partitioning, idempotency, provenance, audit, small-cell suppression and identifier screening.
 - Separate incident/prevalent disease counts and population denominators; source/geography/period comparability flags.
 - Separate cost, budget, expenditure, tariff and compensation measures.
 - Candidate alert generation, explicit limitations, versioned human review and audit.
