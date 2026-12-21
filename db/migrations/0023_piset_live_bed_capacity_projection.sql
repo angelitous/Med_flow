@@ -105,6 +105,8 @@ CREATE POLICY piset_aggregator_active_bed_assignment_read
     )
   );
 
+GRANT CREATE ON SCHEMA patient_administration TO medflow_piset_aggregator;
+
 CREATE OR REPLACE FUNCTION patient_administration.piset_bed_capacity_snapshot()
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -238,6 +240,7 @@ $function$;
 
 ALTER FUNCTION patient_administration.piset_bed_capacity_snapshot()
   OWNER TO medflow_piset_aggregator;
+REVOKE CREATE ON SCHEMA patient_administration FROM medflow_piset_aggregator;
 REVOKE ALL ON FUNCTION patient_administration.piset_bed_capacity_snapshot() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION patient_administration.piset_bed_capacity_snapshot() TO medflow_app;
 
