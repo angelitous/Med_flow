@@ -586,6 +586,41 @@
             "pph-balloon-13",
             "pph-transfusion-start-13"
           ]
+        },
+        {
+          "section_code": "family_history",
+          "state": "not_assessed",
+          "content": "Antecedentes heredofamiliares no interrogados ni corroborados en esta valoración.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
+        },
+        {
+          "section_code": "personal_history",
+          "state": "not_assessed",
+          "content": "Antecedentes personales y exposicionales incompletos; conservar únicamente lo expresamente documentado en otras secciones.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
+        },
+        {
+          "section_code": "review_of_systems",
+          "state": "not_assessed",
+          "content": "No se realizó ni quedó registrada una revisión sistemática completa por aparatos y sistemas.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
+        },
+        {
+          "section_code": "medications_allergies",
+          "state": "not_assessed",
+          "content": "Conciliación farmacológica y alergias no completadas en la fuente disponible.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "No se emite un pronóstico formal en esta nota inicial; requiere reevaluación por el equipo tratante.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
         }
       ],
       "rendered_narrative": "Mujer sintética de 32 años, G2P1, a las 39+1 semanas, que tras parto vaginal presenta hipotonía uterina y sangrado transvaginal progresivo. La pérdida sanguínea se cuantifica objetivamente en 1,250 mL. En la valoración se documentan TA 92/54 mmHg, FC 122/min e índice de choque 1.33. La hemoglobina desciende a 8.2 g/dL respecto de una basal de 11.4 g/dL, con fibrinógeno 190 mg/dL. La placenta se describe completa y no existe laceración mayor documentada. El cuadro es compatible con hemorragia posparto primaria por atonía uterina, que requiere respuesta inmediata y trazabilidad de cada intervención. Al momento de esta nota, la transfusión ya se encontraba iniciada; el registro de finalización se conserva como evento posterior."

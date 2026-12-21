@@ -533,6 +533,41 @@
             "pan-vitals-11",
             "pan-us-11"
           ]
+        },
+        {
+          "section_code": "family_history",
+          "state": "not_assessed",
+          "content": "Antecedentes heredofamiliares no interrogados ni corroborados en esta valoración.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
+        },
+        {
+          "section_code": "personal_history",
+          "state": "not_assessed",
+          "content": "Antecedentes personales y exposicionales incompletos; conservar únicamente lo expresamente documentado en otras secciones.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
+        },
+        {
+          "section_code": "review_of_systems",
+          "state": "not_assessed",
+          "content": "No se realizó ni quedó registrada una revisión sistemática completa por aparatos y sistemas.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
+        },
+        {
+          "section_code": "medications_allergies",
+          "state": "not_assessed",
+          "content": "Conciliación farmacológica y alergias no completadas en la fuente disponible.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "No se emite un pronóstico formal en esta nota inicial; requiere reevaluación por el equipo tratante.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
         }
       ],
       "rendered_narrative": "Mujer sintética de 46 años que ingresa por dolor epigástrico intenso irradiado a dorso, fiebre, vómitos e ictericia de inicio reciente. La exploración documenta ictericia escleral y dolor en epigastrio e hipocondrio derecho, sin rigidez abdominal generalizada. La lipasa asciende a 2,410 U/L, con elevación de transaminasas y bilirrubina directa; el ultrasonido identifica colelitiasis y dilatación del colédoco con sospecha de cálculo distal. El conjunto sustenta pancreatitis aguda de origen biliar y colangitis obstructiva concomitante. Se solicita valoración endoscópica urgente y vigilancia seriada; las órdenes y administraciones farmacológicas deben cotejarse en sus registros primarios."

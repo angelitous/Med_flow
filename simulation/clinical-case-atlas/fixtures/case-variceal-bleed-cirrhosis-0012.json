@@ -619,6 +619,41 @@
             "var-vitals-12",
             "var-labs-12"
           ]
+        },
+        {
+          "section_code": "family_history",
+          "state": "not_assessed",
+          "content": "Antecedentes heredofamiliares no interrogados ni corroborados en esta valoración.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
+        },
+        {
+          "section_code": "personal_history",
+          "state": "not_assessed",
+          "content": "Antecedentes personales y exposicionales incompletos; conservar únicamente lo expresamente documentado en otras secciones.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
+        },
+        {
+          "section_code": "review_of_systems",
+          "state": "not_assessed",
+          "content": "No se realizó ni quedó registrada una revisión sistemática completa por aparatos y sistemas.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
+        },
+        {
+          "section_code": "medications_allergies",
+          "state": "not_assessed",
+          "content": "Conciliación farmacológica y alergias no completadas en la fuente disponible.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "No se emite un pronóstico formal en esta nota inicial; requiere reevaluación por el equipo tratante.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
         }
       ],
       "rendered_narrative": "Varón sintético de 58 años con cirrosis conocida, que ingresa por hematemesis, melena, mareo y desorientación. A la evaluación inicial presenta TA 92/56 mmHg, FC 116/min, palidez, ascitis y asterixis. La hemoglobina es de 6.8 g/dL, con trombocitopenia, INR elevado, hipoalbuminemia, hiponatremia y creatinina 1.5 mg/dL frente a basal referida de 0.9. El cuadro obliga a considerar hemorragia variceal como fuente principal, sin excluir otras etiologías hasta completar endoscopia. Se activa soporte y evaluación especializada; las órdenes y administraciones deben conservarse en MAR."
