@@ -23,8 +23,12 @@ test("does not fabricate a rate when population denominator is absent",()=>{
 test("keeps period and geographic count units explicit",()=>{
  const result=buildPisetOverview(rows);
  assert.equal(result.as_of,"2026-12-31");
- assert.equal(result.geography[0].geography_code,"GEO-A");
- assert.equal(result.geography[0].incident_cohort_memberships,30);
+ assert.ok(result.geography.every(item=>item.geography_code==="GEO-A"));
+ const diseaseGeography=result.geography.find(item=>item.source_code==="SINAVE_SUIVE");
+ const populationGeography=result.geography.find(item=>item.source_code==="INEGI_EIC");
+ assert.equal(diseaseGeography.incident_cohort_memberships,30);
+ assert.equal(populationGeography.incident_cohort_memberships,0);
+ assert.equal(result.geography.length,2);
 });
 
 test("does not combine denominators or totals across geographic levels",()=>{
