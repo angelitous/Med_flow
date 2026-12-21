@@ -50,6 +50,12 @@ CREATE TABLE intelligence.piset_import_batches (
     'population','disease_cases','disease_deaths','capacity',
     'economic_cost','pharmacy_stock','access'
   )),
+  source_version text NOT NULL CHECK (length(source_version) BETWEEN 2 AND 100),
+  published_at timestamptz,
+  extracted_at timestamptz NOT NULL,
+  license_code text NOT NULL CHECK (license_code IN ('PUBLIC_OFFICIAL','CC_BY_4_0','INSTITUTIONAL_AUTHORIZED','LICENSE_REVIEW_REQUIRED','DEMO_SYNTHETIC')),
+  methodology_ref text NOT NULL CHECK (length(methodology_ref) BETWEEN 1 AND 512),
+  coverage_note text NOT NULL CHECK (length(coverage_note) BETWEEN 1 AND 500),
   period_start date NOT NULL,
   period_end date NOT NULL,
   geography_level text NOT NULL CHECK (geography_level IN ('national','state','municipality','locality','facility')),
