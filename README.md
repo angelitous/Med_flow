@@ -366,12 +366,12 @@ The PISET workspace at `/core/piset.html` extends the governed census and instit
 Implemented:
 - Synthetic PISET workspace linked from the command center; demo values are fictional and in-memory.
 - Institutional Core routes for overview, source/import batch summaries, aggregate JSON ingestion and human alert review.
-- PostgreSQL `intelligence` schema and migrations 0019–0022 plus migration 0023 for the operational bed-capacity bridge: forced RLS, tenant/facility/purpose partitioning, idempotency, provenance, audit, small-cell suppression and identifier screening.
+- PostgreSQL `intelligence` schema and migrations 0019–0022 plus migrations 0023–0024 for the operational bed-capacity bridge and expanded resource small-cell suppression: forced RLS, tenant/facility/purpose partitioning, idempotency, provenance, audit, small-cell suppression and identifier screening.
 - Separate incident/prevalent disease counts and population denominators; source/geography/period comparability flags.
 - Separate cost, budget, expenditure, tariff and compensation measures.
 - Candidate alert generation, explicit limitations, versioned human review and audit.
 - Read-only internal `MEDFLOW_BED_LEDGER` projection for facility-wide bed totals under operations purpose, implemented in migration 0023. It uses a dedicated NOLOGIN aggregate function owner, FORCE RLS, no direct PISET access to assignment rows, reconciliation status and minimum-cell suppression.
-- Workforce, pharmacy, diagnostics-equipment and financial-ledger reconciliation are explicitly not implemented/live; the UI does not convert missing integrations into numeric zero.
+- Workforce, pharmacy, diagnostics-equipment and finance can display curated aggregate snapshots; live HR/payroll, pharmacy lot/expiry, biomedical CMMS and ERP/ledger connectors are not implemented. The UI never converts missing integrations into numeric zero.
 - PISET commissioning runbook, source register, indicator registry, alert catalogue, ADR-023, ADR-024 and architecture specification.
 
 Open locally:
