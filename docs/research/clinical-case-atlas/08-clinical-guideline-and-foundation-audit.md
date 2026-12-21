@@ -61,7 +61,7 @@ La ficha de NOM-006 consultada la marca vigente, mientras el Programa Nacional d
 - No constituye protocolo terapéutico mexicano ni validación del Hospital General, IMSS o ISSSTE.
 - No otorga autorización para diagnóstico, prescripción, tratamiento o firma automática por IA.
 - Las fixtures comprimidas 0001–0003 fueron procesadas por CI, pero la auditoría textual independiente completa de sus campos y afirmaciones queda abierta.
-- Los 19 expedientes continúan en estado `clinical_review_pending`; ningún especialista humano ha emitido adjudicación en este PR.
+- Los 22 expedientes continúan en estado `clinical_review_pending`; ningún especialista humano ha emitido adjudicación en este PR.
 
 ## 7. Gates antes de liberación educativa, evaluación de modelos o piloto
 
@@ -111,4 +111,23 @@ The schema now permits `problem_reference_temporal_audit=pending|reviewed`; the 
 - RCoA GPAS 2025: https://www.rcoa.ac.uk/gpas/chapter-16
 - NICE delirium CG103: https://www.nice.org.uk/guidance/cg103/chapter/Recommendations
 - Review invariants: the reported last apixaban dose is not independently verified; INR is not treated as a quantitative apixaban assay; the 4AT is a screening assessment, not a stand-alone diagnosis; baseline cognitive limitation is not conflated with acute delirium; fragility fracture alone does not establish osteoporosis without bone-health assessment.
+
+
+
+## 10. New specialty families added in corpus v0.9.0
+
+### Case 0020 — Nonvariceal peptic-ulcer bleeding
+- ACG 2021 guideline: https://doi.org/10.14309/ajg.0000000000001245
+- ESGE 2021 guideline: https://doi.org/10.1055/a-1369-5274
+- Review invariants: separate symptoms, endoscopic source and later histopathology; do not backdate H. pylori; INR does not quantify apixaban activity; orders, transfusion initiation/completion and MAR are separate records; a scheduled follow-up is not a completed outcome.
+
+### Case 0021 — Immune thrombotic thrombocytopenic purpura
+- ISTH 2020 diagnostic guideline: https://pmc.ncbi.nlm.nih.gov/articles/PMC8146131/
+- ISTH 2025 focused management update: https://doi.org/10.1016/j.jtha.2025.06.002
+- Review invariants: ADAMTS13 sample is collected before TPE or blood products; suspected iTTP and confirmed iTTP are distinct states; the initial clinical note cannot claim a later ADAMTS13 result; recovery in a short follow-up does not establish durable remission or exclude relapse.
+
+### Case 0022 — Native aortic MSSA endocarditis with periannular abscess
+- 2023 ESC endocarditis guideline: https://doi.org/10.1093/eurheartj/ehad193
+- 2023 Duke-ISCVID criteria: https://doi.org/10.1093/cid/ciad271
+- Review invariants: blood-culture collection and organism identification are distinct events; imaging findings become available at their report times; valve pathology and tissue culture follow surgery; negative follow-up blood cultures apply only to those collections and cannot alone establish definitive cure.
 
