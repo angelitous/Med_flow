@@ -20,6 +20,7 @@ ALTER TABLE intelligence.piset_observations
   ADD CONSTRAINT piset_observations_denominator_source_check
   CHECK (
     (measure_code IN ('disease_cases','incident_cases','prevalent_cases','disease_deaths')
+      AND denominator_source_code IS NOT NULL
       AND denominator_source_code IN (
         'INEGI_EIC','INEGI_CSSSM','INEGI_ENIGH','INEGI_DEFUNCIONES',
         'DGIS_SINBA','SINAVE_SUIVE','RHOVE','CLUES','CONAPO','INSTITUTION_AGGREGATE'
