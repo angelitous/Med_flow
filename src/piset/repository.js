@@ -185,13 +185,14 @@ export async function getPisetOverview(pool,context,{correlationId=randomUUID()}
         WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 GROUP BY status`,
       [context.tenantId,context.facilityId,context.purposeCode]
     );
+    await audit(client,context,{action:"read",resourceType:"piset_import_batch",resourceId:null,correlationId});
     return {mode:"institutional",overview,batches:batches.rows,
       alerts_summary:Object.fromEntries(alertCounts.rows.map(row=>[row.status,row.count]))};
   });
 }
 
-export async function listPisetAlerts(pool,context,{limit=100}={}) {
-  assertPermission(context,"piset.read");
+export async function listPisetAlerts(pool,context,{limit=100,correlationId=randomUUID()}={}) {
+  assertPermission(context,"piset.read"); assertUuid(correlationId,"correlation_id");
   if(!Number.isInteger(limit)||limit<1||limit>200)throw httpError(400,"INVALID_LIMIT","limit must be between 1 and 200");
   return withAuthorizedTransaction(pool,context,async client=>{
     const result=await client.query(
@@ -202,13 +203,14 @@ export async function listPisetAlerts(pool,context,{limit=100}={}) {
           created_at DESC LIMIT $4`,
       [context.tenantId,context.facilityId,context.purposeCode,limit]
     );
+    await audit(client,context,{action:"read",resourceType:"piset_alert",resourceId:null,correlationId});
     return result.rows.map(row=>({...row.payload,id:row.id,alert_code:row.alert_code,severity:row.severity,
       status:row.status,record_version:row.record_version,created_at:row.created_at,reviewed_at:row.reviewed_at}));
   });
 }
 
-export async function listPisetSources(pool,context,{limit=100}={}) {
-  assertPermission(context,"piset.read");
+export async function listPisetSources(pool,context,{limit=100,correlationId=randomUUID()}={}) {
+  assertPermission(context,"piset.read"); assertUuid(correlationId,"correlation_id");
   if(!Number.isInteger(limit)||limit<1||limit>200)throw httpError(400,"INVALID_LIMIT","limit must be between 1 and 200");
   return withAuthorizedTransaction(pool,context,async client=>{
     const result=await client.query(
@@ -227,6 +229,7 @@ export async function listPisetSources(pool,context,{limit=100}={}) {
         ORDER BY created_at DESC LIMIT $4`,
       [context.tenantId,context.facilityId,context.purposeCode,limit]
     );
+    await audit(client,context,{action:"read",resourceType:"piset_import_batch",resourceId:null,correlationId});
     return {registered:["INEGI_EIC","INEGI_CSSSM","INEGI_ENIGH","INEGI_DEFUNCIONES","DGIS_SINBA",
       "SINAVE_SUIVE","RHOVE","CLUES","CONAPO","INSTITUTION_AGGREGATE"],connected:result.rows,imports:batches.rows};
   });
