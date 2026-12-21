@@ -95,16 +95,20 @@ test("aggregates workforce, pharmacy, equipment and access snapshots without mix
   {...shared,measure_code:"travel_time_minutes",dimension_code:"none",dimension_value:"median",value:35,unit_code:"minutes"}
  ];
  const result=buildPisetOverview(measures);
- assert.equal(result.measure_totals.staff_fte.value,22.5);
- assert.equal(result.measure_totals.equipment_units.value,8);
- assert.equal(result.measure_totals.stock_units.value,150);
- assert.equal(result.measure_totals.dispensed_units.value,44);
- assert.equal(result.measure_totals.prescribed_units.value,60);
+ const byMeasure=Object.fromEntries(result.resource_measure_rows.map(item=>[item.measure_code,item.value]));
+ assert.equal(byMeasure.staff_fte,22.5);
+ assert.equal(byMeasure.equipment_units,8);
+ assert.equal(byMeasure.stock_units,150);
+ assert.equal(byMeasure.dispensed_units,44);
+ assert.equal(byMeasure.prescribed_units,60);
+ assert.equal(byMeasure.accessible_population,5000);
+ assert.equal(byMeasure.population_travel_time_gt_30m,1200);
+ assert.equal(byMeasure.travel_time_minutes,35);
  assert.equal(result.measure_totals.accessible_population.value,5000);
  assert.equal(result.measure_totals.population_travel_time_gt_30m.value,1200);
- assert.equal(result.measure_totals.travel_time_minutes.value,35);
- assert.equal(result.measure_totals.staff_fte.unit_code,"fte");
- assert.equal(result.measure_totals.stock_units.unit_code,"unit");
+ assert.ok(result.non_pooled_measures.includes("staff_fte"));
+ assert.ok(result.non_pooled_measures.includes("equipment_units"));
+ assert.ok(result.non_pooled_measures.includes("stock_units"));
 });
 
 test("keeps pharmacy classes separate instead of pooling unlike inventory units",()=>{
