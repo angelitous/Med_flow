@@ -61,7 +61,7 @@ export function createPisetDemoService() {
     sources(){return {registered:["INEGI_EIC","INEGI_CSSSM","INEGI_ENIGH","INEGI_DEFUNCIONES","DGIS_SINBA","SINAVE_SUIVE","RHOVE","CLUES","CONAPO","INSTITUTION_AGGREGATE","DEMO_SYNTHETIC"],
       connected:[],batches};},
     import(command){
-      const valid=assertAggregateImport(command);
+      const valid=assertAggregateImport(command,{allowSynthetic:true});
       const batch={id:randomUUID(),...valid,row_count:valid.rows.length,status:"accepted",created_at:new Date().toISOString()};
       const imported=valid.rows.map(row=>normalizeObservation(row,batch));
       observations.push(...imported);batches.unshift({...batch,rows:undefined});
