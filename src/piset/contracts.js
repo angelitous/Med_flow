@@ -41,12 +41,12 @@ function expectedUnit(measureCode, fallback) {
   return fallback;
 }
 
-export function assertAggregateImport(command) {
+export function assertAggregateImport(command, { allowSynthetic = false } = {}) {
   if (!command || typeof command !== "object" || Array.isArray(command)) fail(400, "INVALID_IMPORT", "A JSON object is required");
   exactKeys(command, ["source_code", "dataset_code", "period_start", "period_end", "geography_level", "rows"], "Import");
   const sourceCode = text(command.source_code, "source_code", 48);
   const datasetCode = text(command.dataset_code, "dataset_code", 48);
-  if (!SOURCES.has(sourceCode)) fail(422, "SOURCE_NOT_ALLOWLISTED", "source_code is not in the PISET source registry");
+  if (!SOURCES.has(sourceCode) || (sourceCode === "DEMO_SYNTHETIC" && !allowSynthetic)) fail(422, "SOURCE_NOT_ALLOWLISTED", "source_code is not permitted in this runtime or is not in the PISET source registry");
   if (!DATASETS[datasetCode]) fail(422, "DATASET_NOT_SUPPORTED", "dataset_code is not supported");
   date(command.period_start, "period_start");
   date(command.period_end, "period_end");
