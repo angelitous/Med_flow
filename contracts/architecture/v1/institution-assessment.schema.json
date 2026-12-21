@@ -17,7 +17,8 @@
     "data_flows",
     "risk_register",
     "approvals",
-    "evidence_refs"
+    "evidence_refs",
+    "patient_data_embedded"
   ],
   "properties": {
     "schema_version": {
@@ -604,5 +605,173 @@
     "patient_data_embedded": {
       "const": false
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "assessment_status": {
+            "const": "approved"
+          }
+        },
+        "required": [
+          "assessment_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "approvals": {
+            "allOf": [
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "approval_role": {
+                      "const": "clinical_safety"
+                    },
+                    "status": {
+                      "const": "approved"
+                    }
+                  },
+                  "required": [
+                    "approval_role",
+                    "status"
+                  ]
+                },
+                "minContains": 1
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "approval_role": {
+                      "const": "it_security"
+                    },
+                    "status": {
+                      "const": "approved"
+                    }
+                  },
+                  "required": [
+                    "approval_role",
+                    "status"
+                  ]
+                },
+                "minContains": 1
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "approval_role": {
+                      "const": "privacy_legal"
+                    },
+                    "status": {
+                      "const": "approved"
+                    }
+                  },
+                  "required": [
+                    "approval_role",
+                    "status"
+                  ]
+                },
+                "minContains": 1
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "approval_role": {
+                      "const": "biomedical_engineering"
+                    },
+                    "status": {
+                      "const": "approved"
+                    }
+                  },
+                  "required": [
+                    "approval_role",
+                    "status"
+                  ]
+                },
+                "minContains": 1
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "approval_role": {
+                      "const": "operations"
+                    },
+                    "status": {
+                      "const": "approved"
+                    }
+                  },
+                  "required": [
+                    "approval_role",
+                    "status"
+                  ]
+                },
+                "minContains": 1
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "approval_role": {
+                      "const": "information_governance"
+                    },
+                    "status": {
+                      "const": "approved"
+                    }
+                  },
+                  "required": [
+                    "approval_role",
+                    "status"
+                  ]
+                },
+                "minContains": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "approvals": {
+          "items": {
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "approved"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "institutional_actor_ref": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "approved_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "evidence_ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
 }
