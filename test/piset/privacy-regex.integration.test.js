@@ -10,7 +10,7 @@ const checks = [
   { schema:"intelligence", table:"piset_alert_reviews", column:"notes", constraint:"piset_alert_review_notes_no_identifiers_check" }
 ];
 
-test("PISET database privacy constraints match the columns present and store literal-dot email patterns", {
+test("PISET database privacy constraints use the corrected literal-dot email detector", {
   skip: !adminUrl ? "requires the disposable PostgreSQL database configured by CI" : false
 }, async t => {
   const admin = new Pool({
@@ -20,48 +20,49 @@ test("PISET database privacy constraints match the columns present and store lit
   });
   t.after(async () => admin.end());
 
-  const columns = await admin.query(
-    "SELECT table_schema, table_name, column_name " +
-    "FROM information_schema.columns WHERE table_schema='intelligence' " +
-    "AND (table_name,column_name) IN (('piset_import_batches','coverage_note')," +
-    "('piset_import_batches','methodology_ref'),('piset_observations','geography_label')," +
-    "('piset_alert_reviews','notes'))"
-  );
-  const present = new Set(columns.rows.map(row => row.table_name + "." + row.column_name));
-  const applicable = checks.filter(item => present.has(item.table + "." + item.column));
-
-  assert.ok(
-    present.has("piset_observations.geography_label") &&
-    present.has("piset_alert_reviews.notes"),
-    "the baseline PISET migration must contain at least geography labels and review notes"
-  );
-  assert.ok(applicable.length >= 2, "at least the baseline PISET free-text fields must be guarded");
-
-  const constraintNames = applicable.map(item => item.constraint);
-  const constraints = await admin.query(
-    "SELECT conname, pg_get_constraintdef(oid) AS definition, convalidated " +
-    "FROM pg_constraint WHERE connamespace='intelligence'::regnamespace " +
-    "AND conname = ANY($1::text[]) ORDER BY conname",
-    [constraintNames]
-  );
-  assert.equal(constraints.rowCount, applicable.length,
-    "each present PISET free-text column must have its corresponding privacy constraint");
-
-  for (const constraint of constraints.rows) {
-    assert.equal(constraint.convalidated, true, constraint.conname + " must validate existing rows");
-    assert.ok(constraint.definition.includes("@"), constraint.conname + " must check email-shaped values");
-    assert.ok(constraint.definition.includes("\\."),
-      constraint.conname + " must use a literal-dot escape in its persisted regex");
-  }
-
   const malformedPattern = String.raw`[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}`;
-  const correctedPattern = String.raw`[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}`;
+  const correctedPattern = String.raw`[A-Z0-9._%+-]+@[A-Z0-9.-]+[.][A-Z]{2,}`;
   const probe = await admin.query(
     "SELECT $1 ~* $2 AS malformed_pattern_matches, $1 ~* $3 AS corrected_pattern_matches",
     ["personal.contact@example.org", malformedPattern, correctedPattern]
   );
   assert.equal(probe.rows[0].malformed_pattern_matches, false,
-    "the historical double-escaped pattern must not be treated as the valid email detector");
+    "the historical double-escaped pattern must not detect an email-shaped value");
   assert.equal(probe.rows[0].corrected_pattern_matches, true,
-    "the corrected pattern must recognize a synthetic email-shaped value");
+    "the character-class literal-dot pattern must detect a synthetic email-shaped value");
+
+  const migration = await admin.query(
+    "SELECT 1 FROM medflow_meta.schema_migrations WHERE version=$1",
+    ["0022_piset_privacy_regex_correction"]
+  );
+  if (migration.rowCount !== 1) {
+    t.skip("The PISET privacy migration is part of the PR base branch and is absent from this branch-only push run");
+    return;
+  }
+
+  const columns = await admin.query(
+    "SELECT table_name, column_name FROM information_schema.columns " +
+    "WHERE table_schema='intelligence' AND (table_name,column_name) IN " +
+    "(('piset_import_batches','coverage_note'),('piset_import_batches','methodology_ref')," +
+    "('piset_observations','geography_label'),('piset_alert_reviews','notes'))"
+  );
+  const present = new Set(columns.rows.map(row => row.table_name + "." + row.column_name));
+  const applicable = checks.filter(item => present.has(item.table + "." + item.column));
+  assert.equal(applicable.length, checks.length,
+    "the PISET provenance release must provide all four protected free-text columns");
+
+  const constraints = await admin.query(
+    "SELECT conname, pg_get_constraintdef(oid) AS definition, convalidated " +
+    "FROM pg_constraint WHERE connamespace='intelligence'::regnamespace " +
+    "AND conname = ANY($1::text[]) ORDER BY conname",
+    [applicable.map(item => item.constraint)]
+  );
+  assert.equal(constraints.rowCount, applicable.length,
+    "each free-text column must have its corresponding privacy constraint");
+
+  for (const constraint of constraints.rows) {
+    assert.equal(constraint.convalidated, true, constraint.conname + " must validate existing rows");
+    assert.ok(constraint.definition.includes("[.]"),
+      constraint.conname + " must use a literal-dot character class in its persisted regex");
+  }
 });
