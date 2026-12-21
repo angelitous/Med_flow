@@ -172,9 +172,14 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
       source_metadata:{...sourceMetadata,source_version:"SINAVE-2025-v1",methodology_ref:"SINAVE-SUIVE:case-count-v1",
         coverage_note:"Conteo agregado sintético de validación; cobertura municipal especificada."},
       period_start:"2025-01-01",period_end:"2025-12-31",geography_level:"municipality",
-      rows:[{geo_code:"22-999",geo_label:"Zona de vigilancia de prueba",measure_code:"incident_cases",
-        dimension_code:"condition_code",dimension_value:"N18",value:12,unit_code:"case",
-        case_definition_ref:"ckd.incidence.v1"}]
+      rows:[
+        {geo_code:"22-014",geo_label:"Municipio de prueba",measure_code:"incident_cases",
+          dimension_code:"condition_code",dimension_value:"N18",value:12,unit_code:"case",
+          case_definition_ref:"ckd.incidence.v1",denominator_source_code:"INEGI_EIC"},
+        {geo_code:"22-999",geo_label:"Zona de vigilancia de prueba",measure_code:"incident_cases",
+          dimension_code:"condition_code",dimension_value:"N18",value:8,unit_code:"case",
+          case_definition_ref:"ckd.incidence.v1",denominator_source_code:"INEGI_EIC"}
+      ]
     };
     const diseaseResponse=await fetch(base+"/core/v1/piset/imports",{method:"POST",
       headers:{...headers(),"content-type":"application/json","idempotency-key":randomUUID()},
@@ -220,8 +225,14 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
     const overviewPayload=(await overviewResponse.json()).data;
     const overview=overviewPayload.overview;
     assert.equal(overview.totals.population,12000);
-    assert.equal(overview.disease_rates[0].denominator_status,"missing");
-    assert.equal(overview.disease_rates[0].rate_per_100000,null);
+    const matchedRate=overview.disease_rates.find(item=>item.geography_code==="22-014");
+    assert.equal(matchedRate.denominator_status,"unique");
+    assert.equal(matchedRate.rate_per_100000,100);
+    assert.equal(matchedRate.source_code,"SINAVE_SUIVE");
+    assert.equal(matchedRate.denominator_source_code,"INEGI_EIC");
+    const missingRate=overview.disease_rates.find(item=>item.geography_code==="22-999");
+    assert.equal(missingRate.denominator_status,"missing");
+    assert.equal(missingRate.rate_per_100000,null);
     assert.equal(overviewPayload.operational_capacity.status,"available");
     assert.deepEqual(overviewPayload.operational_capacity.totals,{
       total_beds:10,functional_beds:10,occupied_beds:5,available_beds:5,blocked_beds:0,maintenance_beds:0
