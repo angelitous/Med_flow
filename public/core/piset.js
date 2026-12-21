@@ -109,7 +109,7 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
     renderOperationalCapacity(payload.operational_capacity||null);
     renderResourceIntegrations(payload.resource_integrations||[]);
     renderEconomicBreakdown(measures);
-    renderImportedResources(overview?.resource_measure_totals||[]);
+    renderImportedResources(overview?.resource_measure_rows||[]);
     $("#geo-period").textContent=overview?.as_of||"Sin periodo";
     renderGeography(overview?.geography||[]);
     renderDiseaseRates(overview?.disease_rates||[]);
@@ -188,35 +188,28 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
     if(!rows.length)root.append(el("div","empty-state","No hay contratos de integración declarados."));
   }
   function renderImportedResources(rows){
-    const root=$("#resource-measures");root.replaceChildren();
+    const root=$("#resource-measures"),status=$("#resource-measures-status");root.replaceChildren();
     const domainByMeasure={
-      staff_fte:"Personal",
-      equipment_units:"Equipo diagnóstico",
-      stock_units:"Farmacia",
-      dispensed_units:"Farmacia",
-      prescribed_units:"Farmacia",
-      accessible_population:"Acceso territorial",
-      population_travel_time_gt_30m:"Acceso territorial",
+      staff_fte:"Personal",equipment_units:"Equipo diagnóstico",
+      stock_units:"Farmacia",dispensed_units:"Farmacia",prescribed_units:"Farmacia",
+      accessible_population:"Acceso territorial",population_travel_time_gt_30m:"Acceso territorial",
       travel_time_minutes:"Acceso territorial"
     };
     const measureLabel={
-      staff_fte:"Plantilla equivalente a tiempo completo",
-      equipment_units:"Unidades de equipo reportadas",
-      stock_units:"Existencias agregadas",
-      dispensed_units:"Unidades dispensadas",
-      prescribed_units:"Unidades prescritas",
-      accessible_population:"Población accesible",
-      population_travel_time_gt_30m:"Población >30 min",
-      travel_time_minutes:"Tiempo de traslado reportado"
+      staff_fte:"FTE",equipment_units:"Unidades de equipo",stock_units:"Existencias",
+      dispensed_units:"Dispensadas",prescribed_units:"Prescritas",
+      accessible_population:"Población accesible",population_travel_time_gt_30m:"Población >30 min",
+      travel_time_minutes:"Tiempo de viaje"
     };
-    for(const item of rows){
+    const maxRows=200,visible=rows.slice(0,maxRows);
+    for(const item of visible){
       const tr=el("tr");
       const dimension=item.dimension_code==="none"&&item.dimension_value==="all"
         ?"Total agregado":(item.dimension_code||"dimensión")+": "+(item.dimension_value||"all");
-      const sourcePeriod=(item.source_code||"fuente no indicada")+" · "+(item.geography_level||"geografía ND")+
-        " · "+(item.period_start||"ND")+" a "+(item.period_end||"ND");
+      const sourcePeriod=(item.source_code||"fuente no indicada")+" · "+(item.period_start||"ND")+" a "+(item.period_end||"ND");
       tr.append(
         el("td","",(domainByMeasure[item.measure_code]||"Otro")+" · "+(measureLabel[item.measure_code]||item.measure_code)),
+        el("td","",(item.geography_label||item.geography_code||"ND")+" ("+(item.geography_level||"ND")+")"),
         el("td","",dimension),
         el("td","",number(item.value)),
         el("td","",item.unit_code||"ND"),
@@ -224,9 +217,14 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
       );
       root.append(tr);
     }
-    if(!rows.length){
+    if(!visible.length){
       const tr=el("tr"),td=el("td","empty-state","Sin snapshots agregados de personal, farmacia, equipo o acceso.");
-      td.colSpan=5;tr.append(td);root.append(tr);
+      td.colSpan=6;tr.append(td);root.append(tr);
+      status.textContent="No hay observaciones agregadas de estos dominios para los periodos consultados.";
+    }else if(rows.length>maxRows){
+      status.textContent="Mostrando "+maxRows+" de "+number(rows.length)+" observaciones. La vista conserva geografía y dimensión; el API no mezcla categorías incompatibles.";
+    }else{
+      status.textContent=number(rows.length)+" observaciones agregadas. No constituyen inventario transaccional ni conexión en vivo al sistema fuente.";
     }
   }
   function renderEconomicBreakdown(measures){
