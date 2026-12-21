@@ -19,7 +19,7 @@ function readJsonFile(file) {
   return { record: JSON.parse(text), bytes };
 }
 function screenKeys(value, errors, at='$') {
-  if (Array.isArray(value)) { value.forEach((x,i)=>screenKeys(x,errors,`${at}[${i}]`)); return; }
+  if (Array.isArray(value)) { value.forEach((x,i)=>{ screenKeys(x,errors,`${at}[${i}]`); }); return; }
   if (!value || typeof value !== 'object') return;
   for (const [key, child] of Object.entries(value)) {
     if (FORBIDDEN_KEYS.has(key.toLowerCase())) push(errors,'SYNTHETIC_PII_FIELD',`Forbidden identifier/contact key: ${key}`,`${at}.${key}`);
