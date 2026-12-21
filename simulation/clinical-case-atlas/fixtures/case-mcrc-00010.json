@@ -457,16 +457,10 @@
         },
         {
           "section_code": "vitals",
-          "state": "present",
+          "state": "unavailable",
           "content": "No se aportan signos vitales completos en esta fuente.",
-          "evidence_refs": [
-            "crc-history-10",
-            "crc-cbc-10",
-            "crc-colonoscopy-10",
-            "crc-path-10",
-            "crc-ct-10"
-          ],
-          "exception_reason": null
+          "evidence_refs": [],
+          "exception_reason": "No se incluyen signos vitales completos en las fuentes sintéticas de la valoración inicial."
         },
         {
           "section_code": "studies",
