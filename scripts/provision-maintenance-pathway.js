@@ -75,6 +75,12 @@ try {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
+    const databaseRole = await client.query(
+      "SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname=current_user"
+    );
+    if (databaseRole.rowCount !== 1 || (!databaseRole.rows[0].rolsuper && !databaseRole.rows[0].rolbypassrls)) {
+      throw new Error("The pathway provisioner requires a migration role with BYPASSRLS or superuser authority");
+    }
     await client.query(
       "SELECT pg_advisory_xact_lock(hashtext($1))",
       ["medflow.maintenance.pathway:" + tenantId + ":" + facilityId + ":" + pathwayId + ":" + version]
@@ -110,6 +116,7 @@ try {
       [definition.stages[0].owner, "workflow.task.read"],
       [definition.stages[0].owner, "workflow.task.claim"],
       [definition.stages[0].owner, "workflow.task.update"],
+      [definition.stages[0].owner, "workflow.task.escalate"],
       [verifierRole, "operations.maintenance.request.read"],
       [verifierRole, "operations.maintenance.request.verify"]
     ];
