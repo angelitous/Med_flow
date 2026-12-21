@@ -203,7 +203,7 @@ Not yet delivered in PISET 0.1:
 - official INEGI geography boundary import and map layers;
 - travel-time routing/2SFCA/AccessMod implementation;
 - a governed case-definition registry with clinical/epidemiological approval lifecycle;
-- full source provenance (source release/hash, extraction timestamp, license, data dictionary, source coverage, revisions and methodology) persisted on every import;
+- full source provenance (source release/hash, extraction timestamp, license, data dictionary, source coverage, revisions and methodology) persisted on every import; resource snapshot API previews at most 200 rows across eight measures and exposes row count/truncation metadata;
 - financial ledger reconciliation and TDABC time/resource capture; current measures are aggregate inputs only;
 - live workforce/shift, pharmacy inventory and diagnostics-equipment connectors; these domains support curated aggregate snapshots only and do not have HR/payroll, pharmacy lot/expiry or biomedical CMMS integrations;
 - unit/ward/room bed-capacity breakdown, hospital topology provisioning workflow and external HIS/ADT bed adapter; current internal bridge is facility-wide only;
