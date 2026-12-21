@@ -156,12 +156,70 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
       body:JSON.stringify(importDisease)});
     assert.equal(diseaseResponse.status,201);
 
+    // Synthetic operational ledger: only facility-level aggregate counts may escape.
+    const unitId=randomUUID(),roomId=randomUUID();
+    const bedIds=Array.from({length:10},()=>randomUUID());
+    const patientIds=Array.from({length:5},()=>randomUUID());
+    const encounterIds=Array.from({length:5},()=>randomUUID());
+    await admin.query(
+      "INSERT INTO patient_administration.hospital_units (tenant_id,facility_id,id,code,name,status) VALUES ($1,$2,$3,'GEN','Unidad general','active')",
+      [tenantA,facilityA,unitId]
+    );
+    await admin.query(
+      "INSERT INTO patient_administration.rooms (tenant_id,facility_id,unit_id,id,code,name,status) VALUES ($1,$2,$3,$4,'R01','Sala de prueba','active')",
+      [tenantA,facilityA,unitId,roomId]
+    );
+    await admin.query(
+      "INSERT INTO patient_administration.beds (tenant_id,facility_id,room_id,id,code,operational_status) SELECT $1,$2,$3,bed_id,'B-'||ordinality::text,'available' FROM unnest($4::uuid[]) WITH ORDINALITY AS x(bed_id,ordinality)",
+      [tenantA,facilityA,roomId,bedIds]
+    );
+    await admin.query(
+      "INSERT INTO patient_administration.patients (tenant_id,id,display_reference,identity_state,status,record_version,created_by_issuer,created_by_subject) SELECT $1,patient_id,'DEMO-'||left(patient_id::text,8),'verified','active',1,$3,$4 FROM unnest($2::uuid[]) AS x(patient_id)",
+      [tenantA,patientIds,issuer,subject]
+    );
+    await admin.query(
+      "INSERT INTO patient_administration.patient_access_scopes (tenant_id,patient_id,facility_id,purpose_code,granted_by_issuer,granted_by_subject) SELECT $1,patient_id,$3,'treatment',$4,$5 FROM unnest($2::uuid[]) AS x(patient_id)",
+      [tenantA,patientIds,facilityA,issuer,subject]
+    );
+    await admin.query(
+      "INSERT INTO patient_administration.encounters (tenant_id,id,facility_id,patient_id,status,purpose_code,record_version,created_by_issuer,created_by_subject) SELECT $1,encounter_id,$2,patient_id,'in_progress','treatment',1,$4,$5 FROM unnest($3::uuid[],$6::uuid[]) AS x(encounter_id,patient_id)",
+      [tenantA,facilityA,encounterIds,issuer,subject,patientIds]
+    );
+    await admin.query(
+      "INSERT INTO patient_administration.bed_assignments (tenant_id,facility_id,encounter_id,bed_id,assigned_by_issuer,assigned_by_subject) SELECT $1,$2,encounter_id,bed_id,$5,$6 FROM unnest($3::uuid[],$4::uuid[]) AS x(encounter_id,bed_id)",
+      [tenantA,facilityA,encounterIds,bedIds.slice(0,5),issuer,subject]
+    );
+
     const overviewResponse=await fetch(base+"/core/v1/piset/overview",{headers:headers()});
     assert.equal(overviewResponse.status,200);
-    const overview=(await overviewResponse.json()).data.overview;
+    const overviewPayload=(await overviewResponse.json()).data;
+    const overview=overviewPayload.overview;
     assert.equal(overview.totals.population,12000);
     assert.equal(overview.disease_rates[0].denominator_status,"missing");
     assert.equal(overview.disease_rates[0].rate_per_100000,null);
+    assert.equal(overviewPayload.operational_capacity.status,"available");
+    assert.deepEqual(overviewPayload.operational_capacity.totals,{
+      total_beds:10,functional_beds:10,occupied_beds:5,available_beds:5,blocked_beds:0,maintenance_beds:0
+    });
+    assert.equal(overviewPayload.operational_capacity.source_code,"MEDFLOW_BED_LEDGER");
+    assert.equal(Object.hasOwn(overviewPayload.operational_capacity,"patient_id"),false);
+    assert.ok(overviewPayload.resource_integrations.some(item=>item.domain==="bed_capacity"&&item.state==="connected_live_aggregate"));
+    assert.ok(overviewPayload.resource_integrations.some(item=>item.domain==="workforce"&&item.state==="not_implemented"));
+
+    // Application role cannot read assignment rows directly with piset.read.
+    const directRows=await withAuthorizedTransaction(app,readContext,client=>
+      client.query("SELECT encounter_id,bed_id FROM patient_administration.bed_assignments"));
+    assert.equal(directRows.rowCount,0);
+
+    // A small cell forces complementary suppression of all facility totals.
+    await admin.query("UPDATE patient_administration.beds SET operational_status='blocked' WHERE tenant_id=$1 AND facility_id=$2 AND id=$3",
+      [tenantA,facilityA,bedIds[9]]);
+    const suppressedResponse=await fetch(base+"/core/v1/piset/overview",{headers:headers()});
+    assert.equal(suppressedResponse.status,200);
+    const suppressed=(await suppressedResponse.json()).data.operational_capacity;
+    assert.equal(suppressed.status,"suppressed_small_cell");
+    assert.equal(suppressed.totals,null);
+    assert.equal(suppressed.suppression_threshold,5);
 
     const alertsResponse=await fetch(base+"/core/v1/piset/alerts",{headers:headers()});
     assert.equal(alertsResponse.status,200);
@@ -184,23 +242,29 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
 
     const isolated=await fetch(base+"/core/v1/piset/overview",{headers:headers(tenantB,facilityB)});
     assert.equal(isolated.status,200);
-    const isolatedOverview=(await isolated.json()).data.overview;
+    const isolatedPayload=(await isolated.json()).data;
+    const isolatedOverview=isolatedPayload.overview;
     assert.equal(isolatedOverview.data_state,"empty");
     assert.equal(isolatedOverview.source_rows,0);
+    assert.equal(isolatedPayload.operational_capacity.status,"not_provisioned");
+    assert.equal(isolatedPayload.operational_capacity.totals,null);
 
     const audit=await admin.query(
-      "SELECT action,resource_type FROM audit.access_events WHERE tenant_id=$1 AND facility_id=$2 AND resource_type IN ('piset_import_batch','piset_alert')",
+      "SELECT action,resource_type FROM audit.access_events WHERE tenant_id=$1 AND facility_id=$2 AND resource_type IN ('piset_import_batch','piset_alert','piset_operational_capacity')",
       [tenantA,facilityA]
     );
     assert.ok(audit.rows.some(row=>row.action==="create"&&row.resource_type==="piset_import_batch"));
     assert.ok(audit.rows.some(row=>row.action==="update"&&row.resource_type==="piset_alert"));
     assert.ok(audit.rows.some(row=>row.action==="read"&&row.resource_type==="piset_import_batch"));
     assert.ok(audit.rows.some(row=>row.action==="read"&&row.resource_type==="piset_alert"));
+    assert.ok(audit.rows.some(row=>row.action==="read"&&row.resource_type==="piset_operational_capacity"));
 
     const sourceRead=await fetch(base+"/core/v1/piset/sources",{headers:headers()});
     assert.equal(sourceRead.status,200);
     const sourceData=(await sourceRead.json()).data;
     assert.ok(sourceData.imports.some(item=>item.source_code==="INEGI_EIC"&&item.source_version==="EIC-2025-table-v1"));
+    assert.ok(sourceData.registered.includes("MEDFLOW_BED_LEDGER"));
+    assert.ok(sourceData.connected.some(item=>item.source_code==="MEDFLOW_BED_LEDGER"&&item.status==="live_adapter"));
   }finally{
     if(server){const closed=once(server,"close");server.close();await closed;}
     await app.end();await admin.end();
