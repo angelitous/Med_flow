@@ -9,8 +9,8 @@ BEGIN
    WHERE rolname = 'medflow_piset_aggregator';
 
   IF NOT FOUND THEN
-    CREATE ROLE medflow_piset_aggregator
-      NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS INHERIT;
+    EXECUTE 'CREATE ROLE medflow_piset_aggregator
+      NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS INHERIT';
   ELSIF existing_role.rolsuper OR existing_role.rolbypassrls OR existing_role.rolcanlogin THEN
     RAISE EXCEPTION 'Existing medflow_piset_aggregator role has unsafe attributes; reconcile it manually';
   END IF;
