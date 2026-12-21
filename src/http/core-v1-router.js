@@ -372,6 +372,22 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         return true;
       }
 
+      if (route === "operations.maintenance.asset.read") {
+        const rawLimit = url.searchParams.get("limit");
+        const limit = rawLimit === null ? 100 : Number(rawLimit);
+        const assets = await listMaintenanceAssets(pool, context, { limit, correlationId: traceId });
+        sendJson(res, 200, traceId, assets);
+        return true;
+      }
+
+      if (route === "operations.maintenance.request.read") {
+        const rawLimit = url.searchParams.get("limit");
+        const limit = rawLimit === null ? 100 : Number(rawLimit);
+        const requests = await listMaintenanceRequests(pool, context, { limit, correlationId: traceId });
+        sendJson(res, 200, traceId, requests);
+        return true;
+      }
+
       const body = await readJsonBody(req, {
         maxBytes: route === "piset.aggregate.import" ? 2097152 : route.startsWith("organization.profile.") ? 131072 : 8192
       });
@@ -453,16 +469,7 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         return true;
       }
 
-      if (route === "operations.maintenance.asset.read") {
-        const rawLimit = url.searchParams.get("limit");
-        const limit = rawLimit === null ? 100 : Number(rawLimit);
-        const assets = await listMaintenanceAssets(pool, context, { limit, correlationId: traceId });
-        sendJson(res, 200, traceId, assets);
-        return true;
-      }
-
       if (route === "operations.maintenance.asset.create") {
-        const body = await readJsonBody(req, { maxBytes: 8192 });
         const result = await createMaintenanceAsset(pool, context, {
           command: body, idempotencyKey: req.headers["idempotency-key"], correlationId: traceId
         });
@@ -470,16 +477,7 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         return true;
       }
 
-      if (route === "operations.maintenance.request.read") {
-        const rawLimit = url.searchParams.get("limit");
-        const limit = rawLimit === null ? 100 : Number(rawLimit);
-        const requests = await listMaintenanceRequests(pool, context, { limit, correlationId: traceId });
-        sendJson(res, 200, traceId, requests);
-        return true;
-      }
-
       if (route === "operations.maintenance.request.create") {
-        const body = await readJsonBody(req, { maxBytes: 8192 });
         const result = await createMaintenanceRequest(pool, context, {
           command: body, idempotencyKey: req.headers["idempotency-key"], correlationId: traceId
         });
@@ -488,7 +486,6 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       }
 
       if (route === "operations.maintenance.request.verify") {
-        const body = await readJsonBody(req, { maxBytes: 8192 });
         assertExactKeys(body, [
           "expected_version", "evidence_type", "source_system_code",
           "source_reference", "source_sha256"
