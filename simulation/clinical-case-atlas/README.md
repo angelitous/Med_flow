@@ -6,9 +6,9 @@ Synthetic-only longitudinal clinical cases with source-linked evidence, professi
 
 - All records are authored synthetic scenarios, not real patient records. They must never be imported into a real patient's chart.
 - All clinical notes remain `draft_for_clinical_review`. No generator approves, attests to, prescribes, diagnoses, or signs for a clinician.
-- The current sixteen seed cases are engineering examples, not clinically adjudicated gold standards. They require independent specialty review before educational release or use in model evaluation.
+- The current nineteen seed cases are engineering examples, not clinically adjudicated gold standards. They require independent specialty review before educational release or use in model evaluation.
 - No raw DICOM/pixels, ECG waveform, instrument binary, complete medication administration record (MAR), or minute-level flowsheet is bundled. Some cases include explicitly synthetic medication-administration events for testing provenance; those are not real regimens or care recommendations.
-- Sixteen cases are not one million cases. Scaling is gated by specialty adjudication, lineage-aware splits, independent quality measures and release manifests.
+- Nineteen cases are not one million cases. Scaling is gated by specialty adjudication, lineage-aware splits, independent quality measures and release manifests.
 
 ## Validate
 
@@ -45,8 +45,11 @@ The validator performs JSON Schema 2020-12 validation, note/source chronology, r
 | case-neonatal-sepsis-meningitis-0014.json | 5 | Late-onset neonatal sepsis, bacterial meningitis, electroclinical seizures and auditory/neurodevelopmental follow-up | Draft / clinical review pending |
 | case-tb-mdr-pulmonary-0015.json | 5 | Cavitary pulmonary TB with rifampicin/isoniazid resistance, molecular/culture confirmation and serial conversion monitoring | Draft / clinical review pending |
 | case-polytrauma-splenic-pelvic-tbi-0016.json | 5 | Hemorrhagic polytrauma with splenic, pelvic, femoral and intracranial injuries, source control and rehabilitation | Draft / clinical review pending |
+| case-aml-older-adult-neutropenic-bacteremia-0017.json | 5 | Older-adult AML, molecular diagnosis, febrile neutropenia, E. coli bacteremia and residual-disease assessment | Draft / clinical review pending |
+| case-lupus-nephritis-class-iv-v-0018.json | 5 | Proliferative class IV-G plus membranous class V lupus nephritis, biopsy and renal trajectory | Draft / clinical review pending |
+| case-geriatric-hip-fracture-delirium-0019.json | 5 | Displaced femoral-neck fracture, anticoagulation, postoperative delirium and rehabilitation | Draft / clinical review pending |
 
-Current volume: **16 cases; 59 clinical notes; 159 evidence records; 22 follow-up records.** See `corpus-manifest.json` for per-case counts and Git object references.
+Current volume: **19 cases; 71 clinical notes; 198 evidence records; 28 follow-up records.** See `corpus-manifest.json` for per-case counts and Git object references.
 
 The tier is a design-complexity label, not a measure of patient worth, prognosis or clinician performance.
 
