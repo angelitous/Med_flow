@@ -1,0 +1,975 @@
+{
+  "schema_version": "medflow.clinical-case/0.1",
+  "case_id": "SYN-CASE-IMMUNE-TTP-ADAMTS13-NEUROCARDIAC-0021",
+  "family_id": "immune-thrombotic-thrombocytopenic-purpura-adamts13-neurologic-cardiac-involvement",
+  "family_version": 1,
+  "synthetic": true,
+  "release_state": "draft",
+  "complexity": {
+    "tier": 5,
+    "dimensions": [
+      "comorbidity",
+      "multi_system",
+      "serial_evidence",
+      "multiple_services",
+      "critical_care",
+      "diagnostic_uncertainty",
+      "longitudinal_followup",
+      "adverse_event",
+      "care_transition"
+    ],
+    "rationale": "Integra microangiopatía trombótica potencialmente mortal, anemia hemolítica microangiopática, trombocitopenia grave, síntomas neurológicos fluctuantes, lesión miocárdica, muestreo de ADAMTS13 antes del intercambio plasmático, inicio urgente de terapia mientras el resultado está pendiente y confirmación inmunológica posterior."
+  },
+  "provenance": {
+    "authorship_mode": "human_authored_synthetic",
+    "real_patient_data_used": false,
+    "generator_version": null,
+    "seed": null,
+    "parameter_set_ref": null,
+    "problem_reference_temporal_audit": "reviewed",
+    "source_guidelines": [
+      {
+        "title": "ISTH guidelines for the diagnosis of thrombotic thrombocytopenic purpura",
+        "organization_or_author": "International Society on Thrombosis and Haemostasis",
+        "version_or_date": "2020",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8146131/",
+        "used_for": "Muestreo de ADAMTS13 antes de TPE o hemoderivados, interpretación de actividad menor de 10% y distinción entre resultado pendiente y diagnóstico confirmado.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "2025 focused update of the 2020 ISTH guidelines for management of thrombotic thrombocytopenic purpura",
+        "organization_or_author": "International Society on Thrombosis and Haemostasis",
+        "version_or_date": "Published online 17 June 2025; J Thromb Haemost 23(11):3711-3732",
+        "url": "https://doi.org/10.1016/j.jtha.2025.06.002",
+        "used_for": "Auditoría de manejo actualizado de iTTP y seguimiento de actividad ADAMTS13; no convierte el escenario en una pauta farmacológica.",
+        "temporal_role": "available_at_episode"
+      }
+    ],
+    "created_at": "2026-12-21T22:15:00Z",
+    "review_status": "clinical_review_pending",
+    "review_notes": "Caso sintético de alta gravedad; requiere adjudicación por hematología, medicina crítica, nefrología y cardiología. La muestra ADAMTS13 precede a TPE; la sospecha clínica no debe confundirse con confirmación bioquímica."
+  },
+  "patient": {
+    "synthetic_ref": "SYN-PAT-TTP-0021",
+    "age_years": 45,
+    "sex_at_birth": "female",
+    "gender_identity": null,
+    "weight_kg": 64,
+    "height_cm": 165,
+    "pregnancy_context": "Prueba de embarazo negativa en evaluación inicial; expediente obstétrico completo no adjunto."
+  },
+  "episode": {
+    "setting": "critical_care",
+    "service": "Urgencias / Hematología / Terapia Intensiva / Medicina Transfusional / Cardiología",
+    "institution_profile": "hospital_publico_mexico_sintetico",
+    "started_at": "2026-12-05T07:00:00Z",
+    "chief_complaint": "Cefalea, confusión fluctuante, petequias, fatiga intensa y disnea de esfuerzo.",
+    "clinical_question": "Documentar sospecha y confirmación de PTT inmunomediada, respetar la cronología de ADAMTS13 antes de TPE, diferenciar microangiopatía trombótica de otras causas de hemólisis y registrar respuesta hematológica y seguimiento sin convertir el caso en una pauta terapéutica."
+  },
+  "problem_list": [
+    {
+      "problem_id": "ttp-tma-21",
+      "label": "Microangiopatía trombótica probable con anemia hemolítica microangiopática y trombocitopenia grave",
+      "status": "resolved",
+      "certainty": "probable",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-12-05T09:30:00Z",
+      "evidence_refs": [
+        "ttp-cbc-21",
+        "ttp-smear-21",
+        "ttp-hemolysis-21"
+      ]
+    },
+    {
+      "problem_id": "ttp-itttp-21",
+      "label": "Púrpura trombótica trombocitopénica inmunomediada confirmada por actividad ADAMTS13 menor de 10% e inhibidor positivo",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-12-06T10:00:00Z",
+      "evidence_refs": [
+        "ttp-adamts13-21"
+      ]
+    },
+    {
+      "problem_id": "ttp-neuro-21",
+      "label": "Síntomas neurológicos fluctuantes durante episodio de microangiopatía trombótica",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-12-05T09:00:00Z",
+      "evidence_refs": [
+        "ttp-history-21",
+        "ttp-vitals-21"
+      ]
+    },
+    {
+      "problem_id": "ttp-cardiac-21",
+      "label": "Lesión miocárdica bioquímica concomitante durante episodio agudo de iTTP",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-12-05T11:00:00Z",
+      "evidence_refs": [
+        "ttp-cardiac-21"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ttp-history-21",
+      "kind": "clinical_observation",
+      "title": "Historia inicial y síntomas neurológicos fluctuantes",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-ED-SOURCE",
+      "collected_at": "2026-12-05T07:00:00Z",
+      "resulted_at": "2026-12-05T07:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "presentation": "Cinco días de fatiga y petequias progresivas; en las últimas 12 horas presenta cefalea, dificultad para concentrarse y dos episodios de desorientación breve según familiar.",
+        "prior_history": "Sin diagnóstico previo de microangiopatía trombótica referido. Historia familiar hematológica no documentada.",
+        "bleeding": "Petequias y equimosis pequeñas; no se refiere hemorragia mayor.",
+        "medications": "Sin listado farmacológico completo ni exposición a fármacos reciente verificada."
+      }
+    },
+    {
+      "evidence_id": "ttp-vitals-21",
+      "kind": "clinical_observation",
+      "title": "Signos vitales y exploración inicial",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-ED-FLOWSHEET",
+      "collected_at": "2026-12-05T08:00:00Z",
+      "resulted_at": "2026-12-05T08:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "blood_pressure_mmHg": "148/86",
+        "heart_rate_per_min": 108,
+        "respiratory_rate_per_min": 20,
+        "temperature_C": 37.1,
+        "spo2_percent": 97,
+        "neurologic": "Despierta, atención fluctuante y lentitud de respuesta; sin déficit motor focal persistente en la exploración aportada.",
+        "skin": "Petequias en extremidades y equimosis dispersas."
+      }
+    },
+    {
+      "evidence_id": "ttp-cbc-21",
+      "kind": "laboratory",
+      "title": "Biometría hemática inicial",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-12-05T08:15:00Z",
+      "resulted_at": "2026-12-05T09:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica con EDTA",
+        "method": "hemograma automatizado y diferencial",
+        "analytes": [
+          {
+            "name": "Hemoglobina",
+            "value": 7.8,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 12,
+              "high": 16
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Plaquetas",
+            "value": 9,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 150,
+              "high": 400
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Leucocitos",
+            "value": 11.2,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 4,
+              "high": 11
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Creatinina",
+            "value": 1.3,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 1
+            },
+            "flag": "high"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "ttp-smear-21",
+      "kind": "other",
+      "title": "Frotis periférico con esquistocitos",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-HEMATOLOGY",
+      "collected_at": "2026-12-05T08:30:00Z",
+      "resulted_at": "2026-12-05T09:10:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica",
+        "method": "revisión manual con tinción de Wright-Giemsa",
+        "findings": "Esquistocitos aproximadamente 4% de eritrocitos, anisopoiquilocitosis y policromasia; sin blastos identificables en la revisión aportada.",
+        "interpretation": "Hallazgos compatibles con hemólisis microangiopática en el contexto clínico."
+      }
+    },
+    {
+      "evidence_id": "ttp-hemolysis-21",
+      "kind": "laboratory",
+      "title": "Perfil de hemólisis y coagulación",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-12-05T08:20:00Z",
+      "resulted_at": "2026-12-05T09:20:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "suero y plasma citratado",
+        "method": "química, inmunohematología y coagulación",
+        "analytes": [
+          {
+            "name": "LDH",
+            "value": 1860,
+            "unit": "U/L",
+            "reference_interval": {
+              "low": 120,
+              "high": 250
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Bilirrubina indirecta",
+            "value": 2.6,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.1,
+              "high": 0.8
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Haptoglobina",
+            "value": 7,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 30,
+              "high": 200
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Reticulocitos",
+            "value": 8.2,
+            "unit": "%",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 2.5
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Coombs directo",
+            "value": "negativo",
+            "unit": "cualitativo",
+            "reference_interval": {
+              "low": "negativo",
+              "high": "negativo"
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "INR",
+            "value": 1.1,
+            "unit": "ratio",
+            "reference_interval": {
+              "low": 0.8,
+              "high": 1.2
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Fibrinógeno",
+            "value": 342,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 200,
+              "high": 400
+            },
+            "flag": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "ttp-adamts13-draw-21",
+      "kind": "clinical_observation",
+      "title": "Registro de toma de muestra ADAMTS13 antes de TPE o hemoderivados",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB-TRACKING",
+      "collected_at": "2026-12-05T09:25:00Z",
+      "resulted_at": "2026-12-05T09:25:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "plasma citratado",
+        "tests_requested": [
+          "ADAMTS13 activity",
+          "ADAMTS13 inhibitor",
+          "anti-ADAMTS13 IgG"
+        ],
+        "collection_context": "Muestra obtenida antes del primer intercambio plasmático y antes de cualquier hemoderivado según registro sintético.",
+        "result_state": "pendiente",
+        "interpretation": "La toma previa conserva la interpretabilidad del estudio; resultado aún no disponible para esta nota."
+      }
+    },
+    {
+      "evidence_id": "ttp-tpe-21",
+      "kind": "procedure",
+      "title": "Inicio de recambio plasmático terapéutico",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-TRANSFUSION-MEDICINE",
+      "collected_at": "2026-12-05T10:30:00Z",
+      "resulted_at": "2026-12-05T10:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "procedure": "Primer intercambio plasmático terapéutico",
+        "indication": "Sospecha clínica alta de PTT con trombocitopenia grave, anemia hemolítica microangiopática y síntomas neurológicos.",
+        "replacement_fluid": "Plasma según registro del servicio de medicina transfusional.",
+        "source_limit": "No incluye volumen intercambiado, parámetros de máquina, anticoagulación extracorpórea ni registro técnico completo."
+      }
+    },
+    {
+      "evidence_id": "ttp-cardiac-21",
+      "kind": "laboratory",
+      "title": "Troponina y ECG inicial por posible lesión miocárdica",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CARDIOLOGY",
+      "collected_at": "2026-12-05T10:00:00Z",
+      "resulted_at": "2026-12-05T11:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "troponin_I_ng_mL": 0.21,
+        "ecg_interpretation": "Ritmo sinusal, cambios inespecíficos de repolarización sin elevación persistente del ST.",
+        "echo": "Ecocardiograma posterior sin disfunción sistólica severa; no se incorpora imagen original.",
+        "interpretation_limit": "La elevación de troponina sugiere lesión miocárdica; no se etiqueta infarto tipo 1 sin criterios adicionales."
+      }
+    },
+    {
+      "evidence_id": "ttp-adamts13-21",
+      "kind": "laboratory",
+      "title": "ADAMTS13 activity e inhibidor",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-REFERENCE-LAB",
+      "collected_at": "2026-12-05T09:25:00Z",
+      "resulted_at": "2026-12-06T09:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "plasma citratado recolectado antes de TPE",
+        "method": "ensayo de actividad ADAMTS13 y detección de inhibidor",
+        "analytes": [
+          {
+            "name": "Actividad ADAMTS13",
+            "value": 3,
+            "unit": "% de normal",
+            "reference_interval": {
+              "low": 50,
+              "high": 150
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Inhibidor anti-ADAMTS13",
+            "value": "positivo",
+            "unit": "cualitativo",
+            "reference_interval": {
+              "low": "negativo",
+              "high": "negativo"
+            },
+            "flag": "positive"
+          }
+        ],
+        "interpretation": "Actividad severamente reducida e inhibidor positivo, compatible con PTT inmunomediada en el contexto clínico."
+      }
+    },
+    {
+      "evidence_id": "ttp-treatment-21",
+      "kind": "medication_record",
+      "title": "Registro sintético de terapia inmunomoduladora adicional",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-HEMATOLOGY-MAR",
+      "collected_at": "2026-12-06T10:30:00Z",
+      "resulted_at": "2026-12-06T10:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "decision": "Tras resultado ADAMTS13 e inhibidor, el equipo documenta incorporación de terapia dirigida a la interacción von Willebrand-plaqueta y tratamiento inmunomodulador adicional conforme a discusión hematológica.",
+        "regimen_detail": "Se identifican caplacizumab y rituximab como fármacos documentados en el episodio sintético; no se incluyen dosis, intervalo, dispensación, administración sucesiva ni MAR completo.",
+        "source_limit": "No es una pauta de tratamiento para pacientes reales."
+      }
+    },
+    {
+      "evidence_id": "ttp-response-21",
+      "kind": "laboratory",
+      "title": "Respuesta hematológica durante tratamiento",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-12-10T07:30:00Z",
+      "resulted_at": "2026-12-10T08:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica",
+        "method": "hemograma y perfil de hemólisis",
+        "analytes": [
+          {
+            "name": "Hemoglobina",
+            "value": 9.4,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 12,
+              "high": 16
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Plaquetas",
+            "value": 184,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 150,
+              "high": 400
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "LDH",
+            "value": 238,
+            "unit": "U/L",
+            "reference_interval": {
+              "low": 120,
+              "high": 250
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Bilirrubina indirecta",
+            "value": 0.7,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.1,
+              "high": 0.8
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Creatinina",
+            "value": 1,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 1
+            },
+            "flag": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "ttp-followup-21",
+      "kind": "laboratory",
+      "title": "ADAMTS13 y hemograma en seguimiento temprano",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-12-19T08:00:00Z",
+      "resulted_at": "2026-12-19T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "plasma citratado y sangre periférica",
+        "method": "ensayo ADAMTS13, hemograma y perfil de hemólisis",
+        "analytes": [
+          {
+            "name": "Actividad ADAMTS13",
+            "value": 62,
+            "unit": "% de normal",
+            "reference_interval": {
+              "low": 50,
+              "high": 150
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Plaquetas",
+            "value": 236,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 150,
+              "high": 400
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "LDH",
+            "value": 196,
+            "unit": "U/L",
+            "reference_interval": {
+              "low": 120,
+              "high": 250
+            },
+            "flag": "normal"
+          }
+        ],
+        "limitations": "Seguimiento temprano; no predice por sí solo ausencia de recaída a largo plazo."
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": "ttp-event-01",
+      "occurred_at": "2026-12-05T08:00:00Z",
+      "event_type": "presentation",
+      "title": "Síntomas neurológicos fluctuantes y petequias",
+      "narrative": "Consulta por cefalea, fatiga, petequias y episodios breves de confusión.",
+      "actor_role": "urgencias",
+      "evidence_refs": [
+        "ttp-history-21",
+        "ttp-vitals-21"
+      ]
+    },
+    {
+      "event_id": "ttp-event-02",
+      "occurred_at": "2026-12-05T09:20:00Z",
+      "event_type": "result",
+      "title": "Trombocitopenia grave y hemólisis microangiopática",
+      "narrative": "Hemoglobina 7.8 g/dL, plaquetas 9×10^9/L, esquistocitos, LDH elevada, haptoglobina baja y Coombs negativo.",
+      "actor_role": "hematologia_y_laboratorio",
+      "evidence_refs": [
+        "ttp-cbc-21",
+        "ttp-smear-21",
+        "ttp-hemolysis-21"
+      ]
+    },
+    {
+      "event_id": "ttp-event-03",
+      "occurred_at": "2026-12-05T09:25:00Z",
+      "event_type": "procedure",
+      "title": "Muestra ADAMTS13 recolectada antes de TPE",
+      "narrative": "Se documenta recolección pre-TPE para actividad e inhibidor de ADAMTS13.",
+      "actor_role": "hematologia_y_laboratorio",
+      "evidence_refs": [
+        "ttp-adamts13-draw-21"
+      ]
+    },
+    {
+      "event_id": "ttp-event-04",
+      "occurred_at": "2026-12-05T10:30:00Z",
+      "event_type": "treatment",
+      "title": "Inicio de TPE por sospecha clínica alta",
+      "narrative": "Se inicia recambio plasmático terapéutico antes de la disponibilidad de ADAMTS13.",
+      "actor_role": "hematologia_y_medicina_transfusional",
+      "evidence_refs": [
+        "ttp-tpe-21"
+      ]
+    },
+    {
+      "event_id": "ttp-event-05",
+      "occurred_at": "2026-12-05T11:00:00Z",
+      "event_type": "result",
+      "title": "Lesión miocárdica bioquímica",
+      "narrative": "Troponina elevada con cambios inespecíficos de repolarización; no se etiqueta infarto tipo 1.",
+      "actor_role": "cardiologia",
+      "evidence_refs": [
+        "ttp-cardiac-21"
+      ]
+    },
+    {
+      "event_id": "ttp-event-06",
+      "occurred_at": "2026-12-06T09:00:00Z",
+      "event_type": "result",
+      "title": "ADAMTS13 severamente disminuida e inhibidor positivo",
+      "narrative": "Actividad ADAMTS13 3% e inhibidor positivo, confirmando PTT inmunomediada en contexto compatible.",
+      "actor_role": "laboratorio_de_referencia",
+      "evidence_refs": [
+        "ttp-adamts13-21"
+      ]
+    },
+    {
+      "event_id": "ttp-event-07",
+      "occurred_at": "2026-12-06T10:30:00Z",
+      "event_type": "treatment",
+      "title": "Se documenta terapia inmunomoduladora adicional",
+      "narrative": "El equipo hematológico incorpora fármacos dirigidos a la interacción von Willebrand-plaqueta y a la respuesta autoinmune.",
+      "actor_role": "hematologia",
+      "evidence_refs": [
+        "ttp-treatment-21"
+      ]
+    },
+    {
+      "event_id": "ttp-event-08",
+      "occurred_at": "2026-12-10T08:30:00Z",
+      "event_type": "improvement",
+      "title": "Normalización de plaquetas y mejoría de hemólisis",
+      "narrative": "Plaquetas 184×10^9/L, LDH 238 U/L y creatinina 1.0 mg/dL.",
+      "actor_role": "hematologia",
+      "evidence_refs": [
+        "ttp-response-21"
+      ]
+    },
+    {
+      "event_id": "ttp-event-09",
+      "occurred_at": "2026-12-19T10:00:00Z",
+      "event_type": "followup",
+      "title": "Actividad ADAMTS13 recuperada en seguimiento temprano",
+      "narrative": "Actividad 62% con plaquetas y LDH dentro de referencia en esta revisión.",
+      "actor_role": "hematologia",
+      "evidence_refs": [
+        "ttp-followup-21"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "note_id": "ttp-note-01",
+      "note_type": "emergency_note",
+      "authored_at": "2026-12-05T09:30:00Z",
+      "author_role": "medicina_de_urgencias_y_hematologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "chief_complaint",
+          "state": "present",
+          "content": "Cefalea, fatiga intensa, petequias y episodios de confusión fluctuante.",
+          "evidence_refs": [
+            "ttp-history-21"
+          ]
+        },
+        {
+          "section_code": "history_of_present_illness",
+          "state": "present",
+          "content": "Cinco días de fatiga y petequias con cefalea y desorientación breve reciente. No hay diagnóstico previo de TTP documentado.",
+          "evidence_refs": [
+            "ttp-history-21"
+          ]
+        },
+        {
+          "section_code": "family_history",
+          "state": "not_assessed",
+          "content": "Antecedentes heredofamiliares hematológicos no interrogados.",
+          "evidence_refs": [],
+          "exception_reason": "No fueron documentados."
+        },
+        {
+          "section_code": "personal_history",
+          "state": "needs_clarification",
+          "content": "Antecedentes hematológicos y autoinmunes no identificados en el registro inicial.",
+          "evidence_refs": [
+            "ttp-history-21"
+          ],
+          "exception_reason": "La historia no está completa."
+        },
+        {
+          "section_code": "medications_allergies",
+          "state": "not_assessed",
+          "content": "Conciliación farmacológica y alergias pendientes.",
+          "evidence_refs": [],
+          "exception_reason": "La fuente inicial no incluye lista verificada."
+        },
+        {
+          "section_code": "review_of_systems",
+          "state": "needs_clarification",
+          "content": "Cefalea, alteración fluctuante de atención, fatiga y petequias; revisión completa no documentada.",
+          "evidence_refs": [
+            "ttp-history-21"
+          ],
+          "exception_reason": "No se infieren síntomas negativos."
+        },
+        {
+          "section_code": "vitals",
+          "state": "present",
+          "content": "TA 148/86 mmHg, FC 108/min, FR 20/min, temperatura 37.1 °C y SpO2 97%.",
+          "evidence_refs": [
+            "ttp-vitals-21"
+          ]
+        },
+        {
+          "section_code": "physical_exam",
+          "state": "present",
+          "content": "Petequias y equimosis; atención fluctuante y lentitud de respuesta sin déficit motor focal persistente.",
+          "evidence_refs": [
+            "ttp-vitals-21"
+          ]
+        },
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Hemoglobina 7.8 g/dL, plaquetas 9×10^9/L, esquistocitos ~4%, LDH 1860 U/L, bilirrubina indirecta elevada, haptoglobina baja y Coombs directo negativo.",
+          "evidence_refs": [
+            "ttp-cbc-21",
+            "ttp-smear-21",
+            "ttp-hemolysis-21"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Microangiopatía trombótica probable con anemia hemolítica microangiopática, trombocitopenia profunda y síntomas neurológicos fluctuantes; PTT inmunomediada es una posibilidad urgente, aún no confirmada por ADAMTS13.",
+          "evidence_refs": [
+            "ttp-cbc-21",
+            "ttp-smear-21",
+            "ttp-hemolysis-21"
+          ]
+        },
+        {
+          "section_code": "differential",
+          "state": "present",
+          "content": "PTT, síndrome urémico hemolítico, coagulación intravascular diseminada, microangiopatía asociada a fármacos y otras causas de hemólisis microangiopática.",
+          "evidence_refs": [
+            "ttp-cbc-21",
+            "ttp-hemolysis-21"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La combinación de trombocitopenia, esquistocitos y hemólisis exige evaluación hematológica urgente. La actividad de ADAMTS13 se encuentra solicitada y su resultado no está disponible en esta nota.",
+          "evidence_refs": [
+            "ttp-smear-21",
+            "ttp-hemolysis-21",
+            "ttp-adamts13-draw-21"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Se documenta toma de ADAMTS13 antes de TPE y valoración inmediata por hematología y medicina transfusional. El muestreo y el resultado deben conservar fechas independientes.",
+          "evidence_refs": [
+            "ttp-adamts13-draw-21"
+          ]
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "No estimable antes de confirmación etiológica y evolución terapéutica.",
+          "evidence_refs": [],
+          "exception_reason": "Faltan ADAMTS13 y evolución."
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Vigilancia estrecha neurológica, hematológica, renal y cardiaca mientras se completa la evaluación.",
+          "evidence_refs": [
+            "ttp-vitals-21",
+            "ttp-cbc-21"
+          ]
+        }
+      ],
+      "rendered_narrative": "Mujer sintética de 45 años que consulta por fatiga, petequias, cefalea y episodios breves de confusión. La biometría muestra hemoglobina 7.8 g/dL y plaquetas 9×10^9/L; el frotis describe esquistocitos y el perfil muestra LDH elevada, bilirrubina indirecta alta, haptoglobina baja y Coombs negativo. El cuadro sugiere microangiopatía trombótica y exige evaluación urgente por hematología. Se registra toma de muestra para ADAMTS13 antes de intercambio plasmático; el resultado permanece pendiente y no se presenta como diagnóstico confirmado en esta nota."
+    },
+    {
+      "note_id": "ttp-note-02",
+      "note_type": "daily_evolution",
+      "authored_at": "2026-12-05T12:00:00Z",
+      "author_role": "hematologia_y_medicina_transfusional",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Se inicia TPE terapéutico a las 10:30 después de la toma pre-TPE de ADAMTS13. Troponina I 0.21 ng/mL con cambios inespecíficos de repolarización.",
+          "evidence_refs": [
+            "ttp-tpe-21",
+            "ttp-cardiac-21"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Microangiopatía trombótica con sospecha clínica alta de PTT; actividad ADAMTS13 todavía no disponible.",
+          "evidence_refs": [
+            "ttp-cbc-21",
+            "ttp-smear-21",
+            "ttp-hemolysis-21",
+            "ttp-adamts13-draw-21"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La urgencia terapéutica se documenta como decisión del equipo por riesgo vital; la muestra de ADAMTS13 se obtuvo antes de TPE para preservar interpretación. La troponina sugiere lesión miocárdica, sin datos suficientes para etiquetar infarto tipo 1.",
+          "evidence_refs": [
+            "ttp-adamts13-draw-21",
+            "ttp-tpe-21",
+            "ttp-cardiac-21"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuidad del manejo especializado y reevaluación seriada; incorporar la actividad ADAMTS13 e inhibidor solo cuando el laboratorio libere el resultado.",
+          "evidence_refs": [
+            "ttp-adamts13-draw-21"
+          ]
+        }
+      ],
+      "rendered_narrative": "Por sospecha clínica alta de microangiopatía trombótica se registra inicio de recambio plasmático terapéutico después de obtener muestra de ADAMTS13. La actividad en plasma todavía está pendiente. Se observa troponina elevada con cambios ECG inespecíficos; este dato se documenta como lesión miocárdica bioquímica y no se etiqueta infarto tipo 1 sin criterios adicionales."
+    },
+    {
+      "note_id": "ttp-note-03",
+      "note_type": "consultation_note",
+      "authored_at": "2026-12-06T11:00:00Z",
+      "author_role": "hematologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "ADAMTS13 actividad 3% de normal e inhibidor positivo en muestra obtenida antes de TPE. Troponina inicial elevada sin evidencia aportada de infarto tipo 1.",
+          "evidence_refs": [
+            "ttp-adamts13-21",
+            "ttp-cardiac-21"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "PTT inmunomediada confirmada por actividad ADAMTS13 severamente reducida e inhibidor positivo en contexto de microangiopatía trombótica.",
+          "evidence_refs": [
+            "ttp-adamts13-21",
+            "ttp-cbc-21",
+            "ttp-smear-21"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "El resultado apoya iTTP y debe interpretarse junto con la presentación, hemólisis y cronología de muestra. Las decisiones farmacológicas adicionales permanecen bajo hematología experta y autoridad clínica.",
+          "evidence_refs": [
+            "ttp-adamts13-21"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Se documenta incorporación de caplacizumab y rituximab según decisión del equipo hematológico; no se incluyen dosis, intervalos ni administración completa.",
+          "evidence_refs": [
+            "ttp-treatment-21"
+          ]
+        },
+        {
+          "section_code": "precautions",
+          "state": "present",
+          "content": "Vigilancia de sangrado, plaquetas, hemólisis, estado neurológico y lesión orgánica; conservar ADAMTS13 seriado y documentación del TPE.",
+          "evidence_refs": [
+            "ttp-adamts13-21",
+            "ttp-treatment-21"
+          ]
+        }
+      ],
+      "rendered_narrative": "El laboratorio de referencia informa actividad ADAMTS13 de 3% e inhibidor positivo en la muestra obtenida antes del primer intercambio plasmático. En el contexto de trombocitopenia grave y hemólisis microangiopática, se confirma púrpura trombótica trombocitopénica inmunomediada. Se registra la incorporación de terapia adicional dirigida e inmunomoduladora por el equipo hematológico; este resumen no contiene dosis ni administración completa."
+    },
+    {
+      "note_id": "ttp-note-04",
+      "note_type": "outpatient_followup",
+      "authored_at": "2026-12-19T12:00:00Z",
+      "author_role": "hematologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Plaquetas 236×10^9/L, LDH 196 U/L y actividad ADAMTS13 62% de normal en seguimiento temprano.",
+          "evidence_refs": [
+            "ttp-followup-21"
+          ]
+        },
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Recuperación de plaquetas y normalización de LDH; actividad ADAMTS13 dentro del intervalo de referencia en esta medición.",
+          "evidence_refs": [
+            "ttp-followup-21",
+            "ttp-response-21"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "iTTP en remisión clínica temprana al corte de esta consulta, sin evidencia de recaída en el periodo documentado.",
+          "evidence_refs": [
+            "ttp-followup-21"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "Una medición de ADAMTS13 en rango y recuentos normales no excluyen recaída futura; el seguimiento debe continuar conforme al equipo experto.",
+          "evidence_refs": [
+            "ttp-followup-21"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuidad por hematología con seguimiento clínico y seriado de ADAMTS13 según riesgo y protocolo institucional; revisar eventos adversos y adherencia en fuentes completas.",
+          "evidence_refs": [
+            "ttp-followup-21"
+          ]
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "Evolución temprana favorable; riesgo de recaída a largo plazo no puede descartarse en esta consulta.",
+          "evidence_refs": [],
+          "exception_reason": "El seguimiento disponible es corto."
+        }
+      ],
+      "rendered_narrative": "En el seguimiento del 19 de diciembre, las plaquetas son 236×10^9/L, LDH 196 U/L y actividad ADAMTS13 62%. La evolución es compatible con remisión clínica temprana al corte, pero una medición aislada no descarta recaída futura. Continúa seguimiento especializado y vigilancia seriada según el equipo tratante."
+    }
+  ],
+  "followups": [
+    {
+      "followup_id": "ttp-fu-7d-21",
+      "scheduled_or_observed_at": "2026-12-12T10:00:00Z",
+      "purpose": "Revisar recuperación hematológica, hemólisis y evolución neurológica/cardiaca.",
+      "status": "completed",
+      "narrative": "Se documenta recuperación de plaquetas y normalización de LDH en el control disponible.",
+      "evidence_refs": [
+        "ttp-response-21"
+      ],
+      "responsible_role": "Hematología"
+    },
+    {
+      "followup_id": "ttp-fu-14d-21",
+      "scheduled_or_observed_at": "2026-12-19T12:00:00Z",
+      "purpose": "Evaluar actividad ADAMTS13 y estabilidad clínica temprana.",
+      "status": "completed",
+      "narrative": "ADAMTS13 62%, plaquetas 236×10^9/L y LDH normal; persiste necesidad de seguimiento para detectar recaída.",
+      "evidence_refs": [
+        "ttp-followup-21"
+      ],
+      "responsible_role": "Hematología"
+    }
+  ],
+  "outcome": {
+    "episode_status": "improved",
+    "disposition": "Continuidad ambulatoria por hematología después de tratamiento hospitalario especializado; requiere vigilancia seriada para recaída.",
+    "summary": "PTT inmunomediada confirmada por actividad ADAMTS13 de 3% e inhibidor positivo tras muestreo antes de TPE. Se inició recambio plasmático por sospecha clínica alta mientras el resultado estaba pendiente, con terapia adicional documentada tras confirmación; plaquetas y hemólisis se normalizaron y la actividad ADAMTS13 alcanzó 62% en seguimiento temprano.",
+    "limitations": [
+      "No se incluyen frotis digital original, citometría, panel inmunológico completo, registro de máquina de aféresis ni informes completos de ADAMTS13.",
+      "No se incorpora MAR completo de TPE, caplacizumab, rituximab ni otros inmunomoduladores; no se pueden reconstruir dosis, duración o exposiciones reales.",
+      "La elevación de troponina se interpreta como lesión miocárdica bioquímica; el material no sustenta un infarto tipo 1.",
+      "No se documenta toda la evaluación diferencial para síndrome urémico hemolítico, CID, microangiopatía asociada a fármacos o embarazo; estos dominios no deben inferirse como negativos.",
+      "La actividad ADAMTS13 normal en una muestra temprana de seguimiento no garantiza ausencia de recaída posterior.",
+      "Caso sintético de alta gravedad; no constituye protocolo de TTP ni una orden de TPE/caplacizumab/rituximab."
+    ]
+  }
+}
