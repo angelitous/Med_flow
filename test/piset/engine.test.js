@@ -185,4 +185,6 @@ test("withholds rates when the same numerator cohort is imported with conflictin
  assert.ok(result.disease_rates.every(item=>item.denominator_status==="ambiguous_numerator"));
  assert.ok(result.disease_rates.every(item=>item.rate_per_100000===null));
  assert.ok(result.data_quality_flags.includes("DUPLICATE_OR_CONFLICTING_DISEASE_NUMERATOR"));
+ const alerts=buildPisetCandidateAlerts(duplicate);
+ assert.ok(alerts.some(item=>item.alert_code==="EPI_NUMERATOR_DUPLICATE_CANDIDATE"));
 });
