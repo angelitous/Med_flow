@@ -225,7 +225,7 @@ CREATE POLICY workflow_instance_task_version_update ON workflow.instances
     AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) IN (
       'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate',
-      'operations.maintenance.request.verify'
+      'operations.maintenance.request.read', 'operations.maintenance.request.verify'
     )
   )
   WITH CHECK (
