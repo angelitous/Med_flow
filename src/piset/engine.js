@@ -17,13 +17,25 @@ function latestPeriod(rows) {
 }
 function latestRowsForMeasure(rows, measureCode) {
   const selected = rows.filter(row => row.measure_code === measureCode);
-  const latest = latestPeriod(selected);
-  if (!latest) return [];
-  return selected.filter(row => periodKey(row) === periodKey(latest));
+  const series = new Map();
+  for(const row of selected){
+    const key=[row.source_code || "unknown",keyOf(row),row.measure_code,
+      row.dimension_code || "none",row.dimension_value || "all",row.case_definition_ref || ""].join("|");
+    const group=series.get(key)||[];
+    group.push(row);
+    series.set(key,group);
+  }
+  return [...series.values()].flatMap(group=>{
+    const latest=latestPeriod(group);
+    return latest?group.filter(row=>periodKey(row)===periodKey(latest)):[];
+  });
 }
 function sameSourceAndLevel(rows) {
   return new Set(rows.map(row => row.source_code || "unknown")).size === 1 &&
     new Set(rows.map(row => row.geography_level || "unknown")).size === 1;
+}
+function samePeriod(rows) {
+  return new Set(rows.map(periodKey)).size === 1;
 }
 function denominatorRows(rows, diseaseRow) {
   return rows.filter(row =>
@@ -51,8 +63,8 @@ export function buildPisetOverview(observations = []) {
     let rows = latestByMeasure[code];
     if (code === "population") rows = rows.filter(row => row.dimension_code === "none" && row.dimension_value === "all");
     if (!rows.length) continue;
-    if (!sameSourceAndLevel(rows)) {
-      dataQualityFlags.add("MIXED_SOURCE_OR_GEOGRAPHY_LEVEL:" + code);
+    if (!sameSourceAndLevel(rows) || !samePeriod(rows)) {
+      dataQualityFlags.add("MIXED_SOURCE_GEOGRAPHY_OR_PERIOD:" + code);
       continue;
     }
     const byGeo = new Map();
@@ -139,7 +151,7 @@ export function buildPisetOverview(observations = []) {
     const rows = latestByMeasure[code];
     if (!rows.length) continue;
     const conditions = new Set(rows.map(row=>row.dimension_value));
-    if (sameSourceAndLevel(rows) && conditions.size === 1 &&
+    if (sameSourceAndLevel(rows) && samePeriod(rows) && conditions.size === 1 &&
         new Set(rows.map(row=>row.case_definition_ref || "none")).size === 1) {
       measureTotals[code] = {
         measure_code:code,value:sum(rows.map(row=>row.value)),unit_code:rows[0].unit_code,
