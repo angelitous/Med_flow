@@ -44,6 +44,12 @@ test('synthetic data cannot claim to contain real patient records',()=>{
   assert.ok(codes(validateCaseCorpus([altered],schema)).has('SCHEMA_VALIDATION'));
 });
 
+test('resource identifiers are unique within their own namespace, not globally across unrelated resources',()=>{
+  const record=clone(byId('SYN-CASE-NEONATAL-SEPSIS-MENINGITIS-0014'));
+  const result=validateCaseCorpus([record],schema);
+  assert.equal(codes(result).has('DUPLICATE_RECORD_ID'),false,JSON.stringify(result.errors,null,2));
+});
+
 test('unresolved evidence references are rejected',()=>{
   const altered=clone(records[0]);
   altered.notes[0].sections[0].evidence_refs=['missing-ref'];
@@ -113,7 +119,9 @@ test('initial histories expose missing domains rather than inventing negatives',
       assert.ok(sections.has(code),record.case_id+' missing '+code);
     }
     for(const code of ['family_history','personal_history','review_of_systems','prognosis']){
-      assert.ok(sections.get(code).exception_reason,record.case_id+' unexplained '+code);
+      const section=sections.get(code);
+      if(section.state!=='present') assert.ok(section.exception_reason,record.case_id+' unexplained '+code);
+      if(section.state==='present') assert.ok(section.evidence_refs.length,record.case_id+' unsourced '+code);
     }
   }
 });
