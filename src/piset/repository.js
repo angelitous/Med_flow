@@ -231,7 +231,7 @@ export async function listPisetSources(pool,context,{limit=100,correlationId=ran
     );
     await audit(client,context,{action:"read",resourceType:"piset_import_batch",resourceId:null,correlationId});
     return {registered:["INEGI_EIC","INEGI_CSSSM","INEGI_ENIGH","INEGI_DEFUNCIONES","DGIS_SINBA",
-      "SINAVE_SUIVE","RHOVE","CLUES","CONAPO","INSTITUTION_AGGREGATE"],connected:result.rows,imports:batches.rows};
+      "SINAVE_SUIVE","RHOVE","CLUES","CONAPO","INSTITUTION_AGGREGATE"],connected:[],import_summary:result.rows,imports:batches.rows};
   });
 }
 
