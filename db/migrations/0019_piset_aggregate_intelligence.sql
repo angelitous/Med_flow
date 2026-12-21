@@ -33,7 +33,7 @@ ALTER TABLE audit.access_events
     'workflow_definition', 'workflow_instance', 'workflow_task',
     'workflow_stage_transition', 'workflow_safety_evaluation',
     'workflow_task_evidence', 'workflow_handoff', 'workflow_task_sla_event',
-    'institution_profile', 'piset_import_batch', 'piset_alert'
+    'institution_profile', 'commissioning_preflight', 'piset_import_batch', 'piset_alert'
   ));
 
 CREATE TABLE intelligence.piset_import_batches (
