@@ -62,7 +62,7 @@ ALTER TABLE intelligence.piset_observations
   );
 
 ALTER TABLE intelligence.piset_observations
-  ADD CONSTRAINT piset_observations_dimension_code_check
+  ADD CONSTRAINT piset_observations_dimension_value_pattern_check
   CHECK (dimension_value ~ '^[A-Za-z0-9._:-]{1,100}$');
 
 CREATE UNIQUE INDEX piset_observations_batch_measure_unique_idx
