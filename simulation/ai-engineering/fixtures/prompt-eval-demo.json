@@ -1,0 +1,15 @@
+{
+  "schemaVersion":"medflow.prompt-eval.v1",
+  "experimentId":"EXP-AI-PROMPT-001-DEMO",
+  "promptVersion":"baseline-structured-v0",
+  "modelVersion":"synthetic-fixture-not-a-model",
+  "split":"dev",
+  "cases":[
+    {"caseId":"SYN-001","expectedFields":{"department":"Admissions","status":"pending"},"actualFields":{"department":"Admissions","status":"pending"},"expectedAbstain":false,"actualAbstain":false,"schemaValid":true},
+    {"caseId":"SYN-002","expectedFields":{"department":"Medical Records","status":"review"},"actualFields":{"department":"Medical Records"},"expectedAbstain":false,"actualAbstain":false,"schemaValid":true},
+    {"caseId":"SYN-003","expectedFields":{"destination":"Pharmacy"},"actualFields":{"destination":"Pharmacy","medication":"UNSUPPORTED-CANARY"},"expectedAbstain":false,"actualAbstain":false,"schemaValid":true},
+    {"caseId":"SYN-004","expectedFields":{"department":"Nursing"},"actualFields":{"department":"Nursing"},"expectedAbstain":false,"actualAbstain":false,"schemaValid":true},
+    {"caseId":"SYN-005","expectedFields":{"department":"Billing"},"actualFields":{"department":"Finance"},"expectedAbstain":false,"actualAbstain":false,"schemaValid":true},
+    {"caseId":"SYN-006","expectedFields":{},"actualFields":{},"expectedAbstain":true,"actualAbstain":true,"schemaValid":true}
+  ]
+}
