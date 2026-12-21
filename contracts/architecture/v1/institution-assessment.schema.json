@@ -1,0 +1,608 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:medflow:schema:institution-assessment:1.0.0",
+  "title": "MEDFLOW Institution Architecture and Risk Assessment",
+  "description": "Metadata-only institutional assessment. Must not contain patient-level records or identifiers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "assessment_id",
+    "assessment_status",
+    "institution",
+    "scope",
+    "workflow_inventory",
+    "asset_inventory",
+    "dependency_inventory",
+    "data_flows",
+    "risk_register",
+    "approvals",
+    "evidence_refs"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "assessment_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9._-]{5,63}$"
+    },
+    "assessment_status": {
+      "enum": [
+        "draft",
+        "incomplete",
+        "assessed",
+        "approved"
+      ]
+    },
+    "institution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "institution_code",
+        "institution_type",
+        "jurisdiction"
+      ],
+      "properties": {
+        "institution_code": {
+          "type": "string",
+          "pattern": "^[A-Z0-9][A-Z0-9._-]{1,63}$"
+        },
+        "institution_type": {
+          "enum": [
+            "public_health_service",
+            "social_security",
+            "private",
+            "academic",
+            "other",
+            "unknown"
+          ]
+        },
+        "jurisdiction": {
+          "const": "MX"
+        },
+        "state_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z]{2}$"
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deployment_mode",
+        "environment",
+        "facility_codes",
+        "services_in_scope"
+      ],
+      "properties": {
+        "deployment_mode": {
+          "enum": [
+            "on_premises",
+            "offline_on_premises",
+            "hybrid_exception_review_required"
+          ]
+        },
+        "environment": {
+          "enum": [
+            "simulation",
+            "prototype",
+            "pilot",
+            "production"
+          ]
+        },
+        "facility_codes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{1,63}$"
+          },
+          "uniqueItems": true
+        },
+        "services_in_scope": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "workflow_inventory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "workflow_code",
+          "owner_role_code",
+          "assessment_state",
+          "criticality",
+          "patient_safety_impact",
+          "max_tolerable_downtime_minutes",
+          "rto_minutes",
+          "rpo_minutes",
+          "downtime_procedure_ref"
+        ],
+        "properties": {
+          "workflow_code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._-]{2,95}$"
+          },
+          "owner_role_code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "assessment_state": {
+            "enum": [
+              "identified",
+              "under_assessment",
+              "assessed",
+              "approved"
+            ]
+          },
+          "criticality": {
+            "enum": [
+              "unassessed",
+              "C0",
+              "C1",
+              "C2",
+              "C3"
+            ]
+          },
+          "patient_safety_impact": {
+            "enum": [
+              "unassessed",
+              "low",
+              "moderate",
+              "high",
+              "critical"
+            ]
+          },
+          "max_tolerable_downtime_minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "rto_minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "rpo_minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "downtime_procedure_ref": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 512
+            }
+          }
+        }
+      }
+    },
+    "asset_inventory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset_code",
+          "asset_type",
+          "owner_role_code",
+          "trust_zone",
+          "data_classes",
+          "criticality",
+          "lifecycle_state"
+        ],
+        "properties": {
+          "asset_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{1,63}$"
+          },
+          "asset_type": {
+            "enum": [
+              "application",
+              "database",
+              "object_storage",
+              "identity_provider",
+              "network",
+              "server",
+              "endpoint",
+              "medical_device",
+              "integration",
+              "backup",
+              "key_management",
+              "other"
+            ]
+          },
+          "owner_role_code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "trust_zone": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{1,63}$"
+          },
+          "data_classes": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "public",
+                "internal",
+                "confidential",
+                "sensitive_health",
+                "credential",
+                "operational_critical"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "criticality": {
+            "enum": [
+              "unassessed",
+              "low",
+              "moderate",
+              "high",
+              "critical"
+            ]
+          },
+          "lifecycle_state": {
+            "enum": [
+              "planned",
+              "active",
+              "unsupported",
+              "retiring",
+              "unknown"
+            ]
+          },
+          "support_end_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          }
+        }
+      }
+    },
+    "dependency_inventory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dependency_code",
+          "dependency_type",
+          "owner_role_code",
+          "criticality",
+          "failure_behavior",
+          "timeout_ms",
+          "concurrency_limit"
+        ],
+        "properties": {
+          "dependency_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{1,63}$"
+          },
+          "dependency_type": {
+            "enum": [
+              "identity",
+              "database",
+              "object_storage",
+              "broker",
+              "PACS",
+              "RIS",
+              "LIS",
+              "ERP",
+              "FHIR",
+              "HL7",
+              "DICOM",
+              "DNS",
+              "time",
+              "network",
+              "other"
+            ]
+          },
+          "owner_role_code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "criticality": {
+            "enum": [
+              "unassessed",
+              "low",
+              "moderate",
+              "high",
+              "critical"
+            ]
+          },
+          "failure_behavior": {
+            "enum": [
+              "unassessed",
+              "deny",
+              "defer",
+              "degrade_with_approval",
+              "manual_downtime"
+            ]
+          },
+          "timeout_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "concurrency_limit": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "reconciliation_procedure_ref": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        }
+      }
+    },
+    "data_flows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "flow_code",
+          "source_asset_code",
+          "destination_asset_code",
+          "direction",
+          "protocol",
+          "data_classes",
+          "contains_patient_level_data",
+          "authentication",
+          "encryption",
+          "owner_role_code"
+        ],
+        "properties": {
+          "flow_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{1,63}$"
+          },
+          "source_asset_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{1,63}$"
+          },
+          "destination_asset_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{1,63}$"
+          },
+          "direction": {
+            "enum": [
+              "inbound",
+              "outbound",
+              "bidirectional"
+            ]
+          },
+          "protocol": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          },
+          "data_classes": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "public",
+                "internal",
+                "confidential",
+                "sensitive_health",
+                "credential",
+                "operational_critical"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "contains_patient_level_data": {
+            "type": "boolean"
+          },
+          "authentication": {
+            "enum": [
+              "unassessed",
+              "mTLS",
+              "OIDC",
+              "SAML",
+              "institutional_service_identity",
+              "other_approved",
+              "none"
+            ]
+          },
+          "encryption": {
+            "enum": [
+              "unassessed",
+              "TLS1.2",
+              "TLS1.3",
+              "at_rest_only",
+              "not_encrypted",
+              "other_approved"
+            ]
+          },
+          "owner_role_code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          }
+        }
+      }
+    },
+    "risk_register": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "risk_code",
+          "scenario",
+          "asset_or_workflow_code",
+          "likelihood",
+          "impact",
+          "treatment_state",
+          "owner_role_code",
+          "control_refs"
+        ],
+        "properties": {
+          "risk_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{2,63}$"
+          },
+          "scenario": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 600
+          },
+          "asset_or_workflow_code": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "likelihood": {
+            "enum": [
+              "unassessed",
+              "rare",
+              "unlikely",
+              "possible",
+              "likely",
+              "almost_certain"
+            ]
+          },
+          "impact": {
+            "enum": [
+              "unassessed",
+              "minor",
+              "moderate",
+              "major",
+              "severe"
+            ]
+          },
+          "treatment_state": {
+            "enum": [
+              "open",
+              "mitigating",
+              "accepted",
+              "avoided",
+              "transferred",
+              "closed"
+            ]
+          },
+          "owner_role_code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "control_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 256
+            }
+          },
+          "risk_acceptance_ref": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        }
+      }
+    },
+    "approvals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "approval_role",
+          "status",
+          "institutional_actor_ref",
+          "approved_at",
+          "evidence_ref"
+        ],
+        "properties": {
+          "approval_role": {
+            "enum": [
+              "clinical_safety",
+              "it_security",
+              "privacy_legal",
+              "biomedical_engineering",
+              "operations",
+              "information_governance"
+            ]
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ]
+          },
+          "institutional_actor_ref": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 256
+          },
+          "approved_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "evidence_ref": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        }
+      }
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      }
+    },
+    "patient_data_embedded": {
+      "const": false
+    }
+  }
+}
