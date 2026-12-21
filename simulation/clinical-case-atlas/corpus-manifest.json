@@ -337,7 +337,7 @@
       "followup_count": 2,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "bfa91094cf4c04c93ddf98ca2492b7845c45de91",
+      "git_blob_sha": "d511dc1af23848c1d8ad34b016fa5d9e58c1e216",
       "problem_reference_temporal_audit": "reviewed"
     }
   ],
