@@ -112,12 +112,12 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
   function renderGeography(rows){
     const root=$("#geography");root.replaceChildren();
     if(!rows.length){root.append(el("div","empty-state","No hay observaciones agregadas. Importa un conjunto o revisa el alcance."));return;}
-    const max=Math.max(1,...rows.map(row=>Number(row.case_rate_per_100000)||0));
+    const max=Math.max(1,...rows.map(row=>Number(row.incident_cohort_memberships)||0));
     for(const row of rows){
       const item=el("div","geo-row");const top=el("div","geo-top");
-      top.append(el("span","geo-name",row.geography_label),el("span","geo-stats",row.case_rate_per_100000==null?"Tasa no calculable":number(row.case_rate_per_100000)+" / 100,000"));
-      const bar=el("div","geo-bar"),fill=el("span");fill.style.width=Math.min(100,Math.max(1,(Number(row.case_rate_per_100000||0)/max)*100))+"%";bar.append(fill);
-      item.append(top,bar,el("div","geo-foot","Población: "+number(row.population)+" · Incidentes: "+number(row.incident_cases)+" · Prevalentes: "+number(row.prevalent_cases)+" · Camas reportadas: "+number(row.capacity_beds)+" · Costos agregados: "+money(row.cost_mxn)));
+      top.append(el("span","geo-name",(row.geography_level||"nivel desconocido")+" · "+row.geography_label),el("span","geo-stats",(Number(row.incident_cohort_memberships)||0)?number(row.incident_cohort_memberships)+" registros de cohorte":"Sin cohorte incidente"));
+      const bar=el("div","geo-bar"),fill=el("span");fill.style.width=Math.min(100,Math.max(1,(Number(row.incident_cohort_memberships||0)/max)*100))+"%";bar.append(fill);
+      item.append(top,bar,el("div","geo-foot","Población: "+number(row.population)+" · Membresías de cohorte incidente: "+number(row.incident_cohort_memberships)+" · Camas reportadas: "+number(row.capacity_beds)+" · Costo agregado: "+money(row.cost_mxn)));
       root.append(item);
     }
   }
@@ -177,7 +177,9 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
         api(mode==="demo"?"/api/piset/sources":"/core/v1/piset/sources")
       ]);
       renderOverview(overviewData);renderAlerts(alertData);renderSources(sourceData);
-      feedback("PISET actualizado. Periodo analítico: "+(overviewData.overview?.as_of||"sin datos")+".","success");
+      const aggregation=overviewData.overview?.aggregation_state;
+      const suffix=aggregation==="mixed_geography_levels"?" Hay varios niveles geográficos: no se sumaron en indicadores globales.":"";
+      feedback("PISET actualizado. Periodo analítico: "+(overviewData.overview?.as_of||"sin datos")+"."+suffix,"success");
     }catch(error){feedback(error.message,"error");}
   }
   async function importFile(){
