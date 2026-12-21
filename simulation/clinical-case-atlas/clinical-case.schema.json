@@ -8,7 +8,7 @@
   "properties": {
     "schema_version": {"const": "medflow.clinical-case/0.1"},
     "case_id": {"type": "string", "pattern": "^SYN-CASE-[A-Z0-9-]{4,80}$"},
-    "family_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,80}$"},
+    "family_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,120}$"},
     "family_version": {"type": "integer", "minimum": 1},
     "synthetic": {"const": true},
     "release_state": {"enum": ["draft", "technical_review", "clinical_review", "adjudicated", "released", "rejected"]},
