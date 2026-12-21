@@ -33,6 +33,16 @@ Open:
 
 In demo mode, the PISET workspace clearly labels all outputs as synthetic. The role selector is a presentation control, not an institutional IAM mechanism. Import/review state lives in memory only. Never enter names, CURP, addresses, record identifiers, clinical text or any real patient information.
 
+### DEMO acceptance smoke test
+
+1. Open `/core/piset.html` and verify the synthetic-only banner.
+2. In **Archivos de prueba sintéticos**, download the population package and import it.
+3. Download the incidence package and import it after the population package.
+4. Confirm the disease-rate row for `QRO-DEMO-IMPORT` shows **500 per 100,000** for the shared synthetic period (75 incident cases / 15,000 population).
+5. Confirm the source/lote panel identifies `DEMO_SYNTHETIC` and that the workspace never labels this result as a Querétaro estimate.
+6. Review a candidate alert using the DEMO review control and verify that the state changes without executing an operational or clinical action.
+7. Restart the demo server and confirm import/review state resets; that is expected for volatile DEMO persistence.
+
 ## 3. Institutional runtime preconditions
 
 Do not enable this runtime until the institution has:
