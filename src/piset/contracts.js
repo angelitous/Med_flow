@@ -103,7 +103,7 @@ export function assertAggregateImport(command, { allowSynthetic = false } = {}) 
   const seen = new Set();
   const rows = command.rows.map((row, index) => {
     if (!row || typeof row !== "object" || Array.isArray(row)) fail(400, "INVALID_ROW", "Row " + index + " must be an object");
-    exactKeys(row, ["geo_code", "geo_label", "measure_code", "dimension_code", "dimension_value", "value", "unit_code", "case_definition_ref"], "Row " + index);
+    exactKeys(row, ["geo_code", "geo_label", "measure_code", "dimension_code", "dimension_value", "value", "unit_code", "case_definition_ref", "denominator_source_code"], "Row " + index);
     const geoCode = text(row.geo_code, "geo_code", 80);
     const geoLabel = text(row.geo_label, "geo_label", 120);
     assertNoPersonalIdentifier(geoLabel,"geo_label");
@@ -120,11 +120,19 @@ export function assertAggregateImport(command, { allowSynthetic = false } = {}) 
     if (!UNITS.has(row.unit_code)) fail(400, "INVALID_UNIT", "unit_code is not supported");
     if (row.unit_code !== expectedUnit(measureCode, row.unit_code)) fail(422, "MEASURE_UNIT_MISMATCH", "unit_code does not match measure_code");
     if (INTEGER_COUNT_MEASURES.has(measureCode) && !Number.isInteger(row.value)) fail(422, "NON_INTEGER_COUNT", "Population, case, death, bed and equipment counts must be integers");
+    let denominatorSourceCode=null;
     if (["incident_cases","prevalent_cases","disease_cases","disease_deaths"].includes(measureCode)) {
       if (dimensionCode !== "condition_code") fail(422, "DISEASE_DIMENSION_REQUIRED", "Disease measures require a coded condition_code dimension");
       if (typeof row.case_definition_ref !== "string" || !/^[a-z0-9][a-z0-9._:-]{2,99}$/i.test(row.case_definition_ref)) {
         fail(422, "CASE_DEFINITION_REQUIRED", "Disease counts require a coded case_definition_ref; registry approval remains a commissioning gate");
       }
+      denominatorSourceCode=text(row.denominator_source_code,"denominator_source_code",48);
+      if(!SOURCES.has(denominatorSourceCode) ||
+         (denominatorSourceCode==="DEMO_SYNTHETIC" && !(allowSynthetic && sourceCode==="DEMO_SYNTHETIC"))){
+        fail(422,"DENOMINATOR_SOURCE_NOT_ALLOWLISTED","denominator_source_code must identify an approved source registered for population denominators");
+      }
+    }else if(row.denominator_source_code!==undefined && row.denominator_source_code!==null){
+      fail(422,"DENOMINATOR_SOURCE_NOT_APPLICABLE","denominator_source_code is permitted only on disease-count rows");
     }
     if (dimensionValue.includes(" ") || !/^[A-Za-z0-9._:-]{1,100}$/.test(dimensionValue.trim())) {
       fail(422, "DIMENSION_VALUE_MUST_BE_CODED", "dimension_value must be a coded value, not free text");
@@ -134,7 +142,7 @@ export function assertAggregateImport(command, { allowSynthetic = false } = {}) 
     seen.add(uniqueKey);
     return { geo_code:geoCode, geo_label:geoLabel, measure_code:measureCode, dimension_code:dimensionCode,
       dimension_value:dimensionValue.trim(), value:row.value, unit_code:row.unit_code,
-      case_definition_ref:row.case_definition_ref ?? null };
+      case_definition_ref:row.case_definition_ref ?? null, denominator_source_code:denominatorSourceCode };
   });
   return { source_code:sourceCode,dataset_code:datasetCode,source_metadata:sourceMetadata,period_start:command.period_start,
     period_end:command.period_end,geography_level:command.geography_level,rows };
