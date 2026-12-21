@@ -169,7 +169,7 @@
       "followup_count": 2,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "8282de6b7a9110ad174a10d5aa8d40beefc67ff0"
+      "git_blob_sha": "b5d747dd9697976582b5bd05ab44bcc3a15208c9"
     },
     {
       "file": "case-neonatal-sepsis-meningitis-0014.json",

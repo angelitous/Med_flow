@@ -1688,7 +1688,7 @@
       "inventory_id": "SRC-SYN-CASE-POSTPARTUM-HEMORRHAGE-ATONY-0013",
       "case_id": "SYN-CASE-POSTPARTUM-HEMORRHAGE-ATONY-0013",
       "case_file": "case-postpartum-hemorrhage-atony-0013.json",
-      "case_git_blob_sha": "8282de6b7a9110ad174a10d5aa8d40beefc67ff0",
+      "case_git_blob_sha": "b5d747dd9697976582b5bd05ab44bcc3a15208c9",
       "inventory_state": "not_started",
       "assessed_at": null,
       "assessor_ref": null,
