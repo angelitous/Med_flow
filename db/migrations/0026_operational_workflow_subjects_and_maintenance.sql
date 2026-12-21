@@ -108,10 +108,6 @@ CREATE TABLE operations.maintenance_requests (
   FOREIGN KEY (verified_by_issuer, verified_by_subject)
     REFERENCES identity.principals(issuer, subject),
   CHECK (
-    (workflow_instance_id IS NULL)
-    OR (workflow_instance_id IS NOT NULL)
-  ),
-  CHECK (
     (verification_evidence_type IS NULL
       AND verification_source_code IS NULL
       AND verification_source_ref IS NULL
