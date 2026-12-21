@@ -203,3 +203,19 @@ test('colorectal cancer case does not claim formal RECIST response from a single
   assert.equal(/respuesta parcial recist|recist 1\.1 parcial/.test(text),false);
   assert.ok(text.includes('recist')||record.outcome.limitations.some(item=>item.toLowerCase().includes('recist')));
 });
+
+test('clinical notes cannot cite evidence whose result became available later',()=>{
+  const record=clone(byId('SYN-CASE-ACS-INFERIOR-0005'));
+  const cath=record.evidence.find(item=>item.evidence_id==='acs-cath-05');
+  cath.resulted_at='2026-02-03T07:50:00Z';
+  const result=validateCaseCorpus([record],schema);
+  assert.ok(codes(result).has('NOTE_CITES_FUTURE_EVIDENCE'));
+});
+
+test('timeline events cannot cite evidence that resulted after the event',()=>{
+  const record=clone(byId('SYN-CASE-STROKE-LVO-0004'));
+  const event=record.timeline.find(item=>item.event_id==='stroke-event-01');
+  event.evidence_refs.push('stroke-mri-04');
+  const result=validateCaseCorpus([record],schema);
+  assert.ok(codes(result).has('EVENT_PRECEDES_EVIDENCE'));
+});
