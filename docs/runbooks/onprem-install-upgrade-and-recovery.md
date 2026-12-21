@@ -67,26 +67,35 @@ The current builder uses a Node 22 Debian slim tag; the base image is not pinned
 The Compose file requires a pre-created external network, institutional OIDC settings, host paths and the full image SHA. The same release is used for the second hospital; only external configuration and institution-managed data/keys differ.
 
 1. Create the institution database, roles, grants and network policy from the database runbook. Never run migrations as the application role.
-2. Validate configuration and image availability:
+2. For the PISET bed-capacity projection, have the DBA run `db/roles/003_medflow_piset_aggregator_role.sql` before migrations. It creates a NOLOGIN/NOSUPERUSER/NOBYPASSRLS owner role. Never grant it to `medflow_app` or the application login.
+3. Temporarily grant `medflow_piset_aggregator` to the migration login so it can become the owner of the aggregate function during migration 0023:
+
+       GRANT medflow_piset_aggregator TO <migration_login>;
+
+4. Validate configuration and image availability:
 
        docker compose --env-file deployment/onprem.env -f deployment/compose.onprem.yaml config --quiet
        docker image inspect medflow:<full-commit-sha>
 
-3. Apply versioned migrations with the separate maintenance role:
+5. Apply versioned migrations with the separate maintenance role:
 
        docker compose --env-file deployment/onprem.env -f deployment/compose.onprem.yaml --profile maintenance run --rm medflow-migrate
 
-4. Start the institutional service:
+Immediately after migration succeeds, revoke the temporary membership:
+
+       REVOKE medflow_piset_aggregator FROM <migration_login>;
+
+6. Start the institutional service:
 
        docker compose --env-file deployment/onprem.env -f deployment/compose.onprem.yaml up -d medflow
 
-5. Run commissioning preflight as a short-lived maintenance service:
+7. Run commissioning preflight as a short-lived maintenance service:
 
        docker compose --env-file deployment/onprem.env -f deployment/compose.onprem.yaml --profile maintenance run --rm medflow-preflight
 
-6. Configure the hospital reverse proxy using [the Nginx HTTP-context and server examples](../../deployment/nginx/README.md), terminate institution-managed HTTPS, enforce the documented HSTS/rate-limit policy, and proxy only approved Core paths to 127.0.0.1:4173. Register exact callback URLs for /core/identity-review.html and /core/institution-setup.html.
+8. Configure the hospital reverse proxy using [the Nginx HTTP-context and server examples](../../deployment/nginx/README.md), terminate institution-managed HTTPS, enforce the documented HSTS/rate-limit policy, and proxy only approved Core paths to 127.0.0.1:4173. Register exact callback URLs for /core/identity-review.html and /core/institution-setup.html.
 
-7. Complete tenant/facility, permissions, break-glass, audit, identity, integration and downtime acceptance with the hospital. The health endpoint is process liveness only, not proof of service readiness or clinical safety.
+9. Complete tenant/facility, permissions, break-glass, audit, identity, integration and downtime acceptance with the hospital. The health endpoint is process liveness only, not proof of service readiness or clinical safety.
 
 ## 7. Encrypted PostgreSQL backup
 

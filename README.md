@@ -361,21 +361,22 @@ The branch also carries the corresponding workforce, messaging, consultation, ha
 
 ## PISET — Economic, epidemiological and territorial intelligence
 
-The branch `feat/piset-economic-epidemiological-territorial-20261221` adds a PISET workspace at `/core/piset.html` and the first aggregate-intelligence Core slice.
+The PISET workspace at `/core/piset.html` extends the governed census and institutional Core with aggregate epidemiological, economic and territorial intelligence.
 
 Implemented:
-- Synthetic PISET workspace linked from the command center; all demo values are fictional and in-memory.
+- Synthetic PISET workspace linked from the command center; demo values are fictional and in-memory.
 - Institutional Core routes for overview, source/import batch summaries, aggregate JSON ingestion and human alert review.
-- PostgreSQL `intelligence` schema (migration `0019_piset_aggregate_intelligence.sql`) with forced RLS, tenant/facility/purpose partitioning, idempotency and audit.
-- Separate incident/prevalent disease counts and population denominators.
+- PostgreSQL `intelligence` schema and migrations 0019–0022 plus migrations 0023–0025 for operational bed-capacity, expanded resource small-cell suppression and explicit epidemiological denominator provenance: forced RLS, tenant/facility/purpose partitioning, idempotency, provenance, audit, small-cell suppression and identifier screening.
+- Separate incident/prevalent disease counts and population denominators; disease observations explicitly declare `denominator_source_code`, and crude rates require exact source, geography and reporting-period matching.
 - Separate cost, budget, expenditure, tariff and compensation measures.
 - Candidate alert generation, explicit limitations, versioned human review and audit.
-- Aggregate-only input validation that rejects person-level identity and free-text clinical fields.
-- PISET commissioning runbook, source register, indicator registry, alert catalogue, ADR-023 and architecture specification.
+- Read-only internal `MEDFLOW_BED_LEDGER` projection for facility-wide bed totals under operations purpose, implemented in migration 0023. It uses a dedicated NOLOGIN aggregate function owner, FORCE RLS, no direct PISET access to assignment rows, reconciliation status and minimum-cell suppression.
+- Workforce, pharmacy, diagnostics-equipment and finance can display curated aggregate observations with geography/dimension/source/period preserved; resource preview is bounded at 200 rows with explicit total/truncation metadata. Live HR/payroll, pharmacy lot/expiry, biomedical CMMS and ERP/ledger connectors are not implemented. The UI never converts missing integrations into numeric zero.
+- PISET commissioning runbook, source register, indicator registry, alert catalogue, ADR-023, ADR-024 and architecture specification.
 
 Open locally:
 - `http://localhost:4173/core/piset.html`
 
 For institutional commissioning and exact permissions, environment configuration, API contracts and data boundaries, see [PISET commissioning runbook](docs/runbooks/piset-institutional-commissioning.md).
 
-**Delivery boundary:** the source codes are registered but live external connectors are not activated. Aggregate packages are uploaded by an authorized data steward. Official GIS polygons, travel-time accessibility models, governed case-definition approval registry, direct INEGI/SINBA/SINAVE refresh, full TDABC cost capture and intervention-effect evaluation remain future work. The current workspace is suitable for controlled engineering demonstration and synthetic/public aggregate validation; it is not a live surveillance service or a clinical production release. Do not import PHI or use the prototype to direct clinical care.
+**Delivery boundary:** no live external INEGI/SINBA/SINAVE/CLUES/IMSS/ISSSTE connector is activated. The internal bed adapter is usable only when the institution has provisioned MEDFLOW's bed ledger and formally designated it as the assignment system of record; it is not an external HIS/ADT feed. Aggregate public/institutional packages are uploaded by an authorized data steward. Official GIS polygons, travel-time accessibility models, governed case-definition approval registry, direct INEGI/SINBA/SINAVE refresh, full TDABC cost capture and intervention-effect evaluation remain future work. The current workspace is suitable for controlled engineering demonstration and synthetic/public aggregate validation; it is not a live surveillance service or a clinical production release. Do not import PHI or use the prototype to direct clinical care.

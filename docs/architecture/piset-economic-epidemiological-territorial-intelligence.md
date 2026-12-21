@@ -254,3 +254,29 @@ Pilotos candidatos: diabetes/hipertensión, enfermedad renal crónica y urgencia
 - Sin integración sin finalidad, autoridad, contrato y auditoría.
 - Sin comparación sin universo, case-mix y limitaciones.
 - Sin causalidad inferida de correlación territorial.
+
+
+## 16. First executable operational-capacity bridge — MEDFLOW bed ledger
+
+The first live operational resource adapter reads the existing `patient_administration` bed ledger; it does not create another census or duplicate bed assignments.
+
+- Source entities: `hospital_units`, `rooms`, `beds`, `bed_assignments` and treatment-purpose `encounters`.
+- Reader contract: `patient_administration.piset_bed_capacity_snapshot()`, returning only facility-level aggregate counts, source watermark and observation timestamp.
+- Authority: the internal MEDFLOW ledger is eligible only when the institution has explicitly appointed MEDFLOW as the single writer/system of record for bed assignments. If an external HIS/ADT retains authority, the next adapter must consume its events/API and must not mirror writes.
+- Privilege model: dedicated `medflow_piset_aggregator` NOLOGIN/NOSUPERUSER/NOBYPASSRLS role, FORCE-RLS policies, fixed search path, SECURITY DEFINER function. The `medflow_app` role receives EXECUTE, not direct SELECT on operational bed assignments for PISET.
+- Disclosure control: facility totals are withheld if a non-zero total is 1–4. A bed assigned while blocked or under maintenance yields `reconciliation_required`; no partial totals are published. Empty inventory is `not_provisioned`, never a verified zero.
+- Current granularity: facility-wide only. No ward/unit/room breakout is emitted; no patient, encounter or bed identifiers are returned.
+- Source freshness: `source_watermark` reflects the maximum bed or assignment timestamp visible to the aggregate reader; `observed_at` is the snapshot query time. This is not an external ADT real-time feed SLA.
+
+Workforce, pharmacy, diagnostic equipment and financial-ledger reconciliation remain separate source domains. This increment supports curated aggregate snapshots only; their UI states must remain `aggregate_import_only` until a validated transactional source adapter exists. Absence must not be visualized as zero capacity or zero stock.
+
+
+## 17. Aggregate resource snapshots beyond the bed ledger
+
+The aggregate JSON contract already supports:
+- `staff_fte` (FTE) under `capacity` snapshots;
+- `equipment_units` under `capacity` snapshots;
+- `stock_units`, `dispensed_units` and `prescribed_units` under `pharmacy_stock`;
+- accessibility population and travel-time aggregate measures under `access`.
+
+The PISET resource snapshot panel renders observations with geography, dimension, unit, source and period preserved. It never pools different medication classes, equipment types or staff categories into one global total. The response exposes total-row and truncated-state metadata and provides a balanced preview of up to 25 rows per measure (200 overall). These are curated aggregate observations, not operational source connectors: they do not provide staff rosters/shift assignments, pharmacy lot/caducity/usable-stock reconciliation, prescribing-to-dispensing patient-level linkage, equipment functional status/maintenance events or finance subledger reconciliation. Migrations 0024 and 0025 extend API/PostgreSQL controls: small-cell suppression for resource quantities and an explicit population denominator source for disease rates. The institution remains responsible for source authority, denominator/coverage definitions and approval of all imports. Disease-count observations now persist an explicit `denominator_source_code`; the rate engine refuses to infer or silently substitute the denominator source and requires an exact source, geography and period match. Migration 0025 enforces the contract for new observations with a `NOT VALID` CHECK so historical rows can be reviewed without blocking installation. A curator-approved backfill and explicit `VALIDATE CONSTRAINT` are required before historical disease rates are considered complete.

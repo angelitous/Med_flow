@@ -45,6 +45,7 @@ function denominatorRows(rows, diseaseRow) {
     row.unit_code === "person" &&
     keyOf(row) === keyOf(diseaseRow) &&
     periodKey(row) === periodKey(diseaseRow) &&
+    row.source_code === diseaseRow.denominator_source_code &&
     Number(row.value) > 0
   );
 }
@@ -59,6 +60,7 @@ export function buildPisetOverview(observations = []) {
   for (const code of measureCodes) latestByMeasure[code] = latestRowsForMeasure(observations, code);
 
   const dataQualityFlags = new Set();
+  const nonPooledMeasures = new Set();
   const measureTotals = {};
   for (const code of measureCodes) {
     let rows = latestByMeasure[code];
@@ -68,11 +70,17 @@ export function buildPisetOverview(observations = []) {
       dataQualityFlags.add("MIXED_SOURCE_GEOGRAPHY_OR_PERIOD:" + code);
       continue;
     }
+    const dimensionKeys=new Set(rows.map(row=>[row.dimension_code||"none",row.dimension_value||"all"].join("|")));
+    if(dimensionKeys.size>1 || [...dimensionKeys].some(key=>key!=="none|all")){
+      nonPooledMeasures.add(code);
+      continue;
+    }
     const byGeo = new Map();
     for (const row of rows) {
-      const group = byGeo.get(keyOf(row)) || [];
+      const uniqueGeoDimension=[keyOf(row),row.dimension_code||"none",row.dimension_value||"all"].join("|");
+      const group = byGeo.get(uniqueGeoDimension) || [];
       group.push(row);
-      byGeo.set(keyOf(row), group);
+      byGeo.set(uniqueGeoDimension, group);
     }
     const duplicateGeo = [...byGeo.values()].some(group => group.length !== 1);
     if (duplicateGeo) {
@@ -95,10 +103,21 @@ export function buildPisetOverview(observations = []) {
     ...latestByMeasure.incident_cases,
     ...latestByMeasure.prevalent_cases
   ];
+  const numeratorCohortCounts=new Map();
+  for(const row of diseaseLatest){
+    const key=[row.source_code||"unknown",keyOf(row),row.measure_code,
+      row.dimension_code||"none",row.dimension_value||"all",row.case_definition_ref||"",periodKey(row)].join("|");
+    numeratorCohortCounts.set(key,(numeratorCohortCounts.get(key)||0)+1);
+  }
   const diseaseRates = diseaseLatest.map(row => {
+    const numeratorKey=[row.source_code||"unknown",keyOf(row),row.measure_code,
+      row.dimension_code||"none",row.dimension_value||"all",row.case_definition_ref||"",periodKey(row)].join("|");
+    const duplicateNumerator=numeratorCohortCounts.get(numeratorKey)>1;
+    if(duplicateNumerator)dataQualityFlags.add("DUPLICATE_OR_CONFLICTING_DISEASE_NUMERATOR");
     const denominators = denominatorRows(observations, row);
-    const population = denominators.length === 1 ? Number(denominators[0].value) : null;
-    const denominatorStatus = denominators.length === 1 ? "unique" : denominators.length > 1 ? "ambiguous" : "missing";
+    const population = !duplicateNumerator&&denominators.length === 1 ? Number(denominators[0].value) : null;
+    const denominatorStatus = duplicateNumerator?"ambiguous_numerator":
+      denominators.length === 1 ? "unique" : denominators.length > 1 ? "ambiguous" : "missing";
     return {
       geography_code:row.geo_code,
       geography_label:row.geo_label,
@@ -112,6 +131,7 @@ export function buildPisetOverview(observations = []) {
       denominator_status:denominatorStatus,
       rate_semantics:row.measure_code === "incident_cases" ? "incidence_count_per_100000" : "period_prevalence_count_per_100000",
       source_code:row.source_code || "unknown",
+      denominator_source_code:row.denominator_source_code || null,
       period_start:row.period_start || null,
       period_end:row.period_end || null,
       case_definition_ref:row.case_definition_ref || null
@@ -166,6 +186,55 @@ export function buildPisetOverview(observations = []) {
     }
   }
 
+  const resourceMeasureCodes=[
+    "staff_fte","equipment_units","stock_units","dispensed_units","prescribed_units",
+    "accessible_population","population_travel_time_gt_30m","travel_time_minutes"
+  ];
+  const resourceMeasureRowsByCode=new Map();
+  for(const code of resourceMeasureCodes){
+    const groups=new Map();
+    for(const row of latestByMeasure[code]){
+      const key=[
+        row.source_code||"unknown",keyOf(row),code,
+        row.dimension_code||"none",row.dimension_value||"all",
+        row.case_definition_ref||"",periodKey(row)
+      ].join("|");
+      const group=groups.get(key)||[];
+      group.push(row);groups.set(key,group);
+    }
+    const rowsForMeasure=[];
+    for(const group of groups.values()){
+      if(group.length!==1){
+        dataQualityFlags.add("DUPLICATE_OR_CONFLICTING_RESOURCE_ROWS:"+code);
+        continue;
+      }
+      const row=group[0];
+      rowsForMeasure.push({
+        measure_code:code,
+        dimension_code:row.dimension_code||"none",
+        dimension_value:row.dimension_value||"all",
+        geography_code:row.geo_code,
+        geography_label:row.geo_label||row.geo_code,
+        geography_level:row.geography_level||"unknown",
+        value:Number(row.value),
+        unit_code:row.unit_code||"unknown",
+        source_code:row.source_code||"unknown",
+        period_start:row.period_start||null,
+        period_end:row.period_end||null
+      });
+    }
+    resourceMeasureRowsByCode.set(code,rowsForMeasure);
+  }
+  const resourceMeasureRowCount=[...resourceMeasureRowsByCode.values()]
+    .reduce((total,rows)=>total+rows.length,0);
+  const resourceMeasureRowsTruncated=resourceMeasureRowCount>200 ||
+    [...resourceMeasureRowsByCode.values()].some(rows=>rows.length>25);
+  // Allocate a bounded preview across domains rather than allowing one large
+  // measure (for example staff FTE) to displace every other resource type.
+  const visibleResourceMeasureRows=resourceMeasureCodes.flatMap(code=>
+    (resourceMeasureRowsByCode.get(code)||[]).slice(0,25)
+  ).slice(0,200);
+
   const globalPeriod = latest ? {period_start:latest.period_start || null,period_end:latest.period_end || null} : null;
   return {
     as_of:globalPeriod?.period_end || null,
@@ -189,6 +258,10 @@ export function buildPisetOverview(observations = []) {
       compensation_mxn:measureTotals.compensation_mxn?.value ?? null
     },
     measure_totals:measureTotals,
+    non_pooled_measures:[...nonPooledMeasures],
+    resource_measure_rows:visibleResourceMeasureRows,
+    resource_measure_row_count:resourceMeasureRowCount,
+    resource_measure_rows_truncated:resourceMeasureRowsTruncated,
     data_quality_flags:[...dataQualityFlags],
     disease_rates:diseaseRates,
     geography
@@ -202,6 +275,26 @@ export function buildPisetCandidateAlerts(observations = []) {
   for (const row of observations.filter(item => CASE_MEASURES.has(item.measure_code))) {
     const latestRows = latestRowsForMeasure(observations, row.measure_code);
     if (!latestRows.includes(row)) continue;
+    const numeratorMatches=latestRows.filter(candidate=>
+      candidate.source_code===row.source_code &&
+      keyOf(candidate)===keyOf(row) &&
+      candidate.dimension_value===row.dimension_value &&
+      candidate.case_definition_ref===row.case_definition_ref &&
+      periodKey(candidate)===periodKey(row)
+    );
+    if(numeratorMatches.length>1){
+      alerts.push({
+        alert_code:"EPI_NUMERATOR_DUPLICATE_CANDIDATE",severity:"medium",status:"candidate",
+        title:"Conteo epidemiológico duplicado o con denominador conflictivo",
+        summary:"La misma cohorte, geografía, fuente y periodo aparece más de una vez. Se retienen los registros para conciliación y no se calcula una razón hasta resolver el duplicado.",
+        geography_code:row.geo_code,geography_label:row.geo_label,geography_level:row.geography_level||"unknown",
+        measure_code:row.measure_code,as_of:row.period_end,
+        evidence:{count:Number(row.value),rows:numeratorMatches.length,case_definition_ref:row.case_definition_ref||null,
+          source_code:row.source_code||"unknown",denominator_source_code:row.denominator_source_code||null},
+        limitations:["No sumar filas duplicadas como personas distintas","Conciliar lotes, versiones y fuente de denominador"]
+      });
+      continue;
+    }
     const denominators = denominatorRows(observations, row);
     if (denominators.length !== 1) alerts.push({
       alert_code:denominators.length>1 ? "EPI_DENOMINATOR_AMBIGUOUS" : "EPI_DENOMINATOR_MISSING",
@@ -213,7 +306,8 @@ export function buildPisetCandidateAlerts(observations = []) {
       geography_code:row.geo_code,geography_label:row.geo_label,geography_level:row.geography_level || "unknown",
       measure_code:row.measure_code,as_of:row.period_end,
       evidence:{count:Number(row.value),unit:row.unit_code,denominator_rows:denominators.length,
-        case_definition_ref:row.case_definition_ref || null,source_code:row.source_code || "unknown"},
+        case_definition_ref:row.case_definition_ref || null,source_code:row.source_code || "unknown",
+        denominator_source_code:row.denominator_source_code || null},
       limitations:["No permite estimar incidencia o prevalencia","La compatibilidad del universo requiere revisión epidemiológica"]
     });
   }

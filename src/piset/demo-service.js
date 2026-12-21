@@ -24,7 +24,7 @@ function makeObservations() {
         if (condYear!==year) continue;
         const factor = 1 + geos.findIndex(g=>g[0]===geo)*0.07;
         rows.push({geo_code:geo,geo_label:label,measure_code:"incident_cases",dimension_code:"condition_code",dimension_value:icd,
-          case_definition_ref:"demo-condition-"+icd+"-v1",value:Math.round(population*rate*factor),unit_code:"case",
+          case_definition_ref:"demo-condition-"+icd+"-v1",denominator_source_code:"DEMO_SYNTHETIC",value:Math.round(population*rate*factor),unit_code:"case",
           period_start:year+"-01-01",period_end:year+"-12-31",geography_level:"municipality",
           source_code:"DEMO_SYNTHETIC",dataset_code:"disease_cases"});
       }
@@ -55,6 +55,14 @@ export function createPisetDemoService() {
   const reviews=[];
   return {
     overview(){return {mode:"synthetic-demo",generated_at:new Date().toISOString(),overview:buildPisetOverview(observations),
+      operational_capacity:{source_code:"DEMO_SYNTHETIC",scope:"synthetic",status:"demo_synthetic_only",totals:null,observed_at:new Date().toISOString()},
+      resource_integrations:[
+        {domain:"bed_capacity",state:"demo_synthetic_only",source_code:"DEMO_SYNTHETIC",mode:"synthetic_only_not_ledger"},
+        {domain:"workforce",state:"aggregate_import_only",source_code:"DEMO_SYNTHETIC",mode:"synthetic_FTE_import_only"},
+        {domain:"pharmacy_inventory",state:"aggregate_import_only",source_code:"DEMO_SYNTHETIC",mode:"synthetic_stock_dispense_counts_only"},
+        {domain:"diagnostics_equipment",state:"aggregate_import_only",source_code:"DEMO_SYNTHETIC",mode:"synthetic_equipment_counts_only"},
+        {domain:"financial_ledger",state:"aggregate_import_only",source_code:"DEMO_SYNTHETIC",mode:"synthetic_aggregate_values_only"}
+      ],
       alerts_summary:{candidate:alerts.filter(a=>a.status==="candidate").length,accepted:alerts.filter(a=>a.status==="accepted").length},
       sources:[...new Set(observations.map(x=>x.source_code))],batches};},
     alerts(){return alerts.map(a=>({...a}));},

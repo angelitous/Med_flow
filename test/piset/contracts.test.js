@@ -24,7 +24,9 @@ test("requires disease case definition and matching dataset measure",()=>{
   const command={...base,dataset_code:"disease_cases",rows:[{...base.rows[0],measure_code:"incident_cases",dimension_code:"condition_code",dimension_value:"N18",unit_code:"case"}]};
   assert.throws(()=>assertAggregateImport(command),{code:"CASE_DEFINITION_REQUIRED"});
   command.rows[0].case_definition_ref="ckd.case-definition.v1";
+  command.rows[0].denominator_source_code="INEGI_EIC";
   assert.equal(assertAggregateImport(command).rows[0].case_definition_ref,"ckd.case-definition.v1");
+  assert.equal(assertAggregateImport(command).rows[0].denominator_source_code,"INEGI_EIC");
   assert.throws(()=>assertAggregateImport({...base,rows:[{...base.rows[0],measure_code:"cost_mxn",unit_code:"MXN"}]}),{code:"MEASURE_DATASET_MISMATCH"});
 });
 test("rejects malformed dates, negative values and unsupported source",()=>{
@@ -80,10 +82,36 @@ test("rejects likely personal identifiers in geographic labels, source notes and
  assert.throws(()=>assertAlertReview({decision:"defer",expected_version:1,reason_code:"need_more_data",notes:"CURP MALX900101HQTXXX09"}),{code:"PERSONAL_IDENTIFIER_IN_AGGREGATE"});
 });
 
+test("suppresses small bed, equipment and pharmacy quantity cells",()=>{
+ for(const [dataset_code,measure_code,dimension_code,unit_code] of [
+  ["capacity","available_beds","resource_type","bed"],
+  ["capacity","equipment_units","resource_type","equipment"],
+  ["pharmacy_stock","stock_units","medication_class","unit"],
+  ["pharmacy_stock","dispensed_units","medication_class","unit"],
+  ["pharmacy_stock","prescribed_units","medication_class","unit"]
+ ]){
+  const command={...base,dataset_code,rows:[{...base.rows[0],measure_code,
+   dimension_code,dimension_value:"MED_CLASS",value:3,unit_code}]};
+  assert.throws(()=>assertAggregateImport(command),{code:"SMALL_CELL_SUPPRESSION_REQUIRED"});
+ }
+});
 test("rejects fractional pharmacy inventory and dispensing counts",()=>{
  for(const measure_code of ["stock_units","dispensed_units","prescribed_units"]){
   const command={...base,dataset_code:"pharmacy_stock",rows:[{...base.rows[0],
-   measure_code,value:2.5,unit_code:"unit"}]};
+   measure_code,value:5.5,unit_code:"unit"}]};
   assert.throws(()=>assertAggregateImport(command),{code:"NON_INTEGER_COUNT"});
  }
+});
+
+test("disease counts require an allowlisted denominator source and non-disease measures reject it",()=>{
+ const disease={...base,dataset_code:"disease_cases",rows:[{...base.rows[0],measure_code:"incident_cases",
+  dimension_code:"condition_code",dimension_value:"N18",value:30,unit_code:"case",
+  case_definition_ref:"ckd.case-definition.v1",denominator_source_code:"CONAPO"}]};
+ assert.equal(assertAggregateImport(disease).rows[0].denominator_source_code,"CONAPO");
+ const missing={...disease,rows:[{...disease.rows[0]}]};delete missing.rows[0].denominator_source_code;
+ assert.throws(()=>assertAggregateImport(missing),{code:"DENOMINATOR_SOURCE_REQUIRED"});
+ assert.throws(()=>assertAggregateImport({...disease,rows:[{...disease.rows[0],denominator_source_code:"UNKNOWN"}]}),
+  {code:"DENOMINATOR_SOURCE_NOT_ALLOWLISTED"});
+ assert.throws(()=>assertAggregateImport({...base,rows:[{...base.rows[0],denominator_source_code:"INEGI_EIC"}]}),
+  {code:"DENOMINATOR_SOURCE_NOT_APPLICABLE"});
 });

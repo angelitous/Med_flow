@@ -82,7 +82,7 @@ async function selectObservations(client, context, limit = PISET_ANALYTICS_OBSER
     `SELECT b.source_code,b.dataset_code,
             o.geography_code AS geo_code,o.geography_label AS geo_label,o.geography_level,
             o.measure_code,o.dimension_code,o.dimension_value,o.value_numeric::float8 AS value,
-            o.unit_code,o.case_definition_ref,o.period_start::text,o.period_end::text
+            o.unit_code,o.case_definition_ref,o.denominator_source_code,o.period_start::text,o.period_end::text
        FROM intelligence.piset_observations o
        JOIN intelligence.piset_import_batches b
          ON b.tenant_id=o.tenant_id AND b.facility_id=o.facility_id
@@ -102,7 +102,8 @@ async function persistCandidateAlerts(client, context, observations, correlation
       geography_code:candidate.geography_code, measure_code:candidate.measure_code,
       period_start:candidate.evidence?.period_start || null, as_of:candidate.as_of,
       dimension_code:candidate.evidence?.dimension_code || null, dimension_value:candidate.evidence?.dimension_value || null,
-      case_definition_ref:candidate.evidence?.case_definition_ref || null
+      case_definition_ref:candidate.evidence?.case_definition_ref || null,
+      denominator_source_code:candidate.evidence?.denominator_source_code || null
     }));
     const inserted = await client.query(
       `INSERT INTO intelligence.piset_alerts (
@@ -147,21 +148,21 @@ export async function createPisetAggregateImport(pool, context, command, { idemp
       geography_code:row.geo_code, geography_label:row.geo_label,
       measure_code:row.measure_code,dimension_code:row.dimension_code,
       dimension_value:row.dimension_value,value_numeric:row.value,unit_code:row.unit_code,
-      case_definition_ref:row.case_definition_ref ?? null,
+      case_definition_ref:row.case_definition_ref ?? null,denominator_source_code:row.denominator_source_code ?? null,
       period_start:command.period_start,period_end:command.period_end
     }));
     await client.query(
       `INSERT INTO intelligence.piset_observations (
         tenant_id,facility_id,purpose_code,batch_id,row_number,geography_level,geography_code,geography_label,
-        measure_code,dimension_code,dimension_value,value_numeric,unit_code,case_definition_ref,period_start,period_end
+        measure_code,dimension_code,dimension_value,value_numeric,unit_code,case_definition_ref,denominator_source_code,period_start,period_end
       )
       SELECT $1,$2,$3,$4,r.row_number,r.geography_level,r.geography_code,r.geography_label,
-        r.measure_code,r.dimension_code,r.dimension_value,r.value_numeric,r.unit_code,r.case_definition_ref,
+        r.measure_code,r.dimension_code,r.dimension_value,r.value_numeric,r.unit_code,r.case_definition_ref,r.denominator_source_code,
         r.period_start::date,r.period_end::date
       FROM jsonb_to_recordset($5::jsonb) AS r(
         row_number integer,geography_level text,geography_code text,geography_label text,
         measure_code text,dimension_code text,dimension_value text,value_numeric numeric,
-        unit_code text,case_definition_ref text,period_start text,period_end text
+        unit_code text,case_definition_ref text,denominator_source_code text,period_start text,period_end text
       )`,
       [context.tenantId,context.facilityId,context.purposeCode,batchId,JSON.stringify(rows)]
     );
@@ -197,8 +198,34 @@ export async function getPisetOverview(pool,context,{correlationId=randomUUID()}
         WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 GROUP BY status`,
       [context.tenantId,context.facilityId,context.purposeCode]
     );
+    let operationalCapacity={
+      source_code:"MEDFLOW_BED_LEDGER",
+      scope:"facility",
+      status:"purpose_restricted",
+      totals:null,
+      observed_at:new Date().toISOString()
+    };
+    if(context.purposeCode==="operations"){
+      const capacityResult=await client.query(
+        "SELECT patient_administration.piset_bed_capacity_snapshot() AS snapshot"
+      );
+      operationalCapacity=capacityResult.rows[0]?.snapshot||{
+        source_code:"MEDFLOW_BED_LEDGER",scope:"facility",status:"unavailable",totals:null
+      };
+      await audit(client,context,{action:"read",resourceType:"piset_operational_capacity",resourceId:null,correlationId});
+    }
+    const resourceIntegrations=[
+      {domain:"bed_capacity",state:operationalCapacity.status==="available"?"connected_live_aggregate":
+        operationalCapacity.status==="not_provisioned"?"adapter_connected_source_not_provisioned":operationalCapacity.status,
+        source_code:"MEDFLOW_BED_LEDGER",mode:"read_only_facility_aggregate"},
+      {domain:"workforce",state:"aggregate_import_only",source_code:"INSTITUTION_AGGREGATE",mode:"staff_fte_snapshot_only_no_HR_or_shift_connector"},
+      {domain:"pharmacy_inventory",state:"aggregate_import_only",source_code:"INSTITUTION_AGGREGATE",mode:"aggregate_stock_dispense_counts_only_no_lot_or_expiry_connector"},
+      {domain:"diagnostics_equipment",state:"aggregate_import_only",source_code:"INSTITUTION_AGGREGATE",mode:"equipment_unit_counts_only_no_CMMS_or_functional_state_connector"},
+      {domain:"financial_ledger",state:"aggregate_import_only",source_code:"INSTITUTION_AGGREGATE",mode:"aggregate_values_only_no_ERP_reconciliation"}
+    ];
     await audit(client,context,{action:"read",resourceType:"piset_import_batch",resourceId:null,correlationId});
-    return {mode:"institutional",overview,batches:batches.rows,
+    return {mode:"institutional",overview,batches:batches.rows,operational_capacity:operationalCapacity,
+      resource_integrations:resourceIntegrations,
       alerts_summary:Object.fromEntries(alertCounts.rows.map(row=>[row.status,row.count]))};
   });
 }
@@ -242,8 +269,14 @@ export async function listPisetSources(pool,context,{limit=100,correlationId=ran
       [context.tenantId,context.facilityId,context.purposeCode,limit]
     );
     await audit(client,context,{action:"read",resourceType:"piset_import_batch",resourceId:null,correlationId});
+    const internalAdapter={
+      source_code:"MEDFLOW_BED_LEDGER",dataset_code:"capacity",
+      mode:"read_only_facility_aggregate",
+      status:context.purposeCode==="operations"?"live_adapter":"purpose_restricted"
+    };
     return {registered:["INEGI_EIC","INEGI_CSSSM","INEGI_ENIGH","INEGI_DEFUNCIONES","DGIS_SINBA",
-      "SINAVE_SUIVE","RHOVE","CLUES","CONAPO","INSTITUTION_AGGREGATE"],connected:[],import_summary:result.rows,imports:batches.rows};
+      "SINAVE_SUIVE","RHOVE","CLUES","CONAPO","INSTITUTION_AGGREGATE","MEDFLOW_BED_LEDGER"],
+      connected:[internalAdapter],import_summary:result.rows,imports:batches.rows};
   });
 }
 

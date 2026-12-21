@@ -9,6 +9,11 @@ test("demo service exposes synthetic aggregates and review state",()=>{
  assert.equal(overview.mode,"synthetic-demo");
  assert.equal(overview.overview.data_state,"available");
  assert.ok(overview.overview.totals.population>0);
+ assert.equal(overview.operational_capacity.source_code,"DEMO_SYNTHETIC");
+ assert.equal(overview.operational_capacity.status,"demo_synthetic_only");
+ assert.equal(overview.operational_capacity.totals,null);
+ assert.ok(overview.resource_integrations.some(item=>item.domain==="workforce"&&item.state==="aggregate_import_only"));
+ assert.ok(overview.resource_integrations.some(item=>item.domain==="financial_ledger"&&item.state==="aggregate_import_only"));
  const candidate=service.alerts()[0];
  const reviewed=service.review(candidate.id,{decision:"defer",expected_version:1,reason_code:"need_more_data",notes:"Revisar cobertura."});
  assert.equal(reviewed.alert.status,"deferred");
