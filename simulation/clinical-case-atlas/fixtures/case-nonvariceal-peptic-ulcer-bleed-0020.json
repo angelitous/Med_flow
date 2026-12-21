@@ -59,7 +59,7 @@
     "pregnancy_context": null
   },
   "episode": {
-    "setting": "acute",
+    "setting": "emergency",
     "service": "Urgencias / Medicina Interna / Gastroenterología / Cardiología",
     "institution_profile": "hospital_publico_mexico_sintetico",
     "started_at": "2026-12-02T07:00:00Z",
