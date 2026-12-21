@@ -41,11 +41,11 @@ function validateEnvelope({ caseRecord, pathway, policy, now }) {
       !/^[A-Za-z0-9][A-Za-z0-9._:-]{1,127}$/.test(caseRecord.facility_id || "")) {
     throw new ResolutionPlanningError("INVALID_CASE_SCOPE", "tenant_id and facility_id must be opaque identifiers");
   }
-  if (typeof caseRecord.idempotency_key !== "string" || caseRecord.idempotency_key.length < 16 || caseRecord.idempotency_key.length > 200) {
-    throw new ResolutionPlanningError("INVALID_IDEMPOTENCY_KEY", "idempotency_key must be 16 to 200 characters");
+  if (typeof caseRecord.idempotency_key !== "string" || !/^[A-Za-z0-9._~-]{8,128}$/.test(caseRecord.idempotency_key)) {
+    throw new ResolutionPlanningError("INVALID_IDEMPOTENCY_KEY", "idempotency_key must match the workflow command format");
   }
-  if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$/.test(caseRecord.correlation_id || "")) {
-    throw new ResolutionPlanningError("INVALID_CORRELATION_ID", "correlation_id must be an opaque identifier");
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(caseRecord.correlation_id || "")) {
+    throw new ResolutionPlanningError("INVALID_CORRELATION_ID", "correlation_id must be a UUID");
   }
   if (!Number.isInteger(caseRecord.version) || caseRecord.version < 1) {
     throw new ResolutionPlanningError("INVALID_CASE_VERSION", "case version must be a positive integer");
