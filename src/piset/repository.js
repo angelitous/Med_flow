@@ -96,10 +96,11 @@ async function persistCandidateAlerts(client, context, observations, correlation
       [context.tenantId,context.facilityId,context.purposeCode,fingerprint,candidate.alert_code,
         candidate.severity,JSON.stringify(candidate),context.actorIssuer,context.actorSubject]
     );
-    if (inserted.rowCount) created += 1;
+    if (inserted.rowCount) {
+      created += 1;
+      await audit(client,context,{action:"piset.candidate_alert.generated",resourceType:"piset_alert",resourceId:inserted.rows[0].id,correlationId});
+    }
   }
-  if (created) await audit(client,context,{action:"piset.candidate_alerts.generated",
-    resourceType:"piset_alert",resourceId:"00000000-0000-4000-8000-000000000000",correlationId});
   return created;
 }
 
