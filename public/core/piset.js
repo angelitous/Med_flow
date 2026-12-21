@@ -93,14 +93,14 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
     overview=payload.overview;
     const totals=overview?.totals||{};
     metricText("#m-population",number(totals.population));
-    metricText("#m-cases",number(totals.disease_cases));
+    metricText("#m-cases",number(totals.incident_cases));\n    metricText("#m-prevalence",number(totals.prevalent_cases));
     metricText("#m-beds",number(totals.available_beds));
-    metricText("#m-cost",money(totals.cost_mxn));
+    metricText("#m-cost",money(totals.cost_mxn));\n    metricText("#m-budget",money(totals.budget_mxn));\n    renderEconomicBreakdown(overview?.measure_totals||{});
     $("#geo-period").textContent=overview?.as_of||"Sin periodo";
     renderGeography(overview?.geography||[]);
     renderDiseaseRates(overview?.disease_rates||[]);
   }
-  function renderGeography(rows){
+  function renderEconomicBreakdown(measures){\n    const root=$("#economic-breakdown");root.replaceChildren();\n    const items=[["Costo real","cost_mxn","Costo de recursos observado; no es tarifa."],["Presupuesto","budget_mxn","Autorizado/modificado según la fuente."],["Gasto ejercido","expenditure_mxn","Conservar base contable: devengado o pagado."],["Tarifa","tariff_mxn","Monto reconocido por servicio, no costo real."],["Compensación","compensation_mxn","Importe de liquidación interinstitucional reportado."]];\n    let count=0;for(const [label,code,description] of items){if(!measures[code])continue;const row=el("tr");row.append(el("td","",label),el("td","",money(measures[code].value)),el("td","",description));root.append(row);count++;}\n    if(!count){const row=el("tr"),cell=el("td","empty-state","No hay componentes económicos cargados.");cell.colSpan=3;row.append(cell);root.append(row);}\n  }\n  function renderGeography(rows){
     const root=$("#geography");root.replaceChildren();
     if(!rows.length){root.append(el("div","empty-state","No hay observaciones agregadas. Importa un conjunto o revisa el alcance."));return;}
     const max=Math.max(1,...rows.map(row=>Number(row.case_rate_per_100000)||0));
@@ -108,7 +108,7 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
       const item=el("div","geo-row");const top=el("div","geo-top");
       top.append(el("span","geo-name",row.geography_label),el("span","geo-stats",row.case_rate_per_100000==null?"Tasa no calculable":number(row.case_rate_per_100000)+" / 100,000"));
       const bar=el("div","geo-bar"),fill=el("span");fill.style.width=Math.min(100,Math.max(1,(Number(row.case_rate_per_100000||0)/max)*100))+"%";bar.append(fill);
-      item.append(top,bar,el("div","geo-foot","Población: "+number(row.population)+" · Casos: "+number(row.cases)+" · Camas reportadas: "+number(row.capacity_beds)+" · Costos agregados: "+money(row.cost_mxn)));
+      item.append(top,bar,el("div","geo-foot","Población: "+number(row.population)+" · Incidentes: "+number(row.incident_cases)+" · Prevalentes: "+number(row.prevalent_cases)+" · Camas reportadas: "+number(row.capacity_beds)+" · Costos agregados: "+money(row.cost_mxn)));
       root.append(item);
     }
   }
@@ -116,7 +116,7 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
     const root=$("#disease-rates");root.replaceChildren();
     if(!rows.length){const tr=el("tr");const td=el("td","empty-state","Sin cohortes epidemiológicas agregadas.");td.colSpan=4;tr.append(td);root.append(tr);return;}
     for(const row of rows){
-      const tr=el("tr");tr.append(el("td","",row.geography_label),el("td","",row.condition_code),el("td","",number(row.cases)),el("td","",row.rate_per_100000==null?"ND":number(row.rate_per_100000)));
+      const tr=el("tr");tr.append(el("td","",row.geography_label),el("td","",row.measure_code+" · "+row.condition_code),el("td","",number(row.count)),el("td","",row.rate_per_100000==null?"ND":number(row.rate_per_100000)));
       root.append(tr);
     }
   }
