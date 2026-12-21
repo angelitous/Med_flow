@@ -1555,6 +1555,11 @@ export async function startWorkflowForMaintenanceRequest(pool, context, {
     const command = await beginCommand(client, context, commandType, idempotencyKey, digest);
     if (command.replayed) return { ...command.response, replayed: true };
 
+    await client.query(
+      "SELECT set_config('medflow.maintenance_request_id', $1, true)",
+      [requestId]
+    );
+
     const request = await client.query(
       `SELECT r.id, r.asset_id, r.due_at, r.workflow_instance_id,
           a.status AS asset_status
