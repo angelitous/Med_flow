@@ -174,6 +174,8 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
     );
     assert.ok(audit.rows.some(row=>row.action==="create"&&row.resource_type==="piset_import_batch"));
     assert.ok(audit.rows.some(row=>row.action==="update"&&row.resource_type==="piset_alert"));
+    assert.ok(audit.rows.some(row=>row.action==="read"&&row.resource_type==="piset_import_batch"));
+    assert.ok(audit.rows.some(row=>row.action==="read"&&row.resource_type==="piset_alert"));
 
     const sourceRead=await fetch(base+"/core/v1/piset/sources",{headers:headers()});
     assert.equal(sourceRead.status,200);
