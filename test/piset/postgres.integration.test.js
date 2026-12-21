@@ -241,6 +241,10 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
     const qualityCapacity=(await qualityOverviewResponse.json()).data.operational_capacity;
     assert.equal(qualityCapacity.status,"purpose_restricted");
     assert.equal(qualityCapacity.totals,null);
+    const qualitySourcesResponse=await fetch(base+"/core/v1/piset/sources",{headers:headers(tenantA,facilityA,"quality")});
+    assert.equal(qualitySourcesResponse.status,200);
+    const qualitySources=(await qualitySourcesResponse.json()).data;
+    assert.ok(qualitySources.connected.some(item=>item.source_code==="MEDFLOW_BED_LEDGER"&&item.status==="purpose_restricted"));
 
     const alertsResponse=await fetch(base+"/core/v1/piset/alerts",{headers:headers()});
     assert.equal(alertsResponse.status,200);
