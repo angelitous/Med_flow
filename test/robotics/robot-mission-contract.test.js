@@ -26,7 +26,7 @@ const validMission = {
   route_constraints: {
     allowed_zone_ids: ["service-corridor-a"],
     restricted_zone_ids: ["icu", "emergency-egress"],
-    max_speed_m_s: 0.5
+    speed_profile_id: "ward-transit-speed-profile"
   },
   safety_controls: {
     stop_on_link_loss: true,
