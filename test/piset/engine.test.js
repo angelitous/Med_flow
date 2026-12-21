@@ -106,3 +106,20 @@ test("aggregates workforce, pharmacy, equipment and access snapshots without mix
  assert.equal(result.measure_totals.staff_fte.unit_code,"fte");
  assert.equal(result.measure_totals.stock_units.unit_code,"unit");
 });
+
+test("keeps pharmacy classes separate instead of pooling unlike inventory units",()=>{
+ const shared={geo_label:"Zona A",geography_level:"municipality",source_code:"INSTITUTION_AGGREGATE",
+  measure_code:"stock_units",dimension_code:"medication_class",unit_code:"unit",
+  period_start:"2026-01-01",period_end:"2026-12-31"};
+ const rows=[
+  {...shared,geo_code:"GEO-A",dimension_value:"ANTIBIOTIC_A",value:10},
+  {...shared,geo_code:"GEO-B",dimension_value:"ANTIBIOTIC_A",value:20},
+  {...shared,geo_code:"GEO-A",dimension_value:"ANTIBIOTIC_B",value:5},
+  {...shared,geo_code:"GEO-B",dimension_value:"ANTIBIOTIC_B",value:15}
+ ];
+ const result=buildPisetOverview(rows);
+ assert.equal(result.measure_totals.stock_units,undefined);
+ assert.ok(result.non_pooled_measures.includes("stock_units"));
+ const byClass=Object.fromEntries(result.resource_measure_totals.map(item=>[item.dimension_value,item.value]));
+ assert.deepEqual(byClass,{ANTIBIOTIC_A:30,ANTIBIOTIC_B:20});
+});
