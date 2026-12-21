@@ -40,18 +40,18 @@ function requestDigest(value) {
 
 async function beginCommand(client, context, commandType, idempotencyKey, digest) {
   const inserted = await client.query(
-    \`INSERT INTO identity.command_idempotency (
+    `INSERT INTO identity.command_idempotency (
        tenant_id, actor_issuer, actor_subject, command_type, idempotency_key, request_sha256
      ) VALUES ($1,$2,$3,$4,$5,$6)
-     ON CONFLICT DO NOTHING RETURNING idempotency_key\`,
+     ON CONFLICT DO NOTHING RETURNING idempotency_key`,
     [context.tenantId, context.actorIssuer, context.actorSubject, commandType, idempotencyKey, digest]
   );
   if (inserted.rowCount === 1) return { replayed: false };
 
   const existing = await client.query(
-    \`SELECT request_sha256, response_payload FROM identity.command_idempotency
+    `SELECT request_sha256, response_payload FROM identity.command_idempotency
       WHERE tenant_id=$1 AND actor_issuer=$2 AND actor_subject=$3
-        AND command_type=$4 AND idempotency_key=$5 FOR UPDATE\`,
+        AND command_type=$4 AND idempotency_key=$5 FOR UPDATE`,
     [context.tenantId, context.actorIssuer, context.actorSubject, commandType, idempotencyKey]
   );
   if (existing.rowCount !== 1) throw new Error("Maintenance idempotency state could not be reconciled");
@@ -62,9 +62,9 @@ async function beginCommand(client, context, commandType, idempotencyKey, digest
 
 async function finishCommand(client, context, commandType, idempotencyKey, response) {
   const updated = await client.query(
-    \`UPDATE identity.command_idempotency SET response_payload=$6::jsonb
+    `UPDATE identity.command_idempotency SET response_payload=$6::jsonb
       WHERE tenant_id=$1 AND actor_issuer=$2 AND actor_subject=$3
-        AND command_type=$4 AND idempotency_key=$5\`,
+        AND command_type=$4 AND idempotency_key=$5`,
     [context.tenantId, context.actorIssuer, context.actorSubject, commandType, idempotencyKey, JSON.stringify(response)]
   );
   if (updated.rowCount !== 1) throw new Error("Maintenance idempotency response could not be committed");
@@ -72,10 +72,10 @@ async function finishCommand(client, context, commandType, idempotencyKey, respo
 
 async function writeAudit(client, context, { action, resourceType, resourceId, correlationId, outcome = "allowed" }) {
   await client.query(
-    \`INSERT INTO audit.access_events (
+    `INSERT INTO audit.access_events (
        tenant_id, facility_id, actor_issuer, actor_subject, purpose_code,
        permission_code, action, resource_type, resource_id, outcome, policy_version, correlation_id
-     ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)\`,
+     ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
     [
       context.tenantId, context.facilityId, context.actorIssuer, context.actorSubject,
       context.purposeCode, context.permissionCode, action, resourceType, resourceId,
@@ -108,12 +108,12 @@ export async function createMaintenanceAsset(pool, context, {
     if (existing.replayed) return { ...existing.response, replayed: true };
 
     const result = await client.query(
-      \`INSERT INTO operations.maintenance_assets (
+      `INSERT INTO operations.maintenance_assets (
          tenant_id, facility_id, asset_code, asset_type, label, location_code,
          criticality, created_by_issuer, created_by_subject
        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
        RETURNING id, asset_code, asset_type, label, location_code,
-         criticality, status, record_version, created_at\`,
+         criticality, status, record_version, created_at`,
       [
         context.tenantId, context.facilityId, input.asset_code, input.asset_type,
         input.label, input.location_code, input.criticality,
@@ -141,12 +141,12 @@ export async function listMaintenanceAssets(pool, context, {
 
   return withAuthorizedTransaction(pool, context, async client => {
     const result = await client.query(
-      \`SELECT id, asset_code, asset_type, label, location_code,
+      `SELECT id, asset_code, asset_type, label, location_code,
           criticality, status, record_version, created_at, updated_at
          FROM operations.maintenance_assets
         WHERE tenant_id=$1 AND facility_id=$2
         ORDER BY asset_code
-        LIMIT $3\`,
+        LIMIT $3`,
       [context.tenantId, context.facilityId, limit]
     );
     await writeAudit(client, context, {
@@ -171,10 +171,10 @@ export async function createMaintenanceRequest(pool, context, {
     if (existing.replayed) return { ...existing.response, replayed: true };
 
     const asset = await client.query(
-      \`SELECT id, asset_code, status, criticality
+      `SELECT id, asset_code, status, criticality
          FROM operations.maintenance_assets
         WHERE tenant_id=$1 AND facility_id=$2 AND id=$3
-        FOR SHARE\`,
+        FOR SHARE`,
       [context.tenantId, context.facilityId, input.asset_id]
     );
     if (asset.rowCount !== 1) {
@@ -185,13 +185,13 @@ export async function createMaintenanceRequest(pool, context, {
     }
 
     const created = await client.query(
-      \`INSERT INTO operations.maintenance_requests (
+      `INSERT INTO operations.maintenance_requests (
          tenant_id, facility_id, purpose_code, asset_id, request_type,
          issue_code, priority, source_code, due_at,
          created_by_issuer, created_by_subject
        ) VALUES ($1,$2,'operations',$3,$4,$5,$6,$7,$8,$9,$10)
        RETURNING id, asset_id, request_type, issue_code, priority, source_code,
-         due_at, workflow_instance_id, record_version, created_at\`,
+         due_at, workflow_instance_id, record_version, created_at`,
       [
         context.tenantId, context.facilityId, input.asset_id, input.request_type,
         input.issue_code, input.priority, input.source_code, input.due_at,
@@ -223,7 +223,7 @@ export async function listMaintenanceRequests(pool, context, {
 
   return withAuthorizedTransaction(pool, context, async client => {
     const result = await client.query(
-      \`SELECT r.id, r.asset_id, a.asset_code, a.label AS asset_label,
+      `SELECT r.id, r.asset_id, a.asset_code, a.label AS asset_label,
           a.location_code, r.request_type, r.issue_code, r.priority, r.source_code,
           r.due_at, r.workflow_instance_id, r.record_version, r.created_at,
           r.verified_at, r.verification_evidence_type, r.verification_source_code,
@@ -249,7 +249,7 @@ export async function listMaintenanceRequests(pool, context, {
          ) t ON true
         WHERE r.tenant_id=$1 AND r.facility_id=$2 AND r.purpose_code='operations'
         ORDER BY r.created_at DESC, r.id
-        LIMIT $3\`,
+        LIMIT $3`,
       [context.tenantId, context.facilityId, limit]
     );
     await writeAudit(client, context, {
@@ -276,7 +276,7 @@ export async function verifyMaintenanceRequest(pool, context, {
     if (existing.replayed) return { ...existing.response, replayed: true };
 
     const selected = await client.query(
-      \`SELECT r.*, i.subject_type, i.subject_id, i.status AS workflow_status,
+      `SELECT r.*, i.subject_type, i.subject_id, i.status AS workflow_status,
           i.record_version AS workflow_record_version
          FROM operations.maintenance_requests r
          JOIN workflow.instances i
@@ -284,7 +284,7 @@ export async function verifyMaintenanceRequest(pool, context, {
           AND i.purpose_code=r.purpose_code AND i.id=r.workflow_instance_id
         WHERE r.tenant_id=$1 AND r.facility_id=$2 AND r.purpose_code='operations'
           AND r.id=$3
-        FOR UPDATE OF r, i\`,
+        FOR UPDATE OF r, i`,
       [context.tenantId, context.facilityId, requestId]
     );
     if (selected.rowCount !== 1) {
@@ -303,11 +303,11 @@ export async function verifyMaintenanceRequest(pool, context, {
     }
 
     const taskResult = await client.query(
-      \`SELECT id, status, owner_issuer, owner_subject
+      `SELECT id, status, owner_issuer, owner_subject
          FROM workflow.tasks
         WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='operations'
           AND workflow_instance_id=$3
-        ORDER BY created_at, id\`,
+        ORDER BY created_at, id`,
       [context.tenantId, context.facilityId, request.workflow_instance_id]
     );
     if (taskResult.rowCount !== 1 || taskResult.rows[0].status !== "completed") {
@@ -320,7 +320,7 @@ export async function verifyMaintenanceRequest(pool, context, {
     }
 
     const updated = await client.query(
-      \`UPDATE operations.maintenance_requests
+      `UPDATE operations.maintenance_requests
           SET verification_evidence_type=$5, verification_source_code=$6,
               verification_source_ref=$7, verification_sha256=$8,
               verified_by_issuer=$9, verified_by_subject=$10, verified_at=now(),
@@ -329,7 +329,7 @@ export async function verifyMaintenanceRequest(pool, context, {
           AND id=$3 AND record_version=$4 AND verified_at IS NULL
         RETURNING id, workflow_instance_id, record_version, verified_at,
           verification_evidence_type, verification_source_code,
-          verification_source_ref, verification_sha256\`,
+          verification_source_ref, verification_sha256`,
       [
         context.tenantId, context.facilityId, requestId, input.expected_version,
         input.evidence_type, input.source_system_code, input.source_reference,
@@ -341,13 +341,13 @@ export async function verifyMaintenanceRequest(pool, context, {
     }
 
     const instanceUpdated = await client.query(
-      \`UPDATE workflow.instances
+      `UPDATE workflow.instances
           SET status='completed', completed_at=now(),
               record_version=record_version+1, updated_at=now()
         WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='operations'
           AND id=$3 AND subject_type='maintenance_request'
           AND subject_id=$4 AND status='in_progress'
-        RETURNING record_version, status, completed_at\`,
+        RETURNING record_version, status, completed_at`,
       [context.tenantId, context.facilityId, request.workflow_instance_id, requestId]
     );
     if (instanceUpdated.rowCount !== 1) {
