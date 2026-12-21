@@ -55,8 +55,10 @@ function semantics(record) {
     prior=time; refs(event.evidence_refs,event.event_id);
     for(const ref of event.evidence_refs??[]){
       const source=evidenceById.get(ref);
-      if(source&&Date.parse(source.resulted_at)>time){
-        push(errors,'EVENT_PRECEDES_EVIDENCE',`Timeline event precedes evidence result ${source.resulted_at}.`,event.event_id);
+      // Timeline events represent clinical time, while evidence can be recorded/reported later.
+      // Only a result event must not predate the result becoming available.
+      if(event.event_type==='result'&&source&&Date.parse(source.resulted_at)>time){
+        push(errors,'RESULT_EVENT_PRECEDES_EVIDENCE',`Result event precedes evidence result ${source.resulted_at}.`,event.event_id);
       }
     }
   }
