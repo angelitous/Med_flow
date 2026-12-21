@@ -47,5 +47,5 @@
 @media(max-width:1000px){.capacity-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){.capacity-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.resource-integrations{grid-template-columns:1fr}.resource-integration:last-child{border-bottom:0}}
 
-.resource-measures-table{min-width:620px}
+.resource-measures-table{min-width:760px}
 .resource-measures-table td:nth-child(2){font-variant-numeric:tabular-nums;font-weight:750;color:#2e455b}
