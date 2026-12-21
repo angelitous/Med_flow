@@ -109,6 +109,7 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
     renderOperationalCapacity(payload.operational_capacity||null);
     renderResourceIntegrations(payload.resource_integrations||[]);
     renderEconomicBreakdown(measures);
+    renderImportedResources(measures);
     $("#geo-period").textContent=overview?.as_of||"Sin periodo";
     renderGeography(overview?.geography||[]);
     renderDiseaseRates(overview?.disease_rates||[]);
@@ -185,6 +186,33 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
       row.append(left,el("span","resource-integration-state "+kind,textLabel));root.append(row);
     }
     if(!rows.length)root.append(el("div","empty-state","No hay contratos de integración declarados."));
+  }
+  function renderImportedResources(measures){
+    const root=$("#resource-measures");root.replaceChildren();
+    const items=[
+      ["Personal","staff_fte","Plantilla equivalente a tiempo completo"],
+      ["Equipo diagnóstico","equipment_units","Unidades agregadas; estado funcional no validado"],
+      ["Farmacia","stock_units","Existencias agregadas; sin lote/caducidad"],
+      ["Farmacia","dispensed_units","Unidades dispensadas"],
+      ["Farmacia","prescribed_units","Unidades prescritas"],
+      ["Acceso territorial","accessible_population","Población dentro del universo definido"],
+      ["Acceso territorial","population_travel_time_gt_30m","Población sobre umbral de viaje"],
+      ["Acceso territorial","travel_time_minutes","Tiempo agregado reportado"]
+    ];
+    let count=0;
+    for(const [domain,code,label] of items){
+      const measure=measures[code];if(!measure)continue;
+      const tr=el("tr");
+      tr.append(el("td","",domain+" · "+label),
+        el("td","",number(measure.value)),
+        el("td","",measure.unit_code||"ND"),
+        el("td","",(measure.source_code||"fuente no indicada")+" · "+(measure.period_start||"ND")+" a "+(measure.period_end||"ND")));
+      root.append(tr);count++;
+    }
+    if(!count){
+      const tr=el("tr"),td=el("td","empty-state","Sin snapshots agregados de personal, farmacia, equipo o acceso.");
+      td.colSpan=4;tr.append(td);root.append(tr);
+    }
   }
   function renderEconomicBreakdown(measures){
     const root=$("#economic-breakdown");root.replaceChildren();
