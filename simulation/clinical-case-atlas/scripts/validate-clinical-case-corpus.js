@@ -74,7 +74,7 @@ function semantics(record) {
       for(const ref of section.evidence_refs??[]){
         const source=evidenceById.get(ref);
         if(source&&Date.parse(source.resulted_at)>time){
-          push(errors,'NOTE_CITES_FUTURE_EVIDENCE',`Note cites evidence not resulted until ${source.resulted_at}.`,at);
+          push(errors,'NOTE_CITES_FUTURE_EVIDENCE',`Note ${note.note_id} authored ${note.authored_at} cites ${ref} (resulted ${source.resulted_at}) in section ${section.section_code}.`,at);
         }
       }
       if(section.state==='present'&&!section.evidence_refs.length) push(errors,'PRESENT_SECTION_UNSOURCED','Present facts require evidence refs.',at);
