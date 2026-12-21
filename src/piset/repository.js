@@ -219,8 +219,16 @@ export async function listPisetSources(pool,context,{limit=100}={}) {
         GROUP BY source_code,dataset_code ORDER BY last_import DESC LIMIT $4`,
       [context.tenantId,context.facilityId,context.purposeCode,limit]
     );
+    const batches=await client.query(
+      `SELECT id,source_code,dataset_code,source_version,published_at,extracted_at,license_code,
+              methodology_ref,coverage_note,period_start,period_end,row_count,created_at
+         FROM intelligence.piset_import_batches
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3
+        ORDER BY created_at DESC LIMIT $4`,
+      [context.tenantId,context.facilityId,context.purposeCode,limit]
+    );
     return {registered:["INEGI_EIC","INEGI_CSSSM","INEGI_ENIGH","INEGI_DEFUNCIONES","DGIS_SINBA",
-      "SINAVE_SUIVE","RHOVE","CLUES","CONAPO","INSTITUTION_AGGREGATE"],connected:[],imports:result.rows};
+      "SINAVE_SUIVE","RHOVE","CLUES","CONAPO","INSTITUTION_AGGREGATE"],connected:result.rows,imports:batches.rows};
   });
 }
 
