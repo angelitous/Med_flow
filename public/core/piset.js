@@ -22,7 +22,7 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
     if(!response.ok)throw new Error(payload.error?.message||"No fue posible consultar el modo PISET.");
     mode=payload.mode;
     if(mode==="demo"){
-      $("#auth-panel").hidden=true;$("#workspace").hidden=false;$("#demo-role-wrap").hidden=false;
+      $("#auth-panel").hidden=true;$("#workspace").hidden=false;$("#demo-role-wrap").hidden=false;$("#demo-samples").hidden=false;
       modeMessage("ENTORNO SINTÉTICO DE DEMOSTRACIÓN. Los registros, tasas, costos y alertas son ficticios y no representan Querétaro ni una institución real.","");
       await refreshAll();return;
     }
