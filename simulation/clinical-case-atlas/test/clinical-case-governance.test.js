@@ -18,12 +18,12 @@ const reviewValidate=compile(reviewSchema),sourceValidate=compile(sourceSchema);
 const clone=value=>structuredClone(value);
 const DIMENSIONS=['structural_integrity','source_traceability','temporal_integrity','clinical_factuality','physiological_coherence','pharmacotherapy_documentation','terminology_and_writing','regulatory_alignment','safety_boundaries'];
 
-test('all 13 atlas cases have lineage-matched pending adjudication and source inventories',()=>{
+test('all 16 atlas cases have lineage-matched pending adjudication and source inventories',()=>{
  const result=validateGovernanceRepository();
  assert.equal(result.valid,true,JSON.stringify(result.errors,null,2));
- assert.equal(result.case_count,13);
- assert.equal(result.review_record_count,13);
- assert.equal(result.source_inventory_count,13);
+ assert.equal(result.case_count,16);
+ assert.equal(result.review_record_count,16);
+ assert.equal(result.source_inventory_count,16);
  assert.equal(reviewRegister.records.every(x=>x.status==='not_started'&&x.reviews.length===0&&x.educational_release_authorized===false),true);
  assert.equal(sourceRegister.records.every(x=>x.inventory_state==='not_started'),true);
 });
@@ -40,7 +40,7 @@ test('tier 3-5 release cannot proceed with only one specialty reviewer',()=>{
 test('tier 3-5 adjudication requires two distinct independent specialty reviewers',()=>{
  const record=clone(reviewRegister.records.find(x=>x.complexity_tier===4));
  record.status='adjudicated';record.release_decision='accepted';record.adjudicated_at='2026-12-21T20:00:00Z';record.educational_release_authorized=true;record.release_blockers=[];
- record.reviews=['A','B'].map((suffix,index)=>({review_id:'REV-CASE-'+suffix+'-001',reviewer_ref:'REVIEWER-ABCD123'+suffix,role:'specialty_reviewer',specialty:'Medicina interna',qualification_state:'institutionally_verified',independent_from_author:true,status:'completed',decision:'approve',started_at:'2026-12-21T18:00:00Z',completed_at:index===0?'2026-12-21T19:00:00Z':'2026-12-21T19:30:00Z',dimensions_reviewed:DIMENSIONS,findings:[]}));
+ record.reviews=['A','B'].map((suffix,index)=>({review_id:'REV-CASE-'+suffix+'-001',reviewer_ref:'REVIEWER-ABCD123'+suffix,role:index===0?'specialty_reviewer':'independent_specialty_reviewer',specialty:'Medicina interna',qualification_state:'institutionally_verified',independent_from_author:true,status:'completed',decision:'approve',started_at:'2026-12-21T18:00:00Z',completed_at:index===0?'2026-12-21T19:00:00Z':'2026-12-21T19:30:00Z',dimensions_reviewed:DIMENSIONS,findings:[]}));
  assert.equal(validateAdjudicationRecord(record,reviewValidate).valid,true);
 });
 
