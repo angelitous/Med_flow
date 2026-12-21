@@ -186,8 +186,9 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
       ]);
       renderOverview(overviewData);renderAlerts(alertData);renderSources(sourceData);
       const aggregation=overviewData.overview?.aggregation_state;
-      const suffix=aggregation==="requires_data_review"?" Hay fuentes, niveles o periodos no comparables; los totales combinados se omiten.":"";
-      feedback("PISET actualizado. Periodo analítico: "+(overviewData.overview?.as_of||"sin datos")+"."+suffix,"success");
+      const flags=overviewData.overview?.data_quality_flags||[];
+      const suffix=aggregation==="requires_data_review"?" Se requiere revisión de comparabilidad; se omitieron totales agregados no válidos ("+flags.length+" bandera(s)).":"";
+      feedback("PISET actualizado. Periodo analítico: "+(overviewData.overview?.as_of||"sin datos")+"."+suffix,aggregation==="requires_data_review"?"warning":"success");
     }catch(error){feedback(error.message,"error");}
   }
   async function importFile(){
