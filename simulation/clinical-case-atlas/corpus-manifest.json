@@ -103,7 +103,7 @@
       "followup_count": 1,
       "release_state": "draft",
       "review_status": "clinical_review_pending",
-      "git_blob_sha": "13e8eb89a8c3e25d0e5e818a322ac0fc7baa134b"
+      "git_blob_sha": "ea4749922c289b34f04d71ffe7ef943b8cd16531"
     },
     {
       "file": "case-rsv-bronchiolitis-0009.json",
