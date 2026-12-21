@@ -1,0 +1,303 @@
+{
+  "schema_version": "1.0.0",
+  "registry_status": "baseline_inventory",
+  "protected_schemas": [
+    "organization",
+    "identity",
+    "patient_administration",
+    "audit",
+    "integration",
+    "capture",
+    "workflow",
+    "intelligence"
+  ],
+  "expected_security": {
+    "row_level_security_enabled": true,
+    "row_level_security_forced": true,
+    "minimum_policy_count": 1
+  },
+  "tables": [
+    {
+      "schema": "organization",
+      "table": "tenants",
+      "owner_module_id": "organization_facility",
+      "introduced_by_migration": "db/migrations/0001_organization_identity.sql"
+    },
+    {
+      "schema": "organization",
+      "table": "facilities",
+      "owner_module_id": "organization_facility",
+      "introduced_by_migration": "db/migrations/0001_organization_identity.sql"
+    },
+    {
+      "schema": "organization",
+      "table": "institution_profiles",
+      "owner_module_id": "organization_facility",
+      "introduced_by_migration": "db/migrations/0017_institution_profile_registry.sql"
+    },
+    {
+      "schema": "organization",
+      "table": "institution_profile_revisions",
+      "owner_module_id": "organization_facility",
+      "introduced_by_migration": "db/migrations/0017_institution_profile_registry.sql"
+    },
+    {
+      "schema": "organization",
+      "table": "institution_profile_transitions",
+      "owner_module_id": "organization_facility",
+      "introduced_by_migration": "db/migrations/0017_institution_profile_registry.sql"
+    },
+    {
+      "schema": "organization",
+      "table": "institution_profile_idempotency",
+      "owner_module_id": "organization_facility",
+      "introduced_by_migration": "db/migrations/0017_institution_profile_registry.sql"
+    },
+    {
+      "schema": "identity",
+      "table": "principals",
+      "owner_module_id": "identity_access",
+      "introduced_by_migration": "db/migrations/0001_organization_identity.sql"
+    },
+    {
+      "schema": "identity",
+      "table": "tenant_memberships",
+      "owner_module_id": "identity_access",
+      "introduced_by_migration": "db/migrations/0001_organization_identity.sql"
+    },
+    {
+      "schema": "identity",
+      "table": "facility_memberships",
+      "owner_module_id": "identity_access",
+      "introduced_by_migration": "db/migrations/0001_organization_identity.sql"
+    },
+    {
+      "schema": "identity",
+      "table": "role_bindings",
+      "owner_module_id": "identity_access",
+      "introduced_by_migration": "db/migrations/0001_organization_identity.sql"
+    },
+    {
+      "schema": "identity",
+      "table": "role_permission_grants",
+      "owner_module_id": "identity_access",
+      "introduced_by_migration": "db/migrations/0001_organization_identity.sql"
+    },
+    {
+      "schema": "identity",
+      "table": "revoked_access_tokens",
+      "owner_module_id": "identity_access",
+      "introduced_by_migration": "db/migrations/0001_organization_identity.sql"
+    },
+    {
+      "schema": "identity",
+      "table": "command_idempotency",
+      "owner_module_id": "identity_access",
+      "introduced_by_migration": "db/migrations/0002_patient_administration.sql"
+    },
+    {
+      "schema": "patient_administration",
+      "table": "patients",
+      "owner_module_id": "patient_administration",
+      "introduced_by_migration": "db/migrations/0002_patient_administration.sql"
+    },
+    {
+      "schema": "patient_administration",
+      "table": "patient_access_scopes",
+      "owner_module_id": "patient_administration",
+      "introduced_by_migration": "db/migrations/0002_patient_administration.sql"
+    },
+    {
+      "schema": "patient_administration",
+      "table": "encounters",
+      "owner_module_id": "patient_administration",
+      "introduced_by_migration": "db/migrations/0002_patient_administration.sql"
+    },
+    {
+      "schema": "patient_administration",
+      "table": "hospital_units",
+      "owner_module_id": "patient_administration",
+      "introduced_by_migration": "db/migrations/0006_bed_management.sql"
+    },
+    {
+      "schema": "patient_administration",
+      "table": "rooms",
+      "owner_module_id": "patient_administration",
+      "introduced_by_migration": "db/migrations/0006_bed_management.sql"
+    },
+    {
+      "schema": "patient_administration",
+      "table": "beds",
+      "owner_module_id": "patient_administration",
+      "introduced_by_migration": "db/migrations/0006_bed_management.sql"
+    },
+    {
+      "schema": "patient_administration",
+      "table": "bed_assignments",
+      "owner_module_id": "patient_administration",
+      "introduced_by_migration": "db/migrations/0006_bed_management.sql"
+    },
+    {
+      "schema": "patient_administration",
+      "table": "external_identifiers",
+      "owner_module_id": "patient_administration",
+      "introduced_by_migration": "db/migrations/0010_patient_identity_reconciliation.sql"
+    },
+    {
+      "schema": "patient_administration",
+      "table": "identity_match_cases",
+      "owner_module_id": "patient_administration",
+      "introduced_by_migration": "db/migrations/0010_patient_identity_reconciliation.sql"
+    },
+    {
+      "schema": "patient_administration",
+      "table": "identity_match_decisions",
+      "owner_module_id": "patient_administration",
+      "introduced_by_migration": "db/migrations/0010_patient_identity_reconciliation.sql"
+    },
+    {
+      "schema": "audit",
+      "table": "access_events",
+      "owner_module_id": "audit_governance",
+      "introduced_by_migration": "db/migrations/0002_patient_administration.sql"
+    },
+    {
+      "schema": "integration",
+      "table": "outbox_events",
+      "owner_module_id": "interoperability",
+      "introduced_by_migration": "db/migrations/0004_durable_outbox_inbox.sql"
+    },
+    {
+      "schema": "integration",
+      "table": "inbox_messages",
+      "owner_module_id": "interoperability",
+      "introduced_by_migration": "db/migrations/0004_durable_outbox_inbox.sql"
+    },
+    {
+      "schema": "integration",
+      "table": "consumer_aggregate_positions",
+      "owner_module_id": "interoperability",
+      "introduced_by_migration": "db/migrations/0004_durable_outbox_inbox.sql"
+    },
+    {
+      "schema": "capture",
+      "table": "intake_imports",
+      "owner_module_id": "capture_evidence",
+      "introduced_by_migration": "db/migrations/0007_persisted_supervised_intake.sql"
+    },
+    {
+      "schema": "capture",
+      "table": "intake_candidates",
+      "owner_module_id": "capture_evidence",
+      "introduced_by_migration": "db/migrations/0007_persisted_supervised_intake.sql"
+    },
+    {
+      "schema": "capture",
+      "table": "media_objects",
+      "owner_module_id": "capture_evidence",
+      "introduced_by_migration": "db/migrations/0008_capture_media_custody.sql"
+    },
+    {
+      "schema": "workflow",
+      "table": "pathway_definitions",
+      "owner_module_id": "workflow_safety",
+      "introduced_by_migration": "db/migrations/0012_durable_workflow_task_runtime.sql"
+    },
+    {
+      "schema": "workflow",
+      "table": "instances",
+      "owner_module_id": "workflow_safety",
+      "introduced_by_migration": "db/migrations/0012_durable_workflow_task_runtime.sql"
+    },
+    {
+      "schema": "workflow",
+      "table": "tasks",
+      "owner_module_id": "workflow_safety",
+      "introduced_by_migration": "db/migrations/0012_durable_workflow_task_runtime.sql"
+    },
+    {
+      "schema": "workflow",
+      "table": "task_transitions",
+      "owner_module_id": "workflow_safety",
+      "introduced_by_migration": "db/migrations/0012_durable_workflow_task_runtime.sql"
+    },
+    {
+      "schema": "workflow",
+      "table": "safety_policy_versions",
+      "owner_module_id": "workflow_safety",
+      "introduced_by_migration": "db/migrations/0013_persisted_safety_policy_stage_advancement.sql"
+    },
+    {
+      "schema": "workflow",
+      "table": "safety_evaluations",
+      "owner_module_id": "workflow_safety",
+      "introduced_by_migration": "db/migrations/0013_persisted_safety_policy_stage_advancement.sql"
+    },
+    {
+      "schema": "workflow",
+      "table": "stage_transitions",
+      "owner_module_id": "workflow_safety",
+      "introduced_by_migration": "db/migrations/0013_persisted_safety_policy_stage_advancement.sql"
+    },
+    {
+      "schema": "workflow",
+      "table": "task_evidence",
+      "owner_module_id": "workflow_safety",
+      "introduced_by_migration": "db/migrations/0014_verified_workflow_task_evidence.sql"
+    },
+    {
+      "schema": "workflow",
+      "table": "handoffs",
+      "owner_module_id": "workflow_safety",
+      "introduced_by_migration": "db/migrations/0015_explicit_workflow_task_handoffs.sql"
+    },
+    {
+      "schema": "workflow",
+      "table": "handoff_transitions",
+      "owner_module_id": "workflow_safety",
+      "introduced_by_migration": "db/migrations/0015_explicit_workflow_task_handoffs.sql"
+    },
+    {
+      "schema": "workflow",
+      "table": "task_sla_events",
+      "owner_module_id": "workflow_safety",
+      "introduced_by_migration": "db/migrations/0016_durable_workflow_sla_runtime.sql"
+    },
+    {
+      "schema": "workflow",
+      "table": "task_sla_event_transitions",
+      "owner_module_id": "workflow_safety",
+      "introduced_by_migration": "db/migrations/0016_durable_workflow_sla_runtime.sql"
+    },
+    {
+      "schema": "intelligence",
+      "table": "piset_import_batches",
+      "owner_module_id": "population_intelligence",
+      "introduced_by_migration": "db/migrations/0019_piset_aggregate_intelligence.sql"
+    },
+    {
+      "schema": "intelligence",
+      "table": "piset_observations",
+      "owner_module_id": "population_intelligence",
+      "introduced_by_migration": "db/migrations/0019_piset_aggregate_intelligence.sql"
+    },
+    {
+      "schema": "intelligence",
+      "table": "piset_alerts",
+      "owner_module_id": "population_intelligence",
+      "introduced_by_migration": "db/migrations/0019_piset_aggregate_intelligence.sql"
+    },
+    {
+      "schema": "intelligence",
+      "table": "piset_alert_reviews",
+      "owner_module_id": "population_intelligence",
+      "introduced_by_migration": "db/migrations/0019_piset_aggregate_intelligence.sql"
+    },
+    {
+      "schema": "intelligence",
+      "table": "piset_idempotency",
+      "owner_module_id": "population_intelligence",
+      "introduced_by_migration": "db/migrations/0019_piset_aggregate_intelligence.sql"
+    }
+  ]
+}
