@@ -61,7 +61,7 @@ La ficha de NOM-006 consultada la marca vigente, mientras el Programa Nacional d
 - No constituye protocolo terapéutico mexicano ni validación del Hospital General, IMSS o ISSSTE.
 - No otorga autorización para diagnóstico, prescripción, tratamiento o firma automática por IA.
 - Las fixtures comprimidas 0001–0003 fueron procesadas por CI, pero la auditoría textual independiente completa de sus campos y afirmaciones queda abierta.
-- Los 16 expedientes continúan en estado `clinical_review_pending`; ningún especialista humano ha emitido adjudicación en este PR.
+- Los 19 expedientes continúan en estado `clinical_review_pending`; ningún especialista humano ha emitido adjudicación en este PR.
 
 ## 7. Gates antes de liberación educativa, evaluación de modelos o piloto
 
@@ -90,3 +90,25 @@ A second audit compared each `problem_list.first_recorded_at` with the `resulted
 - Trauma injury rows describe the CT-established lesions only; embolization, pelvic fixation, femoral ORIF and repeat cranial CT remain subsequent treatment/evolution evidence.
 
 The schema now permits `problem_reference_temporal_audit=pending|reviewed`; the validator applies the hard source-time rule only to reviewed cases. Thirteen JSON cases are marked reviewed. The three original gzip cases (0001–0003) remain pending so the audit does not overstate work that has not yet been completed.
+
+
+## 9. New specialty families added in corpus v0.8.0
+
+### Case 0017 — Older-adult AML with febrile neutropenia
+- ASH 2025 older-adult AML guideline: https://doi.org/10.1182/bloodadvances.2025017934
+- AGIHO 2024 neutropenic fever guideline: https://pmc.ncbi.nlm.nih.gov/articles/PMC11836497/
+- 2027 ELN AML recommendations: https://doi.org/10.1182/blood.2026036780. Publication occurred after the synthetic October-November 2026 episode; only retrospective audit use is allowed.
+- Review invariants: marrow/flow/molecular diagnosis is integrated, culture organism is not backdated to the fever note, medication log is partial and cannot be used to reconstruct a regimen, and residual abnormal flow population with incomplete count recovery is not called complete remission.
+
+### Case 0018 — Proliferative/membranous lupus nephritis
+- ACR 2024 guideline, first published 24 March 2025: https://doi.org/10.1002/acr.25528
+- KDIGO 2024 guideline: https://kdigo.org/guidelines/lupus-nephritis/
+- Review invariants: distinguish class IV-G plus V, activity index and chronicity index; preserve quantitative proteinuria/eGFR trajectory; do not convert a 13-week trend into a formal complete/partial renal response; medication data are not a complete prescription/MAR.
+
+### Case 0019 — Geriatric displaced femoral-neck fracture and delirium
+- AAOS 2021 hip-fracture CPG: https://www.aaos.org/quality/quality-programs/hip-fractures-in-older-adults/
+- NICE CG124: https://www.nice.org.uk/guidance/cg124/chapter/Recommendations
+- RCoA GPAS 2025: https://www.rcoa.ac.uk/gpas/chapter-16
+- NICE delirium CG103: https://www.nice.org.uk/guidance/cg103/chapter/Recommendations
+- Review invariants: the reported last apixaban dose is not independently verified; INR is not treated as a quantitative apixaban assay; the 4AT is a screening assessment, not a stand-alone diagnosis; baseline cognitive limitation is not conflated with acute delirium; fragility fracture alone does not establish osteoporosis without bone-health assessment.
+
