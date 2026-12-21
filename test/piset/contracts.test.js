@@ -20,7 +20,7 @@ test("rejects person-level and unknown fields",()=>{
   assert.throws(()=>assertAggregateImport({...base,rows:[{...base.rows[0],unknown:"x"}]}),{code:"UNKNOWN_FIELD"});
 });
 test("requires disease case definition and matching dataset measure",()=>{
-  const command={...base,dataset_code:"disease_cases",rows:[{...base.rows[0],measure_code:"disease_cases",unit_code:"case"}]};
+  const command={...base,dataset_code:"disease_cases",rows:[{...base.rows[0],measure_code:"incident_cases",dimension_code:"condition_code",dimension_value:"N18",unit_code:"case"}]};
   assert.throws(()=>assertAggregateImport(command),{code:"CASE_DEFINITION_REQUIRED"});
   command.rows[0].case_definition_ref="ckd.case-definition.v1";
   assert.equal(assertAggregateImport(command).rows[0].case_definition_ref,"ckd.case-definition.v1");
@@ -36,4 +36,14 @@ test("alert review is versioned and accepts only controlled decisions",()=>{
   assert.equal(assertAlertReview(command).expected_version,2);
   assert.throws(()=>assertAlertReview({...command,decision:"outbreak_confirmed"}),{code:"INVALID_DECISION"});
   assert.throws(()=>assertAlertReview({...command,expected_version:0}),{code:"INVALID_VERSION"});
+});
+
+test("rejects disease counts without coded condition dimension and mismatched units",()=>{
+  const disease={...base,dataset_code:"disease_cases",rows:[{...base.rows[0],measure_code:"incident_cases",dimension_code:"none",dimension_value:"all",unit_code:"case",case_definition_ref:"ckd.case-definition.v1"}]};
+  assert.throws(()=>assertAggregateImport(disease),{code:"DISEASE_DIMENSION_REQUIRED"});
+  assert.throws(()=>assertAggregateImport({...base,rows:[{...base.rows[0],unit_code:"MXN"}]}),{code:"MEASURE_UNIT_MISMATCH"});
+});
+test("rejects duplicate aggregate geography-measure rows",()=>{
+  const duplicate={...base,rows:[...base.rows,base.rows[0]]};
+  assert.throws(()=>assertAggregateImport(duplicate),{code:"DUPLICATE_AGGREGATE_ROW"});
 });
