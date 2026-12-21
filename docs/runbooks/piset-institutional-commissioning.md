@@ -2,7 +2,7 @@
 
 **Version:** 0.1 · **Date:** 2026-12-21  
 **Status:** engineering prototype; synthetic demo and authenticated aggregate Core slice. Not a production clinical release.  
-**Depends on:** ADR-022, ADR-023, PISET architecture v0.1, migrations 0019–0023; ADR-024 PISET operational capacity bridge.
+**Depends on:** ADR-022, ADR-023, PISET architecture v0.1, migrations 0019–0024; ADR-024 PISET operational capacity bridge.
 
 ## 1. What is implemented
 
@@ -66,7 +66,7 @@ Use the separate on-premises deployment profile described in [deployment/README.
 
 ## 4. Database migration and access provisioning
 
-1. Review migrations `db/migrations/0019_piset_aggregate_intelligence.sql` through `db/migrations/0023_piset_live_bed_capacity_projection.sql`, plus `db/roles/003_medflow_piset_aggregator_role.sql`, with the institution's DBA.
+1. Review migrations `db/migrations/0019_piset_aggregate_intelligence.sql` through `db/migrations/0024_piset_resource_small_cell_suppression.sql`, plus `db/roles/003_medflow_piset_aggregator_role.sql`, with the institution's DBA.
 2. Confirm the earlier MEDFLOW schema and the non-login `medflow_app` role are installed.
 3. As a database administrator, run `db/roles/003_medflow_piset_aggregator_role.sql`. This creates `medflow_piset_aggregator` as `NOLOGIN`, `NOSUPERUSER` and `NOBYPASSRLS`; it must never be granted to the application login or `medflow_app`.
 4. Temporarily grant `medflow_piset_aggregator` to the separate migration login so the migration runner can transfer ownership of the aggregate function:
@@ -171,7 +171,7 @@ All non-synthetic imports must carry persisted source provenance: source version
 The API and PostgreSQL jointly reject:
 - imports with missing source metadata, impossible dates, missing timezone, or a license classified as pending review;
 - direct database writes with pending/unapproved license classifications or the synthetic-only source code;
-- positive population and disease-count cells smaller than five; both the API contract and a PostgreSQL CHECK constraint enforce this floor. Institutions may set a stricter suppression threshold and must not lower their own disclosure policy;
+- positive population, disease, bed, equipment and pharmacy quantity cells smaller than five; both the API contract and PostgreSQL CHECK constraints enforce this floor. Institutions may set a stricter suppression threshold and must not lower their own disclosure policy;
 - fractional values for discrete population, case, death, bed, equipment and stock counts, mismatched measure/unit pairs, duplicate geography/measure/dimension rows within a source batch, and invalid disease-definition dimensions;
 - identifier-like patterns in import labels, source notes and review notes at the API layer; PostgreSQL repeats basic pattern checks for persisted coverage and review notes;
 - person-level fields (including patient ID, CURP, encounter ID, name, address, phone, email, date of birth, free-text clinical notes) and identifier-like content detected in geographic labels, source notes or alert-review comments;
@@ -205,7 +205,7 @@ Not yet delivered in PISET 0.1:
 - a governed case-definition registry with clinical/epidemiological approval lifecycle;
 - full source provenance (source release/hash, extraction timestamp, license, data dictionary, source coverage, revisions and methodology) persisted on every import;
 - financial ledger reconciliation and TDABC time/resource capture; current measures are aggregate inputs only;
-- persistent workforce/shift, pharmacy inventory and diagnostics-equipment adapters; the current workspace labels these `not_implemented` instead of reporting zero;
+- live workforce/shift, pharmacy inventory and diagnostics-equipment connectors; these domains support curated aggregate snapshots only and do not have HR/payroll, pharmacy lot/expiry or biomedical CMMS integrations;
 - unit/ward/room bed-capacity breakdown, hospital topology provisioning workflow and external HIS/ADT bed adapter; current internal bridge is facility-wide only;
 - validated staffing, bed, equipment and pharmaceutical forecasting;
 - seasonal/spatial statistical models with false-discovery controls and out-of-sample evaluation;
