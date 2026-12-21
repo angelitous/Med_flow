@@ -1,0 +1,780 @@
+{
+  "schema_version": "medflow.clinical-case/0.1",
+  "case_id": "SYN-CASE-TB-MDR-PULMONARY-0015",
+  "family_id": "pulmonary-multidrug-resistant-tuberculosis-cavitary-disease-culture-conversion-followup",
+  "family_version": 1,
+  "synthetic": true,
+  "release_state": "draft",
+  "complexity": {
+    "tier": 5,
+    "dimensions": [
+      "multi_system",
+      "serial_evidence",
+      "multiple_services",
+      "diagnostic_uncertainty",
+      "care_transition",
+      "longitudinal_followup",
+      "adverse_event"
+    ],
+    "rationale": "Integra tuberculosis pulmonar cavitaria, resistencia molecular y fenotípica, vigilancia de toxicidad, salud pública, estudio de contactos, conversión de cultivos y seguimiento prolongado; obliga a separar detección inicial de resistencia confirmada y respuesta clínica de conversión microbiológica."
+  },
+  "provenance": {
+    "authorship_mode": "human_authored_synthetic",
+    "real_patient_data_used": false,
+    "generator_version": null,
+    "seed": null,
+    "parameter_set_ref": null,
+    "source_guidelines": [
+      {
+        "title": "WHO consolidated guidelines on tuberculosis: module 3: diagnosis, second edition",
+        "organization_or_author": "World Health Organization",
+        "version_or_date": "3 November 2026",
+        "url": "https://www.who.int/publications/i/item/9789240125421",
+        "used_for": "Diseño de pruebas moleculares, identificación de resistencia a rifampicina, muestras respiratorias y confirmación microbiológica."
+      },
+      {
+        "title": "WHO consolidated guidelines on tuberculosis: module 4: treatment and care, second edition",
+        "organization_or_author": "World Health Organization",
+        "version_or_date": "25 September 2026",
+        "url": "https://www.who.int/publications/i/item/9789240125124",
+        "used_for": "Marco de atención de TB farmacorresistente, soporte centrado en persona y seguimiento, sin especificar régimen de tratamiento en el caso sintético."
+      },
+      {
+        "title": "NOM-006-SSA2-2013, Para la prevención y control de la tuberculosis",
+        "organization_or_author": "Secretaría de Salud / Diario Oficial de la Federación",
+        "version_or_date": "13 November 2013; vigente en el registro consultado al 21 December 2026; proyecto de modificación programado",
+        "url": "https://platiica.economia.gob.mx/normalizacion/nom-006-ssa2-2013/",
+        "used_for": "Contexto regulatorio mexicano, con obligación de revalidar cambios antes de un piloto institucional."
+      }
+    ],
+    "created_at": "2026-12-21T20:15:00Z",
+    "review_status": "clinical_review_pending",
+    "review_notes": "Caso sintético con resistencia a rifampicina e isoniazida. Requiere revisión por neumología, infectología, programa de TB, salud pública y farmacovigilancia. No incluye régimen ni dosis."
+  },
+  "patient": {
+    "synthetic_ref": "SYN-PAT-TB-0015",
+    "age_years": 36,
+    "sex_at_birth": "male",
+    "gender_identity": null,
+    "weight_kg": 56,
+    "height_cm": 171,
+    "pregnancy_context": null
+  },
+  "episode": {
+    "setting": "inpatient",
+    "service": "Urgencias / Neumología / Infectología / Programa de Tuberculosis / Salud pública",
+    "institution_profile": "hospital_publico_mexico_sintetico",
+    "started_at": "2026-02-10T08:00:00Z",
+    "chief_complaint": "Tos productiva de diez semanas, sudoración nocturna, pérdida ponderal y hemoptisis escasa.",
+    "clinical_question": "Establecer tuberculosis pulmonar bacteriológicamente confirmada, definir el perfil de resistencia a rifampicina e isoniazida, distinguir resultados preliminares de sensibilidad confirmada y mantener trazabilidad del seguimiento microbiológico y de toxicidad."
+  },
+  "problem_list": [
+    {
+      "problem_id": "tb-mdr-15",
+      "label": "Tuberculosis pulmonar bacteriológicamente confirmada con resistencia a rifampicina e isoniazida (TB-MDR)",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": "CIE-10",
+      "code": "A15.0",
+      "first_recorded_at": "2026-03-20T12:00:00Z",
+      "evidence_refs": [
+        "tb-naat-15",
+        "tb-lineprobe-15",
+        "tb-culture-dst-15"
+      ]
+    },
+    {
+      "problem_id": "tb-cavitary-15",
+      "label": "Enfermedad pulmonar cavitaria bilateral de predominio apical",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-02-10T15:00:00Z",
+      "evidence_refs": [
+        "tb-ct-15"
+      ]
+    },
+    {
+      "problem_id": "tb-transaminitis-15",
+      "label": "Elevación transitoria de transaminasas durante tratamiento, en evaluación farmacológica",
+      "status": "improved",
+      "certainty": "probable",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-04-15T10:00:00Z",
+      "evidence_refs": [
+        "tb-labs-tox-15"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "tb-history-15",
+      "kind": "clinical_observation",
+      "title": "Interrogatorio respiratorio y epidemiológico",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-PULMONARY-RECORD",
+      "collected_at": "2026-02-10T08:00:00Z",
+      "resulted_at": "2026-02-10T08:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "symptom_duration_weeks": 10,
+        "symptoms": [
+          "tos productiva",
+          "sudoración nocturna",
+          "pérdida ponderal de 8 kg",
+          "hemoptisis escasa"
+        ],
+        "prior_tb": "no documentada",
+        "known_contact": "contacto domiciliario con tos crónica, sin estudio previo",
+        "smoking": "índice tabáquico 4 paquetes-año",
+        "social_context": "vivienda compartida con dos familiares",
+        "medication_reconciliation": "no disponible al ingreso"
+      }
+    },
+    {
+      "evidence_id": "tb-vitals-15",
+      "kind": "clinical_observation",
+      "title": "Signos vitales y exploración respiratoria",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-02-10T08:20:00Z",
+      "resulted_at": "2026-02-10T08:20:00Z",
+      "status": "final",
+      "raw_data": {
+        "temperature_C": 37.8,
+        "heart_rate_per_min": 104,
+        "respiratory_rate_per_min": 22,
+        "blood_pressure_mmHg": "112/70",
+        "spo2_percent": 94,
+        "weight_kg": 56,
+        "exam": "adelgazamiento clínico, estertores apicales bilaterales; sin datos de dificultad respiratoria grave"
+      }
+    },
+    {
+      "evidence_id": "tb-smear-15",
+      "kind": "microbiology",
+      "title": "Baciloscopia seriada de esputo",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-MICROBIOLOGY",
+      "collected_at": "2026-02-10T09:00:00Z",
+      "resulted_at": "2026-02-10T13:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimens": [
+          "esputo matutino muestra 1",
+          "esputo muestra 2"
+        ],
+        "method": "baciloscopia de fluorescencia y tinción confirmatoria",
+        "results": [
+          "2+",
+          "1+"
+        ],
+        "interpretation": "bacilos ácido-alcohol resistentes observados"
+      }
+    },
+    {
+      "evidence_id": "tb-naat-15",
+      "kind": "microbiology",
+      "title": "Prueba molecular rápida en esputo",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-MOLECULAR-LAB",
+      "collected_at": "2026-02-10T09:00:00Z",
+      "resulted_at": "2026-02-10T16:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimens": [
+          "esputo muestra 1"
+        ],
+        "method": "prueba molecular automatizada de amplificación de ácidos nucleicos",
+        "final": "Mycobacterium tuberculosis complex detectado; resistencia a rifampicina detectada",
+        "limitations": "la prueba rápida no establece por sí sola resistencia a isoniazida"
+      }
+    },
+    {
+      "evidence_id": "tb-ct-15",
+      "kind": "imaging",
+      "title": "Tomografía de tórax",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-IMAGING",
+      "collected_at": "2026-02-10T14:00:00Z",
+      "resulted_at": "2026-02-10T15:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "tomografía computarizada",
+        "body_region": "tórax",
+        "findings": "cavitación de pared gruesa en lóbulo superior derecho de 3.4 cm, nódulos centrilobulillares y patrón árbol en brote bilateral apical; sin derrame pleural significativo",
+        "impression": "hallazgos altamente sugestivos de tuberculosis pulmonar activa, con enfermedad cavitaria"
+      }
+    },
+    {
+      "evidence_id": "tb-lineprobe-15",
+      "kind": "microbiology",
+      "title": "Prueba de sondas en línea para resistencia",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-MOLECULAR-LAB",
+      "collected_at": "2026-02-11T08:00:00Z",
+      "resulted_at": "2026-02-12T12:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimens": [
+          "esputo muestra 1"
+        ],
+        "method": "ensayo molecular de sondas en línea para resistencia a fármacos de primera línea",
+        "final": "marcadores moleculares de resistencia a rifampicina e isoniazida detectados",
+        "comment": "perfil compatible con tuberculosis multidrogorresistente; se requiere correlación con cultivo y pruebas de sensibilidad"
+      }
+    },
+    {
+      "evidence_id": "tb-culture-dst-15",
+      "kind": "microbiology",
+      "title": "Cultivo micobacteriano y sensibilidad fenotípica",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-MYCOBACTERIOLOGY",
+      "collected_at": "2026-02-10T09:00:00Z",
+      "resulted_at": "2026-03-20T12:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimens": [
+          "esputo muestra 1"
+        ],
+        "method": "cultivo líquido y sensibilidad fenotípica validada",
+        "final": "complejo M. tuberculosis aislado; resistencia fenotípica a rifampicina e isoniazida",
+        "additional_susceptibility": "susceptibilidad a fluoroquinolonas no se encuentra documentada en este resumen",
+        "comment": "la sensibilidad adicional debe obtenerse antes de completar la selección terapéutica"
+      }
+    },
+    {
+      "evidence_id": "tb-baseline-15",
+      "kind": "laboratory",
+      "title": "Perfil basal hepático, renal, VIH y ECG",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-02-10T10:00:00Z",
+      "resulted_at": "2026-02-10T13:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica y ECG",
+        "method": "química automatizada, prueba combinada VIH y electrocardiograma",
+        "analytes": [
+          {
+            "name": "AST",
+            "value": 28,
+            "unit": "U/L",
+            "reference_interval": {
+              "low": 10,
+              "high": 40
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "ALT",
+            "value": 31,
+            "unit": "U/L",
+            "reference_interval": {
+              "low": 7,
+              "high": 56
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Bilirrubina total",
+            "value": 0.8,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.2,
+              "high": 1.2
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Creatinina",
+            "value": 0.9,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.7,
+              "high": 1.3
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "VIH combinado",
+            "value": "no reactivo",
+            "unit": "cualitativo",
+            "reference_interval": null,
+            "flag": "negative"
+          }
+        ],
+        "ecg_qtc_ms": 438
+      }
+    },
+    {
+      "evidence_id": "tb-labs-tox-15",
+      "kind": "laboratory",
+      "title": "Control hepático durante tratamiento",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-04-15T08:00:00Z",
+      "resulted_at": "2026-04-15T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "suero",
+        "method": "química automatizada",
+        "analytes": [
+          {
+            "name": "AST",
+            "value": 88,
+            "unit": "U/L",
+            "reference_interval": {
+              "low": 10,
+              "high": 40
+            },
+            "flag": "high"
+          },
+          {
+            "name": "ALT",
+            "value": 122,
+            "unit": "U/L",
+            "reference_interval": {
+              "low": 7,
+              "high": 56
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Bilirrubina total",
+            "value": 1.1,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.2,
+              "high": 1.2
+            },
+            "flag": "upper_limit"
+          }
+        ],
+        "comment": "elevación que requiere evaluación clínica, revisión de síntomas, adherencia y medicación concomitante; no basta por sí sola para asignar causalidad a un fármaco"
+      }
+    },
+    {
+      "evidence_id": "tb-month2-15",
+      "kind": "microbiology",
+      "title": "Microbiología de seguimiento a dos meses",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-MYCOBACTERIOLOGY",
+      "collected_at": "2026-04-10T08:00:00Z",
+      "resulted_at": "2026-05-22T12:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimens": [
+          "esputo de control mes 2"
+        ],
+        "method": "baciloscopia y cultivo micobacteriano",
+        "smear": "negativa",
+        "culture": "sin crecimiento al periodo final reportado"
+      }
+    },
+    {
+      "evidence_id": "tb-month6-15",
+      "kind": "microbiology",
+      "title": "Microbiología de seguimiento a seis meses",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-MYCOBACTERIOLOGY",
+      "collected_at": "2026-08-10T08:00:00Z",
+      "resulted_at": "2026-09-25T12:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimens": [
+          "esputo de control mes 6"
+        ],
+        "method": "baciloscopia y cultivo micobacteriano",
+        "smear": "negativa",
+        "culture": "sin crecimiento al periodo final reportado"
+      }
+    },
+    {
+      "evidence_id": "tb-followup-15",
+      "kind": "clinical_observation",
+      "title": "Seguimiento integral a nueve meses",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-TB-PROGRAM",
+      "collected_at": "2026-11-10T10:00:00Z",
+      "resulted_at": "2026-11-10T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "symptoms": "sin fiebre ni hemoptisis; tos ocasional en disminución",
+        "weight_kg": 62,
+        "adherence": "seguimiento programático documentado; registro diario completo no incluido",
+        "adverse_events": "transaminitis previa en evaluación, actualmente sin síntomas reportados",
+        "contacts": "dos contactos domiciliarios evaluados; no se documenta enfermedad activa en esta ficha",
+        "treatment_status": "continúa tratamiento según programa; no se declara curación en este corte"
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": "tb-event-01",
+      "occurred_at": "2026-02-10T08:20:00Z",
+      "event_type": "presentation",
+      "title": "Consulta por síndrome respiratorio crónico",
+      "narrative": "Tos productiva de diez semanas, sudoración nocturna, pérdida de peso y hemoptisis escasa; adelgazamiento y hallazgos apicales.",
+      "actor_role": "urgencias_y_neumologia",
+      "evidence_refs": [
+        "tb-history-15",
+        "tb-vitals-15"
+      ]
+    },
+    {
+      "event_id": "tb-event-02",
+      "occurred_at": "2026-02-10T16:30:00Z",
+      "event_type": "result",
+      "title": "Detección molecular de tuberculosis y resistencia a rifampicina",
+      "narrative": "Baciloscopia positiva y prueba molecular que detecta M. tuberculosis complex con resistencia a rifampicina; se mantiene aislamiento y se activa estudio de resistencia ampliado.",
+      "actor_role": "microbiologia_y_programa_tb",
+      "evidence_refs": [
+        "tb-smear-15",
+        "tb-naat-15"
+      ]
+    },
+    {
+      "event_id": "tb-event-03",
+      "occurred_at": "2026-02-12T12:00:00Z",
+      "event_type": "result",
+      "title": "Resistencia molecular a rifampicina e isoniazida",
+      "narrative": "La prueba de sondas en línea detecta marcadores de resistencia para ambos fármacos, compatible con TB-MDR; cultivo y sensibilidad fenotípica continúan en proceso.",
+      "actor_role": "laboratorio_de_referencia",
+      "evidence_refs": [
+        "tb-lineprobe-15"
+      ]
+    },
+    {
+      "event_id": "tb-event-04",
+      "occurred_at": "2026-03-20T12:00:00Z",
+      "event_type": "result",
+      "title": "Confirmación fenotípica de TB-MDR",
+      "narrative": "Cultivo micobacteriano positivo con resistencia fenotípica a rifampicina e isoniazida; susceptibilidad a fluoroquinolonas no incluida en el resumen.",
+      "actor_role": "laboratorio_de_referencia",
+      "evidence_refs": [
+        "tb-culture-dst-15"
+      ]
+    },
+    {
+      "event_id": "tb-event-05",
+      "occurred_at": "2026-04-15T10:00:00Z",
+      "event_type": "result",
+      "title": "Elevación de transaminasas durante seguimiento",
+      "narrative": "AST y ALT elevadas durante tratamiento, con bilirrubina dentro del límite superior del intervalo; se requiere evaluación causal y decisión programática.",
+      "actor_role": "farmacovigilancia_y_programa_tb",
+      "evidence_refs": [
+        "tb-labs-tox-15"
+      ]
+    },
+    {
+      "event_id": "tb-event-06",
+      "occurred_at": "2026-05-22T12:00:00Z",
+      "event_type": "result",
+      "title": "Conversión microbiológica reportada al segundo mes",
+      "narrative": "Baciloscopia y cultivo del control sin desarrollo al periodo final reportado.",
+      "actor_role": "microbiologia_y_programa_tb",
+      "evidence_refs": [
+        "tb-month2-15"
+      ]
+    },
+    {
+      "event_id": "tb-event-07",
+      "occurred_at": "2026-09-25T12:00:00Z",
+      "event_type": "result",
+      "title": "Cultivo de control a seis meses sin crecimiento",
+      "narrative": "Baciloscopia negativa y cultivo sin crecimiento en la muestra de control del sexto mes.",
+      "actor_role": "microbiologia",
+      "evidence_refs": [
+        "tb-month6-15"
+      ]
+    },
+    {
+      "event_id": "tb-event-08",
+      "occurred_at": "2026-11-10T10:00:00Z",
+      "event_type": "followup",
+      "title": "Seguimiento programático a nueve meses",
+      "narrative": "Mejoría clínica y ganancia ponderal; tratamiento continúa y no se declara curación en este corte.",
+      "actor_role": "programa_de_tuberculosis",
+      "evidence_refs": [
+        "tb-followup-15"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "note_id": "tb-note-01",
+      "note_type": "emergency_note",
+      "authored_at": "2026-02-10T17:30:00Z",
+      "author_role": "neumologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "chief_complaint",
+          "state": "present",
+          "content": "Tos productiva de diez semanas, sudoración nocturna, pérdida de ocho kilogramos y hemoptisis escasa.",
+          "evidence_refs": [
+            "tb-history-15"
+          ]
+        },
+        {
+          "section_code": "history_of_present_illness",
+          "state": "present",
+          "content": "Síndrome respiratorio crónico con síntomas constitucionales y hemoptisis escasa. Se identifica convivencia domiciliaria con persona con tos crónica, aún sin diagnóstico confirmado.",
+          "evidence_refs": [
+            "tb-history-15"
+          ]
+        },
+        {
+          "section_code": "vitals",
+          "state": "present",
+          "content": "Temperatura 37.8 °C, FC 104/min, FR 22/min, TA 112/70 mmHg, SpO2 94% y peso 56 kg.",
+          "evidence_refs": [
+            "tb-vitals-15"
+          ]
+        },
+        {
+          "section_code": "physical_exam",
+          "state": "present",
+          "content": "Adelgazamiento clínico y estertores apicales bilaterales, sin dificultad respiratoria grave descrita.",
+          "evidence_refs": [
+            "tb-vitals-15"
+          ]
+        },
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Baciloscopia 2+ y 1+; prueba molecular detecta M. tuberculosis complex y resistencia a rifampicina. TC con cavitación apical derecha y patrón árbol en brote bilateral. Perfil basal hepatorrenal sin alteraciones relevantes y prueba VIH no reactiva.",
+          "evidence_refs": [
+            "tb-smear-15",
+            "tb-naat-15",
+            "tb-ct-15",
+            "tb-baseline-15"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Tuberculosis pulmonar bacteriológicamente confirmada con resistencia molecular a rifampicina; se requiere completar perfil de resistencia, incluida isoniazida y otras clases, antes de clasificar definitivamente el patrón multidrogorresistente y finalizar el plan programático.",
+          "evidence_refs": [
+            "tb-naat-15",
+            "tb-smear-15"
+          ]
+        },
+        {
+          "section_code": "differential",
+          "state": "present",
+          "content": "Micobacteriosis no tuberculosa, neoplasia cavitada, infección fúngica y otras causas de enfermedad pulmonar cavitaria; la prueba molecular positiva confirma complejo M. tuberculosis en este contexto.",
+          "evidence_refs": [
+            "tb-naat-15",
+            "tb-ct-15"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Mantener aislamiento respiratorio y notificación conforme al programa institucional; completar prueba de sondas en línea, cultivo y sensibilidad fenotípica, valoración de contactos y evaluación de salud pública. El esquema terapéutico no se reproduce en este fixture; debe provenir de la decisión del comité/programa y de la prescripción y MAR reales.",
+          "evidence_refs": [
+            "tb-naat-15",
+            "tb-smear-15"
+          ]
+        },
+        {
+          "section_code": "family_history",
+          "state": "not_assessed",
+          "content": "Antecedentes familiares no interrogados de manera completa.",
+          "evidence_refs": [],
+          "exception_reason": "No se registró el árbol familiar en la fuente inicial."
+        },
+        {
+          "section_code": "personal_history",
+          "state": "present",
+          "content": "Tabaquismo de baja carga; antecedente de TB previa no documentado; exposición domiciliaria a tos crónica en estudio.",
+          "evidence_refs": [
+            "tb-history-15"
+          ]
+        },
+        {
+          "section_code": "review_of_systems",
+          "state": "not_assessed",
+          "content": "No existe revisión sistemática completa por aparatos y sistemas.",
+          "evidence_refs": [],
+          "exception_reason": "La fuente inicial contiene interrogatorio respiratorio y constitucional dirigido."
+        },
+        {
+          "section_code": "medications_allergies",
+          "state": "needs_clarification",
+          "content": "Conciliación de fármacos y alergias no disponible al ingreso.",
+          "evidence_refs": [],
+          "exception_reason": "No se aportó registro farmacológico previo verificable."
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "Pronóstico condicionado por perfil completo de resistencia, respuesta y continuidad del tratamiento.",
+          "evidence_refs": [],
+          "exception_reason": "No puede estimarse de forma definitiva en la primera nota."
+        }
+      ],
+      "rendered_narrative": "Varón de 36 años con diez semanas de tos productiva, sudoración nocturna, pérdida ponderal de ocho kilogramos y hemoptisis escasa. La baciloscopia es positiva y la prueba molecular detecta complejo M. tuberculosis con resistencia a rifampicina. La TC muestra cavitación apical y patrón bronquiolar bilateral. La resistencia a isoniazida y otras clases aún debe completarse; por ello, en esta nota no se clasifica todavía como TB-MDR definitiva. Se mantiene aislamiento respiratorio, estudio ampliado de resistencia, notificación y evaluación de contactos."
+    },
+    {
+      "note_id": "tb-note-02",
+      "note_type": "daily_evolution",
+      "authored_at": "2026-03-21T12:00:00Z",
+      "author_role": "neumologia_infectologia_programa_tb",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Prueba de sondas en línea y sensibilidad fenotípica confirman resistencia a rifampicina e isoniazida; la susceptibilidad a fluoroquinolonas no consta en el resumen.",
+          "evidence_refs": [
+            "tb-lineprobe-15",
+            "tb-culture-dst-15"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Tuberculosis pulmonar multidrogorresistente confirmada. La selección terapéutica debe completar información de sensibilidad, valoración de comorbilidades, interacciones y elegibilidad conforme a recomendaciones vigentes y al programa nacional.",
+          "evidence_refs": [
+            "tb-lineprobe-15",
+            "tb-culture-dst-15",
+            "tb-baseline-15"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Registrar decisión del comité/programa, prescripción íntegra y administraciones reales en MAR; coordinar seguimiento microbiológico, evaluación de contactos y farmacovigilancia. No se prescribe una combinación farmacológica desde este fixture.",
+          "evidence_refs": [
+            "tb-lineprobe-15",
+            "tb-culture-dst-15"
+          ]
+        }
+      ],
+      "rendered_narrative": "La prueba molecular de sondas en línea y el cultivo con sensibilidad fenotípica confirman resistencia a rifampicina e isoniazida, compatible con tuberculosis multidrogorresistente. La susceptibilidad a fluoroquinolonas no está documentada en el resumen y debe obtenerse antes de cerrar la selección terapéutica. Se requiere trazabilidad de la decisión del programa, receta, dispensación y administración, junto con vigilancia microbiológica y de toxicidad."
+    },
+    {
+      "note_id": "tb-note-03",
+      "note_type": "daily_evolution",
+      "authored_at": "2026-05-23T12:00:00Z",
+      "author_role": "programa_de_tuberculosis",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "A los dos meses, baciloscopia negativa y cultivo de control sin crecimiento al periodo reportado. Se registró elevación previa de transaminasas que motivó evaluación programática.",
+          "evidence_refs": [
+            "tb-month2-15",
+            "tb-labs-tox-15"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Respuesta clínica y microbiológica inicial favorable; la conversión requiere interpretarse junto con controles posteriores y continuidad del tratamiento.",
+          "evidence_refs": [
+            "tb-month2-15",
+            "tb-labs-tox-15"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuar seguimiento del programa, controles seriados de esputo y pruebas de seguridad hepática; completar la revisión de adherencia y reacciones adversas documentadas.",
+          "evidence_refs": [
+            "tb-month2-15",
+            "tb-labs-tox-15"
+          ]
+        }
+      ],
+      "rendered_narrative": "En el control del segundo mes, la baciloscopia es negativa y el cultivo no presenta crecimiento en el periodo final informado. Durante el seguimiento previo se documentó elevación de AST y ALT, sin que el dato aislado permita adjudicar causalidad farmacológica. Se mantiene farmacovigilancia, seguimiento microbiológico y revisión de adherencia."
+    },
+    {
+      "note_id": "tb-note-04",
+      "note_type": "outpatient_followup",
+      "authored_at": "2026-11-10T12:00:00Z",
+      "author_role": "programa_de_tuberculosis",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Cultivo de esputo de control a seis meses sin crecimiento al periodo final reportado.",
+          "evidence_refs": [
+            "tb-month6-15"
+          ]
+        },
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Tos y síntomas constitucionales en remisión clínica; aumento de peso de 56 a 62 kg. Tratamiento sigue en curso y no se declara curación.",
+          "evidence_refs": [
+            "tb-followup-15"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Respuesta clínica y microbiológica favorable hasta este corte, con tratamiento aún en curso y necesidad de completar criterios programáticos de desenlace.",
+          "evidence_refs": [
+            "tb-month2-15",
+            "tb-month6-15",
+            "tb-followup-15"
+          ]
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Continuar seguimiento hasta desenlace programático definitivo, evaluación de toxicidad y cierre de estudio de contactos.",
+          "evidence_refs": [
+            "tb-followup-15"
+          ]
+        }
+      ],
+      "rendered_narrative": "A nueve meses, el paciente refiere ausencia de fiebre y hemoptisis, con tos ocasional en disminución y ganancia ponderal de seis kilogramos. El cultivo del sexto mes fue negativo al periodo final reportado. El tratamiento permanece en curso; no se declara curación ni éxito terapéutico definitivo hasta cumplir criterios del programa y seguimiento completo."
+    }
+  ],
+  "followups": [
+    {
+      "followup_id": "tb-fu-m2-15",
+      "scheduled_or_observed_at": "2026-05-22T12:00:00Z",
+      "purpose": "Valorar conversión microbiológica y toxicidad en el segundo mes.",
+      "status": "completed",
+      "narrative": "Baciloscopia negativa y cultivo sin crecimiento al periodo informado; transaminitis previa en vigilancia.",
+      "evidence_refs": [
+        "tb-month2-15",
+        "tb-labs-tox-15"
+      ],
+      "responsible_role": "Programa de Tuberculosis"
+    },
+    {
+      "followup_id": "tb-fu-m9-15",
+      "scheduled_or_observed_at": "2026-11-10T10:00:00Z",
+      "purpose": "Revisar evolución clínica, microbiología, adherencia, farmacovigilancia y contactos.",
+      "status": "completed",
+      "narrative": "Ganancia ponderal y mejoría sintomática; tratamiento aún en curso.",
+      "evidence_refs": [
+        "tb-followup-15",
+        "tb-month6-15"
+      ],
+      "responsible_role": "Programa de Tuberculosis"
+    }
+  ],
+  "outcome": {
+    "episode_status": "improved",
+    "disposition": "Seguimiento ambulatorio dentro del programa de TB; tratamiento aún en curso al corte.",
+    "summary": "Tuberculosis pulmonar cavitaria con resistencia molecular y fenotípica a rifampicina e isoniazida. Se documenta conversión inicial de baciloscopia/cultivo y ganancia ponderal, pero no se declara curación ni desenlace programático final.",
+    "limitations": [
+      "El fixture no especifica régimen, dosis, duración ni MAR completo.",
+      "La susceptibilidad a fluoroquinolonas no aparece en el resumen y no debe inferirse.",
+      "La evaluación de transaminitis no adjudica causalidad sin revisión de medicación y otras causas.",
+      "La NOM-006-SSA2-2013 aparece vigente en el registro consultado, pero su modificación está programada; revalidar antes de adaptación institucional."
+    ]
+  }
+}

@@ -28,3 +28,31 @@ The 2025 guideline recommends objective quantification of blood loss and uses a 
 ## Cross-case boundary
 
 These sources support the design of evidence fields and the educational questions. They do not independently validate the numerical trajectory, constitute a Mexico-specific institutional protocol, create clinical gold data, or authorize an AI system to diagnose, prescribe, treat or sign.
+
+## Late-onset neonatal sepsis and bacterial meningitis — SYN-CASE-NEONATAL-SEPSIS-MENINGITIS-0014
+
+**Sources:**
+- NICE. Neonatal infection: antibiotics for prevention and treatment (NG195). Published 20 April 2021; last updated 13 May 2026. https://www.nice.org.uk/guidance/ng195
+- WHO. Recommendations for management of serious bacterial infections in infants aged 0–59 days. 8 December 2024. https://www.who.int/publications/i/item/9789240102903
+
+NICE NG195 applies to babies up to and including 28 days corrected gestational age and was updated in May 2026. WHO guidance covers serious bacterial infections including sepsis, meningitis and pneumonia in infants aged 0–59 days. The case separates clinical presentation, CBC/inflammatory markers, CSF indices/Gram stain, blood/CSF culture collection and final organism identification, electrographic seizures, neuroimaging and auditory follow-up. It does not include an antibiotic dose schedule, a full neonatal MAR, or a definitive long-term hearing outcome. Culture specimens are collected before the first note; final GBS identification is timestamped later and cannot be asserted in the initial note.
+
+## Multidrug-resistant pulmonary tuberculosis — SYN-CASE-TB-MDR-PULMONARY-0015
+
+**Sources:**
+- WHO. Consolidated guidelines on tuberculosis: Module 3: Diagnosis, second edition. 3 November 2026. https://www.who.int/publications/i/item/9789240125421
+- WHO. Consolidated guidelines on tuberculosis: Module 4: Treatment and care, second edition. 25 September 2026. https://www.who.int/publications/i/item/9789240125124
+- Secretaría de Economía / DOF. NOM-006-SSA2-2013 registry record, current status marked “Vigente” in the registry: https://platiica.economia.gob.mx/normalizacion/nom-006-ssa2-2013/
+- DOF. Programa Nacional de Infraestructura de la Calidad 2026, which lists modification of NOM-006-SSA2-2013 among planned standards work: https://dof.gob.mx/nota_detalle.php?codigo=5780781&fecha=24/02/2026
+
+The 2026 WHO Module 3 second edition expands near-point-of-care NAAT guidance and specimen strategies; Module 4 second edition updates TB treatment and care, including drug-resistant TB. The synthetic case distinguishes initial molecular detection of rifampicin resistance from later evidence of isoniazid resistance and phenotypic culture/DST confirmation. Serial smear and culture are separate evidence records; culture conversion is not inferred from symptom improvement alone. The Mexican registry marks NOM-006 vigente, but the 2026 DOF programme lists modification as planned; the applicable version must be revalidated before institutional use. The case deliberately omits drug regimens and doses.
+
+## Hemorrhagic polytrauma with splenic, pelvic, femoral and intracranial injuries — SYN-CASE-POLYTRAUMA-SPLENIC-PELVIC-TBI-0016
+
+**Source:** Rossaint R, Afshari A, Bouillon B, et al. The European guideline on management of major bleeding and coagulopathy following trauma: sixth edition. *Critical Care*. Published 1 March 2023. https://link.springer.com/article/10.1186/S13054-023-04327-7
+
+The guideline recommends assessing traumatic hemorrhage through combined physiology, anatomical injury pattern, mechanism and response to initial resuscitation; shock index and pulse pressure can support assessment of hypovolemic shock and transfusion needs. The case preserves initial physiology, eFAST, contrast CT injury pattern, blood-product events, splenic angioembolization, temporary pelvic stabilization, repeat cranial imaging, femoral fixation, serial lactate/hemoglobin and functional rehabilitation. It does not imply that a single laboratory value proves hemorrhage control, that transfusion quantities form a protocol, or that fractures have united without follow-up imaging.
+
+## Cross-case boundary
+
+Guidelines and regulatory sources support data-field design and educational review questions. They do not independently validate the synthetic numeric trajectories, constitute a Mexican institutional protocol, create clinical gold data, or authorize an AI system to diagnose, prescribe, treat or sign.

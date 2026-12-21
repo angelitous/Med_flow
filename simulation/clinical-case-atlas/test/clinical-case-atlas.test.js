@@ -21,7 +21,7 @@ const byId=id=>records.find(record=>record.case_id===id);
 test('all synthetic seeds pass schema and semantic validation',()=>{
   const result=validateCaseCorpus(records,schema);
   assert.equal(result.valid,true,JSON.stringify(result.errors,null,2));
-  assert.equal(result.case_count,13);
+  assert.equal(result.case_count,16);
 });
 
 test('manifest, fixture count and aggregate counts are coherent',()=>{
@@ -120,10 +120,10 @@ test('initial histories expose missing domains rather than inventing negatives',
 
 test('complexity tiers span the intended progressive range',()=>{
   const tiers=records.map(record=>record.complexity.tier).sort((a,b)=>a-b);
-  assert.deepEqual(tiers,[1,2,3,3,4,4,4,4,4,4,5,5,5]);
+  assert.deepEqual(tiers,[1,2,3,3,4,4,4,4,4,4,5,5,5,5,5,5]);
 });
 
-test('all ten expanded specialty cases cite at least one guideline source',()=>{
+test('all thirteen expanded specialty cases cite at least one guideline source',()=>{
   const expandedIds=new Set([
     'SYN-CASE-STROKE-LVO-0004',
     'SYN-CASE-ACS-INFERIOR-0005',
@@ -134,10 +134,13 @@ test('all ten expanded specialty cases cite at least one guideline source',()=>{
     'SYN-CASE-MCRC-00010',
     'SYN-CASE-BILIARY-PANCREATITIS-CHOLANGITIS-0011',
     'SYN-CASE-VARICEAL-BLEED-CIRRHOSIS-0012',
-    'SYN-CASE-POSTPARTUM-HEMORRHAGE-ATONY-0013'
+    'SYN-CASE-POSTPARTUM-HEMORRHAGE-ATONY-0013',
+    'SYN-CASE-NEONATAL-SEPSIS-MENINGITIS-0014',
+    'SYN-CASE-TB-MDR-PULMONARY-0015',
+    'SYN-CASE-POLYTRAUMA-SPLENIC-PELVIC-TBI-0016'
   ]);
   const expanded=records.filter(record=>expandedIds.has(record.case_id));
-  assert.equal(expanded.length,10);
+  assert.equal(expanded.length,13);
   for(const record of expanded){
     assert.ok(Array.isArray(record.provenance.source_guidelines),record.case_id+' lacks source_guidelines');
     assert.ok(record.provenance.source_guidelines.length>0,record.case_id+' has no cited guideline');
@@ -283,4 +286,39 @@ test('plan cannot state a final culture result that was not available when writt
   plan.content += ' El cultivo definitivo fue positivo para Escherichia coli y el antibiograma confirma sensibilidad.';
   const result=validateCaseCorpus([record],schema);
   assert.ok(codes(result).has('NOTE_CITES_FUTURE_EVIDENCE'));
+});
+
+test('neonatal sepsis case separates pending cultures from final GBS identification and preserves neuro-audiology follow-up',()=>{
+  const record=byId('SYN-CASE-NEONATAL-SEPSIS-MENINGITIS-0014');
+  const initial=record.notes.find(note=>note.note_id==='neo-note-01');
+  const final=record.notes.find(note=>note.note_id==='neo-note-02');
+  const blood=record.evidence.find(item=>item.evidence_id==='neo-blood-culture-14');
+  assert.ok(Date.parse(blood.collected_at)<Date.parse(initial.authored_at));
+  assert.ok(Date.parse(blood.resulted_at)>Date.parse(initial.authored_at));
+  assert.equal(initial.rendered_narrative.includes('Streptococcus agalactiae'),false);
+  assert.ok(final.rendered_narrative.includes('Streptococcus agalactiae'));
+  assert.ok(record.evidence.some(item=>item.evidence_id==='neo-eeg-14'));
+  assert.ok(record.evidence.some(item=>item.evidence_id==='neo-hearing-14'));
+  assert.equal(record.followups.length,2);
+});
+
+test('MDR-TB case does not classify multidrug resistance before isoniazid resistance is available',()=>{
+  const record=byId('SYN-CASE-TB-MDR-PULMONARY-0015');
+  const initial=record.notes.find(note=>note.note_id==='tb-note-01');
+  const problem=record.problem_list.find(item=>item.problem_id==='tb-mdr-15');
+  const lpa=record.evidence.find(item=>item.evidence_id==='tb-lineprobe-15');
+  assert.equal(/tuberculosis multidrogorresistente/i.test(initial.rendered_narrative),false);
+  assert.ok(Date.parse(problem.first_recorded_at)>=Date.parse(lpa.resulted_at));
+  assert.ok(record.evidence.some(item=>item.evidence_id==='tb-culture-dst-15'));
+  assert.ok(record.followups.length>=2);
+});
+
+test('polytrauma case links hemorrhagic physiology to anatomical source control and rehabilitation',()=>{
+  const record=byId('SYN-CASE-POLYTRAUMA-SPLENIC-PELVIC-TBI-0016');
+  assert.ok(record.evidence.some(item=>item.evidence_id==='trauma-efast-16'));
+  assert.ok(record.evidence.some(item=>item.evidence_id==='trauma-embolization-16'));
+  assert.ok(record.evidence.some(item=>item.evidence_id==='trauma-head-ct-repeat-16'));
+  assert.ok(record.evidence.some(item=>item.evidence_id==='trauma-femur-orif-16'));
+  assert.equal(record.followups.length,2);
+  assert.ok(record.outcome.limitations.some(item=>item.toLowerCase().includes('consolidación ósea')));
 });

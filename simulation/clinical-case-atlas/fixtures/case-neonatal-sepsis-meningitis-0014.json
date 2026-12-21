@@ -1,0 +1,802 @@
+{
+  "schema_version": "medflow.clinical-case/0.1",
+  "case_id": "SYN-CASE-NEONATAL-SEPSIS-MENINGITIS-0014",
+  "family_id": "late-onset-neonatal-sepsis-group-b-streptococcal-meningitis-seizures-followup",
+  "family_version": 1,
+  "synthetic": true,
+  "release_state": "draft",
+  "complexity": {
+    "tier": 5,
+    "dimensions": [
+      "multi_system",
+      "serial_evidence",
+      "multiple_services",
+      "critical_care",
+      "diagnostic_uncertainty",
+      "adverse_event",
+      "care_transition",
+      "longitudinal_followup"
+    ],
+    "rationale": "Integra sepsis neonatal tardía, meningitis bacteriana, crisis electroclínicas y vigilancia de secuelas neurosensoriales; obliga a distinguir muestras obtenidas, resultados microbiológicos finales, actividad convulsiva y estado funcional posterior."
+  },
+  "provenance": {
+    "authorship_mode": "human_authored_synthetic",
+    "real_patient_data_used": false,
+    "generator_version": null,
+    "seed": null,
+    "parameter_set_ref": null,
+    "source_guidelines": [
+      {
+        "title": "Neonatal infection: antibiotics for prevention and treatment (NG195)",
+        "organization_or_author": "National Institute for Health and Care Excellence",
+        "version_or_date": "2021; updated 13 May 2026",
+        "url": "https://www.nice.org.uk/guidance/ng195",
+        "used_for": "Estructura de evaluación y seguimiento del neonato con infección bacteriana sospechada/confirmada, sin convertir la guía internacional en pauta local automática."
+      },
+      {
+        "title": "WHO recommendations for management of serious bacterial infections in infants aged 0–59 days",
+        "organization_or_author": "World Health Organization",
+        "version_or_date": "8 December 2024",
+        "url": "https://www.who.int/publications/i/item/9789240102903",
+        "used_for": "Marco diagnóstico de sepsis/meningitis neonatal y continuidad asistencial."
+      }
+    ],
+    "created_at": "2026-12-21T20:15:00Z",
+    "review_status": "clinical_review_pending",
+    "review_notes": "Caso sintético; requiere adjudicación por neonatología, infectología pediátrica, neurología y audiología. No aporta prescripción neonatal detallada."
+  },
+  "patient": {
+    "synthetic_ref": "SYN-PAT-NEONATAL-0014",
+    "age_years": 0.07397260273972603,
+    "sex_at_birth": "male",
+    "gender_identity": null,
+    "weight_kg": 3.42,
+    "height_cm": 51,
+    "pregnancy_context": "Neonato de término; edad posnatal 18 días al ingreso."
+  },
+  "episode": {
+    "setting": "critical_care",
+    "service": "Urgencias pediátricas / Neonatología / Terapia intensiva neonatal",
+    "institution_profile": "hospital_publico_mexico_sintetico",
+    "started_at": "2026-12-05T06:00:00Z",
+    "chief_complaint": "Fiebre, rechazo parcial de la alimentación, irritabilidad y disminución de la interacción habitual.",
+    "clinical_question": "Distinguir infección bacteriana sistémica de otras causas de fiebre neonatal, documentar meningitis confirmada, actividad convulsiva y secuelas que requieren seguimiento."
+  },
+  "problem_list": [
+    {
+      "problem_id": "neo-sepsis-14",
+      "label": "Sepsis neonatal tardía con bacteriemia por Streptococcus agalactiae",
+      "status": "resolved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-12-05T08:30:00Z",
+      "evidence_refs": [
+        "neo-blood-culture-14",
+        "neo-vitals-14",
+        "neo-labs-14"
+      ]
+    },
+    {
+      "problem_id": "neo-meningitis-14",
+      "label": "Meningitis bacteriana neonatal por Streptococcus agalactiae",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-12-05T08:30:00Z",
+      "evidence_refs": [
+        "neo-csf-14",
+        "neo-csf-culture-14",
+        "neo-mri-14"
+      ]
+    },
+    {
+      "problem_id": "neo-seizures-14",
+      "label": "Crisis electroclínicas agudas sintomáticas durante meningitis",
+      "status": "resolved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-12-06T10:00:00Z",
+      "evidence_refs": [
+        "neo-eeg-14"
+      ]
+    },
+    {
+      "problem_id": "neo-hearing-14",
+      "label": "Tamiz auditivo inicial referido como no concluyente; seguimiento audiológico pendiente",
+      "status": "active",
+      "certainty": "under_evaluation",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-12-16T10:00:00Z",
+      "evidence_refs": [
+        "neo-hearing-14"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "neo-history-14",
+      "kind": "clinical_observation",
+      "title": "Interrogatorio de presentación neonatal",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-NEONATAL-RECORD",
+      "collected_at": "2026-12-05T06:00:00Z",
+      "resulted_at": "2026-12-05T06:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "age_postnatal_days": 27,
+        "gestational_age_at_birth_weeks": 39,
+        "delivery": "vaginal",
+        "maternal_gbs_status": "no documentado en el escenario",
+        "symptom_duration_hours": 9,
+        "patient_report": "fiebre medida en domicilio, succión menos vigorosa, irritabilidad y periodos de somnolencia",
+        "urine_output": "no cuantificada en domicilio"
+      }
+    },
+    {
+      "evidence_id": "neo-vitals-14",
+      "kind": "clinical_observation",
+      "title": "Signos vitales y exploración inicial neonatal",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-NEONATAL-FLOWSHEET",
+      "collected_at": "2026-12-05T06:10:00Z",
+      "resulted_at": "2026-12-05T06:10:00Z",
+      "status": "final",
+      "raw_data": {
+        "temperature_C": 38.7,
+        "heart_rate_per_min": 186,
+        "respiratory_rate_per_min": 66,
+        "blood_pressure_mmHg": "68/39",
+        "spo2_percent": 94,
+        "capillary_refill_seconds": 3,
+        "feeding": "rechazo parcial",
+        "exam": "irritabilidad alternante con somnolencia, fontanela discretamente abombada, sin exantema petequial descrito"
+      }
+    },
+    {
+      "evidence_id": "neo-labs-14",
+      "kind": "laboratory",
+      "title": "Biometría, inflamación y perfusión",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-12-05T06:30:00Z",
+      "resulted_at": "2026-12-05T07:15:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica",
+        "method": "hematología y química automatizadas; inmunoensayo",
+        "analytes": [
+          {
+            "name": "Leucocitos",
+            "value": 4.1,
+            "unit": "10^3/µL",
+            "reference_interval": {
+              "low": 5,
+              "high": 20
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Neutrófilos absolutos",
+            "value": 1,
+            "unit": "10^3/µL",
+            "reference_interval": {
+              "low": 1.5,
+              "high": 10
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Hemoglobina",
+            "value": 14.2,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 13.5,
+              "high": 20
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Plaquetas",
+            "value": 118,
+            "unit": "10^3/µL",
+            "reference_interval": {
+              "low": 150,
+              "high": 450
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Proteína C reactiva",
+            "value": 68,
+            "unit": "mg/L",
+            "reference_interval": {
+              "low": 0,
+              "high": 5
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Procalcitonina",
+            "value": 12.4,
+            "unit": "ng/mL",
+            "reference_interval": {
+              "low": 0,
+              "high": 0.5
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Lactato",
+            "value": 3.4,
+            "unit": "mmol/L",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 2
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Glucosa",
+            "value": 72,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 60,
+              "high": 100
+            },
+            "flag": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "neo-csf-14",
+      "kind": "laboratory",
+      "title": "Análisis inicial de líquido cefalorraquídeo",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-12-05T07:05:00Z",
+      "resulted_at": "2026-12-05T08:10:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "líquido cefalorraquídeo",
+        "method": "recuento automatizado, química y tinción de Gram",
+        "analytes": [
+          {
+            "name": "Leucocitos",
+            "value": 420,
+            "unit": "cells/µL",
+            "reference_interval": {
+              "low": 0,
+              "high": 20
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Neutrófilos",
+            "value": 82,
+            "unit": "%",
+            "reference_interval": {
+              "low": 0,
+              "high": 10
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Glucosa LCR",
+            "value": 18,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 40,
+              "high": 70
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Proteínas LCR",
+            "value": 210,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 15,
+              "high": 100
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Eritrocitos",
+            "value": 36,
+            "unit": "cells/µL",
+            "reference_interval": {
+              "low": 0,
+              "high": 10
+            },
+            "flag": "slightly_high"
+          }
+        ],
+        "gram_stain": "cocos grampositivos en cadenas",
+        "paired_serum_glucose_mg_dL": 72
+      }
+    },
+    {
+      "evidence_id": "neo-blood-culture-14",
+      "kind": "microbiology",
+      "title": "Hemocultivo periférico",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-MICROBIOLOGY",
+      "collected_at": "2026-12-05T06:35:00Z",
+      "resulted_at": "2026-12-06T10:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimens": [
+          "sangre periférica"
+        ],
+        "method": "sistema automatizado de hemocultivo e identificación microbiológica",
+        "preliminary": "cocos grampositivos en cadenas",
+        "final": "Streptococcus agalactiae",
+        "susceptibility_method": "panel automatizado; informe final no incluido en el fixture",
+        "comment": "la identificación es compatible con el microorganismo detectado en LCR"
+      }
+    },
+    {
+      "evidence_id": "neo-csf-culture-14",
+      "kind": "microbiology",
+      "title": "Cultivo de líquido cefalorraquídeo",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-MICROBIOLOGY",
+      "collected_at": "2026-12-05T07:05:00Z",
+      "resulted_at": "2026-12-06T11:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimens": [
+          "líquido cefalorraquídeo"
+        ],
+        "method": "cultivo bacteriológico e identificación automatizada",
+        "preliminary": "crecimiento bacteriano en evaluación",
+        "final": "Streptococcus agalactiae",
+        "susceptibility_method": "no incluido en el fixture",
+        "comment": "resultado final disponible después de las notas iniciales"
+      }
+    },
+    {
+      "evidence_id": "neo-eeg-14",
+      "kind": "clinical_observation",
+      "title": "Videoelectroencefalograma neonatal",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-NEUROPHYSIOLOGY",
+      "collected_at": "2026-12-06T08:00:00Z",
+      "resulted_at": "2026-12-06T12:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "recording_duration_hours": 8,
+        "findings": "dos crisis electrográficas focales temporales con correlato clínico; actividad interictal multifocal",
+        "interpretation": "actividad convulsiva aguda durante el episodio infeccioso",
+        "comment": "no se incluyen trazados EEG digitales"
+      }
+    },
+    {
+      "evidence_id": "neo-mri-14",
+      "kind": "imaging",
+      "title": "Resonancia magnética cerebral neonatal",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-IMAGING",
+      "collected_at": "2026-12-10T09:00:00Z",
+      "resulted_at": "2026-12-10T12:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "resonancia magnética",
+        "body_region": "encéfalo",
+        "findings": "realce leptomeníngeo tenue y pequeños focos puntiformes de restricción a la difusión, sin absceso organizado ni hidrocefalia; sistema ventricular de tamaño conservado",
+        "impression": "hallazgos compatibles con meningitis reciente; sin colección intracraneal organizada"
+      }
+    },
+    {
+      "evidence_id": "neo-repeat-culture-14",
+      "kind": "microbiology",
+      "title": "Hemocultivo de control",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-MICROBIOLOGY",
+      "collected_at": "2026-12-07T06:00:00Z",
+      "resulted_at": "2026-12-09T08:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimens": [
+          "sangre periférica"
+        ],
+        "method": "sistema automatizado de hemocultivo",
+        "final": "sin desarrollo bacteriano al periodo de incubación reportado"
+      }
+    },
+    {
+      "evidence_id": "neo-hearing-14",
+      "kind": "clinical_observation",
+      "title": "Tamiz auditivo previo al egreso",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-AUDIOLOGY",
+      "collected_at": "2026-12-16T10:00:00Z",
+      "resulted_at": "2026-12-16T10:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "method": "emisiones otoacústicas y respuesta auditiva automatizada",
+        "right_ear": "referir para evaluación diagnóstica",
+        "left_ear": "pasa",
+        "interpretation": "tamiz no concluyente en oído derecho; requiere audiología diagnóstica",
+        "comment": "un tamiz alterado no confirma hipoacusia permanente"
+      }
+    },
+    {
+      "evidence_id": "neo-followup-14",
+      "kind": "clinical_observation",
+      "title": "Seguimiento neonatal a las seis semanas",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-12-20T10:00:00Z",
+      "resulted_at": "2026-12-20T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "feeding": "succión eficaz y ganancia ponderal documentada",
+        "neurologic_exam": "tono y reactividad acordes a valoración clínica de seguimiento; sin crisis referidas",
+        "audiology": "estudio diagnóstico pendiente",
+        "developmental_plan": "vigilancia de neurodesarrollo y evaluación auditiva especializada"
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": "neo-event-01",
+      "occurred_at": "2026-12-05T06:00:00Z",
+      "event_type": "presentation",
+      "title": "Ingreso por fiebre y deterioro de la alimentación",
+      "narrative": "Neonato de 18 días con fiebre, succión menos vigorosa, irritabilidad y somnolencia alternante; signos vitales con taquicardia, taquipnea y llenado capilar prolongado.",
+      "actor_role": "urgencias_pediatricas",
+      "evidence_refs": [
+        "neo-history-14",
+        "neo-vitals-14"
+      ]
+    },
+    {
+      "event_id": "neo-event-02",
+      "occurred_at": "2026-12-05T08:10:00Z",
+      "event_type": "result",
+      "title": "Perfil inflamatorio y LCR compatibles con infección bacteriana invasiva",
+      "narrative": "Biometría con leucopenia y neutropenia, PCR y procalcitonina elevadas; LCR con pleocitosis neutrofílica, hipoglucorraquia, hiperproteinorraquia y cocos grampositivos en cadenas.",
+      "actor_role": "laboratorio_y_neonatologia",
+      "evidence_refs": [
+        "neo-labs-14",
+        "neo-csf-14"
+      ]
+    },
+    {
+      "event_id": "neo-event-03",
+      "occurred_at": "2026-12-06T12:00:00Z",
+      "event_type": "result",
+      "title": "Confirmación microbiológica y actividad convulsiva",
+      "narrative": "Hemocultivo y cultivo de LCR identifican Streptococcus agalactiae; video-EEG registra crisis focales electrográficas.",
+      "actor_role": "microbiologia_y_neurologia",
+      "evidence_refs": [
+        "neo-blood-culture-14",
+        "neo-csf-culture-14",
+        "neo-eeg-14"
+      ]
+    },
+    {
+      "event_id": "neo-event-04",
+      "occurred_at": "2026-12-10T12:00:00Z",
+      "event_type": "result",
+      "title": "Imagen cerebral sin absceso organizado",
+      "narrative": "RM con realce leptomeníngeo tenue y focos puntiformes de difusión restringida, sin absceso ni hidrocefalia.",
+      "actor_role": "radiologia_y_neonatologia",
+      "evidence_refs": [
+        "neo-mri-14"
+      ]
+    },
+    {
+      "event_id": "neo-event-05",
+      "occurred_at": "2026-12-16T10:30:00Z",
+      "event_type": "result",
+      "title": "Tamiz auditivo no concluyente en oído derecho",
+      "narrative": "Tamiz automatizado con referencia para estudio diagnóstico derecho; no establece por sí mismo hipoacusia permanente.",
+      "actor_role": "audiologia",
+      "evidence_refs": [
+        "neo-hearing-14"
+      ]
+    },
+    {
+      "event_id": "neo-event-06",
+      "occurred_at": "2026-12-20T10:00:00Z",
+      "event_type": "followup",
+      "title": "Seguimiento temprano de neurodesarrollo y alimentación",
+      "narrative": "Succión eficaz, ganancia ponderal referida y ausencia de crisis recurrentes; evaluación audiológica diagnóstica pendiente.",
+      "actor_role": "neonatologia_y_consulta_de_seguimiento",
+      "evidence_refs": [
+        "neo-followup-14"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "note_id": "neo-note-01",
+      "note_type": "emergency_note",
+      "authored_at": "2026-12-05T09:00:00Z",
+      "author_role": "neonatologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "chief_complaint",
+          "state": "present",
+          "content": "Fiebre, rechazo parcial de la alimentación, irritabilidad y menor interacción habitual.",
+          "evidence_refs": [
+            "neo-history-14"
+          ]
+        },
+        {
+          "section_code": "history_of_present_illness",
+          "state": "present",
+          "content": "Neonato de término, de 27 días, con aproximadamente nueve horas de fiebre medida en domicilio, succión menos vigorosa e irritabilidad alternante con somnolencia. No se aporta cuantificación de diuresis domiciliaria.",
+          "evidence_refs": [
+            "neo-history-14"
+          ]
+        },
+        {
+          "section_code": "vitals",
+          "state": "present",
+          "content": "Temperatura 38.7 °C, FC 186/min, FR 66/min, TA 68/39 mmHg y SpO2 94%; llenado capilar de tres segundos.",
+          "evidence_refs": [
+            "neo-vitals-14"
+          ]
+        },
+        {
+          "section_code": "physical_exam",
+          "state": "present",
+          "content": "Irritabilidad con periodos de somnolencia, fontanela discretamente abombada y sin exantema petequial descrito.",
+          "evidence_refs": [
+            "neo-vitals-14"
+          ]
+        },
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Leucocitos 4.1×10^3/µL, neutrófilos absolutos 1.0×10^3/µL, plaquetas 118×10^3/µL, PCR 68 mg/L, procalcitonina 12.4 ng/mL y lactato 3.4 mmol/L. LCR con 420 leucocitos/µL, predominio neutrofílico, glucosa 18 mg/dL y proteínas 210 mg/dL; Gram con cocos grampositivos en cadenas.",
+          "evidence_refs": [
+            "neo-labs-14",
+            "neo-csf-14"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Infección bacteriana invasiva neonatal altamente probable, con perfil de LCR compatible con meningitis bacteriana. Los cultivos se encuentran pendientes de resultado final y no se atribuye todavía un agente etiológico definitivo.",
+          "evidence_refs": [
+            "neo-vitals-14",
+            "neo-labs-14",
+            "neo-csf-14"
+          ]
+        },
+        {
+          "section_code": "differential",
+          "state": "present",
+          "content": "Sepsis bacteriana neonatal, meningitis bacteriana y otras causas de fiebre/alteración neurológica neonatal; la correlación con cultivos y evolución es indispensable.",
+          "evidence_refs": [
+            "neo-history-14",
+            "neo-csf-14"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Ingreso a unidad neonatal, vigilancia cardiorrespiratoria y neurológica, seguimiento de cultivos obtenidos y evaluación por infectología pediátrica. El esquema antimicrobiano y sus dosis no se reproducen en este fixture; deben verificarse en la prescripción y MAR institucionales.",
+          "evidence_refs": [
+            "neo-blood-culture-14",
+            "neo-csf-culture-14",
+            "neo-vitals-14"
+          ]
+        },
+        {
+          "section_code": "family_history",
+          "state": "not_assessed",
+          "content": "Antecedentes heredofamiliares no interrogados en la fuente disponible.",
+          "evidence_refs": [],
+          "exception_reason": "No se incluyeron antecedentes familiares en el escenario inicial; no equivale a antecedentes negativos."
+        },
+        {
+          "section_code": "personal_history",
+          "state": "not_assessed",
+          "content": "Antecedentes perinatales ampliados, exposición infecciosa y profilaxis intraparto incompletos.",
+          "evidence_refs": [],
+          "exception_reason": "La información materna/perinatal no se encuentra completa en la fuente sintética."
+        },
+        {
+          "section_code": "review_of_systems",
+          "state": "not_assessed",
+          "content": "No se aporta revisión sistemática completa de aparatos y sistemas.",
+          "evidence_refs": [],
+          "exception_reason": "No fue documentada en la valoración inicial."
+        },
+        {
+          "section_code": "medications_allergies",
+          "state": "needs_clarification",
+          "content": "Conciliación farmacológica neonatal y antecedentes de reacción/alergia no completados.",
+          "evidence_refs": [],
+          "exception_reason": "No se incluyó un registro farmacológico longitudinal previo al ingreso."
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "Pronóstico neurológico y auditivo no definible en la primera valoración.",
+          "evidence_refs": [],
+          "exception_reason": "Requiere evolución, imagen, neurofisiología y seguimiento especializado."
+        }
+      ],
+      "rendered_narrative": "Neonato de término de 27 días que ingresa por fiebre, menor vigor de succión, irritabilidad y somnolencia alternante. Presenta temperatura de 38.7 °C, taquicardia de 186/min, taquipnea y llenado capilar prolongado. La biometría muestra leucopenia, neutropenia y trombocitopenia leve, con elevación de PCR, procalcitonina y lactato. El LCR presenta pleocitosis neutrofílica, glucosa baja, proteínas elevadas y cocos grampositivos en cadenas; el conjunto es compatible con meningitis bacteriana neonatal. Los cultivos se encuentran en proceso y no se afirma todavía un microorganismo definitivo. Se ingresa a vigilancia neonatal intensiva y se mantiene seguimiento estrecho de los estudios y de la respuesta clínica."
+    },
+    {
+      "note_id": "neo-note-02",
+      "note_type": "daily_evolution",
+      "authored_at": "2026-12-06T14:00:00Z",
+      "author_role": "neonatologia_e_infectologia_pediatrica",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Hemocultivo y cultivo de LCR identifican Streptococcus agalactiae. El video-EEG registra dos crisis focales electrográficas. Se documenta vigilancia neurológica continua y reevaluación terapéutica multidisciplinaria.",
+          "evidence_refs": [
+            "neo-blood-culture-14",
+            "neo-csf-culture-14",
+            "neo-eeg-14"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Sepsis neonatal tardía y meningitis por Streptococcus agalactiae confirmadas microbiológicamente. Crisis electroclínicas agudas asociadas al episodio infeccioso.",
+          "evidence_refs": [
+            "neo-blood-culture-14",
+            "neo-csf-culture-14",
+            "neo-eeg-14"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuar manejo antimicrobiano dirigido conforme a valoración de infectología y registro de prescripción/MAR; monitorizar crisis, función orgánica y evolución neurológica. No se incluyen dosis o duración en este conjunto de ingeniería.",
+          "evidence_refs": [
+            "neo-blood-culture-14",
+            "neo-csf-culture-14",
+            "neo-eeg-14"
+          ]
+        }
+      ],
+      "rendered_narrative": "La microbiología confirma Streptococcus agalactiae en sangre y líquido cefalorraquídeo, estableciendo etiología bacteriana de la sepsis y meningitis neonatal. El video-EEG registra dos crisis focales electrográficas. Se mantiene seguimiento neurológico y revisión multidisciplinaria del tratamiento dirigido, con trazabilidad de las órdenes y administraciones en el sistema farmacológico institucional."
+    },
+    {
+      "note_id": "neo-note-03",
+      "note_type": "discharge_summary",
+      "authored_at": "2026-12-16T16:00:00Z",
+      "author_role": "neonatologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "RM cerebral con cambios leptomeníngeos leves y focos puntiformes de difusión restringida, sin absceso organizado ni hidrocefalia. Hemocultivo de control sin desarrollo al periodo reportado. Tamiz auditivo no concluyente en oído derecho.",
+          "evidence_refs": [
+            "neo-mri-14",
+            "neo-repeat-culture-14",
+            "neo-hearing-14"
+          ]
+        },
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Se documenta evolución clínica suficiente para planear egreso bajo continuidad especializada; no se refieren nuevas crisis en el periodo de observación final.",
+          "evidence_refs": [
+            "neo-eeg-14",
+            "neo-hearing-14"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Sepsis y meningitis neonatal por S. agalactiae con crisis agudas sintomáticas. La RM no identifica absceso ni hidrocefalia; persiste necesidad de confirmar audición mediante estudio diagnóstico.",
+          "evidence_refs": [
+            "neo-blood-culture-14",
+            "neo-csf-culture-14",
+            "neo-mri-14",
+            "neo-hearing-14"
+          ]
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Seguimiento por neonatología, neurología pediátrica y audiología; vigilancia del neurodesarrollo y confirmación audiológica.",
+          "evidence_refs": [
+            "neo-hearing-14"
+          ]
+        },
+        {
+          "section_code": "precautions",
+          "state": "present",
+          "content": "Revaloración inmediata ante fiebre, rechazo alimentario, letargia, irritabilidad persistente o movimientos anormales.",
+          "evidence_refs": [
+            "neo-history-14",
+            "neo-eeg-14"
+          ]
+        }
+      ],
+      "rendered_narrative": "Tras la confirmación de meningitis por Streptococcus agalactiae y crisis focales electrográficas, se completa la valoración de complicaciones. La resonancia muestra cambios inflamatorios leptomeníngeos sin absceso ni hidrocefalia; el hemocultivo de control no presenta desarrollo en el periodo informado. El tamiz auditivo requiere confirmación diagnóstica del oído derecho. Se planea egreso con vigilancia de neurodesarrollo, neurología y audiología."
+    },
+    {
+      "note_id": "neo-note-04",
+      "note_type": "outpatient_followup",
+      "authored_at": "2026-12-20T12:00:00Z",
+      "author_role": "seguimiento_neonatal",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "A seis semanas de edad cronológica se refiere alimentación eficaz, ganancia ponderal y ausencia de crisis recurrentes.",
+          "evidence_refs": [
+            "neo-followup-14"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Evolución clínica favorable al momento del seguimiento; el estado auditivo definitivo continúa sin establecerse.",
+          "evidence_refs": [
+            "neo-followup-14",
+            "neo-hearing-14"
+          ]
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Completar audiología diagnóstica y mantener vigilancia de neurodesarrollo con visitas seriadas.",
+          "evidence_refs": [
+            "neo-followup-14",
+            "neo-hearing-14"
+          ]
+        }
+      ],
+      "rendered_narrative": "En el seguimiento temprano, el neonato presenta succión eficaz, ganancia ponderal y ausencia de crisis referidas. La evolución neurológica descrita es favorable, aunque el tamiz auditivo derecho permanece pendiente de confirmación. Se mantiene vigilancia longitudinal del neurodesarrollo y valoración audiológica diagnóstica."
+    }
+  ],
+  "followups": [
+    {
+      "followup_id": "neo-fu-6w-14",
+      "scheduled_or_observed_at": "2026-12-20T10:00:00Z",
+      "purpose": "Revisar alimentación, crecimiento, recurrencia convulsiva y audición.",
+      "status": "completed",
+      "narrative": "Alimentación eficaz y ausencia de crisis; estudio audiológico diagnóstico pendiente.",
+      "evidence_refs": [
+        "neo-followup-14"
+      ],
+      "responsible_role": "Neonatología"
+    },
+    {
+      "followup_id": "neo-fu-audio-14",
+      "scheduled_or_observed_at": "2027-01-10T10:00:00Z",
+      "purpose": "Confirmar umbrales auditivos mediante audiología diagnóstica.",
+      "status": "scheduled",
+      "narrative": "Cita de audiología programada; el resultado no está disponible en este corte.",
+      "evidence_refs": [
+        "neo-hearing-14"
+      ],
+      "responsible_role": "Audiología"
+    }
+  ],
+  "outcome": {
+    "episode_status": "improved",
+    "disposition": "Egreso tras manejo intrahospitalario con seguimiento neonatal, neurológico y audiológico.",
+    "summary": "Sepsis neonatal tardía y meningitis por Streptococcus agalactiae, con crisis focales electrográficas durante la fase aguda. La imagen no muestra absceso ni hidrocefalia; permanece pendiente la confirmación auditiva.",
+    "limitations": [
+      "No se incluye MAR completo ni el esquema antimicrobiano detallado para evitar representar el fixture como pauta neonatal.",
+      "No se incluye trazado EEG digital ni umbrales audiológicos diagnósticos definitivos.",
+      "La ausencia de crisis referidas en el seguimiento no sustituye la vigilancia neurológica prolongada."
+    ]
+  }
+}
