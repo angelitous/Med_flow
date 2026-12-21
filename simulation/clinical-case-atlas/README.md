@@ -15,7 +15,9 @@ Synthetic-only longitudinal clinical cases with source-linked evidence, professi
 Requires the repository's declared root dependencies Ajv and ajv-formats.
 
     node --test simulation/clinical-case-atlas/test/clinical-case-atlas.test.js
+    node --test simulation/clinical-case-atlas/test/clinical-case-governance.test.js
     node simulation/clinical-case-atlas/scripts/validate-clinical-case-corpus.js
+    node --input-type=module -e "import { validateGovernanceRepository } from './simulation/clinical-case-atlas/scripts/validate-clinical-case-governance.js'; console.log(JSON.stringify(validateGovernanceRepository(), null, 2));"
 
 To validate another directory containing .json or .json.gz files:
 
@@ -61,6 +63,14 @@ The tier is a design-complexity label, not a measure of patient worth, prognosis
 - The stroke seed does not claim IV thrombolysis because the primary medication-order/MAR evidence is absent.
 - The obstetric hypertensive-disorder seed does not claim complete HELLP syndrome without documented hemolysis assessment.
 - The postpartum hemorrhage seed records quantified loss and distinguishes transfusion initiation from completion.
+
+## Adjudication and source completeness
+
+Every case has a pending adjudication record and a source-inventory record in `adjudication-register.json` and `source-completeness-register.json`. All current records remain `not_started`; no reviewer identities, credential verifications or clinical decisions have been fabricated. Tier 1–2 requires specialty plus independent documentation review; tier 3–5 requires two distinct independent specialty reviewers. Disagreements require a third-party adjudicator. Critical/major open findings block educational release.
+
+The inventory distinguishes synthetic fixture payloads from actual source artifacts. Raw DICOM/pixels, original ECG waveforms, complete medication administration records, and minute-level nursing flowsheets are declared not retained in the atlas. Other sources remain individually unassessed until a source audit is recorded. `present_in_fixture` requires evidence refs; external source artifacts require a SHA-256 reference. The release gate blocks educational release while source domains remain unassessed/pending or required sources are missing. `clinical_use_authorized` remains false for all synthetic records.
+
+See `docs/research/clinical-case-atlas/07-clinical-adjudication-and-source-inventory.md` for the workflow and interoperability boundaries.
 
 ## Limits
 
