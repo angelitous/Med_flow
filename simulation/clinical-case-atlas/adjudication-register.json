@@ -314,6 +314,78 @@
         "No existe adjudicación independiente documentada para este caso.",
         "La completitud de fuentes originales no ha sido auditada a nivel de caso."
       ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-NEONATAL-SEPSIS-MENINGITIS-0014",
+      "case_id": "SYN-CASE-NEONATAL-SEPSIS-MENINGITIS-0014",
+      "case_file": "case-neonatal-sepsis-meningitis-0014.json",
+      "case_git_blob_sha": "9c5feab2107b870308c7d056815d7bcefc645a68",
+      "complexity_tier": 5,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-TB-MDR-PULMONARY-0015",
+      "case_id": "SYN-CASE-TB-MDR-PULMONARY-0015",
+      "case_file": "case-tb-mdr-pulmonary-0015.json",
+      "case_git_blob_sha": "0870edca2e173017353a8c9b74792d6c4653e77a",
+      "complexity_tier": 5,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-POLYTRAUMA-SPLENIC-PELVIC-TBI-0016",
+      "case_id": "SYN-CASE-POLYTRAUMA-SPLENIC-PELVIC-TBI-0016",
+      "case_file": "case-polytrauma-splenic-pelvic-tbi-0016.json",
+      "case_git_blob_sha": "904741b00332d36acca333fb0571b56096fc27b9",
+      "complexity_tier": 5,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
     }
   ]
 }
