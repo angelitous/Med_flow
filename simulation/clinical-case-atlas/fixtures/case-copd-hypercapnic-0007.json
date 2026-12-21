@@ -621,7 +621,8 @@
     "limitations": [
       "No se incluye ventilator flow sheet ni parámetros detallados de NIV.",
       "No se incluye MAR de broncodilatadores, esteroides, antimicrobianos o profilaxis.",
-      "No debe inferirse indicación de oxígeno domiciliario a partir de cifras de fase aguda."
+      "No debe inferirse indicación de oxígeno domiciliario a partir de cifras de fase aguda.",
+      "No se dispone de gasometría arterial en estado estable previo al episodio para determinar si existía hipercapnia crónica."
     ]
   }
 }
