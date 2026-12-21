@@ -227,7 +227,8 @@ export function buildPisetOverview(observations = []) {
   }
   const resourceMeasureRowCount=[...resourceMeasureRowsByCode.values()]
     .reduce((total,rows)=>total+rows.length,0);
-  const resourceMeasureRowsTruncated=resourceMeasureRowCount>200;
+  const resourceMeasureRowsTruncated=resourceMeasureRowCount>200 ||
+    [...resourceMeasureRowsByCode.values()].some(rows=>rows.length>25);
   // Allocate a bounded preview across domains rather than allowing one large
   // measure (for example staff FTE) to displace every other resource type.
   const visibleResourceMeasureRows=resourceMeasureCodes.flatMap(code=>
