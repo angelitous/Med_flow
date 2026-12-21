@@ -197,8 +197,34 @@ export async function getPisetOverview(pool,context,{correlationId=randomUUID()}
         WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 GROUP BY status`,
       [context.tenantId,context.facilityId,context.purposeCode]
     );
+    let operationalCapacity={
+      source_code:"MEDFLOW_BED_LEDGER",
+      scope:"facility",
+      status:"purpose_restricted",
+      totals:null,
+      observed_at:new Date().toISOString()
+    };
+    if(context.purposeCode==="operations"){
+      const capacityResult=await client.query(
+        "SELECT patient_administration.piset_bed_capacity_snapshot() AS snapshot"
+      );
+      operationalCapacity=capacityResult.rows[0]?.snapshot||{
+        source_code:"MEDFLOW_BED_LEDGER",scope:"facility",status:"unavailable",totals:null
+      };
+      await audit(client,context,{action:"read",resourceType:"piset_operational_capacity",resourceId:null,correlationId});
+    }
+    const resourceIntegrations=[
+      {domain:"bed_capacity",state:operationalCapacity.status==="available"?"connected_live_aggregate":
+        operationalCapacity.status==="not_provisioned"?"adapter_connected_source_not_provisioned":operationalCapacity.status,
+        source_code:"MEDFLOW_BED_LEDGER",mode:"read_only_facility_aggregate"},
+      {domain:"workforce",state:"not_implemented",source_code:null,mode:"not_available"},
+      {domain:"pharmacy_inventory",state:"not_implemented",source_code:null,mode:"not_available"},
+      {domain:"diagnostics_equipment",state:"not_implemented",source_code:null,mode:"not_available"},
+      {domain:"financial_ledger",state:"aggregate_import_only",source_code:"INSTITUTION_AGGREGATE",mode:"no_ledger_reconciliation"}
+    ];
     await audit(client,context,{action:"read",resourceType:"piset_import_batch",resourceId:null,correlationId});
-    return {mode:"institutional",overview,batches:batches.rows,
+    return {mode:"institutional",overview,batches:batches.rows,operational_capacity:operationalCapacity,
+      resource_integrations:resourceIntegrations,
       alerts_summary:Object.fromEntries(alertCounts.rows.map(row=>[row.status,row.count]))};
   });
 }
