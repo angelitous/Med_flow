@@ -74,7 +74,19 @@ function semantics(record) {
       for(const ref of section.evidence_refs??[]){
         const source=evidenceById.get(ref);
         if(source&&Date.parse(source.resulted_at)>time){
-          push(errors,'NOTE_CITES_FUTURE_EVIDENCE',`Note ${note.note_id} authored ${note.authored_at} cites ${ref} (resulted ${source.resulted_at}) in section ${section.section_code}.`,at);
+          const content=String(section.content??'').toLocaleLowerCase('es');
+          const raw=source.raw_data??{};
+          const finalClaims=[raw.final,raw.result,raw.organism,raw.identification].filter(value=>typeof value==='string'&&value.trim().length>=4);
+          const assertsFinalResult=finalClaims.some(value=>content.includes(value.toLocaleLowerCase('es')))
+            || /\\b(positivo|positiva|creci[oó]|aisl[oó]|identific[oó]|susceptible|resistente|antibiograma final)\\b/i.test(content);
+          const refersToCollectedCulture=section.section_code==='plan'
+            && source.kind==='microbiology'
+            && Date.parse(source.collected_at)<=time
+            && /cultiv|hemocultiv|urocultiv|microbiol/i.test(content)
+            && !assertsFinalResult;
+          if(!refersToCollectedCulture){
+            push(errors,'NOTE_CITES_FUTURE_EVIDENCE',`Note ${note.note_id} authored ${note.authored_at} cites ${ref} (resulted ${source.resulted_at}) in section ${section.section_code}.`,at);
+          }
         }
       }
       if(section.state==='present'&&!section.evidence_refs.length) push(errors,'PRESENT_SECTION_UNSOURCED','Present facts require evidence refs.',at);
