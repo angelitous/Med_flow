@@ -155,11 +155,12 @@ Every candidate should be checked against:
 - seasonality, multiple testing, population movement and diagnostic access;
 - the responsible public-health/clinical/operations lead.
 
-The present temporal increase rule is a deliberately simple descriptive screen (historical mean + 2 SD with minimum count and at least six earlier observations). It is not seasonally adjusted, not a validated outbreak algorithm and should remain shadow-only until local validation. It must not be used as the official SINAVE notification or outbreak declaration mechanism.
+The present temporal increase rule is a deliberately simple descriptive screen (historical mean + 2 SD with minimum count and at least six earlier observations). It is not seasonally adjusted, not a validated outbreak algorithm and should remain shadow-only until local validation. The current disease-rate view is a crude, geography- and period-matched aggregate rate; it does not yet perform age/sex standardization or multi-axis stratum matching. Do not use it for adjusted comparisons between regions with different population structures. It must not be used as the official SINAVE notification or outbreak declaration mechanism.
 
 ## 8. Current limitations and release gates
 
 Not yet delivered in PISET 0.1:
+- age/sex-stratified disease denominators and direct standardization; current crude rates require matching all-population denominator period and geography;
 - direct public-data ETL/API adapters and scheduled refresh;
 - official INEGI geography boundary import and map layers;
 - travel-time routing/2SFCA/AccessMod implementation;
