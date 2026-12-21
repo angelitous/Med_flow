@@ -86,6 +86,7 @@
           <div class="import-box">
             <label class="file-picker">Archivo JSON<input id="import-file" type="file" accept=".json,application/json"></label>
             <div id="file-name" class="file-name">Ningún archivo seleccionado.</div>
+            <div id="demo-samples" class="demo-samples" hidden><span>Ejemplos sintéticos descargables:</span><a href="/samples/piset-demo-population.json" download>Población</a><a href="/samples/piset-demo-incident-cases.json" download>Casos incidentes</a></div>
             <button id="import-button" class="primary-button" type="button" disabled>Validar e importar <span>→</span></button>
             <p class="small-note">Los contratos admiten población, casos, defunciones, capacidad, costos, farmacia y acceso. Los campos de identidad o texto clínico libre serán rechazados. En producción se conserva hash, autor, fecha, finalidad y trazabilidad del lote.</p>
             <pre id="import-result" class="import-result" hidden></pre>
