@@ -120,6 +120,11 @@ test("keeps pharmacy classes separate instead of pooling unlike inventory units"
  const result=buildPisetOverview(rows);
  assert.equal(result.measure_totals.stock_units,undefined);
  assert.ok(result.non_pooled_measures.includes("stock_units"));
- const byClass=Object.fromEntries(result.resource_measure_totals.map(item=>[item.dimension_value,item.value]));
- assert.deepEqual(byClass,{ANTIBIOTIC_A:30,ANTIBIOTIC_B:20});
+ const rowsByKey=Object.fromEntries(result.resource_measure_rows.map(item=>[
+  item.geography_code+"|"+item.dimension_value,item.value
+ ]));
+ assert.deepEqual(rowsByKey,{
+  "GEO-A|ANTIBIOTIC_A":10,"GEO-B|ANTIBIOTIC_A":20,
+  "GEO-A|ANTIBIOTIC_B":5,"GEO-B|ANTIBIOTIC_B":15
+ });
 });
