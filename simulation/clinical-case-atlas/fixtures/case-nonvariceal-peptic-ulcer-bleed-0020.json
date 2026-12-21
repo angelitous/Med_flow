@@ -1,0 +1,870 @@
+{
+  "schema_version": "medflow.clinical-case/0.1",
+  "case_id": "SYN-CASE-NONVARICEAL-PEPTIC-ULCER-BLEED-ANTICOAG-0020",
+  "family_id": "older-adult-nonvariceal-peptic-ulcer-hemorrhage-anticoagulation-endoscopic-hemostasis",
+  "family_version": 1,
+  "synthetic": true,
+  "release_state": "draft",
+  "complexity": {
+    "tier": 5,
+    "dimensions": [
+      "comorbidity",
+      "multi_system",
+      "serial_evidence",
+      "multiple_services",
+      "critical_care",
+      "diagnostic_uncertainty",
+      "longitudinal_followup",
+      "adverse_event",
+      "care_transition"
+    ],
+    "rationale": "Integra hemorragia digestiva alta con inestabilidad hemodinámica inicial, anemia aguda, exposición referida a anticoagulación y AINE, hemostasia endoscópica de úlcera con vaso visible, resultado histológico posterior para Helicobacter pylori, vigilancia de resangrado y decisión compartida sobre anticoagulación."
+  },
+  "provenance": {
+    "authorship_mode": "human_authored_synthetic",
+    "real_patient_data_used": false,
+    "generator_version": null,
+    "seed": null,
+    "parameter_set_ref": null,
+    "problem_reference_temporal_audit": "reviewed",
+    "source_guidelines": [
+      {
+        "title": "ACG Clinical Guideline: Upper Gastrointestinal and Ulcer Bleeding",
+        "organization_or_author": "American College of Gastroenterology",
+        "version_or_date": "2021-05-01",
+        "url": "https://doi.org/10.14309/ajg.0000000000001245",
+        "used_for": "Estratificación preendoscópica, umbral transfusional restrictivo, endoscopia dentro de 24 horas, hemostasia de vaso visible y vigilancia de resangrado.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "Endoscopic diagnosis and management of nonvariceal upper gastrointestinal hemorrhage: ESGE Guideline – Update 2021",
+        "organization_or_author": "European Society of Gastrointestinal Endoscopy",
+        "version_or_date": "2021-03-01",
+        "url": "https://doi.org/10.1055/a-1369-5274",
+        "used_for": "Estratificación, endoscopia temprana, Forrest, hemostasia endoscópica combinada y seguimiento posterior.",
+        "temporal_role": "available_at_episode"
+      }
+    ],
+    "created_at": "2026-12-21T22:10:00Z",
+    "review_status": "clinical_review_pending",
+    "review_notes": "Caso sintético. Requiere adjudicación por gastroenterología, medicina interna, cardiología y farmacia clínica. No reconstruir dosis, suspensión/reinicio de anticoagulante ni MAR a partir del fixture."
+  },
+  "patient": {
+    "synthetic_ref": "SYN-PAT-UGIB-0020",
+    "age_years": 78,
+    "sex_at_birth": "male",
+    "gender_identity": null,
+    "weight_kg": 72,
+    "height_cm": 170,
+    "pregnancy_context": null
+  },
+  "episode": {
+    "setting": "acute",
+    "service": "Urgencias / Medicina Interna / Gastroenterología / Cardiología",
+    "institution_profile": "hospital_publico_mexico_sintetico",
+    "started_at": "2026-12-02T07:00:00Z",
+    "chief_complaint": "Hematemesis, evacuaciones melénicas, mareo y debilidad de inicio reciente.",
+    "clinical_question": "Documentar hemorragia digestiva alta no variceal en una persona mayor con fibrilación auricular anticoagulada y exposición a AINE, establecer el diagnóstico endoscópico sin anticipar resultados histológicos, distinguir transfusión de orden/administración y registrar la evaluación del riesgo trombótico al reintroducir anticoagulación."
+  },
+  "problem_list": [
+    {
+      "problem_id": "ugib-bleeding-20",
+      "label": "Hemorragia digestiva alta manifiesta con melena y hematemesis",
+      "status": "resolved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-12-02T08:30:00Z",
+      "evidence_refs": [
+        "ugib-history-20",
+        "ugib-vitals-20"
+      ]
+    },
+    {
+      "problem_id": "ugib-anemia-20",
+      "label": "Anemia aguda por pérdida sanguínea con descenso de hemoglobina",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-12-02T09:30:00Z",
+      "evidence_refs": [
+        "ugib-labs-20"
+      ]
+    },
+    {
+      "problem_id": "ugib-ulcer-20",
+      "label": "Úlcera gástrica con vaso visible Forrest IIa tratada endoscópicamente",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-12-03T06:30:00Z",
+      "evidence_refs": [
+        "ugib-endoscopy-20"
+      ]
+    },
+    {
+      "problem_id": "ugib-hpylori-20",
+      "label": "Infección por Helicobacter pylori identificada en biopsia gástrica",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-12-05T10:00:00Z",
+      "evidence_refs": [
+        "ugib-pathology-20"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ugib-history-20",
+      "kind": "clinical_observation",
+      "title": "Historia inicial y medicación referida",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-ED-SOURCE",
+      "collected_at": "2026-12-02T07:00:00Z",
+      "resulted_at": "2026-12-02T07:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "presentation": "Dos episodios de hematemesis y tres evacuaciones oscuras desde la noche previa, con mareo ortostático y debilidad.",
+        "history": "Fibrilación auricular no valvular conocida. Apixabán y naproxeno son referidos por familiar como medicamentos habituales; dosis, adherencia y última toma no corroboradas.",
+        "risk_factors": "Sin antecedente documentado de cirrosis o hemorragia variceal. Historia de úlcera previa no confirmada.",
+        "medication_reconciliation": "No se cuenta con receta, dispensación ni MAR completo."
+      }
+    },
+    {
+      "evidence_id": "ugib-vitals-20",
+      "kind": "clinical_observation",
+      "title": "Signos vitales y exploración inicial",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-ED-FLOWSHEET",
+      "collected_at": "2026-12-02T07:30:00Z",
+      "resulted_at": "2026-12-02T07:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "blood_pressure_mmHg": "92/58",
+        "heart_rate_per_min": 116,
+        "respiratory_rate_per_min": 22,
+        "temperature_C": 36.4,
+        "spo2_percent": 97,
+        "mental_status": "alerta, responde adecuadamente",
+        "exam": "Palidez, diaforesis, dolor epigástrico leve sin irritación peritoneal, melena en tacto rectal sintético."
+      }
+    },
+    {
+      "evidence_id": "ugib-labs-20",
+      "kind": "laboratory",
+      "title": "Hemograma, función renal y química inicial",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-12-02T08:00:00Z",
+      "resulted_at": "2026-12-02T09:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica",
+        "method": "hemograma y química clínica automatizados",
+        "analytes": [
+          {
+            "name": "Hemoglobina",
+            "value": 6.8,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 13,
+              "high": 17
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Hematocrito",
+            "value": 21,
+            "unit": "%",
+            "reference_interval": {
+              "low": 39,
+              "high": 50
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Plaquetas",
+            "value": 174,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 150,
+              "high": 400
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Leucocitos",
+            "value": 10.8,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 4,
+              "high": 11
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Urea",
+            "value": 112,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 15,
+              "high": 45
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Creatinina",
+            "value": 1.5,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.7,
+              "high": 1.3
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Lactato",
+            "value": 3.1,
+            "unit": "mmol/L",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 2
+            },
+            "flag": "high"
+          },
+          {
+            "name": "INR",
+            "value": 1.2,
+            "unit": "ratio",
+            "reference_interval": {
+              "low": 0.8,
+              "high": 1.2
+            },
+            "flag": "normal"
+          }
+        ],
+        "interpretation_limit": "INR no cuantifica de forma fiable la actividad anticoagulante de apixabán; función renal basal no está adjunta."
+      }
+    },
+    {
+      "evidence_id": "ugib-resuscitation-20",
+      "kind": "procedure",
+      "title": "Registro sintético parcial de reanimación y transfusión",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-TRANSFUSION-RECORD",
+      "collected_at": "2026-12-02T09:30:00Z",
+      "resulted_at": "2026-12-02T13:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "event": "Se documenta transfusión de dos unidades de concentrado eritrocitario durante la estabilización inicial.",
+        "administration": "Inicio de primera unidad 09:30; finalización de segunda unidad 13:30 en el registro sintético.",
+        "response": "Mejoría hemodinámica documentada en la reevaluación; no se incorpora curva completa de signos vitales.",
+        "source_limit": "No contiene orden original, compatibilidad, trazabilidad de componentes ni hoja transfusional completa."
+      }
+    },
+    {
+      "evidence_id": "ugib-anticoag-hold-20",
+      "kind": "medication_record",
+      "title": "Registro de retención temporal de anticoagulante referido",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-MEDICATION-RECONCILIATION",
+      "collected_at": "2026-12-02T09:40:00Z",
+      "resulted_at": "2026-12-02T09:40:00Z",
+      "status": "final",
+      "raw_data": {
+        "decision": "El equipo documenta retención temporal del anticoagulante referido durante la hemorragia activa, pendiente de conciliación y reevaluación multidisciplinaria.",
+        "source_limit": "No incluye dosis, última administración verificada ni orden médica institucional."
+      }
+    },
+    {
+      "evidence_id": "ugib-endoscopy-20",
+      "kind": "procedure",
+      "title": "Endoscopia digestiva alta y hemostasia",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-ENDOSCOPY",
+      "collected_at": "2026-12-03T05:30:00Z",
+      "resulted_at": "2026-12-03T06:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "procedure": "Endoscopia digestiva alta",
+        "findings": "Úlcera gástrica antral de 18 mm con vaso visible no sangrante en el momento de inspección, clasificación Forrest IIa; sin várices esofágicas o gástricas identificadas.",
+        "hemostasis": "Tratamiento endoscópico con clip y método térmico combinado según informe sintético.",
+        "biopsy": "Se toman biopsias de borde y antro para histopatología y evaluación de Helicobacter pylori.",
+        "impression": "Hemorragia digestiva alta no variceal por úlcera gástrica con estigma de alto riesgo tratada endoscópicamente."
+      }
+    },
+    {
+      "evidence_id": "ugib-ppi-20",
+      "kind": "medication_record",
+      "title": "Registro parcial de tratamiento antisecretor posterior a hemostasia",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-MAR",
+      "collected_at": "2026-12-03T06:45:00Z",
+      "resulted_at": "2026-12-03T06:45:00Z",
+      "status": "final",
+      "raw_data": {
+        "event": "Se registra estrategia antisecretora intensiva posterior a hemostasia endoscópica, seguida por esquema oral.",
+        "source_limit": "No se incluyen molécula, dosis, infusión, pausas, dispensación ni MAR completo; no es una pauta de tratamiento."
+      }
+    },
+    {
+      "evidence_id": "ugib-hgb-serial-20",
+      "kind": "laboratory",
+      "title": "Hemoglobina de control posterior a transfusión y hemostasia",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-12-03T07:00:00Z",
+      "resulted_at": "2026-12-03T08:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica",
+        "method": "hemograma automatizado",
+        "analytes": [
+          {
+            "name": "Hemoglobina",
+            "value": 8.5,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 13,
+              "high": 17
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Hematocrito",
+            "value": 26,
+            "unit": "%",
+            "reference_interval": {
+              "low": 39,
+              "high": 50
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Plaquetas",
+            "value": 168,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 150,
+              "high": 400
+            },
+            "flag": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "ugib-pathology-20",
+      "kind": "pathology",
+      "title": "Histopatología de biopsia gástrica",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-PATHOLOGY",
+      "collected_at": "2026-12-03T05:50:00Z",
+      "resulted_at": "2026-12-05T09:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "biopsias de úlcera gástrica y mucosa antral",
+        "method": "histología convencional e inmunotinción",
+        "findings": "Gastritis crónica activa con organismos compatibles con Helicobacter pylori; sin displasia ni malignidad en los fragmentos examinados.",
+        "interpretation": "Hallazgos compatibles con infección por H. pylori en la muestra analizada."
+      }
+    },
+    {
+      "evidence_id": "ugib-consultation-20",
+      "kind": "consultation",
+      "title": "Revisión cardiológica y gastroenterológica de riesgo trombótico/hemorrágico",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-MULTIDISCIPLINARY",
+      "collected_at": "2026-12-05T13:00:00Z",
+      "resulted_at": "2026-12-05T13:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "assessment": "Hemostasia endoscópica documentada, hemoglobina estable en controles aportados y sin nueva hematemesis o melena referida.",
+        "thrombotic_context": "Fibrilación auricular conocida; riesgo tromboembólico y antecedentes de evento vascular deben verificarse en expediente original.",
+        "decision": "Se registra plan individualizado de revisión del reinicio de anticoagulación tras estabilidad hemostática, con conciliación de receta y vigilancia de resangrado.",
+        "source_limit": "La nota no sustituye la orden formal ni documenta una hora exacta de última dosis verificada."
+      }
+    },
+    {
+      "evidence_id": "ugib-discharge-20",
+      "kind": "clinical_observation",
+      "title": "Resumen de egreso y seguimiento programado",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-DISCHARGE",
+      "collected_at": "2026-12-07T11:00:00Z",
+      "resulted_at": "2026-12-07T11:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "course": "Sin recurrencia de hematemesis o melena durante la observación documentada; tolera vía oral y hemoglobina estable en los últimos controles aportados.",
+        "disposition": "Egreso con seguimiento por gastroenterología y cardiología.",
+        "followup": "Revisión de histopatología H. pylori, plan de erradicación conforme a equipo tratante, comprobación de cicatrización endoscópica según características de úlcera y conciliación de anticoagulación.",
+        "source_limit": "No se incluye prescripción de egreso completa ni plan de dispensación."
+      }
+    },
+    {
+      "evidence_id": "ugib-followup-20",
+      "kind": "clinical_observation",
+      "title": "Consulta de seguimiento a dos semanas",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINIC",
+      "collected_at": "2026-12-17T10:00:00Z",
+      "resulted_at": "2026-12-17T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "symptoms": "Sin nuevo vómito hemático ni melena referida; astenia en mejoría.",
+        "labs": "Hemoglobina 9.6 g/dL en control sintético; no se adjunta serie intermedia.",
+        "h_pylori": "Se documenta inicio de esquema de erradicación por el equipo, sin dosis ni duración en este fixture; prueba de erradicación aún no realizada.",
+        "anticoagulation": "Conciliación y decisión de reinicio deben corroborarse en receta y registros institucionales; no se infiere administración desde la nota."
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": "ugib-event-01",
+      "occurred_at": "2026-12-02T07:30:00Z",
+      "event_type": "presentation",
+      "title": "Hematemesis y melena con inestabilidad inicial",
+      "narrative": "Paciente de 78 años con fibrilación auricular y anticoagulante referido, presenta hematemesis, melena, taquicardia e hipotensión.",
+      "actor_role": "urgencias",
+      "evidence_refs": [
+        "ugib-history-20",
+        "ugib-vitals-20"
+      ]
+    },
+    {
+      "event_id": "ugib-event-02",
+      "occurred_at": "2026-12-02T09:00:00Z",
+      "event_type": "result",
+      "title": "Anemia aguda y azotemia",
+      "narrative": "Hemoglobina 6.8 g/dL, urea 112 mg/dL, creatinina 1.5 mg/dL y lactato 3.1 mmol/L.",
+      "actor_role": "laboratorio",
+      "evidence_refs": [
+        "ugib-labs-20"
+      ]
+    },
+    {
+      "event_id": "ugib-event-03",
+      "occurred_at": "2026-12-02T13:30:00Z",
+      "event_type": "treatment",
+      "title": "Estabilización inicial y transfusión",
+      "narrative": "Se documenta transfusión de dos unidades eritrocitarias y mejoría hemodinámica; anticoagulante referido permanece temporalmente retenido.",
+      "actor_role": "medicina_interna",
+      "evidence_refs": [
+        "ugib-resuscitation-20",
+        "ugib-anticoag-hold-20"
+      ]
+    },
+    {
+      "event_id": "ugib-event-04",
+      "occurred_at": "2026-12-03T06:30:00Z",
+      "event_type": "procedure",
+      "title": "Hemostasia endoscópica de úlcera gástrica Forrest IIa",
+      "narrative": "Endoscopia identifica úlcera gástrica con vaso visible y realiza hemostasia combinada; no se identifican várices.",
+      "actor_role": "gastroenterologia",
+      "evidence_refs": [
+        "ugib-endoscopy-20",
+        "ugib-ppi-20"
+      ]
+    },
+    {
+      "event_id": "ugib-event-05",
+      "occurred_at": "2026-12-03T08:00:00Z",
+      "event_type": "result",
+      "title": "Hemoglobina posterior a estabilización",
+      "narrative": "Hemoglobina de control 8.5 g/dL sin descenso inmediato en el resultado aportado.",
+      "actor_role": "laboratorio",
+      "evidence_refs": [
+        "ugib-hgb-serial-20"
+      ]
+    },
+    {
+      "event_id": "ugib-event-06",
+      "occurred_at": "2026-12-05T09:00:00Z",
+      "event_type": "result",
+      "title": "Histopatología positiva para H. pylori",
+      "narrative": "Biopsia informa gastritis crónica activa con organismos compatibles con H. pylori; sin malignidad en fragmentos analizados.",
+      "actor_role": "patologia",
+      "evidence_refs": [
+        "ugib-pathology-20"
+      ]
+    },
+    {
+      "event_id": "ugib-event-07",
+      "occurred_at": "2026-12-05T13:00:00Z",
+      "event_type": "consultation",
+      "title": "Reevaluación del riesgo hemorrágico y trombótico",
+      "narrative": "Gastroenterología y cardiología revisan hemostasia y riesgo trombótico, con conciliación del anticoagulante pendiente.",
+      "actor_role": "gastroenterologia_y_cardiologia",
+      "evidence_refs": [
+        "ugib-consultation-20"
+      ]
+    },
+    {
+      "event_id": "ugib-event-08",
+      "occurred_at": "2026-12-07T11:00:00Z",
+      "event_type": "discharge",
+      "title": "Egreso tras ausencia de resangrado documentado",
+      "narrative": "Se programa seguimiento por gastroenterología y cardiología; persiste necesidad de conciliación farmacológica.",
+      "actor_role": "medicina_interna",
+      "evidence_refs": [
+        "ugib-discharge-20"
+      ]
+    },
+    {
+      "event_id": "ugib-event-09",
+      "occurred_at": "2026-12-17T10:00:00Z",
+      "event_type": "followup",
+      "title": "Seguimiento a dos semanas",
+      "narrative": "Sin recurrencia referida de sangrado; hemoglobina 9.6 g/dL y erradicación de H. pylori iniciada según equipo tratante.",
+      "actor_role": "gastroenterologia",
+      "evidence_refs": [
+        "ugib-followup-20"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "note_id": "ugib-note-01",
+      "note_type": "emergency_note",
+      "authored_at": "2026-12-02T09:15:00Z",
+      "author_role": "medicina_de_urgencias",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "chief_complaint",
+          "state": "present",
+          "content": "Hematemesis, melena, mareo y debilidad desde la noche previa.",
+          "evidence_refs": [
+            "ugib-history-20"
+          ]
+        },
+        {
+          "section_code": "history_of_present_illness",
+          "state": "present",
+          "content": "Dos episodios de hematemesis y tres evacuaciones melénicas, con mareo y debilidad. Apixabán y naproxeno son referidos por familiar, sin receta ni última toma verificada.",
+          "evidence_refs": [
+            "ugib-history-20"
+          ]
+        },
+        {
+          "section_code": "family_history",
+          "state": "not_assessed",
+          "content": "Antecedentes heredofamiliares no interrogados en la fuente de urgencias.",
+          "evidence_refs": [],
+          "exception_reason": "No fueron interrogados; no equivale a antecedentes negativos."
+        },
+        {
+          "section_code": "personal_history",
+          "state": "needs_clarification",
+          "content": "Fibrilación auricular no valvular referida; no hay historia original de úlcera, hepatopatía o sangrado previo disponible.",
+          "evidence_refs": [
+            "ugib-history-20"
+          ],
+          "exception_reason": "La fuente clínica es parcial y requiere conciliación."
+        },
+        {
+          "section_code": "medications_allergies",
+          "state": "needs_clarification",
+          "content": "Apixabán y naproxeno referidos, sin dosis ni última administración corroboradas; alergias pendientes.",
+          "evidence_refs": [
+            "ugib-history-20"
+          ],
+          "exception_reason": "No se adjunta prescripción ni dispensación."
+        },
+        {
+          "section_code": "review_of_systems",
+          "state": "needs_clarification",
+          "content": "Hematemesis, melena, mareo y debilidad; revisión completa no documentada.",
+          "evidence_refs": [
+            "ugib-history-20"
+          ],
+          "exception_reason": "No se infieren síntomas negativos."
+        },
+        {
+          "section_code": "vitals",
+          "state": "present",
+          "content": "TA 92/58 mmHg, FC 116/min, FR 22/min, temperatura 36.4 °C, SpO2 97%.",
+          "evidence_refs": [
+            "ugib-vitals-20"
+          ]
+        },
+        {
+          "section_code": "physical_exam",
+          "state": "present",
+          "content": "Palidez y diaforesis, dolor epigástrico leve sin irritación peritoneal, melena documentada.",
+          "evidence_refs": [
+            "ugib-vitals-20"
+          ]
+        },
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Hemoglobina 6.8 g/dL, hematocrito 21%, plaquetas 174×10^9/L, urea 112 mg/dL, creatinina 1.5 mg/dL y lactato 3.1 mmol/L.",
+          "evidence_refs": [
+            "ugib-labs-20"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Hemorragia digestiva alta manifiesta con anemia aguda e inestabilidad hemodinámica inicial; probable contribución farmacológica por anticoagulante y AINE referidos, sin etiología endoscópica aún confirmada.",
+          "evidence_refs": [
+            "ugib-history-20",
+            "ugib-vitals-20",
+            "ugib-labs-20"
+          ]
+        },
+        {
+          "section_code": "differential",
+          "state": "present",
+          "content": "Úlcera péptica, erosiones gastroduodenales, lesión vascular y otras fuentes de hemorragia alta; no se documentan várices ni cirrosis en esta evaluación inicial.",
+          "evidence_refs": [
+            "ugib-history-20",
+            "ugib-vitals-20"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La combinación de hematemesis, melena, hipotensión, taquicardia y anemia requiere estabilización y evaluación gastroenterológica urgente. INR normal no permite cuantificar apixabán y la conciliación farmacológica sigue pendiente.",
+          "evidence_refs": [
+            "ugib-vitals-20",
+            "ugib-labs-20"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Ingreso y estabilización por el equipo tratante, evaluación endoscópica y conciliación de anticoagulante/AINE con fuentes originales. Registrar por separado órdenes, transfusión iniciada/finalizada y administración real.",
+          "evidence_refs": [
+            "ugib-labs-20",
+            "ugib-anticoag-hold-20"
+          ]
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "No estimable antes de identificar y controlar la fuente hemorrágica y observar evolución.",
+          "evidence_refs": [],
+          "exception_reason": "Faltan endoscopia y evolución."
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Revaloración tras endoscopia, control hematológico y decisión multidisciplinaria de anticoagulación.",
+          "evidence_refs": [
+            "ugib-labs-20"
+          ]
+        },
+        {
+          "section_code": "precautions",
+          "state": "present",
+          "content": "Vigilar resangrado, estado hemodinámico, hemoglobina, función renal y eventos tromboembólicos; no reintroducir anticoagulante por inferencia del fixture.",
+          "evidence_refs": [
+            "ugib-vitals-20",
+            "ugib-labs-20"
+          ]
+        }
+      ],
+      "rendered_narrative": "Hombre sintético de 78 años que ingresa por hematemesis, melena y mareo, con TA 92/58 mmHg y FC 116/min. La hemoglobina es 6.8 g/dL, urea 112 mg/dL y lactato 3.1 mmol/L. Tiene fibrilación auricular y apixabán referido por familiar, además de naproxeno, sin receta ni última toma verificadas. La impresión inicial es hemorragia digestiva alta manifiesta con anemia aguda; el origen no puede atribuirse a úlcera péptica antes de la endoscopia. Se requiere estabilización, endoscopia y conciliación farmacológica."
+    },
+    {
+      "note_id": "ugib-note-02",
+      "note_type": "procedure_note",
+      "authored_at": "2026-12-03T07:15:00Z",
+      "author_role": "gastroenterologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Endoscopia muestra úlcera gástrica antral de 18 mm con vaso visible, Forrest IIa, sin várices esofagogástricas identificadas. Se realiza hemostasia con clip y método térmico combinado; biopsias pendientes.",
+          "evidence_refs": [
+            "ugib-endoscopy-20"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Hemorragia digestiva alta no variceal por úlcera gástrica con estigma endoscópico de alto riesgo, tratada endoscópicamente.",
+          "evidence_refs": [
+            "ugib-endoscopy-20"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "El hallazgo de vaso visible confirma una fuente potencial de resangrado y la histología permanece pendiente. La ausencia de várices se limita al examen endoscópico aportado.",
+          "evidence_refs": [
+            "ugib-endoscopy-20"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Vigilar recurrencia clínica y tendencia de hemoglobina; mantener el tratamiento antisecretor registrado por el equipo y revisar histopatología cuando esté disponible. La prescripción exacta debe confirmarse en el expediente original.",
+          "evidence_refs": [
+            "ugib-ppi-20",
+            "ugib-hgb-serial-20"
+          ]
+        },
+        {
+          "section_code": "precautions",
+          "state": "present",
+          "content": "Si reaparece sangrado, requiere reevaluación urgente y revisión de la fuente endoscópica; no asumir erradicación de H. pylori antes de histología.",
+          "evidence_refs": [
+            "ugib-endoscopy-20"
+          ]
+        }
+      ],
+      "rendered_narrative": "La endoscopia del 3 de diciembre identifica una úlcera gástrica antral de 18 mm con vaso visible, Forrest IIa, y no muestra várices esofagogástricas. Se realiza hemostasia endoscópica combinada y se toman biopsias. El origen ulceroso queda sustentado por la endoscopia; Helicobacter pylori sigue pendiente hasta la liberación histopatológica. La fuente recibida no incluye imágenes endoscópicas originales ni la hoja completa de medicamentos."
+    },
+    {
+      "note_id": "ugib-note-03",
+      "note_type": "daily_evolution",
+      "authored_at": "2026-12-05T14:00:00Z",
+      "author_role": "medicina_interna_y_gastroenterologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Hemoglobina de control 8.5 g/dL tras estabilización. Histopatología informa gastritis crónica activa con H. pylori y sin malignidad en los fragmentos examinados.",
+          "evidence_refs": [
+            "ugib-hgb-serial-20",
+            "ugib-pathology-20"
+          ]
+        },
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Sin nuevos episodios de hematemesis o melena documentados desde la hemostasia; hemoglobina estable en los resultados disponibles.",
+          "evidence_refs": [
+            "ugib-hgb-serial-20",
+            "ugib-consultation-20"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Hemorragia digestiva alta no variceal por úlcera gástrica tratada, con H. pylori identificado en biopsia y anemia en mejoría.",
+          "evidence_refs": [
+            "ugib-endoscopy-20",
+            "ugib-pathology-20",
+            "ugib-hgb-serial-20"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "El resultado de H. pylori se incorpora solo desde el 5 de diciembre, no como información conocida al ingreso. La decisión de anticoagulación debe balancear hemostasia y riesgo embólico con datos completos del expediente.",
+          "evidence_refs": [
+            "ugib-pathology-20",
+            "ugib-consultation-20"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuar seguimiento por gastroenterología; documentar erradicación de H. pylori y comprobación posterior; cardiología revisa la reintroducción de anticoagulación tras estabilidad. No se reconstruyen dosis ni fecha exacta sin orden fuente.",
+          "evidence_refs": [
+            "ugib-consultation-20"
+          ]
+        }
+      ],
+      "rendered_narrative": "La hemoglobina de control es 8.5 g/dL y no se documenta recurrencia de hematemesis o melena. La histopatología liberada el 5 de diciembre informa gastritis crónica activa con Helicobacter pylori y sin malignidad en los fragmentos examinados. La etiología ulcerosa y la infección se incorporan a la lista de problemas solo cuando sus resultados están disponibles. Gastroenterología y cardiología registran una revisión individualizada de anticoagulación, con conciliación de receta y administración todavía pendiente."
+    },
+    {
+      "note_id": "ugib-note-04",
+      "note_type": "outpatient_followup",
+      "authored_at": "2026-12-17T12:00:00Z",
+      "author_role": "gastroenterologia_y_cardiologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Hemoglobina de seguimiento 9.6 g/dL; no se aporta endoscopia de control ni prueba de erradicación de H. pylori en esta fecha.",
+          "evidence_refs": [
+            "ugib-followup-20"
+          ]
+        },
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Sin resangrado referido; anemia en mejoría y tratamiento de erradicación de H. pylori iniciado según nota del equipo.",
+          "evidence_refs": [
+            "ugib-followup-20"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Evolución clínica favorable dos semanas después de hemostasia endoscópica, con erradicación de H. pylori aún no confirmada.",
+          "evidence_refs": [
+            "ugib-followup-20",
+            "ugib-pathology-20"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La ausencia de síntomas a corto plazo no demuestra cicatrización endoscópica ni erradicación microbiológica. La anticoagulación debe evaluarse con registro farmacológico completo y riesgo embólico individual.",
+          "evidence_refs": [
+            "ugib-followup-20",
+            "ugib-consultation-20"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuar seguimiento por gastroenterología y cardiología; completar conciliación de anticoagulación y seguimiento de anemia. Programar prueba de erradicación tras intervalo apropiado y comprobar cicatrización según indicación endoscópica.",
+          "evidence_refs": [
+            "ugib-followup-20"
+          ]
+        }
+      ],
+      "rendered_narrative": "A dos semanas no se refiere nuevo sangrado y la hemoglobina es 9.6 g/dL. Se informa inicio de tratamiento de erradicación de H. pylori por el equipo, pero todavía no se dispone de prueba de erradicación ni endoscopia de control. La evolución es favorable a corto plazo; no equivale a curación endoscópica confirmada ni erradicación demostrada. Continúa la necesidad de conciliación de anticoagulación con prescripción y administración originales."
+    }
+  ],
+  "followups": [
+    {
+      "followup_id": "ugib-fu-2w-20",
+      "scheduled_or_observed_at": "2026-12-17T12:00:00Z",
+      "purpose": "Revisar resangrado, anemia, adherencia y seguimiento de H. pylori.",
+      "status": "completed",
+      "narrative": "Sin nuevos síntomas hemorrágicos referidos; hemoglobina 9.6 g/dL; erradicación iniciada y prueba de control pendiente.",
+      "evidence_refs": [
+        "ugib-followup-20"
+      ],
+      "responsible_role": "Gastroenterología y Cardiología"
+    },
+    {
+      "followup_id": "ugib-fu-endoscopy-20",
+      "scheduled_or_observed_at": "2027-01-15T10:00:00Z",
+      "purpose": "Control planificado de cicatrización endoscópica y erradicación H. pylori.",
+      "status": "scheduled",
+      "narrative": "Seguimiento futuro planificado; no se presenta como resultado completado ni se incorpora a la evolución actual.",
+      "evidence_refs": [],
+      "responsible_role": "Gastroenterología"
+    }
+  ],
+  "outcome": {
+    "episode_status": "improved",
+    "disposition": "Egreso con seguimiento por gastroenterología y cardiología; requiere completar conciliación farmacológica, control de anemia, erradicación de H. pylori y seguimiento endoscópico planificado.",
+    "summary": "Hemorragia digestiva alta no variceal por úlcera gástrica Forrest IIa en paciente mayor con fibrilación auricular y exposición referida a apixabán/AINE. Se realizó hemostasia endoscópica, transfusión de concentrados eritrocitarios, la histología identificó H. pylori y no hubo resangrado en el seguimiento a dos semanas.",
+    "limitations": [
+      "No se incluye endoscopia en formato original, imágenes, informe completo de anestesia/procedimiento ni trazabilidad completa de biopsia.",
+      "No se dispone de receta, dispensación ni MAR completo para apixabán, AINE, antisecretor, terapia de H. pylori o transfusión; no se reconstruyen dosis ni fecha exacta de reinicio anticoagulante.",
+      "El INR no cuantifica la actividad de apixabán; la última toma y la función renal basal no están verificadas con documento fuente.",
+      "No se adjunta la serie completa de hemoglobina, signos vitales, pérdidas, productos sanguíneos ni seguimiento de función renal.",
+      "Histología negativa para malignidad aplica solo a los fragmentos examinados; no equivale a garantía de ausencia en toda la lesión.",
+      "La ausencia de síntomas a dos semanas no prueba cicatrización endoscópica ni erradicación de H. pylori.",
+      "El control endoscópico y la prueba de erradicación están programados para fecha futura y no se presentan como completados."
+    ]
+  }
+}
