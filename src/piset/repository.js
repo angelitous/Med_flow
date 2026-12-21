@@ -82,7 +82,7 @@ async function selectObservations(client, context, limit = PISET_ANALYTICS_OBSER
     `SELECT b.source_code,b.dataset_code,
             o.geography_code AS geo_code,o.geography_label AS geo_label,o.geography_level,
             o.measure_code,o.dimension_code,o.dimension_value,o.value_numeric::float8 AS value,
-            o.unit_code,o.case_definition_ref,o.period_start::text,o.period_end::text
+            o.unit_code,o.case_definition_ref,o.denominator_source_code,o.period_start::text,o.period_end::text
        FROM intelligence.piset_observations o
        JOIN intelligence.piset_import_batches b
          ON b.tenant_id=o.tenant_id AND b.facility_id=o.facility_id
@@ -147,21 +147,21 @@ export async function createPisetAggregateImport(pool, context, command, { idemp
       geography_code:row.geo_code, geography_label:row.geo_label,
       measure_code:row.measure_code,dimension_code:row.dimension_code,
       dimension_value:row.dimension_value,value_numeric:row.value,unit_code:row.unit_code,
-      case_definition_ref:row.case_definition_ref ?? null,
+      case_definition_ref:row.case_definition_ref ?? null,denominator_source_code:row.denominator_source_code ?? null,
       period_start:command.period_start,period_end:command.period_end
     }));
     await client.query(
       `INSERT INTO intelligence.piset_observations (
         tenant_id,facility_id,purpose_code,batch_id,row_number,geography_level,geography_code,geography_label,
-        measure_code,dimension_code,dimension_value,value_numeric,unit_code,case_definition_ref,period_start,period_end
+        measure_code,dimension_code,dimension_value,value_numeric,unit_code,case_definition_ref,denominator_source_code,period_start,period_end
       )
       SELECT $1,$2,$3,$4,r.row_number,r.geography_level,r.geography_code,r.geography_label,
-        r.measure_code,r.dimension_code,r.dimension_value,r.value_numeric,r.unit_code,r.case_definition_ref,
+        r.measure_code,r.dimension_code,r.dimension_value,r.value_numeric,r.unit_code,r.case_definition_ref,r.denominator_source_code,
         r.period_start::date,r.period_end::date
       FROM jsonb_to_recordset($5::jsonb) AS r(
         row_number integer,geography_level text,geography_code text,geography_label text,
         measure_code text,dimension_code text,dimension_value text,value_numeric numeric,
-        unit_code text,case_definition_ref text,period_start text,period_end text
+        unit_code text,case_definition_ref text,denominator_source_code text,period_start text,period_end text
       )`,
       [context.tenantId,context.facilityId,context.purposeCode,batchId,JSON.stringify(rows)]
     );
