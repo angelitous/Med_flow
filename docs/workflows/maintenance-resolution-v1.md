@@ -94,7 +94,7 @@ Provision it using the privileged migration connection after the institution has
       --approved-by-issuer <issuer-url> \
       --approved-by-subject <independent-approver-subject>
 
-Required environment variable: MEDFLOW_MIGRATION_DATABASE_URL. The application database role must not be used for pathway provisioning. The script verifies the active facility and principals, different author/approver, different task-owner/verifier roles, required active role-permission grants, schema and canonical definition hash. Existing approved versions are immutable; publish a new version for changes.
+Required environment variable: MEDFLOW_MIGRATION_DATABASE_URL. The application database role must not be used for pathway provisioning. The script verifies the active facility and principals, different author/approver, a migration database role with BYPASSRLS (or superuser authority), different task-owner/verifier roles, required active role-permission grants, schema and canonical definition hash. Existing approved versions are immutable; publish a new version for changes.
 
 ## 4. Permission provisioning
 
