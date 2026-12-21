@@ -237,10 +237,20 @@
       "occurred_at": "2026-06-16T18:00:00Z",
       "event_type": "improvement",
       "title": "Mejoría inicial con soporte",
-      "narrative": "Saturación 94% con oxígeno bajo flujo y alimentación enteral tolerada.",
+      "narrative": "Saturación 94% con oxígeno de bajo flujo, menor trabajo respiratorio y sin apnea documentada; continúa vigilancia de alimentación e hidratación.",
       "actor_role": "pediatria_enfermeria",
       "evidence_refs": [
-        "bronch-observation-09",
+        "bronch-observation-09"
+      ]
+    },
+    {
+      "event_id": "bronch-event-04-feeding",
+      "occurred_at": "2026-06-17T08:00:00Z",
+      "event_type": "improvement",
+      "title": "Tolerancia de alimentación enteral y vigilancia hídrica",
+      "narrative": "Se documenta tolerancia a la alimentación nasogástrica, sin vómito registrado, con diuresis de 1.5 mL/kg/h y balance hídrico monitorizado.",
+      "actor_role": "pediatria_enfermeria",
+      "evidence_refs": [
         "bronch-feeding-09"
       ]
     },
