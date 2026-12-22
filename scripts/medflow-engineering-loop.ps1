@@ -447,6 +447,17 @@ catch {
     throw "Ollama is not responding at http://127.0.0.1:11434. Start Ollama and retry."
 }
 $env:MEDFLOW_LOCAL_MODEL = $localModel
+$agentProfile = [Environment]::GetEnvironmentVariable("MEDFLOW_AGENT_PROFILE", "User")
+if (-not $agentProfile) { $agentProfile = $env:MEDFLOW_AGENT_PROFILE }
+if ($agentProfile -eq "evaluation-only") {
+    throw "The installed 4B model is evaluation-only. It passed only the connectivity smoke test; it is not enabled to modify MEDFLOW."
+}
+if ($agentProfile -eq "limited-supervised" -and ($UntilBlocked -or $MaxCycles -gt 1 -or -not $SkipPush)) {
+    throw "The 9B model is limited-supervised. Run exactly one local-only cycle: -MaxCycles 1 -SkipPush. Do not use -UntilBlocked or push its results automatically."
+}
+if ($agentProfile -notin @("standard-supervised", "limited-supervised")) {
+    throw "Unknown or missing MEDFLOW_AGENT_PROFILE. Re-run the bootstrapper."
+}
 $RepoName = (Get-Text -File "gh" -Arguments @("repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner") -Directory $repoRoot).Trim()
 if ($RepoName -ne "angelitous/Med_flow") { throw "Wrong repository: $RepoName" }
 $ControllerBranch = "feat/local-engineering-loop-controller-20261222"
