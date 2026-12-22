@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <title>MEDFLOW · Revisión clínica institucional</title>
+  <link rel="stylesheet" href="/core/clinical-review.css">
+  <script type="module" src="/core/clinical-review.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/core/clinical-review.html" aria-label="MEDFLOW revisión clínica">
+      <span class="brand-mark">M</span><span>MEDFLOW <small>CLINICAL CORE</small></span>
+    </a>
+    <nav class="top-links" aria-label="Herramientas institucionales">
+      <a href="/core/identity-review.html">Identidad</a>
+      <a href="/core/institution-setup.html">Configuración</a>
+      <button id="logout" class="quiet-button" type="button" hidden>Cerrar sesión</button>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <section class="intro">
+      <div class="eyebrow">CLINICAL INTELLIGENCE · PHYSICIAN REVIEW</div>
+      <h1>Revisión clínica institucional</h1>
+      <p>Consulta una evaluación vinculada a un encuentro, registra la interpretación del médico y documenta la resolución del egreso. Cada modificación se versiona, atribuye y audita en el Core.</p>
+    </section>
+
+    <section class="boundary-banner" role="note">
+      <strong>Asistencia, no autonomía clínica.</strong>
+      La pantalla no genera diagnósticos ni prescribe tratamientos. Las hipótesis son registros de un modelo identificado; el médico conserva la decisión. No se habilitan entrenamiento ni recomendaciones automáticas.
+    </section>
+
+    <section id="auth-panel" class="auth-panel">
+      <div class="auth-symbol">↗</div>
+      <div class="auth-copy">
+        <h2>Acceso institucional requerido</h2>
+        <p>Inicia sesión con el proveedor OIDC de la institución. La identidad, afiliación, finalidad y permisos se verifican en el servidor para cada operación.</p>
+        <div id="config-status" class="config-status" role="status">Comprobando configuración OIDC…</div>
+        <button id="login" class="primary-button" type="button" disabled>Continuar con inicio institucional <span>→</span></button>
+      </div>
+    </section>
+
+    <section id="workspace" hidden>
+      <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+
+      <section class="context-panel">
+        <div class="section-heading">
+          <div><span class="eyebrow">CONTEXTO ASISTENCIAL</span><h2>Institución y unidad</h2></div>
+          <span class="server-enforced">Permisos y finalidad verificados por servidor</span>
+        </div>
+        <form id="scope-form" class="scope-grid">
+          <label>Tenant ID
+            <input id="tenant-id" autocomplete="off" spellcheck="false" placeholder="UUID institucional" required>
+          </label>
+          <label>Facility ID
+            <input id="facility-id" autocomplete="off" spellcheck="false" placeholder="UUID de la unidad" required>
+          </label>
+          <label>Finalidad
+            <input value="Atención clínica · treatment" readonly aria-readonly="true">
+          </label>
+          <button class="secondary-button" type="submit">Validar contexto</button>
+        </form>
+        <p class="scope-note">Los UUID identifican el contexto; no conceden acceso. La autorización depende de la afiliación, permisos y alcance activo sobre el paciente. Utiliza referencias asignadas por el sistema institucional.</p>
+      </section>
+
+      <section class="panel assessment-panel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">ASSESSMENT REVIEW</span><h2>Evaluación y diferenciales</h2><p>Abre una evaluación por su referencia. El panel solo muestra los datos que el Core autoriza en este contexto.</p></div>
+          <span class="tag">Lectura de solo servidor</span>
+        </div>
+        <form id="assessment-load-form" class="lookup-form">
+          <label for="assessment-id">ID de evaluación</label>
+          <input id="assessment-id" inputmode="text" autocomplete="off" spellcheck="false" placeholder="UUID de la evaluación" required>
+          <button class="primary-button" type="submit">Abrir evaluación <span>→</span></button>
+        </form>
+        <div id="assessment-summary" class="assessment-summary empty-state">No hay una evaluación cargada.</div>
+        <div id="hypotheses" class="hypothesis-list"></div>
+      </section>
+
+      <section class="panel outcome-panel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">DISCHARGE & LONGITUDINAL RECORD</span><h2>Reconciliación de egreso</h2><p>La primera reconciliación usa versión previa 0. Las enmiendas requieren la versión exacta más reciente.</p></div>
+          <span class="tag">Append-only</span>
+        </div>
+        <div class="outcome-reference">
+          <label for="encounter-id">ID del encuentro</label>
+          <input id="encounter-id" autocomplete="off" spellcheck="false" placeholder="Se completa desde la evaluación">
+          <label for="expected-encounter-version">Versión ADT esperada</label>
+          <input id="expected-encounter-version" type="number" min="1" step="1" placeholder="Versión actual del encuentro">
+          <label for="expected-outcome-version">Versión de egreso esperada</label>
+          <input id="expected-outcome-version" type="number" min="0" step="1" value="0">
+        </div>
+        <form id="outcome-form" class="form-grid">
+          <label>Referencia de documento firmado
+            <input id="discharge-document-ref" required maxlength="160" placeholder="Referencia documental opaca">
+          </label>
+          <label>Versión del documento
+            <input id="discharge-document-version" type="number" min="1" step="1" value="1" required>
+          </label>
+          <label>SHA-256 del documento (opcional)
+            <input id="discharge-document-sha" maxlength="64" pattern="[a-f0-9]{64}" placeholder="64 caracteres hexadecimales">
+          </label>
+          <label>Resolución diagnóstica
+            <select id="diagnostic-resolution">
+              <option value="undetermined">Indeterminada</option>
+              <option value="partially_resolved">Parcialmente resuelta</option>
+              <option value="diagnosis_established">Diagnóstico establecido</option>
+            </select>
+          </label>
+          <fieldset id="primary-diagnosis" class="diagnosis-fields" disabled>
+            <legend>Diagnóstico principal estructurado</legend>
+            <label>Código
+              <input id="diagnosis-code" maxlength="128" placeholder="Código clínico">
+            </label>
+            <label>Sistema de codificación
+              <input id="diagnosis-system" type="url" placeholder="https://…">
+            </label>
+            <label>Descripción
+              <input id="diagnosis-display" maxlength="240" placeholder="Descripción del diagnóstico">
+            </label>
+            <label>Certeza
+              <select id="diagnosis-certainty">
+                <option value="confirmed">Confirmado</option>
+                <option value="probable">Probable</option>
+                <option value="provisional">Provisional</option>
+                <option value="uncertain">Incierto</option>
+              </select>
+            </label>
+            <label class="wide">Referencias de evidencia (separadas por coma)
+              <input id="diagnosis-evidence" placeholder="opaque:evidence:report:001">
+            </label>
+          </fieldset>
+          <label>Destino del paciente
+            <select id="disposition">
+              <option value="home">Domicilio</option>
+              <option value="transfer_to_another_facility">Traslado a otra unidad</option>
+              <option value="referral">Referencia</option>
+              <option value="left_against_medical_advice">Alta voluntaria contra recomendación</option>
+              <option value="death">Defunción</option>
+              <option value="other_documented">Otro documentado</option>
+            </select>
+          </label>
+          <label class="wide">Resultados pendientes (referencias separadas por coma)
+            <input id="pending-results" placeholder="opaque:lab-result:pending:001">
+          </label>
+          <div class="follow-up-box wide">
+            <label class="check-label"><input id="follow-up-required" type="checkbox"> Requiere seguimiento</label>
+            <label>Referencia del plan de seguimiento
+              <input id="follow-up-plan" maxlength="160" placeholder="Referencia opaca al plan">
+            </label>
+          </div>
+          <label>Referencia de respuesta al tratamiento (opcional)
+            <input id="treatment-response-ref" maxlength="160" placeholder="Referencia dentro del expediente">
+          </label>
+          <label>Referencia de tarea pendiente (opcional)
+            <input id="unresolved-task-ref" maxlength="160" placeholder="Referencia de tarea">
+          </label>
+          <label>Tipo de pendiente
+            <input id="unresolved-item-code" value="pending_result_follow_up" maxlength="64">
+          </label>
+          <label>Relevancia de seguridad
+            <select id="unresolved-safety">
+              <option value="routine">Rutinaria</option>
+              <option value="time_sensitive">Tiempo sensible</option>
+              <option value="critical">Crítica</option>
+            </select>
+          </label>
+          <label>Fecha límite (opcional)
+            <input id="unresolved-due-at" type="datetime-local">
+          </label>
+          <button class="primary-button wide submit-outcome" type="submit">Registrar reconciliación de egreso <span>→</span></button>
+        </form>
+        <div id="outcome-result" class="result-panel" hidden></div>
+        <div class="outcome-lookup">
+          <label for="outcome-id">Consultar reconciliación por ID</label>
+          <input id="outcome-id" autocomplete="off" spellcheck="false" placeholder="UUID del egreso reconciliado">
+          <button id="load-outcome" class="secondary-button" type="button">Consultar resultado</button>
+        </div>
+        <div id="outcome-detail" class="outcome-detail empty-state">No hay reconciliación consultada.</div>
+      </section>
+
+      <section class="audit-note">
+        <strong>Regla de seguridad:</strong> las correcciones no borran registros anteriores. Los conflictos de versión requieren recargar la fuente y volver a revisar. El acceso de calidad/investigación y el uso secundario de datos se gestionan en un contexto y flujo separados.
+      </section>
+    </section>
+
+    <footer class="boundary">
+      <span>MEDFLOW · Clinical Core · Draft workflow</span>
+      <span>Interfaz institucional en validación · No habilita prescripción ni entrenamiento</span>
+    </footer>
+  </main>
+</body>
+</html>
