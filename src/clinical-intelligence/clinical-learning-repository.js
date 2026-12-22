@@ -507,7 +507,9 @@ export async function reconcileClinicalOutcome(pool, context, input) {
   if (!Array.isArray(secondaryDiagnoses) || secondaryDiagnoses.length > 30) {
     throw httpError(400, "INVALID_SECONDARY_DIAGNOSES", "secondary_diagnoses must contain at most 30 diagnoses");
   }
-  secondaryDiagnoses.forEach((diagnosis, i) => assertDiagnosis(diagnosis, "secondary_diagnosis_" + i));
+  for (let i = 0; i < secondaryDiagnoses.length; i += 1) {
+    assertDiagnosis(secondaryDiagnoses[i], "secondary_diagnosis_" + i);
+  }
   if (!["home", "transfer_to_another_facility", "referral", "left_against_medical_advice", "death", "other_documented"].includes(disposition)) {
     throw httpError(400, "INVALID_DISPOSITION", "Unsupported patient disposition");
   }
