@@ -267,7 +267,7 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
       }
     }, { limit: 5, concurrency: 2, leaseSeconds: 60 });
     assert.equal(result.claimed, 1);
-    assert.equal(result.scheduled, 1);
+    assert.equal(result.scheduled, 1, JSON.stringify({ results: result.results, capacity: result.capacity, workerErrors: result.workerErrors }, null, 2));
     assert.equal(result.workerErrors, 0);
     const completedCycleReservations = await admin.query(
       "SELECT count(*)::integer AS count FROM integration.partner_worker_capacity_leases " +
