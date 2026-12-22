@@ -86,6 +86,7 @@ test("clinical learning persistence enforces append-only history, purpose author
 
   const treatmentPermissions = [
     "patient.create",
+    "encounter.read",
     "encounter.create",
     "clinical.intelligence.assessment.create",
     "clinical.intelligence.assessment.read",
@@ -612,6 +613,16 @@ test("clinical learning persistence enforces append-only history, purpose author
   const apiAssessmentId = apiAssessmentResponse.payload.data.id;
   const apiHypothesisId = apiAssessmentResponse.payload.data.hypotheses[0].hypothesis_id;
 
+  const apiEncounterWorklist = await apiRequest("GET", "/core/v1/encounters?limit=20");
+  assert.equal(apiEncounterWorklist.status, 200);
+  assert.ok(apiEncounterWorklist.payload.data.some(item => item.id === encounter.id));
+
+  const apiEncounterAssessments = await apiRequest(
+    "GET", "/core/v1/encounters/" + encounter.id + "/clinical-assessments?limit=20"
+  );
+  assert.equal(apiEncounterAssessments.status, 200);
+  assert.ok(apiEncounterAssessments.payload.data.some(item => item.id === apiAssessmentId));
+
   const apiAssessmentRead = await apiRequest(
     "GET", "/core/v1/clinical-assessments/" + apiAssessmentId
   );
@@ -689,6 +700,13 @@ test("clinical learning persistence enforces append-only history, purpose author
   );
   assert.equal(apiOutcomeRead.status, 200);
   assert.equal(apiOutcomeRead.payload.data.diagnostic_resolution, "undetermined");
+
+  const apiLatestOutcome = await apiRequest(
+    "GET", "/core/v1/encounters/" + encounter.id + "/clinical-outcomes/latest"
+  );
+  assert.equal(apiLatestOutcome.status, 200);
+  assert.equal(apiLatestOutcome.payload.data.id, apiOutcomeId);
+  assert.equal(apiLatestOutcome.payload.data.record_version, 1);
 
   const apiAuthorizationResponse = await apiRequest(
     "POST", "/core/v1/clinical-outcomes/" + apiOutcomeId + "/data-use-authorizations",
