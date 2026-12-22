@@ -111,6 +111,23 @@ test("HL7 v2.5.1 ADT^A03 normalizes source IDs through trusted crosswalks and ke
   assert.equal(candidateJson.includes("Paciente"), false);
 });
 
+test("HL7 parser rejects sender or receiver application/facility identities not bound to the partner", async () => {
+  await assert.rejects(
+    () => normalizeHl7AdtA03(hl7Fixture.replace("SYNTH_HIS|SYNTH_FAC", "ATTACKER|SYNTH_FAC"), {
+      profile,
+      ...hl7Resolvers()
+    }),
+    /MSH-3 through MSH-6/
+  );
+  await assert.rejects(
+    () => normalizeHl7AdtA03(hl7Fixture.replace("MEDFLOW_FAC|2026", "OTHER_FAC|2026"), {
+      profile,
+      ...hl7Resolvers()
+    }),
+    /MSH-3 through MSH-6/
+  );
+});
+
 test("HL7 parser rejects production processing ID, wrong standard version, malformed sequence and wrong trigger", async () => {
   await assert.rejects(
     () => normalizeHl7AdtA03(hl7Fixture.replace("|T|2.5.1", "|P|2.5.1"), { profile, ...hl7Resolvers() }),

@@ -4,6 +4,12 @@
   "environment": "synthetic",
   "direction": "inbound",
   "writeBack": false,
+  "hl7v2Identities": {
+    "sendingApplication": "SYNTH_HIS",
+    "sendingFacility": "SYNTH_FAC",
+    "receivingApplication": "MEDFLOW",
+    "receivingFacility": "MEDFLOW_FAC"
+  },
   "authorities": {
     "encounter": "partner",
     "bedLocation": "partner"

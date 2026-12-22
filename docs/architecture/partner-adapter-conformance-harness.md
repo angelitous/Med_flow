@@ -60,7 +60,8 @@ The supported test message is only:
 - Version: `2.5.1`.
 - Message: `ADT^A03`.
 - Processing ID: `T` (synthetic/training).
-- Required fields: MSH-9, MSH-10, MSH-11, MSH-12, EVN-1/2, PID-3, PV1-2/3/19.
+- MSH-3 through MSH-6 must match the profile-bound sender/receiver application and facility identities; network peer identity and mTLS are separate transport controls.
+- Required fields: MSH-3 through MSH-12, EVN-1/2, PID-3, PV1-2/3/19.
 - Synthetic partner extension: `ZMF-1` carries a positive source sequence number for this fixture.
 
 The `ZMF` segment is a partner-specific test extension, **not a standard HL7 v2 sequence field**. A real partner must supply its own agreed sequencing/revision rule or be treated as non-orderable until authoritative read-back/history is available. MEDFLOW must not infer ordering from message timestamp alone.

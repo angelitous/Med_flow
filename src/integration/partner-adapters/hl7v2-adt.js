@@ -74,6 +74,11 @@ export async function normalizeHl7AdtA03(message, {
   if (!msh || msh.length < 12 || msh[1] !== "^~\\&") throw invalidMessage("MSH must use the declared field and encoding separators");
 
   const messageType = (msh[8] || "").split("^").slice(0, 2).join("^");
+  const identities = profile.hl7v2Identities;
+  if (msh[2] !== identities.sendingApplication || msh[3] !== identities.sendingFacility ||
+      msh[4] !== identities.receivingApplication || msh[5] !== identities.receivingFacility) {
+    throw invalidMessage("MSH-3 through MSH-6 do not match the configured partner application/facility identities");
+  }
   const messageControlId = msh[9] || "";
   if (messageType !== profile.hl7v2.messageType || !CONTROL_ID.test(messageControlId)) {
     throw invalidMessage("MSH-9 or MSH-10 does not match the partner profile");

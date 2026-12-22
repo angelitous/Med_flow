@@ -21,6 +21,11 @@ export function assertSyntheticPartnerProfile(profile) {
 
   const hl7 = profile.hl7v2;
   if (hl7 && (
+    profile.hl7v2Identities?.sendingApplication !== "SYNTH_HIS" ||
+    profile.hl7v2Identities?.sendingFacility !== "SYNTH_FAC" ||
+    profile.hl7v2Identities?.receivingApplication !== "MEDFLOW" ||
+    profile.hl7v2Identities?.receivingFacility !== "MEDFLOW_FAC" ||
+
     hl7.version !== "2.5.1" ||
     hl7.processingId !== "T" ||
     hl7.messageType !== "ADT^A03" ||

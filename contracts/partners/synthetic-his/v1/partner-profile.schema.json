@@ -5,13 +5,24 @@
   "description": "Test-only, inbound read-only conformance profile. It contains no endpoint, credential, patient data or production routing configuration.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["partnerId", "profileVersion", "environment", "direction", "writeBack", "authorities", "hl7v2", "fhir"],
+  "required": ["partnerId", "profileVersion", "environment", "direction", "writeBack", "hl7v2Identities", "authorities", "hl7v2", "fhir"],
   "properties": {
     "partnerId": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,62}$" },
     "profileVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
     "environment": { "const": "synthetic" },
     "direction": { "const": "inbound" },
     "writeBack": { "const": false },
+    "hl7v2Identities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sendingApplication", "sendingFacility", "receivingApplication", "receivingFacility"],
+      "properties": {
+        "sendingApplication": { "const": "SYNTH_HIS" },
+        "sendingFacility": { "const": "SYNTH_FAC" },
+        "receivingApplication": { "const": "MEDFLOW" },
+        "receivingFacility": { "const": "MEDFLOW_FAC" }
+      }
+    },
     "authorities": {
       "type": "object",
       "additionalProperties": false,
