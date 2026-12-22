@@ -421,7 +421,7 @@ export function inspectArchitectureModel({ domainCatalog, capabilityMap, referen
   const requiredArchitectureClaims = [
     "modular monolith",
     "institution-controlled",
-    "shadow EHR",
+    "shadow patient database",
     "no default",
     "source evidence",
     "human authority"
