@@ -222,7 +222,7 @@ export async function changeBedAssignment(pool, context, {
       operation,
       assignment: assigned,
       released_assignment_id: active && (operation === "release" || active.bed_id !== bedId) ? active.id : null,
-      record_version: versionResult.rows[0].record_version
+      record_version: versionResult.record_version
     };
     await writeAudit(client, context, {
       action: operation === "assign" ? "update" : "update",
