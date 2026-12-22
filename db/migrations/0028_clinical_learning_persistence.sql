@@ -334,8 +334,10 @@ CREATE TABLE clinical_intelligence.outcome_reconciliations (
     (diagnostic_resolution = 'undetermined' AND primary_diagnosis IS NULL)
   ),
   CHECK (
-    jsonb_array_length(pending_result_refs) = 0
-    OR (follow_up_required = true AND follow_up_plan_ref IS NOT NULL)
+    CASE WHEN jsonb_typeof(pending_result_refs) = 'array'
+      THEN (jsonb_array_length(pending_result_refs) = 0
+        OR (follow_up_required = true AND follow_up_plan_ref IS NOT NULL))
+      ELSE false END
   ),
   CHECK (follow_up_required = true OR follow_up_plan_ref IS NULL)
 );
@@ -443,15 +445,16 @@ CREATE TABLE clinical_intelligence.diagnostic_adjudications (
   FOREIGN KEY (tenant_id, facility_id, patient_id, encounter_id, source_outcome_id)
     REFERENCES clinical_intelligence.outcome_reconciliations
       (tenant_id, facility_id, patient_id, encounter_id, id),
-  FOREIGN KEY (tenant_id, facility_id, purpose_code, patient_id)
+  FOREIGN KEY (tenant_id, patient_id, facility_id, purpose_code)
     REFERENCES patient_administration.patient_access_scopes
-      (tenant_id, facility_id, purpose_code, patient_id),
+      (tenant_id, patient_id, facility_id, purpose_code),
   FOREIGN KEY (reviewer_issuer, reviewer_subject)
     REFERENCES identity.principals(issuer, subject),
   CHECK (
     verdict NOT IN ('confirmed_against_reference', 'refuted')
     OR (
-      jsonb_array_length(evidence_refs) >= 1
+      CASE WHEN jsonb_typeof(evidence_refs) = 'array'
+        THEN jsonb_array_length(evidence_refs) >= 1 ELSE false END
       AND reference_standard NOT IN ('administrative_coding_only', 'none')
     )
   ),
@@ -522,9 +525,9 @@ CREATE TABLE clinical_intelligence.learning_eligibility_decisions (
   FOREIGN KEY (tenant_id, facility_id, patient_id, encounter_id, source_outcome_id)
     REFERENCES clinical_intelligence.outcome_reconciliations
       (tenant_id, facility_id, patient_id, encounter_id, id),
-  FOREIGN KEY (tenant_id, facility_id, purpose_code, patient_id)
+  FOREIGN KEY (tenant_id, patient_id, facility_id, purpose_code)
     REFERENCES patient_administration.patient_access_scopes
-      (tenant_id, facility_id, purpose_code, patient_id),
+      (tenant_id, patient_id, facility_id, purpose_code),
   FOREIGN KEY (evaluated_by_issuer, evaluated_by_subject)
     REFERENCES identity.principals(issuer, subject),
   CHECK (
