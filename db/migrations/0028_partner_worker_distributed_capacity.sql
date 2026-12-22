@@ -49,8 +49,8 @@ COMMENT ON COLUMN integration.partner_worker_capacity_policies.max_concurrent IS
 COMMENT ON COLUMN integration.partner_worker_capacity_policies.rate_tokens IS
   'Token-bucket balance for poll admissions; refill is computed from database time under the policy row lock.';
 
--- Existing active connectors receive a conservative policy. New facilities are initialized
--- lazily by the first authorized worker claim using the same fixed defaults.
+-- Existing active connectors receive one conservative policy per institution. New tenants
+-- are initialized lazily by the first authorized worker claim using the same fixed defaults.
 INSERT INTO integration.partner_worker_capacity_policies (
   tenant_id, service_code, max_concurrent,
   max_requests_per_minute, rate_tokens, rate_updated_at,
@@ -150,7 +150,6 @@ CREATE POLICY partner_worker_capacity_policy_update
   )
   WITH CHECK (
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND current_setting('medflow.purpose_code', true) = 'operations'
     AND current_setting('medflow.permission_code', true) IN (
       'integration.partner.sandbox.manage',
