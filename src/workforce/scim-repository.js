@@ -161,7 +161,7 @@ export async function patchScimUser(pool,connector,profileId,next,{requestBody,i
     const updated=await client.query(
       "UPDATE identity.workforce_lifecycle_profiles SET user_name=$5,display_name=$6,given_name=$7,family_name=$8,job_title=$9,department=$10,employment_active=$11,source_version=$12,last_payload_sha256=$13,last_request_sha256=$14,record_version=record_version+1,updated_at=now() "+
       "WHERE tenant_id=$1 AND facility_id=$2 AND connector_id=$3 AND id=$4 RETURNING "+PROFILE_COLUMNS,
-      [connector.tenantId,connector.facilityId,connector.id,profileId,next.userName,next.displayName,next.givenName,next.familyName,next.jobTitle,next.department,next.employmentActive,next.sourceVersion??null,payloadHash,requestHash]
+      [connector.tenantId,connector.facilityId,connector.id,profileId,next.userName,next.displayName,next.givenName,next.familyName,next.jobTitle,next.department,next.employmentActive,next.sourceVersion??current.source_version??null,payloadHash,requestHash]
     );
     const profile=updated.rows[0];
     await appendEvent(client,connector,profile,"patch",requestHash,payloadHash,key);
@@ -311,7 +311,7 @@ export async function reinstateWorkforceAccess(pool,context,{blockId,expectedVer
       "ON p.tenant_id=b.tenant_id AND p.facility_id=b.facility_id AND p.id=b.profile_id "+
       "JOIN identity.workforce_external_identity_links l "+
       "ON l.tenant_id=b.tenant_id AND l.facility_id=b.facility_id AND l.profile_id=b.profile_id "+
-      "WHERE b.tenant_id=$1 AND b.facility_id=$2 AND b.id=$3 FOR UPDATE OF b",
+      "WHERE b.tenant_id=$1 AND b.facility_id=$2 AND b.id=$3 FOR UPDATE OF b,p",
       [context.tenantId,context.facilityId,blockId]
     );
     if(!locked.rowCount)fail("WORKFORCE_ACCESS_BLOCK_NOT_FOUND","Workforce access block not found",404);

@@ -253,6 +253,7 @@ WITH CHECK (
      AND link.connector_id=workforce_access_blocks.connector_id
      AND link.issuer=workforce_access_blocks.issuer
      AND link.subject=workforce_access_blocks.subject
+     AND link.external_id=workforce_access_blocks.external_id
      AND profile.employment_active=false
  )
 );
@@ -265,10 +266,16 @@ WITH CHECK (
  AND status='active'
  AND EXISTS (
    SELECT 1 FROM identity.workforce_lifecycle_profiles profile
+   JOIN identity.workforce_external_identity_links link
+     ON link.tenant_id=profile.tenant_id AND link.facility_id=profile.facility_id AND link.profile_id=profile.id
    WHERE profile.tenant_id=workforce_access_blocks.tenant_id
      AND profile.facility_id=workforce_access_blocks.facility_id
      AND profile.id=workforce_access_blocks.profile_id
      AND profile.employment_active=false
+     AND link.issuer=workforce_access_blocks.issuer
+     AND link.subject=workforce_access_blocks.subject
+     AND link.connector_id=workforce_access_blocks.connector_id
+     AND link.external_id=workforce_access_blocks.external_id
  )
 );
 CREATE POLICY workforce_access_block_human_reinstate ON identity.workforce_access_blocks FOR UPDATE TO medflow_app

@@ -4,7 +4,7 @@ import {randomUUID} from "node:crypto";
 import {Pool} from "pg";
 import {createPostgresPool} from "../../src/infrastructure/postgres/pool.js";
 import {resolveAuthorizationContext} from "../../src/infrastructure/identity/resolve-authorization-context.js";
-import {createScimUser,getScimUser,patchScimUser,listWorkforceLifecycleProfiles,listWorkforceAccessBlocks,reviewWorkforceLifecycleProfile,reinstateWorkforceAccess} from "../../src/workforce/scim-repository.js";
+import {createScimUser,getScimUser,patchScimUser,deleteScimUser,listWorkforceLifecycleProfiles,listWorkforceAccessBlocks,reviewWorkforceLifecycleProfile,reinstateWorkforceAccess} from "../../src/workforce/scim-repository.js";
 
 const adminUrl=process.env.MEDFLOW_TEST_ADMIN_DATABASE_URL;
 const runtimeUrl=process.env.MEDFLOW_DATABASE_URL;
@@ -109,19 +109,39 @@ test("SCIM leaver events create a facility access block; rehire never restores r
       error=>error.code==="WORKFORCE_IDENTITY_ALREADY_LINKED"&&error.status===409
     );
 
+    const deleted=await deleteScimUser(app,connector,duplicateHrProfile.id,{
+      idempotencyKey:"scim-delete-event-"+randomUUID(),
+      ifMatch:'"'+duplicateHrProfile.record_version+"-"+duplicateHrProfile.last_payload_sha256.slice(0,12)+'"'
+    });
+    assert.equal(deleted.employment_active,false);
+    assert.equal(deleted.replayed,false);
+
     const profiles=await listWorkforceLifecycleProfiles(app,await context(reviewerOne,"workforce.lifecycle.read"));
     assert.ok(profiles.some(profile=>profile.id===created.id&&profile.linked_subject===target));
 
     const patientContext=await context(target,"patient.read");
     assert.equal(patientContext.actorSubject,target);
 
+    const currentEtag='"'+created.record_version+"-"+created.last_payload_sha256.slice(0,12)+'"';
+    const staleEtag='"0-stale-version"';
+    await assert.rejects(
+      patchScimUser(app,connector,created.id,{
+        externalId:created.external_id,userName:"employee.synthetic",
+        displayName:"Empleado Sintético",givenName:"Empleado",familyName:"Sintético",
+        jobTitle:"Médico",department:"Urgencias",employmentActive:false
+      },{
+        requestBody:{schemas:["urn:ietf:params:scim:api:messages:2.0:PatchOp"],Operations:[{op:"replace",path:"active",value:false}]},
+        idempotencyKey:"scim-stale-etag-"+randomUUID(),ifMatch:staleEtag
+      }),
+      error=>error.code==="SCIM_PRECONDITION_FAILED"&&error.status===412
+    );
     const inactive=await patchScimUser(app,connector,created.id,{
       externalId:created.external_id,userName:"employee.synthetic",
       displayName:"Empleado Sintético",givenName:"Empleado",familyName:"Sintético",
       jobTitle:"Médico",department:"Urgencias",employmentActive:false
     },{
       requestBody:{schemas:["urn:ietf:params:scim:api:messages:2.0:PatchOp"],Operations:[{op:"replace",path:"active",value:false}]},
-      idempotencyKey:"scim-leaver-event-"+randomUUID()
+      idempotencyKey:"scim-leaver-event-"+randomUUID(),ifMatch:currentEtag
     });
     assert.equal(inactive.employment_active,false);
     const blocked=await listWorkforceAccessBlocks(app,await context(reviewerOne,"workforce.lifecycle.read"));
@@ -134,7 +154,8 @@ test("SCIM leaver events create a facility access block; rehire never restores r
       jobTitle:"Médico",department:"Medicina Interna",employmentActive:true
     },{
       requestBody:{schemas:["urn:ietf:params:scim:api:messages:2.0:PatchOp"],Operations:[{op:"replace",path:"active",value:true}]},
-      idempotencyKey:"scim-rehire-event-"+randomUUID()
+      idempotencyKey:"scim-rehire-event-"+randomUUID(),
+      ifMatch:'"'+inactive.record_version+"-"+inactive.last_payload_sha256.slice(0,12)+'"'
     });
     assert.equal(rehire.employment_active,true);
     await assert.rejects(context(target,"patient.read"),e=>e.code==="UNAUTHENTICATED"||e.status===401);

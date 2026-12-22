@@ -123,7 +123,16 @@ The wire format and User/PatchOp model are based on SCIM Core Schema and Protoco
 
 RFC 9865 updates SCIM with cursor-based pagination; this implementation currently supports index-based `startIndex`/`count` pagination only. RFC 9967 defines the SCIM profile for Security Event Tokens (SETs) and asynchronous event exchange; that profile is not implemented here. A future interoperability increment should evaluate SET-based offboarding events and cursor pagination against the actual HR vendor's capabilities and the hospital's network/security policy.
 
-## 8. Validation before enabling an institution connector
+## 8. Standards references
+
+- [RFC 7643 — SCIM Core Schema](https://www.rfc-editor.org/rfc/rfc7643)
+- [RFC 7644 — SCIM Protocol](https://www.rfc-editor.org/rfc/rfc7644)
+- [RFC 9865 — SCIM Cursor-Based Pagination](https://www.rfc-editor.org/rfc/rfc9865)
+- [RFC 9967 — SCIM Security Event Tokens (SETs)](https://www.rfc-editor.org/rfc/rfc9967)
+
+The implementation uses the core User/PatchOp and index pagination profile. Cursor pagination and SET-based asynchronous event exchange are explicitly deferred, not claimed as implemented.
+
+## 9. Validation before enabling an institution connector
 
 1. Apply migration `0028_workforce_scim_lifecycle.sql` through the migration owner.
 2. Provision a synthetic connector with a facility-limited digest and test over the protected reverse proxy.

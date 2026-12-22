@@ -38,3 +38,8 @@ Department/title changes update HR observations only. They do not automatically 
 - Immediate block for linked inactive employment in both authorization-context and transaction checks.
 - Rehire does not clear a block or restore permissions; reinstatement requires independent review and deactivation of old role bindings/assignments.
 - Disposable PostgreSQL migration/integration tests, synthetic adversarial testing and formal institution commissioning.
+
+
+## Standards evidence
+
+The wire protocol is based on [RFC 7643](https://www.rfc-editor.org/rfc/rfc7643) and [RFC 7644](https://www.rfc-editor.org/rfc/rfc7644). It deliberately does not claim support for [RFC 9865](https://www.rfc-editor.org/rfc/rfc9865) cursor-based pagination or [RFC 9967](https://www.rfc-editor.org/rfc/rfc9967) SCIM Security Event Tokens.
