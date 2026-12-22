@@ -124,7 +124,7 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
     for(const row of rows){
       const item=el("div","geo-row");const top=el("div","geo-top");
       top.append(el("span","geo-name",(row.geography_level||"nivel desconocido")+" · "+row.geography_label),el("span","geo-stats",(Number(row.incident_cohort_memberships)||0)?number(row.incident_cohort_memberships)+" registros de cohorte":"Sin cohorte incidente"));
-      const bar=el("div","geo-bar"),fill=el("span");fill.style.width=Math.min(100,Math.max(1,(Number(row.incident_cohort_memberships||0)/max)*100))+"%";bar.append(fill);
+      const bar=el("div","geo-bar"),fill=el("progress","geo-bar-progress");fill.max=100;fill.value=Math.min(100,Math.max(1,(Number(row.incident_cohort_memberships||0)/max)*100));fill.setAttribute("aria-label","Membresías relativas de cohorte");bar.append(fill);
       item.append(top,bar,el("div","geo-foot","Población: "+number(row.population)+" · Membresías de cohorte incidente: "+number(row.incident_cohort_memberships)+" · Camas reportadas: "+number(row.capacity_beds)+" · Costo agregado: "+money(row.cost_mxn)));
       root.append(item);
     }

@@ -602,8 +602,7 @@ async function initialLoad() {
     });
   } catch (error) {
     const banner = document.createElement("div");
-    banner.className = "feedback error";
-    banner.style.cssText = "padding:14px;border:1px solid #80464b;border-radius:8px;margin-bottom:14px";
+    banner.className = "feedback error runtime-load-error";
     banner.textContent = "No fue posible cargar el entorno hospitalario: " + error.message;
     document.querySelector("main").prepend(banner);
   }

@@ -54,3 +54,5 @@ main{padding-top:35px}.hero{display:flex;justify-content:space-between;align-ite
 .command-feedback.success{color:#8bd8b9}
 .command-feedback.error{color:#f29b9f}
 @media(max-width:650px){.runtime-controls{grid-template-columns:1fr}.runtime-control-group+.runtime-control-group{border-left:0;border-top:1px solid #263c50}}
+
+.runtime-load-error{padding:14px;border:1px solid #80464b;border-radius:8px;margin-bottom:14px}
