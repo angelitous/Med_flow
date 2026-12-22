@@ -465,7 +465,6 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
         }
       );
 
-      $("#outcome-version").value = String(response.record_version);
       $("#expected-outcome-version").value = String(response.record_version);
       $("#outcome-id").value = response.id;
       $("#outcome-result").hidden = false;
