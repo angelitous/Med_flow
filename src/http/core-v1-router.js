@@ -33,7 +33,8 @@ import {
   createClinicalAssessmentSnapshot, recordClinicalHypothesisFeedback, reconcileClinicalOutcome,
   createLearningDataUseAuthorization, createClinicalDiagnosticAdjudication,
   createLearningEligibilityDecision, getClinicalAssessmentSnapshot, getClinicalOutcome,
-  listLearningEligibilityDecisions
+  listLearningEligibilityDecisions, listClinicalAssessmentsForEncounter,
+  getLatestClinicalOutcomeForEncounter
 } from "../clinical-intelligence/clinical-learning-repository.js";
 
 const PURPOSE_CODES = new Set(["treatment", "payment", "operations", "quality", "research"]);
@@ -255,6 +256,12 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
     const supplyRequisitionDecisionMatch = req.method === "POST"
       ? url.pathname.match(/^\/core\/v1\/supply-requisitions\/([0-9a-f-]{36})\/decision$/i)
       : null;
+    const clinicalAssessmentListMatch = req.method === "GET"
+      ? url.pathname.match(/^\/core\/v1\/encounters\/([0-9a-f-]{36})\/clinical-assessments$/i)
+      : null;
+    const clinicalLatestOutcomeMatch = req.method === "GET"
+      ? url.pathname.match(/^\/core\/v1\/encounters\/([0-9a-f-]{36})\/clinical-outcomes\/latest$/i)
+      : null;
     const clinicalAssessmentCreateMatch = req.method === "POST"
       ? url.pathname.match(/^\/core\/v1\/encounters\/([0-9a-f-]{36})\/clinical-assessments$/i)
       : null;
@@ -288,6 +295,8 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       : req.method === "POST" && url.pathname === "/core/v1/supply-requisitions" ? "operations.supply.requisition.create"
       : supplyWorkflowStartMatch ? "workflow.instance.start"
       : supplyRequisitionDecisionMatch ? "operations.supply.requisition.decide"
+      : clinicalAssessmentListMatch ? "clinical.intelligence.assessment.read"
+      : clinicalLatestOutcomeMatch ? "clinical.outcome.read"
       : clinicalAssessmentCreateMatch ? "clinical.intelligence.assessment.create"
       : clinicalAssessmentDetailMatch ? "clinical.intelligence.assessment.read"
       : clinicalHypothesisFeedbackMatch ? "clinical.intelligence.hypothesis.feedback"
@@ -432,6 +441,24 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         const limit = rawLimit === null ? 100 : Number(rawLimit);
         const result = await listPisetSources(pool, context, { limit, correlationId: traceId });
         sendJson(res, 200, traceId, result);
+        return true;
+      }
+
+      if (route === "clinical.intelligence.assessment.read" && clinicalAssessmentListMatch) {
+        const rawLimit = url.searchParams.get("limit");
+        const limit = rawLimit === null ? 100 : Number(rawLimit);
+        const records = await listClinicalAssessmentsForEncounter(
+          pool, context, clinicalAssessmentListMatch[1], { limit, correlationId: traceId }
+        );
+        sendJson(res, 200, traceId, records);
+        return true;
+      }
+
+      if (route === "clinical.outcome.read" && clinicalLatestOutcomeMatch) {
+        const outcome = await getLatestClinicalOutcomeForEncounter(
+          pool, context, clinicalLatestOutcomeMatch[1], { correlationId: traceId }
+        );
+        sendJson(res, 200, traceId, outcome);
         return true;
       }
 
