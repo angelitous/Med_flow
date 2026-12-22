@@ -1,0 +1,573 @@
+{
+  "version": 1,
+  "description": "Explicit ownership registry for first-party MEDFLOW source modules and PostgreSQL tables. Platform-shared tables are deliberate cross-context write surfaces; exceptions are temporary and exact.",
+  "source_modules": [
+    {
+      "id": "patient_administration",
+      "kind": "domain",
+      "context": "patient_administration",
+      "paths": [
+        "src/patient-administration/repository.js"
+      ]
+    },
+    {
+      "id": "patient_identity",
+      "kind": "domain",
+      "context": "patient_identity",
+      "paths": [
+        "src/patient-administration/identity-reconciliation-repository.js",
+        "src/patient-administration/identifier-tokenization.js"
+      ]
+    },
+    {
+      "id": "resource_operations_patient_admin",
+      "kind": "domain",
+      "context": "resource_operations",
+      "paths": [
+        "src/patient-administration/bed-management-repository.js"
+      ]
+    },
+    {
+      "id": "workflow_task",
+      "kind": "domain",
+      "context": "workflow_task",
+      "paths": [
+        "src/workflow"
+      ]
+    },
+    {
+      "id": "patient_safety_pathways",
+      "kind": "domain",
+      "context": "patient_safety_pathways",
+      "paths": [
+        "src/clinical-pathways"
+      ]
+    },
+    {
+      "id": "capture_intake_media",
+      "kind": "domain",
+      "context": "capture_intake",
+      "paths": [
+        "src/capture-media"
+      ]
+    },
+    {
+      "id": "capture_intake_persisted",
+      "kind": "domain",
+      "context": "capture_intake",
+      "paths": [
+        "src/intake"
+      ]
+    },
+    {
+      "id": "operational_intelligence",
+      "kind": "domain",
+      "context": "operational_intelligence",
+      "paths": [
+        "src/piset"
+      ]
+    },
+    {
+      "id": "resource_operations",
+      "kind": "domain",
+      "context": "resource_operations",
+      "paths": [
+        "src/operations"
+      ]
+    },
+    {
+      "id": "interoperability_adapters",
+      "kind": "domain",
+      "context": "interoperability",
+      "paths": [
+        "src/integration/partner-adapters"
+      ]
+    },
+    {
+      "id": "interoperability_runtime",
+      "kind": "domain",
+      "context": "interoperability",
+      "paths": [
+        "src/integration/partner-sandbox"
+      ]
+    },
+    {
+      "id": "organization_tenancy_bootstrap",
+      "kind": "domain",
+      "context": "organization_tenancy",
+      "paths": [
+        "src/institutional-bootstrap"
+      ]
+    },
+    {
+      "id": "platform_eventing",
+      "kind": "platform",
+      "paths": [
+        "src/integration/domain-events.js",
+        "src/integration/inbox-consumer.js",
+        "src/integration/outbox-relay.js"
+      ]
+    },
+    {
+      "id": "platform_infrastructure",
+      "kind": "platform",
+      "paths": [
+        "src/infrastructure"
+      ]
+    },
+    {
+      "id": "platform_http_contracts",
+      "kind": "inbound_adapter",
+      "paths": [
+        "src/http"
+      ]
+    },
+    {
+      "id": "platform_contracts",
+      "kind": "platform",
+      "paths": [
+        "src/contracts"
+      ]
+    },
+    {
+      "id": "platform_automation",
+      "kind": "platform",
+      "paths": [
+        "src/automation"
+      ]
+    },
+    {
+      "id": "platform_commissioning",
+      "kind": "platform",
+      "paths": [
+        "src/commissioning"
+      ]
+    },
+    {
+      "id": "test_support_demo",
+      "kind": "test_support",
+      "paths": [
+        "src/demo"
+      ]
+    },
+    {
+      "id": "test_support_synthetic_hospital",
+      "kind": "test_support",
+      "paths": [
+        "src/synthetic-hospital"
+      ]
+    },
+    {
+      "id": "application_composition_root",
+      "kind": "composition_root",
+      "paths": [
+        "src/server.js"
+      ]
+    }
+  ],
+  "legacy_import_exceptions": [
+    {
+      "source_path": "src/workflow/workflow-repository.js",
+      "target_path": "src/clinical-pathways/engine.js",
+      "from_context": "workflow_task",
+      "to_context": "patient_safety_pathways",
+      "reason": "Workflow stage advancement currently invokes pathway policy evaluation directly. Replace this with an explicit safety-policy port owned by patient_safety_pathways.",
+      "status": "transitional"
+    },
+    {
+      "source_path": "src/workflow/workflow-repository.js",
+      "target_path": "src/clinical-pathways/catalog.js",
+      "from_context": "workflow_task",
+      "to_context": "patient_safety_pathways",
+      "reason": "Workflow orchestration currently imports pathway catalog constants directly. Move the dependency behind a safety-policy port and versioned contract.",
+      "status": "transitional"
+    },
+    {
+      "source_path": "src/workflow/workflow-repository.js",
+      "target_path": "src/operations/maintenance-contract.js",
+      "from_context": "workflow_task",
+      "to_context": "resource_operations",
+      "reason": "Workflow orchestration validates a maintenance pathway using a resource-operations contract. Replace the direct import with a versioned workflow subject contract or adapter port.",
+      "status": "transitional"
+    }
+  ],
+  "tables": [
+    {
+      "name": "organization.tenants",
+      "owner_context": "organization_tenancy",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "organization.facilities",
+      "owner_context": "organization_tenancy",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "organization.institution_profiles",
+      "owner_context": "organization_tenancy",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "organization.institution_profile_revisions",
+      "owner_context": "organization_tenancy",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "organization.institution_profile_transitions",
+      "owner_context": "organization_tenancy",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "organization.institution_profile_idempotency",
+      "owner_context": "organization_tenancy",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "identity.principals",
+      "owner_context": "identity_authorization",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "identity.tenant_memberships",
+      "owner_context": "identity_authorization",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "identity.facility_memberships",
+      "owner_context": "identity_authorization",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "identity.role_bindings",
+      "owner_context": "identity_authorization",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "identity.role_permission_grants",
+      "owner_context": "identity_authorization",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "identity.revoked_access_tokens",
+      "owner_context": "identity_authorization",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "identity.command_idempotency",
+      "owner_context": "platform_shared",
+      "tenant_scoped": true,
+      "rls_mode": "explicit",
+      "shared_write_surface": true
+    },
+    {
+      "name": "audit.access_events",
+      "owner_context": "platform_shared",
+      "tenant_scoped": true,
+      "rls_mode": "explicit",
+      "shared_write_surface": true
+    },
+    {
+      "name": "patient_administration.patients",
+      "owner_context": "patient_identity",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "patient_administration.patient_access_scopes",
+      "owner_context": "patient_identity",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "patient_administration.encounters",
+      "owner_context": "patient_administration",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "patient_administration.hospital_units",
+      "owner_context": "resource_operations",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "patient_administration.rooms",
+      "owner_context": "resource_operations",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "patient_administration.beds",
+      "owner_context": "resource_operations",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "patient_administration.bed_assignments",
+      "owner_context": "resource_operations",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "patient_administration.external_identifiers",
+      "owner_context": "patient_identity",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "patient_administration.identity_match_cases",
+      "owner_context": "patient_identity",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "patient_administration.identity_match_decisions",
+      "owner_context": "patient_identity",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "integration.outbox_events",
+      "owner_context": "platform_shared",
+      "tenant_scoped": true,
+      "rls_mode": "explicit",
+      "shared_write_surface": true
+    },
+    {
+      "name": "integration.inbox_messages",
+      "owner_context": "platform_shared",
+      "tenant_scoped": true,
+      "rls_mode": "explicit",
+      "shared_write_surface": true
+    },
+    {
+      "name": "integration.consumer_aggregate_positions",
+      "owner_context": "platform_shared",
+      "tenant_scoped": true,
+      "rls_mode": "explicit",
+      "shared_write_surface": true
+    },
+    {
+      "name": "integration.partner_connectors",
+      "owner_context": "interoperability",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "integration.partner_connector_targets",
+      "owner_context": "interoperability",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "integration.partner_poll_jobs",
+      "owner_context": "interoperability",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "integration.partner_connector_cursors",
+      "owner_context": "interoperability",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "integration.partner_shadow_observations",
+      "owner_context": "interoperability",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "integration.partner_poll_job_transitions",
+      "owner_context": "interoperability",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "capture.intake_imports",
+      "owner_context": "capture_intake",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "capture.intake_candidates",
+      "owner_context": "capture_intake",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "capture.media_objects",
+      "owner_context": "capture_intake",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "workflow.pathway_definitions",
+      "owner_context": "workflow_task",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "workflow.instances",
+      "owner_context": "workflow_task",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "workflow.tasks",
+      "owner_context": "workflow_task",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "workflow.task_transitions",
+      "owner_context": "workflow_task",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "workflow.safety_policy_versions",
+      "owner_context": "workflow_task",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "workflow.safety_evaluations",
+      "owner_context": "workflow_task",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "workflow.stage_transitions",
+      "owner_context": "workflow_task",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "workflow.task_evidence",
+      "owner_context": "workflow_task",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "workflow.handoffs",
+      "owner_context": "workflow_task",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "workflow.handoff_transitions",
+      "owner_context": "workflow_task",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "workflow.task_sla_events",
+      "owner_context": "workflow_task",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "workflow.task_sla_event_transitions",
+      "owner_context": "workflow_task",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "intelligence.piset_import_batches",
+      "owner_context": "operational_intelligence",
+      "tenant_scoped": true,
+      "rls_mode": "dynamic_schema"
+    },
+    {
+      "name": "intelligence.piset_observations",
+      "owner_context": "operational_intelligence",
+      "tenant_scoped": true,
+      "rls_mode": "dynamic_schema"
+    },
+    {
+      "name": "intelligence.piset_alerts",
+      "owner_context": "operational_intelligence",
+      "tenant_scoped": true,
+      "rls_mode": "dynamic_schema"
+    },
+    {
+      "name": "intelligence.piset_alert_reviews",
+      "owner_context": "operational_intelligence",
+      "tenant_scoped": true,
+      "rls_mode": "dynamic_schema"
+    },
+    {
+      "name": "intelligence.piset_idempotency",
+      "owner_context": "operational_intelligence",
+      "tenant_scoped": true,
+      "rls_mode": "dynamic_schema"
+    },
+    {
+      "name": "operations.maintenance_assets",
+      "owner_context": "resource_operations",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    },
+    {
+      "name": "operations.maintenance_requests",
+      "owner_context": "resource_operations",
+      "tenant_scoped": true,
+      "rls_mode": "explicit"
+    }
+  ],
+  "legacy_sql_write_exceptions": [
+    {
+      "source_path": "src/patient-administration/repository.js",
+      "operation": "INSERT",
+      "table": "patient_administration.patients",
+      "from_context": "patient_administration",
+      "to_context": "patient_identity",
+      "reason": "The current registration transaction creates the patient identity aggregate from the ADT repository. Move identity creation behind a patient-identity command while preserving an explicit transaction boundary."
+    },
+    {
+      "source_path": "src/patient-administration/repository.js",
+      "operation": "INSERT",
+      "table": "patient_administration.patient_access_scopes",
+      "from_context": "patient_administration",
+      "to_context": "patient_identity",
+      "reason": "The current registration transaction creates the patient access-scope row from the ADT repository. Move this write behind the patient-identity owner."
+    },
+    {
+      "source_path": "src/patient-administration/bed-management-repository.js",
+      "operation": "UPDATE",
+      "table": "patient_administration.encounters",
+      "from_context": "resource_operations",
+      "to_context": "patient_administration",
+      "reason": "Bed assignment currently changes encounter location/status in the same repository. Replace the cross-owner update with an ADT command or outbox-driven transition."
+    },
+    {
+      "source_path": "src/workflow/workflow-repository.js",
+      "operation": "UPDATE",
+      "table": "operations.maintenance_requests",
+      "from_context": "workflow_task",
+      "to_context": "resource_operations",
+      "reason": "Workflow closeout currently mutates the maintenance request record directly. Replace with a resource-operations command or consumed workflow event."
+    },
+    {
+      "source_path": "src/operations/maintenance-repository.js",
+      "operation": "UPDATE",
+      "table": "workflow.instances",
+      "from_context": "resource_operations",
+      "to_context": "workflow_task",
+      "reason": "Maintenance closeout currently advances a workflow instance directly. Replace with a workflow command or consumed maintenance event."
+    }
+  ]
+}
