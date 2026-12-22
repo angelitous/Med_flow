@@ -307,7 +307,17 @@ test("clinical learning persistence enforces append-only history, purpose author
   });
   assert.equal(outcomeV1.record_version, 1);
   assert.equal(outcomeV2.record_version, 2);
+  assert.equal(outcomeV2.expected_outcome_version, 1);
   assert.equal(outcomeV2.supersedes_outcome_id, outcomeV1.id);
+
+  await assert.rejects(
+    reconcileClinicalOutcome(app, outcomeReconcile, {
+      ...outcomeInput,
+      expectedOutcomeVersion: 1,
+      idempotencyKey: "clinical-outcome-stale-version-" + randomUUID()
+    }),
+    error => error?.status === 409 && error?.code === "EXPECTED_OUTCOME_VERSION_CONFLICT"
+  );
 
   // A secondary-use principal with a quality scope cannot read this clinical outcome before an active grant exists.
   const outcomeReadBeforeAuthorization = await withAuthorizedTransaction(app, adjudicate, client =>
