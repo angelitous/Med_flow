@@ -960,8 +960,13 @@ export async function getClinicalAssessmentSnapshot(pool, context, assessmentId,
       "SELECT id, tenant_id, facility_id, purpose_code, patient_id, encounter_id, " +
       "model_id, model_version, model_artifact_sha256, context_snapshot_ref, context_snapshot_sha256, " +
       "context_as_of, knowledge_package_version, calibration_profile_version, uncertainty_status, " +
-      "intended_use_code, hypothesis_set_version, created_by_issuer, created_by_subject, created_at " +
-      "FROM clinical_intelligence.assessment_snapshots " +
+      "intended_use_code, " +
+      "(SELECT COALESCE(MAX(f.resulting_hypothesis_set_version), a.hypothesis_set_version) " +
+      " FROM clinical_intelligence.hypothesis_feedback_events f " +
+      " WHERE f.tenant_id = a.tenant_id AND f.facility_id = a.facility_id " +
+      " AND f.purpose_code = a.purpose_code AND f.assessment_id = a.id) AS hypothesis_set_version, " +
+      "created_at " +
+      "FROM clinical_intelligence.assessment_snapshots a " +
       "WHERE tenant_id = $1 AND facility_id = $2 AND purpose_code = 'treatment' AND id = $3",
       [context.tenantId, context.facilityId, assessmentId]
     );
@@ -1009,7 +1014,7 @@ export async function getClinicalOutcome(pool, context, outcomeId, {
       "supersedes_outcome_id, signed_discharge_document_ref, signed_discharge_document_version, " +
       "signed_discharge_document_sha256, diagnostic_resolution, primary_diagnosis, secondary_diagnoses, " +
       "disposition, pending_result_refs, unresolved_items, follow_up_required, follow_up_plan_ref, " +
-      "treatment_response_ref, created_by_issuer, created_by_subject, created_at " +
+      "treatment_response_ref, created_at " +
       "FROM clinical_intelligence.outcome_reconciliations " +
       "WHERE tenant_id = $1 AND facility_id = $2 AND purpose_code = 'treatment' AND id = $3",
       [context.tenantId, context.facilityId, outcomeId]
@@ -1041,7 +1046,7 @@ export async function listLearningEligibilityDecisions(pool, context, outcomeId,
       "expected_outcome_version, use_type, status, reason_codes, eligibility_policy_ref, " +
       "eligibility_policy_version, source_manifest_ref, diagnostic_adjudication_refs, " +
       "patient_level_partition_policy_ref, diagnostic_label_quality, dataset_record_ref, " +
-      "human_governance_review_required, evaluated_by_issuer, evaluated_by_subject, evaluated_at " +
+      "human_governance_review_required, evaluated_at " +
       "FROM clinical_intelligence.learning_eligibility_decisions " +
       "WHERE tenant_id = $1 AND facility_id = $2 AND purpose_code = $3 AND source_outcome_id = $4 " +
       "ORDER BY evaluated_at DESC, id LIMIT $5",
