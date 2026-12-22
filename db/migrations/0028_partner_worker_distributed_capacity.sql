@@ -104,7 +104,7 @@ SELECT DISTINCT ON (tenant_id)
   activated_by_issuer, activated_by_subject,
   activated_by_issuer, activated_by_subject
 FROM integration.partner_connectors
-WHERE status = 'active'
+WHERE activated_by_issuer IS NOT NULL AND activated_by_subject IS NOT NULL
 ORDER BY tenant_id, facility_id, id
 ON CONFLICT (tenant_id, service_code) DO NOTHING;
 
