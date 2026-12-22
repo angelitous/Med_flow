@@ -2019,7 +2019,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       patientId: createOne.id,
       workforceAssignmentId: workforceIds.receiverA,
       careRoleCode: "consulting_clinician",
-      validFrom: new Date(Date.now() + 1000).toISOString(),
+      validFrom: new Date(Date.now() - 1000).toISOString(),
       validUntil: new Date(Date.now() + 3600000).toISOString()
     }, { idempotencyKey: randomUUID(), correlationId: randomUUID() });
     assert.equal(reassignmentRequest.status, "pending_approval");
