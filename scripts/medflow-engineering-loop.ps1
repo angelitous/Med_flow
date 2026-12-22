@@ -12,7 +12,8 @@ param(
     [switch]$SkipPullRequest,
     [switch]$RunSoakAtEnd,
     [switch]$WatchCI,
-    [switch]$LaunchDemoAtEnd
+    [switch]$LaunchDemoAtEnd,
+    [switch]$UntilBlocked
 )
 
 Set-StrictMode -Version Latest
@@ -269,6 +270,66 @@ function Get-AggregationPrSnapshot {
     return $matches[0]
 }
 
+function Publish-AggregationPr([int]$Cycle, $Backlog) {
+    if ($SkipPush) { return $null }
+
+    Write-Step "Publishing successful cycle $Cycle to the isolated aggregation branch."
+    Invoke-Logged -File "git" -Arguments @("push", "--set-upstream", "origin", $BranchName) -Directory $Worktree -Log (Join-Path $RunDirectory ("cycle-{0:D3}-git-push.log" -f $Cycle))
+
+    $existingJson = Get-Text -File "gh" -Arguments @(
+        "pr", "list", "--repo", $RepoName, "--state", "open", "--head", $BranchName, "--json", "number"
+    ) -Directory $Worktree
+    $existing = @($existingJson | ConvertFrom-Json)
+    $bodyPath = Join-Path $RunDirectory "draft-pr-body.md"
+    @"
+## MEDFLOW autonomous local development and integration batch
+
+- Controller branch: $BranchName
+- Latest successful engineering cycle: $Cycle
+- Backlog status: $($Backlog.status)
+- Backlog: docs/roadmap/engineering-loop-backlog.json
+
+Each completed cycle has passed a clean PostgreSQL 17 migration/integration run, npm test, Core simulation, a container build/health check, and k6 smoke/load/stress/saturation profiles. Local JSON test summaries, console logs and container resource statistics are retained under the run directory.
+
+This PR is intentionally Draft. It does not authorize PHI, live clinical operation, production HIS/EHR write-back, real institution use, or unreviewed merge to main. Clinical, privacy, security and institutional approvals remain independent gates.
+"@ | Set-Content -LiteralPath $bodyPath -Encoding utf8
+
+    $number = $null
+    if ($existing.Count -gt 0) {
+        $number = [string]$existing[0].number
+        Invoke-Logged -File "gh" -Arguments @(
+            "pr", "edit", $number, "--repo", $RepoName,
+            "--title", "feat: MEDFLOW autonomous integration and prototype hardening",
+            "--body-file", $bodyPath
+        ) -Directory $Worktree -Log (Join-Path $RunDirectory ("cycle-{0:D3}-gh-pr.log" -f $Cycle))
+    }
+    else {
+        Invoke-Logged -File "gh" -Arguments @(
+            "pr", "create", "--repo", $RepoName, "--draft", "--base", $BaseBranch,
+            "--head", $BranchName, "--title", "feat: MEDFLOW autonomous integration and prototype hardening",
+            "--body-file", $bodyPath
+        ) -Directory $Worktree -Log (Join-Path $RunDirectory ("cycle-{0:D3}-gh-pr.log" -f $Cycle))
+        $createdJson = Get-Text -File "gh" -Arguments @(
+            "pr", "list", "--repo", $RepoName, "--state", "open", "--head", $BranchName, "--json", "number"
+        ) -Directory $Worktree
+        $created = @($createdJson | ConvertFrom-Json)
+        if ($created.Count -gt 0) { $number = [string]$created[0].number }
+    }
+
+    if ($WatchCI -and $number) {
+        $ciLog = Join-Path $RunDirectory ("cycle-{0:D3}-gh-ci.log" -f $Cycle)
+        Write-Step "Waiting for GitHub checks on aggregate Draft PR #$number."
+        $ciOutput = @(& gh pr checks $number --repo $RepoName --watch --interval 10 --fail-fast 2>&1)
+        $ciExit = $LASTEXITCODE
+        $ciOutput | Tee-Object -FilePath $ciLog
+        if ($ciExit -ne 0) {
+            Write-Warn "GitHub CI reports a failure on aggregate PR #$number. The next cycle will receive this status and repair it before adding another feature."
+        }
+    }
+
+    return $number
+}
+
 function Assert-SafeStagedPaths {
     $paths = @(& git -C $Worktree diff --cached --name-only)
     $patterns = @(
@@ -366,7 +427,8 @@ $stopReason = "cycle_budget_reached"
 try {
     Start-TestDatabase
 
-    for ($cycle = 1; $cycle -le $MaxCycles; $cycle++) {
+    $cycleLimit = if ($UntilBlocked) { [int]::MaxValue } else { $MaxCycles }
+    for ($cycle = 1; $cycle -le $cycleLimit; $cycle++) {
         Write-Step "CYCLE $cycle OF ${MaxCycles}: refresh GitHub graph and perform one engineering unit."
         Invoke-Logged -File "git" -Arguments @("fetch", "--prune", "origin") -Directory $Worktree -Log (Join-Path $RunDirectory ("cycle-{0:D3}-fetch.log" -f $cycle))
         $snapshot = Get-OpenPrSnapshot
@@ -467,8 +529,16 @@ $failure
         $successCycles++
         Write-Step "Cycle $cycle passed unit, PostgreSQL, simulation, container and k6 gates."
 
+        if (-not $SkipPush) {
+            $null = Publish-AggregationPr -Cycle $cycle -Backlog $newBacklog
+        }
+
         if ([string]$newBacklog.status -in @("complete", "blocked_external", "needs_human_review")) {
             $stopReason = [string]$newBacklog.status
+            break
+        }
+        if (-not $UntilBlocked -and $cycle -ge $MaxCycles) {
+            $stopReason = "cycle_budget_reached"
             break
         }
     }
@@ -490,52 +560,8 @@ $failure
     }
 
     Write-Step "Finished $successCycles successful cycles. Stop reason: $stopReason."
-    if (-not $SkipPush -and $successCycles -gt 0) {
-        Invoke-Logged -File "git" -Arguments @("push", "--set-upstream", "origin", $BranchName) -Directory $Worktree -Log (Join-Path $RunDirectory "git-push.log")
-    }
     if (-not $SkipPush -and -not $SkipPullRequest -and $successCycles -gt 0) {
-        $existingJson = Get-Text -File "gh" -Arguments @(
-            "pr", "list", "--repo", $RepoName, "--state", "open", "--head", $BranchName, "--json", "number"
-        ) -Directory $Worktree
-        $existing = @($existingJson | ConvertFrom-Json)
-        $number = $null
-        $bodyPath = Join-Path $RunDirectory "draft-pr-body.md"
-        $backlog = Get-Backlog
-        @"
-## MEDFLOW autonomous local development and integration batch
-
-- Controller branch: $BranchName
-- Successful engineering cycles: $successCycles
-- Stop reason: $stopReason
-- Backlog status: $($backlog.status)
-- Backlog: docs/roadmap/engineering-loop-backlog.json
-
-Each successful cycle runs a clean PostgreSQL 17 migration/test database, npm test, Core simulation, a fresh synthetic demo container, and k6 smoke/load/stress/saturation profiles. A 10-minute soak is available with the controller switch.
-
-This PR is intentionally Draft. It does not authorize PHI, live clinical operation, production HIS/EHR write-back, real institution use, or unreviewed merge to main. Clinical, privacy, security and institutional approvals remain independent gates.
-"@ | Set-Content -LiteralPath $bodyPath -Encoding utf8
-
-        if ($existing.Count -gt 0) {
-            $number = [string]$existing[0].number
-            Invoke-Logged -File "gh" -Arguments @("pr", "edit", $number, "--repo", $RepoName, "--title", "feat: MEDFLOW autonomous integration and prototype hardening", "--body-file", $bodyPath) -Directory $Worktree -Log (Join-Path $RunDirectory "gh-pr.log")
-            Write-Host ("Updated draft PR #" + $number)
-        }
-        else {
-            Invoke-Logged -File "gh" -Arguments @(
-                "pr", "create", "--repo", $RepoName, "--draft", "--base", $BaseBranch,
-                "--head", $BranchName, "--title", "feat: MEDFLOW autonomous integration and prototype hardening",
-                "--body-file", $bodyPath
-            ) -Directory $Worktree -Log (Join-Path $RunDirectory "gh-pr.log")
-            $createdJson = Get-Text -File "gh" -Arguments @(
-                "pr", "list", "--repo", $RepoName, "--state", "open", "--head", $BranchName, "--json", "number"
-            ) -Directory $Worktree
-            $created = @($createdJson | ConvertFrom-Json)
-            if ($created.Count -gt 0) { $number = [string]$created[0].number }
-        }
-        if ($WatchCI -and $number) {
-            Write-Step "Waiting for GitHub Actions checks on draft PR #$number."
-            Invoke-Logged -File "gh" -Arguments @("pr", "checks", $number, "--repo", $RepoName, "--watch", "--interval", "10", "--fail-fast") -Directory $Worktree -Log (Join-Path $RunDirectory "gh-ci-checks.log")
-        }
+        Write-Step "The aggregation Draft PR is already synchronized after each successful cycle."
     }
 
     Write-Host ""
