@@ -302,7 +302,8 @@
         ],
         "properties": {
           "pending_result_refs": {
-            "minItems": 1
+            "minItems": 1,
+            "type": "array"
           }
         }
       },
