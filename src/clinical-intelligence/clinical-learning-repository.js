@@ -162,6 +162,20 @@ async function lockAggregate(client, tenantId, facilityId, aggregateType, aggreg
 async function assertActiveLearningAuthorization(client, context, {
   authorizationId, patientId, encounterId, outcomeId, useType
 }) {
+  const chain = await client.query(
+    "SELECT authorization_chain_id FROM clinical_intelligence.learning_data_use_authorizations " +
+    "WHERE tenant_id = $1 AND facility_id = $2 AND purpose_code = $3 AND id = $4",
+    [context.tenantId, context.facilityId, context.purposeCode, authorizationId]
+  );
+  if (chain.rowCount !== 1) {
+    throw httpError(403, "DATA_USE_AUTHORIZATION_INACTIVE", "Data-use authorization is not visible in the current scope");
+  }
+
+  // Serialize against append-only revocation/re-authorization commands, then recheck the latest chain version.
+  await lockAggregate(
+    client, context.tenantId, context.facilityId,
+    "clinical_data_use_authorization", chain.rows[0].authorization_chain_id
+  );
   const result = await client.query(
     "SELECT a.id, a.record_version, a.authorization_chain_id, a.status " +
     "FROM clinical_intelligence.learning_data_use_authorizations a " +
@@ -560,7 +574,7 @@ export async function reconcileClinicalOutcome(pool, context, input) {
       resourceType: "clinical_outcome_reconciliation", resourceId: outcomeId, correlationId
     });
     const event = await appendClinicalEvent(client, context, {
-      aggregateType: "clinical_outcome", aggregateId: outcomeId, aggregateVersion: recordVersion,
+      aggregateType: "clinical_outcome", aggregateId: encounterId, aggregateVersion: recordVersion,
       eventType: recordVersion === 1
         ? "com.medflow.clinical-intelligence.outcome-reconciled.v1"
         : "com.medflow.clinical-intelligence.outcome-amended.v1",
