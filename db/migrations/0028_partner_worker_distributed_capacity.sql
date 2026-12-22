@@ -413,7 +413,7 @@ GRANT UPDATE (
   max_concurrent, max_requests_per_minute,
   updated_by_issuer, updated_by_subject, updated_at, record_version
 ) ON integration.partner_worker_capacity_policies TO medflow_app;
-GRANT SELECT (tenant_id, service_code, lease_until)
+GRANT SELECT (tenant_id, service_code, lease_token, lease_generation, lease_until)
   ON integration.partner_worker_capacity_leases TO medflow_app;
 GRANT INSERT, DELETE ON integration.partner_worker_capacity_leases TO medflow_app;
 GRANT USAGE ON SCHEMA integration TO medflow_app;
