@@ -509,16 +509,23 @@ export async function claimDuePartnerPollJobs(pool, context, {
       );
       if (changed.rowCount !== 1) continue;
       const lease = changed.rows[0];
-      await client.query(
-        "INSERT INTO integration.partner_worker_capacity_leases " +
-        "(tenant_id, service_code, facility_id, job_id, lease_token, lease_generation, " +
-        "owner_issuer, owner_subject, lease_until) " +
-        "VALUES ($1,'partner_fhir_poll',$2,$3,$4,$5,$6,$7,$8)",
-        [
-          context.tenantId, context.facilityId, row.id, lease.lease_token,
-          lease.lease_generation, context.actorIssuer, context.actorSubject, lease.lease_until
-        ]
+      const reservation = await client.query(
+        `INSERT INTO integration.partner_worker_capacity_leases (
+           tenant_id, service_code, facility_id, job_id, lease_token, lease_generation,
+           owner_issuer, owner_subject, lease_until
+         )
+         SELECT j.tenant_id, 'partner_fhir_poll', j.facility_id, j.id,
+                j.lease_token, j.lease_generation,
+                j.lease_owner_issuer, j.lease_owner_subject, j.lease_until
+           FROM integration.partner_poll_jobs j
+          WHERE j.tenant_id=$1 AND j.facility_id=$2 AND j.id=$3
+            AND j.status='leased' AND j.lease_token=$4 AND j.lease_generation=$5
+         RETURNING lease_token`,
+        [context.tenantId, context.facilityId, row.id, lease.lease_token, lease.lease_generation]
       );
+      if (reservation.rowCount !== 1) {
+        throw repoError(409, "PARTNER_CAPACITY_LEASE_INSERT_FAILED", "The tenant-wide capacity reservation could not be linked to the claimed job");
+      }
       await appendTransition(client, context, {
         jobId: row.id, fromStatus: priorStatus, toStatus: "leased",
         attemptCount: lease.attempt_count, leaseGeneration: lease.lease_generation,
