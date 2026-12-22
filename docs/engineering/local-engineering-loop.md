@@ -29,12 +29,12 @@ The bootstrap script installs or verifies:
 
 The model tiers currently selected by the bootstrapper are:
 
-| Detected system RAM | Model | Approximate download | Profile |
-|---|---|---:|---|
-| 64 GB or more | qwen3.6:35b-a3b-coding | 23–24 GB | supervised |
-| 48–63 GB | qwen3.6:27b-coding | 18–19 GB | supervised |
-| 24–47 GB | qwen3.5:9b | 6.6–7.6 GB | limited supervised pilot |
-| 16–23 GB | qwen3.5:4b | 3.3–4.0 GB | evaluation only |
+| Detected system RAM | Model | Approximate download | Ollama context | Profile |
+|---|---|---:|---:|---|
+| 64 GB or more | qwen3.6:35b-a3b-coding | 23–24 GB | 65,536 tokens | supervised |
+| 48–63 GB | qwen3.6:27b-coding | 18–19 GB | 32,768 tokens | supervised |
+| 24–47 GB | qwen3.5:9b | 6.6–7.6 GB | 16,384 tokens | limited supervised pilot |
+| 16–23 GB | qwen3.5:4b | 3.3–4.0 GB | 8,192 tokens | evaluation only |
 | Under 16 GB | none | — | bootstrap stops |
 
 These are memory/disk heuristics, not guarantees of usable speed or reliable tool calling. GPU VRAM, memory bandwidth, CPU and context length affect performance. The 4B tier must not run the continuous integration loop as the sole engineering agent. A 9B tier is a limited pilot and all changes need close human review.
