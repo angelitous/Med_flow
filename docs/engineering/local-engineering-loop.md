@@ -50,7 +50,7 @@ A single command cannot bypass Windows security prompts or user consent. The boo
 
 If it stops because Docker/WSL is not ready, complete the Windows prompt/restart, open Docker Desktop, wait until its engine is running, and rerun the same bootstrap command. The script intentionally stops rather than pretending Docker is ready.
 
-The bootstrapper runs a local Goose/Ollama inference smoke test with no tools and no repository edits. It does not automatically start the long engineering loop.
+The bootstrapper runs a local Goose/Ollama inference smoke test with no tools and no repository edits. It does not automatically start the long engineering loop. If Ollama is already serving when the bootstrap begins, the installer persists the selected context length and stops; quit Ollama completely from its system tray and rerun the same command so the server starts with that setting. It will not report the agent ready against a server process that may still be using the old context.
 
 ## First supervised run
 
