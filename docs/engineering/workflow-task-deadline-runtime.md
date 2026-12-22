@@ -17,7 +17,7 @@ Tasks with a persisted `due_at` receive one unique `deadline_exceeded` event tra
 
 ## Worker lease and retry contract
 
-The worker claims due events using `FOR UPDATE SKIP LOCKED`, with a bounded 30–900 second lease, monotonically increasing lease generation and unique lease token. Completion, retry and dead-letter transitions require the current unexpired lease token and actor. Expired leases may be reclaimed with a new generation; stale workers cannot confirm or retry the event.
+The worker claims due events using `FOR UPDATE SKIP LOCKED`, with a bounded 30–900 second lease, monotonically increasing lease generation and unique lease token. PostgreSQL `clock_timestamp()` is authoritative for due-event eligibility, lease issuance, expiry checks and retry backoff; the worker process clock is not used. Completion, retry and dead-letter transitions require the current unexpired lease token and actor. Expired leases may be reclaimed with a new generation; stale workers cannot confirm or retry the event.
 
 Retry uses bounded exponential backoff (30 seconds to 15 minutes) and a maximum of eight attempts. Exhaustion leads to `dead` and an operational dead-letter outbox event. Task completion, cancellation or escalation cancels pending/leased deadline events within the task command transaction.
 
