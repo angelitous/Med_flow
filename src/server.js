@@ -9,6 +9,10 @@ import {createOidcAccessTokenVerifier} from "./infrastructure/identity/oidc-acce
 import {createCoreV1Handler} from "./http/core-v1-router.js";
 import {evaluateSafetyHooks} from "./clinical-pathways/engine.js";
 import {assertMaintenancePathwayDefinition} from "./operations/maintenance-contract.js";
+import {createPatientIdentityInTransaction} from "./patient-administration/patient-identity-write-port.js";
+import {bumpEncounterVersionForBedAssignmentInTransaction} from "./patient-administration/encounter-write-port.js";
+import {linkMaintenanceRequestToWorkflowInTransaction} from "./operations/maintenance-repository.js";
+import {completeMaintenanceWorkflowFromVerifiedRequestInTransaction} from "./workflow/workflow-repository.js";
 import {assertStructuredIntakeImport,buildStructuredIntakePreview} from "./intake/structured-source-adapter.js";
 import {loadIdentifierKeyring} from "./patient-administration/identifier-tokenization.js";
 import {loadOidcBrowserConfig} from "./infrastructure/identity/oidc-browser-config.js";
@@ -56,15 +60,19 @@ const oidcSetupBrowserConfig = loadOidcBrowserConfig(process.env, {
 if(runtimeMode==="institutional"&&(!oidcBrowserConfig||!oidcSetupBrowserConfig||!oidcPisetBrowserConfig)){
   throw new Error("Institutional runtime requires both identity-review and institution-setup browser OIDC clients");
 }
-const workflowPorts = Object.freeze({
+const applicationPorts = Object.freeze({
   safetyPolicyEvaluator: evaluateSafetyHooks,
-  maintenancePathwayValidator: assertMaintenancePathwayDefinition
+  maintenancePathwayValidator: assertMaintenancePathwayDefinition,
+  createPatientIdentity: createPatientIdentityInTransaction,
+  bumpEncounterVersion: bumpEncounterVersionForBedAssignmentInTransaction,
+  linkMaintenanceRequestToWorkflow: linkMaintenanceRequestToWorkflowInTransaction,
+  completeMaintenanceWorkflow: completeMaintenanceWorkflowFromVerifiedRequestInTransaction
 });
 const handleCoreV1 = createCoreV1Handler({
   pool: corePool,
   verifyAccessToken,
   identityKeyring,
-  workflowPorts
+  applicationPorts
 });
 const syntheticHospital = runtimeMode==="demo" ? createSyntheticHospitalService() : null;
 const pisetDemo = runtimeMode==="demo" ? createPisetDemoService() : null;
