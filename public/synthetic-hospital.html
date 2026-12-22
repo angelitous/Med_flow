@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1523">
+<title>MEDFLOW · Synthetic Hospital Environment</title>
+<link rel="stylesheet" href="/synthetic-hospital.css">
+</head>
+<body>
+<div class="shell">
+<header class="topbar">
+<a class="brand" href="/"><span class="brand-mark">M</span><span><strong>MEDFLOW</strong><small>HOSPITAL OPERATING SYSTEM</small></span></a>
+<div class="top-meta"><span class="status-dot"></span><span>ENTORNO LOCAL</span><span class="separator">/</span><span>QUERÉTARO · MODELO CONCEPTUAL</span><a class="back-link" href="/">← MEDFLOW OS</a></div>
+</header>
+<main>
+<section class="hero">
+<div><div class="eyebrow">INSTITUTIONAL DEMONSTRATION ENVIRONMENT · 01</div><h1>Un hospital.<br><span>Una operación integrada.</span></h1><p>Explora la infraestructura sintética, sus departamentos y la red regional. Ejecuta escenarios reproducibles para observar cómo cambian la demanda, la capacidad y los tiempos operativos.</p></div>
+<div class="hero-badges"><span class="badge badge-cyan">SYNTHETIC ONLY</span><span class="badge badge-amber">NOT CALIBRATED</span><span class="badge">ON-PREMISES DESIGN</span></div>
+</section>
+<section id="metrics" class="metrics-grid" aria-live="polite">
+<div class="metric"><small>Capacidad modelada</small><strong>—</strong><span>camas</span></div>
+<div class="metric"><small>Ocupación simulada</small><strong>—</strong><span>—</span></div>
+<div class="metric"><small>Edificios</small><strong>—</strong><span>campus central</span></div>
+<div class="metric"><small>Departamentos</small><strong>—</strong><span>servicios clínicos y soporte</span></div>
+<div class="metric"><small>Pacientes sintéticos</small><strong>—</strong><span>episodios generados</span></div>
+</section>
+<section class="panel operational-panel" aria-live="polite">
+  <div class="panel-heading">
+    <div><div class="eyebrow">LIVE STATE PROJECTION · SYNTHETIC</div><h2>Estado operativo del turno</h2><p>La simulación actualiza el mismo estado de pacientes, camas, personal y tareas. La comparación analítica no modifica este estado.</p></div>
+    <span id="runtime-version" class="panel-index">VERSIÓN 0 · MIN 00</span>
+  </div>
+  <div id="runtime-metrics" class="runtime-metrics">
+    <div class="runtime-metric"><small>Llegadas</small><strong>—</strong><span>—</span></div>
+    <div class="runtime-metric"><small>Ingresos</small><strong>—</strong><span>—</span></div>
+    <div class="runtime-metric"><small>Boarding</small><strong>—</strong><span>—</span></div>
+    <div class="runtime-metric"><small>Tareas abiertas</small><strong>—</strong><span>—</span></div>
+    <div class="runtime-metric"><small>Personal ocupado</small><strong>—</strong><span>—</span></div>
+    <div class="runtime-metric"><small>Diagnósticos</small><strong>—</strong><span>—</span></div>
+  </div>
+  <div class="runtime-lower">
+    <div class="runtime-column"><div class="runtime-section-head"><h3>Flujo de eventos</h3><span>Últimos eventos procesados</span></div><div id="runtime-events" class="runtime-feed"><p class="muted">Ejecuta un escenario para observar la secuencia.</p></div></div>
+    <div class="runtime-column"><div class="runtime-section-head"><h3>Bandeja de tareas</h3><span>Actividad reciente</span></div><div id="runtime-tasks" class="runtime-feed"><p class="muted">Las tareas se generarán a partir de los eventos.</p></div></div>
+  </div>
+  <div class="runtime-controls">
+    <div class="runtime-control-group">
+      <div class="runtime-section-head"><h3>Resolver boarding</h3><span>Asignación sintética de cama</span></div>
+      <label>Paciente en espera<select id="boarding-patient-select"><option value="">No hay pacientes en boarding</option></select></label>
+      <label>Cama compatible disponible<select id="available-bed-select"><option value="">Selecciona un paciente</option></select></label>
+      <button id="assign-bed-button" class="secondary-button" type="button" disabled>Asignar cama</button>
+    </div>
+    <div class="runtime-control-group">
+      <div class="runtime-section-head"><h3>Simular egreso</h3><span>Libera cama y crea limpieza</span></div>
+      <label>Paciente hospitalizado<select id="discharge-patient-select"><option value="">No hay pacientes hospitalizados</option></select></label>
+      <button id="discharge-patient-button" class="secondary-button" type="button" disabled>Registrar egreso sintético</button>
+    </div>
+  </div>
+  <div id="command-feedback" class="command-feedback" role="status" aria-live="polite">Controles demostrativos. Requieren un estado de simulación activo.</div>
+  <div class="runtime-disclaimer">Proyección sintética en memoria. Las asignaciones, tareas y transiciones aquí observadas no escriben en el Core clínico y no autorizan acciones sobre pacientes reales.</div>
+</section>
+<section class="workspace-grid">
+<article class="panel campus-panel">
+<div class="panel-heading"><div><div class="eyebrow">SPATIAL MODEL · CAMPUS 01</div><h2>Explorador hospitalario</h2><p>Selecciona un edificio para inspeccionar sus pisos, servicios y capacidad.</p></div><span class="panel-index">2.5D / SVG</span></div>
+<div class="scene-legend"><span><i class="legend-building"></i> Edificios del campus</span><span><i class="legend-selected"></i> Selección activa</span></div>
+<div class="scene-wrap"><svg id="campus-scene" viewBox="0 0 850 710" role="img" aria-label="Vista isométrica sintética del campus hospitalario"><text x="50%" y="50%" text-anchor="middle" fill="#90a4b8">Cargando modelo espacial…</text></svg></div>
+<div class="scene-disclaimer">Representación conceptual isométrica. No es un plano de construcción, levantamiento topográfico, BIM ni reproducción de un hospital real.</div>
+<div class="detail-section">
+<div class="detail-title"><div><div class="eyebrow">LOCATION INSPECTOR</div><h3 id="selected-building-title">Selecciona un edificio</h3></div><span id="selected-capacity" class="capacity-chip">—</span></div>
+<p id="selected-building-purpose" class="detail-purpose">La información espacial se cargará desde el modelo institucional sintético.</p>
+<div class="floor-controls"><label for="floor-select">Nivel del edificio</label><select id="floor-select" disabled><option>Selecciona un edificio</option></select></div>
+<div id="floor-detail" class="floor-detail"><p class="muted">Selecciona un edificio para inspeccionar su distribución.</p></div>
+</div>
+</article>
+<aside class="panel simulator-panel">
+<div class="panel-heading"><div><div class="eyebrow">DISCRETE-EVENT SIMULATION</div><h2>Laboratorio de escenarios</h2><p>Compara configuraciones hipotéticas de operación.</p></div><span class="panel-index">SIM / 480 MIN</span></div>
+<div class="sim-form">
+<label>Escenario<select id="scenario-select"><option value="">Cargando escenarios…</option></select></label>
+<div class="field-row"><label>Semilla reproducible<input id="seed-input" type="number" min="0" max="4294967295" step="1" value="20261218"></label><label>Réplicas<input id="replications-input" type="number" min="1" max="100" step="1" value="30"></label></div>
+<div class="button-row"><button id="run-button" class="primary-button" type="button">Ejecutar escenario</button><button id="compare-button" class="secondary-button" type="button">Comparar los cinco</button></div>
+<div id="simulation-feedback" class="feedback" role="status" aria-live="polite">Los parámetros son hipotéticos; no representan mediciones de un hospital.</div>
+</div>
+<div class="simulation-results">
+<div class="results-heading"><h3>Resultados del escenario</h3><span id="run-label">Sin ejecución</span></div>
+<div id="result-metrics" class="result-grid"><div class="result-placeholder">Ejecuta un escenario para generar resultados.</div></div>
+<div id="comparison-panel" class="comparison-panel" hidden></div>
+<div class="timeline-heading"><h3>Secuencia de eventos</h3><span>Primera réplica</span></div>
+<div id="event-timeline" class="event-timeline"><p class="muted">La línea de tiempo aparecerá después de ejecutar una simulación.</p></div>
+</div>
+</aside>
+</section>
+<section class="panel network-panel">
+<div class="panel-heading"><div><div class="eyebrow">REGIONAL NETWORK · SYNTHETIC</div><h2>Red de atención conectada</h2><p>Un hospital de referencia y unidades periféricas con funciones diferenciadas.</p></div><span class="panel-index">5 NODOS</span></div>
+<div id="network-grid" class="network-grid"></div>
+</section>
+<footer class="page-footer"><span>MEDFLOW · Synthetic Hospital Environment 1.0</span><span>Demostración de ingeniería · No utilizar para atención clínica ni asignación real de recursos.</span></footer>
+</main>
+</div>
+<script type="module" src="/synthetic-hospital.js"></script>
+</body>
+</html>

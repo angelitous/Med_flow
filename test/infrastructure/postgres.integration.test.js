@@ -1908,3 +1908,302 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     await admin.end();
   }
 });
+
+
+test("PostgreSQL institution profile registry enforces RLS, independent approval, idempotency and versioned activation", {
+  skip: !adminUrl || !runtimeUrl ? "requires a disposable PostgreSQL service and MEDFLOW_TEST_ADMIN_DATABASE_URL/MEDFLOW_DATABASE_URL" : false
+}, async () => {
+  const admin = new Pool({ connectionString: adminUrl, max: 2, application_name: "medflow-profile-registry-admin-test" });
+  const app = createPostgresPool({ ...process.env, MEDFLOW_DB_POOL_MAX: "4" }, { applicationName: "medflow-profile-registry-runtime-test" });
+  let httpServer;
+  try {
+    const tenantId = randomUUID();
+    const facilityId = randomUUID();
+    const otherFacilityId = randomUUID();
+    const issuer = "https://issuer.medflow.test/";
+    const author = "profile-author-" + randomUUID();
+    const reviewer = "profile-reviewer-" + randomUUID();
+    const activator = "profile-activator-" + randomUUID();
+    const actors = [
+      { subject: author, role: "profile_author", permissions: [
+        "organization.commissioning.read", "organization.profile.read", "organization.profile.create",
+        "organization.profile.revise", "organization.profile.approve"
+      ]},
+      { subject: reviewer, role: "profile_reviewer", permissions: [
+        "organization.profile.read", "organization.profile.approve"
+      ]},
+      { subject: activator, role: "profile_activator", permissions: [
+        "organization.profile.read", "organization.profile.activate"
+      ]}
+    ];
+
+    await admin.query(
+      "INSERT INTO organization.tenants (id, code, name) VALUES ($1, $2, $3)",
+      [tenantId, "profile-" + tenantId.slice(0, 8), "Synthetic Profile Registry Institution"]
+    );
+    await admin.query(
+      "INSERT INTO organization.facilities (tenant_id, id, code, name) VALUES ($1, $2, 'profile-facility', 'Profile Registry Facility'), ($1, $3, 'profile-other-facility', 'Other Facility')",
+      [tenantId, facilityId, otherFacilityId]
+    );
+
+    const tokens = {};
+    for (const [index, actor] of actors.entries()) {
+      await admin.query(
+        "INSERT INTO identity.principals (issuer, subject, display_name) VALUES ($1, $2, $3)",
+        [issuer, actor.subject, actor.role]
+      );
+      await admin.query(
+        "INSERT INTO identity.tenant_memberships (tenant_id, issuer, subject) VALUES ($1, $2, $3)",
+        [tenantId, issuer, actor.subject]
+      );
+      await admin.query(
+        "INSERT INTO identity.facility_memberships (tenant_id, facility_id, issuer, subject) VALUES ($1, $2, $3, $4)",
+        [tenantId, facilityId, issuer, actor.subject]
+      );
+      await admin.query(
+        "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, $5)",
+        [tenantId, facilityId, issuer, actor.subject, actor.role]
+      );
+      for (const permissionCode of actor.permissions) {
+        await admin.query(
+          `INSERT INTO identity.role_permission_grants (
+             tenant_id, role_code, permission_code, purpose_code, policy_version,
+             approved_by_issuer, approved_by_subject, approved_at
+           ) VALUES ($1, $2, $3, 'operations', 'profile-policy-v1', $4, $5, now())`,
+          [tenantId, actor.role, permissionCode, issuer, author]
+        );
+      }
+      tokens[["author.a.b", "reviewer.a.b", "activator.a.b"][index]] = Object.freeze({
+        issuer,
+        subject: actor.subject,
+        tokenJti: randomUUID(),
+        clientId: "medflow-profile-test",
+        expiresAt: Math.floor(Date.now() / 1000) + 300
+      });
+    }
+
+    const coreHandler = createCoreV1Handler({
+      pool: app,
+      verifyAccessToken: async value => {
+        if (!tokens[value]) throw Object.assign(new Error("Invalid synthetic token"), { status: 401, code: "AUTHENTICATION_FAILED" });
+        return tokens[value];
+      }
+    });
+    httpServer = createServer((req, res) => {
+      void coreHandler(req, res, new URL(req.url, "http://127.0.0.1"));
+    });
+    httpServer.listen(0, "127.0.0.1");
+    await once(httpServer, "listening");
+    const base = `http://127.0.0.1:${httpServer.address().port}`;
+    const contextHeaders = token => ({
+      authorization: "Bearer " + token,
+      "x-medflow-tenant-id": tenantId,
+      "x-medflow-facility-id": facilityId,
+      "x-medflow-purpose": "operations"
+    });
+    const post = async (path, token, body, key) => fetch(base + path, {
+      method: "POST",
+      headers: {
+        ...contextHeaders(token),
+        "content-type": "application/json",
+        "idempotency-key": key || randomUUID()
+      },
+      body: JSON.stringify(body)
+    });
+
+    const makeProfile = (name, environment = "sandbox") => ({
+      schema_version: "medflow.institution-profile.v1",
+      profile_id: "synthetic-profile-registry",
+      institution: {
+        code: "SYN-REGISTRY",
+        name,
+        country: "MX",
+        timezone: "America/Mexico_City"
+      },
+      deployment: {
+        mode: "onprem",
+        environment,
+        network_zone: "restricted_lan"
+      },
+      facilities: [{
+        id: "SYN-FAC-01",
+        name: "Synthetic Facility",
+        facility_type: "general_hospital",
+        timezone: "America/Mexico_City",
+        departments: [{ id: "ED", code: "URG", name: "Urgencias" }]
+      }],
+      integrations: [],
+      requested_modules: ["organization", "patient-administration"],
+      integration_policy: {
+        allowed_fhir_origins: [],
+        default_data_direction: "read_only",
+        write_back_enabled: false,
+        automatic_network_scanning: false,
+        automatic_patient_matching: false
+      }
+    });
+
+    const initialProfile = makeProfile("Synthetic Profile Registry Hospital");
+    const validation = await post("/core/v1/institution-profiles/validate", "author.a.b", { profile: initialProfile });
+    assert.equal(validation.status, 200);
+    assert.equal((await validation.json()).data.valid, true);
+
+    const createKey = randomUUID();
+    const createdResponse = await post("/core/v1/institution-profiles", "author.a.b", { profile: initialProfile }, createKey);
+    assert.equal(createdResponse.status, 201);
+    const created = (await createdResponse.json()).data;
+    assert.equal(created.status, "draft");
+    assert.equal(created.current_version, 1);
+    const replayResponse = await post("/core/v1/institution-profiles", "author.a.b", { profile: initialProfile }, createKey);
+    assert.equal(replayResponse.status, 200);
+    assert.equal((await replayResponse.json()).data.replayed, true);
+    const conflictingReplay = await post("/core/v1/institution-profiles", "author.a.b", {
+      profile: makeProfile("Different payload using the same key")
+    }, createKey);
+    assert.equal(conflictingReplay.status, 409);
+
+    const selfApproval = await post(
+      `/core/v1/institution-profiles/${created.id}/approve`,
+      "author.a.b",
+      { expected_version: 1 }
+    );
+    assert.equal(selfApproval.status, 403);
+    assert.equal((await selfApproval.json()).error.code, "INDEPENDENT_APPROVAL_REQUIRED");
+
+    const approval = await post(
+      `/core/v1/institution-profiles/${created.id}/approve`,
+      "reviewer.a.b",
+      { expected_version: 1 }
+    );
+    assert.equal(approval.status, 200);
+    assert.equal((await approval.json()).data.status, "approved");
+
+    const activation = await post(
+      `/core/v1/institution-profiles/${created.id}/activate`,
+      "activator.a.b",
+      { expected_version: 1 }
+    );
+    assert.equal(activation.status, 200);
+    const activated = (await activation.json()).data;
+    assert.equal(activated.status, "active");
+    assert.equal(activated.registry_activation_only, true);
+    assert.equal(activated.modules_activated, false);
+    assert.equal(activated.integrations_activated, false);
+
+    const revisedProfile = makeProfile("Synthetic Profile Registry Hospital · Revision 2");
+    const revisionResponse = await post(
+      `/core/v1/institution-profiles/${created.id}/revisions`,
+      "author.a.b",
+      { profile: revisedProfile, expected_version: 1 }
+    );
+    assert.equal(revisionResponse.status, 201);
+    assert.equal((await revisionResponse.json()).data.version, 2);
+
+    const prematureActivation = await post(
+      `/core/v1/institution-profiles/${created.id}/activate`,
+      "activator.a.b",
+      { expected_version: 2 }
+    );
+    assert.equal(prematureActivation.status, 409);
+
+    const secondApproval = await post(
+      `/core/v1/institution-profiles/${created.id}/approve`,
+      "reviewer.a.b",
+      { expected_version: 2 }
+    );
+    assert.equal(secondApproval.status, 200);
+
+    const secondActivation = await post(
+      `/core/v1/institution-profiles/${created.id}/activate`,
+      "activator.a.b",
+      { expected_version: 2 }
+    );
+    assert.equal(secondActivation.status, 200);
+
+    const detail = await fetch(base + `/core/v1/institution-profiles/${created.id}`, {
+      headers: contextHeaders("author.a.b")
+    });
+    assert.equal(detail.status, 200);
+    const profileDetail = (await detail.json()).data;
+    assert.equal(profileDetail.current_version, 2);
+    assert.equal(profileDetail.active_version, 2);
+    assert.equal(profileDetail.revisions.find(item => item.version === 1).status, "superseded");
+    assert.equal(profileDetail.revisions.find(item => item.version === 2).status, "active");
+    assert.equal(profileDetail.history.length, 7);
+
+    const unauthorizedPreflight = await fetch(base + "/core/v1/commissioning/preflight", {
+      headers: contextHeaders("reviewer.a.b")
+    });
+    assert.equal(unauthorizedPreflight.status, 403);
+
+    const preflightResponse = await fetch(base + "/core/v1/commissioning/preflight", {
+      headers: contextHeaders("author.a.b")
+    });
+    assert.equal(preflightResponse.status, 200);
+    const preflight = (await preflightResponse.json()).data;
+    assert.equal(preflight.schema_version, "medflow.host-preflight.v1");
+    assert.ok(["conditional", "technical_checks_passed"].includes(preflight.overall_status));
+    assert.equal(preflight.authorization_scope.permission_code, "organization.commissioning.read");
+    assert.equal(preflight.audit.recorded, true);
+    const preflightAudit = await admin.query(
+      "SELECT count(*)::int AS count FROM audit.access_events WHERE tenant_id = $1 AND facility_id = $2 AND permission_code = 'organization.commissioning.read' AND resource_type = 'commissioning_preflight' AND actor_subject = $3",
+      [tenantId, facilityId, author]
+    );
+    assert.equal(preflightAudit.rows[0].count, 1);
+
+    const list = await fetch(base + "/core/v1/institution-profiles", {
+      headers: contextHeaders("author.a.b")
+    });
+    assert.equal(list.status, 200);
+    assert.ok((await list.json()).data.some(item => item.id === created.id));
+
+    const wrongPurpose = await fetch(base + `/core/v1/institution-profiles/${created.id}`, {
+      headers: { ...contextHeaders("author.a.b"), "x-medflow-purpose": "treatment" }
+    });
+    assert.equal(wrongPurpose.status, 403);
+
+    const otherFacility = await fetch(base + `/core/v1/institution-profiles/${created.id}`, {
+      headers: {
+        ...contextHeaders("author.a.b"),
+        "x-medflow-facility-id": otherFacilityId
+      }
+    });
+    assert.equal(otherFacility.status, 403);
+
+    const productionProfile = makeProfile("Synthetic production profile", "production");
+    const productionCreated = await post(
+      "/core/v1/institution-profiles",
+      "author.a.b",
+      { profile: { ...productionProfile, profile_id: "synthetic-production-profile" } }
+    );
+    assert.equal(productionCreated.status, 201);
+    const productionId = (await productionCreated.json()).data.id;
+    const productionApproval = await post(
+      `/core/v1/institution-profiles/${productionId}/approve`,
+      "reviewer.a.b",
+      { expected_version: 1 }
+    );
+    assert.equal(productionApproval.status, 200);
+    const productionActivation = await post(
+      `/core/v1/institution-profiles/${productionId}/activate`,
+      "activator.a.b",
+      { expected_version: 1 }
+    );
+    assert.equal(productionActivation.status, 409);
+    assert.equal((await productionActivation.json()).error.code, "PRODUCTION_COMMISSIONING_NOT_IMPLEMENTED");
+
+    const auditCount = await admin.query(
+      "SELECT count(*)::int AS count FROM audit.access_events WHERE tenant_id = $1 AND facility_id = $2 AND resource_type = 'institution_profile' AND resource_id = $3",
+      [tenantId, facilityId, created.id]
+    );
+    assert.ok(auditCount.rows[0].count >= 6);
+  } finally {
+    if (httpServer) {
+      const closed = once(httpServer, "close");
+      httpServer.close();
+      await closed;
+    }
+    await app.end();
+    await admin.end();
+  }
+});

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1422">
+  <title>MEDFLOW · Configuración institucional</title>
+  <link rel="stylesheet" href="/core/institution-setup.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="MEDFLOW, volver al inicio">
+      <span class="brand-mark">M</span>
+      <span><b>MEDFLOW</b><small>INSTITUTIONAL BOOTSTRAP</small></span>
+    </a>
+    <div class="topbar-actions">
+      <span class="environment-label">CONFIGURACIÓN INSTITUCIONAL</span>
+      <button id="logout" class="secondary-button" type="button" hidden>Cerrar sesión</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section id="auth-panel" class="auth-card">
+      <div class="eyebrow">COMMISSIONING · ACCESO ADMINISTRATIVO</div>
+      <h1>Configura MEDFLOW para tu institución</h1>
+      <p class="lead">Esta consola utiliza la identidad institucional. El servidor comprobará tenant, sede, propósito y permisos antes de permitir cualquier cambio.</p>
+      <div class="auth-context">
+        <label>Tenant ID (UUID)
+          <input id="tenant-id" autocomplete="off" spellcheck="false" placeholder="UUID asignado por el administrador institucional">
+        </label>
+        <label>Facility ID (UUID)
+          <input id="facility-id" autocomplete="off" spellcheck="false" placeholder="UUID de la sede autorizada">
+        </label>
+      </div>
+      <div id="config-status" class="message">Comprobando configuración de identidad institucional…</div>
+      <button id="login" class="primary-button" type="button" disabled>Iniciar sesión institucional <span>→</span></button>
+      <p class="fine-print">La sesión usa Authorization Code + PKCE. El token de acceso permanece en memoria del navegador; no se almacena en localStorage.</p>
+    </section>
+
+    <section id="workspace" hidden>
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">INSTITUTIONAL BOOTSTRAP & ADAPTATION PLANE</div>
+          <h1>Setup Wizard</h1>
+          <p>Construye, valida, versiona y somete a aprobación el perfil institucional.</p>
+        </div>
+        <span id="session-state" class="state-chip">Sesión institucional activa</span>
+      </div>
+
+      <section class="preflight-card">
+        <div class="preflight-heading">
+          <div>
+            <div class="section-kicker">COMMISSIONING · VERIFICACIÓN DE SOLO LECTURA</div>
+            <h2>Preflight del host y del Core</h2>
+            <p>Comprueba el runtime, la configuración institucional, los directorios declarados y los controles RLS de PostgreSQL.</p>
+          </div>
+          <button id="run-preflight" class="secondary-button" type="button">Ejecutar preflight</button>
+        </div>
+        <div class="preflight-boundary">No ejecuta migraciones, no crea usuarios, no escanea la red, no cambia firewall ni valida la restauración real de backups. Requiere el permiso <code>organization.commissioning.read</code>.</div>
+        <div id="preflight-feedback" class="message" aria-live="polite">El informe aún no se ha solicitado.</div>
+        <div id="preflight-results" class="preflight-results" hidden></div>
+      </section>
+
+      <div class="boundary-note">
+        <b>Separación de responsabilidades:</b> activar una versión la convierte en el perfil vigente del registro. No activa módulos, no habilita conectores, no modifica expedientes y no concede permisos.
+      </div>
+
+      <div class="layout">
+        <aside class="steps-card">
+          <div class="section-kicker">FLUJO DE CONFIGURACIÓN</div>
+          <ol class="steps">
+            <li class="current"><span>01</span><div><b>Institución</b><small>Identidad y entorno</small></div></li>
+            <li><span>02</span><div><b>Estructura</b><small>Sedes y departamentos</small></div></li>
+            <li><span>03</span><div><b>Integraciones</b><small>Declaraciones y políticas</small></div></li>
+            <li><span>04</span><div><b>Validación</b><small>Contrato y compatibilidad</small></div></li>
+            <li><span>05</span><div><b>Gobernanza</b><small>Aprobación y activación</small></div></li>
+          </ol>
+          <button id="new-profile" class="secondary-button full" type="button">Nuevo perfil</button>
+          <button id="refresh-profiles" class="secondary-button full" type="button">Actualizar perfiles</button>
+          <label class="field profile-picker">Perfiles registrados
+            <select id="profile-list"><option value="">Selecciona un perfil</option></select>
+          </label>
+        </aside>
+
+        <section class="editor-card">
+          <div class="editor-head">
+            <div>
+              <div class="section-kicker">PERFIL INSTITUCIONAL</div>
+              <h2 id="editor-title">Nuevo perfil</h2>
+              <p id="editor-subtitle">Los datos se preparan como borrador antes de guardarse.</p>
+            </div>
+            <span id="revision-state" class="status-pill draft">Sin guardar</span>
+          </div>
+
+          <div class="form-grid">
+            <label class="field">Identificador del perfil
+              <input id="profile-key" maxlength="64" value="hospital-general" autocomplete="off">
+              <small>Slug estable; no debe cambiar entre revisiones.</small>
+            </label>
+            <label class="field">Entorno
+              <select id="environment">
+                <option value="sandbox">Sandbox</option>
+                <option value="validation">Validación</option>
+                <option value="production">Producción · activación bloqueada en v0.2</option>
+              </select>
+            </label>
+            <label class="field">Código institucional
+              <input id="institution-code" maxlength="32" value="HOSPITAL-01">
+            </label>
+            <label class="field">Nombre institucional
+              <input id="institution-name" maxlength="160" value="Hospital de Referencia">
+            </label>
+            <label class="field">Zona horaria
+              <select id="timezone">
+                <option value="America/Mexico_City">America/Mexico_City</option>
+                <option value="America/Cancun">America/Cancun</option>
+                <option value="America/Monterrey">America/Monterrey</option>
+                <option value="America/Tijuana">America/Tijuana</option>
+                <option value="America/Mazatlan">America/Mazatlan</option>
+              </select>
+            </label>
+            <label class="field">Zona de red
+              <select id="network-zone">
+                <option value="isolated_lan">LAN aislada</option>
+                <option value="restricted_lan" selected>LAN restringida</option>
+                <option value="institution_private_cloud">Nube privada institucional</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="subsection">
+            <div class="subsection-heading"><span>02</span><div><b>Estructura institucional</b><small>El asistente visual construye una sede. Usa JSON avanzado para redes multi-sede.</small></div></div>
+            <div class="form-grid">
+              <label class="field">Código de sede
+                <input id="facility-code" maxlength="48" value="HOSP-GEN-01">
+              </label>
+              <label class="field">Nombre de sede
+                <input id="facility-name" maxlength="160" value="Hospital General">
+              </label>
+              <label class="field">Tipo de sede
+                <select id="facility-type">
+                  <option value="general_hospital">Hospital general</option>
+                  <option value="specialty_hospital">Hospital de especialidad</option>
+                  <option value="primary_care">Atención primaria</option>
+                  <option value="laboratory">Laboratorio</option>
+                  <option value="imaging_center">Centro de imagen</option>
+                  <option value="administrative">Administrativa</option>
+                  <option value="other">Otra</option>
+                </select>
+              </label>
+              <label class="field wide">Departamentos · uno por línea · CÓDIGO | Nombre
+                <textarea id="departments" rows="4">URG|Urgencias
+MI|Medicina Interna
+LAB|Laboratorio
+IMG|Imagenología</textarea>
+              </label>
+            </div>
+          </div>
+
+          <div class="subsection">
+            <div class="subsection-heading"><span>03</span><div><b>Integraciones y módulos solicitados</b><small>Solicitar no equivale a conectar ni activar.</small></div></div>
+            <label class="field">Integraciones declaradas · JSON
+              <textarea id="integrations" rows="5">[]</textarea>
+              <small>Solo declara sistemas y referencias secret://. No incluyas contraseñas, tokens ni información de pacientes.</small>
+            </label>
+            <div class="module-grid">
+              <label><input type="checkbox" value="organization" checked> Organización</label>
+              <label><input type="checkbox" value="identity" checked> Identidad</label>
+              <label><input type="checkbox" value="patient-administration" checked> Administración de pacientes</label>
+              <label><input type="checkbox" value="patient-flow" checked> Flujo de pacientes</label>
+              <label><input type="checkbox" value="clinical-workspace"> Espacio clínico</label>
+              <label><input type="checkbox" value="capture"> Captura</label>
+              <label><input type="checkbox" value="workflow" checked> Workflows</label>
+              <label><input type="checkbox" value="diagnostics"> Diagnóstico</label>
+              <label><input type="checkbox" value="pharmacy"> Farmacia</label>
+              <label><input type="checkbox" value="workforce"> Personal</label>
+              <label><input type="checkbox" value="supply-chain"> Abasto</label>
+              <label><input type="checkbox" value="finance"> Finanzas</label>
+              <label><input type="checkbox" value="facilities"> Infraestructura</label>
+              <label><input type="checkbox" value="quality-governance"> Calidad y gobernanza</label>
+              <label><input type="checkbox" value="interoperability" checked> Interoperabilidad</label>
+              <label><input type="checkbox" value="operational-intelligence"> Inteligencia operativa</label>
+            </div>
+          </div>
+
+          <div class="subsection">
+            <div class="subsection-heading"><span>04</span><div><b>Perfil JSON versionado</b><small>Revisa y edita el contrato completo antes de validarlo.</small></div></div>
+            <label class="field">JSON institucional
+              <textarea id="profile-json" class="json-editor" spellcheck="false" rows="19" aria-label="JSON del perfil institucional"></textarea>
+            </label>
+            <div class="button-row">
+              <button id="build-profile" class="secondary-button" type="button">Construir desde formulario</button>
+              <button id="validate-profile" class="secondary-button" type="button">Validar perfil</button>
+              <button id="save-profile" class="primary-button" type="button">Guardar borrador <span>→</span></button>
+            </div>
+          </div>
+
+          <div id="validation-panel" class="validation-panel" hidden></div>
+
+          <div class="subsection governance">
+            <div class="subsection-heading"><span>05</span><div><b>Revisión y activación del registro</b><small>La aprobación exige un revisor distinto del autor.</small></div></div>
+            <div class="governance-actions">
+              <div><b>Aprobar revisión actual</b><small>Requiere el permiso organization.profile.approve y un segundo actor.</small></div>
+              <button id="approve-profile" class="secondary-button" type="button" disabled>Aprobar versión</button>
+            </div>
+            <div class="governance-actions">
+              <div><b>Activar perfil aprobado</b><small>Actualiza el perfil vigente del registro; no habilita módulos ni integraciones.</small></div>
+              <button id="activate-profile" class="primary-button" type="button" disabled>Activar perfil</button>
+            </div>
+            <div id="profile-feedback" class="message" aria-live="polite"></div>
+          </div>
+
+          <div class="subsection">
+            <div class="subsection-heading"><span>↳</span><div><b>Historial de revisiones</b><small>Estados y decisiones atribuidas.</small></div></div>
+            <div id="revision-history" class="history-list"><p class="muted">Selecciona un perfil para consultar su historial.</p></div>
+          </div>
+        </section>
+      </div>
+    </section>
+    <footer>
+      <span>MEDFLOW · Institutional Bootstrap Plane</span>
+      <span>Configuración versionada · Revisión humana · Sin activación automática de conectores</span>
+    </footer>
+  </main>
+  <script type="module" src="/core/institution-setup.js"></script>
+</body>
+</html>
