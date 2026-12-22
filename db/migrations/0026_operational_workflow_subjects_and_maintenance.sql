@@ -332,6 +332,21 @@ CREATE POLICY maintenance_workflow_instance_closeout ON workflow.instances
     AND subject_id = NULLIF(current_setting('medflow.maintenance_request_id', true), '')::uuid
     AND status = 'completed'
     AND current_setting('medflow.permission_code', true) = 'operations.maintenance.request.verify'
+    AND EXISTS (
+      SELECT 1 FROM operations.maintenance_requests r
+       WHERE r.tenant_id = workflow.instances.tenant_id
+         AND r.facility_id = workflow.instances.facility_id
+         AND r.purpose_code = 'operations'
+         AND r.id = workflow.instances.subject_id
+         AND r.workflow_instance_id = workflow.instances.id
+         AND r.verified_at IS NOT NULL
+         AND r.verification_evidence_type IS NOT NULL
+         AND r.verification_source_code IS NOT NULL
+         AND r.verification_source_ref IS NOT NULL
+         AND r.verification_sha256 IS NOT NULL
+         AND r.verified_by_issuer = current_setting('medflow.actor_issuer', true)
+         AND r.verified_by_subject = current_setting('medflow.actor_subject', true)
+    )
   );
 
 DROP POLICY IF EXISTS workflow_task_scoped_select ON workflow.tasks;
@@ -584,6 +599,29 @@ CREATE POLICY maintenance_request_verify_scoped ON operations.maintenance_reques
     AND verified_by_issuer = current_setting('medflow.actor_issuer', true)
     AND verified_by_subject = current_setting('medflow.actor_subject', true)
     AND verified_at IS NOT NULL
+    AND EXISTS (
+      SELECT 1
+        FROM workflow.instances i
+        JOIN workflow.tasks t
+          ON t.tenant_id = i.tenant_id
+         AND t.facility_id = i.facility_id
+         AND t.purpose_code = i.purpose_code
+         AND t.workflow_instance_id = i.id
+       WHERE i.tenant_id = operations.maintenance_requests.tenant_id
+         AND i.facility_id = operations.maintenance_requests.facility_id
+         AND i.purpose_code = 'operations'
+         AND i.id = operations.maintenance_requests.workflow_instance_id
+         AND i.subject_type = 'maintenance_request'
+         AND i.subject_id = operations.maintenance_requests.id
+         AND i.status = 'in_progress'
+         AND t.status = 'completed'
+         AND t.owner_issuer IS NOT NULL
+         AND t.owner_subject IS NOT NULL
+         AND (
+           t.owner_issuer <> current_setting('medflow.actor_issuer', true)
+           OR t.owner_subject <> current_setting('medflow.actor_subject', true)
+         )
+    )
   );
 
 GRANT USAGE ON SCHEMA operations TO medflow_app;
