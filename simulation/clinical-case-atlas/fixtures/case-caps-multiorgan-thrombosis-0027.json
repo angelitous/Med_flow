@@ -1,0 +1,1936 @@
+{
+  "schema_version": "medflow.clinical-case/0.1",
+  "case_id": "SYN-CASE-CATASTROPHIC-APS-MULTIORGAN-THROMBOSIS-0027",
+  "family_id": "catastrophic-antiphospholipid-syndrome-multiorgan-thrombosis",
+  "family_version": 1,
+  "synthetic": true,
+  "release_state": "draft",
+  "complexity": {
+    "tier": 5,
+    "dimensions": [
+      "comorbidity",
+      "multi_system",
+      "serial_evidence",
+      "multiple_services",
+      "critical_care",
+      "organ_support",
+      "diagnostic_uncertainty",
+      "discordant_evidence",
+      "longitudinal_followup",
+      "care_transition",
+      "procedure",
+      "adverse_event"
+    ],
+    "rationale": "CAPS en paciente con APS trombótico conocido y probable desencadenante infeccioso por influenza A, con trombosis pulmonar, renal, esplénica, cerebral y cutánea en menos de una semana; TMA, lesión miocárdica, soporte renal temporal, biopsia de pequeños vasos, TPE, IVIG y seguimiento de persistencia de aPL."
+  },
+  "provenance": {
+    "authorship_mode": "human_authored_synthetic",
+    "real_patient_data_used": false,
+    "generator_version": null,
+    "problem_reference_temporal_audit": "reviewed",
+    "seed": null,
+    "parameter_set_ref": null,
+    "created_at": "2026-12-22T02:15:00Z",
+    "review_status": "clinical_review_pending",
+    "review_notes": "Caso sintético; requiere revisión independiente por hematología/trombosis, reumatología, medicina crítica, nefrología, neurología, infectología, dermatopatología y medicina transfusional. No contiene dosis, órdenes originales, dispensación ni MAR íntegro. aPL persistentes se representan mediante pruebas de fase sólida separadas por más de 12 semanas. No se afirma triple positividad; anticoagulante lúpico no se interpreta durante VKA.",
+    "source_guidelines": [
+      {
+        "title": "McMaster RARE-Bestpractices clinical practice guideline on diagnosis and management of catastrophic antiphospholipid syndrome",
+        "organization_or_author": "Legault K, Schunemann H, Hillis C, et al.; McMaster RARE-Bestpractices",
+        "version_or_date": "2018; J Thromb Haemost 16(9):1656–1664; DOI 10.1111/jth.14192",
+        "url": "https://doi.org/10.1111/jth.14192",
+        "used_for": "Criterios preliminares CAPS y tratamiento combinado. Glucocorticoide + heparina + plasmaféresis o IVIG es recomendación condicional de certeza muy baja; en TMA se considera especialmente plasmaféresis.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "EULAR recommendations for the management of antiphospholipid syndrome in adults",
+        "organization_or_author": "Tektonidou MG, Andreoli L, Limper M, et al.; EULAR",
+        "version_or_date": "2019; Ann Rheum Dis 78(10):1296–1304; DOI 10.1136/annrheumdis-2019-215213",
+        "url": "https://doi.org/10.1136/annrheumdis-2019-215213",
+        "used_for": "Infección como factor precipitante, tratamiento combinado en CAPS y anticoagulación prolongada en APS trombótico.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "2023 ACR/EULAR antiphospholipid syndrome classification criteria",
+        "organization_or_author": "Barbhaiya M, Zuily S, Naden R, et al.; ACR/EULAR",
+        "version_or_date": "2023; Ann Rheum Dis 82(10):1258–1270; DOI 10.1136/ard-2023-224609",
+        "url": "https://doi.org/10.1136/ard-2023-224609",
+        "used_for": "Distinguir clasificación de diagnóstico; persistencia de aPL en pruebas separadas al menos 12 semanas y limitaciones de anticoagulante lúpico durante anticoagulación.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "Catastrophic antiphospholipid syndrome: a CAPS-tivating hematologic disease",
+        "organization_or_author": "Salter BM, Crowther MA; American Society of Hematology",
+        "version_or_date": "2024-12-06; Hematology Am Soc Hematol Educ Program 2024(1):214–221; DOI 10.1182/hematology.2024000544",
+        "url": "https://doi.org/10.1182/hematology.2024000544",
+        "used_for": "Reconocimiento urgente de CAPS, macro/microtrombosis multiorgánica, TMA y mimics; evidencia terapéutica limitada.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "NOM-004-SSA3-2012, Del expediente clínico",
+        "organization_or_author": "Secretaría de Salud, México",
+        "version_or_date": "NOM-004-SSA3-2012; vigencia institucional a verificar",
+        "url": "https://platiica.economia.gob.mx/normalizacion/nom-004-ssa3-2012/",
+        "used_for": "Trazabilidad e integridad de documentación; no guía terapéutica de CAPS.",
+        "temporal_role": "mexican_regulatory_context"
+      }
+    ]
+  },
+  "patient": {
+    "synthetic_ref": "SYN-PAT-CAPS-0027",
+    "age_years": 38,
+    "sex_at_birth": "female",
+    "gender_identity": null,
+    "weight_kg": 64,
+    "height_cm": 162,
+    "pregnancy_context": "Prueba de embarazo negativa en episodio sintético; no se representa embarazo ni puerperio."
+  },
+  "episode": {
+    "setting": "critical_care",
+    "service": "Urgencias / Medicina Crítica / Hematología y Trombosis / Reumatología / Nefrología / Neurología / Dermatopatología / Infectología / Medicina Transfusional",
+    "institution_profile": "hospital_publico_mexico_sintetico",
+    "started_at": "2026-08-10T06:30:00Z",
+    "chief_complaint": "Fiebre, disnea, dolor abdominal, confusión, oliguria y lesiones violáceas retiformes en extremidades inferiores.",
+    "clinical_question": "Documentar trombosis multiorgánica temporalmente concentrada en paciente con APS e infección viral aguda, distinguir CAPS de TTP/DIC/otras TMA y preservar cronología de aPL, histología, ADAMTS13 pre-TPE y seguimiento."
+  },
+  "problem_list": [
+    {
+      "problem_id": "caps-established-aps-27",
+      "label": "APS trombótico previamente establecido por TVP proximal y anticuerpos IgG persistentes en fase sólida",
+      "status": "historical",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-08-10T06:30:00Z",
+      "evidence_refs": [
+        "caps-prior-dvt-27",
+        "caps-apl-first-27",
+        "caps-apl-repeat-27"
+      ]
+    },
+    {
+      "problem_id": "caps-influenza-a-27",
+      "label": "Infección aguda por influenza A, posible factor precipitante",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-08-10T10:00:00Z",
+      "evidence_refs": [
+        "caps-influenza-pcr-27",
+        "caps-history-27"
+      ]
+    },
+    {
+      "problem_id": "caps-pulmonary-embolism-27",
+      "label": "TEP bilateral segmentario con insuficiencia respiratoria hipoxémica",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-08-10T11:20:00Z",
+      "evidence_refs": [
+        "caps-ctpa-27",
+        "caps-vitals-27"
+      ]
+    },
+    {
+      "problem_id": "caps-renal-splenic-infarcts-27",
+      "label": "Infartos corticales renales bilaterales y esplénicos con lesión renal aguda",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-08-10T12:00:00Z",
+      "evidence_refs": [
+        "caps-abdominal-ct-27",
+        "caps-admission-labs-27",
+        "caps-urinalysis-27"
+      ]
+    },
+    {
+      "problem_id": "caps-cerebral-infarcts-27",
+      "label": "Infartos isquémicos cerebrales agudos multifocales",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-08-10T14:10:00Z",
+      "evidence_refs": [
+        "caps-brain-mri-27"
+      ]
+    },
+    {
+      "problem_id": "caps-myocardial-injury-27",
+      "label": "Lesión miocárdica aguda con disfunción sistólica ventricular izquierda transitoria",
+      "status": "improved",
+      "certainty": "probable",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-08-10T14:00:00Z",
+      "evidence_refs": [
+        "caps-echo-27",
+        "caps-admission-labs-27"
+      ]
+    },
+    {
+      "problem_id": "caps-thrombotic-vasculopathy-27",
+      "label": "Vasculopatía trombótica cutánea de pequeños vasos",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-08-11T13:00:00Z",
+      "evidence_refs": [
+        "caps-skin-pathology-27"
+      ]
+    },
+    {
+      "problem_id": "caps-microangiopathic-hemolysis-27",
+      "label": "Anemia hemolítica microangiopática y trombocitopenia",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-08-10T12:00:00Z",
+      "evidence_refs": [
+        "caps-hemolysis-27",
+        "caps-admission-labs-27"
+      ]
+    },
+    {
+      "problem_id": "caps-definite-caps-27",
+      "label": "Síndrome antifosfolípido catastrófico; cumple cuatro criterios preliminares de clasificación",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-08-12T17:00:00Z",
+      "evidence_refs": [
+        "caps-prior-dvt-27",
+        "caps-apl-first-27",
+        "caps-apl-repeat-27",
+        "caps-ctpa-27",
+        "caps-abdominal-ct-27",
+        "caps-brain-mri-27",
+        "caps-skin-pathology-27",
+        "caps-apl-acute-27"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "caps-prior-dvt-27",
+      "kind": "imaging",
+      "title": "Ultrasonido Doppler por TVP proximal previa",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2025-11-14T10:00:00Z",
+      "resulted_at": "2025-11-14T11:15:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "Ultrasonido Doppler venoso",
+        "body_region": "Extremidad inferior derecha",
+        "findings": "Venas femoral y poplítea derechas no compresibles con material intraluminal compatible con trombo.",
+        "impression": "TVP proximal derecha no provocada."
+      }
+    },
+    {
+      "evidence_id": "caps-apl-first-27",
+      "kind": "laboratory",
+      "title": "Primer panel aPL",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2025-11-15T08:00:00Z",
+      "resulted_at": "2025-11-15T13:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "Suero",
+        "method": "ELISA cuantitativo estandarizado",
+        "analytes": [
+          {
+            "name": "Anticardiolipina IgG",
+            "value": 112,
+            "unit": "U/mL",
+            "reference_interval": {
+              "low": 0,
+              "high": 20
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Anti-β2-glicoproteína I IgG",
+            "value": 96,
+            "unit": "U/mL",
+            "reference_interval": {
+              "low": 0,
+              "high": 20
+            },
+            "flag": "high"
+          }
+        ],
+        "interpretation": "Doble positividad IgG de alto título en contexto de TVP proximal.",
+        "limitation": "No se interpreta anticoagulante lúpico; muestra previa a VKA."
+      }
+    },
+    {
+      "evidence_id": "caps-apl-repeat-27",
+      "kind": "laboratory",
+      "title": "Panel aPL repetido más de 12 semanas después",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-02-27T08:00:00Z",
+      "resulted_at": "2026-02-27T12:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "Suero",
+        "method": "ELISA cuantitativo estandarizado",
+        "analytes": [
+          {
+            "name": "Anticardiolipina IgG",
+            "value": 104,
+            "unit": "U/mL",
+            "reference_interval": {
+              "low": 0,
+              "high": 20
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Anti-β2-glicoproteína I IgG",
+            "value": 89,
+            "unit": "U/mL",
+            "reference_interval": {
+              "low": 0,
+              "high": 20
+            },
+            "flag": "high"
+          }
+        ],
+        "interpretation": "Persistencia de doble positividad de alto título separada por más de 12 semanas.",
+        "limitation": "No triple positividad; lupus anticoagulant no validado bajo VKA."
+      }
+    },
+    {
+      "evidence_id": "caps-history-27",
+      "kind": "clinical_observation",
+      "title": "Historia actual y antecedentes",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-08-10T06:30:00Z",
+      "resulted_at": "2026-08-10T06:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "presentation": "Tres días de fiebre, tos seca y mialgias; 12 horas de disnea progresiva, dolor abdominal, confusión, oliguria y lesiones purpúricas retiformes.",
+        "established_aps": "TVP proximal no provocada y dos paneles aCL IgG/anti-β2GPI IgG persistentemente positivos.",
+        "anticoagulation": "VKA crónico por APS trombótico; adherencia habitual referida.",
+        "autoimmune_context": "Sin LES documentado; interrogatorio autoinmune incompleto.",
+        "baseline_renal_function": "Creatinina 0.8 mg/dL en julio 2026.",
+        "source_limit": "Resumen no sustituye conciliación ni expediente fuente."
+      }
+    },
+    {
+      "evidence_id": "caps-vitals-27",
+      "kind": "clinical_observation",
+      "title": "Signos vitales y exploración",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-08-10T07:00:00Z",
+      "resulted_at": "2026-08-10T07:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "blood_pressure_mmHg": "162/98",
+        "heart_rate_per_min": 124,
+        "respiratory_rate_per_min": 30,
+        "temperature_C": 39,
+        "spo2_percent": 88,
+        "oxygen_context": "Aire ambiente",
+        "neurologic": "Desorientación temporal, Glasgow 14, sin déficit focal evidente.",
+        "skin": "Livedo y placas purpúricas retiformes dolorosas en ambas piernas.",
+        "cardiopulmonary": "Taquipnea, crépitos bibasales y taquicardia.",
+        "renal": "Oliguria referida y edema maleolar leve."
+      }
+    },
+    {
+      "evidence_id": "caps-admission-labs-27",
+      "kind": "laboratory",
+      "title": "Biometría, química, coagulación y biomarcadores",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-08-10T07:20:00Z",
+      "resulted_at": "2026-08-10T08:15:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "Sangre venosa y plasma citratado",
+        "method": "Hemograma, química, coagulación y biomarcadores",
+        "analytes": [
+          {
+            "name": "Hemoglobina",
+            "value": 10.1,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 12,
+              "high": 16
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Leucocitos",
+            "value": 16.2,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 4,
+              "high": 11
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Plaquetas",
+            "value": 74,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 150,
+              "high": 400
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Creatinina",
+            "value": 3.1,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 1.1
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Urea",
+            "value": 74,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 15,
+              "high": 45
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Potasio",
+            "value": 5.2,
+            "unit": "mmol/L",
+            "reference_interval": {
+              "low": 3.5,
+              "high": 5.1
+            },
+            "flag": "high"
+          },
+          {
+            "name": "AST",
+            "value": 84,
+            "unit": "U/L",
+            "reference_interval": {
+              "low": 10,
+              "high": 35
+            },
+            "flag": "high"
+          },
+          {
+            "name": "ALT",
+            "value": 67,
+            "unit": "U/L",
+            "reference_interval": {
+              "low": 7,
+              "high": 35
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Bilirrubina total",
+            "value": 2.4,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.2,
+              "high": 1.2
+            },
+            "flag": "high"
+          },
+          {
+            "name": "LDH",
+            "value": 1050,
+            "unit": "U/L",
+            "reference_interval": {
+              "low": 120,
+              "high": 250
+            },
+            "flag": "high"
+          },
+          {
+            "name": "D-dímero",
+            "value": ">20",
+            "unit": "mg/L FEU",
+            "reference_interval": {
+              "low": 0,
+              "high": 0.5
+            },
+            "flag": "high"
+          },
+          {
+            "name": "TP/INR",
+            "value": 2.3,
+            "unit": "INR",
+            "reference_interval": {
+              "low": 0.8,
+              "high": 1.2
+            },
+            "flag": "high"
+          },
+          {
+            "name": "TTPa",
+            "value": 66,
+            "unit": "s",
+            "reference_interval": {
+              "low": 25,
+              "high": 35
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Fibrinógeno",
+            "value": 610,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 200,
+              "high": 400
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Troponina ultrasensible",
+            "value": 420,
+            "unit": "ng/L",
+            "reference_interval": {
+              "low": 0,
+              "high": 14
+            },
+            "flag": "high"
+          }
+        ],
+        "clinical_context": "INR y TTPa durante VKA; TTPa también puede verse afectado por aPL. No titular heparina usando TTPa aislado."
+      }
+    },
+    {
+      "evidence_id": "caps-urinalysis-27",
+      "kind": "laboratory",
+      "title": "EGO y sedimento urinario",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-08-10T07:40:00Z",
+      "resulted_at": "2026-08-10T09:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "Orina espontánea",
+        "method": "Tira, microscopía y relación proteína/creatinina",
+        "analytes": [
+          {
+            "name": "Proteínas",
+            "value": 2,
+            "unit": "+ semicuantitativo",
+            "reference_interval": {
+              "low": 0,
+              "high": 1
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Eritrocitos",
+            "value": 35,
+            "unit": "células/campo",
+            "reference_interval": {
+              "low": 0,
+              "high": 3
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Cilindros granulosos",
+            "value": 3,
+            "unit": "por campo",
+            "reference_interval": {
+              "low": 0,
+              "high": 0
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Relación proteína/creatinina",
+            "value": 1.1,
+            "unit": "g/g",
+            "reference_interval": {
+              "low": 0,
+              "high": 0.2
+            },
+            "flag": "high"
+          }
+        ],
+        "interpretation": "Hematuria y proteinuria con infartos renales; no demuestra por sí sola glomerulonefritis."
+      }
+    },
+    {
+      "evidence_id": "caps-influenza-pcr-27",
+      "kind": "microbiology",
+      "title": "RT-PCR respiratoria multiplex",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-08-10T08:30:00Z",
+      "resulted_at": "2026-08-10T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimens": [
+          "Hisopo nasofaríngeo"
+        ],
+        "method": "RT-PCR multiplex para virus respiratorios",
+        "result": "Influenza A detectada; influenza B, RSV y SARS-CoV-2 no detectados.",
+        "interpretation": "Infección viral confirmada; posible factor precipitante, sin demostrar causalidad."
+      }
+    },
+    {
+      "evidence_id": "caps-ctpa-27",
+      "kind": "imaging",
+      "title": "Angio-TC pulmonar",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-08-10T10:15:00Z",
+      "resulted_at": "2026-08-10T11:20:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "Angiotomografía computarizada pulmonar",
+        "body_region": "Tórax y arterias pulmonares",
+        "findings": "Defectos de llenado en arterias segmentarias bilaterales; relación VD/VI 1.15; opacidades periféricas en cuña y vidrio despulido.",
+        "impression": "TEP bilateral segmentario con sobrecarga derecha leve."
+      }
+    },
+    {
+      "evidence_id": "caps-abdominal-ct-27",
+      "kind": "imaging",
+      "title": "TC abdominal contrastada",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-08-10T11:20:00Z",
+      "resulted_at": "2026-08-10T12:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "Tomografía computarizada abdominal con contraste",
+        "body_region": "Abdomen, riñones y bazo",
+        "findings": "Defectos de perfusión corticales en ambos riñones y dos defectos esplénicos periféricos compatibles con infartos; sin obstrucción.",
+        "impression": "Infartos renales bilaterales y pequeños infartos esplénicos."
+      }
+    },
+    {
+      "evidence_id": "caps-echo-27",
+      "kind": "imaging",
+      "title": "Ecocardiograma transtorácico",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-08-10T12:45:00Z",
+      "resulted_at": "2026-08-10T14:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "Ecocardiograma transtorácico",
+        "body_region": "Corazón",
+        "findings": "FEVI 42%, hipocinesia global leve, dilatación leve VD; sin trombo intracavitario ni vegetaciones visibles.",
+        "impression": "Disfunción sistólica global leve y sobrecarga derecha leve."
+      }
+    },
+    {
+      "evidence_id": "caps-brain-mri-27",
+      "kind": "imaging",
+      "title": "RM cerebral DWI/ADC y FLAIR",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-08-10T12:30:00Z",
+      "resulted_at": "2026-08-10T14:10:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "Resonancia magnética cerebral DWI/ADC y FLAIR",
+        "body_region": "Encéfalo",
+        "findings": "Múltiples focos de restricción a difusión en ambos hemisferios y cerebelo, en varios territorios; sin transformación hemorrágica.",
+        "impression": "Infartos isquémicos agudos multifocales."
+      }
+    },
+    {
+      "evidence_id": "caps-hemolysis-27",
+      "kind": "laboratory",
+      "title": "Frotis y panel de hemólisis",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-08-10T08:00:00Z",
+      "resulted_at": "2026-08-10T12:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "Sangre periférica",
+        "method": "Frotis, LDH, haptoglobina, reticulocitos, bilirrubina indirecta y Coombs directo",
+        "analytes": [
+          {
+            "name": "Esquistocitos",
+            "value": 2.1,
+            "unit": "% eritrocitos",
+            "reference_interval": {
+              "low": 0,
+              "high": 0.5
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Haptoglobina",
+            "value": 6,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 30,
+              "high": 200
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Reticulocitos",
+            "value": 4.8,
+            "unit": "% eritrocitos",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 2.5
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Bilirrubina indirecta",
+            "value": 1.9,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.1,
+              "high": 0.8
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Coombs directo",
+            "value": "Negativa",
+            "unit": "cualitativo",
+            "reference_interval": {
+              "low": 0,
+              "high": 0
+            },
+            "flag": "normal"
+          }
+        ],
+        "interpretation": "Hemólisis intravascular con esquistocitos y trombocitopenia; compatible con TMA, sin definir etiología."
+      }
+    },
+    {
+      "evidence_id": "caps-apl-acute-27",
+      "kind": "laboratory",
+      "title": "Panel aPL durante la crisis",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-08-10T13:00:00Z",
+      "resulted_at": "2026-08-11T09:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "Suero",
+        "method": "ELISA cuantitativo estandarizado",
+        "analytes": [
+          {
+            "name": "Anticardiolipina IgG",
+            "value": 106,
+            "unit": "U/mL",
+            "reference_interval": {
+              "low": 0,
+              "high": 20
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Anti-β2-glicoproteína I IgG",
+            "value": 92,
+            "unit": "U/mL",
+            "reference_interval": {
+              "low": 0,
+              "high": 20
+            },
+            "flag": "high"
+          }
+        ],
+        "interpretation": "Doble positividad IgG alta concordante con paneles históricos.",
+        "limitation": "Anticoagulante lúpico no interpretable bajo VKA; no afirmar triple positividad."
+      }
+    },
+    {
+      "evidence_id": "caps-adamts13-sample-27",
+      "kind": "clinical_observation",
+      "title": "Toma de ADAMTS13 antes de plasmaféresis",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-08-10T12:20:00Z",
+      "resulted_at": "2026-08-10T12:20:00Z",
+      "status": "final",
+      "raw_data": {
+        "test": "Actividad e inhibidor ADAMTS13",
+        "specimen": "Plasma citratado",
+        "collection_state": "Muestra obtenida antes de cualquier TPE o infusión de plasma.",
+        "interpretation": "Se conserva tiempo de toma para interpretar el resultado posterior."
+      }
+    },
+    {
+      "evidence_id": "caps-skin-pathology-27",
+      "kind": "pathology",
+      "title": "Biopsia cutánea de lesión retiforme",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-08-11T08:30:00Z",
+      "resulted_at": "2026-08-11T13:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "Punch cutáneo de lesión purpúrica retiforme",
+        "method": "Histología H&E y tinciones complementarias",
+        "findings": "Trombos de fibrina en vasos dérmicos pequeños, tumefacción endotelial y escasa inflamación; sin vasculitis leucocitoclástica dominante.",
+        "interpretation": "Oclusión trombótica de pequeños vasos dérmicos."
+      }
+    },
+    {
+      "evidence_id": "caps-adamts13-result-27",
+      "kind": "laboratory",
+      "title": "Actividad e inhibidor ADAMTS13",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-08-10T12:20:00Z",
+      "resulted_at": "2026-08-13T16:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "Plasma citratado pre-TPE",
+        "method": "Ensayo funcional de actividad ADAMTS13 e inhibidor",
+        "analytes": [
+          {
+            "name": "Actividad ADAMTS13",
+            "value": 46,
+            "unit": "% actividad",
+            "reference_interval": {
+              "low": 60,
+              "high": 130
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Inhibidor ADAMTS13",
+            "value": "No detectado",
+            "unit": "cualitativo",
+            "reference_interval": {
+              "low": 0,
+              "high": 0
+            },
+            "flag": "normal"
+          }
+        ],
+        "interpretation": "Actividad moderadamente reducida, sin deficiencia severa menor de 10% ni inhibidor; TTP inmune clásica muy improbable, con integración clínica."
+      }
+    },
+    {
+      "evidence_id": "caps-treatment-record-27",
+      "kind": "medication_record",
+      "title": "Resumen de estrategia terapéutica inicial combinada",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-08-10T16:00:00Z",
+      "resulted_at": "2026-08-10T18:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "decision": "Equipo registra anticoagulación parenteral con UFH monitorizada por anti-Xa, glucocorticoide sistémico y plan de TPE; IVIG posterior a los intercambios.",
+        "trigger_management": "Tratamiento de influenza A y soporte multiorgánico.",
+        "safety_note": "TTPa basal prolongado; no se utiliza como único método de monitorización de UFH.",
+        "source_limit": "Sin órdenes originales, dosis, velocidades, dispensación ni MAR completo."
+      }
+    },
+    {
+      "evidence_id": "caps-plex-first-27",
+      "kind": "procedure",
+      "title": "Primera sesión de TPE",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-08-11T11:00:00Z",
+      "resulted_at": "2026-08-11T11:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "procedure": "Inicio de intercambio plasmático terapéutico como manejo combinado de CAPS.",
+        "indication_context": "Trombosis multiorgánica y TMA en APS conocido; no se espera resultado final de ADAMTS13.",
+        "technical_detail": "Sin volumen, solución de reemplazo ni registro técnico."
+      }
+    },
+    {
+      "evidence_id": "caps-plex-course-27",
+      "kind": "procedure",
+      "title": "Resumen del curso de TPE e IVIG",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-08-11T11:00:00Z",
+      "resulted_at": "2026-08-16T18:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "procedure": "Agregado sintético de cinco sesiones de TPE; IVIG se registra después del curso de intercambios.",
+        "endpoint": "Curso completado con mejoría hematológica, pulmonar y renal inicial.",
+        "source_limit": "Sin hojas por sesión, volumen ni fibrinógeno seriado."
+      }
+    },
+    {
+      "evidence_id": "caps-crrt-start-27",
+      "kind": "procedure",
+      "title": "Inicio de CRRT",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-08-12T14:00:00Z",
+      "resulted_at": "2026-08-12T14:15:00Z",
+      "status": "final",
+      "raw_data": {
+        "procedure": "Inicio de terapia renal continua por oliguria, AKI y alteraciones metabólicas/volumen.",
+        "source_limit": "Sin prescripción ni registro técnico de máquina."
+      }
+    },
+    {
+      "evidence_id": "caps-crrt-course-27",
+      "kind": "procedure",
+      "title": "Cierre del periodo de CRRT",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-08-12T14:00:00Z",
+      "resulted_at": "2026-08-14T15:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "procedure": "Soporte renal continuo durante aproximadamente 48 horas; suspendido tras mejoría de diuresis y parámetros metabólicos.",
+        "source_limit": "Sin hoja técnica por turno ni balance íntegro."
+      }
+    },
+    {
+      "evidence_id": "caps-blood-cultures-27",
+      "kind": "microbiology",
+      "title": "Hemocultivos de ingreso",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-08-10T07:00:00Z",
+      "resulted_at": "2026-08-13T08:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimens": [
+          "Dos juegos de hemocultivos periféricos"
+        ],
+        "method": "Hemocultivo automatizado",
+        "result": "Sin crecimiento en los juegos informados al cierre de incubación.",
+        "interpretation_limit": "No excluye toda infección; influenza A está confirmada por PCR."
+      }
+    },
+    {
+      "evidence_id": "caps-heparin-antixa-27",
+      "kind": "laboratory",
+      "title": "Monitorización de UFH por anti-Xa",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-08-12T06:00:00Z",
+      "resulted_at": "2026-08-12T06:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "Plasma citratado",
+        "method": "Ensayo cromogénico anti-Xa",
+        "analytes": [
+          {
+            "name": "Anti-Xa",
+            "value": 0.42,
+            "unit": "IU/mL",
+            "reference_interval": {
+              "low": 0.3,
+              "high": 0.7
+            },
+            "flag": "normal"
+          }
+        ],
+        "serial_measurements": [
+          {
+            "collected_at": "2026-08-12T06:00:00Z",
+            "value": 0.42,
+            "unit": "IU/mL"
+          },
+          {
+            "collected_at": "2026-08-13T06:00:00Z",
+            "value": 0.38,
+            "unit": "IU/mL"
+          },
+          {
+            "collected_at": "2026-08-14T06:00:00Z",
+            "value": 0.46,
+            "unit": "IU/mL"
+          },
+          {
+            "collected_at": "2026-08-15T06:00:00Z",
+            "value": 0.41,
+            "unit": "IU/mL"
+          }
+        ],
+        "interpretation": "Se representa monitorización anti-Xa en vez de titulación exclusiva por TTPa.",
+        "limitation": "No es curva completa de infusión ni MAR."
+      }
+    },
+    {
+      "evidence_id": "caps-response-labs-27",
+      "kind": "laboratory",
+      "title": "Tendencia hematológica y renal tras tratamiento",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-08-17T06:00:00Z",
+      "resulted_at": "2026-08-17T08:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "Sangre venosa",
+        "method": "Hemograma, química y panel de hemólisis",
+        "analytes": [
+          {
+            "name": "Hemoglobina",
+            "value": 9.2,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 12,
+              "high": 16
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Plaquetas",
+            "value": 154,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 150,
+              "high": 400
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Creatinina",
+            "value": 1.7,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 1.1
+            },
+            "flag": "high"
+          },
+          {
+            "name": "LDH",
+            "value": 380,
+            "unit": "U/L",
+            "reference_interval": {
+              "low": 120,
+              "high": 250
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Haptoglobina",
+            "value": 32,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 30,
+              "high": 200
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Bilirrubina total",
+            "value": 1.1,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.2,
+              "high": 1.2
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "D-dímero",
+            "value": 5.4,
+            "unit": "mg/L FEU",
+            "reference_interval": {
+              "low": 0,
+              "high": 0.5
+            },
+            "flag": "high"
+          }
+        ],
+        "clinical_context": "Sin nueva trombosis clínica reportada; recuperación hematológica inicial y mejoría renal."
+      }
+    },
+    {
+      "evidence_id": "caps-discharge-27",
+      "kind": "clinical_observation",
+      "title": "Valoración de egreso",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-08-24T10:00:00Z",
+      "resulted_at": "2026-08-24T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "respiratory": "Sin oxígeno en reposo ni disnea intensa.",
+        "neurologic": "Alerta, sin déficit motor nuevo; fatiga cognitiva leve.",
+        "renal": "Creatinina 1.1 mg/dL, diuresis espontánea, sin reemplazo renal.",
+        "hematologic": "Plaquetas 210 x 10^9/L; sin hemólisis acelerada.",
+        "disposition": "Egreso a seguimiento multidisciplinario con VKA de continuidad.",
+        "limitations": "Sin resumen farmacológico completo ni MAR."
+      }
+    },
+    {
+      "evidence_id": "caps-apl-12wk-27",
+      "kind": "laboratory",
+      "title": "Repetición de aPL a 12 semanas",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-11-02T08:00:00Z",
+      "resulted_at": "2026-11-02T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "Suero",
+        "method": "ELISA cuantitativo estandarizado",
+        "analytes": [
+          {
+            "name": "Anticardiolipina IgG",
+            "value": 92,
+            "unit": "U/mL",
+            "reference_interval": {
+              "low": 0,
+              "high": 20
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Anti-β2-glicoproteína I IgG",
+            "value": 84,
+            "unit": "U/mL",
+            "reference_interval": {
+              "low": 0,
+              "high": 20
+            },
+            "flag": "high"
+          }
+        ],
+        "interpretation": "Persistencia de doble positividad de fase sólida, más de 12 semanas después del panel agudo.",
+        "limitation": "No se incluye anticoagulante lúpico bajo VKA; no triple positividad."
+      }
+    },
+    {
+      "evidence_id": "caps-followup-12wk-27",
+      "kind": "clinical_observation",
+      "title": "Seguimiento multidisciplinario a 12 semanas",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-11-02T11:00:00Z",
+      "resulted_at": "2026-11-02T11:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "clinical": "Sin nueva trombosis ni lesiones cutáneas recurrentes; sin disnea ni déficit neurológico nuevo.",
+        "renal": "Creatinina 0.9 mg/dL; no requiere diálisis.",
+        "hematologic": "Plaquetas 228 x 10^9/L, hemoglobina 11.6 g/dL.",
+        "anticoagulation": "Continúa VKA bajo vigilancia; objetivos y ajustes no incluidos.",
+        "limitations": "Estabilidad a 12 semanas no demuestra curación permanente."
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": "caps-event-01",
+      "occurred_at": "2026-08-10T06:30:00Z",
+      "event_type": "presentation",
+      "title": "Ingreso por fiebre, disnea, dolor abdominal, confusión y oliguria",
+      "narrative": "APS trombótico conocido y síndrome febril respiratorio reciente; compromiso pulmonar, renal, neurológico y cutáneo.",
+      "actor_role": "urgencias",
+      "evidence_refs": [
+        "caps-history-27",
+        "caps-vitals-27"
+      ]
+    },
+    {
+      "event_id": "caps-event-02",
+      "occurred_at": "2026-08-10T08:15:00Z",
+      "event_type": "result",
+      "title": "Biometría y química iniciales",
+      "narrative": "Plaquetas 74 x 10^9/L, creatinina 3.1 mg/dL, INR 2.3 bajo VKA.",
+      "actor_role": "laboratorio",
+      "evidence_refs": [
+        "caps-admission-labs-27"
+      ]
+    },
+    {
+      "event_id": "caps-event-03",
+      "occurred_at": "2026-08-10T09:00:00Z",
+      "event_type": "result",
+      "title": "EGO con hematuria y proteinuria",
+      "narrative": "Sedimento urinario anormal.",
+      "actor_role": "laboratorio",
+      "evidence_refs": [
+        "caps-urinalysis-27"
+      ]
+    },
+    {
+      "event_id": "caps-event-04",
+      "occurred_at": "2026-08-10T10:00:00Z",
+      "event_type": "result",
+      "title": "RT-PCR confirma influenza A",
+      "narrative": "Infección viral confirmada; posible precipitante.",
+      "actor_role": "microbiologia",
+      "evidence_refs": [
+        "caps-influenza-pcr-27"
+      ]
+    },
+    {
+      "event_id": "caps-event-05",
+      "occurred_at": "2026-08-10T11:20:00Z",
+      "event_type": "result",
+      "title": "Angio-TC identifica TEP bilateral",
+      "narrative": "Defectos segmentarios bilaterales.",
+      "actor_role": "radiologia",
+      "evidence_refs": [
+        "caps-ctpa-27"
+      ]
+    },
+    {
+      "event_id": "caps-event-06",
+      "occurred_at": "2026-08-10T12:00:00Z",
+      "event_type": "result",
+      "title": "TC abdominal identifica infartos renales y esplénicos",
+      "narrative": "Infartos corticales renales bilaterales y esplénicos.",
+      "actor_role": "radiologia",
+      "evidence_refs": [
+        "caps-abdominal-ct-27"
+      ]
+    },
+    {
+      "event_id": "caps-event-07",
+      "occurred_at": "2026-08-10T12:20:00Z",
+      "event_type": "assessment",
+      "title": "Síndrome trombótico multiorgánico bajo evaluación",
+      "narrative": "Se consideran CAPS, TTP, DIC y otras TMA; ADAMTS13 recolectada antes de TPE.",
+      "actor_role": "hematologia_medicina_critica",
+      "evidence_refs": [
+        "caps-history-27",
+        "caps-admission-labs-27",
+        "caps-hemolysis-27",
+        "caps-adamts13-sample-27"
+      ]
+    },
+    {
+      "event_id": "caps-event-08",
+      "occurred_at": "2026-08-10T14:00:00Z",
+      "event_type": "result",
+      "title": "Ecocardiograma con disfunción sistólica leve",
+      "narrative": "FEVI 42% e hipocinesia global leve.",
+      "actor_role": "cardiologia",
+      "evidence_refs": [
+        "caps-echo-27"
+      ]
+    },
+    {
+      "event_id": "caps-event-09",
+      "occurred_at": "2026-08-10T14:10:00Z",
+      "event_type": "result",
+      "title": "RM cerebral con infartos multifocales",
+      "narrative": "Restricción a difusión en varios territorios.",
+      "actor_role": "neurologia",
+      "evidence_refs": [
+        "caps-brain-mri-27"
+      ]
+    },
+    {
+      "event_id": "caps-event-10",
+      "occurred_at": "2026-08-10T16:00:00Z",
+      "event_type": "treatment",
+      "title": "Inicio de estrategia combinada y manejo del desencadenante",
+      "narrative": "Se registra anticoagulación parenteral, glucocorticoide y plan de TPE; tratamiento de influenza.",
+      "actor_role": "medicina_critica_trombosis",
+      "evidence_refs": [
+        "caps-treatment-record-27"
+      ]
+    },
+    {
+      "event_id": "caps-event-11",
+      "occurred_at": "2026-08-11T09:00:00Z",
+      "event_type": "result",
+      "title": "Panel aPL agudo con doble positividad IgG",
+      "narrative": "aCL IgG y anti-β2GPI IgG elevados.",
+      "actor_role": "inmunologia",
+      "evidence_refs": [
+        "caps-apl-acute-27"
+      ]
+    },
+    {
+      "event_id": "caps-event-12",
+      "occurred_at": "2026-08-11T11:00:00Z",
+      "event_type": "procedure",
+      "title": "Inicio de intercambio plasmático",
+      "narrative": "TPE ante sospecha de CAPS con TMA y compromiso multiorgánico.",
+      "actor_role": "medicina_transfusional",
+      "evidence_refs": [
+        "caps-plex-first-27"
+      ]
+    },
+    {
+      "event_id": "caps-event-13",
+      "occurred_at": "2026-08-11T13:00:00Z",
+      "event_type": "result",
+      "title": "Biopsia cutánea confirma trombos en pequeños vasos",
+      "narrative": "Trombos de fibrina en vasos dérmicos pequeños.",
+      "actor_role": "dermatopatologia",
+      "evidence_refs": [
+        "caps-skin-pathology-27"
+      ]
+    },
+    {
+      "event_id": "caps-event-14",
+      "occurred_at": "2026-08-12T14:00:00Z",
+      "event_type": "procedure",
+      "title": "Inicio de CRRT",
+      "narrative": "Terapia renal continua por AKI y oliguria.",
+      "actor_role": "nefrologia_uci",
+      "evidence_refs": [
+        "caps-crrt-start-27"
+      ]
+    },
+    {
+      "event_id": "caps-event-15",
+      "occurred_at": "2026-08-12T17:00:00Z",
+      "event_type": "assessment",
+      "title": "Integración multidisciplinaria documenta criterios preliminares CAPS",
+      "narrative": "Cuatro sistemas afectados en menos de una semana, histología de pequeños vasos y aPL persistentes.",
+      "actor_role": "hematologia_reumatologia_uci",
+      "evidence_refs": [
+        "caps-prior-dvt-27",
+        "caps-apl-first-27",
+        "caps-apl-repeat-27",
+        "caps-ctpa-27",
+        "caps-abdominal-ct-27",
+        "caps-brain-mri-27",
+        "caps-skin-pathology-27",
+        "caps-apl-acute-27"
+      ]
+    },
+    {
+      "event_id": "caps-event-16",
+      "occurred_at": "2026-08-13T08:00:00Z",
+      "event_type": "result",
+      "title": "Hemocultivos sin crecimiento",
+      "narrative": "Sin crecimiento en los juegos informados.",
+      "actor_role": "microbiologia",
+      "evidence_refs": [
+        "caps-blood-cultures-27"
+      ]
+    },
+    {
+      "event_id": "caps-event-17",
+      "occurred_at": "2026-08-13T16:00:00Z",
+      "event_type": "result",
+      "title": "ADAMTS13 moderadamente disminuida, sin inhibidor",
+      "narrative": "Actividad 46% en muestra pre-TPE.",
+      "actor_role": "hematologia_laboratorio",
+      "evidence_refs": [
+        "caps-adamts13-result-27"
+      ]
+    },
+    {
+      "event_id": "caps-event-18",
+      "occurred_at": "2026-08-14T15:00:00Z",
+      "event_type": "improvement",
+      "title": "Cierre del periodo CRRT",
+      "narrative": "Se suspende al mejorar diuresis y parámetros metabólicos.",
+      "actor_role": "nefrologia",
+      "evidence_refs": [
+        "caps-crrt-course-27"
+      ]
+    },
+    {
+      "event_id": "caps-event-19",
+      "occurred_at": "2026-08-16T18:00:00Z",
+      "event_type": "improvement",
+      "title": "Finaliza curso de TPE e IVIG posterior",
+      "narrative": "Cinco sesiones completadas; IVIG posterior.",
+      "actor_role": "medicina_transfusional",
+      "evidence_refs": [
+        "caps-plex-course-27"
+      ]
+    },
+    {
+      "event_id": "caps-event-20",
+      "occurred_at": "2026-08-17T08:00:00Z",
+      "event_type": "result",
+      "title": "Recuperación hematológica y renal inicial",
+      "narrative": "Plaquetas 154 x 10^9/L, LDH 380 U/L y creatinina 1.7 mg/dL.",
+      "actor_role": "laboratorio_nefrologia",
+      "evidence_refs": [
+        "caps-response-labs-27"
+      ]
+    },
+    {
+      "event_id": "caps-event-21",
+      "occurred_at": "2026-08-24T10:00:00Z",
+      "event_type": "discharge",
+      "title": "Egreso con mejoría multiorgánica",
+      "narrative": "Función renal cercana a basal y sin nuevos eventos neurológicos o trombóticos reportados.",
+      "actor_role": "equipo_tratante",
+      "evidence_refs": [
+        "caps-discharge-27"
+      ]
+    },
+    {
+      "event_id": "caps-event-22",
+      "occurred_at": "2026-11-02T10:00:00Z",
+      "event_type": "result",
+      "title": "Persistencia de aPL a 12 semanas",
+      "narrative": "Anticardiolipina IgG y anti-β2GPI IgG permanecen elevados.",
+      "actor_role": "laboratorio",
+      "evidence_refs": [
+        "caps-apl-12wk-27"
+      ]
+    },
+    {
+      "event_id": "caps-event-23",
+      "occurred_at": "2026-11-02T11:00:00Z",
+      "event_type": "followup",
+      "title": "Seguimiento a 12 semanas sin recurrencia clínica",
+      "narrative": "Sin trombosis nueva, creatinina 0.9 mg/dL, plaquetas 228 x 10^9/L.",
+      "actor_role": "hematologia_reumatologia",
+      "evidence_refs": [
+        "caps-followup-12wk-27"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "note_id": "caps-note-01",
+      "note_type": "initial_history",
+      "authored_at": "2026-08-10T12:20:00Z",
+      "author_role": "urgencias_uci_hematologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "chief_complaint",
+          "state": "present",
+          "content": "Fiebre, disnea, dolor abdominal, confusión, oliguria y lesiones purpúricas retiformes.",
+          "evidence_refs": [
+            "caps-history-27"
+          ]
+        },
+        {
+          "section_code": "history_of_present_illness",
+          "state": "present",
+          "content": "Tres días de fiebre, tos seca y mialgias, con deterioro respiratorio, dolor abdominal, confusión y oliguria en las últimas 12 horas. APS trombótico conocido.",
+          "evidence_refs": [
+            "caps-history-27",
+            "caps-prior-dvt-27"
+          ]
+        },
+        {
+          "section_code": "personal_history",
+          "state": "present",
+          "content": "TVP proximal no provocada y aCL IgG/anti-β2GPI IgG persistentemente positivos en dos pruebas separadas por más de 12 semanas. Recibe VKA; lupus anticoagulant no se interpreta bajo anticoagulación.",
+          "evidence_refs": [
+            "caps-prior-dvt-27",
+            "caps-apl-first-27",
+            "caps-apl-repeat-27"
+          ]
+        },
+        {
+          "section_code": "medications_allergies",
+          "state": "needs_clarification",
+          "content": "Se confirma VKA crónico por resumen; conciliación completa, última dosis e interacciones por corroborar.",
+          "evidence_refs": [
+            "caps-history-27"
+          ],
+          "exception_reason": "No se adjunta conciliación farmacológica original."
+        },
+        {
+          "section_code": "vitals",
+          "state": "present",
+          "content": "TA 162/98, FC 124, FR 30/min, T 39 °C, SpO2 88% aire ambiente; desorientación y lesiones retiformes.",
+          "evidence_refs": [
+            "caps-vitals-27"
+          ]
+        },
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Plaquetas 74 x 10^9/L, creatinina 3.1 mg/dL, LDH 1050 U/L, INR 2.3 bajo VKA; esquistocitos, influenza A positiva, TEP bilateral e infartos renales y esplénicos.",
+          "evidence_refs": [
+            "caps-admission-labs-27",
+            "caps-hemolysis-27",
+            "caps-influenza-pcr-27",
+            "caps-ctpa-27",
+            "caps-abdominal-ct-27",
+            "caps-urinalysis-27"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Síndrome trombótico multiorgánico con influenza, TEP, infartos renales/esplénicos, AKI, trombocitopenia y hemólisis microangiopática. CAPS es hipótesis prioritaria, falta MRI e histología cutánea.",
+          "evidence_refs": [
+            "caps-history-27",
+            "caps-admission-labs-27",
+            "caps-hemolysis-27",
+            "caps-ctpa-27",
+            "caps-abdominal-ct-27"
+          ]
+        },
+        {
+          "section_code": "differential",
+          "state": "present",
+          "content": "CAPS, TTP inmune, DIC, TMA por sepsis, síndrome urémico hemolítico, HIT según exposición y vasculitis.",
+          "evidence_refs": [
+            "caps-admission-labs-27",
+            "caps-hemolysis-27",
+            "caps-influenza-pcr-27",
+            "caps-prior-dvt-27"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "Trombosis macrovascular y TMA exigen estudio urgente. INR y TTPa reflejan VKA/aPL y no miden por sí solos intensidad de heparina. Se toma ADAMTS13 antes de TPE.",
+          "evidence_refs": [
+            "caps-admission-labs-27",
+            "caps-hemolysis-27",
+            "caps-adamts13-sample-27",
+            "caps-ctpa-27",
+            "caps-abdominal-ct-27"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Ingreso UCI, monitorización neurológica, respiratoria, renal y hematológica; cultivos, tratamiento del desencadenante, panel aPL, ADAMTS13 pre-TPE, neuroimagen, ecocardiograma y biopsia cutánea.",
+          "evidence_refs": [
+            "caps-vitals-27",
+            "caps-influenza-pcr-27",
+            "caps-adamts13-sample-27",
+            "caps-admission-labs-27"
+          ]
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "Pronóstico multiorgánico indeterminado.",
+          "evidence_refs": [],
+          "exception_reason": "No se conoce aún respuesta ni extensión tisular."
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Reevaluar tras MRI cerebral, ecocardiograma, aPL y biopsia cutánea.",
+          "evidence_refs": [
+            "caps-ctpa-27",
+            "caps-abdominal-ct-27",
+            "caps-adamts13-sample-27"
+          ]
+        },
+        {
+          "section_code": "precautions",
+          "state": "present",
+          "content": "Vigilar hipoxemia, nuevos déficits, sangrado, plaquetas, hemólisis, potasio y oliguria. Separar INR/TTPa bajo VKA de anti-Xa si se usa heparina.",
+          "evidence_refs": [
+            "caps-vitals-27",
+            "caps-admission-labs-27",
+            "caps-hemolysis-27"
+          ]
+        }
+      ],
+      "rendered_narrative": "Mujer sintética de 38 años con APS trombótico establecido por TVP proximal no provocada y aPL IgG persistentes en dos pruebas separadas por más de 12 semanas. Consulta tras síndrome febril respiratorio y deterioro rápido con disnea, dolor abdominal, confusión, oliguria y lesiones retiformes. Presenta trombocitopenia, hemólisis microangiopática, AKI, TEP e infartos renales y esplénicos; influenza A se confirma por PCR. Se sospecha CAPS, aún no confirmado antes de completar neuroimagen e histopatología."
+    },
+    {
+      "note_id": "caps-note-02",
+      "note_type": "consultation_note",
+      "authored_at": "2026-08-12T17:00:00Z",
+      "author_role": "uci_hematologia_reumatologia_nefrologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "MRI con infartos cerebrales/cerebelosos; ecocardiograma FEVI 42%; aCL IgG 106 U/mL y anti-β2GPI IgG 92 U/mL; biopsia cutánea con trombos de fibrina en pequeños vasos.",
+          "evidence_refs": [
+            "caps-brain-mri-27",
+            "caps-echo-27",
+            "caps-apl-acute-27",
+            "caps-skin-pathology-27"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "CAPS cumple los cuatro criterios preliminares: cuatro sistemas afectados en menos de una semana, histopatología de pequeños vasos y APS con aPL de fase sólida persistentes separadas por más de 12 semanas.",
+          "evidence_refs": [
+            "caps-prior-dvt-27",
+            "caps-apl-first-27",
+            "caps-apl-repeat-27",
+            "caps-ctpa-27",
+            "caps-abdominal-ct-27",
+            "caps-brain-mri-27",
+            "caps-skin-pathology-27",
+            "caps-apl-acute-27"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "Influenza A es desencadenante plausible. La doble positividad persistente se documenta antes del episodio; lupus anticoagulant no se etiqueta por interferencia VKA. ADAMTS13 se tomó pre-TPE y sigue pendiente.",
+          "evidence_refs": [
+            "caps-influenza-pcr-27",
+            "caps-prior-dvt-27",
+            "caps-apl-first-27",
+            "caps-apl-repeat-27",
+            "caps-skin-pathology-27",
+            "caps-adamts13-sample-27"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Mantener estrategia especializada combinada: heparina monitorizada por anti-Xa, glucocorticoide y TPE; IVIG posterior. Tratar desencadenante y sostener órganos. Verificar dosis y órdenes en fuentes originales.",
+          "evidence_refs": [
+            "caps-treatment-record-27",
+            "caps-plex-first-27",
+            "caps-heparin-antixa-27",
+            "caps-crrt-start-27"
+          ]
+        },
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "TPE iniciada; continúa CRRT por oliguria y AKI. ADAMTS13 final aún pendiente.",
+          "evidence_refs": [
+            "caps-plex-first-27",
+            "caps-crrt-start-27",
+            "caps-adamts13-sample-27"
+          ]
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Revisar ADAMTS13, anti-Xa y tendencia de hemólisis/plaquetas/creatinina; vigilar nuevos eventos trombóticos.",
+          "evidence_refs": [
+            "caps-adamts13-sample-27",
+            "caps-heparin-antixa-27",
+            "caps-hemolysis-27"
+          ]
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "Pronóstico renal, neurológico y cardiopulmonar reservado.",
+          "evidence_refs": [],
+          "exception_reason": "Proceso trombótico aún en tratamiento."
+        },
+        {
+          "section_code": "precautions",
+          "state": "present",
+          "content": "No usar TTPa aislado para titular heparina; vigilar sangrado y progresión trombótica. No retrasar decisiones urgentes para esperar todos los resultados.",
+          "evidence_refs": [
+            "caps-admission-labs-27",
+            "caps-heparin-antixa-27",
+            "caps-treatment-record-27"
+          ]
+        }
+      ],
+      "rendered_narrative": "MRI demuestra infartos multifocales y ecocardiograma disfunción sistólica leve. La biopsia cutánea muestra trombos de fibrina en pequeños vasos dérmicos. Se integran los cuatro criterios preliminares CAPS: pulmón, riñón/bazo, cerebro y piel en menos de una semana; histología de pequeños vasos; aPL persistentes. Influenza A es un desencadenante plausible. ADAMTS13 sigue pendiente; se mantiene manejo combinado y soporte renal."
+    },
+    {
+      "note_id": "caps-note-03",
+      "note_type": "daily_evolution",
+      "authored_at": "2026-08-17T12:00:00Z",
+      "author_role": "uci_hematologia_nefrologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "ADAMTS13 46% sin inhibidor en muestra pre-TPE; hemocultivos sin crecimiento; anti-Xa seriado; cinco sesiones TPE e IVIG posterior; CRRT suspendida tras 48 h; plaquetas 154, LDH 380 y creatinina 1.7.",
+          "evidence_refs": [
+            "caps-adamts13-result-27",
+            "caps-blood-cultures-27",
+            "caps-heparin-antixa-27",
+            "caps-plex-course-27",
+            "caps-crrt-course-27",
+            "caps-response-labs-27"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Mejoría hematológica, renal y respiratoria inicial. TTP inmune clásica muy improbable por ADAMTS13 no severamente deficiente; persiste riesgo trombótico.",
+          "evidence_refs": [
+            "caps-adamts13-result-27",
+            "caps-response-labs-27"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "ADAMTS13 46% sin inhibidor reduce marcadamente TTP inmune clásica; se integra con fenotipo y otras pruebas. Cultivos negativos solo aplican a muestras informadas; influenza A permanece confirmada.",
+          "evidence_refs": [
+            "caps-adamts13-result-27",
+            "caps-blood-cultures-27",
+            "caps-influenza-pcr-27",
+            "caps-response-labs-27"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuar transición de soporte renal, prevención trombótica oral cuando exista estabilidad documentada y seguimiento hematológico, renal y neurológico. Programar repetición de aPL a las 12 semanas.",
+          "evidence_refs": [
+            "caps-crrt-course-27",
+            "caps-response-labs-27",
+            "caps-apl-acute-27"
+          ]
+        },
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Sin nuevos eventos neurológicos reportados; plaquetas en recuperación, creatinina en descenso y CRRT suspendida.",
+          "evidence_refs": [
+            "caps-response-labs-27",
+            "caps-crrt-course-27"
+          ]
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Reevaluar egreso y continuidad de anticoagulación; programar repetición de perfil aPL en ventana de 12 semanas.",
+          "evidence_refs": [
+            "caps-response-labs-27",
+            "caps-apl-acute-27"
+          ]
+        },
+        {
+          "section_code": "prognosis",
+          "state": "present",
+          "content": "Respuesta orgánica inicial favorable; riesgo trombótico persistente por APS y antecedente de CAPS.",
+          "evidence_refs": [
+            "caps-response-labs-27",
+            "caps-apl-repeat-27"
+          ]
+        },
+        {
+          "section_code": "precautions",
+          "state": "present",
+          "content": "Cultivos negativos no excluyen otras infecciones; mejoría a corto plazo no equivale a remisión definitiva.",
+          "evidence_refs": [
+            "caps-blood-cultures-27",
+            "caps-response-labs-27"
+          ]
+        }
+      ],
+      "rendered_narrative": "Tras cinco sesiones TPE e IVIG posterior, plaquetas aumentan a 154 x 10^9/L, LDH desciende a 380 U/L y creatinina a 1.7 mg/dL. CRRT se suspende tras unas 48 horas. ADAMTS13 pre-TPE informa 46% sin inhibidor, haciendo muy improbable TTP inmune clásica. Hemocultivos sin crecimiento; influenza A permanece confirmada. Continúa prevención secundaria y seguimiento."
+    },
+    {
+      "note_id": "caps-note-04",
+      "note_type": "discharge_summary",
+      "authored_at": "2026-08-24T11:00:00Z",
+      "author_role": "medicina_interna_hematologia_reumatologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Creatinina 1.1 mg/dL, plaquetas 210 x 10^9/L; sin nueva trombosis ni progresión neurológica en valoración de egreso.",
+          "evidence_refs": [
+            "caps-discharge-27"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "CAPS con mejoría multiorgánica, recuperación renal casi basal y recuperación hematológica.",
+          "evidence_refs": [
+            "caps-discharge-27",
+            "caps-response-labs-27"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La mejoría no elimina APS ni riesgo de recurrencia. Se requiere anticoagulación de continuidad y seguimiento especializado.",
+          "evidence_refs": [
+            "caps-discharge-27",
+            "caps-apl-repeat-27"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Egreso con continuidad de VKA registrada; seguimiento por hematología, reumatología y nefrología. Conciliar órdenes y receta originales.",
+          "evidence_refs": [
+            "caps-discharge-27",
+            "caps-treatment-record-27"
+          ]
+        },
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Respiración espontánea sin oxígeno en reposo, sin déficit nuevo, diuresis espontánea y creatinina cercana a basal.",
+          "evidence_refs": [
+            "caps-discharge-27"
+          ]
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Control clínico temprano y repetición de aCL IgG/anti-β2GPI IgG en al menos 12 semanas.",
+          "evidence_refs": [
+            "caps-discharge-27",
+            "caps-apl-acute-27"
+          ]
+        },
+        {
+          "section_code": "prognosis",
+          "state": "present",
+          "content": "Pronóstico funcional inicial favorable, con necesidad de anticoagulación y vigilancia prolongada por APS trombótico.",
+          "evidence_refs": [
+            "caps-discharge-27",
+            "caps-apl-repeat-27"
+          ]
+        },
+        {
+          "section_code": "precautions",
+          "state": "present",
+          "content": "No suspender anticoagulación sin decisión del servicio tratante; vigilar síntomas trombóticos, sangrado o deterioro neurológico/respiratorio.",
+          "evidence_refs": [
+            "caps-discharge-27"
+          ]
+        }
+      ],
+      "rendered_narrative": "Egreso el 24 de agosto con mejoría respiratoria, neurológica, hematológica y renal: creatinina 1.1 mg/dL, plaquetas 210 x 10^9/L y sin nueva trombosis reportada. Se registra transición a VKA y seguimiento multidisciplinario. APS trombótico permanece como condición de largo plazo."
+    },
+    {
+      "note_id": "caps-note-05",
+      "note_type": "outpatient_followup",
+      "authored_at": "2026-11-02T12:00:00Z",
+      "author_role": "hematologia_reumatologia_nefrologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "aCL IgG 92 U/mL y anti-β2GPI IgG 84 U/mL persistentes; creatinina 0.9 mg/dL, plaquetas 228 x 10^9/L y Hb 11.6 g/dL.",
+          "evidence_refs": [
+            "caps-apl-12wk-27",
+            "caps-followup-12wk-27"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Sin recurrencia clínica a 12 semanas; función renal normalizada y doble positividad persistente de fase sólida, compatible con APS trombótico.",
+          "evidence_refs": [
+            "caps-apl-12wk-27",
+            "caps-followup-12wk-27",
+            "caps-apl-first-27",
+            "caps-apl-repeat-27"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "Ausencia de recurrencia en 12 semanas no demuestra curación permanente. La doble positividad persiste; no se afirma triple positividad ni lupus anticoagulant interpretable bajo VKA.",
+          "evidence_refs": [
+            "caps-apl-12wk-27",
+            "caps-apl-first-27",
+            "caps-apl-repeat-27"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Mantener seguimiento especializado y control de anticoagulación; revisar factores vasculares, adherencia, interacciones y síntomas de recurrencia.",
+          "evidence_refs": [
+            "caps-followup-12wk-27"
+          ]
+        },
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Sin nuevos eventos trombóticos o neurológicos; función renal y plaquetas recuperadas.",
+          "evidence_refs": [
+            "caps-followup-12wk-27"
+          ]
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Continuar vigilancia longitudinal por hematología/reumatología y evaluación renal si recurre proteinuria o deterioro.",
+          "evidence_refs": [
+            "caps-followup-12wk-27"
+          ]
+        },
+        {
+          "section_code": "prognosis",
+          "state": "present",
+          "content": "Evolución inicial favorable; persiste riesgo por APS y antecedente de CAPS.",
+          "evidence_refs": [
+            "caps-followup-12wk-27",
+            "caps-apl-12wk-27"
+          ]
+        },
+        {
+          "section_code": "precautions",
+          "state": "present",
+          "content": "La persistencia de aPL requiere prevención secundaria; no retirar VKA por ausencia de eventos en un corte corto.",
+          "evidence_refs": [
+            "caps-apl-12wk-27",
+            "caps-followup-12wk-27"
+          ]
+        }
+      ],
+      "rendered_narrative": "En seguimiento del 2 de noviembre no hay nueva trombosis ni deterioro neurológico; creatinina 0.9 mg/dL y plaquetas 228 x 10^9/L. Anticardiolipina IgG y anti-β2GPI IgG permanecen elevados a 12 semanas. Evolución favorable en este corte, sin demostrar curación definitiva."
+    }
+  ],
+  "followups": [
+    {
+      "followup_id": "caps-fu-discharge-27",
+      "scheduled_or_observed_at": "2026-08-24T11:00:00Z",
+      "purpose": "Confirmar estabilidad respiratoria, neurológica, hematológica y renal para transición.",
+      "status": "completed",
+      "narrative": "Mejoría multiorgánica, sin nueva trombosis reportada, creatinina 1.1 mg/dL y plaquetas 210.",
+      "evidence_refs": [
+        "caps-discharge-27",
+        "caps-response-labs-27"
+      ],
+      "responsible_role": "Medicina Interna, Hematología, Reumatología y Nefrología"
+    },
+    {
+      "followup_id": "caps-fu-12wk-27",
+      "scheduled_or_observed_at": "2026-11-02T12:00:00Z",
+      "purpose": "Verificar persistencia aPL, recurrencia trombótica y recuperación renal/hematológica.",
+      "status": "completed",
+      "narrative": "Sin recurrencia clínica; función renal/plaquetas recuperadas; doble positividad persiste.",
+      "evidence_refs": [
+        "caps-apl-12wk-27",
+        "caps-followup-12wk-27"
+      ],
+      "responsible_role": "Hematología y Reumatología"
+    }
+  ],
+  "outcome": {
+    "episode_status": "improved",
+    "disposition": "Egreso a seguimiento multidisciplinario con continuidad de VKA; sin nueva trombosis al corte de 12 semanas.",
+    "summary": "CAPS en paciente con APS trombótico establecido y probable desencadenante por influenza A. TEP bilateral, infartos renales/esplénicos, infartos cerebrales y trombos dérmicos de pequeños vasos en menos de una semana; histología cutánea apoya oclusión microvascular. Cumple criterios preliminares de clasificación CAPS. Mejoría tras terapia combinada, cinco sesiones TPE, IVIG posterior y CRRT temporal. Persisten aPL de fase sólida a 12 semanas.",
+    "limitations": [
+      "Todos los datos son sintéticos y no proceden de paciente real.",
+      "Criterios de clasificación CAPS/APS no sustituyen juicio diagnóstico ni revisión especializada.",
+      "Anticoagulante lúpico no se interpreta durante VKA; no se afirma triple positividad.",
+      "No se incluyen órdenes farmacológicas completas, dosis, dispensación ni MAR íntegro.",
+      "No se incluyen parámetros técnicos por sesión TPE ni por turno CRRT.",
+      "Biopsia cutánea es resumen sintético; sin laminillas ni imágenes digitales.",
+      "No se incluyen DICOM originales de CTPA, TC abdominal, MRI cerebral o ecocardiografía.",
+      "ADAMTS13 46% no es prueba aislada de CAPS; hace muy improbable TTP inmune clásica, pero requiere integración clínica.",
+      "Hemocultivos negativos solo aplican a muestras/fechas reportadas; influenza A se confirmó por PCR.",
+      "Mejoría a 12 semanas no demuestra curación permanente ni ausencia de recurrencia.",
+      "Evidencia de tratamiento CAPS limitada; varias recomendaciones son condicionales y de certeza muy baja."
+    ]
+  }
+}

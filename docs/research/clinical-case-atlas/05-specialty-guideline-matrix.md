@@ -195,3 +195,17 @@ For reviewed fixtures, the diagnosis/problem is dated when it first becomes supp
 - ASFA 10th edition precedes the 7 Dec 2026 episode. TPE is Category I / Grade 1C for DAH, Category I / Grade 1B for dialysis-independence and Category III / Grade 2B for dialysis-dependence without DAH. This fixture links the indication to DAH supported by bronchoscopy.
 - Invariantes: síndrome pulmón-riñón inicial bajo evaluación; anti-GBM released 8 Dec; biopsy released 9 Dec; sample collection is not a result; hemodialysis begins during admission, not at presentation. Seronegativity is not renal recovery.
 - Límite: datos e histología sintéticos; no DICOM, láminas, hojas de aféresis, prescripciones completas, MAR ni datos ventilatorios originales.
+
+
+### 0027 — Síndrome antifosfolípido catastrófico (CAPS) multiorgánico
+- Legault K, Schunemann H, Hillis C, et al. *McMaster RARE-Bestpractices clinical practice guideline on diagnosis and management of catastrophic antiphospholipid syndrome*. *J Thromb Haemost*. 2018;16(9):1656–1664. DOI: https://doi.org/10.1111/jth.14192
+- Tektonidou MG, Andreoli L, Limper M, et al. *EULAR recommendations for the management of antiphospholipid syndrome in adults*. *Ann Rheum Dis*. 2019;78(10):1296–1304. DOI: https://doi.org/10.1136/annrheumdis-2019-215213
+- Barbhaiya M, Zuily S, Naden R, et al. *2023 ACR/EULAR antiphospholipid syndrome classification criteria*. *Ann Rheum Dis*. 2023;82(10):1258–1270. DOI: https://doi.org/10.1136/ard-2023-224609
+- Salter BM, Crowther MA. *Catastrophic antiphospholipid syndrome: a CAPS-tivating hematologic disease*. *Hematology Am Soc Hematol Educ Program*. 2024;2024(1):214–221. DOI: https://doi.org/10.1182/hematology.2024000544
+- Preliminary CAPS framework requires at least three organs/tissues, manifestations within less than one week, histopathologic evidence of small-vessel occlusion and aPL evidence. The fixture represents pulmonary, renal/splenic, cerebral and cutaneous systems; skin histology documents small-vessel thrombi; aPL assays are persistent.
+- aPL persistence is shown through solid-phase tests more than 12 weeks apart. Lupus-anticoagulant is not interpreted under VKA; triple positivity is not claimed.
+- 2023 ACR/EULAR criteria classify APS for research and are not a stand-alone clinical diagnostic rule. CAPS remains a clinical/multidisciplinary diagnosis.
+- McMaster treatment recommendation for glucocorticoid + heparin + PLEX or IVIG is conditional and based on very-low-certainty evidence. The case is not a universal protocol.
+- ADAMTS13 is collected before TPE and reported later. Activity 46% without inhibitor makes severe ADAMTS13-deficient immune TTP very unlikely but requires clinical integration.
+- Influenza A is a plausible trigger, not proof of causality. Differential includes TTP, DIC, sepsis-associated TMA and other mimics.
+- Límite: datos sintéticos; sin DICOM, laminillas, órdenes completas, MAR ni hojas técnicas completas de TPE/CRRT.

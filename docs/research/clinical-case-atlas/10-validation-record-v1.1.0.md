@@ -45,3 +45,22 @@ The corrected full-suite run initially reached 252/254 passing tests. The two re
 - Case 0025's initial differential note at 11:00 on 12 September cited an etiologic panel released on 13 September. That future-result reference was removed; the contemporaneous history and initial laboratory panel remain cited.
 
 Fixture and governance hashes were synchronized. The full CI suite must be rerun to verify that these two corrections clear the remaining failures.
+
+
+## CI and security findings for v1.1.0 (21 December 2026)
+
+The branch head before v1.2.0 was `8d4b0ed139a178385c9ed38c8d0922e546c6ef42`, associated with PR #41.
+
+- GitHub Actions tests completed successfully for push and pull-request events; the pull-request run reported 258/258 tests passing.
+- Biome, Actionlint, ShellCheck and Hadolint passed.
+- CodeQL, dependency audit, Gitleaks and supply-chain checks passed.
+- Isolated adversarial checks, OWASP ZAP active scan and bounded 20-VU k6 run completed. k6 recorded 5,623 iterations, 16,869/16,869 checks successful, 0.00% failed HTTP requests, p95 0.956 ms and p99 1.31 ms on isolated synthetic DEMO. These figures are not hospital capacity estimates.
+- ZAP 2.17.1 reported one Medium alert, `CSP: style-src unsafe-inline`, with four instances on DEMO pages. No High or Low alert was reported.
+- v1.2.0 removes `unsafe-inline` from DEMO CSP, replaces inline progress widths with native progress controls, removes dynamic style-attribute writes and adds a CSP regression assertion.
+- CSP remediation remains pending the new GitHub Actions test and isolated ZAP scan. No claim of zero alerts is made before rerun.
+- Findings apply only to an ephemeral synthetic service on an isolated internal Docker network; not production-hospital penetration testing.
+
+## v1.2.0 corpus change
+- Added case 0027: catastrophic APS with persistent aPL, influenza A trigger, pulmonary/renal/splenic/cerebral/cutaneous thromboses, skin histology, pre-TPE ADAMTS13 sample, anti-Xa, synthetic combined therapy and 12-week follow-up.
+- Corpus target: 27 cases, 104 notes, 328 evidence records, 44 follow-ups; 24 problem-reference temporal audits reviewed and 3 compressed seed cases pending.
+- All records remain synthetic drafts, with independent adjudication pending. No clinical use or educational release is authorized.

@@ -54,3 +54,13 @@ The automated suite tests the temporal distinctions described above. A passing t
 - **Case 0024 (HbSS):** the initial HbSS history and vaso-occlusive pain syndrome were already supported by the history taken at 05:30. References to baseline hemoglobin fractionation released at 07:00 and vital signs captured at 06:10 were removed from problem rows recorded at 06:00. Those later data remain available to subsequent notes.
 - **Case 0025 (acute liver failure):** the initial differential note was authored on 12 September at 11:00 and described etiologies under evaluation. The viral/autoimmune panel was not released until 13 September at 08:00. Its future-result reference was removed from the initial differential; the history and initial liver panel still support an open differential. Later notes can cite the final etiologic workup.
 - No diagnosis was backdated. The audit marker remains `reviewed` because the source references were reconciled to the actual availability timestamps.
+
+
+## Additional temporal invariants — case 0027 CAPS
+
+- Prior DVT and historical solid-phase aPL panels support APS history but are not added as current-episode timeline events.
+- The first acute note precedes MRI, echo, acute aPL and skin pathology results; it retains CAPS as a differential, not a confirmed label.
+- Acute aPL results are released 11 August and skin histology later that day. CAPS is first recorded after these and other organ findings are available.
+- ADAMTS13 is collected before first TPE; the final result is released 13 August. Early notes cite collection, not the later result.
+- INR/TTPa under VKA are not direct measures of heparin intensity. Anti-Xa is a separate record.
+- The 12-week repeat aPL assay is cited only in November follow-up and is not back-projected into acute or discharge notes.

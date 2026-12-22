@@ -140,3 +140,15 @@ The schema now permits `problem_reference_temporal_audit=pending|reviewed`; the 
 - Initial note records the syndrome under evaluation. Anti-GBM becomes available on 8 December; pathology on 9 December. The problem-list diagnosis is not backdated. Hemodialysis begins during admission.
 - Respiratory improvement and seronegativity remain separate from renal recovery; dialysis dependence persists at episode cutoff.
 - Original DICOM, bronchoscopy media, pathology slides, apheresis worksheets, ventilator logs, full medication orders/MAR and minute-level flowsheets are not retained. Independent review is required; no clinical use is authorized.
+
+
+## 13. New specialty family v1.2.0 — Case 0027: catastrophic APS
+
+- Established thrombotic APS with persistent solid-phase aCL IgG and anti-β2GPI IgG in samples separated by more than 12 weeks, plus prior unprovoked proximal DVT.
+- Acute influenza A precedes pulmonary emboli, bilateral renal cortical and splenic infarctions, multifocal cerebral infarctions and cutaneous small-vessel thrombosis within less than one week.
+- Skin histology documents fibrin thrombi in small dermal vessels. Four preliminary CAPS components are integrated only after source results are available.
+- Lupus-anticoagulant is not interpreted during VKA; no triple positivity is asserted.
+- ADAMTS13 is sampled before TPE and reported later. Activity 46% without inhibitor makes severe ADAMTS13-deficient immune TTP very unlikely, but is not stand-alone attribution.
+- Synthetic treatment course records UFH monitored by anti-Xa, glucocorticoid, TPE, IVIG after exchanges, influenza treatment and temporary CRRT. Doses, orders and full MAR are excluded.
+- CAPS evidence for treatment is conditional and very low certainty; this is not a prescribing protocol.
+- 2023 ACR/EULAR criteria are APS classification criteria, not a stand-alone diagnostic rule.

@@ -6,9 +6,9 @@ Synthetic-only longitudinal clinical cases with source-linked evidence, professi
 
 - All records are authored synthetic scenarios, not real patient records. They must never be imported into a real patient's chart.
 - All clinical notes remain `draft_for_clinical_review`. No generator approves, attests to, prescribes, diagnoses, or signs for a clinician.
-- The current twenty-two seed cases are engineering examples, not clinically adjudicated gold standards. They require independent specialty review before educational release or use in model evaluation.
+- The current twenty-seven seed cases are engineering examples, not clinically adjudicated gold standards. They require independent specialty review before educational release or use in model evaluation.
 - No raw DICOM/pixels, ECG waveform, instrument binary, complete medication administration record (MAR), or minute-level flowsheet is bundled. Some cases include explicitly synthetic medication-administration events for testing provenance; those are not real regimens or care recommendations.
-- Twenty-two cases are not one million cases. Scaling is gated by specialty adjudication, lineage-aware splits, independent quality measures and release manifests.
+- Twenty-seven cases are not one million cases. Scaling is gated by specialty adjudication, lineage-aware splits, independent quality measures and release manifests.
 
 ## Validate
 
@@ -52,6 +52,7 @@ The validator performs JSON Schema 2020-12 validation, note/source chronology, r
 | case-immune-ttp-adamts13-0021.json | 5 | Immune TTP, pre-TPE ADAMTS13 sampling, neurologic/cardiac involvement and platelet recovery | Draft / clinical review pending |
 | case-native-aortic-endocarditis-abscess-0022.json | 5 | Native aortic MSSA endocarditis, periannular abscess, splenic embolus, valve surgery and tissue microbiology | Draft / clinical review pending |
 | case-anti-gbm-pulmonary-renal-dah-0026.json | 5 | Anti-GBM pulmonary-renal syndrome, diffuse alveolar hemorrhage, crescentic GN, dialysis and respiratory follow-up | Draft / clinical review pending |
+| case-caps-multiorgan-thrombosis-0027.json | 5 | Catastrophic APS with influenza trigger, pulmonary/renal/cerebral/skin thromboses, TMA, TPE and 12-week aPL follow-up | Draft / clinical review pending |
 
 Current volume: **26 cases; 99 clinical notes; 300 evidence records; 42 follow-up records.** See `corpus-manifest.json` for per-case counts and Git object references.
 

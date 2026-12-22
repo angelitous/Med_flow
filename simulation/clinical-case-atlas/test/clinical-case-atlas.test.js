@@ -156,7 +156,8 @@ test('all expanded specialty cases cite at least one guideline source',()=>{
     'SYN-CASE-ACUTE-PE-RV-DYSFUNCTION-0023',
     'SYN-CASE-HBSS-ACUTE-CHEST-SYNDROME-EXCHANGE-0024',
     'SYN-CASE-ACUTE-LIVER-FAILURE-ACETAMINOPHEN-0025',
-    'SYN-CASE-ANTI-GBM-PULMONARY-RENAL-DAH-RPGN-0026'
+    'SYN-CASE-ANTI-GBM-PULMONARY-RENAL-DAH-RPGN-0026',
+    'SYN-CASE-CATASTROPHIC-APS-MULTIORGAN-THROMBOSIS-0027'
   ]);
   const expanded=records.filter(record=>expandedIds.has(record.case_id));
   assert.equal(expanded.length,expandedIds.size);
@@ -477,4 +478,22 @@ test('case 0026 preserves problem-list chronology and does not backdate anti-GBM
   assert.ok(Date.parse(record.notes[0].authored_at)<Date.parse(antibody.resulted_at));
   assert.equal(record.notes[0].sections.some(x=>x.evidence_refs.includes('gbm-antibody-panel-26')),false);
   assert.ok(Date.parse(record.notes[2].authored_at)>=Date.parse(antibody.resulted_at));
+});
+
+
+test('case 0027 preserves CAPS evidence, aPL persistence and pre-TPE ADAMTS13 chronology',()=>{
+ const record=byId('SYN-CASE-CATASTROPHIC-APS-MULTIORGAN-THROMBOSIS-0027');
+ assert.ok(record);
+ const evidence=new Map(record.evidence.map(item=>[item.evidence_id,item]));
+ for(const problem of record.problem_list) for(const ref of problem.evidence_refs) {
+  assert.ok(Date.parse(evidence.get(ref).resulted_at)<=Date.parse(problem.first_recorded_at),problem.problem_id+' cites future evidence '+ref);
+ }
+ const first=evidence.get('caps-apl-first-27'), repeat=evidence.get('caps-apl-repeat-27');
+ const sample=evidence.get('caps-adamts13-sample-27'), plex=evidence.get('caps-plex-first-27');
+ const skin=evidence.get('caps-skin-pathology-27'), acute=evidence.get('caps-apl-acute-27');
+ assert.ok(Date.parse(repeat.resulted_at)-Date.parse(first.resulted_at)>=84*24*60*60*1000);
+ assert.ok(Date.parse(sample.collected_at)<Date.parse(plex.collected_at));
+ assert.ok(Date.parse(record.notes[0].authored_at)<Date.parse(acute.resulted_at));
+ assert.ok(Date.parse(record.notes[1].authored_at)>=Date.parse(skin.resulted_at));
+ assert.equal(record.provenance.problem_reference_temporal_audit,'reviewed');
 });

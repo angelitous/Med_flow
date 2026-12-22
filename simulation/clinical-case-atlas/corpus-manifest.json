@@ -1,8 +1,8 @@
 {
-  "manifest_version": "medflow.synthetic-clinical-case-atlas/1.1.0",
-  "created_at": "2026-12-21T21:30:00Z",
+  "manifest_version": "medflow.synthetic-clinical-case-atlas/1.2.0",
+  "created_at": "2026-12-22T02:15:00Z",
   "synthetic_only": true,
-  "case_count": 26,
+  "case_count": 27,
   "complexity_tiers": [
     1,
     2,
@@ -352,11 +352,24 @@
       "review_status": "clinical_review_pending",
       "git_blob_sha": "ab69b39af70bef072fbc14312c8d5194b3c680c4",
       "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-caps-multiorgan-thrombosis-0027.json",
+      "case_id": "SYN-CASE-CATASTROPHIC-APS-MULTIORGAN-THROMBOSIS-0027",
+      "family_id": "catastrophic-antiphospholipid-syndrome-multiorgan-thrombosis",
+      "complexity_tier": 5,
+      "note_count": 5,
+      "evidence_item_count": 28,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "db572868921b04bafd9a6253efdc342ea136bfb9",
+      "problem_reference_temporal_audit": "reviewed"
     }
   ],
-  "note_count": 99,
-  "evidence_item_count": 300,
-  "followup_count": 42,
+  "note_count": 104,
+  "evidence_item_count": 328,
+  "followup_count": 44,
   "integrity": {
     "hash_type": "git-blob-sha1",
     "meaning": "Git object identity for the committed file bytes; not a digital signature, provenance authority, clinical approval or trust attestation.",
@@ -420,16 +433,21 @@
       "version": "1.1.0",
       "change": "Added anti-GBM pulmonary-renal syndrome with DAH, crescentic GN, serology/biopsy chronology, organ support and follow-up; incorporated ASFA Tenth Special Issue evidence available before the synthetic December 2026 episode; updated governance lineage and count tests.",
       "commit": "pending"
+    },
+    {
+      "version": "1.2.0",
+      "change": "Added CAPS multiorgan thrombosis case 0027 with persistent aPL chronology, influenza A trigger, pulmonary/renal/splenic/cerebral/cutaneous thromboses, small-vessel pathology, pre-TPE ADAMTS13 sampling, anti-Xa monitoring and 12-week follow-up.",
+      "commit": "pending"
     }
   ],
   "problem_reference_temporal_audit": {
-    "reviewed_cases": 23,
+    "reviewed_cases": 24,
     "pending_cases": 3,
     "pending_case_ids": [
       "SYN-CASE-CAP-0001",
       "SYN-CASE-HF-AF-CKD-0002",
       "SYN-CASE-DKA-PYELO-BACTEREMIA-0003"
     ],
-    "definition": "For reviewed cases, every problem_list.evidence_refs entry has resulted_at <= problem.first_recorded_at. The three original compressed seed cases remain pending manual audit."
+    "definition": "For reviewed cases, every problem_list.evidence_refs entry has resulted_at <= problem.first_recorded_at. Three original compressed seed cases remain pending manual audit."
   }
 }

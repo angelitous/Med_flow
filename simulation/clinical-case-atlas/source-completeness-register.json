@@ -3667,6 +3667,176 @@
           "reason": "Existe representación sintética en la fixture; no demuestra disponibilidad del artefacto original del sistema."
         }
       ]
+    },
+    {
+      "schema_version": "medflow.clinical-source-completeness/0.1",
+      "inventory_id": "SRC-SYN-CASE-CATASTROPHIC-APS-MULTIORGAN-THROMBOSIS-0027",
+      "case_id": "SYN-CASE-CATASTROPHIC-APS-MULTIORGAN-THROMBOSIS-0027",
+      "case_file": "case-caps-multiorgan-thrombosis-0027.json",
+      "case_git_blob_sha": "db572868921b04bafd9a6253efdc342ea136bfb9",
+      "inventory_state": "not_started",
+      "assessed_at": null,
+      "assessor_ref": null,
+      "items": [
+        {
+          "domain": "laboratory_results",
+          "applicability": "conditional",
+          "status": "present_in_fixture",
+          "evidence_refs": [
+            "caps-apl-first-27",
+            "caps-apl-repeat-27",
+            "caps-admission-labs-27",
+            "caps-urinalysis-27",
+            "caps-hemolysis-27",
+            "caps-apl-acute-27",
+            "caps-adamts13-result-27",
+            "caps-heparin-antixa-27",
+            "caps-response-labs-27",
+            "caps-apl-12wk-27"
+          ],
+          "artifact_refs": [],
+          "reason": "Existe representación sintética en la fixture; no demuestra disponibilidad del artefacto original."
+        },
+        {
+          "domain": "microbiology_results",
+          "applicability": "conditional",
+          "status": "present_in_fixture",
+          "evidence_refs": [
+            "caps-influenza-pcr-27",
+            "caps-blood-cultures-27"
+          ],
+          "artifact_refs": [],
+          "reason": "Existe representación sintética en la fixture; no demuestra disponibilidad del artefacto original."
+        },
+        {
+          "domain": "imaging_reports",
+          "applicability": "conditional",
+          "status": "present_in_fixture",
+          "evidence_refs": [
+            "caps-prior-dvt-27",
+            "caps-ctpa-27",
+            "caps-abdominal-ct-27",
+            "caps-echo-27",
+            "caps-brain-mri-27"
+          ],
+          "artifact_refs": [],
+          "reason": "Existe representación sintética en la fixture; no demuestra disponibilidad del artefacto original."
+        },
+        {
+          "domain": "dicom_instances",
+          "applicability": "conditional",
+          "status": "known_not_retained",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "No se incluyen instancias DICOM ni píxeles originales."
+        },
+        {
+          "domain": "ecg_interpretations",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual pendiente; la fixture sintética no demuestra disponibilidad del original."
+        },
+        {
+          "domain": "ecg_waveforms",
+          "applicability": "conditional",
+          "status": "known_not_retained",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "No se incluye trazo ECG original."
+        },
+        {
+          "domain": "pathology_reports",
+          "applicability": "conditional",
+          "status": "present_in_fixture",
+          "evidence_refs": [
+            "caps-skin-pathology-27"
+          ],
+          "artifact_refs": [],
+          "reason": "Existe representación sintética en la fixture; no demuestra disponibilidad del artefacto original."
+        },
+        {
+          "domain": "procedure_reports",
+          "applicability": "conditional",
+          "status": "present_in_fixture",
+          "evidence_refs": [
+            "caps-plex-first-27",
+            "caps-plex-course-27",
+            "caps-crrt-start-27",
+            "caps-crrt-course-27"
+          ],
+          "artifact_refs": [],
+          "reason": "Existe representación sintética en la fixture; no demuestra disponibilidad del artefacto original."
+        },
+        {
+          "domain": "medication_requests",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual pendiente; la fixture sintética no demuestra disponibilidad del original."
+        },
+        {
+          "domain": "medication_dispenses",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual pendiente; la fixture sintética no demuestra disponibilidad del original."
+        },
+        {
+          "domain": "medication_administrations",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual pendiente; la fixture sintética no demuestra disponibilidad del original."
+        },
+        {
+          "domain": "complete_mar",
+          "applicability": "conditional",
+          "status": "known_not_retained",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "No se incluye MAR íntegro ni secuencia completa orden-a-administración."
+        },
+        {
+          "domain": "nursing_flowsheets",
+          "applicability": "conditional",
+          "status": "known_not_retained",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "No se incluyen hojas de enfermería minuto a minuto."
+        },
+        {
+          "domain": "device_logs",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual pendiente; la fixture sintética no demuestra disponibilidad del original."
+        },
+        {
+          "domain": "consultation_records",
+          "applicability": "conditional",
+          "status": "not_assessed",
+          "evidence_refs": [],
+          "artifact_refs": [],
+          "reason": "Inventario individual pendiente; la fixture sintética no demuestra disponibilidad del original."
+        },
+        {
+          "domain": "discharge_followup_records",
+          "applicability": "conditional",
+          "status": "present_in_fixture",
+          "evidence_refs": [
+            "caps-discharge-27",
+            "caps-followup-12wk-27"
+          ],
+          "artifact_refs": [],
+          "reason": "Existe representación sintética en la fixture; no demuestra disponibilidad del artefacto original."
+        }
+      ]
     }
   ]
 }
