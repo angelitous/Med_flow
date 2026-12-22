@@ -1,0 +1,334 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { Pool } from "pg";
+import { createPostgresPool } from "../../src/infrastructure/postgres/pool.js";
+import { resolveAuthorizationContext } from "../../src/infrastructure/identity/resolve-authorization-context.js";
+import {
+  registerPartnerSandboxConnector,
+  approvePartnerSandboxConnector,
+  activatePartnerSandboxConnector,
+  addPartnerSandboxTarget,
+  claimDuePartnerPollJobs,
+  completePartnerPollJob,
+  createPartnerSandboxPersistencePorts
+} from "../../src/integration/partner-sandbox/persistence-repository.js";
+import { runPartnerSandboxBatch } from "../../src/integration/partner-sandbox/poll-worker.js";
+
+const adminUrl = process.env.MEDFLOW_TEST_ADMIN_DATABASE_URL;
+const appUrl = process.env.MEDFLOW_DATABASE_URL;
+const profile = JSON.parse(await readFile(
+  new URL("../../contracts/partners/synthetic-his/v1/partner-profile.json", import.meta.url), "utf8"
+));
+const connectorTemplate = JSON.parse(await readFile(
+  new URL("../../contracts/partners/sandbox-connector/v1/synthetic-fhir-connector.json", import.meta.url), "utf8"
+));
+const fhirFixture = JSON.parse(await readFile(
+  new URL("../../simulation/interop/fixtures/fhir-r4-encounter.json", import.meta.url), "utf8"
+));
+
+test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fenced polling leases", {
+  skip: !adminUrl || !appUrl
+    ? "requires disposable PostgreSQL admin and application URLs"
+    : false
+}, async () => {
+  const admin = new Pool({ connectionString: adminUrl, max: 2, application_name: "medflow-partner-sandbox-test-admin" });
+  const app = createPostgresPool({
+    ...process.env,
+    MEDFLOW_DATABASE_URL: appUrl,
+    MEDFLOW_DB_POOL_MAX: "6"
+  });
+  const tenantId = randomUUID();
+  const facilityId = randomUUID();
+  const issuer = "https://partner-sandbox.medflow.test/";
+  const maker = "partner-manager-" + randomUUID();
+  const approver = "partner-approver-" + randomUUID();
+  const worker = "partner-worker-" + randomUUID();
+  const policyVersion = "partner-sandbox-policy-v1";
+  const managerRole = "partner_sandbox_manager";
+  const workerRole = "partner_sandbox_worker";
+
+  const tokenFor = subject => ({
+    issuer,
+    subject,
+    tokenJti: randomUUID(),
+    clientId: "medflow-partner-sandbox-test",
+    expiresAt: Math.floor(Date.now() / 1000) + 600
+  });
+
+  async function addIdentity(subject, roleCode, permissions) {
+    await admin.query(
+      "INSERT INTO identity.principals (issuer, subject, display_name) VALUES ($1,$2,$3)",
+      [issuer, subject, "Synthetic partner sandbox test actor"]
+    );
+    await admin.query(
+      "INSERT INTO identity.tenant_memberships (tenant_id, issuer, subject) VALUES ($1,$2,$3)",
+      [tenantId, issuer, subject]
+    );
+    await admin.query(
+      "INSERT INTO identity.facility_memberships (tenant_id, facility_id, issuer, subject) VALUES ($1,$2,$3,$4)",
+      [tenantId, facilityId, issuer, subject]
+    );
+    await admin.query(
+      "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1,$2,$3,$4,$5)",
+      [tenantId, facilityId, issuer, subject, roleCode]
+    );
+    for (const permissionCode of permissions) {
+      await admin.query(
+        "INSERT INTO identity.role_permission_grants (" +
+        "tenant_id, role_code, permission_code, purpose_code, policy_version, " +
+        "approved_by_issuer, approved_by_subject, approved_at" +
+        ") VALUES ($1,$2,$3,'operations',$4,$5,$6,now())",
+        [tenantId, roleCode, permissionCode, policyVersion, issuer, approver]
+      );
+    }
+  }
+
+  const managerPermissions = [
+    "integration.partner.sandbox.read",
+    "integration.partner.sandbox.manage"
+  ];
+
+  try {
+    await admin.query(
+      "INSERT INTO organization.tenants (id, code, name) VALUES ($1,$2,$3)",
+      [tenantId, "partner-" + tenantId.slice(0, 8), "Synthetic partner sandbox institution"]
+    );
+    await admin.query(
+      "INSERT INTO organization.facilities (tenant_id, id, code, name) VALUES ($1,$2,'partner-facility','Synthetic partner sandbox facility')",
+      [tenantId, facilityId]
+    );
+    await addIdentity(maker, managerRole, managerPermissions);
+    await addIdentity(approver, managerRole, managerPermissions);
+    await addIdentity(worker, workerRole, ["integration.partner.sandbox.process"]);
+
+    const managerContext = await resolveAuthorizationContext({
+      pool: app, verifiedToken: tokenFor(maker), tenantId, facilityId,
+      purposeCode: "operations", permissionCode: "integration.partner.sandbox.manage"
+    });
+    const approverContext = await resolveAuthorizationContext({
+      pool: app, verifiedToken: tokenFor(approver), tenantId, facilityId,
+      purposeCode: "operations", permissionCode: "integration.partner.sandbox.manage"
+    });
+    const workerContext = await resolveAuthorizationContext({
+      pool: app, verifiedToken: tokenFor(worker), tenantId, facilityId,
+      purposeCode: "operations", permissionCode: "integration.partner.sandbox.process"
+    });
+    const readerContext = await resolveAuthorizationContext({
+      pool: app, verifiedToken: tokenFor(maker), tenantId, facilityId,
+      purposeCode: "operations", permissionCode: "integration.partner.sandbox.read"
+    });
+
+    const connector = {
+      ...connectorTemplate,
+      connectorId: randomUUID(),
+      tenantId,
+      facilityId
+    };
+    const registered = await registerPartnerSandboxConnector(app, managerContext, {
+      connector, profile, correlationId: randomUUID()
+    });
+    assert.equal(registered.status, "draft");
+    await assert.rejects(
+      () => approvePartnerSandboxConnector(app, managerContext, registered.id, { correlationId: randomUUID() }),
+      error => error.code === "FOUR_EYES_APPROVAL_REQUIRED"
+    );
+
+    const approved = await approvePartnerSandboxConnector(app, approverContext, registered.id, {
+      correlationId: randomUUID()
+    });
+    assert.equal(approved.status, "approved");
+    const activated = await activatePartnerSandboxConnector(app, approverContext, registered.id, {
+      correlationId: randomUUID()
+    });
+    assert.equal(activated.status, "active");
+
+    const digest = "a".repeat(64);
+    const target = await addPartnerSandboxTarget(app, managerContext, registered.id, {
+      sourceReferenceDigest: digest,
+      protectedReferenceRef: "urn:medflow:protected-reference:partner-resource:synthetic-target-0001",
+      correlationId: randomUUID()
+    });
+    assert.equal(target.alreadyExists, false);
+    assert.equal(target.job.status, "pending");
+
+    await assert.rejects(
+      () => claimDuePartnerPollJobs(app, managerContext, { limit: 1 }),
+      error => error.code === "AUTHORIZATION_DENIED"
+    );
+
+    const result = await runPartnerSandboxBatch(app, workerContext, {
+      resourceReferenceStore: {
+        async resolve(input) {
+          assert.equal(input.tenantId, tenantId);
+          assert.equal(input.facilityId, facilityId);
+          assert.equal(input.connectorId, registered.id);
+          assert.equal(input.sourceReferenceDigest, digest);
+          assert.equal(input.protectedReferenceRef, target.protected_reference_ref);
+          return "enc-synth-0042";
+        }
+      },
+      transportProvider: {
+        async getTransport({ connector: activeConnector }) {
+          return {
+            security: {
+              scheme: "mtls",
+              credentialRef: activeConnector.auth.credentialRef,
+              peerVerified: true,
+              serverName: activeConnector.auth.expectedServerName
+            },
+            async request(url, init) {
+              assert.equal(String(url), "https://his.example.test/fhir/Encounter/enc-synth-0042");
+              assert.equal(init.method, "GET");
+              return new Response(JSON.stringify(fhirFixture), {
+                status: 200,
+                headers: {
+                  "content-type": "application/fhir+json",
+                  etag: 'W/"opaque-v42-a"'
+                }
+              });
+            }
+          };
+        }
+      },
+      resolveEncounter: async input => {
+        assert.equal(input.resourceId, "enc-synth-0042");
+        return { aggregateId: "33333333-3333-4333-8333-333333333333" };
+      },
+      resolveLocation: async input => {
+        assert.equal(input.locationReference, "Location/ward-bed-12");
+        return { locationId: "44444444-4444-4444-8444-444444444444" };
+      }
+    }, { limit: 5, concurrency: 2, leaseSeconds: 60 });
+    assert.equal(result.claimed, 1);
+    assert.equal(result.scheduled, 1);
+    assert.equal(result.workerErrors, 0);
+
+    const persisted = await admin.query(
+      `SELECT c.status AS connector_status, c.approved_by_subject,
+              c.activated_by_subject,
+              j.status AS job_status, j.attempt_count, j.lease_generation,
+              j.last_error_code,
+              cur.revision AS cursor_revision, cur.etag, cur.source_version_token,
+              o.outcome, o.payload_sha256, o.aggregate_id, o.location_id,
+              o.source_reference_digest
+         FROM integration.partner_connectors c
+         JOIN integration.partner_connector_targets t
+           ON t.tenant_id=c.tenant_id AND t.facility_id=c.facility_id AND t.connector_id=c.id
+         JOIN integration.partner_poll_jobs j
+           ON j.tenant_id=t.tenant_id AND j.facility_id=t.facility_id
+          AND j.connector_id=t.connector_id AND j.target_id=t.id
+         JOIN integration.partner_connector_cursors cur
+           ON cur.tenant_id=t.tenant_id AND cur.facility_id=t.facility_id
+          AND cur.connector_id=t.connector_id AND cur.source_reference_digest=t.source_reference_digest
+         JOIN integration.partner_shadow_observations o
+           ON o.tenant_id=t.tenant_id AND o.facility_id=t.facility_id
+          AND o.connector_id=t.connector_id AND o.target_id=t.id
+        WHERE c.tenant_id=$1 AND c.facility_id=$2 AND c.id=$3`,
+      [tenantId, facilityId, registered.id]
+    );
+    assert.equal(persisted.rowCount, 1);
+    const row = persisted.rows[0];
+    assert.equal(row.connector_status, "active");
+    assert.equal(row.approved_by_subject, approver);
+    assert.equal(row.activated_by_subject, approver);
+    assert.equal(row.job_status, "pending");
+    assert.equal(row.attempt_count, 0);
+    assert.equal(row.cursor_revision, 1);
+    assert.equal(row.etag, 'W/"opaque-v42-a"');
+    assert.equal(row.source_version_token, "opaque-v42-a");
+    assert.equal(row.outcome, "discharge_candidate");
+    assert.equal(row.source_reference_digest, digest);
+    assert.equal(row.aggregate_id, "33333333-3333-4333-8333-333333333333");
+    assert.equal(row.location_id, "44444444-4444-4444-8444-444444444444");
+
+    const observationContent = await admin.query(
+      "SELECT to_jsonb(o)::text AS content FROM integration.partner_shadow_observations o " +
+      "WHERE tenant_id=$1 AND facility_id=$2 AND connector_id=$3",
+      [tenantId, facilityId, registered.id]
+    );
+    assert.equal(observationContent.rows[0].content.includes("enc-synth-0042"), false);
+    assert.equal(observationContent.rows[0].content.includes("pat-synth-0042"), false);
+    assert.equal(observationContent.rows[0].content.includes("Paciente"), false);
+
+    const repeatedTarget = await addPartnerSandboxTarget(app, managerContext, registered.id, {
+      sourceReferenceDigest: digest,
+      protectedReferenceRef: target.protected_reference_ref,
+      correlationId: randomUUID()
+    });
+    assert.equal(repeatedTarget.alreadyExists, true);
+    await assert.rejects(
+      () => addPartnerSandboxTarget(app, managerContext, registered.id, {
+        sourceReferenceDigest: digest,
+        protectedReferenceRef: "urn:medflow:protected-reference:partner-resource:other-target-0002",
+        correlationId: randomUUID()
+      }),
+      error => error.code === "PARTNER_TARGET_DIGEST_CONFLICT"
+    );
+
+    const secondDigest = "b".repeat(64);
+    const secondTarget = await addPartnerSandboxTarget(app, managerContext, registered.id, {
+      sourceReferenceDigest: secondDigest,
+      protectedReferenceRef: "urn:medflow:protected-reference:partner-resource:synthetic-target-0002",
+      correlationId: randomUUID()
+    });
+    await admin.query(
+      "UPDATE integration.partner_poll_jobs SET next_attempt_at=now() " +
+      "WHERE tenant_id=$1 AND facility_id=$2 AND id=$3",
+      [tenantId, facilityId, secondTarget.job.id]
+    );
+
+    const firstLeaseBatch = await claimDuePartnerPollJobs(app, workerContext, { limit: 1, leaseSeconds: 60 });
+    assert.equal(firstLeaseBatch.claimed.length, 1);
+    const firstLease = firstLeaseBatch.claimed[0];
+    assert.equal(firstLease.sourceReferenceDigest, secondDigest);
+    await admin.query(
+      "UPDATE integration.partner_poll_jobs SET lease_until=now()-interval '1 second' " +
+      "WHERE tenant_id=$1 AND facility_id=$2 AND id=$3",
+      [tenantId, facilityId, firstLease.id]
+    );
+    const reclaimedBatch = await claimDuePartnerPollJobs(app, workerContext, { limit: 1, leaseSeconds: 60 });
+    assert.equal(reclaimedBatch.claimed.length, 1);
+    const reclaimed = reclaimedBatch.claimed[0];
+    assert.equal(reclaimed.id, firstLease.id);
+    assert.equal(reclaimed.leaseGeneration, firstLease.leaseGeneration + 1);
+    assert.notEqual(reclaimed.leaseToken, firstLease.leaseToken);
+
+    await assert.rejects(
+      () => completePartnerPollJob(app, workerContext, {
+        jobId: firstLease.id,
+        leaseToken: firstLease.leaseToken,
+        leaseGeneration: firstLease.leaseGeneration,
+        pollIntervalSeconds: 300,
+        correlationId: randomUUID()
+      }),
+      error => error.code === "PARTNER_POLL_LEASE_LOST"
+    );
+    const completed = await completePartnerPollJob(app, workerContext, {
+      jobId: reclaimed.id,
+      leaseToken: reclaimed.leaseToken,
+      leaseGeneration: reclaimed.leaseGeneration,
+      pollIntervalSeconds: 300,
+      correlationId: randomUUID()
+    });
+    assert.equal(completed.status, "pending");
+
+    const visible = await withReaderCheck(app, readerContext);
+    assert.equal(visible.connectors, 1);
+    assert.equal(visible.observations, 1);
+  } finally {
+    await admin.query("DELETE FROM organization.tenants WHERE id=$1", [tenantId]);
+    await app.end();
+    await admin.end();
+  }
+});
+
+async function withReaderCheck(pool, context) {
+  const { withAuthorizedTransaction } = await import("../../src/infrastructure/postgres/transaction.js");
+  return withAuthorizedTransaction(pool, context, async client => {
+    const connectors = await client.query("SELECT count(*)::integer AS count FROM integration.partner_connectors");
+    const observations = await client.query("SELECT count(*)::integer AS count FROM integration.partner_shadow_observations");
+    return { connectors: connectors.rows[0].count, observations: observations.rows[0].count };
+  });
+}
