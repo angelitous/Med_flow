@@ -662,6 +662,7 @@ test("clinical learning persistence enforces append-only history, purpose author
     {
       body: {
         expected_encounter_version: encounter.record_version,
+        expected_outcome_version: 2,
         signed_discharge_document_ref: "opaque:clinical-document:http-discharge:001",
         signed_discharge_document_version: 1,
         diagnostic_resolution: "undetermined",
