@@ -445,6 +445,52 @@ async function lockCurrentLease(client, context, { jobId, leaseToken, leaseGener
   return current.rows[0];
 }
 
+export async function releasePartnerPollJob(pool, context, {
+  jobId, leaseToken, leaseGeneration, errorCode = "WORKER_SHUTDOWN",
+  correlationId = randomUUID()
+}) {
+  assertScope(context, "integration.partner.sandbox.process");
+  assertUuid(jobId, "job_id");
+  assertUuid(leaseToken, "lease_token");
+  if (!Number.isInteger(leaseGeneration) || leaseGeneration < 1 ||
+      typeof errorCode !== "string" || !ERROR_CODE.test(errorCode)) {
+    throw repoError(400, "INVALID_RELEASE_STATE", "A current lease and sanitized release code are required");
+  }
+  assertCorrelationId(correlationId);
+  return withAuthorizedTransaction(pool, context, async client => {
+    const current = await lockCurrentLease(client, context, { jobId, leaseToken, leaseGeneration });
+    const nextAttemptCount = Math.max(0, current.attempt_count - 1);
+    const changed = await client.query(
+      `UPDATE integration.partner_poll_jobs
+          SET status='pending', attempt_count=$6, next_attempt_at=now(),
+              lease_token=NULL, lease_owner_issuer=NULL,
+              lease_owner_subject=NULL, lease_until=NULL,
+              last_error_code=$7, record_version=record_version+1, updated_at=now()
+        WHERE tenant_id=$1 AND facility_id=$2 AND id=$3
+          AND status='leased' AND lease_token=$4 AND lease_generation=$5
+        RETURNING status, attempt_count, next_attempt_at, record_version`,
+      [context.tenantId, context.facilityId, jobId, leaseToken, leaseGeneration,
+        nextAttemptCount, errorCode]
+    );
+    await appendTransition(client, context, {
+      jobId, fromStatus: "leased", toStatus: "pending",
+      attemptCount: nextAttemptCount, leaseGeneration,
+      reasonCode: "retry_scheduled", correlationId
+    });
+    await audit(client, context, {
+      action: "update", resourceType: "partner_poll_job",
+      resourceId: jobId, correlationId, outcome: "allowed"
+    });
+    return {
+      id: jobId,
+      status: changed.rows[0].status,
+      attemptCount: changed.rows[0].attempt_count,
+      nextAttemptAt: changed.rows[0].next_attempt_at,
+      recordVersion: changed.rows[0].record_version
+    };
+  });
+}
+
 export async function completePartnerPollJob(pool, context, {
   jobId, leaseToken, leaseGeneration, pollIntervalSeconds,
   correlationId = randomUUID()

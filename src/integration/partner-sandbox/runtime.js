@@ -192,7 +192,8 @@ export async function executeFhirSandboxPull({
   resolveLocation,
   trustedSourceReferenceDigest = null,
   attempt = 1,
-  now = new Date()
+  now = new Date(),
+  signal = null
 }) {
   const connector = validateSandboxConnector(connectorRecord, profile);
   validateTransport(connector, transport);
@@ -207,6 +208,20 @@ export async function executeFhirSandboxPull({
   }
   const clock = now instanceof Date ? now : new Date(now);
   if (!Number.isFinite(clock.getTime())) throw runtimeError("now must be a valid date", "INVALID_CLOCK");
+  if (signal !== null && typeof signal?.addEventListener !== "function") {
+    throw runtimeError("signal must be an AbortSignal", "INVALID_ABORT_SIGNAL");
+  }
+  const shutdownResult = () => Object.freeze({
+    status: "retry_scheduled",
+    reasonCode: "PARTNER_WORKER_SHUTDOWN",
+    attempt,
+    retryable: true,
+    delayMs: 0,
+    nextAttemptAt: clock.toISOString(),
+    networkWritesAttempted: false,
+    domainMutationPerformed: false
+  });
+  if (signal?.aborted) return shutdownResult();
 
   const computedSourceReferenceDigest = sha256Canonical({
     connectorId: connector.connectorId,
@@ -221,13 +236,18 @@ export async function executeFhirSandboxPull({
     throw runtimeError("Trusted source-reference digest must be a SHA-256 or keyed 256-bit digest", "INVALID_SOURCE_REFERENCE_DIGEST");
   }
   const cursor = assertCursor(await cursorStore.read(connector.connectorId, sourceReferenceDigest));
+  if (signal?.aborted) return shutdownResult();
   const requestUrl = new URL("Encounter/" + encodeURIComponent(resourceId), connector.endpointBaseUrl);
   const headers = { accept: "application/fhir+json" };
   if (cursor?.etag) headers["if-none-match"] = cursor.etag;
 
   const controller = new AbortController();
+  const abortFromCaller = () => controller.abort(signal?.reason || runtimeError("Partner worker is shutting down", "PARTNER_WORKER_SHUTDOWN"));
+  if (signal?.aborted) abortFromCaller();
+  else signal?.addEventListener("abort", abortFromCaller, { once: true });
   const timeout = setTimeout(() => controller.abort(new Error("Partner request timed out")), connector.timeoutMs);
   try {
+    if (signal?.aborted) return shutdownResult();
     let response;
     try {
       response = await transport.request(requestUrl, {
@@ -238,6 +258,7 @@ export async function executeFhirSandboxPull({
         signal: controller.signal
       });
     } catch (error) {
+      if (signal?.aborted) return shutdownResult();
       if (error?.code === "MTLS_PEER_VERIFICATION_FAILED" ||
           error?.code === "MTLS_EGRESS_POLICY_REJECTED") {
         return Object.freeze({
@@ -334,6 +355,7 @@ export async function executeFhirSandboxPull({
       const body = await readBoundedBody(response, connector.maxResponseBytes);
       resource = JSON.parse(body);
     } catch (error) {
+      if (signal?.aborted) return shutdownResult();
       return Object.freeze({
         status: "quarantined",
         reasonCode: error.code || "INVALID_FHIR_RESPONSE",
@@ -441,6 +463,7 @@ export async function executeFhirSandboxPull({
     });
   } finally {
     clearTimeout(timeout);
+    signal?.removeEventListener("abort", abortFromCaller);
   }
 }
 

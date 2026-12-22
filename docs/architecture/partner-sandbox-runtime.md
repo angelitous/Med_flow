@@ -139,10 +139,12 @@ The file-backed credential provider expects `client-cert.pem`, `client-key.pem` 
 - rereads a protected, atomically rotatable OIDC access token on every cycle, rejects symlink/file-change races and verifies issuer/audience/JWKS plus an explicitly configured maximum 10-minute `exp - iat` lifetime;
 - resolves normal MEDFLOW authorization independently for each explicitly configured tenant/facility pair using `integration.partner.sandbox.process`;
 - processes configured scopes sequentially, with bounded per-scope batch and concurrency; it never enumerates tenants or uses an elevated SQL role;
+- contains authorization and batch failures to the affected tenant/facility scope, with a process-local circuit breaker and one half-open probe; healthy scopes continue in the same cycle;
+- propagates shutdown through active batches and transports, releases unstarted fenced leases without consuming retry attempts, and applies a 30-second margin between worst-case request waves and lease expiry;
 - loads an institution-reviewed `.mjs` ports module for protected resource references and trusted encounter/location crosswalks;
 - exposes loopback-only `/healthz` and `/readyz` probes, sanitized cycle logs and graceful SIGTERM/SIGINT handling.
 
-The on-prem Compose profile `partner-worker` is opt-in and not started by the default hospital service command. The worker has a 90-second stop grace period; the configured batch/concurrency combination is constrained so the worst-case 30-second remote request waves fit within a bounded drain window.
+The on-prem Compose profile `partner-worker` is opt-in and not started by the default hospital service command. The worker has a 90-second stop grace period; the configured batch/concurrency combination must fit its worst-case 30-second remote request waves plus a 30-second lease safety margin.
 
 ## 12. Deployment and activation boundary
 
@@ -159,3 +161,14 @@ The implementation now includes the synthetic connector registry, approval flow,
 No PHI production activation is authorized by this synthetic runtime. No partner write-back, Patient search, automatic MPI match, encounter discharge, bed assignment, clinical signature or financial transaction is implemented. Shadow observations are not routed into the clinical inbox/outbox and do not mutate clinical or operational domain state.
 
 A live partner requires its signed implementation guide, source authority, endpoint/network and certificate controls, protected payload/reference custody, retention policy, outage/correction contract, read-back and shadow comparison evidence, a rollback plan and formal institutional approval.
+
+
+## 13. Scope isolation, circuit breaking and shutdown recovery
+
+The supervisor isolates failures by the explicit tenant/facility scope key. A failed membership/policy lookup or an entirely degraded batch is recorded and contained; subsequent scopes still run in the same cycle. The loopback readiness response reports successful, failed, skipped and open-circuit scope counts without exposing tenant/facility identifiers.
+
+A process-local circuit breaker opens after three consecutive all-failed scoped batches, or immediately for a scope authorization/context denial. Cooldown starts at 30 seconds and grows exponentially to a five-minute cap. An expired circuit permits exactly one half-open probe; a successful scope cycle closes the circuit. The breaker is intentionally process-local and is a pressure valve, not a distributed truth source. Durable attempt counts, due times and retry backoff remain in PostgreSQL, so restart does not erase job state.
+
+Shutdown uses one AbortSignal from supervisor to each scoped batch and into the FHIR transport. The batch scheduler does not start additional claimed jobs after cancellation. Unstarted leases are released using the current fencing token; active requests are aborted and released if they have not already committed durable shadow evidence and cursor state. Lease release decrements the claim attempt counter, records a sanitized `WORKER_SHUTDOWN` code and makes the job due immediately. A stale worker cannot release a superseded lease.
+
+For the bounded transport contract, the supervisor computes the maximum request waves as `ceil(batchLimit / concurrency) * 30 seconds` and requires at least another 30 seconds of lease margin. This is a deterministic guard, not a substitute for monitoring clock skew, database latency, host pauses or unexpected process stalls.
