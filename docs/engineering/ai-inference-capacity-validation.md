@@ -26,6 +26,7 @@ Do not compare these profiles as if they were the same workload. The arrival-rat
 File: `security/k6/medflow-model-inference-load.js`.
 
 - The target defaults to `http://medflow-model-runtime:8000`.
+- The target allowlist is isolated in a pure helper and covered by Node regression tests, including rejection of public provider URLs and public IP addresses.
 - Only loopback, RFC1918/ULA, `.internal`, `.local`, or explicitly recognized local service hosts are accepted. Public DNS hosts and public addresses are rejected before traffic starts.
 - No hospital hostname or external provider URL is a valid target. Run only on an isolated, private test network with the model runtime attached to that same network.
 - The prompt is generated synthetic filler. It contains no patient record, PHI, credential or institutional document.
@@ -69,7 +70,7 @@ docker run --rm \\
 
 For the open arrival-rate profile, change `MEDFLOW_LOAD_PROFILE=arrival`, configure `MEDFLOW_MAX_RPS` (1–128) and size `MEDFLOW_MAX_VUS` (1–256) high enough for the observed request duration. A rising `dropped_iterations` value means the requested arrival rate was not generated; verify load-generator CPU and VU allocation before attributing it to the model.
 
-A longer soak can be run by setting `MEDFLOW_SOAK_SECONDS` up to 1,800 seconds. Increase only one pressure dimension at a time: concurrency, arrival rate, input size, or output token budget. Record the exact model digest/version, quantization, inference-runtime version, serving flags, GPU/CPU, VRAM/RAM, power/thermal state, context length, input-size distribution, output-size budget, warm-up policy and load-generator hardware with every result.
+A longer soak can be run by setting `MEDFLOW_SOAK_SECONDS` up to 3,600 seconds. Increase only one pressure dimension at a time: concurrency, arrival rate, input size, or output token budget. Record the exact model digest/version, quantization, inference-runtime version, serving flags, GPU/CPU, VRAM/RAM, power/thermal state, context length, input-size distribution, output-size budget, warm-up policy and load-generator hardware with every result.
 
 ## 5. Metrics and interpretation
 
