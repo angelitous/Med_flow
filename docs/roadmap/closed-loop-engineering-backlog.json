@@ -1659,7 +1659,7 @@
       "workstream": "Repository integration",
       "priority": "P1",
       "executionClass": "engineering",
-      "state": "queued",
+      "state": "evidence_pending",
       "dependsOn": [
         "INT-001"
       ],
@@ -1685,9 +1685,25 @@
       ],
       "humanApprovalRequired": true,
       "acceptedBy": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "commit_comparison",
+          "ref": "https://api.github.com/repos/angelitous/Med_flow/compare/a7e04fa3d01dbabbf67bb9e74dcfcf94e3062210...4b8f7d0168926342f51309b9c0e6e712f3d73a79",
+          "summary": "PR31 base and current PR27 line have diverged (59 commits ahead, 36 behind, merge base 0e900718); direct merge is unsafe."
+        },
+        {
+          "kind": "architecture_review",
+          "ref": "docs/architecture/hospital-service-architecture-registry.md",
+          "summary": "Reviewed the service/capability graph design: service definitions reference existing organization/facility/identity/ADT/workflow records and do not activate modules, permissions or write-back."
+        },
+        {
+          "kind": "code_review",
+          "ref": "https://github.com/angelitous/Med_flow/pull/70",
+          "summary": "Created a clean child PR on the current PR27 lineage with the schema, HSAR document, contract tests and README links; original ADR-024 renumbered to ADR-026 because ADR-024 was later assigned to PISET capacity."
+        }
+      ],
       "blockers": [
-        "PR #31 targets an old base branch with no corresponding open parent PR; no commit/file-level reconciliation has been performed."
+        "PR70 CI and independent review remain pending; HSAR is a specification/contract only, with no persisted registry API or PostgreSQL runtime yet."
       ]
     },
     {
@@ -1696,7 +1712,7 @@
       "workstream": "Repository integration",
       "priority": "P1",
       "executionClass": "engineering",
-      "state": "queued",
+      "state": "in_progress",
       "dependsOn": [
         "INT-001"
       ],
@@ -1719,9 +1735,25 @@
       ],
       "humanApprovalRequired": true,
       "acceptedBy": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "commit_comparison",
+          "ref": "https://github.com/angelitous/Med_flow/pull/2;https://github.com/angelitous/Med_flow/pull/5;https://github.com/angelitous/Med_flow/pull/7;https://github.com/angelitous/Med_flow/pull/16",
+          "summary": "Closed CI PRs #2/#5/#7 share exact heads with open feature PRs #1/#4/#6; closed #16 shares the exact head later used by open #18."
+        },
+        {
+          "kind": "file_level_reconciliation",
+          "ref": "https://github.com/angelitous/Med_flow/compare/afc1bb26b93ffd110ed9f1c0995b8f5483047fba...4b8f7d0168926342f51309b9c0e6e712f3d73a79",
+          "summary": "PR27 branch carries forward the interdisciplinary contracts and architecture from #25/#26. Key schema, architecture and roadmap blobs have identical SHA; the contract test changes Ajv strict/union options; package-lock is identical; workflow/package refinements are superseded by newer PR27 content."
+        },
+        {
+          "kind": "file_level_reconciliation",
+          "ref": "https://github.com/angelitous/Med_flow/pull/43;https://github.com/angelitous/Med_flow/pull/44",
+          "summary": "PR44 carries the same mission schema, robotics architecture and resolution/mission runtime blobs as closed PR43; test files were expanded in PR44. PR45 continues from the newer branch."
+        }
+      ],
       "blockers": [
-        "PR closure does not prove that its changes were integrated or that all unique changes were retained."
+        "Final path-by-path review of every changed file in #25/#26 and #43 is still required before claiming complete historical reconciliation; current evidence covers the shared contracts, architecture docs, runtime and tests inspected."
       ]
     }
   ]
