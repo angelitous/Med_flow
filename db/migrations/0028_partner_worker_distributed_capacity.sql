@@ -190,7 +190,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER partner_worker_capacity_policy_guard
   BEFORE UPDATE ON integration.partner_worker_capacity_policies
