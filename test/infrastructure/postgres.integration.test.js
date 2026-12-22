@@ -640,12 +640,54 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     });
     const acceptedNameEvidenceRef = reviewedImport.fields.find(field => field.field === "name").evidence_ref;
     assert.ok(acceptedNameEvidenceRef);
-    const captureTaskCompleted = await transitionWorkflowTask(app, workflowTaskUpdateContext, {
-      taskId: captureWorkflow.initial_task.id, operation: "complete",
-      expectedVersion: captureStarted.task.record_version, reasonCode: "sources_reviewed",
-      evidenceRefs: [approvedMediaMetadata.evidence_ref, acceptedNameEvidenceRef],
-      idempotencyKey: randomUUID(), correlationId: randomUUID()
-    });
+    // Evidence verification must hold a shared lock on the source until the task command commits.
+    // A concurrent media disposition/review takes FOR UPDATE and must not race past evidence validation.
+    const sourceLock = await admin.connect();
+    let captureCompletionPromise;
+    try {
+      await sourceLock.query("BEGIN");
+      const lockedSource = await sourceLock.query(
+        "SELECT id FROM capture.media_objects WHERE tenant_id=$1 AND facility_id=$2 AND id=$3 FOR UPDATE",
+        [tenantA, facilityA, mediaUpload.id]
+      );
+      assert.equal(lockedSource.rowCount, 1);
+
+      captureCompletionPromise = transitionWorkflowTask(app, workflowTaskUpdateContext, {
+        taskId: captureWorkflow.initial_task.id, operation: "complete",
+        expectedVersion: captureStarted.task.record_version, reasonCode: "sources_reviewed",
+        evidenceRefs: [approvedMediaMetadata.evidence_ref, acceptedNameEvidenceRef],
+        idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }).then(
+        result => ({ status: "resolved", result }),
+        error => ({ status: "rejected", error })
+      );
+
+      let sourceLockWaitObserved = false;
+      const waitDeadline = Date.now() + 3000;
+      while (Date.now() < waitDeadline) {
+        const waiting = await admin.query(
+          "SELECT count(*)::int AS count FROM pg_stat_activity " +
+          "WHERE application_name LIKE 'medflow-test-runtime-test%' AND wait_event_type = 'Lock'"
+        );
+        if (waiting.rows[0].count > 0) {
+          sourceLockWaitObserved = true;
+          break;
+        }
+        await new Promise(resolve => setTimeout(resolve, 10));
+      }
+      assert.equal(
+        sourceLockWaitObserved,
+        true,
+        "workflow evidence resolution must wait for a concurrent FOR UPDATE lock on its Capture media source"
+      );
+    } finally {
+      await sourceLock.query("ROLLBACK");
+      sourceLock.release();
+    }
+
+    const captureCompletion = await captureCompletionPromise;
+    assert.equal(captureCompletion.status, "resolved", captureCompletion.error?.message);
+    const captureTaskCompleted = captureCompletion.result;
     assert.equal(captureTaskCompleted.task.status, "completed");
     assert.deepEqual(
       captureTaskCompleted.task.verified_evidence.map(item => item.evidence_type).sort(),
