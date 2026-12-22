@@ -91,6 +91,53 @@ CREATE POLICY patient_care_team_assignment_end_on_workforce_suspension
     )
   );
 
+-- If suspension removes the last active care-team member, a separately authorized
+-- service manager can still see the minimal registry row to create a replacement assignment.
+-- This policy does not grant encounter, note, import or workflow visibility.
+CREATE POLICY patient_care_team_manager_reassignment_select
+  ON patient_administration.patients
+  FOR SELECT TO medflow_app
+  USING (
+    tenant_id=NULLIF(current_setting('medflow.tenant_id',true),'')::uuid
+    AND current_setting('medflow.permission_code',true) IN (
+      'patient.care_team.assign','patient.care_team.approve'
+    )
+    AND EXISTS (
+      SELECT 1
+      FROM patient_administration.patient_access_scopes pas
+      WHERE pas.tenant_id=patients.tenant_id
+        AND pas.patient_id=patients.id
+        AND pas.facility_id=NULLIF(current_setting('medflow.facility_id',true),'')::uuid
+        AND pas.purpose_code=current_setting('medflow.purpose_code',true)
+        AND (pas.expires_at IS NULL OR pas.expires_at>now())
+    )
+    AND EXISTS (
+      SELECT 1
+      FROM identity.workforce_assignments wa
+      JOIN identity.principals p
+        ON p.issuer=wa.issuer AND p.subject=wa.subject AND p.status='active'
+      JOIN identity.facility_memberships fm
+        ON fm.tenant_id=wa.tenant_id AND fm.facility_id=wa.facility_id
+       AND fm.issuer=wa.issuer AND fm.subject=wa.subject AND fm.status='active'
+      JOIN identity.role_bindings rb
+        ON rb.tenant_id=wa.tenant_id AND rb.facility_id=wa.facility_id
+       AND rb.issuer=wa.issuer AND rb.subject=wa.subject
+       AND rb.role_code=wa.authorization_role_code AND rb.status='active'
+       AND rb.valid_from<=now() AND (rb.valid_until IS NULL OR rb.valid_until>now())
+      JOIN organization.hospital_services hs
+        ON hs.tenant_id=wa.tenant_id AND hs.facility_id=wa.facility_id
+       AND hs.id=wa.service_id AND hs.status='active'
+      WHERE wa.tenant_id=patients.tenant_id
+        AND wa.facility_id=NULLIF(current_setting('medflow.facility_id',true),'')::uuid
+        AND wa.service_id=NULLIF(current_setting('medflow.service_id',true),'')::uuid
+        AND wa.issuer=current_setting('medflow.actor_issuer',true)
+        AND wa.subject=current_setting('medflow.actor_subject',true)
+        AND wa.authorization_role_code=current_setting('medflow.role_code',true)
+        AND wa.status='active' AND wa.valid_from<=now()
+        AND (wa.valid_until IS NULL OR wa.valid_until>now())
+    )
+  );
+
 CREATE OR REPLACE FUNCTION patient_administration.end_care_team_on_workforce_suspension()
 RETURNS trigger
 LANGUAGE plpgsql
