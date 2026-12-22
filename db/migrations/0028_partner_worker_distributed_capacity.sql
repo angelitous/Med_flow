@@ -350,11 +350,6 @@ BEGIN
 END;
 $$;
 
-CREATE TRIGGER partner_poll_job_capacity_reservation_after_insert
-  AFTER INSERT ON integration.partner_poll_jobs
-  FOR EACH ROW WHEN (NEW.status = 'leased')
-  EXECUTE FUNCTION integration.reserve_partner_worker_capacity_after_job_lease();
-
 CREATE TRIGGER partner_poll_job_capacity_reservation_after_lease
   AFTER UPDATE OF status, lease_token, lease_generation
   ON integration.partner_poll_jobs
