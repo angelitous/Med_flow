@@ -284,7 +284,7 @@ CREATE TRIGGER partner_worker_capacity_lease_insert_guard
 CREATE FUNCTION integration.guard_partner_poll_unexpired_lease_owner()
 RETURNS trigger
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
   IF OLD.status = 'leased' AND OLD.lease_until > clock_timestamp() THEN
     IF OLD.lease_owner_issuer IS DISTINCT FROM current_setting('medflow.actor_issuer', true)
@@ -306,7 +306,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER partner_poll_job_unexpired_lease_owner_guard
   BEFORE UPDATE OF status, lease_token, lease_generation, lease_owner_issuer,
@@ -317,7 +317,7 @@ CREATE TRIGGER partner_poll_job_unexpired_lease_owner_guard
 CREATE FUNCTION integration.reserve_partner_worker_capacity_after_job_lease()
 RETURNS trigger
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
   INSERT INTO integration.partner_worker_capacity_leases (
     tenant_id, service_code, facility_id, job_id, lease_token, lease_generation,
@@ -329,7 +329,7 @@ BEGIN
   );
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER partner_poll_job_capacity_reservation_after_insert
   AFTER INSERT ON integration.partner_poll_jobs
