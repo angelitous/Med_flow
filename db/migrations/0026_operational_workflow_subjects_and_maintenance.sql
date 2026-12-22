@@ -261,6 +261,99 @@ AS $function$
     )
 $function$;
 
+CREATE OR REPLACE FUNCTION workflow.guard_instance_stage_advance()
+RETURNS trigger LANGUAGE plpgsql AS $medflow$
+DECLARE
+  permission text := current_setting('medflow.permission_code', true);
+BEGIN
+  IF NEW.id IS DISTINCT FROM OLD.id
+     OR NEW.tenant_id IS DISTINCT FROM OLD.tenant_id
+     OR NEW.facility_id IS DISTINCT FROM OLD.facility_id
+     OR NEW.purpose_code IS DISTINCT FROM OLD.purpose_code
+     OR NEW.pathway_id IS DISTINCT FROM OLD.pathway_id
+     OR NEW.pathway_version IS DISTINCT FROM OLD.pathway_version
+     OR NEW.definition_sha256 IS DISTINCT FROM OLD.definition_sha256
+     OR NEW.safety_policy_code IS DISTINCT FROM OLD.safety_policy_code
+     OR NEW.safety_policy_version IS DISTINCT FROM OLD.safety_policy_version
+     OR NEW.safety_policy_sha256 IS DISTINCT FROM OLD.safety_policy_sha256
+     OR NEW.patient_id IS DISTINCT FROM OLD.patient_id
+     OR NEW.encounter_id IS DISTINCT FROM OLD.encounter_id
+     OR NEW.subject_type IS DISTINCT FROM OLD.subject_type
+     OR NEW.subject_id IS DISTINCT FROM OLD.subject_id
+     OR NEW.correlation_id IS DISTINCT FROM OLD.correlation_id
+     OR NEW.started_by_issuer IS DISTINCT FROM OLD.started_by_issuer
+     OR NEW.started_by_subject IS DISTINCT FROM OLD.started_by_subject
+     OR NEW.created_at IS DISTINCT FROM OLD.created_at
+     OR NEW.record_version <> OLD.record_version + 1
+     OR NEW.updated_at < OLD.updated_at THEN
+    RAISE EXCEPTION 'workflow instance identity and version fields are immutable'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF permission IN ('workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate') THEN
+    IF NEW.current_stage IS DISTINCT FROM OLD.current_stage
+       OR NEW.status IS DISTINCT FROM OLD.status
+       OR NEW.completed_at IS DISTINCT FROM OLD.completed_at THEN
+      RAISE EXCEPTION 'task commands may only update the workflow aggregate version'
+        USING ERRCODE = '42501';
+    END IF;
+  ELSIF permission = 'workflow.stage.advance' THEN
+    IF NEW.current_stage IS NOT DISTINCT FROM OLD.current_stage
+       OR OLD.status NOT IN ('in_progress', 'waiting_external', 'needs_human_review')
+       OR NEW.status NOT IN ('in_progress', 'completed')
+       OR (NEW.status = 'completed' AND NEW.completed_at IS NULL)
+       OR (NEW.status <> 'completed' AND NEW.completed_at IS DISTINCT FROM OLD.completed_at) THEN
+      RAISE EXCEPTION 'workflow stage transition requires a verified stage-advance command'
+        USING ERRCODE = '42501';
+    END IF;
+  ELSIF permission = 'operations.maintenance.request.verify' THEN
+    IF OLD.purpose_code <> 'operations'
+       OR OLD.subject_type <> 'maintenance_request'
+       OR OLD.subject_id IS DISTINCT FROM NULLIF(current_setting('medflow.maintenance_request_id', true), '')::uuid
+       OR NEW.current_stage IS DISTINCT FROM OLD.current_stage
+       OR OLD.status <> 'in_progress'
+       OR NEW.status <> 'completed'
+       OR OLD.completed_at IS NOT NULL
+       OR NEW.completed_at IS NULL
+       OR NOT EXISTS (
+         SELECT 1
+           FROM operations.maintenance_requests r
+           JOIN workflow.tasks t
+             ON t.tenant_id = r.tenant_id
+            AND t.facility_id = r.facility_id
+            AND t.purpose_code = r.purpose_code
+            AND t.workflow_instance_id = r.workflow_instance_id
+          WHERE r.tenant_id = OLD.tenant_id
+            AND r.facility_id = OLD.facility_id
+            AND r.purpose_code = 'operations'
+            AND r.id = OLD.subject_id
+            AND r.workflow_instance_id = OLD.id
+            AND r.verified_at IS NOT NULL
+            AND r.verification_evidence_type IS NOT NULL
+            AND r.verification_source_code IS NOT NULL
+            AND r.verification_source_ref IS NOT NULL
+            AND r.verification_sha256 IS NOT NULL
+            AND r.verified_by_issuer = current_setting('medflow.actor_issuer', true)
+            AND r.verified_by_subject = current_setting('medflow.actor_subject', true)
+            AND t.status = 'completed'
+            AND t.owner_issuer IS NOT NULL
+            AND t.owner_subject IS NOT NULL
+            AND (
+              t.owner_issuer <> current_setting('medflow.actor_issuer', true)
+              OR t.owner_subject <> current_setting('medflow.actor_subject', true)
+            )
+       ) THEN
+      RAISE EXCEPTION 'maintenance workflow closeout requires verified evidence and an independently completed task'
+        USING ERRCODE = '42501';
+    END IF;
+  ELSE
+    RAISE EXCEPTION 'workflow instance update requires a specific workflow permission'
+      USING ERRCODE = '42501';
+  END IF;
+  RETURN NEW;
+END;
+$medflow$;
+
 REVOKE ALL ON FUNCTION workflow.is_maintenance_workflow_subject(uuid, uuid, text, uuid, uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION workflow.is_maintenance_workflow_subject(uuid, uuid, text, uuid, uuid) TO medflow_app;
 
