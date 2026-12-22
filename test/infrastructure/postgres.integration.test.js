@@ -1942,6 +1942,17 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     const maintenanceRequest = (await maintenanceRequestResponse.json()).data.request;
     assert.equal(maintenanceRequest.status, "workflow_pending");
     assert.equal(maintenanceRequest.record_version, 1);
+    await assert.rejects(
+      admin.query(
+        "UPDATE operations.maintenance_requests SET verification_source_ref=$4 " +
+        "WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='operations' AND id=$3",
+        [
+          tenantId, facilityId, maintenanceRequest.id,
+          "urn:medflow:source:maintenance:partial-evidence"
+        ]
+      ),
+      error => error.code === "23514"
+    );
 
     const maintenanceWorkflowStart = await post(
       `/core/v1/maintenance-requests/${maintenanceRequest.id}/workflow`,
@@ -2054,7 +2065,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     assert.equal(independentVerification.status, 200);
     const verifiedMaintenance = (await independentVerification.json()).data;
     assert.equal(verifiedMaintenance.workflow_status, "completed");
-    assert.equal(verifiedMaintenance.request.verified_by_subject, undefined);
+    assert.equal(verifiedMaintenance.request.verification_sha256, "a".repeat(64));
 
     const maintenanceListClosed = await fetch(base + "/core/v1/maintenance-requests", {
       headers: contextHeaders("author.a.b")
