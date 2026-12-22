@@ -314,6 +314,7 @@ export async function createCaptureMediaObject(pool, context, {
 
   const nextState = scan.verdict === "infected" ? "rejected" : "quarantined";
   const finalized = await withAuthorizedTransaction(pool, context, async client => {
+    await lockCaptureMediaObject(client, intent.mediaId);
     const row = await selectMediaObject(client, context, intent.mediaId, { forUpdate: true });
     if (row.storage_state !== "upload_pending") return row;
 
