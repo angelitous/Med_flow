@@ -250,12 +250,12 @@ export async function reviewWorkforceLifecycleProfile(pool,context,{profileId,ex
     if(!target.rowCount)fail("WORKFORCE_TARGET_NOT_ELIGIBLE","OIDC identity must already have an active principal and facility membership",422);
     const linked=await client.query(
       "SELECT issuer,subject,linked_by_issuer,linked_by_subject FROM identity.workforce_external_identity_links "+
-      "WHERE tenant_id=$1 AND facility_id=$2 AND profile_id=$3 FOR UPDATE",
+      "WHERE tenant_id=$1 AND facility_id=$2 AND profile_id=$3",
       [context.tenantId,context.facilityId,profileId]
     );
     const identityOwner=await client.query(
       "SELECT profile_id FROM identity.workforce_external_identity_links "+
-      "WHERE tenant_id=$1 AND facility_id=$2 AND issuer=$3 AND subject=$4 FOR UPDATE",
+      "WHERE tenant_id=$1 AND facility_id=$2 AND issuer=$3 AND subject=$4",
       [context.tenantId,context.facilityId,issuer,subject]
     );
     if(identityOwner.rowCount&&identityOwner.rows[0].profile_id!==profileId){
@@ -265,12 +265,23 @@ export async function reviewWorkforceLifecycleProfile(pool,context,{profileId,ex
       fail("WORKFORCE_IDENTITY_LINK_CONFLICT","This employment record is already linked to a different OIDC identity",409);
     }
     if(!linked.rowCount){
-      await client.query(
+      const insertedLink=await client.query(
         "INSERT INTO identity.workforce_external_identity_links "+
         "(tenant_id,facility_id,profile_id,connector_id,external_id,issuer,subject,linked_by_issuer,linked_by_subject) "+
-        "VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)",
+        "VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT DO NOTHING RETURNING profile_id",
         [context.tenantId,context.facilityId,profileId,profile.connector_id,profile.external_id,issuer,subject,context.actorIssuer,context.actorSubject]
       );
+      if(!insertedLink.rowCount){
+        const owner=await client.query(
+          "SELECT profile_id FROM identity.workforce_external_identity_links "+
+          "WHERE tenant_id=$1 AND facility_id=$2 AND issuer=$3 AND subject=$4",
+          [context.tenantId,context.facilityId,issuer,subject]
+        );
+        if(owner.rowCount&&owner.rows[0].profile_id!==profileId){
+          fail("WORKFORCE_IDENTITY_ALREADY_LINKED","OIDC identity was linked concurrently to another HR record in this facility",409);
+        }
+        fail("WORKFORCE_IDENTITY_LINK_CONFLICT","HR record acquired a concurrent identity link",409);
+      }
     }
     const updated=await client.query(
       "UPDATE identity.workforce_lifecycle_profiles SET reviewed_version=record_version,reviewed_by_issuer=$4,reviewed_by_subject=$5,reviewed_at=now(),updated_at=now() "+
