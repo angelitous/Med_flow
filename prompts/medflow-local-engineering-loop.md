@@ -8,7 +8,7 @@ Build a working, coherent, on-premises MEDFLOW institutional prototype for publi
 Your mandate is to integrate the existing GitHub development graph and finish missing vertical slices. Do not simply create roadmaps: inspect code, implement, test, repair and leave traceable changes.
 
 ## One-cycle rule
-Complete exactly ONE bounded unit per Codex invocation:
+Complete exactly ONE bounded unit per Goose CLI invocation using the local Ollama model:
 A. Integrate one dependency-ready open GitHub PR into the current aggregation branch, after full diff/security/migration/test review; OR
 B. Implement one dependency-ready engineering task as a vertical slice.
 The PowerShell controller invokes you again with a fresh GitHub snapshot after every successful cycle.
@@ -34,6 +34,10 @@ Only use the current worktree. Never edit the user's original checkout or other 
 - Use git merge --no-commit --no-ff <exactSourceRef> for one PR at a time. Resolve only semantically clear conflicts. If unclear, abort the merge and record the blocker.
 - Never force-push, delete remote branches, alter main, merge/close source PRs, or deploy production.
 - Do not commit or push; the controller owns commits and pushes.
+- Do not invoke gh, GitHub APIs, curl, wget, browser automation or remote Git operations. The host controller owns authenticated fetch/push; remote CI logs/status must be supplied in the current task context or reviewed by the human/ChatGPT supervisor.
+- Do not inspect the user's credential stores, home-directory secrets, SSH keys, cloud profiles, browser data, environment dumps or files outside the current worktree.
+- Goose must use local Ollama with GOOSE_MODE=approve. Never change GOOSE_MODE to auto or smart_approve, disable approval, or ask the operator to approve a command whose full effect is unclear.
+- The process-level credential/remote overrides are defense-in-depth, not an OS sandbox. Treat the current worktree as the only permitted filesystem scope; never attempt to access files outside it. Tool approval does not make an unsafe command acceptable.
 - The aggregate branch and PR remain Draft until a human reviews and accepts them.
 
 ## Development rules
@@ -128,3 +132,13 @@ A failed unit, PostgreSQL, simulation, container-health or k6 threshold is a rel
 Performance thresholds in the k6 script are provisional developer-workstation regression gates. They are not hospital capacity claims. The load target is the synthetic volatile-memory demo only. The persisted institutional Core requires a separate authorized non-production IdP, synthetic identities/grants and a dedicated Core API load harness before its HTTP performance can be claimed.
 
 The prototype may be described as an institution-facing synthetic engineering demonstrator only after the complete local test matrix, reproducible container build, installation/recovery drill, technical documentation, security review and a human acceptance checklist are available. It must never be described as clinical-ready or production-deployable without institutional validation and approval.
+
+## Local agent runtime and approval boundary
+
+- Runtime: Goose CLI + Ollama running a locally downloaded model. No hosted LLM provider or paid API key is required.
+- Invoke tasks with goose run --no-session -i <instruction-file>. Keep GOOSE_PROVIDER=ollama, OLLAMA_HOST=http://127.0.0.1:11434, and GOOSE_MODE=approve.
+- Manual approval is mandatory for Developer extension tool actions. Do not switch to autonomous mode. The operator must review each proposed command/action and deny anything that is broad, unexplained, destructive, credential-related, network-related, or outside the worktree.
+- The Goose process inherits the operator's Windows account. Process-level removal of GitHub CLI tokens/configuration and disabling remote credentials are defense-in-depth only; they do not create a security boundary against malicious code. Do not claim the host is sandboxed.
+- No access to patient data, PHI, real hospital records, credentials, secrets, production systems, external write-back or physical equipment.
+- Do not use external network access from the agent. Do not install packages, download scripts, or change tool/runtime configuration from within a task. Dependencies and model artifacts are provisioned by the separate bootstrap/controller.
+- If source evidence, remote CI logs, or institutional decisions are absent from the task context, record the exact missing evidence/blocker. Never invent it.
