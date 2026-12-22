@@ -1535,14 +1535,49 @@ export async function cancelWorkflowHandoff(pool, context, {
 }
 
 
+/**
+ * Workflow owner port invoked only after the resource-operations domain has
+ * verified the maintenance evidence and separation-of-duties requirements.
+ * The request verification and workflow closeout share one transaction.
+ */
+export async function completeMaintenanceWorkflowFromVerifiedRequestInTransaction(client, context, {
+  workflowInstanceId,
+  requestId
+}) {
+  if (!client || typeof client.query !== "function") {
+    throw new TypeError("An active PostgreSQL transaction client is required");
+  }
+  if (!context || context.purposeCode !== "operations" ||
+      context.permissionCode !== "operations.maintenance.request.verify") {
+    throw httpError(403, "AUTHORIZATION_DENIED", "Maintenance workflow closeout requires verified maintenance authority");
+  }
+  const updated = await client.query(
+    `UPDATE workflow.instances
+        SET status='completed', completed_at=now(),
+            record_version=record_version+1, updated_at=now()
+      WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='operations'
+        AND id=$3 AND subject_type='maintenance_request'
+        AND subject_id=$4 AND status='in_progress'
+      RETURNING record_version, status, completed_at`,
+    [context.tenantId, context.facilityId, workflowInstanceId, requestId]
+  );
+  if (updated.rowCount !== 1) {
+    throw httpError(409, "WORKFLOW_VERSION_CONFLICT", "Maintenance workflow changed during closeout");
+  }
+  return updated.rows[0];
+}
+
 export async function startWorkflowForMaintenanceRequest(pool, context, {
   requestId, pathwayId, pathwayVersion, idempotencyKey, correlationId
-}, { maintenancePathwayValidator } = {}) {
+}, { maintenancePathwayValidator, linkMaintenanceRequestToWorkflow } = {}) {
   if (context.permissionCode !== "workflow.instance.start" || context.purposeCode !== "operations") {
     throw httpError(403, "AUTHORIZATION_DENIED", "Starting a maintenance workflow requires operations workflow-start authority");
   }
   if (typeof maintenancePathwayValidator !== "function") {
     throw httpError(503, "MAINTENANCE_PATHWAY_PORT_UNAVAILABLE", "Maintenance pathway validation port is not configured");
+  }
+  if (typeof linkMaintenanceRequestToWorkflow !== "function") {
+    throw httpError(503, "MAINTENANCE_LINK_PORT_UNAVAILABLE", "Maintenance request linking port is not configured");
   }
   assertUuid("maintenance_request_id", requestId);
   requestId = requestId.toLowerCase();
@@ -1664,18 +1699,10 @@ export async function startWorkflowForMaintenanceRequest(pool, context, {
       });
     }
 
-    const linked = await client.query(
-      `UPDATE operations.maintenance_requests
-          SET workflow_instance_id=$4,
-              record_version=record_version+1, updated_at=now()
-        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='operations'
-          AND id=$3 AND workflow_instance_id IS NULL
-        RETURNING id, record_version`,
-      [context.tenantId, context.facilityId, requestId, instanceId]
-    );
-    if (linked.rowCount !== 1) {
-      throw httpError(409, "MAINTENANCE_WORKFLOW_LINK_CONFLICT", "Maintenance request was linked to another workflow");
-    }
+    await linkMaintenanceRequestToWorkflow(client, context, {
+      requestId,
+      instanceId
+    });
 
     await writeAudit(client, context, {
       action: "create", resourceType: "workflow_instance", resourceId: instanceId, correlationId
