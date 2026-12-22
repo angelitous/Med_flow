@@ -319,6 +319,22 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     assert.equal(visible.connectors, 1);
     assert.equal(visible.observations, 1);
   } finally {
+    await admin.query("DELETE FROM audit.access_events WHERE tenant_id=$1", [tenantId]);
+    await admin.query("DELETE FROM integration.partner_poll_job_transitions WHERE tenant_id=$1", [tenantId]);
+    await admin.query("DELETE FROM integration.partner_shadow_observations WHERE tenant_id=$1", [tenantId]);
+    await admin.query("DELETE FROM integration.partner_connector_cursors WHERE tenant_id=$1", [tenantId]);
+    await admin.query("DELETE FROM integration.partner_poll_jobs WHERE tenant_id=$1", [tenantId]);
+    await admin.query("DELETE FROM integration.partner_connector_targets WHERE tenant_id=$1", [tenantId]);
+    await admin.query("DELETE FROM integration.partner_connectors WHERE tenant_id=$1", [tenantId]);
+    await admin.query("DELETE FROM identity.role_permission_grants WHERE tenant_id=$1", [tenantId]);
+    await admin.query("DELETE FROM identity.role_bindings WHERE tenant_id=$1", [tenantId]);
+    await admin.query("DELETE FROM identity.facility_memberships WHERE tenant_id=$1", [tenantId]);
+    await admin.query("DELETE FROM identity.tenant_memberships WHERE tenant_id=$1", [tenantId]);
+    await admin.query("DELETE FROM organization.facilities WHERE tenant_id=$1", [tenantId]);
+    await admin.query(
+      "DELETE FROM identity.principals WHERE issuer=$1 AND subject = ANY($2::text[])",
+      [issuer, [maker, approver, worker]]
+    );
     await admin.query("DELETE FROM organization.tenants WHERE id=$1", [tenantId]);
     await app.end();
     await admin.end();
