@@ -134,15 +134,15 @@ async function finishIdempotentCommand(client, context, commandType, key, respon
   if (result.rowCount !== 1) throw new Error("Idempotency response could not be committed");
 }
 
-async function writeAccessEvent(client, context, { resourceType, resourceId, correlationId }) {
+async function writeAccessEvent(client, context, { action = "create", resourceType, resourceId, correlationId }) {
   await client.query(
     "INSERT INTO audit.access_events (" +
     "tenant_id, facility_id, actor_issuer, actor_subject, purpose_code, permission_code, " +
     "action, resource_type, resource_id, outcome, policy_version, correlation_id" +
-    ") VALUES ($1, $2, $3, $4, $5, $6, 'create', $7, $8, 'allowed', $9, $10)",
+    ") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'allowed', $10, $11)",
     [
       context.tenantId, context.facilityId, context.actorIssuer, context.actorSubject,
-      context.purposeCode, context.permissionCode, resourceType, resourceId,
+      context.purposeCode, context.permissionCode, action, resourceType, resourceId,
       context.policyVersion, correlationId
     ]
   );
@@ -944,5 +944,113 @@ export async function createLearningEligibilityDecision(pool, context, input) {
     };
     await finishIdempotentCommand(client, context, commandType, idempotencyKey, response);
     return { ...response, replayed: false };
+  });
+}
+
+
+export async function getClinicalAssessmentSnapshot(pool, context, assessmentId, {
+  correlationId = randomUUID()
+} = {}) {
+  assertPermission(context, "clinical.intelligence.assessment.read", ["treatment"]);
+  assertUuid(assessmentId, "assessment_id");
+  assertCorrelationId(correlationId);
+
+  return withAuthorizedTransaction(pool, context, async client => {
+    const assessment = await client.query(
+      "SELECT id, tenant_id, facility_id, purpose_code, patient_id, encounter_id, " +
+      "model_id, model_version, model_artifact_sha256, context_snapshot_ref, context_snapshot_sha256, " +
+      "context_as_of, knowledge_package_version, calibration_profile_version, uncertainty_status, " +
+      "intended_use_code, hypothesis_set_version, created_by_issuer, created_by_subject, created_at " +
+      "FROM clinical_intelligence.assessment_snapshots " +
+      "WHERE tenant_id = $1 AND facility_id = $2 AND purpose_code = 'treatment' AND id = $3",
+      [context.tenantId, context.facilityId, assessmentId]
+    );
+    if (assessment.rowCount !== 1) {
+      throw httpError(404, "ASSESSMENT_NOT_FOUND", "Clinical assessment is not visible in the current scope");
+    }
+    const hypotheses = await client.query(
+      "SELECT hypothesis_id, rank, concept_code, code_system, display, probability, " +
+      "probability_status, evidence_refs, created_at " +
+      "FROM clinical_intelligence.assessment_hypotheses " +
+      "WHERE tenant_id = $1 AND facility_id = $2 AND purpose_code = 'treatment' AND assessment_id = $3 " +
+      "ORDER BY rank",
+      [context.tenantId, context.facilityId, assessmentId]
+    );
+    const feedback = await client.query(
+      "SELECT id, hypothesis_id, decision, reason_code, rationale, evidence_refs, clinician_hypothesis, " +
+      "expected_hypothesis_set_version, resulting_hypothesis_set_version, recorded_at " +
+      "FROM clinical_intelligence.hypothesis_feedback_events " +
+      "WHERE tenant_id = $1 AND facility_id = $2 AND purpose_code = 'treatment' AND assessment_id = $3 " +
+      "ORDER BY resulting_hypothesis_set_version",
+      [context.tenantId, context.facilityId, assessmentId]
+    );
+    await writeAccessEvent(client, context, {
+      action: "read", resourceType: "clinical_assessment_snapshot",
+      resourceId: assessmentId, correlationId
+    });
+    return {
+      ...assessment.rows[0],
+      hypotheses: hypotheses.rows,
+      physician_feedback: feedback.rows
+    };
+  });
+}
+
+export async function getClinicalOutcome(pool, context, outcomeId, {
+  correlationId = randomUUID()
+} = {}) {
+  assertPermission(context, "clinical.outcome.read", ["treatment"]);
+  assertUuid(outcomeId, "outcome_id");
+  assertCorrelationId(correlationId);
+
+  return withAuthorizedTransaction(pool, context, async client => {
+    const result = await client.query(
+      "SELECT id, tenant_id, facility_id, purpose_code, patient_id, encounter_id, record_version, " +
+      "supersedes_outcome_id, signed_discharge_document_ref, signed_discharge_document_version, " +
+      "signed_discharge_document_sha256, diagnostic_resolution, primary_diagnosis, secondary_diagnoses, " +
+      "disposition, pending_result_refs, unresolved_items, follow_up_required, follow_up_plan_ref, " +
+      "treatment_response_ref, created_by_issuer, created_by_subject, created_at " +
+      "FROM clinical_intelligence.outcome_reconciliations " +
+      "WHERE tenant_id = $1 AND facility_id = $2 AND purpose_code = 'treatment' AND id = $3",
+      [context.tenantId, context.facilityId, outcomeId]
+    );
+    if (result.rowCount !== 1) {
+      throw httpError(404, "CLINICAL_OUTCOME_NOT_FOUND", "Clinical outcome is not visible in the current scope");
+    }
+    await writeAccessEvent(client, context, {
+      action: "read", resourceType: "clinical_outcome_reconciliation",
+      resourceId: outcomeId, correlationId
+    });
+    return result.rows[0];
+  });
+}
+
+export async function listLearningEligibilityDecisions(pool, context, outcomeId, {
+  limit = 100, correlationId = randomUUID()
+} = {}) {
+  assertPermission(context, "clinical.learning.eligibility.read", ["quality", "research"]);
+  assertUuid(outcomeId, "outcome_id");
+  if (!Number.isInteger(limit) || limit < 1 || limit > 200) {
+    throw httpError(400, "INVALID_LIMIT", "limit must be between 1 and 200");
+  }
+  assertCorrelationId(correlationId);
+
+  return withAuthorizedTransaction(pool, context, async client => {
+    const result = await client.query(
+      "SELECT id, patient_id, encounter_id, source_outcome_id, data_use_authorization_id, " +
+      "expected_outcome_version, use_type, status, reason_codes, eligibility_policy_ref, " +
+      "eligibility_policy_version, source_manifest_ref, diagnostic_adjudication_refs, " +
+      "patient_level_partition_policy_ref, diagnostic_label_quality, dataset_record_ref, " +
+      "human_governance_review_required, evaluated_by_issuer, evaluated_by_subject, evaluated_at " +
+      "FROM clinical_intelligence.learning_eligibility_decisions " +
+      "WHERE tenant_id = $1 AND facility_id = $2 AND purpose_code = $3 AND source_outcome_id = $4 " +
+      "ORDER BY evaluated_at DESC, id LIMIT $5",
+      [context.tenantId, context.facilityId, context.purposeCode, outcomeId, limit]
+    );
+    await writeAccessEvent(client, context, {
+      action: "read", resourceType: "clinical_learning_eligibility",
+      resourceId: outcomeId, correlationId
+    });
+    return result.rows;
   });
 }
