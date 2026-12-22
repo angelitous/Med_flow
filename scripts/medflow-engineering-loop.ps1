@@ -571,7 +571,7 @@ Open PR snapshot file: $($snapshot.Path)
 Current aggregation Draft PR (excluded from source PR candidates):
 $($aggregationPr | ConvertTo-Json -Depth 20)
 
-If this aggregation PR has failing GitHub checks, inspect recent failed workflow logs using gh run list and gh run view. Repair that failure before selecting another source PR. Never integrate the aggregation PR into itself.
+If this aggregation PR has failing, missing or inconclusive GitHub checks, do not use gh, GitHub APIs, curl, wget or network access. Record the exact failing check names and run URL/identifier available in the snapshot, mark the relevant backlog item needs_human_review, and stop selecting new implementation work until the human/ChatGPT supervisor has inspected the remote logs and supplied a verified repair task. Never integrate the aggregation PR into itself.
 
 BACKLOG:
 $((Get-Content -LiteralPath (Join-Path $Worktree "docs/roadmap/engineering-loop-backlog.json") -Raw))
