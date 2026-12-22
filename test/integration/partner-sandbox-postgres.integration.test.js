@@ -270,6 +270,15 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     assert.equal(result.scheduled, 1);
     assert.equal(result.workerErrors, 0);
 
+    const defaultCapacityPolicy = await admin.query(
+      "SELECT max_concurrent, max_per_facility FROM integration.partner_worker_capacity_policies " +
+      "WHERE tenant_id=$1 AND service_code='partner_sandbox_poll'",
+      [tenantId]
+    );
+    assert.equal(defaultCapacityPolicy.rowCount, 1);
+    assert.equal(defaultCapacityPolicy.rows[0].max_concurrent, 8);
+    assert.equal(defaultCapacityPolicy.rows[0].max_per_facility, 4);
+
     const persisted = await admin.query(
       `SELECT c.status AS connector_status, c.approved_by_subject,
               c.activated_by_subject,
@@ -435,21 +444,19 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
       correlationId: randomUUID()
     });
 
-    const firstFacilityCapacityTargets = [];
     for (const [digest, suffix] of [["c".repeat(64), "a1"], ["d".repeat(64), "a2"]]) {
-      firstFacilityCapacityTargets.push(await addPartnerSandboxTarget(app, managerContext, registered.id, {
+      await addPartnerSandboxTarget(app, managerContext, registered.id, {
         sourceReferenceDigest: digest,
         protectedReferenceRef: "urn:medflow:protected-reference:partner-resource:capacity-" + suffix,
         correlationId: randomUUID()
-      }));
+      });
     }
-    const secondFacilityCapacityTargets = [];
     for (const [digest, suffix] of [["e".repeat(64), "b1"], ["f".repeat(64), "b2"]]) {
-      secondFacilityCapacityTargets.push(await addPartnerSandboxTarget(app, managerContext2, registeredSecond.id, {
+      await addPartnerSandboxTarget(app, managerContext2, registeredSecond.id, {
         sourceReferenceDigest: digest,
         protectedReferenceRef: "urn:medflow:protected-reference:partner-resource:capacity-" + suffix,
         correlationId: randomUUID()
-      }));
+      });
     }
 
     const [facilityAClaim, facilityBClaim] = await Promise.all([
