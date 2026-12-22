@@ -1,0 +1,948 @@
+{
+  "schema_version": "medflow.clinical-case/0.1",
+  "case_id": "SYN-CASE-AML-IDH-WT-NEUTROPENIC-INFECTION-0017",
+  "family_id": "older-adult-acute-myeloid-leukemia-intensive-supportive-care-residual-disease",
+  "family_version": 1,
+  "synthetic": true,
+  "release_state": "draft",
+  "complexity": {
+    "tier": 5,
+    "dimensions": [
+      "comorbidity",
+      "multi_system",
+      "serial_evidence",
+      "multiple_services",
+      "critical_care",
+      "diagnostic_uncertainty",
+      "longitudinal_followup",
+      "adverse_event",
+      "care_transition"
+    ],
+    "rationale": "Integra diagnóstico hematológico mediante morfología, inmunofenotipo, citogenética y biología molecular; selección terapéutica condicionada por fragilidad y disfunción ventricular; neutropenia febril con bacteriemia; y evaluación de médula ósea con recuperación hematológica incompleta y enfermedad residual detectable."
+  },
+  "provenance": {
+    "authorship_mode": "human_authored_synthetic",
+    "real_patient_data_used": false,
+    "generator_version": null,
+    "seed": null,
+    "parameter_set_ref": null,
+    "problem_reference_temporal_audit": "reviewed",
+    "source_guidelines": [
+      {
+        "title": "American Society of Hematology 2025 guidelines for treating newly diagnosed acute myeloid leukemia in older adults",
+        "organization_or_author": "American Society of Hematology",
+        "version_or_date": "2025",
+        "url": "https://doi.org/10.1182/bloodadvances.2025017934",
+        "used_for": "Marco de elegibilidad terapéutica en adultos mayores, decisión compartida y distinción entre terapia intensiva y opciones combinadas de menor intensidad.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "2024 update of the AGIHO guideline on diagnosis and empirical treatment of fever of unknown origin in adult neutropenic patients",
+        "organization_or_author": "AGIHO / German Society of Hematology and Medical Oncology",
+        "version_or_date": "2024",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11836497/",
+        "used_for": "Estructura de la trayectoria de fiebre en neutropenia, cultivos, documentación de gravedad y evaluación microbiológica; no se convierte en una orden antibiótica.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "2027 ELN Recommendations for the Diagnosis and Management of Acute Myeloid Leukemia in Adults",
+        "organization_or_author": "European LeukemiaNet",
+        "version_or_date": "Published online 11 December 2026; Blood; DOI 10.1182/blood.2026036780",
+        "url": "https://doi.org/10.1182/blood.2026036780",
+        "used_for": "Auditoría retrospectiva del registro de clasificación biológica, estratificación dependiente de estrategia, respuesta y enfermedad residual medible; no estaba disponible durante el episodio sintético de octubre-noviembre de 2026.",
+        "temporal_role": "published_after_episode_current_audit"
+      }
+    ],
+    "created_at": "2026-12-21T21:35:00Z",
+    "review_status": "clinical_review_pending",
+    "review_notes": "Caso sintético; requiere adjudicación por hematología, hematopatología, infectología y farmacia oncológica. Las referencias 2027 ELN se utilizan solo para auditoría retrospectiva posterior al episodio."
+  },
+  "patient": {
+    "synthetic_ref": "SYN-PAT-AML-0017",
+    "age_years": 72,
+    "sex_at_birth": "female",
+    "gender_identity": null,
+    "weight_kg": 61,
+    "height_cm": 158,
+    "pregnancy_context": null
+  },
+  "episode": {
+    "setting": "mixed",
+    "service": "Urgencias / Hematología / Infectología / Terapia de soporte",
+    "institution_profile": "hospital_publico_mexico_sintetico",
+    "started_at": "2026-10-06T07:30:00Z",
+    "chief_complaint": "Fiebre, astenia progresiva, equimosis espontáneas y disnea de esfuerzo.",
+    "clinical_question": "Documentar el diagnóstico integrado de leucemia mieloide aguda en una persona mayor con comorbilidad cardiovascular, la elección terapéutica acordada, una complicación infecciosa durante neutropenia y la interpretación prudente de la respuesta medular y la enfermedad residual."
+  },
+  "problem_list": [
+    {
+      "problem_id": "aml-diagnosis-17",
+      "label": "Leucemia mieloide aguda confirmada por médula ósea, inmunofenotipo y caracterización molecular",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-10-09T13:00:00Z",
+      "evidence_refs": [
+        "aml-bone-marrow-17",
+        "aml-molecular-17"
+      ]
+    },
+    {
+      "problem_id": "aml-febrile-neutropenia-17",
+      "label": "Fiebre durante neutropenia profunda posterior al inicio de tratamiento antileucémico",
+      "status": "resolved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-10-24T18:00:00Z",
+      "evidence_refs": [
+        "aml-fever-17",
+        "aml-cbc-17-follow"
+      ]
+    },
+    {
+      "problem_id": "aml-ecoli-bacteremia-17",
+      "label": "Bacteriemia por Escherichia coli documentada en hemocultivos periféricos",
+      "status": "resolved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-10-26T08:00:00Z",
+      "evidence_refs": [
+        "aml-blood-culture-17"
+      ]
+    },
+    {
+      "problem_id": "aml-residual-disease-17",
+      "label": "Población mieloide aberrante residual detectable por citometría tras el primer ciclo; recuperación de recuentos incompleta",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-11-04T16:00:00Z",
+      "evidence_refs": [
+        "aml-response-marrow-17"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "aml-history-17",
+      "kind": "clinical_observation",
+      "title": "Interrogatorio inicial y antecedentes",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-10-06T07:30:00Z",
+      "resulted_at": "2026-10-06T07:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "history": "Mujer de 72 años con seis semanas de astenia, pérdida ponderal referida de 3 kg, aparición de equimosis y dos episodios de fiebre en 48 horas; sin expediente hematológico previo disponible.",
+        "comorbidities": "Hipertensión arterial y disfunción ventricular izquierda conocida; independencia parcial para actividades instrumentales según familiar.",
+        "medication_reconciliation": "Parcial; listado farmacológico y alergias requieren conciliación institucional.",
+        "bleeding": "Equimosis en extremidades y gingivorragia leve referida; sin hemorragia mayor documentada."
+      }
+    },
+    {
+      "evidence_id": "aml-vitals-17",
+      "kind": "clinical_observation",
+      "title": "Signos vitales y exploración física inicial",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-ED-FLOWSHEET",
+      "collected_at": "2026-10-06T07:45:00Z",
+      "resulted_at": "2026-10-06T07:45:00Z",
+      "status": "final",
+      "raw_data": {
+        "blood_pressure_mmHg": "108/64",
+        "heart_rate_per_min": 104,
+        "respiratory_rate_per_min": 20,
+        "temperature_C": 38.1,
+        "spo2_percent": 96,
+        "oxygen_support": "aire ambiente",
+        "exam": "Palidez conjuntival, petequias dispersas y equimosis; sin sangrado activo mayor, sin focalidad neurológica y sin foco infeccioso evidente a la exploración inicial."
+      }
+    },
+    {
+      "evidence_id": "aml-cbc-17",
+      "kind": "laboratory",
+      "title": "Biometría hemática y diferencial inicial",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-10-06T08:00:00Z",
+      "resulted_at": "2026-10-06T08:55:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica con EDTA",
+        "method": "hemograma automatizado con diferencial y revisión manual",
+        "analytes": [
+          {
+            "name": "Leucocitos",
+            "value": 58.4,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 4,
+              "high": 11
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Hemoglobina",
+            "value": 7.3,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 12,
+              "high": 16
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Plaquetas",
+            "value": 18,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 150,
+              "high": 400
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Neutrófilos absolutos",
+            "value": 0.58,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 1.5,
+              "high": 7.5
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Blastos periféricos",
+            "value": 44,
+            "unit": "%",
+            "reference_interval": {
+              "low": 0,
+              "high": 0
+            },
+            "flag": "high"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "aml-smear-17",
+      "kind": "other",
+      "title": "Frotis de sangre periférica",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-HEMATOPATHOLOGY",
+      "collected_at": "2026-10-06T09:05:00Z",
+      "resulted_at": "2026-10-06T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica",
+        "method": "microscopía óptica y tinción de Wright-Giemsa",
+        "findings": "Población de células inmaduras monomorfas con cromatina laxa, nucléolos visibles y citoplasma basófilo; bastones de Auer ocasionales.",
+        "interpretation": "Hallazgos sugestivos de neoplasia mieloide aguda; requiere correlación con médula ósea e inmunofenotipo."
+      }
+    },
+    {
+      "evidence_id": "aml-bone-marrow-17",
+      "kind": "pathology",
+      "title": "Aspirado y biopsia de médula ósea con inmunofenotipo",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-HEMATOPATHOLOGY",
+      "collected_at": "2026-10-07T09:00:00Z",
+      "resulted_at": "2026-10-08T15:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "aspirado y cilindro de médula ósea",
+        "method": "morfología, citometría de flujo multiparamétrica e histología",
+        "blast_percentage_morphology": 63,
+        "flow": "Población mieloide inmadura con expresión de MPO, CD33, CD117 y CD34; patrón aberrante compatible con leucemia mieloide aguda.",
+        "biopsy": "Médula hipercelular con reemplazo por población blástica.",
+        "interpretation": "Leucemia mieloide aguda; clasificación final integrada con citogenética y biología molecular."
+      }
+    },
+    {
+      "evidence_id": "aml-molecular-17",
+      "kind": "other",
+      "title": "Citogenética y panel molecular mieloide",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-MOLECULAR-DIAGNOSTICS",
+      "collected_at": "2026-10-07T10:00:00Z",
+      "resulted_at": "2026-10-09T12:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "aspirado de médula ósea",
+        "method": "cariotipo convencional y panel NGS mieloide validado",
+        "karyotype": "46,XX en las metafases analizadas; sin alteración clonal visible en el estudio reportado.",
+        "variants": "Variantes patogénicas en ASXL1 y SRSF2; NPM1, FLT3-ITD, IDH1 e IDH2 no detectadas en el panel realizado.",
+        "limitations": "El resultado no sustituye el informe molecular completo ni la interpretación de hematopatología; el significado pronóstico debe contextualizarse según estrategia terapéutica y guía vigente."
+      }
+    },
+    {
+      "evidence_id": "aml-echo-17",
+      "kind": "imaging",
+      "title": "Ecocardiograma transtorácico basal",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CARDIOLOGY",
+      "collected_at": "2026-10-08T07:00:00Z",
+      "resulted_at": "2026-10-08T08:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "ecocardiograma transtorácico",
+        "body_region": "corazón",
+        "findings": "Ventrículo izquierdo con hipocinesia global leve-moderada; fracción de eyección estimada en 42%; sin derrame pericárdico significativo.",
+        "impression": "Disfunción sistólica ventricular izquierda conocida, relevante para evaluación de intensidad terapéutica y soporte."
+      }
+    },
+    {
+      "evidence_id": "aml-therapy-17",
+      "kind": "medication_record",
+      "title": "Inicio de tratamiento antileucémico de menor intensidad registrado",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-ONCOLOGY-MAR",
+      "collected_at": "2026-10-10T14:00:00Z",
+      "resulted_at": "2026-10-10T14:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "regimen": "Azacitidina más venetoclax, según decisión documentada por el equipo de hematología.",
+        "start_at": "2026-10-10T14:00:00Z",
+        "administration_detail": "Extracto sintético de inicio de ciclo; no contiene dosis, ajustes, pausas, conciliación farmacológica completa ni MAR institucional.",
+        "decision_context": "La selección fue registrada tras evaluación de fragilidad, comorbilidad cardiovascular, objetivos de la paciente y deliberación especializada; este dato no constituye una recomendación de tratamiento."
+      }
+    },
+    {
+      "evidence_id": "aml-cbc-17-follow",
+      "kind": "laboratory",
+      "title": "Hemograma durante neutropenia posterior al tratamiento",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-10-24T15:30:00Z",
+      "resulted_at": "2026-10-24T16:05:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica con EDTA",
+        "method": "hemograma automatizado y diferencial",
+        "analytes": [
+          {
+            "name": "Leucocitos",
+            "value": 0.4,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 4,
+              "high": 11
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Neutrófilos absolutos",
+            "value": 0.05,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 1.5,
+              "high": 7.5
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Hemoglobina",
+            "value": 8,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 12,
+              "high": 16
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Plaquetas",
+            "value": 12,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 150,
+              "high": 400
+            },
+            "flag": "low"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "aml-fever-17",
+      "kind": "clinical_observation",
+      "title": "Episodio febril durante neutropenia",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-ICU-FLOWSHEET",
+      "collected_at": "2026-10-24T15:45:00Z",
+      "resulted_at": "2026-10-24T15:45:00Z",
+      "status": "final",
+      "raw_data": {
+        "temperature_C": 39.1,
+        "blood_pressure_mmHg": "98/60",
+        "heart_rate_per_min": 122,
+        "respiratory_rate_per_min": 23,
+        "lactate_mmol_L": 2.1,
+        "clinical_state": "Escalofríos y malestar durante neutropenia profunda; sin foco anatómico definido al examen inicial.",
+        "blood_cultures": "Dos juegos periféricos recolectados antes del antimicrobiano; resultado pendiente."
+      }
+    },
+    {
+      "evidence_id": "aml-antimicrobial-17",
+      "kind": "medication_record",
+      "title": "Registro sintético parcial de antimicrobiano empírico",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-MAR",
+      "collected_at": "2026-10-24T16:20:00Z",
+      "resulted_at": "2026-10-24T16:20:00Z",
+      "status": "final",
+      "raw_data": {
+        "event": "Se registra inicio de cobertura antimicrobiana intravenosa empírica de amplio espectro según protocolo del servicio.",
+        "agent_detail": "El nombre del agente, dosis, ajustes renales, intervalos, duración y administración sucesiva no están incluidos en este extracto.",
+        "source_limit": "No sustituye la orden médica ni el MAR completo; el tratamiento no debe reconstruirse ni prescribirse desde este fixture."
+      }
+    },
+    {
+      "evidence_id": "aml-blood-culture-17",
+      "kind": "microbiology",
+      "title": "Hemocultivos periféricos durante fiebre en neutropenia",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-MICROBIOLOGY",
+      "collected_at": "2026-10-24T16:10:00Z",
+      "resulted_at": "2026-10-26T07:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimens": [
+          "Dos juegos de hemocultivos periféricos"
+        ],
+        "method": "Cultivo automatizado, identificación y antibiograma del aislamiento",
+        "organism": "Escherichia coli",
+        "identification": "Escherichia coli",
+        "result": "Crecimiento en dos juegos; sensibilidad informada en el reporte microbiológico sintético.",
+        "interpretation_limit": "La fuente no atribuye el origen anatómico de la bacteriemia ni documenta todos los parámetros de control de foco."
+      }
+    },
+    {
+      "evidence_id": "aml-response-marrow-17",
+      "kind": "pathology",
+      "title": "Aspirado medular de evaluación temprana posterior al primer ciclo",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-HEMATOPATHOLOGY",
+      "collected_at": "2026-11-03T09:00:00Z",
+      "resulted_at": "2026-11-04T15:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "aspirado de médula ósea",
+        "method": "morfología y citometría de flujo multiparamétrica",
+        "blast_percentage_morphology": 4,
+        "abnormal_population_by_flow_percent": 0.4,
+        "interpretation": "Blastos morfológicos por debajo de 5% en la muestra evaluada; persiste población mieloide aberrante detectable por citometría.",
+        "limitations": "La recuperación hematológica periférica está incompleta. No se asigna remisión completa ni categoría de respuesta formal sin integración de recuentos, MRD, evaluación extramedular y criterios vigentes."
+      }
+    },
+    {
+      "evidence_id": "aml-followup-17",
+      "kind": "laboratory",
+      "title": "Biometría y función renal en seguimiento hematológico",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-11-15T08:00:00Z",
+      "resulted_at": "2026-11-15T09:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica",
+        "method": "hemograma automatizado y química clínica",
+        "analytes": [
+          {
+            "name": "Leucocitos",
+            "value": 1.4,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 4,
+              "high": 11
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Neutrófilos absolutos",
+            "value": 0.42,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 1.5,
+              "high": 7.5
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Hemoglobina",
+            "value": 8.1,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 12,
+              "high": 16
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Plaquetas",
+            "value": 42,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 150,
+              "high": 400
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Creatinina",
+            "value": 0.9,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.6,
+              "high": 1.1
+            },
+            "flag": "normal"
+          }
+        ]
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": "aml-event-01",
+      "occurred_at": "2026-10-06T07:45:00Z",
+      "event_type": "presentation",
+      "title": "Fiebre, citopenias y blastos circulantes",
+      "narrative": "Ingresa por astenia, fiebre y equimosis; la biometría muestra anemia, trombocitopenia, leucocitosis y blastos periféricos.",
+      "actor_role": "urgencias",
+      "evidence_refs": [
+        "aml-history-17",
+        "aml-vitals-17",
+        "aml-cbc-17"
+      ]
+    },
+    {
+      "event_id": "aml-event-02",
+      "occurred_at": "2026-10-08T15:00:00Z",
+      "event_type": "result",
+      "title": "Médula ósea compatible con leucemia mieloide aguda",
+      "narrative": "La morfología y el inmunofenotipo medular documentan una población blástica mieloide; se completa posteriormente la integración molecular.",
+      "actor_role": "hematopatologia",
+      "evidence_refs": [
+        "aml-bone-marrow-17"
+      ]
+    },
+    {
+      "event_id": "aml-event-03",
+      "occurred_at": "2026-10-10T14:00:00Z",
+      "event_type": "treatment",
+      "title": "Inicio de estrategia antileucémica de menor intensidad",
+      "narrative": "El equipo registra inicio de azacitidina más venetoclax tras valoración de comorbilidad, objetivos y elegibilidad terapéutica.",
+      "actor_role": "hematologia",
+      "evidence_refs": [
+        "aml-therapy-17"
+      ]
+    },
+    {
+      "event_id": "aml-event-04",
+      "occurred_at": "2026-10-24T15:45:00Z",
+      "event_type": "deterioration",
+      "title": "Fiebre durante neutropenia profunda",
+      "narrative": "Presenta fiebre de 39.1 °C, taquicardia y neutropenia profunda; se recolectan hemocultivos y se inicia cobertura antimicrobiana empírica registrada.",
+      "actor_role": "hematologia_e_infectologia",
+      "evidence_refs": [
+        "aml-fever-17",
+        "aml-cbc-17-follow",
+        "aml-antimicrobial-17"
+      ]
+    },
+    {
+      "event_id": "aml-event-05",
+      "occurred_at": "2026-10-26T07:00:00Z",
+      "event_type": "result",
+      "title": "Identificación de E. coli en hemocultivos",
+      "narrative": "Los hemocultivos periféricos informan crecimiento de Escherichia coli; se integra el resultado con la evolución clínica y el antibiograma del laboratorio.",
+      "actor_role": "microbiologia",
+      "evidence_refs": [
+        "aml-blood-culture-17"
+      ]
+    },
+    {
+      "event_id": "aml-event-06",
+      "occurred_at": "2026-11-04T15:00:00Z",
+      "event_type": "result",
+      "title": "Evaluación medular temprana con población aberrante residual",
+      "narrative": "La muestra informa 4% de blastos por morfología y 0.4% de población aberrante por citometría; los recuentos periféricos aún no se recuperan.",
+      "actor_role": "hematopatologia",
+      "evidence_refs": [
+        "aml-response-marrow-17"
+      ]
+    },
+    {
+      "event_id": "aml-event-07",
+      "occurred_at": "2026-11-15T09:00:00Z",
+      "event_type": "followup",
+      "title": "Revisión hematológica longitudinal",
+      "narrative": "Sin fiebre recurrente en la fuente disponible; persisten neutropenia, anemia y trombocitopenia, con función renal estable.",
+      "actor_role": "hematologia",
+      "evidence_refs": [
+        "aml-followup-17"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "note_id": "aml-note-01",
+      "note_type": "emergency_note",
+      "authored_at": "2026-10-06T10:15:00Z",
+      "author_role": "medicina_de_urgencias",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "chief_complaint",
+          "state": "present",
+          "content": "Fiebre, astenia progresiva, equimosis espontáneas y gingivorragia leve.",
+          "evidence_refs": [
+            "aml-history-17"
+          ]
+        },
+        {
+          "section_code": "history_of_present_illness",
+          "state": "present",
+          "content": "Seis semanas de cansancio progresivo y pérdida ponderal referida, con equimosis de aparición espontánea y fiebre en las últimas 48 horas. No se dispone de expediente hematológico previo ni de frotis o aspirado medular anteriores.",
+          "evidence_refs": [
+            "aml-history-17"
+          ]
+        },
+        {
+          "section_code": "family_history",
+          "state": "not_assessed",
+          "content": "Antecedentes heredofamiliares no interrogados en la valoración disponible.",
+          "evidence_refs": [],
+          "exception_reason": "No fueron interrogados ni corroborados; no equivale a antecedentes negativos."
+        },
+        {
+          "section_code": "personal_history",
+          "state": "needs_clarification",
+          "content": "Hipertensión y disfunción ventricular izquierda referidas por familiar; el resto de antecedentes hematológicos, exposiciones y transfusiones previas permanece incompleto.",
+          "evidence_refs": [
+            "aml-history-17"
+          ],
+          "exception_reason": "La fuente inicial contiene antecedentes parciales y requiere conciliación con expedientes previos."
+        },
+        {
+          "section_code": "medications_allergies",
+          "state": "needs_clarification",
+          "content": "Conciliación farmacológica y alergias aún no verificadas.",
+          "evidence_refs": [],
+          "exception_reason": "La fuente no contiene un listado farmacológico ni alergológico completo."
+        },
+        {
+          "section_code": "review_of_systems",
+          "state": "needs_clarification",
+          "content": "Astenia, fiebre y sangrado mucocutáneo referidos; revisión sistemática completa no realizada.",
+          "evidence_refs": [
+            "aml-history-17"
+          ],
+          "exception_reason": "Solo se documentan síntomas expresamente mencionados; no se asumen negativos los demás sistemas."
+        },
+        {
+          "section_code": "vitals",
+          "state": "present",
+          "content": "TA 108/64 mmHg, FC 104/min, FR 20/min, temperatura 38.1 °C y SpO2 96% al aire ambiente.",
+          "evidence_refs": [
+            "aml-vitals-17"
+          ]
+        },
+        {
+          "section_code": "physical_exam",
+          "state": "present",
+          "content": "Palidez, petequias y equimosis dispersas; sin hemorragia mayor, focalidad neurológica ni foco infeccioso evidente en la exploración aportada.",
+          "evidence_refs": [
+            "aml-vitals-17"
+          ]
+        },
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Leucocitos 58.4×10^9/L, hemoglobina 7.3 g/dL, plaquetas 18×10^9/L, neutrófilos absolutos 0.58×10^9/L y 44% de blastos periféricos.",
+          "evidence_refs": [
+            "aml-cbc-17"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Síndrome hematológico con blastos circulantes, anemia y trombocitopenia severas; leucemia aguda altamente probable, aún no tipificada ni confirmada en esta nota.",
+          "evidence_refs": [
+            "aml-cbc-17",
+            "aml-smear-17"
+          ]
+        },
+        {
+          "section_code": "differential",
+          "state": "present",
+          "content": "Leucemia mieloide aguda, otras leucemias agudas y neoplasias mieloides con transformación blástica; la distinción requiere médula ósea, inmunofenotipo y genética.",
+          "evidence_refs": [
+            "aml-cbc-17",
+            "aml-smear-17"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La combinación de blastos circulantes, citopenias y sangrado mucocutáneo exige valoración hematológica urgente. La etiología y el subtipo no deben inferirse solo a partir del hemograma.",
+          "evidence_refs": [
+            "aml-cbc-17",
+            "aml-smear-17"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Ingreso y evaluación por hematología; completar médula ósea, citometría, citogenética y panel molecular. Conciliar medicamentos, alergias, antecedentes transfusionales y función cardiaca; mantener vigilancia de sangrado y fiebre.",
+          "evidence_refs": [
+            "aml-cbc-17",
+            "aml-smear-17"
+          ]
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "No se emite pronóstico definitivo antes de la clasificación integrada, la valoración funcional y el diálogo de objetivos terapéuticos.",
+          "evidence_refs": [],
+          "exception_reason": "La información disponible aún no permite una estimación individual de pronóstico."
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Revaloración por hematología tras disponibilidad de aspirado medular, citometría y genética.",
+          "evidence_refs": [
+            "aml-cbc-17"
+          ]
+        },
+        {
+          "section_code": "precautions",
+          "state": "present",
+          "content": "Vigilancia estrecha por fiebre, sangrado y deterioro clínico; la documentación inicial no equivale a una orden terapéutica.",
+          "evidence_refs": [
+            "aml-vitals-17",
+            "aml-cbc-17"
+          ]
+        }
+      ],
+      "rendered_narrative": "Mujer sintética de 72 años que ingresa por fiebre, astenia progresiva y sangrado mucocutáneo leve. Presenta palidez, petequias y equimosis, con leucocitos 58.4×10^9/L, hemoglobina 7.3 g/dL, plaquetas 18×10^9/L y 44% de blastos periféricos. El cuadro obliga a descartar y tipificar una leucemia aguda; la morfología periférica no es suficiente para asignar subtipo, riesgo o estrategia terapéutica. Se solicita valoración hematológica y caracterización medular, inmunofenotípica y molecular. La conciliación farmacológica, alergológica y de antecedentes permanece incompleta."
+    },
+    {
+      "note_id": "aml-note-02",
+      "note_type": "consultation_note",
+      "authored_at": "2026-10-11T10:30:00Z",
+      "author_role": "hematologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Médula ósea con 63% de blastos e inmunofenotipo mieloide MPO+, CD33+, CD117+ y CD34+. Cariotipo 46,XX; panel molecular con ASXL1 y SRSF2 patogénicas, sin NPM1, FLT3-ITD ni IDH1/2 detectables. Ecocardiograma con fracción de eyección de 42%.",
+          "evidence_refs": [
+            "aml-bone-marrow-17",
+            "aml-molecular-17",
+            "aml-echo-17"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Leucemia mieloide aguda confirmada por integración morfológica e inmunofenotípica, con alteraciones moleculares informadas y disfunción sistólica ventricular izquierda concomitante.",
+          "evidence_refs": [
+            "aml-bone-marrow-17",
+            "aml-molecular-17",
+            "aml-echo-17"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La edad, el estado funcional referido, la disfunción ventricular y el perfil molecular requieren una evaluación individual de elegibilidad, objetivos de la paciente, riesgos y alternativas. No se asigna una categoría ELN retrospectiva a partir de un único dato aislado.",
+          "evidence_refs": [
+            "aml-history-17",
+            "aml-molecular-17",
+            "aml-echo-17"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Se documenta decisión compartida del equipo de hematología y la paciente para iniciar una estrategia antileucémica de menor intensidad. El registro de inicio del ciclo existe, pero el extracto no contiene órdenes completas, dosis, modificaciones ni MAR íntegro.",
+          "evidence_refs": [
+            "aml-therapy-17"
+          ]
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "Pronóstico individual pendiente de respuesta, recuperación hematológica, enfermedad residual, tolerancia y eventual evaluación de opciones posteriores.",
+          "evidence_refs": [],
+          "exception_reason": "Aún no existe evaluación longitudinal suficiente para estimarlo."
+        }
+      ],
+      "rendered_narrative": "La integración de médula ósea confirma leucemia mieloide aguda: 63% de blastos, con inmunofenotipo mieloide. El panel informa variantes en ASXL1 y SRSF2; NPM1, FLT3-ITD e IDH1/2 no se detectaron en el estudio aportado. El ecocardiograma muestra fracción de eyección de 42%. Tras valoración funcional, comorbilidades y objetivos expresados por la paciente, se registra una decisión compartida de iniciar una estrategia antileucémica de menor intensidad. Este extracto no contiene órdenes completas ni permite reconstruir dosis o administraciones."
+    },
+    {
+      "note_id": "aml-note-03",
+      "note_type": "daily_evolution",
+      "authored_at": "2026-10-24T20:00:00Z",
+      "author_role": "hematologia_e_infectologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Durante tratamiento se presenta fiebre de 39.1 °C, taquicardia y neutrófilos absolutos de 0.05×10^9/L. Se recolectan dos juegos de hemocultivos antes del antimicrobiano y se registra el inicio de cobertura empírica intravenosa.",
+          "evidence_refs": [
+            "aml-fever-17",
+            "aml-cbc-17-follow",
+            "aml-antimicrobial-17"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Fiebre durante neutropenia profunda, considerada una complicación infecciosa de alto riesgo. En esta nota no se atribuye etiología microbiológica porque los hemocultivos continúan pendientes.",
+          "evidence_refs": [
+            "aml-fever-17",
+            "aml-cbc-17-follow"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La neutropenia profunda y la fiebre requieren evaluación inmediata de infección y vigilancia de evolución hemodinámica. La identificación del microorganismo y su sensibilidad solo pueden incorporarse cuando el laboratorio libere el resultado.",
+          "evidence_refs": [
+            "aml-fever-17",
+            "aml-cbc-17-follow"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Mantener hemocultivos recolectados en proceso; revisar identificación y antibiograma al liberarse, reevaluar foco y evolución clínica, y conservar trazabilidad completa de órdenes, administración y ajustes farmacológicos en el sistema fuente.",
+          "evidence_refs": [
+            "aml-blood-culture-17",
+            "aml-antimicrobial-17"
+          ]
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Reevaluación seriada por hematología e infectología durante el episodio febril.",
+          "evidence_refs": [
+            "aml-fever-17"
+          ]
+        }
+      ],
+      "rendered_narrative": "Durante neutropenia profunda presenta fiebre de 39.1 °C, taquicardia y neutrófilos absolutos de 0.05×10^9/L. Se documenta recolección de dos juegos de hemocultivos periféricos y el inicio de cobertura antimicrobiana intravenosa empírica. Al momento de esta evolución, la microbiología permanece pendiente; no se atribuye aún un microorganismo ni un patrón de sensibilidad. La conducta y los detalles de administración deben verificarse en las órdenes y el MAR institucionales, no en este extracto sintético."
+    },
+    {
+      "note_id": "aml-note-04",
+      "note_type": "outpatient_followup",
+      "authored_at": "2026-11-15T11:30:00Z",
+      "author_role": "hematologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "La médula de evaluación temprana informa 4% de blastos por morfología y 0.4% de población mieloide aberrante por citometría. El hemograma del 15 de noviembre muestra neutrófilos 0.42×10^9/L, hemoglobina 8.1 g/dL y plaquetas 42×10^9/L.",
+          "evidence_refs": [
+            "aml-response-marrow-17",
+            "aml-followup-17"
+          ]
+        },
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "La fiebre y la bacteriemia por E. coli se consideran resueltas en la evolución aportada; persiste recuperación hematológica incompleta y una población aberrante detectable por citometría.",
+          "evidence_refs": [
+            "aml-blood-culture-17",
+            "aml-response-marrow-17",
+            "aml-followup-17"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "AML en seguimiento posterior al primer ciclo, con blastos morfológicos por debajo de 5% en la muestra y enfermedad residual detectable por citometría; los recuentos periféricos aún no satisfacen recuperación completa.",
+          "evidence_refs": [
+            "aml-response-marrow-17",
+            "aml-followup-17"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "No se etiqueta remisión completa ni respuesta formal. La interpretación debe integrar recuentos, morfología, citometría, enfermedad extramedular, tratamiento recibido y criterios de respuesta aplicables a la estrategia utilizada.",
+          "evidence_refs": [
+            "aml-response-marrow-17",
+            "aml-followup-17"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuar seguimiento por hematología y revisar el expediente medular completo, MRD, recuperación de recuentos, infecciones, tolerancia y objetivos terapéuticos antes de decisiones posteriores.",
+          "evidence_refs": [
+            "aml-response-marrow-17",
+            "aml-followup-17"
+          ]
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "Pronóstico longitudinal aún indeterminado; depende de la evolución de enfermedad residual, recuperación, tolerancia y opciones especializadas.",
+          "evidence_refs": [],
+          "exception_reason": "Los datos disponibles corresponden a evaluación temprana y no permiten una estimación definitiva."
+        }
+      ],
+      "rendered_narrative": "En el seguimiento del 15 de noviembre, la médula de evaluación temprana informa 4% de blastos por morfología, pero persiste una población mieloide aberrante de 0.4% por citometría. Los recuentos periféricos siguen bajos: neutrófilos 0.42×10^9/L, hemoglobina 8.1 g/dL y plaquetas 42×10^9/L. La infección bacteriémica se considera resuelta en la trayectoria aportada. No se asigna remisión completa ni respuesta formal: la recuperación hematológica es incompleta y la enfermedad residual permanece detectable. Se requiere integración por hematología del informe medular, MRD, recuentos y contexto terapéutico."
+    }
+  ],
+  "followups": [
+    {
+      "followup_id": "aml-fu-infection-17",
+      "scheduled_or_observed_at": "2026-11-01T10:00:00Z",
+      "purpose": "Revisar resolución de fiebre y bacteriemia, tolerancia al tratamiento y función orgánica.",
+      "status": "completed",
+      "narrative": "Sin fiebre recurrente en el periodo documentado; el equipo integra el resultado microbiológico y la evolución clínica.",
+      "evidence_refs": [
+        "aml-blood-culture-17",
+        "aml-antimicrobial-17"
+      ],
+      "responsible_role": "Hematología e Infectología"
+    },
+    {
+      "followup_id": "aml-fu-marrow-17",
+      "scheduled_or_observed_at": "2026-11-15T11:30:00Z",
+      "purpose": "Integrar médula de evaluación temprana, MRD y recuperación hematológica.",
+      "status": "completed",
+      "narrative": "Blastos morfológicos 4%, población aberrante 0.4% por citometría y recuentos periféricos aún bajos; no se declara remisión completa.",
+      "evidence_refs": [
+        "aml-response-marrow-17",
+        "aml-followup-17"
+      ],
+      "responsible_role": "Hematología"
+    }
+  ],
+  "outcome": {
+    "episode_status": "improved",
+    "disposition": "Continuidad ambulatoria y hospital de día de hematología con seguimiento estrecho; no se considera cerrado el tratamiento de la neoplasia.",
+    "summary": "Leucemia mieloide aguda confirmada en una adulta mayor con disfunción ventricular izquierda; recibió una estrategia antileucémica de menor intensidad, presentó fiebre en neutropenia con bacteriemia por E. coli y muestra una evaluación medular temprana con blastos morfológicos menores de 5% pero MRD detectable y recuperación hematológica incompleta.",
+    "limitations": [
+      "No se incorpora el expediente completo de citogenética, panel NGS, informe de hematopatología ni datos crudos de citometría; se conservan solo los resultados sintéticos resumidos.",
+      "No se incluyen órdenes completas, dosis, ajustes, administración sucesiva, transfusiones completas ni MAR institucional; no es posible reconstruir una pauta terapéutica desde este caso.",
+      "No se incorpora serie completa de signos vitales, balance hídrico, dispositivos, cultivos seriados ni antibiograma detallado; la bacteriemia no se atribuye a un foco anatómico específico.",
+      "El umbral morfológico inferior a 5% no basta por sí solo para declarar remisión completa cuando la recuperación de recuentos es incompleta y la citometría permanece positiva.",
+      "La guía ELN 2027 se publicó después del episodio y se utiliza solo como auditoría retrospectiva; no representa la guía disponible en la fecha de atención.",
+      "La clasificación de riesgo y cualquier decisión de trasplante o tratamiento posterior requieren evaluación individual por hematología y revisión de fuentes primarias."
+    ]
+  }
+}

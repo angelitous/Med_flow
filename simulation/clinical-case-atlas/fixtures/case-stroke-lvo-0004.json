@@ -1,0 +1,642 @@
+{
+  "schema_version": "medflow.clinical-case/0.1",
+  "case_id": "SYN-CASE-STROKE-LVO-0004",
+  "family_id": "acute-ischemic-stroke-large-vessel-occlusion",
+  "family_version": 1,
+  "synthetic": true,
+  "release_state": "draft",
+  "complexity": {
+    "tier": 4,
+    "dimensions": [
+      "multi_system",
+      "serial_evidence",
+      "multiple_services",
+      "critical_care",
+      "procedure",
+      "longitudinal_followup",
+      "diagnostic_uncertainty"
+    ],
+    "rationale": "Déficit focal dependiente del tiempo, evaluación de reperfusión, imagen vascular, procedimiento endovascular, estudio etiológico cardiaco y desenlace funcional a 90 días."
+  },
+  "provenance": {
+    "authorship_mode": "human_authored_synthetic",
+    "real_patient_data_used": false,
+    "generator_version": null,
+    "seed": null,
+    "parameter_set_ref": null,
+    "created_at": "2026-12-21T19:30:00Z",
+    "review_status": "clinical_review_pending",
+    "review_notes": "Semilla de ingeniería compuesta desde cero. Pendiente de revisión clínica independiente; no constituye orden médica ni guía de tratamiento.",
+    "source_guidelines": [
+      {
+        "title": "2019 Update to the 2018 Guidelines for the Early Management of Acute Ischemic Stroke",
+        "organization_or_author": "AHA/ASA; Powers et al.",
+        "version_or_date": "2019-10-30",
+        "url": "https://doi.org/10.1161/STR.0000000000000211",
+        "used_for": "Guía disponible antes del episodio sintético del 18 Jan 2026; marco temporal de la atención simulada.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "2026 Guideline for the Early Management of Patients With Acute Ischemic Stroke",
+        "organization_or_author": "AHA/ASA",
+        "version_or_date": "2026-01-26",
+        "url": "https://doi.org/10.1161/STR.0000000000000513",
+        "used_for": "Cronología de ictus, evaluación inicial, imagen vascular, tratamiento endovascular y seguimiento funcional.",
+        "temporal_role": "published_after_episode_current_audit"
+      }
+    ],
+    "problem_reference_temporal_audit": "reviewed"
+  },
+  "patient": {
+    "synthetic_ref": "SYN-PAT-STROKE-0004",
+    "age_years": 68,
+    "sex_at_birth": "male",
+    "gender_identity": null,
+    "weight_kg": 78,
+    "height_cm": 174,
+    "pregnancy_context": null
+  },
+  "episode": {
+    "setting": "mixed",
+    "service": "Urgencias / Neurología vascular / Neurorradiología intervencionista",
+    "institution_profile": "hospital_publico_mexico_sintético",
+    "started_at": "2026-01-18T08:04:00Z",
+    "chief_complaint": "Afasia y debilidad derecha de inicio súbito.",
+    "clinical_question": "Documentar cronología, imagen inicial, elegibilidad para reperfusión, resultado endovascular, búsqueda etiológica y recuperación funcional."
+  },
+  "problem_list": [
+    {
+      "problem_id": "stroke-ischemic-04",
+      "label": "Infarto cerebral isquémico agudo en territorio de arteria cerebral media izquierda",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-01-18T08:30:00Z",
+      "evidence_refs": [
+        "stroke-ct-04",
+        "stroke-cta-04"
+      ]
+    },
+    {
+      "problem_id": "stroke-lvo-04",
+      "label": "Oclusión de gran vaso M1 izquierda, tratada mediante trombectomía mecánica",
+      "status": "resolved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-01-18T08:24:00Z",
+      "evidence_refs": [
+        "stroke-cta-04"
+      ]
+    },
+    {
+      "problem_id": "stroke-af-04",
+      "label": "Fibrilación auricular observada durante hospitalización; su papel etiológico en el infarto aún no está determinado",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-01-20T10:00:00Z",
+      "evidence_refs": [
+        "stroke-echo-04"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "stroke-history-04",
+      "kind": "clinical_observation",
+      "title": "Stroke-code collateral history",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-01-18T08:20:00Z",
+      "resulted_at": "2026-01-18T08:20:00Z",
+      "status": "final",
+      "raw_data": {
+        "source": "family collateral",
+        "last_known_well": "2026-01-18T07:35:00Z",
+        "symptom_discovery": "2026-01-18T07:42:00Z",
+        "features": [
+          "sudden expressive aphasia",
+          "right facial weakness",
+          "right arm and leg weakness"
+        ],
+        "baseline_function": "independent in activities of daily living",
+        "anticoagulant_history": "family reports no current anticoagulant; medication reconciliation pending"
+      }
+    },
+    {
+      "evidence_id": "stroke-vitals-04",
+      "kind": "clinical_observation",
+      "title": "Initial neurological and physiological assessment",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-01-18T08:04:00Z",
+      "resulted_at": "2026-01-18T08:04:00Z",
+      "status": "final",
+      "raw_data": {
+        "blood_pressure_mmHg": "176/94",
+        "heart_rate_per_min": 96,
+        "respiratory_rate_per_min": 18,
+        "temperature_C": 36.7,
+        "spo2_percent": 97,
+        "glucose_mg_dL": 132,
+        "nihss": 16,
+        "glasgow_coma_scale": 14
+      }
+    },
+    {
+      "evidence_id": "stroke-ct-04",
+      "kind": "imaging",
+      "title": "Noncontrast cranial CT",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-IMAGING",
+      "collected_at": "2026-01-18T08:12:00Z",
+      "resulted_at": "2026-01-18T08:18:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "CT",
+        "body_region": "cráneo",
+        "findings": "No acute intracranial hemorrhage. Subtle early ischemic change in left insular and lentiform regions; ASPECTS reported as 8/10.",
+        "impression": "No hemorrhage; early left MCA territory ischemic change.",
+        "images_available": false
+      }
+    },
+    {
+      "evidence_id": "stroke-cta-04",
+      "kind": "imaging",
+      "title": "CT angiography head and neck",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-IMAGING",
+      "collected_at": "2026-01-18T08:12:00Z",
+      "resulted_at": "2026-01-18T08:24:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "CTA",
+        "body_region": "vasculatura cervicocerebral",
+        "findings": "Abrupt cutoff of the left M1 middle cerebral artery with distal collateral reconstitution. No cervical dissection reported.",
+        "impression": "Left M1 large-vessel occlusion.",
+        "images_available": false
+      }
+    },
+    {
+      "evidence_id": "stroke-labs-04",
+      "kind": "laboratory",
+      "title": "Baseline stroke-code laboratory panel",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-01-18T08:08:00Z",
+      "resulted_at": "2026-01-18T08:27:00Z",
+      "status": "final",
+      "raw_data": {
+        "panel": "Baseline stroke-code laboratory panel",
+        "specimen": "sangre venosa",
+        "method": "hematología y química automatizadas",
+        "analytes": [
+          {
+            "name": "Hemoglobina",
+            "value": 14.1,
+            "unit": "g/dL"
+          },
+          {
+            "name": "Plaquetas",
+            "value": 228,
+            "unit": "10^3/µL"
+          },
+          {
+            "name": "INR",
+            "value": 1.02,
+            "unit": "ratio"
+          },
+          {
+            "name": "Creatinina",
+            "value": 0.91,
+            "unit": "mg/dL"
+          },
+          {
+            "name": "Glucosa",
+            "value": 132,
+            "unit": "mg/dL"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "stroke-angio-04",
+      "kind": "procedure",
+      "title": "Cerebral angiography and mechanical thrombectomy",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-SPECIALTY-SOURCE",
+      "collected_at": "2026-01-18T09:14:00Z",
+      "resulted_at": "2026-01-18T09:14:00Z",
+      "status": "final",
+      "raw_data": {
+        "target_vessel": "left M1 middle cerebral artery",
+        "reperfusion_grade": "eTICI 2c",
+        "access_site": "right common femoral artery",
+        "periprocedural_complication": "none documented",
+        "source_limit": "full angiographic DICOM series not included"
+      }
+    },
+    {
+      "evidence_id": "stroke-mri-04",
+      "kind": "imaging",
+      "title": "MRI brain after reperfusion",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-IMAGING",
+      "collected_at": "2026-01-19T06:40:00Z",
+      "resulted_at": "2026-01-19T07:25:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "MRI",
+        "body_region": "encéfalo",
+        "findings": "Restricted diffusion in left insula and corona radiata without hemorrhagic transformation on the reported sequences.",
+        "impression": "Acute left MCA territory infarction; no hemorrhagic transformation reported.",
+        "images_available": false
+      }
+    },
+    {
+      "evidence_id": "stroke-echo-04",
+      "kind": "clinical_observation",
+      "title": "Cardiac source evaluation",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-SPECIALTY-SOURCE",
+      "collected_at": "2026-01-20T10:00:00Z",
+      "resulted_at": "2026-01-20T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "ecg_rhythm": "atrial fibrillation",
+        "echocardiogram": {
+          "lvef_percent": 58,
+          "left_atrial_size": "moderately enlarged",
+          "intracardiac_thrombus": "not visualized"
+        },
+        "telemetry": "intermittent atrial fibrillation"
+      }
+    },
+    {
+      "evidence_id": "stroke-followup-04",
+      "kind": "clinical_observation",
+      "title": "Ninety-day stroke follow-up",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-04-18T10:00:00Z",
+      "resulted_at": "2026-04-18T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "functional_status": "ambulatory with mild residual expressive language difficulty",
+        "modified_rankin_scale": 2,
+        "nihss": 2,
+        "rehabilitation": "completed outpatient speech and motor rehabilitation",
+        "secondary_prevention": "documented by treating stroke/cardiology team; specific medication reconciliation remains outside this fixture"
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": "stroke-event-01",
+      "occurred_at": "2026-01-18T08:20:00Z",
+      "event_type": "presentation",
+      "title": "Activación código ictus",
+      "narrative": "Déficit neurológico focal con NIHSS 16 y última vez visto sin déficit a las 07:35.",
+      "actor_role": "urgencias",
+      "evidence_refs": [
+        "stroke-history-04",
+        "stroke-vitals-04"
+      ]
+    },
+    {
+      "event_id": "stroke-event-02",
+      "occurred_at": "2026-01-18T08:24:00Z",
+      "event_type": "result",
+      "title": "Identificación de oclusión M1",
+      "narrative": "TC sin hemorragia; angio-TC con oclusión proximal M1 izquierda.",
+      "actor_role": "radiologia",
+      "evidence_refs": [
+        "stroke-ct-04",
+        "stroke-cta-04"
+      ]
+    },
+    {
+      "event_id": "stroke-event-03",
+      "occurred_at": "2026-01-18T09:14:00Z",
+      "event_type": "procedure",
+      "title": "Trombectomía mecánica",
+      "narrative": "Procedimiento endovascular con reperfusión eTICI 2c.",
+      "actor_role": "neurorradiologia_intervencionista",
+      "evidence_refs": [
+        "stroke-angio-04"
+      ]
+    },
+    {
+      "event_id": "stroke-event-04",
+      "occurred_at": "2026-01-19T07:25:00Z",
+      "event_type": "result",
+      "title": "RM de control",
+      "narrative": "Infarto agudo ACM izquierda sin transformación hemorrágica reportada.",
+      "actor_role": "radiologia",
+      "evidence_refs": [
+        "stroke-mri-04"
+      ]
+    },
+    {
+      "event_id": "stroke-event-05",
+      "occurred_at": "2026-01-20T10:00:00Z",
+      "event_type": "consultation",
+      "title": "Estudio de fuente cardioembólica",
+      "narrative": "Fibrilación auricular en telemetría; ecocardiograma sin trombo intracardiaco visualizado.",
+      "actor_role": "cardiologia",
+      "evidence_refs": [
+        "stroke-echo-04"
+      ]
+    },
+    {
+      "event_id": "stroke-event-06",
+      "occurred_at": "2026-04-18T10:00:00Z",
+      "event_type": "followup",
+      "title": "Resultado funcional a 90 días",
+      "narrative": "mRS 2 con déficit leve del lenguaje y rehabilitación ambulatoria.",
+      "actor_role": "clinica_neurovascular",
+      "evidence_refs": [
+        "stroke-followup-04"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "note_id": "stroke-note-01",
+      "note_type": "emergency_note",
+      "authored_at": "2026-01-18T08:30:00Z",
+      "author_role": "urgencias_neurovascular",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "identification_context",
+          "state": "present",
+          "content": "Identidad sintética; información no vinculable a una persona real.",
+          "evidence_refs": [
+            "stroke-history-04",
+            "stroke-vitals-04",
+            "stroke-ct-04",
+            "stroke-cta-04",
+            "stroke-labs-04"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "chief_complaint",
+          "state": "present",
+          "content": "Déficit neurológico focal de instalación súbita: afasia y hemiparesia derecha.",
+          "evidence_refs": [
+            "stroke-history-04",
+            "stroke-vitals-04",
+            "stroke-ct-04",
+            "stroke-cta-04",
+            "stroke-labs-04"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "history_of_present_illness",
+          "state": "present",
+          "content": "Última vez visto sin déficit a las 07:35. Inicio presenciado de alteración del lenguaje y debilidad derecha a las 07:42. Activación de código ictus y traslado inmediato.",
+          "evidence_refs": [
+            "stroke-history-04",
+            "stroke-vitals-04",
+            "stroke-ct-04",
+            "stroke-cta-04",
+            "stroke-labs-04"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "family_history",
+          "state": "not_assessed",
+          "content": "Antecedentes heredofamiliares no desarrollados en la fuente de este caso.",
+          "evidence_refs": [],
+          "exception_reason": "No fueron aportados en el escenario sintético; no equivalen a antecedentes negativos."
+        },
+        {
+          "section_code": "personal_history",
+          "state": "needs_clarification",
+          "content": "Antecedentes personales incompletos o limitados a los datos expresamente citados.",
+          "evidence_refs": [],
+          "exception_reason": "Antecedentes personales completos no recogidos en la fuente sintética; no se deben inferir ni registrar como negativos."
+        },
+        {
+          "section_code": "medications_allergies",
+          "state": "needs_clarification",
+          "content": "Conciliación farmacológica/alergológica: revisar el detalle de la fuente antes de asumir dosis o adherencia.",
+          "evidence_refs": [],
+          "exception_reason": "Conciliación farmacológica y alergológica no completada; cotejar expediente y fuentes primarias."
+        },
+        {
+          "section_code": "review_of_systems",
+          "state": "not_assessed",
+          "content": "Interrogatorio dirigido; no se simuló una revisión exhaustiva de todos los aparatos y sistemas.",
+          "evidence_refs": [],
+          "exception_reason": "La fuente solo aporta síntomas pertinentes al problema principal."
+        },
+        {
+          "section_code": "physical_exam",
+          "state": "present",
+          "content": "Afasia expresiva, paresia facial derecha y debilidad braquiocrural derecha; NIHSS 16. Glasgow 14. No se agregan maniobras no registradas.",
+          "evidence_refs": [
+            "stroke-history-04",
+            "stroke-vitals-04",
+            "stroke-ct-04",
+            "stroke-cta-04",
+            "stroke-labs-04"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "vitals",
+          "state": "present",
+          "content": "TA 176/94 mmHg; FC 96/min; SpO2 97% en aire ambiente; glucosa capilar 132 mg/dL.",
+          "evidence_refs": [
+            "stroke-history-04",
+            "stroke-vitals-04",
+            "stroke-ct-04",
+            "stroke-cta-04",
+            "stroke-labs-04"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "TC sin hemorragia y ASPECTS 8; angio-TC con oclusión M1 izquierda. Plaquetas 228 mil/µL, INR 1.02 y creatinina 0.91 mg/dL.",
+          "evidence_refs": [
+            "stroke-history-04",
+            "stroke-vitals-04",
+            "stroke-ct-04",
+            "stroke-cta-04",
+            "stroke-labs-04"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Evento vascular cerebral isquémico agudo con oclusión de gran vaso en M1 izquierda; candidata a estrategia de reperfusión tras evaluación del equipo especializado.",
+          "evidence_refs": [
+            "stroke-history-04",
+            "stroke-vitals-04",
+            "stroke-ct-04",
+            "stroke-cta-04",
+            "stroke-labs-04"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "differential",
+          "state": "present",
+          "content": "Hemorragia intracraneal descartada por TC inicial. Considerar mimetizadores metabólicos; glucosa sin hipoglucemia. La etiología cardioembólica se estudiará, no se presupone.",
+          "evidence_refs": [
+            "stroke-history-04",
+            "stroke-vitals-04",
+            "stroke-ct-04",
+            "stroke-cta-04",
+            "stroke-labs-04"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La síntesis se limita a hallazgos y resultados documentados; las hipótesis no se presentan como hechos confirmados.",
+          "evidence_refs": [
+            "stroke-history-04",
+            "stroke-vitals-04",
+            "stroke-ct-04",
+            "stroke-cta-04",
+            "stroke-labs-04"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Evaluar y documentar por separado la elegibilidad para trombólisis intravenosa y tratamiento endovascular. Esta semilla conserva evidencia primaria de trombectomía mecánica; no contiene orden/MAR de trombólisis IV. La angiografía documenta reperfusión eTICI 2c.",
+          "evidence_refs": [
+            "stroke-history-04",
+            "stroke-vitals-04",
+            "stroke-ct-04",
+            "stroke-cta-04",
+            "stroke-labs-04"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "No valorado formalmente en la nota inicial.",
+          "evidence_refs": [],
+          "exception_reason": "No se registra estimación pronóstica formal; no debe inferirse."
+        }
+      ],
+      "rendered_narrative": "Varón sintético de 68 años, previamente independiente, con síndrome neurológico focal de inicio conocido. La última vez visto asintomático fue a las 07:35 y los primeros síntomas se observaron a las 07:42. Presenta afasia expresiva y hemiparesia derecha, NIHSS 16. La TC excluye hemorragia aguda y muestra cambios isquémicos tempranos limitados, ASPECTS 8; la angio-TC identifica oclusión M1 izquierda. Tras evaluación urgente de elegibilidad, el equipo neurovascular activa estrategia de reperfusión. La angiografía posterior documenta reperfusión eTICI 2c."
+    },
+    {
+      "note_id": "stroke-note-02",
+      "note_type": "daily_evolution",
+      "authored_at": "2026-01-20T12:00:00Z",
+      "author_role": "neurologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Tras trombectomía, mejora progresiva de fuerza y lenguaje. NIHSS no seriado en esta nota; RM confirma infarto agudo en territorio ACM izquierda sin transformación hemorrágica reportada.",
+          "evidence_refs": [
+            "stroke-angio-04",
+            "stroke-mri-04"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Infarto isquémico establecido tras reperfusión endovascular satisfactoria. Se mantiene vigilancia de complicaciones y búsqueda etiológica.",
+          "evidence_refs": [
+            "stroke-mri-04"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuar rehabilitación temprana, evaluación de deglución, telemetría, ecocardiograma y plan individualizado de prevención secundaria por el equipo tratante.",
+          "evidence_refs": [
+            "stroke-echo-04"
+          ],
+          "exception_reason": null
+        }
+      ],
+      "rendered_narrative": "Evolución neurológica favorable posterior a reperfusión endovascular. La RM confirma lesión isquémica en territorio de ACM izquierda y no informa transformación hemorrágica. Se documenta fibrilación auricular en evaluación de fuente embólica; el mecanismo se considera probable, no probado. Se mantiene abordaje multidisciplinario y rehabilitación."
+    },
+    {
+      "note_id": "stroke-note-03",
+      "note_type": "outpatient_followup",
+      "authored_at": "2026-04-18T10:30:00Z",
+      "author_role": "clinica_neurovascular",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "A 90 días, marcha independiente y déficit leve residual del lenguaje expresivo; NIHSS 2 y mRS 2 según registro de seguimiento.",
+          "evidence_refs": [
+            "stroke-followup-04"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Recuperación funcional significativa, con secuela leve persistente.",
+          "evidence_refs": [
+            "stroke-followup-04"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Continuar seguimiento neurológico, rehabilitación del lenguaje y control de factores de riesgo; conciliación farmacológica debe cotejarse con prescripción y administración reales.",
+          "evidence_refs": [
+            "stroke-followup-04"
+          ],
+          "exception_reason": null
+        }
+      ],
+      "rendered_narrative": "A los 90 días, presenta recuperación funcional significativa, deambula sin asistencia y persiste dificultad leve para la expresión verbal. Se documentan NIHSS 2 y mRS 2. Continúa seguimiento de prevención secundaria y rehabilitación; este caso no fija el esquema farmacológico."
+    }
+  ],
+  "followups": [
+    {
+      "followup_id": "stroke-fu-90d-04",
+      "scheduled_or_observed_at": "2026-04-18T10:00:00Z",
+      "purpose": "Medir resultado funcional y continuidad de rehabilitación a 90 días.",
+      "status": "completed",
+      "narrative": "mRS 2, NIHSS 2 y rehabilitación ambulatoria; conciliación farmacológica pendiente de validación documental.",
+      "evidence_refs": [
+        "stroke-followup-04"
+      ],
+      "responsible_role": "Clínica neurovascular"
+    }
+  ],
+  "outcome": {
+    "episode_status": "improved",
+    "disposition": "Egreso hospitalario simulado y seguimiento neurovascular a 90 días.",
+    "summary": "Oclusión M1 izquierda tratada con trombectomía y reperfusión eTICI 2c. Evolución con mejoría clínica y déficit lingüístico leve residual.",
+    "limitations": [
+      "No se incluye DICOM, trazado angiográfico ni documentación íntegra de la trombólisis intravenosa.",
+      "No se detallan dosis ni administración de antitrombóticos; deben verificarse en MAR y prescripción.",
+      "La fibrilación auricular se documenta, pero la causalidad cardioembólica no se demuestra de forma definitiva.",
+      "No se dispone del registro primario de trombólisis intravenosa; no se afirma que se haya administrado."
+    ]
+  }
+}

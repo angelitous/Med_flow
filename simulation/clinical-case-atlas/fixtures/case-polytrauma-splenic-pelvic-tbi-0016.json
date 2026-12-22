@@ -1,0 +1,892 @@
+{
+  "schema_version": "medflow.clinical-case/0.1",
+  "case_id": "SYN-CASE-POLYTRAUMA-SPLENIC-PELVIC-TBI-0016",
+  "family_id": "polytrauma-hemorrhagic-splenic-pelvic-femur-tbi-rehab",
+  "family_version": 1,
+  "synthetic": true,
+  "release_state": "draft",
+  "complexity": {
+    "tier": 5,
+    "dimensions": [
+      "comorbidity",
+      "multi_system",
+      "serial_evidence",
+      "multiple_services",
+      "critical_care",
+      "procedure",
+      "organ_support",
+      "diagnostic_uncertainty",
+      "care_transition",
+      "longitudinal_followup",
+      "adverse_event"
+    ],
+    "rationale": "Integra hemorragia traumática, lesión esplénica con extravasación, fractura pélvica y femoral, lesión cerebral traumática con hematoma subdural pequeño, transfusión, embolización, estabilización ortopédica y rehabilitación; exige coordinar decisiones entre urgencias, cirugía, radiología intervencionista, ortopedia, neurocirugía y rehabilitación."
+  },
+  "provenance": {
+    "authorship_mode": "human_authored_synthetic",
+    "real_patient_data_used": false,
+    "generator_version": null,
+    "seed": null,
+    "parameter_set_ref": null,
+    "source_guidelines": [
+      {
+        "title": "The European guideline on management of major bleeding and coagulopathy following trauma: sixth edition",
+        "organization_or_author": "Rossaint R, Afshari A, Bouillon B, et al.; Critical Care",
+        "version_or_date": "1 March 2023",
+        "url": "https://link.springer.com/article/10.1186/S13054-023-04327-7",
+        "used_for": "Documentación de evaluación fisiológica/anatómica de hemorragia, índice de choque, seguimiento de coagulopatía y respuesta a reanimación.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "Follow-up strategies for patients with splenic trauma managed non-operatively: 2022 WSES consensus document",
+        "organization_or_author": "World Society of Emergency Surgery",
+        "version_or_date": "2022",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9560023/",
+        "used_for": "Seguimiento de lesión esplénica y criterios contextuales para angioembolización según estabilidad hemodinámica, lesión y disponibilidad de recursos.",
+        "temporal_role": "available_at_episode"
+      }
+    ],
+    "created_at": "2026-12-21T20:15:00Z",
+    "review_status": "clinical_review_pending",
+    "review_notes": "Caso sintético de trauma; requiere revisión por cirugía de trauma, ortopedia, neurocirugía, radiología intervencionista, medicina transfusional y rehabilitación. Los productos sanguíneos se modelan como eventos sintéticos y no como protocolo.",
+    "problem_reference_temporal_audit": "reviewed"
+  },
+  "patient": {
+    "synthetic_ref": "SYN-PAT-POLYTRAUMA-0016",
+    "age_years": 29,
+    "sex_at_birth": "male",
+    "gender_identity": null,
+    "weight_kg": 78,
+    "height_cm": 178,
+    "pregnancy_context": null
+  },
+  "episode": {
+    "setting": "critical_care",
+    "service": "Urgencias / Cirugía de trauma / Radiología intervencionista / Ortopedia / Neurocirugía / Rehabilitación",
+    "institution_profile": "hospital_publico_mexico_sintetico",
+    "started_at": "2026-10-18T18:10:00Z",
+    "chief_complaint": "Dolor abdominal y pélvico, deformidad del muslo derecho y alteración transitoria del estado de alerta tras trauma cerrado de alta energía.",
+    "clinical_question": "Integrar fisiología de choque, patrón anatómico de lesión, hemorragia activa, lesión intracraneal y secuencia de control de daños, evitando atribuir estabilidad definitiva a una sola medición."
+  },
+  "problem_list": [
+    {
+      "problem_id": "trauma-bleed-16",
+      "label": "Choque hemorrágico traumático probable, sustentado por fisiología y eFAST positivo",
+      "status": "improved",
+      "certainty": "probable",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-10-18T18:55:00Z",
+      "evidence_refs": [
+        "trauma-vitals-16",
+        "trauma-labs-16",
+        "trauma-efast-16"
+      ]
+    },
+    {
+      "problem_id": "trauma-spleen-16",
+      "label": "Lesión esplénica grado IV con extravasación activa identificada por tomografía",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-10-18T20:30:00Z",
+      "evidence_refs": [
+        "trauma-ct-16"
+      ]
+    },
+    {
+      "problem_id": "trauma-pelvis-16",
+      "label": "Fractura inestable del anillo pélvico identificada por tomografía",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-10-18T20:30:00Z",
+      "evidence_refs": [
+        "trauma-ct-16"
+      ]
+    },
+    {
+      "problem_id": "trauma-femur-16",
+      "label": "Fractura diafisaria de fémur derecho identificada por tomografía",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-10-18T20:30:00Z",
+      "evidence_refs": [
+        "trauma-ct-16"
+      ]
+    },
+    {
+      "problem_id": "trauma-sdh-16",
+      "label": "Hematoma subdural agudo laminar de 4 mm, sin efecto de masa en la tomografía inicial",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-10-18T20:30:00Z",
+      "evidence_refs": [
+        "trauma-head-ct-16"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "trauma-history-16",
+      "kind": "clinical_observation",
+      "title": "Registro de mecanismo y contexto de trauma",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-TRAUMA-RECORD",
+      "collected_at": "2026-10-18T18:10:00Z",
+      "resulted_at": "2026-10-18T18:10:00Z",
+      "status": "final",
+      "raw_data": {
+        "mechanism": "trauma cerrado de alta energía en evento vial",
+        "prehospital_report": "dolor abdominal, deformidad de muslo derecho y respuesta verbal lenta; sin historia clínica previa disponible",
+        "time_of_event": "2026-10-18T18:10:00Z"
+      }
+    },
+    {
+      "evidence_id": "trauma-vitals-16",
+      "kind": "clinical_observation",
+      "title": "Signos vitales y exploración primaria",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-TRAUMA-FLOWSHEET",
+      "collected_at": "2026-10-18T18:20:00Z",
+      "resulted_at": "2026-10-18T18:20:00Z",
+      "status": "final",
+      "raw_data": {
+        "blood_pressure_mmHg": "82/48",
+        "heart_rate_per_min": 140,
+        "respiratory_rate_per_min": 30,
+        "spo2_percent": 93,
+        "gcs": 13,
+        "shock_index": 1.71,
+        "exam": "abdomen doloroso y distendido, pelvis dolorosa e inestable a evaluación controlada, deformidad de muslo derecho; pulsos distales palpables"
+      }
+    },
+    {
+      "evidence_id": "trauma-labs-16",
+      "kind": "laboratory",
+      "title": "Gasometría, hemograma y coagulación inicial",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-10-18T18:25:00Z",
+      "resulted_at": "2026-10-18T18:55:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre arterial y sangre periférica",
+        "method": "gasometría, hematología y coagulación automatizadas",
+        "analytes": [
+          {
+            "name": "pH arterial",
+            "value": 7.24,
+            "unit": "pH",
+            "reference_interval": {
+              "low": 7.35,
+              "high": 7.45
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Lactato",
+            "value": 6.2,
+            "unit": "mmol/L",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 2
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Exceso de base",
+            "value": -8.5,
+            "unit": "mmol/L",
+            "reference_interval": {
+              "low": -2,
+              "high": 2
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Hemoglobina",
+            "value": 8.9,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 13,
+              "high": 17
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Plaquetas",
+            "value": 120,
+            "unit": "10^3/µL",
+            "reference_interval": {
+              "low": 150,
+              "high": 400
+            },
+            "flag": "low"
+          },
+          {
+            "name": "INR",
+            "value": 1.4,
+            "unit": "ratio",
+            "reference_interval": {
+              "low": 0.8,
+              "high": 1.2
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Fibrinógeno",
+            "value": 145,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 200,
+              "high": 400
+            },
+            "flag": "low"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "trauma-efast-16",
+      "kind": "imaging",
+      "title": "Ultrasonido eFAST",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-IMAGING",
+      "collected_at": "2026-10-18T18:25:00Z",
+      "resulted_at": "2026-10-18T18:35:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "ultrasonido eFAST",
+        "body_region": "tórax y abdomen",
+        "findings": "líquido libre en espacio hepatorrenal y pelvis; sin neumotórax identificado en ventanas exploradas",
+        "impression": "eFAST positivo para líquido libre intraperitoneal"
+      }
+    },
+    {
+      "evidence_id": "trauma-ct-16",
+      "kind": "imaging",
+      "title": "Tomografía contrastada de trauma",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-IMAGING",
+      "collected_at": "2026-10-18T19:30:00Z",
+      "resulted_at": "2026-10-18T20:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "tomografía computarizada con contraste",
+        "body_region": "tórax, abdomen, pelvis y extremidades proximales",
+        "findings": "lesión esplénica grado IV con extravasación focal de contraste; fractura inestable del anillo pélvico; fractura diafisaria de fémur derecho; sin lesión hepática significativa descrita",
+        "impression": "lesión esplénica con sangrado activo y lesiones osteoarticulares mayores"
+      }
+    },
+    {
+      "evidence_id": "trauma-head-ct-16",
+      "kind": "imaging",
+      "title": "Tomografía de cráneo inicial",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-IMAGING",
+      "collected_at": "2026-10-18T19:30:00Z",
+      "resulted_at": "2026-10-18T20:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "tomografía computarizada sin contraste",
+        "body_region": "cráneo",
+        "findings": "hematoma subdural laminar frontoparietal de 4 mm, sin desviación de línea media ni compresión ventricular",
+        "impression": "hematoma subdural agudo pequeño sin efecto de masa"
+      }
+    },
+    {
+      "evidence_id": "trauma-transfusion-16",
+      "kind": "medication_record",
+      "title": "Registro sintético de componentes sanguíneos",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-BLOOD-BANK",
+      "collected_at": "2026-10-18T18:45:00Z",
+      "resulted_at": "2026-10-19T00:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "products": [
+          {
+            "product": "concentrado eritrocitario",
+            "units": 3,
+            "start_at": "2026-10-18T18:45:00Z",
+            "completed_at": "2026-10-18T23:00:00Z"
+          },
+          {
+            "product": "plasma",
+            "units": 2,
+            "start_at": "2026-10-18T19:00:00Z",
+            "completed_at": "2026-10-18T23:30:00Z"
+          },
+          {
+            "product": "concentrado plaquetario",
+            "units": 1,
+            "start_at": "2026-10-18T20:00:00Z",
+            "completed_at": "2026-10-19T00:30:00Z"
+          }
+        ],
+        "compatibility": "compatible; no reacción transfusional documentada",
+        "limitation": "registro sintético de ejemplo, no protocolo transfusional universal"
+      }
+    },
+    {
+      "evidence_id": "trauma-embolization-16",
+      "kind": "procedure",
+      "title": "Angioembolización esplénica selectiva",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-INTERVENTIONAL-RADIOLOGY",
+      "collected_at": "2026-10-18T21:30:00Z",
+      "resulted_at": "2026-10-18T23:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "indication": "lesión esplénica grado IV con extravasación activa",
+        "procedure": "angiografía y embolización selectiva de rama esplénica",
+        "result": "ausencia de extravasación al final del procedimiento",
+        "complications": "no documentadas"
+      }
+    },
+    {
+      "evidence_id": "trauma-pelvic-fix-16",
+      "kind": "procedure",
+      "title": "Estabilización pélvica temporal",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-OPERATING-ROOM",
+      "collected_at": "2026-10-19T00:00:00Z",
+      "resulted_at": "2026-10-19T02:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "procedure": "fijación externa temporal del anillo pélvico",
+        "alignment": "estabilidad mecánica temporal documentada",
+        "complications": "no documentadas"
+      }
+    },
+    {
+      "evidence_id": "trauma-femur-orif-16",
+      "kind": "procedure",
+      "title": "Osteosíntesis de fractura femoral",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-OPERATING-ROOM",
+      "collected_at": "2026-10-21T08:00:00Z",
+      "resulted_at": "2026-10-21T11:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "procedure": "reducción y fijación interna de fractura diafisaria de fémur derecho",
+        "postoperative_alignment": "alineación satisfactoria en control inmediato",
+        "complications": "no documentadas"
+      }
+    },
+    {
+      "evidence_id": "trauma-head-ct-repeat-16",
+      "kind": "imaging",
+      "title": "Tomografía de cráneo de control",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-IMAGING",
+      "collected_at": "2026-10-19T08:00:00Z",
+      "resulted_at": "2026-10-19T09:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "tomografía computarizada sin contraste",
+        "body_region": "cráneo",
+        "findings": "hematoma subdural laminar sin incremento de espesor ni efecto de masa",
+        "impression": "sin progresión radiológica del hematoma subdural"
+      }
+    },
+    {
+      "evidence_id": "trauma-labs-follow-16",
+      "kind": "laboratory",
+      "title": "Control hematológico y perfusión posterior a control de fuente",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-10-20T06:00:00Z",
+      "resulted_at": "2026-10-20T07:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica",
+        "method": "hematología, química y lactato automatizados",
+        "analytes": [
+          {
+            "name": "Hemoglobina",
+            "value": 9.4,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 13,
+              "high": 17
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Lactato",
+            "value": 1.8,
+            "unit": "mmol/L",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 2
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Creatinina",
+            "value": 1,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.7,
+              "high": 1.3
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Plaquetas",
+            "value": 112,
+            "unit": "10^3/µL",
+            "reference_interval": {
+              "low": 150,
+              "high": 400
+            },
+            "flag": "low"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "trauma-followup-16",
+      "kind": "clinical_observation",
+      "title": "Seguimiento traumatológico y rehabilitación",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-ORTHOPEDIC-REHAB",
+      "collected_at": "2026-11-03T10:00:00Z",
+      "resulted_at": "2026-11-03T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "wound": "heridas sin secreción purulenta descrita",
+        "mobility": "bipedestación asistida en rehabilitación",
+        "neurologic_status": "sin nuevo deterioro neurológico referido",
+        "pain": "dolor musculoesquelético en disminución",
+        "imaging_followup": "sin nueva imagen en esta visita"
+      }
+    },
+    {
+      "evidence_id": "trauma-followup-16-6w",
+      "kind": "clinical_observation",
+      "title": "Revisión funcional a seis semanas",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-ORTHOPEDIC-REHAB",
+      "collected_at": "2026-12-01T10:00:00Z",
+      "resulted_at": "2026-12-01T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "mobility": "marcha con apoyo y asistencia parcial",
+        "pain": "dolor residual en pelvis y muslo en reducción",
+        "neurologic_status": "sin crisis ni cefalea progresiva referida",
+        "rehabilitation": "programa ambulatorio continúa",
+        "limitations": "consolidación ósea definitiva no afirmada sin radiografías de control"
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": "trauma-event-01",
+      "occurred_at": "2026-10-18T18:10:00Z",
+      "event_type": "presentation",
+      "title": "Recepción en sala de trauma",
+      "narrative": "Trauma cerrado de alta energía con alteración de conciencia, dolor abdominal y deformidad del muslo derecho.",
+      "actor_role": "equipo_de_trauma",
+      "evidence_refs": [
+        "trauma-history-16",
+        "trauma-vitals-16"
+      ]
+    },
+    {
+      "event_id": "trauma-event-02",
+      "occurred_at": "2026-10-18T18:55:00Z",
+      "event_type": "result",
+      "title": "Fisiología de choque y eFAST positivo",
+      "narrative": "Acidosis, lactato elevado, anemia, coagulopatía inicial y líquido libre intraperitoneal; se activa control de hemorragia.",
+      "actor_role": "trauma_y_laboratorio",
+      "evidence_refs": [
+        "trauma-labs-16",
+        "trauma-efast-16"
+      ]
+    },
+    {
+      "event_id": "trauma-event-03",
+      "occurred_at": "2026-10-18T20:30:00Z",
+      "event_type": "result",
+      "title": "Identificación anatómica de lesiones",
+      "narrative": "TC con lesión esplénica grado IV y extravasación, fractura pélvica inestable, fractura diafisaria femoral y hematoma subdural pequeño.",
+      "actor_role": "radiologia_y_trauma",
+      "evidence_refs": [
+        "trauma-ct-16",
+        "trauma-head-ct-16"
+      ]
+    },
+    {
+      "event_id": "trauma-event-04",
+      "occurred_at": "2026-10-18T23:00:00Z",
+      "event_type": "procedure",
+      "title": "Control de fuente esplénica",
+      "narrative": "Angioembolización esplénica selectiva con ausencia de extravasación al cierre.",
+      "actor_role": "radiologia_intervencionista",
+      "evidence_refs": [
+        "trauma-embolization-16"
+      ]
+    },
+    {
+      "event_id": "trauma-event-05",
+      "occurred_at": "2026-10-19T02:00:00Z",
+      "event_type": "procedure",
+      "title": "Estabilización pélvica temporal",
+      "narrative": "Fijación externa temporal del anillo pélvico.",
+      "actor_role": "ortopedia",
+      "evidence_refs": [
+        "trauma-pelvic-fix-16"
+      ]
+    },
+    {
+      "event_id": "trauma-event-06",
+      "occurred_at": "2026-10-19T09:00:00Z",
+      "event_type": "result",
+      "title": "Control de hematoma subdural",
+      "narrative": "TC de control sin crecimiento del hematoma ni efecto de masa.",
+      "actor_role": "neurocirugia_y_radiologia",
+      "evidence_refs": [
+        "trauma-head-ct-repeat-16"
+      ]
+    },
+    {
+      "event_id": "trauma-event-07",
+      "occurred_at": "2026-10-20T07:00:00Z",
+      "event_type": "improvement",
+      "title": "Mejoría de perfusión y estabilidad hematológica",
+      "narrative": "Lactato 1.8 mmol/L, creatinina 1.0 mg/dL y hemoglobina 9.4 g/dL tras control de fuente y reanimación documentada.",
+      "actor_role": "terapia_intensiva_y_trauma",
+      "evidence_refs": [
+        "trauma-labs-follow-16",
+        "trauma-transfusion-16"
+      ]
+    },
+    {
+      "event_id": "trauma-event-08",
+      "occurred_at": "2026-10-21T11:00:00Z",
+      "event_type": "procedure",
+      "title": "Fijación interna femoral",
+      "narrative": "Osteosíntesis de fractura diafisaria de fémur con alineación inmediata satisfactoria.",
+      "actor_role": "ortopedia",
+      "evidence_refs": [
+        "trauma-femur-orif-16"
+      ]
+    },
+    {
+      "event_id": "trauma-event-09",
+      "occurred_at": "2026-11-03T10:00:00Z",
+      "event_type": "followup",
+      "title": "Seguimiento traumatológico y rehabilitación",
+      "narrative": "Heridas sin infección descrita, movilidad asistida y mejoría progresiva del dolor.",
+      "actor_role": "ortopedia_y_rehabilitacion",
+      "evidence_refs": [
+        "trauma-followup-16"
+      ]
+    },
+    {
+      "event_id": "trauma-event-10",
+      "occurred_at": "2026-12-01T10:00:00Z",
+      "event_type": "followup",
+      "title": "Revisión funcional a seis semanas",
+      "narrative": "Marcha con apoyo y asistencia parcial; persiste dolor en reducción y continúa rehabilitación.",
+      "actor_role": "rehabilitacion",
+      "evidence_refs": [
+        "trauma-followup-16-6w"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "note_id": "trauma-note-01",
+      "note_type": "emergency_note",
+      "authored_at": "2026-10-18T19:00:00Z",
+      "author_role": "cirugia_de_trauma",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "chief_complaint",
+          "state": "present",
+          "content": "Dolor abdominal y pélvico, deformidad del muslo derecho y alteración transitoria de conciencia tras trauma cerrado.",
+          "evidence_refs": [
+            "trauma-history-16"
+          ]
+        },
+        {
+          "section_code": "history_of_present_illness",
+          "state": "present",
+          "content": "Recepción tras evento vial de alta energía; información prehospitalaria limitada. Se describen dolor abdominal, deformidad del muslo y respuesta verbal lenta.",
+          "evidence_refs": [
+            "trauma-history-16"
+          ]
+        },
+        {
+          "section_code": "vitals",
+          "state": "present",
+          "content": "TA 82/48 mmHg, FC 140/min, FR 30/min, SpO2 93%, GCS 13 e índice de choque 1.71.",
+          "evidence_refs": [
+            "trauma-vitals-16"
+          ]
+        },
+        {
+          "section_code": "physical_exam",
+          "state": "present",
+          "content": "Abdomen doloroso y distendido, pelvis dolorosa con sospecha de inestabilidad, deformidad femoral derecha y pulsos distales palpables.",
+          "evidence_refs": [
+            "trauma-vitals-16"
+          ]
+        },
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "pH arterial 7.24, lactato 6.2 mmol/L, exceso de base -8.5 mmol/L, hemoglobina 8.9 g/dL, plaquetas 120×10^3/µL, INR 1.4 y fibrinógeno 145 mg/dL. eFAST positivo para líquido libre intraperitoneal.",
+          "evidence_refs": [
+            "trauma-labs-16",
+            "trauma-efast-16"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Choque hemorrágico traumático probable con evidencia fisiológica y eFAST positivo. Requiere identificar lesión anatómica y controlar hemorragia; no se atribuye aún el sangrado a un órgano específico.",
+          "evidence_refs": [
+            "trauma-vitals-16",
+            "trauma-labs-16",
+            "trauma-efast-16"
+          ]
+        },
+        {
+          "section_code": "differential",
+          "state": "present",
+          "content": "Hemorragia intraperitoneal, pélvica y de extremidad; lesión torácica y lesión intracraneal deben evaluarse mediante la ruta de trauma.",
+          "evidence_refs": [
+            "trauma-history-16",
+            "trauma-vitals-16",
+            "trauma-efast-16"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuar reanimación y control de hemorragia conforme al protocolo institucional, revisión multidisciplinaria y obtención de imagen cuando la condición lo permita. Registrar transfusión, procedimientos y cambios hemodinámicos con hora y fuente.",
+          "evidence_refs": [
+            "trauma-vitals-16",
+            "trauma-labs-16",
+            "trauma-efast-16"
+          ]
+        },
+        {
+          "section_code": "family_history",
+          "state": "not_assessed",
+          "content": "Antecedentes heredofamiliares no interrogados durante la atención inicial.",
+          "evidence_refs": [],
+          "exception_reason": "Prioridad de reanimación; sin fuente de antecedentes familiares en el registro inicial."
+        },
+        {
+          "section_code": "personal_history",
+          "state": "needs_clarification",
+          "content": "Antecedentes médicos, quirúrgicos y farmacológicos no disponibles durante la recepción.",
+          "evidence_refs": [],
+          "exception_reason": "No fue posible completar antecedentes en la fase inicial de atención del trauma."
+        },
+        {
+          "section_code": "review_of_systems",
+          "state": "not_assessed",
+          "content": "No se realizó interrogatorio sistemático completo.",
+          "evidence_refs": [],
+          "exception_reason": "Atención de trauma con prioridad inmediata de ABC y control de hemorragia."
+        },
+        {
+          "section_code": "medications_allergies",
+          "state": "needs_clarification",
+          "content": "Medicamentos previos y alergias no confirmados.",
+          "evidence_refs": [],
+          "exception_reason": "Se requiere conciliación con paciente/familia una vez estabilizado."
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "Pronóstico funcional aún no definible en la fase inicial.",
+          "evidence_refs": [],
+          "exception_reason": "Pendiente caracterización anatómica, control de fuente y evolución neurológica/ortopédica."
+        }
+      ],
+      "rendered_narrative": "Varón de 29 años recibido por trauma cerrado de alta energía, con hipotensión, taquicardia, índice de choque de 1.71, GCS 13, dolor abdominal y deformidad femoral derecha. La gasometría muestra acidosis metabólica, lactato de 6.2 mmol/L y exceso de base de -8.5; existe anemia y alteración inicial de coagulación. El eFAST es positivo para líquido libre intraperitoneal. El cuadro es compatible con choque hemorrágico traumático, aunque el origen anatómico exacto se encuentra pendiente de imagen y control de fuente. Se mantiene atención multidisciplinaria y registro horario de reanimación, transfusión y procedimientos."
+    },
+    {
+      "note_id": "trauma-note-02",
+      "note_type": "daily_evolution",
+      "authored_at": "2026-10-19T12:00:00Z",
+      "author_role": "trauma_ortopedia_neurocirugia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "TC identifica lesión esplénica grado IV con extravasación, fractura inestable del anillo pélvico, fractura diafisaria femoral y hematoma subdural laminar de 4 mm sin efecto de masa.",
+          "evidence_refs": [
+            "trauma-ct-16",
+            "trauma-head-ct-16"
+          ]
+        },
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Se realizó angioembolización esplénica y estabilización pélvica temporal; transfusión documentada. TC cerebral de control sin progresión del hematoma.",
+          "evidence_refs": [
+            "trauma-embolization-16",
+            "trauma-pelvic-fix-16",
+            "trauma-transfusion-16",
+            "trauma-head-ct-repeat-16"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Lesión esplénica con control angiográfico, fractura pélvica estabilizada temporalmente, fractura femoral pendiente de fijación definitiva y hematoma subdural estable en imagen de control.",
+          "evidence_refs": [
+            "trauma-embolization-16",
+            "trauma-pelvic-fix-16",
+            "trauma-head-ct-repeat-16"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuar vigilancia hemodinámica, hemoglobina, perfusión, examen neurológico y perfusión distal; coordinar momento de fijación definitiva femoral y plan de rehabilitación.",
+          "evidence_refs": [
+            "trauma-head-ct-repeat-16",
+            "trauma-labs-16"
+          ]
+        }
+      ],
+      "rendered_narrative": "La tomografía define lesión esplénica grado IV con extravasación, fractura pélvica inestable, fractura diafisaria femoral y hematoma subdural laminar pequeño. Se realiza embolización esplénica y estabilización pélvica temporal; la transfusión queda registrada en el banco de sangre. La TC craneal de control no muestra crecimiento del hematoma. La fractura femoral permanece pendiente de fijación definitiva y el seguimiento requiere vigilancia conjunta de perfusión, sangrado y estado neurológico."
+    },
+    {
+      "note_id": "trauma-note-03",
+      "note_type": "daily_evolution",
+      "authored_at": "2026-10-22T12:00:00Z",
+      "author_role": "terapia_intensiva_y_ortopedia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Control posterior con hemoglobina 9.4 g/dL, lactato 1.8 mmol/L, creatinina 1.0 mg/dL y plaquetas 112×10^3/µL. Osteosíntesis femoral con alineación inmediata satisfactoria.",
+          "evidence_refs": [
+            "trauma-labs-follow-16",
+            "trauma-femur-orif-16"
+          ]
+        },
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Mejoría de perfusión y estabilidad metabólica; control de fuente esplénico. Evolución neurológica sin deterioro documentado.",
+          "evidence_refs": [
+            "trauma-labs-follow-16",
+            "trauma-head-ct-repeat-16"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Choque hemorrágico en resolución clínica, lesión esplénica controlada por embolización, fracturas estabilizadas y hematoma subdural sin progresión en el estudio de control.",
+          "evidence_refs": [
+            "trauma-embolization-16",
+            "trauma-pelvic-fix-16",
+            "trauma-femur-orif-16",
+            "trauma-head-ct-repeat-16"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuar vigilancia de sitios quirúrgicos, neuroestado, dolor, movilidad y rehabilitación interdisciplinaria; documentar indicaciones de carga y restricciones según ortopedia.",
+          "evidence_refs": [
+            "trauma-femur-orif-16",
+            "trauma-pelvic-fix-16"
+          ]
+        }
+      ],
+      "rendered_narrative": "Tras control endovascular esplénico y estabilización pélvica, se observa normalización del lactato a 1.8 mmol/L y creatinina de 1.0 mg/dL. La osteosíntesis femoral muestra alineación inmediata satisfactoria. No se documenta progresión del hematoma subdural en la imagen de control. Persiste necesidad de rehabilitación y vigilancia funcional por las lesiones ortopédicas múltiples."
+    },
+    {
+      "note_id": "trauma-note-04",
+      "note_type": "outpatient_followup",
+      "authored_at": "2026-12-01T12:00:00Z",
+      "author_role": "ortopedia_rehabilitacion",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "A seis semanas, marcha con apoyo y asistencia parcial, dolor residual en pelvis y muslo en disminución, sin síntomas neurológicos de alarma referidos.",
+          "evidence_refs": [
+            "trauma-followup-16-6w"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Recuperación funcional progresiva tras politrauma, con limitaciones locomotoras residuales. No se declara consolidación ósea sin imágenes de control.",
+          "evidence_refs": [
+            "trauma-followup-16-6w"
+          ]
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Continuar rehabilitación, revisión ortopédica y evaluación radiográfica según agenda; mantener vigilancia neurológica y funcional.",
+          "evidence_refs": [
+            "trauma-followup-16-6w"
+          ]
+        }
+      ],
+      "rendered_narrative": "A seis semanas, el paciente progresa a marcha con apoyo y asistencia parcial, con dolor pélvico y femoral residual en disminución. No refiere crisis ni cefalea progresiva. La recuperación funcional continúa en rehabilitación; no se declara consolidación ósea definitiva al no disponer de radiografías de control en esta visita."
+    }
+  ],
+  "followups": [
+    {
+      "followup_id": "trauma-fu-2w-16",
+      "scheduled_or_observed_at": "2026-11-03T10:00:00Z",
+      "purpose": "Valorar heridas, dolor, movilidad, estado neurológico y avance de rehabilitación.",
+      "status": "completed",
+      "narrative": "Heridas sin secreción purulenta descrita; bipedestación asistida y dolor en disminución.",
+      "evidence_refs": [
+        "trauma-followup-16"
+      ],
+      "responsible_role": "Ortopedia y rehabilitación"
+    },
+    {
+      "followup_id": "trauma-fu-6w-16",
+      "scheduled_or_observed_at": "2026-12-01T10:00:00Z",
+      "purpose": "Revisar marcha, dolor, función y necesidad de imagen de control.",
+      "status": "completed",
+      "narrative": "Marcha con apoyo y asistencia parcial; dolor residual en disminución; continúa rehabilitación.",
+      "evidence_refs": [
+        "trauma-followup-16-6w"
+      ],
+      "responsible_role": "Ortopedia y rehabilitación"
+    }
+  ],
+  "outcome": {
+    "episode_status": "improved",
+    "disposition": "Egreso a rehabilitación ambulatoria posterior a control de fuente, estabilización pélvica y fijación femoral.",
+    "summary": "Politrauma con choque hemorrágico, lesión esplénica grado IV con extravasación, fractura pélvica inestable, fractura femoral y hematoma subdural pequeño. Se documenta embolización, estabilización ortopédica, transfusión y evolución funcional progresiva.",
+    "limitations": [
+      "No se incluye registro integral de todos los tiempos de transfusión, pruebas viscoelásticas ni protocolo completo de control de daños.",
+      "No se aporta informe definitivo de consolidación ósea o radiografías de seis semanas.",
+      "El hematoma subdural se describe estable, pero no sustituye seguimiento neurológico formal.",
+      "Los eventos de hemocomponentes son sintéticos y no deben interpretarse como una guía de transfusión.",
+      "No hay signos vitales, respuesta a hemoderivados ni reevaluación hemodinámica documentados entre el inicio de transfusión (18:45) y la adquisición/reporte de TC (19:30/20:30); por tanto, el expediente no permite validar retrospectivamente la seguridad del traslado a tomografía ni inferir estabilidad para imagen."
+    ]
+  }
+}

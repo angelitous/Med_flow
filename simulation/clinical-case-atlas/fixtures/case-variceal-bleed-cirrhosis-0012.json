@@ -1,0 +1,805 @@
+{
+  "schema_version": "medflow.clinical-case/0.1",
+  "case_id": "SYN-CASE-VARICEAL-BLEED-CIRRHOSIS-0012",
+  "family_id": "decompensated-cirrhosis-acute-variceal-bleeding-encephalopathy-aki",
+  "family_version": 1,
+  "synthetic": true,
+  "release_state": "draft",
+  "complexity": {
+    "tier": 5,
+    "dimensions": [
+      "comorbidity",
+      "multi_system",
+      "serial_evidence",
+      "multiple_services",
+      "critical_care",
+      "diagnostic_uncertainty",
+      "care_transition",
+      "longitudinal_followup",
+      "adverse_event"
+    ],
+    "rationale": "Integra hipertensión portal, hemorragia digestiva alta, anemia aguda, encefalopatía hepática y lesión renal aguda; exige coordinar reanimación, endoscopia, evaluación de ascitis, evolución neurológica y prevención secundaria."
+  },
+  "provenance": {
+    "authorship_mode": "human_authored_synthetic",
+    "real_patient_data_used": false,
+    "generator_version": null,
+    "seed": null,
+    "parameter_set_ref": null,
+    "source_guidelines": [
+      {
+        "title": "Baveno VII – Renewing consensus in portal hypertension",
+        "organization_or_author": "Baveno Faculty",
+        "version_or_date": "2022",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11090185/",
+        "used_for": "Diseño de la trayectoria de hemorragia variceal, documentación de soporte hemodinámico, terapia vasoactiva, endoscopia y seguimiento.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "AASLD Practice Guidance on risk stratification and management of portal hypertension and varices in cirrhosis",
+        "organization_or_author": "American Association for the Study of Liver Diseases",
+        "version_or_date": "2024",
+        "url": "https://doi.org/10.1097/HEP.0000000000000647",
+        "used_for": "Contexto de cirrosis descompensada, hemorragia portal y evaluación de complicaciones.",
+        "temporal_role": "available_at_episode"
+      }
+    ],
+    "created_at": "2026-12-21T20:00:00Z",
+    "review_status": "clinical_review_pending",
+    "review_notes": "Caso sintético de alta complejidad; requiere adjudicación por hepatología, gastroenterología, terapia intensiva y medicina transfusional.",
+    "problem_reference_temporal_audit": "reviewed"
+  },
+  "patient": {
+    "synthetic_ref": "SYN-PAT-VARICEAL-0012",
+    "age_years": 58,
+    "sex_at_birth": "male",
+    "gender_identity": null,
+    "weight_kg": 82,
+    "height_cm": 174,
+    "pregnancy_context": null
+  },
+  "episode": {
+    "setting": "critical_care",
+    "service": "Urgencias / Terapia intensiva / Gastroenterología / Hepatología",
+    "institution_profile": "hospital_publico_mexico_sintetico",
+    "started_at": "2026-09-10T08:00:00Z",
+    "chief_complaint": "Hematemesis abundante, melena, mareo y desorientación en paciente con cirrosis conocida.",
+    "clinical_question": "Documentar hemorragia variceal en cirrosis descompensada y separar la respuesta hemostática de las complicaciones concomitantes: encefalopatía, ascitis y lesión renal aguda."
+  },
+  "problem_list": [
+    {
+      "problem_id": "var-bleed-12",
+      "label": "Hemorragia digestiva alta aguda por várices esofágicas con estigmas de sangrado reciente y tratamiento endoscópico",
+      "status": "resolved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-09-10T14:45:00Z",
+      "evidence_refs": [
+        "var-egd-12"
+      ]
+    },
+    {
+      "problem_id": "var-cirrhosis-12",
+      "label": "Cirrosis hepática descompensada con hipertensión portal, ascitis y esplenomegalia",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-09-10T08:00:00Z",
+      "evidence_refs": [
+        "var-history-12"
+      ]
+    },
+    {
+      "problem_id": "var-enceph-12",
+      "label": "Encefalopatía hepática clínica grado II al ingreso, con mejoría durante hospitalización",
+      "status": "improved",
+      "certainty": "probable",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-09-10T08:30:00Z",
+      "evidence_refs": [
+        "var-history-12",
+        "var-vitals-12"
+      ]
+    },
+    {
+      "problem_id": "var-aki-12",
+      "label": "Lesión renal aguda sobre función basal referida, probablemente multifactorial en contexto de sangrado e hipovolemia",
+      "status": "improved",
+      "certainty": "probable",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-09-10T08:55:00Z",
+      "evidence_refs": [
+        "var-labs-12"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "var-history-12",
+      "kind": "clinical_observation",
+      "title": "Interrogatorio y antecedentes de cirrosis",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-09-10T08:00:00Z",
+      "resulted_at": "2026-09-10T08:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "history": "cirrosis asociada a enfermedad hepática metabólica conocida; antecedente de ascitis controlada con seguimiento irregular",
+        "presentation": "hematemesis en dos episodios, melena, astenia y mareo desde la madrugada",
+        "mental_status": "desorientación temporal y respuesta lenta; asterixis descrita",
+        "previous_varices": "endoscopia previa con várices esofágicas; seguimiento endoscópico no actualizado",
+        "medication_reconciliation": "incompleta al ingreso"
+      }
+    },
+    {
+      "evidence_id": "var-vitals-12",
+      "kind": "clinical_observation",
+      "title": "Signos vitales y exploración inicial",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-09-10T08:10:00Z",
+      "resulted_at": "2026-09-10T08:10:00Z",
+      "status": "final",
+      "raw_data": {
+        "blood_pressure_mmHg": "92/56",
+        "heart_rate_per_min": 116,
+        "respiratory_rate_per_min": 22,
+        "temperature_C": 36.7,
+        "spo2_percent": 96,
+        "oxygen_support": "aire ambiente",
+        "exam": "palidez, ictericia leve, ascitis moderada, asterixis y melena al tacto rectal; sin dolor peritoneal"
+      }
+    },
+    {
+      "evidence_id": "var-labs-12",
+      "kind": "laboratory",
+      "title": "Biometría, coagulación y perfil hepatorrenal inicial",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-09-10T08:20:00Z",
+      "resulted_at": "2026-09-10T08:55:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica",
+        "method": "hematología y química automatizadas; coagulación coagulométrica",
+        "analytes": [
+          {
+            "name": "Hemoglobina",
+            "value": 6.8,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 13,
+              "high": 17
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Plaquetas",
+            "value": 74,
+            "unit": "10^3/µL",
+            "reference_interval": {
+              "low": 150,
+              "high": 400
+            },
+            "flag": "low"
+          },
+          {
+            "name": "INR",
+            "value": 1.8,
+            "unit": "ratio",
+            "reference_interval": {
+              "low": 0.8,
+              "high": 1.2
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Bilirrubina total",
+            "value": 3.4,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.2,
+              "high": 1.2
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Albúmina",
+            "value": 2.7,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 3.5,
+              "high": 5
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Creatinina",
+            "value": 1.5,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.7,
+              "high": 1.3
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Sodio",
+            "value": 129,
+            "unit": "mmol/L",
+            "reference_interval": {
+              "low": 135,
+              "high": 145
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Lactato",
+            "value": 3.2,
+            "unit": "mmol/L",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 2
+            },
+            "flag": "high"
+          }
+        ],
+        "baseline_creatinine_mg_dL": 0.9
+      }
+    },
+    {
+      "evidence_id": "var-us-12",
+      "kind": "imaging",
+      "title": "Ultrasonido Doppler hepático",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-IMAGING",
+      "collected_at": "2026-09-10T09:10:00Z",
+      "resulted_at": "2026-09-10T09:45:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "ultrasonido Doppler",
+        "body_region": "hígado, bazo, sistema portal y abdomen",
+        "findings": "hígado nodular de aspecto cirrótico, esplenomegalia, ascitis moderada; vena porta permeable con flujo hepatópeto lento; sin trombosis portal visible",
+        "impression": "Hallazgos de hepatopatía crónica e hipertensión portal; ascitis moderada."
+      }
+    },
+    {
+      "evidence_id": "var-meds-12",
+      "kind": "medication_record",
+      "title": "Registro sintético de administración inicial",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-MAR",
+      "collected_at": "2026-09-10T09:20:00Z",
+      "resulted_at": "2026-09-10T09:20:00Z",
+      "status": "final",
+      "raw_data": {
+        "administrations": [
+          {
+            "medication": "octreótido",
+            "dose": 50,
+            "unit": "mcg",
+            "route": "IV",
+            "event": "bolus",
+            "administered_at": "2026-09-10T09:20:00Z",
+            "status": "administered"
+          },
+          {
+            "medication": "octreótido",
+            "dose": 50,
+            "unit": "mcg/h",
+            "route": "IV infusion",
+            "event": "continuous_infusion",
+            "administered_at": "2026-09-10T09:25:00Z",
+            "status": "administered"
+          },
+          {
+            "medication": "ceftriaxona",
+            "dose": 1,
+            "unit": "g",
+            "route": "IV",
+            "event": "dose",
+            "administered_at": "2026-09-10T09:25:00Z",
+            "status": "administered"
+          }
+        ],
+        "source_limit": "registro sintético parcial; no sustituye MAR institucional real"
+      }
+    },
+    {
+      "evidence_id": "var-transfusion-12",
+      "kind": "medication_record",
+      "title": "Registro sintético de transfusión",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-BLOOD-BANK",
+      "collected_at": "2026-09-10T10:00:00Z",
+      "resulted_at": "2026-09-10T13:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "product": "concentrado eritrocitario",
+        "units": 2,
+        "compatibility": "compatible",
+        "start_at": "2026-09-10T10:00:00Z",
+        "completion_at": "2026-09-10T13:00:00Z",
+        "reaction": "no documentada"
+      }
+    },
+    {
+      "evidence_id": "var-egd-12",
+      "kind": "procedure",
+      "title": "Endoscopia digestiva alta",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-ENDOSCOPY",
+      "collected_at": "2026-09-10T14:00:00Z",
+      "resulted_at": "2026-09-10T14:45:00Z",
+      "status": "final",
+      "raw_data": {
+        "esophagus": "várices grandes con estigmas rojos y sangrado activo focal",
+        "stomach": "gastropatía portal hipertensiva; sin úlcera péptica",
+        "intervention": "ligadura endoscópica con bandas",
+        "hemostasis": "sin sangrado activo al concluir",
+        "complications": "no documentadas"
+      }
+    },
+    {
+      "evidence_id": "var-paracentesis-12",
+      "kind": "procedure",
+      "title": "Paracentesis diagnóstica",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-PROCEDURE",
+      "collected_at": "2026-09-10T16:00:00Z",
+      "resulted_at": "2026-09-10T17:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "appearance": "líquido amarillo claro",
+        "leukocytes_per_mm3": 110,
+        "neutrophils_per_mm3": 55,
+        "albumin_g_dL": 0.8,
+        "total_protein_g_dL": 1.1,
+        "culture": "sin desarrollo en el periodo reportado",
+        "interpretation_limit": "interpretar junto con albúmina sérica y contexto clínico; PMN por debajo de 250/mm3"
+      }
+    },
+    {
+      "evidence_id": "var-observation-12",
+      "kind": "clinical_observation",
+      "title": "Reevaluación neurológica y hemodinámica",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-ICU-FLOWSHEET",
+      "collected_at": "2026-09-11T08:00:00Z",
+      "resulted_at": "2026-09-11T08:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "blood_pressure_mmHg": "108/66",
+        "heart_rate_per_min": 88,
+        "mental_status": "orientado en persona y lugar, respuesta adecuada; asterixis no evidente",
+        "melena": "sin nuevo episodio descrito",
+        "urine_output_mL_kg_h": 0.7
+      }
+    },
+    {
+      "evidence_id": "var-labs-follow-12",
+      "kind": "laboratory",
+      "title": "Control de hemoglobina y función renal",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-09-11T06:00:00Z",
+      "resulted_at": "2026-09-11T07:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica",
+        "method": "hematología y química automatizadas",
+        "analytes": [
+          {
+            "name": "Hemoglobina",
+            "value": 8.1,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 13,
+              "high": 17
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Creatinina",
+            "value": 1.1,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.7,
+              "high": 1.3
+            },
+            "flag": "improved"
+          },
+          {
+            "name": "Sodio",
+            "value": 131,
+            "unit": "mmol/L",
+            "reference_interval": {
+              "low": 135,
+              "high": 145
+            },
+            "flag": "low"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "var-followup-12",
+      "kind": "clinical_observation",
+      "title": "Seguimiento de hepatología a siete días",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-09-17T10:00:00Z",
+      "resulted_at": "2026-09-17T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "hematemesis": "no recurrente",
+        "melena": "no recurrente",
+        "mental_status": "basal referido",
+        "ascites": "sin incremento clínico",
+        "plan": "seguimiento endoscópico y hepatología"
+      }
+    },
+    {
+      "evidence_id": "var-followup-12-6w",
+      "kind": "clinical_observation",
+      "title": "Seguimiento de cirrosis a seis semanas",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-10-22T10:00:00Z",
+      "resulted_at": "2026-10-22T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "rebleeding": "no reportado",
+        "functional_status": "mejoría respecto al ingreso",
+        "ascites": "ascitis leve persistente",
+        "transplant_assessment": "referencia a evaluación hepatológica especializada"
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": "var-event-01",
+      "occurred_at": "2026-09-10T08:10:00Z",
+      "event_type": "presentation",
+      "title": "Hematemesis y melena con inestabilidad hemodinámica",
+      "narrative": "Paciente con cirrosis conocida que presenta sangrado digestivo alto, presión arterial 92/56 mmHg, taquicardia y confusión.",
+      "actor_role": "urgencias",
+      "evidence_refs": [
+        "var-history-12",
+        "var-vitals-12"
+      ]
+    },
+    {
+      "event_id": "var-event-02",
+      "occurred_at": "2026-09-10T09:45:00Z",
+      "event_type": "result",
+      "title": "Perfil de anemia aguda y hepatopatía descompensada",
+      "narrative": "Hemoglobina 6.8 g/dL, trombocitopenia, INR elevado, hipoalbuminemia, hiponatremia y creatinina por encima del valor basal referido; Doppler con ascitis e hipertensión portal.",
+      "actor_role": "laboratorio_y_radiologia",
+      "evidence_refs": [
+        "var-labs-12",
+        "var-us-12"
+      ]
+    },
+    {
+      "event_id": "var-event-03",
+      "occurred_at": "2026-09-10T13:00:00Z",
+      "event_type": "treatment",
+      "title": "Soporte inicial y transfusión documentada",
+      "narrative": "Se administran fármacos vasoactivos y profilaxis antimicrobiana conforme al registro simulado; se completan dos unidades de concentrado eritrocitario.",
+      "actor_role": "terapia_intensiva_y_banco_de_sangre",
+      "evidence_refs": [
+        "var-meds-12",
+        "var-transfusion-12"
+      ]
+    },
+    {
+      "event_id": "var-event-04",
+      "occurred_at": "2026-09-10T14:45:00Z",
+      "event_type": "procedure",
+      "title": "Hemostasia endoscópica",
+      "narrative": "Endoscopia identifica várices esofágicas grandes con estigmas de sangrado y se realiza ligadura con bandas; sin sangrado activo al término.",
+      "actor_role": "gastroenterologia",
+      "evidence_refs": [
+        "var-egd-12"
+      ]
+    },
+    {
+      "event_id": "var-event-05",
+      "occurred_at": "2026-09-11T08:00:00Z",
+      "event_type": "improvement",
+      "title": "Mejoría neurológica y renal inicial",
+      "narrative": "Mejor orientación clínica, sin nuevo sangrado descrito y descenso de creatinina hacia el valor basal.",
+      "actor_role": "terapia_intensiva",
+      "evidence_refs": [
+        "var-observation-12",
+        "var-labs-follow-12"
+      ]
+    },
+    {
+      "event_id": "var-event-06",
+      "occurred_at": "2026-09-17T10:00:00Z",
+      "event_type": "followup",
+      "title": "Seguimiento hepatológico temprano",
+      "narrative": "Sin resangrado referido; ascitis sin incremento clínico.",
+      "actor_role": "hepatologia",
+      "evidence_refs": [
+        "var-followup-12"
+      ]
+    },
+    {
+      "event_id": "var-event-07",
+      "occurred_at": "2026-10-22T10:00:00Z",
+      "event_type": "followup",
+      "title": "Revisión a seis semanas",
+      "narrative": "Sin resangrado reportado; persiste ascitis leve y se refiere a evaluación hepatológica especializada.",
+      "actor_role": "hepatologia",
+      "evidence_refs": [
+        "var-followup-12-6w"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "note_id": "var-note-01",
+      "note_type": "emergency_note",
+      "authored_at": "2026-09-10T09:00:00Z",
+      "author_role": "medicina_de_urgencias",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "chief_complaint",
+          "state": "present",
+          "content": "Hematemesis, melena, mareo y desorientación de inicio agudo.",
+          "evidence_refs": [
+            "var-history-12"
+          ]
+        },
+        {
+          "section_code": "history_of_present_illness",
+          "state": "present",
+          "content": "Cirrrosis conocida con antecedente de ascitis; presenta hematemesis en dos episodios y melena desde la madrugada, con debilidad y alteración de orientación temporal.",
+          "evidence_refs": [
+            "var-history-12"
+          ]
+        },
+        {
+          "section_code": "vitals",
+          "state": "present",
+          "content": "TA 92/56 mmHg, FC 116/min, FR 22/min, temperatura 36.7 °C y SpO2 96% en aire ambiente.",
+          "evidence_refs": [
+            "var-vitals-12"
+          ]
+        },
+        {
+          "section_code": "physical_exam",
+          "state": "present",
+          "content": "Palidez, ictericia leve, ascitis moderada, asterixis y melena; sin signos de abdomen agudo peritoneal.",
+          "evidence_refs": [
+            "var-vitals-12"
+          ]
+        },
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Hemoglobina 6.8 g/dL, plaquetas 74×10^3/µL, INR 1.8, albúmina 2.7 g/dL, bilirrubina 3.4 mg/dL, creatinina 1.5 mg/dL frente a basal referida 0.9 y sodio 129 mmol/L.",
+          "evidence_refs": [
+            "var-labs-12"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Hemorragia digestiva alta en paciente con cirrosis e hipertensión portal; etiología variceal probable. Coexisten anemia aguda, alteración del estado mental compatible con encefalopatía hepática y lesión renal aguda probable.",
+          "evidence_refs": [
+            "var-history-12",
+            "var-vitals-12",
+            "var-labs-12"
+          ]
+        },
+        {
+          "section_code": "differential",
+          "state": "present",
+          "content": "Úlcera péptica, gastropatía portal hipertensiva, lesión de Dieulafoy y otras causas de hemorragia digestiva alta; requiere endoscopia para identificar la fuente.",
+          "evidence_refs": [
+            "var-history-12",
+            "var-vitals-12"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Manejo en área de vigilancia intensiva, soporte hemodinámico, conciliación de transfusión y administración farmacológica con fuentes primarias, endoscopia urgente y evaluación de complicaciones de cirrosis.",
+          "evidence_refs": [
+            "var-vitals-12",
+            "var-labs-12"
+          ]
+        },
+        {
+          "section_code": "family_history",
+          "state": "not_assessed",
+          "content": "Antecedentes heredofamiliares no interrogados ni corroborados en esta valoración.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
+        },
+        {
+          "section_code": "personal_history",
+          "state": "not_assessed",
+          "content": "Antecedentes personales y exposicionales incompletos; conservar únicamente lo expresamente documentado en otras secciones.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
+        },
+        {
+          "section_code": "review_of_systems",
+          "state": "not_assessed",
+          "content": "No se realizó ni quedó registrada una revisión sistemática completa por aparatos y sistemas.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
+        },
+        {
+          "section_code": "medications_allergies",
+          "state": "not_assessed",
+          "content": "Conciliación farmacológica y alergias no completadas en la fuente disponible.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "No se emite un pronóstico formal en esta nota inicial; requiere reevaluación por el equipo tratante.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
+        }
+      ],
+      "rendered_narrative": "Varón sintético de 58 años con cirrosis conocida, que ingresa por hematemesis, melena, mareo y desorientación. A la evaluación inicial presenta TA 92/56 mmHg, FC 116/min, palidez, ascitis y asterixis. La hemoglobina es de 6.8 g/dL, con trombocitopenia, INR elevado, hipoalbuminemia, hiponatremia y creatinina 1.5 mg/dL frente a basal referida de 0.9. El cuadro obliga a considerar hemorragia variceal como fuente principal, sin excluir otras etiologías hasta completar endoscopia. Se activa soporte y evaluación especializada; las órdenes y administraciones deben conservarse en MAR."
+    },
+    {
+      "note_id": "var-note-02",
+      "note_type": "procedure_note",
+      "authored_at": "2026-09-10T16:00:00Z",
+      "author_role": "gastroenterologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Endoscopia con várices esofágicas grandes, estigmas rojos y sangrado activo focal; sin úlcera gástrica identificada.",
+          "evidence_refs": [
+            "var-egd-12"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Fuente variceal confirmada; se realizó ligadura endoscópica con bandas y no se observa sangrado activo al término.",
+          "evidence_refs": [
+            "var-egd-12"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuar vigilancia de resangrado, estado hemodinámico, función renal y encefalopatía; revisar elegibilidad para prevención secundaria y evaluación de hipertensión portal con hepatología.",
+          "evidence_refs": [
+            "var-egd-12"
+          ]
+        }
+      ],
+      "rendered_narrative": "La endoscopia digestiva alta identifica várices esofágicas grandes con estigmas de sangrado y un punto de sangrado activo focal. Se realiza ligadura con bandas, con ausencia de sangrado activo al concluir el procedimiento. Se mantiene vigilancia por riesgo de resangrado y de otras complicaciones de la cirrosis."
+    },
+    {
+      "note_id": "var-note-03",
+      "note_type": "daily_evolution",
+      "authored_at": "2026-09-12T10:00:00Z",
+      "author_role": "hepatologia_y_terapia_intensiva",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Sin nuevo episodio de hematemesis o melena en la observación disponible; mejoría de orientación y creatinina hacia basal. Ascitis moderada al ingreso; paracentesis diagnóstica con PMN 55/mm3, sin evidencia aportada de peritonitis bacteriana espontánea.",
+          "evidence_refs": [
+            "var-observation-12",
+            "var-labs-follow-12",
+            "var-paracentesis-12"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Hemorragia por várices esofágicas tratada endoscópicamente. Cirrosis con hipertensión portal y ascitis; encefalopatía clínica en mejoría y lesión renal aguda probable en recuperación.",
+          "evidence_refs": [
+            "var-egd-12",
+            "var-us-12",
+            "var-paracentesis-12",
+            "var-labs-follow-12"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuar prevención secundaria y seguimiento de hipertensión portal bajo hepatología; revisar tratamiento de encefalopatía, ascitis, función renal y candidatura a evaluación de trasplante según criterios clínicos.",
+          "evidence_refs": [
+            "var-observation-12",
+            "var-labs-follow-12"
+          ]
+        }
+      ],
+      "rendered_narrative": "Tras hemostasia endoscópica no se documenta nuevo sangrado en la evolución aportada. La orientación mejora y la creatinina desciende a 1.1 mg/dL. La paracentesis diagnóstica informa 55 neutrófilos/mm3, por debajo del umbral utilizado para diagnosticar peritonitis bacteriana espontánea. Persiste cirrosis descompensada con ascitis, por lo que se requiere continuidad hepatológica y valoración integral de hipertensión portal."
+    },
+    {
+      "note_id": "var-note-04",
+      "note_type": "outpatient_followup",
+      "authored_at": "2026-10-22T12:00:00Z",
+      "author_role": "hepatologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "A seis semanas no se reporta resangrado; persiste ascitis leve y existe mejoría funcional respecto al ingreso.",
+          "evidence_refs": [
+            "var-followup-12",
+            "var-followup-12-6w"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Hemorragia variceal sin recurrencia reportada, con enfermedad hepática crónica aún descompensada.",
+          "evidence_refs": [
+            "var-followup-12-6w"
+          ]
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Mantener vigilancia endoscópica y hepatológica, conciliación farmacológica y evaluación especializada de enfermedad hepática avanzada.",
+          "evidence_refs": [
+            "var-followup-12-6w"
+          ]
+        }
+      ],
+      "rendered_narrative": "A seis semanas del episodio, no se reporta resangrado. Persiste ascitis leve, con mejoría funcional respecto al ingreso. Se mantiene seguimiento hepatológico y endoscópico; la trayectoria sigue siendo la de una cirrosis descompensada y requiere evaluación especializada continua."
+    }
+  ],
+  "followups": [
+    {
+      "followup_id": "var-fu-7d-12",
+      "scheduled_or_observed_at": "2026-09-17T10:00:00Z",
+      "purpose": "Revisar resangrado, estado mental y ascitis en seguimiento temprano.",
+      "status": "completed",
+      "narrative": "Sin hematemesis ni melena recurrente; estado mental referido como basal.",
+      "evidence_refs": [
+        "var-followup-12"
+      ],
+      "responsible_role": "Hepatología"
+    },
+    {
+      "followup_id": "var-fu-6w-12",
+      "scheduled_or_observed_at": "2026-10-22T10:00:00Z",
+      "purpose": "Valorar recurrencia hemorrágica y continuidad de manejo de cirrosis.",
+      "status": "completed",
+      "narrative": "No resangrado reportado; persiste ascitis leve y se mantiene evaluación especializada.",
+      "evidence_refs": [
+        "var-followup-12-6w"
+      ],
+      "responsible_role": "Hepatología"
+    }
+  ],
+  "outcome": {
+    "episode_status": "improved",
+    "disposition": "Egreso tras hemostasia endoscópica y estabilización; seguimiento hepatológico y endoscópico.",
+    "summary": "Hemorragia digestiva alta por várices esofágicas en cirrosis descompensada, complicada por anemia aguda, encefalopatía clínica y lesión renal aguda probable, con mejoría tras soporte y hemostasia endoscópica.",
+    "limitations": [
+      "No se incluye expediente íntegro de transfusión ni pruebas viscoelásticas; el registro de dos unidades es sintético y debe revisarse por medicina transfusional.",
+      "No se incluye un estudio completo de etiología de cirrosis ni cálculo formal validado de Child-Pugh/MELD-Na.",
+      "No se aporta endoscopia de control ni registro completo de profilaxis secundaria.",
+      "La encefalopatía se describe clínicamente; no se utiliza una concentración de amonio como prueba diagnóstica aislada."
+    ]
+  }
+}

@@ -1,0 +1,1057 @@
+{
+  "schema_version": "medflow.clinical-case/0.1",
+  "case_id": "SYN-CASE-ACUTE-LIVER-FAILURE-ACETAMINOPHEN-0025",
+  "family_id": "acute-liver-failure-probable-acetaminophen-injury-encephalopathy-crrt-transplant-assessment",
+  "family_version": 1,
+  "synthetic": true,
+  "release_state": "draft",
+  "complexity": {
+    "tier": 5,
+    "dimensions": [
+      "comorbidity",
+      "multi_system",
+      "serial_evidence",
+      "multiple_services",
+      "critical_care",
+      "diagnostic_uncertainty",
+      "longitudinal_followup",
+      "adverse_event",
+      "care_transition"
+    ],
+    "rationale": "Integra insuficiencia hepática aguda en ausencia de hepatopatía crónica conocida, lesión hepatocelular masiva, coagulopatía y encefalopatía grado II, exposición repetida a paracetamol de cantidad/hora inciertas, evaluación de etiologías alternativas, NAC, hipoglucemia, hiperamonemia, lesión renal aguda, CRRT y valoración urgente para trasplante."
+  },
+  "provenance": {
+    "authorship_mode": "human_authored_synthetic",
+    "real_patient_data_used": false,
+    "generator_version": null,
+    "seed": null,
+    "parameter_set_ref": null,
+    "problem_reference_temporal_audit": "reviewed",
+    "source_guidelines": [
+      {
+        "title": "ACG Clinical Guideline: Acute Liver Failure",
+        "organization_or_author": "American College of Gastroenterology",
+        "version_or_date": "2023-07-01; Am J Gastroenterol 118(7):1128-1153",
+        "url": "https://doi.org/10.14309/ajg.0000000000002340",
+        "used_for": "Definición y evaluación de ALF, cuidados en UCI, CRRT temprana en encefalopatía grado 2 o superior con hiperamonemia, evitar corrección rutinaria de coagulopatía y antibióticos profilácticos sin indicación.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "Guidelines for the Management of Adult Acute and Acute-on-Chronic Liver Failure in the ICU – Part II",
+        "organization_or_author": "Society of Critical Care Medicine",
+        "version_or_date": "2023-06-20; Crit Care Med 51(5):657-676",
+        "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/guidelines-for-the-management-of-liver-failure-2",
+        "used_for": "Manejo de encefalopatía, neuroprotección, periodo peri-trasplante, infección y decisiones críticas multidisciplinarias.",
+        "temporal_role": "available_at_episode"
+      }
+    ],
+    "created_at": "2026-12-21T23:10:00Z",
+    "review_status": "clinical_review_pending",
+    "review_notes": "Caso sintético; requiere adjudicación por hepatología, toxicología, terapia intensiva, nefrología y equipo de trasplante. La exposición a paracetamol es de cantidad y cronología inciertas; no se usa el nomograma de Rumack-Matthew como si la hora fuera conocida."
+  },
+  "patient": {
+    "synthetic_ref": "SYN-PAT-ALF-0025",
+    "age_years": 34,
+    "sex_at_birth": "female",
+    "gender_identity": null,
+    "weight_kg": 65,
+    "height_cm": 167,
+    "pregnancy_context": "Prueba de embarazo negativa en evaluación inicial; informe original no adjunto."
+  },
+  "episode": {
+    "setting": "critical_care",
+    "service": "Urgencias / Hepatología / Terapia Intensiva / Toxicología / Nefrología / Centro de Trasplante",
+    "institution_profile": "hospital_publico_mexico_sintetico",
+    "started_at": "2026-09-12T06:00:00Z",
+    "chief_complaint": "Ictericia, vómitos persistentes, confusión progresiva y debilidad tras varios días de uso de analgésicos de venta libre.",
+    "clinical_question": "Documentar insuficiencia hepática aguda con encefalopatía, posible lesión tóxica por exposición repetida a paracetamol de cantidad/tiempo inciertos, evaluación etiológica amplia, soporte intensivo y valoración de trasplante sin sobreinterpretar concentraciones séricas ni criterios pronósticos incompletos."
+  },
+  "problem_list": [
+    {
+      "problem_id": "alf-acute-25",
+      "label": "Insuficiencia hepática aguda con coagulopatía y encefalopatía en ausencia de hepatopatía crónica conocida",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-09-12T11:00:00Z",
+      "evidence_refs": [
+        "alf-labs-25",
+        "alf-neuro-25",
+        "alf-ultrasound-25"
+      ]
+    },
+    {
+      "problem_id": "alf-toxic-25",
+      "label": "Lesión hepatocelular aguda probablemente asociada a exposición repetida a paracetamol; causalidad no confirmada",
+      "status": "suspected",
+      "certainty": "probable",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-09-12T10:00:00Z",
+      "evidence_refs": [
+        "alf-history-25",
+        "alf-acetaminophen-25",
+        "alf-labs-25"
+      ]
+    },
+    {
+      "problem_id": "alf-encephalopathy-25",
+      "label": "Encefalopatía hepática grado II en episodio de insuficiencia hepática aguda",
+      "status": "resolved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-09-12T11:00:00Z",
+      "evidence_refs": [
+        "alf-neuro-25"
+      ]
+    },
+    {
+      "problem_id": "alf-aki-25",
+      "label": "Lesión renal aguda concomitante, con recuperación parcial durante soporte intensivo",
+      "status": "improved",
+      "certainty": "probable",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-09-12T14:00:00Z",
+      "evidence_refs": [
+        "alf-labs-25",
+        "alf-crrt-25"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "alf-history-25",
+      "kind": "clinical_observation",
+      "title": "Historia de síntomas y exposición farmacológica repetida",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-ED-SOURCE",
+      "collected_at": "2026-09-12T06:00:00Z",
+      "resulted_at": "2026-09-12T06:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "presentation": "Cuatro días de náuseas, vómitos, anorexia y malestar; en las últimas 24 horas aparece ictericia, somnolencia y desorientación.",
+        "exposure": "Paciente y familiar refieren uso repetido de varios productos analgésicos de venta libre que podrían contener paracetamol durante dolor dental y cuadro gripal; cantidad total, combinación exacta y hora de última toma no pueden precisarse.",
+        "chronic_liver_disease": "Niega diagnóstico previo de hepatopatía crónica; no se adjuntan expedientes previos, estudios de fibrosis ni consumo de alcohol cuantificado.",
+        "suicide_intent": "No se infiere intención autolesiva; la fuente inicial no permite determinar intención ni dosis total.",
+        "medication_reconciliation": "Pendiente conciliación de todos los productos y envases usados."
+      }
+    },
+    {
+      "evidence_id": "alf-vitals-25",
+      "kind": "clinical_observation",
+      "title": "Signos vitales y exploración inicial",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-ED-FLOWSHEET",
+      "collected_at": "2026-09-12T06:30:00Z",
+      "resulted_at": "2026-09-12T06:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "blood_pressure_mmHg": "104/66",
+        "heart_rate_per_min": 112,
+        "respiratory_rate_per_min": 22,
+        "temperature_C": 37.1,
+        "spo2_percent": 97,
+        "mental_status": "Despierta, somnolienta, desorientada en tiempo y con asterixis; sigue instrucciones simples.",
+        "exam": "Ictericia escleral, sin ascitis ni estigmas clínicos descritos de cirrosis; no se identifica sangrado activo."
+      }
+    },
+    {
+      "evidence_id": "alf-labs-25",
+      "kind": "laboratory",
+      "title": "Perfil hepático, coagulación, renal y metabólico inicial",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-09-12T07:00:00Z",
+      "resulted_at": "2026-09-12T08:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica",
+        "method": "química clínica, coagulación y hemograma automatizados",
+        "analytes": [
+          {
+            "name": "AST",
+            "value": 7800,
+            "unit": "U/L",
+            "reference_interval": {
+              "low": 10,
+              "high": 40
+            },
+            "flag": "high"
+          },
+          {
+            "name": "ALT",
+            "value": 6520,
+            "unit": "U/L",
+            "reference_interval": {
+              "low": 7,
+              "high": 56
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Bilirrubina total",
+            "value": 3.1,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.1,
+              "high": 1.2
+            },
+            "flag": "high"
+          },
+          {
+            "name": "INR",
+            "value": 2.7,
+            "unit": "ratio",
+            "reference_interval": {
+              "low": 0.8,
+              "high": 1.2
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Creatinina",
+            "value": 1.8,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 1
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Glucosa",
+            "value": 58,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 70,
+              "high": 100
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Lactato",
+            "value": 4.3,
+            "unit": "mmol/L",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 2
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Amonio",
+            "value": 132,
+            "unit": "µmol/L",
+            "reference_interval": {
+              "low": 15,
+              "high": 45
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Plaquetas",
+            "value": 146,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 150,
+              "high": 400
+            },
+            "flag": "low"
+          }
+        ],
+        "interpretation": "Lesión hepatocelular aguda grave con coagulopatía, hipoglucemia, hiperamonemia y deterioro renal. La combinación de INR elevado y encefalopatía requiere evaluar insuficiencia hepática aguda en paciente sin hepatopatía crónica conocida."
+      }
+    },
+    {
+      "evidence_id": "alf-acetaminophen-25",
+      "kind": "laboratory",
+      "title": "Concentración sérica de paracetamol con cronología de ingesta incierta",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-TOXICOLOGY-LAB",
+      "collected_at": "2026-09-12T07:15:00Z",
+      "resulted_at": "2026-09-12T08:45:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "suero",
+        "method": "inmunoensayo cuantitativo",
+        "analytes": [
+          {
+            "name": "Paracetamol sérico",
+            "value": 18,
+            "unit": "µg/mL",
+            "reference_interval": {
+              "low": 0,
+              "high": 10
+            },
+            "flag": "high"
+          }
+        ],
+        "timing": "Hora y cantidad total de las ingestas no verificadas; exposición repetida a múltiples productos referida.",
+        "interpretation_limit": "No aplicar nomograma de Rumack-Matthew como si existiera una ingesta única con hora conocida; interpretar con historia, concentración, lesión hepática y toxicología."
+      }
+    },
+    {
+      "evidence_id": "alf-etiology-25",
+      "kind": "laboratory",
+      "title": "Panel etiológico inicial de falla hepática aguda",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-09-12T07:30:00Z",
+      "resulted_at": "2026-09-13T08:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "suero",
+        "method": "serología viral, autoinmunidad y estudios metabólicos",
+        "analytes": [
+          {
+            "name": "HAV IgM",
+            "value": "negativo",
+            "unit": "cualitativo",
+            "reference_interval": {
+              "low": "negativo",
+              "high": "negativo"
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "HBsAg",
+            "value": "negativo",
+            "unit": "cualitativo",
+            "reference_interval": {
+              "low": "negativo",
+              "high": "negativo"
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "HBc IgM",
+            "value": "negativo",
+            "unit": "cualitativo",
+            "reference_interval": {
+              "low": "negativo",
+              "high": "negativo"
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "HCV RNA",
+            "value": "no detectable",
+            "unit": "cualitativo",
+            "reference_interval": {
+              "low": "no detectable",
+              "high": "no detectable"
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "ANA",
+            "value": "1:80",
+            "unit": "título",
+            "reference_interval": {
+              "low": "negativo",
+              "high": "negativo"
+            },
+            "flag": "positive"
+          },
+          {
+            "name": "IgG",
+            "value": 1180,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 700,
+              "high": 1600
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Ceruloplasmina",
+            "value": 24,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 20,
+              "high": 40
+            },
+            "flag": "normal"
+          }
+        ],
+        "interpretation_limit": "Resultados negativos no excluyen todas las etiologías virales, autoinmunes, isquémicas o tóxicas; integración etiológica en curso."
+      }
+    },
+    {
+      "evidence_id": "alf-ultrasound-25",
+      "kind": "imaging",
+      "title": "Ultrasonido hepático Doppler",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-IMAGING",
+      "collected_at": "2026-09-12T09:00:00Z",
+      "resulted_at": "2026-09-12T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "ultrasonido abdominal con Doppler",
+        "body_region": "hígado, sistema portal y venas hepáticas",
+        "findings": "Hígado de tamaño conservado sin nodularidad grosera, vena porta permeable, flujo hepatópeto y venas hepáticas permeables; sin ascitis significativa.",
+        "impression": "Sin evidencia ecográfica de trombosis vascular hepática o morfología grosera de cirrosis en el estudio realizado."
+      }
+    },
+    {
+      "evidence_id": "alf-neuro-25",
+      "kind": "clinical_observation",
+      "title": "Valoración neurológica y grado de encefalopatía",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-ICU-FLOWSHEET",
+      "collected_at": "2026-09-12T10:00:00Z",
+      "resulted_at": "2026-09-12T10:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "mental_status": "Somnolencia, desorientación temporal, conducta enlentecida y asterixis; despierta al llamado y sigue instrucciones simples.",
+        "west_haven_grade": "II",
+        "gcs": 14,
+        "ammonia_umol_L": 132,
+        "interpretation": "Encefalopatía hepática grado II en contexto de lesión hepática aguda y coagulopatía."
+      }
+    },
+    {
+      "evidence_id": "alf-nac-25",
+      "kind": "medication_record",
+      "title": "Inicio de N-acetilcisteína intravenosa",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-TOXICOLOGY-MAR",
+      "collected_at": "2026-09-12T09:00:00Z",
+      "resulted_at": "2026-09-12T09:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "event": "Se documenta inicio de N-acetilcisteína intravenosa por sospecha de lesión hepática asociada a paracetamol y falla hepática aguda.",
+        "regimen_detail": "Dosis, concentración, velocidad, cambios y finalización del esquema no se incluyen; consultar orden y MAR originales.",
+        "decision_context": "Decisión del equipo de toxicología/hepatología; no es una instrucción para pacientes reales."
+      }
+    },
+    {
+      "evidence_id": "alf-crrt-25",
+      "kind": "procedure",
+      "title": "Inicio de terapia de reemplazo renal continua",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-ICU-RENAL",
+      "collected_at": "2026-09-12T13:00:00Z",
+      "resulted_at": "2026-09-12T13:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "procedure": "Terapia de reemplazo renal continua",
+        "indication": "Hiperamonemia en paciente con encefalopatía grado II y lesión renal aguda, en valoración conjunta por hepatología y nefrología.",
+        "source_limit": "No se incluyen modalidad exacta, parámetros, flujo, anticoagulación del circuito ni registro técnico completo."
+      }
+    },
+    {
+      "evidence_id": "alf-transplant-25",
+      "kind": "consultation",
+      "title": "Evaluación urgente en centro de trasplante hepático",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-TRANSPLANT-TEAM",
+      "collected_at": "2026-09-12T15:00:00Z",
+      "resulted_at": "2026-09-12T16:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "assessment": "Se activa valoración urgente por equipo de trasplante hepático por ALF con encefalopatía y coagulopatía.",
+        "decision": "Se mantiene evaluación seriada; el resumen no documenta asignación formal a lista ni criterios pronósticos completos.",
+        "source_limit": "No sustituye evaluación integral ni decisión del centro autorizado."
+      }
+    },
+    {
+      "evidence_id": "alf-serial-25",
+      "kind": "laboratory",
+      "title": "Control de función hepática, coagulación y amonio",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-09-14T06:00:00Z",
+      "resulted_at": "2026-09-14T08:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica",
+        "method": "química clínica, coagulación y amonio",
+        "analytes": [
+          {
+            "name": "AST",
+            "value": 1850,
+            "unit": "U/L",
+            "reference_interval": {
+              "low": 10,
+              "high": 40
+            },
+            "flag": "high"
+          },
+          {
+            "name": "ALT",
+            "value": 2920,
+            "unit": "U/L",
+            "reference_interval": {
+              "low": 7,
+              "high": 56
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Bilirrubina total",
+            "value": 3.8,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.1,
+              "high": 1.2
+            },
+            "flag": "high"
+          },
+          {
+            "name": "INR",
+            "value": 1.8,
+            "unit": "ratio",
+            "reference_interval": {
+              "low": 0.8,
+              "high": 1.2
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Creatinina",
+            "value": 1.2,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 1
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Glucosa",
+            "value": 88,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 70,
+              "high": 100
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Amonio",
+            "value": 68,
+            "unit": "µmol/L",
+            "reference_interval": {
+              "low": 15,
+              "high": 45
+            },
+            "flag": "high"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "alf-mental-follow-25",
+      "kind": "clinical_observation",
+      "title": "Evolución neurológica y metabólica",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-ICU-FLOWSHEET",
+      "collected_at": "2026-09-14T09:00:00Z",
+      "resulted_at": "2026-09-14T09:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "mental_status": "Despierta, orientada en persona y lugar, con atención mejorada; sin asterixis en la exploración descrita.",
+        "west_haven_grade": "I",
+        "gcs": 15,
+        "glucose_mmol_L": 4.9,
+        "course": "Mejoría de encefalopatía durante soporte intensivo."
+      }
+    },
+    {
+      "evidence_id": "alf-discharge-25",
+      "kind": "clinical_observation",
+      "title": "Resumen de egreso y seguimiento hepatológico",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-DISCHARGE",
+      "collected_at": "2026-09-20T12:00:00Z",
+      "resulted_at": "2026-09-20T12:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "course": "Mejoría sostenida de INR y estado mental; transaminasas en descenso en serie no completamente incluida.",
+        "transplant": "No se realizó trasplante durante este episodio sintético; el fundamento completo de la decisión no está adjunto.",
+        "disposition": "Egreso con seguimiento hepatológico y de toxicología.",
+        "medication_reconciliation": "Conciliación final y exposición a productos OTC requieren revisión con envases, receta y entrevista completa."
+      }
+    },
+    {
+      "evidence_id": "alf-followup-25",
+      "kind": "clinical_observation",
+      "title": "Seguimiento a cuatro semanas",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-HEPATOLOGY-CLINIC",
+      "collected_at": "2026-10-18T10:00:00Z",
+      "resulted_at": "2026-10-18T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "symptoms": "Sin confusión, ictericia en resolución y tolerancia oral adecuada.",
+        "labs": "INR 1.1, ALT 72 U/L, AST 48 U/L, creatinina 0.9 mg/dL en control sintético.",
+        "exposure": "Se documenta consejería para evitar duplicación inadvertida de productos que contienen paracetamol; evaluación psicosocial según historia completa.",
+        "limitations": "No se dispone de serie completa de laboratorio entre egreso y control de cuatro semanas."
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": "alf-event-01",
+      "occurred_at": "2026-09-12T06:30:00Z",
+      "event_type": "presentation",
+      "title": "Ictericia, vómitos y alteración del estado mental",
+      "narrative": "Mujer de 34 años sin hepatopatía crónica conocida, con historia de uso repetido de productos OTC y encefalopatía.",
+      "actor_role": "urgencias",
+      "evidence_refs": [
+        "alf-history-25",
+        "alf-vitals-25"
+      ]
+    },
+    {
+      "event_id": "alf-event-02",
+      "occurred_at": "2026-09-12T08:30:00Z",
+      "event_type": "result",
+      "title": "Lesión hepatocelular masiva, coagulopatía e hiperamonemia",
+      "narrative": "AST 7800 U/L, ALT 6520 U/L, INR 2.7, creatinina 1.8 mg/dL, glucosa 58 mg/dL y amonio 132 µmol/L.",
+      "actor_role": "laboratorio",
+      "evidence_refs": [
+        "alf-labs-25"
+      ]
+    },
+    {
+      "event_id": "alf-event-03",
+      "occurred_at": "2026-09-12T09:00:00Z",
+      "event_type": "treatment",
+      "title": "Inicio de N-acetilcisteína",
+      "narrative": "Se registra inicio de NAC intravenosa ante sospecha de exposición repetida a paracetamol y lesión hepática aguda grave.",
+      "actor_role": "toxicologia_y_hepatologia",
+      "evidence_refs": [
+        "alf-acetaminophen-25",
+        "alf-nac-25"
+      ]
+    },
+    {
+      "event_id": "alf-event-04",
+      "occurred_at": "2026-09-12T10:30:00Z",
+      "event_type": "result",
+      "title": "Encefalopatía hepática grado II",
+      "narrative": "Valoración neurológica muestra somnolencia, desorientación y asterixis, compatible con grado II.",
+      "actor_role": "hepatologia_y_terapia_intensiva",
+      "evidence_refs": [
+        "alf-neuro-25"
+      ]
+    },
+    {
+      "event_id": "alf-event-05",
+      "occurred_at": "2026-09-12T13:00:00Z",
+      "event_type": "procedure",
+      "title": "CRRT por hiperamonemia y lesión renal aguda",
+      "narrative": "Se inicia terapia renal continua en coordinación con nefrología y hepatología.",
+      "actor_role": "terapia_intensiva_y_nefrologia",
+      "evidence_refs": [
+        "alf-crrt-25"
+      ]
+    },
+    {
+      "event_id": "alf-event-06",
+      "occurred_at": "2026-09-12T16:00:00Z",
+      "event_type": "consultation",
+      "title": "Evaluación en centro de trasplante",
+      "narrative": "Se activa evaluación urgente; la asignación formal a lista no se documenta en el extracto.",
+      "actor_role": "equipo_de_trasplante",
+      "evidence_refs": [
+        "alf-transplant-25"
+      ]
+    },
+    {
+      "event_id": "alf-event-07",
+      "occurred_at": "2026-09-14T09:00:00Z",
+      "event_type": "improvement",
+      "title": "Mejoría de función hepática y encefalopatía",
+      "narrative": "INR desciende a 1.8, amonio a 68 y estado mental mejora a grado I.",
+      "actor_role": "terapia_intensiva",
+      "evidence_refs": [
+        "alf-serial-25",
+        "alf-mental-follow-25"
+      ]
+    },
+    {
+      "event_id": "alf-event-08",
+      "occurred_at": "2026-09-20T12:00:00Z",
+      "event_type": "discharge",
+      "title": "Egreso con recuperación clínica",
+      "narrative": "Mejoría sostenida en el resumen de egreso; sin trasplante durante este episodio sintético.",
+      "actor_role": "hepatologia",
+      "evidence_refs": [
+        "alf-discharge-25"
+      ]
+    },
+    {
+      "event_id": "alf-event-09",
+      "occurred_at": "2026-10-18T10:00:00Z",
+      "event_type": "followup",
+      "title": "Seguimiento hepatológico a cuatro semanas",
+      "narrative": "INR 1.1, transaminasas cercanas a rango y creatinina 0.9 mg/dL; estado mental normal.",
+      "actor_role": "hepatologia",
+      "evidence_refs": [
+        "alf-followup-25"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "note_id": "alf-note-01",
+      "note_type": "emergency_note",
+      "authored_at": "2026-09-12T11:00:00Z",
+      "author_role": "medicina_de_urgencias_y_hepatologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "chief_complaint",
+          "state": "present",
+          "content": "Ictericia, vómitos persistentes, somnolencia y confusión progresiva.",
+          "evidence_refs": [
+            "alf-history-25"
+          ]
+        },
+        {
+          "section_code": "history_of_present_illness",
+          "state": "present",
+          "content": "Cuatro días de náuseas, vómitos y anorexia; en las últimas 24 horas aparece ictericia y desorientación. Refiere uso repetido de varios productos OTC posiblemente con paracetamol, sin poder precisar total ni horario.",
+          "evidence_refs": [
+            "alf-history-25"
+          ]
+        },
+        {
+          "section_code": "family_history",
+          "state": "not_assessed",
+          "content": "Antecedentes heredofamiliares no interrogados.",
+          "evidence_refs": [],
+          "exception_reason": "No se documentaron antecedentes familiares."
+        },
+        {
+          "section_code": "personal_history",
+          "state": "needs_clarification",
+          "content": "Sin hepatopatía crónica conocida referida; exposición a alcohol, suplementos, virus y otras causas tóxicas requiere interrogatorio y expediente completo.",
+          "evidence_refs": [
+            "alf-history-25"
+          ],
+          "exception_reason": "Historia inicial parcial."
+        },
+        {
+          "section_code": "medications_allergies",
+          "state": "needs_clarification",
+          "content": "Exposición a varios productos OTC posible con paracetamol; nombres, cantidades, horarios y otros fármacos pendientes de conciliación.",
+          "evidence_refs": [
+            "alf-history-25"
+          ],
+          "exception_reason": "No se dispone de envases, receta ni lista verificada."
+        },
+        {
+          "section_code": "review_of_systems",
+          "state": "needs_clarification",
+          "content": "Náuseas, vómitos, ictericia y confusión; revisión completa no documentada.",
+          "evidence_refs": [
+            "alf-history-25"
+          ],
+          "exception_reason": "No se infieren síntomas negativos."
+        },
+        {
+          "section_code": "vitals",
+          "state": "present",
+          "content": "TA 104/66 mmHg, FC 112/min, FR 22/min, temperatura 37.1 °C, SpO2 97%.",
+          "evidence_refs": [
+            "alf-vitals-25"
+          ]
+        },
+        {
+          "section_code": "physical_exam",
+          "state": "present",
+          "content": "Ictericia escleral, somnolencia, desorientación temporal y asterixis; sin estigmas groseros de cirrosis descritos.",
+          "evidence_refs": [
+            "alf-vitals-25"
+          ]
+        },
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "AST 7800 U/L, ALT 6520 U/L, INR 2.7, bilirrubina 3.1 mg/dL, creatinina 1.8 mg/dL, glucosa 58 mg/dL y amonio 132 µmol/L. Paracetamol sérico 18 µg/mL con tiempo de ingesta incierto.",
+          "evidence_refs": [
+            "alf-labs-25",
+            "alf-acetaminophen-25"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Insuficiencia hepática aguda probable: lesión hepática intensa, INR mayor de 1.5 y encefalopatía en persona sin hepatopatía crónica conocida. Posible exposición a paracetamol, aún sin causalidad confirmada.",
+          "evidence_refs": [
+            "alf-labs-25",
+            "alf-neuro-25",
+            "alf-history-25"
+          ]
+        },
+        {
+          "section_code": "differential",
+          "state": "present",
+          "content": "Lesión hepática por paracetamol u otros fármacos, hepatitis viral, hepatitis autoinmune, lesión isquémica y otras etiologías; evaluación etiológica en curso.",
+          "evidence_refs": [
+            "alf-history-25",
+            "alf-labs-25"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La combinación de coagulopatía y encefalopatía en ausencia de cirrosis conocida requiere manejo en centro especializado. La concentración de paracetamol aislada con hora de ingesta incierta no permite usar el nomograma como si fuera una ingesta única de tiempo conocido.",
+          "evidence_refs": [
+            "alf-labs-25",
+            "alf-acetaminophen-25",
+            "alf-neuro-25"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Se documenta inicio de NAC intravenosa, ingreso a terapia intensiva, valoración por toxicología/hepatología y activación de centro de trasplante. Vigilar glucosa, coagulación, estado neurológico, amonio, función renal y etiología.",
+          "evidence_refs": [
+            "alf-nac-25"
+          ]
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "Pronóstico indeterminado y potencialmente grave; depende de evolución neurológica, INR, lactato, función renal y valoración de trasplante.",
+          "evidence_refs": [],
+          "exception_reason": "Aún no existe evolución seriada suficiente."
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Reevaluación estrecha por hepatología, toxicología y terapia intensiva.",
+          "evidence_refs": [
+            "alf-labs-25",
+            "alf-neuro-25"
+          ]
+        },
+        {
+          "section_code": "precautions",
+          "state": "present",
+          "content": "Vigilar hipoglucemia, encefalopatía, sangrado, infecciones, deterioro renal y empeoramiento hemodinámico. No inferir etiología única ni corrección de INR sin registro fuente.",
+          "evidence_refs": [
+            "alf-labs-25",
+            "alf-neuro-25"
+          ]
+        }
+      ],
+      "rendered_narrative": "Mujer sintética de 34 años sin hepatopatía crónica conocida, que presenta ictericia, vómitos y confusión. AST 7800 U/L, ALT 6520 U/L, INR 2.7, creatinina 1.8 mg/dL, glucosa 58 mg/dL y amonio 132 µmol/L; la exploración muestra encefalopatía grado II. Refiere uso repetido de varios productos OTC posiblemente con paracetamol, pero no puede precisar cantidad ni hora de ingesta. El cuadro satisface la definición clínica de insuficiencia hepática aguda y exige manejo intensivo y evaluación urgente de trasplante. La concentración sérica de paracetamol no se interpreta mediante un nomograma de ingesta única de tiempo conocido."
+    },
+    {
+      "note_id": "alf-note-02",
+      "note_type": "consultation_note",
+      "authored_at": "2026-09-13T10:00:00Z",
+      "author_role": "hepatologia_y_terapia_intensiva",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Panel viral inicial negativo para HAV IgM, HBsAg, HBc IgM y HCV RNA; ANA 1:80, IgG dentro de rango y ceruloplasmina 24 mg/dL. Ultrasonido Doppler con vasos permeables y sin morfología grosera de cirrosis.",
+          "evidence_refs": [
+            "alf-etiology-25",
+            "alf-ultrasound-25"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Insuficiencia hepática aguda con encefalopatía grado II, coagulopatía e hiperamonemia, con probable contribución tóxica por exposición repetida a paracetamol; etiología no cerrada.",
+          "evidence_refs": [
+            "alf-labs-25",
+            "alf-neuro-25",
+            "alf-acetaminophen-25"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "Los estudios iniciales no apoyan algunas etiologías virales y vasculares, pero no excluyen todo el espectro. La elevación aislada de ANA bajo título no confirma hepatitis autoinmune; la evaluación especializada continúa.",
+          "evidence_refs": [
+            "alf-etiology-25",
+            "alf-ultrasound-25"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Se inicia CRRT por hiperamonemia y lesión renal aguda en contexto de encefalopatía grado II; mantener evaluación de trasplante y monitorización seriada. Sin sangrado activo o procedimiento de alto riesgo documentado, el equipo no registra corrección profiláctica rutinaria del INR.",
+          "evidence_refs": [
+            "alf-crrt-25",
+            "alf-transplant-25"
+          ]
+        },
+        {
+          "section_code": "precautions",
+          "state": "present",
+          "content": "Evitar asumir que INR elevado equivale a sangrado espontáneo; vigilar sangrado clínico, deterioro neurológico, glucosa, amonio, infección y parámetros de perfusión.",
+          "evidence_refs": [
+            "alf-labs-25",
+            "alf-neuro-25"
+          ]
+        }
+      ],
+      "rendered_narrative": "Hepatología y terapia intensiva integran insuficiencia hepática aguda con encefalopatía grado II y lesión renal aguda. El panel viral y el Doppler inicial no identifican una causa alternativa evidente, pero la etiología permanece en evaluación. Se inicia CRRT por hiperamonemia y lesión renal aguda, además de NAC y valoración en centro de trasplante. No se documenta sangrado activo; el equipo no registra corrección profiláctica rutinaria de la coagulopatía. La causalidad por paracetamol sigue como probable, no confirmada."
+    },
+    {
+      "note_id": "alf-note-03",
+      "note_type": "daily_evolution",
+      "authored_at": "2026-09-14T10:00:00Z",
+      "author_role": "hepatologia_y_terapia_intensiva",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "AST 1850 U/L, ALT 2920 U/L, INR 1.8, creatinina 1.2 mg/dL, glucosa 88 mg/dL y amonio 68 µmol/L; estado mental mejora a encefalopatía grado I.",
+          "evidence_refs": [
+            "alf-serial-25",
+            "alf-mental-follow-25"
+          ]
+        },
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Mejoría bioquímica, metabólica y neurológica durante NAC y soporte intensivo; persiste alteración de INR y amonio por encima de referencia.",
+          "evidence_refs": [
+            "alf-serial-25",
+            "alf-mental-follow-25"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Insuficiencia hepática aguda en evolución favorable temprana, aún bajo vigilancia y sin decisión definitiva de trasplante documentada.",
+          "evidence_refs": [
+            "alf-serial-25",
+            "alf-transplant-25"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "El descenso de aminotransferasas puede acompañar recuperación o pérdida de masa hepatocelular; debe interpretarse junto con INR, lactato, glucosa, estado mental y función renal. La mejoría de una sola variable no basta para concluir recuperación.",
+          "evidence_refs": [
+            "alf-serial-25",
+            "alf-mental-follow-25"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuar vigilancia intensiva, reevaluación de función sintética y neurológica y discusión seriada con equipo de trasplante. Los criterios completos y decisiones finales del centro no están contenidos en el extracto.",
+          "evidence_refs": [
+            "alf-transplant-25",
+            "alf-serial-25"
+          ]
+        }
+      ],
+      "rendered_narrative": "En el control del 14 de septiembre, AST desciende a 1850 U/L, ALT a 2920 U/L, INR a 1.8 y amonio a 68 µmol/L; la encefalopatía mejora a grado I y la glucosa se normaliza en la muestra. La tendencia es favorable, pero persisten alteraciones sintéticas y metabólicas. El descenso de transaminasas se interpreta junto con INR, estado mental, amonio y función renal, no como marcador aislado de curación. Continúa la evaluación por el equipo de trasplante."
+    },
+    {
+      "note_id": "alf-note-04",
+      "note_type": "outpatient_followup",
+      "authored_at": "2026-10-18T12:00:00Z",
+      "author_role": "hepatologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "A cuatro semanas: INR 1.1, ALT 72 U/L, AST 48 U/L y creatinina 0.9 mg/dL; estado mental normal y sin ictericia marcada.",
+          "evidence_refs": [
+            "alf-followup-25"
+          ]
+        },
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Recuperación clínica y bioquímica sustancial tras el episodio de ALF; no se documenta encefalopatía persistente.",
+          "evidence_refs": [
+            "alf-followup-25"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Insuficiencia hepática aguda en resolución clínica al seguimiento de cuatro semanas; causalidad farmacológica probable pero no definitivamente establecida.",
+          "evidence_refs": [
+            "alf-followup-25",
+            "alf-history-25"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La normalización de INR y mejoría de transaminasas respaldan recuperación funcional, pero se requiere continuar seguimiento y revisar exposición a productos combinados para prevenir recurrencia.",
+          "evidence_refs": [
+            "alf-followup-25"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuar seguimiento por hepatología y toxicología; completar conciliación de productos OTC, educación sobre ingredientes duplicados y evaluación psicosocial según historia de exposición.",
+          "evidence_refs": [
+            "alf-followup-25"
+          ]
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "Evolución favorable en control corto; seguimiento posterior necesario para confirmar estabilidad y aclarar etiología.",
+          "evidence_refs": [],
+          "exception_reason": "No existe seguimiento de largo plazo ni investigación completa de exposición."
+        }
+      ],
+      "rendered_narrative": "A cuatro semanas, la paciente está alerta, sin confusión y con INR 1.1, ALT 72 U/L, AST 48 U/L y creatinina 0.9 mg/dL. La evolución es compatible con recuperación clínica y bioquímica sustancial. La lesión se considera probablemente asociada a exposición repetida a productos con paracetamol, aunque la cantidad y cronología no se confirmaron. Se mantiene seguimiento hepatológico y conciliación detallada para prevenir duplicación inadvertida de ingredientes."
+    }
+  ],
+  "followups": [
+    {
+      "followup_id": "alf-fu-discharge-25",
+      "scheduled_or_observed_at": "2026-09-20T12:00:00Z",
+      "purpose": "Revisar recuperación de función sintética, estado mental, glucosa, función renal y plan de trasplante.",
+      "status": "completed",
+      "narrative": "Egreso tras mejoría sostenida sin trasplante durante el episodio sintético; requiere seguimiento estrecho.",
+      "evidence_refs": [
+        "alf-discharge-25"
+      ],
+      "responsible_role": "Hepatología"
+    },
+    {
+      "followup_id": "alf-fu-4w-25",
+      "scheduled_or_observed_at": "2026-10-18T12:00:00Z",
+      "purpose": "Confirmar recuperación funcional y revisar prevención de nueva exposición a productos hepatotóxicos.",
+      "status": "completed",
+      "narrative": "INR y creatinina normalizados, transaminasas cercanas a rango y estado mental sin encefalopatía.",
+      "evidence_refs": [
+        "alf-followup-25"
+      ],
+      "responsible_role": "Hepatología y Toxicología"
+    }
+  ],
+  "outcome": {
+    "episode_status": "improved",
+    "disposition": "Egreso tras soporte intensivo y evaluación en centro de trasplante, con seguimiento hepatológico/toxicológico a cuatro semanas.",
+    "summary": "Insuficiencia hepática aguda con encefalopatía grado II, coagulopatía, hiperamonemia, hipoglucemia y lesión renal aguda en paciente sin hepatopatía crónica conocida. Exposición repetida a paracetamol fue probable pero no cuantificable; recibió NAC, CRRT y valoración urgente de trasplante, con recuperación clínica y bioquímica sin trasplante durante el episodio sintético.",
+    "limitations": [
+      "La cantidad, formulación y hora de cada ingesta de paracetamol no están verificadas; la concentración sérica aislada no permite aplicar nomograma de ingesta única con tiempo conocido.",
+      "No se incluyen todos los resultados etiológicos, estudios de hepatotoxicidad alternativos, pruebas autoinmunes completas ni evaluación toxicológica detallada.",
+      "No se adjuntan trazados neurológicos seriados, EEG, imágenes cerebrales, balance hídrico, diuresis ni parámetros completos de CRRT.",
+      "No se incluye orden ni MAR de NAC; tampoco se incluyen parámetros de CRRT ni hoja técnica completa.",
+      "La evaluación de trasplante es un registro sintético de consulta; no se adjuntan criterios pronósticos completos, discusión formal del comité ni documentación de inclusión/exclusión en lista.",
+      "La ausencia de corrección profiláctica de INR se limita a la nota sintética; en ALF la coagulopatía no debe equipararse de manera automática con riesgo hemorrágico ni normalizarse sin indicación.",
+      "El caso no confirma de manera definitiva causalidad por paracetamol, ni demuestra ausencia de lesión hepática residual a largo plazo."
+    ]
+  }
+}

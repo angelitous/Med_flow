@@ -1,0 +1,1611 @@
+{
+  "schema_version": "medflow.clinical-case/0.1",
+  "case_id": "SYN-CASE-ANTI-GBM-PULMONARY-RENAL-DAH-RPGN-0026",
+  "family_id": "anti-gbm-pulmonary-renal-dah-rpgn",
+  "family_version": 1,
+  "synthetic": true,
+  "release_state": "draft",
+  "complexity": {
+    "tier": 5,
+    "dimensions": [
+      "comorbidity",
+      "multi_system",
+      "serial_evidence",
+      "multiple_services",
+      "critical_care",
+      "organ_support",
+      "diagnostic_uncertainty",
+      "longitudinal_followup",
+      "care_transition",
+      "procedure",
+      "adverse_event"
+    ],
+    "rationale": "Síndrome pulmón-riñón por enfermedad anti-GBM con hemorragia alveolar difusa, glomerulonefritis necrosante crescentica, insuficiencia respiratoria, lesión renal aguda con hemodiálisis, confirmación serológica e histológica, intercambio plasmático, inmunosupresión, ventilación invasiva y seguimiento."
+  },
+  "provenance": {
+    "authorship_mode": "human_authored_synthetic",
+    "real_patient_data_used": false,
+    "generator_version": null,
+    "problem_reference_temporal_audit": "reviewed",
+    "seed": null,
+    "parameter_set_ref": null,
+    "created_at": "2026-12-21T21:30:00Z",
+    "review_status": "clinical_review_pending",
+    "review_notes": "Caso sintético; revisión independiente pendiente por nefrología, neumología, medicina crítica, nefropatología, aféresis y farmacia clínica. No contiene dosis, órdenes completas ni MAR; los valores no proceden de paciente ni de fuentes institucionales reales.",
+    "source_guidelines": [
+      {
+        "title": "KDIGO 2021 Clinical Practice Guideline for the Management of Glomerular Diseases — Chapter 11: Anti-GBM Disease",
+        "organization_or_author": "KDIGO",
+        "version_or_date": "2021; capítulo 11 específico permanece en el documento de actualización de capítulos de 2024",
+        "url": "https://kdigo.org/wp-content/uploads/2024/05/KDIGO-2021-Glomerular-Diseases-Guideline_English_2024-Chapter-Updates.pdf",
+        "used_for": "Urgencia ante sospecha, integración de serología y biopsia, y monitorización renal, pulmonar, serológica y hematológica.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "Guidelines on the Use of Therapeutic Apheresis in Clinical Practice — Tenth Special Issue",
+        "organization_or_author": "American Society for Apheresis; Zantek ND et al.",
+        "version_or_date": "Published 16 September 2026; J Clin Apher 41(Suppl 2):e70141; DOI 10.1002/jca.70141",
+        "url": "https://doi.org/10.1002/jca.70141",
+        "used_for": "TPE Category I/Grade 1C para DAH; Category I/Grade 1B para dialysis-independence; Category III/Grade 2B para dialysis-dependence sin DAH. La indicación de este caso se vincula a DAH.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "Anti-glomerular basement membrane disease — treatment standard",
+        "organization_or_author": "McAdoo SP, Pusey CD",
+        "version_or_date": "Published online 18 September 2025; NDT 41(1):42–54 (2026); DOI 10.1093/ndt/gfaf190",
+        "url": "https://doi.org/10.1093/ndt/gfaf190",
+        "used_for": "Fisiopatología, serología anti-GBM, depósito lineal de IgG y seguimiento.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "NOM-004-SSA3-2012, Del expediente clínico",
+        "organization_or_author": "Secretaría de Salud, México",
+        "version_or_date": "NOM-004-SSA3-2012; verificar texto y vigencia institucional",
+        "url": "https://platiica.economia.gob.mx/normalizacion/nom-004-ssa3-2012/",
+        "used_for": "Contexto de documentación y trazabilidad; no es guía terapéutica.",
+        "temporal_role": "mexican_regulatory_context"
+      }
+    ]
+  },
+  "patient": {
+    "synthetic_ref": "SYN-PAT-ANTI-GBM-0026",
+    "age_years": 46,
+    "sex_at_birth": "male",
+    "gender_identity": null,
+    "weight_kg": 76,
+    "height_cm": 174,
+    "pregnancy_context": null
+  },
+  "episode": {
+    "setting": "critical_care",
+    "service": "Urgencias / Nefrología / Neumología / Medicina Crítica / Nefropatología / Medicina Transfusional",
+    "institution_profile": "hospital_publico_mexico_sintetico",
+    "started_at": "2026-12-07T06:30:00Z",
+    "chief_complaint": "Hemoptisis, disnea progresiva, oliguria y orina oscura.",
+    "clinical_question": "Documentar síndrome pulmón-riñón con DAH anterior a confirmación serológica e histológica; preservar cronología de evidencia, soporte orgánico, intercambio plasmático y persistencia de dependencia de diálisis."
+  },
+  "problem_list": [
+    {
+      "problem_id": "gbm-respiratory-failure-26",
+      "label": "Insuficiencia respiratoria aguda hipoxémica",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-12-07T07:45:00Z",
+      "evidence_refs": [
+        "gbm-vitals-26",
+        "gbm-abg-26"
+      ]
+    },
+    {
+      "problem_id": "gbm-glomerular-renal-injury-26",
+      "label": "Elevación de creatinina con sedimento glomerular activo",
+      "status": "active",
+      "certainty": "probable",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-12-07T09:00:00Z",
+      "evidence_refs": [
+        "gbm-initial-labs-26",
+        "gbm-urinalysis-26"
+      ]
+    },
+    {
+      "problem_id": "gbm-pulmonary-renal-syndrome-26",
+      "label": "Síndrome pulmón-riñón en evaluación",
+      "status": "resolved",
+      "certainty": "probable",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-12-07T10:45:00Z",
+      "evidence_refs": [
+        "gbm-abg-26",
+        "gbm-urinalysis-26",
+        "gbm-chest-ct-26"
+      ]
+    },
+    {
+      "problem_id": "gbm-dah-26",
+      "label": "Hemorragia alveolar difusa documentada por broncoscopia",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-12-07T17:00:00Z",
+      "evidence_refs": [
+        "gbm-bronchoscopy-26"
+      ]
+    },
+    {
+      "problem_id": "gbm-disease-26",
+      "label": "Enfermedad por anticuerpos anti-membrana basal glomerular",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-12-08T07:30:00Z",
+      "evidence_refs": [
+        "gbm-antibody-panel-26",
+        "gbm-urinalysis-26",
+        "gbm-bronchoscopy-26"
+      ]
+    },
+    {
+      "problem_id": "gbm-dialysis-aki-26",
+      "label": "Lesión renal aguda con requerimiento de hemodiálisis durante hospitalización",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-12-08T18:00:00Z",
+      "evidence_refs": [
+        "gbm-renal-deterioration-26",
+        "gbm-hemodialysis-26"
+      ]
+    },
+    {
+      "problem_id": "gbm-crescentic-gn-26",
+      "label": "Glomerulonefritis necrosante crescentica con depósito lineal de IgG",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-12-09T11:00:00Z",
+      "evidence_refs": [
+        "gbm-biopsy-pathology-26",
+        "gbm-antibody-panel-26"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "gbm-history-26",
+      "kind": "clinical_observation",
+      "title": "Historia inicial",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-12-07T06:30:00Z",
+      "resulted_at": "2026-12-07T06:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "presentation": "Seis días de fatiga, cuatro días de tos y disnea; hemoptisis repetida durante las últimas 48 horas y menor diuresis desde el día previo.",
+        "prior_renal_history": "No hay creatinina basal verificada ni diagnóstico documentado de enfermedad renal crónica.",
+        "exposures": "Tabaquismo, hidrocarburos/solventes, infección reciente y exposiciones farmacológicas no interrogadas por completo.",
+        "medications": "Lista farmacológica y alergias pendientes."
+      }
+    },
+    {
+      "evidence_id": "gbm-vitals-26",
+      "kind": "clinical_observation",
+      "title": "Signos vitales y exploración",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-12-07T07:00:00Z",
+      "resulted_at": "2026-12-07T07:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "blood_pressure_mmHg": "164/96",
+        "heart_rate_per_min": 118,
+        "respiratory_rate_per_min": 32,
+        "temperature_C": 37.4,
+        "spo2_percent": 84,
+        "oxygen_context": "Aire ambiente",
+        "exam": "Palidez, taquipnea, crépitos bilaterales, expectoración hemática y edema maleolar leve."
+      }
+    },
+    {
+      "evidence_id": "gbm-initial-labs-26",
+      "kind": "laboratory",
+      "title": "Biometría y química inicial",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-12-07T07:15:00Z",
+      "resulted_at": "2026-12-07T08:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "Sangre venosa",
+        "method": "Hemograma y química clínica",
+        "analytes": [
+          {
+            "name": "Hemoglobina",
+            "value": 8.9,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 13,
+              "high": 17
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Leucocitos",
+            "value": 12.7,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 4,
+              "high": 11
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Plaquetas",
+            "value": 248,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 150,
+              "high": 400
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Creatinina",
+            "value": 2.8,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.7,
+              "high": 1.3
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Urea",
+            "value": 64,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 15,
+              "high": 45
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Potasio",
+            "value": 5,
+            "unit": "mmol/L",
+            "reference_interval": {
+              "low": 3.5,
+              "high": 5.1
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Bicarbonato",
+            "value": 18,
+            "unit": "mmol/L",
+            "reference_interval": {
+              "low": 22,
+              "high": 29
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Albúmina",
+            "value": 3.1,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 3.5,
+              "high": 5
+            },
+            "flag": "low"
+          }
+        ],
+        "interpretation_limit": "Sin creatinina basal verificada."
+      }
+    },
+    {
+      "evidence_id": "gbm-urinalysis-26",
+      "kind": "laboratory",
+      "title": "EGO y sedimento urinario",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-12-07T07:30:00Z",
+      "resulted_at": "2026-12-07T09:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "Orina espontánea",
+        "method": "Tira reactiva, microscopía y relación proteína/creatinina",
+        "analytes": [
+          {
+            "name": "Eritrocitos",
+            "value": 100,
+            "unit": "células/campo",
+            "reference_interval": {
+              "low": 0,
+              "high": 3
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Eritrocitos dismórficos",
+            "value": 35,
+            "unit": "% de eritrocitos",
+            "reference_interval": {
+              "low": 0,
+              "high": 5
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Cilindros hemáticos",
+            "value": 4,
+            "unit": "por campo",
+            "reference_interval": {
+              "low": 0,
+              "high": 0
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Proteínas",
+            "value": 2,
+            "unit": "+ semicuantitativo",
+            "reference_interval": {
+              "low": 0,
+              "high": 1
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Relación proteína/creatinina",
+            "value": 1.9,
+            "unit": "g/g",
+            "reference_interval": {
+              "low": 0,
+              "high": 0.2
+            },
+            "flag": "high"
+          }
+        ],
+        "sediment": "Hematuria dismórfica y cilindros hemáticos; patrón glomerular."
+      }
+    },
+    {
+      "evidence_id": "gbm-abg-26",
+      "kind": "laboratory",
+      "title": "Gasometría arterial",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-12-07T07:25:00Z",
+      "resulted_at": "2026-12-07T07:45:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "Sangre arterial",
+        "method": "Gasometría de punto de atención",
+        "analytes": [
+          {
+            "name": "pH",
+            "value": 7.32,
+            "unit": "unidades pH",
+            "reference_interval": {
+              "low": 7.35,
+              "high": 7.45
+            },
+            "flag": "low"
+          },
+          {
+            "name": "PaCO2",
+            "value": 31,
+            "unit": "mmHg",
+            "reference_interval": {
+              "low": 35,
+              "high": 45
+            },
+            "flag": "low"
+          },
+          {
+            "name": "PaO2",
+            "value": 54,
+            "unit": "mmHg",
+            "reference_interval": {
+              "low": 80,
+              "high": 100
+            },
+            "flag": "low"
+          },
+          {
+            "name": "HCO3",
+            "value": 16,
+            "unit": "mmol/L",
+            "reference_interval": {
+              "low": 22,
+              "high": 26
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Lactato",
+            "value": 1.8,
+            "unit": "mmol/L",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 2
+            },
+            "flag": "normal"
+          }
+        ],
+        "oxygen_context": "Aire ambiente."
+      }
+    },
+    {
+      "evidence_id": "gbm-chest-ct-26",
+      "kind": "imaging",
+      "title": "TC de tórax",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-12-07T09:30:00Z",
+      "resulted_at": "2026-12-07T10:45:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "Tomografía de tórax de alta resolución",
+        "body_region": "Pulmones y pleuras",
+        "findings": "Opacidades bilaterales en vidrio despulido con consolidación parcheada perihiliar y basal; sin derrame pleural significativo. Patrón no específico.",
+        "impression": "Considerar hemorragia alveolar difusa entre los diagnósticos prioritarios; correlacionar clínicamente y con broncoscopia."
+      }
+    },
+    {
+      "evidence_id": "gbm-serology-collection-26",
+      "kind": "clinical_observation",
+      "title": "Toma de panel inmunológico",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-12-07T11:00:00Z",
+      "resulted_at": "2026-12-07T11:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "tests_ordered": [
+          "Anti-GBM",
+          "MPO-ANCA",
+          "PR3-ANCA",
+          "ANA",
+          "C3",
+          "C4"
+        ],
+        "collection_state": "Muestras remitidas; resultados pendientes.",
+        "interpretation": "Documenta la toma, no confirma resultados."
+      }
+    },
+    {
+      "evidence_id": "gbm-bronchoscopy-26",
+      "kind": "procedure",
+      "title": "Broncoscopia y lavado secuencial",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-12-07T15:15:00Z",
+      "resulted_at": "2026-12-07T17:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "procedure": "Broncoscopia flexible con lavado broncoalveolar.",
+        "findings": "Sin lesión endobronquial focal; alícuotas progresivamente más hemáticas, sin aclaramiento, compatible con DAH en contexto clínico.",
+        "specimen": "Lavado remitido a citología y microbiología.",
+        "source_limit": "Sin videos ni informe citológico íntegro."
+      }
+    },
+    {
+      "evidence_id": "gbm-antibody-panel-26",
+      "kind": "laboratory",
+      "title": "Panel anti-GBM y ANCA",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-12-07T11:15:00Z",
+      "resulted_at": "2026-12-08T07:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "Suero",
+        "method": "Inmunoensayo anti-GBM y MPO/PR3; ANA por inmunofluorescencia",
+        "analytes": [
+          {
+            "name": "Anti-GBM",
+            "value": 152,
+            "unit": "U/mL",
+            "reference_interval": {
+              "low": 0,
+              "high": 20
+            },
+            "flag": "high"
+          },
+          {
+            "name": "MPO-ANCA",
+            "value": 1.8,
+            "unit": "U/mL",
+            "reference_interval": {
+              "low": 0,
+              "high": 5
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "PR3-ANCA",
+            "value": 1.2,
+            "unit": "U/mL",
+            "reference_interval": {
+              "low": 0,
+              "high": 5
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "ANA",
+            "value": 0.4,
+            "unit": "índice",
+            "reference_interval": {
+              "low": 0,
+              "high": 1
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "C3",
+            "value": 112,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 90,
+              "high": 180
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "C4",
+            "value": 24,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 10,
+              "high": 40
+            },
+            "flag": "normal"
+          }
+        ],
+        "interpretation": "Anti-GBM positivo; MPO y PR3 no reactivos.",
+        "interpretation_limit": "Se integra con histología y fenotipo."
+      }
+    },
+    {
+      "evidence_id": "gbm-renal-deterioration-26",
+      "kind": "laboratory",
+      "title": "Deterioro renal y metabólico",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-12-08T05:30:00Z",
+      "resulted_at": "2026-12-08T06:15:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "Sangre venosa",
+        "method": "Química clínica y hemograma",
+        "analytes": [
+          {
+            "name": "Creatinina",
+            "value": 5.6,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.7,
+              "high": 1.3
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Urea",
+            "value": 96,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 15,
+              "high": 45
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Potasio",
+            "value": 5.8,
+            "unit": "mmol/L",
+            "reference_interval": {
+              "low": 3.5,
+              "high": 5.1
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Bicarbonato",
+            "value": 15,
+            "unit": "mmol/L",
+            "reference_interval": {
+              "low": 22,
+              "high": 29
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Hemoglobina",
+            "value": 7.1,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 13,
+              "high": 17
+            },
+            "flag": "low"
+          }
+        ],
+        "clinical_context": "Oliguria y deterioro renal rápido."
+      }
+    },
+    {
+      "evidence_id": "gbm-biopsy-procedure-26",
+      "kind": "procedure",
+      "title": "Biopsia renal percutánea",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-12-08T09:30:00Z",
+      "resulted_at": "2026-12-08T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "procedure": "Biopsia renal percutánea ecoguiada.",
+        "specimen": "Cilindros de corteza para microscopía óptica, inmunofluorescencia y microscopía electrónica.",
+        "source_limit": "No se adjuntan imágenes ni hoja completa."
+      }
+    },
+    {
+      "evidence_id": "gbm-biopsy-pathology-26",
+      "kind": "pathology",
+      "title": "Informe integrado de biopsia renal",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-12-08T09:30:00Z",
+      "resulted_at": "2026-12-09T11:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "Cilindros de biopsia renal nativa",
+        "method": "Microscopía óptica, inmunofluorescencia y microscopía electrónica",
+        "light_microscopy": "Veinte glomérulos; quince con semilunas (catorce celulares, una fibrocelular), focos de necrosis fibrinoide y ruptura capilar; dos con esclerosis global.",
+        "immunofluorescence": "Depósito lineal intenso de IgG en membranas basales glomerulares; C3 débil focal.",
+        "electron_microscopy": "Sin depósitos electrodensos dominantes.",
+        "interpretation": "Glomerulonefritis necrosante crescentica concordante con enfermedad anti-GBM.",
+        "limitations": "Resumen sintético sin láminas ni revisión externa."
+      }
+    },
+    {
+      "evidence_id": "gbm-plex-first-26",
+      "kind": "procedure",
+      "title": "Primera sesión de intercambio plasmático",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-12-07T19:30:00Z",
+      "resulted_at": "2026-12-07T21:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "procedure": "Primera sesión de TPE tras broncoscopia compatible con DAH y alta sospecha anti-GBM.",
+        "indication_context": "Intervención vinculada al síndrome pulmón-riñón con DAH; serología aún no liberada.",
+        "technical_detail": "Sin volumen procesado, solución de reemplazo ni hoja técnica."
+      }
+    },
+    {
+      "evidence_id": "gbm-immunosuppression-26",
+      "kind": "medication_record",
+      "title": "Registro parcial de inmunosupresión",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-12-08T08:30:00Z",
+      "resulted_at": "2026-12-08T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "event": "Decisión de continuar inducción inmunosupresora tras serología positiva; extracto registra glucocorticoide sistémico y ciclofosfamida.",
+        "regimen_detail": "Sin dosis, vías completas, duración, dispensación ni MAR íntegro.",
+        "source_limit": "No reconstruir pauta desde registro parcial."
+      }
+    },
+    {
+      "evidence_id": "gbm-hemodialysis-26",
+      "kind": "procedure",
+      "title": "Inicio de hemodiálisis",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-12-08T13:00:00Z",
+      "resulted_at": "2026-12-08T18:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "procedure": "Primera sesión de hemodiálisis intermitente por lesión renal aguda, hiperpotasemia, acidosis y oliguria.",
+        "indication_context": "El requerimiento aparece durante la hospitalización, no al ingreso.",
+        "source_limit": "Sin prescripción ni registro técnico completo."
+      }
+    },
+    {
+      "evidence_id": "gbm-intubation-26",
+      "kind": "procedure",
+      "title": "Intubación por hipoxemia progresiva",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-12-07T23:00:00Z",
+      "resulted_at": "2026-12-07T23:15:00Z",
+      "status": "final",
+      "raw_data": {
+        "procedure": "Intubación y ventilación invasiva por progresión de insuficiencia respiratoria.",
+        "source_limit": "Sin parámetros ventilatorios seriados."
+      }
+    },
+    {
+      "evidence_id": "gbm-extubation-26",
+      "kind": "procedure",
+      "title": "Extubación tras mejoría respiratoria",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-12-12T09:00:00Z",
+      "resulted_at": "2026-12-12T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "procedure": "Extubación tras mejoría clínica y gasométrica.",
+        "source_limit": "Sin hoja completa de destete."
+      }
+    },
+    {
+      "evidence_id": "gbm-cultures-26",
+      "kind": "microbiology",
+      "title": "Cultivos de sangre y lavado broncoalveolar",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-12-07T10:00:00Z",
+      "resulted_at": "2026-12-10T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimens": [
+          "Dos juegos de hemocultivos periféricos",
+          "Lavado broncoalveolar"
+        ],
+        "method": "Hemocultivo automatizado y cultivo del lavado.",
+        "result": "Sin crecimiento en las muestras informadas.",
+        "interpretation_limit": "No excluye toda infección."
+      }
+    },
+    {
+      "evidence_id": "gbm-respiratory-imaging-26",
+      "kind": "imaging",
+      "title": "Radiografía de tórax de control",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-12-14T08:30:00Z",
+      "resulted_at": "2026-12-14T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "Radiografía portátil de tórax",
+        "body_region": "Tórax",
+        "findings": "Disminución importante de opacidades alveolares bilaterales; persisten opacidades bibasales residuales.",
+        "impression": "Mejoría radiológica; no demuestra por sí sola ausencia definitiva de sangrado."
+      }
+    },
+    {
+      "evidence_id": "gbm-day14-labs-26",
+      "kind": "laboratory",
+      "title": "Control renal y serológico intermedio",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-12-14T06:30:00Z",
+      "resulted_at": "2026-12-14T09:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "Sangre venosa y suero",
+        "method": "Química clínica, hemograma e inmunoensayo anti-GBM",
+        "analytes": [
+          {
+            "name": "Creatinina prediálisis",
+            "value": 5.9,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.7,
+              "high": 1.3
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Urea",
+            "value": 88,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 15,
+              "high": 45
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Hemoglobina",
+            "value": 8,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 13,
+              "high": 17
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Anti-GBM",
+            "value": 28,
+            "unit": "U/mL",
+            "reference_interval": {
+              "low": 0,
+              "high": 20
+            },
+            "flag": "high"
+          }
+        ],
+        "clinical_context": "Persiste hemodiálisis; título en descenso pero aún positivo."
+      }
+    },
+    {
+      "evidence_id": "gbm-plex-course-26",
+      "kind": "procedure",
+      "title": "Resumen del curso de intercambio plasmático",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-12-07T19:30:00Z",
+      "resulted_at": "2026-12-19T15:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "procedure": "Agregado sintético de once sesiones de TPE durante el episodio.",
+        "endpoint": "Cierre tras control clínico y título anti-GBM por debajo del umbral.",
+        "source_limit": "Sin hojas individuales, volúmenes, reemplazo ni fibrinógeno seriado."
+      }
+    },
+    {
+      "evidence_id": "gbm-day19-labs-26",
+      "kind": "laboratory",
+      "title": "Control renal y serológico final",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-12-19T07:00:00Z",
+      "resulted_at": "2026-12-19T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "Sangre venosa y suero",
+        "method": "Química, hemograma e inmunoensayo",
+        "analytes": [
+          {
+            "name": "Creatinina prediálisis",
+            "value": 5.3,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.7,
+              "high": 1.3
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Urea",
+            "value": 76,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 15,
+              "high": 45
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Potasio",
+            "value": 4.8,
+            "unit": "mmol/L",
+            "reference_interval": {
+              "low": 3.5,
+              "high": 5.1
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Hemoglobina",
+            "value": 8.4,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 13,
+              "high": 17
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Anti-GBM",
+            "value": 7,
+            "unit": "U/mL",
+            "reference_interval": {
+              "low": 0,
+              "high": 20
+            },
+            "flag": "normal"
+          }
+        ],
+        "interpretation": "Anti-GBM bajo el umbral; persiste dependencia de hemodiálisis.",
+        "interpretation_limit": "Seronegatividad no demuestra recuperación renal."
+      }
+    },
+    {
+      "evidence_id": "gbm-final-followup-26",
+      "kind": "clinical_observation",
+      "title": "Evaluación clínica de transición",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC",
+      "collected_at": "2026-12-20T10:30:00Z",
+      "resulted_at": "2026-12-20T10:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "respiratory": "Sin hemoptisis reciente; respiración espontánea al aire ambiente.",
+        "renal": "Continúa hemodiálisis; no hay recuperación suficiente para suspender soporte.",
+        "disposition": "Transición a seguimiento nefrológico y programa de hemodiálisis.",
+        "limitations": "Sin seguimiento a tres, seis o doce meses."
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": "gbm-event-01",
+      "occurred_at": "2026-12-07T07:00:00Z",
+      "event_type": "presentation",
+      "title": "Ingreso por hemoptisis, disnea y oliguria",
+      "narrative": "Hipoxemia, anemia y reducción de diuresis.",
+      "actor_role": "urgencias",
+      "evidence_refs": [
+        "gbm-history-26",
+        "gbm-vitals-26"
+      ]
+    },
+    {
+      "event_id": "gbm-event-02",
+      "occurred_at": "2026-12-07T09:00:00Z",
+      "event_type": "result",
+      "title": "Química y sedimento urinario inicial",
+      "narrative": "Anemia, creatinina elevada, acidosis y sedimento glomerular.",
+      "actor_role": "laboratorio",
+      "evidence_refs": [
+        "gbm-initial-labs-26",
+        "gbm-urinalysis-26",
+        "gbm-abg-26"
+      ]
+    },
+    {
+      "event_id": "gbm-event-03",
+      "occurred_at": "2026-12-07T10:45:00Z",
+      "event_type": "result",
+      "title": "TC con opacidades alveolares",
+      "narrative": "Patrón no específico; DAH continúa como posibilidad.",
+      "actor_role": "radiologia",
+      "evidence_refs": [
+        "gbm-chest-ct-26"
+      ]
+    },
+    {
+      "event_id": "gbm-event-04",
+      "occurred_at": "2026-12-07T11:00:00Z",
+      "event_type": "assessment",
+      "title": "Muestras inmunológicas tomadas",
+      "narrative": "Panel remitido; resultados pendientes.",
+      "actor_role": "nefrologia",
+      "evidence_refs": [
+        "gbm-serology-collection-26"
+      ]
+    },
+    {
+      "event_id": "gbm-event-05",
+      "occurred_at": "2026-12-07T17:00:00Z",
+      "event_type": "result",
+      "title": "Lavado broncoalveolar progresivamente hemático",
+      "narrative": "Broncoscopia apoya DAH.",
+      "actor_role": "neumologia",
+      "evidence_refs": [
+        "gbm-bronchoscopy-26"
+      ]
+    },
+    {
+      "event_id": "gbm-event-06",
+      "occurred_at": "2026-12-07T21:00:00Z",
+      "event_type": "treatment",
+      "title": "Primera sesión de TPE",
+      "narrative": "Inicio por síndrome pulmón-riñón con DAH antes del resultado serológico.",
+      "actor_role": "medicina_transfusional",
+      "evidence_refs": [
+        "gbm-plex-first-26"
+      ]
+    },
+    {
+      "event_id": "gbm-event-07",
+      "occurred_at": "2026-12-07T23:15:00Z",
+      "event_type": "deterioration",
+      "title": "Intubación por hipoxemia",
+      "narrative": "Se inicia soporte ventilatorio invasivo.",
+      "actor_role": "medicina_critica",
+      "evidence_refs": [
+        "gbm-intubation-26"
+      ]
+    },
+    {
+      "event_id": "gbm-event-08",
+      "occurred_at": "2026-12-08T06:15:00Z",
+      "event_type": "result",
+      "title": "Deterioro renal y metabólico",
+      "narrative": "Creatinina 5.6 mg/dL, hiperpotasemia y acidosis.",
+      "actor_role": "laboratorio",
+      "evidence_refs": [
+        "gbm-renal-deterioration-26"
+      ]
+    },
+    {
+      "event_id": "gbm-event-09",
+      "occurred_at": "2026-12-08T07:30:00Z",
+      "event_type": "result",
+      "title": "Anti-GBM positivo",
+      "narrative": "Anti-GBM 152 U/mL; MPO/PR3 no reactivos.",
+      "actor_role": "inmunologia",
+      "evidence_refs": [
+        "gbm-antibody-panel-26"
+      ]
+    },
+    {
+      "event_id": "gbm-event-10",
+      "occurred_at": "2026-12-08T10:00:00Z",
+      "event_type": "procedure",
+      "title": "Biopsia e inicio registrado de inmunosupresión",
+      "narrative": "Biopsia renal e inducción documentada tras serología positiva.",
+      "actor_role": "nefrologia",
+      "evidence_refs": [
+        "gbm-biopsy-procedure-26",
+        "gbm-immunosuppression-26"
+      ]
+    },
+    {
+      "event_id": "gbm-event-11",
+      "occurred_at": "2026-12-08T18:00:00Z",
+      "event_type": "procedure",
+      "title": "Inicio de hemodiálisis",
+      "narrative": "Soporte renal iniciado durante hospitalización.",
+      "actor_role": "nefrologia",
+      "evidence_refs": [
+        "gbm-hemodialysis-26"
+      ]
+    },
+    {
+      "event_id": "gbm-event-12",
+      "occurred_at": "2026-12-09T11:00:00Z",
+      "event_type": "result",
+      "title": "Biopsia confirma GN crescentica lineal",
+      "narrative": "Necrosis y semilunas con depósito lineal de IgG.",
+      "actor_role": "nefropatologia",
+      "evidence_refs": [
+        "gbm-biopsy-pathology-26"
+      ]
+    },
+    {
+      "event_id": "gbm-event-13",
+      "occurred_at": "2026-12-10T10:00:00Z",
+      "event_type": "result",
+      "title": "Cultivos sin crecimiento",
+      "narrative": "Sin crecimiento en las muestras informadas.",
+      "actor_role": "microbiologia",
+      "evidence_refs": [
+        "gbm-cultures-26"
+      ]
+    },
+    {
+      "event_id": "gbm-event-14",
+      "occurred_at": "2026-12-12T10:00:00Z",
+      "event_type": "improvement",
+      "title": "Extubación",
+      "narrative": "Extubación tras mejoría respiratoria.",
+      "actor_role": "medicina_critica",
+      "evidence_refs": [
+        "gbm-extubation-26"
+      ]
+    },
+    {
+      "event_id": "gbm-event-15",
+      "occurred_at": "2026-12-14T09:00:00Z",
+      "event_type": "result",
+      "title": "Control renal y serológico intermedio",
+      "narrative": "Persiste hemodiálisis; anti-GBM 28 U/mL.",
+      "actor_role": "nefrologia",
+      "evidence_refs": [
+        "gbm-day14-labs-26"
+      ]
+    },
+    {
+      "event_id": "gbm-event-16",
+      "occurred_at": "2026-12-14T10:00:00Z",
+      "event_type": "result",
+      "title": "Mejoría radiológica pulmonar",
+      "narrative": "Disminuyen opacidades alveolares.",
+      "actor_role": "radiologia",
+      "evidence_refs": [
+        "gbm-respiratory-imaging-26"
+      ]
+    },
+    {
+      "event_id": "gbm-event-17",
+      "occurred_at": "2026-12-19T10:00:00Z",
+      "event_type": "result",
+      "title": "Anti-GBM bajo umbral; persiste lesión renal",
+      "narrative": "Anti-GBM 7 U/mL y creatinina prediálisis 5.3 mg/dL.",
+      "actor_role": "laboratorio",
+      "evidence_refs": [
+        "gbm-day19-labs-26"
+      ]
+    },
+    {
+      "event_id": "gbm-event-18",
+      "occurred_at": "2026-12-19T15:00:00Z",
+      "event_type": "improvement",
+      "title": "Cierre del curso de TPE",
+      "narrative": "Agregado sintético registra once sesiones.",
+      "actor_role": "medicina_transfusional",
+      "evidence_refs": [
+        "gbm-plex-course-26"
+      ]
+    },
+    {
+      "event_id": "gbm-event-19",
+      "occurred_at": "2026-12-20T10:30:00Z",
+      "event_type": "followup",
+      "title": "Transición ambulatoria",
+      "narrative": "Sin hemoptisis reciente; continúa hemodiálisis.",
+      "actor_role": "nefrologia",
+      "evidence_refs": [
+        "gbm-final-followup-26"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "note_id": "gbm-note-01",
+      "note_type": "initial_history",
+      "authored_at": "2026-12-07T12:00:00Z",
+      "author_role": "urgencias_y_nefrologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "chief_complaint",
+          "state": "present",
+          "content": "Hemoptisis, disnea progresiva, oliguria y orina oscura.",
+          "evidence_refs": [
+            "gbm-history-26"
+          ]
+        },
+        {
+          "section_code": "history_of_present_illness",
+          "state": "present",
+          "content": "Seis días de fatiga, cuatro de tos y disnea, hemoptisis en las últimas 48 horas y menor diuresis desde el día previo. Sin creatinina basal verificada.",
+          "evidence_refs": [
+            "gbm-history-26"
+          ]
+        },
+        {
+          "section_code": "family_history",
+          "state": "not_assessed",
+          "content": "Antecedentes heredofamiliares no interrogados.",
+          "evidence_refs": [],
+          "exception_reason": "No hay registro en fuente inicial."
+        },
+        {
+          "section_code": "personal_history",
+          "state": "needs_clarification",
+          "content": "Antecedentes renales/autoinmunes, tabaco, solventes, hidrocarburos e infección reciente requieren interrogatorio.",
+          "evidence_refs": [
+            "gbm-history-26"
+          ],
+          "exception_reason": "Historia incompleta."
+        },
+        {
+          "section_code": "medications_allergies",
+          "state": "needs_clarification",
+          "content": "Conciliación farmacológica y alergias pendientes.",
+          "evidence_refs": [
+            "gbm-history-26"
+          ],
+          "exception_reason": "No se adjunta lista verificada."
+        },
+        {
+          "section_code": "review_of_systems",
+          "state": "needs_clarification",
+          "content": "Se documentan hemoptisis, tos, disnea, fatiga y orina oscura; no hay revisión sistemática.",
+          "evidence_refs": [
+            "gbm-history-26"
+          ],
+          "exception_reason": "Solo se conservan síntomas interrogados."
+        },
+        {
+          "section_code": "vitals",
+          "state": "present",
+          "content": "TA 164/96, FC 118, FR 32/min, T 37.4 °C, SpO2 84% aire ambiente.",
+          "evidence_refs": [
+            "gbm-vitals-26"
+          ]
+        },
+        {
+          "section_code": "physical_exam",
+          "state": "present",
+          "content": "Palidez, taquipnea, crépitos bilaterales y edema maleolar leve.",
+          "evidence_refs": [
+            "gbm-vitals-26"
+          ]
+        },
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Hb 8.9 g/dL, creatinina 2.8 mg/dL, bicarbonato 18; sedimento con hematuria dismórfica, cilindros hemáticos y proteína/creatinina 1.9 g/g; PaO2 54; TC con opacidades alveolares.",
+          "evidence_refs": [
+            "gbm-initial-labs-26",
+            "gbm-urinalysis-26",
+            "gbm-abg-26",
+            "gbm-chest-ct-26"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Insuficiencia respiratoria hipoxémica y elevación de creatinina con sedimento glomerular activo. Síndrome pulmón-riñón bajo evaluación; DAH y GN rápidamente progresiva aún sin etiología confirmada.",
+          "evidence_refs": [
+            "gbm-vitals-26",
+            "gbm-abg-26",
+            "gbm-initial-labs-26",
+            "gbm-urinalysis-26",
+            "gbm-chest-ct-26"
+          ]
+        },
+        {
+          "section_code": "differential",
+          "state": "present",
+          "content": "Enfermedad anti-GBM, vasculitis ANCA, lupus, infección respiratoria con lesión renal y edema pulmonar.",
+          "evidence_refs": [
+            "gbm-urinalysis-26",
+            "gbm-abg-26",
+            "gbm-chest-ct-26"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "Anemia, hemoptisis e hipoxemia con opacidades alveolares se integran con hematuria dismórfica y cilindros. La TC no confirma DAH; broncoscopia y panel inmunológico pendientes.",
+          "evidence_refs": [
+            "gbm-initial-labs-26",
+            "gbm-urinalysis-26",
+            "gbm-abg-26",
+            "gbm-chest-ct-26",
+            "gbm-serology-collection-26"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Ingreso a área crítica, monitorización respiratoria/renal, cuantificación de diuresis, broncoscopia y panel anti-GBM/ANCA/ANA/complemento; valoración conjunta.",
+          "evidence_refs": [
+            "gbm-vitals-26",
+            "gbm-abg-26",
+            "gbm-urinalysis-26",
+            "gbm-serology-collection-26"
+          ]
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "Pronóstico pulmonar y renal no estimable.",
+          "evidence_refs": [],
+          "exception_reason": "Faltan serología, biopsia y seguimiento."
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Revalorar tras broncoscopia, panel inmunológico y evolución de oxigenación/diuresis.",
+          "evidence_refs": [
+            "gbm-serology-collection-26",
+            "gbm-chest-ct-26"
+          ]
+        },
+        {
+          "section_code": "precautions",
+          "state": "present",
+          "content": "Vigilar hipoxemia, anemia, diuresis, potasio y acidosis; hemoptisis no cuantifica volumen de sangrado alveolar.",
+          "evidence_refs": [
+            "gbm-vitals-26",
+            "gbm-abg-26",
+            "gbm-initial-labs-26"
+          ]
+        }
+      ],
+      "rendered_narrative": "Hombre sintético de 46 años con hemoptisis, disnea progresiva, orina oscura y oliguria. Presenta hipoxemia, anemia, deterioro de función renal y sedimento glomerular activo. La TC muestra opacidades alveolares bilaterales. Se integra síndrome pulmón-riñón en evaluación y se solicitan broncoscopia y pruebas inmunológicas sin anticipar resultados."
+    },
+    {
+      "note_id": "gbm-note-02",
+      "note_type": "consultation_note",
+      "authored_at": "2026-12-08T02:00:00Z",
+      "author_role": "nefrologia_neumologia_medicina_critica",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Broncoscopia con alícuotas progresivamente hemáticas; panel inmunológico aún sin resultado.",
+          "evidence_refs": [
+            "gbm-bronchoscopy-26",
+            "gbm-serology-collection-26"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "DAH apoyada por broncoscopia y lesión renal con sedimento glomerular; síndrome pulmón-riñón probable, enfermedad anti-GBM entre causas prioritarias.",
+          "evidence_refs": [
+            "gbm-bronchoscopy-26",
+            "gbm-urinalysis-26",
+            "gbm-initial-labs-26"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La toma de muestra no equivale a resultado positivo. Por DAH y lesión renal activa se documenta intervención urgente mientras continúa el estudio.",
+          "evidence_refs": [
+            "gbm-bronchoscopy-26",
+            "gbm-urinalysis-26",
+            "gbm-serology-collection-26"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Se registra la primera sesión de TPE y se plantea valorar inmunosupresión urgente según decisión del equipo. El momento de emisión de órdenes y cualquier administración deben verificarse en los registros originales; esta nota no afirma que la inmunosupresión ya se hubiera administrado.",
+          "evidence_refs": [
+            "gbm-plex-first-26",
+            "gbm-serology-collection-26"
+          ]
+        },
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Persiste insuficiencia respiratoria con progresión a intubación y ventilación invasiva.",
+          "evidence_refs": [
+            "gbm-intubation-26"
+          ]
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Revisar serología, completar biopsia y monitorizar oxigenación, Hb, creatinina y diuresis.",
+          "evidence_refs": [
+            "gbm-serology-collection-26",
+            "gbm-initial-labs-26"
+          ]
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "Pronóstico renal indeterminado.",
+          "evidence_refs": [],
+          "exception_reason": "Faltan serología, biopsia y evolución."
+        },
+        {
+          "section_code": "precautions",
+          "state": "present",
+          "content": "Separar soporte respiratorio, aféresis y confirmación etiológica; no inventar dosis o administración.",
+          "evidence_refs": [
+            "gbm-plex-first-26",
+            "gbm-intubation-26"
+          ]
+        }
+      ],
+      "rendered_narrative": "La broncoscopia apoya DAH. En paralelo hay lesión renal con sedimento glomerular, por lo que se integra síndrome pulmón-riñón con enfermedad anti-GBM como posibilidad prioritaria. La serología sigue pendiente. Se documenta TPE urgente y se plantea valorar inmunosupresión empírica; la nota no afirma administración farmacológica ya efectuada. Progresa la hipoxemia y requiere ventilación invasiva."
+    },
+    {
+      "note_id": "gbm-note-03",
+      "note_type": "daily_evolution",
+      "authored_at": "2026-12-09T13:30:00Z",
+      "author_role": "nefrologia_nefropatologia_medicina_critica",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Anti-GBM 152 U/mL; MPO/PR3 no reactivos. Biopsia con quince de veinte glomérulos con semilunas, necrosis y depósito lineal de IgG. Creatinina 5.6 mg/dL y potasio 5.8 mmol/L antes de hemodiálisis.",
+          "evidence_refs": [
+            "gbm-antibody-panel-26",
+            "gbm-biopsy-pathology-26",
+            "gbm-renal-deterioration-26"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Enfermedad anti-GBM confirmada por síndrome pulmón-riñón, serología y biopsia lineal de IgG con GN necrosante crescentica. Lesión renal aguda con hemodiálisis durante hospitalización.",
+          "evidence_refs": [
+            "gbm-antibody-panel-26",
+            "gbm-biopsy-pathology-26",
+            "gbm-hemodialysis-26"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "Serología se liberó el 8 de diciembre y biopsia el 9 de diciembre; ambos hallazgos son posteriores a la nota inicial. Semilunas y diálisis indican lesión grave, no irreversibilidad demostrada.",
+          "evidence_refs": [
+            "gbm-antibody-panel-26",
+            "gbm-biopsy-pathology-26",
+            "gbm-renal-deterioration-26"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuar tratamiento inmunosupresor y TPE por decisión especializada; mantener soporte renal y vigilar sangrado, función, electrolitos y título anti-GBM. Verificar órdenes y MAR originales.",
+          "evidence_refs": [
+            "gbm-immunosuppression-26",
+            "gbm-plex-first-26",
+            "gbm-hemodialysis-26"
+          ]
+        },
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Continúa ventilación y hemodiálisis; no existe evidencia de recuperación renal en esta fase.",
+          "evidence_refs": [
+            "gbm-intubation-26",
+            "gbm-hemodialysis-26"
+          ]
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Revisar microbiología, títulos, hemograma y evolución renal antes de transición.",
+          "evidence_refs": [
+            "gbm-antibody-panel-26",
+            "gbm-renal-deterioration-26"
+          ]
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "Pronóstico renal a medio plazo indeterminado.",
+          "evidence_refs": [],
+          "exception_reason": "Seguimiento insuficiente."
+        },
+        {
+          "section_code": "precautions",
+          "state": "present",
+          "content": "No inferir dosis o duración desde registro parcial. Seronegatividad posterior no sustituye valoración renal.",
+          "evidence_refs": [
+            "gbm-immunosuppression-26",
+            "gbm-plex-first-26"
+          ]
+        }
+      ],
+      "rendered_narrative": "Anti-GBM 152 U/mL se libera el 8 de diciembre y MPO/PR3 no son reactivos. La biopsia reportada el 9 de diciembre muestra GN necrosante crescentica con depósito lineal de IgG. Se confirma enfermedad anti-GBM con DAH y lesión renal aguda que requiere hemodiálisis. No se declara irreversibilidad ni se reconstruyen dosis."
+    },
+    {
+      "note_id": "gbm-note-04",
+      "note_type": "outpatient_followup",
+      "authored_at": "2026-12-20T12:00:00Z",
+      "author_role": "nefrologia_neumologia_medicina_interna",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Anti-GBM 7 U/mL bajo umbral; creatinina prediálisis 5.3 mg/dL y urea 76 mg/dL. Agregado de once sesiones de TPE.",
+          "evidence_refs": [
+            "gbm-day19-labs-26",
+            "gbm-day14-labs-26",
+            "gbm-plex-course-26"
+          ]
+        },
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Sin hemoptisis reciente ni oxígeno suplementario en valoración; anti-GBM bajo umbral, pero no hay recuperación renal suficiente para suspender hemodiálisis.",
+          "evidence_refs": [
+            "gbm-final-followup-26",
+            "gbm-day19-labs-26"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Enfermedad anti-GBM con mejoría pulmonar y control serológico temprano, pero lesión renal grave y dependencia de hemodiálisis.",
+          "evidence_refs": [
+            "gbm-day19-labs-26",
+            "gbm-final-followup-26",
+            "gbm-plex-course-26"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "Seronegatividad no equivale a recuperación de filtrado ni remisión histológica. La dependencia de diálisis permanece hasta evidencia longitudinal de recuperación.",
+          "evidence_refs": [
+            "gbm-day19-labs-26",
+            "gbm-final-followup-26"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuidad ambulatoria de hemodiálisis y vigilancia por nefrología; seguimiento de hemograma, función renal, anti-GBM y síntomas pulmonares.",
+          "evidence_refs": [
+            "gbm-day19-labs-26",
+            "gbm-final-followup-26"
+          ]
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Seguimiento nefrológico y respiratorio; no hay datos a tres, seis o doce meses.",
+          "evidence_refs": [
+            "gbm-final-followup-26"
+          ]
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "Desenlace renal a largo plazo no se establece con menos de tres semanas.",
+          "evidence_refs": [],
+          "exception_reason": "No existe seguimiento prolongado."
+        },
+        {
+          "section_code": "precautions",
+          "state": "present",
+          "content": "No atribuir curación a anti-GBM bajo; separar control inmunológico, resolución pulmonar y recuperación renal.",
+          "evidence_refs": [
+            "gbm-day19-labs-26",
+            "gbm-final-followup-26"
+          ]
+        }
+      ],
+      "rendered_narrative": "Al 20 de diciembre no se refiere hemoptisis reciente y respira al aire ambiente. Anti-GBM 7 U/mL tras once sesiones de TPE, pero creatinina prediálisis 5.3 mg/dL y continúa hemodiálisis. Se establece continuidad especializada sin declarar recuperación renal."
+    }
+  ],
+  "followups": [
+    {
+      "followup_id": "gbm-fu-14d-26",
+      "scheduled_or_observed_at": "2026-12-14T12:30:00Z",
+      "purpose": "Valorar extubación, imagen, función renal, título anti-GBM y necesidad de diálisis.",
+      "status": "completed",
+      "narrative": "Mejoría pulmonar y serológica parcial; persiste hemodiálisis.",
+      "evidence_refs": [
+        "gbm-extubation-26",
+        "gbm-respiratory-imaging-26",
+        "gbm-day14-labs-26"
+      ],
+      "responsible_role": "Medicina Crítica, Neumología y Nefrología"
+    },
+    {
+      "followup_id": "gbm-fu-20d-26",
+      "scheduled_or_observed_at": "2026-12-20T12:00:00Z",
+      "purpose": "Integrar control serológico, curso de aféresis, estado pulmonar y dependencia renal.",
+      "status": "completed",
+      "narrative": "Sin hemoptisis reciente; anti-GBM bajo umbral, continúa hemodiálisis.",
+      "evidence_refs": [
+        "gbm-day19-labs-26",
+        "gbm-plex-course-26",
+        "gbm-final-followup-26"
+      ],
+      "responsible_role": "Nefrología y Neumología"
+    }
+  ],
+  "outcome": {
+    "episode_status": "improved",
+    "disposition": "Transición a hemodiálisis ambulatoria con seguimiento por nefrología, neumología y medicina interna; sin independencia de diálisis al corte.",
+    "summary": "Enfermedad anti-GBM confirmada por serología y biopsia, con DAH, insuficiencia respiratoria y GN necrosante crescentica. Mejoría pulmonar, anti-GBM bajo umbral y persistencia de dependencia de hemodiálisis.",
+    "limitations": [
+      "Todos los datos son sintéticos y no proceden de un paciente real.",
+      "No se incluyen DICOM, video broncoscópico ni láminas originales de patología.",
+      "No se adjuntan hojas por sesión de aféresis, volúmenes, reemplazo ni fibrinógeno seriado.",
+      "No se incluyen órdenes completas, dosis, dispensación ni MAR íntegro.",
+      "No se incluyen hojas de enfermería minuto a minuto, balance hídrico completo, parámetros ventilatorios ni registros originales de máquina de diálisis.",
+      "Los cultivos negativos se limitan a las muestras y fechas representadas.",
+      "Anti-GBM bajo umbral no demuestra recuperación renal ni remisión histológica.",
+      "El seguimiento termina antes de tres semanas y no determina recuperación, recaída o pronóstico a largo plazo.",
+      "Las guías internacionales no sustituyen protocolos locales ni juicio del equipo tratante."
+    ]
+  }
+}

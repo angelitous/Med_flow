@@ -1,0 +1,1055 @@
+{
+  "schema_version": "medflow.clinical-case/0.1",
+  "case_id": "SYN-CASE-HBSS-ACUTE-CHEST-SYNDROME-EXCHANGE-0024",
+  "family_id": "sickle-cell-disease-hbss-rapidly-progressive-acute-chest-syndrome-red-cell-exchange",
+  "family_version": 1,
+  "synthetic": true,
+  "release_state": "draft",
+  "complexity": {
+    "tier": 5,
+    "dimensions": [
+      "comorbidity",
+      "multi_system",
+      "serial_evidence",
+      "multiple_services",
+      "critical_care",
+      "longitudinal_followup",
+      "adverse_event",
+      "care_transition"
+    ],
+    "rationale": "Integra enfermedad falciforme HbSS, crisis vasooclusiva con transición a síndrome torácico agudo por nuevo infiltrado, hipoxemia progresiva, caída de hemoglobina, infección respiratoria concomitante, soporte de oxígeno y recambio eritrocitario con medición de HbS pre/post, seguido de vigilancia de complicaciones y salud longitudinal."
+  },
+  "provenance": {
+    "authorship_mode": "human_authored_synthetic",
+    "real_patient_data_used": false,
+    "generator_version": null,
+    "seed": null,
+    "parameter_set_ref": null,
+    "problem_reference_temporal_audit": "reviewed",
+    "source_guidelines": [
+      {
+        "title": "American Society of Hematology 2020 guidelines for sickle cell disease: transfusion support",
+        "organization_or_author": "American Society of Hematology",
+        "version_or_date": "2020-02-07",
+        "url": "https://doi.org/10.1182/bloodadvances.2019001143",
+        "used_for": "Distinguir síndrome torácico agudo moderado de severo y la elección entre transfusión simple, recambio manual o automatizado; recomendaciones condicionales y evidencia de certeza muy baja.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "ASH 2020 SCD transfusion support – Recommendation 6",
+        "organization_or_author": "American Society of Hematology",
+        "version_or_date": "2020",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6988392/",
+        "used_for": "Recambio eritrocitario automatizado o manual sugerido frente a transfusión simple en ACS severo; para ACS moderado no hay evidencia suficiente para favorecer RCE sobre transfusión simple.",
+        "temporal_role": "available_at_episode"
+      }
+    ],
+    "created_at": "2026-12-21T23:00:00Z",
+    "review_status": "clinical_review_pending",
+    "review_notes": "Caso sintético; requiere revisión por hematología, neumología, medicina crítica y medicina transfusional. La guía ASH se apoya en evidencia de baja/muy baja certeza para modalidad de transfusión; no convertir el fixture en un protocolo de transfusión."
+  },
+  "patient": {
+    "synthetic_ref": "SYN-PAT-SCD-0024",
+    "age_years": 27,
+    "sex_at_birth": "male",
+    "gender_identity": null,
+    "weight_kg": 62,
+    "height_cm": 173,
+    "pregnancy_context": null
+  },
+  "episode": {
+    "setting": "mixed",
+    "service": "Urgencias / Hematología / Neumología / Terapia Intensiva / Medicina Transfusional",
+    "institution_profile": "hospital_publico_mexico_sintetico",
+    "started_at": "2026-11-08T05:30:00Z",
+    "chief_complaint": "Dolor intenso en tórax y extremidades compatible con crisis vasooclusiva, seguido de fiebre, tos, hipoxemia y nuevo infiltrado pulmonar.",
+    "clinical_question": "Documentar la transición de crisis vasooclusiva a síndrome torácico agudo de progresión rápida en HbSS, la cronología de infiltrado e hipoxemia, infección respiratoria concomitante y recambio eritrocitario, conservando valores Hb/HbS pre y post sin convertir recomendaciones condicionales en órdenes universales."
+  },
+  "problem_list": [
+    {
+      "problem_id": "scd-hbss-24",
+      "label": "Enfermedad falciforme HbSS conocida",
+      "status": "historical",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-11-08T06:00:00Z",
+      "evidence_refs": [
+        "scd-history-24"
+      ]
+    },
+    {
+      "problem_id": "scd-voc-24",
+      "label": "Crisis vasooclusiva con dolor agudo",
+      "status": "resolved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-11-08T06:00:00Z",
+      "evidence_refs": [
+        "scd-history-24"
+      ]
+    },
+    {
+      "problem_id": "scd-acs-24",
+      "label": "Síndrome torácico agudo con nuevo infiltrado y deterioro de oxigenación",
+      "status": "resolved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-11-09T13:00:00Z",
+      "evidence_refs": [
+        "scd-cxr-new-24",
+        "scd-gas-24",
+        "scd-vitals-acs-24"
+      ]
+    },
+    {
+      "problem_id": "scd-rhinovirus-24",
+      "label": "Infección respiratoria por rinovirus detectada durante episodio de ACS",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-11-10T08:00:00Z",
+      "evidence_refs": [
+        "scd-viral-panel-24"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "scd-history-24",
+      "kind": "clinical_observation",
+      "title": "Historia inicial de enfermedad falciforme y crisis dolorosa",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-ED-SOURCE",
+      "collected_at": "2026-11-08T05:30:00Z",
+      "resulted_at": "2026-11-08T05:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "presentation": "Dolor intenso en región lumbar, extremidades y tórax, similar a crisis vasooclusivas previas. No refiere disnea al inicio del episodio.",
+        "sickle_history": "Enfermedad falciforme HbSS diagnosticada en infancia; dos hospitalizaciones previas por dolor en el último año según historia referida.",
+        "baseline": "Hemoglobina habitual 8.2–8.8 g/dL según paciente; informes previos no adjuntos.",
+        "medication_reconciliation": "Uso y adherencia de hidroxiurea referidos, sin receta, dosis ni dispensación verificadas.",
+        "transfusion_history": "Historial de transfusiones y aloanticuerpos requiere conciliación con banco de sangre."
+      }
+    },
+    {
+      "evidence_id": "scd-baseline-24",
+      "kind": "laboratory",
+      "title": "Fraccionamiento de hemoglobina basal referido y verificado en informe sintético",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-HEMATOLOGY",
+      "collected_at": "2026-11-08T06:00:00Z",
+      "resulted_at": "2026-11-08T07:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica",
+        "method": "electroforesis capilar/HPLC de hemoglobinas",
+        "analytes": [
+          {
+            "name": "HbS",
+            "value": 82,
+            "unit": "%",
+            "reference_interval": {
+              "low": 0,
+              "high": 0
+            },
+            "flag": "high"
+          },
+          {
+            "name": "HbF",
+            "value": 12,
+            "unit": "%",
+            "reference_interval": {
+              "low": 0,
+              "high": 2
+            },
+            "flag": "high"
+          },
+          {
+            "name": "HbA",
+            "value": 0,
+            "unit": "%",
+            "reference_interval": {
+              "low": 95,
+              "high": 98
+            },
+            "flag": "low"
+          },
+          {
+            "name": "HbA2",
+            "value": 3.5,
+            "unit": "%",
+            "reference_interval": {
+              "low": 2,
+              "high": 3.5
+            },
+            "flag": "normal"
+          }
+        ],
+        "source_context": "Resultado sintético disponible al inicio del episodio; no sustituye caracterización longitudinal completa."
+      }
+    },
+    {
+      "evidence_id": "scd-vitals-24",
+      "kind": "clinical_observation",
+      "title": "Signos vitales y exploración inicial durante dolor",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-ED-FLOWSHEET",
+      "collected_at": "2026-11-08T06:10:00Z",
+      "resulted_at": "2026-11-08T06:10:00Z",
+      "status": "final",
+      "raw_data": {
+        "blood_pressure_mmHg": "118/70",
+        "heart_rate_per_min": 104,
+        "respiratory_rate_per_min": 20,
+        "temperature_C": 37.2,
+        "spo2_percent": 96,
+        "oxygen_support": "aire ambiente",
+        "pain_score": 9,
+        "exam": "Dolor en extremidades y región lumbar; auscultación sin crepitantes descritos en la evaluación inicial."
+      }
+    },
+    {
+      "evidence_id": "scd-cbc-initial-24",
+      "kind": "laboratory",
+      "title": "Biometría y reticulocitos iniciales",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-11-08T06:20:00Z",
+      "resulted_at": "2026-11-08T07:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica EDTA",
+        "method": "hemograma automatizado, reticulocitos y diferencial",
+        "analytes": [
+          {
+            "name": "Hemoglobina",
+            "value": 8.1,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 12,
+              "high": 16
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Leucocitos",
+            "value": 13.2,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 4,
+              "high": 11
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Plaquetas",
+            "value": 318,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 150,
+              "high": 400
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Reticulocitos",
+            "value": 12.4,
+            "unit": "%",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 2.5
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Bilirrubina indirecta",
+            "value": 2.1,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.1,
+              "high": 0.8
+            },
+            "flag": "high"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "scd-cxr-initial-24",
+      "kind": "imaging",
+      "title": "Radiografía de tórax inicial sin infiltrado nuevo",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-IMAGING",
+      "collected_at": "2026-11-08T07:00:00Z",
+      "resulted_at": "2026-11-08T08:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "radiografía digital de tórax",
+        "body_region": "tórax",
+        "findings": "Sin consolidación focal nueva; discreta prominencia vascular sin derrame pleural.",
+        "impression": "No se identifica infiltrado pulmonar agudo en el estudio inicial."
+      }
+    },
+    {
+      "evidence_id": "scd-vitals-acs-24",
+      "kind": "clinical_observation",
+      "title": "Deterioro respiratorio con fiebre e hipoxemia",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-ICU-FLOWSHEET",
+      "collected_at": "2026-11-09T10:30:00Z",
+      "resulted_at": "2026-11-09T10:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "temperature_C": 38.7,
+        "heart_rate_per_min": 128,
+        "respiratory_rate_per_min": 32,
+        "spo2_percent": 86,
+        "oxygen_support": "mascarilla con reservorio, posteriormente alto flujo",
+        "clinical_change": "Disnea, tos y dolor torácico; requerimiento de oxígeno creciente."
+      }
+    },
+    {
+      "evidence_id": "scd-cbc-acs-24",
+      "kind": "laboratory",
+      "title": "Biometría durante deterioro torácico",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-11-09T10:40:00Z",
+      "resulted_at": "2026-11-09T11:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica EDTA",
+        "method": "hemograma y reticulocitos automatizados",
+        "analytes": [
+          {
+            "name": "Hemoglobina",
+            "value": 6.7,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 12,
+              "high": 16
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Leucocitos",
+            "value": 19.4,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 4,
+              "high": 11
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Plaquetas",
+            "value": 276,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 150,
+              "high": 400
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Reticulocitos",
+            "value": 18,
+            "unit": "%",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 2.5
+            },
+            "flag": "high"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "scd-cxr-new-24",
+      "kind": "imaging",
+      "title": "Nueva radiografía de tórax con infiltrados bilaterales",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-IMAGING",
+      "collected_at": "2026-11-09T11:00:00Z",
+      "resulted_at": "2026-11-09T12:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "radiografía digital de tórax",
+        "body_region": "tórax",
+        "findings": "Nuevas opacidades alveolares en lóbulo inferior derecho y región basal izquierda, no presentes en radiografía previa.",
+        "impression": "Nuevo infiltrado pulmonar multilobar en paciente con enfermedad falciforme y cuadro respiratorio agudo."
+      }
+    },
+    {
+      "evidence_id": "scd-gas-24",
+      "kind": "laboratory",
+      "title": "Gasometría arterial durante hipoxemia",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-11-09T11:10:00Z",
+      "resulted_at": "2026-11-09T11:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre arterial",
+        "method": "gasometría arterial",
+        "analytes": [
+          {
+            "name": "pH",
+            "value": 7.46,
+            "unit": "pH",
+            "reference_interval": {
+              "low": 7.35,
+              "high": 7.45
+            },
+            "flag": "high"
+          },
+          {
+            "name": "PaO2",
+            "value": 54,
+            "unit": "mmHg",
+            "reference_interval": {
+              "low": 80,
+              "high": 100
+            },
+            "flag": "low"
+          },
+          {
+            "name": "PaCO2",
+            "value": 31,
+            "unit": "mmHg",
+            "reference_interval": {
+              "low": 35,
+              "high": 45
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Lactato",
+            "value": 1.8,
+            "unit": "mmol/L",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 2
+            },
+            "flag": "normal"
+          }
+        ],
+        "oxygen_context": "Muestra tomada durante deterioro respiratorio; FiO2 exacta y curva de soporte deben verificarse en hoja original."
+      }
+    },
+    {
+      "evidence_id": "scd-viral-panel-24",
+      "kind": "microbiology",
+      "title": "Panel molecular respiratorio",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-MICROBIOLOGY",
+      "collected_at": "2026-11-09T11:20:00Z",
+      "resulted_at": "2026-11-10T07:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimens": [
+          "Hisopo nasofaríngeo"
+        ],
+        "method": "RT-PCR multiplex para virus respiratorios",
+        "organism": "Rinovirus/enterovirus",
+        "identification": "Rinovirus/enterovirus",
+        "result": "Detección positiva de rinovirus/enterovirus.",
+        "interpretation_limit": "La detección no excluye infección bacteriana concomitante ni establece por sí sola la causa única de ACS."
+      }
+    },
+    {
+      "evidence_id": "scd-blood-culture-24",
+      "kind": "microbiology",
+      "title": "Hemocultivos de episodio febril",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-MICROBIOLOGY",
+      "collected_at": "2026-11-09T11:30:00Z",
+      "resulted_at": "2026-11-14T11:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimens": [
+          "Dos juegos de hemocultivos periféricos"
+        ],
+        "method": "Cultivo automatizado con incubación protocolizada",
+        "result": "Sin crecimiento al tiempo final de incubación informado.",
+        "interpretation_limit": "Hemocultivos negativos en los juegos y fecha indicados; no excluyen infección localizada."
+      }
+    },
+    {
+      "evidence_id": "scd-therapy-24",
+      "kind": "medication_record",
+      "title": "Registro parcial de soporte respiratorio y terapia de infección/dolor",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-MAR",
+      "collected_at": "2026-11-09T12:30:00Z",
+      "resulted_at": "2026-11-09T12:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "event": "Se registra escalamiento a oxígeno de alto flujo y manejo multidisciplinario con analgesia, antibiótico empírico y medidas de soporte respiratorio.",
+        "regimen_detail": "No se incluyen agentes, dosis, duración, ajustes ni MAR completo.",
+        "source_limit": "No reconstruir pauta farmacológica o administración real desde esta fixture."
+      }
+    },
+    {
+      "evidence_id": "scd-exchange-24",
+      "kind": "procedure",
+      "title": "Recambio eritrocitario terapéutico",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-TRANSFUSION-MEDICINE",
+      "collected_at": "2026-11-09T18:00:00Z",
+      "resulted_at": "2026-11-10T02:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "procedure": "Recambio eritrocitario automatizado",
+        "indication": "Deterioro respiratorio progresivo con hipoxemia, nuevo infiltrado multilobar y descenso rápido de hemoglobina en enfermedad falciforme.",
+        "preprocedure_hb_g_dL": 6.7,
+        "preprocedure_hbs_percent": 84,
+        "postprocedure_hb_g_dL": 9.4,
+        "postprocedure_hbs_percent": 31,
+        "source_limit": "No se incluyen unidades, volumen de intercambio, especificaciones de compatibilidad, parámetros de aféresis ni hoja de transfusión completa."
+      }
+    },
+    {
+      "evidence_id": "scd-response-24",
+      "kind": "laboratory",
+      "title": "Biometría y fraccionamiento de hemoglobina posterior a RCE",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-11-10T06:00:00Z",
+      "resulted_at": "2026-11-10T08:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica",
+        "method": "hemograma y HPLC de hemoglobinas",
+        "analytes": [
+          {
+            "name": "Hemoglobina",
+            "value": 9.4,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 12,
+              "high": 16
+            },
+            "flag": "low"
+          },
+          {
+            "name": "HbS",
+            "value": 31,
+            "unit": "%",
+            "reference_interval": {
+              "low": 0,
+              "high": 0
+            },
+            "flag": "high"
+          },
+          {
+            "name": "HbA",
+            "value": 64,
+            "unit": "%",
+            "reference_interval": {
+              "low": 95,
+              "high": 98
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Leucocitos",
+            "value": 15.1,
+            "unit": "10^9/L",
+            "reference_interval": {
+              "low": 4,
+              "high": 11
+            },
+            "flag": "high"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "scd-followup-2w-24",
+      "kind": "clinical_observation",
+      "title": "Seguimiento a dos semanas tras ACS",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINIC",
+      "collected_at": "2026-11-24T10:00:00Z",
+      "resulted_at": "2026-11-24T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "respiratory": "Sin fiebre ni disnea en reposo; saturación 97% al aire ambiente en consulta.",
+        "pain": "Dolor habitual en mejoría.",
+        "medications": "Adherencia y plan de hidroxiurea/transfusiones crónicas pendientes de conciliación con hematología.",
+        "limitations": "No incluye función pulmonar formal ni seguimiento radiológico original."
+      }
+    },
+    {
+      "evidence_id": "scd-followup-6w-24",
+      "kind": "clinical_observation",
+      "title": "Seguimiento a seis semanas",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINIC",
+      "collected_at": "2026-12-21T10:00:00Z",
+      "resulted_at": "2026-12-21T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "status": "Sin nueva hospitalización por ACS referida en el periodo.",
+        "function": "Actividad cotidiana en recuperación; tolerancia al ejercicio aún menor que basal.",
+        "labs": "Hemoglobina 8.4 g/dL y HbS 79% en control sintético; serie intermedia no incluida.",
+        "limitations": "No se proporciona espirometría ni imagen torácica de control."
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": "scd-event-01",
+      "occurred_at": "2026-11-08T06:10:00Z",
+      "event_type": "presentation",
+      "title": "Crisis vasooclusiva sin infiltrado inicial",
+      "narrative": "Dolor intenso sin disnea, fiebre o infiltrado nuevo documentado en evaluación inicial.",
+      "actor_role": "urgencias",
+      "evidence_refs": [
+        "scd-history-24",
+        "scd-vitals-24",
+        "scd-cxr-initial-24"
+      ]
+    },
+    {
+      "event_id": "scd-event-02",
+      "occurred_at": "2026-11-09T10:30:00Z",
+      "event_type": "deterioration",
+      "title": "Fiebre, hipoxemia y deterioro respiratorio",
+      "narrative": "Desarrolla fiebre, taquipnea e hipoxemia con incremento rápido del soporte de oxígeno.",
+      "actor_role": "hematologia_y_urgencias",
+      "evidence_refs": [
+        "scd-vitals-acs-24",
+        "scd-cbc-acs-24"
+      ]
+    },
+    {
+      "event_id": "scd-event-03",
+      "occurred_at": "2026-11-09T12:00:00Z",
+      "event_type": "result",
+      "title": "Nuevo infiltrado pulmonar multilobar y gasometría hipoxémica",
+      "narrative": "Radiografía identifica nuevo infiltrado y gasometría muestra PaO2 54 mmHg.",
+      "actor_role": "radiologia_y_laboratorio",
+      "evidence_refs": [
+        "scd-cxr-new-24",
+        "scd-gas-24"
+      ]
+    },
+    {
+      "event_id": "scd-event-04",
+      "occurred_at": "2026-11-10T07:00:00Z",
+      "event_type": "result",
+      "title": "Panel viral positivo para rinovirus/enterovirus",
+      "narrative": "Se informa detección de rinovirus/enterovirus en muestra nasofaríngea.",
+      "actor_role": "microbiologia",
+      "evidence_refs": [
+        "scd-viral-panel-24"
+      ]
+    },
+    {
+      "event_id": "scd-event-05",
+      "occurred_at": "2026-11-10T08:00:00Z",
+      "event_type": "procedure",
+      "title": "Recambio eritrocitario y fraccionamiento posterior",
+      "narrative": "Se realiza RCE automatizado; HbS posterior 31% y hemoglobina 9.4 g/dL.",
+      "actor_role": "medicina_transfusional",
+      "evidence_refs": [
+        "scd-exchange-24",
+        "scd-response-24"
+      ]
+    },
+    {
+      "event_id": "scd-event-06",
+      "occurred_at": "2026-11-14T11:00:00Z",
+      "event_type": "result",
+      "title": "Hemocultivos sin crecimiento",
+      "narrative": "Los juegos periféricos no presentan crecimiento al tiempo final informado.",
+      "actor_role": "microbiologia",
+      "evidence_refs": [
+        "scd-blood-culture-24"
+      ]
+    },
+    {
+      "event_id": "scd-event-07",
+      "occurred_at": "2026-11-24T10:00:00Z",
+      "event_type": "followup",
+      "title": "Control a dos semanas",
+      "narrative": "Afebril y sin disnea en reposo; saturación 97% al aire ambiente.",
+      "actor_role": "hematologia",
+      "evidence_refs": [
+        "scd-followup-2w-24"
+      ]
+    },
+    {
+      "event_id": "scd-event-08",
+      "occurred_at": "2026-12-21T10:00:00Z",
+      "event_type": "followup",
+      "title": "Control a seis semanas",
+      "narrative": "Sin nueva hospitalización referida; persiste tolerancia reducida al ejercicio.",
+      "actor_role": "hematologia_y_neumologia",
+      "evidence_refs": [
+        "scd-followup-6w-24"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "note_id": "scd-note-01",
+      "note_type": "emergency_note",
+      "authored_at": "2026-11-08T08:00:00Z",
+      "author_role": "medicina_de_urgencias_y_hematologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "chief_complaint",
+          "state": "present",
+          "content": "Dolor intenso en región lumbar, extremidades y tórax compatible con crisis vasooclusiva.",
+          "evidence_refs": [
+            "scd-history-24"
+          ]
+        },
+        {
+          "section_code": "history_of_present_illness",
+          "state": "present",
+          "content": "Paciente con HbSS conocida, cinco episodios de dolor intenso referido en región lumbar y extremidades; al ingreso no refiere disnea ni tos.",
+          "evidence_refs": [
+            "scd-history-24"
+          ]
+        },
+        {
+          "section_code": "family_history",
+          "state": "not_assessed",
+          "content": "Antecedentes heredofamiliares no interrogados.",
+          "evidence_refs": [],
+          "exception_reason": "No se documentan antecedentes familiares."
+        },
+        {
+          "section_code": "personal_history",
+          "state": "needs_clarification",
+          "content": "HbSS diagnosticada en infancia; antecedentes de ACS, síndrome torácico previo y transfusiones requieren conciliación.",
+          "evidence_refs": [
+            "scd-history-24"
+          ],
+          "exception_reason": "La fuente inicial no contiene expediente hematológico longitudinal."
+        },
+        {
+          "section_code": "medications_allergies",
+          "state": "needs_clarification",
+          "content": "Hidroxiurea referida; dosis, adherencia, alergias y esquema preventivo deben verificarse.",
+          "evidence_refs": [
+            "scd-history-24"
+          ],
+          "exception_reason": "No se adjuntan receta ni dispensación."
+        },
+        {
+          "section_code": "review_of_systems",
+          "state": "needs_clarification",
+          "content": "Dolor y fatiga; sin disnea referida al inicio; revisión completa no documentada.",
+          "evidence_refs": [
+            "scd-history-24"
+          ],
+          "exception_reason": "No se infieren síntomas negativos no interrogados."
+        },
+        {
+          "section_code": "vitals",
+          "state": "present",
+          "content": "TA 118/70 mmHg, FC 104/min, FR 20/min, temperatura 37.2 °C, SpO2 96% al aire ambiente y dolor 9/10.",
+          "evidence_refs": [
+            "scd-vitals-24"
+          ]
+        },
+        {
+          "section_code": "physical_exam",
+          "state": "present",
+          "content": "Dolor en extremidades y región lumbar; sin crepitantes descritos en evaluación inicial.",
+          "evidence_refs": [
+            "scd-vitals-24"
+          ]
+        },
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Hb 8.1 g/dL, reticulocitos 12.4%, leucocitos 13.2×10^9/L; radiografía de tórax inicial sin infiltrado agudo.",
+          "evidence_refs": [
+            "scd-cbc-initial-24",
+            "scd-cxr-initial-24"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Crisis vasooclusiva dolorosa en paciente con HbSS conocida, sin criterios documentados de ACS en la evaluación inicial.",
+          "evidence_refs": [
+            "scd-history-24",
+            "scd-cxr-initial-24"
+          ]
+        },
+        {
+          "section_code": "differential",
+          "state": "present",
+          "content": "Crisis vasooclusiva, dolor musculoesquelético, infección temprana u otra complicación de enfermedad falciforme; vigilar aparición de síntomas respiratorios.",
+          "evidence_refs": [
+            "scd-history-24",
+            "scd-vitals-24"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La radiografía inicial no muestra infiltrado nuevo y no hay hipoxemia en el registro inicial; ACS puede desarrollarse durante la hospitalización, por lo que se requiere vigilancia respiratoria seriada.",
+          "evidence_refs": [
+            "scd-cxr-initial-24",
+            "scd-vitals-24"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Ingreso para control del dolor y monitorización; mantener vigilancia de temperatura, saturación, tos, dolor torácico y nueva imagen si cambia la clínica. Conciliar esquema hematológico y transfusional.",
+          "evidence_refs": [
+            "scd-cbc-initial-24",
+            "scd-vitals-24"
+          ]
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "No determinable antes de evolución de crisis y riesgo de complicaciones.",
+          "evidence_refs": [],
+          "exception_reason": "Falta evolución longitudinal."
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Reevaluación seriada durante hospitalización.",
+          "evidence_refs": [
+            "scd-vitals-24"
+          ]
+        },
+        {
+          "section_code": "precautions",
+          "state": "present",
+          "content": "Vigilar hipoxemia, fiebre, caída de Hb y aparición de infiltrado nuevo.",
+          "evidence_refs": [
+            "scd-vitals-24",
+            "scd-cbc-initial-24"
+          ]
+        }
+      ],
+      "rendered_narrative": "Hombre sintético de 27 años con enfermedad falciforme HbSS conocida que ingresa por dolor intenso en extremidades y región lumbar. Al inicio está afebril, SpO2 96% al aire ambiente, hemoglobina 8.1 g/dL y radiografía de tórax sin infiltrado nuevo. La presentación se documenta como crisis vasooclusiva dolorosa; no se diagnostica ACS en esta primera evaluación. Se mantiene vigilancia estrecha por riesgo de evolución respiratoria durante la hospitalización."
+    },
+    {
+      "note_id": "scd-note-02",
+      "note_type": "daily_evolution",
+      "authored_at": "2026-11-09T13:00:00Z",
+      "author_role": "hematologia_y_neumologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Desarrolla fiebre de 38.7 °C, taquipnea, SpO2 86% y necesidad de soporte de oxígeno escalado. Hemoglobina disminuye a 6.7 g/dL. Nueva radiografía muestra infiltrados bilaterales y gasometría PaO2 54 mmHg.",
+          "evidence_refs": [
+            "scd-vitals-acs-24",
+            "scd-cbc-acs-24",
+            "scd-cxr-new-24",
+            "scd-gas-24"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Síndrome torácico agudo con progresión respiratoria rápida en HbSS, definido por nuevo infiltrado pulmonar y síntomas respiratorios/fiebre.",
+          "evidence_refs": [
+            "scd-cxr-new-24",
+            "scd-vitals-acs-24"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "El nuevo infiltrado junto con fiebre, tos/disnea e hipoxemia diferencia ACS de la crisis dolorosa inicial. La caída de hemoglobina y el soporte de alto flujo orientan al equipo a tratarlo como cuadro de progresión rápida; la gravedad debe integrarse con la evolución completa.",
+          "evidence_refs": [
+            "scd-cxr-initial-24",
+            "scd-cxr-new-24",
+            "scd-cbc-acs-24",
+            "scd-gas-24"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Escalar vigilancia y soporte respiratorio; se registra tratamiento de soporte y antimicrobiano empírico según equipo. Medicina transfusional evalúa modalidad de transfusión ante deterioro progresivo; no inferir dosis ni unidades sin el registro original.",
+          "evidence_refs": [
+            "scd-therapy-24",
+            "scd-cbc-acs-24"
+          ]
+        },
+        {
+          "section_code": "precautions",
+          "state": "present",
+          "content": "Vigilar deterioro a insuficiencia respiratoria, necesidad de ventilación, hemólisis, infección y complicaciones transfusionales.",
+          "evidence_refs": [
+            "scd-vitals-acs-24",
+            "scd-cbc-acs-24"
+          ]
+        }
+      ],
+      "rendered_narrative": "Durante hospitalización desarrolla fiebre, tos, disnea e hipoxemia con SpO2 86%, requerimiento creciente de oxígeno y caída de hemoglobina a 6.7 g/dL. La radiografía muestra nuevos infiltrados multilobares y la gasometría PaO2 54 mmHg. La combinación confirma síndrome torácico agudo sobre HbSS y una trayectoria de progresión rápida. Se escala soporte respiratorio y se solicita valoración de medicina transfusional. La decisión y detalles del tratamiento deben verificarse en los registros institucionales."
+    },
+    {
+      "note_id": "scd-note-03",
+      "note_type": "procedure_note",
+      "authored_at": "2026-11-10T09:00:00Z",
+      "author_role": "medicina_transfusional_y_hematologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Recambio eritrocitario automatizado con Hb 6.7 g/dL y HbS 84% antes; Hb 9.4 g/dL y HbS 31% posterior.",
+          "evidence_refs": [
+            "scd-exchange-24",
+            "scd-response-24"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "ACS de progresión rápida tratado mediante recambio eritrocitario; la muestra posterior muestra reducción de HbS y aumento de hemoglobina.",
+          "evidence_refs": [
+            "scd-exchange-24",
+            "scd-response-24"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "ASH 2020 sugiere RCE automatizado o manual sobre transfusión simple en ACS severo, aunque la recomendación es condicional y la certeza de evidencia muy baja. La modalidad se integra con gravedad, Hb basal, HbS, acceso y recursos; no se generaliza a todo ACS.",
+          "evidence_refs": [
+            "scd-exchange-24",
+            "scd-response-24"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuar vigilancia respiratoria, hemólisis, recuentos, reacciones transfusionales y seguimiento hematológico; confirmar trazabilidad completa de componentes y procedimiento en fuente original.",
+          "evidence_refs": [
+            "scd-exchange-24",
+            "scd-response-24"
+          ]
+        },
+        {
+          "section_code": "precautions",
+          "state": "present",
+          "content": "Revisar aloanticuerpos, antecedentes de reacción y fraccionamiento previo en expediente transfusional; no inferir compatibilidad ni volumen desde este resumen.",
+          "evidence_refs": [
+            "scd-history-24",
+            "scd-exchange-24"
+          ]
+        }
+      ],
+      "rendered_narrative": "Se realiza recambio eritrocitario automatizado ante deterioro respiratorio progresivo, nuevo infiltrado multilobar e hipoxemia con descenso rápido de hemoglobina. HbS disminuye de 84% a 31% y hemoglobina posterior se reporta en 9.4 g/dL. La guía ASH 2020 sugiere recambio manual o automatizado sobre transfusión simple en ACS severo, con recomendación condicional y evidencia de certeza muy baja. El resumen no contiene volumen, unidades, compatibilidad ni hoja completa de aféresis."
+    },
+    {
+      "note_id": "scd-note-04",
+      "note_type": "outpatient_followup",
+      "authored_at": "2026-12-21T12:00:00Z",
+      "author_role": "hematologia_y_neumologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Control a seis semanas con Hb 8.4 g/dL y HbS 79%; no se incluye espirometría ni imagen de tórax de control.",
+          "evidence_refs": [
+            "scd-followup-6w-24"
+          ]
+        },
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Sin nueva hospitalización por ACS referida en el periodo; tolerancia al ejercicio aún menor que basal.",
+          "evidence_refs": [
+            "scd-followup-6w-24"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Recuperación clínica tras ACS severo/progresivo, con persistencia de limitación de ejercicio y necesidad de optimizar seguimiento de HbSS.",
+          "evidence_refs": [
+            "scd-followup-6w-24"
+          ]
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La mejoría sintomática no descarta alteración pulmonar residual ni reemplaza vigilancia de nuevas complicaciones; requiere plan longitudinal de hematología y función pulmonar según síntomas.",
+          "evidence_refs": [
+            "scd-followup-6w-24"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuidad hematológica, conciliación de hidroxiurea y estrategia transfusional preventiva si está indicada por equipo; evaluar disnea/limitación persistente y recuperar expediente de aloanticuerpos y transfusiones.",
+          "evidence_refs": [
+            "scd-followup-6w-24"
+          ]
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "Sin recurrencia documentada a seis semanas; riesgo futuro no estimable con seguimiento corto.",
+          "evidence_refs": [],
+          "exception_reason": "El periodo de seguimiento no permite pronóstico a largo plazo."
+        }
+      ],
+      "rendered_narrative": "A seis semanas no se refiere nueva hospitalización por ACS. La hemoglobina es 8.4 g/dL y HbS 79% en un control sintético, con menor tolerancia al ejercicio que basal. No se cuenta con espirometría ni radiografía de control. Se requiere continuidad hematológica, conciliación del tratamiento modificador de enfermedad y evaluación de síntomas respiratorios persistentes."
+    }
+  ],
+  "followups": [
+    {
+      "followup_id": "scd-fu-2w-24",
+      "scheduled_or_observed_at": "2026-11-24T10:00:00Z",
+      "purpose": "Evaluar recuperación de oxigenación y recurrencia de dolor/ACS.",
+      "status": "completed",
+      "narrative": "Sin fiebre ni disnea en reposo, saturación 97% al aire ambiente en la consulta sintética.",
+      "evidence_refs": [
+        "scd-followup-2w-24"
+      ],
+      "responsible_role": "Hematología"
+    },
+    {
+      "followup_id": "scd-fu-6w-24",
+      "scheduled_or_observed_at": "2026-12-21T12:00:00Z",
+      "purpose": "Revisar estado funcional, recurrencia, Hb y HbS después de ACS.",
+      "status": "completed",
+      "narrative": "Sin nueva hospitalización referida; persiste tolerancia reducida al ejercicio, pendiente evaluación pulmonar formal.",
+      "evidence_refs": [
+        "scd-followup-6w-24"
+      ],
+      "responsible_role": "Hematología y Neumología"
+    }
+  ],
+  "outcome": {
+    "episode_status": "improved",
+    "disposition": "Egreso tras estabilización respiratoria con seguimiento de hematología y neumología; revisión del plan modificador de enfermedad y antecedentes transfusionales.",
+    "summary": "Paciente con HbSS que ingresa por crisis vasooclusiva dolorosa sin infiltrado inicial y evoluciona a síndrome torácico agudo con fiebre, hipoxemia, infiltrados multilobares y caída rápida de hemoglobina. Se realiza recambio eritrocitario, con HbS posterior 31%; a seis semanas no se refiere recurrencia, pero persiste tolerancia reducida al ejercicio.",
+    "limitations": [
+      "No se adjuntan radiografías DICOM, gasometrías seriadas completas, trazados respiratorios ni curvas de oxígeno/alto flujo.",
+      "No se incluye MAR de analgesia, antibióticos, oxígeno, hidroxiurea ni expediente completo de transfusión; no reconstruir dosis ni unidades.",
+      "La recomendación ASH 2020 sobre RCE para ACS severo es condicional y basada en evidencia de muy baja certeza; la fixture no valida criterios institucionales ni sustituye el juicio clínico.",
+      "No se adjuntan pruebas completas de compatibilidad, aloanticuerpos, reacciones transfusionales ni parámetros de aféresis.",
+      "La detección de rinovirus no excluye infección bacteriana concomitante; hemocultivos negativos aplican solo a las muestras informadas.",
+      "No se dispone de espirometría, DLCO, imagen de control ni evaluación funcional estandarizada a seis semanas."
+    ]
+  }
+}

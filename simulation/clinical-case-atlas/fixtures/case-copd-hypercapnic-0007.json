@@ -1,0 +1,630 @@
+{
+  "schema_version": "medflow.clinical-case/0.1",
+  "case_id": "SYN-CASE-COPD-HYPERCAPNIC-0007",
+  "family_id": "copd-exacerbation-acute-hypercapnic-respiratory-failure-af",
+  "family_version": 1,
+  "synthetic": true,
+  "release_state": "draft",
+  "complexity": {
+    "tier": 4,
+    "dimensions": [
+      "comorbidity",
+      "multi_system",
+      "serial_evidence",
+      "critical_care",
+      "care_transition",
+      "longitudinal_followup"
+    ],
+    "rationale": "EPOC con obstrucción documentada, insuficiencia respiratoria hipercápnica, gasometrías seriadas tras NIV, arritmia y transición a evaluación estable."
+  },
+  "provenance": {
+    "authorship_mode": "human_authored_synthetic",
+    "real_patient_data_used": false,
+    "generator_version": null,
+    "seed": null,
+    "parameter_set_ref": null,
+    "created_at": "2026-12-21T19:30:00Z",
+    "review_status": "clinical_review_pending",
+    "review_notes": "Semilla de ingeniería compuesta desde cero. Pendiente de revisión clínica independiente; no constituye orden médica ni guía de tratamiento.",
+    "source_guidelines": [
+      {
+        "title": "Global Strategy for the Diagnosis, Management, and Prevention of COPD: 2026 Report",
+        "organization_or_author": "Global Initiative for Chronic Obstructive Lung Disease",
+        "version_or_date": "2026",
+        "url": "https://goldcopd.org/2026-gold-report-and-pocket-guide/",
+        "used_for": "Caracterización de EPOC basal, exacerbación grave, gasometría, soporte ventilatorio y seguimiento.",
+        "temporal_role": "available_at_episode"
+      }
+    ],
+    "problem_reference_temporal_audit": "reviewed"
+  },
+  "patient": {
+    "synthetic_ref": "SYN-PAT-COPD-0007",
+    "age_years": 71,
+    "sex_at_birth": "male",
+    "gender_identity": null,
+    "weight_kg": 68,
+    "height_cm": 169,
+    "pregnancy_context": null
+  },
+  "episode": {
+    "setting": "critical_care",
+    "service": "Urgencias / Neumología / Terapia respiratoria / Cardiología",
+    "institution_profile": "hospital_publico_mexico_sintético",
+    "started_at": "2026-04-02T09:00:00Z",
+    "chief_complaint": "Disnea progresiva y esputo purulento.",
+    "clinical_question": "Distinguir exacerbación de EPOC y diagnósticos alternativos, caracterizar insuficiencia respiratoria mediante gasometría y documentar respuesta al soporte."
+  },
+  "problem_list": [
+    {
+      "problem_id": "copd-exacerbation-07",
+      "label": "Exacerbación aguda de EPOC con insuficiencia respiratoria hipercápnica y acidosis respiratoria",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": "CIE-10",
+      "code": "J44.1",
+      "first_recorded_at": "2026-04-02T09:30:00Z",
+      "evidence_refs": [
+        "copd-history-07",
+        "copd-vitals-07",
+        "copd-abg-07a"
+      ]
+    },
+    {
+      "problem_id": "copd-af-07",
+      "label": "Fibrilación auricular conocida, con respuesta ventricular rápida al ingreso y control posterior",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": "CIE-10",
+      "code": "I48.91",
+      "first_recorded_at": "2026-04-02T09:10:00Z",
+      "evidence_refs": [
+        "copd-history-07",
+        "copd-vitals-07"
+      ]
+    },
+    {
+      "problem_id": "copd-hinflation-07",
+      "label": "Hiperinsuflación pulmonar radiográfica en contexto de EPOC conocida",
+      "status": "historical",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-04-02T10:00:00Z",
+      "evidence_refs": [
+        "copd-cxr-07"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "copd-history-07",
+      "kind": "clinical_observation",
+      "title": "COPD baseline and current symptom history",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-04-02T09:00:00Z",
+      "resulted_at": "2026-04-02T09:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "smoking_history_pack_years": 45,
+        "quit_years_ago": 2,
+        "spirometry_last_stable": {
+          "date": "2025-09-15",
+          "fev1_percent_predicted": 38,
+          "fev1_fvc_ratio": 0.48
+        },
+        "maintenance_therapy": "long-acting bronchodilator combination reported; exact inhaler reconciliation pending",
+        "prior_year_hospitalizations": 1,
+        "current_symptoms": "five days increasing dyspnea, increased sputum volume and purulence, wheeze"
+      }
+    },
+    {
+      "evidence_id": "copd-vitals-07",
+      "kind": "clinical_observation",
+      "title": "Emergency vital signs",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-04-02T09:10:00Z",
+      "resulted_at": "2026-04-02T09:10:00Z",
+      "status": "final",
+      "raw_data": {
+        "blood_pressure_mmHg": "146/84",
+        "heart_rate_per_min": 124,
+        "respiratory_rate_per_min": 32,
+        "temperature_C": 37.8,
+        "spo2_percent": 84,
+        "oxygen_support": "room air",
+        "mental_status": "alert but fatigued",
+        "auscultation": "diffuse expiratory wheeze and prolonged expiration"
+      }
+    },
+    {
+      "evidence_id": "copd-abg-07a",
+      "kind": "laboratory",
+      "title": "Initial arterial blood gas",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-04-02T09:20:00Z",
+      "resulted_at": "2026-04-02T09:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "panel": "Initial arterial blood gas",
+        "specimen": "sangre arterial",
+        "method": "analizador de gases; muestra arterial radial",
+        "analytes": [
+          {
+            "name": "pH",
+            "value": 7.27,
+            "unit": "pH units"
+          },
+          {
+            "name": "PaCO2",
+            "value": 68,
+            "unit": "mmHg"
+          },
+          {
+            "name": "PaO2",
+            "value": 52,
+            "unit": "mmHg"
+          },
+          {
+            "name": "HCO3",
+            "value": 30,
+            "unit": "mmol/L"
+          },
+          {
+            "name": "Lactate",
+            "value": 1.4,
+            "unit": "mmol/L"
+          }
+        ],
+        "oxygen_context": "room air at sampling"
+      }
+    },
+    {
+      "evidence_id": "copd-cxr-07",
+      "kind": "imaging",
+      "title": "Chest radiograph",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-IMAGING",
+      "collected_at": "2026-04-02T09:30:00Z",
+      "resulted_at": "2026-04-02T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "radiografía",
+        "body_region": "tórax",
+        "findings": "Hyperinflation and flattened diaphragms. No focal air-space consolidation or pleural effusion reported.",
+        "impression": "Hyperinflation consistent with known obstructive lung disease; no focal pneumonia identified.",
+        "images_available": false
+      }
+    },
+    {
+      "evidence_id": "copd-abg-07b",
+      "kind": "laboratory",
+      "title": "Arterial blood gas after ventilatory support",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-04-02T13:00:00Z",
+      "resulted_at": "2026-04-02T13:10:00Z",
+      "status": "final",
+      "raw_data": {
+        "panel": "Arterial blood gas after ventilatory support",
+        "specimen": "sangre arterial",
+        "method": "analizador de gases; muestra arterial radial",
+        "analytes": [
+          {
+            "name": "pH",
+            "value": 7.33,
+            "unit": "pH units"
+          },
+          {
+            "name": "PaCO2",
+            "value": 57,
+            "unit": "mmHg"
+          },
+          {
+            "name": "PaO2",
+            "value": 68,
+            "unit": "mmHg"
+          },
+          {
+            "name": "HCO3",
+            "value": 29,
+            "unit": "mmol/L"
+          }
+        ],
+        "oxygen_context": "controlled oxygen and non-invasive ventilation"
+      }
+    },
+    {
+      "evidence_id": "copd-sputum-07",
+      "kind": "microbiology",
+      "title": "Sputum culture",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-SPECIALTY-SOURCE",
+      "collected_at": "2026-04-03T11:00:00Z",
+      "resulted_at": "2026-04-03T11:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimens": [
+          "sputum"
+        ],
+        "method": "Gram stain and bacterial culture with identification/susceptibility",
+        "gram_stain": "many neutrophils; mixed respiratory flora",
+        "final": "Haemophilus influenzae isolated",
+        "susceptibility_method": "automated laboratory susceptibility testing"
+      }
+    },
+    {
+      "evidence_id": "copd-echo-07",
+      "kind": "clinical_observation",
+      "title": "Cardiac evaluation during admission",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-SPECIALTY-SOURCE",
+      "collected_at": "2026-04-04T10:00:00Z",
+      "resulted_at": "2026-04-04T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "rhythm": "atrial fibrillation with controlled ventricular response after acute treatment",
+        "lvef_percent": 55,
+        "right_ventricular_size": "mildly increased",
+        "estimated_pulmonary_pressure": "not reported"
+      }
+    },
+    {
+      "evidence_id": "copd-followup-07",
+      "kind": "clinical_observation",
+      "title": "Follow-up after discharge",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-04-30T09:30:00Z",
+      "resulted_at": "2026-04-30T09:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "dyspnea": "back near baseline",
+        "oxygen": "no long-term oxygen decision made from acute admission values alone",
+        "inhaler_technique": "reviewed",
+        "smoking": "remains abstinent",
+        "spirometry": "repeat stable-state spirometry scheduled"
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": "copd-event-01",
+      "occurred_at": "2026-04-02T09:10:00Z",
+      "event_type": "presentation",
+      "title": "Ingreso por insuficiencia respiratoria",
+      "narrative": "Disnea, expectoración purulenta e hipoxemia marcada.",
+      "actor_role": "urgencias",
+      "evidence_refs": [
+        "copd-history-07",
+        "copd-vitals-07"
+      ]
+    },
+    {
+      "event_id": "copd-event-02",
+      "occurred_at": "2026-04-02T09:30:00Z",
+      "event_type": "result",
+      "title": "Gasometría inicial acidótica e hipercápnica",
+      "narrative": "pH 7.27 y PaCO2 68 mmHg.",
+      "actor_role": "urgencias",
+      "evidence_refs": [
+        "copd-abg-07a"
+      ]
+    },
+    {
+      "event_id": "copd-event-03",
+      "occurred_at": "2026-04-02T13:10:00Z",
+      "event_type": "improvement",
+      "title": "Respuesta a NIV",
+      "narrative": "pH 7.33 y PaCO2 57 mmHg en control.",
+      "actor_role": "terapia_respiratoria",
+      "evidence_refs": [
+        "copd-abg-07b"
+      ]
+    },
+    {
+      "event_id": "copd-event-04",
+      "occurred_at": "2026-04-03T11:00:00Z",
+      "event_type": "result",
+      "title": "Microbiología de esputo",
+      "narrative": "Aislamiento de Haemophilus influenzae.",
+      "actor_role": "microbiologia",
+      "evidence_refs": [
+        "copd-sputum-07"
+      ]
+    },
+    {
+      "event_id": "copd-event-05",
+      "occurred_at": "2026-04-04T10:00:00Z",
+      "event_type": "consultation",
+      "title": "Valoración cardiaca",
+      "narrative": "Fibrilación auricular con respuesta controlada; FEVI 55%.",
+      "actor_role": "cardiologia",
+      "evidence_refs": [
+        "copd-echo-07"
+      ]
+    },
+    {
+      "event_id": "copd-event-06",
+      "occurred_at": "2026-04-30T09:30:00Z",
+      "event_type": "followup",
+      "title": "Revisión ambulatoria",
+      "narrative": "Disnea cercana a basal; espirometría estable programada.",
+      "actor_role": "neumologia",
+      "evidence_refs": [
+        "copd-followup-07"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "note_id": "copd-note-01",
+      "note_type": "emergency_note",
+      "authored_at": "2026-04-02T10:15:00Z",
+      "author_role": "urgencias_neumologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "identification_context",
+          "state": "present",
+          "content": "Identidad sintética; información no vinculable a una persona real.",
+          "evidence_refs": [
+            "copd-history-07",
+            "copd-vitals-07",
+            "copd-abg-07a",
+            "copd-cxr-07"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "chief_complaint",
+          "state": "present",
+          "content": "Incremento de disnea, volumen y purulencia del esputo durante cinco días.",
+          "evidence_refs": [
+            "copd-history-07",
+            "copd-vitals-07",
+            "copd-abg-07a",
+            "copd-cxr-07"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "history_of_present_illness",
+          "state": "present",
+          "content": "Paciente con EPOC y obstrucción grave en espirometría estable previa, con 45 paquetes-año y cese de tabaquismo hace dos años. Presenta cinco días de aumento de disnea, volumen y purulencia del esputo.",
+          "evidence_refs": [
+            "copd-history-07",
+            "copd-vitals-07",
+            "copd-abg-07a",
+            "copd-cxr-07"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "family_history",
+          "state": "not_assessed",
+          "content": "Antecedentes heredofamiliares no desarrollados en la fuente de este caso.",
+          "evidence_refs": [],
+          "exception_reason": "No fueron aportados en el escenario sintético; no equivalen a antecedentes negativos."
+        },
+        {
+          "section_code": "personal_history",
+          "state": "needs_clarification",
+          "content": "Antecedentes personales incompletos o limitados a los datos expresamente citados.",
+          "evidence_refs": [],
+          "exception_reason": "Antecedentes personales completos no recogidos en la fuente sintética; no se deben inferir ni registrar como negativos."
+        },
+        {
+          "section_code": "medications_allergies",
+          "state": "needs_clarification",
+          "content": "Conciliación farmacológica/alergológica: revisar el detalle de la fuente antes de asumir dosis o adherencia.",
+          "evidence_refs": [],
+          "exception_reason": "Conciliación farmacológica y alergológica no completada; cotejar expediente y fuentes primarias."
+        },
+        {
+          "section_code": "review_of_systems",
+          "state": "not_assessed",
+          "content": "Interrogatorio dirigido; no se simuló una revisión exhaustiva de todos los aparatos y sistemas.",
+          "evidence_refs": [],
+          "exception_reason": "La fuente solo aporta síntomas pertinentes al problema principal."
+        },
+        {
+          "section_code": "physical_exam",
+          "state": "present",
+          "content": "Taquipnea, fatiga, sibilancias espiratorias difusas y espiración prolongada; SpO2 84% en aire ambiente. Estado mental alerta.",
+          "evidence_refs": [
+            "copd-history-07",
+            "copd-vitals-07",
+            "copd-abg-07a",
+            "copd-cxr-07"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "vitals",
+          "state": "present",
+          "content": "TA 146/84 mmHg, FC 124/min, FR 32/min, T 37.8 °C, SpO2 84% en aire ambiente.",
+          "evidence_refs": [
+            "copd-history-07",
+            "copd-vitals-07",
+            "copd-abg-07a",
+            "copd-cxr-07"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Gasometría arterial inicial pH 7.27, PaCO2 68 mmHg, PaO2 52 mmHg y HCO3 30 mmol/L. Radiografía con hiperinsuflación sin consolidación focal.",
+          "evidence_refs": [
+            "copd-history-07",
+            "copd-vitals-07",
+            "copd-abg-07a",
+            "copd-cxr-07"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Exacerbación grave de EPOC con insuficiencia respiratoria aguda hipercápnica y acidosis respiratoria ; el componente crónico no puede establecerse sin gasometría basal.",
+          "evidence_refs": [
+            "copd-history-07",
+            "copd-vitals-07",
+            "copd-abg-07a",
+            "copd-cxr-07"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "differential",
+          "state": "present",
+          "content": "Neumonía, edema pulmonar, embolia pulmonar, síndrome coronario agudo y arritmia como desencadenante/complicación deben valorarse según evolución; radiografía no muestra consolidación focal.",
+          "evidence_refs": [
+            "copd-history-07",
+            "copd-vitals-07",
+            "copd-abg-07a",
+            "copd-cxr-07"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La síntesis se limita a hallazgos y resultados documentados; las hipótesis no se presentan como hechos confirmados.",
+          "evidence_refs": [
+            "copd-history-07",
+            "copd-vitals-07",
+            "copd-abg-07a",
+            "copd-cxr-07"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Oxígeno controlado, broncodilatación y soporte ventilatorio no invasivo según respuesta y protocolo; gasometría seriada y búsqueda de comorbilidad. No concluir indicación de oxígeno domiciliario con medición durante la exacerbación.",
+          "evidence_refs": [
+            "copd-history-07",
+            "copd-vitals-07",
+            "copd-abg-07a",
+            "copd-cxr-07"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "No establecido en la nota de urgencias.",
+          "evidence_refs": [],
+          "exception_reason": "No se registra estimación pronóstica formal; no debe inferirse."
+        }
+      ],
+      "rendered_narrative": "Varón sintético de 71 años con EPOC grave documentada por espirometría previa, que presenta cinco días de aumento progresivo de disnea y esputo purulento. A su llegada está taquipneico e hipoxémico, con sibilancias difusas. La gasometría arterial revela pH 7.27, PaCO2 68 mmHg y PaO2 52 mmHg, compatible con insuficiencia respiratoria hipercápnica acidótica. La radiografía muestra hiperinsuflación sin consolidación focal. Se inicia soporte ventilatorio no invasivo y manejo de exacerbación conforme a protocolo institucional, con vigilancia gasométrica."
+    },
+    {
+      "note_id": "copd-note-02",
+      "note_type": "daily_evolution",
+      "authored_at": "2026-04-04T12:00:00Z",
+      "author_role": "neumologia_terapia_respiratoria",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Tras soporte no invasivo, pH aumenta a 7.33 y PaCO2 disminuye a 57 mmHg; permanece bajo soporte y requiere reevaluación clínica.",
+          "evidence_refs": [
+            "copd-abg-07a",
+            "copd-abg-07b"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Respuesta gasométrica favorable, sin evidencia radiográfica de consolidación focal. Cultivo de esputo con H. influenzae; interpretar en contexto clínico.",
+          "evidence_refs": [
+            "copd-cxr-07",
+            "copd-sputum-07"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Destete progresivo según trabajo respiratorio y gases. Reconciliar inhaladores, revisar factores desencadenantes y evaluar comorbilidad cardiovascular.",
+          "evidence_refs": [
+            "copd-abg-07b",
+            "copd-echo-07"
+          ],
+          "exception_reason": null
+        }
+      ],
+      "rendered_narrative": "La gasometría posterior al soporte muestra mejoría del pH y reducción de PaCO2, aunque persiste hipercapnia. El cultivo de esputo identifica Haemophilus influenzae; se integra con purulencia y cuadro clínico, sin asumir causalidad exclusiva. La valoración cardiaca identifica fibrilación auricular y FEVI conservada."
+    },
+    {
+      "note_id": "copd-note-03",
+      "note_type": "outpatient_followup",
+      "authored_at": "2026-04-30T10:00:00Z",
+      "author_role": "neumologia_ambulatoria",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Disnea cercana a basal, sin nueva exacerbación reportada; continúa abstinencia tabáquica.",
+          "evidence_refs": [
+            "copd-followup-07"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Recuperación clínica posterior a exacerbación grave que requirió NIV; necesita reevaluación estable de función pulmonar.",
+          "evidence_refs": [
+            "copd-followup-07"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Repetir espirometría en estabilidad, revisar técnica/adherencia a inhaladores, vacunación, rehabilitación y necesidad de oxígeno solo con criterios en estabilidad.",
+          "evidence_refs": [
+            "copd-followup-07"
+          ],
+          "exception_reason": null
+        }
+      ],
+      "rendered_narrative": "A cuatro semanas del egreso, la paciente refiere disnea cercana a su estado habitual, mantiene abstinencia tabáquica y no presenta nueva descompensación. Se programa espirometría en fase estable y se revisan técnica de inhaladores y medidas de prevención. La indicación de oxígeno crónico no se deriva automáticamente de la hipoxemia durante el evento agudo."
+    }
+  ],
+  "followups": [
+    {
+      "followup_id": "copd-fu-28d-07",
+      "scheduled_or_observed_at": "2026-04-30T09:30:00Z",
+      "purpose": "Reevaluar síntomas y función pulmonar fuera de la exacerbación.",
+      "status": "completed",
+      "narrative": "Disnea cercana a basal, sin nuevo evento; espirometría pendiente.",
+      "evidence_refs": [
+        "copd-followup-07"
+      ],
+      "responsible_role": "Neumología ambulatoria"
+    }
+  ],
+  "outcome": {
+    "episode_status": "improved",
+    "disposition": "Egreso tras estabilización y control ambulatorio.",
+    "summary": "Exacerbación grave de EPOC con insuficiencia respiratoria hipercápnica acidótica, mejoría gasométrica bajo NIV y evaluación de fibrilación auricular coexistente.",
+    "limitations": [
+      "No se incluye ventilator flow sheet ni parámetros detallados de NIV.",
+      "No se incluye MAR de broncodilatadores, esteroides, antimicrobianos o profilaxis.",
+      "No debe inferirse indicación de oxígeno domiciliario a partir de cifras de fase aguda.",
+      "No se dispone de gasometría arterial en estado estable previo al episodio para determinar si existía hipercapnia crónica."
+    ]
+  }
+}

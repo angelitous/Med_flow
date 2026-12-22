@@ -1,0 +1,659 @@
+{
+  "schema_version": "medflow.synthetic-clinical-case-adjudication-register/0.1",
+  "synthetic_only": true,
+  "clinical_use_authorized": false,
+  "records": [
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-CAP-0001",
+      "case_id": "SYN-CASE-CAP-0001",
+      "case_file": "case-0001-cap.json.gz",
+      "case_git_blob_sha": "b4d209d4088cbf39fe154d2fdbc4642358690912",
+      "complexity_tier": 1,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_documentation_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-HF-AF-CKD-0002",
+      "case_id": "SYN-CASE-HF-AF-CKD-0002",
+      "case_file": "case-0002-hf-af-ckd.json.gz",
+      "case_git_blob_sha": "e95fdab2ae32d8989c3d2bebb680c17f5d3bae63",
+      "complexity_tier": 2,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_documentation_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-DKA-PYELO-BACTEREMIA-0003",
+      "case_id": "SYN-CASE-DKA-PYELO-BACTEREMIA-0003",
+      "case_file": "case-0003-dka-pyelonephritis-sepsis.json.gz",
+      "case_git_blob_sha": "2f88fcbc397f8298c9e9376d34c614ff6fc25b43",
+      "complexity_tier": 3,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-STROKE-LVO-0004",
+      "case_id": "SYN-CASE-STROKE-LVO-0004",
+      "case_file": "case-stroke-lvo-0004.json",
+      "case_git_blob_sha": "e9a56fc65aed3868e6286bdd4e1b2bae0bc44743",
+      "complexity_tier": 4,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-ACS-INFERIOR-0005",
+      "case_id": "SYN-CASE-ACS-INFERIOR-0005",
+      "case_file": "case-acs-inferior-0005.json",
+      "case_git_blob_sha": "d05fc77eb6a3231336a44f962db18169879cf74d",
+      "complexity_tier": 4,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-APPENDICITIS-PERFORATED-0006",
+      "case_id": "SYN-CASE-APPENDICITIS-PERFORATED-0006",
+      "case_file": "case-appendicitis-perforated-0006.json",
+      "case_git_blob_sha": "0165e3229ddb66ea0ae1e226c5410d16f6cebef6",
+      "complexity_tier": 4,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-COPD-HYPERCAPNIC-0007",
+      "case_id": "SYN-CASE-COPD-HYPERCAPNIC-0007",
+      "case_file": "case-copd-hypercapnic-0007.json",
+      "case_git_blob_sha": "7ed6b2ce817dd8958a288125f72791a0b9d503af",
+      "complexity_tier": 4,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-PREECLAMPSIA-SEVERE-0008",
+      "case_id": "SYN-CASE-PREECLAMPSIA-SEVERE-0008",
+      "case_file": "case-preeclampsia-severe-0008.json",
+      "case_git_blob_sha": "81f99c63bfbc1c471106aa60122db965d446a0d4",
+      "complexity_tier": 4,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-RSV-BRONCHIOLITIS-0009",
+      "case_id": "SYN-CASE-RSV-BRONCHIOLITIS-0009",
+      "case_file": "case-rsv-bronchiolitis-0009.json",
+      "case_git_blob_sha": "8767c8c52a5d1e6069b493c0df7a7716022d0d5a",
+      "complexity_tier": 3,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-MCRC-00010",
+      "case_id": "SYN-CASE-MCRC-00010",
+      "case_file": "case-mcrc-00010.json",
+      "case_git_blob_sha": "1ffc1bec12bbdd2fa3bfdca40a10871ee6925b42",
+      "complexity_tier": 5,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-BILIARY-PANCREATITIS-CHOLANGITIS-0011",
+      "case_id": "SYN-CASE-BILIARY-PANCREATITIS-CHOLANGITIS-0011",
+      "case_file": "case-biliary-pancreatitis-cholangitis-0011.json",
+      "case_git_blob_sha": "9da328e86365193cfa4bfbeb502939b532760d85",
+      "complexity_tier": 4,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-VARICEAL-BLEED-CIRRHOSIS-0012",
+      "case_id": "SYN-CASE-VARICEAL-BLEED-CIRRHOSIS-0012",
+      "case_file": "case-variceal-bleed-cirrhosis-0012.json",
+      "case_git_blob_sha": "ec24da6442a9bddfd1a34339858c60d8b519cbc3",
+      "complexity_tier": 5,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-POSTPARTUM-HEMORRHAGE-ATONY-0013",
+      "case_id": "SYN-CASE-POSTPARTUM-HEMORRHAGE-ATONY-0013",
+      "case_file": "case-postpartum-hemorrhage-atony-0013.json",
+      "case_git_blob_sha": "c1f12e32889f578621994527e8897ea34ffc0088",
+      "complexity_tier": 5,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-NEONATAL-SEPSIS-MENINGITIS-0014",
+      "case_id": "SYN-CASE-NEONATAL-SEPSIS-MENINGITIS-0014",
+      "case_file": "case-neonatal-sepsis-meningitis-0014.json",
+      "case_git_blob_sha": "3a0b8352506e684887bc1afbb5d67be02e5965b7",
+      "complexity_tier": 5,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-TB-MDR-PULMONARY-0015",
+      "case_id": "SYN-CASE-TB-MDR-PULMONARY-0015",
+      "case_file": "case-tb-mdr-pulmonary-0015.json",
+      "case_git_blob_sha": "515d327848e61835c5af1853c4b8d70b5866385f",
+      "complexity_tier": 5,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-POLYTRAUMA-SPLENIC-PELVIC-TBI-0016",
+      "case_id": "SYN-CASE-POLYTRAUMA-SPLENIC-PELVIC-TBI-0016",
+      "case_file": "case-polytrauma-splenic-pelvic-tbi-0016.json",
+      "case_git_blob_sha": "bfeabd60f4b5f276a2e88f18943274711e7099b1",
+      "complexity_tier": 5,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-AML-IDH-WT-NEUTROPENIC-INFECTION-0017",
+      "case_id": "SYN-CASE-AML-IDH-WT-NEUTROPENIC-INFECTION-0017",
+      "case_file": "case-aml-older-adult-neutropenic-bacteremia-0017.json",
+      "case_git_blob_sha": "f7c06ef6974689cb24e4770f1ac48447c947876d",
+      "complexity_tier": 5,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-LUPUS-NEPHRITIS-CLASS-IV-V-0018",
+      "case_id": "SYN-CASE-LUPUS-NEPHRITIS-CLASS-IV-V-0018",
+      "case_file": "case-lupus-nephritis-class-iv-v-0018.json",
+      "case_git_blob_sha": "0a7da66180c24d04f21b0cd9fbc0002612d42d3b",
+      "complexity_tier": 5,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-GERIATRIC-HIP-FRACTURE-DELIRIUM-0019",
+      "case_id": "SYN-CASE-GERIATRIC-HIP-FRACTURE-DELIRIUM-0019",
+      "case_file": "case-geriatric-hip-fracture-delirium-0019.json",
+      "case_git_blob_sha": "4354fd3cc909ebe06f193015054da90d2b3b5cbf",
+      "complexity_tier": 5,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-NONVARICEAL-PEPTIC-ULCER-BLEED-ANTICOAG-0020",
+      "case_id": "SYN-CASE-NONVARICEAL-PEPTIC-ULCER-BLEED-ANTICOAG-0020",
+      "case_file": "case-nonvariceal-peptic-ulcer-bleed-0020.json",
+      "case_git_blob_sha": "396fc7ac63434b4510db31aaf7301e9c26f8adbe",
+      "complexity_tier": 5,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-IMMUNE-TTP-ADAMTS13-NEUROCARDIAC-0021",
+      "case_id": "SYN-CASE-IMMUNE-TTP-ADAMTS13-NEUROCARDIAC-0021",
+      "case_file": "case-immune-ttp-adamts13-0021.json",
+      "case_git_blob_sha": "654112abef5cf632c3ee16f6cfc1e51eba110bd8",
+      "complexity_tier": 5,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-NATIVE-AORTIC-VALVE-ENDOCARDITIS-ABSCESS-0022",
+      "case_id": "SYN-CASE-NATIVE-AORTIC-VALVE-ENDOCARDITIS-ABSCESS-0022",
+      "case_file": "case-native-aortic-endocarditis-abscess-0022.json",
+      "case_git_blob_sha": "55c389179c9f0f282d9c0b98356c78a5d0eed81e",
+      "complexity_tier": 5,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-ACUTE-PE-RV-DYSFUNCTION-0023",
+      "case_id": "SYN-CASE-ACUTE-PE-RV-DYSFUNCTION-0023",
+      "case_file": "case-acute-pe-rv-dysfunction-0023.json",
+      "case_git_blob_sha": "5c59f84964ecf776860a2b64a66a1c73dc6f0208",
+      "complexity_tier": 5,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-HBSS-ACUTE-CHEST-SYNDROME-EXCHANGE-0024",
+      "case_id": "SYN-CASE-HBSS-ACUTE-CHEST-SYNDROME-EXCHANGE-0024",
+      "case_file": "case-hbss-acute-chest-syndrome-0024.json",
+      "case_git_blob_sha": "99dfd72c7b958ddd2833aceb2727385913ddae65",
+      "complexity_tier": 5,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-ACUTE-LIVER-FAILURE-ACETAMINOPHEN-0025",
+      "case_id": "SYN-CASE-ACUTE-LIVER-FAILURE-ACETAMINOPHEN-0025",
+      "case_file": "case-acute-liver-failure-0025.json",
+      "case_git_blob_sha": "08b13181e505f2cfd95b23c4fb6c15fbfaa4a050",
+      "complexity_tier": 5,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada para este caso.",
+        "La completitud de fuentes originales no ha sido auditada a nivel de caso."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-ANTI-GBM-PULMONARY-RENAL-DAH-RPGN-0026",
+      "case_id": "SYN-CASE-ANTI-GBM-PULMONARY-RENAL-DAH-RPGN-0026",
+      "case_file": "case-anti-gbm-pulmonary-renal-dah-0026.json",
+      "case_git_blob_sha": "ab69b39af70bef072fbc14312c8d5194b3c680c4",
+      "complexity_tier": 5,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada.",
+        "La completitud de fuentes originales no ha sido auditada.",
+        "Requiere revisión por nefrología, neumología, medicina crítica, nefropatología y aféresis."
+      ]
+    },
+    {
+      "schema_version": "medflow.clinical-case-adjudication/0.1",
+      "adjudication_id": "ADJ-SYN-CASE-CATASTROPHIC-APS-MULTIORGAN-THROMBOSIS-0027",
+      "case_id": "SYN-CASE-CATASTROPHIC-APS-MULTIORGAN-THROMBOSIS-0027",
+      "case_file": "case-caps-multiorgan-thrombosis-0027.json",
+      "case_git_blob_sha": "314378895d15b4fc42eeed4678d3b03e277fd863",
+      "complexity_tier": 5,
+      "required_review_roles": [
+        "specialty_reviewer",
+        "independent_specialty_reviewer"
+      ],
+      "status": "not_started",
+      "release_decision": "pending",
+      "educational_release_authorized": false,
+      "clinical_use_authorized": false,
+      "reviews": [],
+      "disagreements": [],
+      "adjudicated_at": null,
+      "adjudicator_ref": null,
+      "release_blockers": [
+        "No existe adjudicación independiente documentada.",
+        "Requiere revisión por hematología/trombosis, reumatología, medicina crítica, nefrología, neurología, infectología, dermatopatología y medicina transfusional.",
+        "Verificar criterios CAPS, persistencia aPL, interferencia del anticoagulante lúpico bajo VKA y diagnóstico diferencial de TMA.",
+        "Verificar plausibilidad fisiológica y farmacológica de datos sintéticos.",
+        "No existen órdenes originales, MAR íntegro, laminillas ni hojas técnicas completas de aféresis/CRRT."
+      ]
+    }
+  ]
+}

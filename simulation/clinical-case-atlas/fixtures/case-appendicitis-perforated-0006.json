@@ -1,0 +1,653 @@
+{
+  "schema_version": "medflow.clinical-case/0.1",
+  "case_id": "SYN-CASE-APPENDICITIS-PERFORATED-0006",
+  "family_id": "perforated-appendicitis-localized-abscess-operative-source-control",
+  "family_version": 1,
+  "synthetic": true,
+  "release_state": "draft",
+  "complexity": {
+    "tier": 4,
+    "dimensions": [
+      "multi_system",
+      "serial_evidence",
+      "multiple_services",
+      "procedure",
+      "diagnostic_uncertainty",
+      "care_transition",
+      "longitudinal_followup"
+    ],
+    "rationale": "Abdomen agudo con incertidumbre inicial, imagen transversal, cirugía y control de foco, microbiología, histopatología y seguimiento de complicación posoperatoria."
+  },
+  "provenance": {
+    "authorship_mode": "human_authored_synthetic",
+    "real_patient_data_used": false,
+    "generator_version": null,
+    "seed": null,
+    "parameter_set_ref": null,
+    "created_at": "2026-12-21T19:30:00Z",
+    "review_status": "clinical_review_pending",
+    "review_notes": "Semilla de ingeniería compuesta desde cero. Pendiente de revisión clínica independiente; no constituye orden médica ni guía de tratamiento.",
+    "source_guidelines": [
+      {
+        "title": "Diagnosis and Treatment of Acute Appendicitis: 2025 Edition of the WSES Jerusalem Guidelines",
+        "organization_or_author": "World Society of Emergency Surgery",
+        "version_or_date": "2026-03-01",
+        "url": "https://doi.org/10.1001/jamasurg.2025.6218",
+        "used_for": "Evaluación de apendicitis complicada, imagen, control del foco, patología y seguimiento.",
+        "temporal_role": "available_at_episode"
+      }
+    ],
+    "problem_reference_temporal_audit": "reviewed"
+  },
+  "patient": {
+    "synthetic_ref": "SYN-PAT-APPENDICITIS-0006",
+    "age_years": 29,
+    "sex_at_birth": "female",
+    "gender_identity": null,
+    "weight_kg": 61,
+    "height_cm": 163,
+    "pregnancy_context": null
+  },
+  "episode": {
+    "setting": "inpatient",
+    "service": "Urgencias / Cirugía general / Patología / Microbiología",
+    "institution_profile": "hospital_publico_mexico_sintético",
+    "started_at": "2026-03-11T14:00:00Z",
+    "chief_complaint": "Dolor abdominal migratorio con fiebre y vómitos.",
+    "clinical_question": "Determinar etiología de abdomen agudo, extensión de perforación, control del foco, etiología microbiológica y recuperación posterior."
+  },
+  "problem_list": [
+    {
+      "problem_id": "app-acute-06",
+      "label": "Apendicitis aguda gangrenosa perforada con absceso pericecal localizado",
+      "status": "resolved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-03-11T18:20:00Z",
+      "evidence_refs": [
+        "app-ct-06",
+        "app-op-06"
+      ]
+    },
+    {
+      "problem_id": "app-infection-06",
+      "label": "Infección intraabdominal purulenta localizada; etiología microbiológica pendiente",
+      "status": "resolved",
+      "certainty": "probable",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-03-11T18:20:00Z",
+      "evidence_refs": [
+        "app-op-06"
+      ]
+    },
+    {
+      "problem_id": "app-postop-06",
+      "label": "Estado postoperatorio de apendicectomía laparoscópica",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-03-11T18:20:00Z",
+      "evidence_refs": [
+        "app-op-06"
+      ]
+    },
+    {
+      "problem_id": "app-mixed-flora-06",
+      "label": "Cultivo de colección peritoneal con flora entérica mixta",
+      "status": "resolved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-03-14T09:00:00Z",
+      "evidence_refs": [
+        "app-culture-06"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "app-history-06",
+      "kind": "clinical_observation",
+      "title": "Emergency abdominal history",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-03-11T14:00:00Z",
+      "resulted_at": "2026-03-11T14:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "symptom_duration_h": 42,
+        "pain_migration": "periumbilical to right lower quadrant",
+        "associated": [
+          "anorexia",
+          "nausea",
+          "fever"
+        ],
+        "vomiting_count": 2,
+        "oral_intake": "reduced",
+        "pregnancy_test": "negative"
+      }
+    },
+    {
+      "evidence_id": "app-vitals-06",
+      "kind": "clinical_observation",
+      "title": "Initial vital signs and abdominal examination",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-03-11T14:08:00Z",
+      "resulted_at": "2026-03-11T14:08:00Z",
+      "status": "final",
+      "raw_data": {
+        "blood_pressure_mmHg": "108/66",
+        "heart_rate_per_min": 112,
+        "respiratory_rate_per_min": 22,
+        "temperature_C": 38.4,
+        "spo2_percent": 98,
+        "abdomen": "right lower quadrant guarding and rebound tenderness; no generalized rigidity described"
+      }
+    },
+    {
+      "evidence_id": "app-cbc-06",
+      "kind": "laboratory",
+      "title": "Initial laboratory panel",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-03-11T14:20:00Z",
+      "resulted_at": "2026-03-11T14:55:00Z",
+      "status": "final",
+      "raw_data": {
+        "panel": "Initial laboratory panel",
+        "specimen": "sangre total EDTA y suero",
+        "method": "citometría y química automatizadas",
+        "analytes": [
+          {
+            "name": "Leucocitos",
+            "value": 18.6,
+            "unit": "10^3/µL"
+          },
+          {
+            "name": "Neutrófilos",
+            "value": 89,
+            "unit": "%"
+          },
+          {
+            "name": "Hemoglobina",
+            "value": 12.9,
+            "unit": "g/dL"
+          },
+          {
+            "name": "Plaquetas",
+            "value": 302,
+            "unit": "10^3/µL"
+          },
+          {
+            "name": "PCR",
+            "value": 146,
+            "unit": "mg/L"
+          },
+          {
+            "name": "Creatinina",
+            "value": 0.84,
+            "unit": "mg/dL"
+          },
+          {
+            "name": "Lactato",
+            "value": 1.8,
+            "unit": "mmol/L"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "app-ct-06",
+      "kind": "imaging",
+      "title": "Contrast-enhanced abdominal CT",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-IMAGING",
+      "collected_at": "2026-03-11T15:10:00Z",
+      "resulted_at": "2026-03-11T15:40:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "CT con contraste IV",
+        "body_region": "abdomen y pelvis",
+        "findings": "Apéndice dilatado de 14 mm con defecto mural en punta, colección pericecal de 3.2 cm con burbujas extraluminales y cambios inflamatorios de grasa regional. Sin neumoperitoneo difuso.",
+        "impression": "Apendicitis aguda complicada con perforación contenida y absceso pericecal.",
+        "images_available": false
+      }
+    },
+    {
+      "evidence_id": "app-op-06",
+      "kind": "procedure",
+      "title": "Laparoscopic appendectomy and abscess drainage",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-SPECIALTY-SOURCE",
+      "collected_at": "2026-03-11T18:20:00Z",
+      "resulted_at": "2026-03-11T18:20:00Z",
+      "status": "final",
+      "raw_data": {
+        "approach": "laparoscopic",
+        "operative_findings": "gangrenous perforated appendix with localized purulent collection; no diffuse feculent peritonitis described",
+        "source_control": "appendectomy and drainage",
+        "specimen_sent_to_pathology": true,
+        "drain": "not placed",
+        "operative_complications": "none documented"
+      }
+    },
+    {
+      "evidence_id": "app-path-06",
+      "kind": "pathology",
+      "title": "Appendix histopathology",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-SPECIALTY-SOURCE",
+      "collected_at": "2026-03-13T11:00:00Z",
+      "resulted_at": "2026-03-13T11:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "gross": "appendix with transmural necrosis and focal perforation",
+        "microscopy": "acute suppurative transmural inflammation with periappendiceal inflammation",
+        "diagnosis": "acute gangrenous perforated appendicitis",
+        "margin": "no neoplasm identified"
+      }
+    },
+    {
+      "evidence_id": "app-culture-06",
+      "kind": "microbiology",
+      "title": "Peritoneal collection culture",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-SPECIALTY-SOURCE",
+      "collected_at": "2026-03-11T18:20:00Z",
+      "resulted_at": "2026-03-14T09:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimens": [
+          "pericecal abscess fluid"
+        ],
+        "method": "aerobic and anaerobic culture with MALDI-TOF identification",
+        "preliminary": "mixed enteric flora",
+        "final": "Escherichia coli susceptible to tested beta-lactams; Bacteroides fragilis group isolated",
+        "susceptibility_method": "automated susceptibility with current laboratory breakpoints"
+      }
+    },
+    {
+      "evidence_id": "app-followup-06",
+      "kind": "clinical_observation",
+      "title": "Postoperative outpatient review",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-03-25T09:30:00Z",
+      "resulted_at": "2026-03-25T09:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "wound": "clean and dry without erythema or drainage",
+        "symptoms": "afebrile, tolerating diet, normal bowel movements, mild resolving incisional discomfort",
+        "readmission": "none reported",
+        "pathology_reviewed": true
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": "app-event-01",
+      "occurred_at": "2026-03-11T14:00:00Z",
+      "event_type": "presentation",
+      "title": "Ingreso por abdomen agudo",
+      "narrative": "Dolor migratorio a fosa iliaca derecha, fiebre y vómitos.",
+      "actor_role": "urgencias",
+      "evidence_refs": [
+        "app-history-06"
+      ]
+    },
+    {
+      "event_id": "app-event-02",
+      "occurred_at": "2026-03-11T15:40:00Z",
+      "event_type": "result",
+      "title": "TC confirma apendicitis complicada",
+      "narrative": "Apéndice dilatado, defecto mural y colección localizada.",
+      "actor_role": "radiologia",
+      "evidence_refs": [
+        "app-ct-06"
+      ]
+    },
+    {
+      "event_id": "app-event-03",
+      "occurred_at": "2026-03-11T18:20:00Z",
+      "event_type": "procedure",
+      "title": "Apendicectomía y drenaje",
+      "narrative": "Control quirúrgico de foco con abordaje laparoscópico.",
+      "actor_role": "cirugia_general",
+      "evidence_refs": [
+        "app-op-06"
+      ]
+    },
+    {
+      "event_id": "app-event-04",
+      "occurred_at": "2026-03-14T09:00:00Z",
+      "event_type": "result",
+      "title": "Resultados patológicos y microbiológicos",
+      "narrative": "Histología confirma perforación gangrenosa y cultivo reporta flora mixta entérica.",
+      "actor_role": "patologia_microbiologia",
+      "evidence_refs": [
+        "app-path-06",
+        "app-culture-06"
+      ]
+    },
+    {
+      "event_id": "app-event-05",
+      "occurred_at": "2026-03-25T09:30:00Z",
+      "event_type": "followup",
+      "title": "Revisión posoperatoria",
+      "narrative": "Heridas sin complicación clínica documentada y recuperación funcional favorable.",
+      "actor_role": "cirugia_ambulatoria",
+      "evidence_refs": [
+        "app-followup-06"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "note_id": "app-note-01",
+      "note_type": "emergency_note",
+      "authored_at": "2026-03-11T16:00:00Z",
+      "author_role": "cirugia_general",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "identification_context",
+          "state": "present",
+          "content": "Identidad sintética; información no vinculable a una persona real.",
+          "evidence_refs": [
+            "app-history-06",
+            "app-vitals-06",
+            "app-cbc-06",
+            "app-ct-06"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "chief_complaint",
+          "state": "present",
+          "content": "Dolor abdominal de 42 horas, con migración a fosa iliaca derecha.",
+          "evidence_refs": [
+            "app-history-06",
+            "app-vitals-06",
+            "app-cbc-06",
+            "app-ct-06"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "history_of_present_illness",
+          "state": "present",
+          "content": "Dolor inicialmente periumbilical con migración progresiva a cuadrante inferior derecho, asociado a anorexia, náuseas, dos vómitos y fiebre. Ingesta oral reducida. Prueba de embarazo negativa.",
+          "evidence_refs": [
+            "app-history-06",
+            "app-vitals-06",
+            "app-cbc-06",
+            "app-ct-06"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "family_history",
+          "state": "not_assessed",
+          "content": "Antecedentes heredofamiliares no desarrollados en la fuente de este caso.",
+          "evidence_refs": [],
+          "exception_reason": "No fueron aportados en el escenario sintético; no equivalen a antecedentes negativos."
+        },
+        {
+          "section_code": "personal_history",
+          "state": "needs_clarification",
+          "content": "Antecedentes personales incompletos o limitados a los datos expresamente citados.",
+          "evidence_refs": [],
+          "exception_reason": "Antecedentes personales completos no recogidos en la fuente sintética; no se deben inferir ni registrar como negativos."
+        },
+        {
+          "section_code": "medications_allergies",
+          "state": "needs_clarification",
+          "content": "Conciliación farmacológica/alergológica: revisar el detalle de la fuente antes de asumir dosis o adherencia.",
+          "evidence_refs": [],
+          "exception_reason": "Conciliación farmacológica y alergológica no completada; cotejar expediente y fuentes primarias."
+        },
+        {
+          "section_code": "review_of_systems",
+          "state": "not_assessed",
+          "content": "Interrogatorio dirigido; no se simuló una revisión exhaustiva de todos los aparatos y sistemas.",
+          "evidence_refs": [],
+          "exception_reason": "La fuente solo aporta síntomas pertinentes al problema principal."
+        },
+        {
+          "section_code": "physical_exam",
+          "state": "present",
+          "content": "Taquicardia, fiebre y dolor focal en fosa iliaca derecha con defensa y rebote; sin rigidez generalizada descrita.",
+          "evidence_refs": [
+            "app-history-06",
+            "app-vitals-06",
+            "app-cbc-06",
+            "app-ct-06"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "vitals",
+          "state": "present",
+          "content": "TA 108/66 mmHg, FC 112/min, FR 22/min, T 38.4 °C, SpO2 98%.",
+          "evidence_refs": [
+            "app-history-06",
+            "app-vitals-06",
+            "app-cbc-06",
+            "app-ct-06"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Leucocitos 18.6 x10^3/µL, neutrófilos 89%, PCR 146 mg/L, lactato 1.8 mmol/L. TC con apéndice de 14 mm, defecto mural y colección pericecal de 3.2 cm.",
+          "evidence_refs": [
+            "app-history-06",
+            "app-vitals-06",
+            "app-cbc-06",
+            "app-ct-06"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Apendicitis aguda complicada con perforación contenida y absceso localizado, posteriormente confirmada por hallazgos operatorios e histopatología.",
+          "evidence_refs": [
+            "app-history-06",
+            "app-vitals-06",
+            "app-cbc-06",
+            "app-ct-06"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "differential",
+          "state": "present",
+          "content": "Considerar enfermedad inflamatoria pélvica, patología ovárica, ileítis terminal y otras causas de abdomen agudo; los datos de imagen apoyan origen apendicular.",
+          "evidence_refs": [
+            "app-history-06",
+            "app-vitals-06",
+            "app-cbc-06",
+            "app-ct-06"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La síntesis se limita a hallazgos y resultados documentados; las hipótesis no se presentan como hechos confirmados.",
+          "evidence_refs": [
+            "app-history-06",
+            "app-vitals-06",
+            "app-cbc-06",
+            "app-ct-06"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Valoración quirúrgica urgente, control de foco mediante apendicectomía laparoscópica y drenaje de colección. Antimicrobianos y duración deben cotejarse con MAR y protocolo local.",
+          "evidence_refs": [
+            "app-history-06",
+            "app-vitals-06",
+            "app-cbc-06",
+            "app-ct-06"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "No formulado de manera explícita en la valoración inicial.",
+          "evidence_refs": [],
+          "exception_reason": "No se registra estimación pronóstica formal; no debe inferirse."
+        }
+      ],
+      "rendered_narrative": "Mujer sintética de 29 años con 42 horas de dolor abdominal inicialmente periumbilical, posteriormente localizado en fosa iliaca derecha, acompañado de anorexia, náuseas, vómitos y fiebre. Presenta taquicardia, defensa y rebote focal. La biometría evidencia leucocitosis con neutrofilia y elevación de PCR. La TC contrastada muestra apéndice de 14 mm con defecto mural y colección pericecal de 3.2 cm, compatible con perforación contenida y absceso localizado. Se solicita manejo quirúrgico urgente y control de foco."
+    },
+    {
+      "note_id": "app-note-02",
+      "note_type": "procedure_note",
+      "authored_at": "2026-03-11T20:30:00Z",
+      "author_role": "cirugia_general",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "La exploración intraoperatoria identificó apéndice gangrenoso perforado y colección purulenta localizada, sin peritonitis fecaloidea difusa descrita.",
+          "evidence_refs": [
+            "app-op-06"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Apendicitis perforada con infección intraabdominal localizada; se logró control quirúrgico del foco documentado.",
+          "evidence_refs": [
+            "app-op-06"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Vigilar evolución, tolerancia oral, dolor, fiebre, herida y resultados de cultivo; verificar antibióticos prescritos y administrados en registros primarios.",
+          "evidence_refs": [
+            "app-op-06"
+          ],
+          "exception_reason": null
+        }
+      ],
+      "rendered_narrative": "Se realiza apendicectomía laparoscópica con drenaje de colección pericecal. Se describe apéndice gangrenoso con perforación contenida y pus localizado. No se documentan complicaciones transoperatorias. La pieza se envía a histopatología y se obtiene muestra para cultivo."
+    },
+    {
+      "note_id": "app-note-03",
+      "note_type": "daily_evolution",
+      "authored_at": "2026-03-14T12:00:00Z",
+      "author_role": "cirugia_general",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Histopatología confirma inflamación supurativa transmural, necrosis y perforación focal; cultivo identifica flora entérica mixta.",
+          "evidence_refs": [
+            "app-path-06",
+            "app-culture-06"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Diagnóstico de apendicitis gangrenosa perforada confirmado. Sin hallazgo de neoplasia en la pieza.",
+          "evidence_refs": [
+            "app-path-06"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Ajustar/terminar tratamiento conforme al resultado microbiológico y evolución, sin prolongar antibióticos automáticamente; revisar plan de egreso y signos de alarma.",
+          "evidence_refs": [
+            "app-culture-06",
+            "app-path-06"
+          ],
+          "exception_reason": null
+        }
+      ],
+      "rendered_narrative": "La histopatología confirma apendicitis aguda supurativa transmural, gangrenosa y perforada; no se identifica neoplasia. El cultivo de la colección reporta Escherichia coli y Bacteroides del grupo fragilis. La selección y duración antimicrobiana se cotejan con el estado clínico, sensibilidad y protocolo institucional."
+    },
+    {
+      "note_id": "app-note-04",
+      "note_type": "outpatient_followup",
+      "authored_at": "2026-03-25T10:00:00Z",
+      "author_role": "consulta_cirugia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Heridas limpias, sin eritema ni drenaje; afebril, tolera dieta y mantiene evacuaciones. Molestia incisional leve en resolución.",
+          "evidence_refs": [
+            "app-followup-06"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Recuperación postoperatoria favorable, sin datos clínicos documentados de infección de sitio quirúrgico.",
+          "evidence_refs": [
+            "app-followup-06"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Revisar reporte histopatológico, actividad progresiva y reconsulta ante fiebre, dolor creciente, vómitos o secreción de herida.",
+          "evidence_refs": [
+            "app-followup-06",
+            "app-path-06"
+          ],
+          "exception_reason": null
+        }
+      ],
+      "rendered_narrative": "En consulta a catorce días, se encuentra afebril, tolera alimentación y presenta tránsito intestinal conservado. Las heridas están limpias y secas, sin eritema ni secreción. Se revisa el resultado histopatológico y se mantiene vigilancia por signos de complicación."
+    }
+  ],
+  "followups": [
+    {
+      "followup_id": "app-fu-14d-06",
+      "scheduled_or_observed_at": "2026-03-25T09:30:00Z",
+      "purpose": "Verificar herida, tolerancia oral, tránsito intestinal y resultado anatomopatológico.",
+      "status": "completed",
+      "narrative": "Evolución favorable y sin datos documentados de infección de herida.",
+      "evidence_refs": [
+        "app-followup-06",
+        "app-path-06"
+      ],
+      "responsible_role": "Consulta de cirugía"
+    }
+  ],
+  "outcome": {
+    "episode_status": "resolved",
+    "disposition": "Alta posquirúrgica simulada y revisión ambulatoria.",
+    "summary": "Apendicitis aguda gangrenosa y perforada con absceso localizado, tratada con apendicectomía laparoscópica y drenaje. Histopatología y cultivo completan la caracterización del episodio.",
+    "limitations": [
+      "No se incluyen videos operatorios ni imágenes CT DICOM.",
+      "No se incluye el MAR completo, por lo que no se infieren antibiótico, dosis ni duración.",
+      "El seguimiento se limita a una revisión ambulatoria; no representa todos los desenlaces tardíos."
+    ]
+  }
+}

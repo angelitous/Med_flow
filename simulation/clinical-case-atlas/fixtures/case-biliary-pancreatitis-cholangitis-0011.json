@@ -1,0 +1,741 @@
+{
+  "schema_version": "medflow.clinical-case/0.1",
+  "case_id": "SYN-CASE-BILIARY-PANCREATITIS-CHOLANGITIS-0011",
+  "family_id": "acute-biliary-pancreatitis-choledocholithiasis-cholangitis-source-control",
+  "family_version": 1,
+  "synthetic": true,
+  "release_state": "draft",
+  "complexity": {
+    "tier": 4,
+    "dimensions": [
+      "multi_system",
+      "serial_evidence",
+      "multiple_services",
+      "procedure",
+      "care_transition",
+      "longitudinal_followup",
+      "diagnostic_uncertainty"
+    ],
+    "rationale": "Conecta pancreatitis aguda biliar, obstrucción biliar persistente y colangitis documentada; exige separar el diagnóstico de pancreatitis, la infección biliar, el resultado de CPRE, la respuesta inflamatoria y el control definitivo de la litiasis."
+  },
+  "provenance": {
+    "authorship_mode": "human_authored_synthetic",
+    "real_patient_data_used": false,
+    "generator_version": null,
+    "seed": null,
+    "parameter_set_ref": null,
+    "source_guidelines": [
+      {
+        "title": "ACG Clinical Guideline: Management of Acute Pancreatitis",
+        "organization_or_author": "American College of Gastroenterology; Tenner et al.",
+        "version_or_date": "2024",
+        "url": "https://doi.org/10.14309/ajg.0000000000002645",
+        "used_for": "Estructura de evaluación inicial, seguimiento de gravedad, imagen selectiva y control definitivo de pancreatitis biliar.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "ASGE guideline on the management of cholangitis",
+        "organization_or_author": "American Society for Gastrointestinal Endoscopy",
+        "version_or_date": "2021",
+        "url": "https://doi.org/10.1016/j.gie.2020.12.032",
+        "used_for": "Documentar colangitis, descompresión biliar y procedimiento endoscópico como evento distinto.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "International Association of Pancreatology Revised Guidelines on Acute Pancreatitis 2025",
+        "organization_or_author": "IAP/APA/EPC/IPC/JPS Working Group",
+        "version_or_date": "2025-09; Pancreatology 25(6):770-814",
+        "url": "https://doi.org/10.1016/j.pan.2025.04.020",
+        "used_for": "Consenso multidisciplinario GRADE sobre diagnóstico, soporte, gravedad, nutrición, intervenciones, egreso y prevención de recurrencia; disponible antes del episodio de Aug 2026.",
+        "temporal_role": "available_at_episode"
+      }
+    ],
+    "created_at": "2026-12-21T20:00:00Z",
+    "review_status": "clinical_review_pending",
+    "review_notes": "Escenario sintético; requiere revisión por gastroenterología, cirugía general, infectología y medicina interna. No fija prescripción.",
+    "problem_reference_temporal_audit": "reviewed"
+  },
+  "patient": {
+    "synthetic_ref": "SYN-PAT-BILIARY-0011",
+    "age_years": 46,
+    "sex_at_birth": "female",
+    "gender_identity": null,
+    "weight_kg": 78,
+    "height_cm": 160,
+    "pregnancy_context": null
+  },
+  "episode": {
+    "setting": "inpatient",
+    "service": "Urgencias / Gastroenterología / Cirugía general",
+    "institution_profile": "hospital_publico_mexico_sintetico",
+    "started_at": "2026-08-01T10:00:00Z",
+    "chief_complaint": "Dolor epigástrico intenso irradiado a dorso, vómitos, fiebre e ictericia de reciente aparición.",
+    "clinical_question": "Distinguir pancreatitis aguda biliar de colangitis obstructiva concomitante, documentar la secuencia de descompresión biliar y evaluar la recuperación antes del control definitivo de la litiasis."
+  },
+  "problem_list": [
+    {
+      "problem_id": "pan-ap-11",
+      "label": "Pancreatitis aguda, con etiología biliar probable",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": "CIE-10",
+      "code": "K85.1",
+      "first_recorded_at": "2026-08-01T12:00:00Z",
+      "evidence_refs": [
+        "pan-history-11",
+        "pan-labs-11",
+        "pan-us-11"
+      ]
+    },
+    {
+      "problem_id": "pan-cholangitis-11",
+      "label": "Colangitis aguda asociada a obstrucción biliar probable por coledocolitiasis",
+      "status": "resolved",
+      "certainty": "confirmed",
+      "code_system": "CIE-10",
+      "code": "K83.0",
+      "first_recorded_at": "2026-08-01T12:00:00Z",
+      "evidence_refs": [
+        "pan-history-11",
+        "pan-vitals-11",
+        "pan-labs-11",
+        "pan-us-11"
+      ]
+    },
+    {
+      "problem_id": "pan-choledocho-11",
+      "label": "Coledocolitiasis confirmada y extracción endoscópica mediante CPRE",
+      "status": "resolved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-08-02T10:20:00Z",
+      "evidence_refs": [
+        "pan-us-11",
+        "pan-ercp-11"
+      ]
+    },
+    {
+      "problem_id": "pan-bacteremia-11",
+      "label": "Bacteriemia por Escherichia coli en hemocultivos periféricos",
+      "status": "resolved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-08-03T10:00:00Z",
+      "evidence_refs": [
+        "pan-blood-culture-11"
+      ]
+    },
+    {
+      "problem_id": "pan-interstitial-11",
+      "label": "Fenotipo tomográfico de pancreatitis intersticial edematosa sin necrosis ni colección organizada",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-08-04T11:00:00Z",
+      "evidence_refs": [
+        "pan-ct-11"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "pan-history-11",
+      "kind": "clinical_observation",
+      "title": "Interrogatorio inicial de dolor abdominal e ictericia",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-08-01T10:00:00Z",
+      "resulted_at": "2026-08-01T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "symptom_onset": "2026-07-31T22:00:00Z",
+        "pain": "dolor epigástrico continuo 9/10 irradiado a dorso",
+        "associated": [
+          "vómitos repetidos",
+          "fiebre referida",
+          "coluria",
+          "ictericia"
+        ],
+        "prior_biliary_colic": "episodios posprandiales previos no estudiados",
+        "alcohol_history": "consumo ocasional referido, sin ingesta reciente",
+        "medication_history": "conciliación farmacológica incompleta"
+      }
+    },
+    {
+      "evidence_id": "pan-vitals-11",
+      "kind": "clinical_observation",
+      "title": "Signos vitales y exploración inicial",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-08-01T10:05:00Z",
+      "resulted_at": "2026-08-01T10:05:00Z",
+      "status": "final",
+      "raw_data": {
+        "blood_pressure_mmHg": "112/68",
+        "heart_rate_per_min": 115,
+        "respiratory_rate_per_min": 24,
+        "temperature_C": 38.6,
+        "spo2_percent": 96,
+        "oxygen_support": "aire ambiente",
+        "exam": "ictericia escleral, dolor epigástrico y en hipocondrio derecho, sin rigidez generalizada; hidratación clínica disminuida"
+      }
+    },
+    {
+      "evidence_id": "pan-labs-11",
+      "kind": "laboratory",
+      "title": "Perfil pancreático, hepático e inflamatorio",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-08-01T10:20:00Z",
+      "resulted_at": "2026-08-01T11:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "suero",
+        "method": "química automatizada y ensayo enzimático",
+        "analytes": [
+          {
+            "name": "Lipasa",
+            "value": 2410,
+            "unit": "U/L",
+            "reference_interval": {
+              "low": 13,
+              "high": 60
+            },
+            "flag": "high"
+          },
+          {
+            "name": "AST",
+            "value": 220,
+            "unit": "U/L",
+            "reference_interval": {
+              "low": 10,
+              "high": 40
+            },
+            "flag": "high"
+          },
+          {
+            "name": "ALT",
+            "value": 360,
+            "unit": "U/L",
+            "reference_interval": {
+              "low": 7,
+              "high": 56
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Fosfatasa alcalina",
+            "value": 280,
+            "unit": "U/L",
+            "reference_interval": {
+              "low": 40,
+              "high": 130
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Bilirrubina total",
+            "value": 4.8,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.2,
+              "high": 1.2
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Bilirrubina directa",
+            "value": 3.9,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0,
+              "high": 0.3
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Leucocitos",
+            "value": 17.1,
+            "unit": "10^3/µL",
+            "reference_interval": {
+              "low": 4,
+              "high": 10
+            },
+            "flag": "high"
+          },
+          {
+            "name": "BUN",
+            "value": 24,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 7,
+              "high": 20
+            },
+            "flag": "high"
+          },
+          {
+            "name": "Creatinina",
+            "value": 1.1,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 1.1
+            },
+            "flag": "upper_limit"
+          },
+          {
+            "name": "Lactato",
+            "value": 2.1,
+            "unit": "mmol/L",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 2
+            },
+            "flag": "slightly_high"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "pan-us-11",
+      "kind": "imaging",
+      "title": "Ultrasonido hepatobiliar",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-IMAGING",
+      "collected_at": "2026-08-01T11:10:00Z",
+      "resulted_at": "2026-08-01T11:45:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "ultrasonido",
+        "body_region": "hipocondrio derecho y vía biliar",
+        "findings": "Vesícula con múltiples litos móviles; colédoco de 10 mm con imagen ecogénica distal sospechosa de cálculo; sin engrosamiento parietal vesicular significativo.",
+        "impression": "Colelitiasis y dilatación de vía biliar extrahepática, con sospecha de coledocolitiasis distal."
+      }
+    },
+    {
+      "evidence_id": "pan-ercp-11",
+      "kind": "procedure",
+      "title": "Colangiopancreatografía retrógrada endoscópica",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-ENDOSCOPY",
+      "collected_at": "2026-08-02T09:00:00Z",
+      "resulted_at": "2026-08-02T10:20:00Z",
+      "status": "final",
+      "raw_data": {
+        "indication": "colangitis y obstrucción biliar por coledocolitiasis",
+        "findings": "defecto de llenado distal en colédoco",
+        "intervention": "esfinterotomía y extracción de cálculo de 9 mm; barrido final sin defecto de llenado residual",
+        "biliary_drainage": "flujo biliar libre al finalizar",
+        "complications": "no documentadas"
+      }
+    },
+    {
+      "evidence_id": "pan-blood-culture-11",
+      "kind": "microbiology",
+      "title": "Hemocultivos periféricos",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-MICROBIOLOGY",
+      "collected_at": "2026-08-01T10:25:00Z",
+      "resulted_at": "2026-08-03T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimens": [
+          "dos juegos de hemocultivos periféricos"
+        ],
+        "method": "sistema automatizado de hemocultivo y susceptibilidad por método validado",
+        "preliminary": "bacilos gramnegativos en frascos aerobios",
+        "final": "Escherichia coli",
+        "susceptibility_method": "microdilución automatizada con puntos de corte vigentes",
+        "comments": "correlacionar con foco biliar y antimicrobianos realmente administrados"
+      }
+    },
+    {
+      "evidence_id": "pan-ct-11",
+      "kind": "imaging",
+      "title": "Tomografía contrastada de abdomen a las 72 horas",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-IMAGING",
+      "collected_at": "2026-08-04T09:00:00Z",
+      "resulted_at": "2026-08-04T11:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "tomografía computarizada con contraste",
+        "body_region": "abdomen superior",
+        "findings": "Edema pancreático difuso y cambios inflamatorios peripancreáticos; realce conservado; sin colecciones organizadas ni áreas de necrosis identificables.",
+        "impression": "Pancreatitis aguda intersticial edematosa; sin necrosis ni colección organizada en este estudio."
+      }
+    },
+    {
+      "evidence_id": "pan-chole-11",
+      "kind": "procedure",
+      "title": "Colecistectomía laparoscópica",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-OPERATING-ROOM",
+      "collected_at": "2026-08-05T08:30:00Z",
+      "resulted_at": "2026-08-05T10:10:00Z",
+      "status": "final",
+      "raw_data": {
+        "approach": "laparoscópico",
+        "findings": "vesícula con múltiples cálculos; sin perforación ni pus perivesicular",
+        "intervention": "colecistectomía laparoscópica",
+        "complications": "no documentadas",
+        "specimen": "vesícula enviada a patología"
+      }
+    },
+    {
+      "evidence_id": "pan-path-11",
+      "kind": "pathology",
+      "title": "Histopatología de vesícula biliar",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-PATHOLOGY",
+      "collected_at": "2026-08-05T10:10:00Z",
+      "resulted_at": "2026-08-07T12:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "gross": "vesícula con múltiples cálculos",
+        "microscopy": "colecistitis crónica con cambios reactivos",
+        "diagnosis": "colelitiasis y colecistitis crónica",
+        "malignancy": "no identificada"
+      }
+    },
+    {
+      "evidence_id": "pan-followup-11",
+      "kind": "clinical_observation",
+      "title": "Seguimiento ambulatorio",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-08-20T10:00:00Z",
+      "resulted_at": "2026-08-20T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "symptoms": "sin dolor abdominal ni fiebre; tolera dieta",
+        "wounds": "heridas limpias y secas",
+        "jaundice": "no observada",
+        "readmission": "no documentada",
+        "laboratory_repeat": "no realizado en esta visita"
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": "pan-event-01",
+      "occurred_at": "2026-08-01T10:05:00Z",
+      "event_type": "presentation",
+      "title": "Ingreso por dolor epigástrico e ictericia",
+      "narrative": "Dolor intenso irradiado a dorso, fiebre, vómitos e ictericia; taquicardia y dolor en epigastrio/hipocondrio derecho.",
+      "actor_role": "urgencias",
+      "evidence_refs": [
+        "pan-history-11",
+        "pan-vitals-11"
+      ]
+    },
+    {
+      "event_id": "pan-event-02",
+      "occurred_at": "2026-08-01T11:45:00Z",
+      "event_type": "result",
+      "title": "Perfil pancreático y ultrasonido",
+      "narrative": "Lipasa marcadamente elevada y patrón colestásico; ultrasonido con colelitiasis y dilatación de colédoco.",
+      "actor_role": "laboratorio_y_radiologia",
+      "evidence_refs": [
+        "pan-labs-11",
+        "pan-us-11"
+      ]
+    },
+    {
+      "event_id": "pan-event-03",
+      "occurred_at": "2026-08-02T10:20:00Z",
+      "event_type": "procedure",
+      "title": "Descompresión biliar endoscópica",
+      "narrative": "CPRE con esfinterotomía y extracción de cálculo distal; drenaje biliar libre al finalizar.",
+      "actor_role": "gastroenterologia_endoscopia",
+      "evidence_refs": [
+        "pan-ercp-11"
+      ]
+    },
+    {
+      "event_id": "pan-event-04",
+      "occurred_at": "2026-08-04T11:00:00Z",
+      "event_type": "result",
+      "title": "Reevaluación de parénquima pancreático",
+      "narrative": "TC con pancreatitis intersticial edematosa, sin necrosis ni colección organizada; hemocultivo final identifica E. coli.",
+      "actor_role": "medicina_interna_y_radiologia",
+      "evidence_refs": [
+        "pan-ct-11",
+        "pan-blood-culture-11"
+      ]
+    },
+    {
+      "event_id": "pan-event-05",
+      "occurred_at": "2026-08-05T10:10:00Z",
+      "event_type": "procedure",
+      "title": "Control definitivo de la fuente litiásica",
+      "narrative": "Colecistectomía laparoscópica sin complicación operatoria documentada.",
+      "actor_role": "cirugia_general",
+      "evidence_refs": [
+        "pan-chole-11"
+      ]
+    },
+    {
+      "event_id": "pan-event-06",
+      "occurred_at": "2026-08-20T10:00:00Z",
+      "event_type": "followup",
+      "title": "Revisión posterior al egreso",
+      "narrative": "Sin dolor ni fiebre, tolerancia alimentaria recuperada y heridas sin complicación descrita.",
+      "actor_role": "cirugia_general",
+      "evidence_refs": [
+        "pan-followup-11"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "note_id": "pan-note-01",
+      "note_type": "emergency_note",
+      "authored_at": "2026-08-01T12:00:00Z",
+      "author_role": "medicina_de_urgencias",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "chief_complaint",
+          "state": "present",
+          "content": "Dolor epigástrico intenso irradiado a dorso, acompañado de vómitos, fiebre e ictericia.",
+          "evidence_refs": [
+            "pan-history-11"
+          ]
+        },
+        {
+          "section_code": "history_of_present_illness",
+          "state": "present",
+          "content": "Inicio la noche previa con dolor continuo 9/10, vómitos repetidos, coluria e ictericia; refiere episodios posprandiales similares de menor intensidad. No refiere ingesta alcohólica reciente.",
+          "evidence_refs": [
+            "pan-history-11"
+          ]
+        },
+        {
+          "section_code": "vitals",
+          "state": "present",
+          "content": "TA 112/68 mmHg, FC 115/min, FR 24/min, temperatura 38.6 °C, SpO2 96% en aire ambiente.",
+          "evidence_refs": [
+            "pan-vitals-11"
+          ]
+        },
+        {
+          "section_code": "physical_exam",
+          "state": "present",
+          "content": "Ictericia escleral, dolor epigástrico y en hipocondrio derecho, sin rigidez abdominal generalizada; hidratación clínica disminuida.",
+          "evidence_refs": [
+            "pan-vitals-11"
+          ]
+        },
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Lipasa 2,410 U/L; ALT 360 U/L; AST 220 U/L; bilirrubina total 4.8 mg/dL y directa 3.9 mg/dL; leucocitos 17.1×10^3/µL. Ultrasonido con cálculos vesiculares y colédoco de 10 mm con sospecha de cálculo distal.",
+          "evidence_refs": [
+            "pan-labs-11",
+            "pan-us-11"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Cumple criterios clínico-bioquímicos de pancreatitis aguda, con etiología biliar probable. La fiebre, ictericia, taquicardia, leucocitosis y obstrucción biliar sustentan colangitis concomitante; la gravedad y respuesta deben reevaluarse de forma seriada.",
+          "evidence_refs": [
+            "pan-history-11",
+            "pan-vitals-11",
+            "pan-labs-11",
+            "pan-us-11"
+          ]
+        },
+        {
+          "section_code": "differential",
+          "state": "present",
+          "content": "Colecistitis aguda, hepatitis aguda, úlcera péptica perforada y otras causas de dolor abdominal alto; la elevación de lipasa y el cuadro clínico favorecen pancreatitis aguda.",
+          "evidence_refs": [
+            "pan-labs-11",
+            "pan-us-11"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Ingreso para vigilancia, evaluación hemodinámica y orgánica seriada, control del dolor, soporte hídrico individualizado y valoración urgente por gastroenterología para descompresión biliar. Registrar órdenes y administraciones reales en MAR; no inferirlas desde el plan narrativo.",
+          "evidence_refs": [
+            "pan-vitals-11",
+            "pan-us-11"
+          ]
+        },
+        {
+          "section_code": "family_history",
+          "state": "not_assessed",
+          "content": "Antecedentes heredofamiliares no interrogados ni corroborados en esta valoración.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
+        },
+        {
+          "section_code": "personal_history",
+          "state": "not_assessed",
+          "content": "Antecedentes personales y exposicionales incompletos; conservar únicamente lo expresamente documentado en otras secciones.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
+        },
+        {
+          "section_code": "review_of_systems",
+          "state": "not_assessed",
+          "content": "No se realizó ni quedó registrada una revisión sistemática completa por aparatos y sistemas.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
+        },
+        {
+          "section_code": "medications_allergies",
+          "state": "not_assessed",
+          "content": "Conciliación farmacológica y alergias no completadas en la fuente disponible.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "No se emite un pronóstico formal en esta nota inicial; requiere reevaluación por el equipo tratante.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
+        }
+      ],
+      "rendered_narrative": "Mujer sintética de 46 años que ingresa por dolor epigástrico intenso irradiado a dorso, fiebre, vómitos e ictericia de inicio reciente. La exploración documenta ictericia escleral y dolor en epigastrio e hipocondrio derecho, sin rigidez abdominal generalizada. La lipasa asciende a 2,410 U/L, con elevación de transaminasas y bilirrubina directa; el ultrasonido identifica colelitiasis y dilatación del colédoco con sospecha de cálculo distal. El conjunto sustenta pancreatitis aguda de origen biliar y colangitis obstructiva concomitante. Se solicita valoración endoscópica urgente y vigilancia seriada; las órdenes y administraciones farmacológicas deben cotejarse en sus registros primarios."
+    },
+    {
+      "note_id": "pan-note-02",
+      "note_type": "procedure_note",
+      "authored_at": "2026-08-02T13:00:00Z",
+      "author_role": "gastroenterologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "La CPRE documenta defecto de llenado distal y extracción de cálculo de 9 mm tras esfinterotomía; el barrido final no muestra defecto residual y se observa drenaje biliar libre.",
+          "evidence_refs": [
+            "pan-ercp-11"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Se logró descompresión endoscópica de la vía biliar obstruida. La pancreatitis requiere vigilancia independiente de la resolución de la obstrucción.",
+          "evidence_refs": [
+            "pan-ercp-11",
+            "pan-labs-11"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuar seguimiento clínico y bioquímico, revisar hemocultivos y susceptibilidad cuando finalicen, y coordinar valoración quirúrgica para control definitivo de colelitiasis tras estabilización.",
+          "evidence_refs": [
+            "pan-ercp-11"
+          ]
+        }
+      ],
+      "rendered_narrative": "Se realiza CPRE por colangitis en contexto de obstrucción biliar. Se identifica cálculo distal de aproximadamente 9 mm; se practica esfinterotomía y extracción, con barrido final libre y drenaje biliar satisfactorio. La resolución de la obstrucción no equivale por sí sola a la resolución de la pancreatitis, por lo que continúa vigilancia de la respuesta inflamatoria y función orgánica."
+    },
+    {
+      "note_id": "pan-note-03",
+      "note_type": "daily_evolution",
+      "authored_at": "2026-08-06T12:00:00Z",
+      "author_role": "medicina_interna",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Disminución de dolor y tolerancia progresiva a la vía oral; sin fiebre documentada en las últimas 48 horas. TC sin necrosis y sin colección organizada. Hemocultivo final con E. coli; se requiere cotejar susceptibilidad con antimicrobiano prescrito/administrado.",
+          "evidence_refs": [
+            "pan-ct-11",
+            "pan-blood-culture-11"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Pancreatitis aguda intersticial edematosa y colangitis obstructiva tratada mediante descompresión endoscópica. No se documenta necrosis pancreática ni falla orgánica persistente en la trayectoria aportada.",
+          "evidence_refs": [
+            "pan-ct-11",
+            "pan-ercp-11",
+            "pan-blood-culture-11"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Tras mejoría clínica y evaluación quirúrgica, se realizó colecistectomía laparoscópica. Continuar vigilancia posoperatoria y verificar el informe anatomopatológico al estar disponible.",
+          "evidence_refs": [
+            "pan-chole-11"
+          ]
+        }
+      ],
+      "rendered_narrative": "La evolución muestra mejoría del dolor y tolerancia alimentaria progresiva. La tomografía realizada a las 72 horas describe pancreatitis intersticial edematosa, sin necrosis ni colección organizada. El hemocultivo final identifica E. coli. Tras la descompresión biliar y la estabilización clínica, se realiza colecistectomía laparoscópica sin complicación operatoria documentada. La correlación microbiológica y la conciliación antimicrobiana permanecen sujetas a revisión de los registros primarios."
+    },
+    {
+      "note_id": "pan-note-04",
+      "note_type": "outpatient_followup",
+      "authored_at": "2026-08-20T12:00:00Z",
+      "author_role": "cirugia_general",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Sin dolor abdominal ni fiebre, tolerancia alimentaria conservada y heridas limpias y secas. No refiere reingreso.",
+          "evidence_refs": [
+            "pan-followup-11"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Recuperación clínica favorable tras pancreatitis biliar, descompresión de colédoco y colecistectomía.",
+          "evidence_refs": [
+            "pan-followup-11",
+            "pan-path-11"
+          ]
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Se refuerzan signos de alarma y continuidad de seguimiento; no se repitieron estudios de laboratorio o imagen en esta visita.",
+          "evidence_refs": [
+            "pan-followup-11"
+          ]
+        }
+      ],
+      "rendered_narrative": "En la revisión ambulatoria, la paciente refiere resolución del dolor y ausencia de fiebre, con tolerancia alimentaria habitual. Las heridas quirúrgicas se describen limpias y secas, sin complicación documentada. La histopatología reporta colecistitis crónica con litiasis, sin malignidad."
+    }
+  ],
+  "followups": [
+    {
+      "followup_id": "pan-fu-20d-11",
+      "scheduled_or_observed_at": "2026-08-20T10:00:00Z",
+      "purpose": "Revisar síntomas, tolerancia alimentaria, heridas y resultado de patología.",
+      "status": "completed",
+      "narrative": "Recuperación clínica favorable, sin dolor ni fiebre; no se solicitaron laboratorios de control en esta visita.",
+      "evidence_refs": [
+        "pan-followup-11",
+        "pan-path-11"
+      ],
+      "responsible_role": "Cirugía general"
+    }
+  ],
+  "outcome": {
+    "episode_status": "improved",
+    "disposition": "Egreso tras descompresión biliar, mejoría clínica y colecistectomía; seguimiento ambulatorio.",
+    "summary": "Pancreatitis aguda biliar con colangitis por coledocolitiasis, tratada mediante CPRE y posteriormente colecistectomía. La imagen de evolución no documenta necrosis ni colección organizada.",
+    "limitations": [
+      "No se incluye registro completo de órdenes y MAR de analgesia, fluidos o antimicrobianos.",
+      "No se aporta un balance hídrico horario ni una serie completa de BUN/hematocrito para estimar toda la trayectoria de riesgo.",
+      "La susceptibilidad antimicrobiana debe revisarse contra el informe microbiológico íntegro y el tratamiento realmente administrado."
+    ]
+  }
+}

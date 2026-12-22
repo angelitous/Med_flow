@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/schemas/clinical-case-atlas/v0.1/case.schema.json",
+  "title": "MEDFLOW Synthetic Longitudinal Clinical Case v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "case_id", "family_id", "family_version", "synthetic", "release_state", "complexity", "provenance", "patient", "episode", "problem_list", "evidence", "timeline", "notes", "followups", "outcome"],
+  "properties": {
+    "schema_version": {"const": "medflow.clinical-case/0.1"},
+    "case_id": {"type": "string", "pattern": "^SYN-CASE-[A-Z0-9-]{4,80}$"},
+    "family_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,120}$"},
+    "family_version": {"type": "integer", "minimum": 1},
+    "synthetic": {"const": true},
+    "release_state": {"enum": ["draft", "technical_review", "clinical_review", "adjudicated", "released", "rejected"]},
+    "complexity": {
+      "type": "object", "additionalProperties": false, "required": ["tier", "dimensions", "rationale"],
+      "properties": {
+        "tier": {"type": "integer", "minimum": 1, "maximum": 5},
+        "dimensions": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["single_problem", "comorbidity", "multi_system", "serial_evidence", "multiple_services", "critical_care", "organ_support", "diagnostic_uncertainty", "discordant_evidence", "longitudinal_followup", "care_transition", "procedure", "adverse_event"]}},
+        "rationale": {"type": "string", "minLength": 20, "maxLength": 1500}
+      }
+    },
+    "provenance": {
+      "type": "object", "additionalProperties": false, "required": ["authorship_mode", "real_patient_data_used", "source_guidelines", "created_at", "review_status"],
+      "properties": {
+        "authorship_mode": {"enum": ["human_authored_synthetic", "constrained_synthetic_generation"]},
+        "real_patient_data_used": {"const": false},
+        "generator_version": {"type": ["string", "null"]},
+        "problem_reference_temporal_audit": {"enum": ["pending", "reviewed"]},
+        "seed": {"type": ["integer", "null"]},
+        "parameter_set_ref": {"type": ["string", "null"]},
+        "source_guidelines": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["title", "organization_or_author", "version_or_date", "url", "used_for"],
+            "properties": {
+              "title": {"type": "string", "minLength": 3},
+              "organization_or_author": {"type": "string", "minLength": 2},
+              "version_or_date": {"type": "string", "minLength": 2},
+              "url": {"type": "string", "format": "uri"},
+              "used_for": {"type": "string", "minLength": 5},
+              "temporal_role": {"enum": ["available_at_episode", "published_after_episode_current_audit", "mexican_regulatory_context"]}
+            }
+          }
+        },
+        "created_at": {"type": "string", "format": "date-time"},
+        "review_status": {"enum": ["not_reviewed", "technical_review_pending", "clinical_review_pending", "adjudicated", "rejected"]},
+        "review_notes": {"type": "string", "maxLength": 3000}
+      }
+    },
+    "patient": {
+      "type": "object", "additionalProperties": false, "required": ["synthetic_ref", "age_years", "sex_at_birth"],
+      "properties": {
+        "synthetic_ref": {"type": "string", "pattern": "^SYN-PAT-[A-Z0-9-]{4,80}$"},
+        "age_years": {"type": "number", "minimum": 0, "maximum": 130},
+        "sex_at_birth": {"enum": ["female", "male", "intersex", "unknown"]},
+        "gender_identity": {"type": ["string", "null"], "maxLength": 80},
+        "weight_kg": {"type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 500},
+        "height_cm": {"type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 260},
+        "pregnancy_context": {"type": ["string", "null"], "maxLength": 300}
+      }
+    },
+    "episode": {
+      "type": "object", "additionalProperties": false, "required": ["setting", "service", "started_at", "chief_complaint", "clinical_question"],
+      "properties": {
+        "setting": {"enum": ["outpatient", "emergency", "inpatient", "critical_care", "perioperative", "mixed"]},
+        "service": {"type": "string", "minLength": 2, "maxLength": 120},
+        "institution_profile": {"type": ["string", "null"], "maxLength": 120},
+        "started_at": {"type": "string", "format": "date-time"},
+        "chief_complaint": {"type": "string", "minLength": 3, "maxLength": 600},
+        "clinical_question": {"type": "string", "minLength": 10, "maxLength": 1500}
+      }
+    },
+    "problem_list": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["problem_id", "label", "status", "certainty", "first_recorded_at", "evidence_refs"],
+        "properties": {
+          "problem_id": {"type": "string", "pattern": "^[a-zA-Z0-9._:-]{3,100}$"},
+          "label": {"type": "string", "minLength": 2, "maxLength": 300},
+          "status": {"enum": ["active", "resolved", "historical", "suspected", "ruled_out", "in_remission", "unknown", "improved"]},
+          "certainty": {"enum": ["confirmed", "probable", "possible", "under_evaluation", "not_established"]},
+          "code_system": {"type": ["string", "null"]},
+          "code": {"type": ["string", "null"]},
+          "first_recorded_at": {"type": "string", "format": "date-time"},
+          "evidence_refs": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
+        }
+      }
+    },
+    "evidence": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["evidence_id", "kind", "title", "source_type", "collected_at", "resulted_at", "raw_data"],
+        "properties": {
+          "evidence_id": {"type": "string", "pattern": "^[a-zA-Z0-9._:-]{3,120}$"},
+          "kind": {"enum": ["clinical_observation", "laboratory", "microbiology", "imaging", "ecg", "pathology", "procedure", "medication_record", "consultation", "other"]},
+          "title": {"type": "string", "minLength": 2, "maxLength": 200},
+          "source_type": {"const": "synthetic_raw"},
+          "source_system": {"type": ["string", "null"], "maxLength": 200},
+          "collected_at": {"type": "string", "format": "date-time"},
+          "resulted_at": {"type": "string", "format": "date-time"},
+          "status": {"enum": ["preliminary", "final", "corrected", "cancelled", "pending"]},
+          "raw_data": {"type": "object"}
+        }
+      }
+    },
+    "timeline": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["event_id", "occurred_at", "event_type", "title", "narrative", "actor_role", "evidence_refs"],
+        "properties": {
+          "event_id": {"type": "string", "pattern": "^[a-zA-Z0-9._:-]{3,120}$"},
+          "occurred_at": {"type": "string", "format": "date-time"},
+          "event_type": {"enum": ["presentation", "assessment", "result", "treatment", "procedure", "consultation", "deterioration", "improvement", "transfer", "discharge", "followup", "other"]},
+          "title": {"type": "string", "minLength": 2, "maxLength": 200},
+          "narrative": {"type": "string", "minLength": 10, "maxLength": 4000},
+          "actor_role": {"type": "string", "minLength": 2, "maxLength": 120},
+          "evidence_refs": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
+        }
+      }
+    },
+    "notes": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["note_id", "note_type", "authored_at", "author_role", "status", "sections", "rendered_narrative"],
+        "properties": {
+          "note_id": {"type": "string", "pattern": "^[a-zA-Z0-9._:-]{3,120}$"},
+          "note_type": {"enum": ["initial_history", "emergency_note", "daily_evolution", "consultation_note", "procedure_note", "discharge_summary", "outpatient_followup"]},
+          "authored_at": {"type": "string", "format": "date-time"},
+          "author_role": {"type": "string", "minLength": 2, "maxLength": 120},
+          "status": {"const": "draft_for_clinical_review"},
+          "sections": {
+            "type": "array", "minItems": 3,
+            "items": {
+              "type": "object", "additionalProperties": false, "required": ["section_code", "state", "content", "evidence_refs"],
+              "properties": {
+                "section_code": {"enum": ["identification_context", "chief_complaint", "history_of_present_illness", "family_history", "personal_history", "medications_allergies", "review_of_systems", "physical_exam", "vitals", "studies", "assessment", "differential", "clinical_reasoning", "plan", "response", "prognosis", "followup", "precautions", "other"]},
+                "state": {"enum": ["present", "unknown", "not_assessed", "not_applicable", "patient_declined", "unavailable", "needs_clarification"]},
+                "content": {"type": "string", "maxLength": 12000},
+                "evidence_refs": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+                "exception_reason": {"type": ["string", "null"], "maxLength": 500}
+              }
+            }
+          },
+          "rendered_narrative": {"type": "string", "minLength": 30, "maxLength": 30000},
+          "supersedes_note_id": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "followups": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["followup_id", "scheduled_or_observed_at", "purpose", "status", "narrative", "evidence_refs"],
+        "properties": {
+          "followup_id": {"type": "string", "pattern": "^[a-zA-Z0-9._:-]{3,120}$"},
+          "scheduled_or_observed_at": {"type": "string", "format": "date-time"},
+          "purpose": {"type": "string", "minLength": 5, "maxLength": 500},
+          "status": {"enum": ["completed", "scheduled", "pending", "missed", "lost_to_followup", "not_applicable"]},
+          "narrative": {"type": "string", "minLength": 10, "maxLength": 4000},
+          "evidence_refs": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+          "responsible_role": {"type": ["string", "null"], "maxLength": 120}
+        }
+      }
+    },
+    "outcome": {
+      "type": "object", "additionalProperties": false, "required": ["episode_status", "disposition", "summary", "limitations"],
+      "properties": {
+        "episode_status": {"enum": ["ongoing", "resolved", "improved", "transferred", "deceased", "unknown"]},
+        "disposition": {"type": "string", "minLength": 2, "maxLength": 300},
+        "summary": {"type": "string", "minLength": 20, "maxLength": 4000},
+        "limitations": {"type": "array", "items": {"type": "string", "minLength": 5, "maxLength": 1000}}
+      }
+    }
+  }
+}

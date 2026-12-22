@@ -1,0 +1,453 @@
+{
+  "manifest_version": "medflow.synthetic-clinical-case-atlas/1.2.0",
+  "created_at": "2026-12-22T02:15:00Z",
+  "synthetic_only": true,
+  "case_count": 27,
+  "complexity_tiers": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "clinical_release_state": "draft_pending_independent_review",
+  "records": [
+    {
+      "file": "case-0001-cap.json.gz",
+      "case_id": "SYN-CASE-CAP-0001",
+      "family_id": "community-acquired-pneumonia",
+      "complexity_tier": 1,
+      "note_count": 2,
+      "evidence_item_count": 8,
+      "followup_count": 1,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "b4d209d4088cbf39fe154d2fdbc4642358690912",
+      "encoding": "gzip",
+      "problem_reference_temporal_audit": "pending"
+    },
+    {
+      "file": "case-0002-hf-af-ckd.json.gz",
+      "case_id": "SYN-CASE-HF-AF-CKD-0002",
+      "family_id": "acute-heart-failure-with-atrial-fibrillation-and-ckd",
+      "complexity_tier": 2,
+      "note_count": 4,
+      "evidence_item_count": 10,
+      "followup_count": 1,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "e95fdab2ae32d8989c3d2bebb680c17f5d3bae63",
+      "encoding": "gzip",
+      "problem_reference_temporal_audit": "pending"
+    },
+    {
+      "file": "case-0003-dka-pyelonephritis-sepsis.json.gz",
+      "case_id": "SYN-CASE-DKA-PYELO-BACTEREMIA-0003",
+      "family_id": "diabetic-ketoacidosis-complicated-pyelonephritis-sepsis-aki",
+      "complexity_tier": 3,
+      "note_count": 5,
+      "evidence_item_count": 12,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "2f88fcbc397f8298c9e9376d34c614ff6fc25b43",
+      "encoding": "gzip",
+      "problem_reference_temporal_audit": "pending"
+    },
+    {
+      "file": "case-stroke-lvo-0004.json",
+      "case_id": "SYN-CASE-STROKE-LVO-0004",
+      "family_id": "acute-left-mca-large-vessel-occlusion-stroke",
+      "complexity_tier": 4,
+      "note_count": 3,
+      "evidence_item_count": 9,
+      "followup_count": 1,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "e9a56fc65aed3868e6286bdd4e1b2bae0bc44743",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-acs-inferior-0005.json",
+      "case_id": "SYN-CASE-ACS-INFERIOR-0005",
+      "family_id": "inferior-stemi-primary-pci-residual-coronary-disease",
+      "complexity_tier": 4,
+      "note_count": 3,
+      "evidence_item_count": 10,
+      "followup_count": 1,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "d05fc77eb6a3231336a44f962db18169879cf74d",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-appendicitis-perforated-0006.json",
+      "case_id": "SYN-CASE-APPENDICITIS-PERFORATED-0006",
+      "family_id": "perforated-appendicitis-abscess-source-control",
+      "complexity_tier": 4,
+      "note_count": 4,
+      "evidence_item_count": 8,
+      "followup_count": 1,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "0165e3229ddb66ea0ae1e226c5410d16f6cebef6",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-copd-hypercapnic-0007.json",
+      "case_id": "SYN-CASE-COPD-HYPERCAPNIC-0007",
+      "family_id": "copd-exacerbation-hypercapnic-respiratory-failure",
+      "complexity_tier": 4,
+      "note_count": 3,
+      "evidence_item_count": 8,
+      "followup_count": 1,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "7ed6b2ce817dd8958a288125f72791a0b9d503af",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-preeclampsia-severe-0008.json",
+      "case_id": "SYN-CASE-PREECLAMPSIA-SEVERE-0008",
+      "family_id": "severe-preeclampsia-late-preterm-delivery-postpartum",
+      "complexity_tier": 4,
+      "note_count": 4,
+      "evidence_item_count": 8,
+      "followup_count": 1,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "81f99c63bfbc1c471106aa60122db965d446a0d4",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-rsv-bronchiolitis-0009.json",
+      "case_id": "SYN-CASE-RSV-BRONCHIOLITIS-0009",
+      "family_id": "infant-rsv-bronchiolitis-hypoxemia-feeding-support",
+      "complexity_tier": 3,
+      "note_count": 3,
+      "evidence_item_count": 6,
+      "followup_count": 1,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "8767c8c52a5d1e6069b493c0df7a7716022d0d5a",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-mcrc-00010.json",
+      "case_id": "SYN-CASE-MCRC-00010",
+      "family_id": "metastatic-rectosigmoid-adenocarcinoma-molecular-restaging",
+      "complexity_tier": 5,
+      "note_count": 4,
+      "evidence_item_count": 9,
+      "followup_count": 1,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "1ffc1bec12bbdd2fa3bfdca40a10871ee6925b42",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-biliary-pancreatitis-cholangitis-0011.json",
+      "case_id": "SYN-CASE-BILIARY-PANCREATITIS-CHOLANGITIS-0011",
+      "family_id": "acute-biliary-pancreatitis-choledocholithiasis-cholangitis-source-control",
+      "complexity_tier": 4,
+      "note_count": 4,
+      "evidence_item_count": 10,
+      "followup_count": 1,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "9da328e86365193cfa4bfbeb502939b532760d85",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-variceal-bleed-cirrhosis-0012.json",
+      "case_id": "SYN-CASE-VARICEAL-BLEED-CIRRHOSIS-0012",
+      "family_id": "decompensated-cirrhosis-acute-variceal-bleeding-encephalopathy-aki",
+      "complexity_tier": 5,
+      "note_count": 4,
+      "evidence_item_count": 12,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "ec24da6442a9bddfd1a34339858c60d8b519cbc3",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-postpartum-hemorrhage-atony-0013.json",
+      "case_id": "SYN-CASE-POSTPARTUM-HEMORRHAGE-ATONY-0013",
+      "family_id": "postpartum-hemorrhage-uterine-atony-balloon-transfusion-followup",
+      "complexity_tier": 5,
+      "note_count": 4,
+      "evidence_item_count": 12,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "c1f12e32889f578621994527e8897ea34ffc0088",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-neonatal-sepsis-meningitis-0014.json",
+      "case_id": "SYN-CASE-NEONATAL-SEPSIS-MENINGITIS-0014",
+      "family_id": "late-onset-neonatal-sepsis-group-b-streptococcal-meningitis-seizures-followup",
+      "complexity_tier": 5,
+      "note_count": 4,
+      "evidence_item_count": 11,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "3a0b8352506e684887bc1afbb5d67be02e5965b7",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-tb-mdr-pulmonary-0015.json",
+      "case_id": "SYN-CASE-TB-MDR-PULMONARY-0015",
+      "family_id": "pulmonary-mdr-tb-cavitary-culture-conversion-followup",
+      "complexity_tier": 5,
+      "note_count": 4,
+      "evidence_item_count": 12,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "515d327848e61835c5af1853c4b8d70b5866385f",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-polytrauma-splenic-pelvic-tbi-0016.json",
+      "case_id": "SYN-CASE-POLYTRAUMA-SPLENIC-PELVIC-TBI-0016",
+      "family_id": "polytrauma-hemorrhagic-splenic-pelvic-femur-tbi-rehab",
+      "complexity_tier": 5,
+      "note_count": 4,
+      "evidence_item_count": 14,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "bfeabd60f4b5f276a2e88f18943274711e7099b1",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-aml-older-adult-neutropenic-bacteremia-0017.json",
+      "case_id": "SYN-CASE-AML-IDH-WT-NEUTROPENIC-INFECTION-0017",
+      "family_id": "older-adult-acute-myeloid-leukemia-intensive-supportive-care-residual-disease",
+      "complexity_tier": 5,
+      "note_count": 4,
+      "evidence_item_count": 14,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "f7c06ef6974689cb24e4770f1ac48447c947876d",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-lupus-nephritis-class-iv-v-0018.json",
+      "case_id": "SYN-CASE-LUPUS-NEPHRITIS-CLASS-IV-V-0018",
+      "family_id": "systemic-lupus-erythematosus-proliferative-membranous-nephritis-renal-monitoring",
+      "complexity_tier": 5,
+      "note_count": 4,
+      "evidence_item_count": 11,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "0a7da66180c24d04f21b0cd9fbc0002612d42d3b",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-geriatric-hip-fracture-delirium-0019.json",
+      "case_id": "SYN-CASE-GERIATRIC-HIP-FRACTURE-DELIRIUM-0019",
+      "family_id": "older-adult-displaced-femoral-neck-fracture-anticoagulation-delirium-rehabilitation",
+      "complexity_tier": 5,
+      "note_count": 4,
+      "evidence_item_count": 14,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "4354fd3cc909ebe06f193015054da90d2b3b5cbf",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-nonvariceal-peptic-ulcer-bleed-0020.json",
+      "case_id": "SYN-CASE-NONVARICEAL-PEPTIC-ULCER-BLEED-ANTICOAG-0020",
+      "family_id": "older-adult-nonvariceal-peptic-ulcer-hemorrhage-anticoagulation-endoscopic-hemostasis",
+      "complexity_tier": 5,
+      "note_count": 4,
+      "evidence_item_count": 12,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "396fc7ac63434b4510db31aaf7301e9c26f8adbe",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-immune-ttp-adamts13-0021.json",
+      "case_id": "SYN-CASE-IMMUNE-TTP-ADAMTS13-NEUROCARDIAC-0021",
+      "family_id": "immune-thrombotic-thrombocytopenic-purpura-adamts13-neurologic-cardiac-involvement",
+      "complexity_tier": 5,
+      "note_count": 4,
+      "evidence_item_count": 12,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "654112abef5cf632c3ee16f6cfc1e51eba110bd8",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-native-aortic-endocarditis-abscess-0022.json",
+      "case_id": "SYN-CASE-NATIVE-AORTIC-VALVE-ENDOCARDITIS-ABSCESS-0022",
+      "family_id": "native-aortic-valve-staphylococcus-aureus-endocarditis-periannular-abscess-embolic-infarct-surgery",
+      "complexity_tier": 5,
+      "note_count": 4,
+      "evidence_item_count": 15,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "55c389179c9f0f282d9c0b98356c78a5d0eed81e",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-acute-pe-rv-dysfunction-0023.json",
+      "case_id": "SYN-CASE-ACUTE-PE-RV-DYSFUNCTION-0023",
+      "family_id": "acute-pulmonary-embolism-right-ventricular-dysfunction-risk-stratification-followup",
+      "complexity_tier": 5,
+      "note_count": 4,
+      "evidence_item_count": 10,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "5c59f84964ecf776860a2b64a66a1c73dc6f0208",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-hbss-acute-chest-syndrome-0024.json",
+      "case_id": "SYN-CASE-HBSS-ACUTE-CHEST-SYNDROME-EXCHANGE-0024",
+      "family_id": "sickle-cell-disease-hbss-rapidly-progressive-acute-chest-syndrome-red-cell-exchange",
+      "complexity_tier": 5,
+      "note_count": 4,
+      "evidence_item_count": 16,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "99dfd72c7b958ddd2833aceb2727385913ddae65",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-acute-liver-failure-0025.json",
+      "case_id": "SYN-CASE-ACUTE-LIVER-FAILURE-ACETAMINOPHEN-0025",
+      "family_id": "acute-liver-failure-probable-acetaminophen-injury-encephalopathy-crrt-transplant-assessment",
+      "complexity_tier": 5,
+      "note_count": 4,
+      "evidence_item_count": 14,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "08b13181e505f2cfd95b23c4fb6c15fbfaa4a050",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-anti-gbm-pulmonary-renal-dah-0026.json",
+      "case_id": "SYN-CASE-ANTI-GBM-PULMONARY-RENAL-DAH-RPGN-0026",
+      "family_id": "anti-glomerular-basement-membrane-disease-pulmonary-renal-syndrome-diffuse-alveolar-hemorrhage-rapidly-progressive-crescentic-glomerulonephritis",
+      "complexity_tier": 5,
+      "note_count": 4,
+      "evidence_item_count": 23,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "ab69b39af70bef072fbc14312c8d5194b3c680c4",
+      "problem_reference_temporal_audit": "reviewed"
+    },
+    {
+      "file": "case-caps-multiorgan-thrombosis-0027.json",
+      "case_id": "SYN-CASE-CATASTROPHIC-APS-MULTIORGAN-THROMBOSIS-0027",
+      "family_id": "catastrophic-antiphospholipid-syndrome-multiorgan-thrombosis",
+      "complexity_tier": 5,
+      "note_count": 5,
+      "evidence_item_count": 28,
+      "followup_count": 2,
+      "release_state": "draft",
+      "review_status": "clinical_review_pending",
+      "git_blob_sha": "314378895d15b4fc42eeed4678d3b03e277fd863",
+      "problem_reference_temporal_audit": "reviewed"
+    }
+  ],
+  "note_count": 104,
+  "evidence_item_count": 328,
+  "followup_count": 44,
+  "integrity": {
+    "hash_type": "git-blob-sha1",
+    "meaning": "Git object identity for the committed file bytes; not a digital signature, provenance authority, clinical approval or trust attestation.",
+    "clinical_signoff": "none"
+  },
+  "limitations": [
+    "No raw DICOM/pixel data, ECG waveform or source instrument binaries are included.",
+    "Complete medication administration records, all order-to-administration events and minute-level flowsheets are not included for every case.",
+    "Medication events that are present are explicitly synthetic engineering examples, not real prescriptions or care recommendations.",
+    "The seed cases are not clinically adjudicated and are not a gold standard.",
+    "No generated clinical decision, diagnosis, prescription or signature is authorized.",
+    "The temporal validator distinguishes clinical event time, source collection time, result availability and note authorship; it does not validate all clinical causality or physiology."
+  ],
+  "changelog": [
+    {
+      "version": "0.4",
+      "change": "Added seven initial specialty trajectories, followed by biliary pancreatitis/cholangitis, variceal hemorrhage/decompensated cirrhosis and postpartum hemorrhage/uterine atony.",
+      "commit": "bc9fa51d8bd937fd6001e9ca1730fc327949e9a8"
+    },
+    {
+      "version": "0.4.1",
+      "change": "Added note-time evidence availability checks, result-event chronology, and a narrow rule distinguishing a previously collected microbiology specimen from its later final result. Added tests for both allowed and prohibited claims.",
+      "commit": "552e590f35e989f9fd2ce44e69d00ce0d112f0ca"
+    },
+    {
+      "version": "0.4.2",
+      "change": "Completed explicit not-assessed sections in the three new initial histories and synchronized their manifest Git object identifiers.",
+      "commit": "ccc6d0e7ca2e89982db025a603e9b38549d9681f"
+    },
+    {
+      "version": "0.5",
+      "change": "Added neonatal sepsis/meningitis with neuro-audiology follow-up, multidrug-resistant pulmonary TB with molecular and phenotypic resistance/culture monitoring, and polytrauma with hemorrhage control and rehabilitation.",
+      "commit": "pending"
+    },
+    {
+      "version": "0.6.0",
+      "change": "Completed evidence/guideline audit across cases 0004–0016; introduced temporal_role for cited guidelines; corrected source-result diagnostic chronology, RSV assay provenance, neonatal GBS confirmation, MDR-TB confirmation timing, PPH follow-up cutoff, uncertain Mexican CIE-10 mappings, and trauma-response limitations. Added specialist bibliography and clinical-foundation audit.",
+      "commit": "pending"
+    },
+    {
+      "version": "0.7.0",
+      "change": "Audited problem-list temporal provenance for cases 0004–0016. Added explicit problem_reference_temporal_audit metadata and validator enforcement; separated initial diagnosis from later microbiological, imaging, procedural, pathology and follow-up confirmation. The original compressed cases 0001–0003 remain pending.",
+      "commit": "pending"
+    },
+    {
+      "version": "0.8.0",
+      "change": "Added older-adult AML with febrile neutropenia and residual disease assessment; proliferative/membranous lupus nephritis with renal trajectory; and geriatric displaced femoral neck fracture with anticoagulation, postoperative delirium and rehabilitation. Incorporated 2027 ELN as retrospective audit only for an episode predating publication.",
+      "commit": "pending"
+    },
+    {
+      "version": "0.9.0",
+      "change": "Added nonvariceal peptic-ulcer hemorrhage under anticoagulant exposure, immune TTP with pre-TPE ADAMTS13 chronology and cardiac/neurologic involvement, and native aortic MSSA endocarditis with periannular abscess, splenic embolism and surgery. Added guideline and temporal-provenance regression tests.",
+      "commit": "pending"
+    },
+    {
+      "version": "1.0.0",
+      "change": "Added acute pulmonary embolism with RV dysfunction under the 2026 AHA/ACC framework, HbSS rapidly progressive acute chest syndrome with RCE, and acute liver failure with encephalopathy, NAC/CRRT and transplant evaluation. Added chronology and guideline-regression tests.",
+      "commit": "pending"
+    },
+    {
+      "version": "1.1.0",
+      "change": "Added anti-GBM pulmonary-renal syndrome with DAH, crescentic GN, serology/biopsy chronology, organ support and follow-up; incorporated ASFA Tenth Special Issue evidence available before the synthetic December 2026 episode; updated governance lineage and count tests.",
+      "commit": "pending"
+    },
+    {
+      "version": "1.2.0",
+      "change": "Added CAPS multiorgan thrombosis case 0027 with persistent aPL chronology, influenza A trigger, pulmonary/renal/splenic/cerebral/cutaneous thromboses, small-vessel pathology, pre-TPE ADAMTS13 sampling, anti-Xa monitoring and 12-week follow-up.",
+      "commit": "pending"
+    }
+  ],
+  "problem_reference_temporal_audit": {
+    "reviewed_cases": 24,
+    "pending_cases": 3,
+    "pending_case_ids": [
+      "SYN-CASE-CAP-0001",
+      "SYN-CASE-HF-AF-CKD-0002",
+      "SYN-CASE-DKA-PYELO-BACTEREMIA-0003"
+    ],
+    "definition": "For reviewed cases, every problem_list.evidence_refs entry has resulted_at <= problem.first_recorded_at. Three original compressed seed cases remain pending manual audit."
+  }
+}

@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/schemas/clinical-case-atlas/source-completeness/0.1.json",
+  "title": "MEDFLOW Clinical Source Completeness Inventory 0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "inventory_id",
+    "case_id",
+    "case_file",
+    "case_git_blob_sha",
+    "inventory_state",
+    "assessed_at",
+    "assessor_ref",
+    "items"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "medflow.clinical-source-completeness/0.1"
+    },
+    "inventory_id": {
+      "type": "string",
+      "pattern": "^SRC-SYN-CASE-[A-Z0-9-]{4,90}$"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^SYN-CASE-[A-Z0-9-]{4,80}$"
+    },
+    "case_file": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 200
+    },
+    "case_git_blob_sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "inventory_state": {
+      "enum": [
+        "not_started",
+        "in_progress",
+        "assessed_with_gaps",
+        "complete_for_declared_scope"
+      ]
+    },
+    "assessed_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "assessor_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^REVIEWER-[A-Z0-9-]{6,32}$"
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "domain",
+          "applicability",
+          "status",
+          "evidence_refs",
+          "artifact_refs",
+          "reason"
+        ],
+        "properties": {
+          "domain": {
+            "enum": [
+              "laboratory_results",
+              "microbiology_results",
+              "imaging_reports",
+              "dicom_instances",
+              "ecg_interpretations",
+              "ecg_waveforms",
+              "pathology_reports",
+              "procedure_reports",
+              "medication_requests",
+              "medication_dispenses",
+              "medication_administrations",
+              "complete_mar",
+              "nursing_flowsheets",
+              "device_logs",
+              "consultation_records",
+              "discharge_followup_records"
+            ]
+          },
+          "applicability": {
+            "enum": [
+              "required",
+              "conditional",
+              "not_expected"
+            ]
+          },
+          "status": {
+            "enum": [
+              "present_in_fixture",
+              "present_external_reference",
+              "known_not_retained",
+              "unavailable",
+              "not_performed",
+              "not_applicable",
+              "pending",
+              "not_assessed"
+            ]
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "artifact_refs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "artifact_id",
+                "media_type",
+                "sha256"
+              ],
+              "properties": {
+                "artifact_id": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 200
+                },
+                "media_type": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9.+-]+/[a-z0-9.+-]+$"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            }
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "present_in_fixture"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "evidence_refs": {
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "present_external_reference"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "artifact_refs": {
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "known_not_retained",
+                    "unavailable",
+                    "not_performed",
+                    "not_applicable",
+                    "pending",
+                    "not_assessed"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "reason"
+              ],
+              "properties": {
+                "reason": {
+                  "type": "string",
+                  "minLength": 10
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

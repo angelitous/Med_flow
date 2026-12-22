@@ -1,0 +1,685 @@
+{
+  "schema_version": "medflow.clinical-case/0.1",
+  "case_id": "SYN-CASE-MCRC-00010",
+  "family_id": "metastatic-colorectal-cancer-liver-molecular-profile-treatment-response",
+  "family_version": 1,
+  "synthetic": true,
+  "release_state": "draft",
+  "complexity": {
+    "tier": 5,
+    "dimensions": [
+      "comorbidity",
+      "multi_system",
+      "serial_evidence",
+      "multiple_services",
+      "diagnostic_uncertainty",
+      "longitudinal_followup",
+      "care_transition"
+    ],
+    "rationale": "Trayectoria oncológica longitudinal desde síntomas y anemia hasta biopsia, estadificación sistémica, biomarcadores, decisión multidisciplinaria, tratamiento y reevaluación radiológica/CEA."
+  },
+  "provenance": {
+    "authorship_mode": "human_authored_synthetic",
+    "real_patient_data_used": false,
+    "generator_version": null,
+    "seed": null,
+    "parameter_set_ref": null,
+    "created_at": "2026-12-21T19:30:00Z",
+    "review_status": "clinical_review_pending",
+    "review_notes": "Semilla de ingeniería compuesta desde cero. Pendiente de revisión clínica independiente; no constituye orden médica ni guía de tratamiento.",
+    "source_guidelines": [
+      {
+        "title": "Metastatic colorectal cancer: ESMO Clinical Practice Guideline for diagnosis, treatment and follow-up",
+        "organization_or_author": "ESMO Guidelines Committee",
+        "version_or_date": "2026",
+        "url": "https://doi.org/10.1016/j.annonc.2026.03.005",
+        "used_for": "Histopatología, caracterización molecular, estadificación por imagen y evaluación longitudinal de enfermedad metastásica.",
+        "temporal_role": "available_at_episode"
+      }
+    ],
+    "problem_reference_temporal_audit": "reviewed"
+  },
+  "patient": {
+    "synthetic_ref": "SYN-PAT-MCRC-0010",
+    "age_years": 59,
+    "sex_at_birth": "male",
+    "gender_identity": null,
+    "weight_kg": 70,
+    "height_cm": 170,
+    "pregnancy_context": null
+  },
+  "episode": {
+    "setting": "mixed",
+    "service": "Gastroenterología / Patología / Radiología / Oncología médica / Comité multidisciplinario",
+    "institution_profile": "hospital_publico_mexico_sintético",
+    "started_at": "2026-07-01T10:00:00Z",
+    "chief_complaint": "Cambio del hábito intestinal, rectorragia, fatiga y pérdida ponderal.",
+    "clinical_question": "Documentar confirmación histológica, extensión metastásica, biomarcadores, decisión multidisciplinaria y evaluación longitudinal de respuesta."
+  },
+  "problem_list": [
+    {
+      "problem_id": "crc-adenoca-10",
+      "label": "Adenocarcinoma rectosigmoideo confirmado por biopsia",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": "CIE-10",
+      "code": "C19",
+      "first_recorded_at": "2026-07-08T15:00:00Z",
+      "evidence_refs": [
+        "crc-colonoscopy-10",
+        "crc-path-10"
+      ]
+    },
+    {
+      "problem_id": "crc-metastatic-10",
+      "label": "Enfermedad metastásica hepática radiológicamente compatible en paciente con adenocarcinoma colorrectal",
+      "status": "active",
+      "certainty": "probable",
+      "code_system": "CIE-10",
+      "code": "C78.7",
+      "first_recorded_at": "2026-07-10T12:00:00Z",
+      "evidence_refs": [
+        "crc-ct-10",
+        "crc-path-10"
+      ]
+    },
+    {
+      "problem_id": "crc-anemia-10",
+      "label": "Anemia microcítica con ferritina reducida compatible con deficiencia de hierro",
+      "status": "active",
+      "certainty": "confirmed",
+      "code_system": "CIE-10",
+      "code": "D50.9",
+      "first_recorded_at": "2026-07-01T11:00:00Z",
+      "evidence_refs": [
+        "crc-cbc-10"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "crc-history-10",
+      "kind": "clinical_observation",
+      "title": "Oncology presentation and constitutional symptoms",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-07-01T10:00:00Z",
+      "resulted_at": "2026-07-01T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "symptom_duration_months": 4,
+        "symptoms": [
+          "change in bowel habit",
+          "intermittent hematochezia",
+          "fatigue",
+          "unintentional weight loss"
+        ],
+        "weight_loss_kg": 7,
+        "family_history_colorectal_cancer": "not elicited in the initial synthetic history",
+        "performance_status": "ECOG 1"
+      }
+    },
+    {
+      "evidence_id": "crc-cbc-10",
+      "kind": "laboratory",
+      "title": "Initial blood count and iron studies",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-07-01T10:20:00Z",
+      "resulted_at": "2026-07-01T11:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "panel": "Initial blood count and iron studies",
+        "specimen": "sangre total EDTA y suero",
+        "method": "citometría y química automatizadas",
+        "analytes": [
+          {
+            "name": "Hemoglobina",
+            "value": 9.6,
+            "unit": "g/dL"
+          },
+          {
+            "name": "MCV",
+            "value": 72,
+            "unit": "fL"
+          },
+          {
+            "name": "Ferritin",
+            "value": 8,
+            "unit": "ng/mL"
+          },
+          {
+            "name": "Platelets",
+            "value": 468,
+            "unit": "10^3/µL"
+          },
+          {
+            "name": "Creatinine",
+            "value": 0.88,
+            "unit": "mg/dL"
+          },
+          {
+            "name": "Albumin",
+            "value": 3.2,
+            "unit": "g/dL"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "crc-colonoscopy-10",
+      "kind": "procedure",
+      "title": "Colonoscopy and biopsy",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-SPECIALTY-SOURCE",
+      "collected_at": "2026-07-05T09:00:00Z",
+      "resulted_at": "2026-07-05T09:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "lesion": "ulcerated circumferential lesion 15 cm from anal verge, traversable with pediatric scope",
+        "biopsies": "multiple biopsies taken",
+        "other_findings": "no synchronous lesion reported",
+        "procedure_complications": "none documented"
+      }
+    },
+    {
+      "evidence_id": "crc-path-10",
+      "kind": "pathology",
+      "title": "Rectosigmoid biopsy pathology",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-SPECIALTY-SOURCE",
+      "collected_at": "2026-07-08T15:00:00Z",
+      "resulted_at": "2026-07-08T15:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "histology": "moderately differentiated adenocarcinoma",
+        "tumor_content_percent": 45,
+        "immunohistochemistry": {
+          "MLH1": "retained",
+          "MSH2": "retained",
+          "MSH6": "retained",
+          "PMS2": "retained"
+        },
+        "interpretation": "proficient mismatch repair (pMMR); correlate with molecular testing and clinical context"
+      }
+    },
+    {
+      "evidence_id": "crc-ct-10",
+      "kind": "imaging",
+      "title": "Contrast-enhanced CT staging",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-IMAGING",
+      "collected_at": "2026-07-10T09:00:00Z",
+      "resulted_at": "2026-07-10T12:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "CT con contraste IV",
+        "body_region": "tórax, abdomen y pelvis",
+        "findings": "Rectosigmoid mass with regional lymphadenopathy and multiple bilobar hepatic lesions, largest 4.1 cm. No pulmonary metastases reported.",
+        "impression": "Radiologically suspected metastatic colorectal malignancy with hepatic disease.",
+        "images_available": false
+      }
+    },
+    {
+      "evidence_id": "crc-molecular-10",
+      "kind": "other",
+      "title": "Tumor molecular profile",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-SPECIALTY-SOURCE",
+      "collected_at": "2026-07-15T12:00:00Z",
+      "resulted_at": "2026-07-15T12:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "rectosigmoid biopsy",
+        "method": "targeted next-generation sequencing and immunohistochemistry",
+        "tumor_cell_content_percent": 45,
+        "results": {
+          "KRAS": "G12D",
+          "NRAS": "wild type in exons 2, 3 and 4",
+          "BRAF_V600E": "not detected",
+          "HER2": "IHC 0",
+          "MMR": "proficient",
+          "MSI": "microsatellite stable"
+        },
+        "report_status": "final"
+      }
+    },
+    {
+      "evidence_id": "crc-cea-10",
+      "kind": "laboratory",
+      "title": "CEA tumor marker baseline",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-07-01T10:20:00Z",
+      "resulted_at": "2026-07-01T11:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "panel": "CEA tumor marker baseline",
+        "specimen": "suero",
+        "method": "inmunoensayo",
+        "analytes": [
+          {
+            "name": "CEA",
+            "value": 68,
+            "unit": "ng/mL",
+            "reference_interval": {
+              "high": 5
+            },
+            "flag": "high"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "crc-followup-10",
+      "kind": "imaging",
+      "title": "Restaging CT after systemic treatment interval",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-IMAGING",
+      "collected_at": "2026-10-08T09:00:00Z",
+      "resulted_at": "2026-10-08T12:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "modality": "CT con contraste IV",
+        "body_region": "tórax, abdomen y pelvis",
+        "findings": "Target liver lesions show measurable decrease; largest lesion decreases from 4.1 cm to 2.9 cm. Primary rectosigmoid wall thickening persists but is reduced. No new lesion reported.",
+        "impression": "Reducción dimensional de las lesiones hepáticas descritas, sin nuevas lesiones reportadas; no se adjudica respuesta global RECIST sin el conjunto completo de lesiones diana/no diana.",
+        "images_available": false
+      }
+    },
+    {
+      "evidence_id": "crc-followup-cea-10",
+      "kind": "laboratory",
+      "title": "CEA follow-up",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-10-08T08:00:00Z",
+      "resulted_at": "2026-10-08T09:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "panel": "CEA follow-up",
+        "specimen": "suero",
+        "method": "inmunoensayo",
+        "analytes": [
+          {
+            "name": "CEA",
+            "value": 24,
+            "unit": "ng/mL",
+            "reference_interval": {
+              "high": 5
+            },
+            "flag": "high"
+          }
+        ]
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": "crc-event-01",
+      "occurred_at": "2026-07-01T11:00:00Z",
+      "event_type": "presentation",
+      "title": "Evaluación inicial y resultados de laboratorio",
+      "narrative": "Cambio del hábito intestinal, rectorragia, fatiga y pérdida ponderal; la biometría evidencia anemia microcítica y el CEA se conserva como valor basal complementario.",
+      "actor_role": "oncologia_gastroenterologia",
+      "evidence_refs": [
+        "crc-history-10",
+        "crc-cbc-10",
+        "crc-cea-10"
+      ]
+    },
+    {
+      "event_id": "crc-event-02",
+      "occurred_at": "2026-07-05T09:00:00Z",
+      "event_type": "procedure",
+      "title": "Colonoscopia y biopsia",
+      "narrative": "Lesión ulcerada circunferencial rectosigmoidea biopsiada.",
+      "actor_role": "gastroenterologia",
+      "evidence_refs": [
+        "crc-colonoscopy-10"
+      ]
+    },
+    {
+      "event_id": "crc-event-03",
+      "occurred_at": "2026-07-08T15:00:00Z",
+      "event_type": "result",
+      "title": "Confirmación histológica",
+      "narrative": "Adenocarcinoma moderadamente diferenciado; pMMR.",
+      "actor_role": "patologia",
+      "evidence_refs": [
+        "crc-path-10"
+      ]
+    },
+    {
+      "event_id": "crc-event-04",
+      "occurred_at": "2026-07-10T12:00:00Z",
+      "event_type": "result",
+      "title": "Estadificación radiológica",
+      "narrative": "Masa rectosigmoidea y múltiples lesiones hepáticas compatibles con metástasis.",
+      "actor_role": "radiologia",
+      "evidence_refs": [
+        "crc-ct-10"
+      ]
+    },
+    {
+      "event_id": "crc-event-05",
+      "occurred_at": "2026-07-15T12:00:00Z",
+      "event_type": "result",
+      "title": "Perfil molecular tumoral",
+      "narrative": "KRAS G12D, pMMR/MSS, BRAF V600E no detectado y HER2 IHC 0.",
+      "actor_role": "patologia_molecular",
+      "evidence_refs": [
+        "crc-molecular-10"
+      ]
+    },
+    {
+      "event_id": "crc-event-06",
+      "occurred_at": "2026-10-08T12:00:00Z",
+      "event_type": "result",
+      "title": "Reestadificación",
+      "narrative": "Reducción de lesiones hepáticas y CEA en descenso; respuesta parcial descrita sin RECIST adjudicado.",
+      "actor_role": "radiologia_oncologia",
+      "evidence_refs": [
+        "crc-followup-10",
+        "crc-followup-cea-10"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "note_id": "crc-note-01",
+      "note_type": "initial_history",
+      "authored_at": "2026-07-01T12:00:00Z",
+      "author_role": "oncologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "identification_context",
+          "state": "present",
+          "content": "Identidad sintética; información no vinculable a una persona real.",
+          "evidence_refs": [
+            "crc-history-10"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "chief_complaint",
+          "state": "present",
+          "content": "Cambio del hábito intestinal, rectorragia intermitente, fatiga y pérdida ponderal.",
+          "evidence_refs": [
+            "crc-history-10"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "history_of_present_illness",
+          "state": "present",
+          "content": "Cuatro meses de cambio del hábito intestinal y rectorragia intermitente, acompañados de fatiga y pérdida no intencionada de 7 kg. Se solicita colonoscopia y caracterización sistémica.",
+          "evidence_refs": [
+            "crc-history-10"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "family_history",
+          "state": "not_assessed",
+          "content": "Antecedentes heredofamiliares no desarrollados en la fuente de este caso.",
+          "evidence_refs": [],
+          "exception_reason": "No fueron aportados en el escenario sintético; no equivalen a antecedentes negativos."
+        },
+        {
+          "section_code": "personal_history",
+          "state": "needs_clarification",
+          "content": "Antecedentes personales incompletos o limitados a los datos expresamente citados.",
+          "evidence_refs": [],
+          "exception_reason": "Antecedentes personales completos no recogidos en la fuente sintética; no se deben inferir ni registrar como negativos."
+        },
+        {
+          "section_code": "medications_allergies",
+          "state": "needs_clarification",
+          "content": "Conciliación farmacológica/alergológica: revisar el detalle de la fuente antes de asumir dosis o adherencia.",
+          "evidence_refs": [],
+          "exception_reason": "Conciliación farmacológica y alergológica no completada; cotejar expediente y fuentes primarias."
+        },
+        {
+          "section_code": "review_of_systems",
+          "state": "not_assessed",
+          "content": "Interrogatorio dirigido; no se simuló una revisión exhaustiva de todos los aparatos y sistemas.",
+          "evidence_refs": [],
+          "exception_reason": "La fuente solo aporta síntomas pertinentes al problema principal."
+        },
+        {
+          "section_code": "physical_exam",
+          "state": "present",
+          "content": "Exploración física completa no incluida en este resumen; ECOG 1 documentado por oncología.",
+          "evidence_refs": [
+            "crc-history-10"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "vitals",
+          "state": "unavailable",
+          "content": "No se aportan signos vitales completos en esta fuente.",
+          "evidence_refs": [],
+          "exception_reason": "No se incluyen signos vitales completos en las fuentes sintéticas de la valoración inicial."
+        },
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Hemoglobina 9.6 g/dL, VCM 72 fL, ferritina 8 ng/mL y CEA basal 68 ng/mL. La colonoscopia y la imagen de extensión permanecen pendientes al momento de esta nota.",
+          "evidence_refs": [
+            "crc-cbc-10",
+            "crc-cea-10"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Cambio persistente del hábito intestinal, rectorragia y anemia microcítica con ferritina baja, altamente sugestivos de patología orgánica colorrectal. Neoplasia colorrectal en estudio; aún no existe confirmación histológica ni estadificación por imagen en esta fecha.",
+          "evidence_refs": [
+            "crc-history-10",
+            "crc-cbc-10"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "differential",
+          "state": "present",
+          "content": "Neoplasia colorrectal, enfermedad inflamatoria intestinal, enfermedad diverticular y otras causas de sangrado digestivo bajo/anemia ferropénica; la colonoscopia con biopsia es necesaria para establecer etiología.",
+          "evidence_refs": [
+            "crc-history-10",
+            "crc-cbc-10"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La síntesis se limita a hallazgos y resultados documentados; las hipótesis no se presentan como hechos confirmados.",
+          "evidence_refs": [
+            "crc-history-10",
+            "crc-cbc-10"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Completar colonoscopia con biopsia, caracterizar extensión según hallazgos y revisar la anemia ferropénica. CEA se conserva como valor basal auxiliar, no como prueba diagnóstica aislada.",
+          "evidence_refs": [
+            "crc-history-10",
+            "crc-cbc-10"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "No se documenta una estimación pronóstica individual en esta nota.",
+          "evidence_refs": [],
+          "exception_reason": "No se registra estimación pronóstica formal; no debe inferirse."
+        }
+      ],
+      "rendered_narrative": "Paciente sintético de 59 años con cuatro meses de modificación del hábito intestinal, rectorragia intermitente, fatiga y pérdida ponderal involuntaria de 7 kg. La biometría revela anemia microcítica con ferritina baja, compatible con deficiencia de hierro. El CEA basal es 68 ng/mL; se conserva como marcador auxiliar y no como prueba diagnóstica aislada. Al momento de esta nota se solicita completar el estudio endoscópico e imagenológico; todavía no existe confirmación histológica."
+    },
+    {
+      "note_id": "crc-note-02",
+      "note_type": "consultation_note",
+      "authored_at": "2026-07-16T10:00:00Z",
+      "author_role": "oncologia_medica_patologia_radiologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Biopsia: adenocarcinoma moderadamente diferenciado, pMMR por inmunohistoquímica. TC muestra masa rectosigmoidea, adenopatías regionales y múltiples lesiones hepáticas. Perfil molecular: KRAS G12D, NRAS sin mutaciones en exones analizados, BRAF V600E no detectado, HER2 IHC 0 y MSS.",
+          "evidence_refs": [
+            "crc-path-10",
+            "crc-ct-10",
+            "crc-molecular-10"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Adenocarcinoma colorrectal metastásico, con compromiso hepático radiológicamente compatible. El perfil molecular debe guiar la discusión terapéutica; KRAS mutado contraindica inferir beneficio de terapias anti-EGFR sin tener en cuenta la indicación aprobada y el contexto completo.",
+          "evidence_refs": [
+            "crc-molecular-10",
+            "crc-ct-10"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "El informe molecular se vincula al tejido tumoral con 45% de celularidad. La interpretación debe conservar límites de la muestra, plataforma, genes cubiertos y sensibilidad analítica.",
+          "evidence_refs": [
+            "crc-molecular-10"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Revisión en comité multidisciplinario; completar evaluación hepática y estado basal, revisar deficiencia de hierro y nutrición, discutir objetivos y opciones de tratamiento sistémico/local. No se codifica un régimen específico en este corpus.",
+          "evidence_refs": [
+            "crc-path-10",
+            "crc-ct-10",
+            "crc-molecular-10"
+          ],
+          "exception_reason": null
+        }
+      ],
+      "rendered_narrative": "La histología confirma adenocarcinoma moderadamente diferenciado. El tumor es pMMR/MSS, con mutación KRAS G12D y BRAF V600E no detectado. La TC muestra múltiples lesiones hepáticas compatibles con enfermedad metastásica. Se solicita discusión multidisciplinaria y se preservan los datos moleculares junto con plataforma y celularidad tumoral. El caso no impone un régimen terapéutico."
+    },
+    {
+      "note_id": "crc-note-03",
+      "note_type": "daily_evolution",
+      "authored_at": "2026-10-08T13:00:00Z",
+      "author_role": "oncologia_medica",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "En TC de reevaluación, lesión hepática mayor disminuye de 4.1 a 2.9 cm; se reporta reducción de engrosamiento primario y ausencia de lesiones nuevas. CEA desciende de 68 a 24 ng/mL.",
+          "evidence_refs": [
+            "crc-followup-10",
+            "crc-cea-10",
+            "crc-followup-cea-10"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Respuesta radiológica parcial descrita, sin adjudicación formal RECIST 1.1. La reducción de CEA es concordante, pero no sustituye evaluación radiológica ni estado clínico.",
+          "evidence_refs": [
+            "crc-followup-10",
+            "crc-followup-cea-10"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Correlacionar respuesta con tolerancia, toxicidad, estado funcional, función hepática y objetivos; discutir continuidad o modificación en comité.",
+          "evidence_refs": [
+            "crc-followup-10",
+            "crc-followup-cea-10"
+          ],
+          "exception_reason": null
+        }
+      ],
+      "rendered_narrative": "Tras el intervalo de tratamiento sistémico registrado, la TC muestra disminución de lesiones hepáticas, con lesión mayor de 4.1 a 2.9 cm y sin lesiones nuevas reportadas. El CEA desciende a 24 ng/mL. Se describe reducción dimensional descrita de las lesiones hepáticas, pero no se declara respuesta RECIST formal porque no se aporta una evaluación completa de todas las lesiones diana y no diana."
+    },
+    {
+      "note_id": "crc-note-04",
+      "note_type": "outpatient_followup",
+      "authored_at": "2026-10-15T10:00:00Z",
+      "author_role": "comite_oncologia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Enfermedad metastásica con reducción dimensional descrita de lesiones hepáticas descrita y biomarcador en descenso; se requiere seguimiento continuo de imagen y toxicidad.",
+          "evidence_refs": [
+            "crc-followup-10",
+            "crc-followup-cea-10"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Programar reevaluación según intervalo del protocolo oncológico elegido, con CT/MRI y CEA, evaluación nutricional, anemia, síntomas y toxicidad.",
+          "evidence_refs": [
+            "crc-followup-10",
+            "crc-followup-cea-10"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Mantener seguimiento oncológico con reevaluación radiológica, CEA, estado funcional, tolerancia y toxicidad según protocolo acordado por el comité. No asignar respuesta RECIST sin evaluación completa de lesiones diana y no diana.",
+          "evidence_refs": [
+            "crc-followup-10",
+            "crc-followup-cea-10"
+          ],
+          "exception_reason": null
+        }
+      ],
+      "rendered_narrative": "Se revisan de forma multidisciplinaria las imágenes y el marcador tumoral. Persiste enfermedad medible, aunque con disminución de lesiones. El seguimiento debe mantener un intervalo definido por el tratamiento y el objetivo clínico; los biomarcadores no reemplazan la valoración radiológica."
+    }
+  ],
+  "followups": [
+    {
+      "followup_id": "crc-fu-14w-10",
+      "scheduled_or_observed_at": "2026-10-08T12:00:00Z",
+      "purpose": "Reevaluar enfermedad metastásica durante tratamiento sistémico.",
+      "status": "completed",
+      "narrative": "Reducción de lesiones hepáticas y descenso de CEA, pero persiste enfermedad medible; no hay RECIST formal.",
+      "evidence_refs": [
+        "crc-followup-10",
+        "crc-followup-cea-10"
+      ],
+      "responsible_role": "Oncología médica y radiología"
+    }
+  ],
+  "outcome": {
+    "episode_status": "ongoing",
+    "disposition": "Continuidad de tratamiento oncológico y revisión multidisciplinaria.",
+    "summary": "Adenocarcinoma rectosigmoideo confirmado con enfermedad hepática radiológicamente metastásica, caracterización molecular pMMR/MSS y KRAS G12D; se documenta reducción dimensional descrita en las lesiones hepáticas, sin clasificación RECIST formal durante el tratamiento.",
+    "limitations": [
+      "La enfermedad hepática no ha sido biopsiada en este caso; el estadio metastásico se establece por imagen en contexto clínico.",
+      "No se detalla el régimen sistémico ni los eventos adversos, que deben obtenerse de órdenes y MAR.",
+      "No se incluye el informe molecular íntegro con cobertura, límites de detección y control de calidad.",
+      "No se ha calculado formalmente RECIST 1.1."
+    ]
+  }
+}

@@ -1,0 +1,712 @@
+{
+  "schema_version": "medflow.clinical-case/0.1",
+  "case_id": "SYN-CASE-PREECLAMPSIA-SEVERE-0008",
+  "family_id": "preeclampsia-severe-features-delivery-postpartum-followup",
+  "family_version": 1,
+  "synthetic": true,
+  "release_state": "draft",
+  "complexity": {
+    "tier": 4,
+    "dimensions": [
+      "comorbidity",
+      "multi_system",
+      "serial_evidence",
+      "multiple_services",
+      "procedure",
+      "care_transition",
+      "longitudinal_followup"
+    ],
+    "rationale": "Riesgo materno-fetal, integración de presión arterial, proteinuria y laboratorio, decisión obstétrica, parto y seguimiento posparto con coordinación neonatal."
+  },
+  "provenance": {
+    "authorship_mode": "human_authored_synthetic",
+    "real_patient_data_used": false,
+    "generator_version": null,
+    "seed": null,
+    "parameter_set_ref": null,
+    "created_at": "2026-12-21T19:30:00Z",
+    "review_status": "clinical_review_pending",
+    "review_notes": "Semilla de ingeniería compuesta desde cero. Pendiente de revisión clínica independiente; no constituye orden médica ni guía de tratamiento.",
+    "source_guidelines": [
+      {
+        "title": "Gestational Hypertension and Preeclampsia: ACOG Practice Bulletin No. 222",
+        "organization_or_author": "American College of Obstetricians and Gynecologists",
+        "version_or_date": "2020-06",
+        "url": "https://doi.org/10.1097/AOG.0000000000003891",
+        "used_for": "Criterios diagnósticos de preeclampsia con datos de severidad; disponible antes del episodio del 7 May 2026.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "The 2021 ISSHP classification, diagnosis & management recommendations for international practice",
+        "organization_or_author": "International Society for the Study of Hypertension in Pregnancy; Magee et al.",
+        "version_or_date": "2022; recommendations issued 2021",
+        "url": "https://doi.org/10.1016/j.preghy.2021.09.008",
+        "used_for": "Técnica y repetición de PA; repetir una PA de rango severo en 15 minutos; disponible antes del episodio.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "NOM-007-SSA2-2016, Para la atención de la mujer durante el embarazo, parto y puerperio, y de la persona recién nacida",
+        "organization_or_author": "Secretaría de Salud; Diario Oficial de la Federación",
+        "version_or_date": "2016-04-07; vigente en el registro consultado",
+        "url": "https://platiica.economia.gob.mx/normalizacion/NOM-007-SSA2-2016/",
+        "used_for": "Contexto regulatorio mexicano del embarazo, parto, puerperio y atención neonatal.",
+        "temporal_role": "mexican_regulatory_context"
+      },
+      {
+        "title": "Pre-eclampsia Fact Sheet",
+        "organization_or_author": "World Health Organization",
+        "version_or_date": "2026-10-06",
+        "url": "https://www.who.int/news-room/fact-sheets/detail/pre-eclampsia",
+        "used_for": "Fuente publicada después del episodio, utilizada solo para auditoría retrospectiva actual.",
+        "temporal_role": "available_at_episode"
+      }
+    ],
+    "problem_reference_temporal_audit": "reviewed"
+  },
+  "patient": {
+    "synthetic_ref": "SYN-PAT-PREECLAMPSIA-0008",
+    "age_years": 31,
+    "sex_at_birth": "female",
+    "gender_identity": null,
+    "weight_kg": 76,
+    "height_cm": 162,
+    "pregnancy_context": "G2P1; gestación de 35 semanas + 2 días al ingreso"
+  },
+  "episode": {
+    "setting": "mixed",
+    "service": "Obstetricia / Medicina materno-fetal / Neonatología",
+    "institution_profile": "hospital_publico_mexico_sintético",
+    "started_at": "2026-05-07T06:30:00Z",
+    "chief_complaint": "Cefalea intensa, escotomas y presión arterial elevada.",
+    "clinical_question": "Evaluar trastorno hipertensivo con severidad, estado materno-fetal, respuesta posparto y continuidad de vigilancia."
+  },
+  "problem_list": [
+    {
+      "problem_id": "ob-preeclampsia-08",
+      "label": "Preeclampsia con datos de severidad por hipertensión de rango severo y síntomas neurológicos/hepáticos",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": "CIE-10",
+      "code": "O14.1",
+      "first_recorded_at": "2026-05-07T07:40:00Z",
+      "evidence_refs": [
+        "ob-vitals-08",
+        "ob-labs-08",
+        "ob-protein-08",
+        "ob-history-08"
+      ]
+    },
+    {
+      "problem_id": "ob-thrombocytopenia-08",
+      "label": "Trombocitopenia materna en contexto de trastorno hipertensivo del embarazo",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-05-07T07:25:00Z",
+      "evidence_refs": [
+        "ob-labs-08"
+      ]
+    },
+    {
+      "problem_id": "ob-puerperium-08",
+      "label": "Puerperio posterior a parto vaginal pretérmino tardío",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-05-07T15:30:00Z",
+      "evidence_refs": [
+        "ob-delivery-08"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ob-history-08",
+      "kind": "clinical_observation",
+      "title": "Obstetric history and symptoms",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-05-07T06:30:00Z",
+      "resulted_at": "2026-05-07T06:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "gestational_age": "35 weeks + 2 days",
+        "gravidity": 2,
+        "parity": 1,
+        "prior_hypertensive_disorder": "not reported",
+        "symptoms": [
+          "persistent severe headache",
+          "visual scotomata",
+          "epigastric discomfort"
+        ],
+        "fetal_movement": "present",
+        "vaginal_bleeding": "denied",
+        "fluid_loss": "denied"
+      }
+    },
+    {
+      "evidence_id": "ob-vitals-08",
+      "kind": "clinical_observation",
+      "title": "Severe-range blood pressure measurements",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-05-07T06:40:00Z",
+      "resulted_at": "2026-05-07T06:40:00Z",
+      "status": "final",
+      "raw_data": {
+        "blood_pressure_measurements_mmHg": [
+          "168/112",
+          "166/110"
+        ],
+        "measurement_interval_min": 12,
+        "heart_rate_per_min": 104,
+        "respiratory_rate_per_min": 20,
+        "temperature_C": 36.8,
+        "spo2_percent": 98
+      }
+    },
+    {
+      "evidence_id": "ob-labs-08",
+      "kind": "laboratory",
+      "title": "Maternal laboratory evaluation",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-05-07T06:50:00Z",
+      "resulted_at": "2026-05-07T07:25:00Z",
+      "status": "final",
+      "raw_data": {
+        "panel": "Maternal laboratory evaluation",
+        "specimen": "sangre venosa",
+        "method": "citometría, química y pruebas hepáticas",
+        "analytes": [
+          {
+            "name": "Plaquetas",
+            "value": 98,
+            "unit": "10^3/µL"
+          },
+          {
+            "name": "AST",
+            "value": 88,
+            "unit": "U/L"
+          },
+          {
+            "name": "ALT",
+            "value": 76,
+            "unit": "U/L"
+          },
+          {
+            "name": "Creatinina",
+            "value": 1.1,
+            "unit": "mg/dL"
+          },
+          {
+            "name": "Hemoglobina",
+            "value": 11.8,
+            "unit": "g/dL"
+          },
+          {
+            "name": "LDH",
+            "value": 310,
+            "unit": "U/L"
+          }
+        ],
+        "baseline_creatinine_mg_dL": 0.7,
+        "hemolysis_evidence": "not evaluated in this fixture"
+      }
+    },
+    {
+      "evidence_id": "ob-protein-08",
+      "kind": "laboratory",
+      "title": "Urine protein-to-creatinine ratio",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-05-07T06:55:00Z",
+      "resulted_at": "2026-05-07T07:35:00Z",
+      "status": "final",
+      "raw_data": {
+        "panel": "Urine protein-to-creatinine ratio",
+        "specimen": "orina aislada",
+        "method": "inmunoturbidimetría",
+        "analytes": [
+          {
+            "name": "Protein/creatinine ratio",
+            "value": 0.82,
+            "unit": "mg/mg"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "ob-fetal-08",
+      "kind": "clinical_observation",
+      "title": "Fetal assessment",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-SPECIALTY-SOURCE",
+      "collected_at": "2026-05-07T07:00:00Z",
+      "resulted_at": "2026-05-07T07:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "cardiotocography": "reactive tracing without recurrent decelerations described",
+        "ultrasound": {
+          "presentation": "cephalic",
+          "estimated_fetal_weight_g": 2380,
+          "amniotic_fluid": "within reported normal range",
+          "placenta": "no previa reported"
+        }
+      }
+    },
+    {
+      "evidence_id": "ob-delivery-08",
+      "kind": "procedure",
+      "title": "Delivery and obstetric record",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-SPECIALTY-SOURCE",
+      "collected_at": "2026-05-07T15:30:00Z",
+      "resulted_at": "2026-05-07T15:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "decision": "delivery after maternal stabilization by obstetric team",
+        "mode": "induction followed by vaginal delivery",
+        "gestational_age_at_delivery": "35 weeks + 2 days",
+        "maternal_estimated_blood_loss_mL": 420,
+        "postpartum_hemorrhage": "not documented",
+        "newborn_apgar": [
+          8,
+          9
+        ],
+        "newborn_weight_g": 2360,
+        "neonatal_status": "observed by neonatal team; no resuscitation documented"
+      }
+    },
+    {
+      "evidence_id": "ob-postpartum-08",
+      "kind": "laboratory",
+      "title": "Postpartum maternal laboratory trend",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-05-08T06:00:00Z",
+      "resulted_at": "2026-05-08T06:45:00Z",
+      "status": "final",
+      "raw_data": {
+        "panel": "Postpartum maternal laboratory trend",
+        "specimen": "sangre venosa",
+        "method": "citometría y química",
+        "analytes": [
+          {
+            "name": "Plaquetas",
+            "value": 112,
+            "unit": "10^3/µL"
+          },
+          {
+            "name": "AST",
+            "value": 62,
+            "unit": "U/L"
+          },
+          {
+            "name": "ALT",
+            "value": 60,
+            "unit": "U/L"
+          },
+          {
+            "name": "Creatinina",
+            "value": 0.9,
+            "unit": "mg/dL"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "ob-followup-08",
+      "kind": "clinical_observation",
+      "title": "Postpartum blood pressure follow-up",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-05-14T09:00:00Z",
+      "resulted_at": "2026-05-14T09:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "blood_pressure_mmHg": "132/84",
+        "headache": "resolved",
+        "visual_symptoms": "denied",
+        "wound_or_perineum": "healing without documented infection",
+        "infant_status": "feeding and outpatient pediatric follow-up established"
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": "ob-event-01",
+      "occurred_at": "2026-05-07T06:40:00Z",
+      "event_type": "presentation",
+      "title": "Ingreso obstétrico urgente",
+      "narrative": "Gestante de 35+2 con cefalea, fosfenos, dolor epigástrico e hipertensión persistente severa.",
+      "actor_role": "obstetricia",
+      "evidence_refs": [
+        "ob-history-08",
+        "ob-vitals-08"
+      ]
+    },
+    {
+      "event_id": "ob-event-02",
+      "occurred_at": "2026-05-07T07:35:00Z",
+      "event_type": "result",
+      "title": "Laboratorios maternos y proteinuria",
+      "narrative": "Plaquetas 98 mil, elevación de transaminasas y relación proteína/creatinina 0.82.",
+      "actor_role": "laboratorio",
+      "evidence_refs": [
+        "ob-labs-08",
+        "ob-protein-08"
+      ]
+    },
+    {
+      "event_id": "ob-event-03",
+      "occurred_at": "2026-05-07T15:30:00Z",
+      "event_type": "procedure",
+      "title": "Parto tras estabilización materna",
+      "narrative": "Inducción y parto vaginal; recién nacido con Apgar 8/9.",
+      "actor_role": "obstetricia_neonatologia",
+      "evidence_refs": [
+        "ob-delivery-08"
+      ]
+    },
+    {
+      "event_id": "ob-event-04",
+      "occurred_at": "2026-05-08T06:45:00Z",
+      "event_type": "improvement",
+      "title": "Tendencia bioquímica posparto",
+      "narrative": "Mejoría inicial en plaquetas, AST, ALT y creatinina.",
+      "actor_role": "obstetricia",
+      "evidence_refs": [
+        "ob-postpartum-08"
+      ]
+    },
+    {
+      "event_id": "ob-event-05",
+      "occurred_at": "2026-05-14T09:00:00Z",
+      "event_type": "followup",
+      "title": "Consulta puerperal precoz",
+      "narrative": "Presión arterial 132/84 y resolución de cefalea.",
+      "actor_role": "medicina_materno_fetal",
+      "evidence_refs": [
+        "ob-followup-08"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "note_id": "ob-note-01",
+      "note_type": "emergency_note",
+      "authored_at": "2026-05-07T07:40:00Z",
+      "author_role": "obstetricia_urgencias",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "identification_context",
+          "state": "present",
+          "content": "Identidad sintética; información no vinculable a una persona real.",
+          "evidence_refs": [
+            "ob-history-08",
+            "ob-vitals-08",
+            "ob-labs-08",
+            "ob-protein-08",
+            "ob-fetal-08"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "chief_complaint",
+          "state": "present",
+          "content": "Cefalea intensa persistente, fosfenos y dolor epigástrico a las 35 semanas + 2 días.",
+          "evidence_refs": [
+            "ob-history-08",
+            "ob-vitals-08",
+            "ob-labs-08",
+            "ob-protein-08",
+            "ob-fetal-08"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "history_of_present_illness",
+          "state": "present",
+          "content": "Primigesta? No: G2P1. Embarazo de 35+2 semanas. Refiere cefalea persistente, escotomas visuales y molestia epigástrica. Movimientos fetales presentes; niega sangrado y pérdida de líquido.",
+          "evidence_refs": [
+            "ob-history-08",
+            "ob-vitals-08",
+            "ob-labs-08",
+            "ob-protein-08",
+            "ob-fetal-08"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "family_history",
+          "state": "not_assessed",
+          "content": "Antecedentes heredofamiliares no desarrollados en la fuente de este caso.",
+          "evidence_refs": [],
+          "exception_reason": "No fueron aportados en el escenario sintético; no equivalen a antecedentes negativos."
+        },
+        {
+          "section_code": "personal_history",
+          "state": "needs_clarification",
+          "content": "Antecedentes personales incompletos o limitados a los datos expresamente citados.",
+          "evidence_refs": [],
+          "exception_reason": "Antecedentes personales completos no recogidos en la fuente sintética; no se deben inferir ni registrar como negativos."
+        },
+        {
+          "section_code": "medications_allergies",
+          "state": "needs_clarification",
+          "content": "Conciliación farmacológica/alergológica: revisar el detalle de la fuente antes de asumir dosis o adherencia.",
+          "evidence_refs": [],
+          "exception_reason": "Conciliación farmacológica y alergológica no completada; cotejar expediente y fuentes primarias."
+        },
+        {
+          "section_code": "review_of_systems",
+          "state": "not_assessed",
+          "content": "Interrogatorio dirigido; no se simuló una revisión exhaustiva de todos los aparatos y sistemas.",
+          "evidence_refs": [],
+          "exception_reason": "La fuente solo aporta síntomas pertinentes al problema principal."
+        },
+        {
+          "section_code": "physical_exam",
+          "state": "present",
+          "content": "Hipertensión persistente de rango severo; estado neurológico con cefalea y síntomas visuales. No se completan maniobras obstétricas adicionales en esta semilla.",
+          "evidence_refs": [
+            "ob-history-08",
+            "ob-vitals-08",
+            "ob-labs-08",
+            "ob-protein-08",
+            "ob-fetal-08"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "vitals",
+          "state": "present",
+          "content": "Dos mediciones de TA: 168/112 y 166/110 mmHg separadas por 18 minutos; FC 104/min, SpO2 98%.",
+          "evidence_refs": [
+            "ob-history-08",
+            "ob-vitals-08",
+            "ob-labs-08",
+            "ob-protein-08",
+            "ob-fetal-08"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Plaquetas 98 mil/µL, AST 88 U/L, ALT 76 U/L, creatinina 1.1 mg/dL frente a basal 0.7; relación proteína/creatinina urinaria 0.82 mg/mg. Trazado fetal reactivo.",
+          "evidence_refs": [
+            "ob-history-08",
+            "ob-vitals-08",
+            "ob-labs-08",
+            "ob-protein-08",
+            "ob-fetal-08"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Trastorno hipertensivo del embarazo con datos de severidad, sustentado por hipertensión severa persistente y manifestaciones neurológicas; proteinuria y alteraciones de laboratorio adicionales.",
+          "evidence_refs": [
+            "ob-history-08",
+            "ob-vitals-08",
+            "ob-labs-08",
+            "ob-protein-08",
+            "ob-fetal-08"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "differential",
+          "state": "present",
+          "content": "Considerar hipertensión gestacional con severidad, enfermedad renal o hepática previa y otras causas de trombocitopenia. No se declara síndrome HELLP completo sin evaluación documentada de hemólisis.",
+          "evidence_refs": [
+            "ob-history-08",
+            "ob-vitals-08",
+            "ob-labs-08",
+            "ob-protein-08",
+            "ob-fetal-08"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "clinical_reasoning",
+          "state": "present",
+          "content": "La síntesis se limita a hallazgos y resultados documentados; las hipótesis no se presentan como hechos confirmados.",
+          "evidence_refs": [
+            "ob-history-08",
+            "ob-vitals-08",
+            "ob-labs-08",
+            "ob-protein-08",
+            "ob-fetal-08"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Estabilización materna urgente, vigilancia obstétrica y fetal, prevención de convulsiones y decisión de finalización del embarazo por equipo obstétrico. Registrar fármacos y dosis solo desde órdenes y MAR reales.",
+          "evidence_refs": [
+            "ob-history-08",
+            "ob-vitals-08",
+            "ob-labs-08",
+            "ob-protein-08",
+            "ob-fetal-08"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "No registrado en la valoración inicial.",
+          "evidence_refs": [],
+          "exception_reason": "No se registra estimación pronóstica formal; no debe inferirse."
+        }
+      ],
+      "rendered_narrative": "Gestante sintética G2P1 de 35 semanas + 2 días, con cefalea persistente, escotomas y dolor epigástrico. Presenta cifras de presión arterial de rango severo en mediciones repetidas. Los estudios muestran plaquetas de 98 mil/µL, elevación de transaminasas, creatinina de 1.1 mg/dL respecto a basal conocida de 0.7 y relación proteína/creatinina urinaria de 0.82 mg/mg. La valoración fetal inicial es reactiva. El cuadro es compatible con preeclampsia con datos de severidad. No se afirma HELLP completo, pues no se ha documentado evaluación suficiente de hemólisis."
+    },
+    {
+      "note_id": "ob-note-02",
+      "note_type": "daily_evolution",
+      "authored_at": "2026-05-07T16:30:00Z",
+      "author_role": "obstetricia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Después de estabilización materna, se realizó inducción y parto vaginal a las 35+2 semanas. Sangrado estimado 420 mL; Apgar neonatal 8/9.",
+          "evidence_refs": [
+            "ob-delivery-08"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Preeclampsia con datos de severidad en puerperio inmediato; la resolución del embarazo no elimina el riesgo hipertensivo posparto.",
+          "evidence_refs": [
+            "ob-vitals-08",
+            "ob-delivery-08"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Vigilancia posparto de presión arterial, síntomas neurológicos, sangrado, diuresis y tendencia de plaquetas, transaminasas y creatinina; conciliación terapéutica con registro farmacológico.",
+          "evidence_refs": [
+            "ob-delivery-08"
+          ],
+          "exception_reason": null
+        }
+      ],
+      "rendered_narrative": "Tras estabilización por el equipo obstétrico, se llevó a cabo inducción y parto vaginal. Sangrado estimado 420 mL y Apgar neonatal 8/9. Se mantiene vigilancia materna posparto; la mejoría tras el nacimiento no equivale a desaparición inmediata del riesgo hipertensivo."
+    },
+    {
+      "note_id": "ob-note-03",
+      "note_type": "daily_evolution",
+      "authored_at": "2026-05-08T09:00:00Z",
+      "author_role": "obstetricia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Plaquetas 112 mil/µL, AST 62 U/L, ALT 60 U/L y creatinina 0.9 mg/dL, con tendencia inicial favorable respecto al ingreso.",
+          "evidence_refs": [
+            "ob-labs-08",
+            "ob-postpartum-08"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Mejoría bioquímica parcial y estabilidad clínica documentada; requiere continuidad de vigilancia y plan de presión arterial.",
+          "evidence_refs": [
+            "ob-vitals-08",
+            "ob-postpartum-08"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Planificar control precoz de presión arterial y signos de alarma puerperales, además de seguimiento del recién nacido por pediatría.",
+          "evidence_refs": [
+            "ob-delivery-08",
+            "ob-postpartum-08"
+          ],
+          "exception_reason": null
+        }
+      ],
+      "rendered_narrative": "En el primer día posparto, las plaquetas aumentan a 112 mil/µL, las transaminasas disminuyen y la creatinina se aproxima al basal. La tendencia es favorable, pero se conserva vigilancia porque las complicaciones hipertensivas pueden persistir en el puerperio."
+    },
+    {
+      "note_id": "ob-note-04",
+      "note_type": "outpatient_followup",
+      "authored_at": "2026-05-14T09:30:00Z",
+      "author_role": "medicina_materno_fetal",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "A siete días posparto, TA 132/84 mmHg, cefalea resuelta y sin síntomas visuales reportados.",
+          "evidence_refs": [
+            "ob-followup-08"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Evolución puerperal inicial favorable; no sustituye seguimiento cardiovascular y obstétrico longitudinal.",
+          "evidence_refs": [
+            "ob-followup-08"
+          ],
+          "exception_reason": null
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Mantener seguimiento de presión arterial, revisar esquema farmacológico, documentar educación de alarma y coordinar control pediátrico del recién nacido.",
+          "evidence_refs": [
+            "ob-followup-08"
+          ],
+          "exception_reason": null
+        }
+      ],
+      "rendered_narrative": "A siete días del parto, la paciente se encuentra sin cefalea ni síntomas visuales, con presión arterial de 132/84 mmHg. La evolución es favorable. Se mantiene seguimiento puerperal y cardiovascular, con verificación de la conciliación farmacológica y continuidad pediátrica del recién nacido."
+    }
+  ],
+  "followups": [
+    {
+      "followup_id": "ob-fu-7d-08",
+      "scheduled_or_observed_at": "2026-05-14T09:00:00Z",
+      "purpose": "Revisar presión arterial, síntomas neurológicos y continuidad materno-neonatal.",
+      "status": "completed",
+      "narrative": "TA 132/84 mmHg, cefalea resuelta; requiere seguimiento continuado.",
+      "evidence_refs": [
+        "ob-followup-08"
+      ],
+      "responsible_role": "Consulta materno-fetal"
+    }
+  ],
+  "outcome": {
+    "episode_status": "improved",
+    "disposition": "Parto y egreso posparto simulado tras vigilancia; seguimiento materno y neonatal.",
+    "summary": "Preeclampsia con datos de severidad en gestación de 35+2 semanas, con mejoría bioquímica inicial después del parto y control puerperal precoz favorable.",
+    "limitations": [
+      "No se incluye registro completo de medicación ni balance horario.",
+      "No se aporta evaluación de hemólisis suficiente para clasificar HELLP completo.",
+      "El seguimiento del recién nacido se resume y no sustituye expediente neonatal independiente."
+    ]
+  }
+}

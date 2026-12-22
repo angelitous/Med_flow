@@ -1,0 +1,786 @@
+{
+  "schema_version": "medflow.clinical-case/0.1",
+  "case_id": "SYN-CASE-POSTPARTUM-HEMORRHAGE-ATONY-0013",
+  "family_id": "postpartum-hemorrhage-uterine-atony-balloon-transfusion-followup",
+  "family_version": 1,
+  "synthetic": true,
+  "release_state": "draft",
+  "complexity": {
+    "tier": 5,
+    "dimensions": [
+      "multi_system",
+      "serial_evidence",
+      "multiple_services",
+      "critical_care",
+      "procedure",
+      "adverse_event",
+      "care_transition",
+      "longitudinal_followup"
+    ],
+    "rationale": "Integra nacimiento vaginal, identificación cuantificada de hemorragia posparto, atonía uterina, respuesta a intervenciones secuenciales, anemia aguda, transfusión y seguimiento materno longitudinal."
+  },
+  "provenance": {
+    "authorship_mode": "human_authored_synthetic",
+    "real_patient_data_used": false,
+    "generator_version": null,
+    "seed": null,
+    "parameter_set_ref": null,
+    "source_guidelines": [
+      {
+        "title": "Consolidated guidelines for the prevention, diagnosis and treatment of postpartum haemorrhage",
+        "organization_or_author": "World Health Organization",
+        "version_or_date": "2025-10-05",
+        "url": "https://www.who.int/publications/i/item/9789240115637",
+        "used_for": "Diseño de documentación de pérdida hemática cuantificada, tono uterino, criterios de detección, paquete de primera respuesta y seguimiento.",
+        "temporal_role": "available_at_episode"
+      },
+      {
+        "title": "NOM-007-SSA2-2016, Para la atención de la mujer durante el embarazo, parto y puerperio, y de la persona recién nacida",
+        "organization_or_author": "Secretaría de Salud; Diario Oficial de la Federación",
+        "version_or_date": "2016-04-07; vigente en el registro consultado",
+        "url": "https://platiica.economia.gob.mx/normalizacion/NOM-007-SSA2-2016/",
+        "used_for": "Contexto normativo mexicano del puerperio y atención obstétrica.",
+        "temporal_role": "mexican_regulatory_context"
+      },
+      {
+        "title": "NOM-253-SSA1-2012, Para la disposición de sangre humana y sus componentes con fines terapéuticos",
+        "organization_or_author": "Secretaría de Salud; Diario Oficial de la Federación",
+        "version_or_date": "2012; vigente en el registro consultado",
+        "url": "https://platiica.economia.gob.mx/normalizacion/NOM-253-SSA1-2012/",
+        "used_for": "Contexto normativo mexicano de banco de sangre y trazabilidad transfusional.",
+        "temporal_role": "mexican_regulatory_context"
+      }
+    ],
+    "created_at": "2026-12-21T20:00:00Z",
+    "review_status": "clinical_review_pending",
+    "review_notes": "Caso sintético de alta complejidad; requiere revisión por obstetricia, anestesia, medicina transfusional y enfermería obstétrica.",
+    "problem_reference_temporal_audit": "reviewed"
+  },
+  "patient": {
+    "synthetic_ref": "SYN-PAT-PPH-0013",
+    "age_years": 32,
+    "sex_at_birth": "female",
+    "gender_identity": null,
+    "weight_kg": 76,
+    "height_cm": 163,
+    "pregnancy_context": "G2P1, embarazo de 39 semanas + 1 día al nacimiento"
+  },
+  "episode": {
+    "setting": "inpatient",
+    "service": "Toco-cirugía / Obstetricia / Anestesia / Banco de sangre",
+    "institution_profile": "hospital_publico_mexico_sintetico",
+    "started_at": "2026-11-15T07:30:00Z",
+    "chief_complaint": "Sangrado transvaginal abundante inmediatamente posterior a parto vaginal, con hipotonía uterina y taquicardia.",
+    "clinical_question": "Documentar de forma temporal la hemorragia posparto por atonía, la cuantificación objetiva de pérdida hemática, las intervenciones realmente administradas y la respuesta hemodinámica/hematológica."
+  },
+  "problem_list": [
+    {
+      "problem_id": "pph-atony-13",
+      "label": "Hemorragia posparto primaria por atonía uterina con compromiso hemodinámico",
+      "status": "resolved",
+      "certainty": "confirmed",
+      "code_system": "CIE-10",
+      "code": "O72.1",
+      "first_recorded_at": "2026-11-15T08:15:00Z",
+      "evidence_refs": [
+        "pph-delivery-13",
+        "pph-vitals-13"
+      ]
+    },
+    {
+      "problem_id": "pph-anemia-13",
+      "label": "Anemia aguda secundaria a pérdida sanguínea obstétrica",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-11-15T09:00:00Z",
+      "evidence_refs": [
+        "pph-labs-13"
+      ]
+    },
+    {
+      "problem_id": "pph-postpartum-13",
+      "label": "Puerperio posterior a parto vaginal a término",
+      "status": "improved",
+      "certainty": "confirmed",
+      "code_system": null,
+      "code": null,
+      "first_recorded_at": "2026-11-15T08:00:00Z",
+      "evidence_refs": [
+        "pph-history-13",
+        "pph-delivery-13"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "pph-history-13",
+      "kind": "clinical_observation",
+      "title": "Antecedentes obstétricos y parto",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-OBSTETRIC-RECORD",
+      "collected_at": "2026-11-15T08:00:00Z",
+      "resulted_at": "2026-11-15T08:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "gravidity": 2,
+        "parity_before_birth": 1,
+        "gestational_age": "39+1 semanas",
+        "labor": "inducción con progresión a parto vaginal",
+        "placenta": "expulsión aparentemente completa",
+        "birth_time": "2026-11-15T07:55:00Z",
+        "risk_factors": "sin antecedente de hemorragia posparto conocido"
+      }
+    },
+    {
+      "evidence_id": "pph-delivery-13",
+      "kind": "procedure",
+      "title": "Registro de nacimiento vaginal",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-OBSTETRIC-RECORD",
+      "collected_at": "2026-11-15T07:55:00Z",
+      "resulted_at": "2026-11-15T08:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "mode": "parto vaginal",
+        "placenta": "completa a la inspección",
+        "laceration": "desgarro perineal de primer grado, sin sangrado arterial descrito",
+        "newborn_apgar": "8/9",
+        "newborn_weight_g": 3260,
+        "initial_uterine_tone": "hipotonía uterina poco después del alumbramiento"
+      }
+    },
+    {
+      "evidence_id": "pph-vitals-13",
+      "kind": "clinical_observation",
+      "title": "Signos vitales durante hemorragia posparto",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-OBSTETRIC-FLOWSHEET",
+      "collected_at": "2026-11-15T08:15:00Z",
+      "resulted_at": "2026-11-15T08:15:00Z",
+      "status": "final",
+      "raw_data": {
+        "blood_pressure_mmHg": "92/54",
+        "heart_rate_per_min": 122,
+        "respiratory_rate_per_min": 24,
+        "temperature_C": 36.4,
+        "spo2_percent": 98,
+        "uterine_tone": "útero blando, aumentado de tamaño, respuesta inicial insuficiente a masaje",
+        "shock_index": 1.33,
+        "mental_status": "alerta, ansiedad y mareo"
+      }
+    },
+    {
+      "evidence_id": "pph-bleeding-13",
+      "kind": "clinical_observation",
+      "title": "Cuantificación objetiva de pérdida sanguínea",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-OBSTETRIC-FLOWSHEET",
+      "collected_at": "2026-11-15T08:15:00Z",
+      "resulted_at": "2026-11-15T09:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "measurement_method": "drape calibrado y pesaje de material",
+        "estimated_quantified_blood_loss_mL": 1250,
+        "measurement_window": "07:55–09:00",
+        "clots": "coágulos visibles",
+        "placenta_review": "sin cotiledón retenido identificado",
+        "genital_tract_review": "sin laceración mayor que explique el volumen"
+      }
+    },
+    {
+      "evidence_id": "pph-labs-13",
+      "kind": "laboratory",
+      "title": "Biometría y coagulación durante hemorragia",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-11-15T08:30:00Z",
+      "resulted_at": "2026-11-15T09:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica",
+        "method": "hematología y coagulación automatizadas",
+        "analytes": [
+          {
+            "name": "Hemoglobina",
+            "value": 8.2,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 12,
+              "high": 16
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Plaquetas",
+            "value": 148,
+            "unit": "10^3/µL",
+            "reference_interval": {
+              "low": 150,
+              "high": 400
+            },
+            "flag": "slightly_low"
+          },
+          {
+            "name": "INR",
+            "value": 1.2,
+            "unit": "ratio",
+            "reference_interval": {
+              "low": 0.8,
+              "high": 1.2
+            },
+            "flag": "upper_limit"
+          },
+          {
+            "name": "Fibrinógeno",
+            "value": 190,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 200,
+              "high": 400
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Creatinina",
+            "value": 0.8,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 0.5,
+              "high": 1.1
+            },
+            "flag": "normal"
+          }
+        ],
+        "baseline_hemoglobin_g_dL": 11.4
+      }
+    },
+    {
+      "evidence_id": "pph-meds-13",
+      "kind": "medication_record",
+      "title": "Registro de medicamentos administrados en respuesta inicial",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-MAR",
+      "collected_at": "2026-11-15T08:20:00Z",
+      "resulted_at": "2026-11-15T08:45:00Z",
+      "status": "final",
+      "raw_data": {
+        "administrations": [
+          {
+            "medication": "oxitocina",
+            "dose": 10,
+            "unit": "IU",
+            "route": "IV",
+            "administered_at": "2026-11-15T08:20:00Z",
+            "status": "administered"
+          },
+          {
+            "medication": "ácido tranexámico",
+            "dose": 1,
+            "unit": "g",
+            "route": "IV",
+            "administered_at": "2026-11-15T08:22:00Z",
+            "status": "administered"
+          },
+          {
+            "medication": "misoprostol",
+            "dose": 800,
+            "unit": "mcg",
+            "route": "rectal",
+            "administered_at": "2026-11-15T08:25:00Z",
+            "status": "administered"
+          }
+        ],
+        "source_limit": "registro de ejemplo sintético, no pauta universal de administración"
+      }
+    },
+    {
+      "evidence_id": "pph-balloon-13",
+      "kind": "procedure",
+      "title": "Taponamiento uterino con balón",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-OBSTETRIC-PROCEDURE",
+      "collected_at": "2026-11-15T09:10:00Z",
+      "resulted_at": "2026-11-15T09:30:00Z",
+      "status": "final",
+      "raw_data": {
+        "indication": "atonía uterina con sangrado persistente tras primera respuesta",
+        "device": "balón intrauterino",
+        "fill_volume_mL": 500,
+        "immediate_response": "disminución marcada del sangrado",
+        "complications": "no documentadas"
+      }
+    },
+    {
+      "evidence_id": "pph-transfusion-13",
+      "kind": "medication_record",
+      "title": "Registro de transfusión de concentrados eritrocitarios",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-BLOOD-BANK",
+      "collected_at": "2026-11-15T13:00:00Z",
+      "resulted_at": "2026-11-15T13:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "product": "concentrado eritrocitario",
+        "units": 2,
+        "compatibility": "compatible",
+        "start_at": "2026-11-15T09:30:00Z",
+        "completion_at": "2026-11-15T13:00:00Z",
+        "reaction": "no documentada",
+        "status": "completed"
+      }
+    },
+    {
+      "evidence_id": "pph-postpartum-labs-13",
+      "kind": "laboratory",
+      "title": "Biometría de control poshemorragia",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-LAB",
+      "collected_at": "2026-11-16T06:00:00Z",
+      "resulted_at": "2026-11-16T07:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "specimen": "sangre periférica",
+        "method": "hematología automatizada",
+        "analytes": [
+          {
+            "name": "Hemoglobina",
+            "value": 9.1,
+            "unit": "g/dL",
+            "reference_interval": {
+              "low": 12,
+              "high": 16
+            },
+            "flag": "low"
+          },
+          {
+            "name": "Plaquetas",
+            "value": 156,
+            "unit": "10^3/µL",
+            "reference_interval": {
+              "low": 150,
+              "high": 400
+            },
+            "flag": "normal"
+          },
+          {
+            "name": "Fibrinógeno",
+            "value": 260,
+            "unit": "mg/dL",
+            "reference_interval": {
+              "low": 200,
+              "high": 400
+            },
+            "flag": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "evidence_id": "pph-followup-13",
+      "kind": "clinical_observation",
+      "title": "Seguimiento puerperal temprano",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-11-22T10:00:00Z",
+      "resulted_at": "2026-11-22T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "bleeding": "loquios esperados, sin sangrado abundante",
+        "symptoms": "sin mareo ni disnea",
+        "blood_pressure_mmHg": "118/72",
+        "hemoglobin_g_dL": 9.8,
+        "feeding": "lactancia establecida"
+      }
+    },
+    {
+      "evidence_id": "pph-followup-13-5w",
+      "kind": "clinical_observation",
+      "title": "Revisión puerperal a cinco semanas",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-CLINICAL-SOURCE",
+      "collected_at": "2026-12-20T10:00:00Z",
+      "resulted_at": "2026-12-20T10:00:00Z",
+      "status": "final",
+      "raw_data": {
+        "bleeding": "resuelto",
+        "functional_status": "retorno progresivo a actividad habitual",
+        "hemoglobin_g_dL": 11.2,
+        "blood_pressure_mmHg": "116/74",
+        "mental_health_screen": "tamizaje ofrecido, resultado no incluido"
+      }
+    },
+    {
+      "evidence_id": "pph-transfusion-start-13",
+      "kind": "medication_record",
+      "title": "Inicio documentado de transfusión de concentrados eritrocitarios",
+      "source_type": "synthetic_raw",
+      "source_system": "MEDFLOW-SYNTHETIC-BLOOD-BANK",
+      "collected_at": "2026-11-15T09:30:00Z",
+      "resulted_at": "2026-11-15T09:30:00Z",
+      "status": "preliminary",
+      "raw_data": {
+        "product": "concentrado eritrocitario",
+        "units_ordered": 2,
+        "compatibility": "compatible",
+        "start_at": "2026-11-15T09:30:00Z",
+        "status": "started",
+        "completion_pending": true
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": "pph-event-01",
+      "occurred_at": "2026-11-15T08:00:00Z",
+      "event_type": "presentation",
+      "title": "Nacimiento y aparición de hipotonía uterina",
+      "narrative": "Tras parto vaginal a término se documenta útero hipotónico y sangrado creciente.",
+      "actor_role": "obstetricia",
+      "evidence_refs": [
+        "pph-history-13",
+        "pph-delivery-13"
+      ]
+    },
+    {
+      "event_id": "pph-event-03",
+      "occurred_at": "2026-11-15T08:45:00Z",
+      "event_type": "treatment",
+      "title": "Respuesta farmacológica inicial documentada",
+      "narrative": "El registro sintético documenta administración de oxitocina, ácido tranexámico y misoprostol; continúa sangrado suficiente para escalar soporte.",
+      "actor_role": "obstetricia_y_anestesia",
+      "evidence_refs": [
+        "pph-meds-13"
+      ]
+    },
+    {
+      "event_id": "pph-event-02",
+      "occurred_at": "2026-11-15T09:00:00Z",
+      "event_type": "deterioration",
+      "title": "Cuantificación de pérdida sanguínea y confirmación de hemorragia posparto",
+      "narrative": "Al completar medición objetiva, la pérdida hemática acumulada es de 1,250 mL; se integra con taquicardia, hipotensión e hipotonía uterina.",
+      "actor_role": "obstetricia_y_enfermeria",
+      "evidence_refs": [
+        "pph-vitals-13",
+        "pph-bleeding-13"
+      ]
+    },
+    {
+      "event_id": "pph-event-04",
+      "occurred_at": "2026-11-15T09:30:00Z",
+      "event_type": "procedure",
+      "title": "Taponamiento uterino y control del sangrado",
+      "narrative": "Se coloca balón intrauterino por sangrado persistente; se documenta disminución marcada del sangrado.",
+      "actor_role": "obstetricia",
+      "evidence_refs": [
+        "pph-balloon-13"
+      ]
+    },
+    {
+      "event_id": "pph-event-05",
+      "occurred_at": "2026-11-15T13:00:00Z",
+      "event_type": "treatment",
+      "title": "Transfusión y estabilización",
+      "narrative": "Se completan dos unidades de concentrado eritrocitario sin reacción transfusional documentada.",
+      "actor_role": "banco_de_sangre_y_anestesia",
+      "evidence_refs": [
+        "pph-transfusion-13"
+      ]
+    },
+    {
+      "event_id": "pph-event-06",
+      "occurred_at": "2026-11-16T07:00:00Z",
+      "event_type": "improvement",
+      "title": "Control hematológico poshemorragia",
+      "narrative": "Hemoglobina 9.1 g/dL y fibrinógeno 260 mg/dL; el sangrado se mantiene controlado.",
+      "actor_role": "obstetricia",
+      "evidence_refs": [
+        "pph-postpartum-labs-13"
+      ]
+    },
+    {
+      "event_id": "pph-event-07",
+      "occurred_at": "2026-11-22T10:00:00Z",
+      "event_type": "followup",
+      "title": "Seguimiento puerperal temprano",
+      "narrative": "Sin sangrado abundante, mareo ni disnea; continúa recuperación hematológica.",
+      "actor_role": "consulta_puerperal",
+      "evidence_refs": [
+        "pph-followup-13"
+      ]
+    },
+    {
+      "event_id": "pph-event-08",
+      "occurred_at": "2026-12-20T10:00:00Z",
+      "event_type": "followup",
+      "title": "Revisión puerperal a cinco semanas",
+      "narrative": "Sangrado resuelto, actividad habitual en recuperación y hemoglobina 11.2 g/dL en la revisión de cinco semanas.",
+      "actor_role": "consulta_puerperal",
+      "evidence_refs": [
+        "pph-followup-13-5w"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "note_id": "pph-note-01",
+      "note_type": "emergency_note",
+      "authored_at": "2026-11-15T10:00:00Z",
+      "author_role": "obstetricia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "chief_complaint",
+          "state": "present",
+          "content": "Sangrado transvaginal abundante inmediatamente posterior al alumbramiento.",
+          "evidence_refs": [
+            "pph-delivery-13",
+            "pph-vitals-13"
+          ]
+        },
+        {
+          "section_code": "history_of_present_illness",
+          "state": "present",
+          "content": "Tras parto vaginal a las 07:55 se observa hipotonía uterina y sangrado progresivo. La placenta se describe completa a la inspección y no se identifica laceración mayor que explique la pérdida.",
+          "evidence_refs": [
+            "pph-history-13",
+            "pph-delivery-13"
+          ]
+        },
+        {
+          "section_code": "vitals",
+          "state": "present",
+          "content": "TA 92/54 mmHg, FC 122/min, FR 24/min, SpO2 98%; índice de choque 1.33.",
+          "evidence_refs": [
+            "pph-vitals-13"
+          ]
+        },
+        {
+          "section_code": "physical_exam",
+          "state": "present",
+          "content": "Útero blando e hipotónico, aumentado de tamaño; mareo y ansiedad, sin alteración del estado de alerta.",
+          "evidence_refs": [
+            "pph-vitals-13"
+          ]
+        },
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Pérdida hemática cuantificada 1,250 mL; hemoglobina 8.2 g/dL frente a basal 11.4, plaquetas 148×10^3/µL, INR 1.2 y fibrinógeno 190 mg/dL.",
+          "evidence_refs": [
+            "pph-bleeding-13",
+            "pph-labs-13"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Hemorragia posparto primaria por atonía uterina, con compromiso hemodinámico y anemia aguda. No se documenta retención placentaria ni laceración mayor; deben mantenerse en revisión otras causas de hemorragia obstétrica.",
+          "evidence_refs": [
+            "pph-delivery-13",
+            "pph-vitals-13",
+            "pph-bleeding-13",
+            "pph-labs-13"
+          ]
+        },
+        {
+          "section_code": "differential",
+          "state": "present",
+          "content": "Retención de tejido placentario, trauma del tracto genital, alteración de coagulación y otras causas; la atonía es la explicación principal por el hallazgo uterino y la respuesta posterior al control del tono.",
+          "evidence_refs": [
+            "pph-delivery-13",
+            "pph-vitals-13"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Se documentan intervenciones administradas y procedimientos con tiempos y responsables; mantener cuantificación de sangrado, vigilancia hemodinámica y revisión de laboratorio. El registro de transfusión y medicamentos se conserva como fuente independiente.",
+          "evidence_refs": [
+            "pph-meds-13",
+            "pph-balloon-13",
+            "pph-transfusion-start-13"
+          ]
+        },
+        {
+          "section_code": "family_history",
+          "state": "not_assessed",
+          "content": "Antecedentes heredofamiliares no interrogados ni corroborados en esta valoración.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
+        },
+        {
+          "section_code": "personal_history",
+          "state": "not_assessed",
+          "content": "Antecedentes personales y exposicionales incompletos; conservar únicamente lo expresamente documentado en otras secciones.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
+        },
+        {
+          "section_code": "review_of_systems",
+          "state": "not_assessed",
+          "content": "No se realizó ni quedó registrada una revisión sistemática completa por aparatos y sistemas.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
+        },
+        {
+          "section_code": "medications_allergies",
+          "state": "not_assessed",
+          "content": "Conciliación farmacológica y alergias no completadas en la fuente disponible.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
+        },
+        {
+          "section_code": "prognosis",
+          "state": "not_assessed",
+          "content": "No se emite un pronóstico formal en esta nota inicial; requiere reevaluación por el equipo tratante.",
+          "evidence_refs": [],
+          "exception_reason": "No fue interrogado o no quedó documentado en las fuentes de esta valoración. No equivale a un antecedente negativo ni a ausencia del hallazgo."
+        }
+      ],
+      "rendered_narrative": "Mujer sintética de 32 años, G2P1, a las 39+1 semanas, que tras parto vaginal presenta hipotonía uterina y sangrado transvaginal progresivo. La pérdida sanguínea se cuantifica objetivamente en 1,250 mL. En la valoración se documentan TA 92/54 mmHg, FC 122/min e índice de choque 1.33. La hemoglobina desciende a 8.2 g/dL respecto de una basal de 11.4 g/dL, con fibrinógeno 190 mg/dL. La placenta se describe completa y no existe laceración mayor documentada. El cuadro es compatible con hemorragia posparto primaria por atonía uterina, que requiere respuesta inmediata y trazabilidad de cada intervención. Al momento de esta nota, la transfusión ya se encontraba iniciada; el registro de finalización se conserva como evento posterior."
+    },
+    {
+      "note_id": "pph-note-02",
+      "note_type": "daily_evolution",
+      "authored_at": "2026-11-15T14:00:00Z",
+      "author_role": "obstetricia_y_anestesia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "Tras intervenciones farmacológicas, taponamiento uterino y transfusión documentadas, se observa disminución marcada del sangrado y estabilidad hemodinámica en la reevaluación disponible.",
+          "evidence_refs": [
+            "pph-meds-13",
+            "pph-balloon-13",
+            "pph-transfusion-13"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Hemorragia controlada al momento de la revisión; anemia aguda poshemorrágica en vigilancia. No se documenta reacción transfusional.",
+          "evidence_refs": [
+            "pph-transfusion-13",
+            "pph-vitals-13"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Continuar vigilancia de tono uterino, sangrado, signos vitales y biometría/coagulación seriadas; registrar retiro del balón y evolución posterior cuando exista fuente.",
+          "evidence_refs": [
+            "pph-balloon-13",
+            "pph-labs-13"
+          ]
+        }
+      ],
+      "rendered_narrative": "Después de la respuesta farmacológica, el taponamiento intrauterino y la transfusión documentados, se describe una disminución marcada del sangrado. Se completan dos unidades de concentrado eritrocitario sin reacción registrada. Se mantiene vigilancia del tono uterino, pérdida sanguínea y parámetros hematológicos."
+    },
+    {
+      "note_id": "pph-note-03",
+      "note_type": "daily_evolution",
+      "authored_at": "2026-11-16T10:00:00Z",
+      "author_role": "obstetricia",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "studies",
+          "state": "present",
+          "content": "Hemoglobina 9.1 g/dL, plaquetas 156×10^3/µL y fibrinógeno 260 mg/dL en control del día siguiente.",
+          "evidence_refs": [
+            "pph-postpartum-labs-13"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Sin datos documentados de sangrado recurrente; tendencia hematológica favorable y estabilidad clínica descrita.",
+          "evidence_refs": [
+            "pph-postpartum-labs-13"
+          ]
+        },
+        {
+          "section_code": "plan",
+          "state": "present",
+          "content": "Completar vigilancia puerperal y plan de recuperación de anemia; documentar indicaciones y consejería en registro clínico institucional.",
+          "evidence_refs": [
+            "pph-postpartum-labs-13"
+          ]
+        }
+      ],
+      "rendered_narrative": "Al día siguiente, la hemoglobina es de 9.1 g/dL, las plaquetas 156×10^3/µL y el fibrinógeno 260 mg/dL. No se documenta recurrencia del sangrado. La evolución hematológica es favorable, aunque persiste anemia que requiere seguimiento."
+    },
+    {
+      "note_id": "pph-note-04",
+      "note_type": "outpatient_followup",
+      "authored_at": "2026-12-20T12:00:00Z",
+      "author_role": "consulta_puerperal",
+      "status": "draft_for_clinical_review",
+      "sections": [
+        {
+          "section_code": "response",
+          "state": "present",
+          "content": "A cinco semanas se documenta resolución del sangrado, mejoría funcional y hemoglobina de 11.2 g/dL.",
+          "evidence_refs": [
+            "pph-followup-13-5w"
+          ]
+        },
+        {
+          "section_code": "assessment",
+          "state": "present",
+          "content": "Recuperación puerperal favorable tras hemorragia posparto por atonía, con anemia en mejoría.",
+          "evidence_refs": [
+            "pph-followup-13-5w"
+          ]
+        },
+        {
+          "section_code": "followup",
+          "state": "present",
+          "content": "Continuar atención puerperal y seguimiento de salud mental; el resultado del tamizaje no se encuentra incluido en esta fuente.",
+          "evidence_refs": [
+            "pph-followup-13-5w"
+          ]
+        }
+      ],
+      "rendered_narrative": "En la revisión puerperal a cinco semanas, el sangrado está resuelto, la paciente recupera progresivamente su actividad habitual y la hemoglobina es de 11.2 g/dL. Se conserva la necesidad de seguimiento integral, incluido el bienestar emocional; el resultado de tamizaje no forma parte de la evidencia entregada."
+    }
+  ],
+  "followups": [
+    {
+      "followup_id": "pph-fu-7d-13",
+      "scheduled_or_observed_at": "2026-11-22T10:00:00Z",
+      "purpose": "Revisar sangrado, síntomas de anemia, presión arterial y lactancia.",
+      "status": "completed",
+      "narrative": "Sin sangrado abundante, mareo ni disnea; hemoglobina de 9.8 g/dL.",
+      "evidence_refs": [
+        "pph-followup-13"
+      ],
+      "responsible_role": "Consulta puerperal"
+    },
+    {
+      "followup_id": "pph-fu-5w-13",
+      "scheduled_or_observed_at": "2026-12-20T10:00:00Z",
+      "purpose": "Evaluar recuperación puerperal, anemia y bienestar integral a cinco semanas.",
+      "status": "completed",
+      "narrative": "Sangrado resuelto, hemoglobina 11.2 g/dL y actividad habitual en recuperación.",
+      "evidence_refs": [
+        "pph-followup-13-5w"
+      ],
+      "responsible_role": "Consulta puerperal"
+    }
+  ],
+  "outcome": {
+    "episode_status": "improved",
+    "disposition": "Egreso tras control de hemorragia, vigilancia puerperal y seguimiento ambulatorio.",
+    "summary": "Hemorragia posparto primaria por atonía uterina, con pérdida sanguínea cuantificada de 1,250 mL, anemia aguda y necesidad de intervenciones escalonadas, taponamiento uterino y transfusión.",
+    "limitations": [
+      "No se incluye hoja completa de enfermería con cuantificación a intervalos de 15 minutos ni registro íntegro del retiro del balón.",
+      "El expediente sintético no incorpora todas las pruebas de compatibilidad, coagulograma seriado o protocolo institucional de hemorragia masiva.",
+      "No se afirma coagulación intravascular diseminada; los datos disponibles no la establecen.",
+      "Dosis y administración del ejemplo son hechos simulados para probar trazabilidad, no una pauta universal ni una orden clínica."
+    ]
+  }
+}
