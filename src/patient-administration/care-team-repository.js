@@ -188,10 +188,17 @@ function validateDelegatedAssignment({
     fail("INVALID_CARE_ROLE", "Unsupported delegated care role", 400);
   }
 
+  const hasExplicitZone = value =>
+    typeof value === "string" && /^\\d{4}-\\d{2}-\\d{2}T.+(?:Z|[+-]\\d{2}:\\d{2})$/i.test(value);
   const from = Date.parse(validFrom);
   const until = validUntil == null ? null : Date.parse(validUntil);
 
-  if (!Number.isFinite(from) || (until !== null && !Number.isFinite(until))) {
+  if (
+    !hasExplicitZone(validFrom) ||
+    (validUntil != null && !hasExplicitZone(validUntil)) ||
+    !Number.isFinite(from) ||
+    (until !== null && !Number.isFinite(until))
+  ) {
     fail("INVALID_VALIDITY_RANGE", "Care-team validity timestamps must be valid", 400);
   }
 

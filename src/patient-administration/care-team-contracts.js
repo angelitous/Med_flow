@@ -32,7 +32,7 @@ function exactKeys(value, allowed) {
 function timestamp(value, field) {
   if (
     typeof value !== "string" ||
-    !/^[0-9]{4}-[0-9]{2}-[0-9]{2}T/.test(value) ||
+    !/^\\d{4}-\\d{2}-\\d{2}T.+(?:Z|[+-]\\d{2}:\\d{2})$/i.test(value) ||
     !Number.isFinite(Date.parse(value))
   ) {
     fail("INVALID_" + field.toUpperCase(), field + " must be an ISO-8601 timestamp");

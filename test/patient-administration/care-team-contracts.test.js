@@ -52,6 +52,15 @@ test("care-team contracts reject unsupported roles and retroactive access grants
   }),error=>error.code==="INVALID_VALID_FROM");
 });
 
+test("care-team timestamps require an explicit timezone",()=>{
+  assert.throws(()=>assertPatientCareTeamAssignmentCreate({
+    workforce_assignment_id:workforceAssignmentId,
+    care_role_code:"consulting_clinician",
+    valid_from:new Date(Date.now()+1000).toISOString().slice(0,-1),
+    valid_until:null
+  }),error=>error.code==="INVALID_VALID_FROM");
+});
+
 test("covering clinician assignments require an explicit expiry",()=>{
   assert.throws(()=>assertPatientCareTeamAssignmentCreate({
     workforce_assignment_id:workforceAssignmentId,
