@@ -79,7 +79,8 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
         "INSERT INTO identity.role_permission_grants (" +
         "tenant_id, role_code, permission_code, purpose_code, policy_version, " +
         "approved_by_issuer, approved_by_subject, approved_at" +
-        ") VALUES ($1,$2,$3,'operations',$4,$5,$6,now())",
+        ") VALUES ($1,$2,$3,'operations',$4,$5,$6,now()) " +
+        "ON CONFLICT (tenant_id, role_code, permission_code, purpose_code) DO NOTHING",
         [tenantId, roleCode, permissionCode, policyVersion, issuer, approver]
       );
     }
@@ -99,8 +100,8 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
       "INSERT INTO organization.facilities (tenant_id, id, code, name) VALUES ($1,$2,'partner-facility','Synthetic partner sandbox facility')",
       [tenantId, facilityId]
     );
-    await addIdentity(maker, managerRole, managerPermissions);
     await addIdentity(approver, managerRole, managerPermissions);
+    await addIdentity(maker, managerRole, managerPermissions);
     await addIdentity(worker, workerRole, ["integration.partner.sandbox.process"]);
 
     const managerContext = await resolveAuthorizationContext({
