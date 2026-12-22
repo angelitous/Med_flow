@@ -194,12 +194,6 @@ test("clinical learning persistence enforces tenant/facility/purpose RLS and app
       )
     );
 
-    const wrongActorFeedback = [
-      ...feedbackValues.slice(0, 13),
-      "e".repeat(64),
-      actorIssuer,
-      otherActorSubject
-    ];
     await assert.rejects(
       withRuntimeContext(app, context("treatment", "clinical.intelligence.hypothesis.feedback"), client =>
         client.query(
