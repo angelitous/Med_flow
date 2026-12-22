@@ -374,6 +374,15 @@ $null = Get-Text -File "gh" -Arguments @("auth", "status", "--active") -Director
 $null = Get-Text -File "codex" -Arguments @("login", "status") -Directory $repoRoot
 $RepoName = (Get-Text -File "gh" -Arguments @("repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner") -Directory $repoRoot).Trim()
 if ($RepoName -ne "angelitous/Med_flow") { throw "Wrong repository: $RepoName" }
+$ControllerBranch = "feat/local-engineering-loop-controller-20261222"
+$checkoutBranch = (Get-Text -File "git" -Arguments @("branch", "--show-current") -Directory $repoRoot).Trim()
+if ($checkoutBranch -ne $ControllerBranch) {
+    throw "Run this script from branch $ControllerBranch (current branch: $checkoutBranch). Fetch/switch to the controller PR branch first."
+}
+$checkoutStatus = Get-Text -File "git" -Arguments @("status", "--porcelain", "--untracked-files=all") -Directory $repoRoot
+if ($checkoutStatus.Trim()) {
+    throw "The controller source checkout is dirty. Commit or stash your local changes before starting; the automation uses a separate worktree."
+}
 $origin = (Get-Text -File "git" -Arguments @("remote", "get-url", "origin") -Directory $repoRoot).Trim()
 if ($origin -notmatch 'github\.com[:/]angelitous/Med_flow(?:\.git)?$') { throw "Unexpected origin: $origin" }
 $gitAuthor = (& git -C $repoRoot config user.name 2>$null)
@@ -404,7 +413,42 @@ if (Test-Path (Join-Path $Worktree ".git")) {
 }
 else {
     if ($Resume) { throw "Cannot resume; worktree does not exist." }
-    Invoke-Logged -File "git" -Arguments @("worktree", "add", "-b", $BranchName, $Worktree, "origin/" + $BaseBranch) -Directory $repoRoot -Log (Join-Path $RunDirectory "worktree.log")
+    $localBranchRef = "refs/heads/" + $BranchName
+    & git -C $repoRoot show-ref --verify --quiet $localBranchRef
+    if ($LASTEXITCODE -eq 0) {
+        Invoke-Logged -File "git" -Arguments @("worktree", "add", $Worktree, $BranchName) -Directory $repoRoot -Log (Join-Path $RunDirectory "worktree.log")
+    }
+    else {
+        $remoteBranchRef = "refs/remotes/origin/" + $BranchName
+        & git -C $repoRoot show-ref --verify --quiet $remoteBranchRef
+        if ($LASTEXITCODE -eq 0) {
+            Invoke-Logged -File "git" -Arguments @("worktree", "add", "-b", $BranchName, $Worktree, "origin/" + $BranchName) -Directory $repoRoot -Log (Join-Path $RunDirectory "worktree.log")
+        }
+        else {
+            Invoke-Logged -File "git" -Arguments @("worktree", "add", "-b", $BranchName, $Worktree, "origin/" + $BaseBranch) -Directory $repoRoot -Log (Join-Path $RunDirectory "worktree.log")
+            # Seed the main-based integration worktree with the controller assets from this checked-out feature branch.
+            $seedFiles = @(
+                ".github/workflows/local-loop-controller.yml",
+                "README.md",
+                "deployment/compose.demo.yaml",
+                "docs/engineering/local-engineering-loop.md",
+                "docs/roadmap/engineering-loop-backlog.json",
+                "prompts/medflow-local-engineering-loop.md",
+                "scripts/medflow-engineering-loop.ps1",
+                "security/k6/medflow-synthetic-load.js"
+            )
+            foreach ($relativePath in $seedFiles) {
+                $sourcePath = Join-Path $repoRoot $relativePath
+                $targetPath = Join-Path $Worktree $relativePath
+                if (-not (Test-Path -LiteralPath $sourcePath)) {
+                    throw "Missing controller bootstrap asset in source checkout: $relativePath"
+                }
+                $targetDirectory = Split-Path -Parent $targetPath
+                New-Item -ItemType Directory -Force -Path $targetDirectory | Out-Null
+                Copy-Item -LiteralPath $sourcePath -Destination $targetPath -Force
+            }
+        }
+    }
 }
 
 $PromptPath = Join-Path $Worktree "prompts/medflow-local-engineering-loop.md"
