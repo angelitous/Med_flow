@@ -130,6 +130,36 @@ export async function createMaintenanceAsset(pool, context, {
   });
 }
 
+/**
+ * Resource-operations owner port for linking its request to an approved
+ * workflow instance. It participates in the workflow-start transaction.
+ */
+export async function linkMaintenanceRequestToWorkflowInTransaction(client, context, {
+  requestId,
+  instanceId
+}) {
+  if (!client || typeof client.query !== "function") {
+    throw new TypeError("An active PostgreSQL transaction client is required");
+  }
+  if (!context || context.purposeCode !== "operations" ||
+      context.permissionCode !== "workflow.instance.start") {
+    throw maintenanceError(403, "AUTHORIZATION_DENIED", "Maintenance workflow linking requires workflow.instance.start authority");
+  }
+  const linked = await client.query(
+    `UPDATE operations.maintenance_requests
+        SET workflow_instance_id=$4,
+            record_version=record_version+1, updated_at=now()
+      WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='operations'
+        AND id=$3 AND workflow_instance_id IS NULL
+      RETURNING id, record_version`,
+    [context.tenantId, context.facilityId, requestId, instanceId]
+  );
+  if (linked.rowCount !== 1) {
+    throw maintenanceError(409, "MAINTENANCE_WORKFLOW_LINK_CONFLICT", "Maintenance request was linked to another workflow");
+  }
+  return linked.rows[0];
+}
+
 export async function listMaintenanceAssets(pool, context, {
   limit = 100, correlationId = randomUUID()
 } = {}) {
@@ -277,8 +307,11 @@ export async function listMaintenanceRequests(pool, context, {
 
 export async function verifyMaintenanceRequest(pool, context, {
   requestId, expectedVersion, evidence, idempotencyKey, correlationId
-}) {
+}, { completeMaintenanceWorkflow } = {}) {
   assertOperationsContext(context, "operations.maintenance.request.verify");
+  if (typeof completeMaintenanceWorkflow !== "function") {
+    throw maintenanceError(503, "WORKFLOW_COMPLETION_PORT_UNAVAILABLE", "Workflow completion port is not configured");
+  }
   assertUuid("request_id", requestId);
   requestId = requestId.toLowerCase();
   assertCorrelationId(correlationId);
@@ -361,19 +394,10 @@ export async function verifyMaintenanceRequest(pool, context, {
       throw maintenanceError(409, "VERSION_CONFLICT", "Maintenance request changed during verification");
     }
 
-    const instanceUpdated = await client.query(
-      `UPDATE workflow.instances
-          SET status='completed', completed_at=now(),
-              record_version=record_version+1, updated_at=now()
-        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='operations'
-          AND id=$3 AND subject_type='maintenance_request'
-          AND subject_id=$4 AND status='in_progress'
-        RETURNING record_version, status, completed_at`,
-      [context.tenantId, context.facilityId, request.workflow_instance_id, requestId]
-    );
-    if (instanceUpdated.rowCount !== 1) {
-      throw maintenanceError(409, "WORKFLOW_VERSION_CONFLICT", "Maintenance workflow changed during closeout");
-    }
+    const instanceUpdated = await completeMaintenanceWorkflow(client, context, {
+      workflowInstanceId: request.workflow_instance_id,
+      requestId
+    });
 
     await writeAudit(client, context, {
       action: "update", resourceType: "maintenance_request", resourceId: requestId, correlationId
