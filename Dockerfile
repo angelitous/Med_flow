@@ -41,7 +41,8 @@ CMD ["src/server.js"]
 # is not copied into the production image.
 FROM node:22-trixie-slim AS glibc-locale-probe-build
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends gcc \
+    && apt-get install -y --no-install-recommends gcc libc6-dev \
+    && test "$(dpkg-query -W -f='${Version}' libc6)" = "2.41-12+deb13u6" \
     && rm -rf /var/lib/apt/lists/*
 COPY security/glibc-locale-probe.c /tmp/glibc-locale-probe.c
 RUN gcc -O2 -Wall -Wextra -Werror \
