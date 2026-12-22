@@ -261,13 +261,14 @@ export async function completeClinicalWorkspaceLogin(config) {
   if (typeof tokens.access_token !== "string" || tokens.access_token.length < 20) {
     throw new Error("OIDC token response did not contain an access_token");
   }
-  if (typeof tokens.id_token === "string") {
-    const claims = clinicalWorkspaceDecodeJwtPayload(tokens.id_token);
-    if (claims.nonce !== expectedNonce) throw new Error("OIDC nonce validation failed");
-    if (config.issuer && claims.iss !== config.issuer) throw new Error("OIDC issuer does not match configured issuer");
-    if (claims.aud && !(Array.isArray(claims.aud) ? claims.aud.includes(config.clientId) : claims.aud === config.clientId)) {
-      throw new Error("OIDC audience does not match this client");
-    }
+  if (typeof tokens.id_token !== "string") {
+    throw new Error("OIDC token response did not contain an id_token");
+  }
+  const claims = clinicalWorkspaceDecodeJwtPayload(tokens.id_token);
+  if (claims.nonce !== expectedNonce) throw new Error("OIDC nonce validation failed");
+  if (config.issuer && claims.iss !== config.issuer) throw new Error("OIDC issuer does not match configured issuer");
+  if (!claims.aud || !(Array.isArray(claims.aud) ? claims.aud.includes(config.clientId) : claims.aud === config.clientId)) {
+    throw new Error("OIDC audience does not match this client");
   }
   return {
     accessToken: tokens.access_token,
