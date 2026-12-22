@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MEDFLOW Clinical Learning Eligibility Decision v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "outcome_ref",
+    "use_type",
+    "status",
+    "reason_codes",
+    "eligibility_policy_ref",
+    "eligibility_policy_version",
+    "data_use_authorization_ref",
+    "privacy_assessment_ref",
+    "diagnostic_label_quality",
+    "evaluated_at",
+    "human_governance_review_required"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "outcome_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "use_type": {
+      "type": "string",
+      "enum": [
+        "quality_evaluation",
+        "safety_analysis",
+        "model_development",
+        "model_validation",
+        "model_recalibration"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "eligible",
+        "deferred",
+        "ineligible"
+      ]
+    },
+    "reason_codes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 30,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 64,
+        "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+      }
+    },
+    "eligibility_policy_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "eligibility_policy_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "data_use_authorization_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "privacy_assessment_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "diagnostic_label_quality": {
+      "type": "string",
+      "enum": [
+        "confirmed_against_reference",
+        "adjudicated_supported",
+        "provisional",
+        "indeterminate",
+        "not_applicable"
+      ]
+    },
+    "dataset_record_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "evaluated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "human_governance_review_required": {
+      "const": true
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "const": "eligible"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "dataset_record_ref"
+        ]
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "deferred",
+              "ineligible"
+            ]
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "dataset_record_ref"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "use_type",
+          "status"
+        ],
+        "properties": {
+          "use_type": {
+            "enum": [
+              "model_development",
+              "model_validation",
+              "model_recalibration"
+            ]
+          },
+          "status": {
+            "const": "eligible"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "diagnostic_label_quality": {
+            "enum": [
+              "confirmed_against_reference",
+              "adjudicated_supported"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
