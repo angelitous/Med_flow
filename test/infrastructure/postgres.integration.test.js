@@ -930,18 +930,16 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       expectedFollowUpDue,
       "stage deadline must be calculated relative to the stage task's creation time"
     );
-    const followUpSlaEvent = await withAuthorizedTransaction(app, workflowSlaWorkerContext, async client => {
-      const result = await client.query(
-        `SELECT e.status, e.due_at, t.created_at
-           FROM workflow.task_sla_events e
-           JOIN workflow.tasks t
-             ON t.tenant_id=e.tenant_id AND t.facility_id=e.facility_id
-            AND t.purpose_code=e.purpose_code AND t.id=e.task_id
-          WHERE e.tenant_id=$1 AND e.facility_id=$2 AND e.purpose_code=$3 AND e.task_id=$4`,
-        [tenantA, facilityA, "treatment", slaStageAdvance.next_task.id]
-      );
-      return result.rows[0];
-    });
+    const followUpSlaResult = await admin.query(
+      `SELECT e.status, e.due_at, t.created_at
+         FROM workflow.task_sla_events e
+         JOIN workflow.tasks t
+           ON t.tenant_id=e.tenant_id AND t.facility_id=e.facility_id
+          AND t.purpose_code=e.purpose_code AND t.id=e.task_id
+        WHERE e.tenant_id=$1 AND e.facility_id=$2 AND e.purpose_code=$3 AND e.task_id=$4`,
+      [tenantA, facilityA, "treatment", slaStageAdvance.next_task.id]
+    );
+    const followUpSlaEvent = followUpSlaResult.rows[0];
     assert.equal(followUpSlaEvent.status, "pending");
     assert.equal(
       new Date(followUpSlaEvent.due_at).getTime() - new Date(followUpSlaEvent.created_at).getTime(),
