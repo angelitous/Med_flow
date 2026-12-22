@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import { Pool } from "pg";
 import { createPostgresPool } from "../../src/infrastructure/postgres/pool.js";
 import { resolveAuthorizationContext } from "../../src/infrastructure/identity/resolve-authorization-context.js";
+import { withAuthorizedTransaction } from "../../src/infrastructure/postgres/transaction.js";
 import {
   registerPartnerSandboxConnector,
   approvePartnerSandboxConnector,
@@ -12,7 +13,8 @@ import {
   addPartnerSandboxTarget,
   claimDuePartnerPollJobs,
   completePartnerPollJob,
-  releasePartnerPollJob
+  releasePartnerPollJob,
+  configurePartnerWorkerCapacity
 } from "../../src/integration/partner-sandbox/persistence-repository.js";
 import { runPartnerSandboxBatch } from "../../src/integration/partner-sandbox/poll-worker.js";
 
@@ -61,12 +63,18 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
   });
   const tenantId = randomUUID();
   const facilityId = randomUUID();
+  const facilityIdTwo = randomUUID();
   const issuer = "https://partner-sandbox.medflow.test/";
   const maker = "partner-manager-" + randomUUID();
+  const capacityAdmin = "institution-capacity-admin-" + randomUUID();
   const approver = "partner-approver-" + randomUUID();
   const worker = "partner-worker-" + randomUUID();
+  const makerTwo = "partner-manager-two-" + randomUUID();
+  const approverTwo = "partner-approver-two-" + randomUUID();
+  const workerTwo = "partner-worker-two-" + randomUUID();
   const policyVersion = "partner-sandbox-policy-v1";
   const managerRole = "partner_sandbox_manager";
+  const capacityRole = "institution_capacity_manager";
   const workerRole = "partner_sandbox_worker";
 
   const tokenFor = subject => ({
@@ -77,7 +85,7 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     expiresAt: Math.floor(Date.now() / 1000) + 600
   });
 
-  async function addIdentity(subject, roleCode, permissions) {
+  async function addIdentity(subject, roleCode, permissions, scopedFacilityId = facilityId) {
     await admin.query(
       "INSERT INTO identity.principals (issuer, subject, display_name) VALUES ($1,$2,$3)",
       [issuer, subject, "Synthetic partner sandbox test actor"]
@@ -88,11 +96,11 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     );
     await admin.query(
       "INSERT INTO identity.facility_memberships (tenant_id, facility_id, issuer, subject) VALUES ($1,$2,$3,$4)",
-      [tenantId, facilityId, issuer, subject]
+      [tenantId, scopedFacilityId, issuer, subject]
     );
     await admin.query(
       "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1,$2,$3,$4,$5)",
-      [tenantId, facilityId, issuer, subject, roleCode]
+      [tenantId, scopedFacilityId, issuer, subject, roleCode]
     );
     for (const permissionCode of permissions) {
       await admin.query(
@@ -120,9 +128,17 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
       "INSERT INTO organization.facilities (tenant_id, id, code, name) VALUES ($1,$2,'partner-facility','Synthetic partner sandbox facility')",
       [tenantId, facilityId]
     );
+    await admin.query(
+      "INSERT INTO organization.facilities (tenant_id, id, code, name) VALUES ($1,$2,'partner-facility-two','Synthetic partner sandbox facility two')",
+      [tenantId, facilityIdTwo]
+    );
     await addIdentity(approver, managerRole, managerPermissions);
     await addIdentity(maker, managerRole, managerPermissions);
+    await addIdentity(capacityAdmin, capacityRole, ["integration.partner.worker.capacity.manage"]);
     await addIdentity(worker, workerRole, ["integration.partner.sandbox.process"]);
+    await addIdentity(approverTwo, managerRole, managerPermissions, facilityIdTwo);
+    await addIdentity(makerTwo, managerRole, managerPermissions, facilityIdTwo);
+    await addIdentity(workerTwo, workerRole, ["integration.partner.sandbox.process"], facilityIdTwo);
 
     const managerContext = await resolveAuthorizationContext({
       pool: app, verifiedToken: tokenFor(maker), tenantId, facilityId,
@@ -136,9 +152,25 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
       pool: app, verifiedToken: tokenFor(worker), tenantId, facilityId,
       purposeCode: "operations", permissionCode: "integration.partner.sandbox.process"
     });
+    const capacityManagerContext = await resolveAuthorizationContext({
+      pool: app, verifiedToken: tokenFor(capacityAdmin), tenantId, facilityId,
+      purposeCode: "operations", permissionCode: "integration.partner.worker.capacity.manage"
+    });
     const readerContext = await resolveAuthorizationContext({
       pool: app, verifiedToken: tokenFor(maker), tenantId, facilityId,
       purposeCode: "operations", permissionCode: "integration.partner.sandbox.read"
+    });
+    const managerContextTwo = await resolveAuthorizationContext({
+      pool: app, verifiedToken: tokenFor(makerTwo), tenantId, facilityId: facilityIdTwo,
+      purposeCode: "operations", permissionCode: "integration.partner.sandbox.manage"
+    });
+    const approverContextTwo = await resolveAuthorizationContext({
+      pool: app, verifiedToken: tokenFor(approverTwo), tenantId, facilityId: facilityIdTwo,
+      purposeCode: "operations", permissionCode: "integration.partner.sandbox.manage"
+    });
+    const workerContextTwo = await resolveAuthorizationContext({
+      pool: app, verifiedToken: tokenFor(workerTwo), tenantId, facilityId: facilityIdTwo,
+      purposeCode: "operations", permissionCode: "integration.partner.sandbox.process"
     });
 
     const connector = {
@@ -172,6 +204,49 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     });
     assert.equal(activated.status, "active");
 
+    const connectorTwo = {
+      ...connectorTemplate,
+      connectorId: randomUUID(),
+      tenantId,
+      facilityId: facilityIdTwo
+    };
+    const registeredTwo = await registerPartnerSandboxConnector(app, managerContextTwo, {
+      connector: connectorTwo, profile, correlationId: randomUUID()
+    });
+    await approvePartnerSandboxConnector(app, approverContextTwo, registeredTwo.id, {
+      correlationId: randomUUID()
+    });
+    await activatePartnerSandboxConnector(app, approverContextTwo, registeredTwo.id, {
+      correlationId: randomUUID()
+    });
+    const digestTwo = "c".repeat(64);
+    const targetTwo = await addPartnerSandboxTarget(app, managerContextTwo, registeredTwo.id, {
+      sourceReferenceDigest: digestTwo,
+      protectedReferenceRef: "urn:medflow:protected-reference:partner-resource:synthetic-target-0003",
+      correlationId: randomUUID()
+    });
+    assert.equal(targetTwo.job.status, "pending");
+
+    const capacityConfigured = await configurePartnerWorkerCapacity(app, capacityManagerContext, {
+      maxConcurrent: 1,
+      maxRequestsPerMinute: 1,
+      correlationId: randomUUID()
+    });
+    assert.equal(capacityConfigured.max_concurrent, 1);
+    assert.equal(capacityConfigured.max_requests_per_minute, 1);
+    await assert.rejects(
+      () => configurePartnerWorkerCapacity(app, managerContext, {
+        maxConcurrent: 8, maxRequestsPerMinute: 600, correlationId: randomUUID()
+      }),
+      error => error.code === "AUTHORIZATION_DENIED"
+    );
+    await assert.rejects(
+      () => configurePartnerWorkerCapacity(app, workerContext, {
+        maxConcurrent: 8, maxRequestsPerMinute: 600, correlationId: randomUUID()
+      }),
+      error => error.code === "AUTHORIZATION_DENIED"
+    );
+
     const digest = "a".repeat(64);
     const target = await addPartnerSandboxTarget(app, managerContext, registered.id, {
       sourceReferenceDigest: digest,
@@ -180,20 +255,96 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     });
     assert.equal(target.alreadyExists, false);
     assert.equal(target.job.status, "pending");
+    const secondDigest = "b".repeat(64);
+    const secondTarget = await addPartnerSandboxTarget(app, managerContext, registered.id, {
+      sourceReferenceDigest: secondDigest,
+      protectedReferenceRef: "urn:medflow:protected-reference:partner-resource:synthetic-target-0002",
+      correlationId: randomUUID()
+    });
+    assert.equal(secondTarget.job.status, "pending");
 
     await assert.rejects(
       () => claimDuePartnerPollJobs(app, managerContext, { limit: 1 }),
       error => error.code === "AUTHORIZATION_DENIED"
     );
 
+    // Two independent worker transactions race for two due jobs. The shared
+    // policy-row lock must admit only one globally, despite both replicas asking.
+    const facilityOneRows = await withReaderCheck(app, workerContext);
+    const facilityTwoRows = await withReaderCheck(app, workerContextTwo);
+    assert.equal(facilityOneRows.connectors, 1);
+    assert.equal(facilityTwoRows.connectors, 1);
+
+    const competingClaims = await Promise.all([
+      claimDuePartnerPollJobs(app, workerContext, { limit: 5, leaseSeconds: 60, correlationId: randomUUID() }),
+      claimDuePartnerPollJobs(app, workerContextTwo, { limit: 5, leaseSeconds: 60, correlationId: randomUUID() })
+    ]);
+    const winners = competingClaims.flatMap(result => result.claimed);
+    assert.equal(winners.length, 1);
+    assert.equal(competingClaims.reduce((sum, result) => sum + result.capacity.availableConcurrency, 0), 1);
+    const winnerFromFacilityOne = competingClaims[0].claimed.length > 0;
+    const winnerContext = winnerFromFacilityOne ? workerContext : workerContextTwo;
+    const bypassContext = winnerFromFacilityOne ? workerContextTwo : workerContext;
+    const bypassJobId = winnerFromFacilityOne ? targetTwo.job.id : target.job.id;
+
+    const activeReservations = await admin.query(
+      "SELECT count(*)::integer AS active FROM integration.partner_worker_capacity_leases " +
+      "WHERE tenant_id=$1 AND service_code='partner_fhir_poll' AND lease_until > clock_timestamp()",
+      [tenantId]
+    );
+    assert.equal(activeReservations.rows[0].active, 1);
+
+    // Even a direct SQL lease transition cannot skip repository admission:
+    // the AFTER UPDATE trigger must reserve capacity or roll the whole update back.
+    await assert.rejects(
+      () => withAuthorizedTransaction(app, bypassContext, async client => client.query(
+        `UPDATE integration.partner_poll_jobs
+            SET status='leased', attempt_count=attempt_count+1,
+                lease_generation=lease_generation+1, lease_token=$4,
+                lease_owner_issuer=$5, lease_owner_subject=$6,
+                lease_until=clock_timestamp()+interval '60 seconds',
+                record_version=record_version+1
+          WHERE tenant_id=$1 AND facility_id=$2 AND id=$3 AND status='pending'
+          RETURNING id`,
+        [
+          tenantId, bypassContext.facilityId, bypassJobId, randomUUID(),
+          bypassContext.actorIssuer, bypassContext.actorSubject
+        ]
+      )),
+      error => error.code === "55000"
+    );
+
+    await releasePartnerPollJob(app, winnerContext, {
+      jobId: winners[0].id,
+      leaseToken: winners[0].leaseToken,
+      leaseGeneration: winners[0].leaseGeneration,
+      correlationId: randomUUID()
+    });
+
+    // A one-request-per-minute policy remains enforced after the job lease is
+    // released; capacity recovery cannot bypass the shared rate bucket.
+    const rateLimited = await claimDuePartnerPollJobs(app, workerContext, {
+      limit: 5, leaseSeconds: 60, correlationId: randomUUID()
+    });
+    assert.equal(rateLimited.claimed.length, 0);
+    assert.equal(rateLimited.capacity.availableRateTokens < 1, true);
+
+    await configurePartnerWorkerCapacity(app, capacityManagerContext, {
+      maxConcurrent: 1, maxRequestsPerMinute: 60, correlationId: randomUUID()
+    });
+
+    const allowedTargets = new Map([
+      [digest, target.protected_reference_ref],
+      [secondDigest, secondTarget.protected_reference_ref]
+    ]);
     const result = await runPartnerSandboxBatch(app, workerContext, {
       resourceReferenceStore: {
         async resolve(input) {
           assert.equal(input.tenantId, tenantId);
           assert.equal(input.facilityId, facilityId);
           assert.equal(input.connectorId, registered.id);
-          assert.equal(input.sourceReferenceDigest, digest);
-          assert.equal(input.protectedReferenceRef, target.protected_reference_ref);
+          assert.equal(allowedTargets.has(input.sourceReferenceDigest), true);
+          assert.equal(input.protectedReferenceRef, allowedTargets.get(input.sourceReferenceDigest));
           return "enc-synth-0042";
         }
       },
@@ -297,12 +448,6 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
       error => error.code === "PARTNER_TARGET_DIGEST_CONFLICT"
     );
 
-    const secondDigest = "b".repeat(64);
-    const secondTarget = await addPartnerSandboxTarget(app, managerContext, registered.id, {
-      sourceReferenceDigest: secondDigest,
-      protectedReferenceRef: "urn:medflow:protected-reference:partner-resource:synthetic-target-0002",
-      correlationId: randomUUID()
-    });
     await admin.query(
       "UPDATE integration.partner_poll_jobs SET next_attempt_at=now() " +
       "WHERE tenant_id=$1 AND facility_id=$2 AND id=$3",
@@ -335,6 +480,11 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
       "WHERE tenant_id=$1 AND facility_id=$2 AND id=$3",
       [tenantId, facilityId, afterRelease.id]
     );
+    await admin.query(
+      "UPDATE integration.partner_worker_capacity_leases SET lease_until=now()-interval '1 second' " +
+      "WHERE tenant_id=$1 AND service_code='partner_fhir_poll' AND lease_token=$2 AND lease_generation=$3",
+      [tenantId, afterRelease.leaseToken, afterRelease.leaseGeneration]
+    );
     const reclaimedBatch = await claimDuePartnerPollJobs(app, workerContext, { limit: 1, leaseSeconds: 60 });
     assert.equal(reclaimedBatch.claimed.length, 1);
     const reclaimed = reclaimedBatch.claimed[0];
@@ -366,6 +516,8 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     assert.equal(visible.observations, 1);
   } finally {
     await admin.query("DELETE FROM audit.access_events WHERE tenant_id=$1", [tenantId]);
+    await admin.query("DELETE FROM integration.partner_worker_capacity_leases WHERE tenant_id=$1", [tenantId]);
+    await admin.query("DELETE FROM integration.partner_worker_capacity_policies WHERE tenant_id=$1", [tenantId]);
     await admin.query("DELETE FROM integration.partner_poll_job_transitions WHERE tenant_id=$1", [tenantId]);
     await admin.query("DELETE FROM integration.partner_shadow_observations WHERE tenant_id=$1", [tenantId]);
     await admin.query("DELETE FROM integration.partner_connector_cursors WHERE tenant_id=$1", [tenantId]);
@@ -379,7 +531,7 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     await admin.query("DELETE FROM organization.facilities WHERE tenant_id=$1", [tenantId]);
     await admin.query(
       "DELETE FROM identity.principals WHERE issuer=$1 AND subject = ANY($2::text[])",
-      [issuer, [maker, approver, worker]]
+      [issuer, [maker, approver, worker, makerTwo, approverTwo, workerTwo, capacityAdmin]]
     );
     await admin.query("DELETE FROM organization.tenants WHERE id=$1", [tenantId]);
     await app.end();
