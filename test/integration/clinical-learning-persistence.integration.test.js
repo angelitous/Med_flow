@@ -547,7 +547,7 @@ test("clinical learning persistence enforces append-only history, purpose author
   const coreHandler = createCoreV1Handler({
     pool: app,
     verifyAccessToken: async accessToken => {
-      if (accessToken !== "synthetic-clinical-learning-token") {
+      if (accessToken !== "syntheticheader.syntheticpayload.syntheticsignature") {
         throw Object.assign(new Error("Invalid synthetic access token"), { status: 401, code: "INVALID_TOKEN" });
       }
       return token;
