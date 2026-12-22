@@ -1,5 +1,5 @@
-import { SAFETY_HOOKS, POLICY_LEVELS } from "../contracts/safety-policy-v1.js";
-export { SAFETY_HOOKS, POLICY_LEVELS };
+import { SAFETY_HOOKS, POLICY_LEVELS, DEFAULT_HOOK_POLICIES } from "../contracts/safety-policy-v1.js";
+export { SAFETY_HOOKS, POLICY_LEVELS, DEFAULT_HOOK_POLICIES };
 
 export const PATHWAY_STAGES = Object.freeze([
   { id: "admission", label: "Admisión e identificación", order: 1, domains: ["identity", "consent"] },
