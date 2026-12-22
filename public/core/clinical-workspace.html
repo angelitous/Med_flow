@@ -56,6 +56,15 @@
           <label>Versión del documento<input id="dischargeDocumentVersion" type="number" min="1" step="1" value="1"></label>
           <label>Resolución diagnóstica<select id="diagnosticResolution"><option value="undetermined">Indeterminada</option><option value="partially_resolved">Parcialmente resuelta</option><option value="diagnosis_established">Diagnóstico establecido</option></select></label>
           <label>Destino<select id="disposition"><option value="home">Domicilio</option><option value="transfer_to_another_facility">Traslado</option><option value="referral">Referencia</option><option value="left_against_medical_advice">Alta voluntaria</option><option value="other_documented">Otro documentado</option></select></label>
+          <label class="wide" id="primaryDiagnosisFields" hidden>Diagnóstico principal
+            <div class="form-grid diagnosis-grid">
+              <label>Concept code<input id="primaryDiagnosisCode" placeholder="Código de diagnóstico"></label>
+              <label>Code system URI<input id="primaryDiagnosisSystem" value="https://hl7.org/fhir/sid/icd-10-cm"></label>
+              <label>Descripción clínica<input id="primaryDiagnosisDisplay" placeholder="Descripción documentada"></label>
+              <label>Certeza<select id="primaryDiagnosisCertainty"><option value="confirmed">Confirmado</option><option value="probable">Probable</option><option value="provisional">Provisional</option><option value="uncertain">Incierto</option></select></label>
+              <label class="wide">Referencias de evidencia (separadas por coma)<input id="primaryDiagnosisEvidence" placeholder="opaque:evidence:…"></label>
+            </div>
+          </label>
           <label class="wide">Referencias de resultados pendientes (separadas por coma)<input id="pendingResults" placeholder="opaque:lab-result:…"></label>
           <label class="wide">Plan de seguimiento (referencia opaca)<input id="followUpPlan" placeholder="opaque:follow-up:…"></label>
           <label class="wide">Tareas de seguimiento (una referencia por resultado, separadas por coma)<input id="followUpTasks" placeholder="opaque:task:…"></label>
