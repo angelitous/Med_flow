@@ -364,9 +364,24 @@ CREATE POLICY maintenance_asset_select_scoped ON operations.maintenance_assets
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND current_setting('medflow.purpose_code', true) = 'operations'
     AND (
-      current_setting('medflow.permission_code', true) IN (
-        'operations.maintenance.asset.read', 'operations.maintenance.asset.create',
-        'operations.maintenance.request.read', 'operations.maintenance.request.create'
+      current_setting('medflow.permission_code', true) = 'operations.maintenance.asset.read'
+      OR (
+        current_setting('medflow.permission_code', true) = 'operations.maintenance.asset.create'
+        AND created_by_issuer = current_setting('medflow.actor_issuer', true)
+        AND created_by_subject = current_setting('medflow.actor_subject', true)
+      )
+      OR (
+        current_setting('medflow.permission_code', true) = 'operations.maintenance.request.read'
+        AND EXISTS (
+          SELECT 1 FROM operations.maintenance_requests r
+           WHERE r.tenant_id = operations.maintenance_assets.tenant_id
+             AND r.facility_id = operations.maintenance_assets.facility_id
+             AND r.asset_id = operations.maintenance_assets.id
+        )
+      )
+      OR (
+        current_setting('medflow.permission_code', true) = 'operations.maintenance.request.create'
+        AND id = NULLIF(current_setting('medflow.maintenance_asset_id', true), '')::uuid
       )
       OR (
         current_setting('medflow.permission_code', true) = 'workflow.instance.start'
@@ -401,6 +416,11 @@ CREATE POLICY maintenance_request_select_scoped ON operations.maintenance_reques
     AND purpose_code = 'operations'
     AND (
       current_setting('medflow.permission_code', true) = 'operations.maintenance.request.read'
+      OR (
+        current_setting('medflow.permission_code', true) = 'operations.maintenance.request.create'
+        AND created_by_issuer = current_setting('medflow.actor_issuer', true)
+        AND created_by_subject = current_setting('medflow.actor_subject', true)
+      )
       OR (
         current_setting('medflow.permission_code', true) IN (
           'workflow.instance.start', 'operations.maintenance.request.verify'
