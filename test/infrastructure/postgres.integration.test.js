@@ -168,7 +168,11 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, 'receiving_clinician')",
       [tenantA, facilityA, issuer, receiverSubject]
     );
-    for (const permissionCode of ["patient.read", "encounter.read", "workflow.handoff.read", "workflow.handoff.respond", "workflow.task.update"]) {
+    for (const permissionCode of [
+      "patient.read", "encounter.read", "capture.media.read",
+      "workflow.instance.read", "workflow.task.read",
+      "workflow.handoff.read", "workflow.handoff.respond", "workflow.task.update"
+    ]) {
       await admin.query(
         `INSERT INTO identity.role_permission_grants (
            tenant_id, role_code, permission_code, purpose_code, policy_version,
@@ -279,6 +283,8 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const careTeamApproveSelfContext = await resolve(tenantA, facilityA, "patient.care_team.approve");
     const receiverPatientReadContext = await resolve(tenantA, facilityA, "patient.read", receiverToken);
     const receiverEncounterReadContext = await resolve(tenantA, facilityA, "encounter.read", receiverToken);
+    const receiverCaptureMediaReadContext = await resolve(tenantA, facilityA, "capture.media.read", receiverToken);
+    const receiverWorkflowReadContext = await resolve(tenantA, facilityA, "workflow.instance.read", receiverToken);
     const reviewerIdentityContext = await resolveAuthorizationContext({
       pool: app, verifiedToken: reviewerToken, tenantId: tenantA, facilityId: facilityA,
       purposeCode: "treatment", permissionCode: "patient.identity.adjudicate"
@@ -1525,6 +1531,18 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     }, { idempotencyKey: randomUUID(), correlationId: randomUUID() });
     assert.equal(endedCareAssignment.status, "ended");
     assert.equal((await listPatients(app, receiverPatientReadContext, { correlationId: randomUUID() })).length, 0);
+    await assert.rejects(
+      getWorkflowInstance(app, receiverWorkflowReadContext, {
+        instanceId: workflowStarted.instance.id, correlationId: randomUUID()
+      }),
+      error => error.code === "WORKFLOW_INSTANCE_NOT_FOUND" && error.status === 404
+    );
+    await assert.rejects(
+      getCaptureMediaObject(app, receiverCaptureMediaReadContext, mediaUpload.id, {
+        correlationId: randomUUID()
+      }),
+      error => error.code === "MEDIA_OBJECT_NOT_FOUND" && error.status === 404
+    );
 
     const otherFacilityRead = await resolve(tenantA, facilityA2, "patient.read");
     assert.equal((await listPatients(app, otherFacilityRead, { correlationId: randomUUID() })).length, 0);
