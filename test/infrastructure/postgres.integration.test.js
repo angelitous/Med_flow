@@ -1821,7 +1821,8 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
         "workflow.instance.start"
       ]],
       ["supply_chain_reviewer", [
-        "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate"
+        "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate",
+        "operations.supply.requisition.read", "operations.supply.requisition.decide"
       ]],
       ["facilities_maintenance", [
         "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate"
@@ -2273,7 +2274,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
 
     const supplyReviewerSelfDecision = await post(
       `/core/v1/supply-requisitions/${supplyRequisition.id}/decision`,
-      "reviewer.a.b",
+      "supply.reviewer.a.b",
       {
         expected_version: 2,
         decision: "approved",
