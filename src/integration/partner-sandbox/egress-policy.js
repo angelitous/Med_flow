@@ -29,6 +29,9 @@ function makeBlockList(entries) {
   return block;
 }
 const hardBlocked = makeBlockList(HARD_BLOCKED_RANGES);
+// Keep this in a separate IPv6-only list. In Node's mixed-family BlockList,
+// ::ffff:0:0/96 can otherwise match ordinary IPv4 checks as well.
+const ipv4MappedIpv6Blocked = makeBlockList([["::ffff:0:0", 96, "ipv6"]]);
 const loopbackBlocked = makeBlockList([["127.0.0.0", 8, "ipv4"], ["::1", 128, "ipv6"]]);
 function familyName(family) { return family === 4 ? "ipv4" : "ipv6"; }
 
@@ -55,10 +58,9 @@ function parseAllowedCidr(value) {
 function isHardBlocked(address, { allowLoopbackForTests = false } = {}) {
   const family = isIP(address);
   if (!family) return true;
-  // Reject mapped IPv4 DNS answers; mixed-family BlockList semantics can treat
-  // ::ffff:0:0/96 as matching every IPv4 address. Mapped socket peers are
-  // still checked against the pinned IPv4 set by isPinnedSocketAddress().
-  if (family === 6 && address.toLowerCase().startsWith("::ffff:")) return true;
+  // Reject all IPv4-mapped IPv6 forms. This list is checked only for IPv6
+  // addresses to avoid Node BlockList cross-family false positives.
+  if (family === 6 && ipv4MappedIpv6Blocked.check(address, "ipv6")) return true;
   if (hardBlocked.check(address, familyName(family))) return true;
   return !allowLoopbackForTests && loopbackBlocked.check(address, familyName(family));
 }
