@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MEDFLOW Clinical Diagnostic Adjudication v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "outcome_ref",
+    "diagnosis_ref",
+    "verdict",
+    "reference_standard",
+    "evidence_refs",
+    "rationale",
+    "expected_outcome_version",
+    "idempotency_key"
+  ],
+  "properties": {
+    "outcome_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "diagnosis_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "confirmed_against_reference",
+        "supported_without_definitive_reference",
+        "provisional",
+        "indeterminate",
+        "refuted",
+        "not_verifiable"
+      ]
+    },
+    "reference_standard": {
+      "type": "string",
+      "enum": [
+        "histopathology",
+        "microbiology",
+        "validated_imaging_criteria",
+        "operative_finding",
+        "independent_expert_panel",
+        "longitudinal_follow_up",
+        "predefined_clinical_criteria",
+        "administrative_coding_only",
+        "none"
+      ]
+    },
+    "evidence_refs": {
+      "type": "array",
+      "maxItems": 100,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 160,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+      }
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 4000
+    },
+    "expected_outcome_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]{16,128}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "verdict"
+        ],
+        "properties": {
+          "verdict": {
+            "enum": [
+              "confirmed_against_reference",
+              "refuted"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "evidence_refs": {
+            "minItems": 1
+          },
+          "reference_standard": {
+            "not": {
+              "enum": [
+                "administrative_coding_only",
+                "none"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "verdict"
+        ],
+        "properties": {
+          "verdict": {
+            "enum": [
+              "supported_without_definitive_reference",
+              "provisional"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "evidence_refs": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "reference_standard"
+        ],
+        "properties": {
+          "reference_standard": {
+            "const": "none"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "verdict": {
+            "enum": [
+              "indeterminate",
+              "not_verifiable"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
