@@ -15,6 +15,7 @@ import {
   createPatientCareTeamAssignment, approvePatientCareTeamAssignment,
   listPatientCareTeamAssignments, endPatientCareTeamAssignment
 } from "../../src/patient-administration/care-team-repository.js";
+import { suspendWorkforceAssignment } from "../../src/workforce/repository.js";
 import { createCoreV1Handler } from "../../src/http/core-v1-router.js";
 import { listBeds, changeBedAssignment } from "../../src/patient-administration/bed-management-repository.js";
 import { assertPersistedIntakeImport } from "../../src/intake/persisted-intake-contract.js";
@@ -122,7 +123,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       [tenantA, facilityA, facilityA2, tenantB, issuer, subject, facilityB]
     );
     for (const tenantId of [tenantA, tenantB]) {
-      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign", "patient.identity.match", "patient.identity.adjudicate", "capture.import.create", "capture.import.read", "capture.import.review", "capture.media.create", "capture.media.read", "capture.media.review", "capture.media.delete", "capture.media.reconcile", "capture.media.retention", "workflow.definition.read", "workflow.instance.start", "workflow.instance.read", "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate", "workflow.stage.advance", "workflow.handoff.create", "workflow.handoff.read", "workflow.handoff.cancel", "patient.care_team.read", "patient.care_team.assign", "patient.care_team.approve", "patient.care_team.end", "patient.care_team.initial_intake"]) {
+      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign", "patient.identity.match", "patient.identity.adjudicate", "capture.import.create", "capture.import.read", "capture.import.review", "capture.media.create", "capture.media.read", "capture.media.review", "capture.media.delete", "capture.media.reconcile", "capture.media.retention", "workflow.definition.read", "workflow.instance.start", "workflow.instance.read", "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate", "workflow.stage.advance", "workflow.handoff.create", "workflow.handoff.read", "workflow.handoff.cancel", "patient.care_team.read", "patient.care_team.assign", "patient.care_team.approve", "patient.care_team.end", "patient.care_team.initial_intake", "workforce.assignment.suspend"]) {
         await admin.query(
           `INSERT INTO identity.role_permission_grants (
              tenant_id, role_code, permission_code, purpose_code, policy_version,
@@ -248,7 +249,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const serviceScopedPermissions = new Set([
       "patient.read","patient.create","encounter.read","encounter.create","encounter.update",
       "bed.read","bed.assign","patient.care_team.read","patient.care_team.assign",
-      "patient.care_team.approve","patient.care_team.end",
+      "patient.care_team.approve","patient.care_team.end","workforce.assignment.suspend",
       "capture.import.create","capture.import.read","capture.import.review",
       "capture.media.create","capture.media.read","capture.media.review","capture.media.delete",
       "capture.media.reconcile","capture.media.retention",
@@ -284,6 +285,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const careTeamReadContext = await resolve(tenantA, facilityA, "patient.care_team.read");
     const careTeamEndContext = await resolve(tenantA, facilityA, "patient.care_team.end");
     const careTeamApproveSelfContext = await resolve(tenantA, facilityA, "patient.care_team.approve");
+    const workforceSuspendContext = await resolve(tenantA, facilityA, "workforce.assignment.suspend");
     const receiverPatientReadContext = await resolve(tenantA, facilityA, "patient.read", receiverToken);
     const receiverEncounterReadContext = await resolve(tenantA, facilityA, "encounter.read", receiverToken);
     const sameFacilityOtherServicePatientReadContext = await resolveAuthorizationContext({
@@ -577,6 +579,16 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     }, { idempotencyKey: randomUUID(), correlationId: randomUUID() });
     assert.equal(pendingCareAssignment.status, "pending_approval");
     assert.equal((await listPatients(app, receiverPatientReadContext, { correlationId: randomUUID() })).length, 0);
+    await assert.rejects(
+      withAuthorizedTransaction(app, careTeamApproveSelfContext, client => client.query(
+        `UPDATE patient_administration.patient_care_team_assignments
+            SET status='active', approved_by_issuer=$5, approved_by_subject=$6,
+                approved_at=now(), record_version=record_version+1
+          WHERE tenant_id=$1 AND facility_id=$2 AND service_id=$3 AND id=$4`,
+        [tenantA, facilityA, serviceA, pendingCareAssignment.id, issuer, subject]
+      )),
+      error => error.code === "42501"
+    );
     await assert.rejects(
       approvePatientCareTeamAssignment(app, careTeamApproveSelfContext, {
         assignmentId: pendingCareAssignment.id, expectedVersion: pendingCareAssignment.record_version
@@ -1943,6 +1955,50 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       body: JSON.stringify({ display_reference: "API-UNKNOWN-FIELD", role: "director" })
     });
     assert.equal(invalidApiCreate.status, 400);
+
+    // Suspending the workforce assignment must terminally end all related care-team links.
+    const suspendedReceiverWorkforce = await suspendWorkforceAssignment(app, workforceSuspendContext, {
+      assignmentId: workforceIds.receiverA,
+      expectedVersion: 1,
+      reasonCode: "employment_change",
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    });
+    assert.equal(suspendedReceiverWorkforce.status, "suspended");
+    const terminalCareLink = await admin.query(
+      `SELECT status, end_reason_code, ended_by_issuer, ended_by_subject, record_version
+         FROM patient_administration.patient_care_team_assignments
+        WHERE tenant_id=$1 AND facility_id=$2 AND id=$3`,
+      [tenantA, facilityA, approvedCareAssignment.id]
+    );
+    assert.equal(terminalCareLink.rowCount, 1);
+    assert.equal(terminalCareLink.rows[0].status, "ended");
+    assert.equal(terminalCareLink.rows[0].end_reason_code, "workforce_suspended");
+    assert.equal(terminalCareLink.rows[0].ended_by_issuer, issuer);
+    assert.equal(terminalCareLink.rows[0].ended_by_subject, subject);
+    assert.equal(terminalCareLink.rows[0].record_version, approvedCareAssignment.record_version + 1);
+    const suspensionAudit = await admin.query(
+      `SELECT count(*)::int AS count
+         FROM audit.access_events
+        WHERE tenant_id=$1 AND facility_id=$2
+          AND resource_type='patient_care_team_assignment' AND resource_id=$3
+          AND action='update' AND actor_subject=$4`,
+      [tenantA, facilityA, approvedCareAssignment.id, subject]
+    );
+    assert.ok(suspensionAudit.rows[0].count >= 1, "automatic care-team termination must be audited");
+
+    // Even a privileged workforce correction cannot resurrect the historical care-team grant.
+    await admin.query(
+      `UPDATE identity.workforce_assignments
+          SET status='active', suspended_by_issuer=NULL, suspended_by_subject=NULL,
+              suspended_at=NULL, suspension_reason_code=NULL,
+              record_version=record_version+1, updated_at=now()
+        WHERE tenant_id=$1 AND facility_id=$2 AND id=$3`,
+      [tenantA, facilityA, workforceIds.receiverA]
+    );
+    assert.equal((await listPatients(app, receiverPatientReadContext, {
+      correlationId: randomUUID()
+    })).length, 0, "a reactivated workforce row must not restore an ended patient-care relationship");
 
     // A context resolved earlier must stop working when the token is revoked.
     await admin.query(
