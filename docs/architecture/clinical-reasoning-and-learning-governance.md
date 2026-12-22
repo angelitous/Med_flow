@@ -17,7 +17,7 @@ Diagnostic adjudication and learning eligibility are separate processes. Only cu
 1. Clinical interpretation remains under physician authority. Actor identity, authorization context and professional privilege are established server-side.
 2. Predictions are immutable and preserve context snapshot, model version, evidence-package version, calibration profile and generation time.
 3. Feedback is append-only and never rewrites the original prediction or probability.
-4. Accepted as relevant is not a confirmed diagnosis.
+4. Accepted as relevant is not a confirmed diagnosis. A treating physician may separately record that a specific hypothesis was clinically established or ruled out, with rationale and evidence, as part of the care record. That treating-physician conclusion is not an independent reference-standard adjudication and does not itself make the record eligible as a research/training label.
 5. The existing signed discharge document remains the attested clinical record; reconciliation references it and does not create a second signature system.
 6. Signed documents are never silently overwritten. Corrections create linked amendments/addenda with author, time, reason and lineage.
 7. Discharge is independent from adjudication, learning eligibility and model training.
@@ -46,6 +46,8 @@ The closure record references the signed discharge/closure document and evidence
 An undetermined outcome is valid. Never fabricate a diagnosis to satisfy a dashboard. Every pending result must have accountable follow-up ownership. Outcome reconciliation does not itself sign or replace the discharge document.
 
 ### Diagnostic adjudication
+
+A treating physician's `clinically_confirmed` or `clinically_ruled_out` feedback event documents the treating team's clinical conclusion in the treatment context. It must include a substantive rationale and evidence references. It is not a reference-standard claim.
 
 A separate versioned assessment records reference standard, evidence, verdict, rationale, reviewer and disagreements. A discharge diagnosis may remain provisional for research-label purposes. Reference standards are condition-specific. Administrative coding alone is not a reference-confirmed diagnostic label.
 
