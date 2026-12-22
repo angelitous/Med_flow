@@ -1069,3 +1069,68 @@ export async function listLearningEligibilityDecisions(pool, context, outcomeId,
     return result.rows;
   });
 }
+
+
+export async function listClinicalAssessmentsForEncounter(pool, context, encounterId, {
+  limit = 100, correlationId = randomUUID()
+} = {}) {
+  assertPermission(context, "clinical.intelligence.assessment.read", ["treatment"]);
+  assertUuid(encounterId, "encounter_id");
+  if (!Number.isInteger(limit) || limit < 1 || limit > 200) {
+    throw httpError(400, "INVALID_LIMIT", "limit must be between 1 and 200");
+  }
+  assertCorrelationId(correlationId);
+
+  return withAuthorizedTransaction(pool, context, async client => {
+    const result = await client.query(
+      "SELECT a.id, a.patient_id, a.encounter_id, a.model_id, a.model_version, " +
+      "a.model_artifact_sha256, a.context_as_of, a.knowledge_package_version, " +
+      "a.calibration_profile_version, a.uncertainty_status, a.intended_use_code, " +
+      "(SELECT COALESCE(MAX(f.resulting_hypothesis_set_version), a.hypothesis_set_version) " +
+      " FROM clinical_intelligence.hypothesis_feedback_events f " +
+      " WHERE f.tenant_id = a.tenant_id AND f.facility_id = a.facility_id " +
+      " AND f.purpose_code = a.purpose_code AND f.assessment_id = a.id) AS hypothesis_set_version, " +
+      "(SELECT count(*)::integer FROM clinical_intelligence.assessment_hypotheses h " +
+      " WHERE h.tenant_id = a.tenant_id AND h.facility_id = a.facility_id " +
+      " AND h.purpose_code = a.purpose_code AND h.assessment_id = a.id) AS hypothesis_count, " +
+      "a.created_at " +
+      "FROM clinical_intelligence.assessment_snapshots a " +
+      "WHERE a.tenant_id = $1 AND a.facility_id = $2 AND a.purpose_code = 'treatment' " +
+      "AND a.encounter_id = $3 ORDER BY a.context_as_of DESC, a.created_at DESC, a.id LIMIT $4",
+      [context.tenantId, context.facilityId, encounterId, limit]
+    );
+    await writeAccessEvent(client, context, {
+      action: "read", resourceType: "clinical_assessment_snapshot",
+      resourceId: encounterId, correlationId
+    });
+    return result.rows;
+  });
+}
+
+export async function getLatestClinicalOutcomeForEncounter(pool, context, encounterId, {
+  correlationId = randomUUID()
+} = {}) {
+  assertPermission(context, "clinical.outcome.read", ["treatment"]);
+  assertUuid(encounterId, "encounter_id");
+  assertCorrelationId(correlationId);
+
+  return withAuthorizedTransaction(pool, context, async client => {
+    const result = await client.query(
+      "SELECT id, tenant_id, facility_id, purpose_code, patient_id, encounter_id, record_version, " +
+      "supersedes_outcome_id, signed_discharge_document_ref, signed_discharge_document_version, " +
+      "signed_discharge_document_sha256, diagnostic_resolution, primary_diagnosis, secondary_diagnoses, " +
+      "disposition, pending_result_refs, unresolved_items, follow_up_required, follow_up_plan_ref, " +
+      "treatment_response_ref, created_at " +
+      "FROM clinical_intelligence.outcome_reconciliations " +
+      "WHERE tenant_id = $1 AND facility_id = $2 AND purpose_code = 'treatment' AND encounter_id = $3 " +
+      "ORDER BY record_version DESC, created_at DESC, id LIMIT 1",
+      [context.tenantId, context.facilityId, encounterId]
+    );
+    if (result.rowCount === 0) return null;
+    await writeAccessEvent(client, context, {
+      action: "read", resourceType: "clinical_outcome_reconciliation",
+      resourceId: result.rows[0].id, correlationId
+    });
+    return result.rows[0];
+  });
+}
