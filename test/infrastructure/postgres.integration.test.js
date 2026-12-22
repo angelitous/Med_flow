@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { createServer } from "node:http";
 import { once } from "node:events";
 import { Pool } from "pg";
@@ -12,6 +15,11 @@ import { createCoreV1Handler } from "../../src/http/core-v1-router.js";
 import { listBeds, changeBedAssignment } from "../../src/patient-administration/bed-management-repository.js";
 import { assertPersistedIntakeImport } from "../../src/intake/persisted-intake-contract.js";
 import { createPersistedIntakeImport, getPersistedIntakeImport, reviewPersistedIntakeCandidate } from "../../src/intake/persisted-intake-repository.js";
+import { createEncryptedFilesystemMediaObjectStore } from "../../src/infrastructure/storage/encrypted-filesystem-media-object-store.js";
+import {
+  createCaptureMediaObject, getCaptureMediaObject, readApprovedCaptureMediaObject,
+  reviewCaptureMediaObject, deleteCaptureMediaObject
+} from "../../src/capture-media/capture-media-repository.js";
 
 const adminUrl = process.env.MEDFLOW_TEST_ADMIN_DATABASE_URL;
 const runtimeUrl = process.env.MEDFLOW_DATABASE_URL;
@@ -22,7 +30,29 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
   const admin = new Pool({ connectionString: adminUrl, max: 2, application_name: "medflow-test-admin" });
   const app = createPostgresPool({ ...process.env, MEDFLOW_DB_POOL_MAX: "4" }, { applicationName: "medflow-test-runtime-test" });
   let httpServer;
+  let mediaRoot;
+  let mediaStore;
+  const mediaScanner = {
+    async scan({ bytes, sha256 }) {
+      return {
+        verdict: bytes.includes(Buffer.from("MEDFLOW-TEST-INFECTED")) ? "infected" : "clean",
+        engine: "synthetic-test-scanner",
+        engineVersion: "1.0",
+        scannedSha256: sha256
+      };
+    }
+  };
   try {
+    mediaRoot = await mkdtemp(join(tmpdir(), "medflow-capture-manifest-test-"));
+    t.after(() => rm(mediaRoot, { recursive: true, force: true }));
+    const testKey = Buffer.alloc(32, 0x37);
+    mediaStore = createEncryptedFilesystemMediaObjectStore({
+      rootDirectory: mediaRoot,
+      keyProvider: {
+        async getActiveKey() { return { keyId: "synthetic-it-key-v1", key: testKey }; },
+        async getKey(keyId) { return keyId === "synthetic-it-key-v1" ? testKey : null; }
+      }
+    });
     const tenantA = randomUUID();
     const tenantB = randomUUID();
     const facilityA = randomUUID();
@@ -64,7 +94,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       [tenantA, facilityA, facilityA2, tenantB, issuer, subject, facilityB]
     );
     for (const tenantId of [tenantA, tenantB]) {
-      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign", "capture.import.create", "capture.import.read", "capture.import.review"]) {
+      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign", "capture.import.create", "capture.import.read", "capture.import.review", "capture.media.create", "capture.media.read", "capture.media.review", "capture.media.delete"]) {
         await admin.query(
           `INSERT INTO identity.role_permission_grants (
              tenant_id, role_code, permission_code, purpose_code, policy_version,
@@ -90,6 +120,10 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const captureCreateContext = await resolve(tenantA, facilityA, "capture.import.create");
     const captureReadContext = await resolve(tenantA, facilityA, "capture.import.read");
     const captureReviewContext = await resolve(tenantA, facilityA, "capture.import.review");
+    const mediaCreateContext = await resolve(tenantA, facilityA, "capture.media.create");
+    const mediaReadContext = await resolve(tenantA, facilityA, "capture.media.read");
+    const mediaReviewContext = await resolve(tenantA, facilityA, "capture.media.review");
+    const mediaDeleteContext = await resolve(tenantA, facilityA, "capture.media.delete");
     const scopeProbe = await withAuthorizedTransaction(app, createContext, async client => {
       const result = await client.query(
         "SELECT current_user AS current_user, " +
@@ -180,6 +214,111 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal(loadedImport.fields.length, 5);
     assert.equal(loadedImport.fields.find(field => field.field === "name").review_status, "candidate");
     assert.equal(loadedImport.fields.find(field => field.field === "name").provenance.source_system, "DEMO-HIS");
+
+    // Capture media uses an institution-scoped manifest and a two-phase storage saga.
+    // The scanner here is a deterministic test double, not an antimalware product.
+    const mediaBytes = Buffer.from(
+      "%PDF-1.7\\nMEDFLOW-SYNTHETIC-FIXTURE-V1\\nSynthetic document fixture\\n%%EOF\\n",
+      "ascii"
+    );
+    const mediaIdempotencyKey = randomUUID();
+    const mediaUpload = await createCaptureMediaObject(app, mediaCreateContext, {
+      importId: persistedImport.id,
+      bytes: mediaBytes,
+      mediaType: "application/pdf",
+      synthetic: true,
+      idempotencyKey: mediaIdempotencyKey,
+      correlationId: randomUUID()
+    }, { store: mediaStore, scanner: mediaScanner });
+    assert.equal(mediaUpload.storage_state, "quarantined");
+    assert.equal(mediaUpload.scan_status, "clean");
+    assert.equal(mediaUpload.review_status, "pending");
+    assert.equal(mediaUpload.record_version, 2);
+    assert.equal(mediaUpload.sha256.length, 64);
+    assert.equal(Object.hasOwn(mediaUpload, "encryption_key_id"), false);
+
+    const mediaMetadata = await getCaptureMediaObject(app, mediaReadContext, mediaUpload.id, {
+      correlationId: randomUUID()
+    });
+    assert.equal(mediaMetadata.storage_state, "quarantined");
+    await assert.rejects(
+      readApprovedCaptureMediaObject(app, mediaReadContext, mediaStore, mediaUpload.id, {
+        correlationId: randomUUID()
+      }),
+      error => error.code === "MEDIA_OBJECT_NOT_APPROVED" && error.status === 409
+    );
+
+    const mediaReview = await reviewCaptureMediaObject(app, mediaReviewContext, {
+      mediaId: mediaUpload.id,
+      decision: "approve",
+      expectedVersion: 2,
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    });
+    assert.equal(mediaReview.storage_state, "available");
+    assert.equal(mediaReview.review_status, "approved");
+    assert.equal(mediaReview.record_version, 3);
+
+    const mediaReadback = await readApprovedCaptureMediaObject(
+      app, mediaReadContext, mediaStore, mediaUpload.id, { correlationId: randomUUID() }
+    );
+    assert.deepEqual(mediaReadback.bytes, mediaBytes);
+    assert.equal(mediaReadback.metadata.sha256, mediaUpload.sha256);
+
+    const mediaReplay = await createCaptureMediaObject(app, mediaCreateContext, {
+      importId: persistedImport.id,
+      bytes: mediaBytes,
+      mediaType: "application/pdf",
+      synthetic: true,
+      idempotencyKey: mediaIdempotencyKey,
+      correlationId: randomUUID()
+    }, { store: mediaStore, scanner: mediaScanner });
+    assert.equal(mediaReplay.id, mediaUpload.id);
+    assert.equal(mediaReplay.replayed, true);
+    await assert.rejects(
+      getCaptureMediaObject(app, await resolve(tenantA, facilityA2, "capture.media.read"), mediaUpload.id, {
+        correlationId: randomUUID()
+      }),
+      error => error.code === "MEDIA_OBJECT_NOT_FOUND" && error.status === 404
+    );
+
+    const infectedBytes = Buffer.from(
+      "%PDF-1.7\\nMEDFLOW-SYNTHETIC-FIXTURE-V1\\nMEDFLOW-TEST-INFECTED\\n%%EOF\\n",
+      "ascii"
+    );
+    const infectedMedia = await createCaptureMediaObject(app, mediaCreateContext, {
+      importId: persistedImport.id,
+      bytes: infectedBytes,
+      mediaType: "application/pdf",
+      synthetic: true,
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    }, { store: mediaStore, scanner: mediaScanner });
+    assert.equal(infectedMedia.storage_state, "rejected");
+    assert.equal(infectedMedia.scan_status, "infected");
+    await assert.rejects(
+      reviewCaptureMediaObject(app, mediaReviewContext, {
+        mediaId: infectedMedia.id,
+        decision: "approve",
+        expectedVersion: 2,
+        idempotencyKey: randomUUID(),
+        correlationId: randomUUID()
+      }),
+      error => error.code === "MEDIA_OBJECT_NOT_REVIEWABLE" && error.status === 409
+    );
+
+    const mediaDeletion = await deleteCaptureMediaObject(app, mediaDeleteContext, mediaStore, {
+      mediaId: mediaUpload.id,
+      expectedVersion: 3,
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    });
+    assert.equal(mediaDeletion.storage_state, "deleted");
+    assert.equal(mediaDeletion.record_version, 5);
+    await assert.rejects(
+      mediaStore.get(mediaUpload.id),
+      error => error.code === "MEDIA_OBJECT_NOT_FOUND" && error.status === 404
+    );
 
     const reviewedName = await reviewPersistedIntakeCandidate(app, captureReviewContext, {
       importId: persistedImport.id, fieldKey: "name", reviewStatus: "accepted",

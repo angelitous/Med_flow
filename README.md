@@ -58,11 +58,13 @@ The Core API now has a separate, authenticated synthetic-only intake path:
 
 Imports and candidates are stored in the `capture` schema under forced tenant/facility/purpose RLS. Create/review actions write audit records and transactional outbox events. Review acceptance does **not** update the patient master, establish identity, approve a clinical document or write back to an EHR. The route rejects non-synthetic values and is not an OCR/LLM or PHI ingestion endpoint. See [Persisted Supervised Intake](docs/engineering/persisted-supervised-intake.md).
 
-## Encrypted Capture media storage foundation
+## Encrypted Capture media custody — development foundation
 
-A development-branch storage foundation now defines a provider-neutral media-object port and an on-premises filesystem adapter. Objects are encrypted with AES-256-GCM, assigned opaque identifiers and checked against SHA-256, size and supported file signatures. Encryption keys are injected through a versioned key-provider interface; no key is stored in the repository or PostgreSQL.
+The repository now contains a provider-neutral media-object port, an on-premises filesystem adapter using AES-256-GCM and a PostgreSQL Capture manifest. The manifest is linked to a persisted synthetic intake import and protected by forced tenant/facility/purpose RLS. Separate permissions control media creation, metadata reads, human review and deletion.
 
-This adapter is **not connected to Core HTTP routes**, has no transactional PostgreSQL media manifest or malware quarantine, and is not approved for patient documents or PHI. See [Encrypted Capture Media Custody](docs/engineering/encrypted-capture-media-custody.md) and [ADR-015](docs/adr/ADR-015-capture-media-object-custody-boundary.md).
+The workflow uses idempotent two-phase sagas: a durable `upload_pending` manifest precedes encrypted storage; exact stored bytes are passed to a mandatory malware-scanner port; clean results remain quarantined until human approval; only approved objects can be read. Deletion uses a durable `delete_pending` tombstone before storage removal. Audit and transactional outbox events cover lifecycle changes.
+
+**Important boundary:** this is a synthetic-only development service with no Core HTTP upload/download route. The integration suite's scanner is a deterministic test double, not antimalware. No production KMS/HSM, content-disarm service, reconciliation worker, retention/legal-hold workflow or institutional PHI approval exists. Do not use real patient documents. See [Governed Capture Media Manifest](docs/engineering/governed-capture-media-manifest.md), [Encrypted Capture Media Custody](docs/engineering/encrypted-capture-media-custody.md) and [ADR-015](docs/adr/ADR-015-capture-media-object-custody-boundary.md).
 
 ## Simulation-first Core laboratory
 
