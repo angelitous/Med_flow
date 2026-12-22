@@ -1,4 +1,4 @@
--- Distributed, facility-scoped admission control for partner FHIR workers.
+-- Distributed, institution-wide admission control for partner FHIR workers.
 -- PostgreSQL is the shared coordination plane; no Redis or process-local quota is trusted.
 
 ALTER TABLE audit.access_events
@@ -43,9 +43,9 @@ CREATE TABLE integration.partner_worker_capacity_policies (
 );
 
 COMMENT ON TABLE integration.partner_worker_capacity_policies IS
-  'Institution-controlled global admission limits for partner worker service scopes. The row lock serializes all replica admissions.';
+  'Institution-controlled tenant-wide admission limits for partner worker service scopes. The row lock serializes all replica admissions across facilities and replicas.';
 COMMENT ON COLUMN integration.partner_worker_capacity_policies.max_concurrent IS
-  'Maximum unexpired partner poll job leases admitted concurrently for this tenant/facility/service.';
+  'Maximum unexpired partner poll job leases admitted concurrently for this institution/service across all facilities.';
 COMMENT ON COLUMN integration.partner_worker_capacity_policies.rate_tokens IS
   'Token-bucket balance for poll admissions; refill is computed from database time under the policy row lock.';
 
@@ -142,7 +142,6 @@ CREATE POLICY partner_worker_capacity_policy_update
   FOR UPDATE TO medflow_app
   USING (
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
-    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND current_setting('medflow.purpose_code', true) = 'operations'
     AND current_setting('medflow.permission_code', true) IN (
       'integration.partner.sandbox.manage',
