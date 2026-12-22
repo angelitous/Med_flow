@@ -218,7 +218,8 @@ const cases = [
       data_use_authorization_ref: "opaque:data-use-authorization:001",
       privacy_assessment_ref: "opaque:privacy-assessment:001",
       diagnostic_label_quality: "not_applicable",
-      dataset_record_ref: "opaque:quality-record:001",
+      source_manifest_ref: "opaque:source-manifest:quality-001",
+      diagnostic_adjudication_refs: [],
       evaluated_at: now,
       human_governance_review_required: true
     },
@@ -234,6 +235,9 @@ const cases = [
         data_use_authorization_ref: "opaque:data-use-authorization:001",
         privacy_assessment_ref: "opaque:privacy-assessment:001",
         diagnostic_label_quality: "indeterminate",
+        source_manifest_ref: "opaque:source-manifest:001",
+        diagnostic_adjudication_refs: ["opaque:adjudication:001"],
+        patient_level_partition_policy_ref: "opaque:partition-policy:patient-level-v1",
         evaluated_at: now,
         human_governance_review_required: true
       },
@@ -248,6 +252,9 @@ const cases = [
         data_use_authorization_ref: "opaque:data-use-authorization:001",
         privacy_assessment_ref: "opaque:privacy-assessment:001",
         diagnostic_label_quality: "confirmed_against_reference",
+        source_manifest_ref: "opaque:source-manifest:001",
+        diagnostic_adjudication_refs: ["opaque:adjudication:001"],
+        patient_level_partition_policy_ref: "opaque:partition-policy:patient-level-v1",
         evaluated_at: now,
         human_governance_review_required: true,
         dataset_record_ref: "opaque:dataset-record:001",
@@ -311,15 +318,17 @@ test("undetermined outcomes preserve pending results and require a follow-up pla
   assert.equal(validate(payload), true, JSON.stringify(validate.errors));
 });
 
-test("eligibility decision requires a dataset record only when eligible", async () => {
+test("eligibility does not claim that a dataset snapshot has already been created", async () => {
   const schema = JSON.parse(await readFile(new URL(cases[4].path, import.meta.url), "utf8"));
   const validate = ajv.compile(schema);
   const eligible = JSON.parse(JSON.stringify(cases[4].valid));
-  delete eligible.dataset_record_ref;
-  assert.equal(validate(eligible), false);
+  assert.equal(validate(eligible), true, JSON.stringify(validate.errors));
   const deferred = JSON.parse(JSON.stringify(cases[4].valid));
   deferred.status = "deferred";
-  assert.equal(validate(deferred), false);
+  assert.equal(validate(deferred), true, JSON.stringify(validate.errors));
+  const falseDatasetClaim = JSON.parse(JSON.stringify(cases[4].valid));
+  falseDatasetClaim.dataset_record_ref = "opaque:dataset-record:not-yet-created";
+  assert.equal(validate(falseDatasetClaim), false);
 });
 
 test("contracts reject client-supplied actor metadata", async () => {
