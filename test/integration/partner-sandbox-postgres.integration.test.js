@@ -493,20 +493,39 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     assert.equal(facilityABlocked.capacity.activeTenant, 2);
     assert.equal(facilityABlocked.capacity.availableTenant, 0);
 
-    for (const job of facilityAClaim.claimed) {
-      await releasePartnerPollJob(app, workerContext, {
-        jobId: job.id, leaseToken: job.leaseToken,
-        leaseGeneration: job.leaseGeneration, errorCode: "WORKER_SHUTDOWN",
-        correlationId: randomUUID()
-      });
-    }
-    for (const job of facilityBClaim.claimed) {
-      await releasePartnerPollJob(app, workerContext2, {
-        jobId: job.id, leaseToken: job.leaseToken,
-        leaseGeneration: job.leaseGeneration, errorCode: "WORKER_SHUTDOWN",
-        correlationId: randomUUID()
-      });
-    }
+    // Downscaling does not revoke active work: no new claims enter while
+    // usage is above the new ceiling, but valid leases can still finalize.
+    const reducedCapacity = await configurePartnerWorkerCapacityPolicy(app, capacityManagerContext, {
+      maxConcurrent: 1, maxPerFacility: 1, correlationId: randomUUID()
+    });
+    assert.equal(reducedCapacity.maxConcurrent, 1);
+    const blockedDuringDownsize = await claimDuePartnerPollJobs(app, workerContext, {
+      limit: 10, leaseSeconds: 60
+    });
+    assert.equal(blockedDuringDownsize.claimed.length, 0);
+    assert.equal(blockedDuringDownsize.capacity.activeTenant, 2);
+    assert.equal(blockedDuringDownsize.capacity.availableTenant, 0);
+
+    const completedDuringDownsize = await completePartnerPollJob(app, workerContext, {
+      jobId: facilityAClaim.claimed[0].id,
+      leaseToken: facilityAClaim.claimed[0].leaseToken,
+      leaseGeneration: facilityAClaim.claimed[0].leaseGeneration,
+      pollIntervalSeconds: 300,
+      correlationId: randomUUID()
+    });
+    assert.equal(completedDuringDownsize.status, "pending");
+    const releasedDuringDownsize = await releasePartnerPollJob(app, workerContext2, {
+      jobId: facilityBClaim.claimed[0].id,
+      leaseToken: facilityBClaim.claimed[0].leaseToken,
+      leaseGeneration: facilityBClaim.claimed[0].leaseGeneration,
+      errorCode: "WORKER_SHUTDOWN",
+      correlationId: randomUUID()
+    });
+    assert.equal(releasedDuringDownsize.status, "pending");
+
+    await configurePartnerWorkerCapacityPolicy(app, capacityManagerContext, {
+      maxConcurrent: 2, maxPerFacility: 1, correlationId: randomUUID()
+    });
 
     // Simulate a node dying past lease expiry: the reservation stops consuming
     // global capacity, the old fencing token is rejected, and a new replica reclaims it.
