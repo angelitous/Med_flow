@@ -292,18 +292,20 @@ BEGIN
       RAISE EXCEPTION 'only the owning worker may transition an unexpired partner poll lease'
         USING ERRCODE = '42501';
     END IF;
-
-    IF NEW.status = 'leased' AND (
-      OLD.lease_token IS DISTINCT FROM NEW.lease_token
-      OR OLD.lease_generation IS DISTINCT FROM NEW.lease_generation
-      OR OLD.lease_owner_issuer IS DISTINCT FROM NEW.lease_owner_issuer
-      OR OLD.lease_owner_subject IS DISTINCT FROM NEW.lease_owner_subject
-      OR OLD.lease_until IS DISTINCT FROM NEW.lease_until
-    ) THEN
-      RAISE EXCEPTION 'an unexpired partner poll lease cannot be silently replaced'
-        USING ERRCODE = '55000';
-    END IF;
   END IF;
+
+  IF NEW.status = 'leased' AND (
+    NEW.lease_generation <> OLD.lease_generation + 1
+    OR NEW.lease_token IS NULL
+    OR NEW.lease_token IS NOT DISTINCT FROM OLD.lease_token
+    OR NEW.lease_owner_issuer IS DISTINCT FROM current_setting('medflow.actor_issuer', true)
+    OR NEW.lease_owner_subject IS DISTINCT FROM current_setting('medflow.actor_subject', true)
+    OR NEW.lease_until <= clock_timestamp()
+  ) THEN
+    RAISE EXCEPTION 'a new partner poll lease requires a fresh fencing generation, token and current owner'
+      USING ERRCODE = '55000';
+  END IF;
+
   RETURN NEW;
 END;
 $$;
@@ -313,6 +315,23 @@ CREATE TRIGGER partner_poll_job_unexpired_lease_owner_guard
                    lease_owner_subject, lease_until
   ON integration.partner_poll_jobs
   FOR EACH ROW EXECUTE FUNCTION integration.guard_partner_poll_unexpired_lease_owner();
+
+CREATE FUNCTION integration.guard_partner_poll_job_initial_status()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $
+BEGIN
+  IF NEW.status = 'leased' THEN
+    RAISE EXCEPTION 'partner poll jobs must be enqueued pending and claimed through a lease transition'
+      USING ERRCODE = '42501';
+  END IF;
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER partner_poll_job_initial_status_guard
+  BEFORE INSERT ON integration.partner_poll_jobs
+  FOR EACH ROW EXECUTE FUNCTION integration.guard_partner_poll_job_initial_status();
 
 CREATE FUNCTION integration.reserve_partner_worker_capacity_after_job_lease()
 RETURNS trigger
@@ -346,6 +365,9 @@ CREATE TRIGGER partner_poll_job_capacity_reservation_after_lease
       OLD.status IS DISTINCT FROM 'leased'
       OR OLD.lease_token IS DISTINCT FROM NEW.lease_token
       OR OLD.lease_generation IS DISTINCT FROM NEW.lease_generation
+      OR OLD.lease_owner_issuer IS DISTINCT FROM NEW.lease_owner_issuer
+      OR OLD.lease_owner_subject IS DISTINCT FROM NEW.lease_owner_subject
+      OR OLD.lease_until IS DISTINCT FROM NEW.lease_until
     )
   )
   EXECUTE FUNCTION integration.reserve_partner_worker_capacity_after_job_lease();
