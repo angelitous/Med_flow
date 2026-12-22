@@ -722,7 +722,7 @@ test("clinical learning persistence enforces append-only history, purpose author
         reference_standard: "none",
         evidence_refs: [],
         rationale: "No definitive reference standard is available yet.",
-        expected_outcome_version: 1
+        expected_outcome_version: 3
       }
     }
   );
@@ -754,7 +754,7 @@ test("clinical learning persistence enforces append-only history, purpose author
         patient_id: patient.id,
         encounter_id: encounter.id,
         data_use_authorization_id: apiModelAuthorization.payload.data.id,
-        expected_outcome_version: 1,
+        expected_outcome_version: 3,
         use_type: "model_development",
         status: "eligible",
         reason_codes: ["authorized_secondary_use", "label_quality_reviewed"],
