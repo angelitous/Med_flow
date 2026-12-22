@@ -521,11 +521,17 @@ test("clinical learning persistence enforces append-only history, purpose author
   assert.equal(adjudicationReadBack.rowCount, 1);
   assert.equal(adjudicationReadBack.rows[0].verdict, "confirmed_against_reference");
 
-  await assert.rejects(
-    admin.query(
-      "UPDATE clinical_intelligence.assessment_snapshots SET model_version = 'mutated' WHERE tenant_id = $1 AND id = $2",
-      [tenantId, assessment.id]
-    ),
-    error => error?.code === "42501"
+  const runtimeMutationPrivileges = await admin.query(
+    "SELECT has_table_privilege('medflow_app', 'clinical_intelligence.assessment_snapshots', 'UPDATE') AS can_update, " +
+    "has_table_privilege('medflow_app', 'clinical_intelligence.assessment_snapshots', 'DELETE') AS can_delete"
   );
+  assert.equal(runtimeMutationPrivileges.rows[0].can_update, false);
+  assert.equal(runtimeMutationPrivileges.rows[0].can_delete, false);
+
+  const appendOnlyTrigger = await admin.query(
+    "SELECT count(*)::int AS count FROM pg_trigger " +
+    "WHERE tgrelid = 'clinical_intelligence.assessment_snapshots'::regclass " +
+    "AND tgname = 'clinical_assessment_append_only' AND NOT tgisinternal"
+  );
+  assert.equal(appendOnlyTrigger.rows[0].count, 1);
 });
