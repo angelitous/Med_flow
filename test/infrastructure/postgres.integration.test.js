@@ -10,9 +10,9 @@ import { Pool } from "pg";
 import { createPostgresPool } from "../../src/infrastructure/postgres/pool.js";
 import { withAuthorizedTransaction } from "../../src/infrastructure/postgres/transaction.js";
 import { resolveAuthorizationContext } from "../../src/infrastructure/identity/resolve-authorization-context.js";
-import { createPatient, createEncounter, listPatients, listEncounters, updateEncounter } from "../../src/patient-administration/repository.js";
+import { createPatient as createPatientCommand, createEncounter, listPatients, listEncounters, updateEncounter } from "../../src/patient-administration/repository.js";
 import { createCoreV1Handler } from "../../src/http/core-v1-router.js";
-import { listBeds, changeBedAssignment } from "../../src/patient-administration/bed-management-repository.js";
+import { listBeds, changeBedAssignment as changeBedAssignmentCommand } from "../../src/patient-administration/bed-management-repository.js";
 import { assertPersistedIntakeImport } from "../../src/intake/persisted-intake-contract.js";
 import { createPersistedIntakeImport, getPersistedIntakeImport, reviewPersistedIntakeCandidate } from "../../src/intake/persisted-intake-repository.js";
 import { createEncryptedFilesystemMediaObjectStore } from "../../src/infrastructure/storage/encrypted-filesystem-media-object-store.js";
@@ -25,15 +25,48 @@ import { createIdentifierKeyring } from "../../src/patient-administration/identi
 import { createIdentityMatchCase, adjudicateIdentityMatchCase, getIdentityMatchCase } from "../../src/patient-administration/identity-reconciliation-repository.js";
 import {
   startWorkflowForEncounter, listWorkflowTasks, getWorkflowInstance, claimWorkflowTask,
-  transitionWorkflowTask, advanceWorkflowStage, createWorkflowTaskHandoff,
+  transitionWorkflowTask, advanceWorkflowStage as advanceWorkflowStageCommand, createWorkflowTaskHandoff,
   listWorkflowHandoffs, respondWorkflowHandoff, cancelWorkflowHandoff
 } from "../../src/workflow/workflow-repository.js";
 import { sha256Canonical } from "../../src/integration/domain-events.js";
+import { evaluateSafetyHooks } from "../../src/clinical-pathways/engine.js";
+import { assertMaintenancePathwayDefinition } from "../../src/operations/maintenance-contract.js";
+import { createPatientIdentityInTransaction } from "../../src/patient-administration/patient-identity-write-port.js";
+import { bumpEncounterVersionForBedAssignmentInTransaction } from "../../src/patient-administration/encounter-write-port.js";
+import { linkMaintenanceRequestToWorkflowInTransaction } from "../../src/operations/maintenance-repository.js";
+import { completeMaintenanceWorkflowFromVerifiedRequestInTransaction } from "../../src/workflow/workflow-repository.js";
 import {
   claimDueWorkflowTaskDeadlineEvents,
   completeWorkflowTaskDeadlineEvent,
   retryWorkflowTaskDeadlineEvent
 } from "../../src/workflow/workflow-sla-worker.js";
+
+const testApplicationPorts = Object.freeze({
+  safetyPolicyEvaluator: evaluateSafetyHooks,
+  maintenancePathwayValidator: assertMaintenancePathwayDefinition,
+  createPatientIdentity: createPatientIdentityInTransaction,
+  bumpEncounterVersion: bumpEncounterVersionForBedAssignmentInTransaction,
+  linkMaintenanceRequestToWorkflow: linkMaintenanceRequestToWorkflowInTransaction,
+  completeMaintenanceWorkflow: completeMaintenanceWorkflowFromVerifiedRequestInTransaction
+});
+
+function createPatient(pool, context, command) {
+  return createPatientCommand(pool, context, command, {
+    createPatientIdentity: testApplicationPorts.createPatientIdentity
+  });
+}
+
+function changeBedAssignment(pool, context, command) {
+  return changeBedAssignmentCommand(pool, context, command, {
+    bumpEncounterVersion: testApplicationPorts.bumpEncounterVersion
+  });
+}
+
+function advanceWorkflowStage(pool, context, command) {
+  return advanceWorkflowStageCommand(pool, context, command, {
+    safetyPolicyEvaluator: testApplicationPorts.safetyPolicyEvaluator
+  });
+}
 
 const adminUrl = process.env.MEDFLOW_TEST_ADMIN_DATABASE_URL;
 const runtimeUrl = process.env.MEDFLOW_DATABASE_URL;
@@ -1463,6 +1496,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const coreHandler = createCoreV1Handler({
       pool: app,
       identityKeyring,
+      applicationPorts: testApplicationPorts,
       verifyAccessToken: async bearer => {
         if (bearer === "reviewer.a.b") return reviewerToken;
         assert.equal(bearer, "a.b.c");
@@ -1865,6 +1899,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
 
     const coreHandler = createCoreV1Handler({
       pool: app,
+      applicationPorts: testApplicationPorts,
       verifyAccessToken: async value => {
         if (!tokens[value]) throw Object.assign(new Error("Invalid synthetic token"), { status: 401, code: "AUTHENTICATION_FAILED" });
         return tokens[value];

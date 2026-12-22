@@ -110,9 +110,12 @@ export async function listBeds(pool, context, { limit = 100, correlationId = ran
 export async function changeBedAssignment(pool, context, {
   encounterId, operation, bedId = null, expectedVersion, idempotencyKey,
   correlationId = randomUUID()
-}) {
+}, { bumpEncounterVersion } = {}) {
   if (context.permissionCode !== "bed.assign") {
     throw httpError(403, "AUTHORIZATION_DENIED", "Bed assignment permission is required");
+  }
+  if (typeof bumpEncounterVersion !== "function") {
+    throw httpError(503, "ENCOUNTER_VERSION_PORT_UNAVAILABLE", "Encounter version update port is not configured");
   }
   assertUuid(encounterId, "INVALID_ENCOUNTER_ID", "encounter_id");
   if (!["assign", "release"].includes(operation)) {
@@ -209,21 +212,17 @@ export async function changeBedAssignment(pool, context, {
       }
     }
 
-    const versionResult = await client.query(
-      `UPDATE patient_administration.encounters
-          SET record_version = record_version + 1, updated_at = now()
-        WHERE tenant_id = $1 AND facility_id = $2 AND id = $3 AND record_version = $4
-        RETURNING record_version`,
-      [context.tenantId, context.facilityId, encounterId, expectedVersion]
-    );
-    if (versionResult.rowCount !== 1) throw httpError(409, "VERSION_CONFLICT", "Encounter changed; reload it before retrying");
+    const versionResult = await bumpEncounterVersion(client, context, {
+      encounterId,
+      expectedVersion
+    });
 
     const response = {
       encounter_id: encounterId,
       operation,
       assignment: assigned,
       released_assignment_id: active && (operation === "release" || active.bed_id !== bedId) ? active.id : null,
-      record_version: versionResult.rows[0].record_version
+      record_version: versionResult.record_version
     };
     await writeAudit(client, context, {
       action: operation === "assign" ? "update" : "update",

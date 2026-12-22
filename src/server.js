@@ -7,6 +7,12 @@ import {assertRole,assertTaskPatch,assertAdmissionCreate,envelope,MODULES,ROLE_L
 import {createPostgresPool} from "./infrastructure/postgres/pool.js";
 import {createOidcAccessTokenVerifier} from "./infrastructure/identity/oidc-access-token.js";
 import {createCoreV1Handler} from "./http/core-v1-router.js";
+import {evaluateSafetyHooks} from "./clinical-pathways/engine.js";
+import {assertMaintenancePathwayDefinition} from "./operations/maintenance-contract.js";
+import {createPatientIdentityInTransaction} from "./patient-administration/patient-identity-write-port.js";
+import {bumpEncounterVersionForBedAssignmentInTransaction} from "./patient-administration/encounter-write-port.js";
+import {linkMaintenanceRequestToWorkflowInTransaction} from "./operations/maintenance-repository.js";
+import {completeMaintenanceWorkflowFromVerifiedRequestInTransaction} from "./workflow/workflow-repository.js";
 import {assertStructuredIntakeImport,buildStructuredIntakePreview} from "./intake/structured-source-adapter.js";
 import {loadIdentifierKeyring} from "./patient-administration/identifier-tokenization.js";
 import {loadOidcBrowserConfig} from "./infrastructure/identity/oidc-browser-config.js";
@@ -54,7 +60,20 @@ const oidcSetupBrowserConfig = loadOidcBrowserConfig(process.env, {
 if(runtimeMode==="institutional"&&(!oidcBrowserConfig||!oidcSetupBrowserConfig||!oidcPisetBrowserConfig)){
   throw new Error("Institutional runtime requires both identity-review and institution-setup browser OIDC clients");
 }
-const handleCoreV1 = createCoreV1Handler({pool:corePool,verifyAccessToken,identityKeyring});
+const applicationPorts = Object.freeze({
+  safetyPolicyEvaluator: evaluateSafetyHooks,
+  maintenancePathwayValidator: assertMaintenancePathwayDefinition,
+  createPatientIdentity: createPatientIdentityInTransaction,
+  bumpEncounterVersion: bumpEncounterVersionForBedAssignmentInTransaction,
+  linkMaintenanceRequestToWorkflow: linkMaintenanceRequestToWorkflowInTransaction,
+  completeMaintenanceWorkflow: completeMaintenanceWorkflowFromVerifiedRequestInTransaction
+});
+const handleCoreV1 = createCoreV1Handler({
+  pool: corePool,
+  verifyAccessToken,
+  identityKeyring,
+  applicationPorts
+});
 const syntheticHospital = runtimeMode==="demo" ? createSyntheticHospitalService() : null;
 const pisetDemo = runtimeMode==="demo" ? createPisetDemoService() : null;
 const workspaceData = {"diagnostics":{"title":"Diagnóstico y laboratorio","description":"Seguimiento de solicitudes y resultados sintéticos.","columns":["Solicitud","Paciente","Servicio","Estado","Responsable"],"rows":[["LAB-DEMO-201","DEMO-002","Laboratorio","Pendiente de reconocimiento","Equipo médico"],["IMG-DEMO-114","DEMO-004","Imagenología","Estudio realizado · informe pendiente","Radiología"],["LAB-DEMO-202","DEMO-001","Laboratorio","En proceso","Laboratorio"]]},"pharmacy":{"title":"Farmacia y medicamentos","description":"Vista operativa de conciliación, dispensación e inventario ficticio. No permite prescribir.","columns":["Elemento","Referencia","Existencia","Estado"],"rows":[["Medicamento DEMO A","MED-001","120 unidades","Disponible"],["Medicamento DEMO B","MED-002","18 unidades","Reposición sugerida"],["Conciliación DEMO-001","ENC-DEMO-1001","Pendiente","Revisión profesional"]]},"workforce":{"title":"Personal y cobertura","description":"Cobertura de turnos y asignaciones de demostración.","columns":["Servicio","Turno","Cobertura","Estado"],"rows":[["Urgencias","Vespertino","12 / 14","2 vacantes"],["Medicina Interna","Vespertino","8 / 8","Completo"],["Enfermería","Nocturno","10 / 12","Cobertura parcial"]]},"supply":{"title":"Abasto y suministros","description":"Existencias y solicitudes de reposición de ejemplo.","columns":["Insumo","Almacén","Existencia","Estado"],"rows":[["Material de curación","Central","64 cajas","Disponible"],["Equipo de protección","Central","12 cajas","Reposición sugerida"],["Solución DEMO","Farmacia","31 unidades","Disponible"]]},"finance":{"title":"Finanzas y ciclo de ingresos","description":"Indicadores administrativos sintéticos; no representan contabilidad oficial.","columns":["Proceso","Referencia","Estado","Área responsable"],"rows":[["Cuenta hospitalaria","FIN-DEMO-01","En conciliación","Finanzas"],["Autorización","FIN-DEMO-02","Pendiente","Trabajo social"],["Corte operativo","FIN-DEMO-03","Preparado","Administración"]]},"facilities":{"title":"Infraestructura y biomédica","description":"Disponibilidad de equipo e incidencias de mantenimiento ficticias.","columns":["Activo","Ubicación","Orden","Estado"],"rows":[["Monitor DEMO-01","Urgencias","MTTO-101","Operativo"],["Bomba DEMO-04","Medicina Interna","MTTO-102","Mantenimiento programado"],["Elevador DEMO-02","Edificio A","MTTO-103","Operativo"]]},"intelligence":{"title":"Inteligencia institucional","description":"Indicadores descriptivos de ejemplo; requieren definición y validación institucional.","columns":["Indicador","Valor DEMO","Ventana","Nota"],"rows":[["Ocupación hospitalaria","78.9%","Corte diario","Denominador sintético"],["Tiempo de asignación de cama","42 min","Últimos 7 días","No validado"],["Tareas con responsable","94%","Corte diario","Indicador de workflow"]]}};

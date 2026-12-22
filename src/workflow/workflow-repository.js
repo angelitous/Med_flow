@@ -2,11 +2,9 @@ import { createHash, randomUUID } from "node:crypto";
 import { withAuthorizedTransaction } from "../infrastructure/postgres/transaction.js";
 import { IdempotencyConflictError } from "../infrastructure/identity/errors.js";
 import { createDomainEvent, appendOutboxEvent, sha256Canonical } from "../integration/domain-events.js";
-import { evaluateSafetyHooks } from "../clinical-pathways/engine.js";
-import { SAFETY_HOOKS, POLICY_LEVELS } from "../clinical-pathways/catalog.js";
+import { SAFETY_HOOKS, POLICY_LEVELS } from "../contracts/safety-policy-v1.js";
 import { resolveWorkflowEvidence, assertPersistedWorkflowEvidence } from "./evidence-resolver.js";
 import { scheduleWorkflowTaskDeadline, cancelWorkflowTaskDeadlineEvents } from "./workflow-sla-worker.js";
-import { assertMaintenancePathwayDefinition } from "../operations/maintenance-contract.js";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const IDEMPOTENCY_PATTERN = /^[A-Za-z0-9._~-]{8,128}$/;
@@ -697,9 +695,12 @@ export async function transitionWorkflowTask(pool, context, {
 
 export async function advanceWorkflowStage(pool, context, {
   instanceId, targetStage, expectedVersion, reasonCode, idempotencyKey, correlationId
-}) {
+}, { safetyPolicyEvaluator } = {}) {
   if (context.permissionCode !== "workflow.stage.advance") {
     throw httpError(403, "AUTHORIZATION_DENIED", "Workflow stage advance permission is required");
+  }
+  if (typeof safetyPolicyEvaluator !== "function") {
+    throw httpError(503, "SAFETY_POLICY_PORT_UNAVAILABLE", "Workflow safety policy port is not configured");
   }
   assertUuid("instance_id", instanceId);
   assertUuid("correlation_id", correlationId);
@@ -831,7 +832,7 @@ export async function advanceWorkflowStage(pool, context, {
       followUp: { status: "unknown" },
       supervision: { status: "unknown" }
     };
-    const findings = evaluateSafetyHooks(safetyFacts, row.policy);
+    const findings = safetyPolicyEvaluator(safetyFacts, row.policy);
     const blockingFindings = findings.filter(item => item.action === "block");
     const reviewFindings = findings.filter(item => item.action === "confirm" || item.action === "escalate");
     const decision = blockingFindings.length > 0 ? "blocked"
@@ -1534,11 +1535,49 @@ export async function cancelWorkflowHandoff(pool, context, {
 }
 
 
+/**
+ * Workflow owner port invoked only after the resource-operations domain has
+ * verified the maintenance evidence and separation-of-duties requirements.
+ * The request verification and workflow closeout share one transaction.
+ */
+export async function completeMaintenanceWorkflowFromVerifiedRequestInTransaction(client, context, {
+  workflowInstanceId,
+  requestId
+}) {
+  if (!client || typeof client.query !== "function") {
+    throw new TypeError("An active PostgreSQL transaction client is required");
+  }
+  if (!context || context.purposeCode !== "operations" ||
+      context.permissionCode !== "operations.maintenance.request.verify") {
+    throw httpError(403, "AUTHORIZATION_DENIED", "Maintenance workflow closeout requires verified maintenance authority");
+  }
+  const updated = await client.query(
+    `UPDATE workflow.instances
+        SET status='completed', completed_at=now(),
+            record_version=record_version+1, updated_at=now()
+      WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='operations'
+        AND id=$3 AND subject_type='maintenance_request'
+        AND subject_id=$4 AND status='in_progress'
+      RETURNING record_version, status, completed_at`,
+    [context.tenantId, context.facilityId, workflowInstanceId, requestId]
+  );
+  if (updated.rowCount !== 1) {
+    throw httpError(409, "WORKFLOW_VERSION_CONFLICT", "Maintenance workflow changed during closeout");
+  }
+  return updated.rows[0];
+}
+
 export async function startWorkflowForMaintenanceRequest(pool, context, {
   requestId, pathwayId, pathwayVersion, idempotencyKey, correlationId
-}) {
+}, { maintenancePathwayValidator, linkMaintenanceRequestToWorkflow } = {}) {
   if (context.permissionCode !== "workflow.instance.start" || context.purposeCode !== "operations") {
     throw httpError(403, "AUTHORIZATION_DENIED", "Starting a maintenance workflow requires operations workflow-start authority");
+  }
+  if (typeof maintenancePathwayValidator !== "function") {
+    throw httpError(503, "MAINTENANCE_PATHWAY_PORT_UNAVAILABLE", "Maintenance pathway validation port is not configured");
+  }
+  if (typeof linkMaintenanceRequestToWorkflow !== "function") {
+    throw httpError(503, "MAINTENANCE_LINK_PORT_UNAVAILABLE", "Maintenance request linking port is not configured");
   }
   assertUuid("maintenance_request_id", requestId);
   requestId = requestId.toLowerCase();
@@ -1596,7 +1635,7 @@ export async function startWorkflowForMaintenanceRequest(pool, context, {
 
     let stage;
     try {
-      stage = assertMaintenancePathwayDefinition(definitionRow.rows[0].definition);
+      stage = maintenancePathwayValidator(definitionRow.rows[0].definition);
     } catch (error) {
       throw httpError(409, error.code || "INVALID_MAINTENANCE_PATHWAY", error.message);
     }
@@ -1660,18 +1699,10 @@ export async function startWorkflowForMaintenanceRequest(pool, context, {
       });
     }
 
-    const linked = await client.query(
-      `UPDATE operations.maintenance_requests
-          SET workflow_instance_id=$4,
-              record_version=record_version+1, updated_at=now()
-        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='operations'
-          AND id=$3 AND workflow_instance_id IS NULL
-        RETURNING id, record_version`,
-      [context.tenantId, context.facilityId, requestId, instanceId]
-    );
-    if (linked.rowCount !== 1) {
-      throw httpError(409, "MAINTENANCE_WORKFLOW_LINK_CONFLICT", "Maintenance request was linked to another workflow");
-    }
+    await linkMaintenanceRequestToWorkflow(client, context, {
+      requestId,
+      instanceId
+    });
 
     await writeAudit(client, context, {
       action: "create", resourceType: "workflow_instance", resourceId: instanceId, correlationId

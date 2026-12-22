@@ -11,12 +11,19 @@ import {
   createInboxConsumerPool
 } from "../../src/infrastructure/postgres/pool.js";
 import { resolveAuthorizationContext } from "../../src/infrastructure/identity/resolve-authorization-context.js";
-import { createPatient, createEncounter } from "../../src/patient-administration/repository.js";
+import { createPatient as createPatientCommand, createEncounter } from "../../src/patient-administration/repository.js";
+import { createPatientIdentityInTransaction } from "../../src/patient-administration/patient-identity-write-port.js";
 import { createDomainEvent, sha256Canonical } from "../../src/integration/domain-events.js";
 import { runOutboxBatch } from "../../src/integration/outbox-relay.js";
 import { processInboxEvent } from "../../src/integration/inbox-consumer.js";
 import { normalizeHl7AdtA03 } from "../../src/integration/partner-adapters/hl7v2-adt.js";
 import { buildPartnerCloudEvent } from "../../src/integration/partner-adapters/partner-event.js";
+
+function createPatient(pool, context, command) {
+  return createPatientCommand(pool, context, command, {
+    createPatientIdentity: createPatientIdentityInTransaction
+  });
+}
 
 const adminUrl = process.env.MEDFLOW_TEST_ADMIN_DATABASE_URL;
 const appUrl = process.env.MEDFLOW_DATABASE_URL;

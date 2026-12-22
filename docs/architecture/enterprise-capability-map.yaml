@@ -82,6 +82,14 @@ product_lines:
       - upgrade_and_rollback
       - managed_support_and_recovery
 
+product_contexts:
+  medflow_os: [organization_tenancy, identity_authorization, patient_identity, patient_administration, clinical_record_evidence, capture_intake, workflow_task, patient_safety_pathways, workforce_care_team, diagnostic_device_integration, interoperability, resource_operations, supply_logistics, finance_administration]
+  medflow_network: [organization_tenancy, identity_authorization, patient_identity, interoperability, network_coordination, operational_intelligence]
+  medflow_intelligence: [clinical_record_evidence, diagnostic_device_integration, operational_intelligence, clinical_intelligence, research_governance]
+  medflow_access: [patient_identity, patient_administration, clinical_record_evidence, workforce_care_team, workflow_task, network_coordination, access_communications]
+  medflow_research: [clinical_record_evidence, clinical_intelligence, research_governance]
+  medflow_infrastructure_operations: [organization_tenancy, identity_authorization, interoperability, workflow_task, operational_intelligence]
+
 bounded_contexts:
   - id: organization_tenancy
     owner: organization_domain
@@ -173,6 +181,11 @@ bounded_contexts:
     primary_data: protocol_cohort_dataset_manifest_evaluation
     risk_class: high
     dependencies: [clinical_record_evidence, clinical_intelligence]
+  - id: access_communications
+    owner: access_domain
+    primary_data: patient_requests_messages_and_follow_up
+    risk_class: high
+    dependencies: [patient_identity, workflow_task, identity_authorization]
 
 cross_cutting_controls:
   - tenant_facility_purpose_actor_scope

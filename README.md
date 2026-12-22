@@ -15,6 +15,9 @@ The enterprise target architecture is documented separately from implementation 
 - [Global Healthcare Infrastructure Reference Architecture](docs/architecture/medflow-global-healthcare-infrastructure-reference-architecture.md) — product lines, runtime planes, domain ownership, data authority, interoperability, governed intelligence, security, resilience, delivery and company operations.
 - [Enterprise Capability Map](docs/architecture/enterprise-capability-map.yaml) — machine-readable target capability and bounded-context catalogue.
 - [ADR-032 — Enterprise Reference Architecture](docs/adr/ADR-032-enterprise-reference-architecture.md) — decision rationale, alternatives, consequences and validation gates.
+- [Architecture Conformance Engine](docs/engineering/architecture-conformance-engine.md) — static CI checks for the architecture map, bounded-context dependencies, JSON Schema contracts and event-envelope safeguards.
+- [Module and Table Ownership Registry](docs/architecture/module-and-table-ownership.json) — explicit source-module and PostgreSQL table ownership; undocumented cross-context imports and writes fail CI.
+- [ADR-033 — Transaction-preserving Bounded-context Owner Ports](docs/adr/ADR-033-transaction-preserving-bounded-context-owner-ports.md) — preserves single-transaction atomicity while enforcing domain-owned writes.
 
 These are target architecture documents, not a claim that every capability is implemented, validated or production-ready.
 
