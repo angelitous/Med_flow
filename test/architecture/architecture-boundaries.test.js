@@ -1,11 +1,49 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { collectSqlWriteTargets, inspectSourceAndSqlOwnership, runBoundaryConformance } from "../../scripts/architecture-boundaries.mjs";
+import { collectSqlWriteTargets, inspectModuleImportBoundary, inspectSourceAndSqlOwnership, runBoundaryConformance } from "../../scripts/architecture-boundaries.mjs";
 
 const tables = [
   { name: "clinical.records", owner_context: "clinical_record_evidence" },
   { name: "platform.outbox", owner_context: "platform_shared", shared_write_surface: true }
 ];
+
+
+test("rejects a domain importing an outbound adapter implementation", () => {
+  const result = inspectModuleImportBoundary({
+    sourcePath: "src/clinical/service.js",
+    targetPath: "src/adapters/clinical-adapter.js",
+    sourceModule: { id: "clinical", kind: "domain", context: "clinical_record_evidence" },
+    targetModule: { id: "clinical_adapter", kind: "outbound_adapter", context: "clinical_record_evidence" },
+    contextIndex: new Map(),
+    importExceptions: []
+  });
+  assert.equal(result.errors.length, 1);
+  assert.match(result.errors[0], /ports\/contracts, not adapter implementation/);
+});
+
+test("allows an outbound adapter to depend on a port in its owning context only", () => {
+  const contextIndex = new Map();
+  const sameContext = inspectModuleImportBoundary({
+    sourcePath: "src/adapters/media.js",
+    targetPath: "src/capture/port.js",
+    sourceModule: { id: "media_adapter", kind: "outbound_adapter", context: "capture_intake" },
+    targetModule: { id: "capture_ports", kind: "domain", context: "capture_intake" },
+    contextIndex,
+    importExceptions: []
+  });
+  assert.deepEqual(sameContext.errors, []);
+
+  const otherContext = inspectModuleImportBoundary({
+    sourcePath: "src/adapters/media.js",
+    targetPath: "src/workflow/engine.js",
+    sourceModule: { id: "media_adapter", kind: "outbound_adapter", context: "capture_intake" },
+    targetModule: { id: "workflow", kind: "domain", context: "workflow_task" },
+    contextIndex,
+    importExceptions: []
+  });
+  assert.equal(otherContext.errors.length, 1);
+  assert.match(otherContext.errors[0], /owning domain's ports/);
+});
 
 test("allows a domain module to write its own table and declared shared surfaces", () => {
   const result = inspectSourceAndSqlOwnership({
