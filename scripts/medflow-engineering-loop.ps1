@@ -336,7 +336,6 @@ function Get-AggregationPrSnapshot {
 }
 
 function Wait-ForAggregationCI([string]$PrNumber, [string]$LogPath) {
-    if (-not $WatchCI) { return $true }
     if (-not $PrNumber) {
         $script:RemoteCiBlocked = $true
         Write-Warn "The aggregation Draft PR number is unavailable; refusing to start another engineering cycle."
@@ -584,7 +583,7 @@ try {
         Invoke-Logged -File "git" -Arguments @("fetch", "--prune", "origin") -Directory $Worktree -Log (Join-Path $RunDirectory ("cycle-{0:D3}-fetch.log" -f $cycle))
         $snapshot = Get-OpenPrSnapshot
         $aggregationPr = Get-AggregationPrSnapshot
-        if ($aggregationPr -and $WatchCI) {
+        if ($aggregationPr) {
             $preflightCiLog = Join-Path $RunDirectory ("cycle-{0:D3}-preflight-gh-ci.log" -f $cycle)
             $null = Wait-ForAggregationCI -PrNumber ([string]$aggregationPr.number) -LogPath $preflightCiLog
             if ($script:RemoteCiBlocked) {
