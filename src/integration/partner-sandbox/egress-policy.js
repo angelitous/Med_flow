@@ -11,7 +11,7 @@ const HARD_BLOCKED_RANGES = [
   ["198.18.0.0", 15, "ipv4"], ["198.51.100.0", 24, "ipv4"],
   ["203.0.113.0", 24, "ipv4"], ["224.0.0.0", 4, "ipv4"],
   ["240.0.0.0", 4, "ipv4"], ["::", 128, "ipv6"],
-  ["::ffff:0:0", 96, "ipv6"], ["64:ff9b:1::", 48, "ipv6"],
+["64:ff9b:1::", 48, "ipv6"],
   ["64:ff9b::", 96, "ipv6"], ["100::", 64, "ipv6"],
   ["2001::", 23, "ipv6"], ["2001:db8::", 32, "ipv6"],
   ["2002::", 16, "ipv6"], ["fe80::", 10, "ipv6"],
@@ -55,6 +55,10 @@ function parseAllowedCidr(value) {
 function isHardBlocked(address, { allowLoopbackForTests = false } = {}) {
   const family = isIP(address);
   if (!family) return true;
+  // Reject mapped IPv4 DNS answers; mixed-family BlockList semantics can treat
+  // ::ffff:0:0/96 as matching every IPv4 address. Mapped socket peers are
+  // still checked against the pinned IPv4 set by isPinnedSocketAddress().
+  if (family === 6 && address.toLowerCase().startsWith("::ffff:")) return true;
   if (hardBlocked.check(address, familyName(family))) return true;
   return !allowLoopbackForTests && loopbackBlocked.check(address, familyName(family));
 }
