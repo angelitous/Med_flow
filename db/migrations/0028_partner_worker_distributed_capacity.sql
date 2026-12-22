@@ -281,6 +281,75 @@ CREATE TRIGGER partner_worker_capacity_lease_insert_guard
   BEFORE INSERT ON integration.partner_worker_capacity_leases
   FOR EACH ROW EXECUTE FUNCTION integration.guard_partner_worker_capacity_lease_insert();
 
+CREATE FUNCTION integration.guard_partner_poll_unexpired_lease_owner()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $
+BEGIN
+  IF OLD.status = 'leased' AND OLD.lease_until > clock_timestamp() THEN
+    IF OLD.lease_owner_issuer IS DISTINCT FROM current_setting('medflow.actor_issuer', true)
+       OR OLD.lease_owner_subject IS DISTINCT FROM current_setting('medflow.actor_subject', true) THEN
+      RAISE EXCEPTION 'only the owning worker may transition an unexpired partner poll lease'
+        USING ERRCODE = '42501';
+    END IF;
+
+    IF NEW.status = 'leased' AND (
+      OLD.lease_token IS DISTINCT FROM NEW.lease_token
+      OR OLD.lease_generation IS DISTINCT FROM NEW.lease_generation
+      OR OLD.lease_owner_issuer IS DISTINCT FROM NEW.lease_owner_issuer
+      OR OLD.lease_owner_subject IS DISTINCT FROM NEW.lease_owner_subject
+      OR OLD.lease_until IS DISTINCT FROM NEW.lease_until
+    ) THEN
+      RAISE EXCEPTION 'an unexpired partner poll lease cannot be silently replaced'
+        USING ERRCODE = '55000';
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER partner_poll_job_unexpired_lease_owner_guard
+  BEFORE UPDATE OF status, lease_token, lease_generation, lease_owner_issuer,
+                   lease_owner_subject, lease_until
+  ON integration.partner_poll_jobs
+  FOR EACH ROW EXECUTE FUNCTION integration.guard_partner_poll_unexpired_lease_owner();
+
+CREATE FUNCTION integration.reserve_partner_worker_capacity_after_job_lease()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $
+BEGIN
+  INSERT INTO integration.partner_worker_capacity_leases (
+    tenant_id, service_code, facility_id, job_id, lease_token, lease_generation,
+    owner_issuer, owner_subject, lease_until
+  ) VALUES (
+    NEW.tenant_id, 'partner_fhir_poll', NEW.facility_id, NEW.id,
+    NEW.lease_token, NEW.lease_generation,
+    NEW.lease_owner_issuer, NEW.lease_owner_subject, NEW.lease_until
+  );
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER partner_poll_job_capacity_reservation_after_insert
+  AFTER INSERT ON integration.partner_poll_jobs
+  FOR EACH ROW WHEN (NEW.status = 'leased')
+  EXECUTE FUNCTION integration.reserve_partner_worker_capacity_after_job_lease();
+
+CREATE TRIGGER partner_poll_job_capacity_reservation_after_lease
+  AFTER UPDATE OF status, lease_token, lease_generation
+  ON integration.partner_poll_jobs
+  FOR EACH ROW
+  WHEN (
+    NEW.status = 'leased'
+    AND (
+      OLD.status IS DISTINCT FROM 'leased'
+      OR OLD.lease_token IS DISTINCT FROM NEW.lease_token
+      OR OLD.lease_generation IS DISTINCT FROM NEW.lease_generation
+    )
+  )
+  EXECUTE FUNCTION integration.reserve_partner_worker_capacity_after_job_lease();
+
 CREATE FUNCTION integration.guard_partner_worker_capacity_lease_delete()
 RETURNS trigger
 LANGUAGE plpgsql
