@@ -212,7 +212,7 @@ export async function runPartnerSandboxBatch(pool, context, ports, {
   const boundedConcurrency = boundedInteger(concurrency, 3, 1, 8, "concurrency");
 
   if (signal?.aborted) {
-    return { claimed: 0, scheduled: 0, retryScheduled: 0, dead: 0, quarantined: 0, leaseLost: 0, shutdownReleased: 0, workerErrors: 0, exhaustedToDead: 0, results: [] };
+    return { claimed: 0, scheduled: 0, retryScheduled: 0, dead: 0, quarantined: 0, leaseLost: 0, shutdownReleased: 0, workerErrors: 0, exhaustedToDead: 0, capacity: null, results: [] };
   }
   const batch = await claimDuePartnerPollJobs(pool, context, {
     limit: boundedLimit,
@@ -235,6 +235,7 @@ export async function runPartnerSandboxBatch(pool, context, ports, {
     shutdownReleased: results.filter(result => result.reasonCode === "WORKER_SHUTDOWN").length,
     workerErrors: results.filter(result => result.status === "worker_error").length,
     exhaustedToDead: batch.exhaustedToDead,
+    capacity: batch.capacity,
     results
   };
   return summary;
