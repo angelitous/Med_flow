@@ -209,6 +209,79 @@ export function inspectSourceAndSqlOwnership({ sourcePath, sourceModule, source,
   });
   return { errors, warnings, writes: writes.length };
 }
+export function inspectModuleImportBoundary({
+  sourcePath,
+  targetPath,
+  sourceModule,
+  targetModule,
+  contextIndex,
+  importExceptions
+}) {
+  const errors = [];
+  const warnings = [];
+  const usedExceptionIndices = [];
+
+  if (targetModule.kind === "test_support" &&
+      !["test_support", "composition_root"].includes(sourceModule.kind)) {
+    addError(errors, sourcePath + " imports test-support module " + targetModule.id + " (" + targetPath + ").");
+    return { errors, warnings, usedExceptionIndices };
+  }
+
+  if (sourceModule.kind === "domain" &&
+      ["inbound_adapter", "outbound_adapter"].includes(targetModule.kind)) {
+    addError(errors, "Domain module " + sourceModule.id + " must depend on ports/contracts, not adapter implementation " +
+      targetModule.id + " (" + targetPath + ").");
+    return { errors, warnings, usedExceptionIndices };
+  }
+
+  if (["test_support", "composition_root", "inbound_adapter"].includes(sourceModule.kind)) {
+    return { errors, warnings, usedExceptionIndices };
+  }
+
+  if (sourceModule.kind === "outbound_adapter") {
+    if (targetModule.kind === "domain" && sourceModule.context !== targetModule.context) {
+      addError(errors, "Outbound adapter " + sourceModule.id + " may only depend on its owning domain's ports; found " +
+        targetModule.id + " (" + targetPath + ").");
+    }
+    return { errors, warnings, usedExceptionIndices };
+  }
+
+  if (sourceModule.kind === "platform" && targetModule.kind === "domain") {
+    addError(errors, "Platform module " + sourceModule.id + " must not depend on domain module " +
+      targetModule.id + " (" + targetPath + ").");
+    return { errors, warnings, usedExceptionIndices };
+  }
+
+  if (sourceModule.kind !== "domain" || targetModule.kind !== "domain") {
+    return { errors, warnings, usedExceptionIndices };
+  }
+
+  if (sourceModule.context === targetModule.context) {
+    return { errors, warnings, usedExceptionIndices };
+  }
+
+  const allowedDependencies = contextIndex.get(sourceModule.context)?.dependencies ?? [];
+  if (allowedDependencies.includes(targetModule.context)) {
+    return { errors, warnings, usedExceptionIndices };
+  }
+
+  const exceptionIndex = importExceptions.findIndex(exception =>
+    exception.source_path === sourcePath &&
+    exception.target_path === targetPath &&
+    exception.from_context === sourceModule.context &&
+    exception.to_context === targetModule.context
+  );
+  if (exceptionIndex >= 0) {
+    usedExceptionIndices.push(exceptionIndex);
+    addWarning(warnings, "TRANSITIONAL MODULE IMPORT: " + sourcePath + " -> " + targetPath +
+      " — " + importExceptions[exceptionIndex].reason);
+  } else {
+    addError(errors, "Undeclared cross-context import: " + sourcePath + " (" + sourceModule.context +
+      ") -> " + targetPath + " (" + targetModule.context + ").");
+  }
+  return { errors, warnings, usedExceptionIndices };
+}
+
 export async function runBoundaryConformance(root = DEFAULT_ROOT) {
   const errors = [];
   const warnings = [];
@@ -270,41 +343,17 @@ export async function runBoundaryConformance(root = DEFAULT_ROOT) {
         continue;
       }
       importCount += 1;
-      if (targetModule.kind === "test_support" &&
-          !["test_support", "composition_root"].includes(record.module.kind)) {
-        addError(errors, record.sourcePath + " imports test-support module " + targetModule.id + " (" + targetPath + ").");
-        continue;
-      }
-      if (record.module.kind === "test_support" || record.module.kind === "composition_root" || record.module.kind === "inbound_adapter") continue;
-      if (record.module.kind === "outbound_adapter") {
-        if (targetModule.kind === "domain" && record.module.context !== targetModule.context) {
-          addError(errors, "Outbound adapter " + record.module.id + " may only depend on its owning domain's ports; found " + targetModule.id + " (" + targetPath + ").");
-        }
-        continue;
-      }
-      if (record.module.kind === "platform" && targetModule.kind === "domain") {
-        addError(errors, "Platform module " + record.module.id + " must not depend on domain module " + targetModule.id + " (" + targetPath + ").");
-        continue;
-      }
-      if (record.module.kind !== "domain" || targetModule.kind !== "domain") continue;
-      if (record.module.context === targetModule.context) continue;
-      const allowedDependencies = contextIndex.get(record.module.context)?.dependencies ?? [];
-      if (allowedDependencies.includes(targetModule.context)) continue;
-
-      const exceptionIndex = importExceptions.findIndex(exception =>
-        exception.source_path === record.sourcePath &&
-        exception.target_path === targetPath &&
-        exception.from_context === record.module.context &&
-        exception.to_context === targetModule.context
-      );
-      if (exceptionIndex >= 0) {
-        usedImportExceptions.add(exceptionIndex);
-        addWarning(warnings, "TRANSITIONAL MODULE IMPORT: " + record.sourcePath + " -> " + targetPath +
-          " — " + importExceptions[exceptionIndex].reason);
-      } else {
-        addError(errors, "Undeclared cross-context import: " + record.sourcePath + " (" + record.module.context +
-          ") -> " + targetPath + " (" + targetModule.context + ").");
-      }
+      const boundary = inspectModuleImportBoundary({
+        sourcePath: record.sourcePath,
+        targetPath,
+        sourceModule: record.module,
+        targetModule,
+        contextIndex,
+        importExceptions
+      });
+      errors.push(...boundary.errors);
+      warnings.push(...boundary.warnings);
+      boundary.usedExceptionIndices.forEach(index => usedImportExceptions.add(index));
     }
   }
 
