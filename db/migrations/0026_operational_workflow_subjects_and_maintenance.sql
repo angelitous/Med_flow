@@ -638,7 +638,7 @@ GRANT UPDATE (status, completed_at, record_version, updated_at)
   ON workflow.instances TO medflow_app;
 
       AND verification_sha256 IS NOT NULL
-      AND verification_sha256 ~ '^[a-f0-9]{64}
+      AND verification_sha256 ~ '^[a-f0-9]{64}'
       AND verified_by_issuer IS NOT NULL
       AND verified_by_subject IS NOT NULL
       AND verified_at IS NOT NULL
