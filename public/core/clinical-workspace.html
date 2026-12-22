@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Cache-Control" content="no-store">
+  <title>MEDFLOW · Espacio clínico</title>
+  <link rel="stylesheet" href="/core/clinical-workspace.css">
+  <script type="module" src="/core/clinical-workspace.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">M</span><div><strong>MEDFLOW</strong><small>Clinical intelligence workspace</small></div></div>
+    <div class="top-status"><span class="status-dot"></span><span>Entorno institucional</span></div>
+  </header>
+  <main class="shell">
+    <section class="hero">
+      <div><p class="eyebrow">ESPACIO CLÍNICO PROTEGIDO</p><h1>Revisión clínica y seguimiento</h1>
+        <p class="intro">Revisa hipótesis vinculadas a una evaluación, registra tu decisión profesional y reconcilia el egreso con el documento clínico firmado.</p></div>
+      <div class="hero-note"><strong>Autoridad clínica</strong><span>Las hipótesis son propuestas. La interpretación y el cierre pertenecen al profesional autorizado.</span></div>
+    </section>
+
+    <section id="authPanel" class="panel auth-panel">
+      <div><span class="kicker">IDENTIDAD INSTITUCIONAL</span><h2>Iniciar sesión</h2>
+        <p>Acceso mediante el proveedor de identidad de tu institución. Este módulo no usa perfiles de demostración.</p></div>
+      <button id="loginButton" class="primary">Continuar con inicio institucional</button>
+      <p id="authStatus" class="muted" role="status">Comprobando configuración de acceso…</p>
+    </section>
+
+    <section id="workspace" hidden>
+      <section class="panel context-panel">
+        <div class="section-heading"><div><span class="kicker">CONTEXTO AUTORIZADO</span><h2>Instalación y encuentro</h2></div><button id="logoutButton" class="quiet">Cerrar sesión</button></div>
+        <div class="context-grid">
+          <label>Tenant ID<input id="tenantId" autocomplete="off" spellcheck="false" placeholder="UUID institucional"></label>
+          <label>Facility ID<input id="facilityId" autocomplete="off" spellcheck="false" placeholder="UUID de instalación"></label>
+          <label>Encounter ID<input id="encounterId" autocomplete="off" spellcheck="false" placeholder="UUID del encuentro"></label>
+          <label>Assessment ID<input id="assessmentId" autocomplete="off" spellcheck="false" placeholder="UUID de evaluación"></label>
+        </div>
+        <div class="toolbar"><button id="loadAssessmentButton" class="primary">Cargar evaluación</button><span id="contextStatus" class="muted" role="status">La autorización se valida en el servidor para cada solicitud.</span></div>
+      </section>
+
+      <section class="panel" id="assessmentPanel">
+        <div class="section-heading"><div><span class="kicker">EVALUACIÓN</span><h2>Hipótesis y evidencia</h2></div><span id="assessmentVersion" class="version-pill">Sin cargar</span></div>
+        <div id="assessmentSummary" class="empty-state">Carga una evaluación para revisar las hipótesis y su evidencia de origen.</div>
+        <p id="hypothesisFreshness" class="muted">La evaluación muestra una versión específica del conjunto de hipótesis.</p>
+        <div id="hypothesisList" class="hypothesis-list"></div>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading"><div><span class="kicker">CIERRE DE ATENCIÓN</span><h2>Reconciliación de egreso</h2></div></div>
+        <p class="muted">Esta operación referencia una nota de egreso ya firmada. No sustituye ni firma el documento original.</p>
+        <div class="form-grid">
+          <label>Versión del encuentro ADT<input id="encounterVersion" type="number" min="1" step="1" value="1"></label>
+          <label>Versión actual del resultado<input id="outcomeVersion" type="number" min="0" step="1" value="0"></label>
+          <label class="wide">Referencia opaca del documento firmado<input id="dischargeRef" placeholder="opaque:clinical-document:…"></label>
+          <label>Versión del documento<input id="dischargeDocumentVersion" type="number" min="1" step="1" value="1"></label>
+          <label>Resolución diagnóstica<select id="diagnosticResolution"><option value="undetermined">Indeterminada</option><option value="partially_resolved">Parcialmente resuelta</option><option value="diagnosis_established">Diagnóstico establecido</option></select></label>
+          <label>Destino<select id="disposition"><option value="home">Domicilio</option><option value="transfer_to_another_facility">Traslado</option><option value="referral">Referencia</option><option value="left_against_medical_advice">Alta voluntaria</option><option value="other_documented">Otro documentado</option></select></label>
+          <label class="wide" id="primaryDiagnosisFields" hidden>Diagnóstico principal
+            <div class="form-grid diagnosis-grid">
+              <label>Concept code<input id="primaryDiagnosisCode" placeholder="Código de diagnóstico"></label>
+              <label>Code system URI<input id="primaryDiagnosisSystem" value="https://hl7.org/fhir/sid/icd-10-cm"></label>
+              <label>Descripción clínica<input id="primaryDiagnosisDisplay" placeholder="Descripción documentada"></label>
+              <label>Certeza<select id="primaryDiagnosisCertainty"><option value="confirmed">Confirmado</option><option value="probable">Probable</option><option value="provisional">Provisional</option><option value="uncertain">Incierto</option></select></label>
+              <label class="wide">Referencias de evidencia (separadas por coma)<input id="primaryDiagnosisEvidence" placeholder="opaque:evidence:…"></label>
+            </div>
+          </label>
+          <label class="wide">Referencias de resultados pendientes (separadas por coma)<input id="pendingResults" placeholder="opaque:lab-result:…"></label>
+          <label class="wide">Plan de seguimiento (referencia opaca)<input id="followUpPlan" placeholder="opaque:follow-up:…"></label>
+          <label class="wide">Tareas de seguimiento (una referencia por resultado, separadas por coma)<input id="followUpTasks" placeholder="opaque:task:…"></label>
+        </div>
+        <div class="toolbar"><button id="reconcileButton" class="primary">Guardar reconciliación</button><span id="outcomeStatus" class="muted" role="status">La versión del resultado se compara de forma independiente a la versión ADT.</span></div>
+      </section>
+
+      <section class="panel governance-panel">
+        <span class="kicker">GOBERNANZA DE DATOS</span><h2>Aprendizaje bajo autorización</h2>
+        <p>La elegibilidad, la adjudicación y el uso secundario de datos se ejecutan en un flujo de gobernanza separado. Esta pantalla no inicia entrenamiento ni modifica modelos.</p>
+      </section>
+      <div id="globalStatus" class="global-status" role="status" aria-live="polite"></div>
+    </section>
+    <footer><span>MEDFLOW · Uso institucional sujeto a privilegios y políticas locales.</span><span>No usar para atención real hasta completar validación y autorización institucional.</span></footer>
+  </main>
+</body>
+</html>
