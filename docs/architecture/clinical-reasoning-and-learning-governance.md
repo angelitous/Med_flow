@@ -66,22 +66,24 @@ Evaluate each episode separately for quality evaluation, safety analysis, model 
 
 | Method and route | Permission |
 |---|---|
-| GET /core/v1/encounters/{encounterId}/clinical-assessments | clinical.intelligence.assessment.read |
-| POST /core/v1/encounters/{encounterId}/clinical-assessments/{assessmentId}/hypothesis-feedback | clinical.intelligence.hypothesis.feedback |
+| GET /core/v1/encounters?limit= | encounter.read |
+| GET /core/v1/encounters/{encounterId}/clinical-assessments?limit= | clinical.intelligence.assessment.read |
+| POST /core/v1/encounters/{encounterId}/clinical-assessments | clinical.intelligence.assessment.create |
+| GET /core/v1/clinical-assessments/{assessmentId} | clinical.intelligence.assessment.read |
+| POST /core/v1/clinical-assessments/{assessmentId}/hypothesis-feedback | clinical.intelligence.hypothesis.feedback |
 | POST /core/v1/encounters/{encounterId}/clinical-outcome-reconciliations | clinical.outcome.reconcile |
+| GET /core/v1/encounters/{encounterId}/clinical-outcomes/latest | clinical.outcome.read |
 | GET /core/v1/clinical-outcomes/{outcomeId} | clinical.outcome.read |
+| POST /core/v1/clinical-outcomes/{outcomeId}/data-use-authorizations | clinical.learning.authorization.manage |
 | POST /core/v1/clinical-outcomes/{outcomeId}/diagnostic-adjudications | clinical.outcome.adjudicate |
 | POST /core/v1/clinical-outcomes/{outcomeId}/learning-eligibility-evaluations | clinical.learning.eligibility.evaluate |
 | GET /core/v1/clinical-outcomes/{outcomeId}/learning-eligibility | clinical.learning.eligibility.read |
-| POST /core/v1/learning-dataset-snapshots | clinical.learning.dataset.snapshot.create |
-| POST /core/v1/model-candidates/{candidateId}/evaluation-runs | clinical.model.candidate.evaluate |
-| POST /core/v1/model-releases/{releaseId}/approval | clinical.model.release.approve |
-| POST /core/v1/model-releases/{releaseId}/promotion | clinical.model.release.deploy |
-| POST /core/v1/model-releases/{releaseId}/rollback | clinical.model.release.rollback |
 
 Every write derives tenant, facility, purpose, actor and privilege from authenticated server context; verifies patient/facility access; validates a versioned schema; requires idempotency and optimistic concurrency; and appends business record, audit and outbox event transactionally.
 
 The CL-02/CL-03 API implementation exposes these Core v1 operations on the stacked draft branch:
+- `GET /core/v1/encounters?limit=100`
+- `GET /core/v1/encounters/{encounterId}/clinical-assessments?limit=100`
 - `POST /core/v1/encounters/{encounterId}/clinical-assessments`
 - `GET /core/v1/clinical-assessments/{assessmentId}`
 - `POST /core/v1/clinical-assessments/{assessmentId}/hypothesis-feedback`
@@ -96,9 +98,9 @@ The outcome reconciliation command requires both `expected_encounter_version` an
 
 All request bodies reject unknown properties. Actor, tenant, facility, purpose and privileges are resolved from the verified token and request context; they are never accepted from the JSON body.
 
-**Clinical review interface implemented on the same draft branch:** `/core/clinical-review.html` reuses institutional OIDC Authorization Code + PKCE, has its own PKCE storage namespace and sends all requests to Core v1. It loads an assessment by UUID, renders versioned hypotheses and physician feedback, records hypothesis-level decisions with evidence/reason/rationale, reconciles an outcome against a signed document reference, and reads an outcome by UUID. The interface never accepts client-supplied actor, tenant, facility or privilege fields.
+**Clinical review interface implemented on the same draft branch:** `/core/clinical-review.html` reuses institutional OIDC Authorization Code + PKCE, has its own PKCE storage namespace and sends all requests to Core v1. It loads the authorized encounter worklist, its assessment list and latest outcome; renders versioned hypotheses and physician feedback; records hypothesis-level decisions with evidence/reason/rationale; and reconciles an outcome against a signed document reference. Encounter versions are taken from the Core worklist response, not from a manually entered version. The interface never accepts client-supplied actor, tenant, facility or privilege fields.
 
-**Current UI limitation:** the clinician must receive the encounter/assessment UUID from an authorized upstream worklist or EHR integration and manually enter the ADT encounter version. A scoped encounter/assessment worklist, patient search, and integrated discharge-document picker are not yet implemented. The page does not read from the DEMO SPA and does not use demo roles. The clinical route is available only in institutional runtime through the exact static-asset allowlist.
+**Current UI limitation:** patient search and an integrated signed-discharge-document picker are not yet implemented; the user must reach the encounter through its authorized UUID worklist. The page does not read from the DEMO SPA and does not use demo roles. The clinical route is available only in institutional runtime through the exact static-asset allowlist.
 
 **Release boundary:** the route, persistence and review UI are draft implementation only. No dataset snapshot builder, model-training worker, model promotion, online learning or production clinical recommendation is enabled. Identical retries replay the original result. Same key with a different digest conflicts. Stale versions conflict. Unknown/client-managed identity and authorization fields are rejected.
 
