@@ -2385,7 +2385,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
 
     const approval = await post(
       `/core/v1/institution-profiles/${created.id}/approve`,
-      "supply.reviewer.a.b",
+      "reviewer.a.b",
       { expected_version: 1 }
     );
     assert.equal(approval.status, 200);
@@ -2493,7 +2493,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     const productionId = (await productionCreated.json()).data.id;
     const productionApproval = await post(
       `/core/v1/institution-profiles/${productionId}/approve`,
-      "supply.reviewer.a.b",
+      "reviewer.a.b",
       { expected_version: 1 }
     );
     assert.equal(productionApproval.status, 200);
