@@ -48,15 +48,76 @@ function Invoke-Logged([string]$File, [string[]]$Arguments, [string]$Directory, 
     }
     finally { Pop-Location }
 }
-function Invoke-Codex([string]$Prompt, [string]$Log) {
-    Push-Location $Worktree
+function Invoke-Goose([string]$Prompt, [string]$Log) {
+    $instructionFile = Join-Path $RunDirectory "goose-current-task.md"
+    Set-Content -LiteralPath $instructionFile -Value $Prompt -Encoding utf8
+
+    $agentEnvNames = @(
+        "GOOSE_PROVIDER", "GOOSE_MODEL", "GOOSE_MODE", "GOOSE_SHELL", "OLLAMA_HOST",
+        "GH_CONFIG_DIR", "GH_TOKEN", "GITHUB_TOKEN", "GIT_TERMINAL_PROMPT",
+        "GCM_INTERACTIVE", "GIT_CONFIG_COUNT", "GIT_CONFIG_KEY_0", "GIT_CONFIG_VALUE_0",
+        "GIT_CONFIG_KEY_1", "GIT_CONFIG_VALUE_1", "GIT_ASKPASS",
+        "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY",
+        "AZURE_DEVOPS_EXT_PAT", "SUPABASE_ACCESS_TOKEN", "VERCEL_TOKEN"
+    )
+    $oldAgentEnv = @{}
+    foreach ($name in $agentEnvNames) {
+        $oldAgentEnv[$name] = [Environment]::GetEnvironmentVariable($name, "Process")
+    }
+
+    $emptyGhConfig = Join-Path $RunDirectory "goose-empty-gh-config"
+    New-Item -ItemType Directory -Force -Path $emptyGhConfig | Out-Null
+
     try {
-        $Prompt | & codex exec --sandbox workspace-write --color never - 2>&1 | Tee-Object -FilePath $Log
-        if ($LASTEXITCODE -ne 0) {
-            throw "codex exec failed ($LASTEXITCODE). Log: $Log"
+        # Local Ollama inference only. No hosted provider or API key is used.
+        $env:GOOSE_PROVIDER = "ollama"
+        $env:GOOSE_MODEL = $env:MEDFLOW_LOCAL_MODEL
+        $env:GOOSE_MODE = "approve"
+        $env:GOOSE_SHELL = "pwsh"
+        $env:OLLAMA_HOST = "http://127.0.0.1:11434"
+
+        # The host controller owns authenticated fetch/push. The agent receives
+        # neither the GitHub CLI credential store nor usable Git remote credentials.
+        $env:GH_CONFIG_DIR = $emptyGhConfig
+        $env:GH_TOKEN = ""
+        $env:GITHUB_TOKEN = ""
+        $env:GIT_TERMINAL_PROMPT = "0"
+        $env:GCM_INTERACTIVE = "never"
+        $env:GIT_CONFIG_COUNT = "2"
+        $env:GIT_CONFIG_KEY_0 = "remote.origin.url"
+        $env:GIT_CONFIG_VALUE_0 = "https://blocked.invalid/medflow-agent-remote-disabled.git"
+        $env:GIT_CONFIG_KEY_1 = "credential.helper"
+        $env:GIT_CONFIG_VALUE_1 = ""
+        $env:GIT_ASKPASS = ""
+        $env:OPENAI_API_KEY = ""
+        $env:ANTHROPIC_API_KEY = ""
+        $env:AWS_ACCESS_KEY_ID = ""
+        $env:AWS_SECRET_ACCESS_KEY = ""
+        $env:AZURE_DEVOPS_EXT_PAT = ""
+        $env:SUPABASE_ACCESS_TOKEN = ""
+        $env:VERCEL_TOKEN = ""
+
+        Write-Step "Running Goose against local Ollama with manual approval. Review each requested tool action."
+        Push-Location $Worktree
+        try {
+            & goose run --no-session --output-format stream-json --instructions $instructionFile 2>&1 |
+                Tee-Object -FilePath $Log
+            if ($LASTEXITCODE -ne 0) {
+                throw "goose run failed ($LASTEXITCODE). Log: $Log"
+            }
+        }
+        finally { Pop-Location }
+    }
+    finally {
+        foreach ($name in $agentEnvNames) {
+            if ($null -eq $oldAgentEnv[$name]) {
+                Remove-Item -LiteralPath ("Env:" + $name) -ErrorAction SilentlyContinue
+            }
+            else {
+                [Environment]::SetEnvironmentVariable($name, [string]$oldAgentEnv[$name], "Process")
+            }
         }
     }
-    finally { Pop-Location }
 }
 function Get-Backlog {
     $path = Join-Path $Worktree "docs/roadmap/engineering-loop-backlog.json"
@@ -365,13 +426,27 @@ function Commit-Cycle([int]$Cycle, $Backlog) {
 
 # Preflight
 $repoRoot = (Get-Text -File "git" -Arguments @("rev-parse", "--show-toplevel") -Directory (Get-Location).Path).Trim()
-foreach ($name in @("git", "gh", "codex", "node", "npm", "docker", "k6")) {
+foreach ($name in @("git", "gh", "goose", "ollama", "node", "npm", "docker", "k6")) {
     if (-not (Get-Command $name -ErrorAction SilentlyContinue)) {
-        throw "Missing prerequisite: $name. Install it, reopen PowerShell and retry."
+        throw "Missing prerequisite: $name. Run scripts/bootstrap-medflow-local-agent.ps1, reopen PowerShell and retry."
     }
 }
 $null = Get-Text -File "gh" -Arguments @("auth", "status", "--active") -Directory $repoRoot
-$null = Get-Text -File "codex" -Arguments @("login", "status") -Directory $repoRoot
+$null = Get-Text -File "goose" -Arguments @("--version") -Directory $repoRoot
+$localModel = [Environment]::GetEnvironmentVariable("MEDFLOW_LOCAL_MODEL", "User")
+if (-not $localModel) { $localModel = $env:MEDFLOW_LOCAL_MODEL }
+if (-not $localModel) { throw "MEDFLOW_LOCAL_MODEL is not configured. Run the bootstrap installer first." }
+$modelList = Get-Text -File "ollama" -Arguments @("list") -Directory $repoRoot
+if ($modelList -notmatch [regex]::Escape($localModel)) {
+    throw "Local model '$localModel' is not downloaded. Run: ollama pull $localModel"
+}
+try {
+    $ollamaHealth = Invoke-RestMethod -Uri "http://127.0.0.1:11434/api/tags" -TimeoutSec 5
+}
+catch {
+    throw "Ollama is not responding at http://127.0.0.1:11434. Start Ollama and retry."
+}
+$env:MEDFLOW_LOCAL_MODEL = $localModel
 $RepoName = (Get-Text -File "gh" -Arguments @("repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner") -Directory $repoRoot).Trim()
 if ($RepoName -ne "angelitous/Med_flow") { throw "Wrong repository: $RepoName" }
 $ControllerBranch = "feat/local-engineering-loop-controller-20261222"
@@ -515,10 +590,10 @@ Perform exactly one dependency-ready integration or implementation task. Inspect
         $headBeforeAgent = $head
         for ($attempt = 0; $attempt -le $MaxRepairAttempts; $attempt++) {
             try {
-                $agentLog = Join-Path $RunDirectory ("cycle-{0:D3}-codex-attempt-{1}.log" -f $cycle, ($attempt + 1))
+                $agentLog = Join-Path $RunDirectory ("cycle-{0:D3}-goose-attempt-{1}.log" -f $cycle, ($attempt + 1))
                 $script:LastFailureLog = $null
                 if ($attempt -eq 0) {
-                    Invoke-Codex -Prompt ($MasterPrompt + [Environment]::NewLine + $context) -Log $agentLog
+                    Invoke-Goose -Prompt ($MasterPrompt + [Environment]::NewLine + $context) -Log $agentLog
                 }
                 else {
                     Write-Warn "Persistent verification failure; repair attempt $attempt of $MaxRepairAttempts."
@@ -536,11 +611,11 @@ then leave code uncommitted. Keep the scope to the current single task.
 FAILURE LOG:
 $failure
 "@
-                    Invoke-Codex -Prompt $repairPrompt -Log $agentLog
+                    Invoke-Goose -Prompt $repairPrompt -Log $agentLog
                 }
 
                 $headAfterAgent = (Get-Text -File "git" -Arguments @("rev-parse", "HEAD") -Directory $Worktree).Trim()
-                if ($headAfterAgent -ne $headBeforeAgent) { throw "Codex created a commit; controller owns commits. Inspect the worktree." }
+                if ($headAfterAgent -ne $headBeforeAgent) { throw "Goose created a commit; controller owns commits. The agent must leave all changes uncommitted. Inspect the worktree." }
                 $verificationLog = Invoke-FullVerification -Cycle $cycle
                 $passed = $true
                 break
