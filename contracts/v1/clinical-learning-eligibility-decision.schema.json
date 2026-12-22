@@ -15,7 +15,9 @@
     "privacy_assessment_ref",
     "diagnostic_label_quality",
     "evaluated_at",
-    "human_governance_review_required"
+    "human_governance_review_required",
+    "source_manifest_ref",
+    "diagnostic_adjudication_refs"
   ],
   "properties": {
     "id": {
@@ -92,18 +94,35 @@
         "not_applicable"
       ]
     },
-    "dataset_record_ref": {
-      "type": "string",
-      "minLength": 3,
-      "maxLength": 160,
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
-    },
     "evaluated_at": {
       "type": "string",
       "format": "date-time"
     },
     "human_governance_review_required": {
       "const": true
+    },
+    "source_manifest_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "diagnostic_adjudication_refs": {
+      "type": "array",
+      "maxItems": 50,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 160,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+      }
+    },
+    "patient_level_partition_policy_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
     }
   },
   "allOf": [
@@ -111,49 +130,7 @@
       "if": {
         "type": "object",
         "required": [
-          "status"
-        ],
-        "properties": {
-          "status": {
-            "const": "eligible"
-          }
-        }
-      },
-      "then": {
-        "required": [
-          "dataset_record_ref"
-        ]
-      }
-    },
-    {
-      "if": {
-        "type": "object",
-        "required": [
-          "status"
-        ],
-        "properties": {
-          "status": {
-            "enum": [
-              "deferred",
-              "ineligible"
-            ]
-          }
-        }
-      },
-      "then": {
-        "not": {
-          "required": [
-            "dataset_record_ref"
-          ]
-        }
-      }
-    },
-    {
-      "if": {
-        "type": "object",
-        "required": [
-          "use_type",
-          "status"
+          "use_type"
         ],
         "properties": {
           "use_type": {
@@ -162,19 +139,18 @@
               "model_validation",
               "model_recalibration"
             ]
-          },
-          "status": {
-            "const": "eligible"
           }
         }
       },
       "then": {
+        "required": [
+          "patient_level_partition_policy_ref",
+          "diagnostic_adjudication_refs"
+        ],
         "properties": {
-          "diagnostic_label_quality": {
-            "enum": [
-              "confirmed_against_reference",
-              "adjudicated_supported"
-            ]
+          "diagnostic_adjudication_refs": {
+            "type": "array",
+            "minItems": 1
           }
         }
       }
