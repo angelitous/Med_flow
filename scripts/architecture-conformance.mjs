@@ -376,7 +376,6 @@ export function inspectArchitectureModel({ domainCatalog, capabilityMap, referen
     }
   }
 
-  const contexts = contexts;
   const contextIds = contexts.map(item => item.id);
   const contextIndex = new Map(contexts.map(context => [context.id, context]));
   for (const duplicate of findDuplicates(contextIds)) {
