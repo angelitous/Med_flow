@@ -85,6 +85,15 @@ test("loopback is denied in production mode and requires a test-only override", 
   assert.equal(synthetic.addresses[0].address, "127.0.0.1");
 });
 
+test("IPv4-mapped IPv6 DNS destinations are rejected as ambiguous", async () => {
+  const lookup = resolver([{ address: "::ffff:93.184.216.34", family: 6 }]);
+  await assert.rejects(() => resolvePinnedPartnerAddresses({
+    hostname: "his.partner.example",
+    lookup,
+    allowedCidrs: ["::ffff:93.184.216.34/128"]
+  }), error => error.code === "MTLS_EGRESS_POLICY_REJECTED");
+});
+
 test("broad CIDRs and absent policies are rejected", async () => {
   const lookup = resolver([{ address: "10.1.1.5", family: 4 }]);
   for (const allowedCidrs of [[], ["0.0.0.0/0"], ["10.0.0.0/8"], ["fc00::/7"]]) {
