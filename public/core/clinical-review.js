@@ -159,7 +159,13 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
     $("#encounter-assessments").replaceChildren();
     $("#hypotheses").replaceChildren();
     $("#assessment-summary").textContent = "Abre una evaluación para consultar los datos autorizados.";
+    $("#assessment-id").value = "";
+    $("#encounter-id").value = "";
+    $("#expected-encounter-version").value = "";
+    $("#expected-outcome-version").value = "0";
+    $("#outcome-id").value = "";
     $("#outcome-result").hidden = true;
+    $("#outcome-detail").className = "outcome-detail empty-state";
     $("#outcome-detail").textContent = "No hay reconciliación consultada.";
   }
 
@@ -255,26 +261,32 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
     $("#outcome-detail").textContent = "Consultando última reconciliación…";
     renderEncounterWorklist(encounters);
 
-    try {
-      const [assessmentRows, latestOutcome] = await Promise.all([
-        coreRequest("/core/v1/encounters/" + encodeURIComponent(encounter.id) +
-          "/clinical-assessments?limit=100"),
-        coreRequest("/core/v1/encounters/" + encodeURIComponent(encounter.id) +
-          "/clinical-outcomes/latest")
-      ]);
-      renderEncounterAssessments(Array.isArray(assessmentRows) ? assessmentRows : []);
-      if (latestOutcome) {
-        renderOutcome(latestOutcome);
-        feedback("Encuentro seleccionado. Se cargó su última reconciliación.", "success");
-      } else {
-        $("#outcome-detail").textContent = "No existe reconciliación previa. La primera versión debe utilizar expected_outcome_version = 0.";
-        $("#outcome-detail").className = "outcome-detail empty-state";
-        feedback("Encuentro seleccionado. No hay reconciliación previa.", "success");
-      }
-    } catch (error) {
-      feedback(error.message, "error");
+    const [assessmentResult, outcomeResult] = await Promise.allSettled([
+      coreRequest("/core/v1/encounters/" + encodeURIComponent(encounter.id) +
+        "/clinical-assessments?limit=100"),
+      coreRequest("/core/v1/encounters/" + encodeURIComponent(encounter.id) +
+        "/clinical-outcomes/latest")
+    ]);
+
+    if (assessmentResult.status === "fulfilled") {
+      renderEncounterAssessments(Array.isArray(assessmentResult.value) ? assessmentResult.value : []);
+    } else {
       $("#encounter-assessments").hidden = false;
-      $("#encounter-assessments").replaceChildren(textNode("div", "empty-state", "No fue posible cargar las evaluaciones de este encuentro."));
+      $("#encounter-assessments").replaceChildren(textNode("div", "empty-state", assessmentResult.reason.message));
+    }
+
+    if (outcomeResult.status === "fulfilled" && outcomeResult.value) {
+      renderOutcome(outcomeResult.value);
+      feedback("Encuentro seleccionado. Se cargó su última reconciliación.", "success");
+    } else if (outcomeResult.status === "fulfilled") {
+      $("#outcome-detail").textContent = "No existe reconciliación previa. La primera versión debe utilizar expected_outcome_version = 0.";
+      $("#outcome-detail").className = "outcome-detail empty-state";
+      feedback("Encuentro seleccionado. No hay reconciliación previa.", "success");
+    } else {
+      $("#outcome-detail").textContent = outcomeResult.reason.message;
+      $("#outcome-detail").className = "outcome-detail empty-state";
+      feedback("Encuentro cargado, pero no fue posible leer el último egreso: " +
+        outcomeResult.reason.message, "error");
     }
   }
 
