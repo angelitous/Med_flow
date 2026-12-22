@@ -169,7 +169,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       [tenantA, facilityA, issuer, receiverSubject]
     );
     for (const permissionCode of [
-      "patient.read", "encounter.read", "capture.media.read",
+      "patient.read", "encounter.read", "encounter.create", "capture.media.read",
       "workflow.instance.read", "workflow.task.read",
       "workflow.handoff.read", "workflow.handoff.respond", "workflow.task.update"
     ]) {

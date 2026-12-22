@@ -189,7 +189,7 @@ function validateDelegatedAssignment({
   }
 
   const hasExplicitZone = value =>
-    typeof value === "string" && /^\\d{4}-\\d{2}-\\d{2}T.+(?:Z|[+-]\\d{2}:\\d{2})$/i.test(value);
+    typeof value === "string" && /^[0-9]{4}-[0-9]{2}-[0-9]{2}T.+(?:Z|[+-][0-9]{2}:[0-9]{2})$/i.test(value);
   const from = Date.parse(validFrom);
   const until = validUntil == null ? null : Date.parse(validUntil);
 
