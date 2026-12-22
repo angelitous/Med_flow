@@ -625,7 +625,7 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
 
       if (route === "clinical.outcome.reconcile" && clinicalOutcomeReconcileMatch) {
         assertExactKeys(body, [
-          "expected_encounter_version", "signed_discharge_document_ref",
+          "expected_encounter_version", "expected_outcome_version", "signed_discharge_document_ref",
           "signed_discharge_document_version", "signed_discharge_document_sha256",
           "diagnostic_resolution", "primary_diagnosis", "secondary_diagnoses",
           "disposition", "pending_result_refs", "unresolved_items",
@@ -663,6 +663,7 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         const result = await reconcileClinicalOutcome(pool, context, {
           encounterId: clinicalOutcomeReconcileMatch[1],
           expectedEncounterVersion: body.expected_encounter_version,
+          expectedOutcomeVersion: body.expected_outcome_version,
           signedDischargeDocumentRef: body.signed_discharge_document_ref,
           signedDischargeDocumentVersion: body.signed_discharge_document_version,
           signedDischargeDocumentSha256: body.signed_discharge_document_sha256 ?? null,
