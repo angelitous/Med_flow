@@ -127,6 +127,13 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
       tenantId,
       facilityId
     };
+    await assert.rejects(
+      () => registerPartnerSandboxConnector(app, managerContext, {
+        connector, profile: { ...profile, patientName: "must-not-persist" },
+        correlationId: randomUUID()
+      }),
+      error => error.code === "INVALID_PARTNER_PROFILE_SCHEMA"
+    );
     const registered = await registerPartnerSandboxConnector(app, managerContext, {
       connector, profile, correlationId: randomUUID()
     });
