@@ -33,3 +33,15 @@ export function assertCreateWorkforceAssignment(body){
 }
 export function assertExpectedVersion(body){exactKeys(body,["expected_version"]);if(!Number.isSafeInteger(body.expected_version)||body.expected_version<1)fail("INVALID_EXPECTED_VERSION","expected_version must be a positive integer");return body.expected_version;}
 export function assertWorkforceSuspension(body){exactKeys(body,["expected_version","reason_code"]);const expectedVersion=assertExpectedVersion({expected_version:body.expected_version});if(!SUSPENSION_REASONS.has(body.reason_code))fail("INVALID_SUSPENSION_REASON","Unsupported suspension reason");return {expectedVersion,reasonCode:body.reason_code};}
+
+
+const SERVICE_SELECTOR_ALLOWED_PREFIXES = ["organization.services.", "workforce."];
+export function assertServiceSelectorScope(route, serviceId) {
+  if (serviceId == null) return;
+  if (SERVICE_SELECTOR_ALLOWED_PREFIXES.some(prefix => route.startsWith(prefix))) return;
+  fail(
+    "SERVICE_DATA_SCOPE_NOT_IMPLEMENTED",
+    "Service selection cannot scope patient or clinical records until an approved care-team relationship model is active",
+    409
+  );
+}
