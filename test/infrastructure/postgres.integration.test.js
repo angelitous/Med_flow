@@ -122,7 +122,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       [tenantA, facilityA, facilityA2, tenantB, issuer, subject, facilityB]
     );
     for (const tenantId of [tenantA, tenantB]) {
-      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign", "patient.identity.match", "patient.identity.adjudicate", "capture.import.create", "capture.import.read", "capture.import.review", "capture.media.create", "capture.media.read", "capture.media.review", "capture.media.delete", "capture.media.reconcile", "capture.media.retention", "workflow.definition.read", "workflow.instance.start", "workflow.instance.read", "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate", "workflow.stage.advance", "workflow.handoff.create", "workflow.handoff.read", "workflow.handoff.cancel", "patient.care_team.read", "patient.care_team.assign", "patient.care_team.approve", "patient.care_team.end"]) {
+      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign", "patient.identity.match", "patient.identity.adjudicate", "capture.import.create", "capture.import.read", "capture.import.review", "capture.media.create", "capture.media.read", "capture.media.review", "capture.media.delete", "capture.media.reconcile", "capture.media.retention", "workflow.definition.read", "workflow.instance.start", "workflow.instance.read", "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate", "workflow.stage.advance", "workflow.handoff.create", "workflow.handoff.read", "workflow.handoff.cancel", "patient.care_team.read", "patient.care_team.assign", "patient.care_team.approve", "patient.care_team.end", "patient.care_team.initial_intake"]) {
         await admin.query(
           `INSERT INTO identity.role_permission_grants (
              tenant_id, role_code, permission_code, purpose_code, policy_version,
@@ -189,7 +189,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, 'identity_reviewer')",
       [tenantA, facilityA, issuer, reviewerSubject]
     );
-    for (const permissionCode of ["patient.identity.adjudicate", "patient.care_team.approve"]) {
+    for (const permissionCode of ["patient.identity.adjudicate", "patient.care_team.approve", "patient.create"]) {
       await admin.query(
         "INSERT INTO identity.role_permission_grants (tenant_id, role_code, permission_code, purpose_code, policy_version, approved_by_issuer, approved_by_subject, approved_at) " +
         "VALUES ($1, 'identity_reviewer', $2, 'treatment', 'test-policy-v1', $3, $4, now())",
@@ -299,6 +299,10 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const reviewerIdentityContext = await resolveAuthorizationContext({
       pool: app, verifiedToken: reviewerToken, tenantId: tenantA, facilityId: facilityA,
       purposeCode: "treatment", permissionCode: "patient.identity.adjudicate"
+    });
+    const reviewerPatientCreateContext = await resolveAuthorizationContext({
+      pool: app, verifiedToken: reviewerToken, tenantId: tenantA, facilityId: facilityA,
+      purposeCode: "treatment", permissionCode: "patient.create", serviceId: serviceA
     });
     const reviewerCareTeamApproveContext = await resolveAuthorizationContext({
       pool: app, verifiedToken: reviewerToken, tenantId: tenantA, facilityId: facilityA,
@@ -512,6 +516,13 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     });
     const idempotencyKey = randomUUID();
     const correlationId = randomUUID();
+
+    await assert.rejects(
+      createPatient(app, reviewerPatientCreateContext, {
+        idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      error => error.code === "INITIAL_INTAKE_AUTHORITY_REQUIRED" && error.status === 403
+    );
 
     const [createOne, createTwo] = await Promise.all([
       createPatient(app, createContext, { idempotencyKey, correlationId }),

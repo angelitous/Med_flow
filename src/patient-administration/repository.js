@@ -137,6 +137,20 @@ export async function createPatient(pool, context, {
     if (workforceAssignment.rowCount !== 1) {
       throw httpError(403, "WORKFORCE_ASSIGNMENT_REQUIRED", "An active workforce assignment is required to register a patient");
     }
+    const initialIntakeAuthority = await client.query(
+      `SELECT 1 FROM identity.role_permission_grants
+        WHERE tenant_id=$1 AND role_code=$2
+          AND permission_code='patient.care_team.initial_intake'
+          AND purpose_code='treatment' AND status='active'`,
+      [context.tenantId, context.roleCode]
+    );
+    if (initialIntakeAuthority.rowCount !== 1) {
+      throw httpError(
+        403,
+        "INITIAL_INTAKE_AUTHORITY_REQUIRED",
+        "Patient creation requires an explicit initial clinical responsibility grant"
+      );
+    }
     const patientId = randomUUID();
     try {
       // Do not use INSERT ... RETURNING before the patient access-scope row exists.

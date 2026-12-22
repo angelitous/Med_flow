@@ -70,7 +70,7 @@ Apply migration `0029_patient_care_team_rls.sql` only after the institution has 
 
 ## Production gates
 
-Apply and test the migration against disposable PostgreSQL; verify cross-tenant/facility denial, lifecycle, independent approval, expiry/suspension, idempotency, pooled-context reset and audit atomicity. Approve the institutional role matrix and credential authority. HR/SCIM adapters and patient-to-service data scoping remain separate increments.
+Apply and test the migration against disposable PostgreSQL; verify cross-tenant/facility denial, lifecycle, independent approval, expiry/suspension, idempotency, pooled-context reset and audit atomicity. Approve the institutional role matrix and credential authority. HR/SCIM ingestion remains a separate source-observation pathway; patient-specific care-team scoping is implemented in this increment.
 
 
 ## Workforce browser workspace
@@ -91,3 +91,8 @@ When a linked profile becomes inactive, MEDFLOW creates a facility-scoped access
 A later `active=true` event does not clear an existing block. The latest active source version must be reviewed by a different actor, then a separately authorized operator may clear the block after all old active role bindings and workforce assignments have been suspended/ended. Clearing the block does not restore privileges. The institution's IdP and IAM authority must provision any required new access explicitly.
 
 The HTTP profile supports a bounded User attribute set, exact `externalId`/`userName` filters and index pagination. Groups, Bulk, sorting, advanced filters, cursor pagination (RFC 9865) and SCIM Security Event Tokens (RFC 9967) are not implemented. Department/title changes remain HR observations and do not automatically move a worker between MEDFLOW services or modify clinical care-team scope.
+
+
+### Initial clinical responsibility grant
+
+Atomic initial-intake assignment requires both `patient.create` and a separately approved `patient.care_team.initial_intake` permission grant for `treatment`, along with an active workforce assignment in the selected service. `patient.create` alone does not imply clinical responsibility. Registry-only administrative patient registration is not included in this clinical slice; it requires a separate non-clinical admission scope and a subsequent clinician assignment flow.

@@ -10,7 +10,7 @@ ALTER TABLE identity.role_permission_grants
   CHECK (permission_code = ANY (ARRAY[
     'patient.read','patient.create','encounter.read','encounter.create','encounter.update','bed.read','bed.assign',
     'patient.identity.match','patient.identity.adjudicate','patient.care_team.read','patient.care_team.assign',
-    'patient.care_team.approve','patient.care_team.end',
+    'patient.care_team.approve','patient.care_team.end','patient.care_team.initial_intake',
     'capture.import.create','capture.import.read','capture.import.review',
     'capture.media.create','capture.media.read','capture.media.review','capture.media.delete','capture.media.reconcile','capture.media.retention',
     'workflow.definition.read','workflow.instance.start','workflow.instance.read','workflow.task.read','workflow.task.claim',
@@ -252,6 +252,14 @@ CREATE POLICY patient_care_team_assignment_initial_insert
     AND facility_id=NULLIF(current_setting('medflow.facility_id',true),'')::uuid
     AND service_id=NULLIF(current_setting('medflow.service_id',true),'')::uuid
     AND current_setting('medflow.permission_code',true)='patient.create'
+    AND EXISTS (
+      SELECT 1 FROM identity.role_permission_grants initial_grant
+      WHERE initial_grant.tenant_id=patient_care_team_assignments.tenant_id
+        AND initial_grant.role_code=current_setting('medflow.role_code',true)
+        AND initial_grant.permission_code='patient.care_team.initial_intake'
+        AND initial_grant.purpose_code='treatment'
+        AND initial_grant.status='active'
+    )
     AND origin_code='initial_registration' AND status='active'
     AND care_role_code='initial_intake'
     AND issuer=current_setting('medflow.actor_issuer',true)

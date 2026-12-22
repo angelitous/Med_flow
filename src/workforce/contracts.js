@@ -40,7 +40,8 @@ const PATIENT_SERVICE_SCOPED = new Set([
   "patient.read", "patient.create", "encounter.read", "encounter.create",
   "encounter.update", "bed.read", "bed.assign",
   "patient.care_team.read", "patient.care_team.assign",
-  "patient.care_team.approve", "patient.care_team.end"
+  "patient.care_team.approve", "patient.care_team.end",
+  "patient.care_team.initial_intake"
 ]);
 const CLINICAL_CAPTURE_SERVICE_SCOPED = new Set([
   "capture.import.create", "capture.import.read", "capture.import.review",

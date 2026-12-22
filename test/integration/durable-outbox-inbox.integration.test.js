@@ -90,7 +90,7 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
          now()-interval '1 hour',$4,$5,$4,$5,now())`,
       [tenantId,facilityId,workforceAssignmentId,issuer,subject,serviceId]
     );
-    for (const permissionCode of ["patient.create", "encounter.create"]) {
+    for (const permissionCode of ["patient.create", "patient.care_team.initial_intake", "encounter.create"]) {
       await admin.query(
         "INSERT INTO identity.role_permission_grants (" +
         "tenant_id, role_code, permission_code, purpose_code, policy_version, " +

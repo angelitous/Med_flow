@@ -160,3 +160,8 @@ The care-team model is independent from the HR/SCIM connector. Enabling an HR so
 10. Obtain sign-off from the hospital's clinical governance, IAM, privacy, records-management, legal and information-security owners. The software tests prove technical properties under synthetic fixtures; they do not establish legal compliance or validate a hospital's role matrix.
 
 The current implementation follows a resource- and context-based authorization model. HL7 FHIR describes RBAC/ABAC building blocks and contextual inputs (identity, role, patient relationship, purpose and workflow state), while security labels connect resource metadata to a wider policy framework; labels alone are not an authorization system. The Mexican NOM-004 and NOM-024 records remain separate institutional requirements to map and validate during commissioning. No certification or legal-compliance conclusion is implied.
+
+
+### Initial clinical responsibility grant
+
+A role allowed to register a patient must have both `patient.create` and the separately approved `patient.care_team.initial_intake` grant for `treatment`, plus an active workforce assignment in the selected service. The latter capability authorizes the atomic initial care-team relationship; it must not be assigned to registration clerks merely because they maintain demographic records. A role with `patient.create` but without `patient.care_team.initial_intake` receives `INITIAL_INTAKE_AUTHORITY_REQUIRED`. Registry-only administrative intake is not implemented by this clinical slice and requires a distinct non-clinical admission pathway followed by a separately authorized clinician assignment.
