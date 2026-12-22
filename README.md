@@ -9,6 +9,15 @@ MEDFLOW is an integrated hospital operating and orchestration platform for publi
 - Automation: **adaptive**, bounded by risk, policy, authority, freshness and human approval.
 - Commercial priority: **public** institutions and health networks.
 
+## Enterprise reference architecture (proposed)
+
+The enterprise target architecture is documented separately from implementation status:
+- [Global Healthcare Infrastructure Reference Architecture](docs/architecture/medflow-global-healthcare-infrastructure-reference-architecture.md) — product lines, runtime planes, domain ownership, data authority, interoperability, governed intelligence, security, resilience, delivery and company operations.
+- [Enterprise Capability Map](docs/architecture/enterprise-capability-map.yaml) — machine-readable target capability and bounded-context catalogue.
+- [ADR-032 — Enterprise Reference Architecture](docs/adr/ADR-032-enterprise-reference-architecture.md) — decision rationale, alternatives, consequences and validation gates.
+
+These are target architecture documents, not a claim that every capability is implemented, validated or production-ready.
+
 ## Current demonstrable prototype
 The development branch includes a visual hospital command center with role-specific workspaces for hospital leadership, physicians, nursing, admissions, medical records, quality/safety, pharmacy and IT administration. It includes synthetic patient-flow records, bed state, task queues, operational indicators, governance/integration status and demonstrable task-state changes.
 
