@@ -9,6 +9,7 @@ on:
       - main
     paths:
       - scripts/medflow-engineering-loop.ps1
+      - scripts/bootstrap-medflow-local-agent.ps1
       - prompts/medflow-local-engineering-loop.md
       - security/k6/medflow-synthetic-load.js
       - docs/roadmap/engineering-loop-backlog.json
@@ -31,6 +32,17 @@ jobs:
           $errors = $null
           [System.Management.Automation.Language.Parser]::ParseFile(
             (Join-Path $PWD "scripts/medflow-engineering-loop.ps1"),
+            [ref]$tokens,
+            [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | Format-List *
+            exit 1
+          }
+
+          $bootstrapPath = Join-Path $PWD "scripts/bootstrap-medflow-local-agent.ps1"
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            $bootstrapPath,
             [ref]$tokens,
             [ref]$errors
           ) | Out-Null
