@@ -635,6 +635,16 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       expectedVersion: 1, idempotencyKey: randomUUID(), correlationId: randomUUID()
     });
     assert.equal(fieldReview.review_status, "accepted");
+    await assert.rejects(
+      withAuthorizedTransaction(app, captureReviewContext, async client => client.query(
+        `UPDATE capture.intake_candidates
+            SET review_status = 'rejected', reviewed_by_issuer = $5,
+                reviewed_by_subject = $6, reviewed_at = now()
+          WHERE tenant_id = $1 AND facility_id = $2 AND import_id = $3 AND field_key = $4`,
+        [tenantA, facilityA, persistedImport.id, "name", issuer, subject]
+      )),
+      error => error.code === "42501"
+    );
     const reviewedImport = await getPersistedIntakeImport(app, captureReadContext, persistedImport.id, {
       correlationId: randomUUID()
     });
@@ -646,11 +656,10 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     let captureCompletionPromise;
     try {
       await sourceLock.query("BEGIN");
-      const lockedSource = await sourceLock.query(
-        "SELECT id FROM capture.media_objects WHERE tenant_id=$1 AND facility_id=$2 AND id=$3 FOR UPDATE",
-        [tenantA, facilityA, mediaUpload.id]
+      await sourceLock.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))",
+        [`medflow:capture-media:${mediaUpload.id.toLowerCase()}`]
       );
-      assert.equal(lockedSource.rowCount, 1);
 
       captureCompletionPromise = transitionWorkflowTask(app, workflowTaskUpdateContext, {
         taskId: captureWorkflow.initial_task.id, operation: "complete",
@@ -678,7 +687,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       assert.equal(
         sourceLockWaitObserved,
         true,
-        "workflow evidence resolution must wait for a concurrent FOR UPDATE lock on its Capture media source"
+        "workflow evidence resolution must wait for the exclusive transaction advisory lock used by Capture media state mutations"
       );
     } finally {
       await sourceLock.query("ROLLBACK");
