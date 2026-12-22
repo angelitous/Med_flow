@@ -24,6 +24,8 @@ import {
   createMaintenanceAsset, listMaintenanceAssets, createMaintenanceRequest,
   listMaintenanceRequests, verifyMaintenanceRequest
 } from "../operations/maintenance-repository.js";
+import {listHospitalServices,createHospitalService,approveHospitalService,activateHospitalService,listMyWorkforceAssignments,listWorkforceAssignments,createWorkforceAssignment,approveWorkforceAssignment,suspendWorkforceAssignment} from "../workforce/repository.js";
+import {assertCreateHospitalService,assertCreateWorkforceAssignment,assertExpectedVersion,assertWorkforceSuspension,assertServiceSelectorScope} from "../workforce/contracts.js";
 
 const PURPOSE_CODES = new Set(["treatment", "payment", "operations", "quality", "research"]);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -95,6 +97,8 @@ function requestContextHeaders(req) {
   const tenantId = req.headers["x-medflow-tenant-id"];
   const facilityId = req.headers["x-medflow-facility-id"];
   const purposeCode = req.headers["x-medflow-purpose"];
+  const serviceId = req.headers["x-medflow-service-id"];
+  if (serviceId !== undefined && (typeof serviceId !== "string" || !UUID_PATTERN.test(serviceId))) { const error = new Error("x-medflow-service-id must be a UUID selector"); error.status=400; error.code="INVALID_SERVICE_CONTEXT"; throw error; }
   if (
     typeof tenantId !== "string" || !UUID_PATTERN.test(tenantId) ||
     typeof facilityId !== "string" || !UUID_PATTERN.test(facilityId) ||
@@ -105,7 +109,7 @@ function requestContextHeaders(req) {
     error.code = "INVALID_REQUEST_CONTEXT";
     throw error;
   }
-  return { tenantId: tenantId.toLowerCase(), facilityId: facilityId.toLowerCase(), purposeCode };
+  return { tenantId:tenantId.toLowerCase(), facilityId:facilityId.toLowerCase(), purposeCode, serviceId:serviceId ? serviceId.toLowerCase() : null };
 }
 
 export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring = null }) {
@@ -202,7 +206,20 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
     const maintenanceRequestVerifyMatch = req.method === "POST"
       ? url.pathname.match(/^\/core\/v1\/maintenance-requests\/([0-9a-f-]{36})\/verify$/i)
       : null;
-    const route = req.method === "GET" && url.pathname === "/core/v1/maintenance-assets" ? "operations.maintenance.asset.read"
+    const serviceApproveMatch = req.method === "POST" ? url.pathname.match(new RegExp("^/core/v1/services/([0-9a-f-]{36})/approve$","i")) : null;
+    const serviceActivateMatch = req.method === "POST" ? url.pathname.match(new RegExp("^/core/v1/services/([0-9a-f-]{36})/activate$","i")) : null;
+    const workforceAssignmentApproveMatch = req.method === "POST" ? url.pathname.match(new RegExp("^/core/v1/workforce/assignments/([0-9a-f-]{36})/approve$","i")) : null;
+    const workforceAssignmentSuspendMatch = req.method === "POST" ? url.pathname.match(new RegExp("^/core/v1/workforce/assignments/([0-9a-f-]{36})/suspend$","i")) : null;
+    const route = req.method === "GET" && url.pathname === "/core/v1/services" ? "organization.services.read"
+      : req.method === "POST" && url.pathname === "/core/v1/services" ? "organization.services.create"
+      : serviceApproveMatch ? "organization.services.approve"
+      : serviceActivateMatch ? "organization.services.activate"
+      : req.method === "GET" && url.pathname === "/core/v1/workforce/me" ? "workforce.self.read"
+      : req.method === "GET" && url.pathname === "/core/v1/workforce/assignments" ? "workforce.assignment.read"
+      : req.method === "POST" && url.pathname === "/core/v1/workforce/assignments" ? "workforce.assignment.create"
+      : workforceAssignmentApproveMatch ? "workforce.assignment.approve"
+      : workforceAssignmentSuspendMatch ? "workforce.assignment.suspend"
+      : req.method === "GET" && url.pathname === "/core/v1/maintenance-assets" ? "operations.maintenance.asset.read"
       : req.method === "POST" && url.pathname === "/core/v1/maintenance-assets" ? "operations.maintenance.asset.create"
       : req.method === "GET" && url.pathname === "/core/v1/maintenance-requests" ? "operations.maintenance.request.read"
       : req.method === "POST" && url.pathname === "/core/v1/maintenance-requests" ? "operations.maintenance.request.create"
@@ -262,8 +279,9 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         ...requestContextHeaders(req),
         permissionCode: route
       });
+      assertServiceSelectorScope(route, context.serviceId);
 
-      if ((route.startsWith("operations.maintenance.") || maintenanceWorkflowStartMatch) && context.purposeCode !== "operations") {
+      if ((route.startsWith("operations.maintenance.") || maintenanceWorkflowStartMatch || route.startsWith("organization.services.") || route.startsWith("workforce.")) && context.purposeCode !== "operations") {
         throw Object.assign(new Error("Maintenance operations require operations purpose"), { status: 403, code: "AUTHORIZATION_DENIED" });
       }
 
@@ -277,6 +295,9 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         });
       }
 
+      if (route === "organization.services.read" && req.method === "GET") { const result=await listHospitalServices(pool,context,{limit:url.searchParams.get("limit")??100}); sendJson(res,200,traceId,result); return true; }
+      if (route === "workforce.self.read" && req.method === "GET") { const result=await listMyWorkforceAssignments(pool,context,{limit:url.searchParams.get("limit")??100}); sendJson(res,200,traceId,result); return true; }
+      if (route === "workforce.assignment.read" && req.method === "GET") { const result=await listWorkforceAssignments(pool,context,{limit:url.searchParams.get("limit")??100}); sendJson(res,200,traceId,result); return true; }
       if (route === "organization.commissioning.read" && req.method === "GET" &&
           url.pathname === "/core/v1/commissioning/preflight") {
         const report = await runInstitutionalCommissioningPreflight(pool, context, { correlationId: traceId });
@@ -389,9 +410,15 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       }
 
       const body = await readJsonBody(req, {
-        maxBytes: route === "piset.aggregate.import" ? 2097152 : route.startsWith("organization.profile.") ? 131072 : 8192
+        maxBytes: route === "piset.aggregate.import" ? 2097152 : (route.startsWith("organization.profile.") || route.startsWith("organization.services.") || route.startsWith("workforce.")) ? 131072 : 8192
       });
 
+      if (route === "organization.services.create") { const command=assertCreateHospitalService(body); const result=await createHospitalService(pool,context,command,{idempotencyKey:req.headers["idempotency-key"],correlationId:traceId}); sendJson(res,result.replayed?200:201,traceId,result); return true; }
+      if (route === "organization.services.approve") { const result=await approveHospitalService(pool,context,{serviceId:serviceApproveMatch[1],expectedVersion:assertExpectedVersion(body),idempotencyKey:req.headers["idempotency-key"],correlationId:traceId}); sendJson(res,200,traceId,result); return true; }
+      if (route === "organization.services.activate") { const result=await activateHospitalService(pool,context,{serviceId:serviceActivateMatch[1],expectedVersion:assertExpectedVersion(body),idempotencyKey:req.headers["idempotency-key"],correlationId:traceId}); sendJson(res,200,traceId,result); return true; }
+      if (route === "workforce.assignment.create") { const command=assertCreateWorkforceAssignment(body); const result=await createWorkforceAssignment(pool,context,command,{idempotencyKey:req.headers["idempotency-key"],correlationId:traceId}); sendJson(res,result.replayed?200:201,traceId,result); return true; }
+      if (route === "workforce.assignment.approve") { const result=await approveWorkforceAssignment(pool,context,{assignmentId:workforceAssignmentApproveMatch[1],expectedVersion:assertExpectedVersion(body),idempotencyKey:req.headers["idempotency-key"],correlationId:traceId}); sendJson(res,200,traceId,result); return true; }
+      if (route === "workforce.assignment.suspend") { const command=assertWorkforceSuspension(body); const result=await suspendWorkforceAssignment(pool,context,{assignmentId:workforceAssignmentSuspendMatch[1],...command,idempotencyKey:req.headers["idempotency-key"],correlationId:traceId}); sendJson(res,200,traceId,result); return true; }
       if (route === "piset.aggregate.import") {
         const command = assertAggregateImport(body);
         const result = await createPisetAggregateImport(pool, context, command, {

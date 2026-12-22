@@ -1,0 +1,39 @@
+# Workforce identity and service-scoped access
+
+## Canonical identity
+
+A person is identified by the OIDC pair `issuer + subject`. Email, display name or employee number is not the primary key. The person must already have active tenant membership, facility membership, an institution-provisioned role binding and an approved permission grant.
+
+A workforce assignment links that principal and an existing authorization role to a facility service for a defined period. It does not create roles or grants.
+
+## Service and workforce lifecycles
+
+Hospital services are created as `draft`, independently approved, then activated. The author cannot approve or activate their own service.
+
+Workforce assignments are created as `pending_approval`, then activated only by a different actor. Residents and interns require a supervisor identity and opaque credential references. Assignments have validity windows and can be suspended with an attributed reason.
+
+## Service-scoped authorization
+
+The optional `x-medflow-service-id` header is a selector, not a credential. When present, MEDFLOW verifies an active assignment, active service, current validity and exact match between the assignment's `authorization_role_code` and the existing role binding that grants the requested permission. The transaction layer repeats this check inside PostgreSQL.
+
+HR/SCIM synchronization must remain separate from authorization: imported employment data may create pending candidates, but it must not grant roles or activate access automatically.
+
+## API increment
+
+- `GET/POST /core/v1/services`
+- `POST /core/v1/services/{id}/approve`
+- `POST /core/v1/services/{id}/activate`
+- `GET /core/v1/workforce/me`
+- `GET/POST /core/v1/workforce/assignments`
+- `POST /core/v1/workforce/assignments/{id}/approve`
+- `POST /core/v1/workforce/assignments/{id}/suspend`
+
+Management routes require the operations purpose and explicit institution-granted permission codes. The actor comes from a verified OIDC token; tenant, facility and service identifiers are selectors checked against persisted authorization.
+
+## Explicit limitation
+
+This increment makes workforce service assignment part of authorization-context resolution when a service selector is supplied. Until a patient-to-service/care-team relationship model is implemented and tested, the API rejects service-selected requests to patient, encounter and other clinical domain routes with `SERVICE_DATA_SCOPE_NOT_IMPLEMENTED`. Service selection is currently accepted only for service-catalogue and workforce endpoints. Existing patient and encounter data remain tenant/facility/purpose scoped. A service assignment must not be represented as complete departmental patient-data segregation.
+
+## Production gates
+
+Apply and test the migration against disposable PostgreSQL; verify cross-tenant/facility denial, lifecycle, independent approval, expiry/suspension, idempotency, pooled-context reset and audit atomicity. Approve the institutional role matrix and credential authority. HR/SCIM adapters and patient-to-service data scoping remain separate increments.
