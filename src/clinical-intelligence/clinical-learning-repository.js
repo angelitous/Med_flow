@@ -194,6 +194,24 @@ async function assertActiveLearningAuthorization(client, context, {
   return result.rows[0];
 }
 
+async function assertAuthorizedOutcomeVersion(client, context, {
+  patientId, encounterId, outcomeId, expectedOutcomeVersion
+}) {
+  const result = await client.query(
+    "SELECT record_version FROM clinical_intelligence.outcome_reconciliations " +
+    "WHERE tenant_id = $1 AND facility_id = $2 AND purpose_code = 'treatment' " +
+    "AND patient_id = $3 AND encounter_id = $4 AND id = $5",
+    [context.tenantId, context.facilityId, patientId, encounterId, outcomeId]
+  );
+  if (result.rowCount !== 1) {
+    throw httpError(404, "CLINICAL_OUTCOME_NOT_FOUND", "The authorized clinical outcome is not visible in this scope");
+  }
+  if (result.rows[0].record_version !== expectedOutcomeVersion) {
+    throw httpError(409, "EXPECTED_OUTCOME_VERSION_CONFLICT", "Clinical outcome version changed; reload the authorized outcome before continuing");
+  }
+  return result.rows[0];
+}
+
 export async function createClinicalAssessmentSnapshot(pool, context, input) {
   assertPermission(context, "clinical.intelligence.assessment.create", ["treatment"]);
   const p = input ?? {};
@@ -767,6 +785,9 @@ export async function createClinicalDiagnosticAdjudication(pool, context, input)
       authorizationId, patientId, encounterId, outcomeId: sourceOutcomeId,
       useType: "diagnostic_adjudication"
     });
+    await assertAuthorizedOutcomeVersion(client, context, {
+      patientId, encounterId, outcomeId: sourceOutcomeId, expectedOutcomeVersion
+    });
     const adjudicationId = randomUUID();
     await client.query(
       "INSERT INTO clinical_intelligence.diagnostic_adjudications (" +
@@ -808,6 +829,7 @@ export async function createLearningEligibilityDecision(pool, context, input) {
   const encounterId = p.encounterId;
   const sourceOutcomeId = p.sourceOutcomeId;
   const authorizationId = p.dataUseAuthorizationId;
+  const expectedOutcomeVersion = p.expectedOutcomeVersion;
   const useType = p.useType;
   const status = p.status;
   const reasonCodes = p.reasonCodes;
@@ -825,6 +847,9 @@ export async function createLearningEligibilityDecision(pool, context, input) {
   assertUuid(encounterId, "encounter_id");
   assertUuid(sourceOutcomeId, "source_outcome_id");
   assertUuid(authorizationId, "data_use_authorization_id");
+  if (!Number.isInteger(expectedOutcomeVersion) || expectedOutcomeVersion < 1) {
+    throw httpError(400, "INVALID_EXPECTED_OUTCOME_VERSION", "expected_outcome_version must be positive");
+  }
   if (!LEARNING_USE_TYPES.has(useType)) throw httpError(400, "INVALID_USE_TYPE", "Unsupported learning use type");
   if (!["eligible", "deferred", "ineligible"].includes(status)) throw httpError(400, "INVALID_ELIGIBILITY_STATUS", "Unsupported eligibility status");
   if (!Array.isArray(reasonCodes) || reasonCodes.length < 1 || reasonCodes.length > 30 ||
@@ -854,8 +879,8 @@ export async function createLearningEligibilityDecision(pool, context, input) {
 
   const commandType = "clinical.learning.eligibility.evaluate";
   const requestDigest = sha256Canonical({
-    patientId, encounterId, sourceOutcomeId, authorizationId, useType, status, reasonCodes,
-    eligibilityPolicyRef, eligibilityPolicyVersion, sourceManifestRef, adjudicationRefs,
+    patientId, encounterId, sourceOutcomeId, authorizationId, expectedOutcomeVersion,
+    useType, status, reasonCodes, eligibilityPolicyRef, eligibilityPolicyVersion, sourceManifestRef, adjudicationRefs,
     partitionPolicyRef, labelQuality, datasetRecordRef
   });
 
@@ -865,6 +890,9 @@ export async function createLearningEligibilityDecision(pool, context, input) {
 
     await assertActiveLearningAuthorization(client, context, {
       authorizationId, patientId, encounterId, outcomeId: sourceOutcomeId, useType
+    });
+    await assertAuthorizedOutcomeVersion(client, context, {
+      patientId, encounterId, outcomeId: sourceOutcomeId, expectedOutcomeVersion
     });
 
     if (adjudicationRefs.length > 0) {
@@ -883,14 +911,14 @@ export async function createLearningEligibilityDecision(pool, context, input) {
     await client.query(
       "INSERT INTO clinical_intelligence.learning_eligibility_decisions (" +
       "tenant_id, facility_id, purpose_code, id, patient_id, encounter_id, source_outcome_id, data_use_authorization_id, " +
-      "use_type, status, reason_codes, eligibility_policy_ref, eligibility_policy_version, source_manifest_ref, " +
+      "expected_outcome_version, use_type, status, reason_codes, eligibility_policy_ref, eligibility_policy_version, source_manifest_ref, " +
       "diagnostic_adjudication_refs, patient_level_partition_policy_ref, diagnostic_label_quality, dataset_record_ref, " +
       "evaluated_by_issuer, evaluated_by_subject" +
-      ") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, $12, $13, $14, $15::jsonb, $16, $17, $18, $19, $20)",
+      ") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12::jsonb, $13, $14, $15, $16::jsonb, $17, $18, $19, $20, $21)",
       [
         context.tenantId, context.facilityId, context.purposeCode, decisionId,
         patientId, encounterId, sourceOutcomeId, authorizationId,
-        useType, status, JSON.stringify(reasonCodes), eligibilityPolicyRef,
+        expectedOutcomeVersion, useType, status, JSON.stringify(reasonCodes), eligibilityPolicyRef,
         eligibilityPolicyVersion, sourceManifestRef, JSON.stringify(adjudicationRefs),
         partitionPolicyRef, labelQuality, datasetRecordRef,
         context.actorIssuer, context.actorSubject
