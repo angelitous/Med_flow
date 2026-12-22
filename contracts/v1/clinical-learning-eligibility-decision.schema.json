@@ -154,6 +154,37 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "use_type",
+          "status"
+        ],
+        "properties": {
+          "use_type": {
+            "enum": [
+              "model_development",
+              "model_validation",
+              "model_recalibration"
+            ]
+          },
+          "status": {
+            "const": "eligible"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "diagnostic_label_quality": {
+            "enum": [
+              "confirmed_against_reference",
+              "adjudicated_supported"
+            ]
+          }
+        }
+      }
     }
   ]
 }
