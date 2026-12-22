@@ -10,7 +10,8 @@ param(
     [switch]$SkipPush,
     [switch]$SkipPullRequest,
     [switch]$RunSoakAtEnd,
-    [switch]$WatchCI
+    [switch]$WatchCI,
+    [switch]$LaunchDemoAtEnd
 )
 
 Set-StrictMode -Version Latest
@@ -331,13 +332,14 @@ foreach ($name in $envNames) { $oldEnv[$name] = [Environment]::GetEnvironmentVar
 $script:PostgresContainer = $null
 $script:ComposeProject = $null
 $script:ComposeOverride = $null
+$script:KeepDemoRunning = $false
 $successCycles = 0
 $stopReason = "cycle_budget_reached"
 try {
     Start-TestDatabase
 
     for ($cycle = 1; $cycle -le $MaxCycles; $cycle++) {
-        Write-Step "CYCLE $cycle OF $MaxCycles: refresh GitHub graph and perform one engineering unit."
+        Write-Step "CYCLE $cycle OF ${MaxCycles}: refresh GitHub graph and perform one engineering unit."
         Invoke-Logged -File "git" -Arguments @("fetch", "--prune", "origin") -Directory $Worktree -Log (Join-Path $RunDirectory ("cycle-{0:D3}-fetch.log" -f $cycle))
         $snapshot = Get-OpenPrSnapshot
         $backlog = Get-Backlog
@@ -448,6 +450,12 @@ $failure
         finally { Stop-SyntheticDemo }
     }
 
+    if ($LaunchDemoAtEnd -and $successCycles -gt 0) {
+        Write-Step "Launching the synthetic prototype for presentation at http://localhost:4173."
+        Start-SyntheticDemo -Log (Join-Path $RunDirectory "presentation-demo.log")
+        $script:KeepDemoRunning = $true
+    }
+
     Write-Step "Finished $successCycles successful cycles. Stop reason: $stopReason."
     if (-not $SkipPush -and $successCycles -gt 0) {
         Invoke-Logged -File "git" -Arguments @("push", "--set-upstream", "origin", $BranchName) -Directory $Worktree -Log (Join-Path $RunDirectory "git-push.log")
@@ -457,6 +465,7 @@ $failure
             "pr", "list", "--repo", $RepoName, "--state", "open", "--head", $BranchName, "--json", "number"
         ) -Directory $Worktree
         $existing = @($existingJson | ConvertFrom-Json)
+        $number = $null
         $bodyPath = Join-Path $RunDirectory "draft-pr-body.md"
         $backlog = Get-Backlog
         @"
@@ -504,9 +513,13 @@ This PR is intentionally Draft. It does not authorize PHI, live clinical operati
     Write-Host ("Stop reason: " + $stopReason)
     Write-Host ("Evidence/log directory: " + $RunDirectory)
     Write-Host "Production deployment and PHI use remain blocked pending institutional approval."
+    if ($script:KeepDemoRunning) {
+        Write-Host "Synthetic presentation demo: http://localhost:4173"
+        Write-Host ("Stop command: docker compose --project-name " + $script:ComposeProject + " -f deployment/compose.demo.yaml -f " + $script:ComposeOverride + " down")
+    }
 }
 finally {
-    Stop-SyntheticDemo
+    if (-not $script:KeepDemoRunning) { Stop-SyntheticDemo }
     Stop-TestDatabase
     foreach ($name in $envNames) {
         [Environment]::SetEnvironmentVariable($name, $oldEnv[$name], "Process")
