@@ -8,7 +8,7 @@ import { createPersistedIntakeImport, getPersistedIntakeImport, reviewPersistedI
 import { createIdentityMatchCase, listIdentityMatchCases, getIdentityMatchCase, adjudicateIdentityMatchCase } from "../patient-administration/identity-reconciliation-repository.js";
 import {
   startWorkflowForEncounter, listWorkflowTasks, getWorkflowInstance,
-  claimWorkflowTask, transitionWorkflowTask
+  claimWorkflowTask, transitionWorkflowTask, advanceWorkflowStage
 } from "../workflow/workflow-repository.js";
 
 const PURPOSE_CODES = new Set(["treatment", "payment", "operations", "quality", "research"]);
@@ -143,6 +143,9 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
     const workflowInstanceMatch = req.method === "GET"
       ? url.pathname.match(/^\/core\/v1\/workflows\/([0-9a-f-]{36})$/i)
       : null;
+    const workflowStageAdvanceMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/workflows\/([0-9a-f-]{36})\/advance$/i)
+      : null;
     const workflowStartMatch = req.method === "POST"
       ? url.pathname.match(/^\/core\/v1\/encounters\/([0-9a-f-]{36})\/workflows$/i)
       : null;
@@ -169,6 +172,7 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       : identityDecisionMatch ? "patient.identity.adjudicate"
       : req.method === "GET" && url.pathname === "/core/v1/tasks" ? "workflow.task.read"
       : workflowInstanceMatch ? "workflow.instance.read"
+      : workflowStageAdvanceMatch ? "workflow.stage.advance"
       : workflowStartMatch ? "workflow.instance.start"
       : workflowTaskClaimMatch ? "workflow.task.claim"
       : workflowTaskUpdateMatch ? "workflow.task.update"
@@ -231,6 +235,20 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       }
 
       const body = await readJsonBody(req);
+      if (route === "workflow.stage.advance") {
+        assertExactKeys(body, ["target_stage", "expected_version", "reason_code"]);
+        const result = await advanceWorkflowStage(pool, context, {
+          instanceId: workflowStageAdvanceMatch[1],
+          targetStage: body.target_stage,
+          expectedVersion: body.expected_version,
+          reasonCode: body.reason_code,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+
       if (route === "workflow.instance.start") {
         assertExactKeys(body, ["pathway_id", "pathway_version"]);
         const result = await startWorkflowForEncounter(pool, context, {

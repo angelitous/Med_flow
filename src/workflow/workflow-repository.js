@@ -2,6 +2,8 @@ import { createHash, randomUUID } from "node:crypto";
 import { withAuthorizedTransaction } from "../infrastructure/postgres/transaction.js";
 import { IdempotencyConflictError } from "../infrastructure/identity/errors.js";
 import { createDomainEvent, appendOutboxEvent, sha256Canonical } from "../integration/domain-events.js";
+import { evaluateSafetyHooks } from "../clinical-pathways/engine.js";
+import { SAFETY_HOOKS, POLICY_LEVELS } from "../clinical-pathways/catalog.js";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const IDEMPOTENCY_PATTERN = /^[A-Za-z0-9._~-]{8,128}$/;
@@ -72,16 +74,16 @@ async function finishCommand(client, context, commandType, idempotencyKey, respo
   if (updated.rowCount !== 1) throw new Error("Workflow idempotency response could not be committed");
 }
 
-async function writeAudit(client, context, { action, resourceType, resourceId, correlationId }) {
+async function writeAudit(client, context, { action, resourceType, resourceId, correlationId, outcome = "allowed" }) {
   await client.query(
     `INSERT INTO audit.access_events (
        tenant_id, facility_id, actor_issuer, actor_subject, purpose_code,
        permission_code, action, resource_type, resource_id, outcome, policy_version, correlation_id
-     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'allowed', $10, $11)`,
+     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $12, $10, $11)`,
     [
       context.tenantId, context.facilityId, context.actorIssuer, context.actorSubject,
       context.purposeCode, context.permissionCode, action, resourceType, resourceId,
-      context.policyVersion, correlationId
+      context.policyVersion, correlationId, outcome
     ]
   );
 }
@@ -90,9 +92,13 @@ function assertDefinition(definition, pathwayId, pathwayVersion) {
   if (
     !definition || typeof definition !== "object" || Array.isArray(definition) ||
     !Array.isArray(definition.stages) || definition.stages.length < 1 ||
-    definition.stages.length > 40
+    definition.stages.length > 40 ||
+    !Array.isArray(definition.transitions) || definition.transitions.length > 80 ||
+    typeof definition.safety_policy_code !== "string" ||
+    !/^[a-z][a-z0-9-]{2,95}$/.test(definition.safety_policy_code) ||
+    !Number.isInteger(definition.safety_policy_version) || definition.safety_policy_version < 1
   ) {
-    throw httpError(409, "INVALID_APPROVED_PATHWAY", "Approved pathway definition has no valid stage registry");
+    throw httpError(409, "INVALID_APPROVED_PATHWAY", "Approved pathway requires stages, explicit transitions and a pinned safety policy");
   }
   const ids = new Set();
   for (const stage of definition.stages) {
@@ -101,12 +107,23 @@ function assertDefinition(definition, pathwayId, pathwayVersion) {
       typeof stage.owner !== "string" || !/^[a-z][a-z0-9_]{1,63}$/.test(stage.owner) ||
       typeof (stage.title || stage.id) !== "string" ||
       (stage.title || stage.id).length < 2 || (stage.title || stage.id).length > 180 ||
-      !["A", "B", "C", "D"].includes(stage.automation_class)
+      !["A", "B", "C", "D"].includes(stage.automation_class) ||
+      (stage.requires_evidence !== undefined && typeof stage.requires_evidence !== "boolean") ||
+      (stage.terminal !== undefined && typeof stage.terminal !== "boolean")
     ) {
       throw httpError(409, "INVALID_APPROVED_PATHWAY", "Approved pathway contains an invalid stage");
     }
     if (ids.has(stage.id)) throw httpError(409, "INVALID_APPROVED_PATHWAY", "Approved pathway has duplicate stage identifiers");
     ids.add(stage.id);
+  }
+  const transitions = new Set();
+  for (const transition of definition.transitions) {
+    if (!transition || !ids.has(transition.from) || !ids.has(transition.to) || transition.from === transition.to) {
+      throw httpError(409, "INVALID_APPROVED_PATHWAY", "Approved pathway contains an invalid stage transition");
+    }
+    const key = transition.from + "->" + transition.to;
+    if (transitions.has(key)) throw httpError(409, "INVALID_APPROVED_PATHWAY", "Approved pathway contains duplicate transitions");
+    transitions.add(key);
   }
   const initialStageId = definition.initial_stage || definition.stages[0].id;
   if (!ids.has(initialStageId)) {
@@ -115,10 +132,34 @@ function assertDefinition(definition, pathwayId, pathwayVersion) {
   return {
     stage: definition.stages.find(stage => stage.id === initialStageId),
     pathwayId,
-    pathwayVersion
+    pathwayVersion,
+    safetyPolicyCode: definition.safety_policy_code,
+    safetyPolicyVersion: definition.safety_policy_version
   };
 }
 
+function assertSafetyPolicy(policy) {
+  if (!policy || typeof policy !== "object" || Array.isArray(policy)) {
+    throw httpError(409, "INVALID_APPROVED_SAFETY_POLICY", "Approved safety policy must be an object");
+  }
+  if (
+    typeof policy.version !== "string" || !policy.version.trim() ||
+    typeof policy.approvedBy !== "string" || !policy.approvedBy.trim() ||
+    typeof policy.approvedAt !== "string" || !Number.isFinite(Date.parse(policy.approvedAt)) ||
+    !policy.hooks || typeof policy.hooks !== "object" || Array.isArray(policy.hooks)
+  ) {
+    throw httpError(409, "INVALID_APPROVED_SAFETY_POLICY", "Approved safety policy is missing approval metadata or hook configuration");
+  }
+  const keys = Object.keys(policy.hooks);
+  if (keys.length !== SAFETY_HOOKS.length || SAFETY_HOOKS.some(hook => !Object.hasOwn(policy.hooks, hook))) {
+    throw httpError(409, "INVALID_APPROVED_SAFETY_POLICY", "Approved safety policy must define all Safety Hooks exactly once");
+  }
+  for (const [hook, action] of Object.entries(policy.hooks)) {
+    if (!POLICY_LEVELS.includes(action)) {
+      throw httpError(409, "INVALID_APPROVED_SAFETY_POLICY", "Approved safety policy contains an unsupported action for " + hook);
+    }
+  }
+}
 function publicTask(row) {
   return {
     id: row.id,
@@ -200,20 +241,38 @@ export async function startWorkflowForEncounter(pool, context, {
       throw httpError(409, "APPROVED_PATHWAY_HASH_MISMATCH", "Approved pathway definition hash does not match its stored content");
     }
     const stageInfo = assertDefinition(definitionRow.rows[0].definition, pathwayId, pathwayVersion);
+    const safetyPolicyRow = await client.query(
+      `SELECT policy, policy_sha256 FROM workflow.safety_policy_versions
+        WHERE tenant_id = $1 AND facility_id = $2 AND purpose_code = $3
+          AND safety_policy_code = $4 AND version = $5 AND status = 'approved'`,
+      [context.tenantId, context.facilityId, context.purposeCode,
+        stageInfo.safetyPolicyCode, stageInfo.safetyPolicyVersion]
+    );
+    if (safetyPolicyRow.rowCount !== 1) {
+      throw httpError(409, "APPROVED_SAFETY_POLICY_NOT_FOUND", "The pathway's institution-approved Safety Hook policy is unavailable");
+    }
+    if (sha256Canonical(safetyPolicyRow.rows[0].policy) !== safetyPolicyRow.rows[0].policy_sha256) {
+      throw httpError(409, "APPROVED_SAFETY_POLICY_HASH_MISMATCH", "Safety Hook policy hash does not match its stored content");
+    }
+    assertSafetyPolicy(safetyPolicyRow.rows[0].policy);
     const instanceId = randomUUID();
     const taskId = randomUUID();
     const instance = await client.query(
       `INSERT INTO workflow.instances (
          tenant_id, facility_id, purpose_code, id, pathway_id, pathway_version, definition_sha256,
+         safety_policy_code, safety_policy_version, safety_policy_sha256,
          patient_id, encounter_id, current_stage, status, record_version, correlation_id,
          started_by_issuer, started_by_subject
-       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'in_progress', 1, $11, $12, $13)
-       RETURNING id, pathway_id, pathway_version, patient_id, encounter_id, current_stage,
-         status, record_version, correlation_id, created_at, updated_at`,
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 'in_progress', 1, $14, $15, $16)
+       RETURNING id, pathway_id, pathway_version, definition_sha256,
+         safety_policy_code, safety_policy_version, safety_policy_sha256,
+         patient_id, encounter_id, current_stage, status, record_version, correlation_id, created_at, updated_at`,
       [
         context.tenantId, context.facilityId, context.purposeCode, instanceId, pathwayId, pathwayVersion,
-        definitionRow.rows[0].definition_sha256, encounter.rows[0].patient_id, encounterId,
-        stageInfo.stage.id, correlationId, context.actorIssuer, context.actorSubject
+        definitionRow.rows[0].definition_sha256,
+        stageInfo.safetyPolicyCode, stageInfo.safetyPolicyVersion, safetyPolicyRow.rows[0].policy_sha256,
+        encounter.rows[0].patient_id, encounterId, stageInfo.stage.id, correlationId,
+        context.actorIssuer, context.actorSubject
       ]
     );
     const stage = stageInfo.stage;
@@ -296,8 +355,10 @@ export async function getWorkflowInstance(pool, context, { instanceId, correlati
   assertCorrelationId(correlationId);
   return withAuthorizedTransaction(pool, context, async client => {
     const instance = await client.query(
-      `SELECT id, pathway_id, pathway_version, definition_sha256, patient_id, encounter_id,
-          current_stage, status, record_version, correlation_id, created_at, updated_at, completed_at
+      `SELECT id, pathway_id, pathway_version, definition_sha256,
+          safety_policy_code, safety_policy_version, safety_policy_sha256,
+          patient_id, encounter_id, current_stage, status, record_version, correlation_id,
+          created_at, updated_at, completed_at
          FROM workflow.instances WHERE tenant_id = $1 AND facility_id = $2 AND purpose_code = $3 AND id = $4`,
       [context.tenantId, context.facilityId, context.purposeCode, instanceId]
     );
@@ -309,10 +370,32 @@ export async function getWorkflowInstance(pool, context, { instanceId, correlati
         WHERE t.tenant_id=$1 AND t.facility_id=$2 AND t.purpose_code=$3 AND t.workflow_instance_id=$4
         ORDER BY t.created_at, t.id`,
       [context.tenantId, context.facilityId, context.purposeCode, instanceId]);
+    const evaluations = await client.query(
+      `SELECT id, from_stage, target_stage, safety_policy_code, safety_policy_version,
+          facts_sha256, findings, decision, evaluated_by_issuer, evaluated_by_subject,
+          correlation_id, evaluated_at
+         FROM workflow.safety_evaluations
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND workflow_instance_id=$4
+        ORDER BY evaluated_at, id`,
+      [context.tenantId, context.facilityId, context.purposeCode, instanceId]
+    );
+    const transitions = await client.query(
+      `SELECT id, safety_evaluation_id, from_stage, to_stage, instance_record_version,
+          reason_code, actor_issuer, actor_subject, correlation_id, occurred_at
+         FROM workflow.stage_transitions
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND workflow_instance_id=$4
+        ORDER BY occurred_at, id`,
+      [context.tenantId, context.facilityId, context.purposeCode, instanceId]
+    );
     await writeAudit(client, context, {
       action: "read", resourceType: "workflow_instance", resourceId: instanceId, correlationId
     });
-    return { instance: instance.rows[0], tasks: tasks.rows.map(publicTask) };
+    return {
+      instance: instance.rows[0],
+      tasks: tasks.rows.map(publicTask),
+      safety_evaluations: evaluations.rows,
+      stage_transitions: transitions.rows
+    };
   });
 }
 
@@ -472,6 +555,260 @@ export async function transitionWorkflowTask(pool, context, {
     const response = {
       task: publicTask({ ...task, pathway_id: row.pathway_id, pathway_version: row.pathway_version,
         encounter_id: row.encounter_id, patient_id: row.patient_id }),
+      event_id: event.id,
+      replayed: false
+    };
+    await finishCommand(client, context, commandType, idempotencyKey, response);
+    return response;
+  });
+}
+
+
+export async function advanceWorkflowStage(pool, context, {
+  instanceId, targetStage, expectedVersion, reasonCode, idempotencyKey, correlationId
+}) {
+  if (context.permissionCode !== "workflow.stage.advance") {
+    throw httpError(403, "AUTHORIZATION_DENIED", "Workflow stage advance permission is required");
+  }
+  assertUuid("instance_id", instanceId);
+  assertUuid("correlation_id", correlationId);
+  assertIdempotencyKey(idempotencyKey);
+  if (!Number.isInteger(expectedVersion) || expectedVersion < 1) {
+    throw httpError(400, "INVALID_EXPECTED_VERSION", "expected_version must be a positive integer");
+  }
+  if (!REASON_PATTERN.test(reasonCode || "")) {
+    throw httpError(400, "INVALID_REASON_CODE", "A bounded reason_code is required");
+  }
+  if (typeof targetStage !== "string" || !/^[a-z][a-z0-9_-]{1,63}$/.test(targetStage)) {
+    throw httpError(400, "INVALID_TARGET_STAGE", "target_stage must be a registered stage identifier");
+  }
+
+  const commandType = "workflow.stage.advance";
+  const digest = requestDigest({ instanceId, targetStage, expectedVersion, reasonCode });
+  return withAuthorizedTransaction(pool, context, async client => {
+    const command = await beginCommand(client, context, commandType, idempotencyKey, digest);
+    if (command.replayed) return { ...command.response, replayed: true };
+
+    const selected = await client.query(
+      `SELECT i.id, i.pathway_id, i.pathway_version, i.definition_sha256,
+          i.safety_policy_code, i.safety_policy_version, i.safety_policy_sha256,
+          i.patient_id, i.encounter_id, i.current_stage, i.status, i.record_version,
+          d.definition, d.definition_sha256 AS current_definition_sha256,
+          p.policy, p.policy_sha256 AS current_policy_sha256
+         FROM workflow.instances i
+         JOIN workflow.pathway_definitions d
+           ON d.tenant_id=i.tenant_id AND d.facility_id=i.facility_id
+          AND d.purpose_code=i.purpose_code AND d.pathway_id=i.pathway_id
+          AND d.version=i.pathway_version AND d.status='approved'
+         JOIN workflow.safety_policy_versions p
+           ON p.tenant_id=i.tenant_id AND p.facility_id=i.facility_id
+          AND p.purpose_code=i.purpose_code AND p.safety_policy_code=i.safety_policy_code
+          AND p.version=i.safety_policy_version AND p.status='approved'
+        WHERE i.tenant_id=$1 AND i.facility_id=$2 AND i.purpose_code=$3 AND i.id=$4
+        FOR UPDATE OF i`,
+      [context.tenantId, context.facilityId, context.purposeCode, instanceId]
+    );
+    if (selected.rowCount !== 1) {
+      throw httpError(404, "WORKFLOW_INSTANCE_NOT_FOUND", "Workflow instance or its approved policy snapshot was not found");
+    }
+    const row = selected.rows[0];
+    if (row.record_version !== expectedVersion) {
+      throw httpError(409, "VERSION_CONFLICT", "Workflow instance version is stale");
+    }
+    if (row.status !== "in_progress" && row.status !== "waiting_external" && row.status !== "needs_human_review") {
+      throw httpError(409, "WORKFLOW_NOT_ADVANCEABLE", "Workflow instance is not in an advanceable state");
+    }
+    if (sha256Canonical(row.definition) !== row.current_definition_sha256 ||
+        row.current_definition_sha256 !== row.definition_sha256) {
+      throw httpError(409, "APPROVED_PATHWAY_HASH_MISMATCH", "Pinned pathway definition hash no longer matches");
+    }
+    if (sha256Canonical(row.policy) !== row.current_policy_sha256 ||
+        row.current_policy_sha256 !== row.safety_policy_sha256) {
+      throw httpError(409, "APPROVED_SAFETY_POLICY_HASH_MISMATCH", "Pinned Safety Hook policy hash no longer matches");
+    }
+    assertSafetyPolicy(row.policy);
+    const stageInfo = assertDefinition(row.definition, row.pathway_id, row.pathway_version);
+    if (stageInfo.safetyPolicyCode !== row.safety_policy_code ||
+        stageInfo.safetyPolicyVersion !== row.safety_policy_version) {
+      throw httpError(409, "WORKFLOW_POLICY_PIN_MISMATCH", "Workflow policy pin differs from its approved pathway definition");
+    }
+    const currentStage = row.definition.stages.find(stage => stage.id === row.current_stage);
+    const nextStage = row.definition.stages.find(stage => stage.id === targetStage);
+    if (!currentStage || !nextStage ||
+        !row.definition.transitions.some(transition =>
+          transition.from === row.current_stage && transition.to === targetStage)) {
+      throw httpError(409, "TRANSITION_NOT_IN_APPROVED_PATHWAY", "Requested stage transition is not in the pinned approved pathway");
+    }
+
+    const currentTasks = await client.query(
+      `SELECT id, status, requires_evidence, evidence_refs
+         FROM workflow.tasks
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3
+          AND workflow_instance_id=$4 AND stage_id=$5`,
+      [context.tenantId, context.facilityId, context.purposeCode, instanceId, row.current_stage]
+    );
+    if (currentTasks.rowCount < 1 || currentTasks.rows.some(task => task.status !== "completed")) {
+      throw httpError(409, "STAGE_TASKS_INCOMPLETE", "Every task in the current stage must be completed before stage advancement");
+    }
+    if (currentTasks.rows.some(task =>
+      task.requires_evidence && (!Array.isArray(task.evidence_refs) || task.evidence_refs.length < 1))) {
+      throw httpError(409, "STAGE_EVIDENCE_INCOMPLETE", "A task requiring evidence has no retained evidence reference");
+    }
+
+    const patient = await client.query(
+      `SELECT p.identity_state
+         FROM patient_administration.patients p
+        WHERE p.tenant_id=$1 AND p.id=$2
+          AND EXISTS (
+            SELECT 1 FROM patient_administration.patient_access_scopes pas
+             WHERE pas.tenant_id=p.tenant_id AND pas.patient_id=p.id
+               AND pas.facility_id=$3 AND pas.purpose_code=$4
+               AND (pas.expires_at IS NULL OR pas.expires_at > now())
+          )`,
+      [context.tenantId, row.patient_id, context.facilityId, context.purposeCode]
+    );
+    if (patient.rowCount !== 1) {
+      throw httpError(404, "PATIENT_NOT_FOUND", "Patient is not available in the workflow's authorized purpose scope");
+    }
+
+    // Missing domains are explicit unknowns; this resolver does not infer that absent records mean a negative finding.
+    const safetyFacts = {
+      identity: {
+        verified: patient.rows[0].identity_state === "verified",
+        match: patient.rows[0].identity_state === "entered_in_error" ? false : undefined
+      },
+      allergy: { status: "unknown" },
+      diagnostic: { status: "unknown" },
+      deterioration: { status: "unknown" },
+      medication: { status: "unknown" },
+      consent: { status: "unknown" },
+      handoff: { status: "unknown" },
+      discharge: { status: "unknown" },
+      followUp: { status: "unknown" },
+      supervision: { status: "unknown" }
+    };
+    const findings = evaluateSafetyHooks(safetyFacts, row.policy);
+    const blockingFindings = findings.filter(item => item.action === "block");
+    const reviewFindings = findings.filter(item => item.action === "confirm" || item.action === "escalate");
+    const decision = blockingFindings.length > 0 ? "blocked"
+      : reviewFindings.length > 0 ? "human_review" : "allowed";
+    const factsSha256 = sha256Canonical({
+      identity_state: patient.rows[0].identity_state,
+      other_domains: "not_connected_unknown"
+    });
+    const evaluationId = randomUUID();
+    await client.query(
+      `INSERT INTO workflow.safety_evaluations (
+         tenant_id, facility_id, purpose_code, id, workflow_instance_id,
+         from_stage, target_stage, safety_policy_code, safety_policy_version,
+         safety_policy_sha256, facts_sha256, findings, decision,
+         evaluated_by_issuer, evaluated_by_subject, correlation_id
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12::jsonb,$13,$14,$15,$16)`,
+      [
+        context.tenantId, context.facilityId, context.purposeCode, evaluationId, instanceId,
+        row.current_stage, targetStage, row.safety_policy_code, row.safety_policy_version,
+        row.safety_policy_sha256, factsSha256, JSON.stringify(findings), decision,
+        context.actorIssuer, context.actorSubject, correlationId
+      ]
+    );
+
+    if (decision !== "allowed") {
+      await writeAudit(client, context, {
+        action: "update", resourceType: "workflow_safety_evaluation", resourceId: evaluationId,
+        correlationId, outcome: "denied"
+      });
+      const response = {
+        advanced: false,
+        decision,
+        reason: decision === "blocked" ? "SAFETY_POLICY_BLOCKED" : "HUMAN_REVIEW_REQUIRED",
+        evaluation_id: evaluationId,
+        from_stage: row.current_stage,
+        target_stage: targetStage,
+        findings,
+        replayed: false
+      };
+      await finishCommand(client, context, commandType, idempotencyKey, response);
+      return response;
+    }
+
+    const terminal = nextStage.terminal === true;
+    const updated = await client.query(
+      `UPDATE workflow.instances
+          SET current_stage=$5,
+              status=$6,
+              completed_at=CASE WHEN $6='completed' THEN now() ELSE NULL END,
+              record_version=record_version+1,
+              updated_at=now()
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4
+        RETURNING record_version, status, current_stage, completed_at`,
+      [context.tenantId, context.facilityId, context.purposeCode, instanceId,
+        targetStage, terminal ? "completed" : "in_progress"]
+    );
+    const instanceVersion = updated.rows[0].record_version;
+    await client.query(
+      `INSERT INTO workflow.stage_transitions (
+         tenant_id, facility_id, purpose_code, workflow_instance_id, safety_evaluation_id,
+         from_stage, to_stage, instance_record_version, reason_code, actor_issuer, actor_subject,
+         correlation_id
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+      [
+        context.tenantId, context.facilityId, context.purposeCode, instanceId, evaluationId,
+        row.current_stage, targetStage, instanceVersion, reasonCode,
+        context.actorIssuer, context.actorSubject, correlationId
+      ]
+    );
+
+    let nextTask = null;
+    if (!terminal) {
+      const taskId = randomUUID();
+      const created = await client.query(
+        `INSERT INTO workflow.tasks (
+           tenant_id, facility_id, purpose_code, id, workflow_instance_id, stage_id, task_type,
+           title, status, priority, owner_role_code, requires_evidence, due_at,
+           created_by_issuer, created_by_subject
+         ) VALUES ($1,$2,$3,$4,$5,$6,$6,$7,'queued',$8,$9,$10,$11,$12,$13)
+         RETURNING *`,
+        [
+          context.tenantId, context.facilityId, context.purposeCode, taskId, instanceId,
+          targetStage, nextStage.title || nextStage.id,
+          ["low", "normal", "high", "urgent"].includes(nextStage.priority) ? nextStage.priority : "normal",
+          nextStage.owner, nextStage.requires_evidence === true,
+          nextStage.due_at ? new Date(nextStage.due_at) : null,
+          context.actorIssuer, context.actorSubject
+        ]
+      );
+      nextTask = publicTask({
+        ...created.rows[0], pathway_id: row.pathway_id, pathway_version: row.pathway_version,
+        encounter_id: row.encounter_id, patient_id: row.patient_id
+      });
+      await client.query(
+        `INSERT INTO workflow.task_transitions (
+           tenant_id, facility_id, purpose_code, task_id, from_status, to_status,
+           actor_issuer, actor_subject, reason_code, evidence_refs, task_record_version, correlation_id
+         ) VALUES ($1,$2,$3,$4,NULL,'queued',$5,$6,'stage_entered','[]'::jsonb,1,$7)`,
+        [context.tenantId, context.facilityId, context.purposeCode, taskId,
+          context.actorIssuer, context.actorSubject, correlationId]
+      );
+    }
+
+    await writeAudit(client, context, {
+      action: "update", resourceType: "workflow_stage_transition", resourceId: instanceId, correlationId
+    });
+    const event = createDomainEvent(context, {
+      aggregateType: "workflow", aggregateId: instanceId, aggregateVersion: instanceVersion,
+      eventType: "com.medflow.workflow.stage-advanced.v1", correlationId
+    });
+    await appendOutboxEvent(client, context, event);
+    const response = {
+      advanced: true,
+      decision: "allowed",
+      evaluation_id: evaluationId,
+      transition: {
+        from_stage: row.current_stage, to_stage: targetStage,
+        instance_record_version: instanceVersion, status: updated.rows[0].status
+      },
+      next_task: nextTask,
+      safety_findings: findings,
       event_id: event.id,
       replayed: false
     };

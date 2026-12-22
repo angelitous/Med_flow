@@ -165,6 +165,11 @@ const validWorkflowTaskEscalation = {
   reason_code: "supervisor_required",
   evidence_refs: []
 };
+const validWorkflowStageAdvance = {
+  target_stage: "encounter_registration",
+  expected_version: 4,
+  reason_code: "safety_gates_evaluated"
+};
 
 const cases = [
   {
@@ -299,6 +304,16 @@ const cases = [
       { ...validWorkflowTaskEscalation, reason_code: "free text" },
       { ...validWorkflowTaskEscalation, expected_version: 0 },
       { ...validWorkflowTaskEscalation, extra: true }
+    ]
+  },
+  {
+    path: "../../contracts/v1/workflow-stage-advance.schema.json",
+    valid: validWorkflowStageAdvance,
+    invalid: [
+      { ...validWorkflowStageAdvance, target_stage: "Invalid Stage" },
+      { ...validWorkflowStageAdvance, expected_version: 0 },
+      { ...validWorkflowStageAdvance, reason_code: "ab" },
+      { ...validWorkflowStageAdvance, extra: true }
     ]
   }
 ];
