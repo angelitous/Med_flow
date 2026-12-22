@@ -29,6 +29,7 @@ export class BedTurnoverSimulation {
     this.sourceSystemId = sourceSystemId;
     this.maxPending = maxPending;
     this.events = new Map();
+    this.revisions = new Map();
     this.positions = new Map();
     this.cases = new Map();
     this.pending = new Map();
@@ -61,6 +62,14 @@ export class BedTurnoverSimulation {
       return { status: "duplicate_suppressed", accepted: true, effectApplied: false };
     }
 
+    const revisionKey = event.aggregateId + ":" + event.aggregateVersion;
+    const knownRevision = this.revisions.get(revisionKey);
+    if (knownRevision) {
+      this.events.set(event.eventId, hash);
+      this.metrics.quarantined++;
+      return fail("quarantined", "SOURCE_REVISION_CONFLICT");
+    }
+
     const position = this.positions.get(event.aggregateId) || 0;
     if (event.aggregateVersion <= position) {
       this.events.set(event.eventId, hash);
@@ -70,6 +79,7 @@ export class BedTurnoverSimulation {
     if (event.aggregateVersion !== position + 1) {
       if (this.pending.size >= this.maxPending) return this.#reject("BACKPRESSURE_PENDING_QUEUE_FULL");
       this.pending.set(event.eventId, { event: structuredClone(event), hash });
+      this.revisions.set(revisionKey, hash);
       this.events.set(event.eventId, hash);
       this.metrics.deferred++;
       return { status: "deferred_version_gap", accepted: true, effectApplied: false, expectedVersion: position + 1 };
@@ -77,6 +87,7 @@ export class BedTurnoverSimulation {
 
     const applied = this.#apply(event);
     if (applied.status === "processed") {
+      this.revisions.set(revisionKey, hash);
       this.events.set(event.eventId, hash);
       this.positions.set(event.aggregateId, event.aggregateVersion);
       this.metrics.accepted++;
