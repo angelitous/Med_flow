@@ -569,7 +569,7 @@ test("clinical learning persistence enforces append-only history, purpose author
     const response = await fetch(baseUrl + routePath, {
       method,
       headers: {
-        authorization: "Bearer synthetic-clinical-learning-token",
+        authorization: "Bearer syntheticheader.syntheticpayload.syntheticsignature",
         "content-type": "application/json",
         "x-medflow-tenant-id": tenantId,
         "x-medflow-facility-id": facilityA,
