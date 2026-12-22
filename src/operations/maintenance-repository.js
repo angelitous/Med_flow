@@ -405,7 +405,7 @@ export async function verifyMaintenanceRequest(pool, context, {
     const event = createDomainEvent(context, {
       aggregateType: "workflow",
       aggregateId: request.workflow_instance_id,
-      aggregateVersion: instanceUpdated.rows[0].record_version,
+      aggregateVersion: instanceUpdated.record_version,
       eventType: "com.medflow.maintenance.request.verified.v1",
       correlationId
     });
@@ -413,7 +413,7 @@ export async function verifyMaintenanceRequest(pool, context, {
 
     const response = {
       request: updated.rows[0],
-      workflow_status: instanceUpdated.rows[0].status,
+      workflow_status: instanceUpdated.status,
       event_id: event.id,
       replayed: false
     };
