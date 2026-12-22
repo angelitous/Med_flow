@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": "MEDFLOW",
+  "repository": "angelitous/Med_flow",
+  "baselineBranch": "main",
+  "status": "continue",
+  "updatedAt": "2026-12-22",
+  "operatingMode": "local_codex_exec_supervised_engineering",
+  "constraints": {
+    "syntheticDataOnly": true,
+    "noPhi": true,
+    "noProductionActivation": true,
+    "noAutomaticMainMerge": true,
+    "oneTaskPerCycle": true
+  },
+  "inventory": {
+    "openPullRequestCountAtBootstrap": 41,
+    "note": "Bootstrap count is an initial snapshot only. The controller refreshes GitHub state every run; reconcile this list against the actual remote PR snapshot before integration."
+  },
+  "tasks": [
+    {
+      "id": "PR-GRAPH-001",
+      "title": "Reconcile all open GitHub pull requests into a dependency-ordered integration backlog",
+      "priority": "P0",
+      "risk_class": "low",
+      "status": "queued",
+      "depends_on": [],
+      "source_pr": null,
+      "acceptance_criteria": [
+        "Every currently open PR appears exactly once as an integration task or is explicitly classified as duplicate, superseded, blocked, or conflicting.",
+        "Each task records exact head ref/SHA, base ref/SHA, PR state, draft state, check status, review decision, risk class and dependencies.",
+        "Parent branches are identified by ancestry, not title or PR number assumptions.",
+        "Conflicting migration ownership and duplicated implementations are flagged before integration.",
+        "Tasks requiring institution, security, privacy, clinical, vendor or legal authority remain visibly blocked."
+      ],
+      "required_evidence": [
+        "GitHub open-PR snapshot",
+        "Machine-readable dependency graph",
+        "Duplicate/conflict classification",
+        "Backlog schema validation"
+      ],
+      "blocker": null
+    }
+  ],
+  "completedEvidence": [],
+  "externalGates": [],
+  "lastCycle": null
+}
