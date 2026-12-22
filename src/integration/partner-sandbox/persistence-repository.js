@@ -324,7 +324,7 @@ export async function configurePartnerWorkerCapacity(pool, context, {
       "tenant_id, service_code, max_concurrent, " +
       "max_requests_per_minute, rate_tokens, rate_updated_at, " +
       "created_by_issuer, created_by_subject, updated_by_issuer, updated_by_subject" +
-      ") VALUES ($1,'partner_fhir_poll',$2,$3,$3,now(),$4,$5,$4,$5) " +
+      ") VALUES ($1,'partner_fhir_poll',$2,$3,$3,clock_timestamp(),$4,$5,$4,$5) " +
       "ON CONFLICT (tenant_id, service_code) DO NOTHING",
       [context.tenantId, maxConcurrent, maxRequestsPerMinute,
         context.actorIssuer, context.actorSubject]
@@ -340,7 +340,7 @@ export async function configurePartnerWorkerCapacity(pool, context, {
     }
     const active = await client.query(
       "SELECT count(*)::integer AS active_leases FROM integration.partner_worker_capacity_leases " +
-      "WHERE tenant_id=$1 AND service_code='partner_fhir_poll' AND lease_until > now()",
+      "WHERE tenant_id=$1 AND service_code='partner_fhir_poll' AND lease_until > clock_timestamp()",
       [context.tenantId]
     );
     if (Number(active.rows[0].active_leases) > maxConcurrent) {
@@ -348,7 +348,7 @@ export async function configurePartnerWorkerCapacity(pool, context, {
     }
     const updated = await client.query(
       "UPDATE integration.partner_worker_capacity_policies " +
-      "SET max_concurrent=$2, max_requests_per_minute=$3, rate_tokens=$3, rate_updated_at=now(), " +
+      "SET max_concurrent=$2, max_requests_per_minute=$3, rate_tokens=$3, rate_updated_at=clock_timestamp(), " +
       "updated_by_issuer=$4, updated_by_subject=$5, updated_at=now(), record_version=record_version+1 " +
       "WHERE tenant_id=$1 AND service_code='partner_fhir_poll' " +
       "RETURNING service_code, max_concurrent, max_requests_per_minute, rate_tokens, record_version, updated_at",
@@ -385,7 +385,7 @@ export async function claimDuePartnerPollJobs(pool, context, {
       `SELECT id, attempt_count, lease_generation
          FROM integration.partner_poll_jobs
         WHERE tenant_id=$1 AND facility_id=$2 AND status='leased'
-          AND lease_until <= now() AND attempt_count >= max_attempts
+          AND lease_until <= clock_timestamp() AND attempt_count >= max_attempts
         ORDER BY lease_until, id
         LIMIT $3 FOR UPDATE SKIP LOCKED`,
       [context.tenantId, context.facilityId, limit]
@@ -398,7 +398,7 @@ export async function claimDuePartnerPollJobs(pool, context, {
                 last_error_code=COALESCE(last_error_code,'LEASE_EXPIRED_MAX_ATTEMPTS'),
                 record_version=record_version+1, updated_at=now()
           WHERE tenant_id=$1 AND facility_id=$2 AND id=$3
-            AND status='leased' AND lease_until <= now()
+            AND status='leased' AND lease_until <= clock_timestamp()
           RETURNING id`,
         [context.tenantId, context.facilityId, row.id]
       );
@@ -419,7 +419,7 @@ export async function claimDuePartnerPollJobs(pool, context, {
       "INSERT INTO integration.partner_worker_capacity_policies (" +
       "tenant_id, service_code, max_concurrent, max_requests_per_minute, " +
       "rate_tokens, rate_updated_at, created_by_issuer, created_by_subject, updated_by_issuer, updated_by_subject" +
-      ") VALUES ($1,'partner_fhir_poll',2,60,60,now(),$2,$3,$2,$3) " +
+      ") VALUES ($1,'partner_fhir_poll',2,60,60,clock_timestamp(),$2,$3,$2,$3) " +
       "ON CONFLICT (tenant_id, service_code) DO NOTHING RETURNING service_code",
       [context.tenantId, context.actorIssuer, context.actorSubject]
     );
@@ -437,7 +437,7 @@ export async function claimDuePartnerPollJobs(pool, context, {
     const policyResult = await client.query(
       "SELECT max_concurrent, max_requests_per_minute, rate_tokens, " +
       "LEAST(max_requests_per_minute::numeric, rate_tokens + GREATEST(0, " +
-      "EXTRACT(EPOCH FROM (now() - rate_updated_at)) * max_requests_per_minute::numeric / 60.0" +
+      "EXTRACT(EPOCH FROM (clock_timestamp() - rate_updated_at)) * max_requests_per_minute::numeric / 60.0" +
       ")) AS available_rate_tokens " +
       "FROM integration.partner_worker_capacity_policies " +
       "WHERE tenant_id=$1 AND service_code='partner_fhir_poll' FOR UPDATE",
@@ -449,12 +449,12 @@ export async function claimDuePartnerPollJobs(pool, context, {
     const policy = policyResult.rows[0];
     await client.query(
       "DELETE FROM integration.partner_worker_capacity_leases " +
-      "WHERE tenant_id=$1 AND service_code='partner_fhir_poll' AND lease_until <= now()",
+      "WHERE tenant_id=$1 AND service_code='partner_fhir_poll' AND lease_until <= clock_timestamp()",
       [context.tenantId]
     );
     const activeLeases = await client.query(
       "SELECT count(*)::integer AS active_leases FROM integration.partner_worker_capacity_leases " +
-      "WHERE tenant_id=$1 AND service_code='partner_fhir_poll' AND lease_until > now()",
+      "WHERE tenant_id=$1 AND service_code='partner_fhir_poll' AND lease_until > clock_timestamp()",
       [context.tenantId]
     );
     const activeBefore = Number(activeLeases.rows[0].active_leases);
@@ -478,9 +478,9 @@ export async function claimDuePartnerPollJobs(pool, context, {
           AND c.status='active' AND t.status='active'
           AND j.attempt_count < j.max_attempts
           AND (
-            (j.status='pending' AND j.next_attempt_at <= now())
+            (j.status='pending' AND j.next_attempt_at <= clock_timestamp())
             OR
-            (j.status='leased' AND j.lease_until <= now())
+            (j.status='leased' AND j.lease_until <= clock_timestamp())
           )
         ORDER BY j.next_attempt_at, j.created_at, j.id
         LIMIT $3
@@ -497,7 +497,7 @@ export async function claimDuePartnerPollJobs(pool, context, {
             SET status='leased', attempt_count=attempt_count+1,
                 lease_generation=lease_generation+1, lease_token=$4,
                 lease_owner_issuer=$5, lease_owner_subject=$6,
-                lease_until=now()+($7::text||' seconds')::interval,
+                lease_until=clock_timestamp()+($7::text||' seconds')::interval,
                 record_version=record_version+1, updated_at=now()
           WHERE tenant_id=$1 AND facility_id=$2 AND id=$3
             AND status=$8
@@ -546,7 +546,7 @@ export async function claimDuePartnerPollJobs(pool, context, {
     if (claimed.length > 0) {
       await client.query(
         "UPDATE integration.partner_worker_capacity_policies " +
-        "SET rate_tokens=GREATEST(0, $2::numeric - $3::numeric), rate_updated_at=now() " +
+        "SET rate_tokens=GREATEST(0, $2::numeric - $3::numeric), rate_updated_at=clock_timestamp() " +
         "WHERE tenant_id=$1 AND service_code='partner_fhir_poll'",
         [context.tenantId, availableRateTokens, claimed.length]
       );
@@ -571,7 +571,7 @@ async function lockCurrentLease(client, context, { jobId, leaseToken, leaseGener
        FROM integration.partner_poll_jobs
       WHERE tenant_id=$1 AND facility_id=$2 AND id=$3
         AND status='leased' AND lease_token=$4
-        AND lease_generation=$5 AND lease_until > now()
+        AND lease_generation=$5 AND lease_until > clock_timestamp()
       FOR UPDATE`,
     [context.tenantId, context.facilityId, jobId, leaseToken, leaseGeneration]
   );
@@ -581,7 +581,7 @@ async function lockCurrentLease(client, context, { jobId, leaseToken, leaseGener
   const reservation = await client.query(
     "DELETE FROM integration.partner_worker_capacity_leases " +
     "WHERE tenant_id=$1 AND service_code='partner_fhir_poll' " +
-    "AND lease_token=$2 AND lease_generation=$3 AND lease_until > now() RETURNING lease_token",
+    "AND lease_token=$2 AND lease_generation=$3 AND lease_until > clock_timestamp() RETURNING lease_token",
     [context.tenantId, leaseToken, leaseGeneration]
   );
   if (reservation.rowCount !== 1) {
