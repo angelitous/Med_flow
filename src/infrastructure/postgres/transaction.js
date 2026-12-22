@@ -13,6 +13,7 @@ const PERMISSION_CODES = new Set([
   "integration.partner.sandbox.read",
   "integration.partner.sandbox.manage",
   "integration.partner.sandbox.process",
+  "integration.partner.worker.capacity.manage",
   "organization.profile.read", "organization.profile.create",
   "organization.profile.revise", "organization.profile.approve",
   "organization.profile.activate", "organization.commissioning.read",
