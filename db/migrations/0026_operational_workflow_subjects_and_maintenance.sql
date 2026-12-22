@@ -202,6 +202,52 @@ ALTER TABLE audit.access_events
     'piset_operational_capacity', 'maintenance_asset', 'maintenance_request'
   ));
 
+DO $$
+DECLARE
+  migration_role_can_bypass_rls boolean;
+BEGIN
+  SELECT rolsuper OR rolbypassrls
+    INTO migration_role_can_bypass_rls
+    FROM pg_roles
+   WHERE rolname = current_user;
+  IF NOT COALESCE(migration_role_can_bypass_rls, false) THEN
+    RAISE EXCEPTION 'MEDFLOW migration role must have BYPASSRLS or superuser authority to install scoped subject policies';
+  END IF;
+END
+$$;
+
+CREATE OR REPLACE FUNCTION workflow.is_maintenance_workflow_subject(
+  p_tenant_id uuid,
+  p_facility_id uuid,
+  p_purpose_code text,
+  p_workflow_instance_id uuid,
+  p_maintenance_request_id uuid DEFAULT NULL
+)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = pg_catalog
+SET row_security = off
+AS $function$
+  SELECT EXISTS (
+    SELECT 1
+      FROM workflow.instances i
+     WHERE i.tenant_id = p_tenant_id
+       AND i.facility_id = p_facility_id
+       AND i.purpose_code = p_purpose_code
+       AND i.id = p_workflow_instance_id
+       AND i.subject_type = 'maintenance_request'
+       AND (
+         p_maintenance_request_id IS NULL
+         OR i.subject_id = p_maintenance_request_id
+       )
+  )
+$function$;
+
+REVOKE ALL ON FUNCTION workflow.is_maintenance_workflow_subject(uuid, uuid, text, uuid, uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION workflow.is_maintenance_workflow_subject(uuid, uuid, text, uuid, uuid) TO medflow_app;
+
 DROP POLICY IF EXISTS workflow_instance_scoped_insert ON workflow.instances;
 DROP POLICY IF EXISTS workflow_instance_scoped_select ON workflow.instances;
 DROP POLICY IF EXISTS workflow_instance_task_version_update ON workflow.instances;
@@ -401,25 +447,22 @@ CREATE POLICY workflow_task_scoped_select ON workflow.tasks
       )
       OR (
         current_setting('medflow.permission_code', true) = 'operations.maintenance.request.read'
-        AND EXISTS (
-          SELECT 1 FROM workflow.instances i
-           WHERE i.tenant_id = workflow.tasks.tenant_id
-             AND i.facility_id = workflow.tasks.facility_id
-             AND i.purpose_code = workflow.tasks.purpose_code
-             AND i.id = workflow.tasks.workflow_instance_id
-             AND i.subject_type = 'maintenance_request'
+        AND workflow.is_maintenance_workflow_subject(
+          workflow.tasks.tenant_id,
+          workflow.tasks.facility_id,
+          workflow.tasks.purpose_code,
+          workflow.tasks.workflow_instance_id,
+          NULL
         )
       )
       OR (
         current_setting('medflow.permission_code', true) = 'operations.maintenance.request.verify'
-        AND EXISTS (
-          SELECT 1 FROM workflow.instances i
-           WHERE i.tenant_id = workflow.tasks.tenant_id
-             AND i.facility_id = workflow.tasks.facility_id
-             AND i.purpose_code = workflow.tasks.purpose_code
-             AND i.id = workflow.tasks.workflow_instance_id
-             AND i.subject_type = 'maintenance_request'
-             AND i.subject_id = NULLIF(current_setting('medflow.maintenance_request_id', true), '')::uuid
+        AND workflow.is_maintenance_workflow_subject(
+          workflow.tasks.tenant_id,
+          workflow.tasks.facility_id,
+          workflow.tasks.purpose_code,
+          workflow.tasks.workflow_instance_id,
+          NULLIF(current_setting('medflow.maintenance_request_id', true), '')::uuid
         )
       )
     )
