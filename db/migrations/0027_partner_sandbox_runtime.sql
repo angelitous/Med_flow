@@ -466,7 +466,16 @@ GRANT UPDATE (
   record_version, updated_at
 ) ON integration.partner_connectors TO medflow_app;
 GRANT SELECT, INSERT ON integration.partner_connector_targets TO medflow_app;
-GRANT SELECT, INSERT, UPDATE ON integration.partner_poll_jobs TO medflow_app;
-GRANT SELECT, INSERT, UPDATE ON integration.partner_connector_cursors TO medflow_app;
+GRANT SELECT, INSERT ON integration.partner_poll_jobs TO medflow_app;
+GRANT UPDATE (
+  status, attempt_count, next_attempt_at, lease_token, lease_generation,
+  lease_owner_issuer, lease_owner_subject, lease_until, last_error_code,
+  updated_at, record_version
+) ON integration.partner_poll_jobs TO medflow_app;
+GRANT SELECT, INSERT ON integration.partner_connector_cursors TO medflow_app;
+GRANT UPDATE (
+  revision, etag, source_version_token, source_last_updated,
+  observation_id, updated_at
+) ON integration.partner_connector_cursors TO medflow_app;
 GRANT SELECT, INSERT ON integration.partner_shadow_observations TO medflow_app;
 GRANT SELECT, INSERT ON integration.partner_poll_job_transitions TO medflow_app;
