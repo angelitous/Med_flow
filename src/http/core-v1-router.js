@@ -439,8 +439,6 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
           expectedVersion: body.expected_version,
           idempotencyKey: req.headers["idempotency-key"],
           correlationId: traceId
-        }, {
-          safetyPolicyEvaluator: workflowPorts.safetyPolicyEvaluator
         });
         sendJson(res, 200, traceId, result);
         return true;
@@ -466,6 +464,8 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
           reasonCode: body.reason_code,
           idempotencyKey: req.headers["idempotency-key"],
           correlationId: traceId
+        }, {
+          safetyPolicyEvaluator: workflowPorts.safetyPolicyEvaluator
         });
         sendJson(res, 200, traceId, result);
         return true;
