@@ -117,7 +117,7 @@ async function lockPartnerWorkerCapacityPolicy(client, context) {
     await audit(client, context, {
       action: "create",
       resourceType: "partner_worker_capacity_policy",
-      resourceId: PARTNER_POLL_SERVICE_CODE,
+      resourceId: context.tenantId,
       correlationId: randomUUID()
     });
   }
@@ -170,7 +170,7 @@ export async function configurePartnerWorkerCapacityPolicy(pool, context, {
     await audit(client, context, {
       action: "update",
       resourceType: "partner_worker_capacity_policy",
-      resourceId: PARTNER_POLL_SERVICE_CODE,
+      resourceId: context.tenantId,
       correlationId
     });
     return {
