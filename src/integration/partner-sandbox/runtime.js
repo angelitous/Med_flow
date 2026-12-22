@@ -333,7 +333,16 @@ export async function executeFhirSandboxPull({
         observation,
         idempotencyKey: observation.idempotencyKey
       });
-    } catch {
+    } catch (error) {
+      if (error?.code === "SHADOW_OBSERVATION_CONFLICT") {
+        return Object.freeze({
+          status: "quarantined",
+          reasonCode: "SHADOW_OBSERVATION_CONFLICT",
+          idempotencyKey: observation.idempotencyKey,
+          networkWritesAttempted: false,
+          domainMutationPerformed: false
+        });
+      }
       return Object.freeze({
         status: "shadow_sink_unavailable",
         reasonCode: "SHADOW_EVIDENCE_STORE_UNAVAILABLE",
