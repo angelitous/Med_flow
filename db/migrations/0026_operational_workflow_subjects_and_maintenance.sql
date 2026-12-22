@@ -124,7 +124,7 @@ CREATE TABLE operations.maintenance_requests (
       AND verification_source_code IS NOT NULL
       AND verification_source_code IN ('institution_dms', 'facility_cmms', 'vendor_service_portal')
       AND verification_source_ref IS NOT NULL
-      AND verification_source_ref ~ '^urn:medflow:source:maintenance:[A-Za-z0-9._:-]{3,160}
+      AND verification_source_ref ~ '^urn:medflow:source:maintenance:[A-Za-z0-9._:-]{3,160}'
       AND verified_by_issuer IS NOT NULL
       AND verified_by_subject IS NOT NULL
       AND verified_at IS NOT NULL
