@@ -108,7 +108,7 @@ function requestContextHeaders(req) {
   return { tenantId: tenantId.toLowerCase(), facilityId: facilityId.toLowerCase(), purposeCode };
 }
 
-export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring = null, workflowPorts = {} }) {
+export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring = null, applicationPorts = {} }) {
   return async function handleCoreV1(req, res, url) {
     if (!url.pathname.startsWith("/core/v1")) return false;
     const incomingTraceId = req.headers["x-correlation-id"];
@@ -465,7 +465,7 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
           idempotencyKey: req.headers["idempotency-key"],
           correlationId: traceId
         }, {
-          safetyPolicyEvaluator: workflowPorts.safetyPolicyEvaluator
+          safetyPolicyEvaluator: applicationPorts.safetyPolicyEvaluator
         });
         sendJson(res, 200, traceId, result);
         return true;
@@ -498,6 +498,8 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
           evidence: body,
           idempotencyKey: req.headers["idempotency-key"],
           correlationId: traceId
+        }, {
+          completeMaintenanceWorkflow: applicationPorts.completeMaintenanceWorkflow
         });
         sendJson(res, result.replayed ? 200 : 200, traceId, result);
         return true;
@@ -511,7 +513,8 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
               pathwayVersion: body.pathway_version, idempotencyKey: req.headers["idempotency-key"],
               correlationId: traceId
             }, {
-              maintenancePathwayValidator: workflowPorts.maintenancePathwayValidator
+              maintenancePathwayValidator: applicationPorts.maintenancePathwayValidator,
+              linkMaintenanceRequestToWorkflow: applicationPorts.linkMaintenanceRequestToWorkflow
             })
           : await startWorkflowForEncounter(pool, context, {
               encounterId: workflowStartMatch[1], pathwayId: body.pathway_id,
@@ -622,6 +625,8 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         const patient = await createPatient(pool, context, {
           idempotencyKey: req.headers["idempotency-key"],
           correlationId: traceId
+        }, {
+          createPatientIdentity: applicationPorts.createPatientIdentity
         });
         sendJson(res, patient.replayed ? 200 : 201, traceId, patient);
         return true;
@@ -671,6 +676,8 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
           expectedVersion: body.expected_version,
           idempotencyKey: req.headers["idempotency-key"],
           correlationId: traceId
+        }, {
+          bumpEncounterVersion: applicationPorts.bumpEncounterVersion
         });
         sendJson(res, 200, traceId, result);
         return true;
