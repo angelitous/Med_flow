@@ -567,14 +567,17 @@ BEGIN
     RETURN NEW;
   END IF;
 
+  PERFORM pg_advisory_xact_lock(hashtextextended(
+    NEW.tenant_id::text || ':' || NEW.facility_id::text || ':' || NEW.authorization_chain_id::text, 0
+  ));
+
   SELECT * INTO previous_row
     FROM clinical_intelligence.learning_data_use_authorizations
    WHERE tenant_id = NEW.tenant_id
      AND facility_id = NEW.facility_id
      AND purpose_code = NEW.purpose_code
      AND authorization_chain_id = NEW.authorization_chain_id
-     AND id = NEW.supersedes_authorization_id
-   FOR UPDATE;
+     AND id = NEW.supersedes_authorization_id;
 
   IF NOT FOUND
      OR previous_row.record_version + 1 <> NEW.record_version
@@ -610,6 +613,10 @@ BEGIN
     END IF;
     RETURN NEW;
   END IF;
+
+  PERFORM pg_advisory_xact_lock(hashtextextended(
+    NEW.tenant_id::text || ':' || NEW.facility_id::text || ':clinical_encounter_outcome:' || NEW.encounter_id::text, 0
+  ));
 
   SELECT record_version INTO previous_version
     FROM clinical_intelligence.outcome_reconciliations
