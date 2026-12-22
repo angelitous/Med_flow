@@ -194,6 +194,10 @@ The report does not expose credentials. It checks host/runtime facts, required c
 - [Public hospital deployment plan](docs/roadmap/hospital-first-deployment.md)
 
 ## Existing product/engineering documents
+- [Hospital Service Architecture Registry](docs/architecture/hospital-service-architecture-registry.md) — proposed institution-scoped service/capability graph; references existing organization, facility, workflow and source-authority records rather than duplicating them.
+- [Hospital Service Definition v1](contracts/v1/hospital-service-definition.schema.json) — structural contract for a versioned institutional service catalogue entry.
+- [ADR-026 — Hospital Service Architecture Registry](docs/adr/ADR-026-hospital-service-architecture-registry.md) — lifecycle, ownership, authority and activation boundaries.
+
 - [Engineering contract standard](docs/architecture/contracts-and-pathway-engineering-standard.md)
 - [Definitive on-prem architecture](docs/architecture/definitive-onprem-architecture.md)
 - [Development contracts v1](docs/architecture/development-contracts.md)

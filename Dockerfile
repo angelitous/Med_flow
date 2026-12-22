@@ -17,6 +17,8 @@ COPY scripts ./scripts
 FROM gcr.io/distroless/nodejs22-debian13:nonroot AS runtime
 ENV NODE_ENV=production
 ENV PORT=4173
+ENV LANG=C.UTF-8
+ENV LC_ALL=C.UTF-8
 WORKDIR /app
 
 COPY --from=build --chown=65532:65532 /app/package.json ./package.json
@@ -33,3 +35,22 @@ HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=3 \
   CMD ["node", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || 4173) + '/healthz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
 
 CMD ["src/server.js"]
+
+# A temporary audit image probes whether the shipped runtime can resolve the
+# only locale that selects the vulnerable CP1255 conversion path. The probe
+# is not copied into the production image.
+FROM node:22-trixie-slim AS glibc-locale-probe-build
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends gcc libc6-dev \
+    && test "$(dpkg-query -W -f='${Version}' libc6)" = "2.41-12+deb13u6" \
+    && rm -rf /var/lib/apt/lists/*
+COPY security/glibc-locale-probe.c /tmp/glibc-locale-probe.c
+RUN gcc -O2 -Wall -Wextra -Werror \
+    -o /usr/local/bin/glibc-locale-probe /tmp/glibc-locale-probe.c
+
+FROM runtime AS glibc-locale-audit
+COPY --from=glibc-locale-probe-build /usr/local/bin/glibc-locale-probe /usr/local/bin/glibc-locale-probe
+ENTRYPOINT ["/usr/local/bin/glibc-locale-probe"]
+
+# Preserve the production runtime as the default Docker build target.
+FROM runtime AS final
