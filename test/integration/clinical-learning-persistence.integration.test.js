@@ -718,10 +718,10 @@ test("clinical learning persistence enforces append-only history, purpose author
         encounter_id: encounter.id,
         data_use_authorization_id: apiAuthorizationId,
         diagnosis_ref: "opaque:diagnosis:http:001",
-        verdict: "indeterminate",
-        reference_standard: "none",
-        evidence_refs: [],
-        rationale: "No definitive reference standard is available yet.",
+        verdict: "supported_without_definitive_reference",
+        reference_standard: "predefined_clinical_criteria",
+        evidence_refs: ["opaque:evidence:clinical-criteria:http:001"],
+        rationale: "The available predefined clinical criteria support the diagnosis, although a definitive reference is not yet available.",
         expected_outcome_version: 3
       }
     }
@@ -761,7 +761,7 @@ test("clinical learning persistence enforces append-only history, purpose author
         eligibility_policy_ref: "opaque:eligibility-policy:http-v1",
         eligibility_policy_version: 1,
         source_manifest_ref: "opaque:source-manifest:http-v1",
-        diagnostic_adjudication_refs: [],
+        diagnostic_adjudication_refs: [apiAdjudication.payload.data.id],
         patient_level_partition_policy_ref: "opaque:partition-policy:http-v1",
         diagnostic_label_quality: "adjudicated_supported",
         dataset_record_ref: "opaque:dataset-record:http:001"
