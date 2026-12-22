@@ -1460,35 +1460,6 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.ok(audit.rows.some(row => row.action === "update" && row.resource_type === "encounter"));
     assert.ok(audit.rows.some(row => row.action === "read" && row.resource_type === "patient"));
 
-    const supplyPathwayDefinition = {
-      operational_domain: "supply_chain",
-      subject_type: "supply_requisition",
-      initial_stage: "authorize_requisition",
-      transitions: [],
-      stages: [{
-        id: "authorize_requisition",
-        owner: "supply_chain_reviewer",
-        title: "Review institutional non-clinical supply requisition",
-        automation_class: "D",
-        requires_evidence: false,
-        terminal: true,
-        priority: "high"
-      }]
-    };
-    await admin.query(
-      `INSERT INTO workflow.pathway_definitions (
-         tenant_id, facility_id, purpose_code, pathway_id, version, status,
-         definition, definition_sha256, approved_by_issuer, approved_by_subject,
-         approved_at, created_by_issuer, created_by_subject
-       ) VALUES ($1, $2, 'operations', 'supply-requisition-authorization-test', 1, 'approved',
-         $3::jsonb, $4, $5, $6, now(), $7, $8)`,
-      [
-        tenantId, facilityId, JSON.stringify(supplyPathwayDefinition),
-        sha256Canonical(supplyPathwayDefinition),
-        issuer, activator, issuer, author
-      ]
-    );
-
     const coreHandler = createCoreV1Handler({
       pool: app,
       identityKeyring,
@@ -1902,6 +1873,35 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
         tenantId, facilityId, JSON.stringify(maintenancePathwayDefinition),
         sha256Canonical(maintenancePathwayDefinition),
         issuer, reviewer, issuer, author
+      ]
+    );
+
+    const supplyPathwayDefinition = {
+      operational_domain: "supply_chain",
+      subject_type: "supply_requisition",
+      initial_stage: "authorize_requisition",
+      transitions: [],
+      stages: [{
+        id: "authorize_requisition",
+        owner: "supply_chain_reviewer",
+        title: "Review institutional non-clinical supply requisition",
+        automation_class: "D",
+        requires_evidence: false,
+        terminal: true,
+        priority: "high"
+      }]
+    };
+    await admin.query(
+      `INSERT INTO workflow.pathway_definitions (
+         tenant_id, facility_id, purpose_code, pathway_id, version, status,
+         definition, definition_sha256, approved_by_issuer, approved_by_subject,
+         approved_at, created_by_issuer, created_by_subject
+       ) VALUES ($1, $2, 'operations', 'supply-requisition-authorization-test', 1, 'approved',
+         $3::jsonb, $4, $5, $6, now(), $7, $8)`,
+      [
+        tenantId, facilityId, JSON.stringify(supplyPathwayDefinition),
+        sha256Canonical(supplyPathwayDefinition),
+        issuer, activator, issuer, author
       ]
     );
 
