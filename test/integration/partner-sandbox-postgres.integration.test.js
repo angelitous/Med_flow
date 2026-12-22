@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import { Pool } from "pg";
 import { createPostgresPool } from "../../src/infrastructure/postgres/pool.js";
 import { resolveAuthorizationContext } from "../../src/infrastructure/identity/resolve-authorization-context.js";
+import { withAuthorizedTransaction } from "../../src/infrastructure/postgres/transaction.js";
 import {
   registerPartnerSandboxConnector,
   approvePartnerSandboxConnector,
@@ -281,7 +282,38 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     const winners = competingClaims.flatMap(result => result.claimed);
     assert.equal(winners.length, 1);
     assert.equal(competingClaims.reduce((sum, result) => sum + result.capacity.availableConcurrency, 0), 1);
-    const winnerContext = competingClaims[0].claimed.length > 0 ? workerContext : workerContextTwo;
+    const winnerFromFacilityOne = competingClaims[0].claimed.length > 0;
+    const winnerContext = winnerFromFacilityOne ? workerContext : workerContextTwo;
+    const bypassContext = winnerFromFacilityOne ? workerContextTwo : workerContext;
+    const bypassJobId = winnerFromFacilityOne ? targetTwo.job.id : target.job.id;
+
+    const activeReservations = await admin.query(
+      "SELECT count(*)::integer AS active FROM integration.partner_worker_capacity_leases " +
+      "WHERE tenant_id=$1 AND service_code='partner_fhir_poll' AND lease_until > clock_timestamp()",
+      [tenantId]
+    );
+    assert.equal(activeReservations.rows[0].active, 1);
+
+    // Even a direct SQL lease transition cannot skip repository admission:
+    // the AFTER UPDATE trigger must reserve capacity or roll the whole update back.
+    await assert.rejects(
+      () => withAuthorizedTransaction(app, bypassContext, async client => client.query(
+        `UPDATE integration.partner_poll_jobs
+            SET status='leased', attempt_count=attempt_count+1,
+                lease_generation=lease_generation+1, lease_token=$4,
+                lease_owner_issuer=$5, lease_owner_subject=$6,
+                lease_until=clock_timestamp()+interval '60 seconds',
+                record_version=record_version+1
+          WHERE tenant_id=$1 AND facility_id=$2 AND id=$3 AND status='pending'
+          RETURNING id`,
+        [
+          tenantId, bypassContext.facilityId, bypassJobId, randomUUID(),
+          bypassContext.actorIssuer, bypassContext.actorSubject
+        ]
+      )),
+      error => error.code === "55000"
+    );
+
     await releasePartnerPollJob(app, winnerContext, {
       jobId: winners[0].id,
       leaseToken: winners[0].leaseToken,
