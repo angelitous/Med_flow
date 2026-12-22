@@ -353,7 +353,9 @@ export async function runBoundaryConformance(root = DEFAULT_ROOT) {
       });
       errors.push(...boundary.errors);
       warnings.push(...boundary.warnings);
-      boundary.usedExceptionIndices.forEach(index => usedImportExceptions.add(index));
+      boundary.usedExceptionIndices.forEach(index => {
+        usedImportExceptions.add(index);
+      });
     }
   }
 
