@@ -632,6 +632,7 @@ export async function releasePartnerPollJob(pool, context, {
   return withAuthorizedTransaction(pool, context, async client => {
     const current = await lockCurrentLease(client, context, { jobId, leaseToken, leaseGeneration });
     await releasePartnerWorkerCapacityLease(client, context, current);
+    await releasePartnerWorkerCapacityLease(client, context, current);
     const nextAttemptCount = Math.max(0, current.attempt_count - 1);
     const changed = await client.query(
       `UPDATE integration.partner_poll_jobs
@@ -680,6 +681,7 @@ export async function completePartnerPollJob(pool, context, {
   assertCorrelationId(correlationId);
   return withAuthorizedTransaction(pool, context, async client => {
     const current = await lockCurrentLease(client, context, { jobId, leaseToken, leaseGeneration });
+    await releasePartnerWorkerCapacityLease(client, context, current);
     await releasePartnerWorkerCapacityLease(client, context, current);
     const changed = await client.query(
       `UPDATE integration.partner_poll_jobs
