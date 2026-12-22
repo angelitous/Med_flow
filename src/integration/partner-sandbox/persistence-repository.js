@@ -302,6 +302,69 @@ export async function addPartnerSandboxTarget(pool, context, connectorId, {
   });
 }
 
+
+export async function configurePartnerWorkerCapacity(pool, context, {
+  maxConcurrent,
+  maxRequestsPerMinute,
+  correlationId = randomUUID()
+}) {
+  assertScope(context, "integration.partner.sandbox.manage");
+  validateActorIdentity(context);
+  if (!Number.isInteger(maxConcurrent) || maxConcurrent < 1 || maxConcurrent > 32) {
+    throw repoError(400, "INVALID_WORKER_CAPACITY", "maxConcurrent must be an integer between 1 and 32");
+  }
+  if (!Number.isInteger(maxRequestsPerMinute) || maxRequestsPerMinute < 1 || maxRequestsPerMinute > 3600) {
+    throw repoError(400, "INVALID_WORKER_RATE_LIMIT", "maxRequestsPerMinute must be an integer between 1 and 3600");
+  }
+  assertCorrelationId(correlationId);
+
+  return withAuthorizedTransaction(pool, context, async client => {
+    const inserted = await client.query(
+      "INSERT INTO integration.partner_worker_capacity_policies (" +
+      "tenant_id, facility_id, service_code, max_concurrent, " +
+      "max_requests_per_minute, rate_tokens, rate_updated_at, " +
+      "created_by_issuer, created_by_subject, updated_by_issuer, updated_by_subject" +
+      ") VALUES ($1,$2,'partner_fhir_poll',$3,$4,$4,now(),$5,$6,$5,$6) " +
+      "ON CONFLICT (tenant_id, facility_id, service_code) DO NOTHING",
+      [context.tenantId, context.facilityId, maxConcurrent, maxRequestsPerMinute,
+        context.actorIssuer, context.actorSubject]
+    );
+    const current = await client.query(
+      "SELECT max_concurrent, max_requests_per_minute " +
+      "FROM integration.partner_worker_capacity_policies " +
+      "WHERE tenant_id=$1 AND facility_id=$2 AND service_code='partner_fhir_poll' FOR UPDATE",
+      [context.tenantId, context.facilityId]
+    );
+    if (current.rowCount !== 1) {
+      throw repoError(503, "WORKER_CAPACITY_POLICY_UNAVAILABLE", "The institutional worker capacity policy could not be locked");
+    }
+    const active = await client.query(
+      "SELECT count(*)::integer AS active_leases FROM integration.partner_poll_jobs " +
+      "WHERE tenant_id=$1 AND facility_id=$2 AND status='leased' AND lease_until > now()",
+      [context.tenantId, context.facilityId]
+    );
+    if (Number(active.rows[0].active_leases) > maxConcurrent) {
+      throw repoError(409, "WORKER_CAPACITY_DOWNSIZE_CONFLICT", "The new capacity is below the number of active poll leases");
+    }
+    const updated = await client.query(
+      "UPDATE integration.partner_worker_capacity_policies " +
+      "SET max_concurrent=$3, max_requests_per_minute=$4, rate_tokens=$4, rate_updated_at=now(), " +
+      "updated_by_issuer=$5, updated_by_subject=$6, updated_at=now(), record_version=record_version+1 " +
+      "WHERE tenant_id=$1 AND facility_id=$2 AND service_code='partner_fhir_poll' " +
+      "RETURNING service_code, max_concurrent, max_requests_per_minute, rate_tokens, record_version, updated_at",
+      [context.tenantId, context.facilityId, maxConcurrent, maxRequestsPerMinute,
+        context.actorIssuer, context.actorSubject]
+    );
+    await audit(client, context, {
+      action: inserted.rowCount === 1 ? "create" : "update",
+      resourceType: "partner_worker_capacity_policy",
+      resourceId: context.facilityId + ":partner_fhir_poll",
+      correlationId
+    });
+    return updated.rows[0];
+  });
+}
+
 export async function claimDuePartnerPollJobs(pool, context, {
   limit = 10,
   leaseSeconds = 120,
@@ -351,6 +414,49 @@ export async function claimDuePartnerPollJobs(pool, context, {
       });
     }
 
+
+    const policyInsert = await client.query(
+      "INSERT INTO integration.partner_worker_capacity_policies (" +
+      "tenant_id, facility_id, service_code, max_concurrent, max_requests_per_minute, " +
+      "rate_tokens, rate_updated_at, created_by_issuer, created_by_subject, updated_by_issuer, updated_by_subject" +
+      ") VALUES ($1,$2,'partner_fhir_poll',2,60,60,now(),$3,$4,$3,$4) " +
+      "ON CONFLICT (tenant_id, facility_id, service_code) DO NOTHING RETURNING service_code",
+      [context.tenantId, context.facilityId, context.actorIssuer, context.actorSubject]
+    );
+    if (policyInsert.rowCount === 1) {
+      await audit(client, context, {
+        action: "create",
+        resourceType: "partner_worker_capacity_policy",
+        resourceId: context.facilityId + ":partner_fhir_poll",
+        correlationId
+      });
+    }
+
+    // This shared policy row is the distributed admission mutex: all replicas
+    // serialize capacity checks before claiming another poll job.
+    const policyResult = await client.query(
+      "SELECT max_concurrent, max_requests_per_minute, rate_tokens, " +
+      "LEAST(max_requests_per_minute::numeric, rate_tokens + GREATEST(0, " +
+      "EXTRACT(EPOCH FROM (now() - rate_updated_at)) * max_requests_per_minute::numeric / 60.0" +
+      ")) AS available_rate_tokens " +
+      "FROM integration.partner_worker_capacity_policies " +
+      "WHERE tenant_id=$1 AND facility_id=$2 AND service_code='partner_fhir_poll' FOR UPDATE",
+      [context.tenantId, context.facilityId]
+    );
+    if (policyResult.rowCount !== 1) {
+      throw repoError(503, "WORKER_CAPACITY_POLICY_UNAVAILABLE", "Distributed worker capacity policy is unavailable; refusing local-only admission");
+    }
+    const policy = policyResult.rows[0];
+    const activeLeases = await client.query(
+      "SELECT count(*)::integer AS active_leases FROM integration.partner_poll_jobs " +
+      "WHERE tenant_id=$1 AND facility_id=$2 AND status='leased' AND lease_until > now()",
+      [context.tenantId, context.facilityId]
+    );
+    const activeBefore = Number(activeLeases.rows[0].active_leases);
+    const availableConcurrency = Math.max(0, Number(policy.max_concurrent) - activeBefore);
+    const availableRateTokens = Number(policy.available_rate_tokens);
+    const claimLimit = Math.max(0, Math.min(limit, availableConcurrency, Math.floor(availableRateTokens)));
+
     const due = await client.query(
       `SELECT j.id, j.connector_id, j.target_id, j.status AS prior_status,
               j.attempt_count, j.max_attempts, j.lease_generation,
@@ -374,7 +480,7 @@ export async function claimDuePartnerPollJobs(pool, context, {
         ORDER BY j.next_attempt_at, j.created_at, j.id
         LIMIT $3
         FOR UPDATE OF j SKIP LOCKED`,
-      [context.tenantId, context.facilityId, limit]
+      [context.tenantId, context.facilityId, claimLimit]
     );
 
     const claimed = [];
@@ -425,7 +531,26 @@ export async function claimDuePartnerPollJobs(pool, context, {
         leaseUntil: lease.lease_until
       });
     }
-    return { claimed, exhaustedToDead: exhausted.rowCount };
+
+    if (claimed.length > 0) {
+      await client.query(
+        "UPDATE integration.partner_worker_capacity_policies " +
+        "SET rate_tokens=GREATEST(0, $3::numeric - $4::numeric), rate_updated_at=now() " +
+        "WHERE tenant_id=$1 AND facility_id=$2 AND service_code='partner_fhir_poll'",
+        [context.tenantId, context.facilityId, availableRateTokens, claimed.length]
+      );
+    }
+    return {
+      claimed,
+      exhaustedToDead: exhausted.rowCount,
+      capacity: {
+        maxConcurrent: Number(policy.max_concurrent),
+        activeBefore,
+        availableConcurrency,
+        maxRequestsPerMinute: Number(policy.max_requests_per_minute),
+        availableRateTokens
+      }
+    };
   });
 }
 
