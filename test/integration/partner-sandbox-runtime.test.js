@@ -7,7 +7,10 @@ import {
   executeFhirSandboxPull,
   computeSandboxRetryPlan
 } from "../../src/integration/partner-sandbox/runtime.js";
-import { validateSandboxConnector } from "../../src/integration/partner-sandbox/connector-contract.js";
+import {
+  validateSandboxConnector,
+  assertTrustedFhirResourceId
+} from "../../src/integration/partner-sandbox/connector-contract.js";
 
 const profile = JSON.parse(await readFile(
   new URL("../../contracts/partners/synthetic-his/v1/partner-profile.json", import.meta.url), "utf8"
@@ -85,22 +88,6 @@ function ports({ cursor = null, save = true, shadowStored = true } = {}) {
   };
 }
 
-function run(overrides = {}) {
-  const p = ports(overrides.ports);
-  return {
-    ...p,
-    promise: executeFhirSandboxPull({
-      connector,
-      profile,
-      trustedResourceId: resource.id,
-      ...p,
-      attempt: 1,
-      now: CLOCK,
-      ...overrides.options
-    })
-  };
-}
-
 test("sandbox connector JSON Schema and semantic profile checks pass", () => {
   assert.equal(validateSchema(connector), true, JSON.stringify(validateSchema.errors));
   assert.equal(validateSandboxConnector(connector, profile).endpointBaseUrl, "https://his.example.test/fhir/");
@@ -130,10 +117,16 @@ test("sandbox connector rejects production, search, write, inline-secret and una
   }, profile), /require HTTPS/);
   assert.throws(() => validateSandboxConnector({
     ...connector,
+    endpointBaseUrl: "https://his.example.test/fhir/../admin"
+  }, profile), /path traversal/);
+  assert.throws(() => validateSandboxConnector({
+    ...connector,
     endpointBaseUrl: "https://192.0.2.10/fhir",
     allowedOrigins: ["https://192.0.2.10"],
     auth: { ...connector.auth, expectedServerName: "192.0.2.10" }
   }, profile), /DNS hostname/);
+  assert.throws(() => assertTrustedFhirResourceId(".."), /trusted, bounded/);
+  assert.throws(() => assertTrustedFhirResourceId("../Patient/1"), /trusted, bounded/);
 });
 
 test("runtime fails closed when the institutional transport cannot attest mTLS peer identity", async () => {
@@ -303,7 +296,7 @@ test("runtime records non-discharge state without converting it into a discharge
   assert.equal(p.calls.cursorWrites.length, 1);
 });
 
-test("retry policy caps attempts and delay, including Retry-After dates", () => {
+test("retry policy caps attempts and delay, including Retry-After headers", () => {
   const first = computeSandboxRetryPlan(connector, profile, {
     attempt: 1, now: CLOCK, retryAfter: "120"
   });
