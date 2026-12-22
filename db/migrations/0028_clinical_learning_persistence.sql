@@ -54,7 +54,7 @@ ALTER TABLE identity.command_idempotency
 ALTER TABLE identity.command_idempotency
   ADD CONSTRAINT command_idempotency_command_type_check
   CHECK (command_type IN (
-    'patient.create', 'encounter.create', 'encounter.update',
+    'patient.create', 'encounter.create', 'encounter.update', 'bed.assign',
     'patient.identity.match', 'patient.identity.adjudicate',
     'capture.import.create', 'capture.import.review',
     'capture.media.create', 'capture.media.review', 'capture.media.delete',
