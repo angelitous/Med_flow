@@ -30,9 +30,14 @@ if (libc6.length !== 1) {
 }
 
 const component = libc6[0];
-const expectedPrefix = "pkg:deb/debian/libc6@2.41-12+deb13u6";
-if (component.purl !== expectedPrefix && !component.purl.startsWith(expectedPrefix + "?")) {
+const expectedPrefix = "pkg:deb/debian/libc6@2.41-12%2Bdeb13u6";
+const packageVersion = decodeURIComponent(component.purl.split("@", 2)[1].split("?", 1)[0]);
+if (packageVersion !== "2.41-12+deb13u6") {
   throw new Error("libc6 version changed; the scoped VEX must be re-evaluated. Found " + component.purl);
+}
+const canonicalPurl = component.purl.replace(/\?.*$/, "");
+if (canonicalPurl !== expectedPrefix) {
+  throw new Error("libc6 PURL does not match the reviewed exact package/version. Found " + canonicalPurl);
 }
 
 if (vex["@context"] !== "https://openvex.dev/ns/v0.2.0") {
