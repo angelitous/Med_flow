@@ -53,6 +53,29 @@ A separate versioned assessment records reference standard, evidence, verdict, r
 
 Evaluate each episode separately for quality evaluation, safety analysis, model development, model validation or recalibration. Bind the decision to a versioned eligibility policy, data-use authorization, privacy assessment, source manifest and, for predictive model uses, adjudication plus patient-level partition policy. Eligibility does not itself copy data into a training set.
 
+## CL-01 — Persistence and database security boundary
+
+Migration `0028_clinical_learning_persistence.sql` establishes five independent PostgreSQL aggregates:
+
+- `clinical_intelligence.prediction_snapshots`: immutable model/context/evidence/version snapshot.
+- `clinical_intelligence.hypothesis_feedback_events`: append-only physician disposition history.
+- `clinical_intelligence.clinical_outcomes`: versioned, append-only outcome reconciliations linked to a signed discharge-document reference.
+- `clinical_intelligence.diagnostic_adjudications`: separate reviewer decisions with reference-standard and evidence provenance.
+- `clinical_intelligence.learning_eligibility_decisions`: purpose-specific decisions, including source manifest, adjudication references and patient-level partition policy.
+
+Composite foreign keys bind each resource to the exact tenant, facility, patient and encounter. A purpose-scoped foreign key requires a patient-access-scope record for that purpose. RLS checks the current tenant, facility, purpose, relevant permission, actor and a non-expired patient-access scope on every application read/write. RLS is enabled and forced on all five tables.
+
+The runtime application role receives only SELECT and INSERT on these tables. UPDATE, DELETE and TRUNCATE are explicitly revoked. Database triggers reject UPDATE/DELETE even if a privileged code path accidentally attempts to mutate an existing row. Corrections and reassessments append a linked outcome version or a new event.
+
+The purpose boundary is explicit:
+- predictions, physician feedback and clinical outcome reconciliation are stored in the treatment context;
+- quality and safety adjudication/eligibility require a quality-scoped patient-access grant;
+- model development, validation and recalibration require a separate research-scoped grant.
+
+An eligible decision does **not** claim that a dataset snapshot already exists. Dataset construction, minimization, patient-level partitioning and immutable manifests belong to CL-06.
+
+This migration intentionally does not yet add the new permission identifiers to the identity resolver, event types to the durable outbox, or clinical audit resource types. CL-02 must synchronize those controls before any clinical API or worker is enabled. No clinical route is activated by CL-01.
+
 ## Independent state machines
 
 - Encounter and document lifecycle remain owned by ADT and Clinical Records. Existing document states include draft, review, signed and linked amendment/supersession/entered-in-error.
