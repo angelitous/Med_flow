@@ -1825,10 +1825,10 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     for (const [roleCode, permissionCodes] of maintenanceGrants) {
       for (const permissionCode of permissionCodes) {
         await admin.query(
-          \`INSERT INTO identity.role_permission_grants (
+          `INSERT INTO identity.role_permission_grants (
              tenant_id, role_code, permission_code, purpose_code, policy_version,
              approved_by_issuer, approved_by_subject, approved_at
-           ) VALUES ($1, $2, $3, 'operations', 'maintenance-test-policy-v1', $4, $5, now())\`,
+           ) VALUES ($1, $2, $3, 'operations', 'maintenance-test-policy-v1', $4, $5, now())`,
           [tenantId, roleCode, permissionCode, issuer, reviewer]
         );
       }
@@ -1850,12 +1850,12 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
       }]
     };
     await admin.query(
-      \`INSERT INTO workflow.pathway_definitions (
+      `INSERT INTO workflow.pathway_definitions (
          tenant_id, facility_id, purpose_code, pathway_id, version, status,
          definition, definition_sha256, approved_by_issuer, approved_by_subject,
          approved_at, created_by_issuer, created_by_subject
        ) VALUES ($1, $2, 'operations', 'maintenance-resolution-test', 1, 'approved',
-         $3::jsonb, $4, $5, $6, now(), $7, $8)\`,
+         $3::jsonb, $4, $5, $6, now(), $7, $8)`,
       [
         tenantId, facilityId, JSON.stringify(maintenancePathwayDefinition),
         sha256Canonical(maintenancePathwayDefinition),
