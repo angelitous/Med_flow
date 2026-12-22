@@ -158,5 +158,5 @@ test("the current repository has complete module, table and migration ownership 
   assert.ok(result.counts.sourceFiles >= 40);
   assert.ok(result.counts.databaseTables >= 40);
   assert.ok(result.counts.migrationFiles >= 20);
-  assert.ok(result.warnings.length >= 5);
+  assert.equal(result.warnings.length, 0, "all transitional ownership exceptions must be removed");
 });
