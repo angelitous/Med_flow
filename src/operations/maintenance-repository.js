@@ -170,6 +170,11 @@ export async function createMaintenanceRequest(pool, context, {
     const existing = await beginCommand(client, context, commandType, idempotencyKey, digest);
     if (existing.replayed) return { ...existing.response, replayed: true };
 
+    await client.query(
+      "SELECT set_config('medflow.maintenance_asset_id', $1, true)",
+      [input.asset_id]
+    );
+
     const asset = await client.query(
       `SELECT id, asset_code, status, criticality
          FROM operations.maintenance_assets
