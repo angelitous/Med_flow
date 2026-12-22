@@ -141,6 +141,7 @@ function renderAssessment(record) {
   assessmentSnapshot = record;
   activeAssessmentId = record.id;
   byId("assessmentVersion").textContent = "Versión " + record.hypothesis_set_version;
+  byId("hypothesisFreshness").textContent = "Versión vigente del conjunto: " + record.hypothesis_set_version + ". Si otro profesional registra una decisión, deberás recargar antes de enviar una nueva.";
   byId("assessmentSummary").replaceChildren(
     element("strong", "", "Modelo " + record.model_id + " · " + record.model_version),
     element("div", "status-message",
@@ -183,6 +184,11 @@ function renderAssessment(record) {
     const reason=document.createElement("input"); reason.value="clinical_compatibility"; reason.maxLength=64; reasonLabel.append(reason);
     const rationaleLabel=element("label","","Razonamiento / justificación");
     const rationale=document.createElement("input"); rationale.maxLength=3000; rationale.placeholder="Documenta tu criterio clínico"; rationaleLabel.append(rationale);
+    const evidenceLabel=element("label","","Evidencia referenciada");
+    const evidenceInput=document.createElement("input");
+    evidenceInput.value=(hypothesis.evidence_refs || []).join(", ");
+    evidenceInput.placeholder="opaque:evidence:…";
+    evidenceLabel.append(evidenceInput);
     const submit=element("button","primary","Registrar decisión");
     submit.type="button";
     submit.addEventListener("click",async()=>{
@@ -196,7 +202,7 @@ function renderAssessment(record) {
             decision:decision.value,
             reason_code:reason.value.trim(),
             rationale:rationale.value.trim() || null,
-            evidence_refs:evidenceRefs,
+            evidence_refs:parseReferenceList(evidenceInput.value),
             expected_hypothesis_set_version:assessmentSnapshot.hypothesis_set_version
           }
         });
@@ -205,7 +211,7 @@ function renderAssessment(record) {
       }catch(error){setGlobal(error.message,"error");}
       finally{submit.disabled=false;}
     });
-    feedback.append(decisionLabel,reasonLabel,rationaleLabel,submit);
+    feedback.append(decisionLabel,reasonLabel,rationaleLabel,evidenceLabel,submit);
     card.append(feedback);
     list.append(card);
   }
