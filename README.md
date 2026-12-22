@@ -117,3 +117,17 @@ See [Simulation laboratory](simulation/core/README.md), [methodology](docs/resea
 Engineering demonstration only. Not validated for patient care, not a medical device, and not certified compliant. No autonomous diagnosis, prescribing, treatment, triage override or clinical signing. The repository includes a PostgreSQL-backed core API implementation and disposable CI verification, but no institution has been provisioned or deployed. Real integrations, security acceptance, backup/restore acceptance, privacy/legal approval and clinical validation are not implied by this repository.
 
 The GitHub Actions schema tests compile the registered Draft 2020-12 contracts with Ajv and run positive/negative fixtures; the Core simulation runner is also a CI gate. These checks are engineering evidence, not a safety case, security certification or proof of institutional readiness.
+
+
+### Hospital ADT and bed management
+
+The core now exposes facility-scoped encounter lifecycle and bed operations:
+
+- `GET /core/v1/encounters`
+- `PATCH /core/v1/encounters/{encounter_id}`
+- `GET /core/v1/beds`
+- `POST /core/v1/encounters/{encounter_id}/bed-assignment` (`assign` / `release`)
+
+Bed occupancy is derived from active assignment records. Unique partial indexes prevent double allocation; transfer/release, audit, idempotency and outbox publication are transactionally coupled. Bed inventory provisioning remains an institution-controlled operation, not a public clinical endpoint.
+
+See [Hospital Core ADT vertical slice](docs/engineering/hospital-core-adt-vertical-slice.md) for API semantics, permissions, RLS boundaries and verification scope.

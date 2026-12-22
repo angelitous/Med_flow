@@ -1,6 +1,6 @@
 # MEDFLOW Hospital Core — ADT vertical slice
 
-**Status:** Implemented on `feat/hospital-core-adt-lifecycle`; CI verification required before merge.
+**Status:** Implemented on `feat/bed-management-adt-core`; CI verification required before merge.
 **Data boundary:** synthetic fixtures only. No PHI or clinical-care use.
 
 ## Delivered scope
@@ -60,3 +60,19 @@ A green CI run is bounded engineering evidence only. It does not establish clini
 ## Permission and command registry synchronization
 
 Migration 0005 extends both database check constraints for the new `encounter.update` permission and `encounter.update` idempotent command type. The authorization resolver, transaction revalidation allow-list, API route and repository command use the same permission identifier. This prevents a code-only permission addition from diverging from the database's governed permission vocabulary.
+
+
+## Bed management and ADT allocation
+
+Migration `0006_bed_management.sql` adds the institutional hierarchy `hospital_units → rooms → beds` and an append-only assignment history. Inventory provisioning is intentionally an institution-admin/database operation; the clinical runtime API cannot create arbitrary wards or beds.
+
+- `GET /core/v1/beds?limit=100` returns facility-scoped inventory, operational status and derived occupancy.
+- `POST /core/v1/encounters/{encounter_id}/bed-assignment` accepts `operation: "assign"` with `bed_id`, or `operation: "release"`; both require `expected_version` and `Idempotency-Key`.
+- Assigning an encounter already allocated to another bed performs a transfer in one transaction: release the prior assignment and create the new one.
+- Active occupancy is derived from `bed_assignments.released_at IS NULL`; partial unique indexes enforce one active allocation per bed and per encounter.
+- Bed rows are serialized with transaction-scoped PostgreSQL advisory locks. Encounter row locks serialize commands against the same encounter. Encounter `record_version` advances for every successful allocation/release command.
+- A trigger prevents the `bed.assign` permission from changing encounter clinical status or timestamps while allowing the version increment.
+- All assignment mutations include audit, idempotency response and a metadata-only outbox event in the same transaction. RLS scopes units, rooms, beds and assignments to tenant/facility and the encounter's active patient-access purpose.
+- Terminal encounters cannot receive a bed. An encounter with an active bed assignment cannot transition to `completed` or `cancelled` until the assignment is explicitly released; this prevents a completed encounter from silently consuming capacity. The discharge workflow can later orchestrate release and closure as a single governed command.
+
+The integration suite uses synthetic institutions, patients, encounters and bed inventory. It verifies assignment, idempotent replay, occupied-bed rejection, transfer, release, derived census and HTTP permission enforcement. These checks remain engineering evidence only, not clinical validation or production readiness.
