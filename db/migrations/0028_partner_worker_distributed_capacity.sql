@@ -72,14 +72,23 @@ CREATE TABLE integration.partner_worker_capacity_policies (
 CREATE TABLE integration.partner_worker_capacity_leases (
   tenant_id uuid NOT NULL,
   service_code text NOT NULL CHECK (service_code = 'partner_fhir_poll'),
+  facility_id uuid NOT NULL,
+  job_id uuid NOT NULL,
   lease_token uuid NOT NULL,
   lease_generation integer NOT NULL CHECK (lease_generation >= 1),
+  owner_issuer text NOT NULL,
+  owner_subject text NOT NULL,
   lease_until timestamptz NOT NULL,
-  acquired_at timestamptz NOT NULL DEFAULT now(),
+  acquired_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   PRIMARY KEY (tenant_id, service_code, lease_token),
   FOREIGN KEY (tenant_id, service_code)
     REFERENCES integration.partner_worker_capacity_policies(tenant_id, service_code)
-    ON DELETE CASCADE
+    ON DELETE CASCADE,
+  FOREIGN KEY (tenant_id, facility_id, job_id)
+    REFERENCES integration.partner_poll_jobs(tenant_id, facility_id, id)
+    ON DELETE CASCADE,
+  FOREIGN KEY (owner_issuer, owner_subject)
+    REFERENCES identity.principals(issuer, subject)
 );
 
 COMMENT ON TABLE integration.partner_worker_capacity_leases IS
@@ -111,9 +120,11 @@ ON CONFLICT (tenant_id, service_code) DO NOTHING;
 -- Backfill live reservations so a rolling migration does not temporarily erase
 -- capacity already consumed by jobs claimed before this migration.
 INSERT INTO integration.partner_worker_capacity_leases (
-  tenant_id, service_code, lease_token, lease_generation, lease_until
+  tenant_id, service_code, facility_id, job_id, lease_token, lease_generation,
+  owner_issuer, owner_subject, lease_until
 )
-SELECT j.tenant_id, 'partner_fhir_poll', j.lease_token, j.lease_generation, j.lease_until
+SELECT j.tenant_id, 'partner_fhir_poll', j.facility_id, j.id, j.lease_token,
+       j.lease_generation, j.lease_owner_issuer, j.lease_owner_subject, j.lease_until
 FROM integration.partner_poll_jobs j
 WHERE j.status = 'leased' AND j.lease_until > now()
 ON CONFLICT (tenant_id, service_code, lease_token) DO NOTHING;
@@ -186,25 +197,83 @@ CREATE TRIGGER partner_worker_capacity_policy_guard
 CREATE FUNCTION integration.guard_partner_worker_capacity_lease_insert()
 RETURNS trigger
 LANGUAGE plpgsql
-AS $
+AS $$
+DECLARE
+  v_max_concurrent integer;
+  v_max_requests_per_minute integer;
+  v_rate_tokens numeric(12,4);
+  v_rate_updated_at timestamptz;
+  v_active_leases integer;
+  v_available_tokens numeric;
 BEGIN
-  -- The SELECT is subject to the caller's current facility RLS context. A
-  -- worker can reserve only a lease it has actually claimed in that facility.
+  IF NEW.facility_id IS DISTINCT FROM NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+     OR NEW.owner_issuer IS DISTINCT FROM current_setting('medflow.actor_issuer', true)
+     OR NEW.owner_subject IS DISTINCT FROM current_setting('medflow.actor_subject', true) THEN
+    RAISE EXCEPTION 'capacity reservation must belong to the current facility worker'
+      USING ERRCODE = '42501';
+  END IF;
+
+  -- Job lookup is filtered by the current facility's partner_poll_jobs RLS.
   IF NOT EXISTS (
     SELECT 1
       FROM integration.partner_poll_jobs j
      WHERE j.tenant_id = NEW.tenant_id
+       AND j.facility_id = NEW.facility_id
+       AND j.id = NEW.job_id
        AND j.status = 'leased'
        AND j.lease_token = NEW.lease_token
        AND j.lease_generation = NEW.lease_generation
        AND j.lease_until = NEW.lease_until
+       AND j.lease_owner_issuer = NEW.owner_issuer
+       AND j.lease_owner_subject = NEW.owner_subject
   ) THEN
     RAISE EXCEPTION 'capacity reservation must match a current facility-scoped poll lease'
       USING ERRCODE = '42501';
   END IF;
+
+  -- The policy row serializes both concurrency and token-bucket admission at
+  -- the database boundary, even if a caller bypasses the repository method.
+  SELECT max_concurrent, max_requests_per_minute, rate_tokens, rate_updated_at
+    INTO v_max_concurrent, v_max_requests_per_minute, v_rate_tokens, v_rate_updated_at
+    FROM integration.partner_worker_capacity_policies
+   WHERE tenant_id = NEW.tenant_id AND service_code = NEW.service_code
+   FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'distributed worker capacity policy is missing'
+      USING ERRCODE = '55000';
+  END IF;
+
+  SELECT count(*)::integer
+    INTO v_active_leases
+    FROM integration.partner_worker_capacity_leases
+   WHERE tenant_id = NEW.tenant_id
+     AND service_code = NEW.service_code
+     AND lease_until > clock_timestamp();
+  IF v_active_leases >= v_max_concurrent THEN
+    RAISE EXCEPTION 'institution-wide worker concurrency limit reached'
+      USING ERRCODE = '55000';
+  END IF;
+
+  v_available_tokens := LEAST(
+    v_max_requests_per_minute::numeric,
+    v_rate_tokens + GREATEST(
+      0,
+      EXTRACT(EPOCH FROM (clock_timestamp() - v_rate_updated_at))
+        * v_max_requests_per_minute::numeric / 60.0
+    )
+  );
+  IF v_available_tokens < 1 THEN
+    RAISE EXCEPTION 'institution-wide partner worker request rate limit reached'
+      USING ERRCODE = '55000';
+  END IF;
+
+  UPDATE integration.partner_worker_capacity_policies
+     SET rate_tokens = v_available_tokens - 1,
+         rate_updated_at = clock_timestamp()
+   WHERE tenant_id = NEW.tenant_id AND service_code = NEW.service_code;
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER partner_worker_capacity_lease_insert_guard
   BEFORE INSERT ON integration.partner_worker_capacity_leases
@@ -213,31 +282,40 @@ CREATE TRIGGER partner_worker_capacity_lease_insert_guard
 CREATE FUNCTION integration.guard_partner_worker_capacity_lease_delete()
 RETURNS trigger
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
-  -- Expired reservations are globally reclaimable. A live reservation can
-  -- only be removed by a worker that can still see its corresponding job
-  -- through the current facility's RLS policy.
-  IF OLD.lease_until > clock_timestamp() AND NOT EXISTS (
-    SELECT 1
-      FROM integration.partner_poll_jobs j
-     WHERE j.tenant_id = OLD.tenant_id
-       AND j.status = 'leased'
-       AND j.lease_token = OLD.lease_token
-       AND j.lease_generation = OLD.lease_generation
-       AND j.lease_until = OLD.lease_until
-  ) THEN
-    RAISE EXCEPTION 'a live capacity reservation may only be released by its owning facility worker'
-      USING ERRCODE = '42501';
+  IF OLD.lease_until > clock_timestamp() THEN
+    IF OLD.facility_id IS DISTINCT FROM NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+       OR OLD.owner_issuer IS DISTINCT FROM current_setting('medflow.actor_issuer', true)
+       OR OLD.owner_subject IS DISTINCT FROM current_setting('medflow.actor_subject', true) THEN
+      RAISE EXCEPTION 'a live capacity reservation may only be released by its owning facility worker'
+        USING ERRCODE = '42501';
+    END IF;
+
+    -- A live reservation cannot be dropped while its job still carries the
+    -- same active lease. Expiry cleanup is the only cross-facility delete path.
+    IF EXISTS (
+      SELECT 1
+        FROM integration.partner_poll_jobs j
+       WHERE j.tenant_id = OLD.tenant_id
+         AND j.facility_id = OLD.facility_id
+         AND j.id = OLD.job_id
+         AND j.status = 'leased'
+         AND j.lease_token = OLD.lease_token
+         AND j.lease_generation = OLD.lease_generation
+         AND j.lease_until > clock_timestamp()
+    ) THEN
+      RAISE EXCEPTION 'a live capacity reservation cannot be deleted before its job lease is released'
+        USING ERRCODE = '42501';
+    END IF;
   END IF;
   RETURN OLD;
 END;
-$;
+$$;
 
 CREATE TRIGGER partner_worker_capacity_lease_delete_guard
   BEFORE DELETE ON integration.partner_worker_capacity_leases
   FOR EACH ROW EXECUTE FUNCTION integration.guard_partner_worker_capacity_lease_delete();
-
 ALTER TABLE integration.partner_worker_capacity_policies ENABLE ROW LEVEL SECURITY;
 ALTER TABLE integration.partner_worker_capacity_policies FORCE ROW LEVEL SECURITY;
 
@@ -335,5 +413,7 @@ GRANT UPDATE (
   max_concurrent, max_requests_per_minute,
   updated_by_issuer, updated_by_subject, updated_at, record_version
 ) ON integration.partner_worker_capacity_policies TO medflow_app;
-GRANT SELECT, INSERT, DELETE ON integration.partner_worker_capacity_leases TO medflow_app;
+GRANT SELECT (tenant_id, service_code, lease_until)
+  ON integration.partner_worker_capacity_leases TO medflow_app;
+GRANT INSERT, DELETE ON integration.partner_worker_capacity_leases TO medflow_app;
 GRANT USAGE ON SCHEMA integration TO medflow_app;
