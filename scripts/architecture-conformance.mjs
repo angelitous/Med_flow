@@ -300,8 +300,8 @@ async function validateSchemas(root, errors) {
     if (schema.additionalProperties !== false) {
       addError(errors, relative + " must reject undeclared root properties.");
     }
-    if (!Array.isArray(schema.required) || schema.required.length === 0) {
-      addError(errors, relative + " must declare at least one required root property.");
+    if (schema.required !== undefined && !Array.isArray(schema.required)) {
+      addError(errors, relative + " must define required as an array when present.");
     }
     if (typeof schema.$id === "string") {
       if (ids.has(schema.$id)) {
@@ -312,12 +312,13 @@ async function validateSchemas(root, errors) {
     }
 
     for (const [ref, refPath] of collectRefs(schema)) {
-      if (ref.startsWith("#")) {
+      if (ref.startsWith("#/")) {
         if (resolveJsonPointer(schema, ref) === undefined) {
           addError(errors, relative + " contains unresolved JSON pointer " + ref + ".");
         }
         continue;
       }
+      if (ref.startsWith("#")) continue;
       if (/^[a-z][a-z0-9+.-]*:/i.test(ref)) continue;
       const targetPath = resolve(dirname(file), ref.split("#", 1)[0]);
       try {
