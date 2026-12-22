@@ -13,7 +13,10 @@ const PERMISSION_CODES = new Set([
   "organization.profile.read", "organization.profile.create",
   "organization.profile.revise", "organization.profile.approve",
   "organization.profile.activate", "organization.commissioning.read",
-  "piset.read", "piset.aggregate.import", "piset.alert.review"
+  "piset.read", "piset.aggregate.import", "piset.alert.review",
+  "operations.maintenance.asset.read", "operations.maintenance.asset.create",
+  "operations.maintenance.request.read", "operations.maintenance.request.create",
+  "operations.maintenance.request.verify"
 ]);
 const authorizedContexts = new WeakSet();
 

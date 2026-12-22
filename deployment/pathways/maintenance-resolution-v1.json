@@ -1,0 +1,17 @@
+{
+  "operational_domain": "maintenance",
+  "subject_type": "maintenance_request",
+  "initial_stage": "resolve_request",
+  "transitions": [],
+  "stages": [
+    {
+      "id": "resolve_request",
+      "owner": "facilities_maintenance",
+      "title": "Assess, assign and resolve maintenance request",
+      "automation_class": "D",
+      "requires_evidence": false,
+      "terminal": true,
+      "priority": "high"
+    }
+  ]
+}
