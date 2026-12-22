@@ -26,6 +26,33 @@ function parseFhirBaseUrl(baseUrl, allowedOrigins, allowInsecureLoopback) {
   return url;
 }
 
+async function readBoundedResponseBody(response, maxResponseBytes) {
+  if (!response.body || typeof response.body.getReader !== "function") {
+    throw new Error("FHIR capability endpoint did not provide a readable response stream");
+  }
+  const reader = response.body.getReader();
+  const chunks = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!(value instanceof Uint8Array)) {
+        throw new Error("FHIR capability endpoint returned an invalid response chunk");
+      }
+      totalBytes += value.byteLength;
+      if (totalBytes > maxResponseBytes) {
+        await reader.cancel().catch(() => {});
+        throw new Error("FHIR CapabilityStatement exceeds the configured response limit");
+      }
+      chunks.push(Buffer.from(value));
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  return Buffer.concat(chunks, totalBytes).toString("utf8");
+}
+
 function readInteractions(resource) {
   return Array.isArray(resource?.interaction)
     ? [...new Set(resource.interaction.map(item => item?.code).filter(code => typeof code === "string"))]
@@ -73,10 +100,7 @@ export async function probeFhirCapability({
     if (Number.isFinite(contentLength) && contentLength > maxResponseBytes) {
       throw new Error("FHIR CapabilityStatement exceeds the configured response limit");
     }
-    const body = await response.text();
-    if (Buffer.byteLength(body, "utf8") > maxResponseBytes) {
-      throw new Error("FHIR CapabilityStatement exceeds the configured response limit");
-    }
+    const body = await readBoundedResponseBody(response, maxResponseBytes);
 
     let statement;
     try { statement = JSON.parse(body); }
