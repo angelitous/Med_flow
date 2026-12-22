@@ -275,6 +275,7 @@ function Publish-AggregationPr([int]$Cycle, $Backlog) {
 
     Write-Step "Publishing successful cycle $Cycle to the isolated aggregation branch."
     Invoke-Logged -File "git" -Arguments @("push", "--set-upstream", "origin", $BranchName) -Directory $Worktree -Log (Join-Path $RunDirectory ("cycle-{0:D3}-git-push.log" -f $Cycle))
+    if ($SkipPullRequest) { return $null }
 
     $existingJson = Get-Text -File "gh" -Arguments @(
         "pr", "list", "--repo", $RepoName, "--state", "open", "--head", $BranchName, "--json", "number"
@@ -429,7 +430,8 @@ try {
 
     $cycleLimit = if ($UntilBlocked) { [int]::MaxValue } else { $MaxCycles }
     for ($cycle = 1; $cycle -le $cycleLimit; $cycle++) {
-        Write-Step "CYCLE $cycle OF ${MaxCycles}: refresh GitHub graph and perform one engineering unit."
+        if ($UntilBlocked) { Write-Step "CYCLE $cycle: refresh GitHub graph and perform one engineering unit until blocked/complete." }
+        else { Write-Step "CYCLE $cycle OF ${MaxCycles}: refresh GitHub graph and perform one engineering unit." }
         Invoke-Logged -File "git" -Arguments @("fetch", "--prune", "origin") -Directory $Worktree -Log (Join-Path $RunDirectory ("cycle-{0:D3}-fetch.log" -f $cycle))
         $snapshot = Get-OpenPrSnapshot
         $aggregationPr = Get-AggregationPrSnapshot
