@@ -12,6 +12,8 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
   let config = null;
   let accessToken = null;
   let tokenExpiresAt = 0;
+  let encounters = [];
+  let selectedEncounterId = null;
 
   function feedback(message, kind = "") {
     const node = $("#feedback");
@@ -150,6 +152,11 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
   }
 
   function clearSensitiveView() {
+    encounters = [];
+    selectedEncounterId = null;
+    $("#encounter-worklist").replaceChildren(textNode("div", "empty-state", "Valida el contexto para cargar encuentros autorizados."));
+    $("#encounter-assessments").hidden = true;
+    $("#encounter-assessments").replaceChildren();
     $("#hypotheses").replaceChildren();
     $("#assessment-summary").textContent = "Abre una evaluación para consultar los datos autorizados.";
     $("#outcome-result").hidden = true;
@@ -176,7 +183,103 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
       : new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short" }).format(date);
   }
 
+  function renderEncounterWorklist(rows) {
+    const root = $("#encounter-worklist");
+    root.replaceChildren();
+    if (!rows.length) {
+      root.className = "encounter-worklist empty-state";
+      root.textContent = "No hay encuentros visibles en este contexto.";
+      return;
+    }
+    root.className = "encounter-worklist";
+    for (const encounter of rows) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "encounter-card" + (selectedEncounterId === encounter.id ? " active" : "");
+      const summary = document.createElement("div");
+      summary.append(
+        textNode("strong", "", "Paciente · " + encounter.patient_id),
+        textNode("small", "", "Encuentro " + encounter.id),
+        textNode("small", "", "Estado " + encounter.status + " · versión ADT " + encounter.record_version)
+      );
+      button.append(summary, textNode("span", "secondary-button", "Abrir"));
+      button.addEventListener("click", () => selectEncounter(encounter));
+      root.append(button);
+    }
+  }
+
+  function renderEncounterAssessments(rows) {
+    const root = $("#encounter-assessments");
+    root.hidden = false;
+    root.replaceChildren(textNode("h3", "", "Evaluaciones vinculadas al encuentro"));
+    if (!rows.length) {
+      root.append(textNode("div", "empty-state", "No hay evaluaciones registradas para este encuentro."));
+      return;
+    }
+    for (const item of rows) {
+      const row = document.createElement("div");
+      row.className = "assessment-row";
+      const meta = document.createElement("div");
+      meta.append(
+        textNode("strong", "", item.model_id + " · " + item.model_version),
+        textNode("small", "", "Evaluación " + item.id),
+        textNode("small", "", item.hypothesis_count + " hipótesis · conjunto v" +
+          item.hypothesis_set_version + " · " + formatTimestamp(item.created_at))
+      );
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "secondary-button";
+      button.textContent = "Revisar";
+      button.addEventListener("click", () => loadAssessment(item.id).then(() => {
+        feedback("Evaluación cargada desde el encuentro seleccionado.", "success");
+      }).catch(error => feedback(error.message, "error")));
+      row.append(meta, button);
+      root.append(row);
+    }
+  }
+
+  async function refreshEncounterWorklist() {
+    const rows = await coreRequest("/core/v1/encounters?limit=100");
+    encounters = Array.isArray(rows) ? rows : [];
+    renderEncounterWorklist(encounters);
+    feedback("Bandeja actualizada: " + encounters.length + " encuentro(s) autorizados en el contexto actual.", "success");
+  }
+
+  async function selectEncounter(encounter) {
+    selectedEncounterId = encounter.id;
+    $("#encounter-id").value = encounter.id;
+    $("#expected-encounter-version").value = String(encounter.record_version);
+    $("#expected-outcome-version").value = "0";
+    $("#outcome-id").value = "";
+    $("#outcome-result").hidden = true;
+    $("#outcome-detail").textContent = "Consultando última reconciliación…";
+    renderEncounterWorklist(encounters);
+
+    try {
+      const [assessmentRows, latestOutcome] = await Promise.all([
+        coreRequest("/core/v1/encounters/" + encodeURIComponent(encounter.id) +
+          "/clinical-assessments?limit=100"),
+        coreRequest("/core/v1/encounters/" + encodeURIComponent(encounter.id) +
+          "/clinical-outcomes/latest")
+      ]);
+      renderEncounterAssessments(Array.isArray(assessmentRows) ? assessmentRows : []);
+      if (latestOutcome) {
+        renderOutcome(latestOutcome);
+        feedback("Encuentro seleccionado. Se cargó su última reconciliación.", "success");
+      } else {
+        $("#outcome-detail").textContent = "No existe reconciliación previa. La primera versión debe utilizar expected_outcome_version = 0.";
+        $("#outcome-detail").className = "outcome-detail empty-state";
+        feedback("Encuentro seleccionado. No hay reconciliación previa.", "success");
+      }
+    } catch (error) {
+      feedback(error.message, "error");
+      $("#encounter-assessments").hidden = false;
+      $("#encounter-assessments").replaceChildren(textNode("div", "empty-state", "No fue posible cargar las evaluaciones de este encuentro."));
+    }
+  }
+
   function renderAssessment(assessment) {
+    selectedEncounterId = assessment.encounter_id || null;
     $("#encounter-id").value = assessment.encounter_id || "";
     $("#assessment-id").value = assessment.id || "";
     $("#expected-outcome-version").value = "0";
@@ -343,6 +446,7 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
 
   function renderOutcome(outcome) {
     $("#outcome-id").value = outcome.id;
+    selectedEncounterId = outcome.encounter_id;
     $("#encounter-id").value = outcome.encounter_id;
     $("#expected-outcome-version").value = String(outcome.record_version);
     const root = $("#outcome-detail");
@@ -499,15 +603,18 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
       $("#config-status").textContent = error.message;
     }));
     $("#logout").addEventListener("click", logout);
-    $("#scope-form").addEventListener("submit", event => {
+    $("#scope-form").addEventListener("submit", async event => {
       event.preventDefault();
       try {
         scopeHeaders();
         clearSensitiveView();
-        feedback("Contexto sintácticamente válido. El Core verificará afiliación y permisos al consultar.", "success");
+        await refreshEncounterWorklist();
       } catch (error) {
         feedback(error.message, "error");
       }
+    });
+    $("#refresh-encounters").addEventListener("click", () => {
+      refreshEncounterWorklist().catch(error => feedback(error.message, "error"));
     });
     $("#assessment-load-form").addEventListener("submit", async event => {
       event.preventDefault();
