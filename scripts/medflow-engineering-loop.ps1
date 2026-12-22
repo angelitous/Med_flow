@@ -19,6 +19,10 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
+if (-not $SkipPush -and (-not $WatchCI -or $SkipPullRequest)) {
+    throw "Refusing to publish without an active Draft PR and -WatchCI. Use -SkipPush for local-only execution."
+}
+
 function Write-Step([string]$Message) {
     Write-Host ""
     Write-Host ("[MEDFLOW] " + $Message) -ForegroundColor Cyan
@@ -331,6 +335,26 @@ function Get-AggregationPrSnapshot {
     return $matches[0]
 }
 
+function Wait-ForAggregationCI([string]$PrNumber, [string]$LogPath) {
+    if (-not $WatchCI) { return $true }
+    if (-not $PrNumber) {
+        $script:RemoteCiBlocked = $true
+        Write-Warn "The aggregation Draft PR number is unavailable; refusing to start another engineering cycle."
+        return $false
+    }
+
+    Write-Step "Waiting for conclusive GitHub checks on aggregation Draft PR #$PrNumber."
+    $ciOutput = @(& gh pr checks $PrNumber --repo $RepoName --watch --interval 10 --fail-fast 2>&1)
+    $ciExit = $LASTEXITCODE
+    $ciOutput | Tee-Object -FilePath $LogPath
+    if ($ciExit -ne 0) {
+        $script:RemoteCiBlocked = $true
+        Write-Warn "GitHub checks failed or were inconclusive for aggregation Draft PR #$PrNumber. The controller will stop before another Goose invocation."
+        return $false
+    }
+    return $true
+}
+
 function Publish-AggregationPr([int]$Cycle, $Backlog) {
     if ($SkipPush) { return $null }
 
@@ -378,15 +402,9 @@ This PR is intentionally Draft. It does not authorize PHI, live clinical operati
         if ($created.Count -gt 0) { $number = [string]$created[0].number }
     }
 
-    if ($WatchCI -and $number) {
+    if ($WatchCI) {
         $ciLog = Join-Path $RunDirectory ("cycle-{0:D3}-gh-ci.log" -f $Cycle)
-        Write-Step "Waiting for GitHub checks on aggregate Draft PR #$number."
-        $ciOutput = @(& gh pr checks $number --repo $RepoName --watch --interval 10 --fail-fast 2>&1)
-        $ciExit = $LASTEXITCODE
-        $ciOutput | Tee-Object -FilePath $ciLog
-        if ($ciExit -ne 0) {
-            Write-Warn "GitHub CI reports a failure on aggregate PR #$number. The next cycle will receive this status and repair it before adding another feature."
-        }
+        $null = Wait-ForAggregationCI -PrNumber ([string]$number) -LogPath $ciLog
     }
 
     return $number
@@ -549,6 +567,7 @@ $envNames = @(
 $oldEnv = @{}
 foreach ($name in $envNames) { $oldEnv[$name] = [Environment]::GetEnvironmentVariable($name, "Process") }
 
+$script:RemoteCiBlocked = $false
 $script:PostgresContainer = $null
 $script:ComposeProject = $null
 $script:ComposeOverride = $null
@@ -565,6 +584,15 @@ try {
         Invoke-Logged -File "git" -Arguments @("fetch", "--prune", "origin") -Directory $Worktree -Log (Join-Path $RunDirectory ("cycle-{0:D3}-fetch.log" -f $cycle))
         $snapshot = Get-OpenPrSnapshot
         $aggregationPr = Get-AggregationPrSnapshot
+        if ($aggregationPr -and $WatchCI) {
+            $preflightCiLog = Join-Path $RunDirectory ("cycle-{0:D3}-preflight-gh-ci.log" -f $cycle)
+            $null = Wait-ForAggregationCI -PrNumber ([string]$aggregationPr.number) -LogPath $preflightCiLog
+            if ($script:RemoteCiBlocked) {
+                $stopReason = "remote_ci_failed_or_inconclusive"
+                Write-Warn "Stopping before Goose because the existing aggregation PR has no fully passing CI result."
+                break
+            }
+        }
         $backlog = Get-Backlog
         $doneBefore = Get-DoneCount $backlog
         $head = (Get-Text -File "git" -Arguments @("rev-parse", "HEAD") -Directory $Worktree).Trim()
@@ -663,6 +691,11 @@ $failure
 
         if (-not $SkipPush) {
             $null = Publish-AggregationPr -Cycle $cycle -Backlog $newBacklog
+            if ($script:RemoteCiBlocked) {
+                $stopReason = "remote_ci_failed_or_inconclusive"
+                Write-Warn "Stopping before another Goose invocation. Inspect the recorded GitHub check output before resuming."
+                break
+            }
         }
 
         if ([string]$newBacklog.status -in @("complete", "blocked_external", "needs_human_review")) {
@@ -675,7 +708,7 @@ $failure
         }
     }
 
-    if ($RunSoakAtEnd -and $successCycles -gt 0) {
+    if ($RunSoakAtEnd -and $successCycles -gt 0 -and -not $script:RemoteCiBlocked) {
         Write-Step "Final 10-minute synthetic soak test."
         $finalLog = Join-Path $RunDirectory "final-soak.log"
         Start-SyntheticDemo -Log $finalLog
@@ -685,7 +718,7 @@ $failure
         finally { Stop-SyntheticDemo }
     }
 
-    if ($LaunchDemoAtEnd -and $successCycles -gt 0) {
+    if ($LaunchDemoAtEnd -and $successCycles -gt 0 -and -not $script:RemoteCiBlocked) {
         Write-Step ("Launching the synthetic prototype for presentation at http://localhost:" + $DemoPort + ".")
         Start-SyntheticDemo -Log (Join-Path $RunDirectory "presentation-demo.log")
         $script:KeepDemoRunning = $true
