@@ -1,0 +1,491 @@
+#requires -Version 7.0
+[CmdletBinding()]
+param(
+    [ValidateRange(1, 100)][int]$MaxCycles = 20,
+    [ValidateRange(0, 5)][int]$MaxRepairAttempts = 3,
+    [ValidateRange(1024, 65535)][int]$PostgresPort = 55432,
+    [ValidateRange(1024, 65535)][int]$DemoPort = 4173,
+    [string]$BranchName = "automation/medflow-institutional-prototype",
+    [string]$BaseBranch = "main",
+    [switch]$Resume,
+    [switch]$SkipPush,
+    [switch]$SkipPullRequest,
+    [switch]$RunSoakAtEnd
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = "Stop"
+
+function Write-Step([string]$Message) {
+    Write-Host ""
+    Write-Host ("[MEDFLOW] " + $Message) -ForegroundColor Cyan
+}
+function Write-Warn([string]$Message) {
+    Write-Host ("[MEDFLOW][WARN] " + $Message) -ForegroundColor Yellow
+}
+function Get-Text([string]$File, [string[]]$Arguments, [string]$Directory) {
+    Push-Location $Directory
+    try {
+        $result = @(& $File @Arguments 2>&1)
+        if ($LASTEXITCODE -ne 0) {
+            throw "$File failed ($LASTEXITCODE): $($result -join [Environment]::NewLine)"
+        }
+        return ($result -join [Environment]::NewLine)
+    }
+    finally { Pop-Location }
+}
+function Invoke-Logged([string]$File, [string[]]$Arguments, [string]$Directory, [string]$Log) {
+    Push-Location $Directory
+    try {
+        & $File @Arguments 2>&1 | Tee-Object -FilePath $Log -Append
+        if ($LASTEXITCODE -ne 0) {
+            throw "$File failed ($LASTEXITCODE). Log: $Log"
+        }
+    }
+    finally { Pop-Location }
+}
+function Invoke-Codex([string]$Prompt, [string]$Log) {
+    Push-Location $Worktree
+    try {
+        $Prompt | & codex exec --sandbox workspace-write --color never - 2>&1 | Tee-Object -FilePath $Log
+        if ($LASTEXITCODE -ne 0) {
+            throw "codex exec failed ($LASTEXITCODE). Log: $Log"
+        }
+    }
+    finally { Pop-Location }
+}
+function Get-Backlog {
+    $path = Join-Path $Worktree "docs/roadmap/engineering-loop-backlog.json"
+    if (-not (Test-Path $path)) { throw "Missing backlog: $path" }
+    $value = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
+    if ($value.schemaVersion -ne "1.0.0" -or -not $value.tasks) {
+        throw "Invalid or empty engineering backlog."
+    }
+    return $value
+}
+function Get-DoneCount($Backlog) {
+    return @($Backlog.tasks | Where-Object { $_.status -eq "done" }).Count
+}
+function Reset-TestDatabase([string]$Log) {
+    & docker exec $PostgresContainer dropdb --if-exists -U postgres medflow 2>&1 | Tee-Object -FilePath $Log -Append
+    if ($LASTEXITCODE -ne 0) { throw "Could not reset disposable PostgreSQL database." }
+    & docker exec $PostgresContainer createdb -U postgres medflow 2>&1 | Tee-Object -FilePath $Log -Append
+    if ($LASTEXITCODE -ne 0) { throw "Could not recreate disposable PostgreSQL database." }
+}
+function Start-TestDatabase {
+    $script:PostgresContainer = "medflow-loop-postgres-" + $PID
+    $binding = "127.0.0.1:" + $PostgresPort + ":5432"
+    $args = @(
+        "run", "--detach", "--name", $script:PostgresContainer,
+        "--env", "POSTGRES_DB=medflow",
+        "--env", "POSTGRES_USER=postgres",
+        "--env", "POSTGRES_PASSWORD=postgres",
+        "--publish", $binding,
+        "postgres:17-alpine"
+    )
+    $output = @(& docker @args 2>&1)
+    if ($LASTEXITCODE -ne 0) { throw "Could not start disposable PostgreSQL 17: $($output -join ' ')" }
+
+    $ready = $false
+    for ($i = 0; $i -lt 45; $i++) {
+        & docker exec $script:PostgresContainer pg_isready -U postgres -d medflow *> $null
+        if ($LASTEXITCODE -eq 0) { $ready = $true; break }
+        Start-Sleep -Seconds 2
+    }
+    if (-not $ready) { throw "PostgreSQL 17 did not become ready." }
+
+    $base = "postgres://postgres:postgres@127.0.0.1:" + $PostgresPort + "/medflow"
+    $env:MEDFLOW_TEST_ADMIN_DATABASE_URL = $base
+    $env:MEDFLOW_MIGRATION_DATABASE_URL = $base
+    $env:MEDFLOW_DATABASE_URL = "postgres://medflow_runtime:medflow_test_password@127.0.0.1:" + $PostgresPort + "/medflow"
+    $env:MEDFLOW_RELAY_DATABASE_URL = "postgres://medflow_relay_runtime:medflow_relay_test_password@127.0.0.1:" + $PostgresPort + "/medflow"
+    $env:MEDFLOW_CONSUMER_DATABASE_URL = "postgres://medflow_consumer_runtime:medflow_consumer_test_password@127.0.0.1:" + $PostgresPort + "/medflow"
+    $env:MEDFLOW_DB_POOL_MAX = "4"
+}
+function Stop-TestDatabase {
+    if ($script:PostgresContainer) {
+        & docker rm --force $script:PostgresContainer *> $null
+        $script:PostgresContainer = $null
+    }
+}
+function Start-SyntheticDemo([string]$Log) {
+    $script:ComposeProject = "medflow-loop-" + $PID
+    $compose = Join-Path $Worktree "deployment/compose.demo.yaml"
+    if (-not (Test-Path $compose)) { throw "Synthetic demo Compose file is missing: $compose" }
+
+    $script:ComposeOverride = Join-Path $RunDirectory "compose.override.yaml"
+    $container = "medflow-loop-demo-" + $PID
+    @"
+services:
+  medflow-demo:
+    container_name: $container
+"@ | Set-Content -LiteralPath $script:ComposeOverride -Encoding utf8
+
+    $composeArgs = @(
+        "compose", "--project-name", $script:ComposeProject,
+        "-f", $compose, "-f", $script:ComposeOverride,
+        "up", "--build", "--detach"
+    )
+    Invoke-Logged -File "docker" -Arguments $composeArgs -Directory $Worktree -Log $Log
+
+    $ready = $false
+    $uri = "http://127.0.0.1:" + $DemoPort + "/api/health"
+    for ($i = 0; $i -lt 60; $i++) {
+        try {
+            $response = Invoke-RestMethod -Uri $uri -TimeoutSec 3
+            if ($response.data.mode -eq "synthetic-demo" -or $response.data.status -eq "ok") {
+                $ready = $true
+                break
+            }
+        }
+        catch { }
+        Start-Sleep -Seconds 2
+    }
+    if (-not $ready) {
+        & docker compose --project-name $script:ComposeProject -f $compose -f $script:ComposeOverride logs 2>&1 |
+            Tee-Object -FilePath $Log -Append
+        throw "Synthetic demo did not pass its HTTP health check on $uri."
+    }
+}
+function Stop-SyntheticDemo {
+    if ($script:ComposeProject -and $script:ComposeOverride) {
+        $compose = Join-Path $Worktree "deployment/compose.demo.yaml"
+        & docker compose --project-name $script:ComposeProject -f $compose -f $script:ComposeOverride down --remove-orphans *> $null
+        $script:ComposeProject = $null
+        $script:ComposeOverride = $null
+    }
+}
+function Invoke-K6Profile([string]$Profile, [string]$Log, [string]$ReportPath) {
+    $testFile = Join-Path $Worktree "security/k6/medflow-synthetic-load.js"
+    if (-not (Test-Path $testFile)) { throw "k6 load test is missing: $testFile" }
+    $baseUrl = "http://127.0.0.1:" + $DemoPort
+    $args = @(
+        "run",
+        "--env", "PROFILE=$Profile",
+        "--env", "BASE_URL=$baseUrl",
+        "--summary-export", $ReportPath,
+        $testFile
+    )
+    Invoke-Logged -File "k6" -Arguments $args -Directory $Worktree -Log $Log
+}
+function Invoke-FullVerification([int]$Cycle) {
+    $log = Join-Path $RunDirectory ("cycle-{0:D3}-verification.log" -f $Cycle)
+    if (Test-Path $log) { Remove-Item -LiteralPath $log -Force }
+    Write-Step "Resetting database and running full PostgreSQL 17 integration suite."
+    Reset-TestDatabase -Log $log
+    Invoke-Logged -File "npm" -Arguments @("ci", "--ignore-scripts", "--no-audit", "--no-fund") -Directory $Worktree -Log $log
+    Invoke-Logged -File "node" -Arguments @("scripts/bootstrap-test-db.js") -Directory $Worktree -Log $log
+    Invoke-Logged -File "node" -Arguments @("scripts/migrate.js") -Directory $Worktree -Log $log
+    Invoke-Logged -File "npm" -Arguments @("test") -Directory $Worktree -Log $log
+    Invoke-Logged -File "npm" -Arguments @("run", "simulation:core") -Directory $Worktree -Log $log
+    Invoke-Logged -File "git" -Arguments @("diff", "--check") -Directory $Worktree -Log $log
+
+    Write-Step "Building and starting the isolated synthetic-demo container."
+    Start-SyntheticDemo -Log $log
+    try {
+        foreach ($profile in @("smoke", "load", "stress", "saturation")) {
+            Write-Step "Running k6 profile: $profile"
+            $k6Log = Join-Path $RunDirectory ("cycle-{0:D3}-k6-{1}.log" -f $Cycle, $profile)
+            $report = Join-Path $RunDirectory ("cycle-{0:D3}-k6-{1}.json" -f $Cycle, $profile)
+            if (Test-Path $k6Log) { Remove-Item -LiteralPath $k6Log -Force }
+            if (Test-Path $report) { Remove-Item -LiteralPath $report -Force }
+            Invoke-K6Profile -Profile $profile -Log $k6Log -ReportPath $report
+        }
+    }
+    finally {
+        Stop-SyntheticDemo
+    }
+    return $log
+}
+function Get-OpenPrSnapshot {
+    $json = Get-Text -File "gh" -Arguments @(
+        "pr", "list", "--repo", $RepoName, "--state", "open", "--limit", "100",
+        "--json", "number,title,headRefName,headRefOid,baseRefName,baseRefOid,isDraft,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,url,headRepositoryOwner"
+    ) -Directory $Worktree
+    $prs = @($json | ConvertFrom-Json)
+    $snapshot = [System.Collections.Generic.List[object]]::new()
+
+    foreach ($pr in $prs) {
+        $owner = ""
+        if ($pr.headRepositoryOwner -and $pr.headRepositoryOwner.login) {
+            $owner = [string]$pr.headRepositoryOwner.login
+        }
+        $sourceRef = "refs/remotes/medflow/pr-" + $pr.number
+        $fetchState = "fork-or-not-fetched"
+        if (-not $owner -or $owner -eq "angelitous") {
+            $refspec = "+refs/heads/" + $pr.headRefName + ":" + $sourceRef
+            & git -C $Worktree fetch --no-tags origin $refspec *> $null
+            if ($LASTEXITCODE -eq 0) {
+                $actual = (& git -C $Worktree rev-parse $sourceRef 2>$null)
+                if ($LASTEXITCODE -eq 0 -and $actual.Trim() -eq [string]$pr.headRefOid) {
+                    $fetchState = "fetched_exact_head"
+                }
+                else { $fetchState = "head_sha_mismatch" }
+            }
+            else { $fetchState = "fetch_failed" }
+        }
+        $snapshot.Add([pscustomobject]@{
+            number = $pr.number
+            title = $pr.title
+            headRefName = $pr.headRefName
+            headRefOid = $pr.headRefOid
+            baseRefName = $pr.baseRefName
+            baseRefOid = $pr.baseRefOid
+            isDraft = $pr.isDraft
+            mergeable = $pr.mergeable
+            mergeStateStatus = $pr.mergeStateStatus
+            reviewDecision = $pr.reviewDecision
+            statusCheckRollup = $pr.statusCheckRollup
+            url = $pr.url
+            sourceRef = $sourceRef
+            fetchState = $fetchState
+        })
+    }
+    $path = Join-Path $RunDirectory "open-pr-snapshot.json"
+    $snapshot | ConvertTo-Json -Depth 24 | Set-Content -LiteralPath $path -Encoding utf8
+    return [pscustomobject]@{ Count = $snapshot.Count; Json = ($snapshot | ConvertTo-Json -Depth 24); Path = $path }
+}
+function Assert-SafeStagedPaths {
+    $paths = @(& git -C $Worktree diff --cached --name-only)
+    $patterns = @(
+        '(^|/)\.env($|\.)', '(^|/)\.secrets?(/|$)', '(^|/)secrets?(/|$)',
+        '\.(pem|key|p12|pfx|kdbx|dcm|dicom|sqlite|db)$',
+        '(^|/)node_modules(/|$)', '(^|/)simulation/core/output(/|$)'
+    )
+    $unsafe = @()
+    foreach ($path in $paths) {
+        foreach ($pattern in $patterns) {
+            if ($path -match $pattern) { $unsafe += $path; break }
+        }
+    }
+    if ($unsafe.Count -gt 0) {
+        throw "Refusing to commit sensitive/local paths: $($unsafe -join ', ')."
+    }
+}
+function Commit-Cycle([int]$Cycle, $Backlog) {
+    $unmerged = @(& git -C $Worktree diff --name-only --diff-filter=U)
+    if ($unmerged.Count -gt 0) { throw "Unresolved conflicts: $($unmerged -join ', ')" }
+    $status = Get-Text -File "git" -Arguments @("status", "--porcelain", "--untracked-files=all") -Directory $Worktree
+    if (-not $status.Trim()) { return $false }
+    & git -C $Worktree add -A
+    if ($LASTEXITCODE -ne 0) { throw "git add failed." }
+    Assert-SafeStagedPaths
+    Invoke-Logged -File "git" -Arguments @("diff", "--cached", "--check") -Directory $Worktree -Log (Join-Path $RunDirectory "git-check.log")
+    $label = "cycle-" + $Cycle
+    if ($Backlog.lastCycle -and $Backlog.lastCycle.taskId) { $label = [string]$Backlog.lastCycle.taskId }
+    Invoke-Logged -File "git" -Arguments @("commit", "-m", "feat(medflow): " + $label) -Directory $Worktree -Log (Join-Path $RunDirectory "git-commit.log")
+    return $true
+}
+
+# Preflight
+$repoRoot = (Get-Text -File "git" -Arguments @("rev-parse", "--show-toplevel") -Directory (Get-Location).Path).Trim()
+foreach ($name in @("git", "gh", "codex", "node", "npm", "docker", "k6")) {
+    if (-not (Get-Command $name -ErrorAction SilentlyContinue)) {
+        throw "Missing prerequisite: $name. Install it, reopen PowerShell and retry."
+    }
+}
+$null = Get-Text -File "gh" -Arguments @("auth", "status", "--active") -Directory $repoRoot
+$null = Get-Text -File "codex" -Arguments @("login", "status") -Directory $repoRoot
+$RepoName = (Get-Text -File "gh" -Arguments @("repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner") -Directory $repoRoot).Trim()
+if ($RepoName -ne "angelitous/Med_flow") { throw "Wrong repository: $RepoName" }
+$origin = (Get-Text -File "git" -Arguments @("remote", "get-url", "origin") -Directory $repoRoot).Trim()
+if ($origin -notmatch 'github\.com[:/]angelitous/Med_flow(?:\.git)?$') { throw "Unexpected origin: $origin" }
+$dockerCheck = @(& docker info 2>&1)
+if ($LASTEXITCODE -ne 0) { throw "Docker Desktop is not running." }
+$k6Version = Get-Text -File "k6" -Arguments @("version") -Directory $repoRoot
+Write-Host ("k6: " + $k6Version)
+
+$worktreeRoot = Join-Path $env:LOCALAPPDATA "MEDFLOW/worktrees"
+$BranchSlug = $BranchName -replace '[^A-Za-z0-9._-]', '-'
+$Worktree = Join-Path $worktreeRoot $BranchSlug
+$RunDirectory = Join-Path (Join-Path $env:LOCALAPPDATA "MEDFLOW/loop-runs") (Get-Date -Format "yyyyMMdd-HHmmss")
+New-Item -ItemType Directory -Force -Path $worktreeRoot, $RunDirectory | Out-Null
+
+Invoke-Logged -File "git" -Arguments @("fetch", "--prune", "origin") -Directory $repoRoot -Log (Join-Path $RunDirectory "git-fetch.log")
+if (Test-Path (Join-Path $Worktree ".git")) {
+    if (-not $Resume) { throw "Worktree exists already. Use -Resume after inspecting it." }
+    $existingBranch = (Get-Text -File "git" -Arguments @("branch", "--show-current") -Directory $Worktree).Trim()
+    if ($existingBranch -ne $BranchName) { throw "Worktree branch mismatch: $existingBranch" }
+}
+else {
+    if ($Resume) { throw "Cannot resume; worktree does not exist." }
+    Invoke-Logged -File "git" -Arguments @("worktree", "add", "-b", $BranchName, $Worktree, "origin/" + $BaseBranch) -Directory $repoRoot -Log (Join-Path $RunDirectory "worktree.log")
+}
+
+$PromptPath = Join-Path $Worktree "prompts/medflow-local-engineering-loop.md"
+if (-not (Test-Path $PromptPath)) { throw "Missing master prompt: $PromptPath" }
+$MasterPrompt = Get-Content -LiteralPath $PromptPath -Raw
+
+$envNames = @(
+    "MEDFLOW_TEST_ADMIN_DATABASE_URL", "MEDFLOW_MIGRATION_DATABASE_URL",
+    "MEDFLOW_DATABASE_URL", "MEDFLOW_RELAY_DATABASE_URL",
+    "MEDFLOW_CONSUMER_DATABASE_URL", "MEDFLOW_DB_POOL_MAX"
+)
+$oldEnv = @{}
+foreach ($name in $envNames) { $oldEnv[$name] = [Environment]::GetEnvironmentVariable($name, "Process") }
+
+$script:PostgresContainer = $null
+$script:ComposeProject = $null
+$script:ComposeOverride = $null
+$successCycles = 0
+$stopReason = "cycle_budget_reached"
+try {
+    Start-TestDatabase
+
+    for ($cycle = 1; $cycle -le $MaxCycles; $cycle++) {
+        Write-Step "CYCLE $cycle OF $MaxCycles: refresh GitHub graph and perform one engineering unit."
+        Invoke-Logged -File "git" -Arguments @("fetch", "--prune", "origin") -Directory $Worktree -Log (Join-Path $RunDirectory ("cycle-{0:D3}-fetch.log" -f $cycle))
+        $snapshot = Get-OpenPrSnapshot
+        $backlog = Get-Backlog
+        $doneBefore = Get-DoneCount $backlog
+        $head = (Get-Text -File "git" -Arguments @("rev-parse", "HEAD") -Directory $Worktree).Trim()
+        $status = Get-Text -File "git" -Arguments @("status", "--porcelain", "--untracked-files=all") -Directory $Worktree
+
+        $context = @"
+CONTROLLER CYCLE: $cycle
+Repository: $RepoName
+Worktree: $Worktree
+Branch: $BranchName
+Base branch: origin/$BaseBranch
+Current HEAD: $head
+Open GitHub PR count: $($snapshot.Count)
+Open PR snapshot file: $($snapshot.Path)
+
+BACKLOG:
+$((Get-Content -LiteralPath (Join-Path $Worktree "docs/roadmap/engineering-loop-backlog.json") -Raw))
+
+OPEN PR GRAPH:
+$($snapshot.Json)
+
+WORKTREE STATUS:
+$status
+
+Perform exactly one dependency-ready integration or implementation task. Inspect first. Do not commit or push.
+"@
+        $agentLog = Join-Path $RunDirectory ("cycle-{0:D3}-codex.log" -f $cycle)
+        $verificationLog = $null
+        $passed = $false
+
+        for ($attempt = 0; $attempt -le $MaxRepairAttempts; $attempt++) {
+            try {
+                if ($attempt -eq 0) {
+                    Invoke-Codex -Prompt ($MasterPrompt + [Environment]::NewLine + $context) -Log $agentLog
+                }
+                else {
+                    Write-Warn "Persistent verification failure; repair attempt $attempt of $MaxRepairAttempts."
+                    $failure = ""
+                    if ($verificationLog -and (Test-Path $verificationLog)) {
+                        $failure = Get-Content -LiteralPath $verificationLog -Raw
+                    }
+                    $repairPrompt = $MasterPrompt + @"
+
+REPAIR THE ACTUAL FAILURE FROM CYCLE $cycle.
+Do not remove tests, relax thresholds, fake results, or bypass security controls.
+Inspect the failed assertion and logs, identify root cause, fix it, add/adjust a regression test,
+then leave code uncommitted. Keep the scope to the current single task.
+
+FAILURE LOG:
+$failure
+"@
+                    Invoke-Codex -Prompt $repairPrompt -Log $agentLog
+                }
+
+                $verificationLog = Invoke-FullVerification -Cycle $cycle
+                $passed = $true
+                break
+            }
+            catch {
+                Write-Warn $_.Exception.Message
+                $verificationLog = Join-Path $RunDirectory ("cycle-{0:D3}-verification.log" -f $cycle)
+                if ($attempt -ge $MaxRepairAttempts) {
+                    $stopReason = "persistent_test_failure"
+                    throw
+                }
+            }
+        }
+        if (-not $passed) { $stopReason = "agent_or_test_failure"; break }
+
+        $newBacklog = Get-Backlog
+        $doneAfter = Get-DoneCount $newBacklog
+        if (($doneAfter - $doneBefore) -gt 1) {
+            throw "One cycle marked more than one backlog task done."
+        }
+        if (-not (Commit-Cycle -Cycle $cycle -Backlog $newBacklog)) {
+            $stopReason = "no_change"
+            Write-Warn "The agent produced no committable repository change."
+            break
+        }
+        $successCycles++
+        Write-Step "Cycle $cycle passed unit, PostgreSQL, simulation, container and k6 gates."
+
+        if ([string]$newBacklog.status -in @("complete", "blocked_external", "needs_human_review")) {
+            $stopReason = [string]$newBacklog.status
+            break
+        }
+    }
+
+    if ($RunSoakAtEnd -and $successCycles -gt 0) {
+        Write-Step "Final 10-minute synthetic soak test."
+        $finalLog = Join-Path $RunDirectory "final-soak.log"
+        Start-SyntheticDemo -Log $finalLog
+        try {
+            Invoke-K6Profile -Profile "soak" -Log $finalLog -ReportPath (Join-Path $RunDirectory "final-soak.json")
+        }
+        finally { Stop-SyntheticDemo }
+    }
+
+    Write-Step "Finished $successCycles successful cycles. Stop reason: $stopReason."
+    if (-not $SkipPush -and $successCycles -gt 0) {
+        Invoke-Logged -File "git" -Arguments @("push", "--set-upstream", "origin", $BranchName) -Directory $Worktree -Log (Join-Path $RunDirectory "git-push.log")
+    }
+    if (-not $SkipPush -and -not $SkipPullRequest -and $successCycles -gt 0) {
+        $existingJson = Get-Text -File "gh" -Arguments @(
+            "pr", "list", "--repo", $RepoName, "--state", "open", "--head", $BranchName, "--json", "number"
+        ) -Directory $Worktree
+        $existing = @($existingJson | ConvertFrom-Json)
+        $bodyPath = Join-Path $RunDirectory "draft-pr-body.md"
+        $backlog = Get-Backlog
+        @"
+## MEDFLOW autonomous local development and integration batch
+
+- Controller branch: $BranchName
+- Successful engineering cycles: $successCycles
+- Stop reason: $stopReason
+- Backlog status: $($backlog.status)
+- Backlog: docs/roadmap/engineering-loop-backlog.json
+
+Each successful cycle runs a clean PostgreSQL 17 migration/test database, npm test, Core simulation, a fresh synthetic demo container, and k6 smoke/load/stress/saturation profiles. A 10-minute soak is available with the controller switch.
+
+This PR is intentionally Draft. It does not authorize PHI, live clinical operation, production HIS/EHR write-back, real institution use, or unreviewed merge to main. Clinical, privacy, security and institutional approvals remain independent gates.
+"@ | Set-Content -LiteralPath $bodyPath -Encoding utf8
+
+        if ($existing.Count -gt 0) {
+            $number = [string]$existing[0].number
+            Invoke-Logged -File "gh" -Arguments @("pr", "edit", $number, "--repo", $RepoName, "--title", "feat: MEDFLOW autonomous integration and prototype hardening", "--body-file", $bodyPath) -Directory $Worktree -Log (Join-Path $RunDirectory "gh-pr.log")
+            Write-Host ("Updated draft PR #" + $number)
+        }
+        else {
+            Invoke-Logged -File "gh" -Arguments @(
+                "pr", "create", "--repo", $RepoName, "--draft", "--base", $BaseBranch,
+                "--head", $BranchName, "--title", "feat: MEDFLOW autonomous integration and prototype hardening",
+                "--body-file", $bodyPath
+            ) -Directory $Worktree -Log (Join-Path $RunDirectory "gh-pr.log")
+        }
+    }
+
+    Write-Host ""
+    Write-Host "MEDFLOW engineering loop summary" -ForegroundColor Green
+    Write-Host ("Branch: " + $BranchName)
+    Write-Host ("Worktree: " + $Worktree)
+    Write-Host ("Successful cycles: " + $successCycles)
+    Write-Host ("Stop reason: " + $stopReason)
+    Write-Host ("Evidence/log directory: " + $RunDirectory)
+    Write-Host "Production deployment and PHI use remain blocked pending institutional approval."
+}
+finally {
+    Stop-SyntheticDemo
+    Stop-TestDatabase
+    foreach ($name in $envNames) {
+        [Environment]::SetEnvironmentVariable($name, $oldEnv[$name], "Process")
+    }
+}
