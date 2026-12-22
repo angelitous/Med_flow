@@ -1,6 +1,6 @@
 # ADR-033 — Transaction-preserving bounded-context owner ports
 
-**Status:** Accepted for the current modular-monolith execution model  
+**Status:** Proposed; implemented on the PR #65 feature branch pending review/merge  
 **Date:** 2026-12-22  
 **Scope:** MEDFLOW application modules, PostgreSQL repositories, HTTP composition root and architecture-conformance CI
 
