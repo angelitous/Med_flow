@@ -41,6 +41,31 @@ CREATE TABLE integration.partner_worker_capacity_policies (
   FOREIGN KEY (updated_by_issuer, updated_by_subject)
     REFERENCES identity.principals(issuer, subject)
 );
+CREATE TABLE integration.partner_worker_capacity_leases (
+  tenant_id uuid NOT NULL,
+  service_code text NOT NULL CHECK (service_code = 'partner_fhir_poll'),
+  lease_token uuid NOT NULL,
+  lease_generation integer NOT NULL CHECK (lease_generation >= 1),
+  lease_until timestamptz NOT NULL,
+  acquired_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (tenant_id, service_code, lease_token),
+  FOREIGN KEY (tenant_id, service_code)
+    REFERENCES integration.partner_worker_capacity_policies(tenant_id, service_code)
+    ON DELETE CASCADE
+);
+
+COMMENT ON TABLE integration.partner_worker_capacity_leases IS
+  'Opaque, tenant-wide admission reservations. No job, patient or facility identifiers are exposed across facility RLS boundaries.';
+
+-- Backfill live reservations so a rolling migration does not temporarily erase
+-- capacity already consumed by jobs claimed before this migration.
+INSERT INTO integration.partner_worker_capacity_leases (
+  tenant_id, service_code, lease_token, lease_generation, lease_until
+)
+SELECT j.tenant_id, 'partner_fhir_poll', j.lease_token, j.lease_generation, j.lease_until
+FROM integration.partner_poll_jobs j
+WHERE j.status = 'leased' AND j.lease_until > now()
+ON CONFLICT (tenant_id, service_code, lease_token) DO NOTHING;
 
 COMMENT ON TABLE integration.partner_worker_capacity_policies IS
   'Institution-controlled tenant-wide admission limits for partner worker service scopes. The row lock serializes all replica admissions across facilities and replicas.';
@@ -93,7 +118,7 @@ BEGIN
       USING ERRCODE = '42501';
   END IF;
 
-  IF current_setting('medflow.permission_code', true) = 'integration.partner.sandbox.manage'
+  IF current_setting('medflow.permission_code', true) = 'integration.partner.worker.capacity.manage'
      AND (
        NEW.updated_by_issuer IS DISTINCT FROM current_setting('medflow.actor_issuer', true)
        OR NEW.updated_by_subject IS DISTINCT FROM current_setting('medflow.actor_subject', true)
@@ -112,6 +137,39 @@ CREATE TRIGGER partner_worker_capacity_policy_guard
 ALTER TABLE integration.partner_worker_capacity_policies ENABLE ROW LEVEL SECURITY;
 ALTER TABLE integration.partner_worker_capacity_policies FORCE ROW LEVEL SECURITY;
 
+ALTER TABLE integration.partner_worker_capacity_leases ENABLE ROW LEVEL SECURITY;
+ALTER TABLE integration.partner_worker_capacity_leases FORCE ROW LEVEL SECURITY;
+
+CREATE POLICY partner_worker_capacity_lease_select
+  ON integration.partner_worker_capacity_leases
+  FOR SELECT TO medflow_app
+  USING (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND current_setting('medflow.purpose_code', true) = 'operations'
+    AND current_setting('medflow.permission_code', true) IN (
+      'integration.partner.worker.capacity.manage',
+      'integration.partner.sandbox.process'
+    )
+  );
+
+CREATE POLICY partner_worker_capacity_lease_insert
+  ON integration.partner_worker_capacity_leases
+  FOR INSERT TO medflow_app
+  WITH CHECK (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND current_setting('medflow.purpose_code', true) = 'operations'
+    AND current_setting('medflow.permission_code', true) = 'integration.partner.sandbox.process'
+  );
+
+CREATE POLICY partner_worker_capacity_lease_delete
+  ON integration.partner_worker_capacity_leases
+  FOR DELETE TO medflow_app
+  USING (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND current_setting('medflow.purpose_code', true) = 'operations'
+    AND current_setting('medflow.permission_code', true) = 'integration.partner.sandbox.process'
+  );
+
 CREATE POLICY partner_worker_capacity_policy_select
   ON integration.partner_worker_capacity_policies
   FOR SELECT TO medflow_app
@@ -120,7 +178,7 @@ CREATE POLICY partner_worker_capacity_policy_select
     AND current_setting('medflow.purpose_code', true) = 'operations'
     AND current_setting('medflow.permission_code', true) IN (
       'integration.partner.sandbox.read',
-      'integration.partner.sandbox.manage',
+      'integration.partner.worker.capacity.manage',
       'integration.partner.sandbox.process'
     )
   );
@@ -168,4 +226,5 @@ CREATE POLICY partner_worker_capacity_policy_update
   );
 
 GRANT SELECT, INSERT, UPDATE ON integration.partner_worker_capacity_policies TO medflow_app;
+GRANT SELECT, INSERT, DELETE ON integration.partner_worker_capacity_leases TO medflow_app;
 GRANT USAGE ON SCHEMA integration TO medflow_app;
