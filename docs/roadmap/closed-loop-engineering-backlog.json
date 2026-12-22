@@ -11,7 +11,14 @@
     "openPullRequestsAtAudit": 57,
     "mergeConflict": "PRs #66 and #67 both add migration 0028 and competing ADR-033 designs over the same partner-worker files"
   },
-  "states": ["queued", "in_progress", "blocked_internal", "blocked_external", "evidence_pending", "done"],
+  "states": [
+    "queued",
+    "in_progress",
+    "blocked_internal",
+    "blocked_external",
+    "evidence_pending",
+    "done"
+  ],
   "completionPolicy": [
     "A draft PR, code presence, synthetic simulation, unit test, or AI assertion alone cannot close a task.",
     "Every required evidence kind must have a stable reference and result summary before state can be done.",
@@ -21,274 +28,1606 @@
   ],
   "tasks": [
     {
-      "id": "INT-001", "title": "Establish the canonical integration train and restore mainline", "workstream": "Repository integration",
-      "priority": "P0", "executionClass": "engineering", "state": "queued", "dependsOn": [],
-      "acceptance": ["Map every open PR to exact base/head SHAs and dependency chains.", "Define a migration-safe merge order from foundation to product slices.", "Populate main only through reviewed green non-draft PRs and protect it with required checks."],
-      "requiredEvidence": ["branch_graph", "review", "ci", "release_control"], "researchBasis": ["E1", "E2"],
-      "references": ["GitHub PRs #1-#67", "main at 7f86b3a174c630dcfe5ca63c6b1fcc944051caac"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["Main has an empty tree; feature branches are not integrated."]
+      "id": "INT-001",
+      "title": "Establish the canonical integration train and restore mainline",
+      "workstream": "Repository integration",
+      "priority": "P0",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [],
+      "acceptance": [
+        "Map every open PR to exact base/head SHAs and dependency chains.",
+        "Define a migration-safe merge order from foundation to product slices.",
+        "Populate main only through reviewed green non-draft PRs and protect it with required checks."
+      ],
+      "requiredEvidence": [
+        "branch_graph",
+        "review",
+        "ci",
+        "release_control"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2"
+      ],
+      "references": [
+        "GitHub PRs #1-#67",
+        "main at 7f86b3a174c630dcfe5ca63c6b1fcc944051caac"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "Main has an empty tree; feature branches are not integrated."
+      ]
     },
     {
-      "id": "INT-002", "title": "Reconcile competing partner-worker capacity PRs #66 and #67", "workstream": "Repository integration",
-      "priority": "P0", "executionClass": "engineering", "state": "queued", "dependsOn": [],
-      "acceptance": ["Compare migration SQL, transaction/advisory locking, reservations, authorization, limits, and recovery.", "Select one canonical design or create a tested non-overlapping migration with a new unique version.", "Remove duplicate ADR-033 and prove only one compatible schema is introduced."],
-      "requiredEvidence": ["code_review", "postgres_integration_test", "migration_test"], "researchBasis": ["E1", "E2"],
-      "references": ["PR #66", "PR #67", "db/migrations/0028_*", "docs/adr/ADR-033-*"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["Both PRs add migration 0028 and touch overlapping worker persistence code."]
+      "id": "INT-002",
+      "title": "Reconcile competing partner-worker capacity PRs #66 and #67",
+      "workstream": "Repository integration",
+      "priority": "P0",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [],
+      "acceptance": [
+        "Compare migration SQL, transaction/advisory locking, reservations, authorization, limits, and recovery.",
+        "Select one canonical design or create a tested non-overlapping migration with a new unique version.",
+        "Remove duplicate ADR-033 and prove only one compatible schema is introduced."
+      ],
+      "requiredEvidence": [
+        "code_review",
+        "postgres_integration_test",
+        "migration_test"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2"
+      ],
+      "references": [
+        "PR #66",
+        "PR #67",
+        "db/migrations/0028_*",
+        "docs/adr/ADR-033-*"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "Both PRs add migration 0028 and touch overlapping worker persistence code."
+      ]
     },
     {
-      "id": "ARCH-001", "title": "Close architecture, contract-compatibility, and requirements-traceability gaps", "workstream": "Architecture and contracts",
-      "priority": "P0", "executionClass": "engineering", "state": "queued", "dependsOn": ["INT-001"],
-      "acceptance": ["Run and retain architecture conformance output for every release candidate.", "Trace every P0 requirement through bounded context, owner, schema, API, tests, risks, and runbook.", "Add producer-consumer compatibility tests for v1 and proposed v2 without activating unproven v2 consumers."],
-      "requiredEvidence": ["ci", "contract_compatibility", "traceability_review"], "researchBasis": ["E1", "E2", "E3"],
-      "references": ["PR #65", "scripts/architecture-conformance.mjs", "scripts/architecture-boundaries.mjs", "docs/governance/p0-p1-requirements-traceability.md"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["Static conformance is not runtime security proof; traceability and compatibility remain incomplete."]
+      "id": "ARCH-001",
+      "title": "Close architecture, contract-compatibility, and requirements-traceability gaps",
+      "workstream": "Architecture and contracts",
+      "priority": "P0",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [
+        "INT-001"
+      ],
+      "acceptance": [
+        "Run and retain architecture conformance output for every release candidate.",
+        "Trace every P0 requirement through bounded context, owner, schema, API, tests, risks, and runbook.",
+        "Add producer-consumer compatibility tests for v1 and proposed v2 without activating unproven v2 consumers."
+      ],
+      "requiredEvidence": [
+        "ci",
+        "contract_compatibility",
+        "traceability_review"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "references": [
+        "PR #65",
+        "scripts/architecture-conformance.mjs",
+        "scripts/architecture-boundaries.mjs",
+        "docs/governance/p0-p1-requirements-traceability.md"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "Static conformance is not runtime security proof; traceability and compatibility remain incomplete."
+      ]
     },
     {
-      "id": "SEC-001", "title": "Prove tenant/facility/purpose/care-team isolation at runtime", "workstream": "Security and privacy",
-      "priority": "P0", "executionClass": "engineering", "state": "queued", "dependsOn": ["ARCH-001"],
-      "acceptance": ["Audit all tenant-scoped tables and test RLS policy semantics, not merely ENABLE/FORCE declarations.", "Test cross-tenant/facility access, wrong purpose, revoked users, stale care teams, pool reuse, concurrency, exports, media, and background jobs.", "Verify application/service roles cannot bypass RLS or write outside their bounded-context ownership."],
-      "requiredEvidence": ["postgres_integration_test", "adversarial_test", "security_review"], "researchBasis": ["E1", "E2"],
-      "references": ["docs/architecture/module-and-table-ownership.json", "db/migrations/", "src/infrastructure/postgres/transaction.js", "PR #58"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["Static RLS checks cannot prove semantic tenant isolation."]
+      "id": "SEC-001",
+      "title": "Prove tenant/facility/purpose/care-team isolation at runtime",
+      "workstream": "Security and privacy",
+      "priority": "P0",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [
+        "ARCH-001"
+      ],
+      "acceptance": [
+        "Audit all tenant-scoped tables and test RLS policy semantics, not merely ENABLE/FORCE declarations.",
+        "Test cross-tenant/facility access, wrong purpose, revoked users, stale care teams, pool reuse, concurrency, exports, media, and background jobs.",
+        "Verify application/service roles cannot bypass RLS or write outside their bounded-context ownership."
+      ],
+      "requiredEvidence": [
+        "postgres_integration_test",
+        "adversarial_test",
+        "security_review"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2"
+      ],
+      "references": [
+        "docs/architecture/module-and-table-ownership.json",
+        "db/migrations/",
+        "src/infrastructure/postgres/transaction.js",
+        "PR #58"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "Static RLS checks cannot prove semantic tenant isolation."
+      ]
     },
     {
-      "id": "IAM-001", "title": "Provision and validate an actual institutional identity provider", "workstream": "Identity and workforce",
-      "priority": "P0", "executionClass": "institution", "state": "blocked_external", "dependsOn": ["SEC-001"],
-      "acceptance": ["Discover the hospital IdP, issuer, audience, key rotation, MFA, session, revocation, and service-account policies.", "Complete least-privilege onboarding and revoked-user negative tests with institutional administrators.", "Verify user, facility, service, role, purpose, and care-team grants originate from institution-controlled records."],
-      "requiredEvidence": ["institutional_test", "security_review", "operator_runbook"], "researchBasis": ["E1", "E2"],
-      "references": ["ADR-013", "docs/engineering/postgres-iam-vertical-slice.md", "PRs #49-#53"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["No hospital IdP or institution administrator has been provisioned."]
+      "id": "IAM-001",
+      "title": "Provision and validate an actual institutional identity provider",
+      "workstream": "Identity and workforce",
+      "priority": "P0",
+      "executionClass": "institution",
+      "state": "blocked_external",
+      "dependsOn": [
+        "SEC-001"
+      ],
+      "acceptance": [
+        "Discover the hospital IdP, issuer, audience, key rotation, MFA, session, revocation, and service-account policies.",
+        "Complete least-privilege onboarding and revoked-user negative tests with institutional administrators.",
+        "Verify user, facility, service, role, purpose, and care-team grants originate from institution-controlled records."
+      ],
+      "requiredEvidence": [
+        "institutional_test",
+        "security_review",
+        "operator_runbook"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2"
+      ],
+      "references": [
+        "ADR-013",
+        "docs/engineering/postgres-iam-vertical-slice.md",
+        "PRs #49-#53"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "No hospital IdP or institution administrator has been provisioned."
+      ]
     },
     {
-      "id": "IAM-002", "title": "Integrate workforce lifecycle with patient-specific care-team authorization", "workstream": "Identity and workforce",
-      "priority": "P0", "executionClass": "engineering", "state": "queued", "dependsOn": ["SEC-001"],
-      "acceptance": ["Integrate SCIM workforce lifecycle, service identity, time-bounded assignment, and care-team approval.", "Test leaver revocation, facility/service transfer, expired assignment, self-approval denial, and encounter closure.", "Apply care-team scope consistently to reads, writes, exports, media, workers, and learning queries."],
-      "requiredEvidence": ["postgres_integration_test", "adversarial_test", "code_review"], "researchBasis": ["E1", "E2"],
-      "references": ["PR #53", "PR #58", "db/migrations/"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["SCIM and care-team authorization are separate open branches; integration is unproven."]
+      "id": "IAM-002",
+      "title": "Integrate workforce lifecycle with patient-specific care-team authorization",
+      "workstream": "Identity and workforce",
+      "priority": "P0",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [
+        "SEC-001"
+      ],
+      "acceptance": [
+        "Integrate SCIM workforce lifecycle, service identity, time-bounded assignment, and care-team approval.",
+        "Test leaver revocation, facility/service transfer, expired assignment, self-approval denial, and encounter closure.",
+        "Apply care-team scope consistently to reads, writes, exports, media, workers, and learning queries."
+      ],
+      "requiredEvidence": [
+        "postgres_integration_test",
+        "adversarial_test",
+        "code_review"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2"
+      ],
+      "references": [
+        "PR #53",
+        "PR #58",
+        "db/migrations/"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "SCIM and care-team authorization are separate open branches; integration is unproven."
+      ]
     },
     {
-      "id": "DATA-001", "title": "Integrate institution-controlled KMS/HSM and prove key lifecycle", "workstream": "Evidence and media custody",
-      "priority": "P0", "executionClass": "institution", "state": "blocked_external", "dependsOn": ["SEC-001"],
-      "acceptance": ["Select an on-prem KMS/HSM after institutional discovery and threat modelling.", "Demonstrate non-exportable keys, envelope encryption, rotation, revocation, recovery, audit, and destruction.", "Test KMS/HSM outage and restore without plaintext or embedded-key fallback."],
-      "requiredEvidence": ["kms_integration_test", "key_lifecycle_drill", "security_review"], "researchBasis": ["E1", "E2"],
-      "references": ["ADR-015", "src/infrastructure/storage/encrypted-filesystem-media-object-store.js", "src/capture-media/institutional-media-key-provider.js"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["The provider is a contract; no institution HSM/KMS has been chosen or provisioned."]
+      "id": "DATA-001",
+      "title": "Integrate institution-controlled KMS/HSM and prove key lifecycle",
+      "workstream": "Evidence and media custody",
+      "priority": "P0",
+      "executionClass": "institution",
+      "state": "blocked_external",
+      "dependsOn": [
+        "SEC-001"
+      ],
+      "acceptance": [
+        "Select an on-prem KMS/HSM after institutional discovery and threat modelling.",
+        "Demonstrate non-exportable keys, envelope encryption, rotation, revocation, recovery, audit, and destruction.",
+        "Test KMS/HSM outage and restore without plaintext or embedded-key fallback."
+      ],
+      "requiredEvidence": [
+        "kms_integration_test",
+        "key_lifecycle_drill",
+        "security_review"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2"
+      ],
+      "references": [
+        "ADR-015",
+        "src/infrastructure/storage/encrypted-filesystem-media-object-store.js",
+        "src/capture-media/institutional-media-key-provider.js"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "The provider is a contract; no institution HSM/KMS has been chosen or provisioned."
+      ]
     },
     {
-      "id": "DATA-002", "title": "Complete governed source-media ingestion and immutable provenance", "workstream": "Evidence and media custody",
-      "priority": "P0", "executionClass": "engineering", "state": "queued", "dependsOn": ["SEC-001", "DATA-001"],
-      "acceptance": ["Implement authorized on-prem ingestion with type/size limits, malware scan, content disarm where appropriate, hash, quarantine, custody, retention, and human release.", "Bind every extracted field to source hash and page/region/time span, extractor/model version, uncertainty, review decision, and amendment lineage.", "Prohibit silent overwrite of approved records and keep raw content out of general telemetry."],
-      "requiredEvidence": ["integration_test", "security_review", "provenance_test", "operator_runbook"], "researchBasis": ["E1", "E3", "E4"],
-      "references": ["ADR-015", "docs/engineering/encrypted-capture-media-custody.md", "docs/engineering/persisted-supervised-intake.md"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["Capture is synthetic-only; no production source-media routes or source-derived extraction are active."]
+      "id": "DATA-002",
+      "title": "Complete governed source-media ingestion and immutable provenance",
+      "workstream": "Evidence and media custody",
+      "priority": "P0",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [
+        "SEC-001",
+        "DATA-001"
+      ],
+      "acceptance": [
+        "Implement authorized on-prem ingestion with type/size limits, malware scan, content disarm where appropriate, hash, quarantine, custody, retention, and human release.",
+        "Bind every extracted field to source hash and page/region/time span, extractor/model version, uncertainty, review decision, and amendment lineage.",
+        "Prohibit silent overwrite of approved records and keep raw content out of general telemetry."
+      ],
+      "requiredEvidence": [
+        "integration_test",
+        "security_review",
+        "provenance_test",
+        "operator_runbook"
+      ],
+      "researchBasis": [
+        "E1",
+        "E3",
+        "E4"
+      ],
+      "references": [
+        "ADR-015",
+        "docs/engineering/encrypted-capture-media-custody.md",
+        "docs/engineering/persisted-supervised-intake.md"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "Capture is synthetic-only; no production source-media routes or source-derived extraction are active."
+      ]
     },
     {
-      "id": "DATA-003", "title": "Operationalize media reconciliation, malware scanning, retention, and DLQ", "workstream": "Evidence and media custody",
-      "priority": "P0", "executionClass": "engineering", "state": "queued", "dependsOn": ["DATA-002"],
-      "acceptance": ["Use durable fenced leases, bounded retries, backoff, quarantine, dead-letter escalation, and authorized replay.", "Connect an institution-managed scanner and test outage, timeout, malformed response, and positive detection.", "Verify legal holds, tombstone-first deletion, expiry, and audited disposition across DB and object storage."],
-      "requiredEvidence": ["integration_test", "fault_injection", "operator_runbook", "security_review"], "researchBasis": ["E1", "E2"],
-      "references": ["src/capture-media/capture-media-repository.js", "src/infrastructure/security/clamav-instream-scanner.js", "PR #55", "PR #60"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["Scanner adapter exists, but production daemon and durable operational schedule are not proven."]
+      "id": "DATA-003",
+      "title": "Operationalize media reconciliation, malware scanning, retention, and DLQ",
+      "workstream": "Evidence and media custody",
+      "priority": "P0",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [
+        "DATA-002"
+      ],
+      "acceptance": [
+        "Use durable fenced leases, bounded retries, backoff, quarantine, dead-letter escalation, and authorized replay.",
+        "Connect an institution-managed scanner and test outage, timeout, malformed response, and positive detection.",
+        "Verify legal holds, tombstone-first deletion, expiry, and audited disposition across DB and object storage."
+      ],
+      "requiredEvidence": [
+        "integration_test",
+        "fault_injection",
+        "operator_runbook",
+        "security_review"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2"
+      ],
+      "references": [
+        "src/capture-media/capture-media-repository.js",
+        "src/infrastructure/security/clamav-instream-scanner.js",
+        "PR #55",
+        "PR #60"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "Scanner adapter exists, but production daemon and durable operational schedule are not proven."
+      ]
     },
     {
-      "id": "DATA-004", "title": "Prove backup, restore, and disaster recovery", "workstream": "Evidence and media custody",
-      "priority": "P0", "executionClass": "institution", "state": "blocked_external", "dependsOn": ["DATA-001", "DATA-002"],
-      "acceptance": ["Agree RPO/RTO with the institution for each data class and site topology.", "Restore database, media objects, key material, configuration, and audit lineage into an isolated host.", "Repeat integrity-verified restore drills and publish recovery/rollback runbooks."],
-      "requiredEvidence": ["restore_drill", "integrity_report", "institutional_acceptance"], "researchBasis": ["E1", "E2"],
-      "references": ["scripts/backup-postgres.sh", "scripts/restore-postgres-drill.sh", "docs/security/"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["No target host, KMS/HSM, object store, or institution-agreed RPO/RTO has been exercised."]
+      "id": "DATA-004",
+      "title": "Prove backup, restore, and disaster recovery",
+      "workstream": "Evidence and media custody",
+      "priority": "P0",
+      "executionClass": "institution",
+      "state": "blocked_external",
+      "dependsOn": [
+        "DATA-001",
+        "DATA-002"
+      ],
+      "acceptance": [
+        "Agree RPO/RTO with the institution for each data class and site topology.",
+        "Restore database, media objects, key material, configuration, and audit lineage into an isolated host.",
+        "Repeat integrity-verified restore drills and publish recovery/rollback runbooks."
+      ],
+      "requiredEvidence": [
+        "restore_drill",
+        "integrity_report",
+        "institutional_acceptance"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2"
+      ],
+      "references": [
+        "scripts/backup-postgres.sh",
+        "scripts/restore-postgres-drill.sh",
+        "docs/security/"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "No target host, KMS/HSM, object store, or institution-agreed RPO/RTO has been exercised."
+      ]
     },
     {
-      "id": "WF-001", "title": "Unify clinical and operational pathway definitions", "workstream": "Workflow and patient journey",
-      "priority": "P0", "executionClass": "engineering", "state": "queued", "dependsOn": ["ARCH-001"],
-      "acceptance": ["Create one versioned registry mapping the seven-stage clinical engine and YAML patient journey to tasks, owners, evidence, safety hooks, deadlines, and action classes.", "Support institution-specific extensions without changing canonical semantics; require approval and version pinning.", "Test every allowed/forbidden transition, unknown/conflicting evidence, stale version, handoff, cancellation, and recovery."],
-      "requiredEvidence": ["contract_test", "state_transition_test", "governance_review"], "researchBasis": ["E1", "E2", "E3"],
-      "references": ["src/clinical-pathways/catalog.js", "pathways/v1/patient-journey-core.yaml", "src/workflow/workflow-repository.js"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["The roadmap identifies two pathway representations that must not silently override each other."]
+      "id": "WF-001",
+      "title": "Unify clinical and operational pathway definitions",
+      "workstream": "Workflow and patient journey",
+      "priority": "P0",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [
+        "ARCH-001"
+      ],
+      "acceptance": [
+        "Create one versioned registry mapping the seven-stage clinical engine and YAML patient journey to tasks, owners, evidence, safety hooks, deadlines, and action classes.",
+        "Support institution-specific extensions without changing canonical semantics; require approval and version pinning.",
+        "Test every allowed/forbidden transition, unknown/conflicting evidence, stale version, handoff, cancellation, and recovery."
+      ],
+      "requiredEvidence": [
+        "contract_test",
+        "state_transition_test",
+        "governance_review"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "references": [
+        "src/clinical-pathways/catalog.js",
+        "pathways/v1/patient-journey-core.yaml",
+        "src/workflow/workflow-repository.js"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "The roadmap identifies two pathway representations that must not silently override each other."
+      ]
     },
     {
-      "id": "WF-002", "title": "Complete durable workflow scheduling and recovery", "workstream": "Workflow and patient journey",
-      "priority": "P0", "executionClass": "engineering", "state": "queued", "dependsOn": ["WF-001"],
-      "acceptance": ["Persist owners, deadlines, leases, checkpoints, fencing tokens, retries, cancellation, escalation, DLQ, and replay.", "Inject process death, lost acknowledgements, duplicate delivery, stale lease, DB outage, and worker restart without silent loss or duplicate effects.", "Bound worker capacity and protect synchronous clinical-core transactions from noncritical work."],
-      "requiredEvidence": ["postgres_integration_test", "fault_injection", "load_test", "operator_runbook"], "researchBasis": ["E1", "E2"],
-      "references": ["src/workflow/workflow-repository.js", "src/workflow/workflow-sla-worker.js", "PRs #18-#22", "PRs #54-#67"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["Workflow and worker increments are open stacked branches; multi-process recovery remains unproven."]
+      "id": "WF-002",
+      "title": "Complete durable workflow scheduling and recovery",
+      "workstream": "Workflow and patient journey",
+      "priority": "P0",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [
+        "WF-001"
+      ],
+      "acceptance": [
+        "Persist owners, deadlines, leases, checkpoints, fencing tokens, retries, cancellation, escalation, DLQ, and replay.",
+        "Inject process death, lost acknowledgements, duplicate delivery, stale lease, DB outage, and worker restart without silent loss or duplicate effects.",
+        "Bound worker capacity and protect synchronous clinical-core transactions from noncritical work."
+      ],
+      "requiredEvidence": [
+        "postgres_integration_test",
+        "fault_injection",
+        "load_test",
+        "operator_runbook"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2"
+      ],
+      "references": [
+        "src/workflow/workflow-repository.js",
+        "src/workflow/workflow-sla-worker.js",
+        "PRs #18-#22",
+        "PRs #54-#67"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "Workflow and worker increments are open stacked branches; multi-process recovery remains unproven."
+      ]
     },
     {
-      "id": "ADT-001", "title": "Deliver one persisted synthetic admission-to-discharge journey", "workstream": "Patient administration and clinical documentation",
-      "priority": "P0", "executionClass": "engineering", "state": "queued", "dependsOn": ["SEC-001", "IAM-002", "WF-002", "DATA-002"],
-      "acceptance": ["Exercise intake, ambiguous identity review, patient/encounter creation, bed allocation/transfer, clinical note draft, authenticated review/signature, handoff, discharge, correction, and longitudinal audit in one synthetic persisted journey.", "Preserve candidate/draft/approved/amended/rejected/unavailable/conflicting states.", "Verify restart/replay, duplicate submission, concurrency, stale source, wrong role, and cross-facility denial."],
-      "requiredEvidence": ["postgres_integration_test", "end_to_end_test", "workflow_review", "security_review"], "researchBasis": ["E1", "E2", "E3"],
-      "references": ["src/patient-administration/", "src/intake/", "src/capture-media/", "src/workflow/", "PRs #3-#35"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["ADT, Capture, identity, documentation, and workflow are separate slices; no complete persisted journey is evidenced."]
+      "id": "ADT-001",
+      "title": "Deliver one persisted synthetic admission-to-discharge journey",
+      "workstream": "Patient administration and clinical documentation",
+      "priority": "P0",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [
+        "SEC-001",
+        "IAM-002",
+        "WF-002",
+        "DATA-002"
+      ],
+      "acceptance": [
+        "Exercise intake, ambiguous identity review, patient/encounter creation, bed allocation/transfer, clinical note draft, authenticated review/signature, handoff, discharge, correction, and longitudinal audit in one synthetic persisted journey.",
+        "Preserve candidate/draft/approved/amended/rejected/unavailable/conflicting states.",
+        "Verify restart/replay, duplicate submission, concurrency, stale source, wrong role, and cross-facility denial."
+      ],
+      "requiredEvidence": [
+        "postgres_integration_test",
+        "end_to_end_test",
+        "workflow_review",
+        "security_review"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "references": [
+        "src/patient-administration/",
+        "src/intake/",
+        "src/capture-media/",
+        "src/workflow/",
+        "PRs #3-#35"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "ADT, Capture, identity, documentation, and workflow are separate slices; no complete persisted journey is evidenced."
+      ]
     },
     {
-      "id": "INTEROP-001", "title": "Harden synthetic HL7 v2/FHIR R4 partner conformance", "workstream": "Interoperability",
-      "priority": "P1", "executionClass": "engineering", "state": "queued", "dependsOn": ["INT-001", "SEC-001", "WF-002"],
-      "acceptance": ["Test positive and negative partner fixtures for identifiers, terminology, profiles, cardinality, timestamps, acknowledgements, and version skew.", "Verify retries, duplicates, reordering, cursor safety, stale data, partial outage, and no-write-back defaults.", "Publish reproducible conformance reports per partner profile with fixture hashes."],
-      "requiredEvidence": ["contract_test", "integration_test", "fault_injection", "conformance_report"], "researchBasis": ["E1", "E3"],
-      "references": ["PR #52", "PRs #54-#62", "simulation/interop/", "src/integration/partner-adapters/"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["Synthetic partner tests do not prove compatibility with a real hospital vendor."]
+      "id": "INTEROP-001",
+      "title": "Harden synthetic HL7 v2/FHIR R4 partner conformance",
+      "workstream": "Interoperability",
+      "priority": "P1",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [
+        "INT-001",
+        "SEC-001",
+        "WF-002"
+      ],
+      "acceptance": [
+        "Test positive and negative partner fixtures for identifiers, terminology, profiles, cardinality, timestamps, acknowledgements, and version skew.",
+        "Verify retries, duplicates, reordering, cursor safety, stale data, partial outage, and no-write-back defaults.",
+        "Publish reproducible conformance reports per partner profile with fixture hashes."
+      ],
+      "requiredEvidence": [
+        "contract_test",
+        "integration_test",
+        "fault_injection",
+        "conformance_report"
+      ],
+      "researchBasis": [
+        "E1",
+        "E3"
+      ],
+      "references": [
+        "PR #52",
+        "PRs #54-#62",
+        "simulation/interop/",
+        "src/integration/partner-adapters/"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "Synthetic partner tests do not prove compatibility with a real hospital vendor."
+      ]
     },
     {
-      "id": "INTEROP-002", "title": "Discover hospital systems and register source-of-truth ownership", "workstream": "Interoperability",
-      "priority": "P1", "executionClass": "institution", "state": "blocked_external", "dependsOn": ["INTEROP-001"],
-      "acceptance": ["Inventory HIS/EHR, LIS, RIS/PACS, pharmacy, ERP, identity, devices, reporting feeds, and downtime channels.", "For each field define authority, direction, external ID namespace, partner profile/version, mapping, freshness, reconciliation owner, and outage behavior.", "Obtain partner-approved test endpoints and written approval for each permitted write-back."],
-      "requiredEvidence": ["institutional_discovery", "partner_conformance", "data_authority_approval"], "researchBasis": ["E1", "E2", "E3"],
-      "references": ["docs/architecture/clinical-interoperability-adapter-platform.md", "docs/roadmap/interdisciplinary-interop-voice-implementation-plan.md"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["No named hospital, vendor endpoint, or source-of-truth owner is connected."]
+      "id": "INTEROP-002",
+      "title": "Discover hospital systems and register source-of-truth ownership",
+      "workstream": "Interoperability",
+      "priority": "P1",
+      "executionClass": "institution",
+      "state": "blocked_external",
+      "dependsOn": [
+        "INTEROP-001"
+      ],
+      "acceptance": [
+        "Inventory HIS/EHR, LIS, RIS/PACS, pharmacy, ERP, identity, devices, reporting feeds, and downtime channels.",
+        "For each field define authority, direction, external ID namespace, partner profile/version, mapping, freshness, reconciliation owner, and outage behavior.",
+        "Obtain partner-approved test endpoints and written approval for each permitted write-back."
+      ],
+      "requiredEvidence": [
+        "institutional_discovery",
+        "partner_conformance",
+        "data_authority_approval"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "references": [
+        "docs/architecture/clinical-interoperability-adapter-platform.md",
+        "docs/roadmap/interdisciplinary-interop-voice-implementation-plan.md"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "No named hospital, vendor endpoint, or source-of-truth owner is connected."
+      ]
     },
     {
-      "id": "AI-001", "title": "Build governed voice/OCR/document extraction as draft-only capabilities", "workstream": "Clinical intelligence",
-      "priority": "P1", "executionClass": "engineering", "state": "queued", "dependsOn": ["DATA-002", "ADT-001"],
-      "acceptance": ["Define narrow extraction contracts and representative evaluation corpora before selecting models.", "Retain source span/hash, extractor/model/prompt version, uncertainty, missing/conflicting states, and reviewer correction lineage.", "Outputs remain candidates/drafts; no autonomous diagnosis, prescription, signing, or overwrite."],
-      "requiredEvidence": ["offline_evaluation", "robustness_test", "human_factors_review", "provenance_test"], "researchBasis": ["E3", "E4", "E5", "E6"],
-      "references": ["ADR-020", "docs/architecture/voice-first-clinical-capture-and-data-quality.md", "PRs #32-#35"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["Current ADT auto-fill is synthetic deterministic prepopulation; OCR/ASR/LLM extraction is not active."]
+      "id": "AI-001",
+      "title": "Build governed voice/OCR/document extraction as draft-only capabilities",
+      "workstream": "Clinical intelligence",
+      "priority": "P1",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [
+        "DATA-002",
+        "ADT-001"
+      ],
+      "acceptance": [
+        "Define narrow extraction contracts and representative evaluation corpora before selecting models.",
+        "Retain source span/hash, extractor/model/prompt version, uncertainty, missing/conflicting states, and reviewer correction lineage.",
+        "Outputs remain candidates/drafts; no autonomous diagnosis, prescription, signing, or overwrite."
+      ],
+      "requiredEvidence": [
+        "offline_evaluation",
+        "robustness_test",
+        "human_factors_review",
+        "provenance_test"
+      ],
+      "researchBasis": [
+        "E3",
+        "E4",
+        "E5",
+        "E6"
+      ],
+      "references": [
+        "ADR-020",
+        "docs/architecture/voice-first-clinical-capture-and-data-quality.md",
+        "PRs #32-#35"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "Current ADT auto-fill is synthetic deterministic prepopulation; OCR/ASR/LLM extraction is not active."
+      ]
     },
     {
-      "id": "AI-002", "title": "Complete provider-neutral, institution-controlled inference and evaluation", "workstream": "Clinical intelligence",
-      "priority": "P1", "executionClass": "engineering", "state": "queued", "dependsOn": ["AI-001"],
-      "acceptance": ["Implement local inference adapter with model version pinning, quotas, timeout, batching, health checks, and kill switch.", "Benchmark candidates on target CPU/GPU/RAM for quality, latency percentiles, throughput, memory, energy, and concurrent workloads.", "Prove core workflows continue when inference is disabled, saturated, or unavailable."],
-      "requiredEvidence": ["benchmark", "fault_injection", "model_evaluation", "operator_runbook"], "researchBasis": ["E3", "E4", "E6"],
-      "references": ["PR #46", "docs/architecture/ai-agent-runtime-and-governance.md", "docs/engineering/capacity-and-delivery-guardrails.md"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["The inference capacity lab is a branch; no accepted hospital hardware benchmark exists."]
+      "id": "AI-002",
+      "title": "Complete provider-neutral, institution-controlled inference and evaluation",
+      "workstream": "Clinical intelligence",
+      "priority": "P1",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [
+        "AI-001"
+      ],
+      "acceptance": [
+        "Implement local inference adapter with model version pinning, quotas, timeout, batching, health checks, and kill switch.",
+        "Benchmark candidates on target CPU/GPU/RAM for quality, latency percentiles, throughput, memory, energy, and concurrent workloads.",
+        "Prove core workflows continue when inference is disabled, saturated, or unavailable."
+      ],
+      "requiredEvidence": [
+        "benchmark",
+        "fault_injection",
+        "model_evaluation",
+        "operator_runbook"
+      ],
+      "researchBasis": [
+        "E3",
+        "E4",
+        "E6"
+      ],
+      "references": [
+        "PR #46",
+        "docs/architecture/ai-agent-runtime-and-governance.md",
+        "docs/engineering/capacity-and-delivery-guardrails.md"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "The inference capacity lab is a branch; no accepted hospital hardware benchmark exists."
+      ]
     },
     {
-      "id": "AI-003", "title": "Integrate physician-controlled clinical learning with outcome/data-use governance", "workstream": "Clinical intelligence",
-      "priority": "P1", "executionClass": "clinical", "state": "blocked_external", "dependsOn": ["AI-001", "AI-002", "SEC-001"],
-      "acceptance": ["Integrate assessment, physician feedback, outcome reconciliation, diagnostic adjudication, and eligibility paths across PRs #56-#61.", "Separate treatment access from secondary research/quality purpose and require current, purpose-specific authorization.", "Prevent label leakage and post-outcome contamination; version model, prompt, snapshots, clinician corrections, outcome source, and adjudication.", "Require independent clinical governance before learning or updating a model."],
-      "requiredEvidence": ["postgres_integration_test", "data_lineage_audit", "clinical_protocol", "independent_clinical_review", "offline_evaluation"], "researchBasis": ["E3", "E4", "E5", "E6"],
-      "references": ["PRs #56-#61", "db/migrations/0028_*", "docs/architecture/ai-agent-runtime-and-governance.md"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["Feedback semantics, outcome definitions, and data use require clinical governance and an approved protocol."]
+      "id": "AI-003",
+      "title": "Integrate physician-controlled clinical learning with outcome/data-use governance",
+      "workstream": "Clinical intelligence",
+      "priority": "P1",
+      "executionClass": "clinical",
+      "state": "blocked_external",
+      "dependsOn": [
+        "AI-001",
+        "AI-002",
+        "SEC-001"
+      ],
+      "acceptance": [
+        "Integrate assessment, physician feedback, outcome reconciliation, diagnostic adjudication, and eligibility paths across PRs #56-#61.",
+        "Separate treatment access from secondary research/quality purpose and require current, purpose-specific authorization.",
+        "Prevent label leakage and post-outcome contamination; version model, prompt, snapshots, clinician corrections, outcome source, and adjudication.",
+        "Require independent clinical governance before learning or updating a model."
+      ],
+      "requiredEvidence": [
+        "postgres_integration_test",
+        "data_lineage_audit",
+        "clinical_protocol",
+        "independent_clinical_review",
+        "offline_evaluation"
+      ],
+      "researchBasis": [
+        "E3",
+        "E4",
+        "E5",
+        "E6"
+      ],
+      "references": [
+        "PRs #56-#61",
+        "db/migrations/0028_*",
+        "docs/architecture/ai-agent-runtime-and-governance.md"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "Feedback semantics, outcome definitions, and data use require clinical governance and an approved protocol."
+      ]
     },
     {
-      "id": "AI-004", "title": "Implement authorization-aware retrieval and prompt-injection resistance", "workstream": "Clinical intelligence",
-      "priority": "P1", "executionClass": "engineering", "state": "queued", "dependsOn": ["SEC-001", "DATA-002"],
-      "acceptance": ["Filter tenant, facility, purpose, role, care-team, and source approval before retrieval enters model context.", "Bind passages to source ID, revision, hash, effective date, and access decision; re-check authorization before source open.", "Test malicious embedded instructions, stale protocols, malformed sources, cross-tenant retrieval, and exfiltration attempts."],
-      "requiredEvidence": ["adversarial_test", "retrieval_evaluation", "security_review", "provenance_test"], "researchBasis": ["E3", "E4"],
-      "references": ["docs/architecture/ai-agent-runtime-and-governance.md", "ADR-014"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["No production retrieval index exists; an index must never become an authorization boundary or source of truth."]
+      "id": "AI-004",
+      "title": "Implement authorization-aware retrieval and prompt-injection resistance",
+      "workstream": "Clinical intelligence",
+      "priority": "P1",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [
+        "SEC-001",
+        "DATA-002"
+      ],
+      "acceptance": [
+        "Filter tenant, facility, purpose, role, care-team, and source approval before retrieval enters model context.",
+        "Bind passages to source ID, revision, hash, effective date, and access decision; re-check authorization before source open.",
+        "Test malicious embedded instructions, stale protocols, malformed sources, cross-tenant retrieval, and exfiltration attempts."
+      ],
+      "requiredEvidence": [
+        "adversarial_test",
+        "retrieval_evaluation",
+        "security_review",
+        "provenance_test"
+      ],
+      "researchBasis": [
+        "E3",
+        "E4"
+      ],
+      "references": [
+        "docs/architecture/ai-agent-runtime-and-governance.md",
+        "ADR-014"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "No production retrieval index exists; an index must never become an authorization boundary or source of truth."
+      ]
     },
     {
-      "id": "OPS-001", "title": "Build signed, reproducible, offline-capable releases", "workstream": "On-prem deployment and operations",
-      "priority": "P0", "executionClass": "engineering", "state": "queued", "dependsOn": ["INT-001", "ARCH-001"],
-      "acceptance": ["Produce SBOM, dependency/provenance attestations, signed artifact digest, pinned toolchain, and release manifest.", "Verify signatures and dependency integrity in a disconnected-network installation.", "Keep runtime services, identity, inference, data, logs, keys, and backups in institution-controlled boundaries unless explicitly approved otherwise."],
-      "requiredEvidence": ["build_provenance", "offline_install_test", "security_review", "operator_runbook"], "researchBasis": ["E1", "E2"],
-      "references": [".github/workflows/security-supply-chain.yml", "deployment/build-release.sh", "deployment/compose.onprem.yaml"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["Security workflows exist; signed offline install is not proven."]
+      "id": "OPS-001",
+      "title": "Build signed, reproducible, offline-capable releases",
+      "workstream": "On-prem deployment and operations",
+      "priority": "P0",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [
+        "INT-001",
+        "ARCH-001"
+      ],
+      "acceptance": [
+        "Produce SBOM, dependency/provenance attestations, signed artifact digest, pinned toolchain, and release manifest.",
+        "Verify signatures and dependency integrity in a disconnected-network installation.",
+        "Keep runtime services, identity, inference, data, logs, keys, and backups in institution-controlled boundaries unless explicitly approved otherwise."
+      ],
+      "requiredEvidence": [
+        "build_provenance",
+        "offline_install_test",
+        "security_review",
+        "operator_runbook"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2"
+      ],
+      "references": [
+        ".github/workflows/security-supply-chain.yml",
+        "deployment/build-release.sh",
+        "deployment/compose.onprem.yaml"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "Security workflows exist; signed offline install is not proven."
+      ]
     },
     {
-      "id": "OPS-002", "title": "Validate complete on-prem install, upgrade, rollback, and secret rotation", "workstream": "On-prem deployment and operations",
-      "priority": "P0", "executionClass": "engineering", "state": "queued", "dependsOn": ["OPS-001", "DATA-001", "IAM-001"],
-      "acceptance": ["Commission an empty host with institution identity, PostgreSQL, object storage, KMS/HSM, TLS, network segmentation, and least-privilege accounts.", "Run upgrade and rollback in a production-like isolated environment with integrity checks.", "Demonstrate certificate/secret rotation and recovery without exposing secrets in logs or process arguments."],
-      "requiredEvidence": ["installation_test", "upgrade_rollback_drill", "secret_rotation_drill", "institutional_acceptance"], "researchBasis": ["E1", "E2"],
-      "references": ["deployment/", "scripts/host-preflight.js", "scripts/restore-postgres-drill.sh"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["No institution-controlled host, CA, database, object store, or IdP is available."]
+      "id": "OPS-002",
+      "title": "Validate complete on-prem install, upgrade, rollback, and secret rotation",
+      "workstream": "On-prem deployment and operations",
+      "priority": "P0",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [
+        "OPS-001",
+        "DATA-001",
+        "IAM-001"
+      ],
+      "acceptance": [
+        "Commission an empty host with institution identity, PostgreSQL, object storage, KMS/HSM, TLS, network segmentation, and least-privilege accounts.",
+        "Run upgrade and rollback in a production-like isolated environment with integrity checks.",
+        "Demonstrate certificate/secret rotation and recovery without exposing secrets in logs or process arguments."
+      ],
+      "requiredEvidence": [
+        "installation_test",
+        "upgrade_rollback_drill",
+        "secret_rotation_drill",
+        "institutional_acceptance"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2"
+      ],
+      "references": [
+        "deployment/",
+        "scripts/host-preflight.js",
+        "scripts/restore-postgres-drill.sh"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "No institution-controlled host, CA, database, object store, or IdP is available."
+      ]
     },
     {
-      "id": "OPS-003", "title": "Establish privacy-preserving monitoring and incident response", "workstream": "On-prem deployment and operations",
-      "priority": "P1", "executionClass": "engineering", "state": "queued", "dependsOn": ["OPS-002"],
-      "acceptance": ["Monitor health, queue age, retries/DLQ, DB saturation, integration freshness, storage, backup freshness, and inference capacity without raw PHI.", "Define SLIs/SLOs with institution-approved thresholds rather than inventing universal commitments.", "Exercise incident containment, audit preservation, kill switches, restore, and post-incident review."],
-      "requiredEvidence": ["observability_test", "incident_drill", "privacy_review", "operator_runbook"], "researchBasis": ["E1", "E2", "E4"],
-      "references": ["docs/security/", "docs/alerts/", "docs/architecture/core-recovery-model.md"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["Read-only host preflight is not an operational monitoring or incident response programme."]
+      "id": "OPS-003",
+      "title": "Establish privacy-preserving monitoring and incident response",
+      "workstream": "On-prem deployment and operations",
+      "priority": "P1",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [
+        "OPS-002"
+      ],
+      "acceptance": [
+        "Monitor health, queue age, retries/DLQ, DB saturation, integration freshness, storage, backup freshness, and inference capacity without raw PHI.",
+        "Define SLIs/SLOs with institution-approved thresholds rather than inventing universal commitments.",
+        "Exercise incident containment, audit preservation, kill switches, restore, and post-incident review."
+      ],
+      "requiredEvidence": [
+        "observability_test",
+        "incident_drill",
+        "privacy_review",
+        "operator_runbook"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2",
+        "E4"
+      ],
+      "references": [
+        "docs/security/",
+        "docs/alerts/",
+        "docs/architecture/core-recovery-model.md"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "Read-only host preflight is not an operational monitoring or incident response programme."
+      ]
     },
     {
-      "id": "CAP-001", "title": "Benchmark capacity and degraded modes on target infrastructure", "workstream": "Capacity and resilience",
-      "priority": "P1", "executionClass": "engineering", "state": "queued", "dependsOn": ["WF-002", "OPS-002", "AI-002"],
-      "acceptance": ["Use an approved workload profile and target hardware; report arrival assumptions, concurrency, IOPS, CPU/RAM, network, and tool versions.", "Run load, stress, spike, soak, multi-replica, DB contention, storage/IdP/partner outage, and restart/failover tests.", "Publish p50/p95/p99, throughput, queue age, saturation, recovery time, and confidence intervals; label modeled versus measured values."],
-      "requiredEvidence": ["benchmark", "fault_injection", "recovery_drill", "capacity_review"], "researchBasis": ["E1", "E2"],
-      "references": ["simulation/core/", "PR #46", "PRs #63-#67", "docs/engineering/capacity-and-delivery-guardrails.md"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["Current simulation is synthetic and not calibrated to a specific hospital workload or hardware."]
+      "id": "CAP-001",
+      "title": "Benchmark capacity and degraded modes on target infrastructure",
+      "workstream": "Capacity and resilience",
+      "priority": "P1",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [
+        "WF-002",
+        "OPS-002",
+        "AI-002"
+      ],
+      "acceptance": [
+        "Use an approved workload profile and target hardware; report arrival assumptions, concurrency, IOPS, CPU/RAM, network, and tool versions.",
+        "Run load, stress, spike, soak, multi-replica, DB contention, storage/IdP/partner outage, and restart/failover tests.",
+        "Publish p50/p95/p99, throughput, queue age, saturation, recovery time, and confidence intervals; label modeled versus measured values."
+      ],
+      "requiredEvidence": [
+        "benchmark",
+        "fault_injection",
+        "recovery_drill",
+        "capacity_review"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2"
+      ],
+      "references": [
+        "simulation/core/",
+        "PR #46",
+        "PRs #63-#67",
+        "docs/engineering/capacity-and-delivery-guardrails.md"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "Current simulation is synthetic and not calibrated to a specific hospital workload or hardware."
+      ]
     },
     {
-      "id": "PISET-001", "title": "Validate PISET indicators against authoritative institutional sources", "workstream": "Institutional intelligence",
-      "priority": "P1", "executionClass": "institution", "state": "blocked_external", "dependsOn": ["SEC-001", "INTEROP-002"],
-      "acceptance": ["Define numerator, denominator, population, exclusions, time window, lag, source authority, and suppression rule for each indicator.", "Compare synthetic outputs with approved aggregate extracts and document data quality.", "Approve cross-facility aggregation and test small-cell and re-identification controls."],
-      "requiredEvidence": ["data_dictionary", "source_validation", "privacy_review", "institutional_acceptance"], "researchBasis": ["E1", "E2"],
-      "references": ["src/piset/", "docs/architecture/piset-economic-epidemiological-territorial-intelligence.md", "PRs #39-#42"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["No institution-approved operational dataset or indicator authority is available."]
+      "id": "PISET-001",
+      "title": "Validate PISET indicators against authoritative institutional sources",
+      "workstream": "Institutional intelligence",
+      "priority": "P1",
+      "executionClass": "institution",
+      "state": "blocked_external",
+      "dependsOn": [
+        "SEC-001",
+        "INTEROP-002"
+      ],
+      "acceptance": [
+        "Define numerator, denominator, population, exclusions, time window, lag, source authority, and suppression rule for each indicator.",
+        "Compare synthetic outputs with approved aggregate extracts and document data quality.",
+        "Approve cross-facility aggregation and test small-cell and re-identification controls."
+      ],
+      "requiredEvidence": [
+        "data_dictionary",
+        "source_validation",
+        "privacy_review",
+        "institutional_acceptance"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2"
+      ],
+      "references": [
+        "src/piset/",
+        "docs/architecture/piset-economic-epidemiological-territorial-intelligence.md",
+        "PRs #39-#42"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "No institution-approved operational dataset or indicator authority is available."
+      ]
     },
     {
-      "id": "SAFE-001", "title": "Create the intended-use boundary, hazard log, and clinical safety case", "workstream": "Clinical safety and human factors",
-      "priority": "P0", "executionClass": "clinical", "state": "blocked_external", "dependsOn": ["WF-001", "ADT-001", "AI-001"],
-      "acceptance": ["Define intended/prohibited use for administrative, documentation, decision-support, and regulated features.", "Perform multidisciplinary hazard analysis and link each hazard to control, verification, residual-risk owner, and release gate.", "Keep autonomous diagnosis, prescription, treatment, triage override, and clinical signing disabled without separate approvals."],
-      "requiredEvidence": ["hazard_analysis", "safety_case_review", "clinical_governance_approval"], "researchBasis": ["E3", "E4", "E6"],
-      "references": ["ADR-014", "docs/governance/risk-register.md", "docs/architecture/ai-agent-runtime-and-governance.md"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["Requires clinical safety leadership and representative clinicians."]
+      "id": "SAFE-001",
+      "title": "Create the intended-use boundary, hazard log, and clinical safety case",
+      "workstream": "Clinical safety and human factors",
+      "priority": "P0",
+      "executionClass": "clinical",
+      "state": "blocked_external",
+      "dependsOn": [
+        "WF-001",
+        "ADT-001",
+        "AI-001"
+      ],
+      "acceptance": [
+        "Define intended/prohibited use for administrative, documentation, decision-support, and regulated features.",
+        "Perform multidisciplinary hazard analysis and link each hazard to control, verification, residual-risk owner, and release gate.",
+        "Keep autonomous diagnosis, prescription, treatment, triage override, and clinical signing disabled without separate approvals."
+      ],
+      "requiredEvidence": [
+        "hazard_analysis",
+        "safety_case_review",
+        "clinical_governance_approval"
+      ],
+      "researchBasis": [
+        "E3",
+        "E4",
+        "E6"
+      ],
+      "references": [
+        "ADR-014",
+        "docs/governance/risk-register.md",
+        "docs/architecture/ai-agent-runtime-and-governance.md"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "Requires clinical safety leadership and representative clinicians."
+      ]
     },
     {
-      "id": "SAFE-002", "title": "Evaluate usability and workflow safety with representative hospital staff", "workstream": "Clinical safety and human factors",
-      "priority": "P0", "executionClass": "clinical", "state": "blocked_external", "dependsOn": ["SAFE-001", "ADT-001"],
-      "acceptance": ["Test physician, nursing, admission, records, pharmacy, quality, IT, and leadership workflows under interruption and downtime.", "Measure completion, errors, recovery, cognitive load, alert burden, handoff failures, usability, and accessibility.", "Resolve critical usability hazards and assign residual risk before pilot."],
-      "requiredEvidence": ["usability_study", "workflow_observation", "clinical_governance_approval"], "researchBasis": ["E1", "E3", "E4"],
-      "references": ["public/", "docs/strategy/hospital-operating-system.md", "docs/roadmap/hospital-first-deployment.md"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["No representative hospital users or patient-facing test environment has participated."]
+      "id": "SAFE-002",
+      "title": "Evaluate usability and workflow safety with representative hospital staff",
+      "workstream": "Clinical safety and human factors",
+      "priority": "P0",
+      "executionClass": "clinical",
+      "state": "blocked_external",
+      "dependsOn": [
+        "SAFE-001",
+        "ADT-001"
+      ],
+      "acceptance": [
+        "Test physician, nursing, admission, records, pharmacy, quality, IT, and leadership workflows under interruption and downtime.",
+        "Measure completion, errors, recovery, cognitive load, alert burden, handoff failures, usability, and accessibility.",
+        "Resolve critical usability hazards and assign residual risk before pilot."
+      ],
+      "requiredEvidence": [
+        "usability_study",
+        "workflow_observation",
+        "clinical_governance_approval"
+      ],
+      "researchBasis": [
+        "E1",
+        "E3",
+        "E4"
+      ],
+      "references": [
+        "public/",
+        "docs/strategy/hospital-operating-system.md",
+        "docs/roadmap/hospital-first-deployment.md"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "No representative hospital users or patient-facing test environment has participated."
+      ]
     },
     {
-      "id": "SAFE-003", "title": "Obtain regulatory assessment and independent clinical-AI validation", "workstream": "Clinical safety and human factors",
-      "priority": "P0", "executionClass": "legal", "state": "blocked_external", "dependsOn": ["SAFE-001", "AI-001", "AI-002", "AI-003"],
-      "acceptance": ["Obtain jurisdiction-specific determination for each AI function based on intended use and claims.", "Use independent representative validation data and study-design-appropriate reporting guidance.", "Define subgroup performance, calibration, drift, model-change control, rollback, user information, and post-deployment surveillance."],
-      "requiredEvidence": ["regulatory_assessment", "independent_validation", "clinical_governance_approval", "model_card"], "researchBasis": ["E3", "E4", "E5", "E6"],
-      "references": ["FUTURE-AI", "DECIDE-AI", "TRIPOD+AI", "IMDRF GMLP N88:2025"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["Requires independent clinical and legal/regulatory owners; code tests cannot close this gate."]
+      "id": "SAFE-003",
+      "title": "Obtain regulatory assessment and independent clinical-AI validation",
+      "workstream": "Clinical safety and human factors",
+      "priority": "P0",
+      "executionClass": "legal",
+      "state": "blocked_external",
+      "dependsOn": [
+        "SAFE-001",
+        "AI-001",
+        "AI-002",
+        "AI-003"
+      ],
+      "acceptance": [
+        "Obtain jurisdiction-specific determination for each AI function based on intended use and claims.",
+        "Use independent representative validation data and study-design-appropriate reporting guidance.",
+        "Define subgroup performance, calibration, drift, model-change control, rollback, user information, and post-deployment surveillance."
+      ],
+      "requiredEvidence": [
+        "regulatory_assessment",
+        "independent_validation",
+        "clinical_governance_approval",
+        "model_card"
+      ],
+      "researchBasis": [
+        "E3",
+        "E4",
+        "E5",
+        "E6"
+      ],
+      "references": [
+        "FUTURE-AI",
+        "DECIDE-AI",
+        "TRIPOD+AI",
+        "IMDRF GMLP N88:2025"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "Requires independent clinical and legal/regulatory owners; code tests cannot close this gate."
+      ]
     },
     {
-      "id": "LEGAL-001", "title": "Complete Mexico-specific privacy, health-record, and public procurement review", "workstream": "Legal and institutional governance",
-      "priority": "P0", "executionClass": "legal", "state": "blocked_external", "dependsOn": ["SEC-001", "DATA-001", "DATA-002", "OPS-001"],
-      "acceptance": ["Assess applicable Mexican privacy, clinical-record, cybersecurity, health software, procurement, and public-sector contracting rules for the actual intended deployment.", "Approve controller/processor roles, purposes, retention, rights, incident duties, subprocessors, hosting, export, and exit terms.", "Approve treatment versus research/quality data-use boundaries and each relevant protocol."],
-      "requiredEvidence": ["legal_opinion", "privacy_impact_assessment", "institutional_contract_approval"], "researchBasis": ["E1", "E2", "E6"],
-      "references": ["docs/governance/data-governance-and-mexico.md", "docs/company/legal-entity-ip-and-commercial-launch-readiness.md"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["Legal applicability depends on actual deployment, parties, data, purpose, and institutional counsel."]
+      "id": "LEGAL-001",
+      "title": "Complete Mexico-specific privacy, health-record, and public procurement review",
+      "workstream": "Legal and institutional governance",
+      "priority": "P0",
+      "executionClass": "legal",
+      "state": "blocked_external",
+      "dependsOn": [
+        "SEC-001",
+        "DATA-001",
+        "DATA-002",
+        "OPS-001"
+      ],
+      "acceptance": [
+        "Assess applicable Mexican privacy, clinical-record, cybersecurity, health software, procurement, and public-sector contracting rules for the actual intended deployment.",
+        "Approve controller/processor roles, purposes, retention, rights, incident duties, subprocessors, hosting, export, and exit terms.",
+        "Approve treatment versus research/quality data-use boundaries and each relevant protocol."
+      ],
+      "requiredEvidence": [
+        "legal_opinion",
+        "privacy_impact_assessment",
+        "institutional_contract_approval"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2",
+        "E6"
+      ],
+      "references": [
+        "docs/governance/data-governance-and-mexico.md",
+        "docs/company/legal-entity-ip-and-commercial-launch-readiness.md"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "Legal applicability depends on actual deployment, parties, data, purpose, and institutional counsel."
+      ]
     },
     {
-      "id": "PILOT-001", "title": "Commission a supervised hospital pilot with measurable baseline and exit", "workstream": "Institutional pilot",
-      "priority": "P0", "executionClass": "institution", "state": "blocked_external", "dependsOn": ["IAM-001", "DATA-004", "OPS-002", "OPS-003", "INTEROP-002", "CAP-001", "SAFE-001", "SAFE-002", "SAFE-003", "LEGAL-001"],
-      "acceptance": ["Select a named hospital/service and agree scope, owners, baseline, support, escalation, downtime, and clinical boundaries.", "Complete onboarding, training, acceptance tests, rollback, data export, retention, and exit rehearsal.", "Obtain written institutional approval and close all critical safety/security findings before live use."],
-      "requiredEvidence": ["pilot_protocol", "training_records", "institutional_acceptance", "rollback_drill", "baseline_report"], "researchBasis": ["E1", "E2", "E3", "E4", "E6"],
-      "references": ["docs/roadmap/hospital-first-deployment.md", "docs/company/institutional-commercial-and-delivery-playbook.md"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["No hospital, service owner, authorized data, or institutional acceptance is connected."]
+      "id": "PILOT-001",
+      "title": "Commission a supervised hospital pilot with measurable baseline and exit",
+      "workstream": "Institutional pilot",
+      "priority": "P0",
+      "executionClass": "institution",
+      "state": "blocked_external",
+      "dependsOn": [
+        "IAM-001",
+        "DATA-004",
+        "OPS-002",
+        "OPS-003",
+        "INTEROP-002",
+        "CAP-001",
+        "SAFE-001",
+        "SAFE-002",
+        "SAFE-003",
+        "LEGAL-001"
+      ],
+      "acceptance": [
+        "Select a named hospital/service and agree scope, owners, baseline, support, escalation, downtime, and clinical boundaries.",
+        "Complete onboarding, training, acceptance tests, rollback, data export, retention, and exit rehearsal.",
+        "Obtain written institutional approval and close all critical safety/security findings before live use."
+      ],
+      "requiredEvidence": [
+        "pilot_protocol",
+        "training_records",
+        "institutional_acceptance",
+        "rollback_drill",
+        "baseline_report"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E6"
+      ],
+      "references": [
+        "docs/roadmap/hospital-first-deployment.md",
+        "docs/company/institutional-commercial-and-delivery-playbook.md"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "No hospital, service owner, authorized data, or institutional acceptance is connected."
+      ]
     },
     {
-      "id": "RBT-001", "title": "Keep robotics and physical-device actuation behind device-specific safety gates", "workstream": "Physical AI and robotics",
-      "priority": "P2", "executionClass": "clinical", "state": "blocked_external", "dependsOn": ["SAFE-001", "OPS-002"],
-      "acceptance": ["Limit current work to synthetic mission simulation or vendor-authorized read-only status.", "Require device authentication, command allowlists, interlocks, hazard analysis, fail-safe states, manual override, and vendor/institution acceptance before actuation.", "Test disconnection, stale/duplicate commands, emergency stop, and recovery before a controlled physical trial."],
-      "requiredEvidence": ["device_hazard_analysis", "vendor_acceptance", "simulation_test", "physical_safety_test"], "researchBasis": ["E1", "E4", "E6"],
-      "references": ["simulation/robotics/", "contracts/v1/robot-mission-dispatch.schema.json"],
-      "humanApprovalRequired": true, "acceptedBy": null, "evidence": [],
-      "blockers": ["No robot/device, vendor API, or hospital safety authority is connected."]
+      "id": "RBT-001",
+      "title": "Keep robotics and physical-device actuation behind device-specific safety gates",
+      "workstream": "Physical AI and robotics",
+      "priority": "P2",
+      "executionClass": "clinical",
+      "state": "blocked_external",
+      "dependsOn": [
+        "SAFE-001",
+        "OPS-002"
+      ],
+      "acceptance": [
+        "Limit current work to synthetic mission simulation or vendor-authorized read-only status.",
+        "Require device authentication, command allowlists, interlocks, hazard analysis, fail-safe states, manual override, and vendor/institution acceptance before actuation.",
+        "Test disconnection, stale/duplicate commands, emergency stop, and recovery before a controlled physical trial."
+      ],
+      "requiredEvidence": [
+        "device_hazard_analysis",
+        "vendor_acceptance",
+        "simulation_test",
+        "physical_safety_test"
+      ],
+      "researchBasis": [
+        "E1",
+        "E4",
+        "E6"
+      ],
+      "references": [
+        "simulation/robotics/",
+        "contracts/v1/robot-mission-dispatch.schema.json"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "No robot/device, vendor API, or hospital safety authority is connected."
+      ]
+    },
+    {
+      "id": "WFR-001",
+      "title": "Build the authoritative workforce, credential, shift, and on-call directory",
+      "workstream": "Identity and workforce",
+      "priority": "P0",
+      "executionClass": "institution",
+      "state": "blocked_external",
+      "dependsOn": [
+        "IAM-001",
+        "SEC-001"
+      ],
+      "acceptance": [
+        "Connect the institution's authoritative practitioner/workforce, specialty, credential, supervisory, department, service, location, shift, and on-call sources.",
+        "Bind every assignment to actor, facility, department, service, effective dates, expiry, source, and freshness; expired or stale assignments must fail closed.",
+        "Support resident/intern supervision, nursing, attending, porter, laboratory, imaging, pharmacy, and administrative role matrices without equating login with professional authority."
+      ],
+      "requiredEvidence": [
+        "institutional_discovery",
+        "directory_integration_test",
+        "authorization_matrix_review",
+        "security_review"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "references": [
+        "docs/roadmap/interdisciplinary-interop-voice-implementation-plan.md W1",
+        "PR #53",
+        "PR #51"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "Requires an institution-owned HR/credential/on-call source and named clinical/operations owners."
+      ]
+    },
+    {
+      "id": "COMM-001",
+      "title": "Implement secure internal messaging and acknowledged specialty-consult routing",
+      "workstream": "Interdisciplinary communication",
+      "priority": "P1",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [
+        "WFR-001",
+        "WF-002"
+      ],
+      "acceptance": [
+        "Implement on-prem authorized inbox and local delivery with message lifecycle states that distinguish accepted, delivered, read, and acknowledged.",
+        "Route to a person, role inbox, or service/on-call pool using an approved current roster and visible roster freshness.",
+        "Use durable escalation and backup routing for urgent non-acknowledgement; protect message bodies and prevent PHI in URLs, notifications, logs, and dead-letter metadata."
+      ],
+      "requiredEvidence": [
+        "integration_test",
+        "authorization_test",
+        "fault_injection",
+        "privacy_review",
+        "operator_runbook"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "references": [
+        "docs/roadmap/interdisciplinary-interop-voice-implementation-plan.md W2",
+        "docs/architecture/interdisciplinary-workforce-and-care-coordination.md",
+        "PR #22"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "The durable messaging and specialist consultation channel is not demonstrated as operational."
+      ]
+    },
+    {
+      "id": "DOC-001",
+      "title": "Complete the authoritative typed clinical-document and signature lifecycle",
+      "workstream": "Patient administration and clinical documentation",
+      "priority": "P0",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [
+        "IAM-002",
+        "DATA-002"
+      ],
+      "acceptance": [
+        "Implement document/template registry and durable draft, needs-review, reviewed, signed, amended, superseded, and entered-in-error states.",
+        "Bind signatures to verified professional authority, patient/encounter, purpose, exact document version, timestamp, and anti-replay identity.",
+        "Keep original signed versions immutable; corrections append amendment lineage and all accepted facts retain source/effective/recorded time provenance."
+      ],
+      "requiredEvidence": [
+        "postgres_integration_test",
+        "signature_authority_test",
+        "record_lifecycle_review",
+        "legal_clinical_template_review"
+      ],
+      "researchBasis": [
+        "E1",
+        "E3",
+        "E6"
+      ],
+      "references": [
+        "docs/roadmap/clinical-intelligence-census-execution-plan.md W10",
+        "docs/roadmap/interdisciplinary-interop-voice-implementation-plan.md W6",
+        "PR #35"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "A clinical document aggregate, approved note templates, and genuine institutional professional attestation are not yet proven."
+      ]
+    },
+    {
+      "id": "HANDOFF-001",
+      "title": "Implement clinical SBAR handoff and authenticated transfer of responsibility",
+      "workstream": "Interdisciplinary communication",
+      "priority": "P0",
+      "executionClass": "clinical",
+      "state": "blocked_external",
+      "dependsOn": [
+        "WFR-001",
+        "COMM-001",
+        "DOC-001"
+      ],
+      "acceptance": [
+        "Represent SBAR, relevant approved facts, pending results/tasks, precautions, sender, recipient care team, effective time, and amendment history.",
+        "Keep the sender accountable until an authorized recipient accepts, except under an institution-approved emergency policy.",
+        "Test decline, timeout, partial handoff, double acceptance, stale encounter version, concurrent updates, and unacknowledged critical results."
+      ],
+      "requiredEvidence": [
+        "clinical_workflow_review",
+        "postgres_integration_test",
+        "handoff_safety_test",
+        "clinical_governance_approval"
+      ],
+      "researchBasis": [
+        "E1",
+        "E3",
+        "E4"
+      ],
+      "references": [
+        "docs/roadmap/interdisciplinary-interop-voice-implementation-plan.md W3",
+        "docs/architecture/interdisciplinary-workforce-and-care-coordination.md"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "Clinical transfer-of-care policy and authority must be approved by the adopting institution."
+      ]
+    },
+    {
+      "id": "MOVE-001",
+      "title": "Implement porter/patient transport dispatch with minimum-necessary access",
+      "workstream": "Patient movement and resource operations",
+      "priority": "P1",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [
+        "WFR-001",
+        "WF-002",
+        "ADT-001"
+      ],
+      "acceptance": [
+        "Create origin/destination-aware dispatch and states for request, assignment, acceptance, pickup, transit, arrival, receipt, cancellation, and exception.",
+        "Restrict the porter view to minimum transport context with task-bound access expiry; expose mobility, isolation, oxygen/monitoring, or escort flags only when authorized and operationally necessary.",
+        "Reconcile transport, bed, location, and ADT state; reject wrong-patient/location, stale-bed, missing-equipment, or canceled-work completion."
+      ],
+      "requiredEvidence": [
+        "end_to_end_test",
+        "authorization_test",
+        "state_transition_test",
+        "workflow_review"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "references": [
+        "docs/roadmap/interdisciplinary-interop-voice-implementation-plan.md W4",
+        "docs/roadmap/clinical-intelligence-census-execution-plan.md W15"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "No complete porter roster, shift assignment, or patient transport workflow has been demonstrated."
+      ]
+    },
+    {
+      "id": "CLIN-001",
+      "title": "Build the supervised clinical-evolution workspace and adaptive capture",
+      "workstream": "Clinical documentation and capture",
+      "priority": "P1",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [
+        "DOC-001",
+        "DATA-002",
+        "AI-001"
+      ],
+      "acceptance": [
+        "Support explicit push-to-talk, text, forms, manual-only fallback, source-linked transcript revisions, and visible differences between original and reconstructed text.",
+        "Show what changed since the last signed note and distinguish hard, contextual, suggested, conditional, exception, unknown, not assessed, not applicable, declined, and unavailable.",
+        "Prohibit always-on recording and prohibit invented findings, diagnoses, treatment, dose, negation, laterality, units, or negative statements; require clinician review before signature."
+      ],
+      "requiredEvidence": [
+        "offline_evaluation",
+        "provenance_test",
+        "human_factors_review",
+        "privacy_review"
+      ],
+      "researchBasis": [
+        "E1",
+        "E3",
+        "E4",
+        "E6"
+      ],
+      "references": [
+        "docs/roadmap/clinical-intelligence-census-execution-plan.md W11",
+        "docs/roadmap/interdisciplinary-interop-voice-implementation-plan.md W7-W8",
+        "ADR-020"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "The supervised capture workspace, local ASR, and field-level validated extraction are not yet operational."
+      ]
+    },
+    {
+      "id": "TL-001",
+      "title": "Build a longitudinal, temporally correct clinical timeline and knowledge layer",
+      "workstream": "Clinical intelligence and longitudinal record",
+      "priority": "P1",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [
+        "DOC-001",
+        "INTEROP-002"
+      ],
+      "acceptance": [
+        "Represent effective, observed, recorded, and received times for encounters, conditions, observations, medication, procedures, imaging, results, consults, tasks, and documents.",
+        "Distinguish active, suspected, confirmed, resolved, ruled-out, provisional, uncertain, missing, stale, and conflicting facts; preserve source revisions and contradictions.",
+        "Every patient-summary fact must open its source and date; a disease mention alone must never promote a confirmed diagnosis."
+      ],
+      "requiredEvidence": [
+        "temporal_consistency_test",
+        "source_lineage_audit",
+        "clinical_review",
+        "integration_test"
+      ],
+      "researchBasis": [
+        "E1",
+        "E3",
+        "E4",
+        "E5"
+      ],
+      "references": [
+        "docs/roadmap/clinical-intelligence-census-execution-plan.md W12",
+        "docs/architecture/clinical-evolution-and-context-intelligence.md"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "Real source integrations and terminology governance are required for locally valid timelines."
+      ]
+    },
+    {
+      "id": "CENSUS-001",
+      "title": "Implement governed automatic operational, service, disease, and capacity censuses",
+      "workstream": "Institutional intelligence and census",
+      "priority": "P1",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [
+        "ADT-001",
+        "INTEROP-002",
+        "TL-001"
+      ],
+      "acceptance": [
+        "Create immutable census definitions with owner, version, purpose, unit, criteria, source authority, freshness, exclusions, and time window.",
+        "Build event-driven projections, reconciliation, and immutable snapshots; test patient, encounter, bed, bed-day, admission, task, and disease-cohort units separately.",
+        "Expose coverage, stale/unmatched/disputed-source indicators, minimum-cell suppression, and role-scoped exports; disease cohorts require locally adjudicated evaluation."
+      ],
+      "requiredEvidence": [
+        "data_dictionary",
+        "source_reconciliation_test",
+        "privacy_review",
+        "historical_snapshot_test",
+        "institutional_validation"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2",
+        "E3",
+        "E4"
+      ],
+      "references": [
+        "docs/roadmap/clinical-intelligence-census-execution-plan.md W13",
+        "docs/architecture/automatic-hospital-census-and-population-intelligence.md",
+        "docs/roadmap/implementation-roadmap.md Phase 5"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "Synthetic census indicators are not validated against authoritative hospital ADT, bed, laboratory, or imaging sources."
+      ]
+    },
+    {
+      "id": "TRIAGE-001",
+      "title": "Implement governed specialist-request triage and clinical-sufficiency workflow",
+      "workstream": "Clinical request governance",
+      "priority": "P1",
+      "executionClass": "clinical",
+      "state": "blocked_external",
+      "dependsOn": [
+        "WFR-001",
+        "COMM-001",
+        "SAFE-001",
+        "DOC-001"
+      ],
+      "acceptance": [
+        "Use typed specialty-specific request contracts with explicit clinical question, reason, priority, context, due time, and exact missing elements.",
+        "Let an authorized specialist accept, clarify, redirect, or decline within approved policy; preserve separate reasons for out-of-scope, not indicated, capacity unavailable, and immediate escalation.",
+        "Never allow AI to decline or deny care; urgent/emergency requests bypass ordinary completeness blocking and retain an accountable requester until valid transfer."
+      ],
+      "requiredEvidence": [
+        "clinical_protocol",
+        "state_transition_test",
+        "human_factors_review",
+        "clinical_governance_approval"
+      ],
+      "researchBasis": [
+        "E1",
+        "E3",
+        "E4",
+        "E6"
+      ],
+      "references": [
+        "docs/roadmap/clinical-intelligence-census-execution-plan.md W14",
+        "docs/architecture/clinical-request-triage-and-governance.md",
+        "ADR-023"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "Specialty-specific sufficiency, emergency bypass, on-call routing, and ownership rules require institutional clinical governance."
+      ]
+    },
+    {
+      "id": "GOV-001",
+      "title": "Build institutional policy, consent, access-review, incident, and retention governance",
+      "workstream": "Institutional governance and compliance operations",
+      "priority": "P1",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [
+        "SEC-001",
+        "IAM-001",
+        "LEGAL-001"
+      ],
+      "acceptance": [
+        "Version policies, owners, effective dates, purpose authorizations, consent/notice decisions, and evidence.",
+        "Implement periodic access review, stale/excess privilege remediation, incident handling, scoped audit export, legal-request tracking, and record-specific retention schedules.",
+        "Label system output as operational/documentary evidence, never a legal conclusion or compliance certification."
+      ],
+      "requiredEvidence": [
+        "policy_workflow_test",
+        "access_review_report",
+        "incident_drill",
+        "privacy_review",
+        "legal_approval"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2",
+        "E6"
+      ],
+      "references": [
+        "docs/roadmap/implementation-roadmap.md Phase 4",
+        "docs/governance/data-governance-and-mexico.md",
+        "docs/governance/risk-register.md"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "Requires institution-approved policy owners, legal retention schedules, and privacy/incident authority."
+      ]
+    },
+    {
+      "id": "RESEARCH-001",
+      "title": "Deliver protocol-linked research workspaces and governed dataset/model registry",
+      "workstream": "Research platform and intelligence network",
+      "priority": "P2",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [
+        "GOV-001",
+        "AI-003",
+        "INTEROP-002"
+      ],
+      "acceptance": [
+        "Require approved protocol, purpose, named roles, dataset manifest, data minimization, and independent release review for each research dataset.",
+        "Version transformations, cohort criteria, feature definitions, model cards, training/evaluation splits, external validation, and partner agreements.",
+        "Support reproducible re-build from pinned manifests and privacy-preserving aggregate/federated analysis only after legal/security review."
+      ],
+      "requiredEvidence": [
+        "protocol_approval",
+        "dataset_lineage_audit",
+        "reproducibility_test",
+        "model_registry_review",
+        "privacy_review"
+      ],
+      "researchBasis": [
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6"
+      ],
+      "references": [
+        "docs/roadmap/implementation-roadmap.md Phase 6",
+        "docs/architecture/ai-agent-runtime-and-governance.md",
+        "PRs #39-#46",
+        "PRs #56-#61"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "Research data access, protocol approval, model validation, and partner agreements are not yet available."
+      ]
     }
   ]
 }
