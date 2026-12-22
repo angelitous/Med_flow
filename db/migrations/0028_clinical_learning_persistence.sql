@@ -333,10 +333,6 @@ CREATE INDEX learning_eligibility_outcome_timeline_idx
   ON clinical_intelligence.learning_eligibility_decisions(tenant_id, facility_id, outcome_id, evaluated_at DESC);
 
 
-ALTER TABLE clinical_intelligence.diagnostic_adjudications
-  ADD CONSTRAINT diagnostic_adjudications_patient_purpose_id_key
-  UNIQUE (tenant_id, facility_id, patient_id, encounter_id, purpose_code, id);
-
 CREATE TABLE clinical_intelligence.learning_eligibility_adjudication_links (
   tenant_id uuid NOT NULL,
   facility_id uuid NOT NULL,
