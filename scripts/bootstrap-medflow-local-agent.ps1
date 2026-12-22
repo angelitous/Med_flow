@@ -110,24 +110,28 @@ function Select-LocalModel {
     if ($ramGB -ge 64) {
         $model = "qwen3.6:35b-a3b-coding"
         $requiredFreeGB = 45
+        $contextLength = 65536
         $profile = "standard-supervised"
         $why = "64 GB+ RAM: Qwen3.6 35B-A3B coding (about 23-24 GB download)."
     }
     elseif ($ramGB -ge 48) {
         $model = "qwen3.6:27b-coding"
         $requiredFreeGB = 38
+        $contextLength = 32768
         $profile = "standard-supervised"
         $why = "48-63 GB RAM: Qwen3.6 27B coding (about 18-19 GB download)."
     }
     elseif ($ramGB -ge 24) {
         $model = "qwen3.5:9b"
         $requiredFreeGB = 25
+        $contextLength = 16384
         $profile = "limited-supervised"
         $why = "24-47 GB RAM: Qwen3.5 9B (about 6.6-7.6 GB download); keep initial work to supervised pilot tasks."
     }
     elseif ($ramGB -ge 16) {
         $model = "qwen3.5:4b"
         $requiredFreeGB = 18
+        $contextLength = 8192
         $profile = "evaluation-only"
         $why = "16-23 GB RAM: Qwen3.5 4B (about 3.3-4 GB download); evaluation only, not suitable as the sole implementation authority for the MEDFLOW integration loop."
     }
@@ -145,6 +149,7 @@ function Select-LocalModel {
         FreeDiskGB = $freeGB
         Model = $model
         Profile = $profile
+        ContextLength = $contextLength
         Reason = $why
         Gpu = ($gpu -join "; ")
     }
@@ -178,6 +183,18 @@ Install-WingetPackage -PackageId "OpenJS.NodeJS.LTS" -CommandName "node"
 Install-WingetPackage -PackageId "Docker.DockerDesktop" -CommandName "docker"
 Install-WingetPackage -PackageId "k6" -CommandName "k6"
 
+# Select model size/context from actual system RAM and check disk space before downloading.
+$hardware = Select-LocalModel
+Write-Step ("Hardware: RAM " + $hardware.RamGB + " GB; C: free " + $hardware.FreeDiskGB + " GB; GPU: " + $hardware.Gpu)
+Write-Step $hardware.Reason
+Write-Step ("Ollama context window: " + $hardware.ContextLength + " tokens; larger contexts consume additional RAM/VRAM.")
+$ollamaWasRunning = Test-OllamaApi
+$env:OLLAMA_CONTEXT_LENGTH = [string]$hardware.ContextLength
+[Environment]::SetEnvironmentVariable("OLLAMA_CONTEXT_LENGTH", [string]$hardware.ContextLength, "User")
+if ($ollamaWasRunning) {
+    Write-Warn "Ollama was already running before the bootstrap. The new context length applies only after Ollama is restarted from its tray icon."
+}
+
 # Ollama is installed from its official Windows PowerShell installer.
 if (-not (Get-Command ollama -ErrorAction SilentlyContinue)) {
     Write-Step "Installing Ollama from its official Windows installer."
@@ -188,11 +205,6 @@ if (-not (Get-Command ollama -ErrorAction SilentlyContinue)) {
     throw "Ollama installation completed but its CLI is not available. Reopen PowerShell and rerun the bootstrap command."
 }
 Start-OllamaIfNeeded
-
-# Select model size from actual system RAM and check available disk space before downloading.
-$hardware = Select-LocalModel
-Write-Step ("Hardware: RAM " + $hardware.RamGB + " GB; C: free " + $hardware.FreeDiskGB + " GB; GPU: " + $hardware.Gpu)
-Write-Step $hardware.Reason
 
 # Install Goose CLI without invoking its interactive configuration wizard.
 Install-GooseCli
@@ -205,6 +217,7 @@ $userSettings = @{
     GOOSE_PROVIDER = "ollama"
     GOOSE_MODEL = $hardware.Model
     OLLAMA_HOST = "http://127.0.0.1:11434"
+    OLLAMA_CONTEXT_LENGTH = [string]$hardware.ContextLength
     GOOSE_MODE = "approve"
     GOOSE_SHELL = "pwsh"
     MEDFLOW_LOCAL_MODEL = $hardware.Model
