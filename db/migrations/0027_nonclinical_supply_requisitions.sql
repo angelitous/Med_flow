@@ -418,7 +418,7 @@ CREATE POLICY audit_supply_requisition_resources ON audit.access_events
     AND current_setting('medflow.permission_code', true) IN (
       'operations.supply.catalog.create', 'operations.supply.catalog.read',
       'operations.supply.requisition.create', 'operations.supply.requisition.read',
-      'operations.supply.requisition.decide'
+      'operations.supply.requisition.decide', 'workflow.instance.start'
     )
     AND actor_issuer = current_setting('medflow.actor_issuer', true)
     AND actor_subject = current_setting('medflow.actor_subject', true)
