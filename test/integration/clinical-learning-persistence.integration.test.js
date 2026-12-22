@@ -140,6 +140,7 @@ test("clinical learning persistence enforces append-only history, purpose author
   const assessmentCreate = await resolve(facilityA, "treatment", "clinical.intelligence.assessment.create");
   const assessmentRead = await resolve(facilityA, "treatment", "clinical.intelligence.assessment.read");
   const feedbackWrite = await resolve(facilityA, "treatment", "clinical.intelligence.hypothesis.feedback");
+  const feedbackRead = await resolve(facilityA, "treatment", "clinical.intelligence.hypothesis.feedback.read");
   const outcomeReconcile = await resolve(facilityA, "treatment", "clinical.outcome.reconcile");
 
   const authorizationManage = await resolve(facilityA, "quality", "clinical.learning.authorization.manage");
@@ -251,15 +252,6 @@ test("clinical learning persistence enforces append-only history, purpose author
   });
   assert.equal(addedFeedback.resulting_hypothesis_set_version, 3);
 
-  // A secondary-use principal with a quality scope must not see treatment data before explicit authorization.
-  const outcomeReadBeforeAuthorization = await withAuthorizedTransaction(app, adjudicate, client =>
-    client.query(
-      "SELECT id FROM clinical_intelligence.outcome_reconciliations WHERE id = $1",
-      ["00000000-0000-4000-8000-000000000001"]
-    )
-  );
-  assert.equal(outcomeReadBeforeAuthorization.rowCount, 0);
-
   // Quality purpose never inherits the treatment-only assessment pathway.
   const qualityAssessmentRows = await withAuthorizedTransaction(app, qualityAssessmentRead, client =>
     client.query(
@@ -298,14 +290,35 @@ test("clinical learning persistence enforces append-only history, purpose author
     followUpPlanRef: "opaque:follow-up:plan:001",
     idempotencyKey: "clinical-outcome-" + randomUUID()
   };
+  await assert.rejects(
+    reconcileClinicalOutcome(app, outcomeReconcile, {
+      ...outcomeInput,
+      followUpRequired: false,
+      followUpPlanRef: null,
+      idempotencyKey: "clinical-outcome-invalid-pending-" + randomUUID()
+    }),
+    error => error?.status === 400 && error?.code === "PENDING_RESULTS_REQUIRE_FOLLOW_UP"
+  );
+
   const outcomeV1 = await reconcileClinicalOutcome(app, outcomeReconcile, outcomeInput);
   const outcomeV2 = await reconcileClinicalOutcome(app, outcomeReconcile, {
     ...outcomeInput,
+    signedDischargeDocumentRef: "opaque:clinical-document:discharge:addendum:001",
+    signedDischargeDocumentVersion: 2,
     idempotencyKey: "clinical-outcome-amend-" + randomUUID()
   });
   assert.equal(outcomeV1.record_version, 1);
   assert.equal(outcomeV2.record_version, 2);
   assert.equal(outcomeV2.supersedes_outcome_id, outcomeV1.id);
+
+  // A secondary-use principal with a quality scope cannot read this clinical outcome before an active grant exists.
+  const outcomeReadBeforeAuthorization = await withAuthorizedTransaction(app, adjudicate, client =>
+    client.query(
+      "SELECT id FROM clinical_intelligence.outcome_reconciliations WHERE id = $1",
+      [outcomeV2.id]
+    )
+  );
+  assert.equal(outcomeReadBeforeAuthorization.rowCount, 0);
 
   const authorizationInput = {
     patientId: patient.id,
@@ -482,7 +495,7 @@ test("clinical learning persistence enforces append-only history, purpose author
     assert.equal(envelope.includes("pathology report"), false);
   }
 
-  const treatmentAssessmentHistory = await withAuthorizedTransaction(app, assessmentRead, client =>
+  const treatmentAssessmentHistory = await withAuthorizedTransaction(app, feedbackRead, client =>
     client.query(
       "SELECT count(*)::int AS count FROM clinical_intelligence.hypothesis_feedback_events WHERE assessment_id = $1",
       [assessment.id]
@@ -509,12 +522,10 @@ test("clinical learning persistence enforces append-only history, purpose author
   assert.equal(adjudicationReadBack.rows[0].verdict, "confirmed_against_reference");
 
   await assert.rejects(
-    withAuthorizedTransaction(app, assessmentRead, client =>
-      client.query(
-        "UPDATE clinical_intelligence.assessment_snapshots SET model_version = 'mutated' WHERE id = $1",
-        [assessment.id]
-      )
+    admin.query(
+      "UPDATE clinical_intelligence.assessment_snapshots SET model_version = 'mutated' WHERE tenant_id = $1 AND id = $2",
+      [tenantId, assessment.id]
     ),
-    error => error?.code === "42501" || error?.code === "42501"
+    error => error?.code === "42501"
   );
 });
