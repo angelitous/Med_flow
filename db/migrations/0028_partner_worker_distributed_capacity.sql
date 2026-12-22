@@ -447,7 +447,6 @@ CREATE POLICY partner_worker_capacity_policy_select
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND current_setting('medflow.purpose_code', true) = 'operations'
     AND current_setting('medflow.permission_code', true) IN (
-      'integration.partner.sandbox.read',
       'integration.partner.worker.capacity.manage',
       'integration.partner.sandbox.process'
     )
@@ -495,7 +494,11 @@ CREATE POLICY partner_worker_capacity_policy_update
     )
   );
 
-GRANT SELECT, INSERT ON integration.partner_worker_capacity_policies TO medflow_app;
+GRANT SELECT (
+  tenant_id, service_code, max_concurrent, max_requests_per_minute,
+  rate_tokens, rate_updated_at, record_version, updated_at
+) ON integration.partner_worker_capacity_policies TO medflow_app;
+GRANT INSERT ON integration.partner_worker_capacity_policies TO medflow_app;
 GRANT UPDATE (
   rate_tokens, rate_updated_at,
   max_concurrent, max_requests_per_minute,
