@@ -47,6 +47,8 @@ jobs:
       - run: npm audit --audit-level=high
       - name: Parse every JavaScript source file
         run: node scripts/check-syntax.mjs
+      - name: Enforce architecture conformance
+        run: npm run architecture:check
       - run: bash -n deployment/*.sh scripts/*.sh
       - run: bash scripts/validate-nginx-config.sh
       - name: Build institutional container image
