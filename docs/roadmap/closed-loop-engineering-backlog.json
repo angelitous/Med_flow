@@ -113,11 +113,16 @@
           "kind": "postgres_integration_test",
           "ref": "https://github.com/angelitous/Med_flow/pull/69",
           "summary": "PR69 adds immediate reservation-removal assertions; CI is not yet accepted."
+        },
+        {
+          "kind": "postgres_integration_test",
+          "ref": "https://github.com/angelitous/Med_flow/pull/69",
+          "summary": "PR69 head 75ebbc510410aeab70451274cb66130915a9a543 passed npm test (292 tests, 0 failures), PostgreSQL partner-worker integration, core/interop simulations, CodeQL, ZAP, dependency/SBOM and secret scans. This validates the reservation lifecycle correction synthetically; it does not merge the competing migration train."
         }
       ],
       "blockers": [
-        "Both PRs add migration 0028 and touch overlapping worker persistence code.",
-        "PR69 is still under CI; migration and concurrency/fault evidence is not yet accepted."
+        "PRs #66 and #67 remain incompatible siblings: both define migration 0028 and overlapping reservation tables.",
+        "The PR67 + PR69 implementation has green synthetic PostgreSQL CI, but the stack is still draft and the cutover/runbook, multi-replica load and institutional acceptance remain outstanding."
       ]
     },
     {
@@ -1703,7 +1708,8 @@
         }
       ],
       "blockers": [
-        "PR70 CI and independent review remain pending; HSAR is a specification/contract only, with no persisted registry API or PostgreSQL runtime yet."
+        "PR70 CI and independent review remain pending.",
+        "HSAR remains a proposed contract/specification; persistence, Core APIs, RLS, authorization and institution commissioning are not implemented."
       ]
     },
     {
@@ -1754,6 +1760,53 @@
       ],
       "blockers": [
         "Final path-by-path review of every changed file in #25/#26 and #43 is still required before claiming complete historical reconciliation; current evidence covers the shared contracts, architecture docs, runtime and tests inspected."
+      ]
+    },
+    {
+      "id": "SUPPLY-001",
+      "title": "Close glibc CP1255 runtime finding with exact-image reachability evidence and scoped VEX",
+      "workstream": "Container and software supply-chain security",
+      "priority": "P0",
+      "executionClass": "engineering",
+      "state": "in_progress",
+      "dependsOn": [
+        "OPS-001"
+      ],
+      "acceptance": [
+        "Build a dedicated audit target derived from the exact shipped runtime root filesystem and verify yi_US/CP1255 locale resolution fails; never ship the probe or build toolchain in the production image.",
+        "Generate the exact runtime CycloneDX SBOM and bind the VEX statement to the exact libc6 PURL and package version.",
+        "Apply the local OpenVEX document only to the container scan and preserve the HIGH/CRITICAL blocking scan; no global ignore, no ignore-unfixed relaxation, and no broad package/version wildcard.",
+        "Fail the build if the locale becomes resolvable, the libc6 version changes without VEX review, the SBOM PURL does not match, or Trivy does not apply the VEX.",
+        "Document that Debian has not backported a fix to Trixie at the time of review; re-evaluate on every base image update and remove the VEX once a vendor fix is available."
+      ],
+      "requiredEvidence": [
+        "runtime_locale_probe",
+        "sbom_vex_binding",
+        "container_security_scan",
+        "code_review"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2"
+      ],
+      "references": [
+        "CVE-2026-146838",
+        "https://security-tracker.debian.org/tracker/CVE-2026-146838",
+        "https://seclists.org/oss-sec/2026/q4/1033",
+        "https://trivy.dev/docs/latest/supply-chain/vex/file/",
+        "PR #70"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [
+        {
+          "kind": "code_review",
+          "ref": "https://github.com/angelitous/Med_flow/pull/70",
+          "summary": "Added a non-shipped runtime-derived locale-audit Docker target, a dynamically linked glibc newlocale probe, exact-PURL validation script, local OpenVEX statement and Trivy config. CI remains pending."
+        }
+      ],
+      "blockers": [
+        "PR70 CI must prove locale unavailability, SBOM/VEX PURL match, and that the HIGH/CRITICAL Trivy gate passes with the scoped VEX."
       ]
     }
   ]
