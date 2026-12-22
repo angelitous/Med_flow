@@ -14,7 +14,7 @@
 
 - Production defaults to institutional runtime. Institutional mode requires PostgreSQL, complete OIDC configuration and an identity HMAC keyring. Demo mode fails closed in production and when a clinical DB URL is present.
 - Institutional mode serves only an exact Core HTML/CSS/JS allowlist and rejects synthetic and generic demo routes.
-- Browser responses include CSP, frame denial, MIME sniffing denial, referrer policy and restrictive browser permissions.
+- Browser responses include CSP, frame denial, MIME sniffing denial, referrer policy and restrictive browser permissions. Both runtime modes prohibit inline style attributes with `style-src-attr 'none'`; stylesheets are same-origin, except the demo's existing Google Fonts stylesheet import. UI code uses external CSS classes and does not set style attributes or `cssText`.
 - Secret-file loading is allowlisted, requires absolute paths, rejects symlinks/non-regular/empty/oversized files and rejects inline-plus-file conflicts.
 - Application and migration PostgreSQL connections use distinct secret mounts and roles.
 - Container baseline: non-root UID, read-only root filesystem, read-only data mount, tmpfs, dropped Linux capabilities, no-new-privileges, resource ceilings, loopback-only host binding, external pre-created hospital network and log rotation.
@@ -37,6 +37,7 @@
 - Production defaults to institutional mode and missing database configuration blocks startup.
 - Demo mode cannot be forced in production or coexist with MEDFLOW_DATABASE_URL.
 - Institutional static resource access is exact-allowlist only.
+- Demo HTTP routes return a CSP without `unsafe-inline`; root, PISET and synthetic-hospital HTML are regression-checked for inline style attributes and style blocks.
 - Secret-file configuration rejects relative paths, symlinks, invalid file types, empty/oversized files and conflicting inline secrets.
 
 ## Required closure before live patient data

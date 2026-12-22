@@ -98,3 +98,9 @@
 .candidate-state{display:block;margin-top:8px;color:#e3c58c}
 .source-import-boundary{margin:11px 0 0;color:#758da1;font-size:8px;line-height:1.6}
 @media(max-width:650px){.source-import-panel{margin:0 12px 12px;padding:13px}.source-import-heading{flex-direction:column}.source-import-controls{align-items:stretch;flex-direction:column}.source-results{grid-template-columns:1fr}.source-sample-link{align-self:flex-start}}
+
+
+/* Deep links to separately scoped demo workspaces. */
+.sidebar-deep-link{display:flex;align-items:center;gap:10px;margin:14px 6px 0;padding:11px 12px;border:1px solid #31565e;border-radius:8px;background:#17313d;color:#93e1d5;text-decoration:none;font-size:11px;font-weight:700}
+.sidebar-deep-link-icon{font-size:16px}
+.sidebar-deep-link-arrow{margin-left:auto}
