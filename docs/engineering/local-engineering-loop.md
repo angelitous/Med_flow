@@ -23,7 +23,7 @@ Or install using npm:
 npm install -g @openai/codex
 
 Install k6:
-winget install -e --id GrafanaLabs.k6
+winget install k6 --source winget
 
 Then sign in once:
 gh auth login
@@ -33,12 +33,19 @@ The first Codex launch must complete the ChatGPT sign-in flow. The controller ch
 
 ## One-command launch
 
-From the root of the local MEDFLOW clone:
+First, update the controller branch in your clean local clone:
+
+git fetch origin
+git switch --track origin/feat/local-engineering-loop-controller-20261222
+
+If you already have this local branch, use \`git switch feat/local-engineering-loop-controller-20261222\` and \`git pull --ff-only\` instead. Keep the source checkout clean; the controller creates its own worktree for integration.
+
+From the root of that branch:
 
 Set-ExecutionPolicy -Scope Process Bypass -Force
 .\scripts\medflow-engineering-loop.ps1 -UntilBlocked -RunSoakAtEnd -WatchCI -LaunchDemoAtEnd
 
-The script creates/uses a separate worktree, refreshes the remote PR graph every cycle, runs one bounded Codex task, tests, repairs failures up to three times, commits each successful cycle, pushes the aggregation branch and creates/updates one Draft PR after each cycle. With -WatchCI it also waits for the Draft PR's GitHub checks. The next cycle receives any failed remote checks and must repair them before adding another feature.
+The script creates/uses a separate worktree from current main and seeds it with the versioned controller prompt/backlog/testing assets. It refreshes the remote PR graph every cycle, runs one bounded Codex task, tests, repairs failures up to three times, commits each successful cycle, pushes the aggregation branch and creates/updates one Draft PR after each cycle. With -WatchCI it also waits for the Draft PR's GitHub checks. The next cycle receives any failed remote checks and must repair them before adding another feature.
 
 To resume an existing worktree after a stop:
 .\scripts\medflow-engineering-loop.ps1 -Resume -UntilBlocked -RunSoakAtEnd -WatchCI
