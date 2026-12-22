@@ -1,6 +1,34 @@
 -- Distributed, institution-wide admission control for partner FHIR workers.
 -- PostgreSQL is the shared coordination plane; no Redis or process-local quota is trusted.
 
+ALTER TABLE identity.role_permission_grants
+  DROP CONSTRAINT IF EXISTS role_permission_grants_permission_code_check;
+ALTER TABLE identity.role_permission_grants
+  ADD CONSTRAINT role_permission_grants_permission_code_check
+  CHECK (permission_code IN (
+    'patient.read', 'patient.create', 'encounter.read', 'encounter.create',
+    'encounter.update', 'bed.read', 'bed.assign',
+    'patient.identity.match', 'patient.identity.adjudicate',
+    'capture.import.create', 'capture.import.read', 'capture.import.review',
+    'capture.media.create', 'capture.media.read', 'capture.media.review',
+    'capture.media.delete', 'capture.media.reconcile', 'capture.media.retention',
+    'workflow.definition.read', 'workflow.instance.start', 'workflow.instance.read',
+    'workflow.task.read', 'workflow.task.claim', 'workflow.task.update',
+    'workflow.task.escalate', 'workflow.stage.advance',
+    'workflow.handoff.create', 'workflow.handoff.read',
+    'workflow.handoff.respond', 'workflow.handoff.cancel',
+    'workflow.sla.process',
+    'organization.profile.read', 'organization.profile.create',
+    'organization.profile.revise', 'organization.profile.approve',
+    'organization.profile.activate', 'organization.commissioning.read',
+    'piset.read', 'piset.aggregate.import', 'piset.alert.review',
+    'operations.maintenance.asset.read', 'operations.maintenance.asset.create',
+    'operations.maintenance.request.read', 'operations.maintenance.request.create',
+    'operations.maintenance.request.verify',
+    'integration.partner.sandbox.read', 'integration.partner.sandbox.manage',
+    'integration.partner.sandbox.process', 'integration.partner.worker.capacity.manage'
+  ));
+
 ALTER TABLE audit.access_events
   DROP CONSTRAINT IF EXISTS access_events_resource_type_check;
 ALTER TABLE audit.access_events
@@ -57,16 +85,6 @@ CREATE TABLE integration.partner_worker_capacity_leases (
 COMMENT ON TABLE integration.partner_worker_capacity_leases IS
   'Opaque, tenant-wide admission reservations. No job, patient or facility identifiers are exposed across facility RLS boundaries.';
 
--- Backfill live reservations so a rolling migration does not temporarily erase
--- capacity already consumed by jobs claimed before this migration.
-INSERT INTO integration.partner_worker_capacity_leases (
-  tenant_id, service_code, lease_token, lease_generation, lease_until
-)
-SELECT j.tenant_id, 'partner_fhir_poll', j.lease_token, j.lease_generation, j.lease_until
-FROM integration.partner_poll_jobs j
-WHERE j.status = 'leased' AND j.lease_until > now()
-ON CONFLICT (tenant_id, service_code, lease_token) DO NOTHING;
-
 COMMENT ON TABLE integration.partner_worker_capacity_policies IS
   'Institution-controlled tenant-wide admission limits for partner worker service scopes. The row lock serializes all replica admissions across facilities and replicas.';
 COMMENT ON COLUMN integration.partner_worker_capacity_policies.max_concurrent IS
@@ -90,6 +108,17 @@ WHERE status = 'active'
 ORDER BY tenant_id, facility_id, id
 ON CONFLICT (tenant_id, service_code) DO NOTHING;
 
+-- Backfill live reservations so a rolling migration does not temporarily erase
+-- capacity already consumed by jobs claimed before this migration.
+INSERT INTO integration.partner_worker_capacity_leases (
+  tenant_id, service_code, lease_token, lease_generation, lease_until
+)
+SELECT j.tenant_id, 'partner_fhir_poll', j.lease_token, j.lease_generation, j.lease_until
+FROM integration.partner_poll_jobs j
+WHERE j.status = 'leased' AND j.lease_until > now()
+ON CONFLICT (tenant_id, service_code, lease_token) DO NOTHING;
+
+
 CREATE FUNCTION integration.guard_partner_worker_capacity_policy_update()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -105,7 +134,7 @@ BEGIN
   END IF;
 
   IF current_setting('medflow.permission_code', true)
-       IS DISTINCT FROM 'integration.partner.sandbox.manage'
+       IS DISTINCT FROM 'integration.partner.worker.capacity.manage'
      AND (
        NEW.max_concurrent IS DISTINCT FROM OLD.max_concurrent
        OR NEW.max_requests_per_minute IS DISTINCT FROM OLD.max_requests_per_minute
@@ -194,7 +223,7 @@ CREATE POLICY partner_worker_capacity_policy_insert
     AND updated_by_issuer = current_setting('medflow.actor_issuer', true)
     AND updated_by_subject = current_setting('medflow.actor_subject', true)
     AND (
-      current_setting('medflow.permission_code', true) = 'integration.partner.sandbox.manage'
+      current_setting('medflow.permission_code', true) = 'integration.partner.worker.capacity.manage'
       OR
       (
         current_setting('medflow.permission_code', true) = 'integration.partner.sandbox.process'
@@ -212,7 +241,7 @@ CREATE POLICY partner_worker_capacity_policy_update
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND current_setting('medflow.purpose_code', true) = 'operations'
     AND current_setting('medflow.permission_code', true) IN (
-      'integration.partner.sandbox.manage',
+      'integration.partner.worker.capacity.manage',
       'integration.partner.sandbox.process'
     )
   )
