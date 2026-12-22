@@ -66,6 +66,15 @@
         <p class="scope-note">Los UUID identifican el contexto; no conceden acceso. La autorización depende de la afiliación, permisos y alcance activo sobre el paciente. Utiliza referencias asignadas por el sistema institucional.</p>
       </section>
 
+      <section class="panel encounter-panel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">AUTHORIZED ENCOUNTER WORKLIST</span><h2>Encuentros accesibles</h2><p>La lista se filtra en el Core por institución, unidad, finalidad y permisos del usuario.</p></div>
+          <button id="refresh-encounters" class="secondary-button" type="button">Actualizar bandeja</button>
+        </div>
+        <div id="encounter-worklist" class="encounter-worklist empty-state">Valida el contexto para cargar encuentros autorizados.</div>
+        <div id="encounter-assessments" class="encounter-assessments" hidden></div>
+      </section>
+
       <section class="panel assessment-panel">
         <div class="panel-heading">
           <div><span class="eyebrow">ASSESSMENT REVIEW</span><h2>Evaluación y diferenciales</h2><p>Abre una evaluación por su referencia. El panel solo muestra los datos que el Core autoriza en este contexto.</p></div>
