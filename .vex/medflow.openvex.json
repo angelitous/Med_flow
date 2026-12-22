@@ -11,7 +11,7 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/libc6@2.41-12+deb13u6"
+          "@id": "pkg:deb/debian/libc6@2.41-12%2Bdeb13u6"
         }
       ],
       "status": "not_affected",
