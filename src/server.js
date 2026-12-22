@@ -3,7 +3,7 @@ import {readFile} from "node:fs/promises";
 import {extname,join,normalize} from "node:path";
 import {fileURLToPath} from "node:url";
 import {demoSeed} from "./demo/seed.js";
-import {assertRole,assertTaskPatch,envelope,MODULES,ROLE_LABELS} from "./contracts/v1.js";
+import {assertRole,assertTaskPatch,assertAdmissionCreate,envelope,MODULES,ROLE_LABELS} from "./contracts/v1.js";
 import {createPostgresPool} from "./infrastructure/postgres/pool.js";
 import {createOidcAccessTokenVerifier} from "./infrastructure/identity/oidc-access-token.js";
 import {createCoreV1Handler} from "./http/core-v1-router.js";
@@ -32,7 +32,7 @@ const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=u
 const json=(res,status,payload)=>{res.writeHead(status,{"content-type":"application/json; charset=utf-8","cache-control":"no-store"});res.end(JSON.stringify(payload));};
 const readBody=async req=>{let raw="";for await(const chunk of req){raw+=chunk;if(raw.length>8192)throw Object.assign(new Error("Payload demasiado grande"),{status:413,code:"PAYLOAD_TOO_LARGE"});}try{return JSON.parse(raw||"{}");}catch{throw Object.assign(new Error("JSON inválido"),{status:400,code:"INVALID_JSON"});}};
 function roleOf(req){return assertRole(req.headers["x-demo-role"]||"director");}
-function can(role,permission){const map={task_update:["director","nurse","admissions","medical_records","quality","it_admin"],clinical:["doctor","nurse","medical_records"],beds:["director","nurse","admissions"],governance:["director","medical_records","quality","it_admin"]};return (map[permission]||[]).includes(role);}
+function can(role,permission){const map={task_update:["director","nurse","admissions","medical_records","quality","it_admin"],clinical:["doctor","nurse","medical_records"],beds:["director","nurse","admissions"],admissions:["director","nurse","admissions"],governance:["director","medical_records","quality","it_admin"]};return (map[permission]||[]).includes(role);}
 const server=http.createServer(async(req,res)=>{
   const url=new URL(req.url,"http://localhost");
   try{
@@ -45,6 +45,34 @@ const server=http.createServer(async(req,res)=>{
       if(req.method==="GET"&&url.pathname==="/api/patients")return json(res,200,envelope("patients",state.patients));
       if(req.method==="GET"&&url.pathname==="/api/beds"){if(!can(role,"beds"))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no tiene acceso a camas."}});return json(res,200,envelope("beds",state.beds));}
       if(req.method==="GET"&&url.pathname==="/api/tasks")return json(res,200,envelope("tasks",state.tasks));
+      if(req.method==="POST"&&url.pathname==="/api/admissions"){
+        if(!can(role,"admissions"))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no puede registrar admisiones."}});
+        const command=assertAdmissionCreate(await readBody(req));
+        const patient=state.patients.find(p=>p.id===command.patient_id);
+        if(!patient)return json(res,404,{error:{code:"PATIENT_NOT_FOUND",message:"Referencia de paciente no encontrada en el padrón DEMO."}});
+        if(patient.status!=="Admisión pendiente"||patient.bed!=="—")return json(res,409,{error:{code:"ADMISSION_NOT_PENDING",message:"El registro ya no está pendiente de admisión."}});
+        const bed=state.beds.find(b=>b.id===command.bed_id);
+        if(!bed)return json(res,404,{error:{code:"BED_NOT_FOUND",message:"La cama seleccionada no existe en el inventario DEMO."}});
+        if(bed.status!=="available")return json(res,409,{error:{code:"BED_NOT_AVAILABLE",message:"La cama ya no está disponible. Actualiza el inventario."}});
+        if(bed.unit!==patient.unit)return json(res,409,{error:{code:"BED_UNIT_MISMATCH",message:"La cama seleccionada no pertenece al servicio actual. Requiere un flujo de traslado autorizado."}});
+        const timestamp=new Intl.DateTimeFormat("es-MX",{hour:"2-digit",minute:"2-digit",timeZone:state.institution.timezone}).format(new Date());
+        bed.status="occupied";
+        bed.patient="Paciente "+patient.id;
+        bed.since=timestamp;
+        patient.bed=bed.id;
+        patient.status="Hospitalizada";
+        patient.updated=timestamp;
+        patient.admission_type=command.admission_type;
+        patient.admission_origin=command.origin;
+        patient.pending="Revisión documental";
+        const identityTask=state.tasks.find(t=>t.id==="TASK-001"&&t.patient===patient.id);
+        if(identityTask){identityTask.status="completed";identityTask.last_note="Identidad y datos administrativos revisados en la interfaz DEMO";identityTask.updated_at=new Date().toISOString();identityTask.updated_by=ROLE_LABELS[role];}
+        state.metrics.occupied_beds+=1;
+        state.metrics.admissions_today+=1;
+        state.metrics.open_tasks=state.tasks.filter(t=>t.status!=="completed").length;
+        state.activity.unshift({time:timestamp,title:"Admisión registrada · "+patient.id,detail:"Cama "+bed.id+" · "+bed.unit+" · borrador operativo DEMO",actor:ROLE_LABELS[role]});
+        return json(res,201,envelope("admission",{patient,bed,encounter:patient.encounter,admission_type:command.admission_type,origin:command.origin,autofill_source:"padrón institucional sintético",environment:"DEMO"}));
+      }
       const workspaceMatch=url.pathname.startsWith("/api/workspaces/")?url.pathname.slice("/api/workspaces/".length):null;
       if(req.method==="GET"&&workspaceMatch){
         const name=workspaceMatch;
