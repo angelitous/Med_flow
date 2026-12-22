@@ -1,0 +1,1227 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-22",
+  "repository": "angelitous/Med_flow",
+  "summary": {
+    "total": 66,
+    "open": 59,
+    "closed": 7,
+    "openDrafts": 56,
+    "openReadyForReview": [
+      45,
+      42,
+      39
+    ],
+    "roots": [
+      {
+        "number": 31,
+        "baseBranch": "feat/clinical-intelligence-census-governance-20261218",
+        "headBranch": "feat/hospital-service-architecture-registry-20261218",
+        "reason": "base branch has no corresponding open PR"
+      },
+      {
+        "number": 1,
+        "baseBranch": "main",
+        "headBranch": "feat/patient-safety-pathway-engine",
+        "reason": "root on default branch"
+      }
+    ],
+    "edges": 57,
+    "mainSha": "7f86b3a174c630dcfe5ca63c6b1fcc944051caac",
+    "conflicts": [
+      {
+        "prs": [
+          66,
+          67
+        ],
+        "path": "db/migrations/0028_*",
+        "reason": "both define migration 0028 and overlapping capacity schema/repository behavior"
+      }
+    ],
+    "specialCases": [
+      {
+        "pr": 31,
+        "type": "detached-base",
+        "baseBranch": "feat/clinical-intelligence-census-governance-20261218",
+        "note": "No corresponding open PR head exists in this snapshot; inspect before any merge."
+      },
+      {
+        "prs": [
+          66,
+          67
+        ],
+        "type": "competing-siblings",
+        "parentPr": 63,
+        "note": "Both target PR #63; incompatible migrations numbered 0028."
+      },
+      {
+        "pr": 68,
+        "type": "child",
+        "parentPr": 65,
+        "note": "Closed-loop engineering supervisor."
+      },
+      {
+        "pr": 69,
+        "type": "child",
+        "parentPr": 67,
+        "note": "Capacity reservation lifecycle correction; lease release and completion."
+      }
+    ],
+    "records": [
+      {
+        "number": 69,
+        "title": "fix(worker): release distributed capacity on completion and shutdown",
+        "state": "open",
+        "draft": true,
+        "headBranch": "fix/partner-worker-capacity-release-completion-20261222",
+        "headSha": "f302db1d6a44f7dbd0a52a05825f4f355ef1a55e",
+        "baseBranch": "feat/partner-worker-global-capacity-20261222",
+        "baseSha": "5fa2fdb3e611cedfdfd093f9be1d27b4001fb99e",
+        "parentOpenPr": 67,
+        "createdAt": "2026-12-22T07:31:45Z",
+        "updatedAt": "2026-12-22T07:31:45Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/69"
+      },
+      {
+        "number": 68,
+        "title": "feat: add supervised closed-loop engineering supervisor",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/closed-loop-engineering-governance-20261222",
+        "headSha": "5f514faa6f6cab3a5ca52041f70562b57fdb8c8b",
+        "baseBranch": "feat/architecture-conformance-engine-20261222",
+        "baseSha": "afecb3e29d1f9a613b5213b4b8683b3713bfca1a",
+        "parentOpenPr": 65,
+        "createdAt": "2026-12-22T07:24:29Z",
+        "updatedAt": "2026-12-22T07:27:04Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/68"
+      },
+      {
+        "number": 67,
+        "title": "feat(worker): coordinate institution-wide replica capacity",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/partner-worker-global-capacity-20261222",
+        "headSha": "5fa2fdb3e611cedfdfd093f9be1d27b4001fb99e",
+        "baseBranch": "feat/partner-worker-isolation-recovery-20261222",
+        "baseSha": "259c66277895dbded7c1e8df3567f3a60100fbf7",
+        "parentOpenPr": 63,
+        "createdAt": "2026-12-22T06:37:06Z",
+        "updatedAt": "2026-12-22T06:50:35Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/67"
+      },
+      {
+        "number": 66,
+        "title": "feat(worker): coordinate partner capacity across replicas",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/distributed-partner-worker-capacity-20261222",
+        "headSha": "d10ea193e0ce0c0797761af204391fa84f058583",
+        "baseBranch": "feat/partner-worker-isolation-recovery-20261222",
+        "baseSha": "259c66277895dbded7c1e8df3567f3a60100fbf7",
+        "parentOpenPr": 63,
+        "createdAt": "2026-12-22T06:20:11Z",
+        "updatedAt": "2026-12-22T06:43:37Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/66"
+      },
+      {
+        "number": 65,
+        "title": "feat(architecture): add MEDFLOW conformance engine",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/architecture-conformance-engine-20261222",
+        "headSha": "afecb3e29d1f9a613b5213b4b8683b3713bfca1a",
+        "baseBranch": "feat/medflow-global-reference-architecture-20261222",
+        "baseSha": "bf40f86164b09fc7b2cb7070abd7cc8ef51a7de8",
+        "parentOpenPr": 64,
+        "createdAt": "2026-12-22T06:18:11Z",
+        "updatedAt": "2026-12-22T07:18:09Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/65"
+      },
+      {
+        "number": 64,
+        "title": "docs(architecture): define MEDFLOW enterprise reference architecture",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/medflow-global-reference-architecture-20261222",
+        "headSha": "bf40f86164b09fc7b2cb7070abd7cc8ef51a7de8",
+        "baseBranch": "feat/partner-egress-dns-pinning-20261222",
+        "baseSha": "f2cdf53d78d21c6283e7c012904f1dca0e82fd28",
+        "parentOpenPr": 62,
+        "createdAt": "2026-12-22T06:11:20Z",
+        "updatedAt": "2026-12-22T06:11:20Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/64"
+      },
+      {
+        "number": 63,
+        "title": "feat(worker): isolate facility scopes and recover leases on shutdown",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/partner-worker-isolation-recovery-20261222",
+        "headSha": "259c66277895dbded7c1e8df3567f3a60100fbf7",
+        "baseBranch": "feat/partner-egress-dns-pinning-20261222",
+        "baseSha": "f2cdf53d78d21c6283e7c012904f1dca0e82fd28",
+        "parentOpenPr": 62,
+        "createdAt": "2026-12-22T05:53:52Z",
+        "updatedAt": "2026-12-22T06:07:19Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/63"
+      },
+      {
+        "number": 62,
+        "title": "feat(integration): enforce institution-scoped partner egress and DNS pinning",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/partner-egress-dns-pinning-20261222",
+        "headSha": "f2cdf53d78d21c6283e7c012904f1dca0e82fd28",
+        "baseBranch": "feat/partner-mtls-worker-supervisor-20261222",
+        "baseSha": "e397cc07641ef29b9dafc6d15f0f39546f93c5af",
+        "parentOpenPr": 60,
+        "createdAt": "2026-12-22T05:33:24Z",
+        "updatedAt": "2026-12-22T05:37:42Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/62"
+      },
+      {
+        "number": 61,
+        "title": "feat(ui): add institutional clinical learning workspace",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/clinical-learning-workspace-ui-20261222",
+        "headSha": "49c4025527e0cc3d95fd98ddac4ae49dab38b9fb",
+        "baseBranch": "feat/clinical-learning-core-api-20261222",
+        "baseSha": "7fb480d53f5d672ee0386d645cdc008e55f62681",
+        "parentOpenPr": 59,
+        "createdAt": "2026-12-22T05:13:07Z",
+        "updatedAt": "2026-12-22T05:14:09Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/61"
+      },
+      {
+        "number": 60,
+        "title": "feat(integration): add concrete partner mTLS and supervised worker",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/partner-mtls-worker-supervisor-20261222",
+        "headSha": "e397cc07641ef29b9dafc6d15f0f39546f93c5af",
+        "baseBranch": "feat/partner-sandbox-persistence-scheduler-20261222",
+        "baseSha": "1ce38b03dc0e36b7696114b2e75849029d415fc4",
+        "parentOpenPr": 55,
+        "createdAt": "2026-12-22T04:54:49Z",
+        "updatedAt": "2026-12-22T05:14:33Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/60"
+      },
+      {
+        "number": 59,
+        "title": "feat(api): expose physician-controlled clinical learning through Core v1",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/clinical-learning-core-api-20261222",
+        "headSha": "599cb1918c140f1b782aad6828084b94ef256fd5",
+        "baseBranch": "feat/clinical-learning-persistence-rls-20261222",
+        "baseSha": "6c6035360f033a23eba0dc8ca77f9db7e77a94af",
+        "parentOpenPr": 57,
+        "createdAt": "2026-12-22T04:51:31Z",
+        "updatedAt": "2026-12-22T05:33:14Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/59"
+      },
+      {
+        "number": 58,
+        "title": "feat(clinical access): enforce patient-specific care-team authorization",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/patient-care-team-rls-20261221",
+        "headSha": "c0418091c5acdd5161f59850c75170d9210eac57",
+        "baseBranch": "feat/scim-workforce-lifecycle-20261222",
+        "baseSha": "ff00ada5bc4f7e13b58f0a7546d17e1cbd5f68f3",
+        "parentOpenPr": 53,
+        "createdAt": "2026-12-22T04:49:20Z",
+        "updatedAt": "2026-12-22T05:32:21Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/58"
+      },
+      {
+        "number": 57,
+        "title": "feat(clinical-intelligence): implement learning persistence and RLS",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/clinical-learning-persistence-rls-20261222",
+        "headSha": "6c6035360f033a23eba0dc8ca77f9db7e77a94af",
+        "baseBranch": "feat/physician-controlled-clinical-learning-loop-20261221",
+        "baseSha": "da4fe7c44e60c58743d99245279e159b708d7421",
+        "parentOpenPr": 56,
+        "createdAt": "2026-12-22T04:47:27Z",
+        "updatedAt": "2026-12-22T04:47:44Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/57"
+      },
+      {
+        "number": 56,
+        "title": "feat(clinical-intelligence): physician-controlled learning loop contracts",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/physician-controlled-clinical-learning-loop-20261221",
+        "headSha": "70a98386e7fb35738f5c42320917dde97f96bcb6",
+        "baseBranch": "feat/medflow-nonclinical-supply-requisition-20261221",
+        "baseSha": "35d74c269200ca9fd0a6478d18095ab425f7d21c",
+        "parentOpenPr": 47,
+        "createdAt": "2026-12-22T04:24:00Z",
+        "updatedAt": "2026-12-22T04:54:24Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/56"
+      },
+      {
+        "number": 55,
+        "title": "feat(integration): add durable partner sandbox scheduler",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/partner-sandbox-persistence-scheduler-20261222",
+        "headSha": "1ce38b03dc0e36b7696114b2e75849029d415fc4",
+        "baseBranch": "feat/partner-sandbox-runtime-20261222",
+        "baseSha": "f4253ba2c928ded8ec02ce5a283bad0ff480b22e",
+        "parentOpenPr": 54,
+        "createdAt": "2026-12-22T04:18:09Z",
+        "updatedAt": "2026-12-22T04:23:21Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/55"
+      },
+      {
+        "number": 54,
+        "title": "feat(integration): add bounded partner sandbox pull runtime",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/partner-sandbox-runtime-20261222",
+        "headSha": "f4253ba2c928ded8ec02ce5a283bad0ff480b22e",
+        "baseBranch": "feat/partner-adapter-conformance-harness-20261222",
+        "baseSha": "d0c3c35733289dccafa338ce5c791d64f87f0b38",
+        "parentOpenPr": 52,
+        "createdAt": "2026-12-22T04:07:35Z",
+        "updatedAt": "2026-12-22T04:10:45Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/54"
+      },
+      {
+        "number": 53,
+        "title": "feat(workforce): add scoped SCIM lifecycle sync and leaver controls",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/scim-workforce-lifecycle-20261222",
+        "headSha": "ff00ada5bc4f7e13b58f0a7546d17e1cbd5f68f3",
+        "baseBranch": "feat/workforce-admin-ui-pkce-20261221",
+        "baseSha": "b46d582bbef425078be3eeaeac63a9aa8c87869e",
+        "parentOpenPr": 51,
+        "createdAt": "2026-12-22T03:57:20Z",
+        "updatedAt": "2026-12-22T04:11:10Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/53"
+      },
+      {
+        "number": 52,
+        "title": "feat(integration): add synthetic HL7 v2 and FHIR R4 conformance harness",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/partner-adapter-conformance-harness-20261222",
+        "headSha": "d0c3c35733289dccafa338ce5c791d64f87f0b38",
+        "baseBranch": "feat/medflow-operational-maintenance-workflow-20261221",
+        "baseSha": "5e52b9db63603e8b892bcbadc06c017585222e52",
+        "parentOpenPr": 45,
+        "createdAt": "2026-12-22T03:39:38Z",
+        "updatedAt": "2026-12-22T03:47:30Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/52"
+      },
+      {
+        "number": 51,
+        "title": "feat(workforce): add OIDC workforce administration workspace",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/workforce-admin-ui-pkce-20261221",
+        "headSha": "b46d582bbef425078be3eeaeac63a9aa8c87869e",
+        "baseBranch": "feat/identity-service-scoped-access-20261221",
+        "baseSha": "7cbcde3faddec989d28ed7e28c715c741e399b9f",
+        "parentOpenPr": 49,
+        "createdAt": "2026-12-22T03:25:36Z",
+        "updatedAt": "2026-12-22T03:25:36Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/51"
+      },
+      {
+        "number": 50,
+        "title": "fix(security): remove inline styles and tighten demo CSP",
+        "state": "open",
+        "draft": true,
+        "headBranch": "fix/csp-no-inline-styles-20261221",
+        "headSha": "5b1933bee665d38d29d19696d601e76905ad793a",
+        "baseBranch": "feat/medflow-operational-maintenance-workflow-20261221",
+        "baseSha": "5e52b9db63603e8b892bcbadc06c017585222e52",
+        "parentOpenPr": 45,
+        "createdAt": "2026-12-22T03:21:11Z",
+        "updatedAt": "2026-12-22T03:24:32Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/50"
+      },
+      {
+        "number": 49,
+        "title": "feat(iam): workforce and service-scoped access",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/identity-service-scoped-access-20261221",
+        "headSha": "7cbcde3faddec989d28ed7e28c715c741e399b9f",
+        "baseBranch": "feat/medflow-operational-maintenance-workflow-20261221",
+        "baseSha": "5e52b9db63603e8b892bcbadc06c017585222e52",
+        "parentOpenPr": 45,
+        "createdAt": "2026-12-22T03:14:40Z",
+        "updatedAt": "2026-12-22T03:16:35Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/49"
+      },
+      {
+        "number": 48,
+        "title": "feat: integrate private-hospital market wedge and synthetic bed-turnover validation",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/private-market-operational-wedge-20261221",
+        "headSha": "7c9e89fb01b4fceb77dc3dbbd111aab0e4cb71db",
+        "baseBranch": "feat/medflow-operational-maintenance-workflow-20261221",
+        "baseSha": "5e52b9db63603e8b892bcbadc06c017585222e52",
+        "parentOpenPr": 45,
+        "createdAt": "2026-12-22T02:54:24Z",
+        "updatedAt": "2026-12-22T03:13:51Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/48"
+      },
+      {
+        "number": 47,
+        "title": "feat: add non-clinical supply requisition workflow",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/medflow-nonclinical-supply-requisition-20261221",
+        "headSha": "35d74c269200ca9fd0a6478d18095ab425f7d21c",
+        "baseBranch": "feat/medflow-operational-maintenance-workflow-20261221",
+        "baseSha": "5e52b9db63603e8b892bcbadc06c017585222e52",
+        "parentOpenPr": 45,
+        "createdAt": "2026-12-22T02:53:37Z",
+        "updatedAt": "2026-12-22T03:04:14Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/47"
+      },
+      {
+        "number": 46,
+        "title": "test(performance): add local AI inference saturation lab",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/ai-inference-capacity-lab-20261222",
+        "headSha": "f8836c905d16f163f5ec09a0b26c55bb1a20e050",
+        "baseBranch": "feat/piset-economic-epidemiological-territorial-20261221",
+        "baseSha": "ec6b9c2d863006349f19773086f2b45bfacc9d8b",
+        "parentOpenPr": 39,
+        "createdAt": "2026-12-22T02:36:08Z",
+        "updatedAt": "2026-12-22T02:37:02Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/46"
+      },
+      {
+        "number": 45,
+        "title": "feat: add persistent maintenance resolution workflow",
+        "state": "open",
+        "draft": false,
+        "headBranch": "feat/medflow-operational-maintenance-workflow-20261221",
+        "headSha": "5e52b9db63603e8b892bcbadc06c017585222e52",
+        "baseBranch": "feat/medflow-infrastructure-operator-robotics-clean-20261221",
+        "baseSha": "449b43a38fe6815aa4436b5bd729aa46d360be47",
+        "parentOpenPr": 44,
+        "createdAt": "2026-12-22T02:24:58Z",
+        "updatedAt": "2026-12-22T02:39:33Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/45"
+      },
+      {
+        "number": 44,
+        "title": "feat: establish MEDFLOW infrastructure operator and robotics foundation",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/medflow-infrastructure-operator-robotics-clean-20261221",
+        "headSha": "449b43a38fe6815aa4436b5bd729aa46d360be47",
+        "baseBranch": "feat/piset-live-operational-capacity-bridge-20261221",
+        "baseSha": "ef41b12b9b91fafda894c8eb382824ac0eedfa0a",
+        "parentOpenPr": 42,
+        "createdAt": "2026-12-21T22:20:57Z",
+        "updatedAt": "2026-12-21T22:28:57Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/44"
+      },
+      {
+        "number": 43,
+        "title": "feat: establish MEDFLOW infrastructure operator and robotics foundation",
+        "state": "closed",
+        "draft": true,
+        "headBranch": "feat/medflow-infrastructure-operator-robotics-20261221",
+        "headSha": "bdbcdb67e61dc2a3a4fe605f4bc9a075bc74e2ed",
+        "baseBranch": "feat/piset-live-operational-capacity-bridge-20261221",
+        "baseSha": "ef41b12b9b91fafda894c8eb382824ac0eedfa0a",
+        "parentOpenPr": 42,
+        "createdAt": "2026-12-21T22:15:57Z",
+        "updatedAt": "2026-12-21T22:21:02Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/43"
+      },
+      {
+        "number": 42,
+        "title": "feat: connect PISET operational capacity and resource intelligence",
+        "state": "open",
+        "draft": false,
+        "headBranch": "feat/piset-live-operational-capacity-bridge-20261221",
+        "headSha": "ef41b12b9b91fafda894c8eb382824ac0eedfa0a",
+        "baseBranch": "feat/piset-economic-epidemiological-territorial-20261221",
+        "baseSha": "ec6b9c2d863006349f19773086f2b45bfacc9d8b",
+        "parentOpenPr": 39,
+        "createdAt": "2026-12-21T20:14:54Z",
+        "updatedAt": "2026-12-21T20:14:54Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/42"
+      },
+      {
+        "number": 41,
+        "title": "feat(research): establish synthetic longitudinal clinical case atlas",
+        "state": "open",
+        "draft": true,
+        "headBranch": "research/clinical-case-atlas-20261221",
+        "headSha": "ef79e503e843f1f7ad8096b0be1df22e9b01840d",
+        "baseBranch": "feat/piset-economic-epidemiological-territorial-20261221",
+        "baseSha": "f0fd018dc466de4e741b1aadc10a4a3ec40d193b",
+        "parentOpenPr": 39,
+        "createdAt": "2026-12-21T19:24:42Z",
+        "updatedAt": "2026-12-22T02:27:26Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/41"
+      },
+      {
+        "number": 40,
+        "title": "docs(research): establish MEDFLOW AI Engineering foundation",
+        "state": "open",
+        "draft": true,
+        "headBranch": "research/ai-engineering-foundation-20261221",
+        "headSha": "113c21e357e849771367addf6b388b6bcf15adad",
+        "baseBranch": "feat/piset-economic-epidemiological-territorial-20261221",
+        "baseSha": "dfd653f372b6c398210648353bb0ec47f04e71b7",
+        "parentOpenPr": 39,
+        "createdAt": "2026-12-21T18:49:53Z",
+        "updatedAt": "2026-12-21T18:57:33Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/40"
+      },
+      {
+        "number": 39,
+        "title": "feat: deliver PISET aggregate intelligence prototype",
+        "state": "open",
+        "draft": false,
+        "headBranch": "feat/piset-economic-epidemiological-territorial-20261221",
+        "headSha": "ec6b9c2d863006349f19773086f2b45bfacc9d8b",
+        "baseBranch": "feat/clinical-intelligence-census-governance-current-20261219",
+        "baseSha": "4b8f7d0168926342f51309b9c0e6e712f3d73a79",
+        "parentOpenPr": 27,
+        "createdAt": "2026-12-21T18:21:00Z",
+        "updatedAt": "2026-12-21T19:37:37Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/39"
+      },
+      {
+        "number": 38,
+        "title": "docs(security): healthcare cyber resilience and disaster recovery",
+        "state": "open",
+        "draft": true,
+        "headBranch": "security/hospital-cyber-resilience-20261221",
+        "headSha": "0d81e23e02e91b0b38dcf5b18bd0856b7ea569ed",
+        "baseBranch": "feat/piset-economic-epidemiological-territorial-20261221",
+        "baseSha": "ba5c0c82ecf02c0e53e9519b913d4ad0610a9e9e",
+        "parentOpenPr": 39,
+        "createdAt": "2026-12-21T18:03:32Z",
+        "updatedAt": "2026-12-21T19:48:54Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/38"
+      },
+      {
+        "number": 37,
+        "title": "docs(architecture): build enterprise hospital service operating model and automation playbooks",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/hospital-enterprise-service-operating-model-20261218",
+        "headSha": "14e825606b5ca24d176cea22c0971c63d7e9b2a3",
+        "baseBranch": "feat/clinical-intelligence-census-governance-current-20261219",
+        "baseSha": "4b8f7d0168926342f51309b9c0e6e712f3d73a79",
+        "parentOpenPr": 27,
+        "createdAt": "2026-12-19T04:08:43Z",
+        "updatedAt": "2026-12-19T19:11:47Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/37"
+      },
+      {
+        "number": 35,
+        "title": "feat: port durable clinical document lifecycle onto PR #27",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/clinical-documentation-runtime-port-20261218",
+        "headSha": "b672c0c2a66018872b4cf27eb9c3b049d03ceb10",
+        "baseBranch": "feat/clinical-intelligence-census-governance-current-20261219",
+        "baseSha": "4b8f7d0168926342f51309b9c0e6e712f3d73a79",
+        "parentOpenPr": 27,
+        "createdAt": "2026-12-19T03:59:48Z",
+        "updatedAt": "2026-12-19T04:13:10Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/35"
+      },
+      {
+        "number": 34,
+        "title": "feat: add governed MEDFLOW HPSIE specialist development agents",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/hpsie-development-agent-governance-20261218",
+        "headSha": "c476d3fb50fecb3550d3dca5706d8de828bc0541",
+        "baseBranch": "feat/hpsie-voice-intelligence-foundation-20261218",
+        "baseSha": "e1135c1a30a7f5f39cbaeda5a1892040eedfbe0f",
+        "parentOpenPr": 32,
+        "createdAt": "2026-12-19T03:56:36Z",
+        "updatedAt": "2026-12-19T03:58:32Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/34"
+      },
+      {
+        "number": 32,
+        "title": "feat: establish governed MEDFLOW HPSIE voice-intelligence foundation",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/hpsie-voice-intelligence-foundation-20261218",
+        "headSha": "e1135c1a30a7f5f39cbaeda5a1892040eedfbe0f",
+        "baseBranch": "feat/clinical-intelligence-census-governance-current-20261219",
+        "baseSha": "4b8f7d0168926342f51309b9c0e6e712f3d73a79",
+        "parentOpenPr": 27,
+        "createdAt": "2026-12-19T03:53:25Z",
+        "updatedAt": "2026-12-19T03:53:25Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/32"
+      },
+      {
+        "number": 31,
+        "title": "feat(architecture): establish hospital service architecture registry",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/hospital-service-architecture-registry-20261218",
+        "headSha": "d7f51596deac0c71ea2b399ceb0244cefde417ec",
+        "baseBranch": "feat/clinical-intelligence-census-governance-20261218",
+        "baseSha": "a7e04fa3d01dbabbf67bb9e74dcfcf94e3062210",
+        "parentOpenPr": null,
+        "createdAt": "2026-12-19T03:52:29Z",
+        "updatedAt": "2026-12-19T03:59:31Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/31"
+      },
+      {
+        "number": 29,
+        "title": "docs(audit): establish verified MEDFLOW implementation baseline",
+        "state": "open",
+        "draft": true,
+        "headBranch": "audit/medflow-implementation-baseline-20261218",
+        "headSha": "7952c10e5cc3767cd9d34c4518a578683aba71bd",
+        "baseBranch": "feat/clinical-intelligence-census-governance-current-20261219",
+        "baseSha": "4b8f7d0168926342f51309b9c0e6e712f3d73a79",
+        "parentOpenPr": 27,
+        "createdAt": "2026-12-19T03:47:06Z",
+        "updatedAt": "2026-12-19T04:13:25Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/29"
+      },
+      {
+        "number": 28,
+        "title": "feat: implement evidence-based internal resolution and learning R0-R2",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/internal-resolution-learning-20261218",
+        "headSha": "d93f45eaf513ef21ff36c0f5993809291a3b7e5d",
+        "baseBranch": "feat/onprem-lifecycle-security-20261218",
+        "baseSha": "2424c29ce5a7cafd1232e0c4bb77389ecc664b97",
+        "parentOpenPr": 24,
+        "createdAt": "2026-12-19T03:32:23Z",
+        "updatedAt": "2026-12-19T05:18:36Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/28"
+      },
+      {
+        "number": 27,
+        "title": "feat: clinical intelligence, automatic census and governed specialist triage",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/clinical-intelligence-census-governance-current-20261219",
+        "headSha": "4b8f7d0168926342f51309b9c0e6e712f3d73a79",
+        "baseBranch": "feat/onprem-lifecycle-security-20261218",
+        "baseSha": "2424c29ce5a7cafd1232e0c4bb77389ecc664b97",
+        "parentOpenPr": 24,
+        "createdAt": "2026-12-19T03:25:42Z",
+        "updatedAt": "2026-12-19T03:31:55Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/27"
+      },
+      {
+        "number": 26,
+        "title": "feat: interdisciplinary hospital coordination, interoperability and voice contracts",
+        "state": "closed",
+        "draft": true,
+        "headBranch": "feat/interdisciplinary-care-and-voice-capture-rebased-20261218",
+        "headSha": "3822a15646309940b854d120cd582bfeb50d33d8",
+        "baseBranch": "feat/onprem-lifecycle-security-20261218",
+        "baseSha": "afc1bb26b93ffd110ed9f1c0995b8f5483047fba",
+        "parentOpenPr": 24,
+        "createdAt": "2026-12-19T03:12:46Z",
+        "updatedAt": "2026-12-19T03:25:45Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/26"
+      },
+      {
+        "number": 25,
+        "title": "feat: interdisciplinary care coordination, interoperability and supervised voice contracts",
+        "state": "closed",
+        "draft": true,
+        "headBranch": "feat/interdisciplinary-care-and-voice-capture-20261218",
+        "headSha": "61f77c12e7db3ebff48608afa87b9fd5942f3caa",
+        "baseBranch": "feat/onprem-lifecycle-security-20261218",
+        "baseSha": "afc1bb26b93ffd110ed9f1c0995b8f5483047fba",
+        "parentOpenPr": 24,
+        "createdAt": "2026-12-19T03:10:41Z",
+        "updatedAt": "2026-12-19T03:12:40Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/25"
+      },
+      {
+        "number": 24,
+        "title": "feat: secure repeatable on-prem installation and recovery lifecycle",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/onprem-lifecycle-security-20261218",
+        "headSha": "2424c29ce5a7cafd1232e0c4bb77389ecc664b97",
+        "baseBranch": "feat/synthetic-hospital-environment-20261218",
+        "baseSha": "ca9c56fbf86868af1a0ca8123d0092edd7fb6cf2",
+        "parentOpenPr": 23,
+        "createdAt": "2026-12-18T20:36:36Z",
+        "updatedAt": "2026-12-19T03:21:59Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/24"
+      },
+      {
+        "number": 23,
+        "title": "feat: Synthetic Hospital Environment and Institutional Bootstrap Plane",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/synthetic-hospital-environment-20261218",
+        "headSha": "ca9c56fbf86868af1a0ca8123d0092edd7fb6cf2",
+        "baseBranch": "feat/durable-workflow-sla-runtime",
+        "baseSha": "daef9d1f779f51d2dcb8d95efe9e7c1a41ec7df5",
+        "parentOpenPr": 22,
+        "createdAt": "2026-12-18T18:37:32Z",
+        "updatedAt": "2026-12-18T20:14:18Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/23"
+      },
+      {
+        "number": 22,
+        "title": "feat: add durable workflow task deadline runtime",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/durable-workflow-sla-runtime",
+        "headSha": "daef9d1f779f51d2dcb8d95efe9e7c1a41ec7df5",
+        "baseBranch": "feat/explicit-workflow-task-handoffs",
+        "baseSha": "b900fc7e395393f2758f52377fa8296174447281",
+        "parentOpenPr": 21,
+        "createdAt": "2026-12-18T00:16:33Z",
+        "updatedAt": "2026-12-18T00:20:37Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/22"
+      },
+      {
+        "number": 21,
+        "title": "feat: add recipient-accepted workflow task handoffs",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/explicit-workflow-task-handoffs",
+        "headSha": "b900fc7e395393f2758f52377fa8296174447281",
+        "baseBranch": "feat/verified-workflow-evidence-provenance",
+        "baseSha": "70ec74db05ef9c460adf292a242cd67c18298b28",
+        "parentOpenPr": 20,
+        "createdAt": "2026-12-18T00:04:51Z",
+        "updatedAt": "2026-12-18T00:09:03Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/21"
+      },
+      {
+        "number": 20,
+        "title": "feat: verify workflow evidence against Capture and identity sources",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/verified-workflow-evidence-provenance",
+        "headSha": "70ec74db05ef9c460adf292a242cd67c18298b28",
+        "baseBranch": "feat/persisted-safety-policy-stage-advancement",
+        "baseSha": "39bd892a23e58b8b26225190445483f7ef42919f",
+        "parentOpenPr": 19,
+        "createdAt": "2026-12-17T23:50:16Z",
+        "updatedAt": "2026-12-17T23:55:37Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/20"
+      },
+      {
+        "number": 19,
+        "title": "feat: persist Safety Hook policy and gate workflow stage advancement",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/persisted-safety-policy-stage-advancement",
+        "headSha": "39bd892a23e58b8b26225190445483f7ef42919f",
+        "baseBranch": "feat/durable-workflow-task-runtime",
+        "baseSha": "f9f6107957eb19d73c360426334752828a22fe10",
+        "parentOpenPr": 18,
+        "createdAt": "2026-12-17T23:36:33Z",
+        "updatedAt": "2026-12-17T23:41:22Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/19"
+      },
+      {
+        "number": 18,
+        "title": "feat: persist workflow instances, task ownership and evidence-backed transitions",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/durable-workflow-task-runtime",
+        "headSha": "f9f6107957eb19d73c360426334752828a22fe10",
+        "baseBranch": "feat/medflow-system-integration-foundation",
+        "baseSha": "2cb8bc140a01b08f5336d4b6a2bfe33a38504fd4",
+        "parentOpenPr": 15,
+        "createdAt": "2026-12-17T23:31:07Z",
+        "updatedAt": "2026-12-17T23:31:07Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/18"
+      },
+      {
+        "number": 17,
+        "title": "feat: add purpose-scoped durable workflow and task runtime",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/durable-workflow-task-runtime-revalidation",
+        "headSha": "f9f6107957eb19d73c360426334752828a22fe10",
+        "baseBranch": "feat/medflow-system-integration-foundation",
+        "baseSha": "2cb8bc140a01b08f5336d4b6a2bfe33a38504fd4",
+        "parentOpenPr": 15,
+        "createdAt": "2026-12-17T23:25:07Z",
+        "updatedAt": "2026-12-17T23:25:40Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/17"
+      },
+      {
+        "number": 16,
+        "title": "feat: add purpose-scoped durable workflow and task runtime",
+        "state": "closed",
+        "draft": true,
+        "headBranch": "feat/durable-workflow-task-runtime",
+        "headSha": "f9f6107957eb19d73c360426334752828a22fe10",
+        "baseBranch": "feat/medflow-system-integration-foundation",
+        "baseSha": "2cb8bc140a01b08f5336d4b6a2bfe33a38504fd4",
+        "parentOpenPr": 15,
+        "createdAt": "2026-12-17T23:23:05Z",
+        "updatedAt": "2026-12-17T23:25:42Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/16"
+      },
+      {
+        "number": 15,
+        "title": "feat: integrate patient identity review with ADT and Capture Core",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/medflow-system-integration-foundation",
+        "headSha": "2cb8bc140a01b08f5336d4b6a2bfe33a38504fd4",
+        "baseBranch": "feat/capture-media-operations-and-institutional-scanner",
+        "baseSha": "dfa2a5ccc4e8a2c2e327754698e2585fdc272358",
+        "parentOpenPr": 14,
+        "createdAt": "2026-12-17T23:10:37Z",
+        "updatedAt": "2026-12-17T23:11:28Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/15"
+      },
+      {
+        "number": 14,
+        "title": "feat(capture): add scanner and media operations reconciliation",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/capture-media-operations-and-institutional-scanner",
+        "headSha": "dfa2a5ccc4e8a2c2e327754698e2585fdc272358",
+        "baseBranch": "feat/governed-capture-media-manifest",
+        "baseSha": "25f4ec3064819acdec37c621c37915315caf806c",
+        "parentOpenPr": 13,
+        "createdAt": "2026-12-17T20:30:19Z",
+        "updatedAt": "2026-12-17T20:30:35Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/14"
+      },
+      {
+        "number": 13,
+        "title": "feat(capture): add governed media manifest and quarantine lifecycle",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/governed-capture-media-manifest",
+        "headSha": "25f4ec3064819acdec37c621c37915315caf806c",
+        "baseBranch": "feat/secure-capture-media-custody",
+        "baseSha": "91ef60149a2436d9bbe2cfb641b72e5590aa655e",
+        "parentOpenPr": 12,
+        "createdAt": "2026-12-17T20:19:07Z",
+        "updatedAt": "2026-12-17T20:19:51Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/13"
+      },
+      {
+        "number": 12,
+        "title": "feat(capture): establish encrypted media object custody adapter",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/secure-capture-media-custody",
+        "headSha": "91ef60149a2436d9bbe2cfb641b72e5590aa655e",
+        "baseBranch": "feat/persisted-supervised-intake-core",
+        "baseSha": "c466cae9e8805890241c22dc3b9812aba735ccdf",
+        "parentOpenPr": 10,
+        "createdAt": "2026-12-17T20:03:37Z",
+        "updatedAt": "2026-12-17T20:03:37Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/12"
+      },
+      {
+        "number": 11,
+        "title": "feat(identity): add authenticated adjudication workspace",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/identity-adjudication-workspace",
+        "headSha": "3b30cd7481354fc0ddfa236efb943eb4c5973312",
+        "baseBranch": "feat/patient-identity-reconciliation-core",
+        "baseSha": "de5fabbd47dfe76f7d0f3e25763ae748263c9ecb",
+        "parentOpenPr": 9,
+        "createdAt": "2026-12-17T19:58:35Z",
+        "updatedAt": "2026-12-17T20:14:13Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/11"
+      },
+      {
+        "number": 10,
+        "title": "feat(capture): persist supervised synthetic intake in PostgreSQL Core",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/persisted-supervised-intake-core",
+        "headSha": "c466cae9e8805890241c22dc3b9812aba735ccdf",
+        "baseBranch": "feat/medflow-integrated-intelligence-architecture",
+        "baseSha": "150fd5cc0b8052d9dbb4d4a0893ba8c98d1e5a99",
+        "parentOpenPr": 8,
+        "createdAt": "2026-12-17T19:51:42Z",
+        "updatedAt": "2026-12-17T19:55:25Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/10"
+      },
+      {
+        "number": 9,
+        "title": "feat(identity): add patient identity reconciliation core",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/patient-identity-reconciliation-core",
+        "headSha": "de5fabbd47dfe76f7d0f3e25763ae748263c9ecb",
+        "baseBranch": "feat/structured-intake-provenance-adapter",
+        "baseSha": "7b8e0d83be47d7ccc7bedbe839212188b32a8ff0",
+        "parentOpenPr": 6,
+        "createdAt": "2026-12-17T19:50:06Z",
+        "updatedAt": "2026-12-17T19:50:06Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/9"
+      },
+      {
+        "number": 8,
+        "title": "docs: integrate MEDFLOW intelligence platform strategy and governed AI architecture",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/medflow-integrated-intelligence-architecture",
+        "headSha": "150fd5cc0b8052d9dbb4d4a0893ba8c98d1e5a99",
+        "baseBranch": "feat/structured-intake-provenance-adapter",
+        "baseSha": "7b8e0d83be47d7ccc7bedbe839212188b32a8ff0",
+        "parentOpenPr": 6,
+        "createdAt": "2026-12-17T19:43:32Z",
+        "updatedAt": "2026-12-17T19:44:19Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/8"
+      },
+      {
+        "number": 7,
+        "title": "chore(ci): verify structured intake adapter",
+        "state": "closed",
+        "draft": true,
+        "headBranch": "feat/structured-intake-provenance-adapter",
+        "headSha": "7b8e0d83be47d7ccc7bedbe839212188b32a8ff0",
+        "baseBranch": "main",
+        "baseSha": "7f86b3a174c630dcfe5ca63c6b1fcc944051caac",
+        "parentOpenPr": null,
+        "createdAt": "2026-12-17T19:36:46Z",
+        "updatedAt": "2026-12-17T19:37:44Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/7"
+      },
+      {
+        "number": 6,
+        "title": "feat(intake): add structured source provenance preview",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/structured-intake-provenance-adapter",
+        "headSha": "7b8e0d83be47d7ccc7bedbe839212188b32a8ff0",
+        "baseBranch": "feat/adt-autofill-intake-workspace",
+        "baseSha": "571efe242e96bca54f708b80654bef6933644d42",
+        "parentOpenPr": 4,
+        "createdAt": "2026-12-17T19:35:47Z",
+        "updatedAt": "2026-12-17T19:37:42Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/6"
+      },
+      {
+        "number": 5,
+        "title": "chore(ci): validate ADT auto-fill workspace",
+        "state": "closed",
+        "draft": true,
+        "headBranch": "chore/adt-autofill-ci-verification",
+        "headSha": "571efe242e96bca54f708b80654bef6933644d42",
+        "baseBranch": "main",
+        "baseSha": "7f86b3a174c630dcfe5ca63c6b1fcc944051caac",
+        "parentOpenPr": null,
+        "createdAt": "2026-12-17T19:26:33Z",
+        "updatedAt": "2026-12-17T19:26:43Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/5"
+      },
+      {
+        "number": 4,
+        "title": "feat(ui): add supervised ADT admission auto-fill workspace",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/adt-autofill-intake-workspace",
+        "headSha": "571efe242e96bca54f708b80654bef6933644d42",
+        "baseBranch": "feat/bed-management-adt-core",
+        "baseSha": "25411e3413fe6547d1b943a0b8cbc1fc927c77d6",
+        "parentOpenPr": 3,
+        "createdAt": "2026-12-17T19:26:06Z",
+        "updatedAt": "2026-12-17T19:26:52Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/4"
+      },
+      {
+        "number": 3,
+        "title": "feat(core): add hospital bed management and ADT allocation",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/bed-management-adt-core",
+        "headSha": "25411e3413fe6547d1b943a0b8cbc1fc927c77d6",
+        "baseBranch": "feat/patient-safety-pathway-engine",
+        "baseSha": "7272a84ded60ab59aa316544fed71531a530a297",
+        "parentOpenPr": 1,
+        "createdAt": "2026-12-17T19:20:27Z",
+        "updatedAt": "2026-12-17T19:20:40Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/3"
+      },
+      {
+        "number": 2,
+        "title": "chore: validate MEDFLOW ADT lifecycle CI",
+        "state": "closed",
+        "draft": true,
+        "headBranch": "chore/adt-ci-verification",
+        "headSha": "7272a84ded60ab59aa316544fed71531a530a297",
+        "baseBranch": "main",
+        "baseSha": "7f86b3a174c630dcfe5ca63c6b1fcc944051caac",
+        "parentOpenPr": null,
+        "createdAt": "2026-12-17T19:09:45Z",
+        "updatedAt": "2026-12-17T19:10:15Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/2"
+      },
+      {
+        "number": 1,
+        "title": "feat: MEDFLOW on-prem hospital OS with strict engineering contracts and pathways",
+        "state": "open",
+        "draft": true,
+        "headBranch": "feat/patient-safety-pathway-engine",
+        "headSha": "7272a84ded60ab59aa316544fed71531a530a297",
+        "baseBranch": "main",
+        "baseSha": "7f86b3a174c630dcfe5ca63c6b1fcc944051caac",
+        "parentOpenPr": null,
+        "createdAt": "2026-12-16T04:17:15Z",
+        "updatedAt": "2026-12-17T19:10:20Z",
+        "htmlUrl": "https://github.com/angelitous/Med_flow/pull/1"
+      }
+    ]
+  },
+  "dependencyEdges": [
+    {
+      "from": 67,
+      "to": 69
+    },
+    {
+      "from": 65,
+      "to": 68
+    },
+    {
+      "from": 63,
+      "to": 67
+    },
+    {
+      "from": 63,
+      "to": 66
+    },
+    {
+      "from": 64,
+      "to": 65
+    },
+    {
+      "from": 62,
+      "to": 64
+    },
+    {
+      "from": 62,
+      "to": 63
+    },
+    {
+      "from": 60,
+      "to": 62
+    },
+    {
+      "from": 59,
+      "to": 61
+    },
+    {
+      "from": 55,
+      "to": 60
+    },
+    {
+      "from": 57,
+      "to": 59
+    },
+    {
+      "from": 53,
+      "to": 58
+    },
+    {
+      "from": 56,
+      "to": 57
+    },
+    {
+      "from": 47,
+      "to": 56
+    },
+    {
+      "from": 54,
+      "to": 55
+    },
+    {
+      "from": 52,
+      "to": 54
+    },
+    {
+      "from": 51,
+      "to": 53
+    },
+    {
+      "from": 45,
+      "to": 52
+    },
+    {
+      "from": 49,
+      "to": 51
+    },
+    {
+      "from": 45,
+      "to": 50
+    },
+    {
+      "from": 45,
+      "to": 49
+    },
+    {
+      "from": 45,
+      "to": 48
+    },
+    {
+      "from": 45,
+      "to": 47
+    },
+    {
+      "from": 39,
+      "to": 46
+    },
+    {
+      "from": 44,
+      "to": 45
+    },
+    {
+      "from": 42,
+      "to": 44
+    },
+    {
+      "from": 39,
+      "to": 42
+    },
+    {
+      "from": 39,
+      "to": 41
+    },
+    {
+      "from": 39,
+      "to": 40
+    },
+    {
+      "from": 27,
+      "to": 39
+    },
+    {
+      "from": 39,
+      "to": 38
+    },
+    {
+      "from": 27,
+      "to": 37
+    },
+    {
+      "from": 27,
+      "to": 35
+    },
+    {
+      "from": 32,
+      "to": 34
+    },
+    {
+      "from": 27,
+      "to": 32
+    },
+    {
+      "from": 27,
+      "to": 29
+    },
+    {
+      "from": 24,
+      "to": 28
+    },
+    {
+      "from": 24,
+      "to": 27
+    },
+    {
+      "from": 23,
+      "to": 24
+    },
+    {
+      "from": 22,
+      "to": 23
+    },
+    {
+      "from": 21,
+      "to": 22
+    },
+    {
+      "from": 20,
+      "to": 21
+    },
+    {
+      "from": 19,
+      "to": 20
+    },
+    {
+      "from": 18,
+      "to": 19
+    },
+    {
+      "from": 15,
+      "to": 18
+    },
+    {
+      "from": 15,
+      "to": 17
+    },
+    {
+      "from": 14,
+      "to": 15
+    },
+    {
+      "from": 13,
+      "to": 14
+    },
+    {
+      "from": 12,
+      "to": 13
+    },
+    {
+      "from": 10,
+      "to": 12
+    },
+    {
+      "from": 9,
+      "to": 11
+    },
+    {
+      "from": 8,
+      "to": 10
+    },
+    {
+      "from": 6,
+      "to": 9
+    },
+    {
+      "from": 6,
+      "to": 8
+    },
+    {
+      "from": 4,
+      "to": 6
+    },
+    {
+      "from": 3,
+      "to": 4
+    },
+    {
+      "from": 1,
+      "to": 3
+    }
+  ]
+}
