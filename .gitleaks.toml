@@ -1,0 +1,14 @@
+title = "MEDFLOW Gitleaks configuration"
+
+[extend]
+useDefault = true
+
+# Narrow false-positive suppression for a non-secret compound role label that
+# appeared in the private-market strategy prose. This stopword is scoped only
+# to the built-in generic-api-key rule; all other rules and files remain scanned.
+[[rules]]
+id = "generic-api-key"
+
+  [[rules.allowlists]]
+  description = "Ignore the literal prose phrase executive/operations; not a credential"
+  stopwords = ["executive/operations"]
