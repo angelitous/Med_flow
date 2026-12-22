@@ -618,6 +618,12 @@ test("clinical learning persistence enforces append-only history, purpose author
   assert.equal(apiEncounterWorklist.status, 200);
   assert.ok(apiEncounterWorklist.payload.data.some(item => item.id === encounter.id));
 
+  const crossFacilityEncounterWorklist = await apiRequest(
+    "GET", "/core/v1/encounters?limit=20", { facilityId: facilityB }
+  );
+  assert.equal(crossFacilityEncounterWorklist.status, 200);
+  assert.equal(crossFacilityEncounterWorklist.payload.data.length, 0);
+
   const apiEncounterAssessments = await apiRequest(
     "GET", "/core/v1/encounters/" + encounter.id + "/clinical-assessments?limit=20"
   );
