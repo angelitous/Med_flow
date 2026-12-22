@@ -290,7 +290,11 @@ BEGIN
       USING ERRCODE = '42501';
   END IF;
 
-  IF permission IN ('workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate') THEN
+  IF permission IN (
+    'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate',
+    'workflow.handoff.create', 'workflow.handoff.respond', 'workflow.handoff.cancel',
+    'workflow.sla.process'
+  ) THEN
     IF NEW.current_stage IS DISTINCT FROM OLD.current_stage
        OR NEW.status IS DISTINCT FROM OLD.status
        OR NEW.completed_at IS DISTINCT FROM OLD.completed_at THEN
