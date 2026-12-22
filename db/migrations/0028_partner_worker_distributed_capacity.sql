@@ -249,7 +249,7 @@ CREATE POLICY partner_worker_capacity_policy_update
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND current_setting('medflow.purpose_code', true) = 'operations'
     AND current_setting('medflow.permission_code', true) IN (
-      'integration.partner.sandbox.manage',
+      'integration.partner.worker.capacity.manage',
       'integration.partner.sandbox.process'
     )
   );
