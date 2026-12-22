@@ -245,8 +245,7 @@ test("supervisor propagates shutdown to an active scoped batch before closing", 
   await writeFile(tokenFile, SYNTHETIC_ACCESS_TOKEN);
   await chmod(tokenFile, 0o400);
   const healthPort = await freePort();
-  let startedResolve;
-  const batchStarted = new Promise(resolve => { startedResolve = resolve; });
+  let batchStarted = false;
   let observedAbort = false;
   const supervisor = createPartnerSandboxWorkerSupervisor({
     pool: { connect() {} },
@@ -264,9 +263,15 @@ test("supervisor propagates shutdown to an active scoped batch before closing", 
       resolveLocation: async () => ({ locationId: "66666666-6666-4666-8666-666666666666" })
     },
     transportProvider: { getTransport: async () => ({}) },
+    resolveContext: async input => ({
+      tenantId: input.tenantId,
+      facilityId: input.facilityId,
+      purposeCode: input.purposeCode,
+      permissionCode: input.permissionCode
+    }),
     runBatch: async (_pool, _context, _ports, options) => {
       assert.ok(options.signal);
-      startedResolve();
+      batchStarted = true;
       await new Promise(resolve => {
         if (options.signal.aborted) {
           observedAbort = true;
@@ -287,8 +292,9 @@ test("supervisor propagates shutdown to an active scoped batch before closing", 
     concurrency: 2,
     onLog: () => {}
   });
+  t.after(() => supervisor.stop());
   await supervisor.start();
-  await batchStarted;
+  await waitFor(() => batchStarted);
   await supervisor.stop();
   assert.equal(observedAbort, true);
   assert.equal(supervisor.state.stopping, true);
