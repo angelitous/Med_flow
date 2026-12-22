@@ -54,7 +54,7 @@ Rejected. A session lock would need explicit release and careful handling of poo
 
 ### One global lock for all tenants/services
 
-Rejected because it serializes unrelated institutions and worker families. Admission is serialized only on the tenant/service policy row.
+Rejected because it serializes unrelated institutions and worker families. Admission is serialized only on the tenant/service advisory-lock key.
 
 ### Strict round-robin scheduling
 
@@ -68,7 +68,7 @@ Deferred. Per-facility limits provide a hard bound against one facility occupyin
 - If PostgreSQL is unavailable, no new claims can be admitted. The worker fails closed rather than claiming against a local cache of capacity.
 - If a policy is reduced below current active usage, existing work is not killed; admission waits until enough leases expire or finish.
 - Capacity reservation rows are control metadata and are lazily cleaned per facility; monitoring should alert on stale rows and repeated reclamation.
-- Admission's policy-row lock serializes the short claim transaction per tenant/service. Database lock-wait metrics and bounded batch sizes are therefore required.
+- Admission's transaction advisory lock serializes the short claim transaction per tenant/service. Database lock-wait metrics and bounded batch sizes are therefore required.
 - The quota measures active leased jobs, not CPU, RAM, sockets, database connections or downstream partner rate limits. Those require separate controls.
 - On-prem operations must include PostgreSQL HA/failover, backup/restore, time synchronization and alerting. A database failover still requires normal fenced lease expiry/recovery behavior.
 
