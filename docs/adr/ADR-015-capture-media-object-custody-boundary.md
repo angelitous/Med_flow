@@ -2,7 +2,7 @@
 
 - **Status:** Accepted for the synthetic development foundation; production suitability pending.
 - **Date:** 2026-12-17
-- **Scope:** On-premises Capture media object storage, manifest and quarantine boundary.
+- **Scope:** On-premises Capture media object storage, manifest, scanner, retention and reconciliation boundary.
 - **Related:** ADR-008, ADR-011, ADR-013 and ADR-014.
 
 ## Context
@@ -22,12 +22,17 @@ No hospital deployment target, production KMS/HSM, approved antimalware engine, 
 7. Keep all uploaded bytes in quarantine until a human with `capture.media.review` authority approves a clean object. Bytes are retrievable only when state is available, the scanner verdict is clean and the scanned hash equals the stored hash.
 8. Do not expose HTTP upload/download routes until a production scanner, KMS/HSM adapter, reconciliation worker, retention/disposition, threat model and institution-specific approvals exist.
 9. Treat deletion as logical object removal only; do not claim forensic secure erasure.
+10. Add a clamd INSTREAM scanner adapter with bounded chunking, daemon-version capture, exact-hash binding and fail-closed error handling. The institution must deploy and monitor the daemon; repository tests use a fake daemon.
+11. Define an institution-managed historical data-key service port with no local fallback. This is not a vendor KMS/HSM driver; the current AES-GCM file adapter still receives key bytes in-process.
+12. Add a permission-gated reconciliation service for pending upload/delete sagas and scan-error retries. It uses idempotent object operations and transactional audit/outbox events; an actual scheduler, persistent worker leases, backoff and dead-letter escalation remain deployment work.
+13. Add per-object retention dates and actor-attributed legal holds. Both manual delete and automatic retention disposition must fail closed while a hold is active; disposition commits `delete_pending` before touching storage.
+14. Keep real hospital uploads disabled until the institution provisions the daemon, a production key service, scheduler identity, retention policy, recovery/DR and approval.
 
 ## Consequences
 
 **Positive:** the modular monolith has a provider-neutral storage boundary, cryptographic object integrity, an RLS-scoped manifest, retryable cross-system lifecycle, scanner attestation, auditable human approval and tombstone-first deletion.
 
-**Costs and residual risks:** application-level encryption does not replace encrypted disks, backups or key custody. File signature checks are not malware detection. The local scanner in integration tests is a deterministic test double, not an antimalware product. Filesystem hardening, KMS/HSM, antivirus, reconciliation, backup/restore, retention, legal hold, secure disposition and DR remain unproven. No real patient media or PHI is authorized.
+**Costs and residual risks:** application-level encryption does not replace encrypted disks, backups or key custody. File signature checks are not malware detection. The clamd adapter is protocol implementation, not a deployed or managed antimalware service. The key-provider contract is not a vendor KMS/HSM integration and current encryption receives exportable key bytes in-process. Reconciliation is callable but not scheduled and does not yet use persistent leases/backoff/dead-lettering. Retention/legal-hold controls exist but do not replace institution-approved records-management policy or archival disposition. Backup/restore, content disarm, non-exportable HSM crypto and DR remain unproven. No real patient media or PHI is authorized.
 
 ## Alternatives considered
 
@@ -39,6 +44,6 @@ No hospital deployment target, production KMS/HSM, approved antimalware engine, 
 
 ## Validation and reversal conditions
 
-Development tests validate AES-256-GCM readback, hash integrity, tamper rejection, idempotent object IDs, format/size controls, versioned-key lookup and deletion behavior. PostgreSQL 17 integration tests validate RLS-scoped manifest creation, exact-hash scanner results, quarantine and human approval, idempotent retry, audit/outbox events and tombstone-first deletion.
+Development tests validate AES-256-GCM readback, hash integrity, tamper rejection, idempotent object IDs, format/size controls and versioned-key lookup. Scanner tests exercise the clamd INSTREAM framing against a local protocol test server. PostgreSQL 17 integration tests validate RLS-scoped manifests, exact-hash scan reconciliation, quarantine and human approval, pending-upload recovery, legal-hold enforcement, retention-triggered disposition, deletion crash recovery, idempotency and audit/outbox events.
 
-Before production or PHI, MEDFLOW requires institution-approved identity/purpose policies, KMS/HSM and key lifecycle, a real malware-scanning/content-disarm service, reconciliation and recovery workers, retention/export/disposition, a threat model, security/privacy/legal/clinical review and explicit institutional acceptance.
+Before production or PHI, MEDFLOW requires institution-approved identity/purpose policies, selected vendor KMS/HSM or approved envelope-key service, the daemon deployment and malware-signature operations, a scheduled worker identity with persistent retry/lease/dead-letter controls, backup/restore and DR, retention/legal-hold/export/disposition policies, a threat model, security/privacy/legal/clinical review and explicit institutional acceptance.
