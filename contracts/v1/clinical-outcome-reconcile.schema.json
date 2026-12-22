@@ -13,7 +13,8 @@
     "pending_result_refs",
     "unresolved_items",
     "follow_up_required",
-    "idempotency_key"
+    "idempotency_key",
+    "expected_outcome_version"
   ],
   "properties": {
     "encounter_ref": {
@@ -230,6 +231,10 @@
       "minLength": 16,
       "maxLength": 128,
       "pattern": "^[A-Za-z0-9._:-]{16,128}$"
+    },
+    "expected_outcome_version": {
+      "type": "integer",
+      "minimum": 0
     }
   },
   "allOf": [
