@@ -634,7 +634,9 @@ CREATE POLICY learning_eligibility_adjudication_links_select_scoped
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = current_setting('medflow.purpose_code', true)
-    AND current_setting('medflow.permission_code', true) = 'clinical.learning.eligibility.read'
+    AND current_setting('medflow.permission_code', true) IN (
+      'clinical.learning.eligibility.read', 'clinical.learning.eligibility.evaluate'
+    )
     AND EXISTS (
       SELECT 1 FROM patient_administration.patient_access_scopes pas
        WHERE pas.tenant_id = learning_eligibility_adjudication_links.tenant_id
