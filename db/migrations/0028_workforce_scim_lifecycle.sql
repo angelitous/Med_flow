@@ -296,10 +296,14 @@ WITH CHECK (
      AND profile.reviewed_version=profile.record_version
      AND link.issuer=workforce_access_blocks.issuer
      AND link.subject=workforce_access_blocks.subject
-     AND link.linked_by_issuer<>current_setting('medflow.actor_issuer',true)
-     AND link.linked_by_subject<>current_setting('medflow.actor_subject',true)
-     AND profile.reviewed_by_issuer<>current_setting('medflow.actor_issuer',true)
-     AND profile.reviewed_by_subject<>current_setting('medflow.actor_subject',true)
+     AND NOT (
+       link.linked_by_issuer=current_setting('medflow.actor_issuer',true)
+       AND link.linked_by_subject=current_setting('medflow.actor_subject',true)
+     )
+     AND NOT (
+       profile.reviewed_by_issuer=current_setting('medflow.actor_issuer',true)
+       AND profile.reviewed_by_subject=current_setting('medflow.actor_subject',true)
+     )
  )
  AND NOT EXISTS (
    SELECT 1 FROM identity.role_bindings rb
