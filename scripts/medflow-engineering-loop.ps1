@@ -168,10 +168,14 @@ function Invoke-K6Profile([string]$Profile, [string]$Log, [string]$ReportPath) {
         "--summary-export", $ReportPath,
         $testFile
     )
-    Invoke-Logged -File "k6" -Arguments $k6Args -Directory $Worktree -Log $Log
     $demoContainer = "medflow-loop-demo-" + $PID
-    & docker stats --no-stream $demoContainer 2>&1 | Tee-Object -FilePath $Log -Append
-    if ($LASTEXITCODE -ne 0) { throw "Could not collect synthetic demo container resource metrics." }
+    try {
+        Invoke-Logged -File "k6" -Arguments $k6Args -Directory $Worktree -Log $Log
+    }
+    finally {
+        & docker stats --no-stream $demoContainer 2>&1 | Tee-Object -FilePath $Log -Append
+        if ($LASTEXITCODE -ne 0) { Write-Warn "Could not collect synthetic demo resource statistics." }
+    }
 }
 function Invoke-FullVerification([int]$Cycle) {
     $log = Join-Path $RunDirectory ("cycle-{0:D3}-verification.log" -f $Cycle)
@@ -198,6 +202,8 @@ function Invoke-FullVerification([int]$Cycle) {
         }
     }
     finally {
+        $demoContainer = "medflow-loop-demo-" + $PID
+        & docker logs --tail 500 $demoContainer 2>&1 | Tee-Object -FilePath $log -Append
         Stop-SyntheticDemo
     }
     return $log
