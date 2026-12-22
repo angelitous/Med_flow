@@ -106,6 +106,7 @@ test("the connected socket must be one of the already-pinned addresses", () => {
     { address: "93.184.216.34", family: 4 }, { address: "2606:4700:4700::1111", family: 6 }
   ];
   assert.equal(isPinnedSocketAddress("93.184.216.34", pinned), true);
+  assert.equal(isPinnedSocketAddress("::ffff:93.184.216.34", pinned), true);
   assert.equal(isPinnedSocketAddress("10.0.0.4", pinned), false);
   assert.equal(isPinnedSocketAddress("2606:4700:4700::1111", pinned), true);
   assert.equal(isPinnedSocketAddress("::1", pinned), false);
