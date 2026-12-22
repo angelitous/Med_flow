@@ -36,3 +36,8 @@ The network inspection must print `true`. The demo has no host-published port. R
 - Reports and test records must not contain PHI, credentials, bearer tokens, database URLs, private keys, or institutional hostnames.
 - A finding must be triaged, corrected and regression-tested; do not silence it with an ignore rule without a documented owner, justification and expiry.
 - A production or hospital assessment requires separate written authorization, an agreed scope, maintenance window, rollback plan, monitoring contact and hospital security approval.
+
+
+## Model inference capacity lab
+
+A separate local-only inference saturation harness is documented in docs/engineering/ai-inference-capacity-validation.md. It calls an OpenAI-compatible local model endpoint directly; it does not test the MEDFLOW AI Gateway, which is not yet implemented, and it does not establish model quality or clinical safety. It is a manually invoked lab exercise, excluded from routine CI, and must run only against an institution-controlled inference service on a private isolated network.
