@@ -323,6 +323,19 @@ test("eligibility does not claim that a dataset snapshot has already been create
   const validate = ajv.compile(schema);
   const eligible = JSON.parse(JSON.stringify(cases[4].valid));
   assert.equal(validate(eligible), true, JSON.stringify(validate.errors));
+
+  const predictiveEligible = JSON.parse(JSON.stringify(cases[4].valid));
+  predictiveEligible.use_type = "model_development";
+  predictiveEligible.diagnostic_label_quality = "adjudicated_supported";
+  predictiveEligible.diagnostic_adjudication_refs = ["opaque:adjudication:001"];
+  predictiveEligible.patient_level_partition_policy_ref = "opaque:partition-policy:patient-level-v1";
+  assert.equal(validate(predictiveEligible), true, JSON.stringify(validate.errors));
+
+  const predictiveDeferred = JSON.parse(JSON.stringify(predictiveEligible));
+  predictiveDeferred.status = "deferred";
+  predictiveDeferred.diagnostic_label_quality = "indeterminate";
+  assert.equal(validate(predictiveDeferred), true, JSON.stringify(validate.errors));
+
   const deferred = JSON.parse(JSON.stringify(cases[4].valid));
   deferred.status = "deferred";
   assert.equal(validate(deferred), true, JSON.stringify(validate.errors));
