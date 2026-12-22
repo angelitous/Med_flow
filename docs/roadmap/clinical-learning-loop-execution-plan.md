@@ -36,7 +36,7 @@ Add the ADR, architecture, five JSON Schemas and synthetic contract tests. No cl
 
 Migration `0028_clinical_learning_persistence.sql` creates five aggregates: prediction snapshots, hypothesis feedback events, clinical outcome versions, diagnostic adjudications and learning eligibility decisions. Each record is bound to tenant/facility/patient/encounter and a purpose-scoped patient-access grant. RLS is enabled and forced. The runtime role receives SELECT/INSERT only; immutable triggers reject UPDATE/DELETE.
 
-The integration test `test/infrastructure/clinical-learning-persistence.integration.test.js` covers synthetic writes, treatment/quality/research purpose separation, cross-facility and cross-tenant read isolation, actor binding, runtime mutation denial, privileged mutation rejection and forced RLS.
+The normalized `learning_eligibility_adjudication_links` table enforces same-encounter and same-purpose adjudication references. A deferred constraint trigger rejects any eligible predictive-model decision that commits without at least one linked adjudication. The integration test `test/infrastructure/clinical-learning-persistence.integration.test.js` covers synthetic writes, positive/negative adjudication-link enforcement, treatment/quality/research purpose separation, cross-facility and cross-tenant read isolation, actor binding, runtime mutation denial, privileged mutation rejection and forced RLS.
 
 CL-01 does not register the new permission codes in the identity resolver or extend durable outbox/audit allow-lists. Those changes belong to CL-02. Clinical API routes and workers remain disabled until permission/event synchronization is complete and validated. Review CI before calling CL-01 complete.
 
