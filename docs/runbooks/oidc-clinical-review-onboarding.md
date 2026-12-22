@@ -53,7 +53,7 @@ The Core verifies each permission for every request. PostgreSQL RLS independentl
 5. Open the authorized encounter worklist. The Core returns only encounters visible in the selected context, including the current ADT `record_version`.
 6. Select an encounter to load its existing assessment list and latest outcome. Open an assessment from that list; an assessment must already have been created by an authorized service and linked to the encounter.
 7. Review each hypothesis and record a reason code, rationale and opaque evidence reference. The page sends the expected hypothesis-set version; stale submissions return a conflict.
-8. Reconcile an encounter against its signed discharge-document reference. The clinician must supply the current ADT encounter version and the expected outcome version. First reconciliation uses outcome version 0; amendments use the current outcome version.
+8. Reconcile an encounter against its signed discharge-document reference. The current ADT version is populated from the selected worklist record; the clinician supplies the expected outcome version. First reconciliation uses outcome version 0; amendments use the latest version returned by the Core. A 409 requires refreshing the encounter/outcome before retrying.
 9. Review the persisted outcome reference and version. Corrections append linked versions; they do not overwrite signed source documents.
 
 ## 5. Current limitations
