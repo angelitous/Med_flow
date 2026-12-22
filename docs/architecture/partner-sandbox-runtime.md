@@ -48,7 +48,9 @@ Required invariants:
 - mTLS credential is a Vault reference, never a certificate, private key, token or password in the connector record.
 - The production transport now uses Node's HTTPS/TLS socket directly. It loads the configured client certificate, private key and partner CA bundle from the institution-controlled read-only credential mount, verifies that certificate and key match, checks client-certificate validity, sets TLS 1.2 as the minimum and relies on Node TLS chain plus hostname validation. It attaches a per-response peer attestation only after `TLSSocket.authorized`, SNI/servername and peer-certificate checks succeed. A caller-supplied boolean no longer establishes trust.
 - The default credential adapter maps the Vault-shaped connector reference to an institution-managed file directory; it is **not** a HashiCorp Vault API integration. It rejects symbolic-link paths and group/world-accessible private keys, reads key material per connection and zeroizes the key buffer after the TLS handshake.
-- The application-level allowlist is not a substitute for host-level egress policy. Production deployment requires DNS resolution controls, private-address/metadata-service egress blocking, firewall policy and protection against DNS rebinding at the connector host/network boundary.
+- The connector's hostname allowlist is paired with an institution-owned `networkPolicy.resolveAllowedCidrs({ tenantId, facilityId, connectorId, hostname, port })` port. The transport resolves A/AAAA once, validates every answer against narrow institutional CIDRs, pins the complete set in the HTTPS lookup callback and checks the actual socket remote address after TLS handshake. The partner-owned connector JSON cannot expand this policy.
+- RFC1918 and IPv6 ULA destinations are permitted only when the institution explicitly approves a narrow CIDR for that connector and facility. Unspecified, loopback, link-local/metadata, multicast, reserved, documentation and other special-purpose ranges are denied. A mixed permitted/unpermitted DNS response is rejected in full.
+- This application-level control does not replace host-level egress policy. Production deployment still requires an institution-controlled DNS resolver, network/firewall allowlists, metadata-service and unrelated management/database blocking, and monitoring. DNS answers are revalidated on every request/retry; there is no second unchecked DNS lookup.
 
 The current JSON contract is in `contracts/partners/sandbox-connector/v1`. It is intentionally closed: unknown properties and inline secret material are rejected.
 
@@ -124,8 +126,9 @@ The worker does not hold a database transaction open during network access. It c
 
 - exactly the connector's HTTPS origin and FHIR base path are accepted; the only allowed request is an abortable `GET`, with FHIR JSON `Accept` and optional valid `If-None-Match`;
 - caller-supplied Authorization/Cookie headers, query strings, fragments, URL credentials, other origins and redirect handling are rejected;
+- an institution-owned network policy resolves narrow allowed CIDRs by tenant/facility/connector/hostname/port; A and AAAA responses are validated as a set, then pinned so the HTTPS client cannot perform a second DNS query;
 - Node TLS validates the server chain against the provisioned CA bundle and validates the expected DNS hostname; TLS below 1.2 is rejected;
-- the transport emits per-response evidence (`TLSSocket.authorized`, negotiated TLS version, expected server name, peer certificate SHA-256 and client certificate SHA-256); MEDFLOW quarantines responses that lack that evidence;
+- the transport emits per-response evidence (`TLSSocket.authorized`, negotiated TLS version, expected server name, peer certificate SHA-256, client certificate SHA-256, destination-policy digest, resolved-address-set digest and actual socket-destination digest); the actual `socket.remoteAddress` must match the pinned set before the response can be attested; MEDFLOW quarantines responses that lack that evidence;
 - trust failures (bad CA, hostname, expired certificate or rejected client certificate) are non-retryable and quarantine the job; ordinary network/timeouts remain in bounded retry policy.
 
 The file-backed credential provider expects `client-cert.pem`, `client-key.pem` and `server-ca.pem` below the root mapped from the connector's Vault-shaped credential reference. It is a read-only institutional mount adapter, not a Vault API integration. A deployment can replace it behind the credential-provider interface.
@@ -133,7 +136,7 @@ The file-backed credential provider expects `client-cert.pem`, `client-key.pem` 
 ## 11. Supervised on-prem worker
 
 `scripts/partner-sandbox-worker.js` starts the worker as a separate service. It:
-- reads a rotatable, short-lived OIDC access token from a protected owner-only file on each cycle and verifies it using MEDFLOW's configured issuer/audience/JWKS;
+- rereads a protected, atomically rotatable OIDC access token on every cycle, rejects symlink/file-change races and verifies issuer/audience/JWKS plus an explicitly configured maximum 10-minute `exp - iat` lifetime;
 - resolves normal MEDFLOW authorization independently for each explicitly configured tenant/facility pair using `integration.partner.sandbox.process`;
 - processes configured scopes sequentially, with bounded per-scope batch and concurrency; it never enumerates tenants or uses an elevated SQL role;
 - loads an institution-reviewed `.mjs` ports module for protected resource references and trusted encounter/location crosswalks;
@@ -146,8 +149,8 @@ The on-prem Compose profile `partner-worker` is opt-in and not started by the de
 The implementation now includes the synthetic connector registry, approval flow, target enqueueing, PostgreSQL cursor/shadow repositories, leased worker, concrete mTLS transport and opt-in supervisor. The following remain separate institutional gates:
 
 - production Vault/KMS integration instead of the default file-backed secret-mount adapter;
-- host-level egress allowlisting, DNS-rebinding protection, approved destination CIDRs and private-address/metadata-service blocking;
-- an institution-specific, reviewed `ports.mjs` implementation for protected resource-reference custody and operator-approved crosswalks;
+- institution-specific DNS resolver controls and host/network firewall egress allowlists consistent with the application CIDR policy, including metadata-service and unrelated management/database blocking;
+- an institution-specific, reviewed `ports.mjs` implementation for protected resource-reference custody, operator-approved crosswalks and per-connector destination CIDRs;
 - institution-specific onboarding for partner implementation guides, vocabulary and source-authority mappings;
 - operator UI for quarantined/dead queues, reviewed redrive, certificate rotation and partner downtime;
 - backup/restore and retention schedules for connector metadata, cursor state and shadow evidence;

@@ -62,7 +62,8 @@ const scopes = parsePartnerWorkerScopes(process.env.MEDFLOW_PARTNER_WORKER_SCOPE
 const verifyAccessToken = createOidcAccessTokenVerifier({
   issuer: process.env.MEDFLOW_OIDC_ISSUER,
   audience: process.env.MEDFLOW_OIDC_AUDIENCE,
-  jwksUrl: process.env.MEDFLOW_OIDC_JWKS_URL
+  jwksUrl: process.env.MEDFLOW_OIDC_JWKS_URL,
+  maxTokenLifetimeSeconds: 600
 });
 const modulePath = await trustedModulePath(process.env.MEDFLOW_PARTNER_WORKER_PORTS_MODULE_FILE);
 const institutionalModule = await import(pathToFileURL(modulePath).href);
@@ -84,8 +85,9 @@ try {
   if (!institutionalPorts || typeof institutionalPorts !== "object" ||
       typeof institutionalPorts.resourceReferenceStore?.resolve !== "function" ||
       typeof institutionalPorts.resolveEncounter !== "function" ||
-      typeof institutionalPorts.resolveLocation !== "function") {
-    throw fail("WORKER_PORTS_MODULE_INVALID", "The institutional ports module did not provide protected source references and trusted encounter/location crosswalks");
+      typeof institutionalPorts.resolveLocation !== "function" ||
+      typeof institutionalPorts.networkPolicy?.resolveAllowedCidrs !== "function") {
+    throw fail("WORKER_PORTS_MODULE_INVALID", "The institutional ports module must provide protected references, trusted crosswalks and facility-scoped egress CIDR policy");
   }
 
   const credentialProvider = createFileBackedMtlsCredentialProvider({
@@ -96,7 +98,8 @@ try {
       return createMtlsFhirTransport({
         connector,
         profile,
-        credentialProvider
+        credentialProvider,
+        networkPolicy: institutionalPorts.networkPolicy
       });
     }
   };
