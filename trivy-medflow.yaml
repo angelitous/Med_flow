@@ -1,0 +1,3 @@
+vulnerability:
+  vex:
+    - .vex/medflow.openvex.json
