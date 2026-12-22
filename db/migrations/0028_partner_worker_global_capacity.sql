@@ -84,8 +84,10 @@ CREATE TABLE integration.partner_worker_capacity_leases (
 ALTER TABLE integration.partner_poll_jobs
   ADD COLUMN capacity_reservation_id uuid;
 
--- Preserve active work across a rolling deployment. Existing leased jobs are
--- admitted into the default quota before the new invariant is enforced.
+-- Preserve active leases as quota reservations during the code cutover.
+-- Stop legacy worker processes before applying this migration: their old finalizers
+-- do not know how to release capacity_reservation_id. New workers can safely reclaim
+-- any backfilled lease after its original lease_until expires.
 INSERT INTO integration.partner_worker_capacity_policies (
   tenant_id, service_code, max_concurrent, max_per_facility
 )
