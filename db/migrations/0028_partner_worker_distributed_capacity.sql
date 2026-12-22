@@ -155,13 +155,88 @@ BEGIN
     RAISE EXCEPTION 'capacity policy editor must be the authenticated actor'
       USING ERRCODE = '42501';
   END IF;
+
+  IF current_setting('medflow.permission_code', true)
+       IS DISTINCT FROM 'integration.partner.worker.capacity.manage' THEN
+    IF NEW.rate_updated_at < OLD.rate_updated_at
+       OR NEW.rate_updated_at > clock_timestamp() THEN
+      RAISE EXCEPTION 'worker token-bucket timestamp cannot move backwards or into the future'
+        USING ERRCODE = '42501';
+    END IF;
+    IF NEW.rate_tokens > LEAST(
+         OLD.max_requests_per_minute::numeric,
+         OLD.rate_tokens + GREATEST(
+           0,
+           EXTRACT(EPOCH FROM (NEW.rate_updated_at - OLD.rate_updated_at))
+             * OLD.max_requests_per_minute::numeric / 60.0
+         )
+       ) THEN
+      RAISE EXCEPTION 'worker process cannot mint request-rate tokens'
+        USING ERRCODE = '42501';
+    END IF;
+  END IF;
   RETURN NEW;
 END;
-$$;
+$;
 
 CREATE TRIGGER partner_worker_capacity_policy_guard
   BEFORE UPDATE ON integration.partner_worker_capacity_policies
   FOR EACH ROW EXECUTE FUNCTION integration.guard_partner_worker_capacity_policy_update();
+
+CREATE FUNCTION integration.guard_partner_worker_capacity_lease_insert()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $
+BEGIN
+  -- The SELECT is subject to the caller's current facility RLS context. A
+  -- worker can reserve only a lease it has actually claimed in that facility.
+  IF NOT EXISTS (
+    SELECT 1
+      FROM integration.partner_poll_jobs j
+     WHERE j.tenant_id = NEW.tenant_id
+       AND j.status = 'leased'
+       AND j.lease_token = NEW.lease_token
+       AND j.lease_generation = NEW.lease_generation
+       AND j.lease_until = NEW.lease_until
+  ) THEN
+    RAISE EXCEPTION 'capacity reservation must match a current facility-scoped poll lease'
+      USING ERRCODE = '42501';
+  END IF;
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER partner_worker_capacity_lease_insert_guard
+  BEFORE INSERT ON integration.partner_worker_capacity_leases
+  FOR EACH ROW EXECUTE FUNCTION integration.guard_partner_worker_capacity_lease_insert();
+
+CREATE FUNCTION integration.guard_partner_worker_capacity_lease_delete()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $
+BEGIN
+  -- Expired reservations are globally reclaimable. A live reservation can
+  -- only be removed by a worker that can still see its corresponding job
+  -- through the current facility's RLS policy.
+  IF OLD.lease_until > clock_timestamp() AND NOT EXISTS (
+    SELECT 1
+      FROM integration.partner_poll_jobs j
+     WHERE j.tenant_id = OLD.tenant_id
+       AND j.status = 'leased'
+       AND j.lease_token = OLD.lease_token
+       AND j.lease_generation = OLD.lease_generation
+       AND j.lease_until = OLD.lease_until
+  ) THEN
+    RAISE EXCEPTION 'a live capacity reservation may only be released by its owning facility worker'
+      USING ERRCODE = '42501';
+  END IF;
+  RETURN OLD;
+END;
+$;
+
+CREATE TRIGGER partner_worker_capacity_lease_delete_guard
+  BEFORE DELETE ON integration.partner_worker_capacity_leases
+  FOR EACH ROW EXECUTE FUNCTION integration.guard_partner_worker_capacity_lease_delete();
 
 ALTER TABLE integration.partner_worker_capacity_policies ENABLE ROW LEVEL SECURITY;
 ALTER TABLE integration.partner_worker_capacity_policies FORCE ROW LEVEL SECURITY;
@@ -254,6 +329,11 @@ CREATE POLICY partner_worker_capacity_policy_update
     )
   );
 
-GRANT SELECT, INSERT, UPDATE ON integration.partner_worker_capacity_policies TO medflow_app;
+GRANT SELECT, INSERT ON integration.partner_worker_capacity_policies TO medflow_app;
+GRANT UPDATE (
+  rate_tokens, rate_updated_at,
+  max_concurrent, max_requests_per_minute,
+  updated_by_issuer, updated_by_subject, updated_at, record_version
+) ON integration.partner_worker_capacity_policies TO medflow_app;
 GRANT SELECT, INSERT, DELETE ON integration.partner_worker_capacity_leases TO medflow_app;
 GRANT USAGE ON SCHEMA integration TO medflow_app;
