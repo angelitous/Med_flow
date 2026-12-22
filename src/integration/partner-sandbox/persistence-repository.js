@@ -416,9 +416,20 @@ export async function claimDuePartnerPollJobs(pool, context, {
 
     // Expired reservations are not counted. Physical cleanup is deliberately restricted to this facility.
     await client.query(
-      `DELETE FROM integration.partner_worker_capacity_leases
-        WHERE tenant_id=$1 AND service_code=$2 AND facility_id=$3
-          AND lease_until <= now()`,
+      `DELETE FROM integration.partner_worker_capacity_leases capacity
+        WHERE capacity.tenant_id=$1 AND capacity.service_code=$2
+          AND capacity.facility_id=$3
+          AND (
+            capacity.lease_until <= now()
+            OR EXISTS (
+              SELECT 1
+                FROM integration.partner_poll_jobs job
+               WHERE job.tenant_id=capacity.tenant_id
+                 AND job.facility_id=capacity.facility_id
+                 AND job.capacity_reservation_id=capacity.reservation_id
+                 AND (job.status <> 'leased' OR job.lease_until <= now())
+            )
+          )`,
       [context.tenantId, PARTNER_POLL_SERVICE_CODE, context.facilityId]
     );
     const usage = await client.query(
