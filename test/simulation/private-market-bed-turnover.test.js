@@ -59,6 +59,22 @@ test("out-of-order source revisions are deferred and replayed in aggregate order
   assert.equal(acknowledge(sim).caseStatus, "resolved");
 });
 
+
+test("different event IDs cannot claim the same aggregate revision", () => {
+  const sim = new BedTurnoverSimulation();
+  assert.equal(sim.ingest(bedReadback()).status, "deferred_version_gap");
+  const conflict = sim.ingest(bedReadback({
+    eventId: "SYNTH-EVT-A-CONFLICT",
+    occurredAt: "2026-01-01T10:05:00.000Z"
+  }));
+  assert.equal(conflict.code, "SOURCE_REVISION_CONFLICT");
+  assert.equal(sim.summary().pendingEvents, 1);
+  sim.ingest(event());
+  assert.equal(sim.summary().pendingEvents, 0);
+  assert.equal(sim.getCase("SYNTH-CASE-000001").status, "awaiting_cleaning_evidence");
+  assert.equal(acknowledge(sim).caseStatus, "resolved");
+});
+
 test("wrong source and cross-facility events are rejected", () => {
   const sim = new BedTurnoverSimulation();
   assert.equal(sim.ingest(event({ sourceSystemId: "SYNTH-UNREGISTERED" })).code, "SOURCE_AUTHORITY_DENIED");
