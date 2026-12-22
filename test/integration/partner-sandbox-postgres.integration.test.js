@@ -351,12 +351,6 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
       error => error.code === "PARTNER_TARGET_DIGEST_CONFLICT"
     );
 
-    const secondDigest = "b".repeat(64);
-    const secondTarget = await addPartnerSandboxTarget(app, managerContext, registered.id, {
-      sourceReferenceDigest: secondDigest,
-      protectedReferenceRef: "urn:medflow:protected-reference:partner-resource:synthetic-target-0002",
-      correlationId: randomUUID()
-    });
     await admin.query(
       "UPDATE integration.partner_poll_jobs SET next_attempt_at=now() " +
       "WHERE tenant_id=$1 AND facility_id=$2 AND id=$3",
