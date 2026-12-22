@@ -373,8 +373,8 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
       ["rejected_as_not_relevant", "No relevante"],
       ["deferred_for_information", "Diferir: falta información"],
       ["prioritized_for_evaluation", "Priorizar para evaluación"],
-      ["clinically_confirmed", "Confirmación clínica documentada"],
-      ["clinically_ruled_out", "Diagnóstico clínicamente descartado"]
+      ["clinically_confirmed", "El médico tratante la establece como diagnóstico"],
+      ["clinically_ruled_out", "El médico tratante la descarta clínicamente"]
     ]) decision.add(new Option(label, value));
     decisionLabel.append(decision);
 
