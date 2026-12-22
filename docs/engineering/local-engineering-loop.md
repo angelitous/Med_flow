@@ -25,11 +25,19 @@ npm install -g @openai/codex
 Install k6:
 winget install k6 --source winget
 
+Install GitHub CLI if needed:
+winget install --id GitHub.cli --source winget
+
 Then sign in once:
 gh auth login
 codex
 
-The first Codex launch must complete the ChatGPT sign-in flow. The controller checks gh auth status and codex login status before modifying anything.
+The first Codex launch must complete the ChatGPT sign-in flow. The controller checks gh auth status and codex login status before modifying anything. Configure your Git commit identity once if it is not already set:
+
+git config --global user.name "Your Name"
+git config --global user.email "Your GitHub-verified or noreply email"
+
+The email is used only for local commit attribution; do not paste credentials, tokens or API keys into the repository. After installing any tool, open a new PowerShell window so PATH changes are loaded.
 
 ## One-command launch
 
