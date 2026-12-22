@@ -62,7 +62,7 @@ Evaluate each episode separately for quality evaluation, safety analysis, model 
 - Eligibility: not evaluated -> eligible, deferred or ineligible; policy/authorization/outcome changes require reevaluation.
 - Model: candidate -> offline evaluated -> shadow -> approved for limited release -> deployed; rejected, blocked, rolled back and retired are explicit states.
 
-## Proposed Core API (not implemented by this contract slice)
+## Core API v1 — implemented persistence routes (draft branch)
 
 | Method and route | Permission |
 |---|---|
@@ -79,7 +79,24 @@ Evaluate each episode separately for quality evaluation, safety analysis, model 
 | POST /core/v1/model-releases/{releaseId}/promotion | clinical.model.release.deploy |
 | POST /core/v1/model-releases/{releaseId}/rollback | clinical.model.release.rollback |
 
-Every write derives tenant, facility, purpose, actor and privilege from authenticated server context; verifies patient/facility access; validates a versioned schema; requires idempotency and optimistic concurrency; and appends business record, audit and outbox event transactionally. Identical retries replay the original result. Same key with a different digest conflicts. Stale versions conflict. Unknown/client-managed identity and authorization fields are rejected.
+Every write derives tenant, facility, purpose, actor and privilege from authenticated server context; verifies patient/facility access; validates a versioned schema; requires idempotency and optimistic concurrency; and appends business record, audit and outbox event transactionally.
+
+The CL-02/CL-03 API implementation exposes these Core v1 operations on the stacked draft branch:
+- `POST /core/v1/encounters/{encounterId}/clinical-assessments`
+- `GET /core/v1/clinical-assessments/{assessmentId}`
+- `POST /core/v1/clinical-assessments/{assessmentId}/hypothesis-feedback`
+- `POST /core/v1/encounters/{encounterId}/clinical-outcome-reconciliations`
+- `GET /core/v1/clinical-outcomes/{outcomeId}`
+- `POST /core/v1/clinical-outcomes/{outcomeId}/data-use-authorizations`
+- `POST /core/v1/clinical-outcomes/{outcomeId}/diagnostic-adjudications`
+- `POST /core/v1/clinical-outcomes/{outcomeId}/learning-eligibility-evaluations`
+- `GET /core/v1/clinical-outcomes/{outcomeId}/learning-eligibility`
+
+The outcome reconciliation command requires both `expected_encounter_version` and `expected_outcome_version`. Use `expected_outcome_version=0` only for the first reconciliation; amendments must submit the currently visible outcome version. Stale outcome versions return a conflict. Physician feedback has its independent `expected_hypothesis_set_version`.
+
+All request bodies reject unknown properties. Actor, tenant, facility, purpose and privileges are resolved from the verified token and request context; they are never accepted from the JSON body.
+
+**Release boundary:** these routes are persistence APIs on draft branches. No clinician-facing UI, model-training worker, dataset export, model promotion or production clinical recommendation is enabled. Identical retries replay the original result. Same key with a different digest conflicts. Stale versions conflict. Unknown/client-managed identity and authorization fields are rejected.
 
 ## Event vocabulary
 
