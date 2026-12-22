@@ -186,6 +186,7 @@
         ],
         "properties": {
           "rationale": {
+            "type": "string",
             "minLength": 8
           }
         }
