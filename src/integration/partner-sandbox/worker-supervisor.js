@@ -4,6 +4,7 @@ import { open } from "node:fs/promises";
 import { isAbsolute } from "node:path";
 import { resolveAuthorizationContext } from "../../infrastructure/identity/resolve-authorization-context.js";
 import { runPartnerSandboxBatch } from "./poll-worker.js";
+import { createScopeCircuitBreaker } from "./worker-resilience.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const JWT = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
@@ -117,11 +118,16 @@ function delay(ms, signal) {
 
 function healthPayload(state, ready) {
   return {
-    status: state.stopping ? "stopping" : (ready ? "ready" : "starting_or_degraded"),
+    status: state.stopping ? "stopping" :
+      (ready ? ((state.failedScopes > 0 || state.skippedScopes > 0) ? "degraded" : "ready") : "starting_or_degraded"),
     service: "medflow-partner-sandbox-worker",
     lastSuccessfulCycleAt: state.lastSuccessfulCycleAt,
     completedCycles: state.completedCycles,
-    lastErrorCode: state.lastErrorCode
+    lastErrorCode: state.lastErrorCode,
+    successfulScopes: state.successfulScopes,
+    failedScopes: state.failedScopes,
+    skippedScopes: state.skippedScopes,
+    openCircuitScopes: state.openCircuitScopes
   };
 }
 
@@ -195,15 +201,28 @@ export function createPartnerSandboxWorkerSupervisor({
   batchLimit = boundedInteger(batchLimit, 4, 1, 8, "batchLimit");
   leaseSeconds = boundedInteger(leaseSeconds, 120, 60, 900, "leaseSeconds");
   concurrency = boundedInteger(concurrency, 2, 1, 4, "concurrency");
-  if (Math.ceil(batchLimit / concurrency) * 30000 > 60000) {
+  const maximumRequestWaves = Math.ceil(batchLimit / concurrency);
+  const worstCaseBatchMs = maximumRequestWaves * 30000;
+  const requiredLeaseSeconds = Math.ceil((worstCaseBatchMs + 30000) / 1000);
+  if (worstCaseBatchMs > 60000) {
     throw supervisorError("WORKER_SHUTDOWN_BOUND_EXCEEDED", "Batch size and concurrency must keep worst-case 30-second partner requests within the 60-second drain budget");
   }
+  if (leaseSeconds < requiredLeaseSeconds) {
+    throw supervisorError("WORKER_LEASE_SAFETY_MARGIN_INVALID", "The lease must exceed the worst-case batch duration by at least 30 seconds");
+  }
   const normalizedScopes = parsePartnerWorkerScopes(JSON.stringify(scopes));
+  const scopeBreaker = createScopeCircuitBreaker({
+    failureThreshold: 3, baseCooldownMs: 30000, maxCooldownMs: 300000
+  });
   const state = {
     stopping: false,
     lastSuccessfulCycleAt: null,
     completedCycles: 0,
-    lastErrorCode: null
+    lastErrorCode: null,
+    successfulScopes: 0,
+    failedScopes: 0,
+    skippedScopes: 0,
+    openCircuitScopes: 0
   };
   const abortController = new AbortController();
   const healthServer = createHealthServer(state, Math.max(60000, intervalMs * 4));
@@ -215,41 +234,97 @@ export function createPartnerSandboxWorkerSupervisor({
     const token = await readPartnerWorkerAccessTokenFile(tokenFile);
     const verifiedToken = await verifyAccessToken(token);
     let processedScopes = 0;
+    let successfulScopes = 0;
+    let failedScopes = 0;
+    let skippedScopes = 0;
     let claimed = 0;
     let scheduled = 0;
     let retryScheduled = 0;
     let quarantined = 0;
     let workerErrors = 0;
+    let lastScopeErrorCode = null;
+
     for (const scope of normalizedScopes) {
       if (abortController.signal.aborted) break;
-      const context = await resolveContext({
-        pool,
-        verifiedToken,
-        tenantId: scope.tenantId,
-        facilityId: scope.facilityId,
-        purposeCode: "operations",
-        permissionCode: "integration.partner.sandbox.process"
-      });
-      const result = await runBatch(
-        pool,
-        context,
-        { ...ports, transportProvider },
-        { limit: batchLimit, leaseSeconds, concurrency }
-      );
-      processedScopes += 1;
-      claimed += result.claimed;
-      scheduled += result.scheduled;
-      retryScheduled += result.retryScheduled;
-      quarantined += result.quarantined;
-      workerErrors += result.workerErrors;
+      const scopeKey = scope.tenantId + ":" + scope.facilityId;
+      const admission = scopeBreaker.acquire(scopeKey);
+      if (!admission.allowed) {
+        skippedScopes += 1;
+        continue;
+      }
+      try {
+        const context = await resolveContext({
+          pool,
+          verifiedToken,
+          tenantId: scope.tenantId,
+          facilityId: scope.facilityId,
+          purposeCode: "operations",
+          permissionCode: "integration.partner.sandbox.process"
+        });
+        if (abortController.signal.aborted) {
+          scopeBreaker.abandon(scopeKey);
+          break;
+        }
+        const result = await runBatch(
+          pool,
+          context,
+          { ...ports, transportProvider },
+          { limit: batchLimit, leaseSeconds, concurrency, signal: abortController.signal }
+        );
+        if (!result || typeof result !== "object") {
+          throw supervisorError("WORKER_BATCH_RESULT_INVALID", "The scoped worker batch returned an invalid result");
+        }
+        processedScopes += 1;
+        const scopeClaimed = Number.isSafeInteger(result.claimed) ? result.claimed : 0;
+        const scopeScheduled = Number.isSafeInteger(result.scheduled) ? result.scheduled : 0;
+        const scopeRetries = Number.isSafeInteger(result.retryScheduled) ? result.retryScheduled : 0;
+        const scopeQuarantined = Number.isSafeInteger(result.quarantined) ? result.quarantined : 0;
+        const scopeErrors = Number.isSafeInteger(result.workerErrors) ? result.workerErrors : 0;
+        claimed += scopeClaimed;
+        scheduled += scopeScheduled;
+        retryScheduled += scopeRetries;
+        quarantined += scopeQuarantined;
+        workerErrors += scopeErrors;
+        if (scopeClaimed > 0 && scopeRetries + scopeErrors >= scopeClaimed) {
+          scopeBreaker.recordFailure(scopeKey);
+          failedScopes += 1;
+          lastScopeErrorCode = "PARTNER_SCOPE_BATCH_DEGRADED";
+        } else {
+          scopeBreaker.recordSuccess(scopeKey);
+          successfulScopes += 1;
+        }
+      } catch (error) {
+        if (abortController.signal.aborted) {
+          scopeBreaker.abandon(scopeKey);
+          break;
+        }
+        const code = typeof error?.code === "string" && ERROR_CODE.test(error.code)
+          ? error.code : "PARTNER_SCOPE_EXECUTION_FAILED";
+        scopeBreaker.recordFailure(scopeKey, {
+          openImmediately: code === "AUTHORIZATION_DENIED" || code === "REQUEST_CONTEXT_INVALID"
+        });
+        failedScopes += 1;
+        lastScopeErrorCode = code;
+        onLog(JSON.stringify({ event: "partner_sandbox_scope_failed", errorCode: code }));
+      }
     }
     if (!abortController.signal.aborted) {
-      state.lastSuccessfulCycleAt = Date.now();
+      const breakerState = scopeBreaker.snapshot();
+      state.successfulScopes = successfulScopes;
+      state.failedScopes = failedScopes;
+      state.skippedScopes = skippedScopes;
+      state.openCircuitScopes = breakerState.openScopes;
+      if (successfulScopes > 0) state.lastSuccessfulCycleAt = Date.now();
       state.completedCycles += 1;
-      state.lastErrorCode = null;
+      state.lastErrorCode = lastScopeErrorCode ||
+        (skippedScopes > 0 && successfulScopes === 0 ? "PARTNER_SCOPE_CIRCUIT_OPEN" : null);
       onLog(JSON.stringify({
         event: "partner_sandbox_cycle_completed",
         scopes: processedScopes,
+        successfulScopes,
+        failedScopes,
+        skippedScopes,
+        openCircuitScopes: breakerState.openScopes,
         claimed,
         scheduled,
         retryScheduled,

@@ -11,7 +11,8 @@ import {
   activatePartnerSandboxConnector,
   addPartnerSandboxTarget,
   claimDuePartnerPollJobs,
-  completePartnerPollJob
+  completePartnerPollJob,
+  releasePartnerPollJob
 } from "../../src/integration/partner-sandbox/persistence-repository.js";
 import { runPartnerSandboxBatch } from "../../src/integration/partner-sandbox/poll-worker.js";
 
@@ -312,23 +313,40 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     assert.equal(firstLeaseBatch.claimed.length, 1);
     const firstLease = firstLeaseBatch.claimed[0];
     assert.equal(firstLease.sourceReferenceDigest, secondDigest);
+    const released = await releasePartnerPollJob(app, workerContext, {
+      jobId: firstLease.id,
+      leaseToken: firstLease.leaseToken,
+      leaseGeneration: firstLease.leaseGeneration,
+      errorCode: "WORKER_SHUTDOWN",
+      correlationId: randomUUID()
+    });
+    assert.equal(released.status, "pending");
+    assert.equal(released.attemptCount, 0);
+
+    const afterReleaseBatch = await claimDuePartnerPollJobs(app, workerContext, { limit: 1, leaseSeconds: 60 });
+    assert.equal(afterReleaseBatch.claimed.length, 1);
+    const afterRelease = afterReleaseBatch.claimed[0];
+    assert.equal(afterRelease.id, firstLease.id);
+    assert.equal(afterRelease.attempt, 1);
+    assert.equal(afterRelease.leaseGeneration, firstLease.leaseGeneration + 1);
+
     await admin.query(
       "UPDATE integration.partner_poll_jobs SET lease_until=now()-interval '1 second' " +
       "WHERE tenant_id=$1 AND facility_id=$2 AND id=$3",
-      [tenantId, facilityId, firstLease.id]
+      [tenantId, facilityId, afterRelease.id]
     );
     const reclaimedBatch = await claimDuePartnerPollJobs(app, workerContext, { limit: 1, leaseSeconds: 60 });
     assert.equal(reclaimedBatch.claimed.length, 1);
     const reclaimed = reclaimedBatch.claimed[0];
-    assert.equal(reclaimed.id, firstLease.id);
-    assert.equal(reclaimed.leaseGeneration, firstLease.leaseGeneration + 1);
-    assert.notEqual(reclaimed.leaseToken, firstLease.leaseToken);
+    assert.equal(reclaimed.id, afterRelease.id);
+    assert.equal(reclaimed.leaseGeneration, afterRelease.leaseGeneration + 1);
+    assert.notEqual(reclaimed.leaseToken, afterRelease.leaseToken);
 
     await assert.rejects(
       () => completePartnerPollJob(app, workerContext, {
-        jobId: firstLease.id,
-        leaseToken: firstLease.leaseToken,
-        leaseGeneration: firstLease.leaseGeneration,
+        jobId: afterRelease.id,
+        leaseToken: afterRelease.leaseToken,
+        leaseGeneration: afterRelease.leaseGeneration,
         pollIntervalSeconds: 300,
         correlationId: randomUUID()
       }),
