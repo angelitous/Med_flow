@@ -195,7 +195,7 @@ ALTER TABLE audit.access_events
     'workflow_stage_transition', 'workflow_safety_evaluation',
     'workflow_task_evidence', 'workflow_handoff', 'workflow_task_sla_event',
     'institution_profile', 'commissioning_preflight', 'piset_import_batch', 'piset_alert',
-    'maintenance_asset', 'maintenance_request'
+    'piset_operational_capacity', 'maintenance_asset', 'maintenance_request'
   ));
 
 DROP POLICY IF EXISTS workflow_instance_scoped_select ON workflow.instances;
@@ -230,7 +230,8 @@ CREATE POLICY workflow_instance_scoped_select ON workflow.instances
     AND (
       current_setting('medflow.permission_code', true) IN (
         'workflow.instance.start', 'workflow.instance.read', 'workflow.task.read',
-        'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate'
+        'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate',
+        'workflow.stage.advance'
       )
       OR (
         current_setting('medflow.permission_code', true) IN (
@@ -248,7 +249,8 @@ CREATE POLICY workflow_instance_task_version_update ON workflow.instances
     AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
     AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) IN (
-      'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate'
+      'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate',
+      'workflow.stage.advance'
     )
   )
   WITH CHECK (
@@ -332,7 +334,7 @@ CREATE POLICY outbox_append_by_domain_command ON integration.outbox_events
       OR
       (aggregate_type = 'workflow' AND current_setting('medflow.permission_code', true) IN (
         'workflow.instance.start', 'workflow.task.claim', 'workflow.task.update',
-        'workflow.task.escalate'
+        'workflow.task.escalate', 'workflow.stage.advance'
       ))
       OR
       (aggregate_type = 'workflow'
