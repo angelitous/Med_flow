@@ -41,12 +41,12 @@ export function securityHeadersFor(mode) {
   };
   if (mode === "institutional") {
     headers["content-security-policy"] =
-      "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
+      "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'none'; img-src 'self' data:; " +
       "font-src 'self' data:; connect-src 'self' https:; form-action 'self' https:; " +
       "base-uri 'none'; object-src 'none'; frame-ancestors 'none'";
   } else if (mode === "demo") {
     headers["content-security-policy"] =
-      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+      "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; style-src-attr 'none'; " +
       "img-src 'self' data:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self'; " +
       "form-action 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'";
   }

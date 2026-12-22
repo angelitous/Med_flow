@@ -37,9 +37,15 @@ test("institutional responses carry defensive browser security headers and CSP",
   assert.equal(headers["referrer-policy"], "no-referrer");
   assert.match(headers["content-security-policy"], /frame-ancestors 'none'/);
   assert.match(headers["content-security-policy"], /object-src 'none'/);
+  assert.match(headers["content-security-policy"], /style-src 'self';/);
+  assert.match(headers["content-security-policy"], /style-src-attr 'none'/);
+  assert.doesNotMatch(headers["content-security-policy"], /unsafe-inline/);
   const demoCsp = securityHeadersFor("demo")["content-security-policy"];
   assert.match(demoCsp, /script-src 'self'/);
-  assert.match(demoCsp, /style-src 'self' 'unsafe-inline'/);
+  assert.match(demoCsp, /style-src 'self' https:\/\/fonts\.googleapis\.com/);
+  assert.match(demoCsp, /style-src-attr 'none'/);
+  assert.doesNotMatch(demoCsp, /unsafe-inline/);
+  assert.match(demoCsp, /font-src 'self' data: https:\/\/fonts\.gstatic\.com/);
   assert.match(demoCsp, /object-src 'none'/);
   assert.match(demoCsp, /frame-ancestors 'none'/);
 });
