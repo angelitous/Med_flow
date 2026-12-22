@@ -163,11 +163,8 @@ if ($PSVersionTable.PSVersion.Major -lt 7) {
     if (-not $PSCommandPath -or -not (Test-Path $PSCommandPath)) {
         throw "PowerShell 7 is installed. Save this installer to disk and rerun it from pwsh."
     }
-    $child = Start-Process -FilePath $pwsh.Source -ArgumentList @(
-        "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $PSCommandPath,
-        "-RepositoryPath", $RepositoryPath
-    ) -Wait -PassThru
-    exit $child.ExitCode
+    & $pwsh.Source -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath -RepositoryPath $RepositoryPath
+    exit $LASTEXITCODE
 }
 
 if ($env:PROCESSOR_ARCHITECTURE -ne "AMD64") {
