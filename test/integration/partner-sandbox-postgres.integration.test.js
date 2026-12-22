@@ -12,7 +12,8 @@ import {
   addPartnerSandboxTarget,
   claimDuePartnerPollJobs,
   completePartnerPollJob,
-  releasePartnerPollJob
+  releasePartnerPollJob,
+  configurePartnerWorkerCapacity
 } from "../../src/integration/partner-sandbox/persistence-repository.js";
 import { runPartnerSandboxBatch } from "../../src/integration/partner-sandbox/poll-worker.js";
 
@@ -172,6 +173,20 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     });
     assert.equal(activated.status, "active");
 
+    const capacityConfigured = await configurePartnerWorkerCapacity(app, managerContext, {
+      maxConcurrent: 1,
+      maxRequestsPerMinute: 1,
+      correlationId: randomUUID()
+    });
+    assert.equal(capacityConfigured.max_concurrent, 1);
+    assert.equal(capacityConfigured.max_requests_per_minute, 1);
+    await assert.rejects(
+      () => configurePartnerWorkerCapacity(app, workerContext, {
+        maxConcurrent: 8, maxRequestsPerMinute: 600, correlationId: randomUUID()
+      }),
+      error => error.code === "AUTHORIZATION_DENIED"
+    );
+
     const digest = "a".repeat(64);
     const target = await addPartnerSandboxTarget(app, managerContext, registered.id, {
       sourceReferenceDigest: digest,
@@ -180,20 +195,59 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     });
     assert.equal(target.alreadyExists, false);
     assert.equal(target.job.status, "pending");
+    const secondDigest = "b".repeat(64);
+    const secondTarget = await addPartnerSandboxTarget(app, managerContext, registered.id, {
+      sourceReferenceDigest: secondDigest,
+      protectedReferenceRef: "urn:medflow:protected-reference:partner-resource:synthetic-target-0002",
+      correlationId: randomUUID()
+    });
+    assert.equal(secondTarget.job.status, "pending");
 
     await assert.rejects(
       () => claimDuePartnerPollJobs(app, managerContext, { limit: 1 }),
       error => error.code === "AUTHORIZATION_DENIED"
     );
 
+    // Two independent worker transactions race for two due jobs. The shared
+    // policy-row lock must admit only one globally, despite both replicas asking.
+    const competingClaims = await Promise.all([
+      claimDuePartnerPollJobs(app, workerContext, { limit: 5, leaseSeconds: 60, correlationId: randomUUID() }),
+      claimDuePartnerPollJobs(app, workerContext, { limit: 5, leaseSeconds: 60, correlationId: randomUUID() })
+    ]);
+    const winners = competingClaims.flatMap(result => result.claimed);
+    assert.equal(winners.length, 1);
+    assert.equal(competingClaims.reduce((sum, result) => sum + result.capacity.availableConcurrency, 0), 1);
+    await releasePartnerPollJob(app, workerContext, {
+      jobId: winners[0].id,
+      leaseToken: winners[0].leaseToken,
+      leaseGeneration: winners[0].leaseGeneration,
+      correlationId: randomUUID()
+    });
+
+    // A one-request-per-minute policy remains enforced after the job lease is
+    // released; capacity recovery cannot bypass the shared rate bucket.
+    const rateLimited = await claimDuePartnerPollJobs(app, workerContext, {
+      limit: 5, leaseSeconds: 60, correlationId: randomUUID()
+    });
+    assert.equal(rateLimited.claimed.length, 0);
+    assert.equal(rateLimited.capacity.availableRateTokens < 1, true);
+
+    await configurePartnerWorkerCapacity(app, managerContext, {
+      maxConcurrent: 1, maxRequestsPerMinute: 60, correlationId: randomUUID()
+    });
+
+    const allowedTargets = new Map([
+      [digest, target.protected_reference_ref],
+      [secondDigest, secondTarget.protected_reference_ref]
+    ]);
     const result = await runPartnerSandboxBatch(app, workerContext, {
       resourceReferenceStore: {
         async resolve(input) {
           assert.equal(input.tenantId, tenantId);
           assert.equal(input.facilityId, facilityId);
           assert.equal(input.connectorId, registered.id);
-          assert.equal(input.sourceReferenceDigest, digest);
-          assert.equal(input.protectedReferenceRef, target.protected_reference_ref);
+          assert.equal(allowedTargets.has(input.sourceReferenceDigest), true);
+          assert.equal(input.protectedReferenceRef, allowedTargets.get(input.sourceReferenceDigest));
           return "enc-synth-0042";
         }
       },
