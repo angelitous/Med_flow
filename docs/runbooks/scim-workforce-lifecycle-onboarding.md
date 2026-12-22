@@ -142,3 +142,26 @@ The implementation uses the core User/PatchOp and index pagination profile. Curs
 6. Verify `active=true` does not remove an existing block and that reinstatement fails until active roles/assignments are independently suspended.
 7. Review audit events and lifecycle event hashes; exercise credential rotation and connector disablement.
 8. Do not connect production HR or provision real users until the hospital's IAM, HR, privacy, security and operations owners approve the mapping and rollback plan.
+
+
+## 10. Patient-care-team access commissioning
+
+The care-team model is independent from the HR/SCIM connector. Enabling an HR source does not create patient relationships or clinical access. Before enabling clinical routes for a facility:
+
+1. Apply `0029_patient_care_team_rls.sql` through the institutional migration owner and verify the recorded checksum.
+2. Approve the local service catalogue and care-role taxonomy. Roles in this slice are `initial_intake`, `primary_clinician`, `consulting_clinician`, `covering_clinician` and `care_coordinator`; the codes are workflow classifications, not independently granted authorization roles.
+3. Provision each clinician's active OIDC principal, tenant/facility memberships, institutional role binding and service workforce assignment before clinical access is attempted.
+4. Supply the selected service as `x-medflow-service-id` on clinical Core routes. Treat this header only as a selector; MEDFLOW resolves it against persisted workforce authorization and checks it again inside each protected transaction.
+5. On patient registration, verify that the registering actor receives the initial `initial_intake` relationship. Add other staff through `POST /core/v1/patients/{patient_id}/care-team`; the relationship remains pending until an independent actor calls `POST /core/v1/patient-care-team/{assignment_id}/approve`.
+6. End relationships using the reason-coded `/end` action when care is completed, transferred, discharged, coverage expires or a correction is required. Workforce suspension and termination also invalidate the relationship for clinical access even if its status field has not yet been administratively ended.
+7. Verify that an unassigned clinician cannot list the patient, read an encounter, read a clinical capture or access clinical workflow children in the same facility. Verify that ending the relationship removes visibility and that a new assignment does not inherit old access.
+8. Verify that identity reconciliation, maintenance workflows and the technical SLA worker retain only their separately authorized narrow pathways.
+9. Do not use this slice for cross-service referrals, patient consent overrides or emergency break-glass. Those require independent policy, auditing, clinical governance and tests.
+10. Obtain sign-off from the hospital's clinical governance, IAM, privacy, records-management, legal and information-security owners. The software tests prove technical properties under synthetic fixtures; they do not establish legal compliance or validate a hospital's role matrix.
+
+The current implementation follows a resource- and context-based authorization model. HL7 FHIR describes RBAC/ABAC building blocks and contextual inputs (identity, role, patient relationship, purpose and workflow state), while security labels connect resource metadata to a wider policy framework; labels alone are not an authorization system. The Mexican NOM-004 and NOM-024 records remain separate institutional requirements to map and validate during commissioning. No certification or legal-compliance conclusion is implied.
+
+
+### Initial clinical responsibility grant
+
+A role allowed to register a patient must have both `patient.create` and the separately approved `patient.care_team.initial_intake` grant for `treatment`, plus an active workforce assignment in the selected service. The latter capability authorizes the atomic initial care-team relationship; it must not be assigned to registration clerks merely because they maintain demographic records. A role with `patient.create` but without `patient.care_team.initial_intake` receives `INITIAL_INTAKE_AUTHORITY_REQUIRED`. Registry-only administrative intake is not implemented by this clinical slice and requires a distinct non-clinical admission pathway followed by a separately authorized clinician assignment.
