@@ -332,7 +332,7 @@ test("eligibility does not claim that a dataset snapshot has already been create
 });
 
 test("contracts reject client-supplied actor metadata", async () => {
-  for (const index of [0, 1, 2, 3]) {
+  for (const index of [0, 1, 2, 3, 4]) {
     const schema = JSON.parse(await readFile(new URL(cases[index].path, import.meta.url), "utf8"));
     const validate = ajv.compile(schema);
     const payload = JSON.parse(JSON.stringify(cases[index].valid));
