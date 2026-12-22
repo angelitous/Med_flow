@@ -262,7 +262,9 @@ function resolveJsonPointer(document, pointer) {
 function collectRefs(value, path = "$", output = []) {
   if (!value || typeof value !== "object") return output;
   if (Array.isArray(value)) {
-    value.forEach((item, index) => collectRefs(item, path + "[" + index + "]", output));
+    value.forEach((item, index) => {
+      collectRefs(item, path + "[" + index + "]", output);
+    });
     return output;
   }
   for (const [key, nested] of Object.entries(value)) {
