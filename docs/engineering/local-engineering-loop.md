@@ -1,125 +1,130 @@
-# MEDFLOW local engineering loop and prototype hardening
+# MEDFLOW local engineering loop and supervised local agent
 
 ## Purpose
 
-This controller lets the developer run one PowerShell command from a Windows clone of MEDFLOW. It uses GitHub CLI for repository/PR state, Codex CLI for one bounded implementation/integration cycle at a time, a disposable PostgreSQL 17 service for migration/integration tests, and Docker Compose for the synthetic hospital demo.
+The Windows controller runs one bounded implementation or integration unit per cycle in a separate Git worktree. It uses a local Goose CLI + Ollama model as the coding agent, GitHub CLI for host-controlled repository operations, disposable PostgreSQL 17 for integration tests, Docker Compose for the synthetic demo, and k6 for read-only load/stress tests.
 
-It creates a separate Git worktree under LOCALAPPDATA so it does not modify the user's active checkout. Successful cycles are committed locally, pushed only to a dedicated aggregation branch, and published as one Draft PR. It never pushes to or merges main.
+The agent does not receive the host's GitHub CLI credential store or usable Git remote credentials in its process environment. The controller, not the agent, owns fetch, commit, push and Draft PR updates. This is defense-in-depth, not an OS sandbox: Goose still runs as the current Windows user, and an approved shell command can access anything that user can access. Keep manual approval enabled and reject unclear or out-of-worktree actions.
 
-## Required local tools
+## One-command installation
 
-- Windows PowerShell 7+ (install with winget install --id Microsoft.PowerShell --source winget)
-- Git
-- GitHub CLI (gh), authenticated to angelitous/Med_flow
-- OpenAI Codex CLI, signed in and able to run codex exec
-- Node.js 22+ and npm
-- Docker Desktop with Linux containers and Compose v2
-- Grafana k6 CLI
+Open a new PowerShell window and paste this entire command:
 
-Install Codex CLI on Windows from its official installer:
-powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"
+~~~powershell
+$ErrorActionPreference = 'Stop'
+$bootstrapUrl = 'https://raw.githubusercontent.com/angelitous/Med_flow/feat/local-engineering-loop-controller-20261222/scripts/bootstrap-medflow-local-agent.ps1'
+$bootstrapPath = Join-Path $env:TEMP 'bootstrap-medflow-local-agent.ps1'
+Invoke-WebRequest -Uri $bootstrapUrl -OutFile $bootstrapPath
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $bootstrapPath
+~~~
 
-Or install using npm:
-npm install -g @openai/codex
+The bootstrap script installs or verifies:
 
-Install k6:
-winget install k6 --source winget
+- PowerShell 7, Git, GitHub CLI, Node.js LTS/npm, Docker Desktop and k6.
+- Ollama for local inference.
+- Goose CLI for Windows.
+- A Qwen model selected using detected system RAM and free disk space.
+- The angelitous/Med_flow repository in %USERPROFILE%\source\Med_flow, without overwriting an unrelated or dirty checkout.
+- The controller branch, local Git commit identity, disposable PostgreSQL 17 image and local Goose configuration.
 
-Install GitHub CLI if needed:
-winget install --id GitHub.cli --source winget
+The model tiers currently selected by the bootstrapper are:
 
-Then sign in once:
-gh auth login
-codex
+| Detected system RAM | Model | Approximate download | Profile |
+|---|---|---:|---|
+| 64 GB or more | qwen3.6:35b-a3b-coding | 23–24 GB | supervised |
+| 48–63 GB | qwen3.6:27b-coding | 18–19 GB | supervised |
+| 24–47 GB | qwen3.5:9b | 6.6–7.6 GB | limited supervised pilot |
+| 16–23 GB | qwen3.5:4b | 3.3–4.0 GB | evaluation only |
+| Under 16 GB | none | — | bootstrap stops |
 
-The first Codex launch must complete the ChatGPT sign-in flow. The controller checks gh auth status and codex login status before modifying anything. Configure your Git commit identity once if it is not already set:
+These are memory/disk heuristics, not guarantees of usable speed or reliable tool calling. GPU VRAM, memory bandwidth, CPU and context length affect performance. The 4B tier must not run the continuous integration loop as the sole engineering agent. A 9B tier is a limited pilot and all changes need close human review.
 
-git config --global user.name "Your Name"
-git config --global user.email "Your GitHub-verified or noreply email"
+## One-time interactive requirements
 
-The email is used only for local commit attribution; do not paste credentials, tokens or API keys into the repository. After installing any tool, open a new PowerShell window so PATH changes are loaded.
+A single command cannot bypass Windows security prompts or user consent. The bootstrapper may require:
 
-## One-command launch
+- A UAC prompt or package installer dialog for Windows components.
+- GitHub browser/device login through gh auth login if no valid session exists.
+- Starting Docker Desktop and accepting its first-run terms.
+- A Windows restart or WSL 2 update if Docker reports that its engine is unavailable.
 
-First, update the controller branch in your clean local clone:
+If it stops because Docker/WSL is not ready, complete the Windows prompt/restart, open Docker Desktop, wait until its engine is running, and rerun the same bootstrap command. The script intentionally stops rather than pretending Docker is ready.
 
-git fetch origin
-git switch --track origin/feat/local-engineering-loop-controller-20261222
+The bootstrapper runs a local Goose/Ollama inference smoke test with no tools and no repository edits. It does not automatically start the long engineering loop.
 
-If you already have this local branch, use \`git switch feat/local-engineering-loop-controller-20261222\` and \`git pull --ff-only\` instead. Keep the source checkout clean; the controller creates its own worktree for integration.
+## First supervised run
 
-From the root of that branch:
+After the installer reports completion, open a new PowerShell 7 window:
 
-Set-ExecutionPolicy -Scope Process Bypass -Force
+~~~powershell
+Set-Location "$env:USERPROFILE\source\Med_flow"
+.\scripts\medflow-engineering-loop.ps1 -MaxCycles 1 -WatchCI
+~~~
+
+Review the requested Goose tool actions one by one. Do not switch Goose to autonomous mode. The first cycle should reconcile the currently open PR graph and backlog. Inspect the resulting Draft PR, diff, test logs and CI checks before allowing a second cycle.
+
+Only after the first supervised cycle passes review may you use:
+
+~~~powershell
 .\scripts\medflow-engineering-loop.ps1 -UntilBlocked -RunSoakAtEnd -WatchCI -LaunchDemoAtEnd
+~~~
 
-The script creates/uses a separate worktree from current main and seeds it with the versioned controller prompt/backlog/testing assets. It refreshes the remote PR graph every cycle, runs one bounded Codex task, tests, repairs failures up to three times, commits each successful cycle, pushes the aggregation branch and creates/updates one Draft PR after each cycle. With -WatchCI it also waits for the Draft PR's GitHub checks. The next cycle receives any failed remote checks and must repair them before adding another feature.
+To resume an existing aggregation worktree after a stop:
 
-To resume an existing worktree after a stop:
+~~~powershell
 .\scripts\medflow-engineering-loop.ps1 -Resume -UntilBlocked -RunSoakAtEnd -WatchCI
+~~~
 
-Use -SkipPush for a local-only run. Use -SkipPullRequest to push the branch without creating/updating a PR. Do not delete the worktree to recover a failed cycle; inspect its report and resume after resolving the blocker. -UntilBlocked keeps the terminal loop running until the backlog is complete, all remaining work is blocked for external/human approval, no safe work remains, or a persistent error exhausts the repair budget. Ctrl+C stops the loop; the controller runs its cleanup block.
+The controller commits/pushes only successful cycles to automation/medflow-institutional-prototype and creates/updates one Draft PR. It never merges main, closes source PRs or deploys to a hospital. If verification fails after the configured repair attempts, it stops and preserves the worktree/logs.
 
 ## Per-cycle verification gate
 
-Every successful engineering cycle performs:
+Each successful engineering cycle performs:
 
-1. Reset disposable PostgreSQL 17 database.
-2. Reinstall dependencies with npm ci from the lockfile.
-3. Create least-privilege test roles.
-4. Apply every checksum-verified SQL migration in order.
-5. Run npm test, including PostgreSQL RLS/transaction tests.
-6. Run npm run simulation:core.
+1. Refresh GitHub PR graph and exact source SHAs through the host controller.
+2. Ask Goose/Ollama to perform exactly one bounded task.
+3. Recreate a disposable PostgreSQL 17 test database.
+4. Install dependencies from the lockfile.
+5. Bootstrap least-privilege test roles and apply checksum-verified migrations.
+6. Run the complete npm test suite and npm run simulation:core.
 7. Run git diff --check.
-8. Build and start the isolated synthetic demo with Docker Compose.
-9. Verify the demo health endpoint.
-10. Run k6 smoke, load, stress and saturation profiles.
-11. Shut down only the containers created by this controller.
-12. Commit the cycle only if all gates pass.
+8. Build/start the synthetic demo in Docker Compose and verify its health endpoint.
+9. Run k6 smoke, load, stress and saturation profiles.
+10. Collect logs, k6 JSON summaries and container resource statistics.
+11. Commit/push the aggregation branch and update the Draft PR only after all local gates pass.
+12. Optionally watch GitHub checks before the next cycle.
 
-Any persistent error stops promotion. The controller asks Codex to inspect logs, identify root cause, add regression coverage and repair the implementation. It does not allow the agent to remove tests or weaken thresholds simply to make a run pass. After the configured repair attempts fail, it leaves the worktree and logs intact and stops without pushing the failed cycle.
+A failing test is a blocker. The controller asks Goose to diagnose/repair within a bounded retry budget. It must not delete tests, relax thresholds, fake evidence or convert failures into warnings. If the root cause remains unresolved, stop without promoting that cycle.
 
-## Load and stress profiles
+## Load/stress profiles and interpretation
 
-The k6 script is security/k6/medflow-synthetic-load.js.
+The k6 harness is security/k6/medflow-synthetic-load.js and sends read-only GET requests to the synthetic demo:
 
-- smoke: two virtual users for 15 seconds.
-- load: ramp 2 → 10 → 25 virtual users, then ramp down.
-- stress: ramp 5 → 25 → 50 → 75 virtual users, then ramp down.
-- saturation: ramp 5 → 50 → 100 → 150 → 200 virtual users, then ramp down.
-- soak: 20 virtual users for 10 minutes; run only when -RunSoakAtEnd is selected.
+- smoke: 2 virtual users for 15 seconds.
+- load: ramp 2 → 10 → 25 virtual users.
+- stress: ramp 5 → 25 → 50 → 75 virtual users.
+- saturation: ramp 5 → 50 → 100 → 150 → 200 virtual users.
+- soak: 20 virtual users for 10 minutes; only with -RunSoakAtEnd.
 
-The test sends read-only GET requests to the synthetic demo. It does not test the authenticated persisted Core API or an institutional IdP. Its measurements are local engineering regression signals only.
+The current thresholds are provisional local engineering regression gates. They are not hospital SLOs or capacity claims. The k6 harness does not authenticate against the persisted Core API and does not test a hospital IdP. Core HTTP load testing remains blocked until an institution provides an approved non-production IdP, synthetic identities/grants, test endpoints, network access and explicit authorization.
 
-Provisional pass/fail thresholds:
-- smoke/load/stress HTTP failure rate below 2%.
-- saturation HTTP failure rate below 5%, to permit observation near the local demo's saturation point.
-- load/stress p95 below 2 seconds and p99 below 5 seconds.
-- saturation p95 below 5 seconds and p99 below 10 seconds.
-- at least 98% functional response checks pass.
+## Security and deployment boundaries
 
-These thresholds are initial development gates, not published hospital SLOs. They must be recalibrated using the target hospital's hardware, workload, network, service levels and agreed acceptance protocol. The controller stores k6 summaries and logs under %LOCALAPPDATA%\MEDFLOW\loop-runs.
+- The local model runs on Ollama at loopback; no hosted inference service or paid model API is configured.
+- Goose uses GOOSE_MODE=approve; every Developer tool action requires manual approval. Do not approve opaque, destructive, credential-related or out-of-worktree commands.
+- The agent process receives an empty GitHub CLI config directory, blank known GitHub/API token environment variables and Git overrides that disable the original remote and credential helper. The host controller restores its own environment after the agent exits.
+- These controls do not sandbox the process at the operating-system level. Goose runs as the current Windows user and can theoretically read/modify files that user can access if the operator approves a tool action. Do not use this setup on a workstation containing secrets you cannot risk exposing to an agent, and never approve commands that inspect credential stores, browser data, SSH keys, cloud profiles or unrelated directories.
+- No PHI, real patient records/media, secrets, live hospital identity, production HIS/EHR write-back, autonomous clinical decisions or physical actuators.
+- The default demo uses synthetic/volatile data and a loopback-only port.
+- A successful engineering loop is not clinical validation, legal/privacy approval, security certification, medical-device conformity, institutional acceptance or production readiness.
 
-## Safety and deployment boundary
-
-The only service automatically started by the controller is the synthetic demo. It uses fictional data, volatile memory, a loopback-only port and an isolated Docker network. The controller never starts the institutional profile, configures a hospital IdP, imports patient information, enables external HIS/EHR write-back, or deploys to a hospital host.
-
-The persisted Core is tested through disposable PostgreSQL integration tests. Live institution-level HTTP stress testing remains blocked until an institution supplies an approved non-production IdP, test identities, role grants, synthetic interface endpoints, network access and explicit test authorization.
-
-A successful local loop does not establish clinical validation, legal/privacy compliance, cybersecurity certification, medical-device conformity, institutional acceptance or production readiness.
-
-Before a hospital pilot, the institution must independently approve identity/authorization, KMS/HSM, PHI processing, privacy/legal terms, data retention, backup/restore/DR, interoperability, clinical workflows, safety/human-factors validation, operational support and commissioning.
+Before any hospital pilot, the institution must independently approve identity/authorization, KMS/HSM, privacy/legal terms, PHI processing, retention, backup/restore/disaster recovery, interoperability, clinical workflows, human factors, operational support and commissioning.
 
 ## Evidence interpretation
 
-- npm tests prove only the code paths asserted by those tests.
-- PostgreSQL tests prove only the disposable PostgreSQL scenarios exercised.
-- k6 results describe the synthetic demo on the developer's hardware.
-- simulation/core results describe hypothetical model behavior, not measured Mexican hospital performance.
-- container health proves only process readiness.
-- no individual result establishes institutional readiness by itself.
-
-
-When the controller exits with -LaunchDemoAtEnd, the synthetic demonstration remains available at http://localhost:<DemoPort> (default 4173). Set another free loopback port with -DemoPort 4174 when needed. The terminal prints the exact Docker Compose down command and override file needed to stop it. Stop the presentation container before resuming another stress-test loop because it owns the local demo port.
-
-The optional -WatchCI flag waits for GitHub Actions on the aggregate Draft PR. If checks fail, the remote check output is retained in the run directory and is included in the aggregate PR snapshot for the next repair cycle. The controller does not merge the PR.
+- Tests prove only the code paths they execute.
+- PostgreSQL tests prove only the disposable scenarios exercised.
+- k6 measurements describe the synthetic demo on the developer's hardware.
+- Simulation results describe the specified hypothetical model, not measured hospital performance.
+- Container health proves process readiness only.
+- No single result establishes institutional or clinical readiness.
