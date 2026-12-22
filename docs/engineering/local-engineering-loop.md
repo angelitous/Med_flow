@@ -35,15 +35,15 @@ The first Codex launch must complete the ChatGPT sign-in flow. The controller ch
 
 From the root of the local MEDFLOW clone:
 
-Set-ExecutionPolicy -Scope Process Bypass
-.\scripts\medflow-engineering-loop.ps1 -MaxCycles 20 -RunSoakAtEnd -WatchCI -LaunchDemoAtEnd
+Set-ExecutionPolicy -Scope Process Bypass -Force
+.\scripts\medflow-engineering-loop.ps1 -UntilBlocked -RunSoakAtEnd -WatchCI -LaunchDemoAtEnd
 
-The script creates/uses a separate worktree, refreshes the remote PR graph every cycle, runs one bounded Codex task, tests, repairs failures up to three times, commits the successful cycle, then pushes one aggregation branch and opens/updates its Draft PR.
+The script creates/uses a separate worktree, refreshes the remote PR graph every cycle, runs one bounded Codex task, tests, repairs failures up to three times, commits each successful cycle, pushes the aggregation branch and creates/updates one Draft PR after each cycle. With -WatchCI it also waits for the Draft PR's GitHub checks. The next cycle receives any failed remote checks and must repair them before adding another feature.
 
 To resume an existing worktree after a stop:
-.\scripts\medflow-engineering-loop.ps1 -Resume -MaxCycles 20 -RunSoakAtEnd -WatchCI
+.\scripts\medflow-engineering-loop.ps1 -Resume -UntilBlocked -RunSoakAtEnd -WatchCI
 
-Use -SkipPush for a local-only run. Use -SkipPullRequest only when also using -SkipPush. Do not delete the worktree to recover a failed cycle; inspect its report and resume after resolving the blocker.
+Use -SkipPush for a local-only run. Use -SkipPullRequest to push the branch without creating/updating a PR. Do not delete the worktree to recover a failed cycle; inspect its report and resume after resolving the blocker. -UntilBlocked keeps the terminal loop running until the backlog is complete, all remaining work is blocked for external/human approval, no safe work remains, or a persistent error exhausts the repair budget. Ctrl+C stops the loop; the controller runs its cleanup block.
 
 ## Per-cycle verification gate
 
@@ -105,6 +105,6 @@ Before a hospital pilot, the institution must independently approve identity/aut
 - no individual result establishes institutional readiness by itself.
 
 
-When the controller exits with -LaunchDemoAtEnd, the synthetic demonstration remains available at http://localhost:4173. The terminal prints the exact Docker Compose down command and override file needed to stop it. Stop the presentation container before resuming another stress-test loop because it owns the local demo port.
+When the controller exits with -LaunchDemoAtEnd, the synthetic demonstration remains available at http://localhost:<DemoPort> (default 4173). Set another free loopback port with -DemoPort 4174 when needed. The terminal prints the exact Docker Compose down command and override file needed to stop it. Stop the presentation container before resuming another stress-test loop because it owns the local demo port.
 
 The optional -WatchCI flag waits for GitHub Actions on the aggregate Draft PR. If checks fail, the remote check output is retained in the run directory and is included in the aggregate PR snapshot for the next repair cycle. The controller does not merge the PR.
