@@ -97,7 +97,8 @@
       "then": {
         "properties": {
           "evidence_refs": {
-            "minItems": 1
+            "minItems": 1,
+            "type": "array"
           },
           "reference_standard": {
             "not": {
@@ -128,7 +129,8 @@
       "then": {
         "properties": {
           "evidence_refs": {
-            "minItems": 1
+            "minItems": 1,
+            "type": "array"
           }
         }
       }
