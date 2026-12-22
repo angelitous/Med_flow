@@ -85,14 +85,16 @@ CREATE TABLE integration.partner_worker_capacity_leases (
     REFERENCES integration.partner_worker_capacity_policies(tenant_id, service_code)
     ON DELETE CASCADE,
   FOREIGN KEY (tenant_id, facility_id, job_id)
-    REFERENCES integration.partner_poll_jobs(tenant_id, facility_id, id)
-    ON DELETE CASCADE,
+    REFERENCES integration.partner_poll_jobs(tenant_id, facility_id, id),
   FOREIGN KEY (owner_issuer, owner_subject)
     REFERENCES identity.principals(issuer, subject)
 );
 
+CREATE INDEX partner_worker_capacity_leases_active_idx
+  ON integration.partner_worker_capacity_leases (tenant_id, service_code, lease_until);
+
 COMMENT ON TABLE integration.partner_worker_capacity_leases IS
-  'Opaque, tenant-wide admission reservations. No job, patient or facility identifiers are exposed across facility RLS boundaries.';
+  'Tenant-wide admission reservations. Facility/job identifiers and owner fields are not selectable by medflow_app; no patient or clinical data is stored.';
 
 COMMENT ON TABLE integration.partner_worker_capacity_policies IS
   'Institution-controlled tenant-wide admission limits for partner worker service scopes. The row lock serializes all replica admissions across facilities and replicas.';
