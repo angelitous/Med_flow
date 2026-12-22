@@ -229,6 +229,7 @@ test("partner adapters produce CloudEvents v2 with opaque protected payload refs
   const event = buildPartnerCloudEvent(hl7Candidate, TRUSTED_CONTEXT);
   assert.equal(validateEvent(event), true, JSON.stringify(validateEvent.errors));
   assert.equal(event.source, "urn:medflow:partner:synthetic-his");
+  assert.match(event.id, /^[a-f0-9]{64}$/);
   assert.equal(event.type, "com.medflow.patient-administration.encounter-discharge-candidate-received.v1");
   assert.equal(event.aggregateversion, 7);
   assert.notEqual(event.aggregateversion, hl7Candidate.sourceVersionSequence);

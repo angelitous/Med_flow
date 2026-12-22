@@ -32,7 +32,7 @@ export function buildPartnerCloudEvent(candidate, trustedContext) {
 
   const event = Object.freeze({
     specversion: "1.0",
-    id: `${profile.partnerId}:${candidate.sourceEventId}`,
+    id: sha256Canonical({ partnerId: profile.partnerId, sourceEventId: candidate.sourceEventId }),
     source: `urn:medflow:partner:${profile.partnerId}`,
     type: "com.medflow.patient-administration.encounter-discharge-candidate-received.v1",
     subject: `encounter/${aggregateId}`,

@@ -92,7 +92,7 @@ FHIR version-aware writes are deliberately disabled. If an institution later aut
 Each adapter candidate is converted into a CloudEvents JSON structured-mode MEDFLOW v2 envelope:
 
 - `source` identifies the configured partner profile, not a user-supplied URL.
-- `id` is stable for the partner's message/resource version.
+- `id` is a deterministic SHA-256 digest of the partner profile ID and partner message/resource-version ID. This preserves stable deduplication without disclosing the external control/resource ID in the generic event envelope.
 - `type` is a versioned MEDFLOW integration event.
 - `tenantid`, `facilityid`, `aggregateid`, `aggregateversion` and `correlationid` come from trusted server-side context and crosswalks.
 - `data.payload_ref` is supplied by the protected payload-storage port.
