@@ -23,7 +23,8 @@
     "medflow:release:build": "bash deployment/build-release.sh",
     "medflow:release:upgrade": "bash deployment/upgrade-onprem.sh",
     "medflow:release:rollback": "bash deployment/rollback-onprem.sh",
-    "lint": "npx --yes @biomejs/biome@2.6.11 ci"
+    "lint": "npx --yes @biomejs/biome@2.6.11 ci",
+    "medflow:engineering:loop": "node scripts/engineering-loop.mjs"
   },
   "dependencies": {
     "jose": "6.3.1",
