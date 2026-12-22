@@ -1460,72 +1460,6 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.ok(audit.rows.some(row => row.action === "update" && row.resource_type === "encounter"));
     assert.ok(audit.rows.some(row => row.action === "read" && row.resource_type === "patient"));
 
-    // Exercise the real HTTP adapter with the same runtime DB and a controlled verifier boundary.
-    await admin.query(
-      "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, 'facilities_maintenance')",
-      [tenantId, facilityId, issuer, reviewer]
-    );
-    await admin.query(
-      "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, 'maintenance_verifier'), ($1, $2, $3, $5, 'maintenance_verifier')",
-      [tenantId, facilityId, issuer, reviewer, activator]
-    );
-
-    const maintenanceGrants = [
-      ["profile_author", [
-        "operations.maintenance.asset.create",
-        "operations.maintenance.asset.read",
-        "operations.maintenance.request.create",
-        "operations.maintenance.request.read",
-        "workflow.instance.start"
-      ]],
-      ["facilities_maintenance", [
-        "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate"
-      ]],
-      ["maintenance_verifier", [
-        "operations.maintenance.request.read", "operations.maintenance.request.verify"
-      ]]
-    ];
-    for (const [roleCode, permissionCodes] of maintenanceGrants) {
-      for (const permissionCode of permissionCodes) {
-        await admin.query(
-          `INSERT INTO identity.role_permission_grants (
-             tenant_id, role_code, permission_code, purpose_code, policy_version,
-             approved_by_issuer, approved_by_subject, approved_at
-           ) VALUES ($1, $2, $3, 'operations', 'maintenance-test-policy-v1', $4, $5, now())`,
-          [tenantId, roleCode, permissionCode, issuer, reviewer]
-        );
-      }
-    }
-
-    const maintenancePathwayDefinition = {
-      operational_domain: "maintenance",
-      subject_type: "maintenance_request",
-      initial_stage: "resolve_request",
-      transitions: [],
-      stages: [{
-        id: "resolve_request",
-        owner: "facilities_maintenance",
-        title: "Assess, assign and resolve maintenance request",
-        automation_class: "D",
-        requires_evidence: false,
-        terminal: true,
-        priority: "high"
-      }]
-    };
-    await admin.query(
-      `INSERT INTO workflow.pathway_definitions (
-         tenant_id, facility_id, purpose_code, pathway_id, version, status,
-         definition, definition_sha256, approved_by_issuer, approved_by_subject,
-         approved_at, created_by_issuer, created_by_subject
-       ) VALUES ($1, $2, 'operations', 'maintenance-resolution-test', 1, 'approved',
-         $3::jsonb, $4, $5, $6, now(), $7, $8)`,
-      [
-        tenantId, facilityId, JSON.stringify(maintenancePathwayDefinition),
-        sha256Canonical(maintenancePathwayDefinition),
-        issuer, reviewer, issuer, author
-      ]
-    );
-
     const coreHandler = createCoreV1Handler({
       pool: app,
       identityKeyring,
@@ -1864,6 +1798,70 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
         expiresAt: Math.floor(Date.now() / 1000) + 300
       });
     }
+
+    await admin.query(
+      "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, 'facilities_maintenance'), ($1, $2, $3, $5, 'maintenance_self_test'), ($1, $2, $3, $6, 'maintenance_verifier')",
+      [tenantId, facilityId, issuer, reviewer, reviewer, activator]
+    );
+
+    const maintenanceGrants = [
+      ["profile_author", [
+        "operations.maintenance.asset.create",
+        "operations.maintenance.asset.read",
+        "operations.maintenance.request.create",
+        "operations.maintenance.request.read",
+        "workflow.instance.start"
+      ]],
+      ["facilities_maintenance", [
+        "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate"
+      ]],
+      ["maintenance_self_test", [
+        "operations.maintenance.request.read", "operations.maintenance.request.verify"
+      ]],
+      ["maintenance_verifier", [
+        "operations.maintenance.request.read", "operations.maintenance.request.verify"
+      ]]
+    ];
+    for (const [roleCode, permissionCodes] of maintenanceGrants) {
+      for (const permissionCode of permissionCodes) {
+        await admin.query(
+          \`INSERT INTO identity.role_permission_grants (
+             tenant_id, role_code, permission_code, purpose_code, policy_version,
+             approved_by_issuer, approved_by_subject, approved_at
+           ) VALUES ($1, $2, $3, 'operations', 'maintenance-test-policy-v1', $4, $5, now())\`,
+          [tenantId, roleCode, permissionCode, issuer, reviewer]
+        );
+      }
+    }
+
+    const maintenancePathwayDefinition = {
+      operational_domain: "maintenance",
+      subject_type: "maintenance_request",
+      initial_stage: "resolve_request",
+      transitions: [],
+      stages: [{
+        id: "resolve_request",
+        owner: "facilities_maintenance",
+        title: "Assess, assign and resolve maintenance request",
+        automation_class: "D",
+        requires_evidence: false,
+        terminal: true,
+        priority: "high"
+      }]
+    };
+    await admin.query(
+      \`INSERT INTO workflow.pathway_definitions (
+         tenant_id, facility_id, purpose_code, pathway_id, version, status,
+         definition, definition_sha256, approved_by_issuer, approved_by_subject,
+         approved_at, created_by_issuer, created_by_subject
+       ) VALUES ($1, $2, 'operations', 'maintenance-resolution-test', 1, 'approved',
+         $3::jsonb, $4, $5, $6, now(), $7, $8)\`,
+      [
+        tenantId, facilityId, JSON.stringify(maintenancePathwayDefinition),
+        sha256Canonical(maintenancePathwayDefinition),
+        issuer, reviewer, issuer, author
+      ]
+    );
 
     const coreHandler = createCoreV1Handler({
       pool: app,
