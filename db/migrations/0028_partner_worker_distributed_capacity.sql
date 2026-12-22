@@ -245,7 +245,7 @@ BEGIN
       USING ERRCODE = '55000';
   END IF;
 
-  SELECT count(*)::integer
+  SELECT count(lease_token)::integer
     INTO v_active_leases
     FROM integration.partner_worker_capacity_leases
    WHERE tenant_id = NEW.tenant_id
