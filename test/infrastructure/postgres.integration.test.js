@@ -2022,7 +2022,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
 
     const maintenanceTaskClaim = await post(
       `/core/v1/tasks/${maintenanceWorkflow.initial_task.id}/claim`,
-      "supply.reviewer.a.b",
+      "reviewer.a.b",
       { expected_version: 1 }
     );
     assert.equal(maintenanceTaskClaim.status, 200);
@@ -2033,7 +2033,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
       {
         method: "PATCH",
         headers: {
-          ...contextHeaders("supply.reviewer.a.b"),
+          ...contextHeaders("reviewer.a.b"),
           "content-type": "application/json",
           "idempotency-key": randomUUID()
         },
@@ -2053,7 +2053,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
       {
         method: "PATCH",
         headers: {
-          ...contextHeaders("supply.reviewer.a.b"),
+          ...contextHeaders("reviewer.a.b"),
           "content-type": "application/json",
           "idempotency-key": randomUUID()
         },
