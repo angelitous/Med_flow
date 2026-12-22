@@ -1974,7 +1974,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     assert.equal(maintenanceListBeforeWork.status, 200);
     assert.equal(
       (await maintenanceListBeforeWork.json()).data.find(item => item.id === maintenanceRequest.id).status,
-      "in_progress"
+      "awaiting_assignment"
     );
 
     const maintenanceTaskClaim = await post(
