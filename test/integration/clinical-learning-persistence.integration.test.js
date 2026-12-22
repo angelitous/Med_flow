@@ -18,10 +18,6 @@ import {
 const adminUrl = process.env.MEDFLOW_TEST_ADMIN_DATABASE_URL;
 const runtimeUrl = process.env.MEDFLOW_DATABASE_URL;
 
-function expectStatus(status) {
-  return error => error?.status === status;
-}
-
 test("clinical learning persistence enforces append-only history, purpose authorization, patient scope, idempotency and outcome-version binding", {
   skip: !adminUrl || !runtimeUrl
     ? "requires disposable PostgreSQL admin and MEDFLOW_DATABASE_URL"
@@ -138,13 +134,11 @@ test("clinical learning persistence enforces append-only history, purpose author
   const patientCreate = await resolve(facilityA, "treatment", "patient.create");
   const encounterCreate = await resolve(facilityA, "treatment", "encounter.create");
   const assessmentCreate = await resolve(facilityA, "treatment", "clinical.intelligence.assessment.create");
-  const assessmentRead = await resolve(facilityA, "treatment", "clinical.intelligence.assessment.read");
   const feedbackWrite = await resolve(facilityA, "treatment", "clinical.intelligence.hypothesis.feedback");
   const feedbackRead = await resolve(facilityA, "treatment", "clinical.intelligence.hypothesis.feedback.read");
   const outcomeReconcile = await resolve(facilityA, "treatment", "clinical.outcome.reconcile");
 
   const authorizationManage = await resolve(facilityA, "quality", "clinical.learning.authorization.manage");
-  const authorizationRead = await resolve(facilityA, "quality", "clinical.learning.authorization.read");
   const adjudicate = await resolve(facilityA, "quality", "clinical.outcome.adjudicate");
   const adjudicationRead = await resolve(facilityA, "quality", "clinical.outcome.adjudication.read");
   const eligibilityEvaluate = await resolve(facilityA, "quality", "clinical.learning.eligibility.evaluate");
