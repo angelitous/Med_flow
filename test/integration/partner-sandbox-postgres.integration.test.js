@@ -592,6 +592,8 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     const visible = await withReaderCheck(app, readerContext);
     assert.equal(visible.connectors, 1);
     assert.equal(visible.observations, 1);
+    assert.equal(visible.capacityPolicies, 0);
+    assert.equal(visible.capacityLeases, 0);
   } finally {
     await admin.query("DELETE FROM audit.access_events WHERE tenant_id=$1", [tenantId]);
     await admin.query("DELETE FROM integration.partner_worker_capacity_leases WHERE tenant_id=$1", [tenantId]);
@@ -622,6 +624,13 @@ async function withReaderCheck(pool, context) {
   return withAuthorizedTransaction(pool, context, async client => {
     const connectors = await client.query("SELECT count(*)::integer AS count FROM integration.partner_connectors");
     const observations = await client.query("SELECT count(*)::integer AS count FROM integration.partner_shadow_observations");
-    return { connectors: connectors.rows[0].count, observations: observations.rows[0].count };
+    const capacityPolicies = await client.query("SELECT count(*)::integer AS count FROM integration.partner_worker_capacity_policies");
+    const capacityLeases = await client.query("SELECT count(*)::integer AS count FROM integration.partner_worker_capacity_leases");
+    return {
+      connectors: connectors.rows[0].count,
+      observations: observations.rows[0].count,
+      capacityPolicies: capacityPolicies.rows[0].count,
+      capacityLeases: capacityLeases.rows[0].count
+    };
   });
 }
