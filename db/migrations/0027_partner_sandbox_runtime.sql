@@ -90,6 +90,7 @@ CREATE TABLE integration.partner_connectors (
     AND connector_json->>'environment' = 'sandbox'
     AND connector_json->>'protocol' = 'fhir-r4'
     AND connector_json->>'shadowOnly' = 'true'
+    AND (connector_json->>'pollIntervalSeconds')::integer BETWEEN 30 AND 86400
     AND connector_json->'auth'->>'scheme' = 'mtls'
     AND connector_json->'auth'->>'credentialRef' LIKE 'vault://%'
   ),
