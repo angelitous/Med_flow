@@ -215,6 +215,9 @@ CREATE POLICY partner_worker_capacity_lease_delete
     AND current_setting('medflow.permission_code', true) = 'integration.partner.sandbox.process'
   );
 
-GRANT SELECT, INSERT, UPDATE ON integration.partner_worker_capacity_policies TO medflow_app;
+GRANT SELECT, INSERT ON integration.partner_worker_capacity_policies TO medflow_app;
+GRANT UPDATE (
+  max_concurrent, max_per_facility, updated_by_issuer, updated_by_subject, updated_at
+) ON integration.partner_worker_capacity_policies TO medflow_app;
 GRANT SELECT, INSERT, DELETE ON integration.partner_worker_capacity_leases TO medflow_app;
 GRANT UPDATE (capacity_reservation_id) ON integration.partner_poll_jobs TO medflow_app;
