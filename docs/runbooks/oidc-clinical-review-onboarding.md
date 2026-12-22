@@ -36,6 +36,7 @@ Provision the verified `(issuer, subject)` in `identity.principals`, active tena
 
 The initial physician review workspace needs these treatment-purpose permissions:
 
+- `encounter.read` — list only encounters visible within the selected institution, facility and patient-access scope.
 - `clinical.intelligence.assessment.read` — load an authorized assessment and feedback timeline.
 - `clinical.intelligence.hypothesis.feedback` — record a physician's hypothesis-level decision.
 - `clinical.outcome.read` — read a reconciled outcome.
@@ -49,10 +50,11 @@ The Core verifies each permission for every request. PostgreSQL RLS independentl
 2. Register the exact callback and allowed origin at the IdP.
 3. Provision a synthetic clinician identity and the minimum treatment grants/scopes.
 4. Open `/core/clinical-review.html`, authenticate, and enter the assigned tenant/facility UUIDs.
-5. Load an assessment by its UUID. The assessment must already have been created by an authorized service and linked to the encounter.
-6. Review each hypothesis and record a reason code, rationale and opaque evidence reference. The page sends the expected hypothesis-set version; stale submissions return a conflict.
-7. Reconcile an encounter against its signed discharge-document reference. The clinician must supply the current ADT encounter version and the expected outcome version. First reconciliation uses outcome version 0; amendments use the current outcome version.
-8. Review the persisted outcome reference and version. Corrections append linked versions; they do not overwrite signed source documents.
+5. Open the authorized encounter worklist. The Core returns only encounters visible in the selected context, including the current ADT `record_version`.
+6. Select an encounter to load its existing assessment list and latest outcome. Open an assessment from that list; an assessment must already have been created by an authorized service and linked to the encounter.
+7. Review each hypothesis and record a reason code, rationale and opaque evidence reference. The page sends the expected hypothesis-set version; stale submissions return a conflict.
+8. Reconcile an encounter against its signed discharge-document reference. The clinician must supply the current ADT encounter version and the expected outcome version. First reconciliation uses outcome version 0; amendments use the current outcome version.
+9. Review the persisted outcome reference and version. Corrections append linked versions; they do not overwrite signed source documents.
 
 ## 5. Current limitations
 
