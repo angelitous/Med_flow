@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:medflow:partner-profile:synthetic-his:1.0.0",
+  "title": "MEDFLOW Synthetic HIS Partner Profile",
+  "description": "Test-only, inbound read-only conformance profile. It contains no endpoint, credential, patient data or production routing configuration.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["partnerId", "profileVersion", "environment", "direction", "writeBack", "authorities", "hl7v2", "fhir"],
+  "properties": {
+    "partnerId": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,62}$" },
+    "profileVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "environment": { "const": "synthetic" },
+    "direction": { "const": "inbound" },
+    "writeBack": { "const": false },
+    "authorities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["encounter", "bedLocation"],
+      "properties": {
+        "encounter": { "const": "partner" },
+        "bedLocation": { "const": "partner" }
+      }
+    },
+    "hl7v2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "processingId", "messageType", "acknowledgementMode", "sequenceExtension"],
+      "properties": {
+        "version": { "const": "2.5.1" },
+        "processingId": { "const": "T" },
+        "messageType": { "const": "ADT^A03" },
+        "acknowledgementMode": { "const": "original-mode-application" },
+        "sequenceExtension": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["segment", "field"],
+          "properties": {
+            "segment": { "const": "ZMF" },
+            "field": { "const": 1 }
+          }
+        }
+      }
+    },
+    "fhir": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "resourceType", "readOnly", "allowedInteractions", "dischargeStatus", "inpatientClass"],
+      "properties": {
+        "version": { "const": "4.0.1" },
+        "resourceType": { "const": "Encounter" },
+        "readOnly": { "const": true },
+        "allowedInteractions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["read", "vread"] }
+        },
+        "dischargeStatus": { "const": "finished" },
+        "inpatientClass": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["system", "code"],
+          "properties": {
+            "system": { "const": "http://terminology.hl7.org/CodeSystem/v3-ActCode" },
+            "code": { "const": "IMP" }
+          }
+        }
+      }
+    }
+  }
+}
