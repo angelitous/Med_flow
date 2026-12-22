@@ -33,7 +33,7 @@
       "workstream": "Repository integration",
       "priority": "P0",
       "executionClass": "engineering",
-      "state": "queued",
+      "state": "in_progress",
       "dependsOn": [],
       "acceptance": [
         "Map every open PR to exact base/head SHAs and dependency chains.",
@@ -56,9 +56,16 @@
       ],
       "humanApprovalRequired": true,
       "acceptedBy": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "branch_graph",
+          "ref": "docs/architecture/integration-train-snapshot-20261222.json",
+          "summary": "Point-in-time map of 66 PRs, open/closed/draft state, exact base/head refs and 57 declared open-PR dependency edges. Main remains empty; integration acceptance not complete."
+        }
+      ],
       "blockers": [
-        "Main has an empty tree; feature branches are not integrated."
+        "Main has an empty tree; feature branches are not integrated.",
+        "Main remains an empty Git tree; no controlled PR integration has yet been executed."
       ]
     },
     {
@@ -67,7 +74,7 @@
       "workstream": "Repository integration",
       "priority": "P0",
       "executionClass": "engineering",
-      "state": "queued",
+      "state": "in_progress",
       "dependsOn": [],
       "acceptance": [
         "Compare migration SQL, transaction/advisory locking, reservations, authorization, limits, and recovery.",
@@ -91,9 +98,26 @@
       ],
       "humanApprovalRequired": true,
       "acceptedBy": null,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "code_review",
+          "ref": "https://github.com/angelitous/Med_flow/pull/66",
+          "summary": "Review records why PR66 is incompatible with PR67 as a same-version migration and recommends preserving its token-bucket concept as a separately scoped connector rate limiter."
+        },
+        {
+          "kind": "code_review",
+          "ref": "https://github.com/angelitous/Med_flow/pull/67",
+          "summary": "Review identifies reservation release omissions in release and completion paths and requires PR69 plus lifecycle/cutover validation."
+        },
+        {
+          "kind": "postgres_integration_test",
+          "ref": "https://github.com/angelitous/Med_flow/pull/69",
+          "summary": "PR69 adds immediate reservation-removal assertions; CI is not yet accepted."
+        }
+      ],
       "blockers": [
-        "Both PRs add migration 0028 and touch overlapping worker persistence code."
+        "Both PRs add migration 0028 and touch overlapping worker persistence code.",
+        "PR69 is still under CI; migration and concurrency/fault evidence is not yet accepted."
       ]
     },
     {
@@ -1627,6 +1651,77 @@
       "evidence": [],
       "blockers": [
         "Research data access, protocol approval, model validation, and partner agreements are not yet available."
+      ]
+    },
+    {
+      "id": "INT-003",
+      "title": "Reconcile the detached hospital-service architecture registry branch",
+      "workstream": "Repository integration",
+      "priority": "P1",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [
+        "INT-001"
+      ],
+      "acceptance": [
+        "Compare PR #31 head against its detached base and current PR #27/#37 service architecture materials.",
+        "Identify unique commits and source artifacts that are not represented elsewhere; do not cherry-pick duplicate or superseded content.",
+        "Port only still-valid requirements/architecture decisions into the canonical integration lineage with source provenance and reviewed ADR links, or formally supersede the detached PR."
+      ],
+      "requiredEvidence": [
+        "commit_comparison",
+        "architecture_review",
+        "code_review"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2"
+      ],
+      "references": [
+        "PR #31",
+        "PR #27",
+        "PR #37",
+        "docs/architecture/hospital-service-architecture-registry.md"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "PR #31 targets an old base branch with no corresponding open parent PR; no commit/file-level reconciliation has been performed."
+      ]
+    },
+    {
+      "id": "INT-004",
+      "title": "Audit closed historical PRs for unique changes lost during replacement",
+      "workstream": "Repository integration",
+      "priority": "P1",
+      "executionClass": "engineering",
+      "state": "queued",
+      "dependsOn": [
+        "INT-001"
+      ],
+      "acceptance": [
+        "Compare closed PRs #2, #5, #7, #16, #25, #26 and #43 with their replacement/open descendants and canonical branch ancestry.",
+        "Classify each unique change as included, superseded, intentionally rejected, or still missing, with exact commit/file references.",
+        "Port any required missing change through a reviewed child PR; do not reopen or cherry-pick obsolete CI-only PRs merely to preserve history."
+      ],
+      "requiredEvidence": [
+        "commit_comparison",
+        "file_level_reconciliation",
+        "code_review"
+      ],
+      "researchBasis": [
+        "E1",
+        "E2"
+      ],
+      "references": [
+        "Closed PRs #2, #5, #7, #16, #25, #26, #43"
+      ],
+      "humanApprovalRequired": true,
+      "acceptedBy": null,
+      "evidence": [],
+      "blockers": [
+        "PR closure does not prove that its changes were integrated or that all unique changes were retained."
       ]
     }
   ]
