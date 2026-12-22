@@ -78,3 +78,17 @@ No big-bang replacement; no autonomous diagnosis, prescription, treatment, triag
 
 ## 10. Success measures
 Registration-to-bed time; transfer and ED boarding age; bed turnover; discharge order-to-departure; tasks with owner/SLA; diagnostic turnaround and critical-result acknowledgement; duplicate capture; documentation review/amendment rate; integration freshness and reconciliation; downtime recovery; staff adoption; implementation cost and support burden. Do not infer improved clinical outcomes from operational metrics alone.
+
+
+## 11. Private-market adoption profile (shared core)
+
+Private hospitals are a secondary paid design-partner and validation channel; they do not create a second MEDFLOW product or override the public-sector design center. The initial prospect hypothesis is an independent/regional 25–49 censable-bed hospital with an incumbent HIS/ADT and measurable discharge-to-bed-turnover friction. Qualify the site by actual inpatient activity, system authority, integration access, an executive sponsor, an operations sponsor, IT security review and budget route—not bed count alone.
+
+The first private wedge is read-only discharge-to-bed-turnover coordination: the designated HIS/ADT remains authoritative for discharge and official bed status; MEDFLOW owns only the operational case, task custody, evidence and reconciliation. No clinical discharge decision, competing bed ledger, autonomous write-back or finance transaction is enabled.
+
+- [Private-market entry and product wedge](private-market-entry-and-product-wedge.md)
+- [Private-hospital integration profile](../architecture/private-hospital-integration-profile.md)
+- [ADR-026 — integration-first private-market operational wedge](../adr/ADR-026-private-market-integration-first-operational-wedge.md)
+- [Synthetic bed-turnover simulation](../../simulation/private-market/README.md)
+
+This adoption profile uses the same institution/facility identity, authorization, domain records, workflow/task runtime, evidence, policy, integration registry, outbox/inbox, audit and on-prem release lifecycle. Configure only partner interfaces, field authority, terminology, SLA, retention and commercial bundle per institution. There are no default public/private code forks or cross-institution PHI pools.
