@@ -428,7 +428,7 @@ export async function claimDuePartnerPollJobs(pool, context, {
       const changed = await client.query(
         `UPDATE integration.partner_poll_jobs
             SET status='dead', lease_token=NULL, lease_owner_issuer=NULL,
-                lease_owner_subject=NULL, lease_until=NULL, capacity_reservation_id=NULL, capacity_reservation_id=NULL,
+                lease_owner_subject=NULL, lease_until=NULL, capacity_reservation_id=NULL,
                 last_error_code=COALESCE(last_error_code,'LEASE_EXPIRED_MAX_ATTEMPTS'),
                 record_version=record_version+1, updated_at=now()
           WHERE tenant_id=$1 AND facility_id=$2 AND id=$3
