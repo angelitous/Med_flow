@@ -43,10 +43,9 @@ export async function normalizeFhirR4Encounter(resource, {
     });
   }
 
-  const classMatches = Array.isArray(resource.class?.coding) && resource.class.coding.some(coding =>
-    coding?.system === profile.fhir.inpatientClass.system &&
-    coding?.code === profile.fhir.inpatientClass.code
-  );
+  const classMatches =
+    resource.class?.system === profile.fhir.inpatientClass.system &&
+    resource.class?.code === profile.fhir.inpatientClass.code;
   if (!classMatches) throw fhirError("The Encounter class is not an approved inpatient class");
   assertIsoDateTime(resource.period?.end, "Encounter.period.end");
 

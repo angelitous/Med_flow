@@ -178,7 +178,7 @@ test("FHIR R4 does not infer discharge from in-progress or outpatient Encounter"
   });
 
   const outpatient = structuredClone(fhirFixture);
-  outpatient.class.coding[0].code = "AMB";
+  outpatient.class.code = "AMB";
   await assert.rejects(
     () => normalizeFhirR4Encounter(outpatient, { profile, ...fhirResolvers() }),
     /not an approved inpatient class/
