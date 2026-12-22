@@ -164,7 +164,7 @@ export async function claimDueWorkflowTaskDeadlineEvents(pool, context, {
           lease_token, lease_until
          FROM workflow.task_sla_events
         WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3
-          AND status='leased' AND lease_until <= now()
+          AND status='leased' AND lease_until <= clock_timestamp()
           AND attempt_count >= max_attempts
         ORDER BY due_at, id
         LIMIT $4
@@ -179,7 +179,7 @@ export async function claimDueWorkflowTaskDeadlineEvents(pool, context, {
                 last_error_code=COALESCE(last_error_code,'lease_expired_max_attempts'),
                 record_version=record_version+1, updated_at=now()
           WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4
-            AND status='leased' AND lease_until <= now()
+            AND status='leased' AND lease_until <= clock_timestamp()
           RETURNING id`,
         [context.tenantId, context.facilityId, context.purposeCode, row.id]
       );
@@ -215,11 +215,11 @@ export async function claimDueWorkflowTaskDeadlineEvents(pool, context, {
           e.last_error_code
          FROM workflow.task_sla_events e
         WHERE e.tenant_id=$1 AND e.facility_id=$2 AND e.purpose_code=$3
-          AND e.due_at <= now() AND e.next_attempt_at <= now()
+          AND e.due_at <= clock_timestamp() AND e.next_attempt_at <= clock_timestamp()
           AND e.attempt_count < e.max_attempts
           AND (
             e.status='pending'
-            OR (e.status='leased' AND e.lease_until <= now())
+            OR (e.status='leased' AND e.lease_until <= clock_timestamp())
           )
         ORDER BY e.due_at, e.id
         LIMIT $4
@@ -235,7 +235,7 @@ export async function claimDueWorkflowTaskDeadlineEvents(pool, context, {
             SET status='leased', attempt_count=attempt_count+1,
                 lease_generation=lease_generation+1, lease_token=$5,
                 lease_owner_issuer=$6, lease_owner_subject=$7,
-                lease_until=now()+($8::int * interval '1 second'),
+                lease_until=clock_timestamp()+($8::int * interval '1 second'),
                 record_version=record_version+1, updated_at=now()
           WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4
             AND record_version=$9
@@ -321,7 +321,7 @@ function assertCurrentLease(event, context, leaseToken) {
     event.lease_token !== leaseToken ||
     event.lease_owner_issuer !== context.actorIssuer ||
     event.lease_owner_subject !== context.actorSubject ||
-    !event.lease_until || new Date(event.lease_until).getTime() <= Date.now()
+    event.lease_is_live !== true
   ) {
     throw slaError(409, "WORKFLOW_SLA_LEASE_LOST", "The SLA event lease expired, was reclaimed or belongs to another worker");
   }
@@ -407,10 +407,12 @@ export async function retryWorkflowTaskDeadlineEvent(pool, context, {
     const exhausted = event.attempt_count >= event.max_attempts;
     const nextStatus = exhausted ? "dead" : "pending";
     const backoffSeconds = Math.min(900, 30 * (2 ** Math.max(0, event.attempt_count - 1)));
-    const nextAttemptAt = new Date(Date.now() + backoffSeconds * 1000);
     const changed = await client.query(
       `UPDATE workflow.task_sla_events
-          SET status=$5, next_attempt_at=CASE WHEN $5='pending' THEN $6 ELSE next_attempt_at END,
+          SET status=$5,
+              next_attempt_at=CASE WHEN $5='pending'
+                THEN clock_timestamp() + ($6::integer * interval '1 second')
+                ELSE next_attempt_at END,
               last_error_code=$7, lease_token=NULL, lease_owner_issuer=NULL,
               lease_owner_subject=NULL, lease_until=NULL, processed_at=NULL,
               record_version=record_version+1, updated_at=now()
@@ -418,7 +420,7 @@ export async function retryWorkflowTaskDeadlineEvent(pool, context, {
         RETURNING status, attempt_count, lease_generation, next_attempt_at, record_version`,
       [
         context.tenantId, context.facilityId, context.purposeCode, eventId,
-        nextStatus, nextAttemptAt, errorCode
+        nextStatus, backoffSeconds, errorCode
       ]
     );
     await appendSlaTransition(client, context, {
