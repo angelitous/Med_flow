@@ -269,6 +269,7 @@ test("clinical learning persistence enforces append-only history, purpose author
   const outcomeInput = {
     encounterId: encounter.id,
     expectedEncounterVersion: encounter.record_version,
+    expectedOutcomeVersion: 0,
     signedDischargeDocumentRef: "opaque:clinical-document:discharge:001",
     signedDischargeDocumentVersion: 1,
     diagnosticResolution: "undetermined",
