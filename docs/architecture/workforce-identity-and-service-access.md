@@ -32,7 +32,7 @@ Management routes require the operations purpose and explicit institution-grante
 
 ## Explicit limitation
 
-This increment makes workforce service assignment part of authorization-context resolution when a service selector is supplied. It does **not yet** retrofit every clinical repository and patient-access RLS predicate with a patient-to-service/care-team relationship. Existing patient and encounter data remain tenant/facility/purpose scoped until a separate relationship model is implemented and tested. A service assignment must not be represented as complete departmental patient-data segregation.
+This increment makes workforce service assignment part of authorization-context resolution when a service selector is supplied. Until a patient-to-service/care-team relationship model is implemented and tested, the API rejects service-selected requests to patient, encounter and other clinical domain routes with `SERVICE_DATA_SCOPE_NOT_IMPLEMENTED`. Service selection is currently accepted only for service-catalogue and workforce endpoints. Existing patient and encounter data remain tenant/facility/purpose scoped. A service assignment must not be represented as complete departmental patient-data segregation.
 
 ## Production gates
 
