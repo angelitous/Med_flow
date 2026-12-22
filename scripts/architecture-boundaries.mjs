@@ -105,7 +105,7 @@ function collectJsStringFragments(source) {
 
 export function collectSqlWriteTargets(source) {
   const output = [];
-  const pattern = /^\\s*(?:(?:--[^\\n]*\\n)\\s*)*(INSERT\\s+INTO|UPDATE|DELETE\\s+FROM|MERGE\\s+INTO)\\s+((?:"[^"]+"|[a-z_][a-z0-9_$]*)(?:\\s*\\.\\s*(?:"[^"]+"|[a-z_][a-z0-9_$]*))?)/i;
+  const pattern = /^\s*(?:(?:--[^\n]*\n)\s*)*(INSERT\s+INTO|UPDATE|DELETE\s+FROM|MERGE\s+INTO)\s+((?:"[^"]+"|[a-z_][a-z0-9_$]*)(?:\s*\.\s*(?:"[^"]+"|[a-z_][a-z0-9_$]*))?)/i;
   for (const fragment of collectJsStringFragments(source)) {
     const match = pattern.exec(fragment.value);
     if (!match) continue;
@@ -116,7 +116,7 @@ export function collectSqlWriteTargets(source) {
     output.push({
       operation,
       table: normalizeTableName(match[2]),
-      line: source.slice(0, fragment.index).split("\\n").length
+      line: source.slice(0, fragment.index).split("\n").length
     });
   }
   return output;
