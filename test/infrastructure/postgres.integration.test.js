@@ -340,6 +340,17 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     });
     assert.equal(acceptedIdentity.status, "accepted");
     assert.equal(acceptedIdentity.patient_record_version, 3);
+    await assert.rejects(
+      withAuthorizedTransaction(app, identityAdjudicateContext, async client => client.query(
+        `UPDATE patient_administration.identity_match_cases
+            SET status = 'rejected', record_version = record_version + 1,
+                reviewed_by_issuer = $4, reviewed_by_subject = $5,
+                reviewed_at = now(), reason_code = 'source_not_trusted'
+          WHERE tenant_id = $1 AND facility_id = $2 AND id = $3`,
+        [tenantA, facilityA, identityCase.case_id, issuer, subject]
+      )),
+      error => error.code === "42501"
+    );
     const identityCaseDetail = await getIdentityMatchCase(app, identityAdjudicateContext, {
       caseId: identityCase.case_id, correlationId: randomUUID()
     });
@@ -651,7 +662,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const acceptedNameEvidenceRef = reviewedImport.fields.find(field => field.field === "name").evidence_ref;
     assert.ok(acceptedNameEvidenceRef);
     // Evidence verification must hold a shared lock on the source until the task command commits.
-    // A concurrent media disposition/review takes FOR UPDATE and must not race past evidence validation.
+    // A concurrent media disposition/review takes the matching exclusive advisory lock and must not race past evidence validation.
     const sourceLock = await admin.connect();
     let captureCompletionPromise;
     try {
