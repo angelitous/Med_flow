@@ -1,0 +1,481 @@
+import { createHash, randomUUID } from "node:crypto";
+import { withAuthorizedTransaction } from "../infrastructure/postgres/transaction.js";
+import { IdempotencyConflictError } from "../infrastructure/identity/errors.js";
+import { createDomainEvent, appendOutboxEvent, sha256Canonical } from "../integration/domain-events.js";
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const IDEMPOTENCY_PATTERN = /^[A-Za-z0-9._~-]{8,128}$/;
+const REASON_PATTERN = /^[a-z][a-z0-9_-]{2,63}$/;
+const TASK_TRANSITIONS = Object.freeze({
+  assigned: new Set(["in_progress", "waiting_external", "blocked", "needs_human_review", "completed", "cancelled"]),
+  in_progress: new Set(["waiting_external", "blocked", "needs_human_review", "completed", "cancelled"]),
+  waiting_external: new Set(["in_progress", "blocked"]),
+  blocked: new Set(["in_progress", "cancelled"]),
+  needs_human_review: new Set(["in_progress", "completed", "cancelled"])
+});
+
+function httpError(status, code, message) {
+  const error = new Error(message);
+  error.status = status;
+  error.code = code;
+  return error;
+}
+
+function assertUuid(name, value) {
+  if (typeof value !== "string" || !UUID_PATTERN.test(value)) {
+    throw httpError(400, "INVALID_" + name.toUpperCase(), name + " must be a UUID");
+  }
+}
+
+function assertIdempotencyKey(value) {
+  if (typeof value !== "string" || !IDEMPOTENCY_PATTERN.test(value)) {
+    throw httpError(400, "INVALID_IDEMPOTENCY_KEY", "A valid Idempotency-Key header is required");
+  }
+}
+
+function assertCorrelationId(value) {
+  assertUuid("correlation_id", value);
+}
+
+function requestDigest(value) {
+  return createHash("sha256").update(JSON.stringify(value)).digest("hex");
+}
+
+async function beginCommand(client, context, commandType, idempotencyKey, digest) {
+  const inserted = await client.query(
+    `INSERT INTO identity.command_idempotency (
+       tenant_id, actor_issuer, actor_subject, command_type, idempotency_key, request_sha256
+     ) VALUES ($1, $2, $3, $4, $5, $6)
+     ON CONFLICT DO NOTHING RETURNING idempotency_key`,
+    [context.tenantId, context.actorIssuer, context.actorSubject, commandType, idempotencyKey, digest]
+  );
+  if (inserted.rowCount === 1) return { replayed: false };
+  const existing = await client.query(
+    `SELECT request_sha256, response_payload FROM identity.command_idempotency
+      WHERE tenant_id = $1 AND actor_issuer = $2 AND actor_subject = $3
+        AND command_type = $4 AND idempotency_key = $5 FOR UPDATE`,
+    [context.tenantId, context.actorIssuer, context.actorSubject, commandType, idempotencyKey]
+  );
+  if (existing.rowCount !== 1) throw new Error("Workflow idempotency state could not be reconciled");
+  if (existing.rows[0].request_sha256 !== digest) throw new IdempotencyConflictError();
+  if (!existing.rows[0].response_payload) throw new Error("Committed workflow idempotency record has no response");
+  return { replayed: true, response: existing.rows[0].response_payload };
+}
+
+async function finishCommand(client, context, commandType, idempotencyKey, response) {
+  const updated = await client.query(
+    `UPDATE identity.command_idempotency SET response_payload = $6::jsonb
+      WHERE tenant_id = $1 AND actor_issuer = $2 AND actor_subject = $3
+        AND command_type = $4 AND idempotency_key = $5`,
+    [context.tenantId, context.actorIssuer, context.actorSubject, commandType, idempotencyKey, JSON.stringify(response)]
+  );
+  if (updated.rowCount !== 1) throw new Error("Workflow idempotency response could not be committed");
+}
+
+async function writeAudit(client, context, { action, resourceType, resourceId, correlationId }) {
+  await client.query(
+    `INSERT INTO audit.access_events (
+       tenant_id, facility_id, actor_issuer, actor_subject, purpose_code,
+       permission_code, action, resource_type, resource_id, outcome, policy_version, correlation_id
+     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'allowed', $10, $11)`,
+    [
+      context.tenantId, context.facilityId, context.actorIssuer, context.actorSubject,
+      context.purposeCode, context.permissionCode, action, resourceType, resourceId,
+      context.policyVersion, correlationId
+    ]
+  );
+}
+
+function assertDefinition(definition, pathwayId, pathwayVersion) {
+  if (
+    !definition || typeof definition !== "object" || Array.isArray(definition) ||
+    !Array.isArray(definition.stages) || definition.stages.length < 1 ||
+    definition.stages.length > 40
+  ) {
+    throw httpError(409, "INVALID_APPROVED_PATHWAY", "Approved pathway definition has no valid stage registry");
+  }
+  const ids = new Set();
+  for (const stage of definition.stages) {
+    if (
+      !stage || typeof stage.id !== "string" || !/^[a-z][a-z0-9_-]{1,63}$/.test(stage.id) ||
+      typeof stage.owner !== "string" || !/^[a-z][a-z0-9_]{1,63}$/.test(stage.owner) ||
+      typeof (stage.title || stage.id) !== "string" ||
+      (stage.title || stage.id).length < 2 || (stage.title || stage.id).length > 180 ||
+      !["A", "B", "C", "D"].includes(stage.automation_class)
+    ) {
+      throw httpError(409, "INVALID_APPROVED_PATHWAY", "Approved pathway contains an invalid stage");
+    }
+    if (ids.has(stage.id)) throw httpError(409, "INVALID_APPROVED_PATHWAY", "Approved pathway has duplicate stage identifiers");
+    ids.add(stage.id);
+  }
+  const initialStageId = definition.initial_stage || definition.stages[0].id;
+  if (!ids.has(initialStageId)) {
+    throw httpError(409, "INVALID_APPROVED_PATHWAY", "Approved pathway initial stage is not registered");
+  }
+  return {
+    stage: definition.stages.find(stage => stage.id === initialStageId),
+    pathwayId,
+    pathwayVersion
+  };
+}
+
+function publicTask(row) {
+  return {
+    id: row.id,
+    workflow_instance_id: row.workflow_instance_id,
+    pathway_id: row.pathway_id,
+    pathway_version: row.pathway_version,
+    encounter_id: row.encounter_id,
+    patient_id: row.patient_id,
+    stage_id: row.stage_id,
+    task_type: row.task_type,
+    title: row.title,
+    status: row.status,
+    priority: row.priority,
+    owner_role_code: row.owner_role_code,
+    owner_issuer: row.owner_issuer,
+    owner_subject: row.owner_subject,
+    requires_evidence: row.requires_evidence,
+    evidence_refs: row.evidence_refs,
+    due_at: row.due_at,
+    record_version: row.record_version,
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+    assigned_at: row.assigned_at,
+    completed_at: row.completed_at
+  };
+}
+
+function assertEvidenceRefs(value) {
+  if (!Array.isArray(value) || value.length > 20 || value.some(ref =>
+    typeof ref !== "string" || ref.length < 5 || ref.length > 512 ||
+    !/^(?:urn|https):[^\s]+$/i.test(ref)
+  )) {
+    throw httpError(400, "INVALID_EVIDENCE_REFERENCES", "Evidence references must be bounded opaque URN or HTTPS references");
+  }
+  return [...new Set(value)];
+}
+
+export async function startWorkflowForEncounter(pool, context, {
+  encounterId, pathwayId, pathwayVersion, idempotencyKey, correlationId
+}) {
+  if (context.permissionCode !== "workflow.instance.start") {
+    throw httpError(403, "AUTHORIZATION_DENIED", "Workflow start permission is required");
+  }
+  assertUuid("encounter_id", encounterId);
+  assertUuid("correlation_id", correlationId);
+  assertIdempotencyKey(idempotencyKey);
+  if (typeof pathwayId !== "string" || !/^[a-z][a-z0-9-]{2,95}$/.test(pathwayId) ||
+      !Number.isInteger(pathwayVersion) || pathwayVersion < 1) {
+    throw httpError(400, "INVALID_PATHWAY_REFERENCE", "A pathway identifier and positive version are required");
+  }
+  const commandType = "workflow.instance.start";
+  const payload = { encounterId, pathwayId, pathwayVersion };
+  const digest = requestDigest(payload);
+
+  return withAuthorizedTransaction(pool, context, async client => {
+    const command = await beginCommand(client, context, commandType, idempotencyKey, digest);
+    if (command.replayed) return { ...command.response, replayed: true };
+
+    const encounter = await client.query(
+      `SELECT patient_id, status FROM patient_administration.encounters
+        WHERE tenant_id = $1 AND facility_id = $2 AND purpose_code = $3 AND id = $4`,
+      [context.tenantId, context.facilityId, context.purposeCode, encounterId]
+    );
+    if (encounter.rowCount !== 1) throw httpError(404, "ENCOUNTER_NOT_FOUND", "Encounter was not found in this facility");
+    if (!["registered", "in_progress", "on_hold"].includes(encounter.rows[0].status)) {
+      throw httpError(409, "ENCOUNTER_NOT_ACTIVE", "A workflow cannot be started for a terminal encounter");
+    }
+
+    const definitionRow = await client.query(
+      `SELECT definition, definition_sha256 FROM workflow.pathway_definitions
+        WHERE tenant_id = $1 AND facility_id = $2 AND purpose_code = $3
+          AND pathway_id = $4 AND version = $5 AND status = 'approved'`,
+      [context.tenantId, context.facilityId, context.purposeCode, pathwayId, pathwayVersion]
+    );
+    if (definitionRow.rowCount !== 1) {
+      throw httpError(409, "APPROVED_PATHWAY_NOT_FOUND", "No institution-approved version of this pathway is available");
+    }
+    if (sha256Canonical(definitionRow.rows[0].definition) !== definitionRow.rows[0].definition_sha256) {
+      throw httpError(409, "APPROVED_PATHWAY_HASH_MISMATCH", "Approved pathway definition hash does not match its stored content");
+    }
+    const stageInfo = assertDefinition(definitionRow.rows[0].definition, pathwayId, pathwayVersion);
+    const instanceId = randomUUID();
+    const taskId = randomUUID();
+    const instance = await client.query(
+      `INSERT INTO workflow.instances (
+         tenant_id, facility_id, purpose_code, id, pathway_id, pathway_version, definition_sha256,
+         patient_id, encounter_id, current_stage, status, record_version, correlation_id,
+         started_by_issuer, started_by_subject
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'in_progress', 1, $11, $12, $13)
+       RETURNING id, pathway_id, pathway_version, patient_id, encounter_id, current_stage,
+         status, record_version, correlation_id, created_at, updated_at`,
+      [
+        context.tenantId, context.facilityId, context.purposeCode, instanceId, pathwayId, pathwayVersion,
+        definitionRow.rows[0].definition_sha256, encounter.rows[0].patient_id, encounterId,
+        stageInfo.stage.id, correlationId, context.actorIssuer, context.actorSubject
+      ]
+    );
+    const stage = stageInfo.stage;
+    const task = await client.query(
+      `INSERT INTO workflow.tasks (
+         tenant_id, facility_id, purpose_code, id, workflow_instance_id, stage_id, task_type, title,
+         status, priority, owner_role_code, requires_evidence, due_at,
+         created_by_issuer, created_by_subject
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'queued', $9, $10, $11, $12, $13, $14)
+       RETURNING *`,
+      [
+        context.tenantId, context.facilityId, context.purposeCode, taskId, instanceId, stage.id, stage.id,
+        stage.title || stage.id, ["low", "normal", "high", "urgent"].includes(stage.priority) ? stage.priority : "normal",
+        stage.owner, stage.requires_evidence === true, stage.due_at ? new Date(stage.due_at) : null,
+        context.actorIssuer, context.actorSubject
+      ]
+    );
+    await client.query(
+      `INSERT INTO workflow.task_transitions (
+         tenant_id, facility_id, purpose_code, task_id, from_status, to_status, actor_issuer, actor_subject,
+         reason_code, evidence_refs, task_record_version, correlation_id
+       ) VALUES ($1, $2, $3, $4, NULL, 'queued', $5, $6, 'workflow_started', '[]'::jsonb, 1, $7)`,
+      [context.tenantId, context.facilityId, context.purposeCode, taskId, context.actorIssuer, context.actorSubject, correlationId]
+    );
+    await writeAudit(client, context, {
+      action: "create", resourceType: "workflow_instance", resourceId: instanceId, correlationId
+    });
+    const event = createDomainEvent(context, {
+      aggregateType: "workflow", aggregateId: instanceId, aggregateVersion: 1,
+      eventType: "com.medflow.workflow.instance-started.v1", correlationId
+    });
+    await appendOutboxEvent(client, context, event);
+
+    const response = {
+      instance: instance.rows[0],
+      initial_task: publicTask({ ...task.rows[0], pathway_id: pathwayId, pathway_version: pathwayVersion,
+        encounter_id: encounterId, patient_id: encounter.rows[0].patient_id }),
+      event_id: event.id,
+      replayed: false
+    };
+    await finishCommand(client, context, commandType, idempotencyKey, response);
+    return response;
+  });
+}
+
+export async function listWorkflowTasks(pool, context, { limit = 100, correlationId = randomUUID() } = {}) {
+  if (!["workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate"].includes(context.permissionCode)) {
+    throw httpError(403, "AUTHORIZATION_DENIED", "Workflow task read permission is required");
+  }
+  if (!Number.isInteger(limit) || limit < 1 || limit > 200) {
+    throw httpError(400, "INVALID_LIMIT", "limit must be between 1 and 200");
+  }
+  assertCorrelationId(correlationId);
+  return withAuthorizedTransaction(pool, context, async client => {
+    const result = await client.query(
+      `SELECT t.*, i.pathway_id, i.pathway_version, i.encounter_id, i.patient_id
+         FROM workflow.tasks AS t
+         JOIN workflow.instances AS i
+           ON i.tenant_id = t.tenant_id AND i.facility_id = t.facility_id
+          AND i.purpose_code = t.purpose_code AND i.id = t.workflow_instance_id
+        WHERE t.tenant_id = $2 AND t.facility_id = $3 AND t.purpose_code = $7
+          AND (t.owner_role_code = $4 OR (t.owner_issuer = $5 AND t.owner_subject = $6))
+        ORDER BY CASE t.priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END,
+          t.due_at NULLS LAST, t.created_at
+        LIMIT $1`,
+      [limit, context.tenantId, context.facilityId, context.roleCode, context.actorIssuer, context.actorSubject, context.purposeCode]
+    );
+    await writeAudit(client, context, {
+      action: "read", resourceType: "workflow_task", resourceId: null, correlationId
+    });
+    return result.rows.map(publicTask);
+  });
+}
+
+export async function getWorkflowInstance(pool, context, { instanceId, correlationId = randomUUID() }) {
+  if (!["workflow.instance.read", "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate"].includes(context.permissionCode)) {
+    throw httpError(403, "AUTHORIZATION_DENIED", "Workflow read permission is required");
+  }
+  assertUuid("instance_id", instanceId);
+  assertCorrelationId(correlationId);
+  return withAuthorizedTransaction(pool, context, async client => {
+    const instance = await client.query(
+      `SELECT id, pathway_id, pathway_version, definition_sha256, patient_id, encounter_id,
+          current_stage, status, record_version, correlation_id, created_at, updated_at, completed_at
+         FROM workflow.instances WHERE tenant_id = $1 AND facility_id = $2 AND purpose_code = $3 AND id = $4`,
+      [context.tenantId, context.facilityId, context.purposeCode, instanceId]
+    );
+    if (instance.rowCount !== 1) throw httpError(404, "WORKFLOW_INSTANCE_NOT_FOUND", "Workflow instance was not found");
+    const tasks = await client.query(
+      `SELECT t.*, i.pathway_id, i.pathway_version, i.encounter_id, i.patient_id
+         FROM workflow.tasks t JOIN workflow.instances i
+           ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id AND i.purpose_code=t.purpose_code AND i.id=t.workflow_instance_id
+        WHERE t.tenant_id=$1 AND t.facility_id=$2 AND t.purpose_code=$3 AND t.workflow_instance_id=$4
+        ORDER BY t.created_at, t.id`,
+      [context.tenantId, context.facilityId, context.purposeCode, instanceId]);
+    await writeAudit(client, context, {
+      action: "read", resourceType: "workflow_instance", resourceId: instanceId, correlationId
+    });
+    return { instance: instance.rows[0], tasks: tasks.rows.map(publicTask) };
+  });
+}
+
+export async function claimWorkflowTask(pool, context, {
+  taskId, expectedVersion, idempotencyKey, correlationId
+}) {
+  if (context.permissionCode !== "workflow.task.claim") {
+    throw httpError(403, "AUTHORIZATION_DENIED", "Workflow task claim permission is required");
+  }
+  assertUuid("task_id", taskId);
+  assertUuid("correlation_id", correlationId);
+  assertIdempotencyKey(idempotencyKey);
+  if (!Number.isInteger(expectedVersion) || expectedVersion < 1) {
+    throw httpError(400, "INVALID_EXPECTED_VERSION", "expected_version must be a positive integer");
+  }
+  const commandType = "workflow.task.claim";
+  const digest = requestDigest({ taskId, expectedVersion });
+  return withAuthorizedTransaction(pool, context, async client => {
+    const command = await beginCommand(client, context, commandType, idempotencyKey, digest);
+    if (command.replayed) return { ...command.response, replayed: true };
+    const selected = await client.query(
+      `SELECT t.*, i.record_version AS instance_version, i.pathway_id, i.pathway_version,
+          i.encounter_id, i.patient_id
+         FROM workflow.tasks t JOIN workflow.instances i
+           ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id AND i.purpose_code=t.purpose_code AND i.id=t.workflow_instance_id
+        WHERE t.tenant_id=$1 AND t.facility_id=$2 AND t.purpose_code=$3 AND t.id=$4 FOR UPDATE OF t, i`,
+      [context.tenantId, context.facilityId, context.purposeCode, taskId]);
+    if (selected.rowCount !== 1) throw httpError(404, "WORKFLOW_TASK_NOT_FOUND", "Workflow task was not found");
+    const row = selected.rows[0];
+    if (row.record_version !== expectedVersion) throw httpError(409, "VERSION_CONFLICT", "Workflow task version is stale");
+    if (row.owner_role_code !== context.roleCode) throw httpError(403, "TASK_ROLE_MISMATCH", "The authenticated role does not own this task type");
+    if (row.status !== "queued" || row.owner_issuer !== null) throw httpError(409, "TASK_NOT_CLAIMABLE", "Only an unassigned queued task can be claimed");
+    const changed = await client.query(
+      `UPDATE workflow.tasks SET status='assigned', owner_issuer=$5, owner_subject=$6,
+          assigned_at=now(), record_version=record_version+1, updated_at=now()
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4
+        RETURNING *`,
+      [context.tenantId, context.facilityId, context.purposeCode, taskId, context.actorIssuer, context.actorSubject]
+    );
+    const task = changed.rows[0];
+    const reasonCode = "task_claimed";
+    await client.query(
+      `INSERT INTO workflow.task_transitions (
+         tenant_id, facility_id, purpose_code, task_id, from_status, to_status, actor_issuer, actor_subject,
+         reason_code, evidence_refs, task_record_version, correlation_id
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11,$12)`,
+      [context.tenantId, context.facilityId, context.purposeCode, taskId, row.status, task.status, context.actorIssuer,
+        context.actorSubject, reasonCode, JSON.stringify([]), task.record_version, correlationId]
+    );
+    const updatedInstance = await client.query(
+      `UPDATE workflow.instances SET record_version=record_version+1, updated_at=now()
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4 RETURNING record_version`,
+      [context.tenantId, context.facilityId, context.purposeCode, row.workflow_instance_id]
+    );
+    await writeAudit(client, context, {
+      action: "update", resourceType: "workflow_task", resourceId: taskId, correlationId
+    });
+    const event = createDomainEvent(context, {
+      aggregateType: "workflow", aggregateId: row.workflow_instance_id,
+      aggregateVersion: updatedInstance.rows[0].record_version,
+      eventType: "com.medflow.workflow.task-claimed.v1", correlationId
+    });
+    await appendOutboxEvent(client, context, event);
+    const response = { task: publicTask({ ...task, pathway_id: row.pathway_id,
+      pathway_version: row.pathway_version, encounter_id: row.encounter_id, patient_id: row.patient_id }),
+      event_id: event.id, replayed: false };
+    await finishCommand(client, context, commandType, idempotencyKey, response);
+    return response;
+  });
+}
+
+export async function transitionWorkflowTask(pool, context, {
+  taskId, operation, expectedVersion, reasonCode, evidenceRefs = [],
+  idempotencyKey, correlationId
+}) {
+  if (!["workflow.task.update", "workflow.task.escalate"].includes(context.permissionCode)) {
+    throw httpError(403, "AUTHORIZATION_DENIED", "Workflow task update permission is required");
+  }
+  assertUuid("task_id", taskId);
+  assertUuid("correlation_id", correlationId);
+  assertIdempotencyKey(idempotencyKey);
+  if (!Number.isInteger(expectedVersion) || expectedVersion < 1) {
+    throw httpError(400, "INVALID_EXPECTED_VERSION", "expected_version must be a positive integer");
+  }
+  if (!REASON_PATTERN.test(reasonCode || "")) {
+    throw httpError(400, "INVALID_REASON_CODE", "A bounded reason_code is required");
+  }
+  const targetStatus = context.permissionCode === "workflow.task.escalate"
+    ? (operation === "escalate" ? "escalated" : null)
+    : ({
+      start: "in_progress", wait: "waiting_external", block: "blocked",
+      review: "needs_human_review", complete: "completed", cancel: "cancelled"
+    })[operation];
+  if (!targetStatus) throw httpError(400, "INVALID_TASK_OPERATION", "Unsupported workflow task operation");
+  const refs = assertEvidenceRefs(evidenceRefs);
+  const commandType = context.permissionCode === "workflow.task.escalate"
+    ? "workflow.task.escalate" : "workflow.task.update";
+  const digest = requestDigest({ taskId, operation, expectedVersion, reasonCode, evidenceRefs: refs });
+
+  return withAuthorizedTransaction(pool, context, async client => {
+    const command = await beginCommand(client, context, commandType, idempotencyKey, digest);
+    if (command.replayed) return { ...command.response, replayed: true };
+    const selected = await client.query(
+      `SELECT t.*, i.record_version AS instance_version, i.pathway_id, i.pathway_version,
+          i.encounter_id, i.patient_id
+         FROM workflow.tasks t JOIN workflow.instances i
+           ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id AND i.purpose_code=t.purpose_code AND i.id=t.workflow_instance_id
+        WHERE t.tenant_id=$1 AND t.facility_id=$2 AND t.purpose_code=$3 AND t.id=$4 FOR UPDATE OF t, i`,
+      [context.tenantId, context.facilityId, context.purposeCode, taskId]);
+    if (selected.rowCount !== 1) throw httpError(404, "WORKFLOW_TASK_NOT_FOUND", "Workflow task was not found");
+    const row = selected.rows[0];
+    if (row.record_version !== expectedVersion) throw httpError(409, "VERSION_CONFLICT", "Workflow task version is stale");
+    if (row.owner_issuer !== context.actorIssuer || row.owner_subject !== context.actorSubject) {
+      throw httpError(403, "TASK_NOT_OWNED_BY_ACTOR", "Only the accountable task owner may update or escalate it");
+    }
+    if (context.permissionCode === "workflow.task.update" &&
+        !TASK_TRANSITIONS[row.status]?.has(targetStatus)) {
+      throw httpError(409, "INVALID_TASK_TRANSITION", "Workflow task transition is not allowed");
+    }
+    if (targetStatus === "completed" && row.requires_evidence && refs.length === 0) {
+      throw httpError(409, "TASK_EVIDENCE_REQUIRED", "This task requires at least one evidence reference");
+    }
+    const mergedRefs = [...new Set([...(row.evidence_refs || []), ...refs])];
+    const changed = await client.query(
+      `UPDATE workflow.tasks SET status=$5, evidence_refs=$6::jsonb,
+          completed_at=CASE WHEN $5='completed' THEN now() ELSE completed_at END,
+          record_version=record_version+1, updated_at=now()
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4 RETURNING *`,
+      [context.tenantId, context.facilityId, context.purposeCode, taskId, targetStatus, JSON.stringify(mergedRefs)]
+    );
+    const task = changed.rows[0];
+    await client.query(
+      `INSERT INTO workflow.task_transitions (
+         tenant_id, facility_id, purpose_code, task_id, from_status, to_status, actor_issuer, actor_subject,
+         reason_code, evidence_refs, task_record_version, correlation_id
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11,$12)`,
+      [context.tenantId, context.facilityId, context.purposeCode, taskId, row.status, targetStatus, context.actorIssuer,
+        context.actorSubject, reasonCode, JSON.stringify(refs), task.record_version, correlationId]
+    );
+    const updatedInstance = await client.query(
+      `UPDATE workflow.instances SET record_version=record_version+1, updated_at=now()
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4 RETURNING record_version`,
+      [context.tenantId, context.facilityId, context.purposeCode, row.workflow_instance_id]
+    );
+    await writeAudit(client, context, {
+      action: "update",
+      resourceType: "workflow_task", resourceId: taskId, correlationId
+    });
+    const event = createDomainEvent(context, {
+      aggregateType: "workflow", aggregateId: row.workflow_instance_id,
+      aggregateVersion: updatedInstance.rows[0].record_version,
+      eventType: context.permissionCode === "workflow.task.escalate"
+        ? "com.medflow.workflow.task-escalated.v1" : "com.medflow.workflow.task-transitioned.v1",
+      correlationId
+    });
+    await appendOutboxEvent(client, context, event);
+    const response = {
+      task: publicTask({ ...task, pathway_id: row.pathway_id, pathway_version: row.pathway_version,
+        encounter_id: row.encounter_id, patient_id: row.patient_id }),
+      event_id: event.id,
+      replayed: false
+    };
+    await finishCommand(client, context, commandType, idempotencyKey, response);
+    return response;
+  });
+}

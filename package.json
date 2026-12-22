@@ -6,7 +6,7 @@
   "description": "On-premises integrated hospital operating and intelligence platform",
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --check src/server.js && node --check public/app.js && node --check public/core/identity-review.js && node --check public/core/oidc-pkce-client.js && node --test",
+    "test": "node --check src/server.js && node --check src/workflow/workflow-repository.js && node --check public/app.js && node --check public/core/identity-review.js && node --check public/core/oidc-pkce-client.js && node --test",
     "simulation:core": "node simulation/core/run.js",
     "migrate": "node scripts/migrate.js",
     "test:postgres:bootstrap": "node scripts/bootstrap-test-db.js"

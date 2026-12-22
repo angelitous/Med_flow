@@ -23,6 +23,8 @@ import {
 } from "../../src/capture-media/capture-media-repository.js";
 import { createIdentifierKeyring } from "../../src/patient-administration/identifier-tokenization.js";
 import { createIdentityMatchCase, adjudicateIdentityMatchCase } from "../../src/patient-administration/identity-reconciliation-repository.js";
+import { startWorkflowForEncounter, listWorkflowTasks, getWorkflowInstance, claimWorkflowTask, transitionWorkflowTask } from "../../src/workflow/workflow-repository.js";
+import { sha256Canonical } from "../../src/integration/domain-events.js";
 
 const adminUrl = process.env.MEDFLOW_TEST_ADMIN_DATABASE_URL;
 const runtimeUrl = process.env.MEDFLOW_DATABASE_URL;
@@ -103,7 +105,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       [tenantA, facilityA, facilityA2, tenantB, issuer, subject, facilityB]
     );
     for (const tenantId of [tenantA, tenantB]) {
-      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign", "patient.identity.match", "patient.identity.adjudicate", "capture.import.create", "capture.import.read", "capture.import.review", "capture.media.create", "capture.media.read", "capture.media.review", "capture.media.delete", "capture.media.reconcile", "capture.media.retention"]) {
+      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign", "patient.identity.match", "patient.identity.adjudicate", "capture.import.create", "capture.import.read", "capture.import.review", "capture.media.create", "capture.media.read", "capture.media.review", "capture.media.delete", "capture.media.reconcile", "capture.media.retention", "workflow.definition.read", "workflow.instance.start", "workflow.instance.read", "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate"]) {
         await admin.query(
           `INSERT INTO identity.role_permission_grants (
              tenant_id, role_code, permission_code, purpose_code, policy_version,
@@ -162,6 +164,31 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const identityKeyring = createIdentifierKeyring({
       keys: { v1: "a".repeat(64), v2: "b".repeat(64) }, activeVersion: "v1"
     });
+    const workflowStartContext = await resolve(tenantA, facilityA, "workflow.instance.start");
+    const workflowReadContext = await resolve(tenantA, facilityA, "workflow.instance.read");
+    const workflowTaskReadContext = await resolve(tenantA, facilityA, "workflow.task.read");
+    const workflowTaskClaimContext = await resolve(tenantA, facilityA, "workflow.task.claim");
+    const workflowTaskUpdateContext = await resolve(tenantA, facilityA, "workflow.task.update");
+    const admissionPathwayDefinition = {
+      pathway_id: "patient-journey-core",
+      version: "1.0.0",
+      initial_stage: "identity_resolution",
+      stages: [{
+        id: "identity_resolution",
+        owner: "integration_clinician",
+        title: "Review patient identity evidence",
+        automation_class: "B",
+        requires_evidence: true
+      }]
+    };
+    const admissionPathwayHash = sha256Canonical(admissionPathwayDefinition);
+    await admin.query(
+      `INSERT INTO workflow.pathway_definitions (
+         tenant_id, facility_id, purpose_code, pathway_id, version, status, definition, definition_sha256,
+         approved_by_issuer, approved_by_subject, approved_at, created_by_issuer, created_by_subject
+       ) VALUES ($1, $2, 'treatment', 'patient-journey-core', 1, 'approved', $3::jsonb, $4, $5, $6, now(), $5, $6)`,
+      [tenantA, facilityA, JSON.stringify(admissionPathwayDefinition), admissionPathwayHash, issuer, subject]
+    );
     const scopeProbe = await withAuthorizedTransaction(app, createContext, async client => {
       const result = await client.query(
         "SELECT current_user AS current_user, " +
@@ -243,6 +270,58 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal(encounter.patient_id, createOne.id);
 
     assert.equal(encounter.status, "registered");
+
+    const workflowStartKey = randomUUID();
+    const workflowStarted = await startWorkflowForEncounter(app, workflowStartContext, {
+      encounterId: encounter.id, pathwayId: "patient-journey-core", pathwayVersion: 1,
+      idempotencyKey: workflowStartKey, correlationId: randomUUID()
+    });
+    assert.equal(workflowStarted.instance.status, "in_progress");
+    assert.equal(workflowStarted.instance.current_stage, "identity_resolution");
+    assert.equal(workflowStarted.initial_task.status, "queued");
+    assert.equal(workflowStarted.initial_task.requires_evidence, true);
+    const workflowReplay = await startWorkflowForEncounter(app, workflowStartContext, {
+      encounterId: encounter.id, pathwayId: "patient-journey-core", pathwayVersion: 1,
+      idempotencyKey: workflowStartKey, correlationId: randomUUID()
+    });
+    assert.equal(workflowReplay.replayed, true);
+    assert.equal(workflowReplay.instance.id, workflowStarted.instance.id);
+
+    const workflowInbox = await listWorkflowTasks(app, workflowTaskReadContext, { correlationId: randomUUID() });
+    assert.ok(workflowInbox.some(task => task.id === workflowStarted.initial_task.id));
+    const claimedTask = await claimWorkflowTask(app, workflowTaskClaimContext, {
+      taskId: workflowStarted.initial_task.id, expectedVersion: 1,
+      idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    assert.equal(claimedTask.task.status, "assigned");
+    assert.equal(claimedTask.task.owner_subject, subject);
+    await assert.rejects(
+      transitionWorkflowTask(app, workflowTaskUpdateContext, {
+        taskId: workflowStarted.initial_task.id, operation: "complete", expectedVersion: 2,
+        reasonCode: "evidence_missing", evidenceRefs: [],
+        idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      error => error.code === "TASK_EVIDENCE_REQUIRED" && error.status === 409
+    );
+    const startedTask = await transitionWorkflowTask(app, workflowTaskUpdateContext, {
+      taskId: workflowStarted.initial_task.id, operation: "start", expectedVersion: 2,
+      reasonCode: "work_started", evidenceRefs: [],
+      idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    assert.equal(startedTask.task.status, "in_progress");
+    const completedTask = await transitionWorkflowTask(app, workflowTaskUpdateContext, {
+      taskId: workflowStarted.initial_task.id, operation: "complete", expectedVersion: 3,
+      reasonCode: "source_reviewed",
+      evidenceRefs: ["urn:medflow:evidence:synthetic:identity-review-001"],
+      idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    assert.equal(completedTask.task.status, "completed");
+    assert.equal(completedTask.task.record_version, 4);
+    const workflowDetail = await getWorkflowInstance(app, workflowReadContext, {
+      instanceId: workflowStarted.instance.id, correlationId: randomUUID()
+    });
+    assert.equal(workflowDetail.tasks.length, 1);
+    assert.equal(workflowDetail.tasks[0].evidence_refs.length, 1);
 
     // Persisted Capture vertical slice: synthetic candidates are linked to opaque Core IDs,
     // remain separate from the patient master, and require field-level human review.
@@ -801,6 +880,43 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     });
     assert.equal(apiEncounterCreate.status, 201);
     const apiEncounter = (await apiEncounterCreate.json()).data;
+    const apiWorkflowStart = await fetch(`${base}/core/v1/encounters/${apiEncounter.id}/workflows`, {
+      method: "POST",
+      headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({ pathway_id: "patient-journey-core", pathway_version: 1 })
+    });
+    assert.equal(apiWorkflowStart.status, 201);
+    const apiWorkflow = (await apiWorkflowStart.json()).data;
+    const apiTaskQueue = await fetch(`${base}/core/v1/tasks`, { headers });
+    assert.equal(apiTaskQueue.status, 200);
+    assert.ok((await apiTaskQueue.json()).data.some(task => task.id === apiWorkflow.initial_task.id));
+    const apiTaskClaim = await fetch(`${base}/core/v1/tasks/${apiWorkflow.initial_task.id}/claim`, {
+      method: "POST",
+      headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({ expected_version: 1 })
+    });
+    assert.equal(apiTaskClaim.status, 200);
+    const apiClaimedTask = (await apiTaskClaim.json()).data.task;
+    const apiTaskStart = await fetch(`${base}/core/v1/tasks/${apiWorkflow.initial_task.id}`, {
+      method: "PATCH",
+      headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({ operation: "start", expected_version: apiClaimedTask.record_version, reason_code: "work_started", evidence_refs: [] })
+    });
+    assert.equal(apiTaskStart.status, 200);
+    const apiStartedTask = (await apiTaskStart.json()).data.task;
+    const apiTaskComplete = await fetch(`${base}/core/v1/tasks/${apiWorkflow.initial_task.id}`, {
+      method: "PATCH",
+      headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({
+        operation: "complete", expected_version: apiStartedTask.record_version,
+        reason_code: "source_reviewed", evidence_refs: ["urn:medflow:evidence:synthetic:api-identity-001"]
+      })
+    });
+    assert.equal(apiTaskComplete.status, 200);
+    assert.equal((await apiTaskComplete.json()).data.task.status, "completed");
+    const apiWorkflowDetail = await fetch(`${base}/core/v1/workflows/${apiWorkflow.instance.id}`, { headers });
+    assert.equal(apiWorkflowDetail.status, 200);
+    assert.equal((await apiWorkflowDetail.json()).data.tasks[0].status, "completed");
     const apiEncounterUpdate = await fetch(`${base}/core/v1/encounters/${apiEncounter.id}`, {
       method: "PATCH",
       headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },

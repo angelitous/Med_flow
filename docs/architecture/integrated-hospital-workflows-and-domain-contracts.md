@@ -31,7 +31,7 @@ The institution remains authoritative for patient identity proofing, clinical ju
 5. Derive census and command-center views from authoritative encounter and bed events.
 6. Preserve timestamps, actor, source, correlation and correction lineage.
 
-**Current evidence:** Core encounter lifecycle and facility-scoped bed assignment/release are implemented and PostgreSQL-tested. Full ED queues, boarding, cleaning, patient transport, transfer orchestration and capacity planning are not yet durable Core workflows.
+**Current evidence:** Core encounter lifecycle and facility-scoped bed assignment/release are implemented and PostgreSQL-tested. A first durable workflow/task runtime can start a hash-pinned, institution-approved pathway for an encounter, create its initial role-owned task, and expose authenticated inbox/claim/update/escalation routes with RLS, idempotency, audit and outbox. It does not yet advance stages or automatically generate subsequent tasks. Full ED queues, boarding, cleaning, patient transport, transfer orchestration and capacity planning are not yet durable Core workflows.
 
 ### C. Capture, source evidence and document custody
 
@@ -68,7 +68,7 @@ Target sequence:
 
 AI may summarize, classify, prepare drafts or recommend the next task. It cannot grant itself authority, bypass a Safety Hook, sign a record, diagnose, prescribe, triage, discharge or execute a high-impact command. Model confidence is not authorization.
 
-**Status:** the seven-stage pathway engine, ten Safety Hooks and policy classes exist in simulation/design; a single persisted workflow/task runtime connected to ADT, Capture and clinical documents remains a key implementation gap.
+**Status:** the seven-stage clinical pathway kernel, ten Safety Hooks and automation policy classes remain deterministic/pure; an initial persisted task runtime is connected to ADT encounters. The six-stage admission journey and seven-stage clinical pathway remain separate. Evidence-backed stage advancement, integration with the Safety Hook kernel, automated Capture-triggered task creation, clinical-document tasks, durable handoffs, SLA timers and escalation scheduling remain to be implemented.
 
 ### F. Diagnostics, procedures and results
 
