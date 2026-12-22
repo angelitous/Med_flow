@@ -187,32 +187,7 @@
       ]
     }
   ],
-  "legacy_import_exceptions": [
-    {
-      "source_path": "src/workflow/workflow-repository.js",
-      "target_path": "src/clinical-pathways/engine.js",
-      "from_context": "workflow_task",
-      "to_context": "patient_safety_pathways",
-      "reason": "Workflow stage advancement currently invokes pathway policy evaluation directly. Replace this with an explicit safety-policy port owned by patient_safety_pathways.",
-      "status": "transitional"
-    },
-    {
-      "source_path": "src/workflow/workflow-repository.js",
-      "target_path": "src/clinical-pathways/catalog.js",
-      "from_context": "workflow_task",
-      "to_context": "patient_safety_pathways",
-      "reason": "Workflow orchestration currently imports pathway catalog constants directly. Move the dependency behind a safety-policy port and versioned contract.",
-      "status": "transitional"
-    },
-    {
-      "source_path": "src/workflow/workflow-repository.js",
-      "target_path": "src/operations/maintenance-contract.js",
-      "from_context": "workflow_task",
-      "to_context": "resource_operations",
-      "reason": "Workflow orchestration validates a maintenance pathway using a resource-operations contract. Replace the direct import with a versioned workflow subject contract or adapter port.",
-      "status": "transitional"
-    }
-  ],
+  "legacy_import_exceptions": [],
   "tables": [
     {
       "name": "organization.tenants",
