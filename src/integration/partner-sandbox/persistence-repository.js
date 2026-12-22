@@ -321,44 +321,44 @@ export async function configurePartnerWorkerCapacity(pool, context, {
   return withAuthorizedTransaction(pool, context, async client => {
     const inserted = await client.query(
       "INSERT INTO integration.partner_worker_capacity_policies (" +
-      "tenant_id, facility_id, service_code, max_concurrent, " +
+      "tenant_id, service_code, max_concurrent, " +
       "max_requests_per_minute, rate_tokens, rate_updated_at, " +
       "created_by_issuer, created_by_subject, updated_by_issuer, updated_by_subject" +
-      ") VALUES ($1,$2,'partner_fhir_poll',$3,$4,$4,now(),$5,$6,$5,$6) " +
-      "ON CONFLICT (tenant_id, facility_id, service_code) DO NOTHING",
-      [context.tenantId, context.facilityId, maxConcurrent, maxRequestsPerMinute,
+      ") VALUES ($1,'partner_fhir_poll',$2,$3,$3,now(),$4,$5,$4,$5) " +
+      "ON CONFLICT (tenant_id, service_code) DO NOTHING",
+      [context.tenantId, maxConcurrent, maxRequestsPerMinute,
         context.actorIssuer, context.actorSubject]
     );
     const current = await client.query(
       "SELECT max_concurrent, max_requests_per_minute " +
       "FROM integration.partner_worker_capacity_policies " +
-      "WHERE tenant_id=$1 AND facility_id=$2 AND service_code='partner_fhir_poll' FOR UPDATE",
-      [context.tenantId, context.facilityId]
+      "WHERE tenant_id=$1 AND service_code='partner_fhir_poll' FOR UPDATE",
+      [context.tenantId]
     );
     if (current.rowCount !== 1) {
       throw repoError(503, "WORKER_CAPACITY_POLICY_UNAVAILABLE", "The institutional worker capacity policy could not be locked");
     }
     const active = await client.query(
       "SELECT count(*)::integer AS active_leases FROM integration.partner_poll_jobs " +
-      "WHERE tenant_id=$1 AND facility_id=$2 AND status='leased' AND lease_until > now()",
-      [context.tenantId, context.facilityId]
+      "WHERE tenant_id=$1 AND status='leased' AND lease_until > now()",
+      [context.tenantId]
     );
     if (Number(active.rows[0].active_leases) > maxConcurrent) {
       throw repoError(409, "WORKER_CAPACITY_DOWNSIZE_CONFLICT", "The new capacity is below the number of active poll leases");
     }
     const updated = await client.query(
       "UPDATE integration.partner_worker_capacity_policies " +
-      "SET max_concurrent=$3, max_requests_per_minute=$4, rate_tokens=$4, rate_updated_at=now(), " +
-      "updated_by_issuer=$5, updated_by_subject=$6, updated_at=now(), record_version=record_version+1 " +
-      "WHERE tenant_id=$1 AND facility_id=$2 AND service_code='partner_fhir_poll' " +
+      "SET max_concurrent=$2, max_requests_per_minute=$3, rate_tokens=$3, rate_updated_at=now(), " +
+      "updated_by_issuer=$4, updated_by_subject=$5, updated_at=now(), record_version=record_version+1 " +
+      "WHERE tenant_id=$1 AND service_code='partner_fhir_poll' " +
       "RETURNING service_code, max_concurrent, max_requests_per_minute, rate_tokens, record_version, updated_at",
-      [context.tenantId, context.facilityId, maxConcurrent, maxRequestsPerMinute,
+      [context.tenantId, maxConcurrent, maxRequestsPerMinute,
         context.actorIssuer, context.actorSubject]
     );
     await audit(client, context, {
       action: inserted.rowCount === 1 ? "create" : "update",
       resourceType: "partner_worker_capacity_policy",
-      resourceId: context.facilityId + ":partner_fhir_poll",
+      resourceId: context.tenantId + ":partner_fhir_poll",
       correlationId
     });
     return updated.rows[0];
@@ -417,17 +417,17 @@ export async function claimDuePartnerPollJobs(pool, context, {
 
     const policyInsert = await client.query(
       "INSERT INTO integration.partner_worker_capacity_policies (" +
-      "tenant_id, facility_id, service_code, max_concurrent, max_requests_per_minute, " +
+      "tenant_id, service_code, max_concurrent, max_requests_per_minute, " +
       "rate_tokens, rate_updated_at, created_by_issuer, created_by_subject, updated_by_issuer, updated_by_subject" +
-      ") VALUES ($1,$2,'partner_fhir_poll',2,60,60,now(),$3,$4,$3,$4) " +
-      "ON CONFLICT (tenant_id, facility_id, service_code) DO NOTHING RETURNING service_code",
-      [context.tenantId, context.facilityId, context.actorIssuer, context.actorSubject]
+      ") VALUES ($1,'partner_fhir_poll',2,60,60,now(),$2,$3,$2,$3) " +
+      "ON CONFLICT (tenant_id, service_code) DO NOTHING RETURNING service_code",
+      [context.tenantId, context.actorIssuer, context.actorSubject]
     );
     if (policyInsert.rowCount === 1) {
       await audit(client, context, {
         action: "create",
         resourceType: "partner_worker_capacity_policy",
-        resourceId: context.facilityId + ":partner_fhir_poll",
+        resourceId: context.tenantId + ":partner_fhir_poll",
         correlationId
       });
     }
@@ -440,8 +440,8 @@ export async function claimDuePartnerPollJobs(pool, context, {
       "EXTRACT(EPOCH FROM (now() - rate_updated_at)) * max_requests_per_minute::numeric / 60.0" +
       ")) AS available_rate_tokens " +
       "FROM integration.partner_worker_capacity_policies " +
-      "WHERE tenant_id=$1 AND facility_id=$2 AND service_code='partner_fhir_poll' FOR UPDATE",
-      [context.tenantId, context.facilityId]
+      "WHERE tenant_id=$1 AND service_code='partner_fhir_poll' FOR UPDATE",
+      [context.tenantId]
     );
     if (policyResult.rowCount !== 1) {
       throw repoError(503, "WORKER_CAPACITY_POLICY_UNAVAILABLE", "Distributed worker capacity policy is unavailable; refusing local-only admission");
@@ -449,8 +449,8 @@ export async function claimDuePartnerPollJobs(pool, context, {
     const policy = policyResult.rows[0];
     const activeLeases = await client.query(
       "SELECT count(*)::integer AS active_leases FROM integration.partner_poll_jobs " +
-      "WHERE tenant_id=$1 AND facility_id=$2 AND status='leased' AND lease_until > now()",
-      [context.tenantId, context.facilityId]
+      "WHERE tenant_id=$1 AND status='leased' AND lease_until > now()",
+      [context.tenantId]
     );
     const activeBefore = Number(activeLeases.rows[0].active_leases);
     const availableConcurrency = Math.max(0, Number(policy.max_concurrent) - activeBefore);
@@ -535,9 +535,9 @@ export async function claimDuePartnerPollJobs(pool, context, {
     if (claimed.length > 0) {
       await client.query(
         "UPDATE integration.partner_worker_capacity_policies " +
-        "SET rate_tokens=GREATEST(0, $3::numeric - $4::numeric), rate_updated_at=now() " +
-        "WHERE tenant_id=$1 AND facility_id=$2 AND service_code='partner_fhir_poll'",
-        [context.tenantId, context.facilityId, availableRateTokens, claimed.length]
+        "SET rate_tokens=GREATEST(0, $2::numeric - $3::numeric), rate_updated_at=now() " +
+        "WHERE tenant_id=$1 AND service_code='partner_fhir_poll'",
+        [context.tenantId, availableRateTokens, claimed.length]
       );
     }
     return {
