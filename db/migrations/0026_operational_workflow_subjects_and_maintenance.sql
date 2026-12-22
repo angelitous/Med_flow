@@ -230,19 +230,35 @@ SECURITY DEFINER
 SET search_path = pg_catalog
 SET row_security = off
 AS $function$
-  SELECT EXISTS (
-    SELECT 1
-      FROM workflow.instances i
-     WHERE i.tenant_id = p_tenant_id
-       AND i.facility_id = p_facility_id
-       AND i.purpose_code = p_purpose_code
-       AND i.id = p_workflow_instance_id
-       AND i.subject_type = 'maintenance_request'
-       AND (
-         p_maintenance_request_id IS NULL
-         OR i.subject_id = p_maintenance_request_id
-       )
-  )
+  SELECT
+    p_tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND p_facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND p_purpose_code = current_setting('medflow.purpose_code', true)
+    AND (
+      (
+        current_setting('medflow.permission_code', true) = 'operations.maintenance.request.read'
+        AND p_maintenance_request_id IS NULL
+      )
+      OR
+      (
+        current_setting('medflow.permission_code', true) = 'operations.maintenance.request.verify'
+        AND p_maintenance_request_id =
+          NULLIF(current_setting('medflow.maintenance_request_id', true), '')::uuid
+      )
+    )
+    AND EXISTS (
+      SELECT 1
+        FROM workflow.instances i
+       WHERE i.tenant_id = p_tenant_id
+         AND i.facility_id = p_facility_id
+         AND i.purpose_code = p_purpose_code
+         AND i.id = p_workflow_instance_id
+         AND i.subject_type = 'maintenance_request'
+         AND (
+           p_maintenance_request_id IS NULL
+           OR i.subject_id = p_maintenance_request_id
+         )
+    )
 $function$;
 
 REVOKE ALL ON FUNCTION workflow.is_maintenance_workflow_subject(uuid, uuid, text, uuid, uuid) FROM PUBLIC;
