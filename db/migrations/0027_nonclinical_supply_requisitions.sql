@@ -151,6 +151,7 @@ CREATE TABLE operations.supply_requisitions (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (tenant_id, facility_id, purpose_code, id),
+  UNIQUE (tenant_id, facility_id, id),
   FOREIGN KEY (tenant_id, facility_id, purpose_code, workflow_instance_id)
     REFERENCES workflow.instances(tenant_id, facility_id, purpose_code, id)
     DEFERRABLE INITIALLY DEFERRED,
