@@ -61,7 +61,8 @@ Migration `0028_clinical_learning_persistence.sql` establishes five independent 
 - `clinical_intelligence.hypothesis_feedback_events`: append-only physician disposition history.
 - `clinical_intelligence.clinical_outcomes`: versioned, append-only outcome reconciliations linked to a signed discharge-document reference.
 - `clinical_intelligence.diagnostic_adjudications`: separate reviewer decisions with reference-standard and evidence provenance.
-- `clinical_intelligence.learning_eligibility_decisions`: purpose-specific decisions, including source manifest, adjudication references and patient-level partition policy.
+- `clinical_intelligence.learning_eligibility_decisions`: purpose-specific decisions, including source manifest and patient-level partition policy.
+- `clinical_intelligence.learning_eligibility_adjudication_links`: normalized, same-encounter/purpose foreign-key links from eligible model decisions to real adjudication records.
 
 Composite foreign keys bind each resource to the exact tenant, facility, patient and encounter. A purpose-scoped foreign key requires a patient-access-scope record for that purpose. RLS checks the current tenant, facility, purpose, relevant permission, actor and a non-expired patient-access scope on every application read/write. RLS is enabled and forced on all five tables.
 
@@ -72,7 +73,7 @@ The purpose boundary is explicit:
 - quality and safety adjudication/eligibility require a quality-scoped patient-access grant;
 - model development, validation and recalibration require a separate research-scoped grant.
 
-An eligible decision does **not** claim that a dataset snapshot already exists. Dataset construction, minimization, patient-level partitioning and immutable manifests belong to CL-06.
+An eligible decision does **not** claim that a dataset snapshot already exists. Predictive model eligibility is rejected at transaction commit unless at least one same-patient, same-encounter, same-purpose adjudication is linked through the normalized bridge table. Dataset construction, minimization, patient-level partitioning and immutable manifests belong to CL-06.
 
 This migration intentionally does not yet add the new permission identifiers to the identity resolver, event types to the durable outbox, or clinical audit resource types. CL-02 must synchronize those controls before any clinical API or worker is enabled. No clinical route is activated by CL-01.
 
