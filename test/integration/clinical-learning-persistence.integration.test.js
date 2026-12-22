@@ -713,7 +713,29 @@ test("clinical learning persistence enforces append-only history, purpose author
   );
   assert.equal(apiLatestOutcome.status, 200);
   assert.equal(apiLatestOutcome.payload.data.id, apiOutcomeId);
-  assert.equal(apiLatestOutcome.payload.data.record_version, 1);
+  assert.equal(apiLatestOutcome.payload.data.record_version, 3);
+
+  const staleOutcomeResponse = await apiRequest(
+    "POST",
+    "/core/v1/encounters/" + encounter.id + "/clinical-outcome-reconciliations",
+    {
+      body: {
+        expected_encounter_version: encounter.record_version,
+        expected_outcome_version: 2,
+        signed_discharge_document_ref: "opaque:document:stale-outcome:001",
+        signed_discharge_document_version: 1,
+        diagnostic_resolution: "undetermined",
+        primary_diagnosis: null,
+        secondary_diagnoses: [],
+        disposition: "home",
+        pending_result_refs: [],
+        unresolved_items: [],
+        follow_up_required: false
+      }
+    }
+  );
+  assert.equal(staleOutcomeResponse.status, 409);
+  assert.equal(staleOutcomeResponse.payload.error.code, "EXPECTED_OUTCOME_VERSION_CONFLICT");
 
   const apiAuthorizationResponse = await apiRequest(
     "POST", "/core/v1/clinical-outcomes/" + apiOutcomeId + "/data-use-authorizations",
