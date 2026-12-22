@@ -339,7 +339,7 @@ export async function configurePartnerWorkerCapacity(pool, context, {
       throw repoError(503, "WORKER_CAPACITY_POLICY_UNAVAILABLE", "The institutional worker capacity policy could not be locked");
     }
     const active = await client.query(
-      "SELECT count(*)::integer AS active_leases FROM integration.partner_worker_capacity_leases " +
+      "SELECT count(lease_token)::integer AS active_leases FROM integration.partner_worker_capacity_leases " +
       "WHERE tenant_id=$1 AND service_code='partner_fhir_poll' AND lease_until > clock_timestamp()",
       [context.tenantId]
     );
@@ -453,7 +453,7 @@ export async function claimDuePartnerPollJobs(pool, context, {
       [context.tenantId]
     );
     const activeLeases = await client.query(
-      "SELECT count(*)::integer AS active_leases FROM integration.partner_worker_capacity_leases " +
+      "SELECT count(lease_token)::integer AS active_leases FROM integration.partner_worker_capacity_leases " +
       "WHERE tenant_id=$1 AND service_code='partner_fhir_poll' AND lease_until > clock_timestamp()",
       [context.tenantId]
     );
