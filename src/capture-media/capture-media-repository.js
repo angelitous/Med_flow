@@ -780,7 +780,7 @@ export async function reconcileCaptureMediaObjects(pool, context, {
     try {
       const action = await withAuthorizedTransaction(pool, context, async client => {
         await lockCaptureMediaObject(client, mediaId);
-    const row = await selectMediaObject(client, context, mediaId, { forUpdate: true });
+        const row = await selectMediaObject(client, context, mediaId, { forUpdate: true });
         if (row.storage_provider !== store.provider) {
           throw httpError(503, "MEDIA_STORAGE_PROVIDER_MISMATCH", "Configured store does not match the recorded custody provider");
         }
