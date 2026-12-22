@@ -485,6 +485,7 @@ CREATE TABLE clinical_intelligence.learning_eligibility_decisions (
   encounter_id uuid NOT NULL,
   source_outcome_id uuid NOT NULL,
   data_use_authorization_id uuid NOT NULL,
+  expected_outcome_version integer NOT NULL CHECK (expected_outcome_version >= 1),
   use_type text NOT NULL CHECK (use_type IN (
     'quality_evaluation', 'safety_analysis',
     'model_development', 'model_validation', 'model_recalibration'
@@ -569,7 +570,7 @@ BEGIN
   END IF;
 
   PERFORM pg_advisory_xact_lock(hashtextextended(
-    NEW.tenant_id::text || ':' || NEW.facility_id::text || ':' || NEW.authorization_chain_id::text, 0
+    NEW.tenant_id::text || ':' || NEW.facility_id::text || ':clinical_data_use_authorization:' || NEW.authorization_chain_id::text, 0
   ));
 
   SELECT * INTO previous_row
@@ -854,6 +855,58 @@ CREATE POLICY clinical_outcome_insert ON clinical_intelligence.outcome_reconcili
          AND s.patient_id = outcome_reconciliations.patient_id
          AND s.facility_id = outcome_reconciliations.facility_id
          AND s.purpose_code = outcome_reconciliations.purpose_code
+         AND (s.expires_at IS NULL OR s.expires_at > now())
+    )
+  );
+
+CREATE POLICY clinical_outcome_secondary_use_select ON clinical_intelligence.outcome_reconciliations
+  FOR SELECT TO medflow_app
+  USING (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = 'treatment'
+    AND current_setting('medflow.purpose_code', true) IN ('quality', 'research')
+    AND current_setting('medflow.permission_code', true) IN (
+      'clinical.outcome.adjudicate',
+      'clinical.learning.eligibility.evaluate'
+    )
+    AND EXISTS (
+      SELECT 1
+        FROM clinical_intelligence.learning_data_use_authorizations a
+       WHERE a.tenant_id = outcome_reconciliations.tenant_id
+         AND a.facility_id = outcome_reconciliations.facility_id
+         AND a.purpose_code = current_setting('medflow.purpose_code', true)
+         AND a.patient_id = outcome_reconciliations.patient_id
+         AND a.encounter_id = outcome_reconciliations.encounter_id
+         AND a.source_outcome_id = outcome_reconciliations.id
+         AND a.status = 'approved'
+         AND (
+           (current_setting('medflow.permission_code', true) = 'clinical.outcome.adjudicate'
+             AND a.use_type = 'diagnostic_adjudication')
+           OR
+           (current_setting('medflow.permission_code', true) = 'clinical.learning.eligibility.evaluate'
+             AND a.use_type IN (
+               'quality_evaluation', 'safety_analysis',
+               'model_development', 'model_validation', 'model_recalibration'
+             ))
+         )
+         AND NOT EXISTS (
+           SELECT 1
+             FROM clinical_intelligence.learning_data_use_authorizations newer
+            WHERE newer.tenant_id = a.tenant_id
+              AND newer.facility_id = a.facility_id
+              AND newer.purpose_code = a.purpose_code
+              AND newer.authorization_chain_id = a.authorization_chain_id
+              AND newer.record_version > a.record_version
+         )
+    )
+    AND EXISTS (
+      SELECT 1
+        FROM patient_administration.patient_access_scopes s
+       WHERE s.tenant_id = outcome_reconciliations.tenant_id
+         AND s.patient_id = outcome_reconciliations.patient_id
+         AND s.facility_id = outcome_reconciliations.facility_id
+         AND s.purpose_code = current_setting('medflow.purpose_code', true)
          AND (s.expires_at IS NULL OR s.expires_at > now())
     )
   );
