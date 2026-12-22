@@ -749,23 +749,3 @@ GRANT UPDATE (
   decision_source_system_code, decision_source_reference, decision_source_sha256,
   decided_by_issuer, decided_by_subject, decided_at, record_version, updated_at
 ) ON operations.supply_requisitions TO medflow_app;
-
-      AND decision_source_sha256 IS NOT NULL
-      AND decision_source_sha256 ~ '^[a-f0-9]{64}
-      AND decided_by_issuer IS NOT NULL
-      AND decided_by_subject IS NOT NULL
-      AND decided_at IS NOT NULL
-      AND workflow_instance_id IS NOT NULL)
-  )
-);
-
-CREATE UNIQUE INDEX supply_requisition_workflow_instance_unique
-  ON operations.supply_requisitions(tenant_id, facility_id, purpose_code, workflow_instance_id)
-  WHERE workflow_instance_id IS NOT NULL;
-CREATE INDEX supply_requisition_pending_idx
-  ON operations.supply_requisitions(tenant_id, facility_id, created_at DESC)
-  WHERE approval_status = 'pending';
-CREATE INDEX supply_catalog_category_idx
-  ON operations.supply_catalog_items(tenant_id, facility_id, category, item_code)
-  WHERE status = 'active';
-
