@@ -62,7 +62,8 @@ const scopes = parsePartnerWorkerScopes(process.env.MEDFLOW_PARTNER_WORKER_SCOPE
 const verifyAccessToken = createOidcAccessTokenVerifier({
   issuer: process.env.MEDFLOW_OIDC_ISSUER,
   audience: process.env.MEDFLOW_OIDC_AUDIENCE,
-  jwksUrl: process.env.MEDFLOW_OIDC_JWKS_URL
+  jwksUrl: process.env.MEDFLOW_OIDC_JWKS_URL,
+  maxTokenLifetimeSeconds: 600
 });
 const modulePath = await trustedModulePath(process.env.MEDFLOW_PARTNER_WORKER_PORTS_MODULE_FILE);
 const institutionalModule = await import(pathToFileURL(modulePath).href);

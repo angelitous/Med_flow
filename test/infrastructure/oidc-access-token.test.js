@@ -10,12 +10,13 @@ import {
 const issuer = "https://issuer.medflow.test/";
 const audience = "https://api.medflow.test";
 
-async function fixture() {
+async function fixture({ maxTokenLifetimeSeconds = 3600 } = {}) {
   const { privateKey, publicKey } = await generateKeyPair("RS256");
   const verify = createOidcAccessTokenVerifier({
     issuer,
     audience,
     jwksUrl: "https://issuer.medflow.test/.well-known/jwks.json",
+    maxTokenLifetimeSeconds,
     jwksResolver: async header => {
       if (header.kid !== "medflow-test-key") throw new Error("Unknown key id");
       return publicKey;
@@ -61,7 +62,7 @@ test("access tokens missing client_id and expired access tokens are rejected", a
 });
 
 test("access tokens with lifetimes longer than ten minutes are rejected", async () => {
-  const { verify, sign } = await fixture();
+  const { verify, sign } = await fixture({ maxTokenLifetimeSeconds: 600 });
   await assert.rejects(
     verify(await sign({ exp: "11m" })),
     error => error.code === "AUTHENTICATION_FAILED"

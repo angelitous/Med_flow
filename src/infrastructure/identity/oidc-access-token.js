@@ -3,7 +3,7 @@ import { AuthenticationError } from "./errors.js";
 
 const ALLOWED_ALGORITHMS = Object.freeze(["RS256", "ES256"]);
 const MAX_TOKEN_LENGTH = 8192;
-const MAX_ACCESS_TOKEN_LIFETIME_SECONDS = 600;
+const DEFAULT_MAX_ACCESS_TOKEN_LIFETIME_SECONDS = 3600;
 
 function assertHttpsUrl(value, name) {
   let url;
@@ -23,7 +23,8 @@ export function createOidcAccessTokenVerifier({
   audience,
   jwksUrl,
   jwksResolver,
-  clockToleranceSeconds = 5
+  clockToleranceSeconds = 5,
+  maxTokenLifetimeSeconds = DEFAULT_MAX_ACCESS_TOKEN_LIFETIME_SECONDS
 }) {
   assertHttpsUrl(issuer, "MEDFLOW_OIDC_ISSUER");
   if (typeof audience !== "string" || !audience.trim()) {
@@ -31,6 +32,9 @@ export function createOidcAccessTokenVerifier({
   }
   if (!Number.isInteger(clockToleranceSeconds) || clockToleranceSeconds < 0 || clockToleranceSeconds > 30) {
     throw new TypeError("clockToleranceSeconds must be between 0 and 30");
+  }
+  if (!Number.isInteger(maxTokenLifetimeSeconds) || maxTokenLifetimeSeconds < 60 || maxTokenLifetimeSeconds > 3600) {
+    throw new TypeError("maxTokenLifetimeSeconds must be between 60 and 3600");
   }
 
   const keySet = jwksResolver || createRemoteJWKSet(
@@ -62,7 +66,7 @@ export function createOidcAccessTokenVerifier({
         typeof payload.iat !== "number" || !Number.isFinite(payload.iat) ||
         typeof payload.exp !== "number" || !Number.isFinite(payload.exp) ||
         payload.exp <= payload.iat ||
-        payload.exp - payload.iat > MAX_ACCESS_TOKEN_LIFETIME_SECONDS ||
+        payload.exp - payload.iat > maxTokenLifetimeSeconds ||
         payload.iat > (Date.now() / 1000) + clockToleranceSeconds
       ) {
         throw new AuthenticationError();
