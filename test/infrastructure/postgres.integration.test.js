@@ -1741,17 +1741,19 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     const author = "profile-author-" + randomUUID();
     const reviewer = "profile-reviewer-" + randomUUID();
     const activator = "profile-activator-" + randomUUID();
+    const supplyReviewer = "supply-reviewer-" + randomUUID();
     const actors = [
-      { subject: author, role: "profile_author", permissions: [
+      { subject: author, role: "profile_author", token: "author.a.b", permissions: [
         "organization.commissioning.read", "organization.profile.read", "organization.profile.create",
         "organization.profile.revise", "organization.profile.approve"
       ]},
-      { subject: reviewer, role: "profile_reviewer", permissions: [
+      { subject: reviewer, role: "profile_reviewer", token: "reviewer.a.b", permissions: [
         "organization.profile.read", "organization.profile.approve"
       ]},
-      { subject: activator, role: "profile_activator", permissions: [
+      { subject: activator, role: "profile_activator", token: "activator.a.b", permissions: [
         "organization.profile.read", "organization.profile.activate"
-      ]}
+      ]},
+      { subject: supplyReviewer, role: "supply_chain_reviewer", token: "supply.reviewer.a.b", permissions: []}
     ];
 
     await admin.query(
@@ -1790,7 +1792,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
           [tenantId, actor.role, permissionCode, issuer, author]
         );
       }
-      tokens[["author.a.b", "reviewer.a.b", "activator.a.b"][index]] = Object.freeze({
+      tokens[actor.token] = Object.freeze({
         issuer,
         subject: actor.subject,
         tokenJti: randomUUID(),
@@ -1802,8 +1804,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     await admin.query(
       "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES " +
       "($1, $2, $3, $4, 'facilities_maintenance'), ($1, $2, $3, $4, 'maintenance_self_test'), " +
-      "($1, $2, $3, $4, 'supply_chain_reviewer'), ($1, $2, $3, $5, 'maintenance_verifier'), " +
-      "($1, $2, $3, $5, 'supply_authorizer')",
+      "($1, $2, $3, $5, 'maintenance_verifier'), ($1, $2, $3, $5, 'supply_authorizer')",
       [tenantId, facilityId, issuer, reviewer, activator]
     );
 
@@ -1830,8 +1831,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
         "operations.supply.requisition.read", "operations.supply.requisition.decide"
       ]],
       ["maintenance_verifier", [
-        "operations.maintenance.request.read", "operations.maintenance.request.verify",
-        "operations.supply.requisition.read", "operations.supply.requisition.decide"
+        "operations.maintenance.request.read", "operations.maintenance.request.verify"
       ]],
       ["supply_authorizer", [
         "operations.supply.requisition.read", "operations.supply.requisition.decide"
@@ -2021,7 +2021,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
 
     const maintenanceTaskClaim = await post(
       `/core/v1/tasks/${maintenanceWorkflow.initial_task.id}/claim`,
-      "reviewer.a.b",
+      "supply.reviewer.a.b",
       { expected_version: 1 }
     );
     assert.equal(maintenanceTaskClaim.status, 200);
@@ -2032,7 +2032,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
       {
         method: "PATCH",
         headers: {
-          ...contextHeaders("reviewer.a.b"),
+          ...contextHeaders("supply.reviewer.a.b"),
           "content-type": "application/json",
           "idempotency-key": randomUUID()
         },
@@ -2052,7 +2052,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
       {
         method: "PATCH",
         headers: {
-          ...contextHeaders("reviewer.a.b"),
+          ...contextHeaders("supply.reviewer.a.b"),
           "content-type": "application/json",
           "idempotency-key": randomUUID()
         },
@@ -2240,14 +2240,14 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
 
     const supplyTaskClaim = await post(
       `/core/v1/tasks/${supplyWorkflow.initial_task.id}/claim`,
-      "reviewer.a.b",
+      "supply.reviewer.a.b",
       { expected_version: 1 }
     );
     assert.equal(supplyTaskClaim.status, 200);
     const supplyTaskStart = await fetch(base + `/core/v1/tasks/${supplyWorkflow.initial_task.id}`, {
       method: "PATCH",
       headers: {
-        ...contextHeaders("reviewer.a.b"),
+        ...contextHeaders("supply.reviewer.a.b"),
         "content-type": "application/json",
         "idempotency-key": randomUUID()
       },
@@ -2260,7 +2260,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     const supplyTaskComplete = await fetch(base + `/core/v1/tasks/${supplyWorkflow.initial_task.id}`, {
       method: "PATCH",
       headers: {
-        ...contextHeaders("reviewer.a.b"),
+        ...contextHeaders("supply.reviewer.a.b"),
         "content-type": "application/json",
         "idempotency-key": randomUUID()
       },
@@ -2384,7 +2384,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
 
     const approval = await post(
       `/core/v1/institution-profiles/${created.id}/approve`,
-      "reviewer.a.b",
+      "supply.reviewer.a.b",
       { expected_version: 1 }
     );
     assert.equal(approval.status, 200);
@@ -2444,7 +2444,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     assert.equal(profileDetail.history.length, 7);
 
     const unauthorizedPreflight = await fetch(base + "/core/v1/commissioning/preflight", {
-      headers: contextHeaders("reviewer.a.b")
+      headers: contextHeaders("supply.reviewer.a.b")
     });
     assert.equal(unauthorizedPreflight.status, 403);
 
@@ -2492,7 +2492,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     const productionId = (await productionCreated.json()).data.id;
     const productionApproval = await post(
       `/core/v1/institution-profiles/${productionId}/approve`,
-      "reviewer.a.b",
+      "supply.reviewer.a.b",
       { expected_version: 1 }
     );
     assert.equal(productionApproval.status, 200);
