@@ -81,7 +81,8 @@ export async function resolveWorkflowEvidence(client, context, {
          JOIN capture.intake_imports i
            ON i.tenant_id=m.tenant_id AND i.facility_id=m.facility_id AND i.id=m.import_id
           AND i.purpose_code=m.purpose_code
-        WHERE m.tenant_id=$1 AND m.facility_id=$2 AND m.purpose_code=$3 AND m.id=$4`,
+        WHERE m.tenant_id=$1 AND m.facility_id=$2 AND m.purpose_code=$3 AND m.id=$4
+        FOR SHARE OF m`,
       [context.tenantId, context.facilityId, context.purposeCode, parsed.resourceId]
     );
     if (result.rowCount !== 1) throw invalidEvidence("Capture media object is not visible in this encounter's authorized scope");
@@ -116,22 +117,32 @@ export async function resolveWorkflowEvidence(client, context, {
   }
 
   if (parsed.type === "capture_field") {
-    const result = await client.query(
-      `SELECT c.import_id, c.field_key, c.candidate_value,
-          c.source_system, c.source_record_id, c.source_record_version,
-          c.source_observed_at, c.review_status, c.reviewed_by_issuer,
-          c.reviewed_by_subject, c.reviewed_at, i.patient_id, i.encounter_id,
-          i.review_state, i.record_version AS import_record_version,
-          i.synthetic_only
-         FROM capture.intake_candidates c
-         JOIN capture.intake_imports i
-           ON i.tenant_id=c.tenant_id AND i.facility_id=c.facility_id AND i.id=c.import_id
-        WHERE c.tenant_id=$1 AND c.facility_id=$2 AND i.purpose_code=$3
-          AND c.import_id=$4 AND c.field_key=$5`,
-      [context.tenantId, context.facilityId, context.purposeCode, parsed.resourceId, parsed.subresourceKey]
+    // Lock the parent import before the candidate, matching the write path's import -> candidate lock order.
+    // This keeps a concurrent review/update from changing source provenance during task completion or stage advancement.
+    const sourceImport = await client.query(
+      `SELECT patient_id, encounter_id, review_state,
+          record_version AS import_record_version, synthetic_only
+         FROM capture.intake_imports
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4
+        FOR SHARE`,
+      [context.tenantId, context.facilityId, context.purposeCode, parsed.resourceId]
     );
-    if (result.rowCount !== 1) throw invalidEvidence("Capture field candidate is not visible in this encounter's authorized scope");
-    const row = result.rows[0];
+    if (sourceImport.rowCount !== 1) {
+      throw invalidEvidence("Capture import is not visible in this encounter's authorized scope");
+    }
+    const candidate = await client.query(
+      `SELECT import_id, field_key, candidate_value, source_system,
+          source_record_id, source_record_version, source_observed_at,
+          review_status, reviewed_by_issuer, reviewed_by_subject, reviewed_at
+         FROM capture.intake_candidates
+        WHERE tenant_id=$1 AND facility_id=$2 AND import_id=$3 AND field_key=$4
+        FOR SHARE`,
+      [context.tenantId, context.facilityId, parsed.resourceId, parsed.subresourceKey]
+    );
+    if (candidate.rowCount !== 1) {
+      throw invalidEvidence("Capture field candidate is not visible in this encounter's authorized scope");
+    }
+    const row = { ...candidate.rows[0], ...sourceImport.rows[0] };
     if (
       row.synthetic_only !== true || row.patient_id !== patientId ||
       row.encounter_id !== encounterId || row.review_status !== "accepted" ||
@@ -168,7 +179,8 @@ export async function resolveWorkflowEvidence(client, context, {
        JOIN patient_administration.identity_match_decisions d
          ON d.tenant_id=c.tenant_id AND d.case_id=c.id
        WHERE c.tenant_id=$1 AND c.facility_id=$2 AND c.purpose_code=$3
-         AND c.id=$4 AND d.id=$5`,
+         AND c.id=$4 AND d.id=$5
+       FOR SHARE OF c, d`,
     [context.tenantId, context.facilityId, context.purposeCode, parsed.resourceId, parsed.subresourceKey]
   );
   if (decision.rowCount !== 1) throw invalidEvidence("Identity decision is not visible in this encounter's authorized patient scope");
