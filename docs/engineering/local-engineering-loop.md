@@ -91,7 +91,9 @@ Each successful engineering cycle performs:
 9. Run k6 smoke, load, stress and saturation profiles.
 10. Collect logs, k6 JSON summaries and container resource statistics.
 11. Commit/push the aggregation branch and update the Draft PR only after all local gates pass.
-12. Optionally watch GitHub checks before the next cycle.
+12. Require GitHub checks to complete successfully before the next cycle when an aggregation Draft PR exists.
+
+When publishing is enabled, `-WatchCI` is mandatory. The controller waits for the aggregation Draft PR checks after each publication and repeats that check before resuming or starting another cycle. A failed, pending, missing or inconclusive remote check is a hard stop: the controller does not invoke Goose again, run the final soak test, or leave the presentation demo running. Inspect the recorded CI output and resolve the cause before restarting. Local-only runs also check an existing aggregation PR before invoking Goose.
 
 A failing test is a blocker. The controller asks Goose to diagnose/repair within a bounded retry budget. It must not delete tests, relax thresholds, fake evidence or convert failures into warnings. If the root cause remains unresolved, stop without promoting that cycle.
 
