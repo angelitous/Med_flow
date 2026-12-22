@@ -256,7 +256,9 @@ CREATE TABLE clinical_intelligence.hypothesis_feedback_events (
   ),
   CHECK (
     decision NOT IN ('clinically_confirmed', 'clinically_ruled_out')
-    OR (rationale IS NOT NULL AND length(trim(rationale)) >= 8 AND jsonb_array_length(evidence_refs) >= 1)
+    OR (rationale IS NOT NULL AND length(trim(rationale)) >= 8
+      AND CASE WHEN jsonb_typeof(evidence_refs) = 'array'
+        THEN jsonb_array_length(evidence_refs) >= 1 ELSE false END)
   )
 );
 
@@ -382,9 +384,9 @@ CREATE TABLE clinical_intelligence.learning_data_use_authorizations (
   FOREIGN KEY (tenant_id, facility_id, patient_id, encounter_id, source_outcome_id)
     REFERENCES clinical_intelligence.outcome_reconciliations
       (tenant_id, facility_id, patient_id, encounter_id, id),
-  FOREIGN KEY (tenant_id, facility_id, purpose_code, patient_id)
+  FOREIGN KEY (tenant_id, patient_id, facility_id, purpose_code)
     REFERENCES patient_administration.patient_access_scopes
-      (tenant_id, facility_id, purpose_code, patient_id),
+      (tenant_id, patient_id, facility_id, purpose_code),
   FOREIGN KEY (
     tenant_id, facility_id, purpose_code, authorization_chain_id, supersedes_authorization_id
   ) REFERENCES clinical_intelligence.learning_data_use_authorizations
@@ -416,6 +418,7 @@ CREATE TABLE clinical_intelligence.diagnostic_adjudications (
   encounter_id uuid NOT NULL,
   source_outcome_id uuid NOT NULL,
   data_use_authorization_id uuid NOT NULL,
+  use_type text NOT NULL DEFAULT 'diagnostic_adjudication' CHECK (use_type = 'diagnostic_adjudication'),
   diagnosis_ref text NOT NULL CHECK (diagnosis_ref ~ '^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$'),
   verdict text NOT NULL CHECK (verdict IN (
     'confirmed_against_reference', 'supported_without_definitive_reference',
@@ -434,7 +437,7 @@ CREATE TABLE clinical_intelligence.diagnostic_adjudications (
   created_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (tenant_id, facility_id, purpose_code, id),
   FOREIGN KEY (tenant_id, facility_id, purpose_code, data_use_authorization_id,
-    patient_id, encounter_id, source_outcome_id, 'diagnostic_adjudication')
+    patient_id, encounter_id, source_outcome_id, use_type)
     REFERENCES clinical_intelligence.learning_data_use_authorizations
       (tenant_id, facility_id, purpose_code, id, patient_id, encounter_id, source_outcome_id, use_type),
   FOREIGN KEY (tenant_id, facility_id, patient_id, encounter_id, source_outcome_id)
@@ -484,7 +487,8 @@ CREATE TABLE clinical_intelligence.learning_eligibility_decisions (
   )),
   status text NOT NULL CHECK (status IN ('eligible', 'deferred', 'ineligible')),
   reason_codes jsonb NOT NULL CHECK (
-    jsonb_typeof(reason_codes) = 'array' AND jsonb_array_length(reason_codes) BETWEEN 1 AND 30
+    CASE WHEN jsonb_typeof(reason_codes) = 'array'
+      THEN jsonb_array_length(reason_codes) BETWEEN 1 AND 30 ELSE false END
   ),
   eligibility_policy_ref text NOT NULL CHECK (
     eligibility_policy_ref ~ '^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$'
@@ -532,7 +536,8 @@ CREATE TABLE clinical_intelligence.learning_eligibility_decisions (
     use_type NOT IN ('model_development', 'model_validation', 'model_recalibration')
     OR (
       patient_level_partition_policy_ref IS NOT NULL
-      AND jsonb_array_length(diagnostic_adjudication_refs) >= 1
+      AND CASE WHEN jsonb_typeof(diagnostic_adjudication_refs) = 'array'
+        THEN jsonb_array_length(diagnostic_adjudication_refs) >= 1 ELSE false END
       AND diagnostic_label_quality IN ('confirmed_against_reference', 'adjudicated_supported')
     )
   )
