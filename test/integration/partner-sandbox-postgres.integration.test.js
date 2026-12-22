@@ -109,7 +109,8 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
 
   const managerPermissions = [
     "integration.partner.sandbox.read",
-    "integration.partner.sandbox.manage"
+    "integration.partner.sandbox.manage",
+    "integration.partner.worker.capacity.manage"
   ];
 
   try {
@@ -136,6 +137,10 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     const workerContext = await resolveAuthorizationContext({
       pool: app, verifiedToken: tokenFor(worker), tenantId, facilityId,
       purposeCode: "operations", permissionCode: "integration.partner.sandbox.process"
+    });
+    const capacityManagerContext = await resolveAuthorizationContext({
+      pool: app, verifiedToken: tokenFor(maker), tenantId, facilityId,
+      purposeCode: "operations", permissionCode: "integration.partner.worker.capacity.manage"
     });
     const readerContext = await resolveAuthorizationContext({
       pool: app, verifiedToken: tokenFor(maker), tenantId, facilityId,
@@ -173,7 +178,7 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     });
     assert.equal(activated.status, "active");
 
-    const capacityConfigured = await configurePartnerWorkerCapacity(app, managerContext, {
+    const capacityConfigured = await configurePartnerWorkerCapacity(app, capacityManagerContext, {
       maxConcurrent: 1,
       maxRequestsPerMinute: 1,
       correlationId: randomUUID()
@@ -382,6 +387,11 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
       "UPDATE integration.partner_poll_jobs SET lease_until=now()-interval '1 second' " +
       "WHERE tenant_id=$1 AND facility_id=$2 AND id=$3",
       [tenantId, facilityId, afterRelease.id]
+    );
+    await admin.query(
+      "UPDATE integration.partner_worker_capacity_leases SET lease_until=now()-interval '1 second' " +
+      "WHERE tenant_id=$1 AND service_code='partner_fhir_poll' AND lease_token=$2 AND lease_generation=$3",
+      [tenantId, afterRelease.leaseToken, afterRelease.leaseGeneration]
     );
     const reclaimedBatch = await claimDuePartnerPollJobs(app, workerContext, { limit: 1, leaseSeconds: 60 });
     assert.equal(reclaimedBatch.claimed.length, 1);
