@@ -269,6 +269,13 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     assert.equal(result.claimed, 1);
     assert.equal(result.scheduled, 1);
     assert.equal(result.workerErrors, 0);
+    const completedCycleReservations = await admin.query(
+      "SELECT count(*)::integer AS count FROM integration.partner_worker_capacity_leases " +
+      "WHERE tenant_id=$1 AND facility_id=$2",
+      [tenantId, facilityId]
+    );
+    assert.equal(completedCycleReservations.rows[0].count, 0,
+      "a successfully completed poll must release its distributed capacity reservation");
 
     const defaultCapacityPolicy = await admin.query(
       "SELECT max_concurrent, max_per_facility FROM integration.partner_worker_capacity_policies " +
@@ -357,6 +364,12 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     assert.equal(firstLeaseBatch.claimed.length, 1);
     const firstLease = firstLeaseBatch.claimed[0];
     assert.equal(firstLease.sourceReferenceDigest, secondDigest);
+    const firstReservation = await admin.query(
+      "SELECT capacity_reservation_id FROM integration.partner_poll_jobs " +
+      "WHERE tenant_id=$1 AND facility_id=$2 AND id=$3",
+      [tenantId, facilityId, firstLease.id]
+    );
+    assert.ok(firstReservation.rows[0].capacity_reservation_id);
     const released = await releasePartnerPollJob(app, workerContext, {
       jobId: firstLease.id,
       leaseToken: firstLease.leaseToken,
@@ -366,6 +379,13 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     });
     assert.equal(released.status, "pending");
     assert.equal(released.attemptCount, 0);
+    const releaseReservationRemaining = await admin.query(
+      "SELECT count(*)::integer AS count FROM integration.partner_worker_capacity_leases " +
+      "WHERE tenant_id=$1 AND facility_id=$2 AND reservation_id=$3",
+      [tenantId, facilityId, firstReservation.rows[0].capacity_reservation_id]
+    );
+    assert.equal(releaseReservationRemaining.rows[0].count, 0,
+      "a shutdown release must free the distributed capacity reservation immediately");
 
     const afterReleaseBatch = await claimDuePartnerPollJobs(app, workerContext, { limit: 1, leaseSeconds: 60 });
     assert.equal(afterReleaseBatch.claimed.length, 1);
@@ -396,6 +416,12 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
       }),
       error => error.code === "PARTNER_POLL_LEASE_LOST"
     );
+    const reclaimedReservation = await admin.query(
+      "SELECT capacity_reservation_id FROM integration.partner_poll_jobs " +
+      "WHERE tenant_id=$1 AND facility_id=$2 AND id=$3",
+      [tenantId, facilityId, reclaimed.id]
+    );
+    assert.ok(reclaimedReservation.rows[0].capacity_reservation_id);
     const completed = await completePartnerPollJob(app, workerContext, {
       jobId: reclaimed.id,
       leaseToken: reclaimed.leaseToken,
@@ -404,6 +430,13 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
       correlationId: randomUUID()
     });
     assert.equal(completed.status, "pending");
+    const completionReservationRemaining = await admin.query(
+      "SELECT count(*)::integer AS count FROM integration.partner_worker_capacity_leases " +
+      "WHERE tenant_id=$1 AND facility_id=$2 AND reservation_id=$3",
+      [tenantId, facilityId, reclaimedReservation.rows[0].capacity_reservation_id]
+    );
+    assert.equal(completionReservationRemaining.rows[0].count, 0,
+      "a completed poll must free the distributed capacity reservation immediately");
 
 
     // Distributed admission: two independent facility contexts (two worker replicas)
