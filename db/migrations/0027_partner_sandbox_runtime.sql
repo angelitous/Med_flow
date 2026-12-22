@@ -135,6 +135,7 @@ CREATE TABLE integration.partner_connector_targets (
   created_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (tenant_id, facility_id, id),
   UNIQUE (tenant_id, facility_id, connector_id, source_reference_digest),
+  UNIQUE (tenant_id, facility_id, connector_id, id),
   UNIQUE (tenant_id, facility_id, connector_id, id, source_reference_digest),
   FOREIGN KEY (tenant_id, facility_id, connector_id)
     REFERENCES integration.partner_connectors(tenant_id, facility_id, id),
