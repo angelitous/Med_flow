@@ -15,7 +15,7 @@ MEDFLOW targets on-premises deployments where adding Redis or another always-on 
 
 1. Use PostgreSQL as the shared admission authority for the `partner_sandbox_poll` service. Do not add Redis or a separate coordinator for this bounded first implementation.
 2. Store a policy row per `(tenant_id, service_code)`. A newly bootstrapped policy defaults to 8 institution-wide active leases and 4 active leases per facility. A separate `integration.partner.sandbox.capacity.manage` permission configures limits within hard bounds (1–256 globally and 1–50 per facility, with the facility limit no greater than the global limit).
-3. In the same authorized transaction as job claiming, create the default policy if absent and acquire `SELECT ... FOR UPDATE` on the tenant/service row. This is the admission mutex shared by replicas for that tenant/service. The lock is held only for database accounting and claims; no remote call is made while holding it.
+3. In the same authorized transaction as job claiming, acquire `pg_advisory_xact_lock(hashtextextended(...))` using an application-owned namespace plus the tenant/service identity. Policy configuration acquires the identical lock. After admission locking, create the default policy if absent and read it normally. This is the admission mutex shared by replicas and policy changes for that tenant/service. Transaction-scoped advisory locks avoid granting the worker UPDATE privileges on the policy row; this matters because PostgreSQL applies UPDATE RLS policies to `SELECT FOR UPDATE`. The lock is released automatically at commit or rollback; no remote call is made while holding it.
 4. Count unexpired reservations across the tenant and the calling facility. Limit the claim query to the minimum of requested batch size, global free slots and facility free slots. Keep `FOR UPDATE SKIP LOCKED` on job rows for efficient queue consumption.
 5. Assign every claimed job a random `capacity_reservation_id`, and write the job lease plus the reservation in the same transaction. A composite foreign key binds the reservation to its job. The existing random lease token and monotonic lease generation continue to fence stale workers.
 6. Release the precise reservation in the same transaction that transitions a job to pending/completed, retry, quarantine or shutdown release. Reservations expire at the corresponding lease deadline; expired reservations no longer count even before lazy physical cleanup. Reclaiming a job issues a new reservation ID and a new lease generation/token.
@@ -44,9 +44,13 @@ Rejected as the global authority. Each replica would enforce its own limit, so t
 
 Not selected for this iteration. PostgreSQL is already required for durable job state and leases. Introducing another quorum, persistence and on-prem operations surface would be unjustified for the current bounded queue. Revisit if PostgreSQL lock contention becomes a measured bottleneck or multiple high-throughput worker families need an independent scheduling plane.
 
-### Advisory locks
+### Row-level `SELECT FOR UPDATE` on the policy row
 
-Not selected as the primary coordination contract. A durable policy row gives the lock a discoverable tenant/service identity, allows transactional limit configuration, and is observable in SQL. The row lock is acquired in the same transaction as accounting and claim.
+Rejected after RLS review. PostgreSQL applies UPDATE RLS policies to `SELECT FOR UPDATE`, which would require granting the worker role a policy that also allows actual updates. That is broader than necessary for a worker that should only read policy and account for capacity.
+
+### Session-level advisory lock
+
+Rejected. A session lock would need explicit release and careful handling of pooled connections, since it survives transaction rollback and remains attached to the session. The transaction-level advisory lock is released automatically at the end of the authorized transaction.
 
 ### One global lock for all tenants/services
 
@@ -76,6 +80,7 @@ CI must run the full unit/integration test suite, database migrations, core and 
 
 ## References
 
-- PostgreSQL, *Explicit Locking* — row-level locks, conflicts and transaction-scoped locking: https://www.postgresql.org/docs/current/explicit-locking.html
+- PostgreSQL, *Explicit Locking* — transaction-level advisory locks and application-defined lock keys: https://www.postgresql.org/docs/current/explicit-locking.html
+- PostgreSQL, *CREATE POLICY* — UPDATE policies also apply to `SELECT FOR UPDATE`: https://www.postgresql.org/docs/current/sql-createpolicy.html
 - PostgreSQL, *SELECT* — `FOR UPDATE`, `SKIP LOCKED` and locking clauses: https://www.postgresql.org/docs/current/sql-select.html
 - PostgreSQL, *Row Security Policies* — policy evaluation and forced row security: https://www.postgresql.org/docs/current/ddl-rowsecurity.html
