@@ -1,0 +1,25 @@
+{
+  "name": "medflow",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "On-premises integrated hospital operating and intelligence platform",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --check src/server.js && node --check public/app.js && node --test",
+    "simulation:core": "node simulation/core/run.js",
+    "migrate": "node scripts/migrate.js",
+    "test:postgres:bootstrap": "node scripts/bootstrap-test-db.js"
+  },
+  "dependencies": {
+    "jose": "6.3.1",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

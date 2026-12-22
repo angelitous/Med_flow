@@ -1,0 +1,49 @@
+name: MEDFLOW tests
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      MEDFLOW_TEST_ADMIN_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/medflow
+      MEDFLOW_MIGRATION_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/medflow
+      MEDFLOW_DATABASE_URL: postgres://medflow_runtime:medflow_test_password@127.0.0.1:5432/medflow
+      MEDFLOW_RELAY_DATABASE_URL: postgres://medflow_relay_runtime:medflow_relay_test_password@127.0.0.1:5432/medflow
+      MEDFLOW_CONSUMER_DATABASE_URL: postgres://medflow_consumer_runtime:medflow_consumer_test_password@127.0.0.1:5432/medflow
+      MEDFLOW_DB_POOL_MAX: "4"
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: medflow
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d medflow"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/bootstrap-test-db.js
+      - run: node scripts/migrate.js
+      - run: npm test
+      - run: npm run simulation:core
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: medflow-core-simulation-${{ github.sha }}
+          path: simulation/core/output/
+          if-no-files-found: error
+          retention-days: 30

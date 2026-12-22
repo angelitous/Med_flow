@@ -1,0 +1,305 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { createServer } from "node:http";
+import { once } from "node:events";
+import { Pool } from "pg";
+import { createPostgresPool } from "../../src/infrastructure/postgres/pool.js";
+import { withAuthorizedTransaction } from "../../src/infrastructure/postgres/transaction.js";
+import { resolveAuthorizationContext } from "../../src/infrastructure/identity/resolve-authorization-context.js";
+import { createPatient, createEncounter, listPatients, listEncounters, updateEncounter } from "../../src/patient-administration/repository.js";
+import { createCoreV1Handler } from "../../src/http/core-v1-router.js";
+
+const adminUrl = process.env.MEDFLOW_TEST_ADMIN_DATABASE_URL;
+const runtimeUrl = process.env.MEDFLOW_DATABASE_URL;
+
+test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands and HTTP vertical slice", {
+  skip: !adminUrl || !runtimeUrl ? "requires a disposable PostgreSQL service and MEDFLOW_TEST_ADMIN_DATABASE_URL/MEDFLOW_DATABASE_URL" : false
+}, async t => {
+  const admin = new Pool({ connectionString: adminUrl, max: 2, application_name: "medflow-test-admin" });
+  const app = createPostgresPool({ ...process.env, MEDFLOW_DB_POOL_MAX: "4" }, { applicationName: "medflow-test-runtime-test" });
+  let httpServer;
+  try {
+    const tenantA = randomUUID();
+    const tenantB = randomUUID();
+    const facilityA = randomUUID();
+    const facilityA2 = randomUUID();
+    const facilityB = randomUUID();
+    const issuer = "https://issuer.medflow.test/";
+    const subject = `synthetic-clinician-${randomUUID()}`;
+    const token = Object.freeze({ issuer, subject, tokenJti: randomUUID(), clientId: "medflow-test", expiresAt: Math.floor(Date.now() / 1000) + 300 });
+
+    await admin.query(
+      "INSERT INTO organization.tenants (id, code, name) VALUES ($1, $2, $3), ($4, $5, $6)",
+      [tenantA, `tenant-${tenantA.slice(0, 8)}`, "Synthetic institution A", tenantB, `tenant-${tenantB.slice(0, 8)}`, "Synthetic institution B"]
+    );
+    await admin.query(
+      "INSERT INTO organization.facilities (tenant_id, id, code, name) VALUES ($1, $2, 'facility-a', 'Synthetic facility A'), ($1, $3, 'facility-a2', 'Synthetic facility A2'), ($4, $5, 'facility-b', 'Synthetic facility B')",
+      [tenantA, facilityA, facilityA2, tenantB, facilityB]
+    );
+    await admin.query(
+      "INSERT INTO identity.principals (issuer, subject, display_name) VALUES ($1, $2, 'Synthetic test actor')",
+      [issuer, subject]
+    );
+    await admin.query(
+      "INSERT INTO identity.tenant_memberships (tenant_id, issuer, subject) VALUES ($1, $3, $4), ($2, $3, $4)",
+      [tenantA, tenantB, issuer, subject]
+    );
+    await admin.query(
+      "INSERT INTO identity.facility_memberships (tenant_id, facility_id, issuer, subject) VALUES ($1, $2, $5, $6), ($1, $3, $5, $6), ($4, $7, $5, $6)",
+      [tenantA, facilityA, facilityA2, tenantB, issuer, subject, facilityB]
+    );
+    await admin.query(
+      "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $5, $6, 'integration_clinician'), ($1, $3, $5, $6, 'integration_clinician'), ($4, $7, $5, $6, 'integration_clinician')",
+      [tenantA, facilityA, facilityA2, tenantB, issuer, subject, facilityB]
+    );
+    for (const tenantId of [tenantA, tenantB]) {
+      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update"]) {
+        await admin.query(
+          `INSERT INTO identity.role_permission_grants (
+             tenant_id, role_code, permission_code, purpose_code, policy_version,
+             approved_by_issuer, approved_by_subject, approved_at
+           ) VALUES ($1, 'integration_clinician', $2, 'treatment', 'test-policy-v1', $3, $4, now())`,
+          [tenantId, permissionCode, issuer, subject]
+        );
+      }
+    }
+
+    const resolve = (tenantId, facilityId, permissionCode) => resolveAuthorizationContext({
+      pool: app, verifiedToken: token, tenantId, facilityId,
+      purposeCode: "treatment", permissionCode
+    });
+
+    const createContext = await resolve(tenantA, facilityA, "patient.create");
+    const readContext = await resolve(tenantA, facilityA, "patient.read");
+    const encounterContext = await resolve(tenantA, facilityA, "encounter.create");
+    const encounterReadContext = await resolve(tenantA, facilityA, "encounter.read");
+    const encounterUpdateContext = await resolve(tenantA, facilityA, "encounter.update");
+    const scopeProbe = await withAuthorizedTransaction(app, createContext, async client => {
+      const result = await client.query(
+        "SELECT current_user AS current_user, " +
+        "current_setting('medflow.tenant_id', true) AS tenant_id, " +
+        "current_setting('medflow.facility_id', true) AS facility_id, " +
+        "current_setting('medflow.actor_issuer', true) AS actor_issuer, " +
+        "current_setting('medflow.actor_subject', true) AS actor_subject, " +
+        "current_setting('medflow.permission_code', true) AS permission_code"
+      );
+      return result.rows[0];
+    });
+    assert.deepEqual(scopeProbe, {
+      current_user: "medflow_app",
+      tenant_id: tenantA,
+      facility_id: facilityA,
+      actor_issuer: issuer,
+      actor_subject: subject,
+      permission_code: "patient.create"
+    });
+    const idempotencyKey = randomUUID();
+    const correlationId = randomUUID();
+
+    const [createOne, createTwo] = await Promise.all([
+      createPatient(app, createContext, { idempotencyKey, correlationId }),
+      createPatient(app, createContext, { idempotencyKey, correlationId: randomUUID() })
+    ]);
+    assert.equal(createOne.id, createTwo.id, "concurrent retries must return one durable patient ID");
+    assert.deepEqual([createOne.replayed, createTwo.replayed].sort(), [false, true]);
+    assert.equal(createOne.identity_state, "unresolved", "patient identity must not be auto-verified");
+    assert.match(createOne.display_reference, /^PT-[0-9a-f-]{36}$/i, "the API must mint opaque patient references server-side");
+
+    const secondPatient = await createPatient(app, createContext, {
+      idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    const encounterKey = randomUUID();
+    const encounter = await createEncounter(app, encounterContext, {
+      patientId: createOne.id, idempotencyKey: encounterKey, correlationId: randomUUID()
+    });
+    await assert.rejects(
+      createEncounter(app, encounterContext, {
+        patientId: secondPatient.id, idempotencyKey: encounterKey, correlationId: randomUUID()
+      }),
+      error => error.code === "IDEMPOTENCY_KEY_REUSED" && error.status === 409
+    );
+    assert.equal(encounter.patient_id, createOne.id);
+    assert.equal(encounter.status, "registered");
+    assert.equal((await listPatients(app, readContext, { correlationId: randomUUID() })).length, 2);
+    assert.equal((await listEncounters(app, encounterReadContext, { correlationId: randomUUID() })).length, 1);
+
+    const activationKey = randomUUID();
+    const activated = await updateEncounter(app, encounterUpdateContext, {
+      encounterId: encounter.id, status: "in_progress", expectedVersion: 1,
+      idempotencyKey: activationKey, correlationId: randomUUID()
+    });
+    assert.equal(activated.status, "in_progress");
+    assert.equal(activated.record_version, 2);
+    const activationReplay = await updateEncounter(app, encounterUpdateContext, {
+      encounterId: encounter.id, status: "in_progress", expectedVersion: 1,
+      idempotencyKey: activationKey, correlationId: randomUUID()
+    });
+    assert.equal(activationReplay.replayed, true);
+    assert.equal(activationReplay.event_id, activated.event_id);
+    const completed = await updateEncounter(app, encounterUpdateContext, {
+      encounterId: encounter.id, status: "completed", expectedVersion: 2,
+      idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    assert.equal(completed.status, "completed");
+    assert.equal(completed.record_version, 3);
+    assert.ok(completed.ended_at, "terminal encounter state must set ended_at");
+    await assert.rejects(
+      updateEncounter(app, encounterUpdateContext, {
+        encounterId: encounter.id, status: "in_progress", expectedVersion: 3,
+        idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      error => error.code === "INVALID_STATE_TRANSITION" && error.status === 409
+    );
+    await assert.rejects(
+      updateEncounter(app, encounterUpdateContext, {
+        encounterId: encounter.id, status: "cancelled", expectedVersion: 1,
+        idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      error => error.code === "VERSION_CONFLICT" && error.status === 409
+    );
+
+    const otherFacilityRead = await resolve(tenantA, facilityA2, "patient.read");
+    assert.equal((await listPatients(app, otherFacilityRead, { correlationId: randomUUID() })).length, 0);
+    const otherTenantRead = await resolve(tenantB, facilityB, "patient.read");
+    assert.equal((await listPatients(app, otherTenantRead, { correlationId: randomUUID() })).length, 0);
+    await assert.rejects(
+      createEncounter(app, await resolve(tenantA, facilityA2, "encounter.create"), {
+        patientId: createOne.id, idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      error => error.code === "PATIENT_NOT_FOUND" && error.status === 404
+    );
+
+    const unknownFacility = randomUUID();
+    await assert.rejects(
+      resolve(tenantA, unknownFacility, "patient.read"),
+      error => error.code === "AUTHORIZATION_DENIED" && error.status === 403
+    );
+
+    const revokedJti = randomUUID();
+    await admin.query(
+      `INSERT INTO identity.revoked_access_tokens (
+         issuer, token_jti, subject, expires_at, reason_code, revoked_by_issuer, revoked_by_subject
+       ) VALUES ($1, $2, $3, now() + interval '5 minutes', 'administrative_revocation', $1, $3)`,
+      [issuer, revokedJti, subject]
+    );
+    await assert.rejects(
+      resolveAuthorizationContext({
+        pool: app,
+        verifiedToken: { ...token, tokenJti: revokedJti },
+        tenantId: tenantA, facilityId: facilityA,
+        purposeCode: "treatment", permissionCode: "patient.read"
+      }),
+      error => error.code === "AUTHENTICATION_FAILED" && error.status === 401
+    );
+
+    // A one-connection pool proves SET LOCAL state cannot leak between transactions.
+    const reusePool = new Pool({ connectionString: runtimeUrl, max: 1, application_name: "medflow-rls-pool-reuse-test" });
+    try {
+      await withAuthorizedTransaction(reusePool, readContext, async client => {
+        const result = await client.query("SELECT count(*)::int AS count FROM patient_administration.patients");
+        assert.equal(result.rows[0].count, 2);
+      });
+      const afterCommit = await reusePool.query("SELECT count(*)::int AS count FROM patient_administration.patients");
+      assert.equal(afterCommit.rows[0].count, 0, "transaction-local tenant context must reset on pool reuse");
+    } finally {
+      await reusePool.end();
+    }
+
+    const unscoped = await app.query("SELECT count(*)::int AS count FROM patient_administration.patients");
+    assert.equal(unscoped.rows[0].count, 0, "missing RLS context must deny visibility");
+    await assert.rejects(
+      app.query("UPDATE patient_administration.patients SET status = 'inactive'"),
+      error => error.code === "42501"
+    );
+
+    const audit = await admin.query(
+      "SELECT action, resource_type, count(*)::int AS count FROM audit.access_events WHERE tenant_id = $1 GROUP BY action, resource_type",
+      [tenantA]
+    );
+    assert.ok(audit.rows.some(row => row.action === "create" && row.resource_type === "patient"));
+    assert.ok(audit.rows.some(row => row.action === "create" && row.resource_type === "encounter"));
+    assert.ok(audit.rows.some(row => row.action === "update" && row.resource_type === "encounter"));
+    assert.ok(audit.rows.some(row => row.action === "read" && row.resource_type === "patient"));
+
+    // Exercise the real HTTP adapter with the same runtime DB and a controlled verifier boundary.
+    const coreHandler = createCoreV1Handler({
+      pool: app,
+      verifyAccessToken: async bearer => {
+        assert.equal(bearer, "a.b.c");
+        return token;
+      }
+    });
+    httpServer = createServer((req, res) => {
+      void coreHandler(req, res, new URL(req.url, "http://127.0.0.1"));
+    });
+    httpServer.listen(0, "127.0.0.1");
+    await once(httpServer, "listening");
+    const address = httpServer.address();
+    const base = `http://127.0.0.1:${address.port}`;
+    const headers = {
+      authorization: "Bearer a.b.c",
+      "x-medflow-tenant-id": tenantA,
+      "x-medflow-facility-id": facilityA,
+      "x-medflow-purpose": "treatment"
+    };
+    const unauthorized = await fetch(`${base}/core/v1/patients`, {
+      headers: { ...headers, authorization: "Basic invalid" }
+    });
+    assert.equal(unauthorized.status, 401);
+    const listResponse = await fetch(`${base}/core/v1/patients`, { headers });
+    assert.equal(listResponse.status, 200);
+    const apiPayload = await listResponse.json();
+    assert.equal(apiPayload.api_version, "v1");
+    assert.equal(apiPayload.data.length, 2);
+    const encounterListResponse = await fetch(`${base}/core/v1/encounters`, { headers });
+    assert.equal(encounterListResponse.status, 200);
+    assert.equal((await encounterListResponse.json()).data.length, 1);
+    const apiCreate = await fetch(`${base}/core/v1/patients`, {
+      method: "POST",
+      headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({})
+    });
+    assert.equal(apiCreate.status, 201);
+    const apiPatient = (await apiCreate.json()).data;
+    const apiEncounterCreate = await fetch(`${base}/core/v1/encounters`, {
+      method: "POST",
+      headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({ patient_id: apiPatient.id })
+    });
+    assert.equal(apiEncounterCreate.status, 201);
+    const apiEncounter = (await apiEncounterCreate.json()).data;
+    const apiEncounterUpdate = await fetch(`${base}/core/v1/encounters/${apiEncounter.id}`, {
+      method: "PATCH",
+      headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({ status: "in_progress", expected_version: 1 })
+    });
+    assert.equal(apiEncounterUpdate.status, 200);
+    assert.equal((await apiEncounterUpdate.json()).data.status, "in_progress");
+    const invalidApiCreate = await fetch(`${base}/core/v1/patients`, {
+      method: "POST",
+      headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({ display_reference: "API-UNKNOWN-FIELD", role: "director" })
+    });
+    assert.equal(invalidApiCreate.status, 400);
+
+    // A context resolved earlier must stop working when the token is revoked.
+    await admin.query(
+      "INSERT INTO identity.revoked_access_tokens (issuer, token_jti, subject, expires_at, reason_code, revoked_by_issuer, revoked_by_subject) " +
+      "VALUES ($1, $2, $3, now() + interval '5 minutes', 'administrative_revocation', $1, $3)",
+      [issuer, token.tokenJti, subject]
+    );
+    await assert.rejects(
+      listPatients(app, readContext, { correlationId: randomUUID() }),
+      error => error.code === "AUTHENTICATION_FAILED" && error.status === 401
+    );
+  } finally {
+    if (httpServer) {
+      const closed = once(httpServer, "close");
+      httpServer.close();
+      await closed;
+    }
+    await app.end();
+    await admin.end();
+  }
+});

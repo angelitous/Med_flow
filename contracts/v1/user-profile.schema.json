@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MEDFLOW User Profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "tenant_id",
+    "role",
+    "facility_scopes",
+    "status"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "tenant_id": {
+      "type": "string"
+    },
+    "role": {
+      "enum": [
+        "director",
+        "doctor",
+        "nurse",
+        "admissions",
+        "medical_records",
+        "quality",
+        "pharmacy",
+        "it_admin"
+      ]
+    },
+    "facility_scopes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "status": {
+      "enum": [
+        "active",
+        "suspended",
+        "invited"
+      ]
+    },
+    "permission_overrides": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

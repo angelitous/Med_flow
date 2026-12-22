@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:medflow:contracts:v1:encounter-create",
+  "title": "MEDFLOW Encounter Create v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "patient_id"
+  ],
+  "properties": {
+    "patient_id": {
+      "type": "string",
+      "format": "uuid"
+    }
+  }
+}
