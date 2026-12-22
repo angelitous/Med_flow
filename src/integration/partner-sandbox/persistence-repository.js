@@ -1,4 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import Ajv2020 from "ajv/dist/2020.js";
 import { withAuthorizedTransaction } from "../../infrastructure/postgres/transaction.js";
 import { validateSandboxConnector } from "./connector-contract.js";
 
@@ -7,6 +9,11 @@ const SHA256 = /^[a-f0-9]{64}$/;
 const PROTECTED_REFERENCE = /^urn:medflow:protected-reference:partner-resource:[A-Za-z0-9._:-]{8,180}$/;
 const ERROR_CODE = /^[A-Z0-9_]{1,64}$/;
 const OPERATIONS = "operations";
+const partnerProfileSchema = JSON.parse(await readFile(
+  new URL("../../../contracts/partners/synthetic-his/v1/partner-profile.schema.json", import.meta.url),
+  "utf8"
+));
+const profileValidator = new Ajv2020({ allErrors: true, strict: true }).compile(partnerProfileSchema);
 
 function repoError(status, code, message) {
   const error = new Error(message);
@@ -90,6 +97,12 @@ export async function registerPartnerSandboxConnector(pool, context, {
   assertScope(context, "integration.partner.sandbox.manage");
   validateActorIdentity(context);
   assertCorrelationId(correlationId);
+  if (!profileValidator(profile)) {
+    const detail = (profileValidator.errors || []).slice(0, 6)
+      .map(issue => (issue.instancePath || "/") + " " + issue.message)
+      .join("; ");
+    throw repoError(422, "INVALID_PARTNER_PROFILE_SCHEMA", "Partner profile does not match its closed, versioned schema: " + detail);
+  }
   const validated = validateSandboxConnector(connector, profile);
   if (validated.tenantId !== context.tenantId || validated.facilityId !== context.facilityId) {
     throw repoError(403, "CONNECTOR_SCOPE_MISMATCH", "Connector tenant and facility must match the authenticated institutional scope");
