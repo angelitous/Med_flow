@@ -221,3 +221,16 @@ Ver [Durable Workflow & Task Runtime](docs/engineering/durable-workflow-task-run
 Las tareas ya no aceptan URN arbitrarias ni enlaces HTTPS externos como prueba. El Core sólo admite referencias canónicas emitidas por Capture o Identity: medios Capture limpios y aprobados por un humano, campos de intake aceptados, y decisiones de identidad adjudicadas por un segundo actor. El servidor resuelve la referencia contra su tabla fuente, valida paciente/encuentro, estado de revisión, actor y hash, y guarda un registro inmutable de procedencia. Al completar una tarea y al avanzar de etapa vuelve a verificar el estado de la fuente. Una referencia de identidad acredita sólo la decisión sobre ese identificador; no convierte al paciente en globalmente verificado. No se copian valores clínicos, identificadores externos ni bytes al workflow.
 
 La implementación actual y sus pruebas son sintéticas; no admite PHI ni fuentes documentales externas sin un adaptador institucional aprobado.
+
+
+### Handoffs explícitos de tareas — migración 0015
+
+MEDFLOW permite solicitar una transferencia de responsabilidad entre roles sin mover automáticamente al propietario. La tarea pasa a `waiting_external`, pero conserva al responsable de origen. El rol receptor recibe la solicitud en `GET /core/v1/handoffs` y un actor distinto debe aceptarla o rechazarla. Al aceptar, la propiedad se transfiere en la misma transacción; al rechazar o cancelar, la tarea vuelve al responsable original. Mientras exista una solicitud pendiente, no se puede completar, escalar ni modificar la tarea mediante comandos normales.
+
+Rutas Core:
+- `POST /core/v1/tasks/{task_id}/handoffs` — solicitar handoff hacia `target_role_code`.
+- `GET /core/v1/handoffs` — bandeja acotada al actor propietario o al rol receptor.
+- `POST /core/v1/handoffs/{handoff_id}/respond` — aceptar o rechazar con versión esperada y motivo.
+- `POST /core/v1/handoffs/{handoff_id}/cancel` — cancelar por el responsable de origen.
+
+Las transiciones quedan versionadas y auditadas, con idempotencia, RLS y evento outbox transaccional. La función actual registra aceptación de custodia de la tarea, no confirmación clínica de lectura de SBAR ni un acuse del contenido asistencial. El enrutamiento es por rol, no por profesional individual; aún faltan temporizadores/SLA y expiración automática. La rama usa sólo fixtures sintéticos y no habilita PHI.

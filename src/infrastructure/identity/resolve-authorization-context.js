@@ -8,7 +8,8 @@ const PERMISSION_CODES = new Set([
   "patient.identity.match", "patient.identity.adjudicate", "capture.import.create", "capture.import.read", "capture.import.review",
   "capture.media.create", "capture.media.read", "capture.media.review", "capture.media.delete", "capture.media.reconcile", "capture.media.retention",
   "workflow.definition.read", "workflow.instance.start", "workflow.instance.read",
-  "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate", "workflow.stage.advance"
+  "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate", "workflow.stage.advance",
+  "workflow.handoff.create", "workflow.handoff.read", "workflow.handoff.respond", "workflow.handoff.cancel"
 ]);
 
 export async function resolveAuthorizationContext({

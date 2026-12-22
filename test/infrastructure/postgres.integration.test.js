@@ -23,7 +23,11 @@ import {
 } from "../../src/capture-media/capture-media-repository.js";
 import { createIdentifierKeyring } from "../../src/patient-administration/identifier-tokenization.js";
 import { createIdentityMatchCase, adjudicateIdentityMatchCase, getIdentityMatchCase } from "../../src/patient-administration/identity-reconciliation-repository.js";
-import { startWorkflowForEncounter, listWorkflowTasks, getWorkflowInstance, claimWorkflowTask, transitionWorkflowTask, advanceWorkflowStage } from "../../src/workflow/workflow-repository.js";
+import {
+  startWorkflowForEncounter, listWorkflowTasks, getWorkflowInstance, claimWorkflowTask,
+  transitionWorkflowTask, advanceWorkflowStage, createWorkflowTaskHandoff,
+  listWorkflowHandoffs, respondWorkflowHandoff, cancelWorkflowHandoff
+} from "../../src/workflow/workflow-repository.js";
 import { sha256Canonical } from "../../src/integration/domain-events.js";
 
 const adminUrl = process.env.MEDFLOW_TEST_ADMIN_DATABASE_URL;
@@ -66,8 +70,10 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const issuer = "https://issuer.medflow.test/";
     const subject = `synthetic-clinician-${randomUUID()}`;
     const reviewerSubject = `synthetic-identity-reviewer-${randomUUID()}`;
+    const receiverSubject = `synthetic-receiving-clinician-${randomUUID()}`;
     const token = Object.freeze({ issuer, subject, tokenJti: randomUUID(), clientId: "medflow-test", expiresAt: Math.floor(Date.now() / 1000) + 300 });
     const reviewerToken = Object.freeze({ issuer, subject: reviewerSubject, tokenJti: randomUUID(), clientId: "medflow-test", expiresAt: Math.floor(Date.now() / 1000) + 300 });
+    const receiverToken = Object.freeze({ issuer, subject: receiverSubject, tokenJti: randomUUID(), clientId: "medflow-test", expiresAt: Math.floor(Date.now() / 1000) + 300 });
 
     await admin.query(
       "INSERT INTO organization.tenants (id, code, name) VALUES ($1, $2, $3), ($4, $5, $6)",
@@ -89,8 +95,8 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       [issuer, subject]
     );
     await admin.query(
-      "INSERT INTO identity.principals (issuer, subject, display_name) VALUES ($1, $2, 'Synthetic identity reviewer')",
-      [issuer, reviewerSubject]
+      "INSERT INTO identity.principals (issuer, subject, display_name) VALUES ($1, $2, 'Synthetic identity reviewer'), ($1, $3, 'Synthetic receiving clinician')",
+      [issuer, reviewerSubject, receiverSubject]
     );
     await admin.query(
       "INSERT INTO identity.tenant_memberships (tenant_id, issuer, subject) VALUES ($1, $3, $4), ($2, $3, $4)",
@@ -105,7 +111,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       [tenantA, facilityA, facilityA2, tenantB, issuer, subject, facilityB]
     );
     for (const tenantId of [tenantA, tenantB]) {
-      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign", "patient.identity.match", "patient.identity.adjudicate", "capture.import.create", "capture.import.read", "capture.import.review", "capture.media.create", "capture.media.read", "capture.media.review", "capture.media.delete", "capture.media.reconcile", "capture.media.retention", "workflow.definition.read", "workflow.instance.start", "workflow.instance.read", "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate", "workflow.stage.advance"]) {
+      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign", "patient.identity.match", "patient.identity.adjudicate", "capture.import.create", "capture.import.read", "capture.import.review", "capture.media.create", "capture.media.read", "capture.media.review", "capture.media.delete", "capture.media.reconcile", "capture.media.retention", "workflow.definition.read", "workflow.instance.start", "workflow.instance.read", "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate", "workflow.stage.advance", "workflow.handoff.create", "workflow.handoff.read", "workflow.handoff.cancel"]) {
         await admin.query(
           `INSERT INTO identity.role_permission_grants (
              tenant_id, role_code, permission_code, purpose_code, policy_version,
@@ -120,6 +126,27 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       "INSERT INTO identity.tenant_memberships (tenant_id, issuer, subject) VALUES ($1, $2, $3)",
       [tenantA, issuer, reviewerSubject]
     );
+    await admin.query(
+      "INSERT INTO identity.tenant_memberships (tenant_id, issuer, subject) VALUES ($1, $2, $3)",
+      [tenantA, issuer, receiverSubject]
+    );
+    await admin.query(
+      "INSERT INTO identity.facility_memberships (tenant_id, facility_id, issuer, subject) VALUES ($1, $2, $3, $4)",
+      [tenantA, facilityA, issuer, receiverSubject]
+    );
+    await admin.query(
+      "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, 'receiving_clinician')",
+      [tenantA, facilityA, issuer, receiverSubject]
+    );
+    for (const permissionCode of ["workflow.handoff.read", "workflow.handoff.respond", "workflow.task.update"]) {
+      await admin.query(
+        `INSERT INTO identity.role_permission_grants (
+           tenant_id, role_code, permission_code, purpose_code, policy_version,
+           approved_by_issuer, approved_by_subject, approved_at
+         ) VALUES ($1, 'receiving_clinician', $2, 'treatment', 'test-policy-v1', $3, $4, now())`,
+        [tenantA, permissionCode, issuer, subject]
+      );
+    }
     await admin.query(
       "INSERT INTO identity.facility_memberships (tenant_id, facility_id, issuer, subject) VALUES ($1, $2, $3, $4)",
       [tenantA, facilityA, issuer, reviewerSubject]
@@ -170,6 +197,21 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const workflowTaskClaimContext = await resolve(tenantA, facilityA, "workflow.task.claim");
     const workflowTaskUpdateContext = await resolve(tenantA, facilityA, "workflow.task.update");
     const workflowStageAdvanceContext = await resolve(tenantA, facilityA, "workflow.stage.advance");
+    const workflowHandoffCreateContext = await resolve(tenantA, facilityA, "workflow.handoff.create");
+    const workflowHandoffReadContext = await resolve(tenantA, facilityA, "workflow.handoff.read");
+    const workflowHandoffCancelContext = await resolve(tenantA, facilityA, "workflow.handoff.cancel");
+    const receiverHandoffReadContext = await resolveAuthorizationContext({
+      pool: app, verifiedToken: receiverToken, tenantId: tenantA, facilityId: facilityA,
+      purposeCode: "treatment", permissionCode: "workflow.handoff.read"
+    });
+    const receiverHandoffRespondContext = await resolveAuthorizationContext({
+      pool: app, verifiedToken: receiverToken, tenantId: tenantA, facilityId: facilityA,
+      purposeCode: "treatment", permissionCode: "workflow.handoff.respond"
+    });
+    const receiverTaskUpdateContext = await resolveAuthorizationContext({
+      pool: app, verifiedToken: receiverToken, tenantId: tenantA, facilityId: facilityA,
+      purposeCode: "treatment", permissionCode: "workflow.task.update"
+    });
     const admissionSafetyPolicy = {
       version: "hospital-core-safety/1.0.0",
       approvedBy: "synthetic-governance-reviewer",
@@ -279,6 +321,29 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
          approved_by_issuer, approved_by_subject, approved_at, created_by_issuer, created_by_subject
        ) VALUES ($1, $2, 'treatment', 'patient-journey-strict', 1, 'approved', $3::jsonb, $4, $5, $6, now(), $5, $6)`,
       [tenantA, facilityA, JSON.stringify(strictPathwayDefinition), strictPathwayHash, issuer, subject]
+    );
+    const handoffPathwayDefinition = {
+      pathway_id: "workflow-task-handoff",
+      version: "1.0.0",
+      initial_stage: "handoff_review",
+      safety_policy_code: "hospital-core",
+      safety_policy_version: 1,
+      transitions: [],
+      stages: [{
+        id: "handoff_review",
+        owner: "integration_clinician",
+        title: "Synthetic cross-service handoff review",
+        automation_class: "B",
+        requires_evidence: false
+      }]
+    };
+    const handoffPathwayHash = sha256Canonical(handoffPathwayDefinition);
+    await admin.query(
+      `INSERT INTO workflow.pathway_definitions (
+         tenant_id, facility_id, purpose_code, pathway_id, version, status, definition, definition_sha256,
+         approved_by_issuer, approved_by_subject, approved_at, created_by_issuer, created_by_subject
+       ) VALUES ($1, $2, 'treatment', 'workflow-task-handoff', 1, 'approved', $3::jsonb, $4, $5, $6, now(), $5, $6)`,
+      [tenantA, facilityA, JSON.stringify(handoffPathwayDefinition), handoffPathwayHash, issuer, subject]
     );
     const scopeProbe = await withAuthorizedTransaction(app, createContext, async client => {
       const result = await client.query(
@@ -529,6 +594,157 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal(strictAfterAdvance.stage_transitions.length, 0);
     assert.equal(strictAfterAdvance.safety_evaluations.length, 1);
     assert.equal(strictAfterAdvance.safety_evaluations[0].decision, "blocked");
+
+    // Explicit task handoff: custody remains with the source owner until a distinct
+    // actor in the target role accepts. Cancel and decline both return the task to source.
+    const handoffWorkflow = await startWorkflowForEncounter(app, workflowStartContext, {
+      encounterId: encounter.id, pathwayId: "workflow-task-handoff", pathwayVersion: 1,
+      idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    const handoffClaimed = await claimWorkflowTask(app, workflowTaskClaimContext, {
+      taskId: handoffWorkflow.initial_task.id, expectedVersion: 1,
+      idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    const handoffStarted = await transitionWorkflowTask(app, workflowTaskUpdateContext, {
+      taskId: handoffWorkflow.initial_task.id, operation: "start",
+      expectedVersion: handoffClaimed.task.record_version, reasonCode: "work_started",
+      evidenceRefs: [], idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    assert.equal(handoffStarted.task.record_version, 3);
+
+    const cancelledHandoff = await createWorkflowTaskHandoff(app, workflowHandoffCreateContext, {
+      taskId: handoffWorkflow.initial_task.id,
+      targetRoleCode: "receiving_clinician",
+      expectedVersion: handoffStarted.task.record_version,
+      reasonCode: "specialty_review",
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    });
+    assert.equal(cancelledHandoff.handoff.status, "pending");
+    assert.equal(cancelledHandoff.task.status, "waiting_external");
+    assert.equal(cancelledHandoff.task.owner_subject, subject);
+    assert.equal(cancelledHandoff.task.owner_role_code, "integration_clinician");
+    assert.equal(cancelledHandoff.task.record_version, 4);
+    await assert.rejects(
+      createWorkflowTaskHandoff(app, workflowHandoffCreateContext, {
+        taskId: handoffWorkflow.initial_task.id,
+        targetRoleCode: "integration_clinician",
+        expectedVersion: cancelledHandoff.task.record_version,
+        reasonCode: "same_role_route",
+        idempotencyKey: randomUUID(),
+        correlationId: randomUUID()
+      }),
+      error => error.code === "HANDOFF_TARGET_ROLE_UNCHANGED" && error.status === 409
+    );
+    await assert.rejects(
+      createWorkflowTaskHandoff(app, workflowHandoffCreateContext, {
+        taskId: handoffWorkflow.initial_task.id,
+        targetRoleCode: "receiving_clinician",
+        expectedVersion: cancelledHandoff.task.record_version,
+        reasonCode: "duplicate_request",
+        idempotencyKey: randomUUID(),
+        correlationId: randomUUID()
+      }),
+      error => error.code === "WORKFLOW_HANDOFF_ALREADY_PENDING" && error.status === 409
+    );
+
+    const receiverInbox = await listWorkflowHandoffs(app, receiverHandoffReadContext, {
+      correlationId: randomUUID()
+    });
+    assert.ok(receiverInbox.some(item => item.id === cancelledHandoff.handoff.id));
+    const sourceInbox = await listWorkflowHandoffs(app, workflowHandoffReadContext, {
+      correlationId: randomUUID()
+    });
+    assert.ok(sourceInbox.some(item => item.id === cancelledHandoff.handoff.id));
+
+    await assert.rejects(
+      transitionWorkflowTask(app, workflowTaskUpdateContext, {
+        taskId: handoffWorkflow.initial_task.id, operation: "block",
+        expectedVersion: cancelledHandoff.task.record_version, reasonCode: "handoff_pending",
+        evidenceRefs: [], idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      error => error.code === "WORKFLOW_HANDOFF_PENDING" && error.status === 409
+    );
+
+    const cancelledResponse = await cancelWorkflowHandoff(app, workflowHandoffCancelContext, {
+      handoffId: cancelledHandoff.handoff.id, expectedVersion: 1,
+      reasonCode: "source_replanned", idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    assert.equal(cancelledResponse.handoff.status, "cancelled");
+    assert.equal(cancelledResponse.task.status, "in_progress");
+    assert.equal(cancelledResponse.task.owner_subject, subject);
+    assert.equal(cancelledResponse.task.owner_role_code, "integration_clinician");
+    assert.equal(cancelledResponse.task.record_version, 5);
+
+    const declinedHandoff = await createWorkflowTaskHandoff(app, workflowHandoffCreateContext, {
+      taskId: handoffWorkflow.initial_task.id,
+      targetRoleCode: "receiving_clinician",
+      expectedVersion: cancelledResponse.task.record_version,
+      reasonCode: "specialty_review",
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    });
+    assert.equal(declinedHandoff.task.record_version, 6);
+    const declinedResponse = await respondWorkflowHandoff(app, receiverHandoffRespondContext, {
+      handoffId: declinedHandoff.handoff.id, decision: "decline", expectedVersion: 1,
+      reasonCode: "recipient_unavailable", idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    assert.equal(declinedResponse.handoff.status, "declined");
+    assert.equal(declinedResponse.task.status, "in_progress");
+    assert.equal(declinedResponse.task.owner_subject, subject);
+    assert.equal(declinedResponse.task.owner_role_code, "integration_clinician");
+    assert.equal(declinedResponse.task.record_version, 7);
+
+    const acceptedHandoff = await createWorkflowTaskHandoff(app, workflowHandoffCreateContext, {
+      taskId: handoffWorkflow.initial_task.id,
+      targetRoleCode: "receiving_clinician",
+      expectedVersion: declinedResponse.task.record_version,
+      reasonCode: "specialty_review",
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    });
+    assert.equal(acceptedHandoff.task.record_version, 8);
+    const acceptedResponse = await respondWorkflowHandoff(app, receiverHandoffRespondContext, {
+      handoffId: acceptedHandoff.handoff.id, decision: "accept", expectedVersion: 1,
+      reasonCode: "recipient_accepted", idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    assert.equal(acceptedResponse.handoff.status, "accepted");
+    assert.equal(acceptedResponse.task.status, "assigned");
+    assert.equal(acceptedResponse.task.owner_subject, receiverSubject);
+    assert.equal(acceptedResponse.task.owner_role_code, "receiving_clinician");
+    assert.equal(acceptedResponse.task.record_version, 9);
+
+    await assert.rejects(
+      transitionWorkflowTask(app, workflowTaskUpdateContext, {
+        taskId: handoffWorkflow.initial_task.id, operation: "start",
+        expectedVersion: acceptedResponse.task.record_version, reasonCode: "stale_source_owner",
+        evidenceRefs: [], idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      error => error.code === "TASK_NOT_OWNED_BY_ACTOR" && error.status === 403
+    );
+    const receiverContinuesTask = await transitionWorkflowTask(app, receiverTaskUpdateContext, {
+      taskId: handoffWorkflow.initial_task.id, operation: "start",
+      expectedVersion: acceptedResponse.task.record_version, reasonCode: "receiver_continues",
+      evidenceRefs: [], idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    assert.equal(receiverContinuesTask.task.status, "in_progress");
+    assert.equal(receiverContinuesTask.task.owner_subject, receiverSubject);
+    assert.equal(receiverContinuesTask.task.owner_role_code, "receiving_clinician");
+
+    const handoffHistory = await listWorkflowHandoffs(app, receiverHandoffReadContext, {
+      correlationId: randomUUID()
+    });
+    assert.ok(!handoffHistory.some(item => item.id === cancelledHandoff.handoff.id),
+      "recipient role must not see a cancellation issued by the source owner");
+    assert.ok(handoffHistory.some(item => item.id === declinedHandoff.handoff.id &&
+      item.history.some(event => event.to_status === "declined")));
+    assert.ok(handoffHistory.some(item => item.id === acceptedHandoff.handoff.id &&
+      item.history.some(event => event.to_status === "accepted")));
+    const sourceHandoffHistory = await listWorkflowHandoffs(app, workflowHandoffReadContext, {
+      correlationId: randomUUID()
+    });
+    assert.ok(sourceHandoffHistory.some(item => item.id === cancelledHandoff.handoff.id &&
+      item.history.some(event => event.to_status === "cancelled")));
 
     // Persisted Capture vertical slice: synthetic candidates are linked to opaque Core IDs,
     // remain separate from the patient master, and require field-level human review.
@@ -1271,6 +1487,61 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const apiWorkflowAfterAdvance = (await apiWorkflowAfterAdvanceResponse.json()).data;
     assert.equal(apiWorkflowAfterAdvance.instance.current_stage, "encounter_registration");
     assert.equal(apiWorkflowAfterAdvance.stage_transitions.length, 1);
+
+    const apiHandoffWorkflowStart = await fetch(`${base}/core/v1/encounters/${apiEncounter.id}/workflows`, {
+      method: "POST",
+      headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({ pathway_id: "workflow-task-handoff", pathway_version: 1 })
+    });
+    assert.equal(apiHandoffWorkflowStart.status, 201);
+    const apiHandoffWorkflow = (await apiHandoffWorkflowStart.json()).data;
+    const apiHandoffClaim = await fetch(`${base}/core/v1/tasks/${apiHandoffWorkflow.initial_task.id}/claim`, {
+      method: "POST",
+      headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({ expected_version: 1 })
+    });
+    assert.equal(apiHandoffClaim.status, 200);
+    const apiHandoffStarted = await fetch(`${base}/core/v1/tasks/${apiHandoffWorkflow.initial_task.id}`, {
+      method: "PATCH",
+      headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({
+        operation: "start",
+        expected_version: (await apiHandoffClaim.json()).data.task.record_version,
+        reason_code: "work_started",
+        evidence_refs: []
+      })
+    });
+    assert.equal(apiHandoffStarted.status, 200);
+    const apiHandoffTask = (await apiHandoffStarted.json()).data.task;
+    assert.equal(apiHandoffTask.owner_subject, subject);
+    const apiHandoffCreate = await fetch(`${base}/core/v1/tasks/${apiHandoffWorkflow.initial_task.id}/handoffs`, {
+      method: "POST",
+      headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({
+        target_role_code: "receiving_clinician",
+        expected_version: apiHandoffTask.record_version,
+        reason_code: "specialty_review"
+      })
+    });
+    assert.equal(apiHandoffCreate.status, 201);
+    const apiHandoff = (await apiHandoffCreate.json()).data;
+    assert.equal(apiHandoff.handoff.status, "pending");
+    assert.equal(apiHandoff.task.status, "waiting_external");
+    assert.equal(apiHandoff.task.owner_subject, apiHandoffTask.owner_subject);
+    const apiHandoffInbox = await fetch(`${base}/core/v1/handoffs`, { headers });
+    assert.equal(apiHandoffInbox.status, 200);
+    assert.ok((await apiHandoffInbox.json()).data.some(item => item.id === apiHandoff.handoff.id));
+    const apiHandoffCancel = await fetch(`${base}/core/v1/handoffs/${apiHandoff.handoff.id}/cancel`, {
+      method: "POST",
+      headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({ expected_version: 1, reason_code: "source_replanned" })
+    });
+    assert.equal(apiHandoffCancel.status, 200);
+    const apiHandoffCancelled = (await apiHandoffCancel.json()).data;
+    assert.equal(apiHandoffCancelled.handoff.status, "cancelled");
+    assert.equal(apiHandoffCancelled.task.status, "in_progress");
+    assert.equal(apiHandoffCancelled.task.owner_subject, apiHandoffTask.owner_subject);
+
     const apiEncounterUpdate = await fetch(`${base}/core/v1/encounters/${apiEncounter.id}`, {
       method: "PATCH",
       headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },

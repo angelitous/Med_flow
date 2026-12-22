@@ -7,7 +7,8 @@ const PERMISSION_CODES = new Set([
   "patient.identity.match", "patient.identity.adjudicate", "capture.import.create", "capture.import.read", "capture.import.review",
   "capture.media.create", "capture.media.read", "capture.media.review", "capture.media.delete", "capture.media.reconcile", "capture.media.retention",
   "workflow.definition.read", "workflow.instance.start", "workflow.instance.read",
-  "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate", "workflow.stage.advance"
+  "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate", "workflow.stage.advance",
+  "workflow.handoff.create", "workflow.handoff.read", "workflow.handoff.respond", "workflow.handoff.cancel"
 ]);
 const authorizedContexts = new WeakSet();
 
@@ -67,10 +68,11 @@ async function setTransactionContext(client, context) {
     "set_config('medflow.tenant_id', $3, true), " +
     "set_config('medflow.facility_id', $4, true), " +
     "set_config('medflow.purpose_code', $5, true), " +
-    "set_config('medflow.permission_code', $6, true)",
+    "set_config('medflow.permission_code', $6, true), " +
+    "set_config('medflow.role_code', $7, true)",
     [
       context.actorIssuer, context.actorSubject, context.tenantId,
-      context.facilityId, context.purposeCode, context.permissionCode
+      context.facilityId, context.purposeCode, context.permissionCode, context.roleCode
     ]
   );
 }

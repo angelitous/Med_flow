@@ -123,7 +123,7 @@ Target modules: charge capture, coding support, payer/eligibility, account recon
 - Patient Administration owns patient identity state, encounters, ADT and bed assignments.
 - Capture & Evidence owns source imports, provenance, object manifests, scan/review state and retention metadata.
 - Clinical Record owns clinical documents, observations, orders, results, signatures and amendments.
-- Workflow owns workflow instances, tasks, timers, handoffs, escalation and deterministic transition state.
+- Workflow owns workflow instances, tasks, role-targeted handoff custody requests/decisions, timers, escalation and deterministic transition state.
 - Patient Safety owns safety policies, hooks, risk classes and authorization requirements; clinical services own the underlying clinical records.
 - Interoperability owns endpoint configuration, interface profiles, inbound/outbound mappings, inbox/outbox, acknowledgements and reconciliation state.
 - Audit & Governance owns immutable access/action evidence, policy versioning and review records.
@@ -176,3 +176,8 @@ A phase is complete only when the relevant code, tests, operational runbooks and
 ## Current evidence integration boundary
 
 Workflow task completion and stage advancement now resolve only three typed source references: clean/human-approved Capture media, human-accepted Capture fields and second-actor identity decisions. The system persists a hash/version/reviewer snapshot and rechecks the live source before stage advancement. Arbitrary external URLs and generic URNs are not accepted as evidence. This remains synthetic-only and is not a clinical attestation or proof of clinical validity.
+
+
+## Workflow task handoff boundary
+
+Migration 0015 adds role-scoped handoffs. The source owner can request a handoff to a different authorized role; the task remains assigned to the source owner while `waiting_external`. Only a distinct actor with the target role and an active `workflow.handoff.respond` grant can accept or decline. Acceptance transfers task custody; decline/cancel returns work to the source owner. A pending request blocks normal task mutation/escalation/completion. The current feature proves role-level task custody acknowledgement only; it does not yet capture a clinical SBAR payload, receiver read confirmation or a timer-driven escalation, and does not select an individual receiving clinician.
