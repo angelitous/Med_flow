@@ -1,7 +1,7 @@
 # MEDFLOW — Clinical Learning Loop Execution Plan
 
 - Baseline date: 2026-12-21
-- Status: contract/target-architecture slice; runtime work not started by this change
+- Status: CL-00 contract baseline committed; CL-01 persistence/RLS migration and integration tests staged for CI validation
 - Deployment target: institution-controlled, on-premises
 
 ## Objective and scope
@@ -32,9 +32,13 @@ The first release excludes autonomous diagnosis/prescribing, online production l
 
 Add the ADR, architecture, five JSON Schemas and synthetic contract tests. No clinical route, database table or training worker is enabled by this slice. Passing schemas is not clinical validation.
 
-### CL-01 — Append-only persistence
+### CL-01 — Append-only persistence and RLS (implementation staged)
 
-Add forward-only migrations. Keep prediction, feedback, outcome reconciliation, adjudication, eligibility, dataset snapshot and model candidate/release as separate records. Each requires tenant/facility/purpose scope, encounter link, server-derived actor, version, timestamps and source references. Enable and FORCE RLS. Use composite foreign keys to prevent cross-tenant/facility links. Historical feedback, signed outcome and adjudication decisions are immutable; corrections append linked versions.
+Migration `0028_clinical_learning_persistence.sql` creates five aggregates: prediction snapshots, hypothesis feedback events, clinical outcome versions, diagnostic adjudications and learning eligibility decisions. Each record is bound to tenant/facility/patient/encounter and a purpose-scoped patient-access grant. RLS is enabled and forced. The runtime role receives SELECT/INSERT only; immutable triggers reject UPDATE/DELETE.
+
+The integration test `test/infrastructure/clinical-learning-persistence.integration.test.js` covers synthetic writes, treatment/quality/research purpose separation, cross-facility and cross-tenant read isolation, actor binding, runtime mutation denial, privileged mutation rejection and forced RLS.
+
+CL-01 does not register the new permission codes in the identity resolver or extend durable outbox/audit allow-lists. Those changes belong to CL-02. Clinical API routes and workers remain disabled until permission/event synchronization is complete and validated. Review CI before calling CL-01 complete.
 
 ### CL-02 — Permission/event synchronization
 
