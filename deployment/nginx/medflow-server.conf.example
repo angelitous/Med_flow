@@ -32,6 +32,25 @@ server {
     access_log /var/log/nginx/medflow-access.log medflow_safe;
     error_log  /var/log/nginx/medflow-error.log warn;
 
+    # The SCIM connector is machine-to-machine and receives a lower request rate.
+    # Keep its bearer token out of query strings and all access-log formats.
+    location ^~ /scim/v2/ {
+        limit_req zone=medflow_scim_rate burst=10 nodelay;
+        limit_req_status 429;
+        limit_conn medflow_core_conn 10;
+        limit_conn_status 429;
+
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_connect_timeout 3s;
+        proxy_send_timeout 30s;
+        proxy_read_timeout 30s;
+        proxy_pass http://127.0.0.1:4173;
+    }
+
     # Only the authenticated Core web/API plane is proxied. The institutional
     # Node runtime itself independently rejects all demo pages and /api routes.
     location ^~ /core/ {

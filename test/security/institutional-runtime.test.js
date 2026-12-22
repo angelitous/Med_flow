@@ -76,6 +76,9 @@ test("institutional runtime rejects demo APIs and only serves allowlisted Core a
   assert.equal(workforcePayload.oidc.client_id, "medflow-workforce-test-client");
   assert.equal(workforcePayload.oidc.redirect_uri, "https://medflow.example.test/core/workforce.html");
 
+  const scimDisabled = await fetch(base + "/scim/v2/Users");
+  assert.equal(scimDisabled.status, 503, "SCIM must remain disabled until an institution provisions a connector secret");
+
   const identityConfig = await fetch(base + "/core/identity-review/config");
   assert.equal(identityConfig.status, 200);
   const config = await identityConfig.json();

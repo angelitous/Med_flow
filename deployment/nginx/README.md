@@ -11,7 +11,7 @@ This is an example profile for a hospital-managed Nginx edge. It is not enabled 
 Security properties in this reference:
 - TLS 1.2 and TLS 1.3 only; no TLS early data or TLS session tickets.
 - HSTS is emitted at the TLS terminator; Node does not pretend to terminate TLS.
-- Core requests are bounded by per-IP request and connection limits (8 requests/sec average, burst 20; max 20 concurrent connections).
+- Core requests are bounded by per-IP request and connection limits (8 requests/sec average, burst 20; max 20 concurrent connections). SCIM connector routes use a separate 2 requests/sec average, burst 10; max 10 concurrent connections.
 - Access logs use `$uri`, not `$request` or `$request_uri`, so OAuth query parameters are not recorded.
 - Only `/core/` is proxied; the health route is local-only and other paths return 404.
 - Request body size and connection timeouts are bounded.
