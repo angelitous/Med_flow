@@ -59,13 +59,14 @@ This validates the presence and traceability of DDL/RLS declarations, not the co
 
 The current registry does not grant blanket cross-domain access. It names exact imports and SQL writes already present in the codebase. These are visible warnings to be removed as each owning-context command/port is introduced:
 
-- Workflow orchestration directly invokes patient-safety pathway policy modules and imports a resource-operations maintenance contract.
 - Patient/ADT registration writes patient identity and access-scope rows from the ADT repository.
 - Bed management updates an encounter while changing bed assignment.
 - Workflow closeout updates a resource-operations maintenance request.
 - Maintenance closeout advances a workflow instance directly.
 
 These exceptions are not design endorsements. They preserve current behavior while making the dependency debt measurable and preventing additional undocumented cross-context access.
+
+The direct workflow imports for patient-safety evaluation and maintenance-pathway validation have been removed. The workflow repository now consumes injected ports bound by the HTTP composition root; absent ports fail closed with an explicit 503 error. Safety-hook identifiers and policy levels are shared through the versioned `contracts/safety-policy-v1.js` contract.
 
 ## Commands and CI
 
