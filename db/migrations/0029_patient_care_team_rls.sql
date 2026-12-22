@@ -239,21 +239,8 @@ CREATE POLICY patient_care_team_assignment_select
     AND (
       (issuer=current_setting('medflow.actor_issuer',true)
         AND subject=current_setting('medflow.actor_subject',true))
-      OR (
-        current_setting('medflow.permission_code',true) IN (
-          'patient.care_team.read','patient.care_team.assign','patient.care_team.approve','patient.care_team.end'
-        )
-        AND EXISTS (
-          SELECT 1
-          FROM patient_administration.patient_care_team_assignments manager_cta
-          WHERE manager_cta.tenant_id=patients.tenant_id
-            AND manager_cta.facility_id=NULLIF(current_setting('medflow.facility_id',true),'')::uuid
-            AND manager_cta.patient_id=patients.id
-            AND manager_cta.service_id=NULLIF(current_setting('medflow.service_id',true),'')::uuid
-            AND manager_cta.status='active'
-            AND manager_cta.valid_from<=now()
-            AND (manager_cta.valid_until IS NULL OR manager_cta.valid_until>now())
-        )
+      OR current_setting('medflow.permission_code',true) IN (
+        'patient.care_team.read','patient.care_team.assign','patient.care_team.approve','patient.care_team.end'
       )
     )
   );
@@ -465,8 +452,21 @@ CREATE POLICY patient_select_via_active_scope
           AND (wa.valid_until IS NULL OR wa.valid_until>now())
           AND wa.authorization_role_code=current_setting('medflow.role_code',true)
       )
-      OR current_setting('medflow.permission_code',true) IN (
-        'patient.care_team.read','patient.care_team.assign','patient.care_team.approve','patient.care_team.end'
+      OR (
+        current_setting('medflow.permission_code',true) IN (
+          'patient.care_team.read','patient.care_team.assign','patient.care_team.approve','patient.care_team.end'
+        )
+        AND EXISTS (
+          SELECT 1
+          FROM patient_administration.patient_care_team_assignments manager_cta
+          WHERE manager_cta.tenant_id=patients.tenant_id
+            AND manager_cta.facility_id=NULLIF(current_setting('medflow.facility_id',true),'')::uuid
+            AND manager_cta.patient_id=patients.id
+            AND manager_cta.service_id=NULLIF(current_setting('medflow.service_id',true),'')::uuid
+            AND manager_cta.status='active'
+            AND manager_cta.valid_from<=now()
+            AND (manager_cta.valid_until IS NULL OR manager_cta.valid_until>now())
+        )
       )
     )
   );
