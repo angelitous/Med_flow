@@ -172,6 +172,7 @@ export async function executeFhirSandboxPull({
   shadowSink,
   resolveEncounter,
   resolveLocation,
+  trustedSourceReferenceDigest = null,
   attempt = 1,
   now = new Date()
 }) {
@@ -189,12 +190,18 @@ export async function executeFhirSandboxPull({
   const clock = now instanceof Date ? now : new Date(now);
   if (!Number.isFinite(clock.getTime())) throw runtimeError("now must be a valid date", "INVALID_CLOCK");
 
-  const sourceReferenceDigest = sha256Canonical({
+  const computedSourceReferenceDigest = sha256Canonical({
     connectorId: connector.connectorId,
     partnerId: connector.partnerId,
     resourceType: "Encounter",
     resourceId
   });
+  // Persistent target registries may supply a keyed digest without persisting
+  // the partner's external resource identifier in the operational database.
+  const sourceReferenceDigest = trustedSourceReferenceDigest ?? computedSourceReferenceDigest;
+  if (typeof sourceReferenceDigest !== "string" || !/^[a-f0-9]{64}$/.test(sourceReferenceDigest)) {
+    throw runtimeError("Trusted source-reference digest must be a SHA-256 or keyed 256-bit digest", "INVALID_SOURCE_REFERENCE_DIGEST");
+  }
   const cursor = assertCursor(await cursorStore.read(connector.connectorId, sourceReferenceDigest));
   const requestUrl = new URL("Encounter/" + encodeURIComponent(resourceId), connector.endpointBaseUrl);
   const headers = { accept: "application/fhir+json" };
@@ -326,7 +333,16 @@ export async function executeFhirSandboxPull({
         observation,
         idempotencyKey: observation.idempotencyKey
       });
-    } catch {
+    } catch (error) {
+      if (error?.code === "SHADOW_OBSERVATION_CONFLICT") {
+        return Object.freeze({
+          status: "quarantined",
+          reasonCode: "SHADOW_OBSERVATION_CONFLICT",
+          idempotencyKey: observation.idempotencyKey,
+          networkWritesAttempted: false,
+          domainMutationPerformed: false
+        });
+      }
       return Object.freeze({
         status: "shadow_sink_unavailable",
         reasonCode: "SHADOW_EVIDENCE_STORE_UNAVAILABLE",

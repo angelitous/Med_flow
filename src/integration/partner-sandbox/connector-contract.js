@@ -78,7 +78,7 @@ export function validateSandboxConnector(connector, profile) {
   const allowedKeys = new Set([
     "connectorId", "partnerId", "profileVersion", "tenantId", "facilityId",
     "environment", "protocol", "endpointBaseUrl", "allowedOrigins", "auth",
-    "permissions", "shadowOnly", "timeoutMs", "maxResponseBytes", "retry"
+    "permissions", "shadowOnly", "timeoutMs", "maxResponseBytes", "pollIntervalSeconds", "retry"
   ]);
   if (Object.keys(connector).some(key => !allowedKeys.has(key))) {
     throw fail("The connector contains unsupported configuration fields");
@@ -132,6 +132,11 @@ export function validateSandboxConnector(connector, profile) {
   if (!Number.isInteger(connector.maxResponseBytes) ||
       connector.maxResponseBytes < 1024 || connector.maxResponseBytes > 4 * 1024 * 1024) {
     throw fail("Connector maxResponseBytes must be between 1024 and 4194304");
+  }
+
+  if (!Number.isInteger(connector.pollIntervalSeconds) ||
+      connector.pollIntervalSeconds < 30 || connector.pollIntervalSeconds > 86400) {
+    throw fail("Connector pollIntervalSeconds must be between 30 and 86400");
   }
 
   const retry = connector.retry;

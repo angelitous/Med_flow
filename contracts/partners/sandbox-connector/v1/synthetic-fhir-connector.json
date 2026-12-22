@@ -23,6 +23,7 @@
   "shadowOnly": true,
   "timeoutMs": 5000,
   "maxResponseBytes": 1048576,
+  "pollIntervalSeconds": 300,
   "retry": {
     "maxAttempts": 5,
     "baseDelayMs": 1000,
