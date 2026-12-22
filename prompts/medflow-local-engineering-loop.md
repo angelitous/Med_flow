@@ -56,6 +56,17 @@ Only use the current worktree. Never edit the user's original checkout or other 
 - If external browsing is unavailable, reuse verified references already in the repository. Record exact external research needed as blocked_external_research and continue with safe work.
 - Link every requirement to ADR/specification, code, test and evidence.
 
+## Mandatory research traceability
+
+Before selecting or changing a non-trivial architecture, security, interoperability, workflow or clinical behavior:
+- Search the repository's existing research register, ADRs, standards mappings and previous decisions first.
+- Use verified official standards/specifications and peer-reviewed papers relevant to the exact engineering question. Record release/version, publication date, DOI or canonical URL, scope/population where relevant, and limitations.
+- Create or update a concise record under `docs/research/engineering-decisions/` when a decision materially changes the design. Link each requirement to evidence, ADR, implementation path and test.
+- Distinguish normative requirements, empirical study findings, expert guidance and local engineering assumptions. Do not treat them as interchangeable.
+- For clinical evidence, assess setting, population, comparator, endpoint, bias, external validity and whether the finding can legitimately be transferred to the proposed hospital workflow.
+- If web access is unavailable, cite only sources already present and verified in the repository. Record the exact missing question and authority/source needed as `blocked_external_research`; continue other independent engineering work.
+- Never invent papers, DOIs, source dates, standard clauses, Mexican legal interpretations or measured performance values.
+
 ## Risk gates
 Every task is low, sensitive or clinical.
 - Sensitive: IAM, RLS, cryptography, keys, security, audit, retention, migrations and external integration.
