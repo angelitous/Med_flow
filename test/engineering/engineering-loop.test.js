@@ -1,4 +1,5 @@
 import test from "node:test";
+import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { buildExecutionPlan, validateBacklog } from "../../scripts/engineering-loop.mjs";
 
@@ -91,4 +92,14 @@ test("reports complete only for evidence-backed done tasks", () => {
 
 test("rejects invalid plan limits", () => {
   assert.throws(() => buildExecutionPlan(backlog([task("A")]), 0), RangeError);
+});
+
+test("the committed MEDFLOW backlog validates as a dependency graph", async () => {
+  const contents = await readFile(new URL("../../docs/roadmap/closed-loop-engineering-backlog.json", import.meta.url), "utf8");
+  const actualBacklog = JSON.parse(contents);
+  assert.equal(actualBacklog.tasks.length, 30);
+  assert.deepEqual(validateBacklog(actualBacklog), []);
+  const plan = buildExecutionPlan(actualBacklog);
+  assert.equal(plan.allDone, false);
+  assert.ok(plan.nextTasks.length > 0);
 });
