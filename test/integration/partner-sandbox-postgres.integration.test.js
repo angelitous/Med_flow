@@ -62,10 +62,14 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
   });
   const tenantId = randomUUID();
   const facilityId = randomUUID();
+  const facilityIdTwo = randomUUID();
   const issuer = "https://partner-sandbox.medflow.test/";
   const maker = "partner-manager-" + randomUUID();
   const approver = "partner-approver-" + randomUUID();
   const worker = "partner-worker-" + randomUUID();
+  const makerTwo = "partner-manager-two-" + randomUUID();
+  const approverTwo = "partner-approver-two-" + randomUUID();
+  const workerTwo = "partner-worker-two-" + randomUUID();
   const policyVersion = "partner-sandbox-policy-v1";
   const managerRole = "partner_sandbox_manager";
   const workerRole = "partner_sandbox_worker";
@@ -78,7 +82,7 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     expiresAt: Math.floor(Date.now() / 1000) + 600
   });
 
-  async function addIdentity(subject, roleCode, permissions) {
+  async function addIdentity(subject, roleCode, permissions, scopedFacilityId = facilityId) {
     await admin.query(
       "INSERT INTO identity.principals (issuer, subject, display_name) VALUES ($1,$2,$3)",
       [issuer, subject, "Synthetic partner sandbox test actor"]
@@ -89,11 +93,11 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     );
     await admin.query(
       "INSERT INTO identity.facility_memberships (tenant_id, facility_id, issuer, subject) VALUES ($1,$2,$3,$4)",
-      [tenantId, facilityId, issuer, subject]
+      [tenantId, scopedFacilityId, issuer, subject]
     );
     await admin.query(
       "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1,$2,$3,$4,$5)",
-      [tenantId, facilityId, issuer, subject, roleCode]
+      [tenantId, scopedFacilityId, issuer, subject, roleCode]
     );
     for (const permissionCode of permissions) {
       await admin.query(
@@ -122,9 +126,16 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
       "INSERT INTO organization.facilities (tenant_id, id, code, name) VALUES ($1,$2,'partner-facility','Synthetic partner sandbox facility')",
       [tenantId, facilityId]
     );
+    await admin.query(
+      "INSERT INTO organization.facilities (tenant_id, id, code, name) VALUES ($1,$2,'partner-facility-two','Synthetic partner sandbox facility two')",
+      [tenantId, facilityIdTwo]
+    );
     await addIdentity(approver, managerRole, managerPermissions);
     await addIdentity(maker, managerRole, managerPermissions);
     await addIdentity(worker, workerRole, ["integration.partner.sandbox.process"]);
+    await addIdentity(approverTwo, managerRole, managerPermissions, facilityIdTwo);
+    await addIdentity(makerTwo, managerRole, managerPermissions, facilityIdTwo);
+    await addIdentity(workerTwo, workerRole, ["integration.partner.sandbox.process"], facilityIdTwo);
 
     const managerContext = await resolveAuthorizationContext({
       pool: app, verifiedToken: tokenFor(maker), tenantId, facilityId,
@@ -145,6 +156,18 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     const readerContext = await resolveAuthorizationContext({
       pool: app, verifiedToken: tokenFor(maker), tenantId, facilityId,
       purposeCode: "operations", permissionCode: "integration.partner.sandbox.read"
+    });
+    const managerContextTwo = await resolveAuthorizationContext({
+      pool: app, verifiedToken: tokenFor(makerTwo), tenantId, facilityId: facilityIdTwo,
+      purposeCode: "operations", permissionCode: "integration.partner.sandbox.manage"
+    });
+    const approverContextTwo = await resolveAuthorizationContext({
+      pool: app, verifiedToken: tokenFor(approverTwo), tenantId, facilityId: facilityIdTwo,
+      purposeCode: "operations", permissionCode: "integration.partner.sandbox.manage"
+    });
+    const workerContextTwo = await resolveAuthorizationContext({
+      pool: app, verifiedToken: tokenFor(workerTwo), tenantId, facilityId: facilityIdTwo,
+      purposeCode: "operations", permissionCode: "integration.partner.sandbox.process"
     });
 
     const connector = {
@@ -177,6 +200,29 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
       correlationId: randomUUID()
     });
     assert.equal(activated.status, "active");
+
+    const connectorTwo = {
+      ...connectorTemplate,
+      connectorId: randomUUID(),
+      tenantId,
+      facilityId: facilityIdTwo
+    };
+    const registeredTwo = await registerPartnerSandboxConnector(app, managerContextTwo, {
+      connector: connectorTwo, profile, correlationId: randomUUID()
+    });
+    await approvePartnerSandboxConnector(app, approverContextTwo, registeredTwo.id, {
+      correlationId: randomUUID()
+    });
+    await activatePartnerSandboxConnector(app, approverContextTwo, registeredTwo.id, {
+      correlationId: randomUUID()
+    });
+    const digestTwo = "c".repeat(64);
+    const targetTwo = await addPartnerSandboxTarget(app, managerContextTwo, registeredTwo.id, {
+      sourceReferenceDigest: digestTwo,
+      protectedReferenceRef: "urn:medflow:protected-reference:partner-resource:synthetic-target-0003",
+      correlationId: randomUUID()
+    });
+    assert.equal(targetTwo.job.status, "pending");
 
     const capacityConfigured = await configurePartnerWorkerCapacity(app, capacityManagerContext, {
       maxConcurrent: 1,
@@ -215,14 +261,20 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
 
     // Two independent worker transactions race for two due jobs. The shared
     // policy-row lock must admit only one globally, despite both replicas asking.
+    const facilityOneRows = await withReaderCheck(app, workerContext);
+    const facilityTwoRows = await withReaderCheck(app, workerContextTwo);
+    assert.equal(facilityOneRows.connectors, 1);
+    assert.equal(facilityTwoRows.connectors, 1);
+
     const competingClaims = await Promise.all([
       claimDuePartnerPollJobs(app, workerContext, { limit: 5, leaseSeconds: 60, correlationId: randomUUID() }),
-      claimDuePartnerPollJobs(app, workerContext, { limit: 5, leaseSeconds: 60, correlationId: randomUUID() })
+      claimDuePartnerPollJobs(app, workerContextTwo, { limit: 5, leaseSeconds: 60, correlationId: randomUUID() })
     ]);
     const winners = competingClaims.flatMap(result => result.claimed);
     assert.equal(winners.length, 1);
     assert.equal(competingClaims.reduce((sum, result) => sum + result.capacity.availableConcurrency, 0), 1);
-    await releasePartnerPollJob(app, workerContext, {
+    const winnerContext = competingClaims[0].claimed.length > 0 ? workerContext : workerContextTwo;
+    await releasePartnerPollJob(app, winnerContext, {
       jobId: winners[0].id,
       leaseToken: winners[0].leaseToken,
       leaseGeneration: winners[0].leaseGeneration,
@@ -424,6 +476,8 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     assert.equal(visible.observations, 1);
   } finally {
     await admin.query("DELETE FROM audit.access_events WHERE tenant_id=$1", [tenantId]);
+    await admin.query("DELETE FROM integration.partner_worker_capacity_leases WHERE tenant_id=$1", [tenantId]);
+    await admin.query("DELETE FROM integration.partner_worker_capacity_policies WHERE tenant_id=$1", [tenantId]);
     await admin.query("DELETE FROM integration.partner_poll_job_transitions WHERE tenant_id=$1", [tenantId]);
     await admin.query("DELETE FROM integration.partner_shadow_observations WHERE tenant_id=$1", [tenantId]);
     await admin.query("DELETE FROM integration.partner_connector_cursors WHERE tenant_id=$1", [tenantId]);
@@ -437,7 +491,7 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     await admin.query("DELETE FROM organization.facilities WHERE tenant_id=$1", [tenantId]);
     await admin.query(
       "DELETE FROM identity.principals WHERE issuer=$1 AND subject = ANY($2::text[])",
-      [issuer, [maker, approver, worker]]
+      [issuer, [maker, approver, worker, makerTwo, approverTwo, workerTwo]]
     );
     await admin.query("DELETE FROM organization.tenants WHERE id=$1", [tenantId]);
     await app.end();
