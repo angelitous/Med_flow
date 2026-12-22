@@ -217,6 +217,7 @@ function Get-OpenPrSnapshot {
     $snapshot = [System.Collections.Generic.List[object]]::new()
 
     foreach ($pr in $prs) {
+        if ([string]$pr.headRefName -eq $BranchName) { continue }
         $owner = ""
         if ($pr.headRepositoryOwner -and $pr.headRepositoryOwner.login) {
             $owner = [string]$pr.headRepositoryOwner.login
@@ -256,6 +257,16 @@ function Get-OpenPrSnapshot {
     $snapshot | ConvertTo-Json -Depth 24 | Set-Content -LiteralPath $path -Encoding utf8
     return [pscustomobject]@{ Count = $snapshot.Count; Json = ($snapshot | ConvertTo-Json -Depth 24); Path = $path }
 }
+function Get-AggregationPrSnapshot {
+    $json = Get-Text -File "gh" -Arguments @(
+        "pr", "list", "--repo", $RepoName, "--state", "open", "--head", $BranchName,
+        "--json", "number,title,headRefOid,baseRefName,mergeStateStatus,reviewDecision,statusCheckRollup,url"
+    ) -Directory $Worktree
+    $matches = @($json | ConvertFrom-Json)
+    if ($matches.Count -eq 0) { return $null }
+    return $matches[0]
+}
+
 function Assert-SafeStagedPaths {
     $paths = @(& git -C $Worktree diff --cached --name-only)
     $patterns = @(
@@ -301,6 +312,11 @@ $RepoName = (Get-Text -File "gh" -Arguments @("repo", "view", "--json", "nameWit
 if ($RepoName -ne "angelitous/Med_flow") { throw "Wrong repository: $RepoName" }
 $origin = (Get-Text -File "git" -Arguments @("remote", "get-url", "origin") -Directory $repoRoot).Trim()
 if ($origin -notmatch 'github\.com[:/]angelitous/Med_flow(?:\.git)?$') { throw "Unexpected origin: $origin" }
+$gitAuthor = (& git -C $repoRoot config user.name 2>$null)
+$gitEmail = (& git -C $repoRoot config user.email 2>$null)
+if (-not $gitAuthor -or -not $gitEmail) {
+    throw "Configure git user.name and user.email before running the loop; commits are created on your local aggregation branch."
+}
 $dockerCheck = @(& docker info 2>&1)
 if ($LASTEXITCODE -ne 0) { throw "Docker Desktop is not running." }
 $k6Version = Get-Text -File "k6" -Arguments @("version") -Directory $repoRoot
@@ -348,6 +364,7 @@ try {
         Write-Step "CYCLE $cycle OF ${MaxCycles}: refresh GitHub graph and perform one engineering unit."
         Invoke-Logged -File "git" -Arguments @("fetch", "--prune", "origin") -Directory $Worktree -Log (Join-Path $RunDirectory ("cycle-{0:D3}-fetch.log" -f $cycle))
         $snapshot = Get-OpenPrSnapshot
+        $aggregationPr = Get-AggregationPrSnapshot
         $backlog = Get-Backlog
         $doneBefore = Get-DoneCount $backlog
         $head = (Get-Text -File "git" -Arguments @("rev-parse", "HEAD") -Directory $Worktree).Trim()
@@ -362,6 +379,10 @@ Base branch: origin/$BaseBranch
 Current HEAD: $head
 Open GitHub PR count: $($snapshot.Count)
 Open PR snapshot file: $($snapshot.Path)
+Current aggregation Draft PR (excluded from source PR candidates):
+$($aggregationPr | ConvertTo-Json -Depth 20)
+
+If this aggregation PR has failing GitHub checks, inspect recent failed workflow logs using gh run list and gh run view. Repair that failure before selecting another source PR. Never integrate the aggregation PR into itself.
 
 BACKLOG:
 $((Get-Content -LiteralPath (Join-Path $Worktree "docs/roadmap/engineering-loop-backlog.json") -Raw))
