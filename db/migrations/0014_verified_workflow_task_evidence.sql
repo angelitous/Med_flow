@@ -263,3 +263,95 @@ $medflow$;
 CREATE TRIGGER guard_intake_candidate_review_update
   BEFORE UPDATE ON capture.intake_candidates
   FOR EACH ROW EXECUTE FUNCTION capture.guard_intake_candidate_review_update();
+
+
+CREATE OR REPLACE FUNCTION patient_administration.guard_identity_match_case_update()
+RETURNS trigger LANGUAGE plpgsql AS $medflow$
+BEGIN
+  IF OLD.status NOT IN ('pending', 'conflict') THEN
+    RAISE EXCEPTION 'terminal identity match cases are immutable'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF NEW.tenant_id IS DISTINCT FROM OLD.tenant_id
+     OR NEW.id IS DISTINCT FROM OLD.id
+     OR NEW.facility_id IS DISTINCT FROM OLD.facility_id
+     OR NEW.purpose_code IS DISTINCT FROM OLD.purpose_code
+     OR NEW.patient_id IS DISTINCT FROM OLD.patient_id
+     OR NEW.matched_patient_id IS DISTINCT FROM OLD.matched_patient_id
+     OR NEW.identifier_system IS DISTINCT FROM OLD.identifier_system
+     OR NEW.identifier_type IS DISTINCT FROM OLD.identifier_type
+     OR NEW.identifier_hmac IS DISTINCT FROM OLD.identifier_hmac
+     OR NEW.key_version IS DISTINCT FROM OLD.key_version
+     OR NEW.source_record_ref IS DISTINCT FROM OLD.source_record_ref
+     OR NEW.match_state IS DISTINCT FROM OLD.match_state
+     OR NEW.created_by_issuer IS DISTINCT FROM OLD.created_by_issuer
+     OR NEW.created_by_subject IS DISTINCT FROM OLD.created_by_subject
+     OR NEW.created_at IS DISTINCT FROM OLD.created_at
+     OR NEW.record_version <> OLD.record_version + 1
+     OR NEW.reviewed_by_issuer IS DISTINCT FROM current_setting('medflow.actor_issuer', true)
+     OR NEW.reviewed_by_subject IS DISTINCT FROM current_setting('medflow.actor_subject', true)
+     OR NEW.reviewed_at IS NULL
+     OR NEW.reason_code IS NULL THEN
+    RAISE EXCEPTION 'identity match case allows only an attributed terminal adjudication'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM patient_administration.identity_match_decisions d
+    WHERE d.tenant_id = NEW.tenant_id
+      AND d.case_id = NEW.id
+      AND d.case_version = NEW.record_version
+      AND d.reason_code = NEW.reason_code
+      AND d.decided_by_issuer = NEW.reviewed_by_issuer
+      AND d.decided_by_subject = NEW.reviewed_by_subject
+  ) THEN
+    RAISE EXCEPTION 'terminal identity match case requires an immutable decision record'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF OLD.status = 'pending' AND NEW.status NOT IN ('accepted', 'rejected') THEN
+    RAISE EXCEPTION 'pending identity match case may only be accepted or rejected'
+      USING ERRCODE = '42501';
+  END IF;
+  IF OLD.status = 'conflict' AND NEW.status NOT IN ('rejected', 'escalated') THEN
+    RAISE EXCEPTION 'conflicting identity match case may only be rejected or escalated'
+      USING ERRCODE = '42501';
+  END IF;
+  RETURN NEW;
+END;
+$medflow$;
+
+-- Identity adjudication is terminal. Evidence readers rely on accepted cases and their
+-- append-only decision rows remaining stable after adjudication.
+-- Accepted/rejected Capture candidates are immutable evidence sources. The import's patient/encounter
+-- binding is already immutable; this trigger makes the field-level review terminal at the database boundary.
+CREATE OR REPLACE FUNCTION capture.guard_intake_candidate_review_update()
+RETURNS trigger LANGUAGE plpgsql AS $medflow$
+BEGIN
+  IF current_setting('medflow.permission_code', true) <> 'capture.import.review'
+     OR NEW.tenant_id IS DISTINCT FROM OLD.tenant_id
+     OR NEW.facility_id IS DISTINCT FROM OLD.facility_id
+     OR NEW.import_id IS DISTINCT FROM OLD.import_id
+     OR NEW.field_key IS DISTINCT FROM OLD.field_key
+     OR NEW.candidate_value IS DISTINCT FROM OLD.candidate_value
+     OR NEW.source_system IS DISTINCT FROM OLD.source_system
+     OR NEW.source_record_id IS DISTINCT FROM OLD.source_record_id
+     OR NEW.source_record_version IS DISTINCT FROM OLD.source_record_version
+     OR NEW.source_observed_at IS DISTINCT FROM OLD.source_observed_at
+     OR NEW.comparison_status IS DISTINCT FROM OLD.comparison_status
+     OR OLD.review_status <> 'candidate'
+     OR NEW.review_status NOT IN ('accepted', 'rejected')
+     OR NEW.reviewed_by_issuer IS DISTINCT FROM current_setting('medflow.actor_issuer', true)
+     OR NEW.reviewed_by_subject IS DISTINCT FROM current_setting('medflow.actor_subject', true)
+     OR NEW.reviewed_at IS NULL THEN
+    RAISE EXCEPTION 'Capture candidate permits one attributed terminal review only'
+      USING ERRCODE = '42501';
+  END IF;
+  RETURN NEW;
+END;
+$medflow$;
+
+CREATE TRIGGER guard_intake_candidate_review_update
+  BEFORE UPDATE ON capture.intake_candidates
+  FOR EACH ROW EXECUTE FUNCTION capture.guard_intake_candidate_review_update();
