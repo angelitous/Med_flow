@@ -153,6 +153,6 @@ export function isPinnedSocketAddress(remoteAddress, pinnedAddresses) {
   const family = isIP(remoteAddress || "");
   if (!family || !Array.isArray(pinnedAddresses)) return false;
   const peers = new BlockList();
-  for (const record of pinnedAddresses) if (record.family === family) peers.addAddress(record.address, familyName(family));
+  for (const record of pinnedAddresses) peers.addAddress(record.address, familyName(record.family));
   return peers.check(remoteAddress, familyName(family));
 }
