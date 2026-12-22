@@ -15,14 +15,15 @@ MEDFLOW is deployed on-premises and already depends on PostgreSQL as its durable
 Use PostgreSQL as the distributed admission coordinator.
 
 1. Add one `partner_worker_capacity_policies` row per tenant and service. The first service is `partner_fhir_poll`. This policy is shared by all facilities and worker replicas under the institution.
-2. Every call to `claimDuePartnerPollJobs` inserts the safe default policy if absent, then locks the policy row with `SELECT ... FOR UPDATE` in the same authorized transaction that claims jobs.
-3. While holding the row lock, compute the number of unexpired job leases across the tenant and calculate the replenished token-bucket balance using PostgreSQL time.
-4. Claim no more than the caller's batch limit, remaining global concurrency or available whole request tokens. Consume tokens only for jobs actually claimed.
-5. Preserve the existing per-job lease token and generation as the operation fencing mechanism. Expired leases do not consume capacity and may be reclaimed with a higher generation.
-6. Keep policy configuration separate from worker execution. Only a server-resolved `integration.partner.sandbox.manage` context can change limits. A database trigger independently rejects configuration edits under the process permission.
-7. Fail closed when the shared policy cannot be read or locked. No local-only quota fallback is allowed.
+2. Represent every admitted job with an opaque `partner_worker_capacity_leases` reservation containing only tenant, service, fencing token/generation and expiry. Do not widen job-table RLS to count another facility's jobs; the reservation table deliberately carries no facility, job, patient or clinical identifier.
+3. Every call to `claimDuePartnerPollJobs` inserts the safe default policy if absent, then locks the policy row with `SELECT ... FOR UPDATE` in the same authorized transaction that claims jobs.
+4. While holding the row lock, expire stale reservations, compute the number of unexpired tenant-wide capacity reservations and calculate the replenished token-bucket balance using PostgreSQL time.
+5. Claim no more than the caller's batch limit, remaining global concurrency or available whole request tokens. Insert each capacity reservation in the same transaction as its job lease. Consume tokens only for jobs actually claimed.
+6. Preserve the existing per-job lease token and generation as the operation fencing mechanism. Remove its capacity reservation atomically when a fenced job transition succeeds. Expired reservations do not consume capacity and may be reclaimed with a higher generation.
+7. Keep policy configuration separate from worker execution. Only a server-resolved `integration.partner.worker.capacity.manage` context can change limits. A database trigger independently rejects configuration edits under the process permission and binds the editor to the authenticated actor.
+8. Fail closed when the shared policy or expected capacity reservation cannot be read, locked or updated. No local-only quota fallback is allowed.
 
-Safe defaults are 2 concurrent jobs and 60 job admissions per minute. The institutional manager may configure 1–32 concurrent jobs and 1–3600 admissions/minute. A downsize below the number of active leases is rejected.
+Safe defaults are 2 concurrent jobs and 60 job admissions per minute. The institutional capacity manager holding the separate `integration.partner.worker.capacity.manage` grant may configure 1–32 concurrent jobs and 1–3600 admissions/minute. A downsize below the number of active reservations is rejected. This permission is independently checked through the usual MEDFLOW authorization transaction, RLS and a database trigger.
 
 ## Consequences
 
@@ -38,6 +39,7 @@ Safe defaults are 2 concurrent jobs and 60 job admissions per minute. The instit
 ## Validation requirements
 
 - Two concurrent claim transactions under one tenant and a concurrency ceiling of one must admit exactly one job.
+- Workers authorized for different facilities of the same tenant must contend on the same reservation set without reading each other's job rows.
 - Releasing the job lease must free concurrency but must not refund its consumed rate token.
 - A one-request-per-minute token bucket must reject another admission until enough tokens refill.
 - An unauthorized process context must not reconfigure policy limits.
