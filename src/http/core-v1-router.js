@@ -25,7 +25,7 @@ import {
   listMaintenanceRequests, verifyMaintenanceRequest
 } from "../operations/maintenance-repository.js";
 import {listHospitalServices,createHospitalService,approveHospitalService,activateHospitalService,listMyWorkforceAssignments,listWorkforceAssignments,createWorkforceAssignment,approveWorkforceAssignment,suspendWorkforceAssignment} from "../workforce/repository.js";
-import {assertCreateHospitalService,assertCreateWorkforceAssignment,assertExpectedVersion,assertWorkforceSuspension} from "../workforce/contracts.js";
+import {assertCreateHospitalService,assertCreateWorkforceAssignment,assertExpectedVersion,assertWorkforceSuspension,assertServiceSelectorScope} from "../workforce/contracts.js";
 
 const PURPOSE_CODES = new Set(["treatment", "payment", "operations", "quality", "research"]);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -279,6 +279,7 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         ...requestContextHeaders(req),
         permissionCode: route
       });
+      assertServiceSelectorScope(route, context.serviceId);
 
       if ((route.startsWith("operations.maintenance.") || maintenanceWorkflowStartMatch || route.startsWith("organization.services.") || route.startsWith("workforce.")) && context.purposeCode !== "operations") {
         throw Object.assign(new Error("Maintenance operations require operations purpose"), { status: 403, code: "AUTHORIZATION_DENIED" });
