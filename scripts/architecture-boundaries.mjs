@@ -155,7 +155,7 @@ function hasExplicitRls(migrationText, tableName, mode) {
 export function inspectSourceAndSqlOwnership({ sourcePath, sourceModule, source, tables, sqlExceptions }) {
   const errors = [];
   const warnings = [];
-  if (sourceModule?.kind !== "domain") return { errors, warnings, writes: 0 };
+  if (!sourceModule || sourceModule.kind === "test_support") return { errors, warnings, writes: 0 };
 
   const byName = new Map(tables.map(table => [table.name, table]));
   const usedExceptions = new Set();
@@ -170,23 +170,33 @@ export function inspectSourceAndSqlOwnership({ sourcePath, sourceModule, source,
       addError(errors, sourcePath + ":" + write.line + " writes to unmapped table " + write.table + ".");
       continue;
     }
-    if (table.owner_context === sourceModule.context) continue;
-    if (table.owner_context === "platform_shared" && table.shared_write_surface === true) continue;
 
-    const exceptionIndex = sqlExceptions.findIndex(exception =>
+    if (table.owner_context === "platform_shared" && table.shared_write_surface === true) {
+      if (["domain", "platform"].includes(sourceModule.kind)) continue;
+      addError(errors, sourcePath + ":" + write.line + " (" + sourceModule.kind +
+        ") writes directly to shared infrastructure table " + write.table +
+        "; inbound/composition/outbound adapters must use an owning application port.");
+      continue;
+    }
+
+    if (["domain", "outbound_adapter"].includes(sourceModule.kind) &&
+        sourceModule.context === table.owner_context) continue;
+
+    const exceptionIndex = sourceModule.kind === "domain" ? sqlExceptions.findIndex(exception =>
       exception.source_path === sourcePath &&
       exception.operation === write.operation &&
       exception.table === write.table &&
       exception.from_context === sourceModule.context &&
       exception.to_context === table.owner_context
-    );
+    ) : -1;
     if (exceptionIndex >= 0) {
       usedExceptions.add(exceptionIndex);
       addWarning(warnings, "TRANSITIONAL SQL WRITE: " + sourcePath + ":" + write.line + " " +
         write.operation + " " + write.table + " — " + sqlExceptions[exceptionIndex].reason);
     } else {
+      const moduleLabel = sourceModule.context ?? sourceModule.kind;
       addError(errors, sourcePath + ":" + write.line + " " + write.operation + " " + write.table +
-        " violates table ownership; module context is " + sourceModule.context +
+        " violates table ownership; module owner is " + moduleLabel +
         " but table owner is " + table.owner_context + ".");
     }
   }
@@ -199,7 +209,6 @@ export function inspectSourceAndSqlOwnership({ sourcePath, sourceModule, source,
   });
   return { errors, warnings, writes: writes.length };
 }
-
 export async function runBoundaryConformance(root = DEFAULT_ROOT) {
   const errors = [];
   const warnings = [];
