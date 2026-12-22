@@ -24,7 +24,8 @@ import {
 import { createIdentifierKeyring } from "../../src/patient-administration/identifier-tokenization.js";
 import { createIdentityMatchCase, adjudicateIdentityMatchCase, getIdentityMatchCase } from "../../src/patient-administration/identity-reconciliation-repository.js";
 import {
-  startWorkflowForEncounter, listWorkflowTasks, getWorkflowInstance, claimWorkflowTask,
+  startWorkflowForEncounter, startWorkflowForMaintenanceRequest,
+  listWorkflowTasks, getWorkflowInstance, claimWorkflowTask,
   transitionWorkflowTask, advanceWorkflowStage, createWorkflowTaskHandoff,
   listWorkflowHandoffs, respondWorkflowHandoff, cancelWorkflowHandoff
 } from "../../src/workflow/workflow-repository.js";
@@ -1461,6 +1462,71 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.ok(audit.rows.some(row => row.action === "read" && row.resource_type === "patient"));
 
     // Exercise the real HTTP adapter with the same runtime DB and a controlled verifier boundary.
+    await admin.query(
+      "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, 'facilities_maintenance')",
+      [tenantId, facilityId, issuer, reviewer]
+    );
+    await admin.query(
+      "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, 'maintenance_verifier'), ($1, $2, $3, $5, 'maintenance_verifier')",
+      [tenantId, facilityId, issuer, reviewer, activator]
+    );
+
+    const maintenanceGrants = [
+      ["profile_author", [
+        "operations.maintenance.asset.create",
+        "operations.maintenance.asset.read",
+        "operations.maintenance.request.create",
+        "operations.maintenance.request.read",
+        "workflow.instance.start"
+      ]],
+      ["facilities_maintenance", [
+        "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate"
+      ]],
+      ["maintenance_verifier", [
+        "operations.maintenance.request.read", "operations.maintenance.request.verify"
+      ]]
+    ];
+    for (const [roleCode, permissionCodes] of maintenanceGrants) {
+      for (const permissionCode of permissionCodes) {
+        await admin.query(
+          `INSERT INTO identity.role_permission_grants (
+             tenant_id, role_code, permission_code, purpose_code, policy_version,
+             approved_by_issuer, approved_by_subject, approved_at
+           ) VALUES ($1, $2, $3, 'operations', 'maintenance-test-policy-v1', $4, $5, now())`,
+          [tenantId, roleCode, permissionCode, issuer, reviewer]
+        );
+      }
+    }
+
+    const maintenancePathwayDefinition = {
+      operational_domain: "maintenance",
+      subject_type: "maintenance_request",
+      initial_stage: "resolve_request",
+      transitions: [],
+      stages: [{
+        id: "resolve_request",
+        owner: "facilities_maintenance",
+        title: "Assess, assign and resolve maintenance request",
+        automation_class: "D",
+        requires_evidence: false,
+        terminal: true,
+        priority: "high"
+      }]
+    };
+    await admin.query(
+      `INSERT INTO workflow.pathway_definitions (
+         tenant_id, facility_id, purpose_code, pathway_id, version, status,
+         definition, definition_sha256, approved_by_issuer, approved_by_subject,
+         approved_at, created_by_issuer, created_by_subject
+       ) VALUES ($1, $2, 'operations', 'maintenance-resolution-test', 1, 'approved',
+         $3::jsonb, $4, $5, $6, now(), $7, $8)`,
+      [
+        tenantId, facilityId, JSON.stringify(maintenancePathwayDefinition),
+        sha256Canonical(maintenancePathwayDefinition),
+        issuer, reviewer, issuer, author
+      ]
+    );
+
     const coreHandler = createCoreV1Handler({
       pool: app,
       identityKeyring,
@@ -1828,6 +1894,186 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
       },
       body: JSON.stringify(body)
     });
+
+    const maintenanceAssetKey = randomUUID();
+    const maintenanceAssetResponse = await post(
+      "/core/v1/maintenance-assets",
+      "author.a.b",
+      {
+        asset_code: "SYN-MON-001",
+        asset_type: "medical_equipment",
+        label: "Monitor multiparámetro de prueba",
+        location_code: "ER-BOX-01",
+        criticality: "high"
+      },
+      maintenanceAssetKey
+    );
+    assert.equal(maintenanceAssetResponse.status, 201);
+    const maintenanceAsset = (await maintenanceAssetResponse.json()).data.asset;
+    assert.equal(maintenanceAsset.asset_code, "SYN-MON-001");
+
+    const maintenanceAssetReplay = await post(
+      "/core/v1/maintenance-assets",
+      "author.a.b",
+      {
+        asset_code: "SYN-MON-001",
+        asset_type: "medical_equipment",
+        label: "Monitor multiparámetro de prueba",
+        location_code: "ER-BOX-01",
+        criticality: "high"
+      },
+      maintenanceAssetKey
+    );
+    assert.equal(maintenanceAssetReplay.status, 200);
+    assert.equal((await maintenanceAssetReplay.json()).data.replayed, true);
+
+    const maintenanceRequestResponse = await post(
+      "/core/v1/maintenance-requests",
+      "author.a.b",
+      {
+        asset_id: maintenanceAsset.id,
+        request_type: "corrective",
+        issue_code: "power_failure",
+        priority: "high",
+        source_code: "staff_report"
+      }
+    );
+    assert.equal(maintenanceRequestResponse.status, 201);
+    const maintenanceRequest = (await maintenanceRequestResponse.json()).data.request;
+    assert.equal(maintenanceRequest.status, "workflow_pending");
+    assert.equal(maintenanceRequest.record_version, 1);
+
+    const maintenanceWorkflowStart = await post(
+      `/core/v1/maintenance-requests/${maintenanceRequest.id}/workflow`,
+      "author.a.b",
+      {
+        pathway_id: "maintenance-resolution-test",
+        pathway_version: 1
+      }
+    );
+    assert.equal(maintenanceWorkflowStart.status, 201);
+    const maintenanceWorkflow = (await maintenanceWorkflowStart.json()).data;
+    assert.equal(maintenanceWorkflow.instance.subject_type, "maintenance_request");
+    assert.equal(maintenanceWorkflow.instance.subject_id, maintenanceRequest.id);
+    assert.equal(maintenanceWorkflow.initial_task.owner_role_code, "facilities_maintenance");
+    assert.equal(maintenanceWorkflow.initial_task.status, "queued");
+
+    const maintenanceListBeforeWork = await fetch(base + "/core/v1/maintenance-requests", {
+      headers: contextHeaders("author.a.b")
+    });
+    assert.equal(maintenanceListBeforeWork.status, 200);
+    assert.equal(
+      (await maintenanceListBeforeWork.json()).data.find(item => item.id === maintenanceRequest.id).status,
+      "in_progress"
+    );
+
+    const maintenanceTaskClaim = await post(
+      `/core/v1/tasks/${maintenanceWorkflow.initial_task.id}/claim`,
+      "reviewer.a.b",
+      { expected_version: 1 }
+    );
+    assert.equal(maintenanceTaskClaim.status, 200);
+    assert.equal((await maintenanceTaskClaim.json()).data.task.owner_subject, reviewer);
+
+    const maintenanceTaskStart = await fetch(
+      base + `/core/v1/tasks/${maintenanceWorkflow.initial_task.id}`,
+      {
+        method: "PATCH",
+        headers: {
+          ...contextHeaders("reviewer.a.b"),
+          "content-type": "application/json",
+          "idempotency-key": randomUUID()
+        },
+        body: JSON.stringify({
+          operation: "start",
+          expected_version: 2,
+          reason_code: "maintenance_started",
+          evidence_refs: []
+        })
+      }
+    );
+    assert.equal(maintenanceTaskStart.status, 200);
+    assert.equal((await maintenanceTaskStart.json()).data.task.status, "in_progress");
+
+    const maintenanceTaskComplete = await fetch(
+      base + `/core/v1/tasks/${maintenanceWorkflow.initial_task.id}`,
+      {
+        method: "PATCH",
+        headers: {
+          ...contextHeaders("reviewer.a.b"),
+          "content-type": "application/json",
+          "idempotency-key": randomUUID()
+        },
+        body: JSON.stringify({
+          operation: "complete",
+          expected_version: 3,
+          reason_code: "service_performed",
+          evidence_refs: []
+        })
+      }
+    );
+    assert.equal(maintenanceTaskComplete.status, 200);
+    assert.equal((await maintenanceTaskComplete.json()).data.task.status, "completed");
+
+    const maintenanceListAwaitingVerification = await fetch(base + "/core/v1/maintenance-requests", {
+      headers: contextHeaders("author.a.b")
+    });
+    assert.equal(maintenanceListAwaitingVerification.status, 200);
+    assert.equal(
+      (await maintenanceListAwaitingVerification.json()).data.find(item => item.id === maintenanceRequest.id).status,
+      "awaiting_verification"
+    );
+
+    const sameActorVerification = await post(
+      `/core/v1/maintenance-requests/${maintenanceRequest.id}/verify`,
+      "reviewer.a.b",
+      {
+        expected_version: 2,
+        evidence_type: "service_report",
+        source_system_code: "facility_cmms",
+        source_reference: "urn:medflow:source:maintenance:service-report-0001",
+        source_sha256: "a".repeat(64)
+      }
+    );
+    assert.equal(sameActorVerification.status, 403);
+    assert.equal((await sameActorVerification.json()).error.code, "SEPARATION_OF_DUTIES_REQUIRED");
+
+    const maintenanceVerificationKey = randomUUID();
+    const independentVerification = await post(
+      `/core/v1/maintenance-requests/${maintenanceRequest.id}/verify`,
+      "activator.a.b",
+      {
+        expected_version: 2,
+        evidence_type: "service_report",
+        source_system_code: "facility_cmms",
+        source_reference: "urn:medflow:source:maintenance:service-report-0001",
+        source_sha256: "a".repeat(64)
+      },
+      maintenanceVerificationKey
+    );
+    assert.equal(independentVerification.status, 200);
+    const verifiedMaintenance = (await independentVerification.json()).data;
+    assert.equal(verifiedMaintenance.workflow_status, "completed");
+    assert.equal(verifiedMaintenance.request.verified_by_subject, undefined);
+
+    const maintenanceListClosed = await fetch(base + "/core/v1/maintenance-requests", {
+      headers: contextHeaders("author.a.b")
+    });
+    assert.equal(maintenanceListClosed.status, 200);
+    const closedMaintenance = (await maintenanceListClosed.json()).data.find(item => item.id === maintenanceRequest.id);
+    assert.equal(closedMaintenance.status, "completed");
+    assert.equal(closedMaintenance.workflow_status, "completed");
+
+    const maintenanceAudit = await admin.query(
+      "SELECT count(*)::int AS count FROM audit.access_events WHERE tenant_id=$1 AND facility_id=$2 AND resource_type='maintenance_request' AND resource_id=$3",
+      [tenantId, facilityId, maintenanceRequest.id]
+    );
+    assert.ok(maintenanceAudit.rows[0].count >= 3);
+    const maintenanceOutbox = await admin.query(
+      "SELECT count(*)::int AS count FROM integration.outbox_events WHERE tenant_id=$1 AND facility_id=$2 AND aggregate_type='workflow' AND aggregate_id=$3 AND event_type='com.medflow.maintenance.request.verified.v1'",
+      [tenantId, facilityId, maintenanceWorkflow.instance.id]
+    );
+    assert.equal(maintenanceOutbox.rows[0].count, 1);
 
     const makeProfile = (name, environment = "sandbox") => ({
       schema_version: "medflow.institution-profile.v1",
