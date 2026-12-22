@@ -592,4 +592,4 @@
       "reason": "Maintenance closeout currently advances a workflow instance directly. Replace with a workflow command or consumed maintenance event."
     }
   ]
-}\n
+}
