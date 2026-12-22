@@ -518,6 +518,9 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     // A service assignment alone must not expose any patient. A separately approved
     // patient-care-team relationship grants access only to the assigned patient.
     assert.equal((await listPatients(app, receiverPatientReadContext, { correlationId: randomUUID() })).length, 0);
+    assert.equal((await listEncounters(app, receiverEncounterReadContext, {
+      correlationId: randomUUID()
+    })).length, 0);
     await assert.rejects(
       createEncounter(app, await resolve(tenantA, facilityA, "encounter.create", receiverToken), {
         patientId: createOne.id, idempotencyKey: randomUUID(), correlationId: randomUUID()
@@ -1631,6 +1634,8 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       "x-medflow-purpose": "treatment"
     };
     const headers = { ...identityHeaders, "x-medflow-service-id": serviceA };
+    const reviewerHeaders = { ...identityHeaders, authorization: "Bearer reviewer.a.b" };
+    const reviewerClinicalHeaders = { ...headers, authorization: "Bearer reviewer.a.b" };
     const unauthorized = await fetch(`${base}/core/v1/patients`, {
       headers: { ...headers, authorization: "Basic invalid" }
     });
@@ -1705,8 +1710,6 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal(apiIdentityCreate.status, 201);
     const apiIdentityCase = (await apiIdentityCreate.json()).data;
     assert.equal(apiIdentityCase.status, "pending");
-    const reviewerHeaders = { ...identityHeaders, authorization: "Bearer reviewer.a.b" };
-    const reviewerClinicalHeaders = { ...headers, authorization: "Bearer reviewer.a.b" };
     const identityQueueResponse = await fetch(`${base}/core/v1/identity-cases`, { headers: reviewerHeaders });
     assert.equal(identityQueueResponse.status, 200);
     assert.ok((await identityQueueResponse.json()).data.some(row => row.case_id === apiIdentityCase.case_id));
