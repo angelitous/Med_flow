@@ -1961,15 +1961,42 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     });
     assert.equal(invalidApiCreate.status, 400);
 
-    // Ending the registrar's link and suspending the only remaining member must not strand the patient.
+    // Exercise the entire suspension/reassignment lifecycle on an isolated patient so
+    // later API closeout tests cannot pre-end the relationship being asserted here.
+    const suspensionPatient = await createPatient(app, createContext, {
+      idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    const initialSuspensionLink = await admin.query(
+      `SELECT id, record_version
+         FROM patient_administration.patient_care_team_assignments
+        WHERE tenant_id=$1 AND facility_id=$2 AND patient_id=$3
+          AND origin_code='initial_registration' AND status='active'`,
+      [tenantA, facilityA, suspensionPatient.id]
+    );
+    assert.equal(initialSuspensionLink.rowCount, 1);
+
+    const suspensionCareRequest = await createPatientCareTeamAssignment(app, reviewerCareTeamAssignContext, {
+      patientId: suspensionPatient.id,
+      workforceAssignmentId: workforceIds.receiverA,
+      careRoleCode: "consulting_clinician",
+      validFrom: new Date(Date.now() - 1000).toISOString(),
+      validUntil: new Date(Date.now() + 3600000).toISOString()
+    }, { idempotencyKey: randomUUID(), correlationId: randomUUID() });
+    assert.equal(suspensionCareRequest.status, "pending_approval");
+    const suspensionCareAssignment = await approvePatientCareTeamAssignment(app, careTeamApproveSelfContext, {
+      assignmentId: suspensionCareRequest.id,
+      expectedVersion: suspensionCareRequest.record_version
+    }, { idempotencyKey: randomUUID(), correlationId: randomUUID() });
+    assert.equal(suspensionCareAssignment.status, "active");
+
     const endedInitialCareAssignment = await endPatientCareTeamAssignment(app, careTeamEndContext, {
-      assignmentId: initialCareAssignment.id,
-      expectedVersion: initialCareAssignment.record_version,
+      assignmentId: initialSuspensionLink.rows[0].id,
+      expectedVersion: initialSuspensionLink.rows[0].record_version,
       reasonCode: "transferred"
     }, { idempotencyKey: randomUUID(), correlationId: randomUUID() });
     assert.equal(endedInitialCareAssignment.status, "ended");
 
-    // Suspending the workforce assignment must terminally end all related care-team links.
+    // Suspending the workforce assignment must terminally end the only remaining link.
     const suspendedReceiverWorkforce = await suspendWorkforceAssignment(app, workforceSuspendContext, {
       assignmentId: workforceIds.receiverA,
       expectedVersion: 1,
@@ -1982,21 +2009,21 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       `SELECT status, end_reason_code, ended_by_issuer, ended_by_subject, record_version
          FROM patient_administration.patient_care_team_assignments
         WHERE tenant_id=$1 AND facility_id=$2 AND id=$3`,
-      [tenantA, facilityA, approvedCareAssignment.id]
+      [tenantA, facilityA, suspensionCareAssignment.id]
     );
     assert.equal(terminalCareLink.rowCount, 1);
     assert.equal(terminalCareLink.rows[0].status, "ended");
     assert.equal(terminalCareLink.rows[0].end_reason_code, "workforce_suspended");
     assert.equal(terminalCareLink.rows[0].ended_by_issuer, issuer);
     assert.equal(terminalCareLink.rows[0].ended_by_subject, subject);
-    assert.equal(terminalCareLink.rows[0].record_version, approvedCareAssignment.record_version + 1);
+    assert.equal(terminalCareLink.rows[0].record_version, suspensionCareAssignment.record_version + 1);
     const suspensionAudit = await admin.query(
       `SELECT count(*)::int AS count
          FROM audit.access_events
         WHERE tenant_id=$1 AND facility_id=$2
           AND resource_type='patient_care_team_assignment' AND resource_id=$3
           AND action='update' AND actor_subject=$4`,
-      [tenantA, facilityA, approvedCareAssignment.id, subject]
+      [tenantA, facilityA, suspensionCareAssignment.id, subject]
     );
     assert.ok(suspensionAudit.rows[0].count >= 1, "automatic care-team termination must be audited");
 
@@ -2011,12 +2038,13 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     );
     assert.equal((await listPatients(app, receiverPatientReadContext, {
       correlationId: randomUUID()
-    })).length, 0, "a reactivated workforce row must not restore an ended patient-care relationship");
+    })).some(row => row.id === suspensionPatient.id), false,
+    "a reactivated workforce row must not restore an ended patient-care relationship");
 
     // With no active care-team member, an authorized service manager retains only the
     // minimum patient-registry access needed to request a new, independently approved link.
     const reassignmentRequest = await createPatientCareTeamAssignment(app, reviewerCareTeamAssignContext, {
-      patientId: createOne.id,
+      patientId: suspensionPatient.id,
       workforceAssignmentId: workforceIds.receiverA,
       careRoleCode: "consulting_clinician",
       validFrom: new Date(Date.now() - 1000).toISOString(),
@@ -2025,7 +2053,8 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal(reassignmentRequest.status, "pending_approval");
     assert.equal((await listPatients(app, receiverPatientReadContext, {
       correlationId: randomUUID()
-    })).length, 0, "reassignment must not grant clinical access before independent approval");
+    })).some(row => row.id === suspensionPatient.id), false,
+    "reassignment must not grant clinical access before independent approval");
     const reassignmentApproval = await approvePatientCareTeamAssignment(app, careTeamApproveSelfContext, {
       assignmentId: reassignmentRequest.id,
       expectedVersion: reassignmentRequest.record_version
@@ -2035,14 +2064,16 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const linksAfterReassignment = await admin.query(
       `SELECT status, end_reason_code FROM patient_administration.patient_care_team_assignments
         WHERE tenant_id=$1 AND facility_id=$2 AND workforce_assignment_id=$3
+          AND patient_id=$4
         ORDER BY created_at, id`,
-      [tenantA, facilityA, workforceIds.receiverA]
+      [tenantA, facilityA, workforceIds.receiverA, suspensionPatient.id]
     );
     assert.ok(linksAfterReassignment.rows.some(row => row.status === "ended" && row.end_reason_code === "workforce_suspended"));
     assert.ok(linksAfterReassignment.rows.some(row => row.status === "active" && row.end_reason_code === null));
     assert.deepEqual(
-      (await listPatients(app, receiverPatientReadContext, { correlationId: randomUUID() })).map(row => row.id),
-      [createOne.id],
+      (await listPatients(app, receiverPatientReadContext, { correlationId: randomUUID() }))
+        .filter(row => row.id === suspensionPatient.id).map(row => row.id),
+      [suspensionPatient.id],
       "only the newly created and independently approved link may restore access"
     );
 
