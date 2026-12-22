@@ -311,7 +311,7 @@ export async function reinstateWorkforceAccess(pool,context,{blockId,expectedVer
       "ON p.tenant_id=b.tenant_id AND p.facility_id=b.facility_id AND p.id=b.profile_id "+
       "JOIN identity.workforce_external_identity_links l "+
       "ON l.tenant_id=b.tenant_id AND l.facility_id=b.facility_id AND l.profile_id=b.profile_id "+
-      "WHERE b.tenant_id=$1 AND b.facility_id=$2 AND b.id=$3 FOR UPDATE OF b,p",
+      "WHERE b.tenant_id=$1 AND b.facility_id=$2 AND b.id=$3 FOR UPDATE OF b FOR SHARE OF p",
       [context.tenantId,context.facilityId,blockId]
     );
     if(!locked.rowCount)fail("WORKFORCE_ACCESS_BLOCK_NOT_FOUND","Workforce access block not found",404);
