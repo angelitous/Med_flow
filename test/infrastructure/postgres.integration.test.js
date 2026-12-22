@@ -24,8 +24,7 @@ import {
 import { createIdentifierKeyring } from "../../src/patient-administration/identifier-tokenization.js";
 import { createIdentityMatchCase, adjudicateIdentityMatchCase, getIdentityMatchCase } from "../../src/patient-administration/identity-reconciliation-repository.js";
 import {
-  startWorkflowForEncounter, startWorkflowForMaintenanceRequest,
-  listWorkflowTasks, getWorkflowInstance, claimWorkflowTask,
+  startWorkflowForEncounter, listWorkflowTasks, getWorkflowInstance, claimWorkflowTask,
   transitionWorkflowTask, advanceWorkflowStage, createWorkflowTaskHandoff,
   listWorkflowHandoffs, respondWorkflowHandoff, cancelWorkflowHandoff
 } from "../../src/workflow/workflow-repository.js";
