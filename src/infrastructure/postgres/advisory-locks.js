@@ -19,7 +19,7 @@ export async function lockCaptureMediaObject(client, mediaId, { mode = "exclusiv
   if (!UUID_PATTERN.test(mediaId || "")) {
     throw new TypeError("mediaId must be a UUID");
   }
-  const lockFunction = LOCK_FUNCTIONS[mode];
+  const lockFunction = Object.hasOwn(LOCK_FUNCTIONS, mode) ? LOCK_FUNCTIONS[mode] : null;
   if (!lockFunction) {
     throw new TypeError("Lock mode must be shared or exclusive");
   }
