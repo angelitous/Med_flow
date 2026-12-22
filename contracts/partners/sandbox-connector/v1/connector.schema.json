@@ -20,6 +20,7 @@
     "shadowOnly",
     "timeoutMs",
     "maxResponseBytes",
+    "pollIntervalSeconds",
     "retry"
   ],
   "properties": {
@@ -63,6 +64,7 @@
     "shadowOnly": { "const": true },
     "timeoutMs": { "type": "integer", "minimum": 250, "maximum": 30000 },
     "maxResponseBytes": { "type": "integer", "minimum": 1024, "maximum": 4194304 },
+    "pollIntervalSeconds": { "type": "integer", "minimum": 30, "maximum": 86400 },
     "retry": {
       "type": "object",
       "additionalProperties": false,
