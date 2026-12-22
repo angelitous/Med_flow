@@ -119,7 +119,6 @@ test("clinical learning persistence enforces tenant/facility/purpose RLS and app
     );
 
     const predictionId = randomUUID();
-    const predictionRef = "opaque:prediction:" + predictionId;
     const snapshotSha = "a".repeat(64);
     const modelSha = "b".repeat(64);
     const predictionSha = "c".repeat(64);
