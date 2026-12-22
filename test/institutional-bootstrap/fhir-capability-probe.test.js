@@ -98,6 +98,28 @@ test("FHIR probe rejects non-CapabilityStatement and oversized responses", async
     }),
     /exceeds the configured response limit/
   );
+
+  let streamCancelled = false;
+  const unboundedStream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode("x".repeat(2048)));
+    },
+    cancel() {
+      streamCancelled = true;
+    }
+  });
+  await assert.rejects(
+    () => probeFhirCapability({
+      baseUrl: "https://his.example.test/fhir",
+      allowedOrigins,
+      maxResponseBytes: 1024,
+      fetchImpl: async () => new Response(unboundedStream, {
+        status: 200, headers: { "content-type": "application/fhir+json" }
+      })
+    }),
+    /exceeds the configured response limit/
+  );
+  assert.equal(streamCancelled, true, "oversized FHIR response stream must be cancelled immediately");
 });
 
 test("FHIR probe rejects non-success responses and never follows redirects", async () => {
