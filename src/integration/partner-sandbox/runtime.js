@@ -86,13 +86,19 @@ function makeRetryResult(connector, attempt, now, reasonCode, retryAfterHeader =
   });
 }
 
-async function readBoundedBody(response, maxBytes) {
+async function readBoundedBody(response, maxBytes, signal = null) {
   const contentLength = response.headers?.get("content-length");
   if (contentLength && /^\d+$/.test(contentLength) && Number(contentLength) > maxBytes) {
     throw runtimeError("FHIR Encounter response exceeds the configured byte limit", "RESPONSE_TOO_LARGE");
   }
+  if (signal?.aborted) {
+    throw runtimeError("Partner worker shutdown interrupted the response body", "PARTNER_WORKER_SHUTDOWN");
+  }
   if (!response.body?.getReader) {
     const body = await response.text();
+    if (signal?.aborted) {
+      throw runtimeError("Partner worker shutdown interrupted the response body", "PARTNER_WORKER_SHUTDOWN");
+    }
     if (Buffer.byteLength(body, "utf8") > maxBytes) {
       throw runtimeError("FHIR Encounter response exceeds the configured byte limit", "RESPONSE_TOO_LARGE");
     }
@@ -102,9 +108,26 @@ async function readBoundedBody(response, maxBytes) {
   const reader = response.body.getReader();
   const chunks = [];
   let size = 0;
+  const cancelOnAbort = () => {
+    void reader.cancel(signal?.reason).catch(() => {});
+  };
+  if (signal) {
+    if (signal.aborted) {
+      await reader.cancel(signal.reason).catch(() => {});
+      throw runtimeError("Partner worker shutdown interrupted the response body", "PARTNER_WORKER_SHUTDOWN");
+    }
+    signal.addEventListener("abort", cancelOnAbort, { once: true });
+  }
   try {
     while (true) {
-      const { done, value } = await reader.read();
+      if (signal?.aborted) {
+        throw runtimeError("Partner worker shutdown interrupted the response body", "PARTNER_WORKER_SHUTDOWN");
+      }
+      const result = await reader.read();
+      if (signal?.aborted) {
+        throw runtimeError("Partner worker shutdown interrupted the response body", "PARTNER_WORKER_SHUTDOWN");
+      }
+      const { done, value } = result;
       if (done) break;
       size += value.byteLength;
       if (size > maxBytes) {
@@ -114,6 +137,7 @@ async function readBoundedBody(response, maxBytes) {
       chunks.push(Buffer.from(value));
     }
   } finally {
+    signal?.removeEventListener("abort", cancelOnAbort);
     reader.releaseLock();
   }
   try {
@@ -352,7 +376,7 @@ export async function executeFhirSandboxPull({
 
     let resource;
     try {
-      const body = await readBoundedBody(response, connector.maxResponseBytes);
+      const body = await readBoundedBody(response, connector.maxResponseBytes, signal);
       resource = JSON.parse(body);
     } catch (error) {
       if (signal?.aborted) return shutdownResult();
@@ -391,6 +415,7 @@ export async function executeFhirSandboxPull({
       });
     }
 
+    if (signal?.aborted) return shutdownResult();
     const observation = createShadowObservation(connector, sourceReferenceDigest, resource, candidate, etag, clock);
     let shadowResult;
     try {
