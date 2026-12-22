@@ -5,7 +5,7 @@ const SUSPENSION_REASONS=new Set(["reassignment","employment_change","credential
 function fail(code,message,status=400){throw Object.assign(new Error(message),{code,status});}
 function exactKeys(value,allowed){if(!value||typeof value!=="object"||Array.isArray(value))fail("INVALID_BODY","A JSON object is required");for(const key of Object.keys(value))if(!allowed.includes(key))fail("UNKNOWN_FIELD","Unsupported field: "+key);}
 function textField(value,field,max=160){if(typeof value!=="string"||value.trim().length<2||value.trim().length>max)fail("INVALID_"+field.toUpperCase(),field+" must contain 2 to "+max+" characters");return value.trim();}
-function iso(value,field){if(typeof value!=="string"||!/^\\d{4}-\\d{2}-\\d{2}T/.test(value)||!Number.isFinite(Date.parse(value)))fail("INVALID_"+field.toUpperCase(),field+" must be an ISO-8601 timestamp");return new Date(value).toISOString();}
+function iso(value,field){if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}T/.test(value)||!Number.isFinite(Date.parse(value)))fail("INVALID_"+field.toUpperCase(),field+" must be an ISO-8601 timestamp");return new Date(value).toISOString();}
 export function assertCreateHospitalService(body){
  exactKeys(body,["code","name","service_type","parent_service_id"]);
  if(typeof body.code!=="string"||! /^[A-Z][A-Z0-9_]{1,63}$/.test(body.code))fail("INVALID_SERVICE_CODE","code must be an uppercase stable service code");
@@ -28,7 +28,7 @@ export function assertCreateWorkforceAssignment(body){
  if((supervisorIssuer==null)!==(supervisorSubject==null))fail("INVALID_SUPERVISOR","Both supervisor fields must be supplied together");
  if(supervisorIssuer!=null&&(typeof supervisorIssuer!=="string"||!/^https:\/\//.test(supervisorIssuer)||typeof supervisorSubject!=="string"||supervisorSubject.length<1||supervisorSubject.length>512))fail("INVALID_SUPERVISOR","Supervisor must reference an institutional identity");
  if(["resident","medical_intern"].includes(body.workforce_role_code)&&(!credentials.length||!supervisorIssuer))fail("SUPERVISION_AND_CREDENTIALS_REQUIRED","Residents and interns require credential references and a supervisor");
- if(body.source_code!=null&&!["manual","hr_sync","scim"].includes(body.source_code))fail("INVALID_SOURCE_CODE","Unsupported source_code");
+ if(body.source_code!=null&&body.source_code!=="manual")fail("TRUSTED_CONNECTOR_REQUIRED","HR/SCIM assignments must be created by a trusted integration",403);
  return {issuer:body.issuer,subject:body.subject,serviceId:body.service_id,displayName:body.display_name==null?null:textField(body.display_name,"display_name"),workforceRoleCode:body.workforce_role_code,authorizationRoleCode:body.authorization_role_code,jobTitle:body.job_title==null?null:textField(body.job_title,"job_title"),validFrom,validUntil,supervisorIssuer,supervisorSubject,credentialRefs:credentials,sourceCode:body.source_code??"manual"};
 }
 export function assertExpectedVersion(body){exactKeys(body,["expected_version"]);if(!Number.isSafeInteger(body.expected_version)||body.expected_version<1)fail("INVALID_EXPECTED_VERSION","expected_version must be a positive integer");return body.expected_version;}
