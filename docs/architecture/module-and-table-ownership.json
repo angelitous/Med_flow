@@ -15,8 +15,7 @@
       "kind": "domain",
       "context": "patient_identity",
       "paths": [
-        "src/patient-administration/identity-reconciliation-repository.js",
-        "src/patient-administration/identifier-tokenization.js"
+        "src/patient-administration/identity-reconciliation-repository.js"
       ]
     },
     {
@@ -162,6 +161,29 @@
       "kind": "composition_root",
       "paths": [
         "src/server.js"
+      ]
+    },
+    {
+      "id": "platform_identity_tokenization",
+      "kind": "platform",
+      "paths": [
+        "src/patient-administration/identifier-tokenization.js"
+      ]
+    },
+    {
+      "id": "capture_media_malware_adapter",
+      "kind": "outbound_adapter",
+      "context": "capture_intake",
+      "paths": [
+        "src/infrastructure/security/clamav-instream-scanner.js"
+      ]
+    },
+    {
+      "id": "capture_media_filesystem_adapter",
+      "kind": "outbound_adapter",
+      "context": "capture_intake",
+      "paths": [
+        "src/infrastructure/storage/encrypted-filesystem-media-object-store.js"
       ]
     }
   ],
@@ -570,4 +592,4 @@
       "reason": "Maintenance closeout currently advances a workflow instance directly. Replace with a workflow command or consumed maintenance event."
     }
   ]
-}
+}\n
