@@ -60,10 +60,55 @@ function escapeRegExp(value) {
   return value.replace(/[.*+?^$()|[\]{}\\]/g, "\\$&");
 }
 
+function collectJsStringFragments(source) {
+  const fragments = [];
+  let index = 0;
+  while (index < source.length) {
+    if (source.startsWith("//", index)) {
+      const end = source.indexOf("\n", index + 2);
+      index = end === -1 ? source.length : end + 1;
+      continue;
+    }
+    if (source.startsWith("/*", index)) {
+      const end = source.indexOf("*/", index + 2);
+      index = end === -1 ? source.length : end + 2;
+      continue;
+    }
+
+    const quote = source[index];
+    if (quote !== "`" && quote !== "'" && quote !== '"') {
+      index += 1;
+      continue;
+    }
+
+    const start = index;
+    index += 1;
+    let value = "";
+    while (index < source.length) {
+      const character = source[index];
+      if (character === "\\") {
+        value += source.slice(index, index + 2);
+        index += 2;
+        continue;
+      }
+      if (character === quote) {
+        index += 1;
+        break;
+      }
+      value += character;
+      index += 1;
+    }
+    fragments.push({ value, index: start });
+  }
+  return fragments;
+}
+
 export function collectSqlWriteTargets(source) {
   const output = [];
-  const pattern = /\b(INSERT\s+INTO|UPDATE|DELETE\s+FROM|MERGE\s+INTO)\s+((?:"[^"]+"|[a-z_][a-z0-9_$]*)(?:\s*\.\s*(?:"[^"]+"|[a-z_][a-z0-9_$]*))?)/gi;
-  for (const match of source.matchAll(pattern)) {
+  const pattern = /^\\s*(?:(?:--[^\\n]*\\n)\\s*)*(INSERT\\s+INTO|UPDATE|DELETE\\s+FROM|MERGE\\s+INTO)\\s+((?:"[^"]+"|[a-z_][a-z0-9_$]*)(?:\\s*\\.\\s*(?:"[^"]+"|[a-z_][a-z0-9_$]*))?)/i;
+  for (const fragment of collectJsStringFragments(source)) {
+    const match = pattern.exec(fragment.value);
+    if (!match) continue;
     const operationText = match[1].toUpperCase();
     const operation = operationText.startsWith("INSERT") ? "INSERT"
       : operationText.startsWith("DELETE") ? "DELETE"
@@ -71,12 +116,11 @@ export function collectSqlWriteTargets(source) {
     output.push({
       operation,
       table: normalizeTableName(match[2]),
-      line: source.slice(0, match.index).split("\n").length
+      line: source.slice(0, fragment.index).split("\\n").length
     });
   }
   return output;
 }
-
 function collectMigrationDdlTargets(source) {
   const withoutComments = source.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/^\s*--.*$/gm, " ");
   const output = [];
@@ -174,7 +218,7 @@ export async function runBoundaryConformance(root = DEFAULT_ROOT) {
   for (const module of modules) {
     if (!module.id || moduleIds.has(module.id)) addError(errors, "Source module id is missing or duplicated: " + module.id);
     moduleIds.add(module.id);
-    if (!["domain", "platform", "inbound_adapter", "test_support", "composition_root"].includes(module.kind)) {
+    if (!["domain", "platform", "inbound_adapter", "outbound_adapter", "test_support", "composition_root"].includes(module.kind)) {
       addError(errors, "Source module " + module.id + " has invalid kind " + module.kind + ".");
     }
     if (module.kind === "domain" && !contextIndex.has(module.context)) {
@@ -217,9 +261,16 @@ export async function runBoundaryConformance(root = DEFAULT_ROOT) {
         continue;
       }
       importCount += 1;
-      if (record.module.kind === "test_support" || record.module.kind === "composition_root" || record.module.kind === "inbound_adapter") continue;
-      if (targetModule.kind === "test_support") {
+      if (targetModule.kind === "test_support" &&
+          !["test_support", "composition_root"].includes(record.module.kind)) {
         addError(errors, record.sourcePath + " imports test-support module " + targetModule.id + " (" + targetPath + ").");
+        continue;
+      }
+      if (record.module.kind === "test_support" || record.module.kind === "composition_root" || record.module.kind === "inbound_adapter") continue;
+      if (record.module.kind === "outbound_adapter") {
+        if (targetModule.kind === "domain" && record.module.context !== targetModule.context) {
+          addError(errors, "Outbound adapter " + record.module.id + " may only depend on its owning domain's ports; found " + targetModule.id + " (" + targetPath + ").");
+        }
         continue;
       }
       if (record.module.kind === "platform" && targetModule.kind === "domain") {
