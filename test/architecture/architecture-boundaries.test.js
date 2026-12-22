@@ -101,13 +101,13 @@ test("SQL scanner ignores row-lock clauses and only recognizes SQL literals", ()
     'const query = `SELECT * FROM workflow.tasks FOR UPDATE SKIP LOCKED`;',
     'const update = `UPDATE workflow.tasks SET status=$1 WHERE id=$2`;',
     'const insert = "INSERT INTO workflow.task_transitions (id) VALUES ($1)";'
-  ].join("\\n");
+  ].join("\n");
   assert.deepEqual(collectSqlWriteTargets(source).map(item => [item.operation, item.table]), [
     ["UPDATE", "workflow.tasks"],
     ["INSERT", "workflow.task_transitions"]
   ]);
 });
-\n
+
 test("rejects a platform module writing directly to a domain-owned table", () => {
   const result = inspectSourceAndSqlOwnership({
     sourcePath: "src/platform/repository.js",
