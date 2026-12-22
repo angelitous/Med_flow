@@ -326,8 +326,10 @@ The commands and actorRole labels are demo controls, not production authorizatio
 
 ## Local autonomous engineering and prototype hardening loop
 
-A Windows PowerShell controller runs the dependency-ordered GitHub integration and implementation loop from an isolated Git worktree. Each cycle uses Codex CLI for one bounded engineering unit, then requires PostgreSQL 17 migrations/integration tests, the full npm suite, Core simulation, a container build/health check and k6 smoke/load/stress/saturation profiles before committing the cycle locally. Persistent failures are sent back to Codex for root-cause repair; failed cycles are not pushed.
+A Windows PowerShell controller runs the dependency-ordered GitHub integration and implementation loop from an isolated Git worktree. Each cycle uses Codex CLI for one bounded engineering unit, then requires PostgreSQL 17 migrations/integration tests, the full npm suite, Core simulation, a container build/health check and k6 smoke/load/stress/saturation profiles before committing the cycle locally. Persistent failures are sent back to Codex for root-cause repair; a locally failing cycle is not committed or pushed.
 
-The controller only pushes a dedicated aggregation branch and opens/updates a Draft PR. It never pushes to or merges main. It can leave the synthetic-only local demo running for a presentation at http://localhost:4173. It does not enable PHI, live institution connections or clinical use.
+With \`-UntilBlocked\`, the terminal loop keeps selecting work until the backlog is complete, only external/human gates remain, no safe task is ready, or repeated repair attempts fail. Every successful cycle pushes only the aggregation branch and updates one Draft PR; \`-WatchCI\` waits for GitHub checks so the following cycle can repair remote CI failures before adding another feature.
+
+The controller never pushes to or merges \`main\`. It can leave the synthetic-only demo running for a presentation at \`http://localhost:4173\` (or another port via \`-DemoPort\`). It does not enable PHI, live institution connections or clinical use.
 
 See [Local Engineering Loop and Prototype Hardening](docs/engineering/local-engineering-loop.md), [master prompt](prompts/medflow-local-engineering-loop.md), and [PowerShell controller](scripts/medflow-engineering-loop.ps1). The load profiles are local regression tests of the synthetic demo, not hospital capacity certification.
