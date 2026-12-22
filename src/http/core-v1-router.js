@@ -5,6 +5,7 @@ import { createPatient, createEncounter, listPatients, listEncounters, updateEnc
 import { listBeds, changeBedAssignment } from "../patient-administration/bed-management-repository.js";
 import { assertPersistedIntakeImport } from "../intake/persisted-intake-contract.js";
 import { createPersistedIntakeImport, getPersistedIntakeImport, reviewPersistedIntakeCandidate } from "../intake/persisted-intake-repository.js";
+import { createIdentityMatchCase, listIdentityMatchCases, getIdentityMatchCase, adjudicateIdentityMatchCase } from "../patient-administration/identity-reconciliation-repository.js";
 
 const PURPOSE_CODES = new Set(["treatment", "payment", "operations", "quality", "research"]);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -89,7 +90,7 @@ function requestContextHeaders(req) {
   return { tenantId: tenantId.toLowerCase(), facilityId: facilityId.toLowerCase(), purposeCode };
 }
 
-export function createCoreV1Handler({ pool, verifyAccessToken }) {
+export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring = null }) {
   return async function handleCoreV1(req, res, url) {
     if (!url.pathname.startsWith("/core/v1")) return false;
     const incomingTraceId = req.headers["x-correlation-id"];
@@ -126,6 +127,15 @@ export function createCoreV1Handler({ pool, verifyAccessToken }) {
       && bedAssignmentParts[3] === "encounters" && UUID_PATTERN.test(bedAssignmentParts[4])
       && bedAssignmentParts[5] === "bed-assignment"
       ? [null, bedAssignmentParts[4]] : null;
+    const identityDetailMatch = req.method === "GET"
+      ? url.pathname.match(new RegExp("^/core/v1/identity-cases/([0-9a-f-]{36})$", "i"))
+      : null;
+    const identityCandidateMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/patients\/([0-9a-f-]{36})\/identity-cases$/i)
+      : null;
+    const identityDecisionMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/identity-cases\/([0-9a-f-]{36})\/decision$/i)
+      : null;
     const route = req.method === "GET" && url.pathname === "/core/v1/patients" ? "patient.read"
       : req.method === "POST" && url.pathname === "/core/v1/patients" ? "patient.create"
       : req.method === "GET" && url.pathname === "/core/v1/encounters" ? "encounter.read"
@@ -134,6 +144,10 @@ export function createCoreV1Handler({ pool, verifyAccessToken }) {
       : req.method === "POST" && url.pathname === "/core/v1/intake-imports" ? "capture.import.create"
       : req.method === "GET" && intakeImportMatch ? "capture.import.read"
       : req.method === "PATCH" && intakeCandidateReviewMatch ? "capture.import.review"
+      : identityDetailMatch ? "patient.identity.adjudicate"
+      : req.method === "GET" && url.pathname === "/core/v1/identity-cases" ? "patient.identity.adjudicate"
+      : identityCandidateMatch ? "patient.identity.match"
+      : identityDecisionMatch ? "patient.identity.adjudicate"
       : bedAssignmentMatch ? "bed.assign"
       : encounterIdMatch ? "encounter.update"
       : null;
@@ -159,14 +173,18 @@ export function createCoreV1Handler({ pool, verifyAccessToken }) {
         return true;
       }
 
-      if (route === "patient.read" || route === "encounter.read" || route === "bed.read") {
+      if (route === "patient.read" || route === "encounter.read" || route === "bed.read" || (route === "patient.identity.adjudicate" && req.method === "GET")) {
         const rawLimit = url.searchParams.get("limit");
         const limit = rawLimit === null ? 100 : Number(rawLimit);
         const records = route === "patient.read"
           ? await listPatients(pool, context, { limit, correlationId: traceId })
           : route === "encounter.read"
             ? await listEncounters(pool, context, { limit, correlationId: traceId })
-            : await listBeds(pool, context, { limit, correlationId: traceId });
+            : route === "bed.read"
+              ? await listBeds(pool, context, { limit, correlationId: traceId })
+              : identityDetailMatch
+                ? await getIdentityMatchCase(pool, context, { caseId: identityDetailMatch[1], correlationId: traceId })
+                : await listIdentityMatchCases(pool, context, { limit, correlationId: traceId });
         sendJson(res, 200, traceId, records);
         return true;
       }
@@ -175,8 +193,7 @@ export function createCoreV1Handler({ pool, verifyAccessToken }) {
       if (route === "capture.import.create") {
         const command = assertPersistedIntakeImport(body);
         const result = await createPersistedIntakeImport(pool, context, command, {
-          idempotencyKey: req.headers["idempotency-key"],
-          correlationId: traceId
+          idempotencyKey: req.headers["idempotency-key"], correlationId: traceId
         });
         sendJson(res, result.replayed ? 200 : 201, traceId, result);
         return true;
@@ -185,16 +202,14 @@ export function createCoreV1Handler({ pool, verifyAccessToken }) {
       if (route === "capture.import.review") {
         assertExactKeys(body, ["review_status", "expected_version"]);
         const result = await reviewPersistedIntakeCandidate(pool, context, {
-          importId: intakeCandidateReviewMatch[1],
-          fieldKey: intakeCandidateReviewMatch[2],
-          reviewStatus: body.review_status,
-          expectedVersion: body.expected_version,
-          idempotencyKey: req.headers["idempotency-key"],
-          correlationId: traceId
+          importId: intakeCandidateReviewMatch[1], fieldKey: intakeCandidateReviewMatch[2],
+          reviewStatus: body.review_status, expectedVersion: body.expected_version,
+          idempotencyKey: req.headers["idempotency-key"], correlationId: traceId
         });
         sendJson(res, 200, traceId, result);
         return true;
       }
+
       if (route === "patient.create") {
         assertExactKeys(body, []);
         const patient = await createPatient(pool, context, {
@@ -202,6 +217,41 @@ export function createCoreV1Handler({ pool, verifyAccessToken }) {
           correlationId: traceId
         });
         sendJson(res, patient.replayed ? 200 : 201, traceId, patient);
+        return true;
+      }
+
+      if (route === "patient.identity.match") {
+        if (!identityKeyring) {
+          sendError(res, 503, traceId, "IDENTITY_TOKENIZATION_NOT_CONFIGURED", "Institutional identity tokenization is not configured");
+          return true;
+        }
+        assertExactKeys(body, ["identifier_system", "identifier_type", "identifier_value", "source_record_ref", "expected_version"]);
+        const result = await createIdentityMatchCase(pool, context, {
+          patientId: identityCandidateMatch[1],
+          identifierSystem: body.identifier_system,
+          identifierType: body.identifier_type,
+          identifierValue: body.identifier_value,
+          sourceRecordRef: body.source_record_ref,
+          expectedVersion: body.expected_version,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId,
+          keyring: identityKeyring
+        });
+        sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
+
+      if (route === "patient.identity.adjudicate" && req.method === "POST") {
+        assertExactKeys(body, ["decision", "expected_version", "reason_code"]);
+        const result = await adjudicateIdentityMatchCase(pool, context, {
+          caseId: identityDecisionMatch[1],
+          decision: body.decision,
+          expectedVersion: body.expected_version,
+          reasonCode: body.reason_code,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
         return true;
       }
 

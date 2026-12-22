@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MEDFLOW Patient Identity Candidate Create v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "identifier_system",
+    "identifier_type",
+    "identifier_value",
+    "source_record_ref",
+    "expected_version"
+  ],
+  "properties": {
+    "identifier_system": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 255,
+      "pattern": "^(https?://|urn:)"
+    },
+    "identifier_type": {
+      "enum": ["mrn", "national_id", "local_patient_id", "insurance_member_id", "other"]
+    },
+    "identifier_value": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "source_record_ref": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,127}$"
+    },
+    "expected_version": {
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}
