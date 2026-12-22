@@ -21,6 +21,7 @@ HL7 FHIR intentionally does not prescribe one technical authorization implementa
 4. Additional staff relationships are delegated and begin as `pending_approval`. The requester cannot approve their own request. Approval rechecks the target principal, membership, role binding, active service and workforce assignment.
 5. Restrict assignment state transitions to pending/active → ended, or pending → active through independent approval. Patient, service, workforce assignment, target identity, care role, origin and validity are immutable after creation. PostgreSQL trigger-generated timestamps and optimistic record versions protect the transition history.
 6. An active assignment grants access only inside its validity window and only while the underlying workforce assignment, principal, facility membership, role binding, service and patient-access scope remain active.
+7. Suspending an underlying workforce assignment transactionally ends every pending or active patient-care-team relationship bound to that exact workforce-assignment ID. The termination records the suspending actor and the controlled reason `workforce_suspended`; a later HR correction or privileged reactivation of the workforce row cannot restore the historical patient relationship. Re-entry requires a new, separately approved care-team assignment.
 7. Apply RLS at the database layer to patients, encounters, intake imports and patient-derived clinical workflow aggregates/children. Keep the identity-reconciliation minimal-registry pathway and operations/SLA workflows as explicitly separate narrow exceptions.
 8. Log care-team create/read/approve/end operations in the same transaction and require idempotency keys for state-changing commands.
 9. Do not infer OIDC identity from HR identifiers, names, email, employee number or user-supplied fields. HR/SCIM remains a separate source-observation pathway and cannot create care-team assignments.
@@ -30,7 +31,7 @@ HL7 FHIR intentionally does not prescribe one technical authorization implementa
 
 - A user with service assignment but no patient relationship cannot enumerate the patient's record, encounters or clinical workflow.
 - New care-team members gain no access while the relationship is pending.
-- Ending a relationship or suspending the underlying workforce assignment removes visibility on subsequent protected transactions; no role or permission is restored automatically.
+- Suspending the underlying workforce assignment ends its pending and active patient-care-team relationships in the same database transaction; later workforce reactivation cannot silently restore patient access.
 - Service managers with explicit care-team governance permissions can inspect a service's care-team roster and minimal patient registry to manage assignments, but do not gain encounter or workflow access.
 - Technical SLA workers can act on persisted deadline events without becoming clinical users; maintenance remains on the operations purpose.
 - Clinical UI and external adapters must propagate a verified service selector, but the selector itself remains non-authoritative.
@@ -48,7 +49,7 @@ HL7 FHIR intentionally does not prescribe one technical authorization implementa
 - Fresh PostgreSQL migration from the current baseline.
 - Same-facility and same-service unassigned-user denial.
 - Pending assignment denial; independent reviewer approval; self-approval denial.
-- Assignment end, workforce suspension, role-binding suspension, service deactivation and scope expiry remove visibility.
+- Assignment end, workforce suspension (including terminal closure of pending and active care-team rows), role-binding suspension, service deactivation and scope expiry remove visibility; later workforce reactivation does not resurrect a terminated care-team link.
 - Cross-tenant, cross-facility and cross-service isolation.
 - Indirect path checks for encounters, capture imports, workflow instances, tasks, handoffs, evidence, safety events and SLA events.
 - Maintenance workflows and technical SLA workers retain only their bounded paths.
