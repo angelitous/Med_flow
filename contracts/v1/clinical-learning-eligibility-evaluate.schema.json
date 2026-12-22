@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MEDFLOW Clinical Learning Eligibility Evaluation Request v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "outcome_ref",
+    "use_type",
+    "eligibility_policy_ref",
+    "eligibility_policy_version",
+    "data_use_authorization_ref",
+    "privacy_assessment_ref",
+    "source_manifest_ref",
+    "diagnostic_adjudication_refs",
+    "expected_outcome_version",
+    "idempotency_key"
+  ],
+  "properties": {
+    "outcome_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "use_type": {
+      "type": "string",
+      "enum": [
+        "quality_evaluation",
+        "safety_analysis",
+        "model_development",
+        "model_validation",
+        "model_recalibration"
+      ]
+    },
+    "eligibility_policy_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "eligibility_policy_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "data_use_authorization_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "privacy_assessment_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "source_manifest_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "diagnostic_adjudication_refs": {
+      "type": "array",
+      "maxItems": 50,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 160,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+      }
+    },
+    "patient_level_partition_policy_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "expected_outcome_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]{16,128}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "use_type"
+        ],
+        "properties": {
+          "use_type": {
+            "enum": [
+              "model_development",
+              "model_validation",
+              "model_recalibration"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "patient_level_partition_policy_ref",
+          "diagnostic_adjudication_refs"
+        ],
+        "properties": {
+          "diagnostic_adjudication_refs": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}
