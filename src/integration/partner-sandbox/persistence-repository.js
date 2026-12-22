@@ -217,7 +217,7 @@ export async function addPartnerSandboxTarget(pool, context, connectorId, {
   assertUuid(connectorId, "connector_id");
   assertCorrelationId(correlationId);
   if (typeof sourceReferenceDigest !== "string" || !SHA256.test(sourceReferenceDigest)) {
-    throw repoError(400, "INVALID_SOURCE_REFERENCE_DIGEST", "sourceReferenceDigest must be a 256-bit keyed digest");
+    throw repoError(400, "INVALID_SOURCE_REFERENCE_DIGEST", "sourceReferenceDigest must be an opaque 256-bit digest issued by the trusted source-reference registry");
   }
   if (typeof protectedReferenceRef !== "string" || !PROTECTED_REFERENCE.test(protectedReferenceRef)) {
     throw repoError(400, "INVALID_PROTECTED_REFERENCE", "A protected vault reference for the partner resource is required");
