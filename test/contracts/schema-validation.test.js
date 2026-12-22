@@ -158,7 +158,7 @@ const validWorkflowTaskTransition = {
   operation: "complete",
   expected_version: 2,
   reason_code: "source_reviewed",
-  evidence_refs: ["urn:medflow:evidence:synthetic:review-001"]
+  evidence_refs: ["urn:medflow:evidence:identity-decision:550e8400-e29b-41d4-a716-446655440000:550e8400-e29b-41d4-a716-446655440001"]
 };
 const validWorkflowTaskEscalation = {
   expected_version: 2,
@@ -294,6 +294,9 @@ const cases = [
       { ...validWorkflowTaskTransition, operation: "discharge" },
       { ...validWorkflowTaskTransition, expected_version: 0 },
       { ...validWorkflowTaskTransition, evidence_refs: ["bad ref"] },
+      { ...validWorkflowTaskTransition, evidence_refs: ["urn:medflow:evidence:synthetic:fake-001"] },
+      { ...validWorkflowTaskTransition, evidence_refs: ["https://example.org/unverified-document"] },
+      { ...validWorkflowTaskTransition, evidence_refs: ["urn:medflow:evidence:capture-media:not-a-uuid:abc"] },
       { ...validWorkflowTaskTransition, extra: true }
     ]
   },
@@ -303,6 +306,7 @@ const cases = [
     invalid: [
       { ...validWorkflowTaskEscalation, reason_code: "free text" },
       { ...validWorkflowTaskEscalation, expected_version: 0 },
+      { ...validWorkflowTaskEscalation, evidence_refs: ["urn:medflow:evidence:synthetic:fake-001"] },
       { ...validWorkflowTaskEscalation, extra: true }
     ]
   },

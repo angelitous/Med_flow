@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { withAuthorizedTransaction } from "../infrastructure/postgres/transaction.js";
+import { lockCaptureMediaObject } from "../infrastructure/postgres/advisory-locks.js";
 import { IdempotencyConflictError } from "../infrastructure/identity/errors.js";
 import { createDomainEvent, appendOutboxEvent } from "../integration/domain-events.js";
 import { assertMalwareScannerPort, assertMalwareScanResult } from "./malware-scanner-port.js";
@@ -128,6 +129,10 @@ function publicMediaRecord(row) {
     id: row.id,
     import_id: row.import_id,
     sha256: row.sha256,
+    evidence_ref: row.storage_state === "available" && row.scan_status === "clean" &&
+      row.review_status === "approved" && row.scan_sha256 === row.sha256
+      ? `urn:medflow:evidence:capture-media:${row.id}:${row.sha256}`
+      : null,
     byte_size: Number(row.byte_size),
     media_type: row.media_type,
     storage_provider: row.storage_provider,
@@ -309,6 +314,7 @@ export async function createCaptureMediaObject(pool, context, {
 
   const nextState = scan.verdict === "infected" ? "rejected" : "quarantined";
   const finalized = await withAuthorizedTransaction(pool, context, async client => {
+    await lockCaptureMediaObject(client, intent.mediaId);
     const row = await selectMediaObject(client, context, intent.mediaId, { forUpdate: true });
     if (row.storage_state !== "upload_pending") return row;
 
@@ -436,6 +442,7 @@ export async function reviewCaptureMediaObject(pool, context, {
     );
     if (idempotency.replayed) return { ...idempotency.response, replayed: true };
 
+    await lockCaptureMediaObject(client, mediaId);
     const row = await selectMediaObject(client, context, mediaId, { forUpdate: true });
     if (row.record_version !== expectedVersion) {
       throw httpError(409, "VERSION_CONFLICT", "Media object changed; refresh before reviewing");
@@ -513,6 +520,7 @@ export async function deleteCaptureMediaObject(pool, context, store, {
       return { done: true, response: idempotency.response };
     }
 
+    await lockCaptureMediaObject(client, mediaId);
     const row = await selectMediaObject(client, context, mediaId, { forUpdate: true });
     if (row.storage_provider !== store.provider) {
       throw httpError(503, "MEDIA_STORAGE_PROVIDER_MISMATCH", "Configured media store does not match the recorded custody provider");
@@ -566,6 +574,7 @@ export async function deleteCaptureMediaObject(pool, context, store, {
   }
 
   return withAuthorizedTransaction(pool, context, async client => {
+    await lockCaptureMediaObject(client, mediaId);
     const row = await selectMediaObject(client, context, mediaId, { forUpdate: true });
     if (row.storage_state === "deleted") {
       return { id: mediaId, storage_state: "deleted", record_version: row.record_version, replayed: true };
@@ -654,6 +663,7 @@ export async function setCaptureMediaRetention(pool, context, {
     );
     if (idempotency.replayed) return { ...idempotency.response, replayed: true };
 
+    await lockCaptureMediaObject(client, mediaId);
     const row = await selectMediaObject(client, context, mediaId, { forUpdate: true });
     if (row.record_version !== expectedVersion) {
       throw httpError(409, "VERSION_CONFLICT", "Media object changed; refresh before changing retention");
@@ -769,6 +779,7 @@ export async function reconcileCaptureMediaObjects(pool, context, {
   for (const mediaId of candidates) {
     try {
       const action = await withAuthorizedTransaction(pool, context, async client => {
+        await lockCaptureMediaObject(client, mediaId);
         const row = await selectMediaObject(client, context, mediaId, { forUpdate: true });
         if (row.storage_provider !== store.provider) {
           throw httpError(503, "MEDIA_STORAGE_PROVIDER_MISMATCH", "Configured store does not match the recorded custody provider");
@@ -887,7 +898,8 @@ export async function reconcileCaptureMediaObjects(pool, context, {
         if (error.code !== "MEDIA_OBJECT_NOT_FOUND" && error.code !== "NOT_FOUND") throw error;
       }
       const deleted = await withAuthorizedTransaction(pool, context, async client => {
-        const row = await selectMediaObject(client, context, mediaId, { forUpdate: true });
+        await lockCaptureMediaObject(client, mediaId);
+    const row = await selectMediaObject(client, context, mediaId, { forUpdate: true });
         if (row.storage_state === "deleted") return false;
         if (row.storage_state !== "delete_pending") {
           throw httpError(409, "MEDIA_DELETE_STATE_CONFLICT", "Media object is not awaiting reconciliation deletion");

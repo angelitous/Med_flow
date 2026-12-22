@@ -182,3 +182,8 @@ Retain existing guardrails: one P0 vertical pathway and at most two supporting c
 ## 8. Non-claims
 
 This plan does not claim MEDFLOW is deployed, secure for PHI, clinically validated, a certified medical device, legally compliant, interoperable with a named hospital, highly available or capable of a given capacity. Each claim requires separate evidence and acceptance by the relevant institution.
+
+
+### Verified workflow evidence baseline (development branch)
+
+Migration 0014 adds immutable workflow task evidence links to Capture media, accepted Capture fields and second-actor identity decisions. Task completion resolves the source, checks scope/state/hash/reviewer, persists a sanitized digest/version snapshot, and revalidates the source before stage advancement. Generic URNs and arbitrary HTTPS URLs fail closed; only synthetic fixtures are enabled. This does not constitute clinical validation or authorize PHI.

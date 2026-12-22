@@ -111,7 +111,7 @@ async function getImportRecord(client, context, importId, { forUpdate = false } 
 
 async function getCandidateRows(client, context, importId) {
   const result = await client.query(
-    `SELECT field_key, candidate_value, source_system, source_record_id,
+    `SELECT import_id, field_key, candidate_value, source_system, source_record_id,
             source_record_version, source_observed_at, comparison_status,
             review_status, reviewed_by_issuer, reviewed_by_subject, reviewed_at
        FROM capture.intake_candidates
@@ -133,7 +133,10 @@ async function getCandidateRows(client, context, importId) {
     reviewed_by: row.reviewed_by_issuer
       ? { issuer: row.reviewed_by_issuer, subject: row.reviewed_by_subject }
       : null,
-    reviewed_at: row.reviewed_at
+    reviewed_at: row.reviewed_at,
+    evidence_ref: row.review_status === "accepted"
+      ? `urn:medflow:evidence:capture-field:${row.import_id}:${row.field_key}`
+      : null
   }));
 }
 

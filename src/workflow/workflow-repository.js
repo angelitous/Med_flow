@@ -4,6 +4,7 @@ import { IdempotencyConflictError } from "../infrastructure/identity/errors.js";
 import { createDomainEvent, appendOutboxEvent, sha256Canonical } from "../integration/domain-events.js";
 import { evaluateSafetyHooks } from "../clinical-pathways/engine.js";
 import { SAFETY_HOOKS, POLICY_LEVELS } from "../clinical-pathways/catalog.js";
+import { resolveWorkflowEvidence, assertPersistedWorkflowEvidence } from "./evidence-resolver.js";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const IDEMPOTENCY_PATTERN = /^[A-Za-z0-9._~-]{8,128}$/;
@@ -188,11 +189,15 @@ function publicTask(row) {
 }
 
 function assertEvidenceRefs(value) {
+  const media = /^urn:medflow:evidence:capture-media:[0-9a-f-]{36}:[a-f0-9]{64}$/i;
+  const field = /^urn:medflow:evidence:capture-field:[0-9a-f-]{36}:(?:name|age|sex|encounter|service)$/i;
+  const identity = /^urn:medflow:evidence:identity-decision:[0-9a-f-]{36}:[0-9a-f-]{36}$/i;
   if (!Array.isArray(value) || value.length > 20 || value.some(ref =>
-    typeof ref !== "string" || ref.length < 5 || ref.length > 512 ||
-    !/^(?:urn|https):[^\s]+$/i.test(ref)
+    typeof ref !== "string" || ref.length > 512 ||
+    !(media.test(ref) || field.test(ref) || identity.test(ref))
   )) {
-    throw httpError(400, "INVALID_EVIDENCE_REFERENCES", "Evidence references must be bounded opaque URN or HTTPS references");
+    throw httpError(400, "INVALID_EVIDENCE_REFERENCES",
+      "Evidence references must identify a Capture media object, accepted Capture field or reviewed identity decision");
   }
   return [...new Set(value)];
 }
@@ -387,12 +392,43 @@ export async function getWorkflowInstance(pool, context, { instanceId, correlati
         ORDER BY occurred_at, id`,
       [context.tenantId, context.facilityId, context.purposeCode, instanceId]
     );
+    const evidence = await client.query(
+      `SELECT task_id, evidence_ref, evidence_type, source_resource_id, source_subresource_key,
+          source_sha256, source_version, source_state, source_reviewed_by_issuer,
+          source_reviewed_by_subject, source_reviewed_at, attached_at
+         FROM workflow.task_evidence
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3
+          AND task_id IN (SELECT id FROM workflow.tasks
+            WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND workflow_instance_id=$4)
+        ORDER BY attached_at, id`,
+      [context.tenantId, context.facilityId, context.purposeCode, instanceId]
+    );
+    const evidenceByTask = new Map();
+    for (const item of evidence.rows) {
+      const items = evidenceByTask.get(item.task_id) || [];
+      items.push({
+        evidence_ref: item.evidence_ref,
+        evidence_type: item.evidence_type,
+        source_resource_id: item.source_resource_id,
+        source_subresource_key: item.source_subresource_key,
+        source_sha256: item.source_sha256,
+        source_version: item.source_version,
+        source_state: item.source_state,
+        source_reviewed_by: { issuer: item.source_reviewed_by_issuer, subject: item.source_reviewed_by_subject },
+        source_reviewed_at: item.source_reviewed_at,
+        attached_at: item.attached_at
+      });
+      evidenceByTask.set(item.task_id, items);
+    }
     await writeAudit(client, context, {
       action: "read", resourceType: "workflow_instance", resourceId: instanceId, correlationId
     });
     return {
       instance: instance.rows[0],
-      tasks: tasks.rows.map(publicTask),
+      tasks: tasks.rows.map(task => ({
+        ...publicTask(task),
+        verified_evidence: evidenceByTask.get(task.id) || []
+      })),
       safety_evaluations: evaluations.rows,
       stage_transitions: transitions.rows
     };
@@ -519,6 +555,59 @@ export async function transitionWorkflowTask(pool, context, {
       throw httpError(409, "TASK_EVIDENCE_REQUIRED", "This task requires at least one evidence reference");
     }
     const mergedRefs = [...new Set([...(row.evidence_refs || []), ...refs])];
+    for (const evidenceRef of refs) {
+      const resolved = await resolveWorkflowEvidence(client, context, {
+        evidenceRef, patientId: row.patient_id, encounterId: row.encounter_id
+      });
+      const inserted = await client.query(
+        `INSERT INTO workflow.task_evidence (
+           tenant_id, facility_id, purpose_code, task_id, evidence_ref, evidence_type,
+           source_resource_id, source_subresource_key, source_sha256, source_version,
+           source_state, source_reviewed_by_issuer, source_reviewed_by_subject,
+           source_reviewed_at, attached_by_issuer, attached_by_subject, correlation_id
+         ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
+         ON CONFLICT (tenant_id, facility_id, purpose_code, task_id, evidence_ref) DO NOTHING
+         RETURNING id`,
+        [
+          context.tenantId, context.facilityId, context.purposeCode, taskId,
+          resolved.evidence_ref, resolved.evidence_type, resolved.source_resource_id,
+          resolved.source_subresource_key, resolved.source_sha256, resolved.source_version,
+          resolved.source_state, resolved.source_reviewed_by_issuer, resolved.source_reviewed_by_subject,
+          resolved.source_reviewed_at, context.actorIssuer, context.actorSubject, correlationId
+        ]
+      );
+      if (inserted.rowCount === 1) {
+        await writeAudit(client, context, {
+          action: "create",
+          resourceType: "workflow_task_evidence",
+          resourceId: inserted.rows[0].id,
+          correlationId
+        });
+      }
+      if (inserted.rowCount === 0) {
+        const existingEvidence = await client.query(
+          `SELECT source_sha256, source_version, source_state
+             FROM workflow.task_evidence
+            WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3
+              AND task_id=$4 AND evidence_ref=$5`,
+          [context.tenantId, context.facilityId, context.purposeCode, taskId, evidenceRef]
+        );
+        if (existingEvidence.rowCount !== 1 ||
+            existingEvidence.rows[0].source_sha256 !== resolved.source_sha256 ||
+            existingEvidence.rows[0].source_version !== resolved.source_version ||
+            existingEvidence.rows[0].source_state !== resolved.source_state) {
+          throw httpError(409, "WORKFLOW_EVIDENCE_SOURCE_CHANGED", "An evidence reference no longer matches its immutable source snapshot");
+        }
+      }
+    }
+    if (targetStatus === "completed" && row.requires_evidence && mergedRefs.length === 0) {
+      throw httpError(409, "TASK_EVIDENCE_REQUIRED", "This task requires at least one verified evidence reference");
+    }
+    if (targetStatus === "completed" && mergedRefs.length > 0) {
+      await assertPersistedWorkflowEvidence(client, context, {
+        taskId, patientId: row.patient_id, encounterId: row.encounter_id, evidenceRefs: mergedRefs
+      });
+    }
     const changed = await client.query(
       `UPDATE workflow.tasks SET status=$5, evidence_refs=$6::jsonb,
           completed_at=CASE WHEN $5='completed' THEN now() ELSE completed_at END,
@@ -553,8 +642,25 @@ export async function transitionWorkflowTask(pool, context, {
     });
     await appendOutboxEvent(client, context, event);
     const response = {
-      task: publicTask({ ...task, pathway_id: row.pathway_id, pathway_version: row.pathway_version,
-        encounter_id: row.encounter_id, patient_id: row.patient_id }),
+      task: {
+        ...publicTask({ ...task, pathway_id: row.pathway_id, pathway_version: row.pathway_version,
+          encounter_id: row.encounter_id, patient_id: row.patient_id }),
+        verified_evidence: (await client.query(
+          `SELECT evidence_ref, evidence_type, source_resource_id, source_subresource_key,
+              source_sha256, source_version, source_state, source_reviewed_by_issuer,
+              source_reviewed_by_subject, source_reviewed_at, attached_at
+             FROM workflow.task_evidence
+            WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND task_id=$4
+            ORDER BY attached_at, id`,
+          [context.tenantId, context.facilityId, context.purposeCode, taskId]
+        )).rows.map(item => ({
+          evidence_ref: item.evidence_ref, evidence_type: item.evidence_type,
+          source_resource_id: item.source_resource_id, source_subresource_key: item.source_subresource_key,
+          source_sha256: item.source_sha256, source_version: item.source_version, source_state: item.source_state,
+          source_reviewed_by: { issuer: item.source_reviewed_by_issuer, subject: item.source_reviewed_by_subject },
+          source_reviewed_at: item.source_reviewed_at, attached_at: item.attached_at
+        }))
+      },
       event_id: event.id,
       replayed: false
     };
@@ -650,9 +756,22 @@ export async function advanceWorkflowStage(pool, context, {
     if (currentTasks.rowCount < 1 || currentTasks.rows.some(task => task.status !== "completed")) {
       throw httpError(409, "STAGE_TASKS_INCOMPLETE", "Every task in the current stage must be completed before stage advancement");
     }
-    if (currentTasks.rows.some(task =>
-      task.requires_evidence && (!Array.isArray(task.evidence_refs) || task.evidence_refs.length < 1))) {
-      throw httpError(409, "STAGE_EVIDENCE_INCOMPLETE", "A task requiring evidence has no retained evidence reference");
+    for (const task of currentTasks.rows) {
+      const refs = Array.isArray(task.evidence_refs) ? task.evidence_refs : [];
+      if (task.requires_evidence && refs.length < 1) {
+        throw httpError(409, "STAGE_EVIDENCE_INCOMPLETE", "A task requiring evidence has no retained evidence reference");
+      }
+      if (refs.length > 0) {
+        try {
+          await assertPersistedWorkflowEvidence(client, context, {
+            taskId: task.id, patientId: row.patient_id, encounterId: row.encounter_id, evidenceRefs: refs
+          });
+        } catch (error) {
+          throw httpError(409, "STAGE_EVIDENCE_NOT_VERIFIED",
+            error.code === "WORKFLOW_EVIDENCE_NOT_VERIFIED"
+              ? error.message : "A stage evidence source is no longer verified");
+        }
+      }
     }
 
     const patient = await client.query(

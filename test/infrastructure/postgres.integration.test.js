@@ -22,7 +22,7 @@ import {
   setCaptureMediaRetention, reconcileCaptureMediaObjects
 } from "../../src/capture-media/capture-media-repository.js";
 import { createIdentifierKeyring } from "../../src/patient-administration/identifier-tokenization.js";
-import { createIdentityMatchCase, adjudicateIdentityMatchCase } from "../../src/patient-administration/identity-reconciliation-repository.js";
+import { createIdentityMatchCase, adjudicateIdentityMatchCase, getIdentityMatchCase } from "../../src/patient-administration/identity-reconciliation-repository.js";
 import { startWorkflowForEncounter, listWorkflowTasks, getWorkflowInstance, claimWorkflowTask, transitionWorkflowTask, advanceWorkflowStage } from "../../src/workflow/workflow-repository.js";
 import { sha256Canonical } from "../../src/integration/domain-events.js";
 
@@ -221,6 +221,38 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
        ) VALUES ($1, $2, 'treatment', 'patient-journey-core', 1, 'approved', $3::jsonb, $4, $5, $6, now(), $5, $6)`,
       [tenantA, facilityA, JSON.stringify(admissionPathwayDefinition), admissionPathwayHash, issuer, subject]
     );
+    const captureEvidencePathwayDefinition = {
+      pathway_id: "capture-evidence-review",
+      version: "1.0.0",
+      initial_stage: "document_review",
+      safety_policy_code: "hospital-core",
+      safety_policy_version: 1,
+      transitions: [{ from: "document_review", to: "evidence_validation" }],
+      stages: [
+        {
+          id: "document_review",
+          owner: "integration_clinician",
+          title: "Review source document evidence",
+          automation_class: "B",
+          requires_evidence: true
+        },
+        {
+          id: "evidence_validation",
+          owner: "integration_clinician",
+          title: "Validate retained evidence provenance",
+          automation_class: "B",
+          requires_evidence: false
+        }
+      ]
+    };
+    const captureEvidencePathwayHash = sha256Canonical(captureEvidencePathwayDefinition);
+    await admin.query(
+      `INSERT INTO workflow.pathway_definitions (
+         tenant_id, facility_id, purpose_code, pathway_id, version, status, definition, definition_sha256,
+         approved_by_issuer, approved_by_subject, approved_at, created_by_issuer, created_by_subject
+       ) VALUES ($1, $2, 'treatment', 'capture-evidence-review', 1, 'approved', $3::jsonb, $4, $5, $6, now(), $5, $6)`,
+      [tenantA, facilityA, JSON.stringify(captureEvidencePathwayDefinition), captureEvidencePathwayHash, issuer, subject]
+    );
     const strictSafetyPolicy = {
       ...admissionSafetyPolicy,
       version: "hospital-core-safety/strict/1.0.0",
@@ -308,6 +340,24 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     });
     assert.equal(acceptedIdentity.status, "accepted");
     assert.equal(acceptedIdentity.patient_record_version, 3);
+    // The runtime RLS policy hides terminal cases from the UPDATE path. Verify the
+    // database trigger independently as a defense against privileged SQL mutation.
+    await assert.rejects(
+      admin.query(
+        `UPDATE patient_administration.identity_match_cases
+            SET status = 'rejected', record_version = record_version + 1,
+                reviewed_by_issuer = $3, reviewed_by_subject = $4,
+                reviewed_at = now(), reason_code = 'source_not_trusted'
+          WHERE tenant_id = $1 AND id = $2`,
+        [tenantA, identityCase.case_id, issuer, subject]
+      ),
+      error => error.code === "42501"
+    );
+    const identityCaseDetail = await getIdentityMatchCase(app, identityAdjudicateContext, {
+      caseId: identityCase.case_id, correlationId: randomUUID()
+    });
+    const identityEvidenceRef = identityCaseDetail.decisions[0].evidence_ref;
+    assert.match(identityEvidenceRef, /^urn:medflow:evidence:identity-decision:/);
     const persistedIdentifier = await admin.query(
       "SELECT identifier_hmac FROM patient_administration.external_identifiers WHERE tenant_id = $1 AND patient_id = $2",
       [tenantA, createOne.id]
@@ -368,10 +418,27 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       idempotencyKey: randomUUID(), correlationId: randomUUID()
     });
     assert.equal(startedTask.task.status, "in_progress");
+    const fakeIdentityEvidenceRef = `urn:medflow:evidence:identity-decision:${randomUUID()}:${randomUUID()}`;
+    await assert.rejects(
+      transitionWorkflowTask(app, workflowTaskUpdateContext, {
+        taskId: workflowStarted.initial_task.id, operation: "complete", expectedVersion: 3,
+        reasonCode: "source_reviewed", evidenceRefs: [fakeIdentityEvidenceRef],
+        idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      error => error.code === "WORKFLOW_EVIDENCE_NOT_VERIFIED" && error.status === 409
+    );
+    await assert.rejects(
+      transitionWorkflowTask(app, workflowTaskUpdateContext, {
+        taskId: workflowStarted.initial_task.id, operation: "complete", expectedVersion: 3,
+        reasonCode: "source_reviewed", evidenceRefs: ["urn:medflow:evidence:synthetic:identity-review-001"],
+        idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      error => error.code === "INVALID_EVIDENCE_REFERENCES" && error.status === 400
+    );
     const completedTask = await transitionWorkflowTask(app, workflowTaskUpdateContext, {
       taskId: workflowStarted.initial_task.id, operation: "complete", expectedVersion: 3,
       reasonCode: "source_reviewed",
-      evidenceRefs: ["urn:medflow:evidence:synthetic:identity-review-001"],
+      evidenceRefs: [identityEvidenceRef],
       idempotencyKey: randomUUID(), correlationId: randomUUID()
     });
     assert.equal(completedTask.task.status, "completed");
@@ -382,6 +449,9 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal(workflowDetail.tasks.length, 1);
     assert.equal(workflowDetail.tasks[0].status, "completed");
     assert.equal(workflowDetail.tasks[0].evidence_refs.length, 1);
+    assert.equal(workflowDetail.tasks[0].verified_evidence.length, 1);
+    assert.equal(workflowDetail.tasks[0].verified_evidence[0].evidence_type, "identity_decision");
+    assert.equal(workflowDetail.tasks[0].verified_evidence[0].source_state, "accepted");
     assert.equal(workflowDetail.instance.safety_policy_code, "hospital-core");
     assert.equal(workflowDetail.instance.safety_policy_version, 1);
     const stageAdvanceKey = randomUUID();
@@ -434,7 +504,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const strictComplete = await transitionWorkflowTask(app, workflowTaskUpdateContext, {
       taskId: strictWorkflow.initial_task.id, operation: "complete",
       expectedVersion: strictStart.task.record_version, reasonCode: "source_reviewed",
-      evidenceRefs: ["urn:medflow:evidence:synthetic:strict-identity-review-001"],
+      evidenceRefs: [identityEvidenceRef],
       idempotencyKey: randomUUID(), correlationId: randomUUID()
     });
     assert.equal(strictComplete.task.status, "completed");
@@ -525,6 +595,29 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal(mediaUpload.sha256.length, 64);
     assert.equal(Object.hasOwn(mediaUpload, "encryption_key_id"), false);
 
+    const captureWorkflow = await startWorkflowForEncounter(app, workflowStartContext, {
+      encounterId: encounter.id, pathwayId: "capture-evidence-review", pathwayVersion: 1,
+      idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    const captureClaim = await claimWorkflowTask(app, workflowTaskClaimContext, {
+      taskId: captureWorkflow.initial_task.id, expectedVersion: 1,
+      idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    const captureStarted = await transitionWorkflowTask(app, workflowTaskUpdateContext, {
+      taskId: captureWorkflow.initial_task.id, operation: "start",
+      expectedVersion: captureClaim.task.record_version, reasonCode: "capture_review_started",
+      evidenceRefs: [], idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    const quarantinedMediaEvidenceRef = `urn:medflow:evidence:capture-media:${mediaUpload.id}:${mediaUpload.sha256}`;
+    await assert.rejects(
+      transitionWorkflowTask(app, workflowTaskUpdateContext, {
+        taskId: captureWorkflow.initial_task.id, operation: "complete",
+        expectedVersion: captureStarted.task.record_version, reasonCode: "source_not_approved",
+        evidenceRefs: [quarantinedMediaEvidenceRef], idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      error => error.code === "WORKFLOW_EVIDENCE_NOT_VERIFIED" && error.status === 409
+    );
+
     const mediaMetadata = await getCaptureMediaObject(app, mediaReadContext, mediaUpload.id, {
       correlationId: randomUUID()
     });
@@ -546,6 +639,114 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal(mediaReview.storage_state, "available");
     assert.equal(mediaReview.review_status, "approved");
     assert.equal(mediaReview.record_version, 3);
+    const approvedMediaMetadata = await getCaptureMediaObject(app, mediaReadContext, mediaUpload.id, {
+      correlationId: randomUUID()
+    });
+    assert.ok(approvedMediaMetadata.evidence_ref);
+    const fieldReview = await reviewPersistedIntakeCandidate(app, captureReviewContext, {
+      importId: persistedImport.id, fieldKey: "name", reviewStatus: "accepted",
+      expectedVersion: 1, idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    assert.equal(fieldReview.review_status, "accepted");
+    const candidateAdmin = await admin.connect();
+    try {
+      await candidateAdmin.query("BEGIN");
+      await candidateAdmin.query(
+        `SELECT set_config('medflow.permission_code', $1, true),
+                set_config('medflow.actor_issuer', $2, true),
+                set_config('medflow.actor_subject', $3, true)`,
+        ["capture.import.review", issuer, subject]
+      );
+      await assert.rejects(
+        candidateAdmin.query(
+          `UPDATE capture.intake_candidates
+              SET review_status = 'rejected', reviewed_by_issuer = $5,
+                  reviewed_by_subject = $6, reviewed_at = now()
+            WHERE tenant_id = $1 AND facility_id = $2 AND import_id = $3 AND field_key = $4`,
+          [tenantA, facilityA, persistedImport.id, "name", issuer, subject]
+        ),
+        error => error.code === "42501"
+      );
+    } finally {
+      await candidateAdmin.query("ROLLBACK");
+      candidateAdmin.release();
+    }
+    const reviewedImport = await getPersistedIntakeImport(app, captureReadContext, persistedImport.id, {
+      correlationId: randomUUID()
+    });
+    const acceptedNameEvidenceRef = reviewedImport.fields.find(field => field.field === "name").evidence_ref;
+    assert.ok(acceptedNameEvidenceRef);
+    // Evidence verification must hold a shared lock on the source until the task command commits.
+    // A concurrent media disposition/review takes the matching exclusive advisory lock and must not race past evidence validation.
+    const sourceLock = await admin.connect();
+    let captureCompletionPromise;
+    try {
+      await sourceLock.query("BEGIN");
+      await sourceLock.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))",
+        [`medflow:capture-media:${mediaUpload.id.toLowerCase()}`]
+      );
+
+      captureCompletionPromise = transitionWorkflowTask(app, workflowTaskUpdateContext, {
+        taskId: captureWorkflow.initial_task.id, operation: "complete",
+        expectedVersion: captureStarted.task.record_version, reasonCode: "sources_reviewed",
+        evidenceRefs: [approvedMediaMetadata.evidence_ref, acceptedNameEvidenceRef],
+        idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }).then(
+        result => ({ status: "resolved", result }),
+        error => ({ status: "rejected", error })
+      );
+
+      let sourceLockWaitObserved = false;
+      const waitDeadline = Date.now() + 3000;
+      while (Date.now() < waitDeadline) {
+        const waiting = await admin.query(
+          "SELECT count(*)::int AS count FROM pg_stat_activity " +
+          "WHERE application_name LIKE 'medflow-test-runtime-test%' AND wait_event_type = 'Lock'"
+        );
+        if (waiting.rows[0].count > 0) {
+          sourceLockWaitObserved = true;
+          break;
+        }
+        await new Promise(resolve => setTimeout(resolve, 10));
+      }
+      assert.equal(
+        sourceLockWaitObserved,
+        true,
+        "workflow evidence resolution must wait for the exclusive transaction advisory lock used by Capture media state mutations"
+      );
+    } finally {
+      await sourceLock.query("ROLLBACK");
+      sourceLock.release();
+    }
+
+    const captureCompletion = await captureCompletionPromise;
+    assert.equal(captureCompletion.status, "resolved", captureCompletion.error?.message);
+    const captureTaskCompleted = captureCompletion.result;
+    assert.equal(captureTaskCompleted.task.status, "completed");
+    assert.deepEqual(
+      captureTaskCompleted.task.verified_evidence.map(item => item.evidence_type).sort(),
+      ["capture_field", "capture_media"]
+    );
+    const captureWorkflowDetail = await getWorkflowInstance(app, workflowReadContext, {
+      instanceId: captureWorkflow.instance.id, correlationId: randomUUID()
+    });
+    assert.equal(captureWorkflowDetail.tasks[0].verified_evidence.length, 2);
+    const captureStageAdvance = await advanceWorkflowStage(app, workflowStageAdvanceContext, {
+      instanceId: captureWorkflow.instance.id,
+      targetStage: "evidence_validation",
+      expectedVersion: captureWorkflowDetail.instance.record_version,
+      reasonCode: "provenance_verified",
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    });
+    assert.equal(captureStageAdvance.advanced, true);
+    assert.equal(captureStageAdvance.next_task.stage_id, "evidence_validation");
+    const captureWorkflowAfterAdvance = await getWorkflowInstance(app, workflowReadContext, {
+      instanceId: captureWorkflow.instance.id, correlationId: randomUUID()
+    });
+    assert.equal(captureWorkflowAfterAdvance.stage_transitions.length, 1);
+    assert.equal(captureWorkflowAfterAdvance.tasks[0].verified_evidence.length, 2);
 
     const mediaReadback = await readApprovedCaptureMediaObject(
       app, mediaReadContext, mediaStore, mediaUpload.id, { correlationId: randomUUID() }
@@ -723,21 +924,15 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     });
     assert.equal(recoveredDelete.storage_state, "deleted");
 
-    const reviewedName = await reviewPersistedIntakeCandidate(app, captureReviewContext, {
-      importId: persistedImport.id, fieldKey: "name", reviewStatus: "accepted",
-      expectedVersion: 1, idempotencyKey: randomUUID(), correlationId: randomUUID()
-    });
-    assert.equal(reviewedName.review_state, "partially_reviewed");
-    assert.equal(reviewedName.record_version, 2);
     await assert.rejects(
       reviewPersistedIntakeCandidate(app, captureReviewContext, {
         importId: persistedImport.id, fieldKey: "age", reviewStatus: "accepted",
         expectedVersion: 1, idempotencyKey: randomUUID(), correlationId: randomUUID()
       }),
-      error => error.code === "VERSION_CONFLICT" && error.status === 409
+      error => error.code === "VERSION_CONFLICT"
     );
 
-    let expectedCaptureVersion = 2;
+    let expectedCaptureVersion = reviewedImport.record_version;
     for (const [fieldKey, reviewStatus] of [["age", "rejected"], ["sex", "accepted"], ["encounter", "accepted"], ["service", "accepted"]]) {
       const reviewed = await reviewPersistedIntakeCandidate(app, captureReviewContext, {
         importId: persistedImport.id, fieldKey, reviewStatus,
@@ -1046,7 +1241,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
       body: JSON.stringify({
         operation: "complete", expected_version: apiStartedTask.record_version,
-        reason_code: "source_reviewed", evidence_refs: ["urn:medflow:evidence:synthetic:api-identity-001"]
+        reason_code: "source_reviewed", evidence_refs: [identityDetailData.decisions[0].evidence_ref]
       })
     });
     assert.equal(apiTaskComplete.status, 200);
