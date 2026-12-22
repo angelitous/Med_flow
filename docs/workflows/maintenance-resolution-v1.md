@@ -98,7 +98,7 @@ Provision it using the privileged migration connection after the institution has
       --start-role <workflow-start-role> \\
       --verifier-role <independent-verifier-role>
 
-Required environment variable: MEDFLOW_MIGRATION_DATABASE_URL. The application database role must not be used for pathway provisioning. The script verifies the active facility and principals, different author/approver, a migration database role with BYPASSRLS (or superuser authority), different task-owner/verifier roles, required active role-permission grants, schema and canonical definition hash. Existing approved versions are immutable; publish a new version for changes.
+Required environment variable: MEDFLOW_MIGRATION_DATABASE_URL. This privileged migration connection must use a dedicated migration role with BYPASSRLS (or superuser authority); the ordinary MEDFLOW application role must never run migrations or pathway provisioning. Migration 0026 checks this prerequisite because it installs a tightly scoped SECURITY DEFINER predicate for non-recursive subject RLS. The script verifies the active facility and principals, different author/approver, a migration database role with BYPASSRLS (or superuser authority), different task-owner/verifier roles, required active role-permission grants, schema and canonical definition hash. Existing approved versions are immutable; publish a new version for changes.
 
 ## 4. Permission provisioning
 
