@@ -153,6 +153,30 @@ const validIdentityAdjudication = {
   reason_code: "source_verified"
 };
 const validWorkflowStart = { pathway_id: "patient-journey-core", pathway_version: 1 };
+const validWorkflowPathwayDefinition = {
+  pathway_id: "patient-journey-core",
+  version: "1.0.0",
+  initial_stage: "identity_resolution",
+  safety_policy_code: "hospital-core",
+  safety_policy_version: 1,
+  transitions: [{ from: "identity_resolution", to: "encounter_registration" }],
+  stages: [
+    {
+      id: "identity_resolution",
+      owner: "integration_clinician",
+      title: "Review identity evidence",
+      automation_class: "B",
+      requires_evidence: true,
+      due_in_seconds: 300
+    },
+    {
+      id: "encounter_registration",
+      owner: "integration_clinician",
+      automation_class: "B",
+      due_in_seconds: null
+    }
+  ]
+};
 const validWorkflowTaskClaim = { expected_version: 1 };
 const validWorkflowTaskTransition = {
   operation: "complete",
@@ -295,6 +319,17 @@ const cases = [
     path: "../../contracts/v1/workflow-instance-start.schema.json",
     valid: validWorkflowStart,
     invalid: [{ ...validWorkflowStart, pathway_version: 0 }, { ...validWorkflowStart, extra: true }]
+  },
+  {
+    path: "../../contracts/v1/workflow-pathway-definition.schema.json",
+    valid: validWorkflowPathwayDefinition,
+    invalid: [
+      { ...validWorkflowPathwayDefinition, stages: [{ ...validWorkflowPathwayDefinition.stages[0], due_at: "2026-12-22T12:00:00Z" }] },
+      { ...validWorkflowPathwayDefinition, stages: [{ ...validWorkflowPathwayDefinition.stages[0], due_in_seconds: -1 }] },
+      { ...validWorkflowPathwayDefinition, stages: [{ ...validWorkflowPathwayDefinition.stages[0], due_in_seconds: 31536001 }] },
+      { ...validWorkflowPathwayDefinition, stages: [{ ...validWorkflowPathwayDefinition.stages[0], due_in_seconds: 1.5 }] },
+      { ...validWorkflowPathwayDefinition, stages: [{ ...validWorkflowPathwayDefinition.stages[0], unexpected: true }] }
+    ]
   },
   {
     path: "../../contracts/v1/workflow-task-claim.schema.json",
