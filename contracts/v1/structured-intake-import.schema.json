@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MEDFLOW Structured Intake Import v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["target_patient_id", "patient_reference", "synthetic", "fields"],
+  "properties": {
+    "target_patient_id": { "$ref": "#/$defs/patientReference" },
+    "patient_reference": { "$ref": "#/$defs/patientReference" },
+    "synthetic": { "const": true },
+    "fields": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 5,
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/nameCandidate" },
+        "age": { "$ref": "#/$defs/ageCandidate" },
+        "sex": { "$ref": "#/$defs/sexCandidate" },
+        "encounter": { "$ref": "#/$defs/encounterCandidate" },
+        "service": { "$ref": "#/$defs/serviceCandidate" }
+      }
+    }
+  },
+  "$defs": {
+    "patientReference": {
+      "type": "string",
+      "pattern": "^DEMO-[A-Z0-9-]{1,24}$"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["system", "record_id", "version", "observed_at"],
+      "properties": {
+        "system": { "type": "string", "pattern": "^DEMO-[A-Z0-9-]{1,32}$" },
+        "record_id": { "type": "string", "pattern": "^SRC-DEMO-[A-Z0-9-]{1,48}$" },
+        "version": { "type": "string", "pattern": "^v?[0-9]{1,3}(\\.[0-9]{1,3}){0,2}$" },
+        "observed_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "candidateBase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "source"],
+      "properties": {
+        "value": {},
+        "source": { "$ref": "#/$defs/source" }
+      }
+    },
+    "nameCandidate": {
+      "allOf": [
+        { "$ref": "#/$defs/candidateBase" },
+        { "type": "object", "properties": { "value": { "type": "string", "minLength": 1, "maxLength": 120 } } }
+      ]
+    },
+    "ageCandidate": {
+      "allOf": [
+        { "$ref": "#/$defs/candidateBase" },
+        { "type": "object", "properties": { "value": { "type": "integer", "minimum": 0, "maximum": 130 } } }
+      ]
+    },
+    "sexCandidate": {
+      "allOf": [
+        { "$ref": "#/$defs/candidateBase" },
+        { "type": "object", "properties": { "value": { "enum": ["F", "M", "U"] } } }
+      ]
+    },
+    "encounterCandidate": {
+      "allOf": [
+        { "$ref": "#/$defs/candidateBase" },
+        { "type": "object", "properties": { "value": { "type": "string", "pattern": "^ENC-DEMO-[A-Z0-9-]{1,40}$" } } }
+      ]
+    },
+    "serviceCandidate": {
+      "allOf": [
+        { "$ref": "#/$defs/candidateBase" },
+        { "type": "object", "properties": { "value": { "type": "string", "minLength": 1, "maxLength": 80 } } }
+      ]
+    }
+  }
+}
