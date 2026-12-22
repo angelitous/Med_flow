@@ -62,19 +62,19 @@ export class BedTurnoverSimulation {
       return { status: "duplicate_suppressed", accepted: true, effectApplied: false };
     }
 
+    const position = this.positions.get(event.aggregateId) || 0;
+    if (event.aggregateVersion <= position) {
+      this.events.set(event.eventId, hash);
+      this.metrics.stale++;
+      return fail("stale_rejected", "STALE_SOURCE_REVISION");
+    }
+
     const revisionKey = event.aggregateId + ":" + event.aggregateVersion;
     const knownRevision = this.revisions.get(revisionKey);
     if (knownRevision) {
       this.events.set(event.eventId, hash);
       this.metrics.quarantined++;
       return fail("quarantined", "SOURCE_REVISION_CONFLICT");
-    }
-
-    const position = this.positions.get(event.aggregateId) || 0;
-    if (event.aggregateVersion <= position) {
-      this.events.set(event.eventId, hash);
-      this.metrics.stale++;
-      return fail("stale_rejected", "STALE_SOURCE_REVISION");
     }
     if (event.aggregateVersion !== position + 1) {
       if (this.pending.size >= this.maxPending) return this.#reject("BACKPRESSURE_PENDING_QUEUE_FULL");
