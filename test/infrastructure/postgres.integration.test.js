@@ -648,16 +648,29 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       expectedVersion: 1, idempotencyKey: randomUUID(), correlationId: randomUUID()
     });
     assert.equal(fieldReview.review_status, "accepted");
-    await assert.rejects(
-      withAuthorizedTransaction(app, captureReviewContext, async client => client.query(
-        `UPDATE capture.intake_candidates
-            SET review_status = 'rejected', reviewed_by_issuer = $5,
-                reviewed_by_subject = $6, reviewed_at = now()
-          WHERE tenant_id = $1 AND facility_id = $2 AND import_id = $3 AND field_key = $4`,
-        [tenantA, facilityA, persistedImport.id, "name", issuer, subject]
-      )),
-      error => error.code === "42501"
-    );
+    const candidateAdmin = await admin.connect();
+    try {
+      await candidateAdmin.query("BEGIN");
+      await candidateAdmin.query(
+        `SELECT set_config('medflow.permission_code', $1, true),
+                set_config('medflow.actor_issuer', $2, true),
+                set_config('medflow.actor_subject', $3, true)`,
+        ["capture.import.review", issuer, subject]
+      );
+      await assert.rejects(
+        candidateAdmin.query(
+          `UPDATE capture.intake_candidates
+              SET review_status = 'rejected', reviewed_by_issuer = $5,
+                  reviewed_by_subject = $6, reviewed_at = now()
+            WHERE tenant_id = $1 AND facility_id = $2 AND import_id = $3 AND field_key = $4`,
+          [tenantA, facilityA, persistedImport.id, "name", issuer, subject]
+        ),
+        error => error.code === "42501"
+      );
+    } finally {
+      await candidateAdmin.query("ROLLBACK");
+      candidateAdmin.release();
+    }
     const reviewedImport = await getPersistedIntakeImport(app, captureReadContext, persistedImport.id, {
       correlationId: randomUUID()
     });
