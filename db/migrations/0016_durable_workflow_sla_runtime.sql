@@ -276,9 +276,9 @@ BEGIN
   IF permission = 'workflow.sla.process' THEN
     IF NEW.status = 'leased' THEN
       IF OLD.status NOT IN ('pending', 'leased')
-         OR (OLD.status = 'leased' AND OLD.lease_until > now())
-         OR OLD.due_at > now()
-         OR OLD.next_attempt_at > now()
+         OR (OLD.status = 'leased' AND OLD.lease_until > clock_timestamp())
+         OR OLD.due_at > clock_timestamp()
+         OR OLD.next_attempt_at > clock_timestamp()
          OR OLD.attempt_count >= OLD.max_attempts
          OR NEW.attempt_count <> OLD.attempt_count + 1
          OR NEW.lease_generation <> OLD.lease_generation + 1
@@ -286,8 +286,8 @@ BEGIN
          OR NEW.lease_token IS NOT DISTINCT FROM OLD.lease_token
          OR NEW.lease_owner_issuer IS DISTINCT FROM actor_issuer
          OR NEW.lease_owner_subject IS DISTINCT FROM actor_subject
-         OR NEW.lease_until <= now()
-         OR NEW.lease_until > now() + interval '15 minutes'
+         OR NEW.lease_until <= clock_timestamp()
+         OR NEW.lease_until > clock_timestamp() + interval '15 minutes'
          OR NEW.processed_at IS NOT NULL
          OR NEW.last_error_code IS DISTINCT FROM OLD.last_error_code THEN
         RAISE EXCEPTION 'SLA event lease claim requires a due event or expired lease and a new fencing generation'
@@ -298,7 +298,7 @@ BEGIN
          OR OLD.lease_token::text IS DISTINCT FROM lease_token
          OR OLD.lease_owner_issuer IS DISTINCT FROM actor_issuer
          OR OLD.lease_owner_subject IS DISTINCT FROM actor_subject
-         OR OLD.lease_until <= now()
+         OR OLD.lease_until <= clock_timestamp()
          OR NEW.attempt_count IS DISTINCT FROM OLD.attempt_count
          OR NEW.lease_generation IS DISTINCT FROM OLD.lease_generation
          OR NEW.lease_token IS NOT NULL
@@ -315,7 +315,7 @@ BEGIN
         END IF;
       ELSIF NEW.status = 'pending' THEN
         IF NEW.processed_at IS NOT NULL OR NEW.last_error_code IS NULL
-           OR NEW.attempt_count >= NEW.max_attempts OR NEW.next_attempt_at <= now() THEN
+           OR NEW.attempt_count >= NEW.max_attempts OR NEW.next_attempt_at <= clock_timestamp() THEN
           RAISE EXCEPTION 'retry SLA event requires a future backoff and remaining attempts'
             USING ERRCODE = '23514';
         END IF;
@@ -332,7 +332,7 @@ BEGIN
          OR NEW.lease_until IS NOT NULL
          OR OLD.attempt_count < OLD.max_attempts
          OR (
-           OLD.lease_until > now()
+           OLD.lease_until > clock_timestamp()
            AND (
              OLD.lease_token::text IS DISTINCT FROM lease_token
              OR OLD.lease_owner_issuer IS DISTINCT FROM actor_issuer
