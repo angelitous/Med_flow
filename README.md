@@ -16,6 +16,7 @@ The enterprise target architecture is documented separately from implementation 
 - [Enterprise Capability Map](docs/architecture/enterprise-capability-map.yaml) — machine-readable target capability and bounded-context catalogue.
 - [ADR-032 — Enterprise Reference Architecture](docs/adr/ADR-032-enterprise-reference-architecture.md) — decision rationale, alternatives, consequences and validation gates.
 - [Architecture Conformance Engine](docs/engineering/architecture-conformance-engine.md) — static CI checks for the architecture map, bounded-context dependencies, JSON Schema contracts and event-envelope safeguards.
+- [Module and Table Ownership Registry](docs/architecture/module-and-table-ownership.json) — explicit source-module and PostgreSQL table ownership, plus exact transitional exceptions.
 
 These are target architecture documents, not a claim that every capability is implemented, validated or production-ready.
 
