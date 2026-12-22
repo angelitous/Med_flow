@@ -283,6 +283,30 @@ test("clinical learning persistence enforces tenant/facility/purpose RLS and app
       );
     });
 
+    const missingAdjudicationEligibilityId = randomUUID();
+    await assert.rejects(
+      withRuntimeContext(app, context("research", "clinical.learning.eligibility.evaluate"), client =>
+        client.query(
+          "INSERT INTO clinical_intelligence.learning_eligibility_decisions (" +
+          "tenant_id, facility_id, id, patient_id, encounter_id, purpose_code, outcome_id, outcome_version, " +
+          "use_type, status, reason_codes, eligibility_policy_ref, eligibility_policy_version, " +
+          "data_use_authorization_ref, privacy_assessment_ref, source_manifest_ref, " +
+          "patient_level_partition_policy_ref, diagnostic_label_quality, " +
+          "idempotency_key, request_sha256, evaluated_by_issuer, evaluated_by_subject" +
+          ") VALUES ($1,$2,$3,$4,$5,'research',$6,1,'model_development','eligible',$7::jsonb," +
+          "'opaque:eligibility-policy:001',1,'opaque:data-use-authorization:001'," +
+          "'opaque:privacy-assessment:001','opaque:source-manifest:001'," +
+          "'opaque:patient-partition-policy:v1','adjudicated_supported',$8,$9,$10,$11)",
+          [
+            tenantId, facilityId, missingAdjudicationEligibilityId, patientId, encounterId, outcomeId,
+            JSON.stringify(["approved_research_use"]),
+            "learning-eligibility-no-adj-0001", "4".repeat(64), actorIssuer, actorSubject
+          ]
+        )
+      ),
+      error => error.code === "23514"
+    );
+
     const visibleEligibility = await withRuntimeContext(
       app, context("research", "clinical.learning.eligibility.read"),
       client => client.query(
