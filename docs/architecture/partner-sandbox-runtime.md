@@ -1,6 +1,6 @@
 # MEDFLOW — Partner sandbox runtime
 
-**Status:** implemented synthetic sandbox runtime and conformance tests; not a live hospital connector.
+**Status:** implemented synthetic sandbox runtime, persistent scheduler, concrete Node mTLS transport and supervised on-prem worker; not a live hospital connector.
 **Parent contract:** ADR-027 / `synthetic-his@1.0.0`.
 **Execution scope:** one pre-authorized FHIR R4 Encounter read, one institution-bound tenant/facility, mTLS transport, shadow evidence only.
 
@@ -46,7 +46,8 @@ Required invariants:
 - One configured FHIR Encounter read by a resource ID supplied by a trusted institutional crosswalk. No Patient read, patient search, Encounter search, arbitrary path, network discovery or user-provided endpoint.
 - Exact HTTPS origin allowlist; DNS hostname only; no URL credentials/query/fragment; no redirect following.
 - mTLS credential is a Vault reference, never a certificate, private key, token or password in the connector record.
-- The transport port must attest the configured credential reference, verified peer and expected server name. The institutional transport implementation—not this adapter—must actually terminate TLS, validate certificate chains/hostname and retrieve the referenced key material from the institution's secret manager.
+- The production transport now uses Node's HTTPS/TLS socket directly. It loads the configured client certificate, private key and partner CA bundle from the institution-controlled read-only credential mount, verifies that certificate and key match, checks client-certificate validity, sets TLS 1.2 as the minimum and relies on Node TLS chain plus hostname validation. It attaches a per-response peer attestation only after `TLSSocket.authorized`, SNI/servername and peer-certificate checks succeed. A caller-supplied boolean no longer establishes trust.
+- The default credential adapter maps the Vault-shaped connector reference to an institution-managed file directory; it is **not** a HashiCorp Vault API integration. It rejects symbolic-link paths and group/world-accessible private keys, reads key material per connection and zeroizes the key buffer after the TLS handshake.
 - The application-level allowlist is not a substitute for host-level egress policy. Production deployment requires DNS resolution controls, private-address/metadata-service egress blocking, firewall policy and protection against DNS rebinding at the connector host/network boundary.
 
 The current JSON contract is in `contracts/partners/sandbox-connector/v1`. It is intentionally closed: unknown properties and inline secret material are rejected.
@@ -117,13 +118,37 @@ Worker concurrency is bounded from 1 to 8. The connector contract controls a pol
 
 The worker does not hold a database transaction open during network access. It claims and commits a lease, performs the one remote GET through the injected mTLS transport, writes a shadow observation in a separate authorized transaction, advances the cursor with compare-and-swap only after durable evidence, then finalizes the job under its lease token.
 
-## 10. Deployment and activation boundary
+## 10. Concrete mTLS transport
 
-The implementation now includes the synthetic connector registry, approval flow, target enqueueing, PostgreSQL cursor/shadow repositories and recurring leased worker. The following remain unimplemented and are separate institutional gates:
+`src/integration/partner-sandbox/mtls-transport.js` implements the production transport boundary:
 
-- a concrete production mTLS transport and Vault/secret-manager adapter;
-- host-level egress allowlisting, DNS-rebinding protection and private-address/metadata-service blocking;
-- institution-specific onboarding for non-synthetic partner implementation guides, vocabulary and source-authority mappings;
+- exactly the connector's HTTPS origin and FHIR base path are accepted; the only allowed request is an abortable `GET`, with FHIR JSON `Accept` and optional valid `If-None-Match`;
+- caller-supplied Authorization/Cookie headers, query strings, fragments, URL credentials, other origins and redirect handling are rejected;
+- Node TLS validates the server chain against the provisioned CA bundle and validates the expected DNS hostname; TLS below 1.2 is rejected;
+- the transport emits per-response evidence (`TLSSocket.authorized`, negotiated TLS version, expected server name, peer certificate SHA-256 and client certificate SHA-256); MEDFLOW quarantines responses that lack that evidence;
+- trust failures (bad CA, hostname, expired certificate or rejected client certificate) are non-retryable and quarantine the job; ordinary network/timeouts remain in bounded retry policy.
+
+The file-backed credential provider expects `client-cert.pem`, `client-key.pem` and `server-ca.pem` below the root mapped from the connector's Vault-shaped credential reference. It is a read-only institutional mount adapter, not a Vault API integration. A deployment can replace it behind the credential-provider interface.
+
+## 11. Supervised on-prem worker
+
+`scripts/partner-sandbox-worker.js` starts the worker as a separate service. It:
+- reads a rotatable, short-lived OIDC access token from a protected owner-only file on each cycle and verifies it using MEDFLOW's configured issuer/audience/JWKS;
+- resolves normal MEDFLOW authorization independently for each explicitly configured tenant/facility pair using `integration.partner.sandbox.process`;
+- processes configured scopes sequentially, with bounded per-scope batch and concurrency; it never enumerates tenants or uses an elevated SQL role;
+- loads an institution-reviewed `.mjs` ports module for protected resource references and trusted encounter/location crosswalks;
+- exposes loopback-only `/healthz` and `/readyz` probes, sanitized cycle logs and graceful SIGTERM/SIGINT handling.
+
+The on-prem Compose profile `partner-worker` is opt-in and not started by the default hospital service command. The worker has a 90-second stop grace period; the configured batch/concurrency combination is constrained so the worst-case 30-second remote request waves fit within a bounded drain window.
+
+## 12. Deployment and activation boundary
+
+The implementation now includes the synthetic connector registry, approval flow, target enqueueing, PostgreSQL cursor/shadow repositories, leased worker, concrete mTLS transport and opt-in supervisor. The following remain separate institutional gates:
+
+- production Vault/KMS integration instead of the default file-backed secret-mount adapter;
+- host-level egress allowlisting, DNS-rebinding protection, approved destination CIDRs and private-address/metadata-service blocking;
+- an institution-specific, reviewed `ports.mjs` implementation for protected resource-reference custody and operator-approved crosswalks;
+- institution-specific onboarding for partner implementation guides, vocabulary and source-authority mappings;
 - operator UI for quarantined/dead queues, reviewed redrive, certificate rotation and partner downtime;
 - backup/restore and retention schedules for connector metadata, cursor state and shadow evidence;
 - approved live partner sandbox credentials and clinical/security/privacy/operations acceptance.
