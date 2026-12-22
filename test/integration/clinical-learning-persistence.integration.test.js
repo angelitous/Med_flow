@@ -565,7 +565,8 @@ test("clinical learning persistence enforces append-only history, purpose author
   const baseUrl = "http://127.0.0.1:" + server.address().port;
 
   const apiRequest = async (method, routePath, {
-    purpose = "treatment", body, idempotencyKey = "clinical-api-" + randomUUID()
+    purpose = "treatment", facilityId = facilityA, body,
+    idempotencyKey = "clinical-api-" + randomUUID()
   } = {}) => {
     const response = await fetch(baseUrl + routePath, {
       method,
@@ -573,7 +574,7 @@ test("clinical learning persistence enforces append-only history, purpose author
         authorization: "Bearer syntheticheader.syntheticpayload.syntheticsignature",
         "content-type": "application/json",
         "x-medflow-tenant-id": tenantId,
-        "x-medflow-facility-id": facilityA,
+        "x-medflow-facility-id": facilityId,
         "x-medflow-purpose": purpose,
         "x-correlation-id": randomUUID(),
         "idempotency-key": idempotencyKey
