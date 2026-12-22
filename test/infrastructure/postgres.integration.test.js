@@ -2035,6 +2035,62 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
       "awaiting_verification"
     );
 
+    const reviewerMaintenanceVerifyContext = await resolveAuthorizationContext({
+      pool: app,
+      verifiedToken: tokens["reviewer.a.b"],
+      tenantId,
+      facilityId,
+      purposeCode: "operations",
+      permissionCode: "operations.maintenance.request.verify"
+    });
+    const activatorMaintenanceVerifyContext = await resolveAuthorizationContext({
+      pool: app,
+      verifiedToken: tokens["activator.a.b"],
+      tenantId,
+      facilityId,
+      purposeCode: "operations",
+      permissionCode: "operations.maintenance.request.verify"
+    });
+
+    await assert.rejects(
+      withAuthorizedTransaction(app, activatorMaintenanceVerifyContext, async client => {
+        await client.query(
+          "SELECT set_config('medflow.maintenance_request_id', $1, true)",
+          [maintenanceRequest.id]
+        );
+        return client.query(
+          `UPDATE workflow.instances
+              SET status='completed', completed_at=now(),
+                  record_version=record_version+1, updated_at=now()
+            WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='operations'
+              AND id=$3 AND status='in_progress'`,
+          [tenantId, facilityId, maintenanceWorkflow.instance.id]
+        );
+      }),
+      error => error.code === "42501"
+    );
+
+    await assert.rejects(
+      withAuthorizedTransaction(app, reviewerMaintenanceVerifyContext, async client => {
+        await client.query(
+          "SELECT set_config('medflow.maintenance_request_id', $1, true)",
+          [maintenanceRequest.id]
+        );
+        return client.query(
+          `UPDATE operations.maintenance_requests
+              SET verification_evidence_type='service_report',
+                  verification_source_code='facility_cmms',
+                  verification_source_ref='urn:medflow:source:maintenance:service-report-0001',
+                  verification_sha256=$4,
+                  verified_by_issuer=$5, verified_by_subject=$6,
+                  verified_at=now(), record_version=record_version+1, updated_at=now()
+            WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='operations' AND id=$3`,
+          [tenantId, facilityId, maintenanceRequest.id, "a".repeat(64), issuer, reviewer]
+        );
+      }),
+      error => error.code === "42501"
+    );
+
     const sameActorVerification = await post(
       `/core/v1/maintenance-requests/${maintenanceRequest.id}/verify`,
       "reviewer.a.b",
