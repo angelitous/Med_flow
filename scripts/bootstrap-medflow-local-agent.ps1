@@ -379,15 +379,18 @@ Write-Host ("Goose permissions: approve (manual approval required)")
 Write-Host "The agent has no GitHub CLI credential store or usable origin remote while it runs."
 Write-Host "No PR was merged and no production system was contacted."
 Write-Host ""
-Write-Host "NEXT: open a NEW PowerShell 7 window, then run:" -ForegroundColor Cyan
+Write-Host "NEXT: open a NEW PowerShell 7 window." -ForegroundColor Cyan
 Write-Host ("Set-Location '" + $RepositoryPath + "'")
-Write-Host ".\scripts\medflow-engineering-loop.ps1 -MaxCycles 1 -WatchCI"
-Write-Host ""
-Write-Host "Only after reviewing the first supervised cycle, consider:"
-Write-Host ".\scripts\medflow-engineering-loop.ps1 -UntilBlocked -RunSoakAtEnd -WatchCI -LaunchDemoAtEnd"
 if ($hardware.Profile -eq "evaluation-only") {
-    Write-Warn "The detected RAM led to a 4B evaluation model. Do not run the continuous integration loop with this model; use it only for the connectivity and tool-call evaluation."
+    Write-Warn "The detected 4B model is for local connectivity/tool-call evaluation only. The engineering controller will refuse code-modification tasks on this profile."
 }
 elseif ($hardware.Profile -eq "limited-supervised") {
-    Write-Warn "The selected 9B model is a limited pilot. Inspect every diff and test result; this profile is not evidence that the agent is reliable for autonomous engineering."
+    Write-Host ".\scripts\medflow-engineering-loop.ps1 -MaxCycles 1 -SkipPush" -ForegroundColor Cyan
+    Write-Warn "The 9B model is a limited supervised pilot. It is restricted to one local-only cycle at a time; review the entire diff and logs before any manual publication. Do not use -UntilBlocked."
+}
+else {
+    Write-Host ".\scripts\medflow-engineering-loop.ps1 -MaxCycles 1 -WatchCI" -ForegroundColor Cyan
+    Write-Host ""
+    Write-Host "Only after reviewing the first supervised cycle, consider:"
+    Write-Host ".\scripts\medflow-engineering-loop.ps1 -UntilBlocked -RunSoakAtEnd -WatchCI -LaunchDemoAtEnd"
 }
