@@ -198,6 +198,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     }
 
     const serviceA = randomUUID();
+    const serviceAAlt = randomUUID();
     const serviceA2 = randomUUID();
     const serviceB = randomUUID();
     const serviceMap = new Map([
@@ -207,6 +208,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     ]);
     for (const item of [
       { tenantId: tenantA, facilityId: facilityA, id: serviceA, code: "MED_A", name: "Synthetic Medicine A" },
+      { tenantId: tenantA, facilityId: facilityA, id: serviceAAlt, code: "MED_A_ALT", name: "Synthetic Medicine A Alternate" },
       { tenantId: tenantA, facilityId: facilityA2, id: serviceA2, code: "MED_A2", name: "Synthetic Medicine A2" },
       { tenantId: tenantB, facilityId: facilityB, id: serviceB, code: "MED_B", name: "Synthetic Medicine B" }
     ]) {
@@ -221,11 +223,12 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       );
     }
     const workforceIds = {
-      actorA: randomUUID(), actorA2: randomUUID(), actorB: randomUUID(),
+      actorA: randomUUID(), actorAAlt: randomUUID(), actorA2: randomUUID(), actorB: randomUUID(),
       receiverA: randomUUID(), reviewerA: randomUUID()
     };
     const workforceRows = [
       { id: workforceIds.actorA, tenantId: tenantA, facilityId: facilityA, serviceId: serviceA, worker: subject, role: "integration_clinician", workforceRole: "attending_physician" },
+      { id: workforceIds.actorAAlt, tenantId: tenantA, facilityId: facilityA, serviceId: serviceAAlt, worker: subject, role: "integration_clinician", workforceRole: "attending_physician" },
       { id: workforceIds.actorA2, tenantId: tenantA, facilityId: facilityA2, serviceId: serviceA2, worker: subject, role: "integration_clinician", workforceRole: "attending_physician" },
       { id: workforceIds.actorB, tenantId: tenantB, facilityId: facilityB, serviceId: serviceB, worker: subject, role: "integration_clinician", workforceRole: "attending_physician" },
       { id: workforceIds.receiverA, tenantId: tenantA, facilityId: facilityA, serviceId: serviceA, worker: receiverSubject, role: "receiving_clinician", workforceRole: "attending_physician" },
@@ -283,6 +286,14 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const careTeamApproveSelfContext = await resolve(tenantA, facilityA, "patient.care_team.approve");
     const receiverPatientReadContext = await resolve(tenantA, facilityA, "patient.read", receiverToken);
     const receiverEncounterReadContext = await resolve(tenantA, facilityA, "encounter.read", receiverToken);
+    const sameFacilityOtherServicePatientReadContext = await resolveAuthorizationContext({
+      pool: app, verifiedToken: token, tenantId: tenantA, facilityId: facilityA,
+      purposeCode: "treatment", permissionCode: "patient.read", serviceId: serviceAAlt
+    });
+    const sameFacilityOtherServiceEncounterCreateContext = await resolveAuthorizationContext({
+      pool: app, verifiedToken: token, tenantId: tenantA, facilityId: facilityA,
+      purposeCode: "treatment", permissionCode: "encounter.create", serviceId: serviceAAlt
+    });
     const receiverCaptureMediaReadContext = await resolve(tenantA, facilityA, "capture.media.read", receiverToken);
     const receiverWorkflowReadContext = await resolve(tenantA, facilityA, "workflow.instance.read", receiverToken);
     const reviewerIdentityContext = await resolveAuthorizationContext({
@@ -514,6 +525,17 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const secondPatient = await createPatient(app, createContext, {
       idempotencyKey: randomUUID(), correlationId: randomUUID()
     });
+
+    // A different service in the same facility must not see this patient either.
+    assert.equal((await listPatients(app, sameFacilityOtherServicePatientReadContext, {
+      correlationId: randomUUID()
+    })).length, 0);
+    await assert.rejects(
+      createEncounter(app, sameFacilityOtherServiceEncounterCreateContext, {
+        patientId: createOne.id, idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      error => error.code === "PATIENT_NOT_FOUND" && error.status === 404
+    );
 
     // A service assignment alone must not expose any patient. A separately approved
     // patient-care-team relationship grants access only to the assigned patient.
