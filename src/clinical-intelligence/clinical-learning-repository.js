@@ -470,6 +470,7 @@ export async function reconcileClinicalOutcome(pool, context, input) {
   const p = input ?? {};
   const encounterId = p.encounterId;
   const expectedEncounterVersion = p.expectedEncounterVersion;
+  const expectedOutcomeVersion = p.expectedOutcomeVersion;
   const signedDocumentRef = p.signedDischargeDocumentRef;
   const signedDocumentVersion = p.signedDischargeDocumentVersion;
   const signedDocumentSha256 = p.signedDischargeDocumentSha256 ?? null;
@@ -488,6 +489,9 @@ export async function reconcileClinicalOutcome(pool, context, input) {
   assertUuid(encounterId, "encounter_id");
   if (!Number.isInteger(expectedEncounterVersion) || expectedEncounterVersion < 1) {
     throw httpError(400, "INVALID_EXPECTED_ENCOUNTER_VERSION", "expected_encounter_version must be positive");
+  }
+  if (!Number.isInteger(expectedOutcomeVersion) || expectedOutcomeVersion < 0) {
+    throw httpError(400, "INVALID_EXPECTED_OUTCOME_VERSION", "expected_outcome_version must be a non-negative integer; use 0 for the first reconciliation");
   }
   assertRef(signedDocumentRef, "signed_discharge_document_ref");
   if (!Number.isInteger(signedDocumentVersion) || signedDocumentVersion < 1) {
@@ -540,7 +544,8 @@ export async function reconcileClinicalOutcome(pool, context, input) {
 
   const commandType = "clinical.outcome.reconcile";
   const requestDigest = sha256Canonical({
-    encounterId, expectedEncounterVersion, signedDocumentRef, signedDocumentVersion, signedDocumentSha256,
+    encounterId, expectedEncounterVersion, expectedOutcomeVersion,
+    signedDocumentRef, signedDocumentVersion, signedDocumentSha256,
     diagnosticResolution, primaryDiagnosis, secondaryDiagnoses, disposition,
     pendingResultRefs, unresolvedItems, followUpRequired, followUpPlanRef, treatmentResponseRef
   });
@@ -566,7 +571,11 @@ export async function reconcileClinicalOutcome(pool, context, input) {
       "ORDER BY record_version DESC LIMIT 1",
       [context.tenantId, context.facilityId, encounterId]
     );
-    const recordVersion = previous.rowCount === 1 ? previous.rows[0].record_version + 1 : 1;
+    const currentOutcomeVersion = previous.rowCount === 1 ? previous.rows[0].record_version : 0;
+    if (currentOutcomeVersion !== expectedOutcomeVersion) {
+      throw httpError(409, "EXPECTED_OUTCOME_VERSION_CONFLICT", "Clinical outcome changed; reload the latest reconciliation before appending an amendment");
+    }
+    const recordVersion = expectedOutcomeVersion + 1;
     const supersedesOutcomeId = previous.rowCount === 1 ? previous.rows[0].id : null;
     const outcomeId = randomUUID();
 
@@ -602,6 +611,7 @@ export async function reconcileClinicalOutcome(pool, context, input) {
     });
     const response = {
       id: outcomeId, encounter_id: encounterId, patient_id: encounter.rows[0].patient_id,
+      expected_outcome_version: expectedOutcomeVersion,
       record_version: recordVersion, supersedes_outcome_id: supersedesOutcomeId,
       diagnostic_resolution: diagnosticResolution, event_id: event.id
     };
