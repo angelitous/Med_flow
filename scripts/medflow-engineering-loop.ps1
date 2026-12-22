@@ -4,6 +4,7 @@ param(
     [ValidateRange(1, 100)][int]$MaxCycles = 20,
     [ValidateRange(0, 5)][int]$MaxRepairAttempts = 3,
     [ValidateRange(1024, 65535)][int]$PostgresPort = 55432,
+    [ValidateRange(1024, 65535)][int]$DemoPort = 4173,
     [string]$BranchName = "automation/medflow-institutional-prototype",
     [string]$BaseBranch = "main",
     [switch]$Resume,
@@ -103,6 +104,7 @@ function Start-TestDatabase {
     $env:MEDFLOW_RELAY_DATABASE_URL = "postgres://medflow_relay_runtime:medflow_relay_test_password@127.0.0.1:" + $PostgresPort + "/medflow"
     $env:MEDFLOW_CONSUMER_DATABASE_URL = "postgres://medflow_consumer_runtime:medflow_consumer_test_password@127.0.0.1:" + $PostgresPort + "/medflow"
     $env:MEDFLOW_DB_POOL_MAX = "4"
+    $env:MEDFLOW_DEMO_PORT = [string]$DemoPort
 }
 function Stop-TestDatabase {
     if ($script:PostgresContainer) {
@@ -131,7 +133,7 @@ services:
     Invoke-Logged -File "docker" -Arguments $composeArgs -Directory $Worktree -Log $Log
 
     $ready = $false
-    $uri = "http://127.0.0.1:4173/api/health"
+    $uri = "http://127.0.0.1:" + $DemoPort + "/api/health"
     for ($i = 0; $i -lt 60; $i++) {
         try {
             $response = Invoke-RestMethod -Uri $uri -TimeoutSec 3
@@ -160,7 +162,7 @@ function Stop-SyntheticDemo {
 function Invoke-K6Profile([string]$Profile, [string]$Log, [string]$ReportPath) {
     $testFile = Join-Path $Worktree "security/k6/medflow-synthetic-load.js"
     if (-not (Test-Path $testFile)) { throw "k6 load test is missing: $testFile" }
-    $baseUrl = "http://127.0.0.1:4173"
+    $baseUrl = "http://127.0.0.1:" + $DemoPort
     $k6Args = @(
         "run",
         "--env", "PROFILE=$Profile",
@@ -319,6 +321,10 @@ if (-not $gitAuthor -or -not $gitEmail) {
 }
 $dockerCheck = @(& docker info 2>&1)
 if ($LASTEXITCODE -ne 0) { throw "Docker Desktop is not running." }
+$portInUse = Get-NetTCPConnection -LocalPort $DemoPort -State Listen -ErrorAction SilentlyContinue
+if ($portInUse) {
+    throw "Demo port $DemoPort is already in use. Stop the existing listener or choose another port with -DemoPort."
+}
 $k6Version = Get-Text -File "k6" -Arguments @("version") -Directory $repoRoot
 Write-Host ("k6: " + $k6Version)
 
@@ -346,7 +352,7 @@ $MasterPrompt = Get-Content -LiteralPath $PromptPath -Raw
 $envNames = @(
     "MEDFLOW_TEST_ADMIN_DATABASE_URL", "MEDFLOW_MIGRATION_DATABASE_URL",
     "MEDFLOW_DATABASE_URL", "MEDFLOW_RELAY_DATABASE_URL",
-    "MEDFLOW_CONSUMER_DATABASE_URL", "MEDFLOW_DB_POOL_MAX"
+    "MEDFLOW_CONSUMER_DATABASE_URL", "MEDFLOW_DB_POOL_MAX", "MEDFLOW_DEMO_PORT"
 )
 $oldEnv = @{}
 foreach ($name in $envNames) { $oldEnv[$name] = [Environment]::GetEnvironmentVariable($name, "Process") }
@@ -478,7 +484,7 @@ $failure
     }
 
     if ($LaunchDemoAtEnd -and $successCycles -gt 0) {
-        Write-Step "Launching the synthetic prototype for presentation at http://localhost:4173."
+        Write-Step ("Launching the synthetic prototype for presentation at http://localhost:" + $DemoPort + ".")
         Start-SyntheticDemo -Log (Join-Path $RunDirectory "presentation-demo.log")
         $script:KeepDemoRunning = $true
     }
@@ -541,7 +547,7 @@ This PR is intentionally Draft. It does not authorize PHI, live clinical operati
     Write-Host ("Evidence/log directory: " + $RunDirectory)
     Write-Host "Production deployment and PHI use remain blocked pending institutional approval."
     if ($script:KeepDemoRunning) {
-        Write-Host "Synthetic presentation demo: http://localhost:4173"
+        Write-Host ("Synthetic presentation demo: http://localhost:" + $DemoPort)
         Write-Host ("Stop command: docker compose --project-name " + $script:ComposeProject + " -f deployment/compose.demo.yaml -f " + $script:ComposeOverride + " down")
     }
 }
