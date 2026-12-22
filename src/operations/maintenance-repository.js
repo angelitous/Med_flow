@@ -179,7 +179,7 @@ export async function createMaintenanceRequest(pool, context, {
       `SELECT id, asset_code, status, criticality
          FROM operations.maintenance_assets
         WHERE tenant_id=$1 AND facility_id=$2 AND id=$3
-        FOR SHARE`,
+        `,
       [context.tenantId, context.facilityId, input.asset_id]
     );
     if (asset.rowCount !== 1) {
