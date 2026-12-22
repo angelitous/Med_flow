@@ -339,6 +339,7 @@ CREATE TABLE clinical_intelligence.outcome_reconciliations (
         OR (follow_up_required = true AND follow_up_plan_ref IS NOT NULL))
       ELSE false END
   ),
+  CHECK (follow_up_required = false OR follow_up_plan_ref IS NOT NULL),
   CHECK (follow_up_required = true OR follow_up_plan_ref IS NULL)
 );
 
