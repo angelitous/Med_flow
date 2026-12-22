@@ -69,7 +69,52 @@ test("SQL scanner ignores row-lock clauses and only recognizes SQL literals", ()
     ["INSERT", "workflow.task_transitions"]
   ]);
 });
-\ntest("the current repository has complete module, table and migration ownership coverage", async () => {
+\n
+test("rejects a platform module writing directly to a domain-owned table", () => {
+  const result = inspectSourceAndSqlOwnership({
+    sourcePath: "src/platform/repository.js",
+    sourceModule: { kind: "platform" },
+    source: "await tx.query('UPDATE clinical.records SET status=$1 WHERE id=$2');",
+    tables,
+    sqlExceptions: []
+  });
+  assert.equal(result.errors.length, 1);
+  assert.match(result.errors[0], /violates table ownership/);
+});
+
+test("rejects inbound adapters writing directly to shared database surfaces", () => {
+  const result = inspectSourceAndSqlOwnership({
+    sourcePath: "src/http/router.js",
+    sourceModule: { kind: "inbound_adapter" },
+    source: "await tx.query('INSERT INTO platform.outbox (id) VALUES ($1)', [id]);",
+    tables,
+    sqlExceptions: []
+  });
+  assert.equal(result.errors.length, 1);
+  assert.match(result.errors[0], /must use an owning application port/);
+});
+
+test("allows an outbound adapter to write only within its owner context", () => {
+  const own = inspectSourceAndSqlOwnership({
+    sourcePath: "src/adapters/storage.js",
+    sourceModule: { kind: "outbound_adapter", context: "clinical_record_evidence" },
+    source: "await tx.query('INSERT INTO clinical.records (id) VALUES ($1)', [id]);",
+    tables,
+    sqlExceptions: []
+  });
+  assert.deepEqual(own.errors, []);
+
+  const cross = inspectSourceAndSqlOwnership({
+    sourcePath: "src/adapters/storage.js",
+    sourceModule: { kind: "outbound_adapter", context: "clinical_record_evidence" },
+    source: "await tx.query('UPDATE platform.outbox SET sent=true WHERE id=$1');",
+    tables,
+    sqlExceptions: []
+  });
+  assert.equal(cross.errors.length, 1);
+});
+
+test("the current repository has complete module, table and migration ownership coverage", async () => {
   const result = await runBoundaryConformance();
   assert.deepEqual(result.errors, []);
   assert.ok(result.counts.sourceFiles >= 40);
