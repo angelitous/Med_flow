@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { withAuthorizedTransaction } from "../../infrastructure/postgres/transaction.js";
 import { validateSandboxConnector } from "./connector-contract.js";
 
@@ -42,8 +42,6 @@ function canonicalize(value) {
 function sha256(value) {
   return createHash("sha256").update(value).digest("hex");
 }
-
-import { createHash } from "node:crypto";
 
 function validateActorIdentity(context) {
   if (typeof context.actorIssuer !== "string" || !context.actorIssuer ||
