@@ -208,5 +208,6 @@ CREATE POLICY partner_worker_capacity_lease_delete
   );
 
 GRANT SELECT, INSERT, DELETE ON integration.partner_worker_capacity_policies TO medflow_app;
+REVOKE UPDATE ON integration.partner_worker_capacity_policies FROM medflow_app;
 GRANT SELECT, INSERT, DELETE ON integration.partner_worker_capacity_leases TO medflow_app;
 GRANT UPDATE (capacity_reservation_id) ON integration.partner_poll_jobs TO medflow_app;
