@@ -255,13 +255,29 @@ async function initialize() {
         safety_relevance:"time_sensitive"
       }));
       const diagnosticResolution=byId("diagnosticResolution").value;
+      let primaryDiagnosis=null;
+      const diagnosisCode=byId("primaryDiagnosisCode").value.trim();
+      if(diagnosticResolution==="diagnosis_established" || diagnosisCode){
+        const evidenceRefs=parseReferenceList(byId("primaryDiagnosisEvidence").value);
+        if(!diagnosisCode || !byId("primaryDiagnosisSystem").value.trim() ||
+           !byId("primaryDiagnosisDisplay").value.trim() || evidenceRefs.length===0){
+          throw new Error("Un diagnóstico establecido requiere código, sistema, descripción y evidencia referenciada.");
+        }
+        primaryDiagnosis={
+          concept_code:diagnosisCode,
+          code_system:byId("primaryDiagnosisSystem").value.trim(),
+          display:byId("primaryDiagnosisDisplay").value.trim(),
+          certainty:byId("primaryDiagnosisCertainty").value,
+          evidence_refs:evidenceRefs
+        };
+      }
       const body={
         expected_encounter_version:Number(byId("encounterVersion").value),
         expected_outcome_version:Number(byId("outcomeVersion").value),
         signed_discharge_document_ref:byId("dischargeRef").value.trim(),
         signed_discharge_document_version:Number(byId("dischargeDocumentVersion").value),
         diagnostic_resolution:diagnosticResolution,
-        primary_diagnosis:null,
+        primary_diagnosis:primaryDiagnosis,
         secondary_diagnoses:[],
         disposition:byId("disposition").value,
         pending_result_refs:pending,
@@ -280,8 +296,10 @@ async function initialize() {
   });
   byId("diagnosticResolution").addEventListener("change",()=>{
     const established=byId("diagnosticResolution").value==="diagnosis_established";
-    if(established) setStatus("outcomeStatus","Para un diagnóstico establecido, registra primero la diagnosis principal mediante el flujo clínico habilitado; esta pantalla no inventa ni completa datos ausentes.","error");
+    byId("primaryDiagnosisFields").hidden=!established;
+    if(established) setStatus("outcomeStatus","Registra el diagnóstico principal y las referencias de evidencia documentadas; no se completarán datos ausentes.","");
   });
+  byId("primaryDiagnosisFields").hidden=true;
   byId("logoutButton").addEventListener("click",()=>{
     accessToken=null;accessTokenExpiresAt=null;assessmentSnapshot=null;activeAssessmentId=null;
     setWorkspaceVisible(false);
