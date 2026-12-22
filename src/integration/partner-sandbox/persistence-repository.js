@@ -308,7 +308,7 @@ export async function configurePartnerWorkerCapacity(pool, context, {
   maxRequestsPerMinute,
   correlationId = randomUUID()
 }) {
-  assertScope(context, "integration.partner.sandbox.manage");
+  assertScope(context, "integration.partner.worker.capacity.manage");
   validateActorIdentity(context);
   if (!Number.isInteger(maxConcurrent) || maxConcurrent < 1 || maxConcurrent > 32) {
     throw repoError(400, "INVALID_WORKER_CAPACITY", "maxConcurrent must be an integer between 1 and 32");
@@ -339,8 +339,8 @@ export async function configurePartnerWorkerCapacity(pool, context, {
       throw repoError(503, "WORKER_CAPACITY_POLICY_UNAVAILABLE", "The institutional worker capacity policy could not be locked");
     }
     const active = await client.query(
-      "SELECT count(*)::integer AS active_leases FROM integration.partner_poll_jobs " +
-      "WHERE tenant_id=$1 AND status='leased' AND lease_until > now()",
+      "SELECT count(*)::integer AS active_leases FROM integration.partner_worker_capacity_leases " +
+      "WHERE tenant_id=$1 AND service_code='partner_fhir_poll' AND lease_until > now()",
       [context.tenantId]
     );
     if (Number(active.rows[0].active_leases) > maxConcurrent) {
@@ -447,9 +447,14 @@ export async function claimDuePartnerPollJobs(pool, context, {
       throw repoError(503, "WORKER_CAPACITY_POLICY_UNAVAILABLE", "Distributed worker capacity policy is unavailable; refusing local-only admission");
     }
     const policy = policyResult.rows[0];
+    await client.query(
+      "DELETE FROM integration.partner_worker_capacity_leases " +
+      "WHERE tenant_id=$1 AND service_code='partner_fhir_poll' AND lease_until <= now()",
+      [context.tenantId]
+    );
     const activeLeases = await client.query(
-      "SELECT count(*)::integer AS active_leases FROM integration.partner_poll_jobs " +
-      "WHERE tenant_id=$1 AND status='leased' AND lease_until > now()",
+      "SELECT count(*)::integer AS active_leases FROM integration.partner_worker_capacity_leases " +
+      "WHERE tenant_id=$1 AND service_code='partner_fhir_poll' AND lease_until > now()",
       [context.tenantId]
     );
     const activeBefore = Number(activeLeases.rows[0].active_leases);
@@ -504,6 +509,12 @@ export async function claimDuePartnerPollJobs(pool, context, {
       );
       if (changed.rowCount !== 1) continue;
       const lease = changed.rows[0];
+      await client.query(
+        "INSERT INTO integration.partner_worker_capacity_leases " +
+        "(tenant_id, service_code, lease_token, lease_generation, lease_until) " +
+        "VALUES ($1,'partner_fhir_poll',$2,$3,$4)",
+        [context.tenantId, lease.lease_token, lease.lease_generation, lease.lease_until]
+      );
       await appendTransition(client, context, {
         jobId: row.id, fromStatus: priorStatus, toStatus: "leased",
         attemptCount: lease.attempt_count, leaseGeneration: lease.lease_generation,
@@ -566,6 +577,15 @@ async function lockCurrentLease(client, context, { jobId, leaseToken, leaseGener
   );
   if (current.rowCount !== 1) {
     throw repoError(409, "PARTNER_POLL_LEASE_LOST", "The poll job lease expired or was superseded by another worker");
+  }
+  const reservation = await client.query(
+    "DELETE FROM integration.partner_worker_capacity_leases " +
+    "WHERE tenant_id=$1 AND service_code='partner_fhir_poll' " +
+    "AND lease_token=$2 AND lease_generation=$3 AND lease_until > now() RETURNING lease_token",
+    [context.tenantId, leaseToken, leaseGeneration]
+  );
+  if (reservation.rowCount !== 1) {
+    throw repoError(409, "PARTNER_CAPACITY_LEASE_LOST", "The institution-wide worker capacity reservation expired or was superseded");
   }
   return current.rows[0];
 }
