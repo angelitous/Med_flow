@@ -511,9 +511,13 @@ export async function claimDuePartnerPollJobs(pool, context, {
       const lease = changed.rows[0];
       await client.query(
         "INSERT INTO integration.partner_worker_capacity_leases " +
-        "(tenant_id, service_code, lease_token, lease_generation, lease_until) " +
-        "VALUES ($1,'partner_fhir_poll',$2,$3,$4)",
-        [context.tenantId, lease.lease_token, lease.lease_generation, lease.lease_until]
+        "(tenant_id, service_code, facility_id, job_id, lease_token, lease_generation, " +
+        "owner_issuer, owner_subject, lease_until) " +
+        "VALUES ($1,'partner_fhir_poll',$2,$3,$4,$5,$6,$7,$8)",
+        [
+          context.tenantId, context.facilityId, row.id, lease.lease_token,
+          lease.lease_generation, context.actorIssuer, context.actorSubject, lease.lease_until
+        ]
       );
       await appendTransition(client, context, {
         jobId: row.id, fromStatus: priorStatus, toStatus: "leased",
@@ -543,14 +547,6 @@ export async function claimDuePartnerPollJobs(pool, context, {
       });
     }
 
-    if (claimed.length > 0) {
-      await client.query(
-        "UPDATE integration.partner_worker_capacity_policies " +
-        "SET rate_tokens=GREATEST(0, $2::numeric - $3::numeric), rate_updated_at=clock_timestamp() " +
-        "WHERE tenant_id=$1 AND service_code='partner_fhir_poll'",
-        [context.tenantId, availableRateTokens, claimed.length]
-      );
-    }
     return {
       claimed,
       exhaustedToDead: exhausted.rowCount,
@@ -578,16 +574,19 @@ async function lockCurrentLease(client, context, { jobId, leaseToken, leaseGener
   if (current.rowCount !== 1) {
     throw repoError(409, "PARTNER_POLL_LEASE_LOST", "The poll job lease expired or was superseded by another worker");
   }
+  return current.rows[0];
+}
+
+async function releasePartnerWorkerCapacityLease(client, context, { leaseToken, leaseGeneration }) {
   const reservation = await client.query(
     "DELETE FROM integration.partner_worker_capacity_leases " +
     "WHERE tenant_id=$1 AND service_code='partner_fhir_poll' " +
-    "AND lease_token=$2 AND lease_generation=$3 AND lease_until > clock_timestamp() RETURNING lease_token",
+    "AND lease_token=$2 AND lease_generation=$3 RETURNING lease_token",
     [context.tenantId, leaseToken, leaseGeneration]
   );
   if (reservation.rowCount !== 1) {
     throw repoError(409, "PARTNER_CAPACITY_LEASE_LOST", "The institution-wide worker capacity reservation expired or was superseded");
   }
-  return current.rows[0];
 }
 
 export async function releasePartnerPollJob(pool, context, {
@@ -617,6 +616,7 @@ export async function releasePartnerPollJob(pool, context, {
       [context.tenantId, context.facilityId, jobId, leaseToken, leaseGeneration,
         nextAttemptCount, errorCode]
     );
+    await releasePartnerWorkerCapacityLease(client, context, { leaseToken, leaseGeneration });
     await appendTransition(client, context, {
       jobId, fromStatus: "leased", toStatus: "pending",
       attemptCount: nextAttemptCount, leaseGeneration,
@@ -664,6 +664,7 @@ export async function completePartnerPollJob(pool, context, {
         RETURNING next_attempt_at, record_version`,
       [context.tenantId, context.facilityId, jobId, leaseToken, leaseGeneration, pollIntervalSeconds]
     );
+    await releasePartnerWorkerCapacityLease(client, context, { leaseToken, leaseGeneration });
     await appendTransition(client, context, {
       jobId, fromStatus: "leased", toStatus: "pending",
       attemptCount: 0, leaseGeneration,
@@ -711,6 +712,7 @@ export async function retryPartnerPollJob(pool, context, {
       [context.tenantId, context.facilityId, jobId, leaseToken, leaseGeneration,
         nextStatus, delayMs, errorCode]
     );
+    await releasePartnerWorkerCapacityLease(client, context, { leaseToken, leaseGeneration });
     await appendTransition(client, context, {
       jobId, fromStatus: "leased", toStatus: nextStatus,
       attemptCount: current.attempt_count, leaseGeneration,
@@ -753,6 +755,7 @@ export async function quarantinePartnerPollJob(pool, context, {
         RETURNING status, record_version`,
       [context.tenantId, context.facilityId, jobId, leaseToken, leaseGeneration, errorCode]
     );
+    await releasePartnerWorkerCapacityLease(client, context, { leaseToken, leaseGeneration });
     await appendTransition(client, context, {
       jobId, fromStatus: "leased", toStatus: "quarantined",
       attemptCount: current.attempt_count, leaseGeneration,
