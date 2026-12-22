@@ -58,6 +58,7 @@ Deferred. Per-facility limits provide a hard bound against one facility occupyin
 
 ## Failure model and operational constraints
 
+- Apply migration `0028` only after stopping legacy partner-worker processes. Pre-migration finalizers do not know about capacity reservation IDs; running mixed old/new versions against the new invariant is unsupported. Backfilled leases remain capacity reservations and can be reclaimed by the new worker after the recorded expiry.
 - PostgreSQL transaction failure rolls back both job lease and capacity reservation.
 - If a worker process dies, its reservation stops counting at lease expiry. A later claim can reclaim the job and issues a new fencing token and reservation.
 - If PostgreSQL is unavailable, no new claims can be admitted. The worker fails closed rather than claiming against a local cache of capacity.
