@@ -37,7 +37,7 @@ The model tiers currently selected by the bootstrapper are:
 | 16–23 GB | qwen3.5:4b | 3.3–4.0 GB | 8,192 tokens | evaluation only |
 | Under 16 GB | none | — | bootstrap stops |
 
-These are memory/disk heuristics, not guarantees of usable speed or reliable tool calling. GPU VRAM, memory bandwidth, CPU and context length affect performance. The 4B tier must not run the continuous integration loop as the sole engineering agent. A 9B tier is a limited pilot and all changes need close human review.
+These are memory/disk heuristics, not guarantees of usable speed or reliable tool calling. GPU VRAM, memory bandwidth, CPU and context length affect performance. The controller refuses all code-modification tasks on the 4B evaluation-only tier. The 9B tier is limited to one local-only cycle at a time with no automatic push; the 27B/35B tiers are allowed the supervised engineering controller, but every tool action and resulting diff still requires human review.
 
 ## One-time interactive requirements
 
@@ -54,16 +54,15 @@ The bootstrapper runs a local Goose/Ollama inference smoke test with no tools an
 
 ## First supervised run
 
-After the installer reports completion, open a new PowerShell 7 window:
+After the installer reports completion, open a new PowerShell 7 window and change into the repository folder. The bootstrapper prints the permitted next command for the detected model tier:
 
-~~~powershell
-Set-Location "$env:USERPROFILE\source\Med_flow"
-.\scripts\medflow-engineering-loop.ps1 -MaxCycles 1 -WatchCI
-~~~
+- 27B/35B: run one supervised cycle with -MaxCycles 1 -WatchCI.
+- 9B: run one local-only cycle with -MaxCycles 1 -SkipPush. Review its files/logs manually; do not push automatically.
+- 4B: no code-modification cycle is enabled; the bootstrapper only runs the local inference/tool-connectivity check.
 
-Review the requested Goose tool actions one by one. Do not switch Goose to autonomous mode. The first cycle should reconcile the currently open PR graph and backlog. Inspect the resulting Draft PR, diff, test logs and CI checks before allowing a second cycle.
+Review the requested Goose tool actions one by one. Do not switch Goose to autonomous mode. The first eligible cycle should reconcile the currently open PR graph and backlog. Inspect the resulting diff, test logs and CI checks before allowing a second cycle.
 
-Only after the first supervised cycle passes review may you use:
+Only with the 27B/35B supervised tier, and only after the first cycle passes human review, may you use:
 
 ~~~powershell
 .\scripts\medflow-engineering-loop.ps1 -UntilBlocked -RunSoakAtEnd -WatchCI -LaunchDemoAtEnd
