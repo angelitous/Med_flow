@@ -4,13 +4,13 @@ param(
     [ValidateRange(1, 100)][int]$MaxCycles = 20,
     [ValidateRange(0, 5)][int]$MaxRepairAttempts = 3,
     [ValidateRange(1024, 65535)][int]$PostgresPort = 55432,
-    [ValidateRange(1024, 65535)][int]$DemoPort = 4173,
     [string]$BranchName = "automation/medflow-institutional-prototype",
     [string]$BaseBranch = "main",
     [switch]$Resume,
     [switch]$SkipPush,
     [switch]$SkipPullRequest,
-    [switch]$RunSoakAtEnd
+    [switch]$RunSoakAtEnd,
+    [switch]$WatchCI
 )
 
 Set-StrictMode -Version Latest
@@ -39,6 +39,7 @@ function Invoke-Logged([string]$File, [string[]]$Arguments, [string]$Directory, 
     try {
         & $File @Arguments 2>&1 | Tee-Object -FilePath $Log -Append
         if ($LASTEXITCODE -ne 0) {
+            $script:LastFailureLog = $Log
             throw "$File failed ($LASTEXITCODE). Log: $Log"
         }
     }
@@ -75,7 +76,7 @@ function Reset-TestDatabase([string]$Log) {
 function Start-TestDatabase {
     $script:PostgresContainer = "medflow-loop-postgres-" + $PID
     $binding = "127.0.0.1:" + $PostgresPort + ":5432"
-    $args = @(
+    $dockerArgs = @(
         "run", "--detach", "--name", $script:PostgresContainer,
         "--env", "POSTGRES_DB=medflow",
         "--env", "POSTGRES_USER=postgres",
@@ -83,7 +84,7 @@ function Start-TestDatabase {
         "--publish", $binding,
         "postgres:17-alpine"
     )
-    $output = @(& docker @args 2>&1)
+    $output = @(& docker @dockerArgs 2>&1)
     if ($LASTEXITCODE -ne 0) { throw "Could not start disposable PostgreSQL 17: $($output -join ' ')" }
 
     $ready = $false
@@ -129,7 +130,7 @@ services:
     Invoke-Logged -File "docker" -Arguments $composeArgs -Directory $Worktree -Log $Log
 
     $ready = $false
-    $uri = "http://127.0.0.1:" + $DemoPort + "/api/health"
+    $uri = "http://127.0.0.1:4173/api/health"
     for ($i = 0; $i -lt 60; $i++) {
         try {
             $response = Invoke-RestMethod -Uri $uri -TimeoutSec 3
@@ -158,15 +159,18 @@ function Stop-SyntheticDemo {
 function Invoke-K6Profile([string]$Profile, [string]$Log, [string]$ReportPath) {
     $testFile = Join-Path $Worktree "security/k6/medflow-synthetic-load.js"
     if (-not (Test-Path $testFile)) { throw "k6 load test is missing: $testFile" }
-    $baseUrl = "http://127.0.0.1:" + $DemoPort
-    $args = @(
+    $baseUrl = "http://127.0.0.1:4173"
+    $k6Args = @(
         "run",
         "--env", "PROFILE=$Profile",
         "--env", "BASE_URL=$baseUrl",
         "--summary-export", $ReportPath,
         $testFile
     )
-    Invoke-Logged -File "k6" -Arguments $args -Directory $Worktree -Log $Log
+    Invoke-Logged -File "k6" -Arguments $k6Args -Directory $Worktree -Log $Log
+    $demoContainer = "medflow-loop-demo-" + $PID
+    & docker stats --no-stream $demoContainer 2>&1 | Tee-Object -FilePath $Log -Append
+    if ($LASTEXITCODE -ne 0) { throw "Could not collect synthetic demo container resource metrics." }
 }
 function Invoke-FullVerification([int]$Cycle) {
     $log = Join-Path $RunDirectory ("cycle-{0:D3}-verification.log" -f $Cycle)
@@ -362,12 +366,14 @@ $status
 
 Perform exactly one dependency-ready integration or implementation task. Inspect first. Do not commit or push.
 "@
-        $agentLog = Join-Path $RunDirectory ("cycle-{0:D3}-codex.log" -f $cycle)
         $verificationLog = $null
         $passed = $false
 
+        $headBeforeAgent = $head
         for ($attempt = 0; $attempt -le $MaxRepairAttempts; $attempt++) {
             try {
+                $agentLog = Join-Path $RunDirectory ("cycle-{0:D3}-codex-attempt-{1}.log" -f $cycle, ($attempt + 1))
+                $script:LastFailureLog = $null
                 if ($attempt -eq 0) {
                     Invoke-Codex -Prompt ($MasterPrompt + [Environment]::NewLine + $context) -Log $agentLog
                 }
@@ -390,13 +396,21 @@ $failure
                     Invoke-Codex -Prompt $repairPrompt -Log $agentLog
                 }
 
+                $headAfterAgent = (Get-Text -File "git" -Arguments @("rev-parse", "HEAD") -Directory $Worktree).Trim()
+                if ($headAfterAgent -ne $headBeforeAgent) { throw "Codex created a commit; controller owns commits. Inspect the worktree." }
                 $verificationLog = Invoke-FullVerification -Cycle $cycle
                 $passed = $true
                 break
             }
             catch {
                 Write-Warn $_.Exception.Message
-                $verificationLog = Join-Path $RunDirectory ("cycle-{0:D3}-verification.log" -f $cycle)
+                if ($script:LastFailureLog -and (Test-Path $script:LastFailureLog)) {
+                    $verificationLog = $script:LastFailureLog
+                }
+                elseif ($agentLog -and (Test-Path $agentLog)) {
+                    $verificationLog = $agentLog
+                }
+                else { $verificationLog = Join-Path $RunDirectory ("cycle-{0:D3}-verification.log" -f $cycle) }
                 if ($attempt -ge $MaxRepairAttempts) {
                     $stopReason = "persistent_test_failure"
                     throw
@@ -470,6 +484,15 @@ This PR is intentionally Draft. It does not authorize PHI, live clinical operati
                 "--head", $BranchName, "--title", "feat: MEDFLOW autonomous integration and prototype hardening",
                 "--body-file", $bodyPath
             ) -Directory $Worktree -Log (Join-Path $RunDirectory "gh-pr.log")
+            $createdJson = Get-Text -File "gh" -Arguments @(
+                "pr", "list", "--repo", $RepoName, "--state", "open", "--head", $BranchName, "--json", "number"
+            ) -Directory $Worktree
+            $created = @($createdJson | ConvertFrom-Json)
+            if ($created.Count -gt 0) { $number = [string]$created[0].number }
+        }
+        if ($WatchCI -and $number) {
+            Write-Step "Waiting for GitHub Actions checks on draft PR #$number."
+            Invoke-Logged -File "gh" -Arguments @("pr", "checks", $number, "--repo", $RepoName, "--watch", "--interval", "10", "--fail-fast") -Directory $Worktree -Log (Join-Path $RunDirectory "gh-ci-checks.log")
         }
     }
 
