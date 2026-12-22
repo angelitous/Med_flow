@@ -236,6 +236,7 @@ CREATE TABLE clinical_intelligence.diagnostic_adjudications (
   reviewed_by_subject text NOT NULL,
   reviewed_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (tenant_id, facility_id, id),
+  UNIQUE (tenant_id, facility_id, patient_id, encounter_id, purpose_code, id),
   FOREIGN KEY (tenant_id, facility_id, patient_id, encounter_id, outcome_version, outcome_id)
     REFERENCES clinical_intelligence.clinical_outcomes(
       tenant_id, facility_id, patient_id, encounter_id, outcome_version, id
@@ -288,8 +289,6 @@ CREATE TABLE clinical_intelligence.learning_eligibility_decisions (
   privacy_assessment_ref text NOT NULL
     CHECK (privacy_assessment_ref ~ '^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$'),
   source_manifest_ref text NOT NULL CHECK (source_manifest_ref ~ '^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$'),
-  diagnostic_adjudication_refs jsonb NOT NULL DEFAULT '[]'::jsonb
-    CHECK (jsonb_typeof(diagnostic_adjudication_refs) = 'array' AND jsonb_array_length(diagnostic_adjudication_refs) <= 50),
   patient_level_partition_policy_ref text
     CHECK (patient_level_partition_policy_ref IS NULL OR patient_level_partition_policy_ref ~ '^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$'),
   diagnostic_label_quality text NOT NULL CHECK (diagnostic_label_quality IN (
@@ -302,6 +301,7 @@ CREATE TABLE clinical_intelligence.learning_eligibility_decisions (
   evaluated_by_subject text NOT NULL,
   evaluated_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (tenant_id, facility_id, id),
+  UNIQUE (tenant_id, facility_id, patient_id, encounter_id, purpose_code, id),
   FOREIGN KEY (tenant_id, facility_id, patient_id, encounter_id, outcome_version, outcome_id)
     REFERENCES clinical_intelligence.clinical_outcomes(
       tenant_id, facility_id, patient_id, encounter_id, outcome_version, id
@@ -320,7 +320,6 @@ CREATE TABLE clinical_intelligence.learning_eligibility_decisions (
     use_type NOT IN ('model_development', 'model_validation', 'model_recalibration')
     OR (
       patient_level_partition_policy_ref IS NOT NULL
-      AND jsonb_array_length(diagnostic_adjudication_refs) >= 1
     )
   ),
   CHECK (
@@ -332,6 +331,76 @@ CREATE TABLE clinical_intelligence.learning_eligibility_decisions (
 
 CREATE INDEX learning_eligibility_outcome_timeline_idx
   ON clinical_intelligence.learning_eligibility_decisions(tenant_id, facility_id, outcome_id, evaluated_at DESC);
+
+
+ALTER TABLE clinical_intelligence.diagnostic_adjudications
+  ADD CONSTRAINT diagnostic_adjudications_patient_purpose_id_key
+  UNIQUE (tenant_id, facility_id, patient_id, encounter_id, purpose_code, id);
+
+CREATE TABLE clinical_intelligence.learning_eligibility_adjudication_links (
+  tenant_id uuid NOT NULL,
+  facility_id uuid NOT NULL,
+  patient_id uuid NOT NULL,
+  encounter_id uuid NOT NULL,
+  purpose_code text NOT NULL CHECK (purpose_code IN ('quality', 'research')),
+  learning_eligibility_decision_id uuid NOT NULL,
+  diagnostic_adjudication_id uuid NOT NULL,
+  linked_by_issuer text NOT NULL,
+  linked_by_subject text NOT NULL,
+  linked_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (
+    tenant_id, facility_id, learning_eligibility_decision_id, diagnostic_adjudication_id
+  ),
+  FOREIGN KEY (
+    tenant_id, facility_id, patient_id, encounter_id, purpose_code, learning_eligibility_decision_id
+  ) REFERENCES clinical_intelligence.learning_eligibility_decisions(
+    tenant_id, facility_id, patient_id, encounter_id, purpose_code, id
+  ),
+  FOREIGN KEY (
+    tenant_id, facility_id, patient_id, encounter_id, purpose_code, diagnostic_adjudication_id
+  ) REFERENCES clinical_intelligence.diagnostic_adjudications(
+    tenant_id, facility_id, patient_id, encounter_id, purpose_code, id
+  ),
+  FOREIGN KEY (tenant_id, patient_id, facility_id, purpose_code)
+    REFERENCES patient_administration.patient_access_scopes(tenant_id, patient_id, facility_id, purpose_code),
+  FOREIGN KEY (linked_by_issuer, linked_by_subject)
+    REFERENCES identity.principals(issuer, subject)
+);
+
+CREATE INDEX learning_eligibility_adjudication_links_lookup_idx
+  ON clinical_intelligence.learning_eligibility_adjudication_links(
+    tenant_id, facility_id, learning_eligibility_decision_id
+  );
+
+CREATE OR REPLACE FUNCTION clinical_intelligence.assert_eligible_model_has_adjudication()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = pg_catalog
+AS $function$
+DECLARE
+  adjudication_count integer;
+BEGIN
+  IF NEW.status = 'eligible'
+     AND NEW.use_type IN ('model_development', 'model_validation', 'model_recalibration') THEN
+    SELECT count(*)::integer
+      INTO adjudication_count
+      FROM clinical_intelligence.learning_eligibility_adjudication_links l
+     WHERE l.tenant_id = NEW.tenant_id
+       AND l.facility_id = NEW.facility_id
+       AND l.learning_eligibility_decision_id = NEW.id;
+    IF adjudication_count < 1 THEN
+      RAISE EXCEPTION 'eligible predictive model records require at least one linked diagnostic adjudication'
+        USING ERRCODE = '23514';
+    END IF;
+  END IF;
+  RETURN NULL;
+END
+$function$;
+
+CREATE CONSTRAINT TRIGGER learning_eligibility_requires_adjudication
+  AFTER INSERT ON clinical_intelligence.learning_eligibility_decisions
+  DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW EXECUTE FUNCTION clinical_intelligence.assert_eligible_model_has_adjudication();
 
 -- Historical clinical/learning records are corrected by appending a new version/event.
 -- Even a future repository bug cannot UPDATE or DELETE these rows through ordinary DML.
@@ -361,6 +430,9 @@ CREATE TRIGGER diagnostic_adjudications_append_only
 CREATE TRIGGER learning_eligibility_decisions_append_only
   BEFORE UPDATE OR DELETE ON clinical_intelligence.learning_eligibility_decisions
   FOR EACH ROW EXECUTE FUNCTION clinical_intelligence.reject_immutable_mutation();
+CREATE TRIGGER learning_eligibility_adjudication_links_append_only
+  BEFORE UPDATE OR DELETE ON clinical_intelligence.learning_eligibility_adjudication_links
+  FOR EACH ROW EXECUTE FUNCTION clinical_intelligence.reject_immutable_mutation();
 
 ALTER TABLE clinical_intelligence.prediction_snapshots ENABLE ROW LEVEL SECURITY;
 ALTER TABLE clinical_intelligence.prediction_snapshots FORCE ROW LEVEL SECURITY;
@@ -372,6 +444,8 @@ ALTER TABLE clinical_intelligence.diagnostic_adjudications ENABLE ROW LEVEL SECU
 ALTER TABLE clinical_intelligence.diagnostic_adjudications FORCE ROW LEVEL SECURITY;
 ALTER TABLE clinical_intelligence.learning_eligibility_decisions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE clinical_intelligence.learning_eligibility_decisions FORCE ROW LEVEL SECURITY;
+ALTER TABLE clinical_intelligence.learning_eligibility_adjudication_links ENABLE ROW LEVEL SECURITY;
+ALTER TABLE clinical_intelligence.learning_eligibility_adjudication_links FORCE ROW LEVEL SECURITY;
 
 CREATE POLICY prediction_snapshot_select_scoped ON clinical_intelligence.prediction_snapshots
   FOR SELECT TO medflow_app
@@ -553,18 +627,58 @@ CREATE POLICY learning_eligibility_insert_scoped ON clinical_intelligence.learni
     )
   );
 
+CREATE POLICY learning_eligibility_adjudication_links_select_scoped
+  ON clinical_intelligence.learning_eligibility_adjudication_links
+  FOR SELECT TO medflow_app
+  USING (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
+    AND current_setting('medflow.permission_code', true) = 'clinical.learning.eligibility.read'
+    AND EXISTS (
+      SELECT 1 FROM patient_administration.patient_access_scopes pas
+       WHERE pas.tenant_id = learning_eligibility_adjudication_links.tenant_id
+         AND pas.patient_id = learning_eligibility_adjudication_links.patient_id
+         AND pas.facility_id = learning_eligibility_adjudication_links.facility_id
+         AND pas.purpose_code = learning_eligibility_adjudication_links.purpose_code
+         AND (pas.expires_at IS NULL OR pas.expires_at > now())
+    )
+  );
+
+CREATE POLICY learning_eligibility_adjudication_links_insert_scoped
+  ON clinical_intelligence.learning_eligibility_adjudication_links
+  FOR INSERT TO medflow_app
+  WITH CHECK (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND purpose_code = current_setting('medflow.purpose_code', true)
+    AND current_setting('medflow.permission_code', true) = 'clinical.learning.eligibility.evaluate'
+    AND linked_by_issuer = current_setting('medflow.actor_issuer', true)
+    AND linked_by_subject = current_setting('medflow.actor_subject', true)
+    AND EXISTS (
+      SELECT 1 FROM patient_administration.patient_access_scopes pas
+       WHERE pas.tenant_id = learning_eligibility_adjudication_links.tenant_id
+         AND pas.patient_id = learning_eligibility_adjudication_links.patient_id
+         AND pas.facility_id = learning_eligibility_adjudication_links.facility_id
+         AND pas.purpose_code = learning_eligibility_adjudication_links.purpose_code
+         AND (pas.expires_at IS NULL OR pas.expires_at > now())
+    )
+  );
+
 GRANT USAGE ON SCHEMA clinical_intelligence TO medflow_app;
 GRANT SELECT, INSERT ON
   clinical_intelligence.prediction_snapshots,
   clinical_intelligence.hypothesis_feedback_events,
   clinical_intelligence.clinical_outcomes,
   clinical_intelligence.diagnostic_adjudications,
-  clinical_intelligence.learning_eligibility_decisions
+  clinical_intelligence.learning_eligibility_decisions,
+  clinical_intelligence.learning_eligibility_adjudication_links
 TO medflow_app;
 REVOKE UPDATE, DELETE, TRUNCATE ON
   clinical_intelligence.prediction_snapshots,
   clinical_intelligence.hypothesis_feedback_events,
   clinical_intelligence.clinical_outcomes,
   clinical_intelligence.diagnostic_adjudications,
-  clinical_intelligence.learning_eligibility_decisions
+  clinical_intelligence.learning_eligibility_decisions,
+  clinical_intelligence.learning_eligibility_adjudication_links
 FROM medflow_app;
