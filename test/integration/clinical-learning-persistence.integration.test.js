@@ -300,6 +300,7 @@ test("clinical learning persistence enforces append-only history, purpose author
   const outcomeV1 = await reconcileClinicalOutcome(app, outcomeReconcile, outcomeInput);
   const outcomeV2 = await reconcileClinicalOutcome(app, outcomeReconcile, {
     ...outcomeInput,
+    expectedOutcomeVersion: 1,
     signedDischargeDocumentRef: "opaque:clinical-document:discharge:addendum:001",
     signedDischargeDocumentVersion: 2,
     idempotencyKey: "clinical-outcome-amend-" + randomUUID()
