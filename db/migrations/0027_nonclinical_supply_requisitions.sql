@@ -182,7 +182,9 @@ CREATE TABLE operations.supply_requisitions (
       AND decision_source_system_code IS NOT NULL
       AND decision_source_system_code IN ('institution_dms', 'finance_system', 'inventory_system', 'procurement_portal')
       AND decision_source_reference IS NOT NULL
-      AND decision_source_reference ~ '^urn:medflow:source:supply:[A-Za-z0-9._:-]{3,160}      AND decided_by_issuer IS NOT NULL
+      AND decision_source_reference ~ '^urn:medflow:source:supply:[A-Za-z0-9._:-]{3,160}$'
+      AND decision_source_sha256 IS NOT NULL
+      AND decision_source_sha256 ~ '^[a-f0-9]{64}$'
       AND decided_by_subject IS NOT NULL
       AND decided_at IS NOT NULL
       AND workflow_instance_id IS NOT NULL)
