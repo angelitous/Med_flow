@@ -18,6 +18,8 @@ The institutional stack is separate:
 
 It requires a pre-created external hospital backend network, institution-managed PostgreSQL roles, OIDC, protected secrets and host data/backup directories. The app is not exposed beyond loopback; place an institution-managed HTTPS reverse proxy in front.
 
+For the optional institution HR connector, create the protected SCIM registry file referenced by `MEDFLOW_SCIM_CONNECTORS_SECRET_FILE`. Use an empty `{"version":1,"connectors":[]}` registry to leave SCIM disabled. For connector provisioning, supported SCIM attributes, joiner/mover/leaver controls and IAM review requirements, see [HR / SCIM Workforce Lifecycle](../docs/runbooks/scim-workforce-lifecycle-onboarding.md).
+
 Build an image and npm SBOM:
 
     npm run medflow:release:build

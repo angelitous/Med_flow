@@ -55,3 +55,15 @@ test("rejects empty, oversized and NUL-containing files", async t => {
   await writeFile(largePath, "x".repeat(65537));
   await assert.rejects(loadFileSecrets({ MEDFLOW_DATABASE_URL_FILE: largePath }), /non-empty regular file/);
 });
+
+
+test("loads SCIM connector registry from a protected secret file", async t => {
+  const directory = await fixture(t);
+  const secretPath = join(directory, "scim-connectors.json");
+  const registry = JSON.stringify({ version: 1, connectors: [] });
+  await writeFile(secretPath, registry, { mode: 0o600 });
+  const env = { MEDFLOW_SCIM_CONNECTORS_JSON_FILE: secretPath };
+  await loadFileSecrets(env);
+  assert.equal(env.MEDFLOW_SCIM_CONNECTORS_JSON, registry);
+  assert.equal(Object.hasOwn(env, "MEDFLOW_SCIM_CONNECTORS_JSON_FILE"), false);
+});

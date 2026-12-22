@@ -26,6 +26,7 @@ import {
 } from "../operations/maintenance-repository.js";
 import {listHospitalServices,createHospitalService,approveHospitalService,activateHospitalService,listMyWorkforceAssignments,listWorkforceAssignments,createWorkforceAssignment,approveWorkforceAssignment,suspendWorkforceAssignment} from "../workforce/repository.js";
 import {assertCreateHospitalService,assertCreateWorkforceAssignment,assertExpectedVersion,assertWorkforceSuspension,assertServiceSelectorScope} from "../workforce/contracts.js";
+import {listWorkforceLifecycleProfiles,listWorkforceAccessBlocks,reviewWorkforceLifecycleProfile,reinstateWorkforceAccess} from "../workforce/scim-repository.js";
 
 const PURPOSE_CODES = new Set(["treatment", "payment", "operations", "quality", "research"]);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -210,6 +211,8 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
     const serviceActivateMatch = req.method === "POST" ? url.pathname.match(new RegExp("^/core/v1/services/([0-9a-f-]{36})/activate$","i")) : null;
     const workforceAssignmentApproveMatch = req.method === "POST" ? url.pathname.match(new RegExp("^/core/v1/workforce/assignments/([0-9a-f-]{36})/approve$","i")) : null;
     const workforceAssignmentSuspendMatch = req.method === "POST" ? url.pathname.match(new RegExp("^/core/v1/workforce/assignments/([0-9a-f-]{36})/suspend$","i")) : null;
+    const workforceLifecycleProfileReviewMatch = req.method === "POST" ? url.pathname.match(new RegExp("^/core/v1/workforce/lifecycle-profiles/([0-9a-f-]{36})/review$","i")) : null;
+    const workforceAccessBlockReinstateMatch = req.method === "POST" ? url.pathname.match(new RegExp("^/core/v1/workforce/access-blocks/([0-9a-f-]{36})/reinstate$","i")) : null;
     const route = req.method === "GET" && url.pathname === "/core/v1/services" ? "organization.services.read"
       : req.method === "POST" && url.pathname === "/core/v1/services" ? "organization.services.create"
       : serviceApproveMatch ? "organization.services.approve"
@@ -219,6 +222,10 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       : req.method === "POST" && url.pathname === "/core/v1/workforce/assignments" ? "workforce.assignment.create"
       : workforceAssignmentApproveMatch ? "workforce.assignment.approve"
       : workforceAssignmentSuspendMatch ? "workforce.assignment.suspend"
+      : req.method === "GET" && url.pathname === "/core/v1/workforce/lifecycle-profiles" ? "workforce.lifecycle.read"
+      : req.method === "GET" && url.pathname === "/core/v1/workforce/access-blocks" ? "workforce.lifecycle.read"
+      : workforceLifecycleProfileReviewMatch ? "workforce.lifecycle.review"
+      : workforceAccessBlockReinstateMatch ? "workforce.lifecycle.reinstate"
       : req.method === "GET" && url.pathname === "/core/v1/maintenance-assets" ? "operations.maintenance.asset.read"
       : req.method === "POST" && url.pathname === "/core/v1/maintenance-assets" ? "operations.maintenance.asset.create"
       : req.method === "GET" && url.pathname === "/core/v1/maintenance-requests" ? "operations.maintenance.request.read"
@@ -298,6 +305,51 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       if (route === "organization.services.read" && req.method === "GET") { const result=await listHospitalServices(pool,context,{limit:url.searchParams.get("limit")??100}); sendJson(res,200,traceId,result); return true; }
       if (route === "workforce.self.read" && req.method === "GET") { const result=await listMyWorkforceAssignments(pool,context,{limit:url.searchParams.get("limit")??100}); sendJson(res,200,traceId,result); return true; }
       if (route === "workforce.assignment.read" && req.method === "GET") { const result=await listWorkforceAssignments(pool,context,{limit:url.searchParams.get("limit")??100}); sendJson(res,200,traceId,result); return true; }
+
+      if (route === "workforce.lifecycle.read" && req.method === "GET" && url.pathname === "/core/v1/workforce/lifecycle-profiles") {
+        const result = await listWorkforceLifecycleProfiles(pool, context, { limit: url.searchParams.get("limit") ?? 100 });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+      if (route === "workforce.lifecycle.read" && req.method === "GET" && url.pathname === "/core/v1/workforce/access-blocks") {
+        const result = await listWorkforceAccessBlocks(pool, context, { limit: url.searchParams.get("limit") ?? 100 });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+      if (route === "workforce.lifecycle.review" && workforceLifecycleProfileReviewMatch) {
+        const body = await readJsonBody(req, { maxBytes: 8192 });
+        assertExactKeys(body, ["expected_version", "issuer", "subject"]);
+        if (!Number.isSafeInteger(body.expected_version) || body.expected_version < 1 ||
+            typeof body.issuer !== "string" || !/^https:\/\//.test(body.issuer) || body.issuer.length > 512 ||
+            typeof body.subject !== "string" || body.subject.length < 1 || body.subject.length > 512) {
+          throw Object.assign(new Error("expected_version, HTTPS issuer and OIDC subject are required"), { status: 400, code: "INVALID_LIFECYCLE_REVIEW" });
+        }
+        const result = await reviewWorkforceLifecycleProfile(pool, context, {
+          profileId: workforceLifecycleProfileReviewMatch[1],
+          expectedVersion: body.expected_version,
+          issuer: body.issuer,
+          subject: body.subject,
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+      if (route === "workforce.lifecycle.reinstate" && workforceAccessBlockReinstateMatch) {
+        const body = await readJsonBody(req, { maxBytes: 8192 });
+        assertExactKeys(body, ["expected_version", "reason_code"]);
+        if (!Number.isSafeInteger(body.expected_version) || body.expected_version < 1 ||
+            !["rehire_verified", "administrative_review"].includes(body.reason_code)) {
+          throw Object.assign(new Error("expected_version and a supported reason_code are required"), { status: 400, code: "INVALID_REINSTATEMENT" });
+        }
+        const result = await reinstateWorkforceAccess(pool, context, {
+          blockId: workforceAccessBlockReinstateMatch[1],
+          expectedVersion: body.expected_version,
+          reasonCode: body.reason_code,
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
       if (route === "organization.commissioning.read" && req.method === "GET" &&
           url.pathname === "/core/v1/commissioning/preflight") {
         const report = await runInstitutionalCommissioningPreflight(pool, context, { correlationId: traceId });

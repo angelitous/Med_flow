@@ -38,6 +38,9 @@ export function assertWorkforceSuspension(body){exactKeys(body,["expected_versio
 const SERVICE_SELECTOR_ALLOWED_PREFIXES = ["organization.services.", "workforce."];
 export function assertServiceSelectorScope(route, serviceId) {
   if (serviceId == null) return;
+  if (route.startsWith("workforce.lifecycle.")) {
+    fail("SERVICE_SELECTOR_NOT_SUPPORTED", "Service selectors are not supported for workforce lifecycle governance", 400);
+  }
   if (SERVICE_SELECTOR_ALLOWED_PREFIXES.some(prefix => route.startsWith(prefix))) return;
   fail(
     "SERVICE_DATA_SCOPE_NOT_IMPLEMENTED",

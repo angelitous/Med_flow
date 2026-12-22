@@ -16,6 +16,7 @@ const PERMISSION_CODES = new Set([
   "organization.profile.activate", "organization.commissioning.read",
   "organization.services.read", "organization.services.create", "organization.services.approve", "organization.services.activate",
   "workforce.self.read", "workforce.assignment.read", "workforce.assignment.create", "workforce.assignment.approve", "workforce.assignment.suspend",
+  "workforce.lifecycle.read", "workforce.lifecycle.review", "workforce.lifecycle.reinstate",
   "piset.read", "piset.aggregate.import", "piset.alert.review",
   "operations.maintenance.asset.read", "operations.maintenance.asset.create",
   "operations.maintenance.request.read", "operations.maintenance.request.create",
@@ -72,6 +73,13 @@ export async function resolveAuthorizationContext({
       [verifiedToken.issuer, verifiedToken.tokenJti]
     );
     if (revoked.rowCount > 0) throw new AuthenticationError();
+
+    const lifecycleBlock = await client.query(
+      "SELECT 1 FROM identity.workforce_access_blocks WHERE tenant_id=$1 AND facility_id=$2 " +
+      "AND issuer=$3 AND subject=$4 AND status='active' LIMIT 1",
+      [tenantId, facilityId, verifiedToken.issuer, verifiedToken.subject]
+    );
+    if (lifecycleBlock.rowCount > 0) throw new AuthenticationError();
 
     const permission = await client.query(
       "SELECT rb.role_code, pg.policy_version " +
