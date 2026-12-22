@@ -11,8 +11,7 @@ import {
   activatePartnerSandboxConnector,
   addPartnerSandboxTarget,
   claimDuePartnerPollJobs,
-  completePartnerPollJob,
-  createPartnerSandboxPersistencePorts
+  completePartnerPollJob
 } from "../../src/integration/partner-sandbox/persistence-repository.js";
 import { runPartnerSandboxBatch } from "../../src/integration/partner-sandbox/poll-worker.js";
 
@@ -27,6 +26,22 @@ const connectorTemplate = JSON.parse(await readFile(
 const fhirFixture = JSON.parse(await readFile(
   new URL("../../simulation/interop/fixtures/fhir-r4-encounter.json", import.meta.url), "utf8"
 ));
+
+function verifiedResponse(body, init = {}) {
+  const response = new Response(body, init);
+  Object.defineProperty(response, "transportSecurity", {
+    value: Object.freeze({
+      scheme: "mtls",
+      credentialRef: connectorTemplate.auth.credentialRef,
+      peerVerified: true,
+      serverName: connectorTemplate.auth.expectedServerName,
+      tlsProtocol: "TLSv1.3",
+      peerCertificateSha256: "a".repeat(64),
+      clientCertificateSha256: "b".repeat(64)
+    })
+  });
+  return response;
+}
 
 test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fenced polling leases", {
   skip: !adminUrl || !appUrl
@@ -183,13 +198,14 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
             security: {
               scheme: "mtls",
               credentialRef: activeConnector.auth.credentialRef,
-              peerVerified: true,
+              peerVerified: false,
+              peerVerification: "per-response",
               serverName: activeConnector.auth.expectedServerName
             },
             async request(url, init) {
               assert.equal(String(url), "https://his.example.test/fhir/Encounter/enc-synth-0042");
               assert.equal(init.method, "GET");
-              return new Response(JSON.stringify(fhirFixture), {
+              return verifiedResponse(JSON.stringify(fhirFixture), {
                 status: 200,
                 headers: {
                   "content-type": "application/fhir+json",

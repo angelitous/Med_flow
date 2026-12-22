@@ -16,13 +16,26 @@ function validateTransport(connector, transport) {
   if (typeof transport?.request !== "function" || !security ||
       security.scheme !== connector.auth.scheme ||
       security.credentialRef !== connector.auth.credentialRef ||
-      security.peerVerified !== true ||
+      security.peerVerification !== "per-response" ||
+      security.peerVerified !== false ||
       security.serverName !== connector.auth.expectedServerName) {
     throw runtimeError(
-      "The institution-managed transport has not attested the configured mTLS peer and credential reference",
+      "The institution-managed transport must provide per-response TLS socket verification evidence",
       "TRANSPORT_TRUST_NOT_ESTABLISHED"
     );
   }
+}
+
+function responsePeerIsVerified(response, connector) {
+  const evidence = response?.transportSecurity;
+  return Boolean(evidence &&
+    evidence.scheme === "mtls" &&
+    evidence.credentialRef === connector.auth.credentialRef &&
+    evidence.peerVerified === true &&
+    evidence.serverName === connector.auth.expectedServerName &&
+    ["TLSv1.2", "TLSv1.3"].includes(evidence.tlsProtocol) &&
+    /^[a-f0-9]{64}$/.test(evidence.peerCertificateSha256 || "") &&
+    /^[a-f0-9]{64}$/.test(evidence.clientCertificateSha256 || ""));
 }
 
 function parseEtag(value, versionId) {
@@ -219,8 +232,30 @@ export async function executeFhirSandboxPull({
         cache: "no-store",
         signal: controller.signal
       });
-    } catch {
-      return makeRetryResult(connector, attempt, clock, controller.signal.aborted ? "PARTNER_TIMEOUT" : "PARTNER_TRANSPORT_ERROR");
+    } catch (error) {
+      if (error?.code === "MTLS_PEER_VERIFICATION_FAILED") {
+        return Object.freeze({
+          status: "quarantined",
+          reasonCode: "MTLS_PEER_VERIFICATION_FAILED",
+          networkWritesAttempted: false,
+          domainMutationPerformed: false
+        });
+      }
+      return makeRetryResult(
+        connector,
+        attempt,
+        clock,
+        controller.signal.aborted ? "PARTNER_TIMEOUT" : "PARTNER_TRANSPORT_ERROR"
+      );
+    }
+
+    if (!responsePeerIsVerified(response, connector)) {
+      return Object.freeze({
+        status: "quarantined",
+        reasonCode: "TRANSPORT_PEER_VERIFICATION_FAILED",
+        networkWritesAttempted: false,
+        domainMutationPerformed: false
+      });
     }
 
     if (response?.status === 304) {

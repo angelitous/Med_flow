@@ -49,6 +49,75 @@ services:
         max-size: "10m"
         max-file: "5"
 
+  medflow-partner-worker:
+    image: medflow:${MEDFLOW_RELEASE_ID:?MEDFLOW_RELEASE_ID must be a full release SHA}
+    profiles: ["partner-worker"]
+    init: true
+    restart: unless-stopped
+    user: "1000:1000"
+    command: ["node", "scripts/partner-sandbox-worker.js"]
+    environment:
+      NODE_ENV: production
+      MEDFLOW_DATABASE_URL_FILE: /run/secrets/medflow_database_url
+      MEDFLOW_OIDC_ISSUER: ${MEDFLOW_OIDC_ISSUER:?Set institutional OIDC issuer}
+      MEDFLOW_OIDC_AUDIENCE: ${MEDFLOW_OIDC_AUDIENCE:?Set institutional OIDC audience}
+      MEDFLOW_OIDC_JWKS_URL: ${MEDFLOW_OIDC_JWKS_URL:?Set institutional OIDC JWKS URL}
+      MEDFLOW_PARTNER_WORKER_ACCESS_TOKEN_FILE: /run/secrets/partner-worker/access-token
+      MEDFLOW_PARTNER_WORKER_SCOPES_JSON: "${MEDFLOW_PARTNER_WORKER_SCOPES_JSON:?Set explicit tenant/facility partner worker scopes}"
+      MEDFLOW_PARTNER_WORKER_PORTS_MODULE_FILE: /run/medflow/partner-worker/ports.mjs
+      MEDFLOW_PARTNER_MTLS_SECRET_ROOT: /run/secrets/partner-mtls
+      MEDFLOW_PARTNER_WORKER_INTERVAL_MS: "${MEDFLOW_PARTNER_WORKER_INTERVAL_MS:-15000}"
+      MEDFLOW_PARTNER_WORKER_HEALTH_PORT: "4190"
+      MEDFLOW_PARTNER_WORKER_BATCH_LIMIT: "${MEDFLOW_PARTNER_WORKER_BATCH_LIMIT:-4}"
+      MEDFLOW_PARTNER_WORKER_LEASE_SECONDS: "${MEDFLOW_PARTNER_WORKER_LEASE_SECONDS:-120}"
+      MEDFLOW_PARTNER_WORKER_CONCURRENCY: "${MEDFLOW_PARTNER_WORKER_CONCURRENCY:-2}"
+      MEDFLOW_DB_POOL_MAX: "6"
+    secrets:
+      - medflow_database_url
+    volumes:
+      - type: bind
+        source: ${MEDFLOW_PARTNER_MTLS_SECRET_HOST_DIR:?Set the institution-controlled mTLS credential directory}
+        target: /run/secrets/partner-mtls
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${MEDFLOW_PARTNER_WORKER_CREDENTIAL_HOST_DIR:?Set the rotatable worker token directory}
+        target: /run/secrets/partner-worker
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${MEDFLOW_PARTNER_WORKER_MODULE_HOST_DIR:?Set the read-only institution ports module directory}
+        target: /run/medflow/partner-worker
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      - hospital-backend
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 96
+    mem_limit: 512m
+    cpus: 1.0
+    stop_grace_period: 90s
+    healthcheck:
+      test: ["CMD", "node", "scripts/partner-sandbox-worker-healthcheck.js"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 60s
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "5"
+
   medflow-migrate:
     image: medflow:${MEDFLOW_RELEASE_ID:?MEDFLOW_RELEASE_ID must be a full release SHA}
     profiles: ["maintenance"]
