@@ -8,7 +8,7 @@ It creates a separate Git worktree under LOCALAPPDATA so it does not modify the 
 
 ## Required local tools
 
-- Windows PowerShell 7+
+- Windows PowerShell 7+ (install with winget install --id Microsoft.PowerShell --source winget)
 - Git
 - GitHub CLI (gh), authenticated to angelitous/Med_flow
 - OpenAI Codex CLI, signed in and able to run codex exec
@@ -23,7 +23,7 @@ Or install using npm:
 npm install -g @openai/codex
 
 Install k6:
-winget install k6 --source winget
+winget install -e --id GrafanaLabs.k6
 
 Then sign in once:
 gh auth login
@@ -36,12 +36,12 @@ The first Codex launch must complete the ChatGPT sign-in flow. The controller ch
 From the root of the local MEDFLOW clone:
 
 Set-ExecutionPolicy -Scope Process Bypass
-.\scripts\medflow-engineering-loop.ps1 -MaxCycles 20 -RunSoakAtEnd
+.\scripts\medflow-engineering-loop.ps1 -MaxCycles 20 -RunSoakAtEnd -WatchCI -LaunchDemoAtEnd
 
 The script creates/uses a separate worktree, refreshes the remote PR graph every cycle, runs one bounded Codex task, tests, repairs failures up to three times, commits the successful cycle, then pushes one aggregation branch and opens/updates its Draft PR.
 
 To resume an existing worktree after a stop:
-.\scripts\medflow-engineering-loop.ps1 -Resume -MaxCycles 20 -RunSoakAtEnd
+.\scripts\medflow-engineering-loop.ps1 -Resume -MaxCycles 20 -RunSoakAtEnd -WatchCI
 
 Use -SkipPush for a local-only run. Use -SkipPullRequest only when also using -SkipPush. Do not delete the worktree to recover a failed cycle; inspect its report and resume after resolving the blocker.
 
@@ -103,3 +103,8 @@ Before a hospital pilot, the institution must independently approve identity/aut
 - simulation/core results describe hypothetical model behavior, not measured Mexican hospital performance.
 - container health proves only process readiness.
 - no individual result establishes institutional readiness by itself.
+
+
+When the controller exits with -LaunchDemoAtEnd, the synthetic demonstration remains available at http://localhost:4173. The terminal prints the exact Docker Compose down command and override file needed to stop it. Stop the presentation container before resuming another stress-test loop because it owns the local demo port.
+
+The optional -WatchCI flag waits for GitHub Actions on the aggregate Draft PR. If checks fail, the remote check output is retained in the run directory and is included in the aggregate PR snapshot for the next repair cycle. The controller does not merge the PR.
