@@ -5,10 +5,12 @@ import { createDomainEvent, appendOutboxEvent, sha256Canonical } from "../integr
 import { evaluateSafetyHooks } from "../clinical-pathways/engine.js";
 import { SAFETY_HOOKS, POLICY_LEVELS } from "../clinical-pathways/catalog.js";
 import { resolveWorkflowEvidence, assertPersistedWorkflowEvidence } from "./evidence-resolver.js";
+import { scheduleWorkflowTaskDeadline, cancelWorkflowTaskDeadlineEvents } from "./workflow-sla-worker.js";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const IDEMPOTENCY_PATTERN = /^[A-Za-z0-9._~-]{8,128}$/;
 const REASON_PATTERN = /^[a-z][a-z0-9_-]{2,63}$/;
+const MAX_TASK_DUE_IN_SECONDS = 31_536_000;
 const TASK_TRANSITIONS = Object.freeze({
   assigned: new Set(["in_progress", "waiting_external", "blocked", "needs_human_review", "completed", "cancelled"]),
   in_progress: new Set(["waiting_external", "blocked", "needs_human_review", "completed", "cancelled"]),
@@ -110,7 +112,11 @@ function assertDefinition(definition, pathwayId, pathwayVersion) {
       (stage.title || stage.id).length < 2 || (stage.title || stage.id).length > 180 ||
       !["A", "B", "C", "D"].includes(stage.automation_class) ||
       (stage.requires_evidence !== undefined && typeof stage.requires_evidence !== "boolean") ||
-      (stage.terminal !== undefined && typeof stage.terminal !== "boolean")
+      (stage.terminal !== undefined && typeof stage.terminal !== "boolean") ||
+      Object.hasOwn(stage, "due_at") ||
+      (stage.due_in_seconds !== undefined && stage.due_in_seconds !== null &&
+        (!Number.isSafeInteger(stage.due_in_seconds) ||
+          stage.due_in_seconds < 0 || stage.due_in_seconds > MAX_TASK_DUE_IN_SECONDS))
     ) {
       throw httpError(409, "INVALID_APPROVED_PATHWAY", "Approved pathway contains an invalid stage");
     }
@@ -137,6 +143,19 @@ function assertDefinition(definition, pathwayId, pathwayVersion) {
     safetyPolicyCode: definition.safety_policy_code,
     safetyPolicyVersion: definition.safety_policy_version
   };
+}
+
+async function resolveTaskDueAt(client, stage) {
+  const seconds = stage?.due_in_seconds;
+  if (seconds === undefined || seconds === null) return null;
+  if (!Number.isSafeInteger(seconds) || seconds < 0 || seconds > MAX_TASK_DUE_IN_SECONDS) {
+    throw httpError(409, "INVALID_APPROVED_PATHWAY", "Stage due_in_seconds must be an integer between 0 and one year");
+  }
+  const result = await client.query(
+    "SELECT transaction_timestamp() + ($1::integer * interval '1 second') AS due_at",
+    [seconds]
+  );
+  return result.rows[0].due_at;
 }
 
 function assertSafetyPolicy(policy) {
@@ -281,6 +300,7 @@ export async function startWorkflowForEncounter(pool, context, {
       ]
     );
     const stage = stageInfo.stage;
+    const dueAt = await resolveTaskDueAt(client, stage);
     const task = await client.query(
       `INSERT INTO workflow.tasks (
          tenant_id, facility_id, purpose_code, id, workflow_instance_id, stage_id, task_type, title,
@@ -291,7 +311,7 @@ export async function startWorkflowForEncounter(pool, context, {
       [
         context.tenantId, context.facilityId, context.purposeCode, taskId, instanceId, stage.id, stage.id,
         stage.title || stage.id, ["low", "normal", "high", "urgent"].includes(stage.priority) ? stage.priority : "normal",
-        stage.owner, stage.requires_evidence === true, stage.due_at ? new Date(stage.due_at) : null,
+        stage.owner, stage.requires_evidence === true, dueAt,
         context.actorIssuer, context.actorSubject
       ]
     );
@@ -302,6 +322,11 @@ export async function startWorkflowForEncounter(pool, context, {
        ) VALUES ($1, $2, $3, $4, NULL, 'queued', $5, $6, 'workflow_started', '[]'::jsonb, 1, $7)`,
       [context.tenantId, context.facilityId, context.purposeCode, taskId, context.actorIssuer, context.actorSubject, correlationId]
     );
+    const slaEventId = task.rows[0].due_at
+      ? await scheduleWorkflowTaskDeadline(client, context, {
+        taskId, dueAt: task.rows[0].due_at, correlationId
+      })
+      : null;
     await writeAudit(client, context, {
       action: "create", resourceType: "workflow_instance", resourceId: instanceId, correlationId
     });
@@ -626,6 +651,11 @@ export async function transitionWorkflowTask(pool, context, {
       [context.tenantId, context.facilityId, context.purposeCode, taskId, targetStatus, JSON.stringify(mergedRefs)]
     );
     const task = changed.rows[0];
+    const cancelledSlaEvents = ["completed", "cancelled", "escalated"].includes(targetStatus)
+      ? await cancelWorkflowTaskDeadlineEvents(client, context, {
+        taskId, taskTerminalStatus: targetStatus, correlationId
+      })
+      : 0;
     await client.query(
       `INSERT INTO workflow.task_transitions (
          tenant_id, facility_id, purpose_code, task_id, from_status, to_status, actor_issuer, actor_subject,
@@ -890,6 +920,7 @@ export async function advanceWorkflowStage(pool, context, {
     let nextTask = null;
     if (!terminal) {
       const taskId = randomUUID();
+      const dueAt = await resolveTaskDueAt(client, nextStage);
       const created = await client.query(
         `INSERT INTO workflow.tasks (
            tenant_id, facility_id, purpose_code, id, workflow_instance_id, stage_id, task_type,
@@ -901,8 +932,7 @@ export async function advanceWorkflowStage(pool, context, {
           context.tenantId, context.facilityId, context.purposeCode, taskId, instanceId,
           targetStage, nextStage.title || nextStage.id,
           ["low", "normal", "high", "urgent"].includes(nextStage.priority) ? nextStage.priority : "normal",
-          nextStage.owner, nextStage.requires_evidence === true,
-          nextStage.due_at ? new Date(nextStage.due_at) : null,
+          nextStage.owner, nextStage.requires_evidence === true, dueAt,
           context.actorIssuer, context.actorSubject
         ]
       );
@@ -918,6 +948,11 @@ export async function advanceWorkflowStage(pool, context, {
         [context.tenantId, context.facilityId, context.purposeCode, taskId,
           context.actorIssuer, context.actorSubject, correlationId]
       );
+      if (created.rows[0].due_at) {
+        await scheduleWorkflowTaskDeadline(client, context, {
+          taskId, dueAt: created.rows[0].due_at, correlationId
+        });
+      }
     }
 
     await writeAudit(client, context, {

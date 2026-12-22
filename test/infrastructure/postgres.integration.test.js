@@ -29,6 +29,11 @@ import {
   listWorkflowHandoffs, respondWorkflowHandoff, cancelWorkflowHandoff
 } from "../../src/workflow/workflow-repository.js";
 import { sha256Canonical } from "../../src/integration/domain-events.js";
+import {
+  claimDueWorkflowTaskDeadlineEvents,
+  completeWorkflowTaskDeadlineEvent,
+  retryWorkflowTaskDeadlineEvent
+} from "../../src/workflow/workflow-sla-worker.js";
 
 const adminUrl = process.env.MEDFLOW_TEST_ADMIN_DATABASE_URL;
 const runtimeUrl = process.env.MEDFLOW_DATABASE_URL;
@@ -71,9 +76,11 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const subject = `synthetic-clinician-${randomUUID()}`;
     const reviewerSubject = `synthetic-identity-reviewer-${randomUUID()}`;
     const receiverSubject = `synthetic-receiving-clinician-${randomUUID()}`;
+    const schedulerSubject = `synthetic-workflow-scheduler-${randomUUID()}`;
     const token = Object.freeze({ issuer, subject, tokenJti: randomUUID(), clientId: "medflow-test", expiresAt: Math.floor(Date.now() / 1000) + 300 });
     const reviewerToken = Object.freeze({ issuer, subject: reviewerSubject, tokenJti: randomUUID(), clientId: "medflow-test", expiresAt: Math.floor(Date.now() / 1000) + 300 });
     const receiverToken = Object.freeze({ issuer, subject: receiverSubject, tokenJti: randomUUID(), clientId: "medflow-test", expiresAt: Math.floor(Date.now() / 1000) + 300 });
+    const schedulerToken = Object.freeze({ issuer, subject: schedulerSubject, tokenJti: randomUUID(), clientId: "medflow-test", expiresAt: Math.floor(Date.now() / 1000) + 300 });
 
     await admin.query(
       "INSERT INTO organization.tenants (id, code, name) VALUES ($1, $2, $3), ($4, $5, $6)",
@@ -95,8 +102,8 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       [issuer, subject]
     );
     await admin.query(
-      "INSERT INTO identity.principals (issuer, subject, display_name) VALUES ($1, $2, 'Synthetic identity reviewer'), ($1, $3, 'Synthetic receiving clinician')",
-      [issuer, reviewerSubject, receiverSubject]
+      "INSERT INTO identity.principals (issuer, subject, display_name) VALUES ($1, $2, 'Synthetic identity reviewer'), ($1, $3, 'Synthetic receiving clinician'), ($1, $4, 'Synthetic workflow scheduler service')",
+      [issuer, reviewerSubject, receiverSubject, schedulerSubject]
     );
     await admin.query(
       "INSERT INTO identity.tenant_memberships (tenant_id, issuer, subject) VALUES ($1, $3, $4), ($2, $3, $4)",
@@ -129,6 +136,25 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     await admin.query(
       "INSERT INTO identity.tenant_memberships (tenant_id, issuer, subject) VALUES ($1, $2, $3)",
       [tenantA, issuer, receiverSubject]
+    );
+    await admin.query(
+      "INSERT INTO identity.tenant_memberships (tenant_id, issuer, subject) VALUES ($1, $2, $3)",
+      [tenantA, issuer, schedulerSubject]
+    );
+    await admin.query(
+      "INSERT INTO identity.facility_memberships (tenant_id, facility_id, issuer, subject) VALUES ($1, $2, $3, $4)",
+      [tenantA, facilityA, issuer, schedulerSubject]
+    );
+    await admin.query(
+      "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, 'workflow_scheduler')",
+      [tenantA, facilityA, issuer, schedulerSubject]
+    );
+    await admin.query(
+      `INSERT INTO identity.role_permission_grants (
+         tenant_id, role_code, permission_code, purpose_code, policy_version,
+         approved_by_issuer, approved_by_subject, approved_at
+       ) VALUES ($1, 'workflow_scheduler', 'workflow.sla.process', 'treatment', 'test-policy-v1', $2, $3, now())`,
+      [tenantA, issuer, subject]
     );
     await admin.query(
       "INSERT INTO identity.facility_memberships (tenant_id, facility_id, issuer, subject) VALUES ($1, $2, $3, $4)",
@@ -200,6 +226,10 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const workflowHandoffCreateContext = await resolve(tenantA, facilityA, "workflow.handoff.create");
     const workflowHandoffReadContext = await resolve(tenantA, facilityA, "workflow.handoff.read");
     const workflowHandoffCancelContext = await resolve(tenantA, facilityA, "workflow.handoff.cancel");
+    const workflowSlaWorkerContext = await resolveAuthorizationContext({
+      pool: app, verifiedToken: schedulerToken, tenantId: tenantA, facilityId: facilityA,
+      purposeCode: "treatment", permissionCode: "workflow.sla.process"
+    });
     const receiverHandoffReadContext = await resolveAuthorizationContext({
       pool: app, verifiedToken: receiverToken, tenantId: tenantA, facilityId: facilityA,
       purposeCode: "treatment", permissionCode: "workflow.handoff.read"
@@ -321,6 +351,59 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
          approved_by_issuer, approved_by_subject, approved_at, created_by_issuer, created_by_subject
        ) VALUES ($1, $2, 'treatment', 'patient-journey-strict', 1, 'approved', $3::jsonb, $4, $5, $6, now(), $5, $6)`,
       [tenantA, facilityA, JSON.stringify(strictPathwayDefinition), strictPathwayHash, issuer, subject]
+    );
+    const slaPathwayDefinition = {
+      pathway_id: "workflow-task-sla",
+      version: "1.0.0",
+      initial_stage: "deadline_review",
+      safety_policy_code: "hospital-core",
+      safety_policy_version: 1,
+      transitions: [{ from: "deadline_review", to: "follow_up_review" }],
+      stages: [
+        {
+          id: "deadline_review",
+          owner: "integration_clinician",
+          title: "Review synthetic task deadline",
+          automation_class: "B",
+          requires_evidence: false,
+          due_in_seconds: 0
+        },
+        {
+          id: "follow_up_review",
+          owner: "integration_clinician",
+          title: "Review relative follow-up deadline",
+          automation_class: "B",
+          requires_evidence: false,
+          due_in_seconds: 120
+        }
+      ]
+    };
+    const slaPathwayHash = sha256Canonical(slaPathwayDefinition);
+    await admin.query(
+      `INSERT INTO workflow.pathway_definitions (
+         tenant_id, facility_id, purpose_code, pathway_id, version, status, definition, definition_sha256,
+         approved_by_issuer, approved_by_subject, approved_at, created_by_issuer, created_by_subject
+       ) VALUES ($1, $2, 'treatment', 'workflow-task-sla', 1, 'approved', $3::jsonb, $4, $5, $6, now(), $5, $6)`,
+      [tenantA, facilityA, JSON.stringify(slaPathwayDefinition), slaPathwayHash, issuer, subject]
+    );
+    const { due_in_seconds: _relativeDeadline, ...legacyStaticDeadlineStage } =
+      slaPathwayDefinition.stages[0];
+    const legacyStaticDeadlineDefinition = {
+      ...slaPathwayDefinition,
+      pathway_id: "workflow-task-sla-static",
+      transitions: [],
+      stages: [{
+        ...legacyStaticDeadlineStage,
+        due_at: "2020-01-01T00:00:00Z"
+      }]
+    };
+    const legacyStaticDeadlineHash = sha256Canonical(legacyStaticDeadlineDefinition);
+    await admin.query(
+      `INSERT INTO workflow.pathway_definitions (
+         tenant_id, facility_id, purpose_code, pathway_id, version, status, definition, definition_sha256,
+         approved_by_issuer, approved_by_subject, approved_at, created_by_issuer, created_by_subject
+       ) VALUES ($1, $2, 'treatment', 'workflow-task-sla-static', 1, 'approved', $3::jsonb, $4, $5, $6, now(), $5, $6)`,
+      [tenantA, facilityA, JSON.stringify(legacyStaticDeadlineDefinition), legacyStaticDeadlineHash, issuer, subject]
     );
     const handoffPathwayDefinition = {
       pathway_id: "workflow-task-handoff",
@@ -745,6 +828,217 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     });
     assert.ok(sourceHandoffHistory.some(item => item.id === cancelledHandoff.handoff.id &&
       item.history.some(event => event.to_status === "cancelled")));
+
+    // Durable SLA worker: deadline events are created transactionally with queued tasks,
+    // claimed with a fencing lease, retried with backoff and cancelled on task completion.
+    await assert.rejects(
+      startWorkflowForEncounter(app, workflowStartContext, {
+        encounterId: encounter.id,
+        pathwayId: "workflow-task-sla-static",
+        pathwayVersion: 1,
+        idempotencyKey: randomUUID(),
+        correlationId: randomUUID()
+      }),
+      error => error.code === "INVALID_APPROVED_PATHWAY"
+    );
+
+    const slaWorkflow = await startWorkflowForEncounter(app, workflowStartContext, {
+      encounterId: encounter.id,
+      pathwayId: "workflow-task-sla",
+      pathwayVersion: 1,
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    });
+    assert.ok(slaWorkflow.initial_task.due_at);
+    assert.equal(
+      new Date(slaWorkflow.initial_task.due_at).getTime(),
+      new Date(slaWorkflow.initial_task.created_at).getTime(),
+      "zero-second SLA must be calculated from the same database transaction timestamp as task creation"
+    );
+    const claimedDeadlineBatch = await claimDueWorkflowTaskDeadlineEvents(app, workflowSlaWorkerContext, {
+      limit: 10, leaseSeconds: 120, correlationId: randomUUID()
+    });
+    const claimedDeadline = claimedDeadlineBatch.claimed.find(
+      event => event.task_id === slaWorkflow.initial_task.id
+    );
+    assert.ok(claimedDeadline, "past-due queued task should yield one durable SLA lease");
+    assert.equal(claimedDeadline.attempt_count, 1);
+    assert.equal(claimedDeadline.lease_generation, 1);
+    const duplicateDeadlineClaim = await claimDueWorkflowTaskDeadlineEvents(app, workflowSlaWorkerContext, {
+      limit: 10, leaseSeconds: 120, correlationId: randomUUID()
+    });
+    assert.ok(!duplicateDeadlineClaim.claimed.some(event => event.id === claimedDeadline.id),
+      "an unexpired lease must not be claimed twice");
+
+    await assert.rejects(
+      completeWorkflowTaskDeadlineEvent(app, workflowSlaWorkerContext, {
+        eventId: claimedDeadline.id,
+        leaseToken: randomUUID(),
+        correlationId: randomUUID()
+      }),
+      error => error.code === "WORKFLOW_SLA_LEASE_LOST" && error.status === 409
+    );
+    const processedDeadline = await completeWorkflowTaskDeadlineEvent(app, workflowSlaWorkerContext, {
+      eventId: claimedDeadline.id,
+      leaseToken: claimedDeadline.lease_token,
+      correlationId: randomUUID()
+    });
+    assert.equal(processedDeadline.status, "processed");
+    const processedDeadlineRow = await withAuthorizedTransaction(app, workflowSlaWorkerContext, async client => {
+      const result = await client.query(
+        "SELECT status, attempt_count, lease_generation, processed_at FROM workflow.task_sla_events WHERE id=$1",
+        [claimedDeadline.id]
+      );
+      return result.rows[0];
+    });
+    assert.equal(processedDeadlineRow.status, "processed");
+    assert.ok(processedDeadlineRow.processed_at);
+    const deadlineOutbox = await admin.query(
+      "SELECT count(*)::int AS count FROM integration.outbox_events WHERE aggregate_type='workflow' AND aggregate_id=$1 AND event_type='com.medflow.workflow.task-deadline-exceeded.v1'",
+      [slaWorkflow.instance.id]
+    );
+    assert.equal(deadlineOutbox.rows[0].count, 1);
+
+    const slaTaskClaim = await claimWorkflowTask(app, workflowTaskClaimContext, {
+      taskId: slaWorkflow.initial_task.id,
+      expectedVersion: slaWorkflow.initial_task.record_version,
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    });
+    const slaTaskStarted = await transitionWorkflowTask(app, workflowTaskUpdateContext, {
+      taskId: slaWorkflow.initial_task.id,
+      operation: "start",
+      expectedVersion: slaTaskClaim.task.record_version,
+      reasonCode: "deadline_review_started",
+      evidenceRefs: [],
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    });
+    const slaTaskCompleted = await transitionWorkflowTask(app, workflowTaskUpdateContext, {
+      taskId: slaWorkflow.initial_task.id,
+      operation: "complete",
+      expectedVersion: slaTaskStarted.task.record_version,
+      reasonCode: "deadline_review_completed",
+      evidenceRefs: [],
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    });
+    assert.equal(slaTaskCompleted.task.status, "completed");
+    const slaInstanceBeforeAdvance = await getWorkflowInstance(app, workflowReadContext, {
+      instanceId: slaWorkflow.instance.id,
+      correlationId: randomUUID()
+    });
+    const slaStageAdvance = await advanceWorkflowStage(app, workflowStageAdvanceContext, {
+      instanceId: slaWorkflow.instance.id,
+      targetStage: "follow_up_review",
+      expectedVersion: slaInstanceBeforeAdvance.instance.record_version,
+      reasonCode: "deadline_review_complete",
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    });
+    assert.equal(slaStageAdvance.advanced, true);
+    const expectedFollowUpDue = new Date(slaStageAdvance.next_task.created_at).getTime() + 120000;
+    assert.equal(
+      new Date(slaStageAdvance.next_task.due_at).getTime(),
+      expectedFollowUpDue,
+      "stage deadline must be calculated relative to the stage task's creation time"
+    );
+    const followUpSlaResult = await admin.query(
+      `SELECT e.status, e.due_at, t.created_at
+         FROM workflow.task_sla_events e
+         JOIN workflow.tasks t
+           ON t.tenant_id=e.tenant_id AND t.facility_id=e.facility_id
+          AND t.purpose_code=e.purpose_code AND t.id=e.task_id
+        WHERE e.tenant_id=$1 AND e.facility_id=$2 AND e.purpose_code=$3 AND e.task_id=$4`,
+      [tenantA, facilityA, "treatment", slaStageAdvance.next_task.id]
+    );
+    const followUpSlaEvent = followUpSlaResult.rows[0];
+    assert.equal(followUpSlaEvent.status, "pending");
+    assert.equal(
+      new Date(followUpSlaEvent.due_at).getTime() - new Date(followUpSlaEvent.created_at).getTime(),
+      120000
+    );
+
+    const retryWorkflow = await startWorkflowForEncounter(app, workflowStartContext, {
+      encounterId: encounter.id,
+      pathwayId: "workflow-task-sla",
+      pathwayVersion: 1,
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    });
+    const retryBatch = await claimDueWorkflowTaskDeadlineEvents(app, workflowSlaWorkerContext, {
+      limit: 10, leaseSeconds: 120, correlationId: randomUUID()
+    });
+    const retryLease = retryBatch.claimed.find(event => event.task_id === retryWorkflow.initial_task.id);
+    assert.ok(retryLease);
+    const retryResult = await retryWorkflowTaskDeadlineEvent(app, workflowSlaWorkerContext, {
+      eventId: retryLease.id,
+      leaseToken: retryLease.lease_token,
+      errorCode: "outbox_temporarily_unavailable",
+      correlationId: randomUUID()
+    });
+    assert.equal(retryResult.status, "pending");
+    assert.equal(retryResult.attempt_count, 1);
+    assert.equal(retryResult.lease_generation, 1);
+    assert.ok(new Date(retryResult.next_attempt_at).getTime() > Date.now());
+
+    const terminalSlaWorkflow = await startWorkflowForEncounter(app, workflowStartContext, {
+      encounterId: encounter.id,
+      pathwayId: "workflow-task-sla",
+      pathwayVersion: 1,
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    });
+    const terminalLeaseBatch = await claimDueWorkflowTaskDeadlineEvents(app, workflowSlaWorkerContext, {
+      limit: 10, leaseSeconds: 120, correlationId: randomUUID()
+    });
+    const terminalLease = terminalLeaseBatch.claimed.find(
+      event => event.task_id === terminalSlaWorkflow.initial_task.id
+    );
+    assert.ok(terminalLease);
+    const terminalClaim = await claimWorkflowTask(app, workflowTaskClaimContext, {
+      taskId: terminalSlaWorkflow.initial_task.id,
+      expectedVersion: 1,
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    });
+    const terminalStarted = await transitionWorkflowTask(app, workflowTaskUpdateContext, {
+      taskId: terminalSlaWorkflow.initial_task.id,
+      operation: "start",
+      expectedVersion: terminalClaim.task.record_version,
+      reasonCode: "work_started",
+      evidenceRefs: [],
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    });
+    const terminalCompleted = await transitionWorkflowTask(app, workflowTaskUpdateContext, {
+      taskId: terminalSlaWorkflow.initial_task.id,
+      operation: "complete",
+      expectedVersion: terminalStarted.task.record_version,
+      reasonCode: "deadline_task_completed",
+      evidenceRefs: [],
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    });
+    assert.equal(terminalCompleted.task.status, "completed");
+    const cancelledDeadlineRow = await withAuthorizedTransaction(app, workflowSlaWorkerContext, async client => {
+      const result = await client.query(
+        "SELECT status, lease_token, lease_owner_issuer FROM workflow.task_sla_events WHERE id=$1",
+        [terminalLease.id]
+      );
+      return result.rows[0];
+    });
+    assert.equal(cancelledDeadlineRow.status, "cancelled");
+    assert.equal(cancelledDeadlineRow.lease_token, null);
+    assert.equal(cancelledDeadlineRow.lease_owner_issuer, null);
+    await assert.rejects(
+      completeWorkflowTaskDeadlineEvent(app, workflowSlaWorkerContext, {
+        eventId: terminalLease.id,
+        leaseToken: terminalLease.lease_token,
+        correlationId: randomUUID()
+      }),
+      error => error.code === "WORKFLOW_SLA_LEASE_LOST" && error.status === 409
+    );
 
     // Persisted Capture vertical slice: synthetic candidates are linked to opaque Core IDs,
     // remain separate from the patient master, and require field-level human review.
