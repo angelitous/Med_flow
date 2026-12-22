@@ -12,8 +12,6 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
   let config = null;
   let accessToken = null;
   let tokenExpiresAt = 0;
-  let activeAssessment = null;
-  let activeOutcome = null;
 
   function feedback(message, kind = "") {
     const node = $("#feedback");
@@ -94,8 +92,6 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
   function expireSession() {
     accessToken = null;
     tokenExpiresAt = 0;
-    activeAssessment = null;
-    activeOutcome = null;
     $("#workspace").hidden = true;
     $("#auth-panel").hidden = false;
     $("#logout").hidden = true;
@@ -183,7 +179,6 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
   }
 
   function renderAssessment(assessment) {
-    activeAssessment = assessment;
     $("#encounter-id").value = assessment.encounter_id || "";
     $("#assessment-id").value = assessment.id || "";
     $("#expected-outcome-version").value = "0";
@@ -349,7 +344,6 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
   }
 
   function renderOutcome(outcome) {
-    activeOutcome = outcome;
     $("#outcome-id").value = outcome.id;
     $("#encounter-id").value = outcome.encounter_id;
     $("#expected-outcome-version").value = String(outcome.record_version);
@@ -398,21 +392,28 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
         const codeSystem = $("#diagnosis-system").value.trim();
         const display = $("#diagnosis-display").value.trim();
         const evidenceRefs = parseReferences($("#diagnosis-evidence").value, "Evidencia del diagnóstico");
-        if (!conceptCode || !codeSystem || !display || !evidenceRefs.length) {
-          throw new Error("Un diagnóstico principal debe incluir código, sistema, descripción y referencias de evidencia.");
+        const suppliedDiagnosisFields = Boolean(conceptCode || codeSystem || display || evidenceRefs.length);
+        const diagnosisComplete = Boolean(conceptCode && codeSystem && display && evidenceRefs.length);
+        if (diagnosticResolution === "diagnosis_established" && !diagnosisComplete) {
+          throw new Error("Un diagnóstico establecido requiere código, sistema, descripción y referencias de evidencia.");
         }
-        primaryDiagnosis = {
-          concept_code: conceptCode,
-          code_system: codeSystem,
-          display,
-          certainty: $("#diagnosis-certainty").value,
-          evidence_refs: evidenceRefs
-        };
+        if (suppliedDiagnosisFields && !diagnosisComplete) {
+          throw new Error("Completa todos los campos del diagnóstico principal o déjalos vacíos.");
+        }
+        if (diagnosisComplete) {
+          primaryDiagnosis = {
+            concept_code: conceptCode,
+            code_system: codeSystem,
+            display,
+            certainty: $("#diagnosis-certainty").value,
+            evidence_refs: evidenceRefs
+          };
+        }
       }
 
       const pendingResultRefs = parseReferences($("#pending-results").value, "Resultados pendientes");
       const followUpRequired = $("#follow-up-required").checked;
-      const followUpPlanRef = $("#follow-up-plan").value.trim() || null;
+      const followUpPlanRef = followUpRequired ? ($("#follow-up-plan").value.trim() || null) : null;
       if (pendingResultRefs.length && (!followUpRequired || !followUpPlanRef)) {
         throw new Error("Los resultados pendientes requieren seguimiento y una referencia de plan.");
       }
@@ -513,7 +514,7 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
     $("#assessment-load-form").addEventListener("submit", async event => {
       event.preventDefault();
       try {
-        const assessment = await loadAssessment();
+        await loadAssessment();
         feedback("Evaluación cargada. Revisa cada hipótesis y registra únicamente decisiones sustentadas.", "success");
       } catch (error) {
         feedback(error.message, "error");
