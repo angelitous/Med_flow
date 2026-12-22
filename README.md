@@ -58,6 +58,12 @@ The Core API now has a separate, authenticated synthetic-only intake path:
 
 Imports and candidates are stored in the `capture` schema under forced tenant/facility/purpose RLS. Create/review actions write audit records and transactional outbox events. Review acceptance does **not** update the patient master, establish identity, approve a clinical document or write back to an EHR. The route rejects non-synthetic values and is not an OCR/LLM or PHI ingestion endpoint. See [Persisted Supervised Intake](docs/engineering/persisted-supervised-intake.md).
 
+## Encrypted Capture media storage foundation
+
+A development-branch storage foundation now defines a provider-neutral media-object port and an on-premises filesystem adapter. Objects are encrypted with AES-256-GCM, assigned opaque identifiers and checked against SHA-256, size and supported file signatures. Encryption keys are injected through a versioned key-provider interface; no key is stored in the repository or PostgreSQL.
+
+This adapter is **not connected to Core HTTP routes**, has no transactional PostgreSQL media manifest or malware quarantine, and is not approved for patient documents or PHI. See [Encrypted Capture Media Custody](docs/engineering/encrypted-capture-media-custody.md) and [ADR-015](docs/adr/ADR-015-capture-media-object-custody-boundary.md).
+
 ## Simulation-first Core laboratory
 
 The `simulation/core/` laboratory adds executable experiments for synthetic identity and authorization, transaction/outbox/inbox semantics, evidence provenance and human-attestation gates, the operational admission journey, bounded state exploration and discrete-event capacity sensitivity.
@@ -83,8 +89,10 @@ See [Simulation laboratory](simulation/core/README.md), [methodology](docs/resea
 - [ADR-012 — simulation-first validation boundary](docs/adr/ADR-012-simulation-first-validation-boundary.md)
 - [ADR-013 — institutional identity and PostgreSQL RLS](docs/adr/ADR-013-institutional-identity-postgresql-rls.md)
 - [ADR-014 — governed agentic and institution-controlled AI](docs/adr/ADR-014-governed-agentic-and-institution-controlled-ai.md)
+- [ADR-015 — Capture media object custody boundary](docs/adr/ADR-015-capture-media-object-custody-boundary.md)
 - [PostgreSQL/IAM vertical-slice operations](docs/engineering/postgres-iam-vertical-slice.md)
 - [Hospital Core ADT lifecycle vertical slice](docs/engineering/hospital-core-adt-vertical-slice.md)
+- [Encrypted Capture media custody](docs/engineering/encrypted-capture-media-custody.md)
 - [Primary evidence register](docs/research/evidence-register.md)
 - [Core architecture evidence matrix](docs/research/architecture-evidence-matrix.md)
 - [P0/P1 risk register and experiment status](docs/governance/p0-p1-simulation-risk-register.md)

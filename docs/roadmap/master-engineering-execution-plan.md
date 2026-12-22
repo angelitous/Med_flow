@@ -18,7 +18,7 @@ This plan translates the master protocol into a sequenced programme. A phase adv
 - ADR-008 through ADR-014, integrated intelligence strategy, AI agent governance and product roadmap crosswalk.
 
 ### Not demonstrated / still prototype-only
-Institutional production provisioning and identity-provider onboarding; genuine clinical attestations; encrypted original-media/object-store custody; real patient identity resolution/adjudication; real HIS/EHR/LIS/RIS/PACS connectors; OCR/ASR/LLM extraction; PHI processing and retention/key lifecycle; fully durable workflow orchestration beyond the current command/outbox slices; signed offline on-prem installation; production backup/restore and DR; production capacity/fault testing; human-factors and clinical validation; legal/regulatory determinations and institutional acceptance.
+Institutional production provisioning and identity-provider onboarding; genuine clinical attestations; transactional media manifests and object-to-import linkage; institutional KMS/HSM integration, malware quarantine and media lifecycle controls; real patient identity resolution/adjudication; real HIS/EHR/LIS/RIS/PACS connectors; OCR/ASR/LLM extraction; PHI processing and retention/key lifecycle; fully durable workflow orchestration beyond the current command/outbox slices; signed offline on-prem installation; production backup/restore and DR; production capacity/fault testing; human-factors and clinical validation; legal/regulatory determinations and institutional acceptance.
 
 The role-switched browser demo and legacy /api/* endpoints remain synthetic, volatile and demo-role-based. The persisted /core/v1/* API is separate and requires institutional OIDC and PostgreSQL configuration/provisioning. Current Capture imports are synthetic-only and do not update patient demographics or approved clinical records. Do not use real patient data or represent the prototype as a live hospital system.
 
@@ -63,7 +63,7 @@ The role-switched browser demo and legacy /api/* endpoints remain synthetic, vol
 - Enforce tenant/facility scoping in application and database policies. Validate any RLS/session-context design against connection pooling and threat model.
 - Add record version, optimistic concurrency and unique idempotency constraints with payload-conflict detection.
 - Preserve source documents, hashes, provenance, effective/recorded times, revisions and correction lineage. Field-level metadata provenance is persisted for the synthetic Capture slice; original media bytes, hashes, object custody and PHI retention are not implemented.
-- Place large media in institution-controlled encrypted object storage; keep metadata and authorized references in PostgreSQL.
+- A development-branch encrypted filesystem media adapter and provider-neutral storage port now exist; they are not integrated into Core or approved for PHI. The transactional media manifest, object-to-import linkage, institution-managed key provider, quarantine/scanning, retention and recovery controls remain open.
 - Define backup, retention, legal hold, export, disposition and key lifecycle.
 
 **Acceptance:** empty install and upgrade pass; cross-tenant FK/read/write tests fail closed; crashes preserve committed data only; repeated idempotency keys return original result or conflict on differing payload; restore and evidence lineage are demonstrated.
