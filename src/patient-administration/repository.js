@@ -122,6 +122,21 @@ export async function createPatient(pool, context, {
     );
     if (idempotency.replayed) return { ...idempotency.response, replayed: true };
 
+    if (!context.serviceId) {
+      throw httpError(409, "SERVICE_CONTEXT_REQUIRED", "Patient registration requires a verified service context");
+    }
+    const workforceAssignment = await client.query(
+      `SELECT id FROM identity.workforce_assignments
+        WHERE tenant_id=$1 AND facility_id=$2 AND service_id=$3
+          AND issuer=$4 AND subject=$5 AND authorization_role_code=$6
+          AND status='active' AND valid_from<=now()
+          AND (valid_until IS NULL OR valid_until>now())
+        ORDER BY valid_from DESC LIMIT 1`,
+      [context.tenantId, context.facilityId, context.serviceId, context.actorIssuer, context.actorSubject, context.roleCode]
+    );
+    if (workforceAssignment.rowCount !== 1) {
+      throw httpError(403, "WORKFORCE_ASSIGNMENT_REQUIRED", "An active workforce assignment is required to register a patient");
+    }
     const patientId = randomUUID();
     try {
       // Do not use INSERT ... RETURNING before the patient access-scope row exists.
@@ -144,6 +159,16 @@ export async function createPatient(pool, context, {
          granted_by_issuer, granted_by_subject
        ) VALUES ($1, $2, $3, $4, $5, $6)`,
       [context.tenantId, patientId, context.facilityId, context.purposeCode, context.actorIssuer, context.actorSubject]
+    );
+
+    await client.query(
+      `INSERT INTO patient_administration.patient_care_team_assignments (
+         tenant_id, facility_id, patient_id, service_id, workforce_assignment_id,
+         issuer, subject, care_role_code, origin_code, status, valid_from,
+         created_by_issuer, created_by_subject
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,'initial_intake','initial_registration','active',now(),$6,$7)`,
+      [context.tenantId, context.facilityId, patientId, context.serviceId,
+        workforceAssignment.rows[0].id, context.actorIssuer, context.actorSubject]
     );
 
     const inserted = await client.query(

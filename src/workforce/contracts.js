@@ -36,15 +36,52 @@ export function assertWorkforceSuspension(body){exactKeys(body,["expected_versio
 
 
 const SERVICE_SELECTOR_ALLOWED_PREFIXES = ["organization.services.", "workforce."];
-export function assertServiceSelectorScope(route, serviceId) {
-  if (serviceId == null) return;
+const PATIENT_SERVICE_SCOPED = new Set([
+  "patient.read", "patient.create", "encounter.read", "encounter.create",
+  "encounter.update", "bed.read", "bed.assign",
+  "patient.care_team.read", "patient.care_team.assign",
+  "patient.care_team.approve", "patient.care_team.end"
+]);
+const CLINICAL_CAPTURE_SERVICE_SCOPED = new Set([
+  "capture.import.create", "capture.import.read", "capture.import.review",
+  "capture.media.create", "capture.media.read", "capture.media.review",
+  "capture.media.delete", "capture.media.reconcile", "capture.media.retention"
+]);
+const CLINICAL_WORKFLOW_SERVICE_SCOPED = new Set([
+  "workflow.instance.start", "workflow.instance.read", "workflow.task.read",
+  "workflow.task.claim", "workflow.task.update", "workflow.task.escalate",
+  "workflow.stage.advance", "workflow.handoff.create", "workflow.handoff.read",
+  "workflow.handoff.respond", "workflow.handoff.cancel"
+]);
+export function assertServiceSelectorScope(route, serviceId, purposeCode) {
   if (route.startsWith("workforce.lifecycle.")) {
-    fail("SERVICE_SELECTOR_NOT_SUPPORTED", "Service selectors are not supported for workforce lifecycle governance", 400);
+    if (serviceId != null) fail("SERVICE_SELECTOR_NOT_SUPPORTED", "Service selectors are not supported for workforce lifecycle governance", 400);
+    return;
   }
+  if (PATIENT_SERVICE_SCOPED.has(route)) {
+    if (purposeCode !== "treatment") fail("PURPOSE_NOT_SUPPORTED", "Patient and encounter access requires treatment purpose", 403);
+    if (serviceId == null) fail("SERVICE_CONTEXT_REQUIRED", "Clinical routes require a verified service context backed by an active workforce assignment", 409);
+    return;
+  }
+  if (CLINICAL_CAPTURE_SERVICE_SCOPED.has(route)) {
+    if (purposeCode !== "treatment") fail("PURPOSE_NOT_SUPPORTED", "Clinical capture requires treatment purpose", 403);
+    if (serviceId == null) fail("SERVICE_CONTEXT_REQUIRED", "Clinical capture requires a verified service context", 409);
+    return;
+  }
+  if (CLINICAL_WORKFLOW_SERVICE_SCOPED.has(route)) {
+    if (purposeCode === "operations") {
+      if (serviceId != null) fail("SERVICE_SELECTOR_NOT_SUPPORTED", "Operational maintenance workflows do not use a clinical service selector", 400);
+      return;
+    }
+    if (purposeCode !== "treatment") fail("PURPOSE_NOT_SUPPORTED", "Clinical workflow access requires treatment purpose", 403);
+    if (serviceId == null) fail("SERVICE_CONTEXT_REQUIRED", "Clinical workflow access requires a verified service context", 409);
+    return;
+  }
+  if (serviceId == null) return;
   if (SERVICE_SELECTOR_ALLOWED_PREFIXES.some(prefix => route.startsWith(prefix))) return;
   fail(
     "SERVICE_DATA_SCOPE_NOT_IMPLEMENTED",
-    "Service selection cannot scope patient or clinical records until an approved care-team relationship model is active",
+    "Service selection is not implemented for this domain route",
     409
   );
 }

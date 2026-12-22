@@ -30,9 +30,43 @@ HR/SCIM synchronization must remain separate from authorization: imported employ
 
 Management routes require the operations purpose and explicit institution-granted permission codes. The actor comes from a verified OIDC token; tenant, facility and service identifiers are selectors checked against persisted authorization.
 
-## Explicit limitation
+## Patient-specific care-team authorization
 
-This increment makes workforce service assignment part of authorization-context resolution when a service selector is supplied. Until a patient-to-service/care-team relationship model is implemented and tested, the API rejects service-selected requests to patient, encounter and other clinical domain routes with `SERVICE_DATA_SCOPE_NOT_IMPLEMENTED`. Service selection is currently accepted only for service-catalogue and workforce endpoints. Existing patient and encounter data remain tenant/facility/purpose scoped. A service assignment must not be represented as complete departmental patient-data segregation.
+A verified clinical service context is required for patient, encounter, bed, capture and clinical-workflow routes. The `x-medflow-service-id` header remains a selector; authorization-context resolution verifies an active workforce assignment whose authorization role matches the institutional grant, and the transaction layer repeats that check.
+
+That service relationship is still not sufficient to access a particular patient's clinical data. The active access decision intersects:
+
+1. an active OIDC principal;
+2. active tenant and facility memberships;
+3. an active institutional role binding and permission grant for the requested purpose;
+4. an active, time-valid workforce assignment to the selected facility service;
+5. a time-valid patient-care-team assignment for the same patient, facility and service;
+6. an active patient-access scope for the current facility and purpose.
+
+PostgreSQL RLS checks the intersection on patient rows, encounters, intake imports and clinical workflow aggregates. Restrictive policies on workflow tasks, transitions, handoffs, evidence, safety evaluations and SLA events inherit the same parent-workflow decision. The application does not treat a patient ID, user-selected department, role label or client-supplied issuer/subject as authorization evidence.
+
+Patient creation records the registering clinician as `initial_intake` in the same transaction. Additional staff are created as `pending_approval` delegated assignments and cannot access the patient until a different institutional actor approves them. A database trigger seals approval/ending timestamps and prevents changes to the patient, service, identity, workforce assignment, role or validity window. Ending an assignment or suspending the target workforce assignment removes clinical visibility on the next protected transaction; permissions are never copied or restored automatically.
+
+Care-team manager permissions can inspect the service roster and minimal patient registry needed for governance, but this does not grant encounter or clinical-workflow access. HR/SCIM attributes remain separate: a department/title change does not mutate a care-team assignment.
+
+## API increment
+
+- `GET /core/v1/patients/{patient_id}/care-team`
+- `POST /core/v1/patients/{patient_id}/care-team`
+- `POST /core/v1/patient-care-team/{assignment_id}/approve`
+- `POST /core/v1/patient-care-team/{assignment_id}/end`
+
+Care-team writes require idempotency keys and optimistic record versions. Delegated creation verifies the target's active principal, membership, role binding, service and workforce assignment. The requester cannot approve their own delegation. The initial registration relation is not created through the delegated endpoint.
+
+## Explicit exclusions
+
+This slice does not implement cross-service referral or transfer, institution-to-institution disclosure, patient-consent adjudication, emergency "break-glass", legal hold, sensitive-data segmentation, or a complete FHIR/SMART authorization server. A clinician in another service cannot gain access by guessing a patient ID or supplying another service ID. Cross-service access requires a separately governed referral/transfer pathway; break-glass must be designed as a distinct, reason-bound, time-limited, independently reviewed flow rather than a broad bypass.
+
+Identity reconciliation remains a narrow minimum-registry exception under its dedicated permissions and purpose-scoped access. It does not grant encounter access. The technical SLA worker can process its own persisted workflow deadline events without becoming a clinical user; maintenance workflows remain under the operations purpose and separate permissions.
+
+## Production gates
+
+Apply migration `0029_patient_care_team_rls.sql` only after the institution has approved the care-role taxonomy, service mappings and delegation authority. Run disposable PostgreSQL migration and integration tests, including same-facility cross-service denial, inactive workforce assignment, expired validity, revoked patient scope, self-approval, idempotent replay and pooled-connection context reset. Commission the workflow and capture RLS boundaries before exposing any production patient route.
 
 ## Production gates
 
