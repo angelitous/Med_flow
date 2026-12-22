@@ -289,7 +289,7 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     assert.equal(rateLimited.claimed.length, 0);
     assert.equal(rateLimited.capacity.availableRateTokens < 1, true);
 
-    await configurePartnerWorkerCapacity(app, managerContext, {
+    await configurePartnerWorkerCapacity(app, capacityManagerContext, {
       maxConcurrent: 1, maxRequestsPerMinute: 60, correlationId: randomUUID()
     });
 
