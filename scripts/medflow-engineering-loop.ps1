@@ -100,7 +100,7 @@ function Invoke-Goose([string]$Prompt, [string]$Log) {
         Write-Step "Running Goose against local Ollama with manual approval. Review each requested tool action."
         Push-Location $Worktree
         try {
-            & goose run --no-session --output-format stream-json --instructions $instructionFile 2>&1 |
+            & goose run --no-session --output-format stream-json -i $instructionFile 2>&1 |
                 Tee-Object -FilePath $Log
             if ($LASTEXITCODE -ne 0) {
                 throw "goose run failed ($LASTEXITCODE). Log: $Log"
