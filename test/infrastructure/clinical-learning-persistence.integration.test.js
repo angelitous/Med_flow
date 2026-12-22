@@ -256,26 +256,32 @@ test("clinical learning persistence enforces tenant/facility/purpose RLS and app
     );
 
     const eligibilityId = randomUUID();
-    await withRuntimeContext(app, context("research", "clinical.learning.eligibility.evaluate"), client =>
-      client.query(
+    await withRuntimeContext(app, context("research", "clinical.learning.eligibility.evaluate"), async client => {
+      await client.query(
         "INSERT INTO clinical_intelligence.learning_eligibility_decisions (" +
         "tenant_id, facility_id, id, patient_id, encounter_id, purpose_code, outcome_id, outcome_version, " +
         "use_type, status, reason_codes, eligibility_policy_ref, eligibility_policy_version, " +
         "data_use_authorization_ref, privacy_assessment_ref, source_manifest_ref, " +
-        "diagnostic_adjudication_refs, patient_level_partition_policy_ref, diagnostic_label_quality, " +
+        "patient_level_partition_policy_ref, diagnostic_label_quality, " +
         "idempotency_key, request_sha256, evaluated_by_issuer, evaluated_by_subject" +
         ") VALUES ($1,$2,$3,$4,$5,'research',$6,1,'model_development','eligible',$7::jsonb," +
         "'opaque:eligibility-policy:001',1,'opaque:data-use-authorization:001'," +
-        "'opaque:privacy-assessment:001','opaque:source-manifest:001',$8::jsonb," +
-        "'opaque:patient-partition-policy:v1','confirmed_against_reference',$9,$10,$11,$12)",
+        "'opaque:privacy-assessment:001','opaque:source-manifest:001'," +
+        "'opaque:patient-partition-policy:v1','confirmed_against_reference',$8,$9,$10,$11)",
         [
           tenantId, facilityId, eligibilityId, patientId, encounterId, outcomeId,
           JSON.stringify(["approved_research_use"]),
-          JSON.stringify(["opaque:adjudication:" + adjudicationId]),
           "learning-eligibility-00001", "3".repeat(64), actorIssuer, actorSubject
         ]
-      )
-    );
+      );
+      await client.query(
+        "INSERT INTO clinical_intelligence.learning_eligibility_adjudication_links (" +
+        "tenant_id, facility_id, patient_id, encounter_id, purpose_code, " +
+        "learning_eligibility_decision_id, diagnostic_adjudication_id, linked_by_issuer, linked_by_subject" +
+        ") VALUES ($1,$2,$3,$4,'research',$5,$6,$7,$8)",
+        [tenantId, facilityId, patientId, encounterId, eligibilityId, adjudicationId, actorIssuer, actorSubject]
+      );
+    });
 
     const visibleEligibility = await withRuntimeContext(
       app, context("research", "clinical.learning.eligibility.read"),
@@ -286,6 +292,16 @@ test("clinical learning persistence enforces tenant/facility/purpose RLS and app
     );
     assert.equal(visibleEligibility.rowCount, 1);
     assert.equal(visibleEligibility.rows[0].status, "eligible");
+    const linkedAdjudications = await withRuntimeContext(
+      app, context("research", "clinical.learning.eligibility.read"),
+      client => client.query(
+        "SELECT diagnostic_adjudication_id FROM clinical_intelligence.learning_eligibility_adjudication_links " +
+        "WHERE learning_eligibility_decision_id = $1",
+        [eligibilityId]
+      )
+    );
+    assert.equal(linkedAdjudications.rowCount, 1);
+    assert.equal(linkedAdjudications.rows[0].diagnostic_adjudication_id, adjudicationId);
 
     const wrongPurposeRead = await withRuntimeContext(
       app, context("quality", "clinical.learning.eligibility.read"),
