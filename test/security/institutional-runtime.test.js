@@ -25,7 +25,9 @@ test("institutional runtime rejects demo APIs and only serves allowlisted Core a
     MEDFLOW_OIDC_CLIENT_ID: "medflow-test-client",
     MEDFLOW_OIDC_SETUP_CLIENT_ID: "medflow-setup-test-client",
     MEDFLOW_OIDC_REDIRECT_URI: "https://medflow.example.test/core/identity-review.html",
-    MEDFLOW_OIDC_SETUP_REDIRECT_URI: "https://medflow.example.test/core/institution-setup.html"
+    MEDFLOW_OIDC_SETUP_REDIRECT_URI: "https://medflow.example.test/core/institution-setup.html",
+    MEDFLOW_OIDC_WORKFORCE_CLIENT_ID: "medflow-workforce-test-client",
+    MEDFLOW_OIDC_WORKFORCE_REDIRECT_URI: "https://medflow.example.test/core/workforce.html"
   };
   const child = spawn(process.execPath, ["src/server.js"], { env, stdio: "ignore" });
   t.after(async () => {
@@ -63,6 +65,16 @@ test("institutional runtime rejects demo APIs and only serves allowlisted Core a
 
   const setupPage = await fetch(base + "/core/institution-setup.html");
   assert.equal(setupPage.status, 200);
+
+  const workforcePage = await fetch(base + "/core/workforce.html");
+  assert.equal(workforcePage.status, 200);
+  assert.match(await workforcePage.text(), /Personal y servicios/);
+
+  const workforceConfig = await fetch(base + "/core/workforce/config");
+  assert.equal(workforceConfig.status, 200);
+  const workforcePayload = await workforceConfig.json();
+  assert.equal(workforcePayload.oidc.client_id, "medflow-workforce-test-client");
+  assert.equal(workforcePayload.oidc.redirect_uri, "https://medflow.example.test/core/workforce.html");
 
   const identityConfig = await fetch(base + "/core/identity-review/config");
   assert.equal(identityConfig.status, 200);

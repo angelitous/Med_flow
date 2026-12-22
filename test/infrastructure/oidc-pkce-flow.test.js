@@ -339,3 +339,32 @@ test("PISET browser client accepts its exact callback URI using PKCE S256", asyn
   assert.ok(storage.has("medflow.identity-review.oauth-state"));
   assert.ok(storage.has("medflow.identity-review.pkce-verifier"));
 });
+
+
+test("workforce browser callback is supported by PKCE S256 and exact callback validation", async () => {
+  const config = {
+    authorization_endpoint: "https://id.synthetic.medflow.test/authorize",
+    token_endpoint: "https://id.synthetic.medflow.test/token",
+    client_id: CLIENT_ID,
+    redirect_uri: "https://medflow.synthetic.test/core/workforce.html",
+    audience: AUDIENCE,
+    audience_parameter: "audience",
+    scope: "openid profile"
+  };
+  const storage = new MemoryStorage();
+  const authorizationUrl = new URL(await createPkceAuthorizationUrl(config, { storage, cryptoApi: webcrypto }));
+  assert.equal(authorizationUrl.searchParams.get("redirect_uri"), config.redirect_uri);
+  assert.equal(authorizationUrl.searchParams.get("code_challenge_method"), "S256");
+  assert.ok(storage.has("medflow.identity-review.oauth-state"));
+  assert.ok(storage.has("medflow.identity-review.pkce-verifier"));
+  const callback = new URL(config.redirect_uri);
+  callback.searchParams.set("code", "synthetic-workforce-code");
+  callback.searchParams.set("state", authorizationUrl.searchParams.get("state"));
+  const session = await redeemPkceAuthorizationCode({
+    callbackUrl: callback.toString(), config, storage,
+    fetchImpl: async () => new Response(JSON.stringify({
+      access_token: "aaa.bbb.ccc", token_type: "Bearer", expires_in: 300
+    }), { status: 200, headers: { "content-type": "application/json" } })
+  });
+  assert.equal(session.accessToken, "aaa.bbb.ccc");
+});
