@@ -237,7 +237,7 @@ CREATE POLICY identity_match_decision_context_select
 CREATE OR REPLACE FUNCTION capture.guard_intake_candidate_review_update()
 RETURNS trigger LANGUAGE plpgsql AS $medflow$
 BEGIN
-  IF current_setting('medflow.permission_code', true) <> 'capture.import.review'
+  IF current_setting('medflow.permission_code', true) IS DISTINCT FROM 'capture.import.review'
      OR NEW.tenant_id IS DISTINCT FROM OLD.tenant_id
      OR NEW.facility_id IS DISTINCT FROM OLD.facility_id
      OR NEW.import_id IS DISTINCT FROM OLD.import_id
