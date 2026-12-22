@@ -87,7 +87,7 @@
   },
   "episode": {
     "setting": "critical_care",
-    "service": "Urgencias / Medicina Crítica / Hematología y Trombosis / Reumatología / Nefrología / Neurología / Dermatopatología / Infectología / Medicina Transfusional",
+    "service": "Urgencias / UCI / Hematología / Reumatología / Nefrología / Neurología / Infectología / Aféresis",
     "institution_profile": "hospital_publico_mexico_sintetico",
     "started_at": "2026-08-10T06:30:00Z",
     "chief_complaint": "Fiebre, disnea, dolor abdominal, confusión, oliguria y lesiones violáceas retiformes en extremidades inferiores.",
@@ -1434,6 +1434,20 @@
             "caps-apl-first-27",
             "caps-apl-repeat-27"
           ]
+        },
+        {
+          "section_code": "family_history",
+          "state": "not_assessed",
+          "content": "Antecedentes heredofamiliares no interrogados en el resumen de ingreso.",
+          "evidence_refs": [],
+          "exception_reason": "No existe registro de interrogatorio familiar en la fuente sintética."
+        },
+        {
+          "section_code": "review_of_systems",
+          "state": "not_assessed",
+          "content": "Revisión por sistemas completa no disponible; solo se conservan los síntomas descritos en la historia actual.",
+          "evidence_refs": [],
+          "exception_reason": "El resumen inicial no documenta una revisión sistemática completa."
         },
         {
           "section_code": "medications_allergies",

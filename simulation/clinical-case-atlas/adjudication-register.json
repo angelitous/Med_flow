@@ -633,7 +633,7 @@
       "adjudication_id": "ADJ-SYN-CASE-CATASTROPHIC-APS-MULTIORGAN-THROMBOSIS-0027",
       "case_id": "SYN-CASE-CATASTROPHIC-APS-MULTIORGAN-THROMBOSIS-0027",
       "case_file": "case-caps-multiorgan-thrombosis-0027.json",
-      "case_git_blob_sha": "db572868921b04bafd9a6253efdc342ea136bfb9",
+      "case_git_blob_sha": "314378895d15b4fc42eeed4678d3b03e277fd863",
       "complexity_tier": 5,
       "required_review_roles": [
         "specialty_reviewer",
