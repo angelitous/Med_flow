@@ -65,6 +65,7 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
   const facilityIdTwo = randomUUID();
   const issuer = "https://partner-sandbox.medflow.test/";
   const maker = "partner-manager-" + randomUUID();
+  const capacityAdmin = "institution-capacity-admin-" + randomUUID();
   const approver = "partner-approver-" + randomUUID();
   const worker = "partner-worker-" + randomUUID();
   const makerTwo = "partner-manager-two-" + randomUUID();
@@ -72,6 +73,7 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
   const workerTwo = "partner-worker-two-" + randomUUID();
   const policyVersion = "partner-sandbox-policy-v1";
   const managerRole = "partner_sandbox_manager";
+  const capacityRole = "institution_capacity_manager";
   const workerRole = "partner_sandbox_worker";
 
   const tokenFor = subject => ({
@@ -113,8 +115,7 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
 
   const managerPermissions = [
     "integration.partner.sandbox.read",
-    "integration.partner.sandbox.manage",
-    "integration.partner.worker.capacity.manage"
+    "integration.partner.sandbox.manage"
   ];
 
   try {
@@ -132,6 +133,7 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     );
     await addIdentity(approver, managerRole, managerPermissions);
     await addIdentity(maker, managerRole, managerPermissions);
+    await addIdentity(capacityAdmin, capacityRole, ["integration.partner.worker.capacity.manage"]);
     await addIdentity(worker, workerRole, ["integration.partner.sandbox.process"]);
     await addIdentity(approverTwo, managerRole, managerPermissions, facilityIdTwo);
     await addIdentity(makerTwo, managerRole, managerPermissions, facilityIdTwo);
@@ -150,7 +152,7 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
       purposeCode: "operations", permissionCode: "integration.partner.sandbox.process"
     });
     const capacityManagerContext = await resolveAuthorizationContext({
-      pool: app, verifiedToken: tokenFor(maker), tenantId, facilityId,
+      pool: app, verifiedToken: tokenFor(capacityAdmin), tenantId, facilityId,
       purposeCode: "operations", permissionCode: "integration.partner.worker.capacity.manage"
     });
     const readerContext = await resolveAuthorizationContext({
@@ -231,6 +233,12 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     });
     assert.equal(capacityConfigured.max_concurrent, 1);
     assert.equal(capacityConfigured.max_requests_per_minute, 1);
+    await assert.rejects(
+      () => configurePartnerWorkerCapacity(app, managerContext, {
+        maxConcurrent: 8, maxRequestsPerMinute: 600, correlationId: randomUUID()
+      }),
+      error => error.code === "AUTHORIZATION_DENIED"
+    );
     await assert.rejects(
       () => configurePartnerWorkerCapacity(app, workerContext, {
         maxConcurrent: 8, maxRequestsPerMinute: 600, correlationId: randomUUID()
@@ -491,7 +499,7 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     await admin.query("DELETE FROM organization.facilities WHERE tenant_id=$1", [tenantId]);
     await admin.query(
       "DELETE FROM identity.principals WHERE issuer=$1 AND subject = ANY($2::text[])",
-      [issuer, [maker, approver, worker, makerTwo, approverTwo, workerTwo]]
+      [issuer, [maker, approver, worker, makerTwo, approverTwo, workerTwo, capacityAdmin]]
     );
     await admin.query("DELETE FROM organization.tenants WHERE id=$1", [tenantId]);
     await app.end();
