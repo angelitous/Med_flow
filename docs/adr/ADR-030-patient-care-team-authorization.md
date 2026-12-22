@@ -22,17 +22,17 @@ HL7 FHIR intentionally does not prescribe one technical authorization implementa
 5. Restrict assignment state transitions to pending/active → ended, or pending → active through independent approval. Patient, service, workforce assignment, target identity, care role, origin and validity are immutable after creation. PostgreSQL trigger-generated timestamps and optimistic record versions protect the transition history.
 6. An active assignment grants access only inside its validity window and only while the underlying workforce assignment, principal, facility membership, role binding, service and patient-access scope remain active.
 7. Suspending an underlying workforce assignment transactionally ends every pending or active patient-care-team relationship bound to that exact workforce-assignment ID. The termination records the suspending actor and the controlled reason `workforce_suspended`; a later HR correction or privileged reactivation of the workforce row cannot restore the historical patient relationship. Re-entry requires a new, separately approved care-team assignment.
-7. Apply RLS at the database layer to patients, encounters, intake imports and patient-derived clinical workflow aggregates/children. Keep the identity-reconciliation minimal-registry pathway and operations/SLA workflows as explicitly separate narrow exceptions.
-8. Log care-team create/read/approve/end operations in the same transaction and require idempotency keys for state-changing commands.
-9. Do not infer OIDC identity from HR identifiers, names, email, employee number or user-supplied fields. HR/SCIM remains a separate source-observation pathway and cannot create care-team assignments.
-10. Defer cross-service referral/transfer, cross-facility disclosure, consent override, sensitive-data compartments and emergency break-glass to distinct, independently governed increments.
+8. Apply RLS at the database layer to patients, encounters, intake imports and patient-derived clinical workflow aggregates/children. Keep the identity-reconciliation minimal-registry pathway and operations/SLA workflows as explicitly separate narrow exceptions.
+9. Log care-team create/read/approve/end operations in the same transaction and require idempotency keys for state-changing commands.
+10. Do not infer OIDC identity from HR identifiers, names, email, employee number or user-supplied fields. HR/SCIM remains a separate source-observation pathway and cannot create care-team assignments.
+11. Defer cross-service referral/transfer, cross-facility disclosure, consent override, sensitive-data compartments and emergency break-glass to distinct, independently governed increments.
 
 ## Consequences
 
 - A user with service assignment but no patient relationship cannot enumerate the patient's record, encounters or clinical workflow.
 - New care-team members gain no access while the relationship is pending.
 - Suspending the underlying workforce assignment ends its pending and active patient-care-team relationships in the same database transaction; later workforce reactivation cannot silently restore patient access.
-- Service managers with explicit care-team governance permissions can inspect a service's care-team roster and minimal patient registry to manage assignments, but do not gain encounter or workflow access.
+- Service managers with explicit care-team governance permissions can inspect a service's care-team roster and the minimal patient registry even when suspension has ended the last active relationship. That narrow registry path exists only to arrange reassignment; it does not expose encounters, notes, imports or workflows, and every replacement relationship starts pending independent approval.
 - Technical SLA workers can act on persisted deadline events without becoming clinical users; maintenance remains on the operations purpose.
 - Clinical UI and external adapters must propagate a verified service selector, but the selector itself remains non-authoritative.
 
