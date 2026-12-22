@@ -1,0 +1,23 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/angelitous/Med_flow/security/vex/CVE-2026-146838",
+  "author": "MEDFLOW Engineering",
+  "timestamp": "2026-12-22T08:00:00Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-146838"
+      },
+      "products": [
+        {
+          "@id": "pkg:deb/debian/libc6@2.41-12+deb13u6"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This statement is scoped to the exact Debian libc6 package version listed above in the MEDFLOW Node.js 22 Distroless Debian 13 runtime. The vulnerable conversion path requires the yi_US locale using CP1255. The exact runtime root filesystem is tested at image-build time by a dynamically linked probe calling newlocale(LC_CTYPE_MASK, ...) for yi_US and CP1255 aliases; the build fails if any resolves to CP1255. The application does not install locale data, load external locale directories, set yi_US, or process user-selected system locales. Re-evaluate this statement whenever the runtime base, libc6 package, locale data, image mounts, or native dependencies change.",
+      "timestamp": "2026-12-22T08:00:00Z"
+    }
+  ]
+}
