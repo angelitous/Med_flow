@@ -64,3 +64,53 @@ Preliminary design direction:
 ## Limitations
 
 This is a point-in-time GitHub metadata graph. It records declared PR base/head relationships, not whether a branch's content was cherry-picked, merged manually, copied, or superseded elsewhere. Commit-level comparisons and file-level integration review remain mandatory.
+
+## Snapshot r2 — 2026-12-22
+
+The refreshed machine-readable graph is stored in [integration-train-snapshot-20261222-r2.json](../architecture/integration-train-snapshot-20261222-r2.json).
+
+- Repository snapshot: **67 PRs total**, 60 open, 7 closed; 57 of the open PRs are drafts. The open graph has 58 declared parent-child edges.
+- Roots: PR #1 on main, and detached PR #31 on feat/clinical-intelligence-census-governance-20261218.
+- main remains at 7f86b3a174c630dcfe5ca63c6b1fcc944051caac; prior tree inspection found it empty. Re-check the exact tree immediately before any root integration.
+
+### Historical PR reconciliation
+
+| Closed PR | Reconciliation result | Canonical current lineage |
+|---|---|---|
+| #2 | Same head as #1; CI/verification wrapper, no unique code | #1 |
+| #5 | Same head as #4; CI/verification wrapper, no unique code | #4 |
+| #7 | Same head as #6; CI/verification wrapper, no unique code | #6 |
+| #16 | Same head as #18; replaced verification lineage | #18 |
+| #25 / #26 | Interdisciplinary contracts and architecture carried forward into #27. Representative schema, architecture and roadmap blobs have identical SHA; the strict Ajv test config and package/workflow/documentation are newer in #27. Full file-by-file audit remains required for any uninspected path. | #27 |
+| #43 | Superseded by #44. Mission schema, robotics architecture and runtime implementation blobs match; #44 expands the tests. | #44 -> #45 |
+
+PR #31 is detached: its base is 59 commits ahead and 36 behind the current PR #27 line (merge base 0e900718). The HSAR source content is unique and worth retaining, but its original ADR-024 conflicts with the later PISET ADR-024. PR #70 is the clean port on the #27 line; it renumbers HSAR to ADR-026. Do not merge #31 from its old ancestry.
+
+### Worker capacity conflict and correction
+
+PRs #66 and #67 are sibling alternatives over the same migration number 0028 and overlapping tables/repository paths. They cannot both be integrated unchanged.
+
+Preferred direction: use #67 as the base for tenant-wide and per-facility admission because transaction-level advisory locking avoids granting the worker UPDATE privilege on policy configuration. Preserve #66's token-bucket idea for a separately scoped partner/connector outbound quota, where partner-specific rate limits and Retry-After behavior can be represented.
+
+PR #69 fixes #67's reservation lifecycle defect: successful completion and shutdown release now delete the exact capacity reservation in the same transaction as the lease-ending transition. CI for the correction passed 292 tests with 0 failures, PostgreSQL integration, both simulations, CodeQL, ZAP, dependency/SBOM and secret checks. This does not make #67 integrated; the migration cutover requires stopping/draining legacy workers and a documented rollback/recovery sequence.
+
+### Container finding and scoped resolution
+
+PR #70's first supply-chain scan found CVE-2026-146838 in Debian libc6 2.41-12+deb13u6. The Debian tracker marks Trixie vulnerable/no DSA at the review time; the upstream advisory says CP1255 is only used by locale yi_US. PR #70 now adds a runtime-derived locale probe, exact CycloneDX PURL binding and local OpenVEX. The HIGH/CRITICAL gate remains enabled. This is in_progress, not closed, until the locale probe, SBOM/VEX binding and Trivy gate pass in CI.
+
+### Integration order from this snapshot
+
+1. Restore and validate the root/mainline under PR #1 with exact commit/tree review; do not assume an empty main has the code present.
+2. Integrate the foundation stack in declared dependency order: safety/pathway and contract baseline, institutional IAM and tenant scope, PostgreSQL ownership/RLS, identity/ADT, Capture evidence custody, durable workflow/Safety Hooks/SLA.
+3. Reconcile siblings before each parent advances: #66 vs #67; #27 product siblings; #39 intelligence and census; #44/#45 robotics; #63+ worker capacity; #65 architecture conformance; PRs #68-#70 children.
+4. Keep each child PR on its actual parent branch until that parent is accepted. No child is considered integrated merely because its own CI is green.
+5. After each vertical slice, run empty/upgraded migrations, PostgreSQL negative authorization, concurrency, crash/replay, contract compatibility, fault recovery, security scans, and synthetic end-to-end journeys.
+6. Only after the technical train is stable should institutional identity, partner connectors, legal/privacy, clinical safety and commissioning gates be accepted by their independent owners.
+
+### Evidence and systems engineering interpretation
+
+A hospital IT integration train must validate the work system, not just software components. Sittig & Singh's sociotechnical model treats infrastructure, clinical content, interface, people, workflow/communication, organization, external rules and monitoring as interdependent. SEIPS 2.0 similarly models interactions between people, tasks, tools, organization and environment. The WHO digital-health guidance frames feasibility, resource use, equity, acceptability and harms as system-level considerations. DECIDE-AI distinguishes in-silico performance from early live evaluation and requires attention to safety and human factors. These are reasons for the integration gates; they are not proof that MEDFLOW is clinically effective or legally compliant.
+
+### Known uncertainty
+
+The PR graph is based on declared GitHub base/head references at a point in time. It does not prove all code was merged, cherry-picked or superseded. A commit/file-level comparison is still required before each merge, especially for shared package.json, lockfiles, CI, migrations and source ownership.
