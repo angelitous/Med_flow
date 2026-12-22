@@ -32,7 +32,7 @@ HL7 FHIR intentionally does not prescribe one technical authorization implementa
 - A user with service assignment but no patient relationship cannot enumerate the patient's record, encounters or clinical workflow.
 - New care-team members gain no access while the relationship is pending.
 - Suspending the underlying workforce assignment ends its pending and active patient-care-team relationships in the same database transaction; later workforce reactivation cannot silently restore patient access.
-- Service managers with explicit care-team governance permissions can inspect a service's care-team roster and the minimal patient registry even when suspension has ended the last active relationship. That narrow registry path exists only to arrange reassignment; it does not expose encounters, notes, imports or workflows, and every replacement relationship starts pending independent approval.
+- Service managers with explicit care-team governance permissions can resolve a patient's registry row for reassignment only when that patient has a historical care-team relationship in the same facility and service. This path does not grant access to encounters, clinical notes, imports or workflows; every replacement relationship starts pending independent approval.
 - Technical SLA workers can act on persisted deadline events without becoming clinical users; maintenance remains on the operations purpose.
 - Clinical UI and external adapters must propagate a verified service selector, but the selector itself remains non-authoritative.
 
