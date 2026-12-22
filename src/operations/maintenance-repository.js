@@ -241,10 +241,14 @@ export async function listMaintenanceRequests(pool, context, {
             WHEN i.status = 'failed_terminal' THEN 'failed'
             WHEN i.status IN ('blocked', 'failed_recoverable') THEN 'blocked'
             WHEN i.status = 'needs_human_review' THEN 'needs_human_review'
+            WHEN i.status = 'waiting_external' OR t.status = 'waiting_external' THEN 'waiting_external'
             WHEN t.status = 'completed' THEN 'awaiting_verification'
             WHEN t.status = 'escalated' THEN 'escalated'
             WHEN t.status = 'blocked' THEN 'blocked'
             WHEN t.status = 'cancelled' THEN 'cancelled'
+            WHEN t.status = 'queued' THEN 'awaiting_assignment'
+            WHEN t.status = 'assigned' THEN 'assigned'
+            WHEN t.status = 'in_progress' THEN 'in_progress'
             ELSE 'in_progress'
           END AS status
          FROM operations.maintenance_requests r
