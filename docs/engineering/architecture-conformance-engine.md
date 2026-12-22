@@ -55,18 +55,21 @@ The checker scans `db/migrations/*.sql` for static `CREATE TABLE`, `ALTER TABLE`
 
 This validates the presence and traceability of DDL/RLS declarations, not the correctness of each policy expression, the runtime database role, transaction-local scope, bypass privileges, query plans or tenant isolation under adversarial execution. Those require PostgreSQL integration tests and security tests in addition to this static gate.
 
-## Known transitional architecture debt
+## Cross-context ownership status
 
-The current registry does not grant blanket cross-domain access. It names exact imports and SQL writes already present in the codebase. These are visible warnings to be removed as each owning-context command/port is introduced:
+The original v0.2 registry identified three direct imports and five SQL writes that crossed bounded-context ownership. This branch has removed those eight exceptions.
 
-- Patient/ADT registration writes patient identity and access-scope rows from the ADT repository.
-- Bed management updates an encounter while changing bed assignment.
-- Workflow closeout updates a resource-operations maintenance request.
-- Maintenance closeout advances a workflow instance directly.
+The replacement uses transaction-preserving owner ports:
+- Patient Identity creates the patient and its first facility/purpose access scope.
+- Patient Administration increments the encounter version after Resource Operations changes a bed assignment.
+- Resource Operations links a maintenance request to its newly created workflow instance.
+- Workflow closes a maintenance workflow only after Resource Operations has verified the maintenance evidence and separation-of-duties requirements.
+- The HTTP composition root binds the patient-safety evaluator and maintenance-pathway validator to Workflow's explicit ports.
+- Safety-hook identifiers and policy levels are shared through the versioned `contracts/safety-policy-v1.js` vocabulary contract.
 
-These exceptions are not design endorsements. They preserve current behavior while making the dependency debt measurable and preventing additional undocumented cross-context access.
+Each internal port receives the caller's active PostgreSQL transaction client and institutional authorization context. It does not open a second transaction. The owning module validates the expected permission and performs only its own write. Missing required ports fail closed with an explicit configuration error.
 
-The direct workflow imports for patient-safety evaluation and maintenance-pathway validation have been removed. The workflow repository now consumes injected ports bound by the HTTP composition root; absent ports fail closed with an explicit 503 error. Safety-hook identifiers and policy levels are shared through the versioned `contracts/safety-policy-v1.js` contract.
+The ownership registry now has empty `legacy_import_exceptions` and `legacy_sql_write_exceptions` arrays. New undocumented cross-context imports or writes therefore fail the gate rather than being silently allow-listed.
 
 ## Commands and CI
 
