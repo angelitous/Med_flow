@@ -1,77 +1,101 @@
 # MEDFLOW Architecture Conformance Engine
 
-**Version:** 0.1  
-**Status:** Executable static guardrail; not a runtime policy engine or complete architecture verifier.  
-**Command:** npm run architecture:check
+**Version:** 0.2  
+**Status:** Development-time static architecture gate. It is not a runtime authorization system, clinical safety case or production release approval.  
+**Command:** `npm run architecture:check`
 
 ## Purpose
 
-The Architecture Conformance Engine turns selected MEDFLOW architecture invariants into a repeatable CI gate. It detects drift between the domain catalogue, enterprise capability map, reference architecture and registered JSON Schema contracts.
+The Architecture Conformance Engine converts selected MEDFLOW architecture decisions into repeatable CI checks. Version 0.1 validates the domain/capability model, registered JSON Schema contracts and generic event-envelope safeguards. Version 0.2 adds a reviewed source-module/table-ownership registry and checks static imports, SQL write targets and PostgreSQL migration ownership/RLS declarations.
 
-It is deliberately a development-time tool. It does not run inside the hospital application and does not authorize users, clinical actions, partner connections or production releases.
+It runs during local development and CI. It does not run inside the hospital application and does not authorize users, clinical actions, partner connections or production releases.
 
-## Checks implemented in v0.1
+## Checks implemented
 
-### 1. Architecture model consistency
+### 1. Architecture model and contracts
 
-- Confirms the foundational domain catalogue remains a modular monolith with mandatory tenant isolation and no default cross-tenant identifiable analytics.
-- Confirms the enterprise map contains the required runtime planes and product lines.
-- Confirms each product line maps to one or more existing bounded contexts.
-- Confirms every bounded context is assigned to at least one product line.
-- Checks duplicate product, plane and context identifiers.
-- Checks required metadata on bounded contexts.
-- Checks dependency references and detects self-dependencies and directed cycles.
-- Confirms selected mandatory statements remain present in the reference architecture and core domain-boundary standard.
+- Confirms the modular-monolith, tenant-isolation and cross-tenant analytics constraints.
+- Validates required runtime planes, product lines, product-to-context mappings and bounded-context metadata.
+- Validates dependency references and rejects dependency cycles.
+- Checks selected mandatory statements in the reference architecture and domain-boundary standard.
+- Validates every registered JSON Schema for JSON syntax, Draft 2020-12, object root, strict root properties, unique schema IDs and resolvable local references.
+- Protects v1/v2 event envelopes from direct patient-identifying or clinical-content fields and keeps payload custody opaque.
 
-The YAML reader is intentionally limited to the indentation and inline-list conventions used by the two MEDFLOW architecture catalogues. It is not a general-purpose YAML parser. If the catalogue format becomes more complex, replace this reader with a pinned standards-compliant YAML parser and add lockfile/reproducibility controls rather than extending ad hoc parsing indefinitely.
+### 2. Source-module boundaries
 
-### 2. Contract inventory
+`docs/architecture/module-and-table-ownership.json` explicitly assigns first-party JavaScript source paths to bounded contexts or platform roles.
 
-Every contracts/**/*.schema.json file is checked for:
-- Valid JSON syntax.
-- JSON Schema 2020-12 declaration.
-- Object-root shape.
-- additionalProperties: false at the root.
-- required being an array when present. Empty arrays are permitted where the contract intentionally has no mandatory root fields.
-- Unique $id values where $id is present.
-- Resolvable local $ref files and JSON Pointer fragments.
+- Every JavaScript file under `src/` must be assigned; a new unclassified source file fails CI.
+- Domain-to-domain imports must follow the dependency edges in the enterprise capability map.
+- Platform modules cannot import domain modules; inbound adapters and the composition root are explicit exceptions because they are intended to invoke domain application surfaces.
+- Domain modules cannot import test-support modules.
+- Cross-context imports outside the approved dependency graph require a path-exact transitional exception with a reason. Unused exceptions also fail, preventing stale exemptions from accumulating silently.
 
-External references are not downloaded or network-resolved by this check. Their availability and compatibility need a separate controlled dependency policy if external schema references are introduced.
+The import scanner handles literal ESM imports, re-exports and literal dynamic imports. It is not a TypeScript compiler, bundler resolver or whole-program data-flow analyzer.
 
-### 3. Event-envelope safeguards
+### 3. SQL write ownership
 
-The v1 and v2 event envelopes must retain their required metadata and opaque payload reference model. The checker rejects direct patient identifiers or clinical-content field names in the event-envelope properties.
+The checker scans literal SQL fragments in first-party domain JavaScript for `INSERT`, `UPDATE`, `DELETE` and `MERGE` targets.
 
-For v2, data is restricted to payload_ref and sha256. The checker does not inspect encrypted payload bytes and cannot prove that a producer never places PHI inside an object referenced by payload_ref; payload custody, authorization and logging controls remain independent requirements.
+- Writes must target a registered schema-qualified table.
+- The writing module's bounded context must own the table.
+- A table may be marked `platform_shared` only when the registry explicitly declares it a shared write surface (for example, idempotency, audit or transactional event infrastructure).
+- Cross-context writes need exact source-path, operation and table exceptions with owner attribution and rationale. Current exceptions are reported as warnings, not hidden as compliant behavior.
+
+This is a conservative static scan of literal SQL. It does not fully parse PostgreSQL, resolve SQL assembled dynamically, inspect stored-procedure execution at runtime or prove that every write path has been detected. Transitional exceptions identify current debt that must be refactored to owner commands/events.
+
+### 4. Migration table ownership and tenant isolation declarations
+
+The checker scans `db/migrations/*.sql` for static `CREATE TABLE`, `ALTER TABLE` and `DROP TABLE` targets.
+
+- Targets must be schema-qualified and present in the ownership registry.
+- Every registered table must have one static creation migration.
+- Every table has an explicit bounded-context owner (or an explicit platform-shared owner).
+- Every declared tenant-scoped table must have verifiable `ENABLE ROW LEVEL SECURITY` and `FORCE ROW LEVEL SECURITY` statements. The PISET `intelligence` schema uses a specific dynamic-schema RLS declaration that the checker recognizes.
+
+This validates the presence and traceability of DDL/RLS declarations, not the correctness of each policy expression, the runtime database role, transaction-local scope, bypass privileges, query plans or tenant isolation under adversarial execution. Those require PostgreSQL integration tests and security tests in addition to this static gate.
+
+## Known transitional architecture debt
+
+The current registry does not grant blanket cross-domain access. It names exact imports and SQL writes already present in the codebase. These are visible warnings to be removed as each owning-context command/port is introduced:
+
+- Workflow orchestration directly invokes patient-safety pathway policy modules and imports a resource-operations maintenance contract.
+- Patient/ADT registration writes patient identity and access-scope rows from the ADT repository.
+- Bed management updates an encounter while changing bed assignment.
+- Workflow closeout updates a resource-operations maintenance request.
+- Maintenance closeout advances a workflow instance directly.
+
+These exceptions are not design endorsements. They preserve current behavior while making the dependency debt measurable and preventing additional undocumented cross-context access.
 
 ## Commands and CI
 
 Run locally:
 
-    npm run architecture:check
-    npm test
+```bash
+npm run architecture:check
+npm test
+```
 
-GitHub Actions runs the conformance command after JavaScript syntax validation and before the application test suite. The normal npm test command also runs the check so local and CI workflows share the same gate.
+GitHub Actions runs the full conformance command after JavaScript syntax validation and before the application test suite. `npm test` invokes the same command so local and CI checks use the same gate.
 
-## Failure semantics
+## Failure semantics and limitations
 
-Any violated invariant produces a non-zero exit status and a diagnostic identifying the affected catalogue, context, product, schema or event field. The engine does not auto-correct architecture files. Changes must be reviewed and committed through the normal engineering process.
+A violated rule returns a non-zero exit code and a diagnostic identifying the source path, context, table, migration or schema. The engine never rewrites architecture files or grants permissions automatically.
 
-A PASS means only that the implemented static checks passed for the inspected repository revision. It does not mean:
-- the code is free of cross-context imports or cross-schema SQL writes;
-- database RLS, authorization, backup/restore or offline behavior are correct;
-- a partner adapter conforms to a real hospital system;
-- a clinical model is valid, safe or effective;
-- the application is legally compliant, certified or production-ready.
+A PASS means only that the implemented static checks passed for the inspected revision. It does not establish:
+- runtime authorization correctness, RLS policy correctness or database isolation;
+- absence of all dynamic SQL or cross-context data flows;
+- clinical safety, model validity or medical-device suitability;
+- real-partner conformance, legal compliance, certification or production readiness;
+- multi-node failover, backup/restore acceptability or institutional commissioning.
 
-## Planned extensions — not implemented in v0.1
+The YAML reader remains intentionally limited to the conventions used by MEDFLOW's architecture catalogues. If those catalogues become more complex, replace the reader with a pinned standards-compliant YAML parser rather than extending ad hoc parsing.
 
-1. Source-level module import and ownership checks after the codebase has an explicit, reviewed module-to-context map.
-2. Migration-level tenant isolation and cross-schema write checks.
-3. API/event producer-consumer compatibility and breaking-change detection.
-4. Traceability from requirements and hazards to implementation and tests.
-5. Deployment-profile and country-pack conformance.
-6. Build artifact provenance, SBOM and signed-release verification.
-7. Synthetic multi-node partition, retry, reconciliation and recovery gates.
+## Next verification increments
 
-These extensions must be introduced only with enforceable rules and positive/negative tests. The engine must not infer ownership from folder names or reject legitimate integration code based on guesses.
+1. PostgreSQL policy semantic checks and negative tenant-isolation tests for each table owner.
+2. Contract/API producer-consumer compatibility and breaking-change detection.
+3. Traceability from requirements and hazards to implementation, tests and evidence.
+4. Deployment-profile and country-pack conformance.
+5. Build provenance, SBOM and signed-release verification.
+6. Multi-node partition, retry, reconciliation and recovery gates.
