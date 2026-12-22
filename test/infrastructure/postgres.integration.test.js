@@ -190,7 +190,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, 'identity_reviewer')",
       [tenantA, facilityA, issuer, reviewerSubject]
     );
-    for (const permissionCode of ["patient.identity.adjudicate", "patient.care_team.approve", "patient.create"]) {
+    for (const permissionCode of ["patient.identity.adjudicate", "patient.care_team.assign", "patient.care_team.approve", "patient.create"]) {
       await admin.query(
         "INSERT INTO identity.role_permission_grants (tenant_id, role_code, permission_code, purpose_code, policy_version, approved_by_issuer, approved_by_subject, approved_at) " +
         "VALUES ($1, 'identity_reviewer', $2, 'treatment', 'test-policy-v1', $3, $4, now())",
@@ -309,6 +309,10 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const reviewerCareTeamApproveContext = await resolveAuthorizationContext({
       pool: app, verifiedToken: reviewerToken, tenantId: tenantA, facilityId: facilityA,
       purposeCode: "treatment", permissionCode: "patient.care_team.approve", serviceId: serviceA
+    });
+    const reviewerCareTeamAssignContext = await resolveAuthorizationContext({
+      pool: app, verifiedToken: reviewerToken, tenantId: tenantA, facilityId: facilityA,
+      purposeCode: "treatment", permissionCode: "patient.care_team.assign", serviceId: serviceA
     });
     const identityKeyring = createIdentifierKeyring({
       keys: { v1: "a".repeat(64), v2: "b".repeat(64) }, activeVersion: "v1"
@@ -606,7 +610,8 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       patientId: createOne.id, correlationId: randomUUID()
     });
     assert.equal(visibleCareTeam.length, 2);
-    assert.ok(visibleCareTeam.some(row => row.origin_code === "initial_registration"));
+    const initialCareAssignment = visibleCareTeam.find(row => row.origin_code === "initial_registration");
+    assert.ok(initialCareAssignment, "patient registration must create the registrar's initial-intake relationship");
     assert.ok(visibleCareTeam.some(row => row.id === approvedCareAssignment.id && row.status === "active"));
 
     const identityCase = await createIdentityMatchCase(app, identityMatchContext, {
@@ -1956,6 +1961,14 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     });
     assert.equal(invalidApiCreate.status, 400);
 
+    // Ending the registrar's link and suspending the only remaining member must not strand the patient.
+    const endedInitialCareAssignment = await endPatientCareTeamAssignment(app, careTeamEndContext, {
+      assignmentId: initialCareAssignment.id,
+      expectedVersion: initialCareAssignment.record_version,
+      reasonCode: "transferred"
+    }, { idempotencyKey: randomUUID(), correlationId: randomUUID() });
+    assert.equal(endedInitialCareAssignment.status, "ended");
+
     // Suspending the workforce assignment must terminally end all related care-team links.
     const suspendedReceiverWorkforce = await suspendWorkforceAssignment(app, workforceSuspendContext, {
       assignmentId: workforceIds.receiverA,
@@ -1999,6 +2012,39 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal((await listPatients(app, receiverPatientReadContext, {
       correlationId: randomUUID()
     })).length, 0, "a reactivated workforce row must not restore an ended patient-care relationship");
+
+    // With no active care-team member, an authorized service manager retains only the
+    // minimum patient-registry access needed to request a new, independently approved link.
+    const reassignmentRequest = await createPatientCareTeamAssignment(app, reviewerCareTeamAssignContext, {
+      patientId: createOne.id,
+      workforceAssignmentId: workforceIds.receiverA,
+      careRoleCode: "consulting_clinician",
+      validFrom: new Date(Date.now() + 1000).toISOString(),
+      validUntil: new Date(Date.now() + 3600000).toISOString()
+    }, { idempotencyKey: randomUUID(), correlationId: randomUUID() });
+    assert.equal(reassignmentRequest.status, "pending_approval");
+    assert.equal((await listPatients(app, receiverPatientReadContext, {
+      correlationId: randomUUID()
+    })).length, 0, "reassignment must not grant clinical access before independent approval");
+    const reassignmentApproval = await approvePatientCareTeamAssignment(app, careTeamApproveSelfContext, {
+      assignmentId: reassignmentRequest.id,
+      expectedVersion: reassignmentRequest.record_version
+    }, { idempotencyKey: randomUUID(), correlationId: randomUUID() });
+    assert.equal(reassignmentApproval.status, "active");
+    assert.equal(reassignmentApproval.approved_by_subject, subject);
+    const linksAfterReassignment = await admin.query(
+      `SELECT status, end_reason_code FROM patient_administration.patient_care_team_assignments
+        WHERE tenant_id=$1 AND facility_id=$2 AND workforce_assignment_id=$3
+        ORDER BY created_at, id`,
+      [tenantA, facilityA, workforceIds.receiverA]
+    );
+    assert.ok(linksAfterReassignment.rows.some(row => row.status === "ended" && row.end_reason_code === "workforce_suspended"));
+    assert.ok(linksAfterReassignment.rows.some(row => row.status === "active" && row.end_reason_code === null));
+    assert.deepEqual(
+      (await listPatients(app, receiverPatientReadContext, { correlationId: randomUUID() })).map(row => row.id),
+      [createOne.id],
+      "only the newly created and independently approved link may restore access"
+    );
 
     // A context resolved earlier must stop working when the token is revoked.
     await admin.query(
