@@ -150,8 +150,6 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
   }
 
   function clearSensitiveView() {
-    activeAssessment = null;
-    activeOutcome = null;
     $("#hypotheses").replaceChildren();
     $("#assessment-summary").textContent = "Abre una evaluación para consultar los datos autorizados.";
     $("#outcome-result").hidden = true;
