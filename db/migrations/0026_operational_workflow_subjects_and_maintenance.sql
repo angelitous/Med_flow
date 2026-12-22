@@ -290,7 +290,8 @@ CREATE POLICY workflow_task_scoped_select ON workflow.tasks
     AND (
       current_setting('medflow.permission_code', true) IN (
         'workflow.instance.start', 'workflow.instance.read', 'workflow.task.read',
-        'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate'
+        'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate',
+        'workflow.stage.advance'
       )
       OR (
         current_setting('medflow.permission_code', true) IN (
