@@ -1,0 +1,65 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { inspectSourceAndSqlOwnership, runBoundaryConformance } from "../../scripts/architecture-boundaries.mjs";
+
+const tables = [
+  { name: "clinical.records", owner_context: "clinical_record_evidence" },
+  { name: "platform.outbox", owner_context: "platform_shared", shared_write_surface: true }
+];
+
+test("allows a domain module to write its own table and declared shared surfaces", () => {
+  const result = inspectSourceAndSqlOwnership({
+    sourcePath: "src/clinical/repository.js",
+    sourceModule: { kind: "domain", context: "clinical_record_evidence" },
+    source: [
+      "await tx.query('INSERT INTO clinical.records (id) VALUES ($1)', [id]);",
+      "await tx.query('INSERT INTO platform.outbox (id) VALUES ($1)', [id]);"
+    ].join("\n"),
+    tables,
+    sqlExceptions: []
+  });
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.writes, 2);
+});
+
+test("rejects an unregistered cross-context SQL write", () => {
+  const result = inspectSourceAndSqlOwnership({
+    sourcePath: "src/clinical/repository.js",
+    sourceModule: { kind: "domain", context: "clinical_record_evidence" },
+    source: "await tx.query('UPDATE patient.identity SET name=$1 WHERE id=$2');",
+    tables: [...tables, { name: "patient.identity", owner_context: "patient_identity" }],
+    sqlExceptions: []
+  });
+  assert.equal(result.errors.length, 1);
+  assert.match(result.errors[0], /violates table ownership/);
+});
+
+test("permits only an exact, visible transitional SQL ownership exception", () => {
+  const exception = {
+    source_path: "src/clinical/repository.js",
+    operation: "UPDATE",
+    table: "patient.identity",
+    from_context: "clinical_record_evidence",
+    to_context: "patient_identity",
+    reason: "Temporary migration to an owner command."
+  };
+  const result = inspectSourceAndSqlOwnership({
+    sourcePath: exception.source_path,
+    sourceModule: { kind: "domain", context: exception.from_context },
+    source: "await tx.query('UPDATE patient.identity SET name=$1 WHERE id=$2');",
+    tables: [...tables, { name: exception.table, owner_context: "patient_identity" }],
+    sqlExceptions: [exception]
+  });
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.warnings.length, 1);
+  assert.match(result.warnings[0], /TRANSITIONAL SQL WRITE/);
+});
+
+test("the current repository has complete module, table and migration ownership coverage", async () => {
+  const result = await runBoundaryConformance();
+  assert.deepEqual(result.errors, []);
+  assert.ok(result.counts.sourceFiles >= 40);
+  assert.ok(result.counts.databaseTables >= 40);
+  assert.ok(result.counts.migrationFiles >= 20);
+  assert.ok(result.warnings.length >= 5);
+});
