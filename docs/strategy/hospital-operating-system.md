@@ -82,7 +82,7 @@ Registration-to-bed time; transfer and ED boarding age; bed turnover; discharge 
 
 ## 11. Private-market adoption profile (shared core)
 
-Private hospitals are a secondary paid design-partner and validation channel; they do not create a second MEDFLOW product or override the public-sector design center. The initial prospect hypothesis is an independent/regional 25–49 censable-bed hospital with an incumbent HIS/ADT and measurable discharge-to-bed-turnover friction. Qualify the site by actual inpatient activity, system authority, integration access, executive/operations sponsor, IT/security approval and budget route—not bed count alone.
+Private hospitals are a secondary paid design-partner and validation channel; they do not create a second MEDFLOW product or override the public-sector design center. The initial prospect hypothesis is an independent/regional 25–49 censable-bed hospital with an incumbent HIS/ADT and measurable discharge-to-bed-turnover friction. Qualify the site by actual inpatient activity, system authority, integration access, an executive sponsor, an operations sponsor, IT security review and budget route—not bed count alone.
 
 The first private wedge is read-only discharge-to-bed-turnover coordination: the designated HIS/ADT remains authoritative for discharge and official bed status; MEDFLOW owns only the operational case, task custody, evidence and reconciliation. No clinical discharge decision, competing bed ledger, autonomous write-back or finance transaction is enabled.
 
