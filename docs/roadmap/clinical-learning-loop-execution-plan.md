@@ -1,7 +1,7 @@
 # MEDFLOW — Clinical Learning Loop Execution Plan
 
 - Baseline date: 2026-12-21
-- Status: CL-00 contract baseline complete; CL-01 persistence implementation and PostgreSQL verification in progress
+- Status: CL-00 complete; CL-01 persistence and CL-02/CL-03 Core API integration implemented on stacked review branches; final CI verification in progress
 - Deployment target: institution-controlled, on-premises
 
 ## Objective and scope
@@ -51,11 +51,25 @@ Implementation slice now present on `feat/clinical-learning-persistence-rls-2026
 
 ### CL-02 — Permission/event synchronization
 
-Synchronize role grants, command idempotency constraints, transaction revalidation, routes, outbox event/aggregate allow-lists, audit resource types, RLS and grants. Never add permissions only to a UI or JavaScript registry.
+Implemented in the CL-01/CL-02 stacked branches:
+- Registered clinical-intelligence permissions in the verified authorization-context resolver and transaction permission registry.
+- Extended the idempotency command allow-list while preserving existing commands, including bed assignment.
+- Extended outbox aggregate types, audit resource types and event source mapping.
+- Added explicit route-level purpose guards: clinical assessment/feedback/outcome care operations require `treatment`; adjudication, authorization and eligibility require `quality` or `research`.
+- Added migration 0029 so an authorized assessment reader can see the linked feedback timeline only within the same treatment patient scope.
 
-### CL-03 — Physician workflow
+### CL-03 — Physician workflow API
 
-Provide hypothesis-level review with reason codes/evidence. Separate accepted-as-relevant from confirmed. Allow physician-originated hypotheses without attributing them to the model. All writes use optimistic concurrency/idempotency.
+The Core v1 persistence API is now implemented on `feat/clinical-learning-core-api-20261222`:
+- Create/read a versioned clinical assessment and its hypothesis/feedback timeline.
+- Submit per-hypothesis physician feedback with expected version and idempotency key.
+- Reconcile an outcome against a signed discharge-document reference and read the outcome.
+- Create/revoke/re-authorize a purpose-bound data-use authorization.
+- Submit diagnostic adjudication and evaluate/read learning eligibility.
+- Request bodies reject unknown fields, including client-supplied actor/tenant/facility/permission fields. The authenticated context supplies actor and scope.
+- The real HTTP integration test exercises the routes against disposable PostgreSQL and checks spoofed identity fields and wrong-purpose requests.
+
+**Still pending in CL-03:** clinician-facing UI, interaction design for review/feedback, and integration into the existing clinical workspace. The API alone is not a usable clinical workflow and remains outside production activation.
 
 ### CL-04 — Closeout/follow-up
 
@@ -83,4 +97,4 @@ Valid/invalid schemas; cross-tenant/facility/purpose and expired scopes; wrong r
 
 Before production: confirm intended use and medical-device-software applicability/classification; approve data-use basis/privacy per secondary use; complete threat model, RLS, backup/restore and on-prem preflight; define professional responsibility/supervision; validate for target population/service; complete human-factors and prospective evaluation; approve release and monitoring.
 
-CL-00 is complete: architecture documents, ADR-026, five schemas and synthetic contract tests are committed. CL-01 implementation is in progress and is not complete until migration replay and PostgreSQL integration tests pass. The learning loop remains incomplete until CL-01 through CL-08 pass.
+CL-00 is complete. CL-01 persistence and the Core v1 API portions of CL-02/CL-03 are implemented on stacked draft PRs; final CI verification for the HTTP integration test is in progress. The clinician UI and CL-04 through CL-08 remain incomplete. The learning loop remains incomplete until every applicable gate passes.
