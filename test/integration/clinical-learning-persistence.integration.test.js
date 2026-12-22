@@ -1,11 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { createServer } from "node:http";
 import { Pool } from "pg";
 import { createPostgresPool } from "../../src/infrastructure/postgres/pool.js";
 import { resolveAuthorizationContext } from "../../src/infrastructure/identity/resolve-authorization-context.js";
 import { withAuthorizedTransaction } from "../../src/infrastructure/postgres/transaction.js";
 import { createPatient, createEncounter } from "../../src/patient-administration/repository.js";
+import { createCoreV1Handler } from "../../src/http/core-v1-router.js";
 import {
   createClinicalAssessmentSnapshot,
   recordClinicalHypothesisFeedback,
@@ -528,4 +530,255 @@ test("clinical learning persistence enforces append-only history, purpose author
     "AND tgname = 'clinical_assessment_append_only' AND NOT tgisinternal"
   );
   assert.equal(appendOnlyTrigger.rows[0].count, 1);
+
+  // Exercise the real Core v1 HTTP router against the same disposable PostgreSQL institution.
+  const coreHandler = createCoreV1Handler({
+    pool: app,
+    verifyAccessToken: async accessToken => {
+      if (accessToken !== "synthetic-clinical-learning-token") {
+        throw Object.assign(new Error("Invalid synthetic access token"), { status: 401, code: "INVALID_TOKEN" });
+      }
+      return token;
+    }
+  });
+  const server = createServer((req, res) => {
+    void coreHandler(req, res, new URL(req.url, "http://127.0.0.1"));
+  });
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const baseUrl = "http://127.0.0.1:" + server.address().port;
+
+  const apiRequest = async (method, routePath, {
+    purpose = "treatment", body, idempotencyKey = "clinical-api-" + randomUUID()
+  } = {}) => {
+    const response = await fetch(baseUrl + routePath, {
+      method,
+      headers: {
+        authorization: "Bearer synthetic-clinical-learning-token",
+        "content-type": "application/json",
+        "x-medflow-tenant-id": tenantId,
+        "x-medflow-facility-id": facilityA,
+        "x-medflow-purpose": purpose,
+        "x-correlation-id": randomUUID(),
+        "idempotency-key": idempotencyKey
+      },
+      body: body === undefined ? undefined : JSON.stringify(body)
+    });
+    return { status: response.status, payload: await response.json() };
+  };
+
+  const apiAssessmentResponse = await apiRequest(
+    "POST",
+    "/core/v1/encounters/" + encounter.id + "/clinical-assessments",
+    {
+      body: {
+        patient_id: patient.id,
+        model_id: "clinical-reasoning-http",
+        model_version: "0.1.0",
+        model_artifact_sha256: "c".repeat(64),
+        context_snapshot_ref: "opaque:context:http:001",
+        context_snapshot_sha256: "d".repeat(64),
+        context_as_of: "2026-12-21T13:00:00.000Z",
+        knowledge_package_version: "knowledge-package-http-v1",
+        uncertainty_status: "not_calibrated",
+        intended_use_code: "silent_evaluation",
+        hypotheses: [{
+          concept_code: "R50.9",
+          code_system: "https://hl7.org/fhir/sid/icd-10-cm",
+          display: "Fever, unspecified",
+          probability_status: "not_calibrated",
+          evidence_refs: ["opaque:evidence:http:001"]
+        }]
+      },
+      idempotencyKey: "clinical-http-assessment-" + randomUUID()
+    }
+  );
+  assert.equal(apiAssessmentResponse.status, 201, JSON.stringify(apiAssessmentResponse.payload));
+  const apiAssessmentId = apiAssessmentResponse.payload.data.id;
+  const apiHypothesisId = apiAssessmentResponse.payload.data.hypotheses[0].hypothesis_id;
+
+  const apiAssessmentRead = await apiRequest(
+    "GET", "/core/v1/clinical-assessments/" + apiAssessmentId
+  );
+  assert.equal(apiAssessmentRead.status, 200);
+  assert.equal(apiAssessmentRead.payload.data.hypotheses.length, 1);
+
+  const apiFeedback = await apiRequest(
+    "POST", "/core/v1/clinical-assessments/" + apiAssessmentId + "/hypothesis-feedback",
+    {
+      body: {
+        hypothesis_id: apiHypothesisId,
+        decision: "accepted_as_relevant",
+        reason_code: "clinical_compatibility",
+        rationale: "The physician considers this hypothesis relevant.",
+        evidence_refs: ["opaque:evidence:http:001"],
+        expected_hypothesis_set_version: 1
+      }
+    }
+  );
+  assert.equal(apiFeedback.status, 201, JSON.stringify(apiFeedback.payload));
+  assert.equal(apiFeedback.payload.data.resulting_hypothesis_set_version, 2);
+
+  const apiAssessmentReadAfterFeedback = await apiRequest(
+    "GET", "/core/v1/clinical-assessments/" + apiAssessmentId
+  );
+  assert.equal(apiAssessmentReadAfterFeedback.status, 200);
+  assert.equal(apiAssessmentReadAfterFeedback.payload.data.physician_feedback.length, 1);
+
+  const spoofedIdentityBody = await apiRequest(
+    "POST", "/core/v1/clinical-assessments/" + apiAssessmentId + "/hypothesis-feedback",
+    {
+      body: {
+        hypothesis_id: apiHypothesisId,
+        decision: "accepted_as_relevant",
+        reason_code: "clinical_compatibility",
+        evidence_refs: ["opaque:evidence:http:001"],
+        expected_hypothesis_set_version: 2,
+        actor_subject: subject
+      }
+    }
+  );
+  assert.equal(spoofedIdentityBody.status, 400);
+  assert.equal(spoofedIdentityBody.payload.error.code, "UNKNOWN_FIELD");
+
+  const apiOutcomeResponse = await apiRequest(
+    "POST",
+    "/core/v1/encounters/" + encounter.id + "/clinical-outcome-reconciliations",
+    {
+      body: {
+        expected_encounter_version: encounter.record_version,
+        signed_discharge_document_ref: "opaque:clinical-document:http-discharge:001",
+        signed_discharge_document_version: 1,
+        diagnostic_resolution: "undetermined",
+        primary_diagnosis: null,
+        secondary_diagnoses: [],
+        disposition: "home",
+        pending_result_refs: ["opaque:lab-result:http-pending:001"],
+        unresolved_items: [{
+          item_code: "pending_reference_result",
+          task_ref: "opaque:task:http-follow-up:001",
+          safety_relevance: "time_sensitive",
+          due_at: "2026-12-23T12:00:00.000Z"
+        }],
+        follow_up_required: true,
+        follow_up_plan_ref: "opaque:follow-up:http-plan:001"
+      }
+    }
+  );
+  assert.equal(apiOutcomeResponse.status, 201, JSON.stringify(apiOutcomeResponse.payload));
+  const apiOutcomeId = apiOutcomeResponse.payload.data.id;
+
+  const apiOutcomeRead = await apiRequest(
+    "GET", "/core/v1/clinical-outcomes/" + apiOutcomeId
+  );
+  assert.equal(apiOutcomeRead.status, 200);
+  assert.equal(apiOutcomeRead.payload.data.diagnostic_resolution, "undetermined");
+
+  const apiAuthorizationResponse = await apiRequest(
+    "POST", "/core/v1/clinical-outcomes/" + apiOutcomeId + "/data-use-authorizations",
+    {
+      purpose: "quality",
+      body: {
+        patient_id: patient.id,
+        encounter_id: encounter.id,
+        use_type: "diagnostic_adjudication",
+        basis_code: "institutional_quality_authority",
+        legal_basis_ref: "opaque:legal-basis:http-quality:001",
+        privacy_assessment_ref: "opaque:privacy-assessment:http:001",
+        authority_record_ref: "opaque:quality-authority:http:001",
+        decision_reason_code: "approved_quality_review"
+      }
+    }
+  );
+  assert.equal(apiAuthorizationResponse.status, 201, JSON.stringify(apiAuthorizationResponse.payload));
+  const apiAuthorizationId = apiAuthorizationResponse.payload.data.id;
+
+  const apiAdjudication = await apiRequest(
+    "POST", "/core/v1/clinical-outcomes/" + apiOutcomeId + "/diagnostic-adjudications",
+    {
+      purpose: "quality",
+      body: {
+        patient_id: patient.id,
+        encounter_id: encounter.id,
+        data_use_authorization_id: apiAuthorizationId,
+        diagnosis_ref: "opaque:diagnosis:http:001",
+        verdict: "indeterminate",
+        reference_standard: "none",
+        evidence_refs: [],
+        rationale: "No definitive reference standard is available yet.",
+        expected_outcome_version: 1
+      }
+    }
+  );
+  assert.equal(apiAdjudication.status, 201, JSON.stringify(apiAdjudication.payload));
+
+  const apiModelAuthorization = await apiRequest(
+    "POST", "/core/v1/clinical-outcomes/" + apiOutcomeId + "/data-use-authorizations",
+    {
+      purpose: "quality",
+      body: {
+        patient_id: patient.id,
+        encounter_id: encounter.id,
+        use_type: "model_development",
+        basis_code: "institutional_quality_authority",
+        legal_basis_ref: "opaque:legal-basis:http-model:001",
+        privacy_assessment_ref: "opaque:privacy-assessment:http-model:001",
+        authority_record_ref: "opaque:quality-authority:http-model:001",
+        decision_reason_code: "approved_model_development"
+      }
+    }
+  );
+  assert.equal(apiModelAuthorization.status, 201, JSON.stringify(apiModelAuthorization.payload));
+
+  const apiEligibility = await apiRequest(
+    "POST", "/core/v1/clinical-outcomes/" + apiOutcomeId + "/learning-eligibility-evaluations",
+    {
+      purpose: "quality",
+      body: {
+        patient_id: patient.id,
+        encounter_id: encounter.id,
+        data_use_authorization_id: apiModelAuthorization.payload.data.id,
+        expected_outcome_version: 1,
+        use_type: "model_development",
+        status: "eligible",
+        reason_codes: ["authorized_secondary_use", "label_quality_reviewed"],
+        eligibility_policy_ref: "opaque:eligibility-policy:http-v1",
+        eligibility_policy_version: 1,
+        source_manifest_ref: "opaque:source-manifest:http-v1",
+        diagnostic_adjudication_refs: [],
+        patient_level_partition_policy_ref: "opaque:partition-policy:http-v1",
+        diagnostic_label_quality: "adjudicated_supported",
+        dataset_record_ref: "opaque:dataset-record:http:001"
+      }
+    }
+  );
+  assert.equal(apiEligibility.status, 201, JSON.stringify(apiEligibility.payload));
+
+  const apiEligibilityRead = await apiRequest(
+    "GET", "/core/v1/clinical-outcomes/" + apiOutcomeId + "/learning-eligibility",
+    { purpose: "quality" }
+  );
+  assert.equal(apiEligibilityRead.status, 200);
+  assert.equal(apiEligibilityRead.payload.data.length, 1);
+
+  const wrongPurposeAuthorization = await apiRequest(
+    "POST", "/core/v1/clinical-outcomes/" + apiOutcomeId + "/data-use-authorizations",
+    {
+      purpose: "treatment",
+      body: {
+        patient_id: patient.id,
+        encounter_id: encounter.id,
+        use_type: "quality_evaluation",
+        basis_code: "institutional_quality_authority",
+        legal_basis_ref: "opaque:legal-basis:wrong-purpose:001",
+        privacy_assessment_ref: "opaque:privacy-assessment:wrong-purpose:001",
+        authority_record_ref: "opaque:quality-authority:wrong-purpose:001",
+        decision_reason_code: "approved_quality_review"
+      }
+    }
+  );
+  assert.equal(wrongPurposeAuthorization.status, 403);
 });
