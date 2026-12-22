@@ -3,6 +3,7 @@ import { AuthenticationError } from "./errors.js";
 
 const ALLOWED_ALGORITHMS = Object.freeze(["RS256", "ES256"]);
 const MAX_TOKEN_LENGTH = 8192;
+const MAX_ACCESS_TOKEN_LIFETIME_SECONDS = 600;
 
 function assertHttpsUrl(value, name) {
   let url;
@@ -61,6 +62,7 @@ export function createOidcAccessTokenVerifier({
         typeof payload.iat !== "number" || !Number.isFinite(payload.iat) ||
         typeof payload.exp !== "number" || !Number.isFinite(payload.exp) ||
         payload.exp <= payload.iat ||
+        payload.exp - payload.iat > MAX_ACCESS_TOKEN_LIFETIME_SECONDS ||
         payload.iat > (Date.now() / 1000) + clockToleranceSeconds
       ) {
         throw new AuthenticationError();

@@ -60,6 +60,14 @@ test("access tokens missing client_id and expired access tokens are rejected", a
   await assert.rejects(verify(await sign({ exp: Math.floor(Date.now() / 1000) - 10 })), error => error.code === "AUTHENTICATION_FAILED");
 });
 
+test("access tokens with lifetimes longer than ten minutes are rejected", async () => {
+  const { verify, sign } = await fixture();
+  await assert.rejects(
+    verify(await sign({ exp: "11m" })),
+    error => error.code === "AUTHENTICATION_FAILED"
+  );
+});
+
 test("bearer extraction accepts exactly one compact JWT and rejects malformed input", () => {
   assert.equal(extractBearerToken("Bearer eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiIxIn0.c2ln"), "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiIxIn0.c2ln");
   assert.throws(() => extractBearerToken("Basic abc"), error => error.code === "AUTHENTICATION_FAILED");

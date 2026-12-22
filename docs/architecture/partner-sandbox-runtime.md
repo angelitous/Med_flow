@@ -136,7 +136,7 @@ The file-backed credential provider expects `client-cert.pem`, `client-key.pem` 
 ## 11. Supervised on-prem worker
 
 `scripts/partner-sandbox-worker.js` starts the worker as a separate service. It:
-- reads a rotatable, short-lived OIDC access token from a protected owner-only file on each cycle and verifies it using MEDFLOW's configured issuer/audience/JWKS;
+- rereads a protected, atomically rotatable OIDC access token on every cycle, rejects symlink/file-change races and verifies issuer/audience/JWKS plus a maximum 10-minute `exp - iat` lifetime;
 - resolves normal MEDFLOW authorization independently for each explicitly configured tenant/facility pair using `integration.partner.sandbox.process`;
 - processes configured scopes sequentially, with bounded per-scope batch and concurrency; it never enumerates tenants or uses an elevated SQL role;
 - loads an institution-reviewed `.mjs` ports module for protected resource references and trusted encounter/location crosswalks;
