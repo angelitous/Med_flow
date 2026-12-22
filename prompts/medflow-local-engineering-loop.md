@@ -104,3 +104,16 @@ Do not stop because one PR is blocked. Choose another dependency-ready task. Sto
 8. Leave changes uncommitted for the controller.
 
 Do real engineering work. Do not answer with a generic plan.
+
+## Continuous stress, saturation and persistent-error policy
+
+The controller runs the synthetic read-only k6 workload after every accepted code cycle:
+- smoke, progressive load, multi-stage stress and saturation up to 200 virtual users;
+- optional 10-minute soak at the end;
+- records JSON summaries, HTTP error rates, p95/p99 latency, functional checks and container CPU/memory/net-I/O statistics.
+
+A failed unit, PostgreSQL, simulation, container-health or k6 threshold is a release blocker for that cycle. Do not mark the task done, commit it, push it or promote it. Read the complete failing log, determine root cause, add a regression test where possible, and repair the code. Re-run the full matrix after each repair. After the repair budget is exhausted, leave the worktree intact and record a precise blocker; never hide a persistent failure by increasing thresholds, reducing load, skipping tests or reclassifying an unpassed test as a warning.
+
+Performance thresholds in the k6 script are provisional developer-workstation regression gates. They are not hospital capacity claims. The load target is the synthetic volatile-memory demo only. The persisted institutional Core requires a separate authorized non-production IdP, synthetic identities/grants and a dedicated Core API load harness before its HTTP performance can be claimed.
+
+The prototype may be described as an institution-facing synthetic engineering demonstrator only after the complete local test matrix, reproducible container build, installation/recovery drill, technical documentation, security review and a human acceptance checklist are available. It must never be described as clinical-ready or production-deployable without institutional validation and approval.
