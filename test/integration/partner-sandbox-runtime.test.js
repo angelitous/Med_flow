@@ -38,6 +38,10 @@ function verifiedResponse(body, init = {}) {
       scheme: "mtls",
       credentialRef: connector.auth.credentialRef,
       peerVerified: true,
+      destinationPolicy: "institution-cidr-pinned",
+      destinationAddressSetSha256: "c".repeat(64),
+      networkPolicySha256: "d".repeat(64),
+      destinationAddressSha256: "e".repeat(64),
       serverName: connector.auth.expectedServerName,
       tlsProtocol: "TLSv1.3",
       peerCertificateSha256: "a".repeat(64),
@@ -59,6 +63,7 @@ function ports({ cursor = null, save = true, shadowStored = true } = {}) {
         credentialRef: connector.auth.credentialRef,
         peerVerified: false,
         peerVerification: "per-response",
+        destinationPolicy: "institution-cidr-pinned",
         serverName: connector.auth.expectedServerName
       },
       async request(url, init) {
@@ -347,6 +352,38 @@ test("runtime quarantines a response that lacks evidence from the actual TLS soc
   assert.equal(p.calls.cursorWrites.length, 0);
 });
 
+
+test("runtime quarantines institutional egress policy violations instead of retrying them", async () => {
+  const p = ports();
+  p.transport.request = async () => {
+    const error = new Error("destination address denied");
+    error.code = "MTLS_EGRESS_POLICY_REJECTED";
+    throw error;
+  };
+  const result = await executeFhirSandboxPull({
+    connector, profile, trustedResourceId: resource.id, ...p, now: CLOCK
+  });
+  assert.equal(result.status, "quarantined");
+  assert.equal(result.reasonCode, "MTLS_EGRESS_POLICY_REJECTED");
+  assert.equal(p.calls.observations.length, 0);
+  assert.equal(p.calls.cursorWrites.length, 0);
+});
+
+test("runtime retries transient DNS resolution failures without accepting a response", async () => {
+  const p = ports();
+  p.transport.request = async () => {
+    const error = new Error("DNS resolver temporarily unavailable");
+    error.code = "MTLS_DNS_RESOLUTION_FAILED";
+    throw error;
+  };
+  const result = await executeFhirSandboxPull({
+    connector, profile, trustedResourceId: resource.id, ...p, now: CLOCK
+  });
+  assert.equal(result.status, "retry_scheduled");
+  assert.equal(result.reasonCode, "PARTNER_DNS_RESOLUTION_ERROR");
+  assert.equal(p.calls.observations.length, 0);
+  assert.equal(p.calls.cursorWrites.length, 0);
+});
 
 test("runtime quarantines TLS certificate and hostname validation failures instead of retrying them", async () => {
   const p = ports();

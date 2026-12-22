@@ -84,8 +84,9 @@ try {
   if (!institutionalPorts || typeof institutionalPorts !== "object" ||
       typeof institutionalPorts.resourceReferenceStore?.resolve !== "function" ||
       typeof institutionalPorts.resolveEncounter !== "function" ||
-      typeof institutionalPorts.resolveLocation !== "function") {
-    throw fail("WORKER_PORTS_MODULE_INVALID", "The institutional ports module did not provide protected source references and trusted encounter/location crosswalks");
+      typeof institutionalPorts.resolveLocation !== "function" ||
+      typeof institutionalPorts.networkPolicy?.resolveAllowedCidrs !== "function") {
+    throw fail("WORKER_PORTS_MODULE_INVALID", "The institutional ports module must provide protected references, trusted crosswalks and facility-scoped egress CIDR policy");
   }
 
   const credentialProvider = createFileBackedMtlsCredentialProvider({
@@ -96,7 +97,8 @@ try {
       return createMtlsFhirTransport({
         connector,
         profile,
-        credentialProvider
+        credentialProvider,
+        networkPolicy: institutionalPorts.networkPolicy
       });
     }
   };

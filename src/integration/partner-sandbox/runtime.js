@@ -18,6 +18,7 @@ function validateTransport(connector, transport) {
       security.credentialRef !== connector.auth.credentialRef ||
       security.peerVerification !== "per-response" ||
       security.peerVerified !== false ||
+      security.destinationPolicy !== "institution-cidr-pinned" ||
       security.serverName !== connector.auth.expectedServerName) {
     throw runtimeError(
       "The institution-managed transport must provide per-response TLS socket verification evidence",
@@ -32,8 +33,12 @@ function responsePeerIsVerified(response, connector) {
     evidence.scheme === "mtls" &&
     evidence.credentialRef === connector.auth.credentialRef &&
     evidence.peerVerified === true &&
+    evidence.destinationPolicy === "institution-cidr-pinned" &&
     evidence.serverName === connector.auth.expectedServerName &&
     ["TLSv1.2", "TLSv1.3"].includes(evidence.tlsProtocol) &&
+    /^[a-f0-9]{64}$/.test(evidence.destinationAddressSetSha256 || "") &&
+    /^[a-f0-9]{64}$/.test(evidence.networkPolicySha256 || "") &&
+    /^[a-f0-9]{64}$/.test(evidence.destinationAddressSha256 || "") &&
     /^[a-f0-9]{64}$/.test(evidence.peerCertificateSha256 || "") &&
     /^[a-f0-9]{64}$/.test(evidence.clientCertificateSha256 || ""));
 }
@@ -233,10 +238,11 @@ export async function executeFhirSandboxPull({
         signal: controller.signal
       });
     } catch (error) {
-      if (error?.code === "MTLS_PEER_VERIFICATION_FAILED") {
+      if (error?.code === "MTLS_PEER_VERIFICATION_FAILED" ||
+          error?.code === "MTLS_EGRESS_POLICY_REJECTED") {
         return Object.freeze({
           status: "quarantined",
-          reasonCode: "MTLS_PEER_VERIFICATION_FAILED",
+          reasonCode: error.code,
           networkWritesAttempted: false,
           domainMutationPerformed: false
         });
@@ -245,7 +251,9 @@ export async function executeFhirSandboxPull({
         connector,
         attempt,
         clock,
-        controller.signal.aborted ? "PARTNER_TIMEOUT" : "PARTNER_TRANSPORT_ERROR"
+        controller.signal.aborted ? "PARTNER_TIMEOUT" :
+          error?.code === "MTLS_DNS_RESOLUTION_FAILED" ? "PARTNER_DNS_RESOLUTION_ERROR" :
+            "PARTNER_TRANSPORT_ERROR"
       );
     }
 

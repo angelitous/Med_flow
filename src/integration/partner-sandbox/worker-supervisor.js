@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
-import { lstat, readFile } from "node:fs/promises";
+import { constants } from "node:fs";
+import { open } from "node:fs/promises";
 import { isAbsolute } from "node:path";
 import { resolveAuthorizationContext } from "../../infrastructure/identity/resolve-authorization-context.js";
 import { runPartnerSandboxBatch } from "./poll-worker.js";
@@ -51,12 +52,26 @@ export async function readPartnerWorkerAccessTokenFile(filePath) {
   if (typeof filePath !== "string" || !isAbsolute(filePath)) {
     throw supervisorError("WORKER_TOKEN_FILE_INVALID", "The worker access-token file path must be absolute");
   }
-  const info = await lstat(filePath).catch(() => null);
-  if (!info?.isFile() || info.isSymbolicLink() || info.size < 32 || info.size > 8192 ||
-      (info.mode & 0o077) !== 0) {
-    throw supervisorError("WORKER_TOKEN_FILE_UNSAFE", "The worker access-token file must be a small, regular file with owner-only permissions");
+  let handle;
+  let token;
+  try {
+    // Open the protected token inode without following a final-component symlink.
+    handle = await open(filePath, constants.O_RDONLY | (constants.O_NOFOLLOW || 0));
+    const before = await handle.stat();
+    if (!before.isFile() || before.size < 32 || before.size > 8192 || (before.mode & 0o077) !== 0) {
+      throw supervisorError("WORKER_TOKEN_FILE_UNSAFE", "The worker access-token file must be a small, regular file with owner-only permissions");
+    }
+    token = (await handle.readFile("utf8")).trim();
+    const after = await handle.stat();
+    if (before.dev !== after.dev || before.ino !== after.ino || before.size !== after.size || before.mtimeMs !== after.mtimeMs) {
+      throw supervisorError("WORKER_TOKEN_FILE_CHANGED", "The worker access-token file changed while being read");
+    }
+  } catch (error) {
+    if (typeof error?.code === "string" && error.code.startsWith("WORKER_")) throw error;
+    throw supervisorError("WORKER_TOKEN_FILE_UNSAFE", "The worker access-token file could not be opened safely");
+  } finally {
+    await handle?.close().catch(() => {});
   }
-  const token = (await readFile(filePath, "utf8")).trim();
   if (!JWT.test(token) || token.length > 8192) {
     throw supervisorError("WORKER_TOKEN_INVALID", "The worker access-token file does not contain one compact JWT");
   }
