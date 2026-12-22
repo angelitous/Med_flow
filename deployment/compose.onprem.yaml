@@ -13,6 +13,9 @@ services:
       MEDFLOW_OIDC_ISSUER: ${MEDFLOW_OIDC_ISSUER:?Set institutional OIDC issuer}
       MEDFLOW_OIDC_AUDIENCE: ${MEDFLOW_OIDC_AUDIENCE:?Set institutional OIDC audience}
       MEDFLOW_OIDC_JWKS_URL: ${MEDFLOW_OIDC_JWKS_URL:?Set institutional OIDC JWKS URL}
+      MEDFLOW_OIDC_AUTHORIZATION_ENDPOINT: ${MEDFLOW_OIDC_AUTHORIZATION_ENDPOINT:?Set institutional OIDC authorization endpoint}
+      MEDFLOW_OIDC_TOKEN_ENDPOINT: ${MEDFLOW_OIDC_TOKEN_ENDPOINT:?Set institutional OIDC token endpoint}
+      MEDFLOW_IDENTITY_HMAC_ACTIVE_KEY_VERSION: ${MEDFLOW_IDENTITY_HMAC_ACTIVE_KEY_VERSION:?Set active HMAC key version}
       MEDFLOW_OIDC_CLIENT_ID: ${MEDFLOW_OIDC_CLIENT_ID:?Set institutional browser client ID}
       MEDFLOW_OIDC_SETUP_CLIENT_ID: ${MEDFLOW_OIDC_SETUP_CLIENT_ID:?Set institutional setup client ID}
       MEDFLOW_OIDC_REDIRECT_URI: ${MEDFLOW_OIDC_REDIRECT_URI:?Set exact identity review redirect URI}
@@ -85,6 +88,9 @@ services:
       MEDFLOW_OIDC_ISSUER: ${MEDFLOW_OIDC_ISSUER:?Set institutional OIDC issuer}
       MEDFLOW_OIDC_AUDIENCE: ${MEDFLOW_OIDC_AUDIENCE:?Set institutional OIDC audience}
       MEDFLOW_OIDC_JWKS_URL: ${MEDFLOW_OIDC_JWKS_URL:?Set institutional OIDC JWKS URL}
+      MEDFLOW_OIDC_AUTHORIZATION_ENDPOINT: ${MEDFLOW_OIDC_AUTHORIZATION_ENDPOINT:?Set institutional OIDC authorization endpoint}
+      MEDFLOW_OIDC_TOKEN_ENDPOINT: ${MEDFLOW_OIDC_TOKEN_ENDPOINT:?Set institutional OIDC token endpoint}
+      MEDFLOW_IDENTITY_HMAC_ACTIVE_KEY_VERSION: ${MEDFLOW_IDENTITY_HMAC_ACTIVE_KEY_VERSION:?Set active HMAC key version}
       MEDFLOW_DATA_DIR: /var/lib/medflow
       MEDFLOW_BACKUP_DIR: /var/backups/medflow
     secrets:
