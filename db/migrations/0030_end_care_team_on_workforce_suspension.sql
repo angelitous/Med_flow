@@ -113,6 +113,15 @@ CREATE POLICY patient_care_team_manager_reassignment_select
     )
     AND EXISTS (
       SELECT 1
+      FROM patient_administration.patient_care_team_assignments prior_cta
+      WHERE prior_cta.tenant_id=patients.tenant_id
+        AND prior_cta.facility_id=NULLIF(current_setting('medflow.facility_id',true),'')::uuid
+        AND prior_cta.patient_id=patients.id
+        AND prior_cta.service_id=NULLIF(current_setting('medflow.service_id',true),'')::uuid
+        AND prior_cta.status='ended'
+    )
+    AND EXISTS (
+      SELECT 1
       FROM identity.workforce_assignments wa
       JOIN identity.principals p
         ON p.issuer=wa.issuer AND p.subject=wa.subject AND p.status='active'
