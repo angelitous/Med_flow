@@ -542,7 +542,10 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       }
 
       const body = await readJsonBody(req, {
-        maxBytes: route === "piset.aggregate.import" ? 2097152 : route.startsWith("organization.profile.") ? 131072 : 8192
+        maxBytes: route === "piset.aggregate.import" ? 2097152
+          : route.startsWith("organization.profile.") || route.startsWith("clinical.") ||
+            route === "clinical.outcome.reconcile" || route === "clinical.outcome.adjudicate"
+            ? 131072 : 8192
       });
 
       if (route === "clinical.intelligence.assessment.create" && clinicalAssessmentCreateMatch) {
