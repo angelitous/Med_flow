@@ -234,6 +234,57 @@ CREATE POLICY workflow_instance_scoped_select ON workflow.instances
         'workflow.stage.advance'
       )
       OR (
+        current_setting('medflow.permission_code', true) = 'workflow.handoff.create'
+        AND EXISTS (
+          SELECT 1 FROM workflow.tasks t
+           WHERE t.tenant_id = instances.tenant_id AND t.facility_id = instances.facility_id
+             AND t.purpose_code = instances.purpose_code AND t.workflow_instance_id = instances.id
+             AND t.owner_issuer = current_setting('medflow.actor_issuer', true)
+             AND t.owner_subject = current_setting('medflow.actor_subject', true)
+             AND t.owner_role_code = current_setting('medflow.role_code', true)
+             AND (
+               t.status = 'in_progress'
+               OR (
+                 t.status = 'waiting_external'
+                 AND EXISTS (
+                   SELECT 1 FROM workflow.handoffs h
+                    WHERE h.tenant_id = t.tenant_id AND h.facility_id = t.facility_id
+                      AND h.purpose_code = t.purpose_code AND h.task_id = t.id
+                      AND h.status = 'pending'
+                      AND h.source_owner_issuer = current_setting('medflow.actor_issuer', true)
+                      AND h.source_owner_subject = current_setting('medflow.actor_subject', true)
+                      AND h.source_role_code = current_setting('medflow.role_code', true)
+                 )
+               )
+             )
+        )
+      )
+      OR (
+        current_setting('medflow.permission_code', true) IN (
+          'workflow.handoff.read', 'workflow.handoff.respond', 'workflow.handoff.cancel'
+        )
+        AND EXISTS (
+          SELECT 1 FROM workflow.tasks t
+           WHERE t.tenant_id = instances.tenant_id AND t.facility_id = instances.facility_id
+             AND t.purpose_code = instances.purpose_code AND t.workflow_instance_id = instances.id
+             AND EXISTS (
+               SELECT 1 FROM workflow.handoffs h
+                WHERE h.tenant_id = t.tenant_id AND h.facility_id = t.facility_id
+                  AND h.purpose_code = t.purpose_code AND h.task_id = t.id
+             )
+        )
+      )
+      OR (
+        current_setting('medflow.permission_code', true) = 'workflow.sla.process'
+        AND EXISTS (
+          SELECT 1 FROM workflow.task_sla_events e
+           WHERE e.tenant_id = instances.tenant_id
+             AND e.facility_id = instances.facility_id
+             AND e.purpose_code = instances.purpose_code
+             AND e.workflow_instance_id = instances.id
+        )
+      )
+      OR (
         current_setting('medflow.permission_code', true) IN (
           'operations.maintenance.request.read', 'operations.maintenance.request.verify'
         )
@@ -250,7 +301,8 @@ CREATE POLICY workflow_instance_task_version_update ON workflow.instances
     AND purpose_code = current_setting('medflow.purpose_code', true)
     AND current_setting('medflow.permission_code', true) IN (
       'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate',
-      'workflow.stage.advance'
+      'workflow.stage.advance', 'workflow.handoff.create', 'workflow.handoff.respond',
+      'workflow.handoff.cancel', 'workflow.sla.process'
     )
   )
   WITH CHECK (
@@ -292,6 +344,37 @@ CREATE POLICY workflow_task_scoped_select ON workflow.tasks
         'workflow.instance.start', 'workflow.instance.read', 'workflow.task.read',
         'workflow.task.claim', 'workflow.task.update', 'workflow.task.escalate',
         'workflow.stage.advance'
+      )
+      OR (
+        current_setting('medflow.permission_code', true) = 'workflow.handoff.create'
+        AND owner_issuer = current_setting('medflow.actor_issuer', true)
+        AND owner_subject = current_setting('medflow.actor_subject', true)
+        AND owner_role_code = current_setting('medflow.role_code', true)
+        AND (
+          status = 'in_progress'
+          OR (
+            status = 'waiting_external'
+            AND EXISTS (
+              SELECT 1 FROM workflow.handoffs h
+               WHERE h.tenant_id = tasks.tenant_id AND h.facility_id = tasks.facility_id
+                 AND h.purpose_code = tasks.purpose_code AND h.task_id = tasks.id
+                 AND h.status = 'pending'
+                 AND h.source_owner_issuer = current_setting('medflow.actor_issuer', true)
+                 AND h.source_owner_subject = current_setting('medflow.actor_subject', true)
+                 AND h.source_role_code = current_setting('medflow.role_code', true)
+            )
+          )
+        )
+      )
+      OR (
+        current_setting('medflow.permission_code', true) IN (
+          'workflow.handoff.read', 'workflow.handoff.respond', 'workflow.handoff.cancel'
+        )
+        AND EXISTS (
+          SELECT 1 FROM workflow.handoffs h
+           WHERE h.tenant_id = tasks.tenant_id AND h.facility_id = tasks.facility_id
+             AND h.purpose_code = tasks.purpose_code AND h.task_id = tasks.id
+        )
       )
       OR (
         current_setting('medflow.permission_code', true) IN (
