@@ -92,7 +92,16 @@ async function appendTransition(client, context, {
   );
 }
 
+async function acquirePartnerWorkerCapacityLock(client, context) {
+  await client.query(
+    "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))",
+    ["medflow.partner-worker-capacity.v1:" + context.tenantId + ":" + PARTNER_POLL_SERVICE_CODE]
+  );
+}
+
 async function lockPartnerWorkerCapacityPolicy(client, context) {
+  // Transaction-scoped advisory lock avoids granting workers UPDATE access to the policy row.
+  await acquirePartnerWorkerCapacityLock(client, context);
   const inserted = await client.query(
     `INSERT INTO integration.partner_worker_capacity_policies (
        tenant_id, service_code, max_concurrent, max_per_facility
@@ -115,8 +124,7 @@ async function lockPartnerWorkerCapacityPolicy(client, context) {
   const result = await client.query(
     `SELECT max_concurrent, max_per_facility
        FROM integration.partner_worker_capacity_policies
-      WHERE tenant_id=$1 AND service_code=$2
-      FOR UPDATE`,
+      WHERE tenant_id=$1 AND service_code=$2`,
     [context.tenantId, PARTNER_POLL_SERVICE_CODE]
   );
   if (result.rowCount !== 1) {
@@ -139,6 +147,7 @@ export async function configurePartnerWorkerCapacityPolicy(pool, context, {
   }
   assertCorrelationId(correlationId);
   return withAuthorizedTransaction(pool, context, async client => {
+    await acquirePartnerWorkerCapacityLock(client, context);
     const result = await client.query(
       `INSERT INTO integration.partner_worker_capacity_policies (
          tenant_id, service_code, max_concurrent, max_per_facility,
