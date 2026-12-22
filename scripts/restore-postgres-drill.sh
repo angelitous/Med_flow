@@ -7,18 +7,87 @@ umask 077
 : "${PGSERVICEFILE:?PGSERVICEFILE must point to a protected pg_service.conf}"
 : "${PGPASSFILE:?PGPASSFILE must point to a protected .pgpass file}"
 : "${MEDFLOW_RESTORE_DRILL_REPORT:?MEDFLOW_RESTORE_DRILL_REPORT must be an absolute report path}"
-for command in age pg_restore psql sha256sum node; do
+for command in age pg_restore psql sha256sum node stat; do
   command -v "$command" >/dev/null 2>&1 || { echo "Required command unavailable: $command" >&2; exit 1; }
 done
 case "$MEDFLOW_RESTORE_BACKUP_FILE" in /*) ;; *) echo "Backup path must be absolute" >&2; exit 1 ;; esac
 case "$MEDFLOW_BACKUP_AGE_IDENTITY_FILE" in /*) ;; *) echo "Age identity path must be absolute" >&2; exit 1 ;; esac
 case "$MEDFLOW_RESTORE_DRILL_REPORT" in /*) ;; *) echo "Restore report path must be absolute" >&2; exit 1 ;; esac
+case "$PGSERVICEFILE" in /*) ;; *) echo "PGSERVICEFILE must be absolute" >&2; exit 1 ;; esac
+case "$PGPASSFILE" in /*) ;; *) echo "PGPASSFILE must be absolute" >&2; exit 1 ;; esac
+[[ "$MEDFLOW_RESTORE_TARGET_PGSERVICE" =~ ^[A-Za-z0-9_.-]{1,63}$ ]] || {
+  echo "MEDFLOW_RESTORE_TARGET_PGSERVICE contains unsupported characters" >&2
+  exit 1
+}
 test -f "$MEDFLOW_RESTORE_BACKUP_FILE" && test ! -L "$MEDFLOW_RESTORE_BACKUP_FILE"
-test -f "$MEDFLOW_RESTORE_BACKUP_FILE.sha256" && test -f "$MEDFLOW_BACKUP_AGE_IDENTITY_FILE"
+test -s "$MEDFLOW_RESTORE_BACKUP_FILE"
+test -f "$MEDFLOW_RESTORE_BACKUP_FILE.sha256" && test ! -L "$MEDFLOW_RESTORE_BACKUP_FILE.sha256"
+test -f "$MEDFLOW_RESTORE_BACKUP_FILE.manifest" && test ! -L "$MEDFLOW_RESTORE_BACKUP_FILE.manifest"
+test -f "$MEDFLOW_BACKUP_AGE_IDENTITY_FILE" && test ! -L "$MEDFLOW_BACKUP_AGE_IDENTITY_FILE"
+test -s "$MEDFLOW_BACKUP_AGE_IDENTITY_FILE"
+test -f "$PGSERVICEFILE" && test ! -L "$PGSERVICEFILE"
+test -f "$PGPASSFILE" && test ! -L "$PGPASSFILE"
+identity_owner="$(stat -c '%u' "$MEDFLOW_BACKUP_AGE_IDENTITY_FILE")"
+identity_mode="$(stat -c '%a' "$MEDFLOW_BACKUP_AGE_IDENTITY_FILE")"
+if [ "$identity_owner" != "$(id -u)" ] || (( (8#$identity_mode & 077) != 0 )); then
+  echo "Age identity must be owned by the restore process user and inaccessible to group/other" >&2
+  exit 1
+fi
+
 backup_directory="$(dirname "$MEDFLOW_RESTORE_BACKUP_FILE")"
 backup_name="$(basename "$MEDFLOW_RESTORE_BACKUP_FILE")"
+[[ "$backup_name" =~ ^medflow-postgres-[0-9T.Z]+\.dump\.age$ ]] || {
+  echo "Backup filename does not match the MEDFLOW backup artifact contract" >&2
+  exit 1
+}
 (cd "$backup_directory" && sha256sum --check "$backup_name.sha256")
 backup_sha256="$(sha256sum "$MEDFLOW_RESTORE_BACKUP_FILE" | awk '{print $1}')"
+node --input-type=module - "$MEDFLOW_RESTORE_BACKUP_FILE.manifest" "$backup_name" "$backup_sha256" <<'NODE'
+import { readFile } from "node:fs/promises";
+const [manifestPath, expectedArtifact, expectedSha256] = process.argv.slice(2);
+const text = await readFile(manifestPath, "utf8");
+const manifest = Object.fromEntries(text.split(/\r?\n/).filter(Boolean).map(line => {
+  const separator = line.indexOf("=");
+  if (separator < 1) throw new Error("Backup manifest contains a malformed line");
+  return [line.slice(0, separator), line.slice(separator + 1)];
+}));
+const expectedKeys = [
+  "schema_version", "created_at", "database_service", "release_id",
+  "artifact", "scope", "encryption", "sha256"
+];
+if (
+  Object.keys(manifest).length !== expectedKeys.length ||
+  expectedKeys.some(key => !Object.hasOwn(manifest, key)) ||
+  manifest.schema_version !== "medflow.postgres-backup.v1" ||
+  manifest.artifact !== expectedArtifact ||
+  manifest.scope !== "postgresql-only" ||
+  manifest.encryption !== "age" ||
+  manifest.sha256 !== expectedSha256 ||
+  !/^\\d{8}T\\d{6}\\.\\d{9}Z$/.test(manifest.created_at) ||
+  !/^[A-Za-z0-9_.-]{1,63}$/.test(manifest.database_service) ||
+  !(manifest.release_id === "unknown" || /^[a-f0-9]{40}$/.test(manifest.release_id))
+) {
+  throw new Error("Backup manifest does not match the MEDFLOW PostgreSQL backup artifact");
+}
+NODE
+
+report_directory="$(dirname "$MEDFLOW_RESTORE_DRILL_REPORT")"
+mkdir -p -- "$report_directory"
+if [ -L "$report_directory" ] || [ ! -d "$report_directory" ]; then
+  echo "Restore report directory must be a real directory, not a symbolic link" >&2
+  exit 1
+fi
+if [ -e "$MEDFLOW_RESTORE_DRILL_REPORT" ] || [ -L "$MEDFLOW_RESTORE_DRILL_REPORT" ]; then
+  echo "Restore drill report already exists; refusing to overwrite it" >&2
+  exit 1
+fi
+report_owner="$(stat -c '%u' "$report_directory")"
+if [ "$report_owner" != "$(id -u)" ]; then
+  echo "Restore report directory must be owned by the restore process user" >&2
+  exit 1
+fi
+chmod 700 "$report_directory"
+
 target_database="$(psql --no-psqlrc --no-password --tuples-only --no-align \
   --dbname="service=$MEDFLOW_RESTORE_TARGET_PGSERVICE" --command="SELECT current_database()")"
 case "$target_database" in *_restore_drill) ;; *) echo "Target DB must end in _restore_drill; refusing to touch another database" >&2; exit 1 ;; esac
@@ -40,7 +109,6 @@ if [ "$migration_count" -lt 1 ] || [ "$rls_table_count" -ne 4 ]; then
   echo "Restore drill failed required migration or forced-RLS verification." >&2
   exit 1
 fi
-mkdir -p "$(dirname "$MEDFLOW_RESTORE_DRILL_REPORT")"
 node --input-type=module - "$MEDFLOW_RESTORE_DRILL_REPORT" "$backup_sha256" "$target_database" "$migration_count" "$rls_table_count" <<'NODE'
 import { writeFile } from "node:fs/promises";
 const [reportPath, backupSha256, targetDatabase, migrationCount, rlsTableCount] = process.argv.slice(2);
@@ -54,8 +122,7 @@ const report = {
   forced_rls_tables_verified: Number(rlsTableCount),
   scope: "postgresql-only"
 };
-await writeFile(reportPath, JSON.stringify(report, null, 2) + "\n", { mode: 0o600 });
+await writeFile(reportPath, JSON.stringify(report, null, 2) + "\n", { mode: 0o600, flag: "wx" });
 NODE
-chmod 600 "$MEDFLOW_RESTORE_DRILL_REPORT"
 echo "PostgreSQL restore drill passed for isolated target: $target_database"
 echo "This report does not attest media-object or KMS/HSM key restoration."
