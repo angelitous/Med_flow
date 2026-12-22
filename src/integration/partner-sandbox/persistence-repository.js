@@ -148,23 +148,25 @@ export async function configurePartnerWorkerCapacityPolicy(pool, context, {
   assertCorrelationId(correlationId);
   return withAuthorizedTransaction(pool, context, async client => {
     await acquirePartnerWorkerCapacityLock(client, context);
+    await client.query(
+      `DELETE FROM integration.partner_worker_capacity_policies
+        WHERE tenant_id=$1 AND service_code=$2`,
+      [context.tenantId, PARTNER_POLL_SERVICE_CODE]
+    );
     const result = await client.query(
       `INSERT INTO integration.partner_worker_capacity_policies (
          tenant_id, service_code, max_concurrent, max_per_facility,
          updated_by_issuer, updated_by_subject, updated_at
        ) VALUES ($1,$2,$3,$4,$5,$6,now())
-       ON CONFLICT (tenant_id, service_code)
-       DO UPDATE SET max_concurrent=EXCLUDED.max_concurrent,
-                     max_per_facility=EXCLUDED.max_per_facility,
-                     updated_by_issuer=EXCLUDED.updated_by_issuer,
-                     updated_by_subject=EXCLUDED.updated_by_subject,
-                     updated_at=now()
        RETURNING service_code, max_concurrent, max_per_facility, updated_at`,
       [
         context.tenantId, PARTNER_POLL_SERVICE_CODE, maxConcurrent, maxPerFacility,
         context.actorIssuer, context.actorSubject
       ]
     );
+    if (result.rowCount !== 1) {
+      throw repoError(503, "PARTNER_WORKER_CAPACITY_POLICY_WRITE_FAILED", "The institutional capacity policy could not be replaced");
+    }
     await audit(client, context, {
       action: "update",
       resourceType: "partner_worker_capacity_policy",
