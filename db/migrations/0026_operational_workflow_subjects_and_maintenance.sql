@@ -418,7 +418,9 @@ CREATE POLICY outbox_append_by_domain_command ON integration.outbox_events
       OR
       (aggregate_type = 'workflow' AND current_setting('medflow.permission_code', true) IN (
         'workflow.instance.start', 'workflow.task.claim', 'workflow.task.update',
-        'workflow.task.escalate', 'workflow.stage.advance'
+        'workflow.task.escalate', 'workflow.stage.advance',
+        'workflow.handoff.create', 'workflow.handoff.respond', 'workflow.handoff.cancel',
+        'workflow.sla.process'
       ))
       OR
       (aggregate_type = 'workflow'
