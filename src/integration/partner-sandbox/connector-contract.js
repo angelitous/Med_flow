@@ -1,7 +1,6 @@
 import { isIP } from "node:net";
 import { assertSyntheticPartnerProfile, assertUuid } from "../partner-adapters/profile.js";
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const SECRET_MATERIAL_KEY = /(?:access.?token|authorization|client.?secret|private.?key|certificate.?pem|password|bearer)/i;
 const VAULT_REFERENCE = /^vault:\/\/[A-Za-z0-9._/-]{8,180}$/;
 const RESOURCE_ID = /^[A-Za-z0-9.-]{1,64}$/;
@@ -12,11 +11,11 @@ function fail(message, code = "INVALID_SANDBOX_CONNECTOR") {
   return error;
 }
 
-function hasInlineSecret(value, path = "connector") {
+function hasInlineSecret(value) {
   if (!value || typeof value !== "object") return false;
   for (const [key, child] of Object.entries(value)) {
     if (SECRET_MATERIAL_KEY.test(key)) return true;
-    if (child && typeof child === "object" && hasInlineSecret(child, path + "." + key)) return true;
+    if (child && typeof child === "object" && hasInlineSecret(child)) return true;
   }
   return false;
 }
@@ -36,6 +35,10 @@ function validateEndpoint(value, allowedOrigins, expectedServerName) {
   if (typeof value !== "string" || value.includes("\\") || /%(?:2e|2f|5c)/i.test(value)) {
     throw fail("FHIR endpoint base URL is invalid");
   }
+  const rawPath = /^https:\/\/[^/?#]+([^?#]*)/i.exec(value)?.[1] || "/";
+  if (rawPath.split("/").some(segment => segment === "." || segment === "..")) {
+    throw fail("FHIR endpoint path traversal is not permitted");
+  }
   let url;
   try { url = new URL(value); }
   catch { throw fail("FHIR endpoint base URL must be absolute"); }
@@ -50,9 +53,6 @@ function validateEndpoint(value, allowedOrigins, expectedServerName) {
   if (!allowedOrigins.includes(url.origin)) {
     throw fail("FHIR endpoint origin is not allowlisted by the connector contract");
   }
-  if (url.pathname.split("/").some(segment => segment === "." || segment === "..")) {
-    throw fail("FHIR endpoint path traversal is not permitted");
-  }
   if (url.hostname !== expectedServerName) {
     throw fail("The configured TLS server identity must match the allowlisted endpoint hostname");
   }
@@ -60,7 +60,7 @@ function validateEndpoint(value, allowedOrigins, expectedServerName) {
 }
 
 export function assertTrustedFhirResourceId(value) {
-  if (typeof value !== "string" || !RESOURCE_ID.test(value)) {
+  if (typeof value !== "string" || !RESOURCE_ID.test(value) || value === "." || value === "..") {
     throw fail("A trusted, bounded FHIR Encounter resource id is required", "INVALID_SOURCE_REFERENCE");
   }
   return value;
