@@ -69,7 +69,9 @@ The Core v1 persistence API is now implemented on `feat/clinical-learning-core-a
 - Request bodies reject unknown fields, including client-supplied actor/tenant/facility/permission fields. The authenticated context supplies actor and scope.
 - The real HTTP integration test exercises the routes against disposable PostgreSQL and checks spoofed identity fields and wrong-purpose requests.
 
-**Still pending in CL-03:** clinician-facing UI, interaction design for review/feedback, and integration into the existing clinical workspace. The API alone is not a usable clinical workflow and remains outside production activation.
+**Implemented UI slice:** `public/core/clinical-review.html`, `clinical-review.css` and `clinical-review.js` provide an institutional OIDC/PKCE workspace that loads an assessment by UUID, displays immutable hypotheses and the append-only feedback timeline, records physician feedback with idempotency/optimistic concurrency, reconciles the outcome and loads an outcome by UUID. It is linked from the institutional identity-review workspace and is served only through the institutional static-asset allowlist.
+
+**Still pending in CL-03:** a server-authorized encounter/patient worklist and search, automatic handoff of encounter/assessment references from upstream workflows, an integrated signed-discharge-document picker, and full end-to-end usability testing with institutional clinicians. The current screen accepts UUIDs and the current ADT record version as manual inputs. It is a review interface prototype, not a clinically validated workflow and is not enabled for production patient care.
 
 ### CL-04 — Closeout/follow-up
 
@@ -97,4 +99,4 @@ Valid/invalid schemas; cross-tenant/facility/purpose and expired scopes; wrong r
 
 Before production: confirm intended use and medical-device-software applicability/classification; approve data-use basis/privacy per secondary use; complete threat model, RLS, backup/restore and on-prem preflight; define professional responsibility/supervision; validate for target population/service; complete human-factors and prospective evaluation; approve release and monitoring.
 
-CL-00 is complete. CL-01 persistence and the Core v1 API portions of CL-02/CL-03 are implemented on stacked draft PRs; final CI verification for the HTTP integration test is in progress. The clinician UI and CL-04 through CL-08 remain incomplete. The learning loop remains incomplete until every applicable gate passes.
+CL-00 is complete. CL-01 persistence, CL-02 synchronization, the Core v1 API and the first OIDC-protected physician review UI slice are implemented on stacked draft PRs. Final CI verification is in progress; the full suite still has a known institutional-profile 401 failure on the base branch. Encounter worklist/search, full discharge-document integration and CL-04 through CL-08 remain incomplete. The learning loop remains incomplete until every applicable gate passes.
