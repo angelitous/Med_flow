@@ -1,7 +1,7 @@
 # MEDFLOW — Clinical Learning Loop Execution Plan
 
 - Baseline date: 2026-12-21
-- Status: contract/target-architecture slice; runtime work not started by this change
+- Status: CL-00 contract baseline complete; CL-01 persistence implementation and PostgreSQL verification in progress
 - Deployment target: institution-controlled, on-premises
 
 ## Objective and scope
@@ -34,7 +34,20 @@ Add the ADR, architecture, five JSON Schemas and synthetic contract tests. No cl
 
 ### CL-01 — Append-only persistence
 
-Add forward-only migrations. Keep prediction, feedback, outcome reconciliation, adjudication, eligibility, dataset snapshot and model candidate/release as separate records. Each requires tenant/facility/purpose scope, encounter link, server-derived actor, version, timestamps and source references. Enable and FORCE RLS. Use composite foreign keys to prevent cross-tenant/facility links. Historical feedback, signed outcome and adjudication decisions are immutable; corrections append linked versions.
+Implementation slice now present on `feat/clinical-learning-persistence-rls-20261222`:
+
+- `db/migrations/0028_clinical_learning_persistence.sql` creates assessment snapshots, model hypotheses, physician feedback events, versioned outcome reconciliations, versioned data-use authorization chains, diagnostic adjudications and purpose-specific eligibility decisions.
+- Each patient-linked record is scoped by tenant, facility, patient, encounter and purpose through composite foreign keys and active patient-access-scope checks.
+- All seven tables use ENABLE/FORCE ROW LEVEL SECURITY. The application role receives SELECT/INSERT only; historical UPDATE/DELETE privileges are withheld and mutation-rejection triggers are installed.
+- Treatment records use the `treatment` purpose. Secondary adjudication/quality/research access uses distinct `quality` or `research` scopes and an exact, current, approved data-use authorization linked to the source outcome. Revocation is an append-only authorization version; stale authorization IDs cannot be reused.
+- Outcome reconciliation can remain undetermined. Pending results require a follow-up plan. Amendments create a new linked outcome version and preserve the previous version.
+- The repository implements transaction-bound commands for assessment creation, physician feedback, outcome reconciliation, authorization/revocation, diagnostic adjudication and eligibility evaluation. Commands use server-sealed authorization contexts, idempotency, optimistic version checks, audit entries and the durable outbox.
+- Event aggregates and permission registries are extended for the new subsystem. Event envelopes continue to carry opaque resource references and hashes rather than clinical narratives or direct patient identifiers.
+- Adjudication and eligibility commands must match the exact source-outcome version and current authorization. Predictive model uses require a patient-level partition policy and reference-confirmed/adjudicated-supported labels.
+
+**Not enabled in this slice:** no HTTP routes, user interface, dataset snapshot builder, model-training worker or production model promotion. The repository methods are persistence primitives only.
+
+**Current exit gate:** CI must successfully apply all migrations from an empty test database and pass the synthetic PostgreSQL integration test for idempotency, versioning, RLS, authorization revocation, secondary-use reads and append-only permissions. Any unrelated pre-existing suite failure must be reported separately and compared against the branch base.
 
 ### CL-02 — Permission/event synchronization
 
@@ -70,4 +83,4 @@ Valid/invalid schemas; cross-tenant/facility/purpose and expired scopes; wrong r
 
 Before production: confirm intended use and medical-device-software applicability/classification; approve data-use basis/privacy per secondary use; complete threat model, RLS, backup/restore and on-prem preflight; define professional responsibility/supervision; validate for target population/service; complete human-factors and prospective evaluation; approve release and monitoring.
 
-CL-00 is complete only when architecture documents, five schemas and automated synthetic contract tests are committed. The learning loop remains incomplete until CL-01 through CL-08 pass.
+CL-00 is complete: architecture documents, ADR-026, five schemas and synthetic contract tests are committed. CL-01 implementation is in progress and is not complete until migration replay and PostgreSQL integration tests pass. The learning loop remains incomplete until CL-01 through CL-08 pass.
