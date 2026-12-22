@@ -19,6 +19,14 @@ function scimTransaction(pool,connector,callback){
     return callback(client);
   });
 }
+async function lockWorkforceLifecycleProfile(client,tenantId,facilityId,profileId){
+  // Serialize HR writes, human review and reinstatement without granting
+  // UPDATE on the HR profile to a reinstatement actor.
+  await client.query(
+    "SELECT pg_advisory_xact_lock(hashtextextended($1 || ':' || $2 || ':' || $3,0))",
+    [tenantId,facilityId,profileId]
+  );
+}
 async function audit(client,context,action,resourceType,resourceId,correlationId){
   await client.query(
     "INSERT INTO audit.access_events (tenant_id,facility_id,actor_issuer,actor_subject,purpose_code,permission_code,action,resource_type,resource_id,outcome,policy_version,correlation_id) "+
@@ -151,6 +159,7 @@ export async function listScimUsers(pool,connector,{filter=null,startIndex=1,cou
 export async function patchScimUser(pool,connector,profileId,next,{requestBody,idempotencyKey,ifMatch=null}={}){
   const key=idemKey(idempotencyKey),requestHash=sha256Canonical({operation:"patch",profileId,requestBody}),payloadHash=sha256Canonical(canonicalProfile(next));
   return scimTransaction(pool,connector,async client=>{
+    await lockWorkforceLifecycleProfile(client,connector.tenantId,connector.facilityId,profileId);
     const replay=await idempotentEvent(client,connector,key,requestHash);
     if(replay)return replay;
     const current=await getProfileById(client,connector,profileId,{forUpdate:true});
@@ -172,6 +181,7 @@ export async function patchScimUser(pool,connector,profileId,next,{requestBody,i
 
 export async function deleteScimUser(pool,connector,profileId,{idempotencyKey,ifMatch=null}={}){
   return scimTransaction(pool,connector,async client=>{
+    await lockWorkforceLifecycleProfile(client,connector.tenantId,connector.facilityId,profileId);
     const current=await getProfileById(client,connector,profileId,{forUpdate:true});
     if(!current)fail("SCIM_USER_NOT_FOUND","SCIM User not found",404);
     const requestHash=sha256Canonical({operation:"delete",profileId});
@@ -230,6 +240,7 @@ export async function listWorkforceAccessBlocks(pool,context,{limit:pageSize=100
 
 export async function reviewWorkforceLifecycleProfile(pool,context,{profileId,expectedVersion,issuer,subject,correlationId=randomUUID()}){
   return withAuthorizedTransaction(pool,context,async client=>{
+    await lockWorkforceLifecycleProfile(client,context.tenantId,context.facilityId,profileId);
     const locked=await client.query(
       "SELECT "+PROFILE_COLUMNS+" FROM identity.workforce_lifecycle_profiles WHERE tenant_id=$1 AND facility_id=$2 AND id=$3 FOR UPDATE",
       [context.tenantId,context.facilityId,profileId]
@@ -305,13 +316,19 @@ export async function reviewWorkforceLifecycleProfile(pool,context,{profileId,ex
 
 export async function reinstateWorkforceAccess(pool,context,{blockId,expectedVersion,reasonCode,correlationId=randomUUID()}){
   return withAuthorizedTransaction(pool,context,async client=>{
+    const target=await client.query(
+      "SELECT profile_id FROM identity.workforce_access_blocks WHERE tenant_id=$1 AND facility_id=$2 AND id=$3",
+      [context.tenantId,context.facilityId,blockId]
+    );
+    if(!target.rowCount)fail("WORKFORCE_ACCESS_BLOCK_NOT_FOUND","Workforce access block not found",404);
+    await lockWorkforceLifecycleProfile(client,context.tenantId,context.facilityId,target.rows[0].profile_id);
     const locked=await client.query(
       "SELECT b.id,b.issuer,b.subject,b.profile_id,b.record_version,b.status,l.linked_by_issuer,l.linked_by_subject,p.employment_active,p.record_version AS profile_version,p.reviewed_version,p.reviewed_by_issuer,p.reviewed_by_subject "+
       "FROM identity.workforce_access_blocks b JOIN identity.workforce_lifecycle_profiles p "+
       "ON p.tenant_id=b.tenant_id AND p.facility_id=b.facility_id AND p.id=b.profile_id "+
       "JOIN identity.workforce_external_identity_links l "+
       "ON l.tenant_id=b.tenant_id AND l.facility_id=b.facility_id AND l.profile_id=b.profile_id "+
-      "WHERE b.tenant_id=$1 AND b.facility_id=$2 AND b.id=$3 FOR UPDATE OF b FOR SHARE OF p",
+      "WHERE b.tenant_id=$1 AND b.facility_id=$2 AND b.id=$3 FOR UPDATE OF b",
       [context.tenantId,context.facilityId,blockId]
     );
     if(!locked.rowCount)fail("WORKFORCE_ACCESS_BLOCK_NOT_FOUND","Workforce access block not found",404);
