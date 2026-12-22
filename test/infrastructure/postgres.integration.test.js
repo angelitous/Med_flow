@@ -1833,7 +1833,9 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
         "operations.maintenance.request.read", "operations.maintenance.request.verify",
         "operations.supply.requisition.read", "operations.supply.requisition.decide"
       ]],
-      
+      ["supply_authorizer", [
+        "operations.supply.requisition.read", "operations.supply.requisition.decide"
+      ]]
     ];
     for (const [roleCode, permissionCodes] of maintenanceGrants) {
       for (const permissionCode of permissionCodes) {
