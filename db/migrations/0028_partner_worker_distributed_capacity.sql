@@ -319,7 +319,7 @@ CREATE TRIGGER partner_poll_job_unexpired_lease_owner_guard
 CREATE FUNCTION integration.guard_partner_poll_job_initial_status()
 RETURNS trigger
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
   IF NEW.status = 'leased' THEN
     RAISE EXCEPTION 'partner poll jobs must be enqueued pending and claimed through a lease transition'
@@ -327,7 +327,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER partner_poll_job_initial_status_guard
   BEFORE INSERT ON integration.partner_poll_jobs
