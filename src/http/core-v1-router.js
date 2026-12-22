@@ -29,6 +29,13 @@ import {
   createSupplyCatalogItem, listSupplyCatalogItems, createSupplyRequisition,
   listSupplyRequisitions, decideSupplyRequisition
 } from "../operations/supply-requisition-repository.js";
+import {
+  createClinicalAssessmentSnapshot, recordClinicalHypothesisFeedback, reconcileClinicalOutcome,
+  createLearningDataUseAuthorization, createClinicalDiagnosticAdjudication,
+  createLearningEligibilityDecision, getClinicalAssessmentSnapshot, getClinicalOutcome,
+  listLearningEligibilityDecisions, listClinicalAssessmentsForEncounter,
+  getLatestClinicalOutcomeForEncounter
+} from "../clinical-intelligence/clinical-learning-repository.js";
 
 const PURPOSE_CODES = new Set(["treatment", "payment", "operations", "quality", "research"]);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -94,6 +101,42 @@ function assertExactKeys(value, allowed) {
       throw error;
     }
   }
+}
+
+function mapClinicalDiagnosis(value, name = "diagnosis") {
+  if (value == null) return null;
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    const error = new Error(name + " must be an object");
+    error.status = 400;
+    error.code = "INVALID_" + name.toUpperCase();
+    throw error;
+  }
+  assertExactKeys(value, ["concept_code", "code_system", "display", "certainty", "evidence_refs"]);
+  return {
+    conceptCode: value.concept_code,
+    codeSystem: value.code_system,
+    display: value.display,
+    certainty: value.certainty,
+    evidenceRefs: value.evidence_refs
+  };
+}
+
+function mapClinicianHypothesis(value) {
+  if (value == null) return null;
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    const error = new Error("clinician_hypothesis must be an object");
+    error.status = 400;
+    error.code = "INVALID_CLINICIAN_HYPOTHESIS";
+    throw error;
+  }
+  assertExactKeys(value, ["concept_code", "code_system", "display", "certainty", "evidence_refs"]);
+  return {
+    conceptCode: value.concept_code,
+    codeSystem: value.code_system,
+    display: value.display,
+    certainty: value.certainty,
+    evidenceRefs: value.evidence_refs
+  };
 }
 
 function requestContextHeaders(req) {
@@ -213,12 +256,56 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
     const supplyRequisitionDecisionMatch = req.method === "POST"
       ? url.pathname.match(/^\/core\/v1\/supply-requisitions\/([0-9a-f-]{36})\/decision$/i)
       : null;
+    const clinicalAssessmentListMatch = req.method === "GET"
+      ? url.pathname.match(/^\/core\/v1\/encounters\/([0-9a-f-]{36})\/clinical-assessments$/i)
+      : null;
+    const clinicalLatestOutcomeMatch = req.method === "GET"
+      ? url.pathname.match(/^\/core\/v1\/encounters\/([0-9a-f-]{36})\/clinical-outcomes\/latest$/i)
+      : null;
+    const clinicalAssessmentCreateMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/encounters\/([0-9a-f-]{36})\/clinical-assessments$/i)
+      : null;
+    const clinicalAssessmentDetailMatch = req.method === "GET"
+      ? url.pathname.match(/^\/core\/v1\/clinical-assessments\/([0-9a-f-]{36})$/i)
+      : null;
+    const clinicalHypothesisFeedbackMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/clinical-assessments\/([0-9a-f-]{36})\/hypothesis-feedback$/i)
+      : null;
+    const clinicalOutcomeReconcileMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/encounters\/([0-9a-f-]{36})\/clinical-outcome-reconciliations$/i)
+      : null;
+    const clinicalOutcomeDetailMatch = req.method === "GET"
+      ? url.pathname.match(/^\/core\/v1\/clinical-outcomes\/([0-9a-f-]{36})$/i)
+      : null;
+    const clinicalLearningAuthorizationMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/clinical-outcomes\/([0-9a-f-]{36})\/data-use-authorizations$/i)
+      : null;
+    const clinicalDiagnosticAdjudicationMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/clinical-outcomes\/([0-9a-f-]{36})\/diagnostic-adjudications$/i)
+      : null;
+    const clinicalLearningEligibilityEvaluateMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/clinical-outcomes\/([0-9a-f-]{36})\/learning-eligibility-evaluations$/i)
+      : null;
+    const clinicalLearningEligibilityListMatch = req.method === "GET"
+      ? url.pathname.match(/^\/core\/v1\/clinical-outcomes\/([0-9a-f-]{36})\/learning-eligibility$/i)
+      : null;
     const route = req.method === "GET" && url.pathname === "/core/v1/supply-catalog-items" ? "operations.supply.catalog.read"
       : req.method === "POST" && url.pathname === "/core/v1/supply-catalog-items" ? "operations.supply.catalog.create"
       : req.method === "GET" && url.pathname === "/core/v1/supply-requisitions" ? "operations.supply.requisition.read"
       : req.method === "POST" && url.pathname === "/core/v1/supply-requisitions" ? "operations.supply.requisition.create"
       : supplyWorkflowStartMatch ? "workflow.instance.start"
       : supplyRequisitionDecisionMatch ? "operations.supply.requisition.decide"
+      : clinicalAssessmentListMatch ? "clinical.intelligence.assessment.read"
+      : clinicalLatestOutcomeMatch ? "clinical.outcome.read"
+      : clinicalAssessmentCreateMatch ? "clinical.intelligence.assessment.create"
+      : clinicalAssessmentDetailMatch ? "clinical.intelligence.assessment.read"
+      : clinicalHypothesisFeedbackMatch ? "clinical.intelligence.hypothesis.feedback"
+      : clinicalOutcomeReconcileMatch ? "clinical.outcome.reconcile"
+      : clinicalOutcomeDetailMatch ? "clinical.outcome.read"
+      : clinicalLearningAuthorizationMatch ? "clinical.learning.authorization.manage"
+      : clinicalDiagnosticAdjudicationMatch ? "clinical.outcome.adjudicate"
+      : clinicalLearningEligibilityEvaluateMatch ? "clinical.learning.eligibility.evaluate"
+      : clinicalLearningEligibilityListMatch ? "clinical.learning.eligibility.read"
       : req.method === "GET" && url.pathname === "/core/v1/maintenance-assets" ? "operations.maintenance.asset.read"
       : req.method === "POST" && url.pathname === "/core/v1/maintenance-assets" ? "operations.maintenance.asset.create"
       : req.method === "GET" && url.pathname === "/core/v1/maintenance-requests" ? "operations.maintenance.request.read"
@@ -288,6 +375,19 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       if (route.startsWith("piset.") && !["operations", "quality", "research"].includes(context.purposeCode)) {
         throw Object.assign(new Error("PISET requires operations, quality or research purpose"), { status: 403, code: "AUTHORIZATION_DENIED" });
       }
+      if ((route.startsWith("clinical.intelligence.") || route === "clinical.outcome.read" ||
+           route === "clinical.outcome.reconcile") && context.purposeCode !== "treatment") {
+        throw Object.assign(new Error("Clinical care intelligence and outcome commands require treatment purpose"), {
+          status: 403, code: "AUTHORIZATION_DENIED"
+        });
+      }
+
+      if ((route.startsWith("clinical.learning.") || route === "clinical.outcome.adjudicate") &&
+          !["quality", "research"].includes(context.purposeCode)) {
+        throw Object.assign(new Error("Clinical adjudication and secondary learning require quality or research purpose"), {
+          status: 403, code: "AUTHORIZATION_DENIED"
+        });
+      }
 
       if ((route.startsWith("organization.profile.") || route === "organization.commissioning.read") && context.purposeCode !== "operations") {
         throw Object.assign(new Error("Institution profile administration requires operations purpose"), {
@@ -341,6 +441,50 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         const limit = rawLimit === null ? 100 : Number(rawLimit);
         const result = await listPisetSources(pool, context, { limit, correlationId: traceId });
         sendJson(res, 200, traceId, result);
+        return true;
+      }
+
+      if (route === "clinical.intelligence.assessment.read" && clinicalAssessmentListMatch) {
+        const rawLimit = url.searchParams.get("limit");
+        const limit = rawLimit === null ? 100 : Number(rawLimit);
+        const records = await listClinicalAssessmentsForEncounter(
+          pool, context, clinicalAssessmentListMatch[1], { limit, correlationId: traceId }
+        );
+        sendJson(res, 200, traceId, records);
+        return true;
+      }
+
+      if (route === "clinical.outcome.read" && clinicalLatestOutcomeMatch) {
+        const outcome = await getLatestClinicalOutcomeForEncounter(
+          pool, context, clinicalLatestOutcomeMatch[1], { correlationId: traceId }
+        );
+        sendJson(res, 200, traceId, outcome);
+        return true;
+      }
+
+      if (route === "clinical.intelligence.assessment.read" && clinicalAssessmentDetailMatch) {
+        const record = await getClinicalAssessmentSnapshot(pool, context, clinicalAssessmentDetailMatch[1], {
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, record);
+        return true;
+      }
+
+      if (route === "clinical.outcome.read" && clinicalOutcomeDetailMatch) {
+        const record = await getClinicalOutcome(pool, context, clinicalOutcomeDetailMatch[1], {
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, record);
+        return true;
+      }
+
+      if (route === "clinical.learning.eligibility.read" && clinicalLearningEligibilityListMatch) {
+        const rawLimit = url.searchParams.get("limit");
+        const limit = rawLimit === null ? 100 : Number(rawLimit);
+        const records = await listLearningEligibilityDecisions(
+          pool, context, clinicalLearningEligibilityListMatch[1], { limit, correlationId: traceId }
+        );
+        sendJson(res, 200, traceId, records);
         return true;
       }
 
@@ -425,8 +569,231 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       }
 
       const body = await readJsonBody(req, {
-        maxBytes: route === "piset.aggregate.import" ? 2097152 : route.startsWith("organization.profile.") ? 131072 : 8192
+        maxBytes: route === "piset.aggregate.import" ? 2097152
+          : route.startsWith("organization.profile.") || route.startsWith("clinical.") ||
+            route === "clinical.outcome.reconcile" || route === "clinical.outcome.adjudicate"
+            ? 131072 : 8192
       });
+
+      if (route === "clinical.intelligence.assessment.create" && clinicalAssessmentCreateMatch) {
+        assertExactKeys(body, [
+          "patient_id", "model_id", "model_version", "model_artifact_sha256",
+          "context_snapshot_ref", "context_snapshot_sha256", "context_as_of",
+          "knowledge_package_version", "calibration_profile_version",
+          "uncertainty_status", "intended_use_code", "hypotheses"
+        ]);
+        if (!Array.isArray(body.hypotheses)) {
+          const error = new Error("hypotheses must be an array");
+          error.status = 400;
+          error.code = "INVALID_HYPOTHESES";
+          throw error;
+        }
+        const hypotheses = body.hypotheses.map((hypothesis, index) => {
+          if (!hypothesis || typeof hypothesis !== "object" || Array.isArray(hypothesis)) {
+            const error = new Error("hypotheses[" + index + "] must be an object");
+            error.status = 400;
+            error.code = "INVALID_HYPOTHESIS";
+            throw error;
+          }
+          assertExactKeys(hypothesis, [
+            "concept_code", "code_system", "display", "probability",
+            "probability_status", "evidence_refs"
+          ]);
+          return {
+            conceptCode: hypothesis.concept_code,
+            codeSystem: hypothesis.code_system,
+            display: hypothesis.display,
+            probability: hypothesis.probability,
+            probabilityStatus: hypothesis.probability_status,
+            evidenceRefs: hypothesis.evidence_refs
+          };
+        });
+        const result = await createClinicalAssessmentSnapshot(pool, context, {
+          patientId: body.patient_id,
+          encounterId: clinicalAssessmentCreateMatch[1],
+          modelId: body.model_id,
+          modelVersion: body.model_version,
+          modelArtifactSha256: body.model_artifact_sha256,
+          contextSnapshotRef: body.context_snapshot_ref,
+          contextSnapshotSha256: body.context_snapshot_sha256,
+          contextAsOf: body.context_as_of,
+          knowledgePackageVersion: body.knowledge_package_version,
+          calibrationProfileVersion: body.calibration_profile_version ?? null,
+          uncertaintyStatus: body.uncertainty_status,
+          intendedUseCode: body.intended_use_code,
+          hypotheses,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
+
+      if (route === "clinical.intelligence.hypothesis.feedback" && clinicalHypothesisFeedbackMatch) {
+        assertExactKeys(body, [
+          "hypothesis_id", "decision", "reason_code", "rationale",
+          "evidence_refs", "clinician_hypothesis", "expected_hypothesis_set_version"
+        ]);
+        const result = await recordClinicalHypothesisFeedback(pool, context, {
+          assessmentId: clinicalHypothesisFeedbackMatch[1],
+          hypothesisId: body.hypothesis_id ?? null,
+          decision: body.decision,
+          reasonCode: body.reason_code,
+          rationale: body.rationale ?? null,
+          evidenceRefs: body.evidence_refs ?? [],
+          clinicianHypothesis: mapClinicianHypothesis(body.clinician_hypothesis),
+          expectedHypothesisSetVersion: body.expected_hypothesis_set_version,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
+
+      if (route === "clinical.outcome.reconcile" && clinicalOutcomeReconcileMatch) {
+        assertExactKeys(body, [
+          "expected_encounter_version", "expected_outcome_version", "signed_discharge_document_ref",
+          "signed_discharge_document_version", "signed_discharge_document_sha256",
+          "diagnostic_resolution", "primary_diagnosis", "secondary_diagnoses",
+          "disposition", "pending_result_refs", "unresolved_items",
+          "follow_up_required", "follow_up_plan_ref", "treatment_response_ref"
+        ]);
+        const secondaryDiagnoses = body.secondary_diagnoses ?? [];
+        if (!Array.isArray(secondaryDiagnoses)) {
+          const error = new Error("secondary_diagnoses must be an array");
+          error.status = 400;
+          error.code = "INVALID_SECONDARY_DIAGNOSES";
+          throw error;
+        }
+        const unresolvedItems = body.unresolved_items ?? [];
+        if (!Array.isArray(unresolvedItems)) {
+          const error = new Error("unresolved_items must be an array");
+          error.status = 400;
+          error.code = "INVALID_UNRESOLVED_ITEMS";
+          throw error;
+        }
+        const mappedUnresolvedItems = unresolvedItems.map((item, index) => {
+          if (!item || typeof item !== "object" || Array.isArray(item)) {
+            const error = new Error("unresolved_items[" + index + "] must be an object");
+            error.status = 400;
+            error.code = "INVALID_UNRESOLVED_ITEM";
+            throw error;
+          }
+          assertExactKeys(item, ["item_code", "task_ref", "safety_relevance", "due_at"]);
+          return {
+            itemCode: item.item_code,
+            taskRef: item.task_ref,
+            safetyRelevance: item.safety_relevance,
+            dueAt: item.due_at
+          };
+        });
+        const result = await reconcileClinicalOutcome(pool, context, {
+          encounterId: clinicalOutcomeReconcileMatch[1],
+          expectedEncounterVersion: body.expected_encounter_version,
+          expectedOutcomeVersion: body.expected_outcome_version,
+          signedDischargeDocumentRef: body.signed_discharge_document_ref,
+          signedDischargeDocumentVersion: body.signed_discharge_document_version,
+          signedDischargeDocumentSha256: body.signed_discharge_document_sha256 ?? null,
+          diagnosticResolution: body.diagnostic_resolution,
+          primaryDiagnosis: mapClinicalDiagnosis(body.primary_diagnosis, "primary_diagnosis"),
+          secondaryDiagnoses: secondaryDiagnoses.map((diagnosis, index) =>
+            mapClinicalDiagnosis(diagnosis, "secondary_diagnosis_" + index)
+          ),
+          disposition: body.disposition,
+          pendingResultRefs: body.pending_result_refs ?? [],
+          unresolvedItems: mappedUnresolvedItems,
+          followUpRequired: body.follow_up_required,
+          followUpPlanRef: body.follow_up_plan_ref ?? null,
+          treatmentResponseRef: body.treatment_response_ref ?? null,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
+
+      if (route === "clinical.learning.authorization.manage" && clinicalLearningAuthorizationMatch) {
+        assertExactKeys(body, [
+          "patient_id", "encounter_id", "use_type", "status",
+          "authorization_chain_id", "record_version", "supersedes_authorization_id",
+          "basis_code", "legal_basis_ref", "privacy_assessment_ref",
+          "authority_record_ref", "decision_reason_code"
+        ]);
+        const result = await createLearningDataUseAuthorization(pool, context, {
+          patientId: body.patient_id,
+          encounterId: body.encounter_id,
+          sourceOutcomeId: clinicalLearningAuthorizationMatch[1],
+          useType: body.use_type,
+          status: body.status ?? "approved",
+          authorizationChainId: body.authorization_chain_id ?? null,
+          recordVersion: body.record_version ?? 1,
+          supersedesAuthorizationId: body.supersedes_authorization_id ?? null,
+          basisCode: body.basis_code,
+          legalBasisRef: body.legal_basis_ref,
+          privacyAssessmentRef: body.privacy_assessment_ref,
+          authorityRecordRef: body.authority_record_ref,
+          decisionReasonCode: body.decision_reason_code,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
+
+      if (route === "clinical.outcome.adjudicate" && clinicalDiagnosticAdjudicationMatch) {
+        assertExactKeys(body, [
+          "patient_id", "encounter_id", "data_use_authorization_id",
+          "diagnosis_ref", "verdict", "reference_standard", "evidence_refs",
+          "rationale", "expected_outcome_version"
+        ]);
+        const result = await createClinicalDiagnosticAdjudication(pool, context, {
+          patientId: body.patient_id,
+          encounterId: body.encounter_id,
+          sourceOutcomeId: clinicalDiagnosticAdjudicationMatch[1],
+          dataUseAuthorizationId: body.data_use_authorization_id,
+          diagnosisRef: body.diagnosis_ref,
+          verdict: body.verdict,
+          referenceStandard: body.reference_standard,
+          evidenceRefs: body.evidence_refs,
+          rationale: body.rationale,
+          expectedOutcomeVersion: body.expected_outcome_version,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
+
+      if (route === "clinical.learning.eligibility.evaluate" && clinicalLearningEligibilityEvaluateMatch) {
+        assertExactKeys(body, [
+          "patient_id", "encounter_id", "data_use_authorization_id",
+          "expected_outcome_version", "use_type", "status", "reason_codes",
+          "eligibility_policy_ref", "eligibility_policy_version", "source_manifest_ref",
+          "diagnostic_adjudication_refs", "patient_level_partition_policy_ref",
+          "diagnostic_label_quality", "dataset_record_ref"
+        ]);
+        const result = await createLearningEligibilityDecision(pool, context, {
+          patientId: body.patient_id,
+          encounterId: body.encounter_id,
+          sourceOutcomeId: clinicalLearningEligibilityEvaluateMatch[1],
+          dataUseAuthorizationId: body.data_use_authorization_id,
+          expectedOutcomeVersion: body.expected_outcome_version,
+          useType: body.use_type,
+          status: body.status,
+          reasonCodes: body.reason_codes,
+          eligibilityPolicyRef: body.eligibility_policy_ref,
+          eligibilityPolicyVersion: body.eligibility_policy_version,
+          sourceManifestRef: body.source_manifest_ref,
+          diagnosticAdjudicationRefs: body.diagnostic_adjudication_refs ?? [],
+          patientLevelPartitionPolicyRef: body.patient_level_partition_policy_ref ?? null,
+          diagnosticLabelQuality: body.diagnostic_label_quality,
+          datasetRecordRef: body.dataset_record_ref ?? null,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
 
       if (route === "piset.aggregate.import") {
         const command = assertAggregateImport(body);

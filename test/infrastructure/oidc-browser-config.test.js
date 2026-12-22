@@ -90,3 +90,32 @@ test("PISET has a dedicated, exact institutional browser callback", () => {
   assert.equal(config.client_id, env.MEDFLOW_OIDC_PISET_CLIENT_ID);
   assert.equal(config.audience, env.MEDFLOW_OIDC_AUDIENCE);
 });
+
+
+test("clinical review uses a dedicated exact browser callback on the institutional origin", () => {
+  const config = loadOidcBrowserConfig(valid, {
+    redirectPath: "/core/clinical-review.html",
+    redirectUriEnv: "MEDFLOW_OIDC_CLINICAL_REDIRECT_URI",
+    clientIdEnv: "MEDFLOW_OIDC_CLINICAL_CLIENT_ID"
+  });
+  assert.equal(config.redirect_uri, "https://medflow.example.org/core/clinical-review.html");
+  assert.equal(config.client_id, valid.MEDFLOW_OIDC_CLIENT_ID);
+
+  const dedicated = loadOidcBrowserConfig({
+    ...valid,
+    MEDFLOW_OIDC_CLINICAL_REDIRECT_URI: "https://medflow.example.org/core/clinical-review.html",
+    MEDFLOW_OIDC_CLINICAL_CLIENT_ID: "medflow-clinical-client"
+  }, {
+    redirectPath: "/core/clinical-review.html",
+    redirectUriEnv: "MEDFLOW_OIDC_CLINICAL_REDIRECT_URI",
+    clientIdEnv: "MEDFLOW_OIDC_CLINICAL_CLIENT_ID"
+  });
+  assert.equal(dedicated.client_id, "medflow-clinical-client");
+  assert.throws(() => loadOidcBrowserConfig({
+    ...valid,
+    MEDFLOW_OIDC_CLINICAL_REDIRECT_URI: "https://attacker.example.org/core/clinical-review.html"
+  }, {
+    redirectPath: "/core/clinical-review.html",
+    redirectUriEnv: "MEDFLOW_OIDC_CLINICAL_REDIRECT_URI"
+  }), /same MEDFLOW origin/);
+});

@@ -1753,7 +1753,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
       { subject: activator, role: "profile_activator", token: "activator.a.b", permissions: [
         "organization.profile.read", "organization.profile.activate"
       ]},
-      { subject: supplyReviewer, role: "supply_chain_reviewer", token: "supply.reviewer.a.b", permissions: []}
+      { subject: supplyReviewer, role: "supply_chain_reviewer", token: "supplyreviewer.a.b", permissions: []}
     ];
 
     await admin.query(
@@ -2241,14 +2241,14 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
 
     const supplyTaskClaim = await post(
       `/core/v1/tasks/${supplyWorkflow.initial_task.id}/claim`,
-      "supply.reviewer.a.b",
+      "supplyreviewer.a.b",
       { expected_version: 1 }
     );
     assert.equal(supplyTaskClaim.status, 200);
     const supplyTaskStart = await fetch(base + `/core/v1/tasks/${supplyWorkflow.initial_task.id}`, {
       method: "PATCH",
       headers: {
-        ...contextHeaders("supply.reviewer.a.b"),
+        ...contextHeaders("supplyreviewer.a.b"),
         "content-type": "application/json",
         "idempotency-key": randomUUID()
       },
@@ -2261,7 +2261,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     const supplyTaskComplete = await fetch(base + `/core/v1/tasks/${supplyWorkflow.initial_task.id}`, {
       method: "PATCH",
       headers: {
-        ...contextHeaders("supply.reviewer.a.b"),
+        ...contextHeaders("supplyreviewer.a.b"),
         "content-type": "application/json",
         "idempotency-key": randomUUID()
       },
@@ -2274,7 +2274,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
 
     const supplyReviewerSelfDecision = await post(
       `/core/v1/supply-requisitions/${supplyRequisition.id}/decision`,
-      "supply.reviewer.a.b",
+      "supplyreviewer.a.b",
       {
         expected_version: 2,
         decision: "approved",
@@ -2445,7 +2445,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     assert.equal(profileDetail.history.length, 7);
 
     const unauthorizedPreflight = await fetch(base + "/core/v1/commissioning/preflight", {
-      headers: contextHeaders("supply.reviewer.a.b")
+      headers: contextHeaders("supplyreviewer.a.b")
     });
     assert.equal(unauthorizedPreflight.status, 403);
 

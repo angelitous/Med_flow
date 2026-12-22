@@ -67,6 +67,7 @@ const cases = [
       encounter_ref: "opaque:encounter:001",
       signed_discharge_document_ref: "opaque:clinical-document:discharge-001",
       expected_encounter_version: 4,
+      expected_outcome_version: 1,
       diagnostic_resolution: "diagnosis_established",
       primary_diagnosis: {
         concept_code: "J18.9",
@@ -293,6 +294,7 @@ test("undetermined outcomes preserve pending results and require a follow-up pla
     encounter_ref: "opaque:encounter:002",
     signed_discharge_document_ref: "opaque:clinical-document:discharge-002",
     expected_encounter_version: 2,
+    expected_outcome_version: 1,
     diagnostic_resolution: "undetermined",
     primary_diagnosis: null,
     secondary_diagnoses: [],

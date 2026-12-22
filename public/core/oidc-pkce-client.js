@@ -1,5 +1,14 @@
-const STATE_KEY = "medflow.identity-review.oauth-state";
-const VERIFIER_KEY = "medflow.identity-review.pkce-verifier";
+const DEFAULT_STORAGE_PREFIX = "medflow.identity-review";
+
+function storageKeys(prefix = DEFAULT_STORAGE_PREFIX) {
+  if (typeof prefix !== "string" || !/^[A-Za-z0-9._-]{3,96}$/.test(prefix)) {
+    throw new TypeError("A valid OIDC storage prefix is required");
+  }
+  return {
+    state: prefix + ".oauth-state",
+    verifier: prefix + ".pkce-verifier"
+  };
+}
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 function assertStorage(storage) {
@@ -47,17 +56,19 @@ function validateConfig(config) {
   const redirect = new URL(config.redirect_uri);
   const loopbackHttp = redirect.protocol === "http:" && LOOPBACK_HOSTS.has(redirect.hostname);
   if ((redirect.protocol !== "https:" && !loopbackHttp) || redirect.username || redirect.password ||
-      redirect.search || redirect.hash || !["/core/identity-review.html", "/core/institution-setup.html", "/core/piset.html"].includes(redirect.pathname)) {
+      redirect.search || redirect.hash || !["/core/identity-review.html", "/core/institution-setup.html", "/core/piset.html", "/core/clinical-review.html"].includes(redirect.pathname)) {
     throw new TypeError("The OIDC redirect URI must be HTTPS and point to a supported MEDFLOW callback path");
   }
 }
 
 export async function createPkceAuthorizationUrl(config, {
   storage = globalThis.sessionStorage,
-  cryptoApi = globalThis.crypto
+  cryptoApi = globalThis.crypto,
+  storagePrefix = DEFAULT_STORAGE_PREFIX
 } = {}) {
   validateConfig(config);
   assertStorage(storage);
+  const keys = storageKeys(storagePrefix);
   if (!cryptoApi?.getRandomValues || !cryptoApi?.subtle?.digest) {
     throw new TypeError("Web Crypto with SHA-256 support is required");
   }
@@ -65,8 +76,8 @@ export async function createPkceAuthorizationUrl(config, {
   const state = randomBase64Url(32, cryptoApi);
   const verifier = randomBase64Url(64, cryptoApi);
   const challenge = await createChallenge(verifier, cryptoApi);
-  storage.setItem(STATE_KEY, state);
-  storage.setItem(VERIFIER_KEY, verifier);
+  storage.setItem(keys.state, state);
+  storage.setItem(keys.verifier, verifier);
 
   const authorization = assertEndpoint(config.authorization_endpoint, "authorization endpoint");
   authorization.searchParams.set("response_type", "code");
@@ -88,10 +99,12 @@ export async function redeemPkceAuthorizationCode({
   callbackUrl,
   config,
   storage = globalThis.sessionStorage,
-  fetchImpl = globalThis.fetch
+  fetchImpl = globalThis.fetch,
+  storagePrefix = DEFAULT_STORAGE_PREFIX
 }) {
   validateConfig(config);
   assertStorage(storage);
+  const keys = storageKeys(storagePrefix);
   if (typeof fetchImpl !== "function") throw new TypeError("A fetch implementation is required");
 
   const callback = new URL(callbackUrl);
@@ -106,10 +119,10 @@ export async function redeemPkceAuthorizationCode({
   const providerError = callback.searchParams.get("error");
   if (!code && !providerError) return null;
 
-  const expectedState = storage.getItem(STATE_KEY);
-  const verifier = storage.getItem(VERIFIER_KEY);
-  storage.removeItem(STATE_KEY);
-  storage.removeItem(VERIFIER_KEY);
+  const expectedState = storage.getItem(keys.state);
+  const verifier = storage.getItem(keys.verifier);
+  storage.removeItem(keys.state);
+  storage.removeItem(keys.verifier);
 
   if (!expectedState || !verifier || !returnedState || returnedState !== expectedState) {
     throw new Error("OIDC state validation failed");

@@ -51,7 +51,12 @@ const oidcSetupBrowserConfig = loadOidcBrowserConfig(process.env, {
   redirectUriEnv: "MEDFLOW_OIDC_SETUP_REDIRECT_URI",
   clientIdEnv: "MEDFLOW_OIDC_SETUP_CLIENT_ID"
 });
-if(runtimeMode==="institutional"&&(!oidcBrowserConfig||!oidcSetupBrowserConfig||!oidcPisetBrowserConfig)){
+const oidcClinicalBrowserConfig = loadOidcBrowserConfig(process.env, {
+  redirectPath: "/core/clinical-review.html",
+  redirectUriEnv: "MEDFLOW_OIDC_CLINICAL_REDIRECT_URI",
+  clientIdEnv: "MEDFLOW_OIDC_CLINICAL_CLIENT_ID"
+});
+if(runtimeMode==="institutional"&&(!oidcBrowserConfig||!oidcSetupBrowserConfig||!oidcPisetBrowserConfig||!oidcClinicalBrowserConfig)){
   throw new Error("Institutional runtime requires both identity-review and institution-setup browser OIDC clients");
 }
 const handleCoreV1 = createCoreV1Handler({pool:corePool,verifyAccessToken,identityKeyring});
@@ -77,6 +82,10 @@ const server=http.createServer(async(req,res)=>{
     if(runtimeMode==="institutional"&&req.method==="GET"&&url.pathname==="/core/identity-review/config"){
       if(!oidcBrowserConfig||!verifyAccessToken)return json(res,503,{error:{code:"OIDC_BROWSER_NOT_CONFIGURED",message:"Institutional browser OIDC is not configured"}});
       return json(res,200,{oidc:oidcBrowserConfig});
+    }
+    if(runtimeMode==="institutional"&&req.method==="GET"&&url.pathname==="/core/clinical-review/config"){
+      if(!oidcClinicalBrowserConfig||!verifyAccessToken)return json(res,503,{error:{code:"OIDC_BROWSER_NOT_CONFIGURED",message:"Clinical review browser OIDC is not configured"}});
+      return json(res,200,{oidc:oidcClinicalBrowserConfig});
     }
     if(req.method==="GET"&&url.pathname==="/core/piset/config"){
       if(runtimeMode==="institutional"&&!oidcPisetBrowserConfig)return json(res,503,{error:{code:"OIDC_BROWSER_NOT_CONFIGURED",message:"PISET browser OIDC is not configured"}});

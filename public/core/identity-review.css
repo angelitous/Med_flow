@@ -18,3 +18,5 @@
 .boundary{display:flex;justify-content:space-between;gap:20px;border-top:1px solid #e1e7ed;margin-top:28px;padding-top:15px;color:#8b98a6;font-size:9px}
 @media(max-width:950px){.workspace-grid{grid-template-columns:1fr}.queue-list{max-height:380px}.scope-grid{grid-template-columns:1fr 1fr}.secondary-button{align-self:end}}
 @media(max-width:600px){.shell{padding:28px 14px}.intro h1{font-size:28px}.topbar{padding:0 14px}.environment{display:none}.auth-panel{padding:19px;gap:12px}.context-panel,.detail-panel{padding:17px}.scope-grid,.queue-tools,.detail-fields,.decision-form{grid-template-columns:1fr}.decision-form>*{grid-column:1!important}.boundary{flex-direction:column;gap:5px}}
+
+.clinical-nav-link{color:#c4d1df;text-decoration:none;font-size:11px;border:1px solid #46556a;border-radius:8px;padding:8px 11px}.clinical-nav-link:hover{color:#fff;border-color:#7a8ca1}

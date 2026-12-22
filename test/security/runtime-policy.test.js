@@ -23,6 +23,9 @@ test("institutional static resources use an exact allowlist", () => {
   assert.equal(isInstitutionalStaticAsset("/core/piset.html"), true);
   assert.equal(isInstitutionalStaticAsset("/core/piset.css"), true);
   assert.equal(isInstitutionalStaticAsset("/core/piset.js"), true);
+  assert.equal(isInstitutionalStaticAsset("/core/clinical-review.html"), true);
+  assert.equal(isInstitutionalStaticAsset("/core/clinical-review.js"), true);
+  assert.equal(isInstitutionalStaticAsset("/core/clinical-review.css"), true);
   assert.equal(isInstitutionalStaticAsset("/samples/piset-demo-population.json"), false);
   assert.equal(isInstitutionalStaticAsset("/samples/piset-demo-incident-cases.json"), false);
   assert.equal(isInstitutionalStaticAsset("index.html"), false);

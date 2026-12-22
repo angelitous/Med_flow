@@ -1,6 +1,6 @@
 # MEDFLOW — Physician-controlled clinical learning loop
 
-**Status:** target architecture and contract baseline; runtime implementation not complete.  
+**Status:** architecture/contract baseline plus CL-01 persistence and CL-02/CL-03 draft implementation; not production-enabled.  
 **Date:** 2026-12-21.  
 **Deployment:** institution-controlled, on-premises.
 
@@ -17,7 +17,7 @@ Diagnostic adjudication and learning eligibility are separate processes. Only cu
 1. Clinical interpretation remains under physician authority. Actor identity, authorization context and professional privilege are established server-side.
 2. Predictions are immutable and preserve context snapshot, model version, evidence-package version, calibration profile and generation time.
 3. Feedback is append-only and never rewrites the original prediction or probability.
-4. Accepted as relevant is not a confirmed diagnosis.
+4. Accepted as relevant is not a confirmed diagnosis. A treating physician may separately record that a specific hypothesis was clinically established or ruled out, with rationale and evidence, as part of the care record. That treating-physician conclusion is not an independent reference-standard adjudication and does not itself make the record eligible as a research/training label.
 5. The existing signed discharge document remains the attested clinical record; reconciliation references it and does not create a second signature system.
 6. Signed documents are never silently overwritten. Corrections create linked amendments/addenda with author, time, reason and lineage.
 7. Discharge is independent from adjudication, learning eligibility and model training.
@@ -47,6 +47,8 @@ An undetermined outcome is valid. Never fabricate a diagnosis to satisfy a dashb
 
 ### Diagnostic adjudication
 
+A treating physician's `clinically_confirmed` or `clinically_ruled_out` feedback event documents the treating team's clinical conclusion in the treatment context. It must include a substantive rationale and evidence references. It is not a reference-standard claim.
+
 A separate versioned assessment records reference standard, evidence, verdict, rationale, reviewer and disagreements. A discharge diagnosis may remain provisional for research-label purposes. Reference standards are condition-specific. Administrative coding alone is not a reference-confirmed diagnostic label.
 
 ### Learning eligibility
@@ -62,24 +64,47 @@ Evaluate each episode separately for quality evaluation, safety analysis, model 
 - Eligibility: not evaluated -> eligible, deferred or ineligible; policy/authorization/outcome changes require reevaluation.
 - Model: candidate -> offline evaluated -> shadow -> approved for limited release -> deployed; rejected, blocked, rolled back and retired are explicit states.
 
-## Proposed Core API (not implemented by this contract slice)
+## Core API v1 — implemented persistence routes (draft branch)
 
 | Method and route | Permission |
 |---|---|
-| GET /core/v1/encounters/{encounterId}/clinical-assessments | clinical.intelligence.assessment.read |
-| POST /core/v1/encounters/{encounterId}/clinical-assessments/{assessmentId}/hypothesis-feedback | clinical.intelligence.hypothesis.feedback |
+| GET /core/v1/encounters?limit= | encounter.read |
+| GET /core/v1/encounters/{encounterId}/clinical-assessments?limit= | clinical.intelligence.assessment.read |
+| POST /core/v1/encounters/{encounterId}/clinical-assessments | clinical.intelligence.assessment.create |
+| GET /core/v1/clinical-assessments/{assessmentId} | clinical.intelligence.assessment.read |
+| POST /core/v1/clinical-assessments/{assessmentId}/hypothesis-feedback | clinical.intelligence.hypothesis.feedback |
 | POST /core/v1/encounters/{encounterId}/clinical-outcome-reconciliations | clinical.outcome.reconcile |
+| GET /core/v1/encounters/{encounterId}/clinical-outcomes/latest | clinical.outcome.read |
 | GET /core/v1/clinical-outcomes/{outcomeId} | clinical.outcome.read |
+| POST /core/v1/clinical-outcomes/{outcomeId}/data-use-authorizations | clinical.learning.authorization.manage |
 | POST /core/v1/clinical-outcomes/{outcomeId}/diagnostic-adjudications | clinical.outcome.adjudicate |
 | POST /core/v1/clinical-outcomes/{outcomeId}/learning-eligibility-evaluations | clinical.learning.eligibility.evaluate |
 | GET /core/v1/clinical-outcomes/{outcomeId}/learning-eligibility | clinical.learning.eligibility.read |
-| POST /core/v1/learning-dataset-snapshots | clinical.learning.dataset.snapshot.create |
-| POST /core/v1/model-candidates/{candidateId}/evaluation-runs | clinical.model.candidate.evaluate |
-| POST /core/v1/model-releases/{releaseId}/approval | clinical.model.release.approve |
-| POST /core/v1/model-releases/{releaseId}/promotion | clinical.model.release.deploy |
-| POST /core/v1/model-releases/{releaseId}/rollback | clinical.model.release.rollback |
 
-Every write derives tenant, facility, purpose, actor and privilege from authenticated server context; verifies patient/facility access; validates a versioned schema; requires idempotency and optimistic concurrency; and appends business record, audit and outbox event transactionally. Identical retries replay the original result. Same key with a different digest conflicts. Stale versions conflict. Unknown/client-managed identity and authorization fields are rejected.
+Every write derives tenant, facility, purpose, actor and privilege from authenticated server context; verifies patient/facility access; validates a versioned schema; requires idempotency and optimistic concurrency; and appends business record, audit and outbox event transactionally.
+
+The CL-02/CL-03 API implementation exposes these Core v1 operations on the stacked draft branch:
+- `GET /core/v1/encounters?limit=100`
+- `GET /core/v1/encounters/{encounterId}/clinical-assessments?limit=100`
+- `POST /core/v1/encounters/{encounterId}/clinical-assessments`
+- `GET /core/v1/clinical-assessments/{assessmentId}`
+- `POST /core/v1/clinical-assessments/{assessmentId}/hypothesis-feedback`
+- `POST /core/v1/encounters/{encounterId}/clinical-outcome-reconciliations`
+- `GET /core/v1/clinical-outcomes/{outcomeId}`
+- `POST /core/v1/clinical-outcomes/{outcomeId}/data-use-authorizations`
+- `POST /core/v1/clinical-outcomes/{outcomeId}/diagnostic-adjudications`
+- `POST /core/v1/clinical-outcomes/{outcomeId}/learning-eligibility-evaluations`
+- `GET /core/v1/clinical-outcomes/{outcomeId}/learning-eligibility`
+
+The outcome reconciliation command requires both `expected_encounter_version` and `expected_outcome_version`. Use `expected_outcome_version=0` only for the first reconciliation; amendments must submit the currently visible outcome version. Stale outcome versions return a conflict. Physician feedback has its independent `expected_hypothesis_set_version`.
+
+All request bodies reject unknown properties. Actor, tenant, facility, purpose and privileges are resolved from the verified token and request context; they are never accepted from the JSON body.
+
+**Clinical review interface implemented on the same draft branch:** `/core/clinical-review.html` reuses institutional OIDC Authorization Code + PKCE, has its own PKCE storage namespace and sends all requests to Core v1. It loads the authorized encounter worklist, its assessment list and latest outcome; renders versioned hypotheses and physician feedback; records hypothesis-level decisions with evidence/reason/rationale; and reconciles an outcome against a signed document reference. Encounter versions are taken from the Core worklist response, not from a manually entered version. The interface never accepts client-supplied actor, tenant, facility or privilege fields.
+
+**Current UI limitation:** patient search and an integrated signed-discharge-document picker are not yet implemented; the user must reach the encounter through its authorized UUID worklist. The page does not read from the DEMO SPA and does not use demo roles. The clinical route is available only in institutional runtime through the exact static-asset allowlist.
+
+**Release boundary:** the route, persistence and review UI are draft implementation only. No dataset snapshot builder, model-training worker, model promotion, online learning or production clinical recommendation is enabled. Identical retries replay the original result. Same key with a different digest conflicts. Stale versions conflict. Unknown/client-managed identity and authorization fields are rejected.
 
 ## Event vocabulary
 
