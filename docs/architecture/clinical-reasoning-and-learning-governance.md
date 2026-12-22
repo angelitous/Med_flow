@@ -1,6 +1,6 @@
 # MEDFLOW — Physician-controlled clinical learning loop
 
-**Status:** target architecture and contract baseline; runtime implementation not complete.  
+**Status:** architecture/contract baseline plus CL-01 persistence and CL-02/CL-03 draft implementation; not production-enabled.  
 **Date:** 2026-12-21.  
 **Deployment:** institution-controlled, on-premises.
 
@@ -96,7 +96,11 @@ The outcome reconciliation command requires both `expected_encounter_version` an
 
 All request bodies reject unknown properties. Actor, tenant, facility, purpose and privileges are resolved from the verified token and request context; they are never accepted from the JSON body.
 
-**Release boundary:** these routes are persistence APIs on draft branches. No clinician-facing UI, model-training worker, dataset export, model promotion or production clinical recommendation is enabled. Identical retries replay the original result. Same key with a different digest conflicts. Stale versions conflict. Unknown/client-managed identity and authorization fields are rejected.
+**Clinical review interface implemented on the same draft branch:** `/core/clinical-review.html` reuses institutional OIDC Authorization Code + PKCE, has its own PKCE storage namespace and sends all requests to Core v1. It loads an assessment by UUID, renders versioned hypotheses and physician feedback, records hypothesis-level decisions with evidence/reason/rationale, reconciles an outcome against a signed document reference, and reads an outcome by UUID. The interface never accepts client-supplied actor, tenant, facility or privilege fields.
+
+**Current UI limitation:** the clinician must receive the encounter/assessment UUID from an authorized upstream worklist or EHR integration and manually enter the ADT encounter version. A scoped encounter/assessment worklist, patient search, and integrated discharge-document picker are not yet implemented. The page does not read from the DEMO SPA and does not use demo roles. The clinical route is available only in institutional runtime through the exact static-asset allowlist.
+
+**Release boundary:** the route, persistence and review UI are draft implementation only. No dataset snapshot builder, model-training worker, model promotion, online learning or production clinical recommendation is enabled. Identical retries replay the original result. Same key with a different digest conflicts. Stale versions conflict. Unknown/client-managed identity and authorization fields are rejected.
 
 ## Event vocabulary
 
