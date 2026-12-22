@@ -340,15 +340,17 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     });
     assert.equal(acceptedIdentity.status, "accepted");
     assert.equal(acceptedIdentity.patient_record_version, 3);
+    // The runtime RLS policy hides terminal cases from the UPDATE path. Verify the
+    // database trigger independently as a defense against privileged SQL mutation.
     await assert.rejects(
-      withAuthorizedTransaction(app, identityAdjudicateContext, async client => client.query(
+      admin.query(
         `UPDATE patient_administration.identity_match_cases
             SET status = 'rejected', record_version = record_version + 1,
-                reviewed_by_issuer = $4, reviewed_by_subject = $5,
+                reviewed_by_issuer = $3, reviewed_by_subject = $4,
                 reviewed_at = now(), reason_code = 'source_not_trusted'
-          WHERE tenant_id = $1 AND facility_id = $2 AND id = $3`,
-        [tenantA, facilityA, identityCase.case_id, issuer, subject]
-      )),
+          WHERE tenant_id = $1 AND id = $2`,
+        [tenantA, identityCase.case_id, issuer, subject]
+      ),
       error => error.code === "42501"
     );
     const identityCaseDetail = await getIdentityMatchCase(app, identityAdjudicateContext, {
