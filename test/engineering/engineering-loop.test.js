@@ -97,7 +97,7 @@ test("rejects invalid plan limits", () => {
 test("the committed MEDFLOW backlog validates as a dependency graph", async () => {
   const contents = await readFile(new URL("../../docs/roadmap/closed-loop-engineering-backlog.json", import.meta.url), "utf8");
   const actualBacklog = JSON.parse(contents);
-  assert.equal(actualBacklog.tasks.length, 41);
+  assert.equal(actualBacklog.tasks.length, 43);
   assert.deepEqual(validateBacklog(actualBacklog), []);
   const plan = buildExecutionPlan(actualBacklog);
   assert.equal(plan.allDone, false);
