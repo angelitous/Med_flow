@@ -304,7 +304,8 @@ async function lockSlaTaskAndInstance(client, context, eventId) {
     throw slaError(404, "WORKFLOW_INSTANCE_NOT_FOUND", "Workflow instance is not visible in this SLA scope");
   }
   const event = await client.query(
-    `SELECT * FROM workflow.task_sla_events
+    `SELECT *, lease_until > clock_timestamp() AS lease_is_live
+       FROM workflow.task_sla_events
       WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4
       FOR UPDATE`,
     [context.tenantId, context.facilityId, context.purposeCode, eventId]
