@@ -97,7 +97,7 @@ If a leaver record arrives before the identity link is established, MEDFLOW stor
 
 ### Rehire / reinstatement
 
-A later `active=true` event does **not** clear a previous access block. The latest active HR version must be reviewed by an actor distinct from the reviewer who first linked the identity. A separate actor with `workforce.lifecycle.reinstate` must clear the block. Reinstatement is rejected while any prior active role binding or workforce assignment remains active. MEDFLOW never restores those privileges; the institutional IAM operator must explicitly provision only the required, current grants and service assignments.
+A later `active=true` event does **not** clear a previous access block. The latest active HR version must be reviewed by an actor distinct from the reviewer who first linked the identity. A separate actor with `workforce.lifecycle.reinstate` must clear the block. Reinstatement is rejected while any prior active role binding or workforce assignment remains active. MEDFLOW never restores those privileges; the institutional IAM operator must explicitly provision only the required, current grants and service assignments. Profile patch/delete, human review and reinstatement take the same transaction-scoped advisory lock derived from tenant, facility and profile ID, so a concurrent HR deactivation cannot race a block release. The reinstatement permission does not include HR-profile UPDATE privilege.
 
 ## 5. MEDFLOW operator permissions
 

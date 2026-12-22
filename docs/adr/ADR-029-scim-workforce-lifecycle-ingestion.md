@@ -20,6 +20,7 @@ The institution needs a reliable joiner/mover/leaver channel from HR. Job titles
 8. Do not clear a block when HR later reports `active=true`. Require review of the latest active source version by a different reviewer and a separately authorized reinstatement action.
 9. Reject reinstatement while any old role binding or workforce assignment remains active. Clearing the block does not restore roles or assignments.
 10. Use ETag/If-Match, idempotency keys, bounded payloads, explicit SCIM attribute allowlists, a separate Nginx rate limit and protected connector secret files.
+11. Serialize SCIM profile mutation, human source review and reinstatement with the same transaction-scoped PostgreSQL advisory lock keyed by tenant, facility and workforce profile. The reinstatement actor locks the block row for update but does not require UPDATE privilege on the HR profile.
 
 ## Consequences and residual risks
 
