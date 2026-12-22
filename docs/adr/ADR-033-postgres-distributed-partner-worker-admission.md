@@ -25,6 +25,15 @@ Use PostgreSQL as the distributed admission coordinator.
 
 Safe defaults are 2 concurrent jobs and 60 job admissions per minute. The institutional capacity manager holding the separate `integration.partner.worker.capacity.manage` grant may configure 1–32 concurrent jobs and 1–3600 admissions/minute. A downsize below the number of active reservations is rejected. This permission is independently checked through the usual MEDFLOW authorization transaction, RLS and a database trigger.
 
+## Database enforcement details
+
+- A `BEFORE INSERT` guard requires poll jobs to enter as `pending`; a lease can only be acquired by transitioning an existing pending/expired row.
+- A `BEFORE UPDATE` guard requires every new lease to use exactly the next generation, a fresh token, the current actor as owner and a future expiry. Only the current owner may transition an unexpired lease.
+- An `AFTER UPDATE` trigger on `partner_poll_jobs` creates the capacity reservation whenever the job becomes `leased` or is reclaimed with a new token/generation. Repository code does not create a second reservation.
+- The reservation's own INSERT trigger is the final quota gate. If capacity or rate is exhausted, the trigger raises and PostgreSQL rolls back the job UPDATE with it. This also covers an accidental direct SQL lease update that bypasses the repository.
+- The reservation DELETE trigger permits global cleanup only after expiry; a live reservation can be removed only by its owning facility/actor after its job has left the leased state.
+- Policy SELECT is limited by column-level grants and tenant RLS to the worker process and explicit capacity manager; ordinary connector readers do not see policy metadata.
+
 ## Consequences
 
 - Worker replicas can claim work concurrently while respecting one institution-wide capacity budget across multiple facilities.
