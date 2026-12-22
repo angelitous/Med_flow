@@ -271,11 +271,7 @@ CREATE TABLE clinical_intelligence.learning_eligibility_decisions (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
   patient_id uuid NOT NULL,
   encounter_id uuid NOT NULL,
-  purpose_code text NOT NULL CHECK (
-    (use_type IN ('quality_evaluation', 'safety_analysis') AND purpose_code = 'quality')
-    OR
-    (use_type IN ('model_development', 'model_validation', 'model_recalibration') AND purpose_code = 'research')
-  ),
+  purpose_code text NOT NULL,
   outcome_id uuid NOT NULL,
   outcome_version integer NOT NULL CHECK (outcome_version >= 1),
   use_type text NOT NULL CHECK (use_type IN (
@@ -315,6 +311,11 @@ CREATE TABLE clinical_intelligence.learning_eligibility_decisions (
   FOREIGN KEY (evaluated_by_issuer, evaluated_by_subject)
     REFERENCES identity.principals(issuer, subject),
   UNIQUE (tenant_id, facility_id, evaluated_by_issuer, evaluated_by_subject, idempotency_key),
+  CHECK (
+    (use_type IN ('quality_evaluation', 'safety_analysis') AND purpose_code = 'quality')
+    OR
+    (use_type IN ('model_development', 'model_validation', 'model_recalibration') AND purpose_code = 'research')
+  ),
   CHECK (
     use_type NOT IN ('model_development', 'model_validation', 'model_recalibration')
     OR (
