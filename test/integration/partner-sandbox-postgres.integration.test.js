@@ -459,14 +459,29 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
       });
     }
 
-    const [facilityAClaim, facilityBClaim] = await Promise.all([
+    const facilityAClaim = await claimDuePartnerPollJobs(app, workerContext, {
+      limit: 10, leaseSeconds: 60
+    });
+    assert.equal(facilityAClaim.claimed.length, 1);
+    assert.equal(facilityAClaim.capacity.maxConcurrent, 2);
+
+    const sameFacilityBlocked = await claimDuePartnerPollJobs(app, workerContext, {
+      limit: 10, leaseSeconds: 60
+    });
+    assert.equal(sameFacilityBlocked.claimed.length, 0);
+    assert.equal(sameFacilityBlocked.capacity.activeTenant, 1);
+    assert.equal(sameFacilityBlocked.capacity.availableTenant, 1);
+    assert.equal(sameFacilityBlocked.capacity.availableFacility, 0);
+
+    // Replica A cannot exceed its facility sublimit, while replica B can still
+    // claim the one remaining institution-wide slot.
+    const [facilityACompetingClaim, facilityBClaim] = await Promise.all([
       claimDuePartnerPollJobs(app, workerContext, { limit: 10, leaseSeconds: 60 }),
       claimDuePartnerPollJobs(app, workerContext2, { limit: 10, leaseSeconds: 60 })
     ]);
-    assert.equal(facilityAClaim.claimed.length, 1);
+    assert.equal(facilityACompetingClaim.claimed.length, 0);
     assert.equal(facilityBClaim.claimed.length, 1);
-    assert.equal(facilityAClaim.claimed.length + facilityBClaim.claimed.length, 2);
-    assert.equal(facilityAClaim.capacity.maxConcurrent, 2);
+    assert.equal(facilityBClaim.capacity.activeTenant, 2);
     assert.equal(facilityBClaim.capacity.maxPerFacility, 1);
 
     const [facilityABlocked, facilityBBlocked] = await Promise.all([
