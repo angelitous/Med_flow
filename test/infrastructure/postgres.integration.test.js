@@ -386,13 +386,14 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
        ) VALUES ($1, $2, 'treatment', 'workflow-task-sla', 1, 'approved', $3::jsonb, $4, $5, $6, now(), $5, $6)`,
       [tenantA, facilityA, JSON.stringify(slaPathwayDefinition), slaPathwayHash, issuer, subject]
     );
+    const { due_in_seconds: _relativeDeadline, ...legacyStaticDeadlineStage } =
+      slaPathwayDefinition.stages[0];
     const legacyStaticDeadlineDefinition = {
       ...slaPathwayDefinition,
       pathway_id: "workflow-task-sla-static",
       transitions: [],
       stages: [{
-        ...slaPathwayDefinition.stages[0],
-        due_in_seconds: undefined,
+        ...legacyStaticDeadlineStage,
         due_at: "2020-01-01T00:00:00Z"
       }]
     };
