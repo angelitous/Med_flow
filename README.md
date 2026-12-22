@@ -168,6 +168,7 @@ The report does not expose credentials. It checks host/runtime facts, required c
 - [Closed-loop engineering supervisor](docs/engineering/closed-loop-development-system.md) — dependency-aware task selection, bounded remediation, evidence-based closure, and explicit institutional/clinical stop gates.
 - [Closed-loop engineering backlog](docs/roadmap/closed-loop-engineering-backlog.json) — machine-readable outstanding work, dependencies, acceptance criteria, and required evidence.
 - [Research basis for closed-loop engineering](docs/research/closed-loop-engineering-evidence.md) — socio-technical health IT and clinical AI lifecycle references.
+- [Integration train snapshot r2](docs/architecture/integration-train-snapshot-20261222-r2.json) — current PR base/head graph, parent-child edges, draft status and integration roots.
 
 - [Master engineering execution plan](docs/roadmap/master-engineering-execution-plan.md)
 - [ADR-008 — on-prem integrated architecture](docs/adr/ADR-008-onprem-integrated-hospital-operating-system.md)
