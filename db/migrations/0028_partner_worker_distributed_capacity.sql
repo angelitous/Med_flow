@@ -1,0 +1,168 @@
+-- Distributed, facility-scoped admission control for partner FHIR workers.
+-- PostgreSQL is the shared coordination plane; no Redis or process-local quota is trusted.
+
+ALTER TABLE audit.access_events
+  DROP CONSTRAINT IF EXISTS access_events_resource_type_check;
+ALTER TABLE audit.access_events
+  ADD CONSTRAINT access_events_resource_type_check
+  CHECK (resource_type IN (
+    'patient', 'encounter', 'authorization', 'bed', 'bed_assignment',
+    'capture_import', 'capture_media_object', 'identity_match_case',
+    'workflow_definition', 'workflow_instance', 'workflow_task',
+    'workflow_stage_transition', 'workflow_safety_evaluation',
+    'workflow_task_evidence', 'workflow_handoff', 'workflow_task_sla_event',
+    'institution_profile', 'commissioning_preflight', 'piset_import_batch', 'piset_alert',
+    'piset_operational_capacity', 'maintenance_asset', 'maintenance_request',
+    'partner_connector', 'partner_connector_target', 'partner_poll_job',
+    'partner_shadow_observation', 'partner_worker_capacity_policy'
+  ));
+
+CREATE TABLE integration.partner_worker_capacity_policies (
+  tenant_id uuid NOT NULL,
+  facility_id uuid NOT NULL,
+  service_code text NOT NULL CHECK (service_code = 'partner_fhir_poll'),
+  max_concurrent integer NOT NULL CHECK (max_concurrent BETWEEN 1 AND 32),
+  max_requests_per_minute integer NOT NULL CHECK (max_requests_per_minute BETWEEN 1 AND 3600),
+  rate_tokens numeric(12,4) NOT NULL CHECK (
+    rate_tokens >= 0 AND rate_tokens <= max_requests_per_minute
+  ),
+  rate_updated_at timestamptz NOT NULL DEFAULT now(),
+  created_by_issuer text NOT NULL,
+  created_by_subject text NOT NULL,
+  updated_by_issuer text NOT NULL,
+  updated_by_subject text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  record_version integer NOT NULL DEFAULT 1 CHECK (record_version >= 1),
+  PRIMARY KEY (tenant_id, facility_id, service_code),
+  FOREIGN KEY (tenant_id, facility_id)
+    REFERENCES organization.facilities(tenant_id, id),
+  FOREIGN KEY (created_by_issuer, created_by_subject)
+    REFERENCES identity.principals(issuer, subject),
+  FOREIGN KEY (updated_by_issuer, updated_by_subject)
+    REFERENCES identity.principals(issuer, subject)
+);
+
+COMMENT ON TABLE integration.partner_worker_capacity_policies IS
+  'Institution-controlled global admission limits for partner worker service scopes. The row lock serializes all replica admissions.';
+COMMENT ON COLUMN integration.partner_worker_capacity_policies.max_concurrent IS
+  'Maximum unexpired partner poll job leases admitted concurrently for this tenant/facility/service.';
+COMMENT ON COLUMN integration.partner_worker_capacity_policies.rate_tokens IS
+  'Token-bucket balance for poll admissions; refill is computed from database time under the policy row lock.';
+
+-- Existing active connectors receive a conservative policy. New facilities are initialized
+-- lazily by the first authorized worker claim using the same fixed defaults.
+INSERT INTO integration.partner_worker_capacity_policies (
+  tenant_id, facility_id, service_code, max_concurrent,
+  max_requests_per_minute, rate_tokens, rate_updated_at,
+  created_by_issuer, created_by_subject, updated_by_issuer, updated_by_subject
+)
+SELECT DISTINCT
+  tenant_id, facility_id, 'partner_fhir_poll', 2, 60, 60, now(),
+  activated_by_issuer, activated_by_subject,
+  activated_by_issuer, activated_by_subject
+FROM integration.partner_connectors
+WHERE status = 'active'
+ON CONFLICT (tenant_id, facility_id, service_code) DO NOTHING;
+
+CREATE FUNCTION integration.guard_partner_worker_capacity_policy_update()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF NEW.tenant_id IS DISTINCT FROM OLD.tenant_id
+     OR NEW.facility_id IS DISTINCT FROM OLD.facility_id
+     OR NEW.service_code IS DISTINCT FROM OLD.service_code
+     OR NEW.created_by_issuer IS DISTINCT FROM OLD.created_by_issuer
+     OR NEW.created_by_subject IS DISTINCT FROM OLD.created_by_subject
+     OR NEW.created_at IS DISTINCT FROM OLD.created_at THEN
+    RAISE EXCEPTION 'partner worker capacity policy identity is immutable'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF current_setting('medflow.permission_code', true) <> 'integration.partner.sandbox.manage'
+     AND (
+       NEW.max_concurrent IS DISTINCT FROM OLD.max_concurrent
+       OR NEW.max_requests_per_minute IS DISTINCT FROM OLD.max_requests_per_minute
+       OR NEW.updated_by_issuer IS DISTINCT FROM OLD.updated_by_issuer
+       OR NEW.updated_by_subject IS DISTINCT FROM OLD.updated_by_subject
+       OR NEW.updated_at IS DISTINCT FROM OLD.updated_at
+       OR NEW.record_version IS DISTINCT FROM OLD.record_version
+     ) THEN
+    RAISE EXCEPTION 'only an institutional manager may change worker capacity limits'
+      USING ERRCODE = '42501';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER partner_worker_capacity_policy_guard
+  BEFORE UPDATE ON integration.partner_worker_capacity_policies
+  FOR EACH ROW EXECUTE FUNCTION integration.guard_partner_worker_capacity_policy_update();
+
+ALTER TABLE integration.partner_worker_capacity_policies ENABLE ROW LEVEL SECURITY;
+ALTER TABLE integration.partner_worker_capacity_policies FORCE ROW LEVEL SECURITY;
+
+CREATE POLICY partner_worker_capacity_policy_select
+  ON integration.partner_worker_capacity_policies
+  FOR SELECT TO medflow_app
+  USING (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND current_setting('medflow.purpose_code', true) = 'operations'
+    AND current_setting('medflow.permission_code', true) IN (
+      'integration.partner.sandbox.read',
+      'integration.partner.sandbox.manage',
+      'integration.partner.sandbox.process'
+    )
+  );
+
+CREATE POLICY partner_worker_capacity_policy_insert
+  ON integration.partner_worker_capacity_policies
+  FOR INSERT TO medflow_app
+  WITH CHECK (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND current_setting('medflow.purpose_code', true) = 'operations'
+    AND (
+      (
+        current_setting('medflow.permission_code', true) = 'integration.partner.sandbox.manage'
+      )
+      OR
+      (
+        current_setting('medflow.permission_code', true) = 'integration.partner.sandbox.process'
+        AND max_concurrent = 2
+        AND max_requests_per_minute = 60
+        AND rate_tokens = 60
+        AND created_by_issuer = current_setting('medflow.actor_issuer', true)
+        AND created_by_subject = current_setting('medflow.actor_subject', true)
+        AND updated_by_issuer = current_setting('medflow.actor_issuer', true)
+        AND updated_by_subject = current_setting('medflow.actor_subject', true)
+      )
+    )
+  );
+
+CREATE POLICY partner_worker_capacity_policy_update
+  ON integration.partner_worker_capacity_policies
+  FOR UPDATE TO medflow_app
+  USING (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND current_setting('medflow.purpose_code', true) = 'operations'
+    AND current_setting('medflow.permission_code', true) IN (
+      'integration.partner.sandbox.manage',
+      'integration.partner.sandbox.process'
+    )
+  )
+  WITH CHECK (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND facility_id = NULLIF(current_setting('medflow.facility_id', true), '')::uuid
+    AND current_setting('medflow.purpose_code', true) = 'operations'
+    AND current_setting('medflow.permission_code', true) IN (
+      'integration.partner.sandbox.manage',
+      'integration.partner.sandbox.process'
+    )
+  );
+
+GRANT SELECT, INSERT, UPDATE ON integration.partner_worker_capacity_policies TO medflow_app;
+GRANT USAGE ON SCHEMA integration TO medflow_app;
