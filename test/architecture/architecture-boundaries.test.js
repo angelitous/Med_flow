@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { inspectSourceAndSqlOwnership, runBoundaryConformance } from "../../scripts/architecture-boundaries.mjs";
+import { collectSqlWriteTargets, inspectSourceAndSqlOwnership, runBoundaryConformance } from "../../scripts/architecture-boundaries.mjs";
 
 const tables = [
   { name: "clinical.records", owner_context: "clinical_record_evidence" },
@@ -55,7 +55,21 @@ test("permits only an exact, visible transitional SQL ownership exception", () =
   assert.match(result.warnings[0], /TRANSITIONAL SQL WRITE/);
 });
 
-test("the current repository has complete module, table and migration ownership coverage", async () => {
+
+test("SQL scanner ignores row-lock clauses and only recognizes SQL literals", () => {
+  const source = [
+    "// UPDATE fake.comment_table SET value = 1",
+    'const note = "FOR UPDATE OF task, instance";',
+    'const query = `SELECT * FROM workflow.tasks FOR UPDATE SKIP LOCKED`;',
+    'const update = `UPDATE workflow.tasks SET status=$1 WHERE id=$2`;',
+    'const insert = "INSERT INTO workflow.task_transitions (id) VALUES ($1)";'
+  ].join("\\n");
+  assert.deepEqual(collectSqlWriteTargets(source).map(item => [item.operation, item.table]), [
+    ["UPDATE", "workflow.tasks"],
+    ["INSERT", "workflow.task_transitions"]
+  ]);
+});
+\ntest("the current repository has complete module, table and migration ownership coverage", async () => {
   const result = await runBoundaryConformance();
   assert.deepEqual(result.errors, []);
   assert.ok(result.counts.sourceFiles >= 40);
