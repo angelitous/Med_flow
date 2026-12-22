@@ -290,10 +290,13 @@ CREATE POLICY workflow_instance_scoped_select ON workflow.instances
         )
       )
       OR (
-        current_setting('medflow.permission_code', true) IN (
-          'operations.maintenance.request.read', 'operations.maintenance.request.verify'
-        )
+        current_setting('medflow.permission_code', true) = 'operations.maintenance.request.read'
         AND subject_type = 'maintenance_request'
+      )
+      OR (
+        current_setting('medflow.permission_code', true) = 'operations.maintenance.request.verify'
+        AND subject_type = 'maintenance_request'
+        AND subject_id = NULLIF(current_setting('medflow.maintenance_request_id', true), '')::uuid
       )
     )
   );
@@ -397,9 +400,7 @@ CREATE POLICY workflow_task_scoped_select ON workflow.tasks
         )
       )
       OR (
-        current_setting('medflow.permission_code', true) IN (
-          'operations.maintenance.request.read', 'operations.maintenance.request.verify'
-        )
+        current_setting('medflow.permission_code', true) = 'operations.maintenance.request.read'
         AND EXISTS (
           SELECT 1 FROM workflow.instances i
            WHERE i.tenant_id = workflow.tasks.tenant_id
@@ -407,6 +408,18 @@ CREATE POLICY workflow_task_scoped_select ON workflow.tasks
              AND i.purpose_code = workflow.tasks.purpose_code
              AND i.id = workflow.tasks.workflow_instance_id
              AND i.subject_type = 'maintenance_request'
+        )
+      )
+      OR (
+        current_setting('medflow.permission_code', true) = 'operations.maintenance.request.verify'
+        AND EXISTS (
+          SELECT 1 FROM workflow.instances i
+           WHERE i.tenant_id = workflow.tasks.tenant_id
+             AND i.facility_id = workflow.tasks.facility_id
+             AND i.purpose_code = workflow.tasks.purpose_code
+             AND i.id = workflow.tasks.workflow_instance_id
+             AND i.subject_type = 'maintenance_request'
+             AND i.subject_id = NULLIF(current_setting('medflow.maintenance_request_id', true), '')::uuid
         )
       )
     )
