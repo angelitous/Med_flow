@@ -79,7 +79,8 @@ BEGIN
       USING ERRCODE = '42501';
   END IF;
 
-  IF current_setting('medflow.permission_code', true) <> 'integration.partner.sandbox.manage'
+  IF current_setting('medflow.permission_code', true)
+       IS DISTINCT FROM 'integration.partner.sandbox.manage'
      AND (
        NEW.max_concurrent IS DISTINCT FROM OLD.max_concurrent
        OR NEW.max_requests_per_minute IS DISTINCT FROM OLD.max_requests_per_minute
@@ -89,6 +90,15 @@ BEGIN
        OR NEW.record_version IS DISTINCT FROM OLD.record_version
      ) THEN
     RAISE EXCEPTION 'only an institutional manager may change worker capacity limits'
+      USING ERRCODE = '42501';
+  END IF;
+
+  IF current_setting('medflow.permission_code', true) = 'integration.partner.sandbox.manage'
+     AND (
+       NEW.updated_by_issuer IS DISTINCT FROM current_setting('medflow.actor_issuer', true)
+       OR NEW.updated_by_subject IS DISTINCT FROM current_setting('medflow.actor_subject', true)
+     ) THEN
+    RAISE EXCEPTION 'capacity policy editor must be the authenticated actor'
       USING ERRCODE = '42501';
   END IF;
   RETURN NEW;
