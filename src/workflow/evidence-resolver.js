@@ -180,7 +180,7 @@ export async function resolveWorkflowEvidence(client, context, {
          ON d.tenant_id=c.tenant_id AND d.case_id=c.id
        WHERE c.tenant_id=$1 AND c.facility_id=$2 AND c.purpose_code=$3
          AND c.id=$4 AND d.id=$5
-       FOR SHARE OF c, d`,
+       FOR SHARE OF c`,
     [context.tenantId, context.facilityId, context.purposeCode, parsed.resourceId, parsed.subresourceKey]
   );
   if (decision.rowCount !== 1) throw invalidEvidence("Identity decision is not visible in this encounter's authorized patient scope");
