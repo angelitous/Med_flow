@@ -192,7 +192,9 @@ $ollamaWasRunning = Test-OllamaApi
 $env:OLLAMA_CONTEXT_LENGTH = [string]$hardware.ContextLength
 [Environment]::SetEnvironmentVariable("OLLAMA_CONTEXT_LENGTH", [string]$hardware.ContextLength, "User")
 if ($ollamaWasRunning) {
-    Write-Warn "Ollama was already running before the bootstrap. The new context length applies only after Ollama is restarted from its tray icon."
+    Write-Warn "Ollama was already running before the bootstrap. Its current server process cannot inherit the new context length."
+    Write-Warn "Quit Ollama completely from its system-tray menu, then rerun this same bootstrap command."
+    throw "Bootstrap paused: Ollama must restart with OLLAMA_CONTEXT_LENGTH=$($hardware.ContextLength) before the local agent can be marked ready."
 }
 
 # Ollama is installed from its official Windows PowerShell installer.
