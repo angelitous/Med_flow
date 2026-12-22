@@ -430,7 +430,7 @@ try {
 
     $cycleLimit = if ($UntilBlocked) { [int]::MaxValue } else { $MaxCycles }
     for ($cycle = 1; $cycle -le $cycleLimit; $cycle++) {
-        if ($UntilBlocked) { Write-Step "CYCLE $cycle: refresh GitHub graph and perform one engineering unit until blocked/complete." }
+        if ($UntilBlocked) { Write-Step "CYCLE ${cycle}: refresh GitHub graph and perform one engineering unit until blocked/complete." }
         else { Write-Step "CYCLE $cycle OF ${MaxCycles}: refresh GitHub graph and perform one engineering unit." }
         Invoke-Logged -File "git" -Arguments @("fetch", "--prune", "origin") -Directory $Worktree -Log (Join-Path $RunDirectory ("cycle-{0:D3}-fetch.log" -f $cycle))
         $snapshot = Get-OpenPrSnapshot
