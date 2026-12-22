@@ -8,20 +8,19 @@ This plan translates the master protocol into a sequenced programme. A phase adv
 
 ## 1. Current baseline
 
-### Implemented in the development branch
-- Seven-stage clinical pathway engine and ten Safety Hooks.
-- Safety hooks execute inside pathway evaluation under complete, versioned policy; callers cannot replace findings with an empty list.
-- Explicit approved pathway transitions; evidence gaps, block, confirm and escalate hold progression.
-- Automation decisions distinguish deny, defer, recommendation, draft, execute and human approval.
-- v1 schemas preserved; proposed v2 CloudEvents structured-mode profile and stricter task contract.
-- Ajv Draft 2020-12 schema validation with positive/negative synthetic fixtures in CI.
-- Pinned direct validator dependencies and committed transitive lockfile.
-- ADR-008/009/010, primary evidence register and preliminary risk register.
+### Implemented in development branches / stacked Draft PRs
+- Seven-stage clinical pathway engine, ten Safety Hooks, approved transitions and action classes (deny, defer, recommendation, draft, execute and human approval).
+- Versioned v1 contracts, proposed v2 CloudEvents/task contracts, Ajv Draft 2020-12 positive/negative schema fixtures and pinned dependencies.
+- PostgreSQL 17 Core vertical slices for institutional OIDC JWT verification, server-resolved tenant/facility/purpose/role/permission context, forced RLS, opaque patient references, encounter lifecycle and bed assignment.
+- Transactional audit and outbox primitives, idempotent patient/encounter/bed commands, concurrency controls and disposable PostgreSQL integration coverage.
+- Synthetic-only persisted Capture slice: intake import/candidate tables, field-level provenance, create/read/review permissions, idempotency, optimistic review versioning, audit and capture-import outbox events.
+- CI validates ordered migrations, PostgreSQL integration tests, npm test and the Core simulation runner.
+- ADR-008 through ADR-014, integrated intelligence strategy, AI agent governance and product roadmap crosswalk.
 
 ### Not demonstrated / still prototype-only
-Institutional authentication and verified attestations; durable PostgreSQL; database tenant/facility isolation; encrypted object storage and append-only audit/evidence; transactional outbox/inbox and worker recovery; actual source-of-truth registry and partner adapters; signed offline on-prem install; key custody, backup/restore and DR; capacity/fault testing; human-factors and clinical validation; legal/regulatory determinations and institutional acceptance.
+Institutional production provisioning and identity-provider onboarding; genuine clinical attestations; encrypted original-media/object-store custody; real patient identity resolution/adjudication; real HIS/EHR/LIS/RIS/PACS connectors; OCR/ASR/LLM extraction; PHI processing and retention/key lifecycle; fully durable workflow orchestration beyond the current command/outbox slices; signed offline on-prem installation; production backup/restore and DR; production capacity/fault testing; human-factors and clinical validation; legal/regulatory determinations and institutional acceptance.
 
-The UI prototype remains synthetic, volatile in-memory and demo-role-based. Do not use real patient data or represent it as a live hospital system.
+The role-switched browser demo and legacy /api/* endpoints remain synthetic, volatile and demo-role-based. The persisted /core/v1/* API is separate and requires institutional OIDC and PostgreSQL configuration/provisioning. Current Capture imports are synthetic-only and do not update patient demographics or approved clinical records. Do not use real patient data or represent the prototype as a live hospital system.
 
 ## 2. Delivery invariants
 
@@ -47,10 +46,10 @@ The UI prototype remains synthetic, volatile in-memory and demo-role-based. Do n
 **Acceptance:** all schemas compile and positive/negative fixtures pass; breaking changes fail without adapter/migration evidence; release links commit, lockfile and SBOM.
 
 ### W1 — Institutional identity and authorization
-**Priority:** P0; blocks all patient data · **Status:** Not implemented; demo role header only
+**Priority:** P0; blocks all patient data · **Status:** Partially implemented in the Core development branch; institutional provisioning remains incomplete
 
 - Discover institutional IdP before choosing technology. Define adapters for institution-approved OIDC/SAML/LDAP/AD where supported.
-- Resolve user/service identity, tenant, facility, department, care relationship, purpose and session validity on the server.
+- Resolve user/service identity, tenant, facility, department, care relationship, purpose and session validity on the server. The current Core slice implements OIDC token verification and server-resolved membership/grant checks; production IdP onboarding, lifecycle administration, care-relationship rules and verified clinical attestations remain open.
 - Implement deny-by-default RBAC + contextual ABAC across APIs, queries, commands, exports, object storage and jobs.
 - Separate human, service and system actors; add revocation, credential rotation, privileged audit and time-bounded break-glass with retrospective review.
 - Verify clinical attestations against trusted institutional identity, authority, resource version, purpose and anti-replay reference. Never trust a client boolean.
@@ -58,21 +57,21 @@ The UI prototype remains synthetic, volatile in-memory and demo-role-based. Do n
 **Acceptance:** role/facility spoofing fails; cross-tenant and cross-facility access is denied across every data path; revoked users lose access within institution policy; clinical approval/signing requires verified scoped authority.
 
 ### W2 — Durable data and evidence
-**Priority:** P0 · **Status:** Not implemented; prototype is in-memory
+**Priority:** P0 · **Status:** Partially implemented in the Core development branch; evidence/media custody and production recovery remain open
 
-- PostgreSQL is the transactional source for MEDFLOW-owned records. Use module-owned schemas/tables and migrations; no cross-domain SQL writes.
+- PostgreSQL is the transactional source for MEDFLOW-owned records. Use module-owned schemas/tables and migrations; no cross-domain SQL writes. The development branch now has tested Core/ADT/bed and synthetic Capture persistence slices.
 - Enforce tenant/facility scoping in application and database policies. Validate any RLS/session-context design against connection pooling and threat model.
 - Add record version, optimistic concurrency and unique idempotency constraints with payload-conflict detection.
-- Preserve source documents, hashes, provenance, effective/recorded times, revisions and correction lineage.
+- Preserve source documents, hashes, provenance, effective/recorded times, revisions and correction lineage. Field-level metadata provenance is persisted for the synthetic Capture slice; original media bytes, hashes, object custody and PHI retention are not implemented.
 - Place large media in institution-controlled encrypted object storage; keep metadata and authorized references in PostgreSQL.
 - Define backup, retention, legal hold, export, disposition and key lifecycle.
 
 **Acceptance:** empty install and upgrade pass; cross-tenant FK/read/write tests fail closed; crashes preserve committed data only; repeated idempotency keys return original result or conflict on differing payload; restore and evidence lineage are demonstrated.
 
 ### W3 — Workflow transaction and recovery
-**Priority:** P0 · **Status:** Domain logic exists; durable infrastructure unverified
+**Priority:** P0 · **Status:** Partially implemented for Core commands; broader workflow runtime and operational recovery remain unverified
 
-- Implement transactional outbox (domain mutation + outbox row in one DB transaction) and consumer inbox/dedup by CloudEvents source + id.
+- Implement transactional outbox (domain mutation + outbox row in one DB transaction) and consumer inbox/dedup by CloudEvents source + id. Patient, encounter, bed and synthetic Capture commands now write audit/outbox records transactionally; generalized workflow execution and production relay operations remain incomplete.
 - Enforce aggregate version; ordering only per aggregate.
 - Start with bounded local workers; finite retry budgets, backoff+jitter, quarantine/DLQ and operator-authorized replay.
 - Add concurrency caps, admission control, timeouts and per-integration bulkheads/circuit breakers.
@@ -92,13 +91,13 @@ The UI prototype remains synthetic, volatile in-memory and demo-role-based. Do n
 **Acceptance:** clean isolated-network install and upgrade; signatures/SBOM verified; rotation tested; restore/recovery measured; power/LAN/IdP/external endpoint interruption results documented. RPO/RTO are institution-defined and only claimed after drills.
 
 ### W5 — Patient/encounter vertical slice
-**Priority:** P0 product slice · **Status:** Demo exists; production workflow integration incomplete
+**Priority:** P0 product slice · **Status:** Partial Core/ADT vertical slices and synthetic persisted Capture candidates exist; full integrated journey remains incomplete
 
-Scope: check-in → identity resolution (ambiguous matches go to human review; no automatic merge) → idempotent encounter → authoritative bed/resource request → source capture/hash → candidate extraction with source span/model/version/uncertainty → human review/approval/amendment → source-linked summary → Safety Hooks/tasks → acknowledged handoff/closeout.
+Scope: check-in → identity resolution (ambiguous matches go to human review; no automatic merge) → idempotent encounter → authoritative bed/resource request → source capture/hash → candidate extraction with source span/model/version/uncertainty → human review/approval/amendment → source-linked summary → Safety Hooks/tasks → acknowledged handoff/closeout. Implemented slices currently cover opaque patient/encounter Core records, encounter lifecycle, bed assignment and a synthetic-only persisted Capture import/review path. The Capture path stores candidate metadata/provenance but not source media or extracted PHI.
 
 **Required reconciliation:** the repository currently contains two representations—the seven-stage JS clinical pathway and YAML operational patient journey. Before linking to persisted encounters, create one governed registry mapping stages, task states, safety hooks, owners, evidence and automation classes. Neither representation may silently override the other; all institution branches must be approved and versioned.
 
-**Acceptance:** synthetic end-to-end flow survives duplicate submissions, restart/replay, identity ambiguity, stale source, incomplete evidence and out-of-order messages. Every candidate links to exact source hash/span; unknown/not assessed/conflicting remain distinct. Administrative incompleteness must not block urgent assessment or stabilization.
+**Acceptance:** synthetic end-to-end flow survives duplicate submissions, restart/replay, identity ambiguity, stale source, incomplete evidence and out-of-order messages. Every media-derived candidate links to exact source hash/span; unknown/not assessed/conflicting remain distinct. The current synthetic Capture API verifies field provenance and human review but does not yet ingest source media or calculate source hashes. Administrative incompleteness must not block urgent assessment or stabilization.
 
 ### W6 — Interoperability and source-of-truth
 **Priority:** P1, after identity and persistence · **Status:** Documentation only
