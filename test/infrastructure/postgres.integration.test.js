@@ -1766,7 +1766,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     );
 
     const tokens = {};
-    for (const [index, actor] of actors.entries()) {
+    for (const actor of actors) {
       await admin.query(
         "INSERT INTO identity.principals (issuer, subject, display_name) VALUES ($1, $2, $3)",
         [issuer, actor.subject, actor.role]
