@@ -93,16 +93,25 @@ async function appendTransition(client, context, {
 }
 
 async function lockPartnerWorkerCapacityPolicy(client, context) {
-  await client.query(
+  const inserted = await client.query(
     `INSERT INTO integration.partner_worker_capacity_policies (
        tenant_id, service_code, max_concurrent, max_per_facility
      ) VALUES ($1,$2,$3,$4)
-     ON CONFLICT (tenant_id, service_code) DO NOTHING`,
+     ON CONFLICT (tenant_id, service_code) DO NOTHING
+     RETURNING service_code`,
     [
       context.tenantId, PARTNER_POLL_SERVICE_CODE,
       DEFAULT_PARTNER_POLL_MAX_CONCURRENT, DEFAULT_PARTNER_POLL_MAX_PER_FACILITY
     ]
   );
+  if (inserted.rowCount === 1) {
+    await audit(client, context, {
+      action: "create",
+      resourceType: "partner_worker_capacity_policy",
+      resourceId: PARTNER_POLL_SERVICE_CODE,
+      correlationId: randomUUID()
+    });
+  }
   const result = await client.query(
     `SELECT max_concurrent, max_per_facility
        FROM integration.partner_worker_capacity_policies
