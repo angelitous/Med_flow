@@ -17,6 +17,8 @@ COPY scripts ./scripts
 FROM gcr.io/distroless/nodejs22-debian13:nonroot AS runtime
 ENV NODE_ENV=production
 ENV PORT=4173
+ENV LANG=C.UTF-8
+ENV LC_ALL=C.UTF-8
 WORKDIR /app
 
 COPY --from=build --chown=65532:65532 /app/package.json ./package.json
