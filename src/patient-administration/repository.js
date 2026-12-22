@@ -106,15 +106,17 @@ export async function listPatients(pool, context, { limit = 100, correlationId =
 
 export async function createPatient(pool, context, {
   idempotencyKey, correlationId = randomUUID()
-}) {
+}, { createPatientIdentity } = {}) {
   if (context.permissionCode !== "patient.create") {
     throw httpError(403, "AUTHORIZATION_DENIED", "Patient create permission is required");
+  }
+  if (typeof createPatientIdentity !== "function") {
+    throw httpError(503, "PATIENT_IDENTITY_PORT_UNAVAILABLE", "Patient identity creation port is not configured");
   }
   assertIdempotencyKey(idempotencyKey);
   assertCorrelationId(correlationId);
 
   const commandType = "patient.create";
-  const displayReference = "PT-" + randomUUID();
   const requestDigest = digest({});
   return withAuthorizedTransaction(pool, context, async client => {
     const idempotency = await beginIdempotentCommand(
@@ -122,38 +124,7 @@ export async function createPatient(pool, context, {
     );
     if (idempotency.replayed) return { ...idempotency.response, replayed: true };
 
-    const patientId = randomUUID();
-    try {
-      // Do not use INSERT ... RETURNING before the patient access-scope row exists.
-      // PostgreSQL applies SELECT RLS to RETURNING; the patient is not visible until scope is committed in this transaction.
-      await client.query(
-        `INSERT INTO patient_administration.patients (
-           tenant_id, id, display_reference, identity_state,
-           created_by_issuer, created_by_subject
-         ) VALUES ($1, $2, $3, 'unresolved', $4, $5)`,
-        [context.tenantId, patientId, displayReference, context.actorIssuer, context.actorSubject]
-      );
-    } catch (error) {
-      if (error.code === "23505") throw httpError(409, "PATIENT_REFERENCE_CONFLICT", "The patient reference already exists in this institution");
-      throw error;
-    }
-
-    await client.query(
-      `INSERT INTO patient_administration.patient_access_scopes (
-         tenant_id, patient_id, facility_id, purpose_code,
-         granted_by_issuer, granted_by_subject
-       ) VALUES ($1, $2, $3, $4, $5, $6)`,
-      [context.tenantId, patientId, context.facilityId, context.purposeCode, context.actorIssuer, context.actorSubject]
-    );
-
-    const inserted = await client.query(
-      `SELECT id, display_reference, identity_state, status, record_version, created_at
-         FROM patient_administration.patients
-        WHERE tenant_id = $1 AND id = $2`,
-      [context.tenantId, patientId]
-    );
-    if (inserted.rowCount !== 1) throw new Error("Patient was not visible after its access scope was created");
-    const patient = inserted.rows[0];
+    const patient = await createPatientIdentity(client, context);
 
     const response = { ...patient, tenant_id: context.tenantId };
     await writeAccessEvent(client, context, {
