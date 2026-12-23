@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "medflow.source-dataset-manifest.v1",
+  "datasetId": "mexico-queretaro-ssa-facility-registry",
+  "version": "0.1.0",
+  "title": "Catálogo de establecimientos de salud de Querétaro — SSA",
+  "source": {
+    "organization": "Secretaría de Salud",
+    "datasetAttribution": "SIS 202609",
+    "sourceCommit": "84569c2a0e7c4ae27b47f115797754cab4b4837f",
+    "metadataCommit": "890a4ae118d10ae306ed5b0057cc3a8b0f9c9bf5",
+    "sourceFile": "data/mexico/queretaro/Libro(Hoja1).csv",
+    "sourceFileGitBlobSha": "b346ea15d71ae36928f17f91c76ea9d962579cc9",
+    "officialSourceUrl": null,
+    "officialSourceUrlStatus": "not captured; verify before external publication"
+  },
+  "ingestedAt": "2026-12-23",
+  "sourceAsOf": "2026-09",
+  "geography": {
+    "country": "MX",
+    "state": "Querétaro",
+    "stateId": "22"
+  },
+  "scope": {
+    "institution": "SSA",
+    "rowCount": 294,
+    "distinctClues": 294,
+    "allCluesUnique": true,
+    "operatingFlagCounts": {
+      "1": 294
+    },
+    "unitTypeCodeCounts": {
+      "1": 238,
+      "2": 5,
+      "3": 51
+    }
+  },
+  "columns": [
+    "clues",
+    "sub_abreviacion",
+    "tip_abreviacion",
+    "nombre_unidad",
+    "en_operacion",
+    "id_entidad_federativa",
+    "tipo_unidad",
+    "institucion"
+  ],
+  "limitations": [
+    "This is an SSA facility registry extract, not a complete inventory of every public or private healthcare provider in Querétaro.",
+    "The file does not provide beds, staffed capacity, equipment, staffing, opening hours, service availability, utilization, catchment populations or referral relationships.",
+    "The source URL and formal extraction methodology have not yet been captured; the SIS 202609 attribution is preserved as supplied.",
+    "Unit type and abbreviation codes are retained as source values and must not be interpreted without an authoritative codebook.",
+    "The en_operacion flag is a source assertion and has not been independently verified."
+  ],
+  "permittedInitialUse": [
+    "Facility registry normalization",
+    "CLUES-based entity resolution",
+    "Source inventory and data-quality profiling"
+  ],
+  "prohibitedInferenceWithoutAdditionalEvidence": [
+    "Hospital or network capacity",
+    "Bed availability",
+    "Population catchment or assignment",
+    "Staffing levels",
+    "Clinical service availability",
+    "System-wide coverage or completeness"
+  ]
+}
