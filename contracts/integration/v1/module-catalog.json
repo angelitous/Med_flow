@@ -154,6 +154,10 @@
         {
           "moduleId": "integration-events",
           "contractRange": "^1.0.0"
+        },
+        {
+          "moduleId": "patient-administration",
+          "contractRange": "^1.0.0"
         }
       ],
       "domainId": "clinical-intelligence",
