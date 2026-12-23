@@ -4,7 +4,7 @@
   "auditDate": "2026-12-22",
   "source": "GitHub REST open pull request snapshot",
   "openPrCount": 42,
-  "batch": 2,
+  "batch": 3,
   "prRecords": [
     {
       "number": 71,
@@ -611,6 +611,358 @@
         "src/integration/partner-adapters/reconciliation.js",
         "test/integration/durable-outbox-inbox.integration.test.js",
         "test/integration/partner-adapter-conformance.test.js"
+      ]
+    },
+    {
+      "number": 51,
+      "title": "feat(workforce): add OIDC workforce administration workspace",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-22T03:25:36Z",
+      "updatedAt": "2026-12-22T03:25:36Z",
+      "head": {
+        "branch": "feat/workforce-admin-ui-pkce-20261221",
+        "sha": "b46d582bbef425078be3eeaeac63a9aa8c87869e"
+      },
+      "base": {
+        "branch": "feat/identity-service-scoped-access-20261221",
+        "sha": "7cbcde3faddec989d28ed7e28c715c741e399b9f"
+      },
+      "changedFiles": [
+        "deployment/onprem.env.example",
+        "docs/adr/ADR-028-oidc-workforce-administration-interface.md",
+        "docs/architecture/workforce-identity-and-service-access.md",
+        "docs/runbooks/oidc-workforce-onboarding.md",
+        "package.json",
+        "public/core/oidc-pkce-client.js",
+        "public/core/workforce.css",
+        "public/core/workforce.html",
+        "public/core/workforce.js",
+        "src/infrastructure/security/runtime-policy.js",
+        "src/server.js",
+        "test/infrastructure/oidc-browser-config.test.js",
+        "test/infrastructure/oidc-pkce-flow.test.js",
+        "test/security/institutional-runtime.test.js",
+        "test/security/runtime-policy.test.js"
+      ]
+    },
+    {
+      "number": 50,
+      "title": "fix(security): remove inline styles and tighten demo CSP",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-22T03:21:11Z",
+      "updatedAt": "2026-12-22T03:24:32Z",
+      "head": {
+        "branch": "fix/csp-no-inline-styles-20261221",
+        "sha": "5b1933bee665d38d29d19696d601e76905ad793a"
+      },
+      "base": {
+        "branch": "feat/medflow-operational-maintenance-workflow-20261221",
+        "sha": "5e52b9db63603e8b892bcbadc06c017585222e52"
+      },
+      "changedFiles": [
+        "docs/security/security-baseline.md",
+        "public/app.js",
+        "public/core/piset.html",
+        "public/core/piset.js",
+        "public/index.html",
+        "public/styles.css",
+        "public/synthetic-hospital.css",
+        "public/synthetic-hospital.js",
+        "public/width-utilities.css",
+        "src/infrastructure/security/runtime-policy.js",
+        "test/api/demo-api.test.js",
+        "test/security/csp-no-inline-styles.test.js",
+        "test/security/runtime-policy.test.js"
+      ]
+    },
+    {
+      "number": 49,
+      "title": "feat(iam): workforce and service-scoped access",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-22T03:14:40Z",
+      "updatedAt": "2026-12-22T03:16:35Z",
+      "head": {
+        "branch": "feat/identity-service-scoped-access-20261221",
+        "sha": "7cbcde3faddec989d28ed7e28c715c741e399b9f"
+      },
+      "base": {
+        "branch": "feat/medflow-operational-maintenance-workflow-20261221",
+        "sha": "5e52b9db63603e8b892bcbadc06c017585222e52"
+      },
+      "changedFiles": [
+        "db/migrations/0027_workforce_service_scoped_access.sql",
+        "docs/adr/ADR-027-workforce-service-scoped-access.md",
+        "docs/architecture/workforce-identity-and-service-access.md",
+        "package.json",
+        "src/http/core-v1-router.js",
+        "src/infrastructure/identity/resolve-authorization-context.js",
+        "src/infrastructure/postgres/transaction.js",
+        "src/workforce/contracts.js",
+        "src/workforce/repository.js",
+        "test/workforce/contracts.test.js"
+      ]
+    },
+    {
+      "number": 48,
+      "title": "feat: integrate private-hospital market wedge and synthetic bed-turnover validation",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-22T02:54:24Z",
+      "updatedAt": "2026-12-22T03:13:51Z",
+      "head": {
+        "branch": "feat/private-market-operational-wedge-20261221",
+        "sha": "7c9e89fb01b4fceb77dc3dbbd111aab0e4cb71db"
+      },
+      "base": {
+        "branch": "feat/medflow-operational-maintenance-workflow-20261221",
+        "sha": "5e52b9db63603e8b892bcbadc06c017585222e52"
+      },
+      "changedFiles": [
+        ".github/workflows/test.yml",
+        ".gitleaks.toml",
+        "docs/adr/ADR-026-private-market-integration-first-operational-wedge.md",
+        "docs/architecture/private-hospital-integration-profile.md",
+        "docs/strategy/hospital-operating-system.md",
+        "docs/strategy/private-market-entry-and-product-wedge.md",
+        "package.json",
+        "simulation/private-market/README.md",
+        "simulation/private-market/bed-turnover-model.js",
+        "simulation/private-market/run.js",
+        "test/simulation/private-market-bed-turnover.test.js"
+      ]
+    },
+    {
+      "number": 47,
+      "title": "feat: add non-clinical supply requisition workflow",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-22T02:53:37Z",
+      "updatedAt": "2026-12-22T03:04:14Z",
+      "head": {
+        "branch": "feat/medflow-nonclinical-supply-requisition-20261221",
+        "sha": "35d74c269200ca9fd0a6478d18095ab425f7d21c"
+      },
+      "base": {
+        "branch": "feat/medflow-operational-maintenance-workflow-20261221",
+        "sha": "5e52b9db63603e8b892bcbadc06c017585222e52"
+      },
+      "changedFiles": [
+        "db/migrations/0027_nonclinical_supply_requisitions.sql",
+        "deployment/pathways/supply-requisition-authorization-v1.json",
+        "docs/workflows/supply-requisition-v1.md",
+        "package.json",
+        "scripts/provision-supply-requisition-pathway.js",
+        "src/http/core-v1-router.js",
+        "src/infrastructure/identity/resolve-authorization-context.js",
+        "src/infrastructure/postgres/transaction.js",
+        "src/operations/supply-requisition-contract.js",
+        "src/operations/supply-requisition-repository.js",
+        "src/workflow/workflow-repository.js",
+        "test/infrastructure/postgres.integration.test.js",
+        "test/operations/supply-requisition-contract.test.js"
+      ]
+    },
+    {
+      "number": 46,
+      "title": "test(performance): add local AI inference saturation lab",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-22T02:36:08Z",
+      "updatedAt": "2026-12-22T02:37:02Z",
+      "head": {
+        "branch": "feat/ai-inference-capacity-lab-20261222",
+        "sha": "f8836c905d16f163f5ec09a0b26c55bb1a20e050"
+      },
+      "base": {
+        "branch": "feat/piset-economic-epidemiological-territorial-20261221",
+        "sha": "ec6b9c2d863006349f19773086f2b45bfacc9d8b"
+      },
+      "changedFiles": [
+        "docs/engineering/ai-inference-capacity-validation.md",
+        "package.json",
+        "security/README.md",
+        "security/k6/local-model-target.js",
+        "security/k6/medflow-model-inference-load.js",
+        "test/security/model-load-target.test.js"
+      ]
+    },
+    {
+      "number": 45,
+      "title": "feat: add persistent maintenance resolution workflow",
+      "state": "open",
+      "draft": false,
+      "createdAt": "2026-12-22T02:24:58Z",
+      "updatedAt": "2026-12-22T02:39:33Z",
+      "head": {
+        "branch": "feat/medflow-operational-maintenance-workflow-20261221",
+        "sha": "5e52b9db63603e8b892bcbadc06c017585222e52"
+      },
+      "base": {
+        "branch": "feat/medflow-infrastructure-operator-robotics-clean-20261221",
+        "sha": "449b43a38fe6815aa4436b5bd729aa46d360be47"
+      },
+      "changedFiles": [
+        "db/migrations/0026_operational_workflow_subjects_and_maintenance.sql",
+        "deployment/pathways/maintenance-resolution-v1.json",
+        "docs/workflows/maintenance-resolution-v1.md",
+        "scripts/provision-maintenance-pathway.js",
+        "src/http/core-v1-router.js",
+        "src/infrastructure/identity/resolve-authorization-context.js",
+        "src/infrastructure/postgres/transaction.js",
+        "src/operations/maintenance-contract.js",
+        "src/operations/maintenance-repository.js",
+        "src/workflow/workflow-repository.js",
+        "test/infrastructure/postgres.integration.test.js",
+        "test/operations/maintenance-contract.test.js"
+      ]
+    },
+    {
+      "number": 44,
+      "title": "feat: establish MEDFLOW infrastructure operator and robotics foundation",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-21T22:20:57Z",
+      "updatedAt": "2026-12-21T22:28:57Z",
+      "head": {
+        "branch": "feat/medflow-infrastructure-operator-robotics-clean-20261221",
+        "sha": "449b43a38fe6815aa4436b5bd729aa46d360be47"
+      },
+      "base": {
+        "branch": "feat/piset-live-operational-capacity-bridge-20261221",
+        "sha": "ef41b12b9b91fafda894c8eb382824ac0eedfa0a"
+      },
+      "changedFiles": [
+        "contracts/v1/robot-mission-dispatch.schema.json",
+        "docs/adr/ADR-025-workflow-governed-physical-execution.md",
+        "docs/architecture/autonomous-bureaucracy-resolution-model.md",
+        "docs/architecture/hospital-network-operator-control-plane.md",
+        "docs/architecture/physical-ai-robotics-orchestration.md",
+        "docs/company/medflow-infrastructure-operator-economics.md",
+        "simulation/resolution/resolution-planner.js",
+        "simulation/robotics/mission-lifecycle.js",
+        "test/resolution/resolution-planner.test.js",
+        "test/robotics/mission-lifecycle.test.js",
+        "test/robotics/robot-mission-contract.test.js"
+      ]
+    },
+    {
+      "number": 42,
+      "title": "feat: connect PISET operational capacity and resource intelligence",
+      "state": "open",
+      "draft": false,
+      "createdAt": "2026-12-21T20:14:54Z",
+      "updatedAt": "2026-12-21T20:14:54Z",
+      "head": {
+        "branch": "feat/piset-live-operational-capacity-bridge-20261221",
+        "sha": "ef41b12b9b91fafda894c8eb382824ac0eedfa0a"
+      },
+      "base": {
+        "branch": "feat/piset-economic-epidemiological-territorial-20261221",
+        "sha": "ec6b9c2d863006349f19773086f2b45bfacc9d8b"
+      },
+      "changedFiles": [
+        "README.md",
+        "db/migrations/0023_piset_live_bed_capacity_projection.sql",
+        "db/migrations/0024_piset_resource_small_cell_suppression.sql",
+        "db/migrations/0025_piset_explicit_denominator_source.sql",
+        "db/roles/003_medflow_piset_aggregator_role.sql",
+        "docs/adr/ADR-024-piset-operational-capacity-bridge.md",
+        "docs/architecture/piset-economic-epidemiological-territorial-intelligence.md",
+        "docs/data/piset-source-register-v0.1.csv",
+        "docs/runbooks/onprem-install-upgrade-and-recovery.md",
+        "docs/runbooks/piset-institutional-commissioning.md",
+        "public/core/piset.css",
+        "public/core/piset.html",
+        "public/core/piset.js",
+        "public/samples/piset-demo-incident-cases.json",
+        "scripts/bootstrap-test-db.js",
+        "src/piset/contracts.js",
+        "src/piset/demo-service.js",
+        "src/piset/engine.js",
+        "src/piset/repository.js",
+        "test/piset/contracts.test.js",
+        "test/piset/demo-service.test.js",
+        "test/piset/engine.test.js",
+        "test/piset/postgres.integration.test.js"
+      ]
+    },
+    {
+      "number": 41,
+      "title": "feat(research): establish synthetic longitudinal clinical case atlas",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-21T19:24:42Z",
+      "updatedAt": "2026-12-22T02:27:26Z",
+      "head": {
+        "branch": "research/clinical-case-atlas-20261221",
+        "sha": "ef79e503e843f1f7ad8096b0be1df22e9b01840d"
+      },
+      "base": {
+        "branch": "feat/piset-economic-epidemiological-territorial-20261221",
+        "sha": "f0fd018dc466de4e741b1aadc10a4a3ec40d193b"
+      },
+      "changedFiles": [
+        "docs/research/clinical-case-atlas/00-program-charter.md",
+        "docs/research/clinical-case-atlas/01-regulatory-interoperability.md",
+        "docs/research/clinical-case-atlas/02-clinical-writing-and-adjudication.md",
+        "docs/research/clinical-case-atlas/03-corpus-engineering.md",
+        "docs/research/clinical-case-atlas/04-research-evidence.md",
+        "docs/research/clinical-case-atlas/05-specialty-guideline-matrix.md",
+        "docs/research/clinical-case-atlas/06-temporal-integrity-audit.md",
+        "docs/research/clinical-case-atlas/07-clinical-adjudication-and-source-inventory.md",
+        "docs/research/clinical-case-atlas/08-clinical-guideline-and-foundation-audit.md",
+        "docs/research/clinical-case-atlas/09-case-0026-anti-gbm-design-dossier.md",
+        "docs/research/clinical-case-atlas/10-validation-record-v1.1.0.md",
+        "public/app.js",
+        "public/core/piset.css",
+        "public/core/piset.js",
+        "public/index.html",
+        "public/styles.css",
+        "public/synthetic-hospital.css",
+        "public/synthetic-hospital.js",
+        "simulation/clinical-case-atlas/README.md",
+        "simulation/clinical-case-atlas/adjudication-register.json",
+        "simulation/clinical-case-atlas/clinical-adjudication.schema.json",
+        "simulation/clinical-case-atlas/clinical-case.schema.json",
+        "simulation/clinical-case-atlas/corpus-manifest.json",
+        "simulation/clinical-case-atlas/fixtures/case-0001-cap.json.gz",
+        "simulation/clinical-case-atlas/fixtures/case-0002-hf-af-ckd.json.gz",
+        "simulation/clinical-case-atlas/fixtures/case-0003-dka-pyelonephritis-sepsis.json.gz",
+        "simulation/clinical-case-atlas/fixtures/case-acs-inferior-0005.json",
+        "simulation/clinical-case-atlas/fixtures/case-acute-liver-failure-0025.json",
+        "simulation/clinical-case-atlas/fixtures/case-acute-pe-rv-dysfunction-0023.json",
+        "simulation/clinical-case-atlas/fixtures/case-aml-older-adult-neutropenic-bacteremia-0017.json",
+        "simulation/clinical-case-atlas/fixtures/case-anti-gbm-pulmonary-renal-dah-0026.json",
+        "simulation/clinical-case-atlas/fixtures/case-appendicitis-perforated-0006.json",
+        "simulation/clinical-case-atlas/fixtures/case-biliary-pancreatitis-cholangitis-0011.json",
+        "simulation/clinical-case-atlas/fixtures/case-caps-multiorgan-thrombosis-0027.json",
+        "simulation/clinical-case-atlas/fixtures/case-copd-hypercapnic-0007.json",
+        "simulation/clinical-case-atlas/fixtures/case-geriatric-hip-fracture-delirium-0019.json",
+        "simulation/clinical-case-atlas/fixtures/case-hbss-acute-chest-syndrome-0024.json",
+        "simulation/clinical-case-atlas/fixtures/case-immune-ttp-adamts13-0021.json",
+        "simulation/clinical-case-atlas/fixtures/case-lupus-nephritis-class-iv-v-0018.json",
+        "simulation/clinical-case-atlas/fixtures/case-mcrc-00010.json",
+        "simulation/clinical-case-atlas/fixtures/case-native-aortic-endocarditis-abscess-0022.json",
+        "simulation/clinical-case-atlas/fixtures/case-neonatal-sepsis-meningitis-0014.json",
+        "simulation/clinical-case-atlas/fixtures/case-nonvariceal-peptic-ulcer-bleed-0020.json",
+        "simulation/clinical-case-atlas/fixtures/case-polytrauma-splenic-pelvic-tbi-0016.json",
+        "simulation/clinical-case-atlas/fixtures/case-postpartum-hemorrhage-atony-0013.json",
+        "simulation/clinical-case-atlas/fixtures/case-preeclampsia-severe-0008.json",
+        "simulation/clinical-case-atlas/fixtures/case-rsv-bronchiolitis-0009.json",
+        "simulation/clinical-case-atlas/fixtures/case-stroke-lvo-0004.json",
+        "simulation/clinical-case-atlas/fixtures/case-tb-mdr-pulmonary-0015.json",
+        "simulation/clinical-case-atlas/fixtures/case-variceal-bleed-cirrhosis-0012.json",
+        "simulation/clinical-case-atlas/scripts/validate-clinical-case-corpus.js",
+        "simulation/clinical-case-atlas/scripts/validate-clinical-case-governance.js",
+        "simulation/clinical-case-atlas/source-completeness-register.json",
+        "simulation/clinical-case-atlas/source-completeness.schema.json",
+        "simulation/clinical-case-atlas/test/clinical-case-atlas.test.js",
+        "simulation/clinical-case-atlas/test/clinical-case-governance.test.js",
+        "src/infrastructure/security/runtime-policy.js",
+        "test/security/runtime-policy.test.js"
       ]
     }
   ]
