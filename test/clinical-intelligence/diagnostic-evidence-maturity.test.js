@@ -34,8 +34,10 @@ function evidence(overrides = {}) {
   };
 }
 
-function assess(items, policyOverride = policy, at = asOf) {
-  return assessDiagnosticEvidenceMaturity({ evidence: items, policy: policyOverride, asOf: at });
+function assess(items, policyOverride = policy, at = asOf, subjectPartitionKey = null) {
+  return assessDiagnosticEvidenceMaturity({
+    evidence: items, policy: policyOverride, asOf: at, subjectPartitionKey
+  });
 }
 
 test("returns review_ready only when an approved policy's coverage and independent support thresholds are met", () => {
@@ -122,6 +124,25 @@ test("stale evidence is excluded using the approved per-domain freshness window"
 test("evidence references must be namespaced opaque tokens", () => {
   assert.throws(() => assess([evidence({ ref: "123456789" })]), /is invalid/);
   assert.throws(() => assess([evidence({ sourceRef: "patient-record-123" })]), /is invalid/);
+});
+
+test("diagnostic evidence digest binds a HMAC patient partition and rejects raw subject identifiers", () => {
+  const keyA = "hmac-sha256:" + "a".repeat(64);
+  const keyB = "hmac-sha256:" + "b".repeat(64);
+  const first = assess([evidence()], policy, asOf, keyA);
+  const second = assess([evidence()], policy, asOf, keyB);
+  assert.equal(first.subjectPartitionKey, keyA);
+  assert.notEqual(first.evidenceDigest, second.evidenceDigest);
+  assert.throws(() => assess([evidence()], policy, asOf, "raw-patient-123"), /bounded HMAC-SHA256/);
+});
+
+test("longitudinal evidence comparison cannot cross patient partitions", () => {
+  const previous = assess([evidence()], policy, asOf, "hmac-sha256:" + "a".repeat(64));
+  const current = assess([evidence()], policy, asOf, "hmac-sha256:" + "b".repeat(64));
+  assert.throws(
+    () => compareDiagnosticEvidenceMaturity(previous, current),
+    /same subject partition/
+  );
 });
 
 test("corrected evidence supersedes an earlier record from the same source and domain", () => {
