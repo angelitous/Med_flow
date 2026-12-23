@@ -1,0 +1,292 @@
+{
+  "schemaVersion": "1.0.0",
+  "repository": "angelitous/Med_flow",
+  "auditDate": "2026-12-22",
+  "source": "GitHub REST open pull request snapshot",
+  "openPrCount": 42,
+  "batch": 1,
+  "prRecords": [
+    {
+      "number": 71,
+      "title": "feat(tooling): add supervised local Goose/Ollama MEDFLOW engineering loop",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-22T17:19:06Z",
+      "updatedAt": "2026-12-23T04:59:47Z",
+      "head": {
+        "branch": "feat/local-engineering-loop-controller-20261222",
+        "sha": "3a01142d84fa8d64a97736501b1af183e580c883"
+      },
+      "base": {
+        "branch": "main",
+        "sha": "2f11464ec8b5a50b5799e32730adf7823bf8f6ac"
+      },
+      "changedFiles": [
+        ".github/workflows/local-loop-controller.yml",
+        "README.md",
+        "deployment/compose.demo.yaml",
+        "docs/engineering/local-engineering-loop.md",
+        "docs/roadmap/engineering-loop-backlog.json",
+        "prompts/medflow-local-engineering-loop.md",
+        "scripts/bootstrap-medflow-local-agent.ps1",
+        "scripts/medflow-engineering-loop.ps1",
+        "security/k6/medflow-synthetic-load.js"
+      ]
+    },
+    {
+      "number": 70,
+      "title": "feat(architecture): port hospital service architecture registry as ADR-026",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-22T07:38:45Z",
+      "updatedAt": "2026-12-22T07:49:31Z",
+      "head": {
+        "branch": "feat/hospital-service-registry-port-20261222",
+        "sha": "35504126ab63aa3c9717f11981c53be5e6fdc1fa"
+      },
+      "base": {
+        "branch": "feat/clinical-intelligence-census-governance-current-20261219",
+        "sha": "4b8f7d0168926342f51309b9c0e6e712f3d73a79"
+      },
+      "changedFiles": [
+        ".github/workflows/security-supply-chain.yml",
+        ".vex/medflow.openvex.json",
+        "Dockerfile",
+        "README.md",
+        "contracts/v1/hospital-service-definition.schema.json",
+        "docs/adr/ADR-026-hospital-service-architecture-registry.md",
+        "docs/architecture/hospital-service-architecture-registry.md",
+        "scripts/verify-vex-purl.mjs",
+        "security/README.md",
+        "security/glibc-locale-probe.c",
+        "test/contracts/hospital-service-definition-contract.test.js",
+        "trivy-medflow.yaml"
+      ]
+    },
+    {
+      "number": 69,
+      "title": "fix(worker): release distributed capacity on completion and shutdown",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-22T07:31:45Z",
+      "updatedAt": "2026-12-22T07:39:55Z",
+      "head": {
+        "branch": "fix/partner-worker-capacity-release-completion-20261222",
+        "sha": "75ebbc510410aeab70451274cb66130915a9a543"
+      },
+      "base": {
+        "branch": "feat/partner-worker-global-capacity-20261222",
+        "sha": "5fa2fdb3e611cedfdfd093f9be1d27b4001fb99e"
+      },
+      "changedFiles": [
+        "test/integration/partner-sandbox-postgres.integration.test.js"
+      ]
+    },
+    {
+      "number": 68,
+      "title": "feat: add supervised closed-loop engineering supervisor",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-22T07:24:29Z",
+      "updatedAt": "2026-12-22T07:47:08Z",
+      "head": {
+        "branch": "feat/closed-loop-engineering-governance-20261222",
+        "sha": "d8bb76ef0756cea5e2541e5a631c4a67af739e54"
+      },
+      "base": {
+        "branch": "feat/architecture-conformance-engine-20261222",
+        "sha": "afecb3e29d1f9a613b5213b4b8683b3713bfca1a"
+      },
+      "changedFiles": [
+        "README.md",
+        "docs/architecture/integration-train-snapshot-20261222-r2.json",
+        "docs/architecture/integration-train-snapshot-20261222.json",
+        "docs/engineering/closed-loop-development-system.md",
+        "docs/engineering/integration-map-and-execution-order.md",
+        "docs/research/closed-loop-engineering-evidence.md",
+        "docs/roadmap/closed-loop-engineering-backlog.json",
+        "package.json",
+        "scripts/engineering-loop.mjs",
+        "test/engineering/engineering-loop.test.js"
+      ]
+    },
+    {
+      "number": 67,
+      "title": "feat(worker): coordinate institution-wide replica capacity",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-22T06:37:06Z",
+      "updatedAt": "2026-12-22T07:36:19Z",
+      "head": {
+        "branch": "feat/partner-worker-global-capacity-20261222",
+        "sha": "5fa2fdb3e611cedfdfd093f9be1d27b4001fb99e"
+      },
+      "base": {
+        "branch": "feat/partner-worker-isolation-recovery-20261222",
+        "sha": "259c66277895dbded7c1e8df3567f3a60100fbf7"
+      },
+      "changedFiles": [
+        "db/migrations/0028_partner_worker_global_capacity.sql",
+        "docs/adr/ADR-033-distributed-worker-capacity-admission.md",
+        "docs/architecture/partner-sandbox-runtime.md",
+        "src/infrastructure/identity/resolve-authorization-context.js",
+        "src/infrastructure/postgres/transaction.js",
+        "src/integration/partner-sandbox/persistence-repository.js",
+        "src/integration/partner-sandbox/poll-worker.js",
+        "test/integration/partner-sandbox-postgres.integration.test.js"
+      ]
+    },
+    {
+      "number": 66,
+      "title": "feat(worker): coordinate partner capacity across replicas",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-22T06:20:11Z",
+      "updatedAt": "2026-12-22T07:36:00Z",
+      "head": {
+        "branch": "feat/distributed-partner-worker-capacity-20261222",
+        "sha": "d10ea193e0ce0c0797761af204391fa84f058583"
+      },
+      "base": {
+        "branch": "feat/partner-worker-isolation-recovery-20261222",
+        "sha": "259c66277895dbded7c1e8df3567f3a60100fbf7"
+      },
+      "changedFiles": [
+        "db/migrations/0028_partner_worker_distributed_capacity.sql",
+        "docs/adr/ADR-033-postgres-distributed-partner-worker-admission.md",
+        "docs/architecture/partner-sandbox-runtime.md",
+        "src/infrastructure/identity/resolve-authorization-context.js",
+        "src/infrastructure/postgres/transaction.js",
+        "src/integration/partner-sandbox/persistence-repository.js",
+        "test/integration/partner-sandbox-postgres.integration.test.js"
+      ]
+    },
+    {
+      "number": 65,
+      "title": "feat(architecture): add MEDFLOW conformance engine",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-22T06:18:11Z",
+      "updatedAt": "2026-12-22T07:18:09Z",
+      "head": {
+        "branch": "feat/architecture-conformance-engine-20261222",
+        "sha": "afecb3e29d1f9a613b5213b4b8683b3713bfca1a"
+      },
+      "base": {
+        "branch": "feat/medflow-global-reference-architecture-20261222",
+        "sha": "bf40f86164b09fc7b2cb7070abd7cc8ef51a7de8"
+      },
+      "changedFiles": [
+        ".github/workflows/test.yml",
+        "README.md",
+        "docs/adr/ADR-033-transaction-preserving-bounded-context-owner-ports.md",
+        "docs/architecture/enterprise-capability-map.yaml",
+        "docs/architecture/module-and-table-ownership.json",
+        "docs/engineering/architecture-conformance-engine.md",
+        "package.json",
+        "scripts/architecture-boundaries.mjs",
+        "scripts/architecture-conformance.mjs",
+        "src/clinical-pathways/catalog.js",
+        "src/contracts/safety-policy-v1.js",
+        "src/http/core-v1-router.js",
+        "src/operations/maintenance-repository.js",
+        "src/patient-administration/bed-management-repository.js",
+        "src/patient-administration/encounter-write-port.js",
+        "src/patient-administration/patient-identity-write-port.js",
+        "src/patient-administration/repository.js",
+        "src/server.js",
+        "src/workflow/workflow-repository.js",
+        "test/architecture/architecture-boundaries.test.js",
+        "test/architecture/architecture-conformance.test.js",
+        "test/infrastructure/postgres.integration.test.js",
+        "test/integration/durable-outbox-inbox.integration.test.js",
+        "test/workflow/workflow-ports.test.js"
+      ]
+    },
+    {
+      "number": 64,
+      "title": "docs(architecture): define MEDFLOW enterprise reference architecture",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-22T06:11:20Z",
+      "updatedAt": "2026-12-22T06:11:20Z",
+      "head": {
+        "branch": "feat/medflow-global-reference-architecture-20261222",
+        "sha": "bf40f86164b09fc7b2cb7070abd7cc8ef51a7de8"
+      },
+      "base": {
+        "branch": "feat/partner-egress-dns-pinning-20261222",
+        "sha": "f2cdf53d78d21c6283e7c012904f1dca0e82fd28"
+      },
+      "changedFiles": [
+        "README.md",
+        "docs/adr/ADR-032-enterprise-reference-architecture.md",
+        "docs/architecture/enterprise-capability-map.yaml",
+        "docs/architecture/medflow-global-healthcare-infrastructure-reference-architecture.md"
+      ]
+    },
+    {
+      "number": 63,
+      "title": "feat(worker): isolate facility scopes and recover leases on shutdown",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-22T05:53:52Z",
+      "updatedAt": "2026-12-22T06:07:19Z",
+      "head": {
+        "branch": "feat/partner-worker-isolation-recovery-20261222",
+        "sha": "259c66277895dbded7c1e8df3567f3a60100fbf7"
+      },
+      "base": {
+        "branch": "feat/partner-egress-dns-pinning-20261222",
+        "sha": "f2cdf53d78d21c6283e7c012904f1dca0e82fd28"
+      },
+      "changedFiles": [
+        "docs/adr/ADR-032-worker-isolation-circuit-breaker-and-shutdown.md",
+        "docs/architecture/partner-sandbox-runtime.md",
+        "package.json",
+        "src/integration/partner-sandbox/persistence-repository.js",
+        "src/integration/partner-sandbox/poll-worker.js",
+        "src/integration/partner-sandbox/runtime.js",
+        "src/integration/partner-sandbox/worker-resilience.js",
+        "src/integration/partner-sandbox/worker-supervisor.js",
+        "test/integration/partner-sandbox-postgres.integration.test.js",
+        "test/integration/partner-sandbox-runtime.test.js",
+        "test/integration/partner-sandbox-worker-resilience.test.js",
+        "test/integration/partner-sandbox-worker-supervisor.test.js"
+      ]
+    },
+    {
+      "number": 62,
+      "title": "feat(integration): enforce institution-scoped partner egress and DNS pinning",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-22T05:33:24Z",
+      "updatedAt": "2026-12-22T05:37:42Z",
+      "head": {
+        "branch": "feat/partner-egress-dns-pinning-20261222",
+        "sha": "f2cdf53d78d21c6283e7c012904f1dca0e82fd28"
+      },
+      "base": {
+        "branch": "feat/partner-mtls-worker-supervisor-20261222",
+        "sha": "e397cc07641ef29b9dafc6d15f0f39546f93c5af"
+      },
+      "changedFiles": [
+        "docs/adr/ADR-030-concrete-partner-mtls-and-supervised-worker.md",
+        "docs/adr/ADR-031-institution-egress-dns-pinning.md",
+        "docs/architecture/partner-sandbox-runtime.md",
+        "package.json",
+        "scripts/partner-sandbox-worker.js",
+        "src/infrastructure/identity/oidc-access-token.js",
+        "src/integration/partner-sandbox/egress-policy.js",
+        "src/integration/partner-sandbox/mtls-transport.js",
+        "src/integration/partner-sandbox/runtime.js",
+        "src/integration/partner-sandbox/worker-supervisor.js",
+        "test/infrastructure/oidc-access-token.test.js",
+        "test/integration/partner-egress-policy.test.js",
+        "test/integration/partner-mtls-transport.test.js",
+        "test/integration/partner-sandbox-postgres.integration.test.js",
+        "test/integration/partner-sandbox-runtime.test.js"
+      ]
+    }
+  ]
+}
