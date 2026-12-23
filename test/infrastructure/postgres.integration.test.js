@@ -2790,6 +2790,33 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
       purposeCode: "operations",
       permissionCode: "workflow.instance.start"
     });
+    const supplyStartPolicyProbe = await withAuthorizedTransaction(app, supplyStartContext, async client => {
+      await client.query(
+        "SELECT set_config('medflow.supply_requisition_id',$1,true)",
+        [supplyRequisition.id]
+      );
+      const result = await client.query(
+        "SELECT current_setting('medflow.tenant_id',true) AS tenant_id, " +
+        "current_setting('medflow.facility_id',true) AS facility_id, " +
+        "current_setting('medflow.purpose_code',true) AS purpose_code, " +
+        "current_setting('medflow.permission_code',true) AS permission_code, " +
+        "current_setting('medflow.supply_requisition_id',true) AS requisition_id, " +
+        "workflow.can_start_supply_requisition($1,$2,'operations',$3) AS can_start, " +
+        "(SELECT count(*)::int FROM operations.supply_requisitions WHERE tenant_id=$1 AND facility_id=$2 AND id=$3) AS visible_requisition_count",
+        [tenantId, facilityId, supplyRequisition.id]
+      );
+      return result.rows[0];
+    });
+    const supplyStartAdminState = await admin.query(
+      "SELECT workflow_instance_id, approval_status FROM operations.supply_requisitions WHERE tenant_id=$1 AND facility_id=$2 AND id=$3",
+      [tenantId, facilityId, supplyRequisition.id]
+    );
+    assert.equal(supplyStartAdminState.rowCount, 1);
+    assert.equal(supplyStartAdminState.rows[0].workflow_instance_id, null);
+    assert.equal(supplyStartAdminState.rows[0].approval_status, "pending");
+    assert.equal(supplyStartPolicyProbe.can_start, true,
+      "supply start helper must authorize exact pending, unlinked row: " + JSON.stringify(supplyStartPolicyProbe));
+
     let supplyWorkflow;
     try {
       supplyWorkflow = await startWorkflowForSupplyRequisition(app, supplyStartContext, {
