@@ -1,6 +1,6 @@
 # Build and run on the same supported musl-based Node LTS runtime.
 # The application dependencies are pure JavaScript; no native addon crosses libc boundaries.
-FROM node:26.15.1-alpine3.24 AS build
+FROM node:26.15.1-alpine3.25 AS build
 ENV NODE_ENV=production
 WORKDIR /app
 
@@ -16,7 +16,7 @@ COPY scripts ./scripts
 
 # Node 26 is Active LTS; Alpine 3.24 is supported and uses musl rather than the
 # vulnerable Debian 13 glibc build. Keep the runtime non-root and remove npm tooling.
-FROM node:26.15.1-alpine3.24 AS runtime
+FROM node:26.15.1-alpine3.25 AS runtime
 ENV NODE_ENV=production
 ENV PORT=4173
 WORKDIR /app
