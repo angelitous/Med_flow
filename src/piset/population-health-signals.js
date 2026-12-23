@@ -21,6 +21,8 @@ const median = values => {
 };
 const seriesKey = row => [
   row.source_code || "unknown",
+  row.dataset_code || "unknown",
+  row.denominator_source_code || "unknown",
   row.geography_level || "unknown",
   row.geo_code,
   row.measure_code,
