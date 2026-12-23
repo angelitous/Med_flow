@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import Ajv2020 from "ajv/dist/2020.js";
+import addFormats from "ajv-formats";
 import { resolve } from "node:path";
 import { validateModuleCatalog, satisfiesContractRange } from "../../src/integration/module-registry.js";
 import { validateMergePlan } from "../../scripts/check-integration-readiness.js";
@@ -46,6 +48,20 @@ test("domain ownership permits cross-domain reads but forbids cross-domain write
   const workforceCensus = missingDependency.modules.find(module => module.moduleId === "workforce-census");
   workforceCensus.dependsOn = workforceCensus.dependsOn.filter(dependency => dependency.moduleId !== "workforce");
   assert.ok(validateModuleCatalog(missingDependency).errors.some(error => error.startsWith("missing_domain_read_dependency:workforce-census->workforce")));
+});
+
+
+test("module catalog JSON Schema validates domain ownership and rejects cross-domain writes", async () => {
+  const schema = JSON.parse(await readFile(resolve("contracts/integration/v1/module-catalog.schema.json"), "utf8"));
+  const validate = new Ajv2020({ allErrors: true, strict: true }).addFormat
+    ? new Ajv2020({ allErrors: true, strict: true })
+    : new Ajv2020({ allErrors: true, strict: true });
+  addFormats(validate);
+  const check = validate.compile(schema);
+  assert.equal(check(catalog), true, JSON.stringify(check.errors));
+  const invalid = structuredClone(catalog);
+  invalid.modules.find(module => module.moduleId === "workforce-census").writesTo.push("workforce");
+  assert.equal(check(invalid), false);
 });
 
 test("module catalog rejects missing dependencies, duplicate modules and cycles", () => {
