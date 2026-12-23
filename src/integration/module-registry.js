@@ -51,6 +51,9 @@ export function validateModuleCatalog(catalog) {
     if (module.status === "pending_pr" && (!Number.isInteger(module.pullRequest) || module.pullRequest < 1)) {
       errors.push("pending_module_missing_pull_request:" + module.moduleId);
     }
+    if (!["none", "owned_domain_only", "requires_cross_domain_adr"].includes(module.migrationPolicy)) {
+      errors.push("invalid_migration_policy:" + module.moduleId);
+    }
   }
 
   const domainOwners = new Map();
