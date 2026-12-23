@@ -10,6 +10,15 @@ test("demo API enforces role scope and supports task state updates",async t=>{
  for(let i=0;i<40;i++){try{const r=await fetch(base+"/api/health");if(r.ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,100));}
  assert.equal(ready,true,"server did not become ready");
  const health=await fetch(base+"/api/health").then(r=>r.json());assert.equal(health.data.persistence,"volatile-memory");
+ const manifestResponse=await fetch(base+"/api/demo/manifest");assert.equal(manifestResponse.status,200);
+ const manifest=await manifestResponse.json();
+ assert.equal(manifest.data.environment,"DEMO");
+ assert.equal(manifest.data.deployment.sharedLocalServer,true);
+ assert.equal(manifest.data.workspaces.hospitalOperations.patientRecords,4);
+ assert.equal(manifest.data.workspaces.syntheticHospital.modeledBeds,1240);
+ assert.equal(manifest.data.integration.sharedPatientRegistry,false);
+ assert.equal(manifest.data.integration.sharedOperationalState,false);
+ assert.equal(manifest.data.integration.coordinatedDemoReset,true);
  const denied=await fetch(base+"/api/beds",{headers:{"x-demo-role":"pharmacy"}});assert.equal(denied.status,403);
  const allowed=await fetch(base+"/api/beds",{headers:{"x-demo-role":"nurse"}});assert.equal(allowed.status,200);
  const pharmacy=await fetch(base+"/api/workspaces/pharmacy",{headers:{"x-demo-role":"pharmacy"}});assert.equal(pharmacy.status,200);
@@ -17,6 +26,19 @@ test("demo API enforces role scope and supports task state updates",async t=>{
  const update=await fetch(base+"/api/tasks/TASK-001",{method:"PATCH",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify({status:"in_progress",note:"test"})});assert.equal(update.status,200);
  const task=await update.json();assert.equal(task.data.status,"in_progress");
  const invalid=await fetch(base+"/api/tasks/TASK-001",{method:"PATCH",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify({status:"completed",clinical_signoff:true})});assert.equal(invalid.status,400);
+ const resetResponse=await fetch(base+"/api/demo/reset",{method:"POST",headers:{"content-type":"application/json"},body:"{}"});
+ assert.equal(resetResponse.status,200);
+ const resetPayload=await resetResponse.json();assert.equal(resetPayload.data.reset,true);
+ assert.deepEqual(resetPayload.data.workspaces,["hospitalOperations","syntheticHospital"]);
+ const restoredTask=await fetch(base+"/api/tasks",{headers:{"x-demo-role":"director"}}).then(r=>r.json());
+ assert.equal(restoredTask.data.find(item=>item.id==="TASK-001").status,"open");
+ const restoredPatient=await fetch(base+"/api/patients",{headers:{"x-demo-role":"director"}}).then(r=>r.json());
+ assert.equal(restoredPatient.data.find(item=>item.id==="DEMO-003").status,"Admisión pendiente");
+ const restoredCampus=await fetch(base+"/api/synthetic-hospital/overview").then(r=>r.json());
+ assert.equal(restoredCampus.data.historyCount,0);
+ assert.equal(restoredCampus.data.latestRun,null);
+ const resetWithParameters=await fetch(base+"/api/demo/reset",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({scope:"clinical"})});
+ assert.equal(resetWithParameters.status,400,"global demo reset must reject unknown parameters");
 
  const structuredSource={
   target_patient_id:"DEMO-003",patient_reference:"DEMO-003",synthetic:true,

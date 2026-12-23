@@ -322,3 +322,8 @@ Synthetic command endpoint:
 - `POST /api/synthetic-hospital/commands` — version-checked, idempotent `bed.assign`, `patient.discharge`, `task.update` and `staff.setAvailability` operations.
 
 The commands and actorRole labels are demo controls, not production authorization. The runtime is volatile, synthetic-only and isolated from the PostgreSQL clinical Core and external systems. See [Operational Runtime](docs/architecture/synthetic-hospital-operational-runtime.md).
+
+
+## First institutional demo integration
+
+The command-center and synthetic-campus browser workspaces are coordinated through a shared local demo manifest and a single reset operation. Their synthetic datasets remain deliberately separate: no patient, bed or task synchronization is implied, and neither workspace writes to the authenticated clinical Core or external hospital systems. See the [First Institutional Demo Runbook](docs/engineering/first-institutional-demo-runbook.md) for the presentation sequence, reset behavior and evidence boundaries.

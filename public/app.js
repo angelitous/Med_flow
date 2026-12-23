@@ -76,14 +76,23 @@ const preview=intakePreview?'<div class="source-preview"><div class="source-prev
 return '<section class="source-import-panel"><div class="source-import-heading"><div><span class="eyebrow">ADAPTADOR ESTRUCTURADO · DEMO</span><h3>Comparar una fuente externa estructurada</h3><p>Importación JSON sintética con procedencia individual por campo. No es una conexión HIS/EHR activa.</p></div><a class="source-sample-link" href="/sample-intake-source.json" download>Descargar JSON de ejemplo ↓</a></div><div class="source-import-controls"><label class="source-file-label">Paquete JSON<input id="structured-source-file" type="file" accept=".json,application/json"></label><button id="analyze-structured-source" class="mini-btn" type="button">Analizar y comparar</button></div><div id="source-import-feedback" class="source-import-feedback" aria-live="polite"></div>'+preview+'<p class="source-import-boundary">Solo datos DEMO · máximo 8 KiB · no se guarda el archivo · no se actualiza el expediente · coincidencia no equivale a identidad verificada.</p></section>';
 }
 function table(title,sub,headers,rows){return `<section class="panel"><div class="panel-head"><div><h2>${title}</h2><p>${sub}</p></div><span class="panel-count">${rows.length} registros</span></div><div class="table-wrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")||`<tr><td colspan="${headers.length}" class="empty">Sin registros disponibles</td></tr>`}</tbody></table></div></section>`;}
+function demoIntegrationPanel(manifest){
+const operations=manifest.workspaces.hospitalOperations;
+const campus=manifest.workspaces.syntheticHospital;
+const canReset=["director","it_admin"].includes(role);
+return `<section class="panel"><div class="panel-head"><div><h2>Entorno MEDFLOW integrado</h2><p>Dos espacios demostrativos coordinados desde el mismo servidor local.</p></div><span class="live-tag">SERVIDOR COMPARTIDO</span></div><div class="two-col"><section class="callout"><b>Centro de operaciones hospitalarias</b><p>${esc(operations.institution)} · ${esc(operations.patientRecords)} referencias sintéticas · ${esc(operations.bedRecordsInSample)} registros de cama en muestra · ${esc(operations.activeTasks)} tareas activas.</p><p><a class="mini-btn" href="/">Abrir centro de mando</a></p></section><section class="callout"><b>Campus y simulación 2.5D</b><p>${esc(campus.institution)} · ${esc(campus.modeledBeds)} camas modeladas · ${esc(campus.trackedSyntheticPatients)} pacientes sintéticos · ${esc(campus.buildings)} edificios · ${esc(campus.networkSites)} nodos de red.</p><p><a class="mini-btn" href="/synthetic-hospital.html">Abrir hospital sintético ↗</a></p></section></div><div class="control-row"><span class="check">✓</span> Ambos espacios comparten el proceso local y el reinicio de demostración.</div><div class="control-row"><span class="check">✓</span> Cada espacio conserva su propio conjunto sintético; no existe sincronización de pacientes, camas ni tareas.</div><div class="control-row"><span class="check">✓</span> Sin escritura al Core clínico PostgreSQL ni a sistemas hospitalarios externos.</div>${canReset?`<div class="callout"><b>Control de demostración</b><p>Restablece los registros operativos y el estado de simulación de ambos espacios a su configuración inicial.</p><button id="demo-reset-environment" class="mini-btn" type="button">Reiniciar demo completa</button><span id="demo-reset-feedback" role="status"></span></div>`:""}</section>`;
+}
 async function render(){
-const [overview,tasks,patients]=await Promise.all([api("/api/overview"),api("/api/tasks"),api("/api/patients")]);
+const [overview,tasks,patients,manifest]=await Promise.all([api("/api/overview"),api("/api/tasks"),api("/api/patients"),api("/api/demo/manifest")]);
 let html="";
 if(page==="overview"){
 const m=overview.metrics;
-html=`<div class="metric-grid">${metric("Camas ocupadas",m.occupied_beds+"/"+m.total_beds,"79% de ocupación","▥")}${metric("Pacientes en espera",m.ed_waiting,"Urgencias y admisión","◷")}${metric("Admisiones del día",m.admissions_today,"Corte operativo DEMO","＋")}${metric("Pendientes activos",m.open_tasks,"Con responsable asignado","☷")}${metric("Alertas por reconocer",m.critical_alerts,"Requieren revisión del equipo","!")}${metric("Documentación",m.documentation_completion+"%","Indicador de completitud","▤")}</div>
+const occupancyPct=m.total_beds?Math.round(m.occupied_beds/m.total_beds*100):0;
+const completedTaskPct=tasks.length?Math.round(tasks.filter(task=>task.status==="completed").length/tasks.length*100):0;
+html=`<div class="metric-grid">${metric("Camas ocupadas",m.occupied_beds+"/"+m.total_beds,occupancyPct+"% de ocupación reportada","▥")}${metric("Pacientes en espera",m.ed_waiting,"Urgencias y admisión","◷")}${metric("Admisiones del día",m.admissions_today,"Corte operativo DEMO","＋")}${metric("Pendientes activos",m.open_tasks,"Con responsable asignado","☷")}${metric("Alertas por reconocer",m.critical_alerts,"Requieren revisión del equipo","!")}${metric("Documentación",m.documentation_completion+"%","Indicador de completitud","▤")}</div>
 <div class="two-col"><section class="panel"><div class="panel-head"><div><h2>Actividad reciente</h2><p>Eventos registrados en el entorno de demostración</p></div><span class="live-tag">EN VIVO · DEMO</span></div><div class="timeline">${overview.activity.map(a=>`<div class="timeline-item"><span class="timeline-dot"></span><div><div class="timeline-title">${esc(a.title)}</div><p>${esc(a.detail)}</p><small>${esc(a.time)} · ${esc(a.actor)}</small></div></div>`).join("")}</div></section>
-<section class="panel"><div class="panel-head"><div><h2>Rendimiento operativo</h2><p>Indicadores de la institución</p></div></div><div class="progress-block"><div><span>Ocupación hospitalaria</span><b>79%</b></div><div class="bar"><i style="width:79%"></i></div></div><div class="progress-block"><div><span>Completitud documental</span><b>86%</b></div><div class="bar"><i style="width:86%"></i></div></div><div class="progress-block"><div><span>Resolución de pendientes</span><b>68%</b></div><div class="bar"><i style="width:68%"></i></div></div><div class="callout"><b>Orquestación integrada</b><p>Los eventos de admisión, camas y tareas se reflejan en una misma vista operativa.</p></div></section></div>`;
+<section class="panel"><div class="panel-head"><div><h2>Rendimiento operativo</h2><p>Indicadores de la institución sintética</p></div></div><div class="progress-block"><div><span>Ocupación hospitalaria reportada</span><b>${occupancyPct}%</b></div><div class="bar"><i style="width:${occupancyPct}%"></i></div></div><div class="progress-block"><div><span>Completitud documental</span><b>${m.documentation_completion}%</b></div><div class="bar"><i style="width:${m.documentation_completion}%"></i></div></div><div class="progress-block"><div><span>Resolución de tareas DEMO</span><b>${completedTaskPct}%</b></div><div class="bar"><i style="width:${completedTaskPct}%"></i></div></div><div class="callout"><b>Alcance de los indicadores</b><p>Son cifras de muestra sintética. El inventario visible de camas es una selección de registros, no el inventario completo de 180 camas reportadas.</p></div></section></div>`;
+html+=demoIntegrationPanel(manifest);
 html+=table("Pendientes que requieren atención","Cola priorizada de trabajo institucional",["Actividad","Referencia","Responsable","Prioridad","Estado",""],tasks.filter(t=>t.status!=="completed").slice(0,4).map(t=>{return document.createElement("tr"),null;}));
 html=html.replace(/<tbody>.*?<\/tbody>/s, `<tbody>${taskRows(tasks.filter(t=>t.status!=="completed").slice(0,4))}</tbody>`);
 }else if(page==="patient-flow"){
@@ -111,6 +120,8 @@ html+=table(ws.title,ws.description,ws.columns,ws.rows.map(row=>`<tr>${row.map(c
 }
 $("#content").innerHTML=html;
 $("#content").querySelectorAll("[data-task]").forEach(b=>b.addEventListener("click",()=>manageTask(b.dataset.task)));
+const demoResetButton=$("#demo-reset-environment");
+if(demoResetButton)demoResetButton.addEventListener("click",resetDemoEnvironment);
 const patientSelect=$("#admission-patient");
 if(patientSelect)patientSelect.addEventListener("change",()=>{admissionPatientId=patientSelect.value;admissionNotice=null;intakePreview=null;render().catch(e=>{$("#content").innerHTML=`<div class="notice error">${esc(e.message)}</div>`;});});
 const admissionForm=$("#admission-form");
@@ -119,6 +130,23 @@ const resetAdmission=$("#admission-reset");
 if(resetAdmission)resetAdmission.addEventListener("click",()=>{admissionNotice=null;intakePreview=null;admissionPatientId="DEMO-003";render();});
 const analyzeSource=$("#analyze-structured-source");
 if(analyzeSource)analyzeSource.addEventListener("click",analyzeStructuredSource);
+}
+async function resetDemoEnvironment(){
+if(!confirm("¿Reiniciar ambos espacios de demostración? Se perderán los cambios sintéticos realizados durante esta sesión."))return;
+const button=$("#demo-reset-environment");
+const feedback=$("#demo-reset-feedback");
+button.disabled=true;
+feedback.textContent=" Reiniciando…";
+try{
+await api("/api/demo/reset",{method:"POST",body:JSON.stringify({})});
+admissionNotice=null;
+intakePreview=null;
+admissionPatientId="DEMO-003";
+await render();
+}catch(error){
+feedback.textContent=" "+error.message;
+button.disabled=false;
+}
 }
 async function analyzeStructuredSource(){
 const input=$("#structured-source-file");

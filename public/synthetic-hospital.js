@@ -10,6 +10,7 @@ const state = {
   operational: null,
   operationalEvents: [],
   operationalTasks: [],
+  demoManifest: null,
   runtimePatients: [],
   runtimeBeds: [],
   busy: false
@@ -44,6 +45,39 @@ function formatNumber(value, digits = 0) {
     maximumFractionDigits: digits,
     minimumFractionDigits: digits
   });
+}
+
+function renderDemoIntegration(manifest) {
+  state.demoManifest = manifest;
+  const operations = manifest.workspaces.hospitalOperations;
+  const campus = manifest.workspaces.syntheticHospital;
+  const boundaries = manifest.boundaries.map(item => "<li>" + escapeHtml(item) + "</li>").join("");
+  $("#demo-integration-status").innerHTML =
+    '<div class="runtime-lower">' +
+      '<div class="runtime-column"><div class="runtime-section-head"><h3>Centro de operaciones</h3><span>Espacio administrativo</span></div>' +
+      '<p>' + escapeHtml(operations.institution) + '</p><p>' + formatNumber(operations.patientRecords) + ' referencias sintéticas · ' + formatNumber(operations.bedRecordsInSample) + ' camas en muestra · ' + formatNumber(operations.activeTasks) + ' tareas activas.</p><a class="back-link" href="/">Abrir centro de mando ↗</a></div>' +
+      '<div class="runtime-column"><div class="runtime-section-head"><h3>Campus y simulación</h3><span>Espacio analítico</span></div>' +
+      '<p>' + escapeHtml(campus.institution) + '</p><p>' + formatNumber(campus.modeledBeds) + ' camas modeladas · ' + formatNumber(campus.trackedSyntheticPatients) + ' pacientes sintéticos · ' + formatNumber(campus.buildings) + ' edificios.</p><span class="badge badge-cyan">MISMO SERVIDOR LOCAL</span></div>' +
+    '</div><div class="runtime-disclaimer"><strong>Límites de integración</strong><ul>' + boundaries + '</ul></div>';
+}
+
+async function resetFullDemo() {
+  const button = $("#reset-demo-environment");
+  if (!window.confirm("¿Reiniciar ambos espacios de demostración? Se perderán los cambios sintéticos realizados durante esta sesión.")) return;
+  button.disabled = true;
+  const originalText = button.textContent;
+  button.textContent = "Reiniciando…";
+  try {
+    await api("/api/demo/reset", { method: "POST", body: {} });
+    window.location.assign("/");
+  } catch (error) {
+    button.disabled = false;
+    button.textContent = originalText;
+    const feedback = document.createElement("div");
+    feedback.className = "feedback error";
+    feedback.textContent = "No fue posible reiniciar la demostración: " + error.message;
+    $("main").prepend(feedback);
+  }
 }
 
 function renderMetrics(metrics) {
@@ -543,13 +577,15 @@ async function initialLoad() {
       api("/api/synthetic-hospital/scenarios"),
       api("/api/synthetic-hospital/state"),
       api("/api/synthetic-hospital/events"),
-      api("/api/synthetic-hospital/tasks")
+      api("/api/synthetic-hospital/tasks"),
+      api("/api/demo/manifest")
     ]);
 
     state.overview = responses[0];
     state.campus = responses[1];
     state.scenarios = responses[2];
     renderOperationalState(responses[3], responses[4], responses[5]);
+    renderDemoIntegration(responses[6]);
     state.selectedBuildingId = state.campus.buildings[0]?.id || null;
     state.selectedFloorId = state.campus.buildings[0]?.floors[0]?.id || null;
 
@@ -587,6 +623,7 @@ async function initialLoad() {
     $("#boarding-patient-select").addEventListener("change", renderCommandControls);
     $("#assign-bed-button").addEventListener("click", assignSelectedBed);
     $("#discharge-patient-button").addEventListener("click", dischargeSelectedPatient);
+    $("#reset-demo-environment").addEventListener("click", resetFullDemo);
 
     $("#campus-scene").addEventListener("click", event => {
       const selected = event.target.closest("[data-building-id]");
