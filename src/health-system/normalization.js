@@ -1,0 +1,330 @@
+import { MUNICIPALITIES, JURISDICTIONS, QUERETARO_ENTITY_CODE, SEED_FACILITIES } from "./reference.js";
+
+const clean = value => {
+  const result = String(value ?? "").trim();
+  return result === "" ? null : result;
+};
+const headerKey = value => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const aliases = (row, names) => {
+  const lookup = new Map(Object.entries(row || {}).map(([key, value]) => [headerKey(key), value]));
+  for (const name of names) {
+    const value = clean(lookup.get(headerKey(name)));
+    if (value !== null) return value;
+  }
+  return null;
+};
+const intOrNull = value => {
+  if (value === null || value === undefined || value === "") return null;
+  const number = Number(String(value).replace(/[, ]/g, ""));
+  return Number.isSafeInteger(number) ? number : null;
+};
+const decimalOrNull = value => {
+  if (value === null || value === undefined || value === "") return null;
+  const number = Number(String(value).replace(",", "."));
+  return Number.isFinite(number) ? number : null;
+};
+const municipalityCode = value => {
+  if (value === null) return null;
+  const digits = String(value).replace(/\D/g, "");
+  return digits ? digits.padStart(3, "0").slice(-3) : null;
+};
+const booleanOrNull = value => {
+  const key = headerKey(value);
+  if (["si", "yes", "true", "1", "activo", "disponible"].includes(key)) return true;
+  if (["no", "false", "0", "inactivo", "nodisponible"].includes(key)) return false;
+  return null;
+};
+const institutionCode = value => {
+  const key = headerKey(value);
+  if (key.includes("imssbienestar")) return "IMSS_BIENESTAR";
+  if (key.includes("imss")) return "IMSS";
+  if (key.includes("issste")) return "ISSSTE";
+  if (key.includes("seseq") || key.includes("serviciosdesalud") || key === "ssa") return "SESEQ";
+  if (key.includes("cruzroja")) return "CRUZ_ROJA";
+  if (key.includes("dif")) return "DIF";
+  return key ? "OTHER_UNRESOLVED" : null;
+};
+const facilityType = value => {
+  const key = headerKey(value);
+  if (key.includes("hospital")) return "HOSPITAL";
+  if (key.includes("cessa")) return "CESSA";
+  if (key.includes("unidadmedicinafamiliar") || key === "umf") return "FAMILY_MEDICINE_UNIT";
+  if (key.includes("centrodesalud")) return "HEALTH_CENTER";
+  if (key.includes("movil")) return "MOBILE_UNIT";
+  if (key.includes("unidadmedica")) return "MEDICAL_UNIT";
+  return key ? "OTHER" : "UNKNOWN";
+};
+
+export function parseDelimitedText(input, delimiter) {
+  if (typeof input !== "string") throw new TypeError("El contenido tabular debe ser texto.");
+  const text = input.replace(/^\uFEFF/, "");
+  const first = text.split(/\r?\n/, 1)[0] || "";
+  const selected = delimiter || [",", ";", "\t"].map(char => ({
+    char, count: [...first].filter(item => item === char).length
+  })).sort((a, b) => b.count - a.count)[0].char;
+  const rows = [];
+  let row = [];
+  let field = "";
+  let quoted = false;
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index];
+    if (char === '"') {
+      if (quoted && text[index + 1] === '"') {
+        field += '"';
+        index += 1;
+      } else quoted = !quoted;
+    } else if (char === selected && !quoted) {
+      row.push(field);
+      field = "";
+    } else if ((char === "\n" || char === "\r") && !quoted) {
+      if (char === "\r" && text[index + 1] === "\n") index += 1;
+      row.push(field);
+      if (row.some(value => value.trim() !== "")) rows.push(row);
+      row = [];
+      field = "";
+    } else field += char;
+  }
+  row.push(field);
+  if (row.some(value => value.trim() !== "")) rows.push(row);
+  if (rows.length < 2) return [];
+  const headers = rows[0].map(value => value.trim());
+  return rows.slice(1).map(values => Object.fromEntries(headers.map((key, index) => [key, values[index] ?? ""])));
+}
+
+function isQueretaro(row) {
+  const code = aliases(row, ["ENTIDAD", "CVE_ENT", "CLAVE_ENTIDAD", "CVE_ENTIDAD"]);
+  if (code !== null) {
+    const digits = code.replace(/\D/g, "");
+    if (digits !== "") return digits === QUERETARO_ENTITY_CODE;
+  }
+  return headerKey(aliases(row, ["NOM_ENT", "NOMBRE_ENTIDAD"]) || "").includes("queretaro");
+}
+
+export function normalizeCluesRows(rows, options = {}) {
+  if (!Array.isArray(rows)) throw new TypeError("CLUES rows debe ser arreglo.");
+  const source = { sourceId: options.sourceId || "DGIS_CLUES", url: options.sourceUrl || "https://www.dgis.salud.gob.mx/contenidos/sinais/s_clues.html", retrievedOn: options.retrievedOn || new Date().toISOString().slice(0, 10) };
+  const result = rows.filter(isQueretaro).map(row => {
+    const clues = aliases(row, ["CLUES", "CLAVE_CLUES", "CLAVE_UNICA"]);
+    if (!clues) return null;
+    const typeRaw = aliases(row, ["TIPO_ESTABLECIMIENTO", "NOMBRE_TIPO_ESTABLECIMIENTO", "TIPOLOGIA", "TIPO_UNIDAD"]);
+    return {
+      id: clues.toUpperCase(), clues: clues.toUpperCase(),
+      name: aliases(row, ["NOMBRE_ESTABLECIMIENTO", "NOM_ESTAB", "NOMBRE_UNIDAD", "ESTABLECIMIENTO"]),
+      institution: institutionCode(aliases(row, ["INSTITUCION", "NOMBRE_INSTITUCION", "INSTITUCION_NOMBRE", "CLAVE_INSTITUCION"])),
+      institutionRaw: aliases(row, ["INSTITUCION", "NOMBRE_INSTITUCION", "INSTITUCION_NOMBRE", "CLAVE_INSTITUCION"]),
+      municipalityCode: municipalityCode(aliases(row, ["MUN", "CVE_MUN", "CLAVE_MUNICIPIO"])),
+      municipality: aliases(row, ["NOM_MUN", "MUNICIPIO", "NOMBRE_MUNICIPIO"]),
+      localityCode: aliases(row, ["LOC", "CVE_LOC", "CLAVE_LOCALIDAD"]),
+      locality: aliases(row, ["NOM_LOC", "LOCALIDAD", "NOMBRE_LOCALIDAD"]),
+      address: aliases(row, ["DOMICILIO", "DIRECCION", "VIALIDAD", "CALLE"]),
+      postalCode: aliases(row, ["CODIGO_POSTAL", "CP", "COD_POSTAL"]),
+      latitude: decimalOrNull(aliases(row, ["LATITUD", "LATITUDE", "LAT"])),
+      longitude: decimalOrNull(aliases(row, ["LONGITUD", "LONGITUDE", "LON", "LONG"])),
+      rawFacilityType: typeRaw,
+      facilityType: facilityType(typeRaw),
+      levelOfCare: aliases(row, ["NIVEL_ATENCION", "NIVEL_DE_ATENCION", "NIVEL"]),
+      operatingStatusRaw: aliases(row, ["ESTATUS_OPERACION", "ESTATUS", "STATUS", "SITUACION"]),
+      sources: [source], services: null, schedule: null, capacity: null,
+      populationAssociation: { status: "NOT_ASSIGNED", assignedResidents: null, method: null }
+    };
+  }).filter(Boolean);
+  const seen = new Set();
+  for (const item of result) {
+    if (seen.has(item.clues)) throw new Error("CLUES duplicada: " + item.clues);
+    seen.add(item.clues);
+  }
+  return result;
+}
+
+export function normalizeSeseqRows(rows, options = {}) {
+  if (!Array.isArray(rows)) throw new TypeError("SESEQ rows debe ser arreglo.");
+  const source = { sourceId: options.sourceId || "SESEQ_PRIMARY_CARE_DIRECTORY", url: options.sourceUrl || "https://www.seseq.gob.mx/dir_unidades", retrievedOn: options.retrievedOn || new Date().toISOString().slice(0, 10) };
+  const result = rows.map(row => {
+    const clues = aliases(row, ["CLUES", "CLAVE_CLUES"]);
+    if (!clues) return null;
+    return {
+      id: clues.toUpperCase(), clues: clues.toUpperCase(),
+      name: aliases(row, ["NOMBRE_ESTABLECIMIENTO", "NOMBRE_UNIDAD", "ESTABLECIMIENTO"]),
+      institution: "SESEQ",
+      municipality: aliases(row, ["MUNICIPIO", "NOMBRE_MUNICIPIO"]),
+      jurisdictionNumber: intOrNull(aliases(row, ["JURISDICCION", "NUMERO_JURISDICCION"])),
+      address: aliases(row, ["DIRECCION", "DOMICILIO"]),
+      schedule: {
+        days: aliases(row, ["DIAS_DE_ATENCION", "DIAS_ATENCION"]),
+        hours: aliases(row, ["HORARIOS_DE_ATENCION", "HORARIO_ATENCION", "HORARIO"])
+      },
+      services: {
+        generalMedicine: booleanOrNull(aliases(row, ["C_MEDICA_GENERAL", "CONSULTA_MEDICA_GENERAL", "MEDICINA_GENERAL"])),
+        dentistry: booleanOrNull(aliases(row, ["C_ODONTOLOGICA", "CONSULTA_ODONTOLOGICA", "ODONTOLOGIA"])),
+        nutrition: booleanOrNull(aliases(row, ["C_NUTRICION", "CONSULTA_NUTRICION", "NUTRICION"])),
+        psychology: booleanOrNull(aliases(row, ["C_PSICOLOGIA", "CONSULTA_PSICOLOGIA", "PSICOLOGIA"])),
+        obstetricUltrasound: booleanOrNull(aliases(row, ["ULTRASONIDO_OBSTETRICO"])),
+        vaccination: booleanOrNull(aliases(row, ["SERVICIO_VACUNACION", "VACUNACION"])),
+        xray: booleanOrNull(aliases(row, ["RAYOS_X", "RADIOLOGIA"])),
+        laboratorySampling: booleanOrNull(aliases(row, ["TOMA_MUESTRAS_LAB", "TOMA_DE_MUESTRAS_LAB", "LABORATORIO"])),
+        telemedicine: booleanOrNull(aliases(row, ["TELEMEDICINA"])),
+        specialtyConsultation: booleanOrNull(aliases(row, ["CONSULTA_ESPECIALIDAD", "C_ESPECIALIDAD"])),
+        traditionalMedicine: booleanOrNull(aliases(row, ["MEDICINA_TRADICIONAL"]))
+      },
+      sources: [source]
+    };
+  }).filter(Boolean);
+  const seen = new Set();
+  for (const item of result) {
+    if (seen.has(item.clues)) throw new Error("CLUES duplicada en directorio SESEQ: " + item.clues);
+    seen.add(item.clues);
+  }
+  return result;
+}
+
+export function normalizeIterRows(rows, options = {}) {
+  if (!Array.isArray(rows)) throw new TypeError("ITER rows debe ser arreglo.");
+  const source = { sourceId: options.sourceId || "INEGI_CPV2020_ITER", url: options.sourceUrl || "https://www.inegi.org.mx/programas/ccpv/2020/#Datos_abiertos", retrievedOn: options.retrievedOn || new Date().toISOString().slice(0, 10) };
+  return rows.filter(isQueretaro).map(row => {
+    const municipality = municipalityCode(aliases(row, ["MUN", "CVE_MUN", "CLAVE_MUNICIPIO"]));
+    const locality = aliases(row, ["LOC", "CVE_LOC", "CLAVE_LOCALIDAD"]);
+    return {
+      entityCode: QUERETARO_ENTITY_CODE,
+      municipalityCode: municipality,
+      municipality: aliases(row, ["NOM_MUN", "MUNICIPIO"]),
+      localityCode: locality ? locality.padStart(4, "0") : null,
+      locality: aliases(row, ["NOM_LOC", "LOCALIDAD"]),
+      populationTotal: intOrNull(aliases(row, ["POBTOT", "POBLACION_TOTAL", "POBLACION"])),
+      populationMale: intOrNull(aliases(row, ["POBMAS", "POBLACION_MASCULINA", "HOMBRES"])),
+      populationFemale: intOrNull(aliases(row, ["POBFEM", "POBLACION_FEMENINA", "MUJERES"])),
+      latitude: decimalOrNull(aliases(row, ["LAT_DECIMAL", "LATITUD", "LAT"])),
+      longitude: decimalOrNull(aliases(row, ["LON_DECIMAL", "LONGITUD", "LON"])),
+      source
+    };
+  }).filter(item => item.municipalityCode && item.localityCode && Number.isInteger(item.populationTotal));
+}
+
+const normalizeText = value => headerKey(value);
+export function mergeFacilitySources(cluesFacilities = [], seseqFacilities = []) {
+  const cluesMap = new Map(cluesFacilities.map(item => [item.clues, item]));
+  const seseqMap = new Map(seseqFacilities.map(item => [item.clues, item]));
+  const ids = new Set([...cluesMap.keys(), ...seseqMap.keys()]);
+  const establishments = [];
+  const conflicts = [];
+  for (const id of [...ids].sort()) {
+    const clues = cluesMap.get(id);
+    const seseq = seseqMap.get(id);
+    if (clues && seseq) {
+      for (const field of ["name", "municipality"]) {
+        if (clues[field] && seseq[field] && normalizeText(clues[field]) !== normalizeText(seseq[field])) {
+          conflicts.push({ clues: id, field, catalogValue: clues[field], directoryValue: seseq[field] });
+        }
+      }
+    }
+    establishments.push({
+      ...(clues || {}), ...(seseq || {}),
+      id, clues: id,
+      sources: [...(clues?.sources || []), ...(seseq?.sources || [])],
+      name: seseq?.name || clues?.name || null,
+      municipality: seseq?.municipality || clues?.municipality || null,
+      services: seseq?.services || clues?.services || null,
+      schedule: seseq?.schedule || clues?.schedule || null,
+      normalizationStatus: clues && seseq ? "MATCHED_BY_CLUES" : clues ? "CLUES_ONLY" : "SESEQ_DIRECTORY_ONLY"
+    });
+  }
+  return {
+    establishments,
+    reconciliation: {
+      cluesCount: cluesFacilities.length, seseqDirectoryCount: seseqFacilities.length,
+      matchedCount: establishments.filter(item => item.normalizationStatus === "MATCHED_BY_CLUES").length,
+      cluesOnlyCount: establishments.filter(item => item.normalizationStatus === "CLUES_ONLY").length,
+      seseqOnlyCount: establishments.filter(item => item.normalizationStatus === "SESEQ_DIRECTORY_ONLY").length,
+      conflictCount: conflicts.length, conflicts
+    }
+  };
+}
+
+export function normalizeAreaAssignments(assignments, localities) {
+  if (!Array.isArray(assignments)) throw new TypeError("Asignaciones debe ser arreglo.");
+  const lookup = new Map(localities.map(item => [item.municipalityCode + ":" + item.localityCode, item]));
+  const official = new Set();
+  return assignments.map((item, index) => {
+    const clues = clean(item.clues)?.toUpperCase();
+    const mun = municipalityCode(clean(item.municipalityCode));
+    const loc = clean(item.localityCode)?.padStart(4, "0");
+    const method = clean(item.assignmentMethod);
+    if (!clues || !mun || !loc || !method || !clean(item.sourceUrl) || !clean(item.sourceName)) {
+      throw new Error("Asignación territorial incompleta en fila " + (index + 1));
+    }
+    const key = mun + ":" + loc;
+    const locality = lookup.get(key);
+    if (!locality) throw new Error("Localidad no encontrada en ITER: " + key);
+    if (!["OFFICIAL_ASSIGNMENT", "DOCUMENTED_REFERRAL", "GEOSPATIAL_ESTIMATE"].includes(method)) throw new Error("Método de asignación inválido: " + method);
+    if (method === "OFFICIAL_ASSIGNMENT") {
+      const uniqueKey = (item.institution || "SESEQ") + ":" + key;
+      if (official.has(uniqueKey)) throw new Error("Doble adscripción oficial: " + uniqueKey);
+      official.add(uniqueKey);
+    }
+    return {
+      id: item.id || clues + ":" + key, clues, institution: item.institution || "SESEQ",
+      municipalityCode: mun, localityCode: loc, assignmentMethod: method,
+      assignmentStatus: method === "OFFICIAL_ASSIGNMENT" ? "OFFICIAL" : method === "DOCUMENTED_REFERRAL" ? "DOCUMENTED_REGIONAL_REFERRAL" : "ESTIMATED",
+      source: { sourceName: item.sourceName, sourceUrl: item.sourceUrl, retrievedOn: item.retrievedOn || new Date().toISOString().slice(0, 10) },
+      populationTotal: locality.populationTotal
+    };
+  });
+}
+
+export function calculateFacilityCatchments(assignments = []) {
+  const grouped = new Map();
+  for (const item of assignments) {
+    const key = item.institution + ":" + item.clues;
+    if (!grouped.has(key)) grouped.set(key, {
+      clues: item.clues, institution: item.institution,
+      officialAssignedResidents: 0, documentedReferralResidents: 0, estimatedResidents: 0,
+      localityCount: 0, localities: []
+    });
+    const target = grouped.get(key);
+    target.localityCount += 1;
+    target.localities.push({
+      municipalityCode: item.municipalityCode, localityCode: item.localityCode,
+      populationTotal: item.populationTotal, assignmentMethod: item.assignmentMethod, source: item.source
+    });
+    if (item.assignmentMethod === "OFFICIAL_ASSIGNMENT") target.officialAssignedResidents += item.populationTotal;
+    else if (item.assignmentMethod === "DOCUMENTED_REFERRAL") target.documentedReferralResidents += item.populationTotal;
+    else target.estimatedResidents += item.populationTotal;
+  }
+  return [...grouped.values()].sort((a, b) => a.clues.localeCompare(b.clues));
+}
+
+export function buildHealthSystemRegistry(options = {}) {
+  const clues = normalizeCluesRows(options.cluesRows || []);
+  const seseq = normalizeSeseqRows(options.seseqRows || []);
+  const imported = mergeFacilitySources(clues, seseq);
+  const importedIds = new Set(imported.establishments.map(item => item.clues));
+  const seedOnly = (options.seedFacilities || SEED_FACILITIES).filter(item => !importedIds.has(item.clues)).map(item => ({
+    ...structuredClone(item), normalizationStatus: "SEED_REFERENCE_ONLY"
+  }));
+  const establishments = [...imported.establishments, ...seedOnly];
+  const localities = normalizeIterRows(options.iterRows || []);
+  const assignments = normalizeAreaAssignments(options.areaAssignments || [], localities);
+  const totalPopulation = MUNICIPALITIES.reduce((sum, item) => sum + item.population2020, 0);
+  const municipalities = MUNICIPALITIES.map(item => ({
+    ...item,
+    jurisdiction: JURISDICTIONS.find(jurisdiction => jurisdiction.municipalityCodes.includes(item.code))?.number || null,
+    registryFacilityCount: establishments.filter(facility => facility.municipalityCode === item.code).length,
+    localityRecordsImported: localities.filter(locality => locality.municipalityCode === item.code).length,
+    localityPopulationImported: localities.filter(locality => locality.municipalityCode === item.code).reduce((sum, locality) => sum + locality.populationTotal, 0)
+  }));
+  return {
+    version: "1.0.0", entityCode: QUERETARO_ENTITY_CODE,
+    classification: "PUBLIC_SOURCE_REGISTRY_WITH_COMPLETENESS_LIMITS",
+    referencePopulation: { censusYear: 2020, totalPopulation, sourceId: "INEGI_CPV2020_ITER" },
+    municipalities, jurisdictions: JURISDICTIONS, establishments, localities,
+    areaAssignments: assignments, catchments: calculateFacilityCatchments(assignments),
+    reconciliation: {
+      ...imported.reconciliation,
+      seedFacilityCount: seedOnly.length,
+      totalRegistryFacilityCount: establishments.length,
+      completeStateCatalogImported: clues.length > 0,
+      caveat: clues.length > 0
+        ? "El catálogo CLUES fue importado; el estado operativo y la completitud deben reconciliarse por corte."
+        : "No se importó el corte CLUES completo; solo hay registros semilla de referencia. No presentar como padrón estatal completo."
+    }
+  };
+}

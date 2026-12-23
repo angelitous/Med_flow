@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "1.0.0",
+  "entity": "Querétaro",
+  "entityCode": "22",
+  "reviewedOn": "2026-12-23",
+  "sources": [
+    { "id": "DGIS_CLUES", "url": "https://www.dgis.salud.gob.mx/contenidos/sinais/s_clues.html", "downloadUrl": "https://gobi.salud.gob.mx/Bases_Clues.html", "latestListedSnapshot": "2026-11", "role": "CLUES identity, provider, geography, establishment type and registration status" },
+    { "id": "SESEQ_PRIMARY_CARE_DIRECTORY", "url": "https://www.seseq.gob.mx/dir_unidades", "role": "Primary-care service flags, schedules, location and jurisdiction" },
+    { "id": "SESEQ_HOSPITAL_DIRECTORY", "url": "https://www.seseq.gob.mx/hospitales", "role": "Hospital list, service and specialty directory" },
+    { "id": "SESEQ_JURISDICTIONS", "url": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2FAcuerdo+de+circunscripcion+territorial+de+las+jurisdicciones+sanitarias+SESEQ.pdf", "publishedOn": "2009-05-29", "role": "Four SESEQ sanitary jurisdictions and municipal assignments" },
+    { "id": "INEGI_CPV2020_ITER", "url": "https://www.inegi.org.mx/programas/ccpv/2020/#Datos_abiertos", "role": "Population per municipality and locality" },
+    { "id": "IMSS_QRO_2026", "url": "https://www.imss.gob.mx/prensa/archivo/202604/232", "publishedOn": "2026-04-29", "role": "IMSS statewide population served and network volumes" },
+    { "id": "ISSSTE_REGIONALIZATION_2025", "url": "https://dof.gob.mx/2025/ISSSTE/Reglas-Regionalizacion-Operativa-del-ISSSTE.pdf", "publishedOn": "2025-06-06", "role": "ISSSTE Region II user population and aggregated physical resources" },
+    { "id": "DGPLADES_PMI_QRO_2024", "url": "https://www.gob.mx/cms/uploads/attachment/file/956318/22QUERETARO.pdf", "updatedOn": "2024-09", "role": "Historical infrastructure actions and project evidence, not a live inventory" },
+    { "id": "QUERETARO_4TO_INFORME_2025", "url": "https://queretaro.gob.mx/documents/20121/1207533/4to%2BInfGobQro_baja.pdf/a217799f-884d-788f-3e63-718afc5b6580?t=1758138667371", "publishedOn": "2025", "role": "SESEQ programme outputs and mobile services" }
+  ],
+  "completeness": {
+    "seedFacilityRecords": 17,
+    "fullCluesImported": false,
+    "municipalitiesComplete": true,
+    "jurisdictionsComplete": true,
+    "iterLocalitiesImported": false,
+    "officialFacilityCatchmentsImported": false,
+    "facilityOperationalCapacityComplete": false
+  },
+  "rules": [
+    "Do not add institutional populations as if mutually exclusive.",
+    "Do not allocate municipality census population equally among facilities.",
+    "Do not convert service flags into capacity or staffing counts.",
+    "Keep historical/planned projects distinct from operational infrastructure.",
+    "Store unknown capacity as null.",
+    "Preserve source date, geography, institution and scope with every value."
+  ]
+}
