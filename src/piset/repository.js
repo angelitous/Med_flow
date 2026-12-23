@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { withAuthorizedTransaction } from "../infrastructure/postgres/transaction.js";
 import { buildPisetOverview, buildPisetCandidateAlerts } from "./engine.js";
+import { buildPopulationHealthSignals } from "./population-health-signals.js";
 
 function httpError(status, code, message) {
   const error = new Error(message); error.status = status; error.code = code; return error;
@@ -94,7 +95,7 @@ async function selectObservations(client, context, limit = PISET_ANALYTICS_OBSER
   return assertPisetAnalyticsObservationLimit(result.rows,limit);
 }
 async function persistCandidateAlerts(client, context, observations, correlationId) {
-  const candidates = buildPisetCandidateAlerts(observations);
+  const candidates = [...buildPisetCandidateAlerts(observations), ...buildPopulationHealthSignals(observations)];
   let created = 0;
   for (const candidate of candidates) {
     const fingerprint = sha256(canonicalize({
