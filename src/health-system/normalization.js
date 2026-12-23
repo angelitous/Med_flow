@@ -106,11 +106,11 @@ export function normalizeCluesRows(rows, options = {}) {
   const result = rows.filter(isQueretaro).map(row => {
     const clues = aliases(row, ["CLUES", "CLAVE_CLUES", "CLAVE_UNICA"]);
     if (!clues) return null;
-    const typeRaw = aliases(row, ["TIPO_ESTABLECIMIENTO", "NOMBRE_TIPO_ESTABLECIMIENTO", "TIPOLOGIA", "TIPO_UNIDAD"]);
+    const typeRaw = aliases(row, ["NOMBRE_TIPO_ESTABLECIMIENTO", "NOMBRE_TIPOLOGIA", "DESCRIPCION_TIPO_ESTABLECIMIENTO", "TIPOLOGIA", "TIPO_UNIDAD", "TIPO_ESTABLECIMIENTO"]);
     return {
       id: clues.toUpperCase(), clues: clues.toUpperCase(),
       name: aliases(row, ["NOMBRE_ESTABLECIMIENTO", "NOM_ESTAB", "NOMBRE_UNIDAD", "ESTABLECIMIENTO"]),
-      institution: institutionCode(aliases(row, ["INSTITUCION", "NOMBRE_INSTITUCION", "INSTITUCION_NOMBRE", "CLAVE_INSTITUCION"])),
+      institution: institutionCode(aliases(row, ["NOMBRE_INSTITUCION", "INSTITUCION_NOMBRE", "INSTITUCION", "CLAVE_INSTITUCION"])),
       institutionRaw: aliases(row, ["INSTITUCION", "NOMBRE_INSTITUCION", "INSTITUCION_NOMBRE", "CLAVE_INSTITUCION"]),
       municipalityCode: municipalityCode(aliases(row, ["MUN", "CVE_MUN", "CLAVE_MUNICIPIO"])),
       municipality: aliases(row, ["NOM_MUN", "MUNICIPIO", "NOMBRE_MUNICIPIO"]),
@@ -123,7 +123,7 @@ export function normalizeCluesRows(rows, options = {}) {
       rawFacilityType: typeRaw,
       facilityType: facilityType(typeRaw),
       levelOfCare: aliases(row, ["NIVEL_ATENCION", "NIVEL_DE_ATENCION", "NIVEL"]),
-      operatingStatusRaw: aliases(row, ["ESTATUS_OPERACION", "ESTATUS", "STATUS", "SITUACION"]),
+      operatingStatusRaw: aliases(row, ["ESTATUS_FUNCIONAL", "ESTATUS_DE_OPERACION", "ESTATUS_OPERACION", "ESTATUS", "STATUS", "SITUACION"]),
       sources: [source], services: null, schedule: null, capacity: null,
       populationAssociation: { status: "NOT_ASSIGNED", assignedResidents: null, method: null }
     };
@@ -161,9 +161,9 @@ export function normalizeSeseqRows(rows, options = {}) {
         obstetricUltrasound: booleanOrNull(aliases(row, ["ULTRASONIDO_OBSTETRICO"])),
         vaccination: booleanOrNull(aliases(row, ["SERVICIO_VACUNACION", "S_VACUNACION", "VACUNACION"])),
         xray: booleanOrNull(aliases(row, ["RAYOS_X", "RADIOLOGIA"])),
-        laboratorySampling: booleanOrNull(aliases(row, ["TOMA_MUESTRAS_LAB", "TOMA_DE_MUESTRAS_LAB", "LABORATORIO"])),
+        laboratorySampling: booleanOrNull(aliases(row, ["TOMA_MUESTRAS_LAB", "TOMA_DE_MUESTRAS_LAB", "TOMA_DE_MUESTRAS_LABORATORIO", "LABORATORIO"])),
         telemedicine: booleanOrNull(aliases(row, ["TELEMEDICINA"])),
-        specialtyConsultation: booleanOrNull(aliases(row, ["CONSULTA_ESPECIALIDAD", "C_ESPECIALIDAD"])),
+        specialtyConsultation: booleanOrNull(aliases(row, ["CONSULTA_ESPECIALIDAD", "C_ESPECIALIDAD", "C_DE_ESPECIALIDAD"])),
         traditionalMedicine: booleanOrNull(aliases(row, ["MEDICINA_TRADICIONAL"]))
       },
       sources: [source]
