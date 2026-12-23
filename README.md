@@ -98,7 +98,7 @@ See [Simulation laboratory](simulation/core/README.md), [methodology](docs/resea
 The branch `feat/synthetic-hospital-environment-20261218` adds a separate synthetic-hospital bounded context for institutional demonstrations:
 
 - One fictional tertiary hospital in a conceptual Querétaro setting, with 7 buildings, 28 floors, 21 departments, 1,240 modeled beds and 5 synthetic network facilities.
-- Seeded generation of 144 synthetic patient/encounter references (tripled from the previous 48-record demo cohort) and the modeled bed inventory; no real patient names or PHI.
+- Seeded generation of 48 synthetic patient/encounter references and the modeled bed inventory; no real patient names or PHI.
 - A local browser explorer at `/synthetic-hospital.html`, served by the same on-prem Node.js application.
 - Reproducible, eight-hour discrete-event scenarios for baseline operation, emergency-demand surge, staff shortage, bed saturation and diagnostic delay.
 - Read APIs at `/api/synthetic-hospital/overview`, `/campus`, `/scenarios` and `/runs`; commands at `/run`, `/compare` and `/reset`.
@@ -397,6 +397,18 @@ For institutional commissioning and exact permissions, environment configuration
 
 The command-center and synthetic-campus browser workspaces are coordinated through a shared local demo manifest and a single reset operation. Their synthetic datasets remain deliberately separate: no patient, bed or task synchronization is implied, and neither workspace writes to the authenticated clinical Core or external hospital systems. See the [First Institutional Demo Runbook](docs/engineering/first-institutional-demo-runbook.md) for the presentation sequence, reset behavior and evidence boundaries.
 
+## Supervised engineering control loop
+
+MEDFLOW includes a deterministic local backlog validator and execution planner. It checks dependency closure, required evidence and approval gates, then reports queued work by priority:
+
+```bash
+npm run medflow:engineering:loop
+npm run medflow:engineering:loop -- --json
+npm run medflow:engineering:loop -- --check
+npm run medflow:engineering:loop -- --limit=1
+```
+
+The planner does not write source code, merge pull requests, approve clinical/legal/institutional work or deploy systems. A separate supervised engineering process performs implementation, records stable evidence and requests the relevant independent approvals. See the [closed-loop engineering operating model](docs/engineering/closed-loop-development-system.md), [machine-readable backlog](docs/roadmap/closed-loop-engineering-backlog.json), [research basis](docs/research/closed-loop-engineering-evidence.md) and [current mainline integration snapshot](docs/architecture/integration-train-snapshot-20261223-mainline.json). The 2026-12-22 PR graph files are retained as historical snapshots, not current repository state.
 
 ## Three-hospital Querétaro network simulation
 
@@ -423,13 +435,11 @@ curl -s -X POST http://localhost:4173/api/synthetic-hospital/network/run \
 
 All generated patients, encounters, staff and events are synthetic. The network is in-memory, does not write to the authenticated clinical Core or external hospital systems, and is not a calibrated digital twin or operational forecast. The three institutions are representative profiles, not an exhaustive list of all public hospitals in the state. See [Querétaro three-hospital simulation](docs/engineering/queretaro-three-hospital-simulation.md) for source lineage, assumption boundaries and calibration gates.
 
-
 ## State resident population frame — Querétaro (EIC 2025)
 
 The synthetic environment now includes a statewide aggregate population frame anchored to INEGI's 2025 Encuesta Intercensal: 2,599,947 residents in private dwellings and approximately 6,900 in collective dwellings (approximately 2,606,847 residents total). The frame preserves the 18 age bands and sex margins as 36 weighted demographic cells. The 6.9-thousand collective-dwelling component remains an approximate, unstratified bucket.
 
 The hospital's operational demo cohort is 144 synthetic patient/encounter references, three times the previous 48-record sample. These records are not the statewide population and are not clinical records. Population totals do not imply hospital occupancy, demand or utilization. See [Querétaro state population-frame methodology](docs/engineering/hospital-population-frame.md) and [evidence E-020](docs/research/evidence-register.md).
-
 
 ## Querétaro statewide health-system registry
 
@@ -444,7 +454,6 @@ The demo now exposes a read-only, source-backed registry for the 18 municipaliti
 
 **Evidence boundary:** the current seed contains 17 selected facility records, not the complete statewide CLUES catalogue. No full CLUES or ITER export has yet been imported; no official facility catchments are asserted; unverified facility capacity remains `null`. Institutional populations are not summed as unique people, service flags are not converted into capacity, and SESEQ jurisdiction is not treated as an exclusive catchment. See [Querétaro health-system registry](docs/engineering/queretaro-health-system-registry.md) and [source manifest](data/health-system/source-manifest.json).
 
-
 ## Governed diagnostic evidence maturation
 
 The Clinical Intelligence bounded context includes a deterministic, pure evidence-maturation component. It distinguishes source-linked observations from clinician-owned diagnostic hypotheses and clinician-adjudicated outcomes. It evaluates provenance, verification state, chronology, corrections, evidence recency, independent source groups, required domains and institution-defined thresholds.
@@ -452,18 +461,6 @@ The Clinical Intelligence bounded context includes a deterministic, pure evidenc
 The only outputs are review states: `not_assessable`, `evidence_gathering`, `discordant` and `review_ready`. The component does not produce a diagnosis or disease probability, mutate a patient diagnosis, issue an order, trigger treatment, or authorize model-training eligibility. It has no HTTP route, database migration, external connector, model-inference endpoint or clinical activation.
 
 Any future workflow must obtain an authenticated, versioned institutional policy and undergo separate authorization, RLS, audit, clinical-safety and local validation review. A clinician's acceptance of a suggestion is not an independent reference standard. See [ADR-054](docs/adr/ADR-054-governed-diagnostic-evidence-maturation.md) and [Diagnostic Evidence Maturation](docs/architecture/diagnostic-evidence-maturation.md).
-
-
-## Governed diagnostic evidence maturation
-
-The Clinical Intelligence bounded context includes a deterministic, pure evidence-maturation component. It distinguishes source-linked observations from clinician-owned diagnostic hypotheses and clinician-adjudicated outcomes. It evaluates provenance, verification state, chronology, corrections, evidence recency, independent source groups, required domains and institution-defined thresholds.
-
-The only outputs are review states: `not_assessable`, `evidence_gathering`, `discordant` and `review_ready`. The component does not produce a diagnosis or disease probability, mutate a patient diagnosis, issue an order, trigger treatment, or authorize model-training eligibility. It has no HTTP route, database migration, external connector, model-inference endpoint or clinical activation.
-
-Any future workflow must obtain an authenticated, versioned institutional policy and undergo separate authorization, RLS, audit, clinical-safety and local validation review. A clinician's acceptance of a suggestion is not an independent reference standard. See [ADR-054](docs/adr/ADR-054-governed-diagnostic-evidence-maturation.md) and [Diagnostic Evidence Maturation](docs/architecture/diagnostic-evidence-maturation.md).
-
-The evidence-maturation component accepts only opaque pseudonymous references; upstream source adapters must prevent raw patient identifiers, contact details or free-text PHI from entering its reference fields. It does not authenticate source records or policy signatures.
-
 
 ## Integration validation for contributors
 
