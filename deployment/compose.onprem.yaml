@@ -3,7 +3,7 @@ services:
     image: medflow:${MEDFLOW_RELEASE_ID:?MEDFLOW_RELEASE_ID must be a full release SHA}
     init: true
     restart: unless-stopped
-    user: "1000:1000"
+    user: "65532:65532"
     environment:
       NODE_ENV: production
       MEDFLOW_RUNTIME_MODE: institutional
@@ -59,8 +59,8 @@ services:
     profiles: ["partner-worker"]
     init: true
     restart: unless-stopped
-    user: "1000:1000"
-    command: ["node", "scripts/partner-sandbox-worker.js"]
+    user: "65532:65532"
+    command: ["scripts/partner-sandbox-worker.js"]
     environment:
       NODE_ENV: production
       MEDFLOW_DATABASE_URL_FILE: /run/secrets/medflow_database_url
@@ -112,7 +112,7 @@ services:
     cpus: 1.0
     stop_grace_period: 90s
     healthcheck:
-      test: ["CMD", "node", "scripts/partner-sandbox-worker-healthcheck.js"]
+      test: ["CMD", "/nodejs/bin/node", "scripts/partner-sandbox-worker-healthcheck.js"]
       interval: 15s
       timeout: 3s
       retries: 3
@@ -126,8 +126,8 @@ services:
   medflow-migrate:
     image: medflow:${MEDFLOW_RELEASE_ID:?MEDFLOW_RELEASE_ID must be a full release SHA}
     profiles: ["maintenance"]
-    user: "1000:1000"
-    command: ["node", "scripts/migrate.js"]
+    user: "65532:65532"
+    command: ["scripts/migrate.js"]
     environment:
       NODE_ENV: production
       MEDFLOW_MIGRATION_DATABASE_URL_FILE: /run/secrets/medflow_migration_database_url
@@ -149,8 +149,8 @@ services:
   medflow-preflight:
     image: medflow:${MEDFLOW_RELEASE_ID:?MEDFLOW_RELEASE_ID must be a full release SHA}
     profiles: ["maintenance"]
-    user: "1000:1000"
-    command: ["node", "scripts/host-preflight.js", "--production", "--verify-database", "--json"]
+    user: "65532:65532"
+    command: ["scripts/host-preflight.js", "--production", "--verify-database", "--json"]
     environment:
       NODE_ENV: production
       MEDFLOW_RUNTIME_MODE: institutional
