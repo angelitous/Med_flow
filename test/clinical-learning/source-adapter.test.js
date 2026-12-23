@@ -118,6 +118,32 @@ test("source adapter enforces pagination bounds and detects repeated cursors", a
   );
 });
 
+test("source adapter rejects identifier-like and non-numeric projected features", async () => {
+  const identifierAdapter = adapterFor(ports(), {
+    featureProjection: {
+      async project() {
+        return { features: { patient_id: "raw-patient-id", risk_marker: 0.8 } };
+      }
+    }
+  });
+  await assert.rejects(
+    () => identifierAdapter.collectEligibleRecords({ tenantRef: "tenant-a", facilityRef: "facility-a" }),
+    /identifier-like feature/
+  );
+
+  const nonNumericAdapter = adapterFor(ports(), {
+    featureProjection: {
+      async project() {
+        return { features: { risk_marker: "high" } };
+      }
+    }
+  });
+  await assert.rejects(
+    () => nonNumericAdapter.collectEligibleRecords({ tenantRef: "tenant-a", facilityRef: "facility-a" }),
+    /non-numeric feature/
+  );
+});
+
 test("source adapter requires a bounded HMAC patient partition key", async () => {
   const adapter = adapterFor(ports(), {
     derivePatientPartitionKey: async () => "raw-patient-id"
