@@ -688,8 +688,7 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
                   lease_until=now()+($7::text||' seconds')::interval,
                   capacity_reservation_id=$8,
                   record_version=record_version+1, updated_at=now()
-            WHERE tenant_id=$1 AND facility_id=$2 AND id=$3 AND status='pending'
-            RETURNING lease_until`,
+            WHERE tenant_id=$1 AND facility_id=$2 AND id=$3 AND status='pending'`,
           [
             tenantId, facilityId, rateLimitedJob.id, leaseToken,
             workerContext.actorIssuer, workerContext.actorSubject, 60, reservationId
@@ -699,8 +698,14 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
         await client.query(
           `INSERT INTO integration.partner_worker_capacity_leases (
              tenant_id, service_code, reservation_id, facility_id, lease_until
-           ) VALUES ($1,'partner_sandbox_poll',$2,$3,$4)`,
-          [tenantId, reservationId, facilityId, changed.rows[0].lease_until]
+           )
+           SELECT job.tenant_id, 'partner_sandbox_poll', job.capacity_reservation_id,
+                  job.facility_id, job.lease_until
+             FROM integration.partner_poll_jobs job
+            WHERE job.tenant_id=$1 AND job.facility_id=$2 AND job.id=$3
+              AND job.status='leased' AND job.capacity_reservation_id=$4
+              AND job.lease_token=$5`,
+          [tenantId, facilityId, rateLimitedJob.id, reservationId, leaseToken]
         );
       }),
       error => error.code === "53300"
