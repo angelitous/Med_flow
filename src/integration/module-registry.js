@@ -10,7 +10,7 @@ export function satisfiesContractRange(version, range) {
   const actual = parseVersion(version);
   if (!actual || typeof range !== "string") return false;
   const operator = range[0];
-  const requested = parseVersion(["^", "~"].includes(operator) ? range.slice(1) : range);
+  const requested = parseVersion(["^", "~", "="].includes(operator) ? range.slice(1) : range);
   if (!requested) return false;
   if (!["^", "~", "="].includes(operator)) return false;
   if (operator === "=") return actual.every((part, index) => part === requested[index]);
@@ -18,9 +18,10 @@ export function satisfiesContractRange(version, range) {
     (actual[0] === requested[0] && (actual[1] > requested[1] ||
       (actual[1] === requested[1] && actual[2] >= requested[2])));
   if (!greaterOrEqual) return false;
-  return operator === "^"
-    ? actual[0] === requested[0]
-    : actual[0] === requested[0] && actual[1] === requested[1];
+  if (operator === "~") return actual[0] === requested[0] && actual[1] === requested[1];
+  if (requested[0] > 0) return actual[0] === requested[0];
+  if (requested[1] > 0) return actual[0] === 0 && actual[1] === requested[1];
+  return actual[0] === 0 && actual[1] === 0 && actual[2] >= requested[2];
 }
 
 export function validateModuleCatalog(catalog) {
