@@ -10,6 +10,12 @@ test("demo API enforces role scope and supports task state updates",async t=>{
  for(let i=0;i<40;i++){try{const r=await fetch(base+"/api/health");if(r.ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,100));}
  assert.equal(ready,true,"server did not become ready");
  const health=await fetch(base+"/api/health").then(r=>r.json());assert.equal(health.data.persistence,"volatile-memory");
+ for(const path of ["/robots.txt","/sitemap.xml","/missing-static-asset.js"]){
+  const missing=await fetch(base+path);
+  assert.equal(missing.status,404,"missing static resource must return 404, not an internal error: "+path);
+  const payload=await missing.json();
+  assert.equal(payload.error.code,"NOT_FOUND");
+ }
  const denied=await fetch(base+"/api/beds",{headers:{"x-demo-role":"pharmacy"}});assert.equal(denied.status,403);
  const allowed=await fetch(base+"/api/beds",{headers:{"x-demo-role":"nurse"}});assert.equal(allowed.status,200);
  const pharmacy=await fetch(base+"/api/workspaces/pharmacy",{headers:{"x-demo-role":"pharmacy"}});assert.equal(pharmacy.status,200);
