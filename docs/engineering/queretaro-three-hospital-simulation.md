@@ -63,6 +63,9 @@ All routes are served by the existing /api/synthetic-hospital/* demo mount.
 | GET | /api/synthetic-hospital/network/hospitals/{hospitalId}/events | Bounded synthetic event trace |
 | GET | /api/synthetic-hospital/network/runs | Prior network simulation runs |
 | POST | /api/synthetic-hospital/network/run | Run one scenario across all three hospitals |
+| POST | /api/synthetic-hospital/network/compare | Compare scenarios using paired Common Random Numbers |
+| GET | /api/synthetic-hospital/network/transfers | List completed synthetic transfer records |
+| POST | /api/synthetic-hospital/network/transfers | Execute an idempotent synthetic transfer between facilities |
 | POST | /api/synthetic-hospital/network/reset | Reset the network to its deterministic seeded baseline |
 
 The hospital detail endpoints are facility-scoped by the path identifier. Aggregation is explicit and occurs only at network-level routes.
@@ -106,3 +109,16 @@ Each run returns one operational summary per hospital and a consolidated network
 - Do not tune the model merely to match a headline number. Freeze a calibration dataset, predefine fit and holdout windows, test sensitivity, and publish the residual error and uncertainty.
 
 This increment is an executable, institution-scale demonstration foundation. It is not an operational digital twin, a validated forecast, a clinical safety case or a production integration.
+
+
+## 7. Verified state transitions and limits (Cycle 3)
+
+The service enforces a bed/patient assignment invariant: every occupied bed references one patient, and every patient with a bed reference points back to that occupied bed. Network reconciliation also rejects duplicate patient identifiers across facilities.
+
+Admission boarding is derived from a time-ordered queue of synthetic admission requests and bed-release events. Releases are processed before requests at the same minute; the oldest waiting request receives released capacity. Boarding at the horizon is the unresolved queue, not an algebraic subtraction.
+
+Transfers are explicit synthetic API commands. They require an admitted patient with a consistent origin bed and an available destination bed. The patient is removed from the source census and inserted once into the destination census; the source bed enters cleaning, the destination bed becomes occupied, both facilities append event records, and global conservation is checked.
+
+Laboratory and imaging work share a modeled diagnostic-technician capacity of six combined slots per technician-hour. This is a synthetic assumption, not a published productivity rate. The `/compare` route uses identical replication seed schedules and hospital-keyed random streams for baseline and candidate scenarios and calculates paired differences.
+
+The admission queue remains an aggregate event model, not a full individual-level model of every clinical pathway, transport delay or specialty rule. Transfer commands demonstrate a controlled state transition but do not automatically choose a patient destination. The model remains `SYNTHETIC_ONLY / NOT_CALIBRATED`.
