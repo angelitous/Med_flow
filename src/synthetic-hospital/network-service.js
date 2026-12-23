@@ -362,6 +362,81 @@ function makeEvents(profile, arrivals, horizonHours, random, limit = 600) {
   return events;
 }
 
+const DIAGNOSTIC_SLOTS_PER_TECHNICIAN_HOUR = 6;
+
+function average(values) {
+  return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0;
+}
+
+function quantile(values, fraction) {
+  if (!values.length) return 0;
+  const sorted = [...values].sort((left, right) => left - right);
+  return sorted[Math.min(sorted.length - 1, Math.ceil(fraction * sorted.length) - 1)];
+}
+
+function simulateNetworkAdmissionQueue({
+  admissionRequests,
+  scheduledDischarges,
+  initiallyAvailableBeds,
+  horizonMinutes
+}) {
+  const events = [
+    ...admissionRequests.map((request, sequence) => ({
+      type: "admission_request", minute: request.minute, sequence, request
+    })),
+    ...scheduledDischarges.map((minute, sequence) => ({
+      type: "bed_release", minute, sequence
+    }))
+  ];
+  const queue = [];
+  const admissionWaits = [];
+  let freeBeds = initiallyAvailableBeds;
+  let accepted = 0;
+  let completedDischarges = 0;
+  let peakQueue = 0;
+
+  events.sort((left, right) =>
+    left.minute - right.minute ||
+    (left.type === right.type ? 0 : left.type === "bed_release" ? -1 : 1) ||
+    left.sequence - right.sequence
+  );
+
+  for (const event of events) {
+    if (event.minute > horizonMinutes) continue;
+    if (event.type === "bed_release") {
+      completedDischarges += 1;
+      freeBeds += 1;
+      if (queue.length) {
+        const next = queue.shift();
+        freeBeds -= 1;
+        accepted += 1;
+        admissionWaits.push(event.minute - next.minute);
+      }
+      continue;
+    }
+
+    if (freeBeds > 0) {
+      freeBeds -= 1;
+      accepted += 1;
+      admissionWaits.push(0);
+    } else {
+      queue.push(event.request);
+      peakQueue = Math.max(peakQueue, queue.length);
+    }
+  }
+
+  return {
+    admissionsRequested: admissionRequests.length,
+    admissionsAccepted: accepted,
+    boardingPatients: queue.length,
+    peakBoardingPatients: peakQueue,
+    dischargesCompleted: completedDischarges,
+    accessibleBedsAtHorizon: freeBeds,
+    meanAdmissionWaitMinutes: round(average(admissionWaits)),
+    p90AdmissionWaitMinutes: round(quantile(admissionWaits, 0.9))
+  };
+}
+
 function simulateOne(profile, state, scenario, seed, horizonHours) {
   const random = seededRandom((seed ^ hashText(profile.id)) >>> 0);
   const period = horizonHours / 24;
@@ -381,23 +456,55 @@ function simulateOne(profile, state, scenario, seed, horizonHours) {
 
   const admissionRate = profile.providerCode === "IMSS" ? 0.3 : 0.2;
   const admissionRequests = Math.round(emergencyArrivals * admissionRate * scenario.admissionMultiplier);
-  const discharges = Math.min(
+  const requestRandom = seededRandom((seed ^ hashText(profile.id) ^ 0x0AD17A11) >>> 0);
+  const dischargeRandom = seededRandom((seed ^ hashText(profile.id) ^ 0x0D15C4A6) >>> 0);
+  const horizonMinutes = horizonHours * 60;
+  const scheduledAdmissionRequests = Array.from({ length: admissionRequests }, (_, index) => ({
+    id: profile.id + ":ADM:" + String(index + 1).padStart(6, "0"),
+    minute: requestRandom() * horizonMinutes,
+    losMinutes: 90 + requestRandom() * 240
+  }));
+  const plannedDischarges = Math.min(
     state.bedMetrics.occupied,
-    Math.round(activity.discharges.value * period * (0.96 + random() * 0.08))
+    Math.round(activity.discharges.value * period * (0.96 + dischargeRandom() * 0.08))
   );
+  const scheduledDischarges = Array.from({ length: plannedDischarges }, () =>
+    dischargeRandom() * horizonMinutes
+  ).sort((left, right) => left - right);
   const availableAtStart = state.bedMetrics.available;
   const accessibleBeds = Math.floor(availableAtStart * scenario.bedAvailabilityMultiplier);
-  const admissionCapacity = Math.max(0, accessibleBeds + discharges);
-  const admissionsAccepted = Math.min(admissionRequests, admissionCapacity);
-  const boardingPatients = Math.max(0, admissionRequests - admissionsAccepted);
-  const occupiedBedsEnd = clamp(state.bedMetrics.occupied - discharges + admissionsAccepted, 0, profile.capacity.censableBeds);
+  const admissionFlow = simulateNetworkAdmissionQueue({
+    admissionRequests: scheduledAdmissionRequests,
+    scheduledDischarges,
+    initiallyAvailableBeds: accessibleBeds,
+    horizonMinutes
+  });
+  const discharges = admissionFlow.dischargesCompleted;
+  const admissionsAccepted = admissionFlow.admissionsAccepted;
+  const boardingPatients = admissionFlow.boardingPatients;
+  const occupiedBedsEnd = clamp(
+    state.bedMetrics.occupied - discharges + admissionsAccepted,
+    0,
+    profile.capacity.censableBeds
+  );
 
   const laboratoryOrders = Math.round(activity.laboratoryTests.value * period * demandFactor);
-  const laboratoryCapacity = Math.round(activity.laboratoryTests.value * period * staffFactor / scenario.diagnosticMultiplier);
-  const laboratoryCompleted = Math.min(laboratoryOrders, laboratoryCapacity);
   const imagingOrders = Math.round(activity.imagingStudies.value * period * demandFactor);
-  const imagingCapacity = Math.round(activity.imagingStudies.value * period * staffFactor / scenario.diagnosticMultiplier);
-  const imagingCompleted = Math.min(imagingOrders, imagingCapacity);
+  const diagnosticTechniciansOnDuty = Math.floor(
+    (state.staffMetrics.onDutyByRole.diagnostics || 0) * staffFactor
+  );
+  const diagnosticCapacitySlots = Math.max(0, Math.floor(
+    diagnosticTechniciansOnDuty * horizonHours * DIAGNOSTIC_SLOTS_PER_TECHNICIAN_HOUR /
+    scenario.diagnosticMultiplier
+  ));
+  const totalDiagnosticOrders = laboratoryOrders + imagingOrders;
+  const totalDiagnosticCompleted = Math.min(totalDiagnosticOrders, diagnosticCapacitySlots);
+  let laboratoryCompleted = totalDiagnosticOrders
+    ? Math.min(laboratoryOrders, Math.floor(totalDiagnosticCompleted * laboratoryOrders / totalDiagnosticOrders))
+    : 0;
+  let imagingCompleted = Math.min(imagingOrders, totalDiagnosticCompleted - laboratoryCompleted);
+  const unallocatedDiagnosticSlots = totalDiagnosticCompleted - laboratoryCompleted - imagingCompleted;
+  laboratoryCompleted += Math.min(laboratoryOrders - laboratoryCompleted, unallocatedDiagnosticSlots);
 
   const surgeriesRequested = Math.round(activity.surgeries.value * period * demandFactor);
   const surgeriesCapacity = Math.round(activity.surgeries.value * period * staffFactor);
@@ -427,6 +534,10 @@ function simulateOne(profile, state, scenario, seed, horizonHours) {
     admissionRequests,
     admissionsAccepted,
     boardingPatients,
+    peakBoardingPatients: admissionFlow.peakBoardingPatients,
+    admissionWaitMinutes: admissionFlow.meanAdmissionWaitMinutes,
+    admissionWaitP90Minutes: admissionFlow.p90AdmissionWaitMinutes,
+    accessibleBedsAtHorizon: admissionFlow.accessibleBedsAtHorizon,
     discharges,
     occupiedBedsEnd,
     availableBedsEnd: profile.capacity.censableBeds - occupiedBedsEnd -
@@ -437,6 +548,10 @@ function simulateOne(profile, state, scenario, seed, horizonHours) {
     laboratoryBacklog: Math.max(0, laboratoryOrders - laboratoryCompleted),
     imagingOrders,
     imagingCompleted,
+    diagnosticTechniciansOnDuty,
+    diagnosticSlotsPerTechnicianHour: DIAGNOSTIC_SLOTS_PER_TECHNICIAN_HOUR,
+    diagnosticCapacitySlots,
+    diagnosticCompletedTotal: laboratoryCompleted + imagingCompleted,
     imagingBacklog: Math.max(0, imagingOrders - imagingCompleted),
     surgeriesRequested,
     surgeriesCompleted,
@@ -619,6 +734,95 @@ export function createSyntheticHospitalNetworkService({ seed = 20261223 } = {}) 
         "No clinical Core write-back, external integration or patient-care use is enabled."
       ]
     };
+  }
+
+
+  function compare(body) {
+    assertAllowedKeys(body || {}, [
+      "baselineScenarioId", "scenarioIds", "seed", "replications", "horizonHours"
+    ], "compare");
+    const baselineScenarioId = body.baselineScenarioId || "baseline";
+    const scenarioIds = body.scenarioIds === undefined
+      ? NETWORK_SCENARIOS.filter(item => item.id !== baselineScenarioId).map(item => item.id)
+      : body.scenarioIds;
+    if (!Array.isArray(scenarioIds) || scenarioIds.length < 1 || scenarioIds.length > NETWORK_SCENARIOS.length - 1) {
+      throw domainError("scenarioIds debe contener entre 1 y 4 escenarios.", 400, "INVALID_SCENARIOS");
+    }
+    const uniqueIds = new Set(scenarioIds);
+    if (uniqueIds.size !== scenarioIds.length || uniqueIds.has(baselineScenarioId)) {
+      throw domainError("scenarioIds debe ser único y no incluir el escenario base.", 400, "INVALID_SCENARIOS");
+    }
+    const validated = validateRun({
+      scenarioId: baselineScenarioId,
+      seed: body.seed,
+      replications: body.replications,
+      horizonHours: body.horizonHours
+    }, baseSeed);
+    const baselineScenario = NETWORK_SCENARIOS.find(item => item.id === baselineScenarioId);
+    const candidateScenarios = scenarioIds.map(id => NETWORK_SCENARIOS.find(item => item.id === id));
+    if (!baselineScenario || candidateScenarios.some(item => !item)) {
+      throw domainError("Uno o más escenarios no están registrados.", 400, "UNKNOWN_SCENARIO");
+    }
+
+    const hospitalComparisons = QUERETARO_HOSPITAL_PROFILES.map(profile => {
+      const state = states.get(profile.id);
+      const scenarios = [baselineScenario, ...candidateScenarios];
+      const replicationResults = new Map(scenarios.map(item => [item.id, []]));
+      for (let index = 0; index < validated.replications; index += 1) {
+        const replicationSeed = (validated.seed + Math.imul(index, 2654435761)) >>> 0;
+        for (const scenario of scenarios) {
+          replicationResults.get(scenario.id).push(
+            simulateOne(profile, state, scenario, replicationSeed, validated.horizonHours)
+          );
+        }
+      }
+      const baselineRuns = replicationResults.get(baselineScenarioId);
+      const baselineMetrics = meanMetricRuns(baselineRuns);
+      const candidates = candidateScenarios.map(scenario => {
+        const candidateRuns = replicationResults.get(scenario.id);
+        const candidateMetrics = meanMetricRuns(candidateRuns);
+        const metricKeys = Object.keys(baselineRuns[0].metrics);
+        const pairedMeanDifferences = Object.fromEntries(metricKeys.map(key => [
+          key,
+          round(average(candidateRuns.map((run, index) =>
+            run.metrics[key] - baselineRuns[index].metrics[key]
+          )))
+        ]));
+        return {
+          scenarioId: scenario.id,
+          scenarioName: scenario.label,
+          metrics: candidateMetrics,
+          pairedMeanDifferences
+        };
+      });
+      return {
+        hospitalId: profile.id,
+        hospitalName: profile.name,
+        baseline: { scenarioId: baselineScenario.id, metrics: baselineMetrics },
+        candidates
+      };
+    });
+
+    return response("synthetic-hospital-network-comparison", {
+      method: "COMMON_RANDOM_NUMBERS",
+      seed: validated.seed,
+      replications: validated.replications,
+      horizonHours: validated.horizonHours,
+      baselineScenarioId,
+      scenarioIds,
+      randomization: {
+        replicationSeedSchedule: "seed + imul(replicationIndex, 2654435761) modulo 2^32",
+        hospitalStreams: "profile-keyed pseudorandom streams reused unchanged across scenarios",
+        pairedReplicationDifferences: true
+      },
+      hospitals: hospitalComparisons,
+      evidence: {
+        classification: NETWORK_CLASSIFICATION,
+        calibration: "NOT_CALIBRATED",
+        clinicalUse: false,
+        note: "Scenario contrasts share replication seeds and hospital-specific random streams; this reduces between-scenario Monte Carlo noise but does not establish real-world validity."
+      }
+    });
   }
 
   function run(body) {
@@ -862,6 +1066,7 @@ export function createSyntheticHospitalNetworkService({ seed = 20261223 } = {}) 
     if (method === "POST" && pathname === PREFIX + "/transfers") return transferPatient(body);
 
     if (method === "POST" && pathname === PREFIX + "/run") return run(body);
+    if (method === "POST" && pathname === PREFIX + "/compare") return compare(body);
     if (method === "POST" && pathname === PREFIX + "/reset") return reset(body);
 
     const match = pathname.match(/^\/api\/synthetic-hospital\/network\/hospitals\/([a-z0-9-]+)(?:\/(state|beds|patients|staff|departments|events))?$/);
