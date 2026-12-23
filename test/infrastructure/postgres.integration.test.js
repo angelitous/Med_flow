@@ -2796,6 +2796,14 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     assert.equal(supplyWorkflow.instance.subject_id, supplyRequisition.id);
     assert.equal(supplyWorkflow.initial_task.owner_role_code, "supply_chain_reviewer");
 
+    const supplyTaskQueue = await fetch(base + "/core/v1/tasks", {
+      headers: contextHeaders("supplyreviewer.a.b")
+    });
+    const supplyTaskQueuePayload = await supplyTaskQueue.clone().json();
+    assert.equal(supplyTaskQueue.status, 200, JSON.stringify(supplyTaskQueuePayload));
+    assert.ok(supplyTaskQueuePayload.data.some(task => task.id === supplyWorkflow.initial_task.id),
+      "the authorized supply reviewer must see the exact linked supply task");
+
     const supplyTaskClaim = await post(
       `/core/v1/tasks/${supplyWorkflow.initial_task.id}/claim`,
       "supplyreviewer.a.b",
