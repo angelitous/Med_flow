@@ -40,6 +40,11 @@ ALTER TABLE integration.consumer_aggregate_positions
 
 CREATE SCHEMA IF NOT EXISTS clinical_intelligence;
 
+-- Composite FK target required to bind clinical snapshots to an exact encounter/patient/purpose.
+CREATE UNIQUE INDEX IF NOT EXISTS encounters_clinical_intelligence_scope_uq
+  ON patient_administration.encounters
+    (tenant_id, facility_id, purpose_code, patient_id, id);
+
 CREATE TABLE clinical_intelligence.assessment_snapshots (
   tenant_id uuid NOT NULL,
   facility_id uuid NOT NULL,
