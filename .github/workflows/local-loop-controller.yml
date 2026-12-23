@@ -1,0 +1,60 @@
+name: MEDFLOW local loop controller validation
+
+on:
+  push:
+    branches:
+      - feat/local-engineering-loop-controller-20261222
+  pull_request:
+    branches:
+      - main
+    paths:
+      - scripts/medflow-engineering-loop.ps1
+      - scripts/bootstrap-medflow-local-agent.ps1
+      - prompts/medflow-local-engineering-loop.md
+      - security/k6/medflow-synthetic-load.js
+      - docs/roadmap/engineering-loop-backlog.json
+      - .github/workflows/local-loop-controller.yml
+
+permissions:
+  contents: read
+
+jobs:
+  controller-static-validation:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Validate PowerShell syntax
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path $PWD "scripts/medflow-engineering-loop.ps1"),
+            [ref]$tokens,
+            [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | Format-List *
+            exit 1
+          }
+
+          $bootstrapPath = Join-Path $PWD "scripts/bootstrap-medflow-local-agent.ps1"
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            $bootstrapPath,
+            [ref]$tokens,
+            [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | Format-List *
+            exit 1
+          }
+
+      - name: Validate k6 JavaScript syntax
+        shell: pwsh
+        run: node --check security/k6/medflow-synthetic-load.js
+
+      - name: Validate engineering backlog JSON
+        shell: pwsh
+        run: node -e "JSON.parse(require('fs').readFileSync('docs/roadmap/engineering-loop-backlog.json','utf8')); console.log('Backlog JSON valid')"

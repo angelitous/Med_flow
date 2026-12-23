@@ -1,0 +1,288 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": "MEDFLOW",
+  "repository": "angelitous/Med_flow",
+  "baselineBranch": "main",
+  "status": "continue",
+  "updatedAt": "2026-12-22",
+  "operatingMode": "local_codex_exec_supervised_engineering",
+  "constraints": {
+    "syntheticDataOnly": true,
+    "noPhi": true,
+    "noProductionActivation": true,
+    "noAutomaticMainMerge": true,
+    "oneTaskPerCycle": true,
+    "aggregatePrMustRemainDraft": true
+  },
+  "inventory": {
+    "bootstrapOpenPrCount": 0,
+    "bootstrapSnapshotCommit": "2f11464ec8b5a50b5799e32730adf7823bf8f6ac",
+    "note": "The bootstrap-time inventory at baseline commit remains historical. The 2026-12-22 GitHub audit is recorded separately in currentSnapshotPath and dependencyGraphPath; refresh exact PR heads/bases before every integration cycle.",
+    "currentOpenPrCount": 42,
+    "currentDraftPrCount": 39,
+    "currentNonDraftPrCount": 3,
+    "currentDirtyPrs": [
+      27,
+      57,
+      61
+    ],
+    "currentSnapshotPath": "docs/roadmap/open-pr-snapshot-20261222.json",
+    "currentSnapshotCommit": "e4746237b54125f7faff4238de9a13f55c501fe3",
+    "dependencyGraphPath": "docs/roadmap/integration-dependency-graph-20261222.json",
+    "dependencyGraphCommit": "10d7bbeea44108f2642939d8a9e7f428aa2512e5",
+    "conflictReportPath": "docs/roadmap/pr-duplicate-and-migration-conflicts-20261222.md",
+    "conflictReportCommit": "c1cc87f0345fa7120f59394351b9890d6fd82cf0"
+  },
+  "tasks": [
+    {
+      "id": "PR-GRAPH-001",
+      "title": "Reconcile every currently open GitHub PR into a dependency-ordered integration backlog",
+      "priority": "P0",
+      "risk_class": "low",
+      "status": "done",
+      "depends_on": [],
+      "source_pr": null,
+      "source_commit": null,
+      "source_branch": null,
+      "base_branch": "main",
+      "base_commit": "2f11464ec8b5a50b5799e32730adf7823bf8f6ac",
+      "acceptance_criteria": [
+        "Every open PR in the current controller snapshot appears exactly once as an integration task or explicit duplicate, superseded, blocked, or conflicting item.",
+        "Each PR task records exact head and base OIDs, branch names, draft state, mergeability, review decision, check conclusions, source risk and parent dependencies.",
+        "Dependency readiness is verified with Git ancestry, not PR number or title assumptions.",
+        "Duplicate capabilities and migration filename collisions are classified before integration.",
+        "External institutional, security, privacy, clinical and legal approval gates remain explicit."
+      ],
+      "required_evidence": [
+        "docs/roadmap/open-pr-snapshot-20261222.json",
+        "docs/roadmap/integration-dependency-graph-20261222.json",
+        "docs/roadmap/pr-duplicate-and-migration-conflicts-20261222.md",
+        "Git compare evidence for direct current parent HEAD versus child HEAD, including diverged branches #38/#40/#41/#57/#61 and legacy #31"
+      ],
+      "blocker": null,
+      "completed_at": "2026-12-22",
+      "result": "Captured all 42 open PRs exactly once and built 41 declared base/dependency records. Direct current-head comparisons identified five stale/diverged child branches (#38, #40, #41, #57, #61), plus legacy #31 divergence; conflicts, migration namespace collisions and CI/review states are documented."
+    },
+    {
+      "id": "MIGRATION-REGISTRY-001",
+      "title": "Establish one globally ordered, append-only migration registry for the integration train",
+      "priority": "P0",
+      "risk_class": "critical_database",
+      "status": "in_progress",
+      "depends_on": [
+        "PR-GRAPH-001"
+      ],
+      "source_prs": [
+        24,
+        27,
+        28,
+        35,
+        38,
+        39,
+        42,
+        45,
+        47,
+        49,
+        53,
+        55,
+        56,
+        57,
+        58,
+        59,
+        66,
+        67
+      ],
+      "acceptance_criteria": [
+        "Every proposed migration has a globally unique sequence and stable checksum.",
+        "Same-prefix migrations are ordered and renumbered before any institution applies them; applied migrations are never edited.",
+        "The #56/#57 same-path migration is represented exactly once or converted to a forward-only correction if already applied.",
+        "A clean PostgreSQL 17 install and an upgrade from the last supported schema both pass.",
+        "All dependent integration tests pass from a clean database and the migration inventory is reproducible."
+      ],
+      "required_evidence": [
+        "machine-readable migration registry with source PR and checksum",
+        "collision-free db/migrations filename inventory",
+        "clean-install PostgreSQL 17 report",
+        "upgrade/forward-only migration report",
+        "integration test logs"
+      ],
+      "blocker": "Await #24/#27 baseline reconciliation, stale child branch reconciliation, confirmation whether any draft migration has been applied outside disposable CI, and schema adjudication for #56/#57 and #66/#67.",
+      "partialEvidence": [
+        {
+          "path": "docs/roadmap/migration-resequence-proposal-20261222.json",
+          "commit": "3d3443bf861d6fc5adf23b4a0f27c00c35d24171",
+          "state": "provisional_sequence_only"
+        },
+        {
+          "note": "Main contains migrations 0001-0018. Proposed slots 0040 and 0041 are reserved/blocked for divergent clinical-learning migration candidates (#56/#57) and competing worker-capacity candidates (#66/#67)."
+        }
+      ]
+    },
+    {
+      "id": "WORKER-CAPACITY-001",
+      "title": "Adjudicate and consolidate the competing partner worker capacity models",
+      "priority": "P0",
+      "risk_class": "critical_tenant_isolation",
+      "status": "queued",
+      "depends_on": [
+        "PR-GRAPH-001"
+      ],
+      "source_prs": [
+        62,
+        63,
+        66,
+        67,
+        69
+      ],
+      "acceptance_criteria": [
+        "The system has one canonical service scope and capacity policy contract for partner polling.",
+        "Only one canonical migration creates the shared capacity policy and lease tables.",
+        "Tenant/facility isolation, RLS, authorization permissions, lease ownership, expiry and release semantics are consistent.",
+        "Concurrent multi-replica tests prove global and per-facility bounds without double admission or leaked capacity.",
+        "Tests cover completion, failure, retry, cancellation, shutdown, expiry and lease reclamation.",
+        "Exactly one canonical ADR-033 owns the distributed partner-worker admission decision; duplicate ADR-033 files are reconciled.",
+        "The design explicitly adjudicates global concurrency, per-facility fairness and partner request-rate controls, including database-enforced lease invariants."
+      ],
+      "required_evidence": [
+        "ADR comparing #66 and #67 data/permission/lease semantics",
+        "canonical migration and contract",
+        "RLS and permission matrix",
+        "multi-replica PostgreSQL integration test logs",
+        "capacity release regression tests",
+        "ADR-033 conflict reconciliation and final canonical ADR",
+        "single migration/repository implementation with no duplicate policy/lease tables"
+      ],
+      "blocker": "PR #66 and #67 are sibling variants on the same parent with incompatible service codes, quota models, schema behavior and two different ADR-033 documents. Preserve #67 per-facility cap/fairness and #66 database-level trigger protections/rate token budget only if the actual partner contract requires it; define one canonical design before coding."
+    },
+    {
+      "id": "DIRTY-BASELINES-001",
+      "title": "Repair the dirty foundational and dependent PR branches before downstream integration",
+      "priority": "P0",
+      "risk_class": "high_integration_integrity",
+      "status": "queued",
+      "depends_on": [
+        "PR-GRAPH-001"
+      ],
+      "source_prs": [
+        24,
+        27,
+        38,
+        40,
+        41,
+        57,
+        61
+      ],
+      "acceptance_criteria": [
+        "PR #27 is reconciled against #24 and no longer reports dirty.",
+        "PRs #38/#40/#41 are reconciled against current #39 HEAD (not merely their stale base SHA).",
+        "PR #57 is reconciled against current #56 HEAD or the clinical-learning branches are explicitly split/retargeted after migration adjudication.",
+        "PR #61 is reconciled against current #59 HEAD.",
+        "Every affected head has a complete current CI run with required tests and security checks successful.",
+        "No merge or production activation occurs as part of this task."
+      ],
+      "required_evidence": [
+        "new exact head/base OIDs",
+        "conflict-resolution record per PR",
+        "GitHub mergeability state",
+        "fresh Actions check conclusions on exact head SHAs"
+      ],
+      "blocker": null
+    },
+    {
+      "id": "SERVICE-REGISTRY-RECONCILIATION-001",
+      "title": "Resolve the legacy hospital service registry branch against the current architecture registry",
+      "priority": "P1",
+      "risk_class": "medium_architecture_contract",
+      "status": "queued",
+      "depends_on": [
+        "PR-GRAPH-001"
+      ],
+      "source_prs": [
+        31,
+        70
+      ],
+      "acceptance_criteria": [
+        "The hospital-service-definition contract and ADR semantics from #31 and #70 are compared.",
+        "The #31 divergent legacy lineage is explicitly classified as superseded, port-required or independently retained.",
+        "No duplicate contract/schema is introduced.",
+        "The selected outcome has tests and an ADR or decision record."
+      ],
+      "required_evidence": [
+        "contract diff and compatibility matrix",
+        "Git ancestry note for #31 vs #27",
+        "decision record identifying preserved capabilities",
+        "tests for the selected registry contract"
+      ],
+      "blocker": null
+    }
+  ],
+  "externalGates": [
+    {
+      "id": "GATE-IDENTITY-PROVISIONING",
+      "category": "institutional",
+      "requiredAction": "A target hospital must select and provision its authoritative IdP, principals, memberships, roles, facility grants, MFA and revocation lifecycle.",
+      "status": "blocked_external"
+    },
+    {
+      "id": "GATE-KEY-MANAGEMENT",
+      "category": "security",
+      "requiredAction": "Institutional security owners must select and provision KMS/HSM, non-exportable key handling, recovery and rotation ceremony.",
+      "status": "blocked_external"
+    },
+    {
+      "id": "GATE-PHI-LEGAL",
+      "category": "privacy_legal",
+      "requiredAction": "Institutional privacy/legal authority must approve data purpose, privacy impact, retention, consent, legal hold, contracts and PHI processing.",
+      "status": "blocked_external"
+    },
+    {
+      "id": "GATE-CLINICAL-SAFETY",
+      "category": "clinical",
+      "requiredAction": "Clinical governance must approve pathways, safety policies, source truth, human-factors testing, escalation and clinical validation protocol.",
+      "status": "blocked_external"
+    },
+    {
+      "id": "GATE-INTEROPERABILITY",
+      "category": "vendor_institution",
+      "requiredAction": "Institutional integration owners and vendors must provision test endpoints, interface specifications, credentials, network egress and acceptance criteria.",
+      "status": "blocked_external"
+    },
+    {
+      "id": "GATE-DR",
+      "category": "operations",
+      "requiredAction": "The institution must define and demonstrate backup, restore, disaster recovery, RPO/RTO and operational support.",
+      "status": "blocked_external"
+    }
+  ],
+  "completedEvidence": [
+    {
+      "task": "PR-GRAPH-001",
+      "path": "docs/roadmap/open-pr-snapshot-20261222.json",
+      "commit": "e4746237b54125f7faff4238de9a13f55c501fe3"
+    },
+    {
+      "task": "PR-GRAPH-001",
+      "path": "docs/roadmap/integration-dependency-graph-20261222.json",
+      "commit": "d0ffdf6649c320c6a43f1eb0a1e29e086602cc16"
+    },
+    {
+      "task": "PR-GRAPH-001",
+      "path": "docs/roadmap/pr-duplicate-and-migration-conflicts-20261222.md",
+      "commit": "f3e23212b49d04fe60ea510b30abfc039bfa188d"
+    }
+  ],
+  "lastCycle": null,
+  "auditRecord": {
+    "date": "2026-12-22",
+    "branch": "feat/local-engineering-loop-controller-20261222",
+    "pr71Head": "8dc3f0e035346e1325a5d705d18ab2daf4f90949",
+    "pr71State": "open_draft",
+    "pr71LatestCi": "controller_validation_success; product_tests_in_progress_at_last_check",
+    "localBootstrap": "completed",
+    "localModel": "qwen3.5:4b",
+    "localAgentProfile": "evaluation-only",
+    "localCodeModificationLoop": "blocked_by_declared_hardware_profile",
+    "note": "Successful bootstrap verifies local inference connectivity and tooling only. It does not start the engineering loop, grant GitHub credentials to Goose, merge a PR or contact production.",
+    "branchAuditUpdate": "Direct current-parent HEAD comparisons corrected five stale/diverged child branches: #38/#40/#41/#57/#61."
+  }
+}

@@ -322,3 +322,16 @@ Synthetic command endpoint:
 - `POST /api/synthetic-hospital/commands` — version-checked, idempotent `bed.assign`, `patient.discharge`, `task.update` and `staff.setAvailability` operations.
 
 The commands and actorRole labels are demo controls, not production authorization. The runtime is volatile, synthetic-only and isolated from the PostgreSQL clinical Core and external systems. See [Operational Runtime](docs/architecture/synthetic-hospital-operational-runtime.md).
+
+
+## Local supervised engineering agent and prototype hardening loop
+
+A Windows PowerShell controller runs the dependency-ordered GitHub integration and implementation loop from an isolated Git worktree. Each cycle uses a local Goose CLI + Ollama model for one bounded engineering unit, then requires PostgreSQL 17 migrations/integration tests, the full npm suite, Core simulation, a container build/health check and k6 smoke/load/stress/saturation profiles before committing the cycle. Persistent failures receive bounded root-cause repair attempts; a locally failing cycle is not committed or pushed.
+
+The local agent uses manual approval mode and process-level GitHub credential/configuration overrides. These controls are defense-in-depth, not an OS sandbox: it runs under the current Windows user and must never be approved to inspect secrets or access files outside the isolated worktree. A 4B model is evaluation-only; a 9B model is limited to one local-only cycle with no auto-push; only the 27B/35B tiers can use the supervised engineering controller. The model is downloaded and inferred locally; no paid hosted model API is required.
+
+Install the local toolchain, Goose, Ollama, a RAM-appropriate Qwen model, Docker Desktop, k6 and the controller branch with the [one-command Windows bootstrapper](scripts/bootstrap-medflow-local-agent.ps1). Run the first cycle with -MaxCycles 1 -WatchCI and review it before using -UntilBlocked.
+
+The controller never pushes to or merges main. It can leave the synthetic-only demo running for a presentation at http://localhost:4173 (or another port via -DemoPort). It does not enable PHI, live institution connections or clinical use.
+
+See [Local Engineering Loop and Prototype Hardening](docs/engineering/local-engineering-loop.md), [master prompt](prompts/medflow-local-engineering-loop.md), [bootstrap installer](scripts/bootstrap-medflow-local-agent.ps1), and [PowerShell controller](scripts/medflow-engineering-loop.ps1). The load profiles are local regression tests of the synthetic demo, not hospital capacity certification.
