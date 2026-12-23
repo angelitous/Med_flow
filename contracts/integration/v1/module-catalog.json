@@ -18,7 +18,8 @@
       "readsFrom": [],
       "writesTo": [
         "integration-events"
-      ]
+      ],
+      "migrationPolicy": "owned_domain_only"
     },
     {
       "moduleId": "patient-administration",
@@ -40,7 +41,8 @@
       ],
       "writesTo": [
         "patient-administration"
-      ]
+      ],
+      "migrationPolicy": "owned_domain_only"
     },
     {
       "moduleId": "clinical-intelligence",
@@ -67,7 +69,8 @@
       ],
       "writesTo": [
         "clinical-intelligence"
-      ]
+      ],
+      "migrationPolicy": "owned_domain_only"
     },
     {
       "moduleId": "workforce",
@@ -89,7 +92,8 @@
       ],
       "writesTo": [
         "workforce"
-      ]
+      ],
+      "migrationPolicy": "owned_domain_only"
     },
     {
       "moduleId": "piset",
@@ -111,7 +115,8 @@
       ],
       "writesTo": [
         "piset"
-      ]
+      ],
+      "migrationPolicy": "owned_domain_only"
     },
     {
       "moduleId": "partner-interoperability",
@@ -134,7 +139,8 @@
       ],
       "writesTo": [
         "partner-interoperability"
-      ]
+      ],
+      "migrationPolicy": "owned_domain_only"
     },
     {
       "moduleId": "adaptive-clinical-learning-runtime",
@@ -168,7 +174,8 @@
       ],
       "writesTo": [
         "clinical-intelligence"
-      ]
+      ],
+      "migrationPolicy": "none"
     },
     {
       "moduleId": "population-health-signals",
@@ -191,7 +198,8 @@
       ],
       "writesTo": [
         "piset"
-      ]
+      ],
+      "migrationPolicy": "none"
     },
     {
       "moduleId": "population-alert-provenance",
@@ -218,7 +226,8 @@
       ],
       "writesTo": [
         "piset"
-      ]
+      ],
+      "migrationPolicy": "none"
     },
     {
       "moduleId": "workforce-census",
@@ -246,7 +255,8 @@
       ],
       "writesTo": [
         "piset"
-      ]
+      ],
+      "migrationPolicy": "none"
     }
   ]
 }
