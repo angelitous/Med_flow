@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:medflow:schema:module-catalog:1.0.0",
+  "title": "MEDFLOW Module Catalog v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "releaseTrain",
+    "versioningPolicy",
+    "modules"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "medflow.module-catalog.v1"
+    },
+    "releaseTrain": {
+      "type": "string",
+      "pattern": "^\\\\d+\\\\.\\\\d+\\\\.\\\\d+$"
+    },
+    "versioningPolicy": {
+      "type": "string",
+      "minLength": 1
+    },
+    "modules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "moduleId",
+          "owner",
+          "contractVersion",
+          "status",
+          "requiredPaths",
+          "dependsOn"
+        ],
+        "properties": {
+          "moduleId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,63}$"
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1
+          },
+          "contractVersion": {
+            "type": "string",
+            "pattern": "^\\\\d+\\\\.\\\\d+\\\\.\\\\d+$"
+          },
+          "status": {
+            "enum": [
+              "implemented",
+              "pending_pr"
+            ]
+          },
+          "pullRequest": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "requiredPaths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "dependsOn": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "moduleId",
+                "contractRange"
+              ],
+              "properties": {
+                "moduleId": {
+                  "type": "string"
+                },
+                "contractRange": {
+                  "type": "string",
+                  "pattern": "^[\\\\^~=]\\\\d+\\\\.\\\\d+\\\\.\\\\d+$"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
