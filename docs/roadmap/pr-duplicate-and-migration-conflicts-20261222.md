@@ -50,11 +50,27 @@ The same table names with incompatible service codes, quotas, permission codes, 
 
 **Required action:** adjudicate the intended bounded context and capacity contract first. Select one implementation or design a single compatible schema/API, then produce one migration and one set of RLS/authorization tests. Re-run all worker tests across acquire, renew, completion, failure, cancellation, shutdown, expiry, concurrent replicas and facility isolation. Keep #66 and #67 unmerged until this decision is recorded.
 
-## P0 — Same migration path changed by parent/child PRs: #56 and #57
+## P0 — Same migration path changed by divergent PRs: #56 and #57
 
-Both PRs touch the exact path `db/migrations/0028_clinical_learning_persistence.sql`. Git comparison confirms #57's base SHA is an ancestor of #56's head (15 commits ahead, 0 behind). This is a parent/child lineage, not evidence for two migrations.
+Both PRs touch the exact path `db/migrations/0028_clinical_learning_persistence.sql`, but their current branch HEADs are **diverged**, not a fast-forward parent/child pair. Direct compare #56 HEAD `70a98386...` against #57 HEAD `6c603536...` returns 19 commits ahead and 19 behind, with merge base `1467c3ea...`. The two versions of the same-path SQL are materially different: #56's file is 683 lines (blob `535b6e78...`); #57's is 1,152 lines (blob `264eb943...`). The #57 base SHA is an older ancestor of #56, but that does not mean #57 contains current #56 HEAD.
 
-**Required action:** inspect the final child-branch file as one candidate migration. Integrate it once, before any database has applied either draft version. If an earlier form has already been applied outside this repository's synthetic CI, do not edit it in place; author a forward corrective migration instead. The clinical learning data model also needs an explicit check against the #53/#58 workforce lifecycle and patient-care-team authorization chain.
+**Required action:** do not choose either file merely because of PR order. Compare schema objects, constraints, permissions, RLS policies, event/idempotency contracts and migration dependencies; produce one canonical migration from the reconciled clinical-learning integration branch. If either migration form has already been applied outside disposable CI, do not edit it in place; author a forward corrective migration instead. The clinical-learning data model also needs an explicit check against the #53/#58 workforce lifecycle and patient-care-team authorization chain.
+
+## P0 — Stale child branches that have diverged from current parent HEADs
+
+A child PR can still name the correct parent branch while having been created from an older base commit. Direct compare of each **current parent HEAD to current child HEAD** found these divergent pairs:
+
+| Child PR | Parent PR | Child-only commits | Parent-only commits | Merge base | Required action |
+|---|---:|---:|---:|---|---|
+| #38 | #39 | 45 | 113 | `e41d6e8b...` | Reconcile/rebase audit registry and security changes onto current #39. |
+| #40 | #39 | 9 | 22 | `dfd653f3...` | Rebase research branch onto current #39 or explicitly retarget it. |
+| #41 | #39 | 124 | 19 | `f0fd018d...` | Reconcile PISET UI/fixtures and security policy with current #39 before integration. |
+| #57 | #56 | 19 | 19 | `1467c3ea...` | Resolve the different same-path clinical-learning migrations; do not fast-forward merge. |
+| #61 | #59 | 10 | 37 | `7fb480d5...` | Rebase the clinical-learning UI on current API/authorization code from #59. |
+
+The base SHAs on those child PRs are ancestors of earlier parent-branch history, but their current heads do not contain the current parent HEAD. PR #31 is an additional legacy divergence from #27 (59 commits ahead, 36 behind, common merge base `0e900718...`) and is treated separately below.
+
+**Required action:** every child branch must be rebased or explicitly three-way reconciled and retested against its current parent HEAD. Do not use a clean GitHub `mergeable` flag as proof that a feature branch contains the current parent implementation.
 
 ## P1 — Cross-PR shared-file integration hot spots
 
@@ -100,9 +116,10 @@ The remaining branches with green latest relevant checks are still Draft in most
 2. Integrate #39 and then reconcile dependent PISET work (#42, #41, #40, #38, #46) while resolving migration prefixes 0019–0025 and PISET presentation overlap.
 3. Integrate the operations chain (#44 → #45), then children #47–#50 and interoperability #52 → #54 → #55 → #60 → #62 → #63. Resolve duplicate 0027/0028 migration prefixes and worker capacity design before #66/#67/#69.
 4. Integrate workforce chain (#49 → #51 → #53 → #58), with OIDC/client/router shared-file verification.
-5. Integrate clinical-learning chain (#47 → #56 → #57 → #59 → #61) after deciding one migration 0028 representation and repairing #61 dirty state.
-6. Integrate architecture/governance (#64 → #65 → #68, #70) only after contract/ADR conflict and CI status are settled.
-7. Keep #71 as tooling and evidence branch; its successful CI validates the local controller artifact only, not the MEDFLOW product integration train.
+5. Reconcile #56/#57 as divergent alternatives, then rebase #59 and #61 in sequence; do not assume a linear clinical-learning train until direct HEAD comparisons pass.
+6. Reconcile #38/#40/#41 onto current #39 before integrating PISET/security descendants.
+7. Integrate architecture/governance (#64 → #65 → #68, #70) only after contract/ADR conflict and CI status are settled.
+8. Keep #71 as tooling and evidence branch; its successful CI validates the local controller artifact only, not the MEDFLOW product integration train.
 
 This sequence is a dependency proposal backed by recorded base/head relationships. It does not grant merge, institutional security, privacy, legal or clinical approval.
 
