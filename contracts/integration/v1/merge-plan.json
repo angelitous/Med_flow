@@ -18,7 +18,7 @@
       "notes": "Independent clinical-learning runtime; base already contains clinical learning persistence contracts, so reconcile those interfaces rather than create a second persistence layer.",
       "baseBranch": "integration/medflow-platform-train-20261223",
       "baseSha": "7956f49aeffb8cf75b4050a6c73e7e9ade257aae",
-      "headSha": "cea5f5dd9500a3a00892d93d3ba4aa33233a788b",
+      "headSha": "ca7474418f377868ec2402e782635303f3b18152",
       "commitsBehindTargetBase": 16,
       "commitsBehindIntegrationSnapshot": 16,
       "mergeStatus": "needs_rebase"
