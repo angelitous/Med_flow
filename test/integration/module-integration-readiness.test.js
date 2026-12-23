@@ -1,0 +1,99 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { validateModuleCatalog, satisfiesContractRange } from "../../src/integration/module-registry.js";
+import { validateMergePlan } from "../../scripts/check-integration-readiness.js";
+import { createDomainEvent } from "../../src/integration/domain-events.js";
+import { assertMedflowEventEnvelope, SUPPORTED_AGGREGATE_TYPES } from "../../src/integration/event-catalog.js";
+
+const catalog = JSON.parse(await readFile(resolve("contracts/integration/v1/module-catalog.json"), "utf8"));
+const plan = JSON.parse(await readFile(resolve("contracts/integration/v1/merge-plan.json"), "utf8"));
+
+test("module catalog resolves a deterministic dependency-first merge order", () => {
+  const result = validateModuleCatalog(catalog);
+  assert.equal(result.valid, true, result.errors.join(","));
+  assert.ok(result.mergeOrder.indexOf("clinical-intelligence") > result.mergeOrder.indexOf("patient-administration"));
+  assert.ok(result.mergeOrder.indexOf("population-health-signals") < result.mergeOrder.indexOf("population-alert-provenance"));
+});
+
+test("semver compatibility supports caret, tilde and exact contract ranges", () => {
+  assert.equal(satisfiesContractRange("1.4.2", "^1.0.0"), true);
+  assert.equal(satisfiesContractRange("2.0.0", "^1.0.0"), false);
+  assert.equal(satisfiesContractRange("1.4.2", "~1.4.0"), true);
+  assert.equal(satisfiesContractRange("1.5.0", "~1.4.0"), false);
+  assert.equal(satisfiesContractRange("1.4.2", "=1.4.2"), true);
+  assert.equal(satisfiesContractRange("1.4.3", "=1.4.2"), false);
+});
+
+test("module catalog rejects missing dependencies, duplicate modules and cycles", () => {
+  const duplicate = structuredClone(catalog);
+  duplicate.modules.push(structuredClone(duplicate.modules[0]));
+  assert.equal(validateModuleCatalog(duplicate).valid, false);
+  const missing = structuredClone(catalog);
+  missing.modules[0].dependsOn.push({ moduleId: "not-installed", contractRange: "^1.0.0" });
+  assert.ok(validateModuleCatalog(missing).errors.some(error => error.startsWith("missing_dependency:")));
+  const cycle = structuredClone(catalog);
+  cycle.modules[0].dependsOn.push({ moduleId: "piset", contractRange: "^1.0.0" });
+  assert.ok(validateModuleCatalog(cycle).errors.some(error => error.startsWith("dependency_cycle:")));
+});
+
+test("merge plan captures PR dependencies, shared paths and mandatory merge gates", () => {
+  const result = validateMergePlan(plan, catalog);
+  assert.equal(result.valid, true, result.errors.join(","));
+  const invalid = structuredClone(plan);
+  invalid.sequence.find(item => item.pullRequest === 79).after = [];
+  assert.equal(validateMergePlan(invalid, catalog).valid, true); // dependency on PR 77 is encoded by module graph
+  invalid.sequence.find(item => item.pullRequest === 78).after = [79];
+  invalid.sequence.find(item => item.pullRequest === 79).after = [78];
+  assert.equal(validateMergePlan(invalid, catalog).valid, false);
+});
+
+test("domain event producer and consumer share aggregate-type contract", () => {
+  const context = {
+    tenantId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    facilityId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    actorIssuer: "https://issuer.test/",
+    actorSubject: "synthetic-actor"
+  };
+  for (const aggregateType of ["clinical_assessment", "clinical_outcome", "clinical_learning_governance"]) {
+    const event = createDomainEvent(context, {
+      aggregateType,
+      aggregateId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+      aggregateVersion: 1,
+      eventType: "com.medflow.clinical.learning.updated.v1",
+      correlationId: "correlation-1"
+    });
+    assert.equal(assertMedflowEventEnvelope(event), true);
+    assert.ok(SUPPORTED_AGGREGATE_TYPES.includes(aggregateType));
+    assert.equal(event.classification, "clinical");
+  }
+});
+
+test("domain event rejects incompatible aggregate identifiers and unversioned event types", () => {
+  const context = {
+    tenantId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    facilityId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    actorIssuer: "https://issuer.test/",
+    actorSubject: "synthetic-actor"
+  };
+  assert.throws(() => createDomainEvent(context, {
+    aggregateType: "clinical_outcome",
+    aggregateId: "patient-123",
+    aggregateVersion: 1,
+    eventType: "clinical.outcome.reconciled",
+    correlationId: "corr"
+  }), /UUID/);
+  assert.throws(() => createDomainEvent(context, {
+    aggregateType: "clinical_outcome",
+    aggregateId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+    aggregateVersion: 1,
+    eventType: "clinical.outcome.reconciled",
+    correlationId: "corr"
+  }), /eventType/);
+});
+
+test("version 2 JSON schema permits the producer aggregate set and rejects unknown aggregate types", async () => {
+  const schema = JSON.parse(await readFile(resolve("contracts/v2/event-envelope.schema.json"), "utf8"));
+  assert.deepEqual(schema.properties.aggregatetype.enum, [...SUPPORTED_AGGREGATE_TYPES]);
+});
