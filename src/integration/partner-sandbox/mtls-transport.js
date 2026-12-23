@@ -6,6 +6,7 @@ import { createHash, createPrivateKey, X509Certificate } from "node:crypto";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { Readable } from "node:stream";
 import { validateSandboxConnector } from "./connector-contract.js";
+import { createPinnedDnsLookup, isPinnedSocketAddress, resolvePinnedPartnerAddresses } from "./egress-policy.js";
 
 const PEM_CERTIFICATE = /-----BEGIN CERTIFICATE-----[\s\S]+?-----END CERTIFICATE-----/;
 const PEM_PRIVATE_KEY = /-----BEGIN (?:PRIVATE KEY|RSA PRIVATE KEY|EC PRIVATE KEY)-----[\s\S]+?-----END (?:PRIVATE KEY|RSA PRIVATE KEY|EC PRIVATE KEY)-----/;
@@ -234,11 +235,16 @@ export function createMtlsFhirTransport({
   connector: connectorRecord,
   profile,
   credentialProvider,
-  lookup = defaultLookup
+  networkPolicy,
+  lookup = defaultLookup,
+  allowLoopbackForTests = false
 }) {
   const connector = validateSandboxConnector(connectorRecord, profile);
   if (typeof credentialProvider?.resolve !== "function") {
     throw transportError("MTLS_CREDENTIAL_PROVIDER_MISSING", "An institution-managed mTLS credential provider is required");
+  }
+  if (typeof networkPolicy?.resolveAllowedCidrs !== "function") {
+    throw transportError("MTLS_EGRESS_POLICY_REJECTED", "An institution-owned destination CIDR policy provider is required");
   }
   if (typeof lookup !== "function") throw new TypeError("A DNS lookup function is required");
 
@@ -248,11 +254,32 @@ export function createMtlsFhirTransport({
       credentialRef: connector.auth.credentialRef,
       peerVerified: false,
       peerVerification: "per-response",
+      destinationPolicy: "institution-cidr-pinned",
       serverName: connector.auth.expectedServerName
     }),
     async request(url, init) {
       const headers = validateRequest(connector, url, init);
       if (init.signal.aborted) throw transportError("MTLS_REQUEST_ABORTED", "The partner request was aborted before connection");
+      let allowedCidrs;
+      try {
+        allowedCidrs = await networkPolicy.resolveAllowedCidrs({
+          tenantId: connector.tenantId,
+          facilityId: connector.facilityId,
+          connectorId: connector.connectorId,
+          hostname: url.hostname.toLowerCase(),
+          port: Number(url.port || 443)
+        });
+      } catch {
+        throw transportError("MTLS_EGRESS_POLICY_REJECTED", "The institution destination policy could not authorize this connector, facility, hostname and port");
+      }
+      const pinned = await resolvePinnedPartnerAddresses({
+        hostname: url.hostname.toLowerCase(),
+        lookup,
+        allowedCidrs,
+        timeoutMs: connector.timeoutMs,
+        allowLoopbackForTests
+      });
+      const pinnedLookup = createPinnedDnsLookup(url.hostname, pinned.addresses);
       const credentials = await credentialProvider.resolve({
         credentialRef: connector.auth.credentialRef,
         tenantId: connector.tenantId,
@@ -296,16 +323,23 @@ export function createMtlsFhirTransport({
           rejectUnauthorized: true,
           minVersion: "TLSv1.2",
           maxHeaderSize: 16 * 1024,
-          lookup,
+          lookup: pinnedLookup,
+          autoSelectFamily: true,
           timeout: connector.timeoutMs
         });
 
         const abort = () => request.destroy(transportError("MTLS_REQUEST_ABORTED", "The partner request was aborted"));
+        request.once("timeout", () => request.destroy(transportError("MTLS_TRANSPORT_TIMEOUT", "The partner request exceeded its transport timeout")));
         init.signal.addEventListener("abort", abort, { once: true });
         request.once("socket", socket => {
           socket.once("secureConnect", () => {
             const peer = socket.getPeerCertificate?.();
             const protocol = socket.getProtocol?.();
+            const destinationAuthorized = isPinnedSocketAddress(socket.remoteAddress, pinned.addresses);
+            if (!destinationAuthorized) {
+              request.destroy(transportError("MTLS_EGRESS_POLICY_REJECTED", "The connected socket address was not present in the validated DNS snapshot"));
+              return;
+            }
             const authorized = socket.authorized === true &&
               !socket.authorizationError &&
               socket.servername === connector.auth.expectedServerName &&
@@ -319,6 +353,10 @@ export function createMtlsFhirTransport({
               scheme: "mtls",
               credentialRef: connector.auth.credentialRef,
               peerVerified: true,
+              destinationPolicy: "institution-cidr-pinned",
+              destinationAddressSetSha256: pinned.destinationAddressSetSha256,
+              networkPolicySha256: pinned.networkPolicySha256,
+              destinationAddressSha256: createHash("sha256").update(String(socket.remoteAddress)).digest("hex"),
               serverName: socket.servername,
               tlsProtocol: protocol,
               peerCertificateSha256: createHash("sha256").update(peer.raw).digest("hex"),
@@ -345,6 +383,14 @@ export function createMtlsFhirTransport({
         });
         request.once("error", error => {
           const sourceCode = typeof error?.code === "string" ? error.code : "";
+          if (sourceCode === "MTLS_EGRESS_POLICY_REJECTED") {
+            fail(transportError("MTLS_EGRESS_POLICY_REJECTED", "The partner destination failed institution network policy verification"));
+            return;
+          }
+          if (sourceCode === "MTLS_TRANSPORT_TIMEOUT" || sourceCode === "MTLS_REQUEST_ABORTED") {
+            fail(transportError(sourceCode, "The institution-managed partner request was interrupted"));
+            return;
+          }
           const tlsTrustFailure =
             sourceCode === "MTLS_PEER_VERIFICATION_FAILED" ||
             sourceCode.startsWith("ERR_TLS_") ||

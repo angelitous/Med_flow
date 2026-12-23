@@ -13,6 +13,17 @@ const profile = JSON.parse(await readFile(
 const connectorTemplate = JSON.parse(await readFile(
   new URL("../../contracts/partners/sandbox-connector/v1/synthetic-fhir-connector.json", import.meta.url), "utf8"
 ));
+const loopbackNetworkPolicy = Object.freeze({
+  async resolveAllowedCidrs({ tenantId, facilityId, connectorId, hostname, port }) {
+    assert.ok(tenantId);
+    assert.ok(facilityId);
+    assert.ok(connectorId);
+    assert.equal(hostname, "partner.test");
+    assert.ok(port > 0);
+    return ["127.0.0.1/32"];
+  }
+});
+
 let opensslAvailable = true;
 try { execFileSync("openssl", ["version"], { stdio: "ignore" }); }
 catch { opensslAvailable = false; }
@@ -185,10 +196,11 @@ test("mTLS transport performs a real TLS 1.2+ mutual handshake and returns per-r
   t.after(() => closeServer(server));
   const connector = createConnector(server.address().port);
   const transport = createMtlsFhirTransport({
-    connector, profile, credentialProvider: provider, lookup: loopbackLookup
+    connector, profile, credentialProvider: provider, lookup: loopbackLookup, networkPolicy: loopbackNetworkPolicy, allowLoopbackForTests: true
   });
   assert.equal(transport.security.peerVerified, false);
   assert.equal(transport.security.peerVerification, "per-response");
+  assert.equal(transport.security.destinationPolicy, "institution-cidr-pinned");
   const response = await transport.request(
     new URL("https://partner.test:" + server.address().port + "/fhir/Encounter/enc-synth-0042"),
     {
@@ -205,6 +217,9 @@ test("mTLS transport performs a real TLS 1.2+ mutual handshake and returns per-r
   assert.ok(["TLSv1.2", "TLSv1.3"].includes(response.transportSecurity.tlsProtocol));
   assert.match(response.transportSecurity.peerCertificateSha256, /^[a-f0-9]{64}$/);
   assert.match(response.transportSecurity.clientCertificateSha256, /^[a-f0-9]{64}$/);
+  assert.match(response.transportSecurity.destinationAddressSetSha256, /^[a-f0-9]{64}$/);
+  assert.match(response.transportSecurity.networkPolicySha256, /^[a-f0-9]{64}$/);
+  assert.match(response.transportSecurity.destinationAddressSha256, /^[a-f0-9]{64}$/);
   assert.deepEqual(await response.json(), { resourceType: "Encounter", id: "enc-synth-0042" });
   assert.equal(observations.length, 1);
   assert.equal(observations[0].authorized, true);
@@ -238,7 +253,7 @@ test("mTLS transport rejects an untrusted server certificate and never follows r
     }
   };
   const wrongTrust = createMtlsFhirTransport({
-    connector, profile, credentialProvider: wrongCaProvider, lookup: loopbackLookup
+    connector, profile, credentialProvider: wrongCaProvider, lookup: loopbackLookup, networkPolicy: loopbackNetworkPolicy, allowLoopbackForTests: true
   });
   await assert.rejects(
     () => wrongTrust.request(
@@ -266,7 +281,7 @@ test("mTLS transport rejects an untrusted server certificate and never follows r
     }
   };
   const validTransport = createMtlsFhirTransport({
-    connector, profile, credentialProvider: validProvider, lookup: loopbackLookup
+    connector, profile, credentialProvider: validProvider, lookup: loopbackLookup, networkPolicy: loopbackNetworkPolicy, allowLoopbackForTests: true
   });
   const redirected = await validTransport.request(
     new URL("https://partner.test:" + server.address().port + "/fhir/Encounter/enc-1"),
@@ -302,7 +317,7 @@ test("mTLS transport rejects non-allowlisted hosts and caller-supplied authoriza
     }
   };
   const connector = createConnector(4443);
-  const transport = createMtlsFhirTransport({ connector, profile, credentialProvider: provider });
+  const transport = createMtlsFhirTransport({ connector, profile, credentialProvider: provider, networkPolicy: loopbackNetworkPolicy, allowLoopbackForTests: true });
   await assert.rejects(
     () => transport.request(new URL("https://attacker.test/fhir/Encounter/enc-1"), {
       method: "GET", headers: { accept: "application/fhir+json" },

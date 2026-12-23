@@ -34,6 +34,10 @@ function verifiedResponse(body, init = {}) {
       scheme: "mtls",
       credentialRef: connectorTemplate.auth.credentialRef,
       peerVerified: true,
+      destinationPolicy: "institution-cidr-pinned",
+      destinationAddressSetSha256: "c".repeat(64),
+      networkPolicySha256: "d".repeat(64),
+      destinationAddressSha256: "e".repeat(64),
       serverName: connectorTemplate.auth.expectedServerName,
       tlsProtocol: "TLSv1.3",
       peerCertificateSha256: "a".repeat(64),
@@ -200,6 +204,7 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
               credentialRef: activeConnector.auth.credentialRef,
               peerVerified: false,
               peerVerification: "per-response",
+              destinationPolicy: "institution-cidr-pinned",
               serverName: activeConnector.auth.expectedServerName
             },
             async request(url, init) {
