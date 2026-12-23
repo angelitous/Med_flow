@@ -12,6 +12,7 @@ const OPERATIONS = "operations";
 const PARTNER_POLL_SERVICE_CODE = "partner_sandbox_poll";
 const DEFAULT_PARTNER_POLL_MAX_CONCURRENT = 8;
 const DEFAULT_PARTNER_POLL_MAX_PER_FACILITY = 4;
+const DEFAULT_PARTNER_POLL_MAX_JOB_ADMISSIONS_PER_MINUTE = 60;
 const partnerProfileSchema = JSON.parse(await readFile(
   new URL("../../../contracts/partners/synthetic-his/v1/partner-profile.schema.json", import.meta.url),
   "utf8"
@@ -122,7 +123,15 @@ async function lockPartnerWorkerCapacityPolicy(client, context) {
     });
   }
   const result = await client.query(
-    `SELECT max_concurrent, max_per_facility
+    `SELECT max_concurrent, max_per_facility, max_job_admissions_per_minute,
+            LEAST(
+              max_job_admissions_per_minute::numeric,
+              admission_tokens + GREATEST(
+                0,
+                EXTRACT(EPOCH FROM (clock_timestamp() - admission_refilled_at))
+                  * max_job_admissions_per_minute::numeric / 60.0
+              )
+            ) AS available_job_admissions
        FROM integration.partner_worker_capacity_policies
       WHERE tenant_id=$1 AND service_code=$2`,
     [context.tenantId, PARTNER_POLL_SERVICE_CODE]
@@ -136,14 +145,17 @@ async function lockPartnerWorkerCapacityPolicy(client, context) {
 export async function configurePartnerWorkerCapacityPolicy(pool, context, {
   maxConcurrent,
   maxPerFacility,
+  maxJobAdmissionsPerMinute = DEFAULT_PARTNER_POLL_MAX_JOB_ADMISSIONS_PER_MINUTE,
   correlationId = randomUUID()
 }) {
   assertScope(context, "integration.partner.sandbox.capacity.manage");
   validateActorIdentity(context);
   if (!Number.isInteger(maxConcurrent) || maxConcurrent < 1 || maxConcurrent > 256 ||
       !Number.isInteger(maxPerFacility) || maxPerFacility < 1 || maxPerFacility > 50 ||
-      maxPerFacility > maxConcurrent) {
-    throw repoError(400, "INVALID_PARTNER_WORKER_CAPACITY", "maxConcurrent must be 1-256 and maxPerFacility must be 1-50 and no greater than maxConcurrent");
+      maxPerFacility > maxConcurrent ||
+      !Number.isInteger(maxJobAdmissionsPerMinute) ||
+      maxJobAdmissionsPerMinute < 1 || maxJobAdmissionsPerMinute > 3600) {
+    throw repoError(400, "INVALID_PARTNER_WORKER_CAPACITY", "maxConcurrent must be 1-256, maxPerFacility must be 1-50 and no greater than maxConcurrent, and maxJobAdmissionsPerMinute must be 1-3600");
   }
   assertCorrelationId(correlationId);
   return withAuthorizedTransaction(pool, context, async client => {
@@ -156,12 +168,14 @@ export async function configurePartnerWorkerCapacityPolicy(pool, context, {
     const result = await client.query(
       `INSERT INTO integration.partner_worker_capacity_policies (
          tenant_id, service_code, max_concurrent, max_per_facility,
+         max_job_admissions_per_minute, admission_tokens, admission_refilled_at,
          updated_by_issuer, updated_by_subject, updated_at
-       ) VALUES ($1,$2,$3,$4,$5,$6,now())
-       RETURNING service_code, max_concurrent, max_per_facility, updated_at`,
+       ) VALUES ($1,$2,$3,$4,$5,$5,clock_timestamp(),$6,$7,now())
+       RETURNING service_code, max_concurrent, max_per_facility,
+                 max_job_admissions_per_minute, updated_at`,
       [
         context.tenantId, PARTNER_POLL_SERVICE_CODE, maxConcurrent, maxPerFacility,
-        context.actorIssuer, context.actorSubject
+        maxJobAdmissionsPerMinute, context.actorIssuer, context.actorSubject
       ]
     );
     if (result.rowCount !== 1) {
@@ -177,6 +191,7 @@ export async function configurePartnerWorkerCapacityPolicy(pool, context, {
       serviceCode: result.rows[0].service_code,
       maxConcurrent: result.rows[0].max_concurrent,
       maxPerFacility: result.rows[0].max_per_facility,
+      maxJobAdmissionsPerMinute: result.rows[0].max_job_admissions_per_minute,
       updatedAt: result.rows[0].updated_at
     };
   });
@@ -444,7 +459,11 @@ export async function claimDuePartnerPollJobs(pool, context, {
     const activeFacility = usage.rows[0].active_facility;
     const availableTenant = Math.max(0, capacityPolicy.max_concurrent - activeTenant);
     const availableFacility = Math.max(0, capacityPolicy.max_per_facility - activeFacility);
-    const admissionLimit = Math.max(0, Math.min(limit, availableTenant, availableFacility));
+    const availableJobAdmissions = Math.max(0, Math.floor(Number(capacityPolicy.available_job_admissions)));
+    const admissionLimit = Math.max(
+      0,
+      Math.min(limit, availableTenant, availableFacility, availableJobAdmissions)
+    );
 
     const exhausted = await client.query(
       `SELECT id, attempt_count, lease_generation
@@ -573,10 +592,12 @@ export async function claimDuePartnerPollJobs(pool, context, {
         serviceCode: PARTNER_POLL_SERVICE_CODE,
         maxConcurrent: capacityPolicy.max_concurrent,
         maxPerFacility: capacityPolicy.max_per_facility,
+        maxJobAdmissionsPerMinute: capacityPolicy.max_job_admissions_per_minute,
         activeTenant: activeTenant + claimed.length,
         activeFacility: activeFacility + claimed.length,
         availableTenant: Math.max(0, availableTenant - claimed.length),
-        availableFacility: Math.max(0, availableFacility - claimed.length)
+        availableFacility: Math.max(0, availableFacility - claimed.length),
+        availableJobAdmissions: Math.max(0, availableJobAdmissions - claimed.length)
       }
     };
   });
@@ -631,7 +652,6 @@ export async function releasePartnerPollJob(pool, context, {
   assertCorrelationId(correlationId);
   return withAuthorizedTransaction(pool, context, async client => {
     const current = await lockCurrentLease(client, context, { jobId, leaseToken, leaseGeneration });
-    await releasePartnerWorkerCapacityLease(client, context, current);
     const nextAttemptCount = Math.max(0, current.attempt_count - 1);
     const changed = await client.query(
       `UPDATE integration.partner_poll_jobs
@@ -645,6 +665,10 @@ export async function releasePartnerPollJob(pool, context, {
       [context.tenantId, context.facilityId, jobId, leaseToken, leaseGeneration,
         nextAttemptCount, errorCode]
     );
+    if (changed.rowCount !== 1) {
+      throw repoError(409, "PARTNER_POLL_LEASE_LOST", "The poll job lease changed before shutdown release completed");
+    }
+    await releasePartnerWorkerCapacityLease(client, context, current);
     await appendTransition(client, context, {
       jobId, fromStatus: "leased", toStatus: "pending",
       attemptCount: nextAttemptCount, leaseGeneration,
@@ -680,7 +704,6 @@ export async function completePartnerPollJob(pool, context, {
   assertCorrelationId(correlationId);
   return withAuthorizedTransaction(pool, context, async client => {
     const current = await lockCurrentLease(client, context, { jobId, leaseToken, leaseGeneration });
-    await releasePartnerWorkerCapacityLease(client, context, current);
     const changed = await client.query(
       `UPDATE integration.partner_poll_jobs
           SET status='pending', attempt_count=0,
@@ -693,6 +716,10 @@ export async function completePartnerPollJob(pool, context, {
         RETURNING next_attempt_at, record_version`,
       [context.tenantId, context.facilityId, jobId, leaseToken, leaseGeneration, pollIntervalSeconds]
     );
+    if (changed.rowCount !== 1) {
+      throw repoError(409, "PARTNER_POLL_LEASE_LOST", "The poll job lease changed before completion was committed");
+    }
+    await releasePartnerWorkerCapacityLease(client, context, current);
     await appendTransition(client, context, {
       jobId, fromStatus: "leased", toStatus: "pending",
       attemptCount: 0, leaseGeneration,
@@ -725,7 +752,6 @@ export async function retryPartnerPollJob(pool, context, {
   assertCorrelationId(correlationId);
   return withAuthorizedTransaction(pool, context, async client => {
     const current = await lockCurrentLease(client, context, { jobId, leaseToken, leaseGeneration });
-    await releasePartnerWorkerCapacityLease(client, context, current);
     const exhausted = current.attempt_count >= current.max_attempts;
     const nextStatus = exhausted ? "dead" : "pending";
     const changed = await client.query(
@@ -741,6 +767,10 @@ export async function retryPartnerPollJob(pool, context, {
       [context.tenantId, context.facilityId, jobId, leaseToken, leaseGeneration,
         nextStatus, delayMs, errorCode]
     );
+    if (changed.rowCount !== 1) {
+      throw repoError(409, "PARTNER_POLL_LEASE_LOST", "The poll job lease changed before retry was committed");
+    }
+    await releasePartnerWorkerCapacityLease(client, context, current);
     await appendTransition(client, context, {
       jobId, fromStatus: "leased", toStatus: nextStatus,
       attemptCount: current.attempt_count, leaseGeneration,
@@ -773,7 +803,6 @@ export async function quarantinePartnerPollJob(pool, context, {
   assertCorrelationId(correlationId);
   return withAuthorizedTransaction(pool, context, async client => {
     const current = await lockCurrentLease(client, context, { jobId, leaseToken, leaseGeneration });
-    await releasePartnerWorkerCapacityLease(client, context, current);
     const changed = await client.query(
       `UPDATE integration.partner_poll_jobs
           SET status='quarantined', lease_token=NULL, lease_owner_issuer=NULL,
@@ -784,6 +813,10 @@ export async function quarantinePartnerPollJob(pool, context, {
         RETURNING status, record_version`,
       [context.tenantId, context.facilityId, jobId, leaseToken, leaseGeneration, errorCode]
     );
+    if (changed.rowCount !== 1) {
+      throw repoError(409, "PARTNER_POLL_LEASE_LOST", "The poll job lease changed before quarantine was committed");
+    }
+    await releasePartnerWorkerCapacityLease(client, context, current);
     await appendTransition(client, context, {
       jobId, fromStatus: "leased", toStatus: "quarantined",
       attemptCount: current.attempt_count, leaseGeneration,
