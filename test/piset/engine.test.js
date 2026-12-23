@@ -6,6 +6,27 @@ const rows=[
  {geo_code:"GEO-A",geo_label:"Zona A",source_code:"INEGI_EIC",measure_code:"population",dimension_code:"none",dimension_value:"all",value:10000,unit_code:"person",period_end:"2026-12-31"},
  {geo_code:"GEO-A",geo_label:"Zona A",source_code:"SINAVE_SUIVE",denominator_source_code:"INEGI_EIC",measure_code:"incident_cases",dimension_code:"condition_code",dimension_value:"N18",case_definition_ref:"ckd.v1",value:30,unit_code:"case",period_end:"2026-12-31"}
 ];
+test("does not classify different dimensions as duplicate numerator cohorts",()=>{
+ const distinctDimensions=[
+  {...rows[1],dimension_code:"condition_code"},
+  {...rows[1],dimension_code:"age_band"}
+ ];
+ const alerts=buildPisetCandidateAlerts(distinctDimensions);
+ assert.equal(alerts.some(item=>item.alert_code==="EPI_NUMERATOR_DUPLICATE_CANDIDATE"),false);
+});
+
+test("does not emit the retired mean-standard-deviation temporal alert",()=>{
+ const history=Array.from({length:8},(_,index)=>{
+  const month=String(index+1).padStart(2,"0");
+  const start="2025-"+month+"-01";
+  const end=new Date(Date.UTC(2025,index+1,0)).toISOString().slice(0,10);
+  return {...rows[1],period_start:start,period_end:end,value:10+(index%3)};
+ });
+ const current={...rows[1],period_start:"2025-09-01",period_end:"2025-09-30",value:35};
+ const alerts=buildPisetCandidateAlerts([...history,current]);
+ assert.equal(alerts.some(item=>item.alert_code==="EPI_TEMPORAL_INCREASE_CANDIDATE"),false);
+});
+
 test("computes crude rate only when a compatible denominator exists",()=>{
  const result=buildPisetOverview(rows);
  assert.equal(result.totals.population,10000);

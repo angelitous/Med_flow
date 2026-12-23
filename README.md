@@ -15,6 +15,7 @@ The enterprise target architecture is documented separately from implementation 
 - [Global Healthcare Infrastructure Reference Architecture](docs/architecture/medflow-global-healthcare-infrastructure-reference-architecture.md) — product lines, runtime planes, domain ownership, data authority, interoperability, governed intelligence, security, resilience, delivery and company operations.
 - [Enterprise Capability Map](docs/architecture/enterprise-capability-map.yaml) — machine-readable target capability and bounded-context catalogue.
 - [ADR-032 — Enterprise Reference Architecture](docs/adr/ADR-032-enterprise-reference-architecture.md) — decision rationale, alternatives, consequences and validation gates.
+- [Population Health Intelligence](docs/architecture/population-health-intelligence.md) and [ADR-033](docs/adr/ADR-033-population-health-intelligence-signals.md) — PISET-owned, privacy-bounded aggregate epidemiological screening and governed review; no patient-level diagnosis or automatic outbreak declaration.
 
 These are target architecture documents, not a claim that every capability is implemented, validated or production-ready.
 
