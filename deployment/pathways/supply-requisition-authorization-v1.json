@@ -1,0 +1,17 @@
+{
+  "operational_domain": "supply_chain",
+  "subject_type": "supply_requisition",
+  "initial_stage": "authorize_requisition",
+  "transitions": [],
+  "stages": [
+    {
+      "id": "authorize_requisition",
+      "owner": "supply_chain_reviewer",
+      "title": "Review institutional non-clinical supply requisition",
+      "automation_class": "D",
+      "requires_evidence": false,
+      "terminal": true,
+      "priority": "high"
+    }
+  ]
+}

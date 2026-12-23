@@ -2295,17 +2295,19 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     const author = "profile-author-" + randomUUID();
     const reviewer = "profile-reviewer-" + randomUUID();
     const activator = "profile-activator-" + randomUUID();
+    const supplyReviewer = "supply-reviewer-" + randomUUID();
     const actors = [
-      { subject: author, role: "profile_author", permissions: [
+      { subject: author, role: "profile_author", token: "author.a.b", permissions: [
         "organization.commissioning.read", "organization.profile.read", "organization.profile.create",
         "organization.profile.revise", "organization.profile.approve"
       ]},
-      { subject: reviewer, role: "profile_reviewer", permissions: [
+      { subject: reviewer, role: "profile_reviewer", token: "reviewer.a.b", permissions: [
         "organization.profile.read", "organization.profile.approve"
       ]},
-      { subject: activator, role: "profile_activator", permissions: [
+      { subject: activator, role: "profile_activator", token: "activator.a.b", permissions: [
         "organization.profile.read", "organization.profile.activate"
-      ]}
+      ]},
+      { subject: supplyReviewer, role: "supply_chain_reviewer", token: "supplyreviewer.a.b", permissions: []}
     ];
 
     await admin.query(
@@ -2318,7 +2320,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     );
 
     const tokens = {};
-    for (const [index, actor] of actors.entries()) {
+    for (const actor of actors) {
       await admin.query(
         "INSERT INTO identity.principals (issuer, subject, display_name) VALUES ($1, $2, $3)",
         [issuer, actor.subject, actor.role]
@@ -2344,7 +2346,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
           [tenantId, actor.role, permissionCode, issuer, author]
         );
       }
-      tokens[["author.a.b", "reviewer.a.b", "activator.a.b"][index]] = Object.freeze({
+      tokens[actor.token] = Object.freeze({
         issuer,
         subject: actor.subject,
         tokenJti: randomUUID(),
@@ -2354,8 +2356,10 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     }
 
     await admin.query(
-      "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, 'facilities_maintenance'), ($1, $2, $3, $5, 'maintenance_self_test'), ($1, $2, $3, $6, 'maintenance_verifier')",
-      [tenantId, facilityId, issuer, reviewer, reviewer, activator]
+      "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES " +
+      "($1, $2, $3, $4, 'facilities_maintenance'), ($1, $2, $3, $4, 'maintenance_self_test'), " +
+      "($1, $2, $3, $5, 'maintenance_verifier'), ($1, $2, $3, $5, 'supply_authorizer')",
+      [tenantId, facilityId, issuer, reviewer, activator]
     );
 
     const maintenanceGrants = [
@@ -2364,16 +2368,28 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
         "operations.maintenance.asset.read",
         "operations.maintenance.request.create",
         "operations.maintenance.request.read",
+        "operations.supply.catalog.create",
+        "operations.supply.catalog.read",
+        "operations.supply.requisition.create",
+        "operations.supply.requisition.read",
         "workflow.instance.start"
+      ]],
+      ["supply_chain_reviewer", [
+        "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate",
+        "operations.supply.requisition.read", "operations.supply.requisition.decide"
       ]],
       ["facilities_maintenance", [
         "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate"
       ]],
       ["maintenance_self_test", [
-        "operations.maintenance.request.read", "operations.maintenance.request.verify"
+        "operations.maintenance.request.read", "operations.maintenance.request.verify",
+        "operations.supply.requisition.read", "operations.supply.requisition.decide"
       ]],
       ["maintenance_verifier", [
         "operations.maintenance.request.read", "operations.maintenance.request.verify"
+      ]],
+      ["supply_authorizer", [
+        "operations.supply.requisition.read", "operations.supply.requisition.decide"
       ]]
     ];
     for (const [roleCode, permissionCodes] of maintenanceGrants) {
@@ -2414,6 +2430,35 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
         tenantId, facilityId, JSON.stringify(maintenancePathwayDefinition),
         sha256Canonical(maintenancePathwayDefinition),
         issuer, reviewer, issuer, author
+      ]
+    );
+
+    const supplyPathwayDefinition = {
+      operational_domain: "supply_chain",
+      subject_type: "supply_requisition",
+      initial_stage: "authorize_requisition",
+      transitions: [],
+      stages: [{
+        id: "authorize_requisition",
+        owner: "supply_chain_reviewer",
+        title: "Review institutional non-clinical supply requisition",
+        automation_class: "D",
+        requires_evidence: false,
+        terminal: true,
+        priority: "high"
+      }]
+    };
+    await admin.query(
+      `INSERT INTO workflow.pathway_definitions (
+         tenant_id, facility_id, purpose_code, pathway_id, version, status,
+         definition, definition_sha256, approved_by_issuer, approved_by_subject,
+         approved_at, created_by_issuer, created_by_subject
+       ) VALUES ($1, $2, 'operations', 'supply-requisition-authorization-test', 1, 'approved',
+         $3::jsonb, $4, $5, $6, now(), $7, $8)`,
+      [
+        tenantId, facilityId, JSON.stringify(supplyPathwayDefinition),
+        sha256Canonical(supplyPathwayDefinition),
+        issuer, activator, issuer, author
       ]
     );
 
@@ -2693,6 +2738,147 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     );
     assert.equal(maintenanceOutbox.rows[0].count, 1);
 
+    const supplyCatalogKey = randomUUID();
+    const supplyCatalogCreate = await post(
+      "/core/v1/supply-catalog-items",
+      "author.a.b",
+      {
+        item_code: "SYN-CLEAN-001",
+        category: "cleaning_supply",
+        label: "Detergente neutro sintético",
+        unit_code: "liter"
+      },
+      supplyCatalogKey
+    );
+    assert.equal(supplyCatalogCreate.status, 201);
+    const supplyItem = (await supplyCatalogCreate.json()).data.item;
+    const supplyCatalogReplay = await post(
+      "/core/v1/supply-catalog-items",
+      "author.a.b",
+      {
+        item_code: "SYN-CLEAN-001",
+        category: "cleaning_supply",
+        label: "Detergente neutro sintético",
+        unit_code: "liter"
+      },
+      supplyCatalogKey
+    );
+    assert.equal(supplyCatalogReplay.status, 200);
+    assert.equal((await supplyCatalogReplay.json()).data.replayed, true);
+    const supplyRequisitionResponse = await post(
+      "/core/v1/supply-requisitions",
+      "author.a.b",
+      {
+        requesting_service_code: "urgencias",
+        delivery_location_code: "almacen-urgencias",
+        priority: "high",
+        reason_code: "unplanned_consumption",
+        lines: [{ catalog_item_id: supplyItem.id, quantity: 12.5 }]
+      }
+    );
+    assert.equal(supplyRequisitionResponse.status, 201);
+    const supplyRequisition = (await supplyRequisitionResponse.json()).data.requisition;
+    assert.equal(supplyRequisition.approval_status, "pending");
+    assert.equal(supplyRequisition.lines.length, 1);
+    assert.equal(Number(supplyRequisition.lines[0].quantity), 12.5);
+
+    const supplyWorkflowStart = await post(
+      `/core/v1/supply-requisitions/${supplyRequisition.id}/workflow`,
+      "author.a.b",
+      { pathway_id: "supply-requisition-authorization-test", pathway_version: 1 }
+    );
+    assert.equal(supplyWorkflowStart.status, 201);
+    const supplyWorkflow = (await supplyWorkflowStart.json()).data;
+    assert.equal(supplyWorkflow.instance.subject_type, "supply_requisition");
+    assert.equal(supplyWorkflow.instance.subject_id, supplyRequisition.id);
+    assert.equal(supplyWorkflow.initial_task.owner_role_code, "supply_chain_reviewer");
+
+    const supplyTaskClaim = await post(
+      `/core/v1/tasks/${supplyWorkflow.initial_task.id}/claim`,
+      "supplyreviewer.a.b",
+      { expected_version: 1 }
+    );
+    const supplyTaskClaimPayload = await supplyTaskClaim.clone().json();
+    assert.equal(supplyTaskClaim.status, 200, JSON.stringify(supplyTaskClaimPayload));
+    const supplyTaskStart = await fetch(base + `/core/v1/tasks/${supplyWorkflow.initial_task.id}`, {
+      method: "PATCH",
+      headers: {
+        ...contextHeaders("supplyreviewer.a.b"),
+        "content-type": "application/json",
+        "idempotency-key": randomUUID()
+      },
+      body: JSON.stringify({
+        operation: "start", expected_version: 2,
+        reason_code: "supply_review_started", evidence_refs: []
+      })
+    });
+    assert.equal(supplyTaskStart.status, 200);
+    const supplyTaskComplete = await fetch(base + `/core/v1/tasks/${supplyWorkflow.initial_task.id}`, {
+      method: "PATCH",
+      headers: {
+        ...contextHeaders("supplyreviewer.a.b"),
+        "content-type": "application/json",
+        "idempotency-key": randomUUID()
+      },
+      body: JSON.stringify({
+        operation: "complete", expected_version: 3,
+        reason_code: "supply_review_completed", evidence_refs: []
+      })
+    });
+    assert.equal(supplyTaskComplete.status, 200);
+
+    const supplyReviewerSelfDecision = await post(
+      `/core/v1/supply-requisitions/${supplyRequisition.id}/decision`,
+      "supplyreviewer.a.b",
+      {
+        expected_version: 2,
+        decision: "approved",
+        decision_reason_code: "approved_need_confirmed",
+        evidence_type: "need_assessment",
+        source_system_code: "institution_dms",
+        source_reference: "urn:medflow:source:supply:need-review-0001",
+        source_sha256: "b".repeat(64)
+      }
+    );
+    assert.equal(supplyReviewerSelfDecision.status, 403);
+    assert.equal((await supplyReviewerSelfDecision.json()).error.code, "SEPARATION_OF_DUTIES_REQUIRED");
+
+    const supplyDecision = await post(
+      `/core/v1/supply-requisitions/${supplyRequisition.id}/decision`,
+      "activator.a.b",
+      {
+        expected_version: 2,
+        decision: "approved",
+        decision_reason_code: "approved_budget_reviewed",
+        evidence_type: "budget_review",
+        source_system_code: "finance_system",
+        source_reference: "urn:medflow:source:supply:budget-review-0001",
+        source_sha256: "c".repeat(64)
+      }
+    );
+    assert.equal(supplyDecision.status, 200);
+    const decidedSupply = (await supplyDecision.json()).data;
+    assert.equal(decidedSupply.requisition.approval_status, "approved");
+    assert.equal(decidedSupply.workflow_status, "completed");
+
+    const supplyList = await fetch(base + "/core/v1/supply-requisitions", {
+      headers: contextHeaders("author.a.b")
+    });
+    assert.equal(supplyList.status, 200);
+    const approvedSupply = (await supplyList.json()).data.find(item => item.id === supplyRequisition.id);
+    assert.equal(approvedSupply.status, "approved");
+    assert.equal(approvedSupply.lines.length, 1);
+    const supplyAudit = await admin.query(
+      "SELECT count(*)::int AS count FROM audit.access_events WHERE tenant_id=$1 AND facility_id=$2 AND resource_type='supply_requisition' AND resource_id=$3",
+      [tenantId, facilityId, supplyRequisition.id]
+    );
+    assert.ok(supplyAudit.rows[0].count >= 3);
+    const supplyOutbox = await admin.query(
+      "SELECT count(*)::int AS count FROM integration.outbox_events WHERE tenant_id=$1 AND facility_id=$2 AND aggregate_type='workflow' AND aggregate_id=$3 AND event_type='com.medflow.supply.requisition.decided.v1'",
+      [tenantId, facilityId, supplyWorkflow.instance.id]
+    );
+    assert.equal(supplyOutbox.rows[0].count, 1);
+
     const makeProfile = (name, environment = "sandbox") => ({
       schema_version: "medflow.institution-profile.v1",
       profile_id: "synthetic-profile-registry",
@@ -2814,7 +3000,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     assert.equal(profileDetail.history.length, 7);
 
     const unauthorizedPreflight = await fetch(base + "/core/v1/commissioning/preflight", {
-      headers: contextHeaders("reviewer.a.b")
+      headers: contextHeaders("supplyreviewer.a.b")
     });
     assert.equal(unauthorizedPreflight.status, 403);
 

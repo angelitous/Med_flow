@@ -15,7 +15,8 @@ import { assertPersistedIntakeImport } from "../intake/persisted-intake-contract
 import { createPersistedIntakeImport, getPersistedIntakeImport, reviewPersistedIntakeCandidate } from "../intake/persisted-intake-repository.js";
 import { createIdentityMatchCase, listIdentityMatchCases, getIdentityMatchCase, adjudicateIdentityMatchCase } from "../patient-administration/identity-reconciliation-repository.js";
 import {
-  startWorkflowForEncounter, startWorkflowForMaintenanceRequest, listWorkflowTasks, getWorkflowInstance,
+  startWorkflowForEncounter, startWorkflowForMaintenanceRequest, startWorkflowForSupplyRequisition,
+  listWorkflowTasks, getWorkflowInstance,
   claimWorkflowTask, transitionWorkflowTask, advanceWorkflowStage,
   createWorkflowTaskHandoff, listWorkflowHandoffs, respondWorkflowHandoff,
   cancelWorkflowHandoff
@@ -32,6 +33,10 @@ import {
   createMaintenanceAsset, listMaintenanceAssets, createMaintenanceRequest,
   listMaintenanceRequests, verifyMaintenanceRequest
 } from "../operations/maintenance-repository.js";
+import {
+  createSupplyCatalogItem, listSupplyCatalogItems, createSupplyRequisition,
+  listSupplyRequisitions, decideSupplyRequisition
+} from "../operations/supply-requisition-repository.js";
 import {listHospitalServices,createHospitalService,approveHospitalService,activateHospitalService,listMyWorkforceAssignments,listWorkforceAssignments,createWorkforceAssignment,approveWorkforceAssignment,suspendWorkforceAssignment} from "../workforce/repository.js";
 import {assertCreateHospitalService,assertCreateWorkforceAssignment,assertExpectedVersion,assertWorkforceSuspension,assertServiceSelectorScope} from "../workforce/contracts.js";
 import {listWorkforceLifecycleProfiles,listWorkforceAccessBlocks,reviewWorkforceLifecycleProfile,reinstateWorkforceAccess} from "../workforce/scim-repository.js";
@@ -227,13 +232,25 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
     const maintenanceRequestVerifyMatch = req.method === "POST"
       ? url.pathname.match(/^\/core\/v1\/maintenance-requests\/([0-9a-f-]{36})\/verify$/i)
       : null;
+    const supplyWorkflowStartMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/supply-requisitions\/([0-9a-f-]{36})\/workflow$/i)
+      : null;
+    const supplyRequisitionDecisionMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/supply-requisitions\/([0-9a-f-]{36})\/decision$/i)
+      : null;
     const serviceApproveMatch = req.method === "POST" ? url.pathname.match(new RegExp("^/core/v1/services/([0-9a-f-]{36})/approve$","i")) : null;
     const serviceActivateMatch = req.method === "POST" ? url.pathname.match(new RegExp("^/core/v1/services/([0-9a-f-]{36})/activate$","i")) : null;
     const workforceAssignmentApproveMatch = req.method === "POST" ? url.pathname.match(new RegExp("^/core/v1/workforce/assignments/([0-9a-f-]{36})/approve$","i")) : null;
     const workforceAssignmentSuspendMatch = req.method === "POST" ? url.pathname.match(new RegExp("^/core/v1/workforce/assignments/([0-9a-f-]{36})/suspend$","i")) : null;
     const workforceLifecycleProfileReviewMatch = req.method === "POST" ? url.pathname.match(new RegExp("^/core/v1/workforce/lifecycle-profiles/([0-9a-f-]{36})/review$","i")) : null;
     const workforceAccessBlockReinstateMatch = req.method === "POST" ? url.pathname.match(new RegExp("^/core/v1/workforce/access-blocks/([0-9a-f-]{36})/reinstate$","i")) : null;
-    const route = req.method === "GET" && url.pathname === "/core/v1/services" ? "organization.services.read"
+    const route = req.method === "GET" && url.pathname === "/core/v1/supply-catalog-items" ? "operations.supply.catalog.read"
+      : req.method === "POST" && url.pathname === "/core/v1/supply-catalog-items" ? "operations.supply.catalog.create"
+      : req.method === "GET" && url.pathname === "/core/v1/supply-requisitions" ? "operations.supply.requisition.read"
+      : req.method === "POST" && url.pathname === "/core/v1/supply-requisitions" ? "operations.supply.requisition.create"
+      : supplyWorkflowStartMatch ? "workflow.instance.start"
+      : supplyRequisitionDecisionMatch ? "operations.supply.requisition.decide"
+      : req.method === "GET" && url.pathname === "/core/v1/services" ? "organization.services.read"
       : req.method === "POST" && url.pathname === "/core/v1/services" ? "organization.services.create"
       : serviceApproveMatch ? "organization.services.approve"
       : serviceActivateMatch ? "organization.services.activate"
@@ -312,7 +329,7 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       });
       assertServiceSelectorScope(route, context.serviceId, context.purposeCode);
 
-      if ((route.startsWith("operations.maintenance.") || maintenanceWorkflowStartMatch || route.startsWith("organization.services.") || route.startsWith("workforce.")) && context.purposeCode !== "operations") {
+      if ((route.startsWith("operations.maintenance.") || route.startsWith("operations.supply.") || supplyWorkflowStartMatch || maintenanceWorkflowStartMatch || route.startsWith("organization.services.") || route.startsWith("workforce.")) && context.purposeCode !== "operations") {
         throw Object.assign(new Error("Maintenance operations require operations purpose"), { status: 403, code: "AUTHORIZATION_DENIED" });
       }
 
@@ -479,6 +496,24 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         return true;
       }
 
+      if (route === "operations.supply.catalog.read") {
+        const rawLimit = url.searchParams.get("limit");
+        const limit = rawLimit === null ? 200 : Number(rawLimit);
+        const catalog = await listSupplyCatalogItems(pool, context, {
+          limit, category: url.searchParams.get("category"), correlationId: traceId
+        });
+        sendJson(res, 200, traceId, catalog);
+        return true;
+      }
+
+      if (route === "operations.supply.requisition.read") {
+        const rawLimit = url.searchParams.get("limit");
+        const limit = rawLimit === null ? 100 : Number(rawLimit);
+        const requisitions = await listSupplyRequisitions(pool, context, { limit, correlationId: traceId });
+        sendJson(res, 200, traceId, requisitions);
+        return true;
+      }
+
       if (route === "operations.maintenance.asset.read") {
         const rawLimit = url.searchParams.get("limit");
         const limit = rawLimit === null ? 100 : Number(rawLimit);
@@ -609,6 +644,33 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         return true;
       }
 
+      if (route === "operations.supply.catalog.create") {
+        const result = await createSupplyCatalogItem(pool, context, {
+          command: body, idempotencyKey: req.headers["idempotency-key"], correlationId: traceId
+        });
+        sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
+
+      if (route === "operations.supply.requisition.create") {
+        const result = await createSupplyRequisition(pool, context, {
+          command: body, idempotencyKey: req.headers["idempotency-key"], correlationId: traceId
+        });
+        sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
+
+      if (route === "operations.supply.requisition.decide") {
+        const result = await decideSupplyRequisition(pool, context, {
+          requisitionId: supplyRequisitionDecisionMatch[1],
+          command: body,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+
       if (route === "operations.maintenance.asset.create") {
         const result = await createMaintenanceAsset(pool, context, {
           command: body, idempotencyKey: req.headers["idempotency-key"], correlationId: traceId
@@ -643,7 +705,13 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
 
       if (route === "workflow.instance.start") {
         assertExactKeys(body, ["pathway_id", "pathway_version"]);
-        const result = maintenanceWorkflowStartMatch
+        const result = supplyWorkflowStartMatch
+          ? await startWorkflowForSupplyRequisition(pool, context, {
+              requestId: supplyWorkflowStartMatch[1], pathwayId: body.pathway_id,
+              pathwayVersion: body.pathway_version, idempotencyKey: req.headers["idempotency-key"],
+              correlationId: traceId
+            })
+          : maintenanceWorkflowStartMatch
           ? await startWorkflowForMaintenanceRequest(pool, context, {
               requestId: maintenanceWorkflowStartMatch[1], pathwayId: body.pathway_id,
               pathwayVersion: body.pathway_version, idempotencyKey: req.headers["idempotency-key"],
