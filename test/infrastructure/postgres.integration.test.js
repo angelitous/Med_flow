@@ -29,7 +29,7 @@ import {
 import { createIdentifierKeyring } from "../../src/patient-administration/identifier-tokenization.js";
 import { createIdentityMatchCase, adjudicateIdentityMatchCase, getIdentityMatchCase } from "../../src/patient-administration/identity-reconciliation-repository.js";
 import {
-  startWorkflowForEncounter, startWorkflowForSupplyRequisition, listWorkflowTasks, getWorkflowInstance, claimWorkflowTask,
+  startWorkflowForEncounter, listWorkflowTasks, getWorkflowInstance, claimWorkflowTask,
   transitionWorkflowTask, advanceWorkflowStage, createWorkflowTaskHandoff,
   listWorkflowHandoffs, respondWorkflowHandoff, cancelWorkflowHandoff
 } from "../../src/workflow/workflow-repository.js";
@@ -2817,21 +2817,14 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     assert.equal(supplyStartPolicyProbe.can_start, true,
       "supply start helper must authorize exact pending, unlinked row: " + JSON.stringify(supplyStartPolicyProbe));
 
-    let supplyWorkflow;
-    try {
-      supplyWorkflow = await startWorkflowForSupplyRequisition(app, supplyStartContext, {
-        requestId: supplyRequisition.id,
-        pathwayId: "supply-requisition-authorization-test",
-        pathwayVersion: 1,
-        idempotencyKey: randomUUID(),
-        correlationId: randomUUID()
-      });
-    } catch (error) {
-      throw new Error(
-        "direct supply workflow start failed: " +
-        JSON.stringify({ name: error.name, code: error.code, message: error.message, pgCode: error.cause?.code, pgMessage: error.cause?.message })
-      );
-    }
+    const supplyWorkflowStart = await post(
+      `/core/v1/supply-requisitions/${supplyRequisition.id}/workflow`,
+      "author.a.b",
+      { pathway_id: "supply-requisition-authorization-test", pathway_version: 1 }
+    );
+    const supplyWorkflowStartPayload = await supplyWorkflowStart.clone().json();
+    assert.equal(supplyWorkflowStart.status, 201, JSON.stringify(supplyWorkflowStartPayload));
+    const supplyWorkflow = supplyWorkflowStartPayload.data;
     assert.equal(supplyWorkflow.instance.subject_type, "supply_requisition");
     assert.equal(supplyWorkflow.instance.patient_id, null);
     assert.equal(supplyWorkflow.instance.encounter_id, null);
