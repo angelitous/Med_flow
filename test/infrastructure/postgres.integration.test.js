@@ -2796,6 +2796,51 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     assert.equal(supplyWorkflow.instance.subject_id, supplyRequisition.id);
     assert.equal(supplyWorkflow.initial_task.owner_role_code, "supply_chain_reviewer");
 
+    const linkedSupplyAdmin = await admin.query(
+      "SELECT workflow_instance_id FROM operations.supply_requisitions WHERE tenant_id=$1 AND facility_id=$2 AND id=$3",
+      [tenantId, facilityId, supplyRequisition.id]
+    );
+    assert.equal(linkedSupplyAdmin.rowCount, 1);
+    assert.equal(linkedSupplyAdmin.rows[0].workflow_instance_id, supplyWorkflow.instance.id,
+      "the supply requisition must be linked to the workflow instance before any task is visible");
+
+    const policyClient = await app.connect();
+    let supplyPolicyDiagnostics;
+    try {
+      await policyClient.query("BEGIN");
+      await policyClient.query("SET LOCAL ROLE medflow_app");
+      await policyClient.query(
+        "SELECT set_config('medflow.actor_issuer',$1,true), set_config('medflow.actor_subject',$2,true), " +
+        "set_config('medflow.tenant_id',$3,true), set_config('medflow.facility_id',$4,true), " +
+        "set_config('medflow.purpose_code','operations',true), set_config('medflow.permission_code','workflow.task.read',true), " +
+        "set_config('medflow.role_code','supply_chain_reviewer',true), set_config('medflow.service_id','',true)",
+        [issuer, supplyReviewer, tenantId, facilityId]
+      );
+      const policyResult = await policyClient.query(
+        "SELECT " +
+        "workflow.actor_can_access_instance($1,$2,'operations',$3) AS restrictive_parent_scope, " +
+        "workflow.is_supply_requisition_workflow_subject($1,$2,'operations',$3,NULL) AS permissive_task_scope, " +
+        "(SELECT count(*)::int FROM workflow.instances i WHERE i.tenant_id=$1 AND i.facility_id=$2 AND i.id=$3) AS visible_parent_rows, " +
+        "(SELECT count(*)::int FROM workflow.tasks t JOIN workflow.instances i ON i.tenant_id=t.tenant_id AND i.facility_id=t.facility_id AND i.purpose_code=t.purpose_code AND i.id=t.workflow_instance_id WHERE t.tenant_id=$1 AND t.facility_id=$2 AND t.id=$4) AS visible_task_rows",
+        [tenantId, facilityId, supplyWorkflow.instance.id, supplyWorkflow.initial_task.id]
+      );
+      supplyPolicyDiagnostics = policyResult.rows[0];
+      await policyClient.query("ROLLBACK");
+    } catch (error) {
+      try { await policyClient.query("ROLLBACK"); } catch {}
+      throw error;
+    } finally {
+      policyClient.release();
+    }
+    assert.equal(supplyPolicyDiagnostics.restrictive_parent_scope, true,
+      "care-team parent policy must recognize the exact linked non-clinical requisition: " + JSON.stringify(supplyPolicyDiagnostics));
+    assert.equal(supplyPolicyDiagnostics.permissive_task_scope, true,
+      "supply task SELECT policy must recognize the exact linked requisition: " + JSON.stringify(supplyPolicyDiagnostics));
+    assert.equal(supplyPolicyDiagnostics.visible_parent_rows, 1,
+      "the task reader must see its exact parent workflow instance: " + JSON.stringify(supplyPolicyDiagnostics));
+    assert.equal(supplyPolicyDiagnostics.visible_task_rows, 1,
+      "the task reader must see its exact queued workflow task: " + JSON.stringify(supplyPolicyDiagnostics));
+
     const supplyTaskQueue = await fetch(base + "/core/v1/tasks", {
       headers: contextHeaders("supplyreviewer.a.b")
     });
