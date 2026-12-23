@@ -7,7 +7,7 @@ function assertAcceptancePolicy(policy) {
   const required = [
     "minimumTestSamples", "minimumPositiveSamples", "minimumNegativeSamples",
     "minimumSensitivity", "minimumAuroc", "maximumBrierScore", "maximumEce",
-    "sensitivityNonInferiorityMargin", "brierNonInferiorityMargin", "sensitivityComparisonMode"
+    "sensitivityNonInferiorityMargin", "brierNonInferiorityMargin"
   ];
   for (const key of required) if (!Number.isFinite(policy?.[key])) throw new Error("Acceptance policy requires numeric " + key);
   if (!["paired_baseline", "absolute_only"].includes(policy.sensitivityComparisonMode)) {
