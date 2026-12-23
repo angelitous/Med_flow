@@ -101,5 +101,6 @@ test("the committed MEDFLOW backlog validates as a dependency graph", async () =
   assert.deepEqual(validateBacklog(actualBacklog), []);
   const plan = buildExecutionPlan(actualBacklog);
   assert.equal(plan.allDone, false);
-  assert.ok(plan.nextTasks.length > 0);
+  assert.equal(plan.stopReason, "RESUME_IN_PROGRESS_TASKS");
+  assert.ok(plan.inProgress.length > 0);
 });
