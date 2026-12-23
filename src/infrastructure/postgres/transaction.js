@@ -10,13 +10,23 @@ const PERMISSION_CODES = new Set([
   "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate", "workflow.stage.advance",
   "workflow.handoff.create", "workflow.handoff.read", "workflow.handoff.respond", "workflow.handoff.cancel",
   "workflow.sla.process",
+  "integration.partner.sandbox.read",
+  "integration.partner.sandbox.manage",
+  "integration.partner.sandbox.capacity.manage",
+  "integration.partner.sandbox.process",
   "organization.profile.read", "organization.profile.create",
   "organization.profile.revise", "organization.profile.approve",
   "organization.profile.activate", "organization.commissioning.read",
   "piset.read", "piset.aggregate.import", "piset.alert.review",
   "operations.maintenance.asset.read", "operations.maintenance.asset.create",
   "operations.maintenance.request.read", "operations.maintenance.request.create",
-  "operations.maintenance.request.verify"
+  "operations.maintenance.request.verify",
+  "organization.services.read", "organization.services.create", "organization.services.approve", "organization.services.activate",
+  "workforce.self.read", "workforce.assignment.read", "workforce.assignment.create", "workforce.assignment.approve", "workforce.assignment.suspend",
+  "workforce.lifecycle.read", "workforce.lifecycle.review", "workforce.lifecycle.reinstate",
+  "patient.care_team.read", "patient.care_team.assign", "patient.care_team.approve", "patient.care_team.end", "patient.care_team.initial_intake",
+  "operations.supply.catalog.read", "operations.supply.catalog.create",
+  "operations.supply.requisition.read", "operations.supply.requisition.create", "operations.supply.requisition.decide"
 ]);
 const authorizedContexts = new WeakSet();
 
@@ -48,6 +58,7 @@ export function sealAuthorizationContext(input) {
     typeof input.actorSubject !== "string" ||
     !UUID_PATTERN.test(input.tenantId || "") ||
     !UUID_PATTERN.test(input.facilityId || "") ||
+    (input.serviceId != null && !UUID_PATTERN.test(input.serviceId || "")) ||
     !PURPOSE_CODES.has(input.purposeCode) ||
     !PERMISSION_CODES.has(input.permissionCode) ||
     typeof input.roleCode !== "string" ||
@@ -77,11 +88,9 @@ async function setTransactionContext(client, context) {
     "set_config('medflow.facility_id', $4, true), " +
     "set_config('medflow.purpose_code', $5, true), " +
     "set_config('medflow.permission_code', $6, true), " +
-    "set_config('medflow.role_code', $7, true)",
-    [
-      context.actorIssuer, context.actorSubject, context.tenantId,
-      context.facilityId, context.purposeCode, context.permissionCode, context.roleCode
-    ]
+    "set_config('medflow.role_code', $7, true), " +
+    "set_config('medflow.service_id', $8, true)",
+    [context.actorIssuer, context.actorSubject, context.tenantId, context.facilityId, context.purposeCode, context.permissionCode, context.roleCode, context.serviceId || ""]
   );
 }
 
@@ -100,6 +109,13 @@ async function assertPrincipalAndTokenActive(client, context) {
     [context.actorIssuer, context.tokenJti]
   );
   if (revoked.rowCount > 0) throw new AuthenticationError();
+
+  const lifecycleBlock = await client.query(
+    "SELECT 1 FROM identity.workforce_access_blocks WHERE tenant_id=$1 AND facility_id=$2 " +
+    "AND issuer=$3 AND subject=$4 AND status='active' LIMIT 1",
+    [context.tenantId, context.facilityId, context.actorIssuer, context.actorSubject]
+  );
+  if (lifecycleBlock.rowCount > 0) throw new AuthenticationError();
 }
 
 async function assertInstitutionalPermission(client, context) {
@@ -121,11 +137,13 @@ async function assertInstitutionalPermission(client, context) {
     "AND rb.role_code = $7 AND rb.valid_from <= now() " +
     "AND (rb.valid_until IS NULL OR rb.valid_until > now()) " +
     "AND pg.permission_code = $5 AND pg.purpose_code = $6 " +
-    "AND pg.policy_version = $8 AND pg.status = 'active' LIMIT 1",
-    [
-      context.tenantId, context.facilityId, context.actorIssuer, context.actorSubject,
-      context.permissionCode, context.purposeCode, context.roleCode, context.policyVersion
-    ]
+    "AND pg.policy_version = $8 AND pg.status = 'active' " +
+    "AND ($9::uuid IS NULL OR EXISTS (SELECT 1 FROM identity.workforce_assignments wa " +
+    "JOIN organization.hospital_services hs ON hs.tenant_id=wa.tenant_id AND hs.facility_id=wa.facility_id AND hs.id=wa.service_id AND hs.status='active' " +
+    "WHERE wa.tenant_id=rb.tenant_id AND wa.facility_id=rb.facility_id AND wa.issuer=rb.issuer AND wa.subject=rb.subject " +
+    "AND wa.service_id=$9 AND wa.authorization_role_code=rb.role_code AND wa.status='active' AND wa.valid_from<=now() " +
+    "AND (wa.valid_until IS NULL OR wa.valid_until>now()))) LIMIT 1",
+    [context.tenantId, context.facilityId, context.actorIssuer, context.actorSubject, context.permissionCode, context.purposeCode, context.roleCode, context.policyVersion, context.serviceId || null]
   );
   if (result.rowCount !== 1) throw new AuthorizationError();
 }

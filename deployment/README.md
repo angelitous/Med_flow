@@ -18,6 +18,8 @@ The institutional stack is separate:
 
 It requires a pre-created external hospital backend network, institution-managed PostgreSQL roles, OIDC, protected secrets and host data/backup directories. The app is not exposed beyond loopback; place an institution-managed HTTPS reverse proxy in front.
 
+For the optional institution HR connector, create the protected SCIM registry file referenced by `MEDFLOW_SCIM_CONNECTORS_SECRET_FILE`. Use an empty `{"version":1,"connectors":[]}` registry to leave SCIM disabled. For connector provisioning, supported SCIM attributes, joiner/mover/leaver controls and IAM review requirements, see [HR / SCIM Workforce Lifecycle](../docs/runbooks/scim-workforce-lifecycle-onboarding.md).
+
 Build an image and npm SBOM:
 
     npm run medflow:release:build
@@ -47,3 +49,34 @@ The PostgreSQL backup job uses a libpq service file and age encryption. It exclu
 - The demo Compose file must never be reused for hospital deployment.
 - Host reverse proxy, HTTPS, firewall, database roles, storage replication, HSM/KMS, monitoring and clinical/regulatory approval remain institution-controlled.
 - This reference configuration is not a certified or validated hospital installation.
+
+## Optional partner sandbox worker
+
+The partner pull worker is deliberately not included in the default `up -d medflow` command. Start it only after the institution has provisioned its service principal, permissions, partner certificate material and reviewed crosswalk adapter:
+
+    docker compose --env-file deployment/onprem.env -f deployment/compose.onprem.yaml --profile partner-worker up -d medflow-partner-worker
+
+The worker has its own process, readiness probe and 90-second shutdown grace period. It reads the short-lived OIDC access token from `MEDFLOW_PARTNER_WORKER_CREDENTIAL_HOST_DIR/access-token` on each cycle; a host secret agent can rotate this file atomically without placing token contents in the environment file. The token file must be a regular, owner-only file (mode 0400).
+
+### Required institution-managed mounts
+
+- `MEDFLOW_PARTNER_MTLS_SECRET_HOST_DIR`: read-only directory containing one credential directory for each approved connector reference. For the synthetic example `vault://medflow/partners/synthetic-his/client-certificate`, mount:
+  - `medflow/partners/synthetic-his/client-certificate/client-cert.pem`
+  - `medflow/partners/synthetic-his/client-certificate/client-key.pem` (mode 0400; no group/other access)
+  - `medflow/partners/synthetic-his/client-certificate/server-ca.pem`
+- `MEDFLOW_PARTNER_WORKER_CREDENTIAL_HOST_DIR`: read-only directory containing the short-lived `access-token` file.
+- `MEDFLOW_PARTNER_WORKER_MODULE_HOST_DIR`: read-only directory containing an institution-reviewed `ports.mjs` module.
+
+The `ports.mjs` module must export `createPartnerSandboxPorts({ pool, env, scopes })` and return:
+`resourceReferenceStore.resolve({ tenantId, facilityId, connectorId, sourceReferenceDigest, protectedReferenceRef })`,
+`resolveEncounter({ tenantId, facilityId, partnerId, resourceId, subjectReference })`, and
+`resolveLocation({ tenantId, facilityId, partnerId, locationReference })`.
+It is trusted executable institution code. It must resolve external identifiers only from protected reference custody, enforce the supplied tenant/facility scope for every crosswalk, and return MEDFLOW internal UUIDs only after operator-approved matching. Do not place raw patient identifiers, tokens or private keys in this module or its logs.
+
+### Network and identity prerequisites
+
+The OIDC token must be an access token accepted by MEDFLOW's configured issuer/audience/JWKS verifier and identify an active MEDFLOW service principal. That principal needs the `integration.partner.sandbox.process` grant for every exact facility in `MEDFLOW_PARTNER_WORKER_SCOPES_JSON`. Scopes are explicit and processed sequentially; the worker does not enumerate all tenants.
+
+The transport performs a real client-certificate TLS handshake and verifies the server certificate chain against the mounted CA bundle plus the configured DNS hostname. The host firewall and hospital network must still restrict egress to the approved partner FHIR hosts and identity/JWKS endpoints, protect DNS resolution against rebinding, and block cloud metadata/private destinations not intentionally approved. Do not expose the worker health port outside the container.
+
+No worker should be enabled until the partner's implementation guide, authority mapping, crosswalks, token rotation process, certificate lifecycle, outage policy, audit/retention requirements and security/privacy/clinical approvals have been reviewed. The synthetic profile remains inbound-only and shadow-only.

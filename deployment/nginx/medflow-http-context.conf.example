@@ -6,4 +6,5 @@ log_format medflow_safe '$remote_addr - $server_name [$time_local] '
                         '"$http_user_agent" $request_time';
 
 limit_req_zone $binary_remote_addr zone=medflow_core_rate:10m rate=8r/s;
+limit_req_zone $binary_remote_addr zone=medflow_scim_rate:10m rate=2r/s;
 limit_conn_zone $binary_remote_addr zone=medflow_core_conn:10m;

@@ -74,7 +74,27 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
       "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, 'outbox_clinician')",
       [tenantId, facilityId, issuer, subject]
     );
-    for (const permissionCode of ["patient.create", "encounter.create"]) {
+    const serviceId = randomUUID();
+    const workforceAssignmentId = randomUUID();
+    await admin.query(
+      `INSERT INTO organization.hospital_services (
+         tenant_id,facility_id,id,service_code,name,service_type,status,
+         created_by_issuer,created_by_subject,
+         approved_by_issuer,approved_by_subject,approved_at,
+         activated_by_issuer,activated_by_subject,activated_at
+       ) VALUES ($1,$2,$3,'OUTBOX_MED','Outbox Test Medicine','clinical','active',$4,$5,$4,$5,now(),$4,$5,now())`,
+      [tenantId,facilityId,serviceId,issuer,subject]
+    );
+    await admin.query(
+      `INSERT INTO identity.workforce_assignments (
+         tenant_id,facility_id,id,issuer,subject,service_id,workforce_role_code,
+         authorization_role_code,status,valid_from,created_by_issuer,created_by_subject,
+         approved_by_issuer,approved_by_subject,approved_at
+       ) VALUES ($1,$2,$3,$4,$5,$6,'attending_physician','outbox_clinician','active',
+         now()-interval '1 hour',$4,$5,$4,$5,now())`,
+      [tenantId,facilityId,workforceAssignmentId,issuer,subject,serviceId]
+    );
+    for (const permissionCode of ["patient.create", "patient.care_team.initial_intake", "encounter.create"]) {
       await admin.query(
         "INSERT INTO identity.role_permission_grants (" +
         "tenant_id, role_code, permission_code, purpose_code, policy_version, " +
@@ -90,7 +110,8 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
       tenantId,
       facilityId,
       purposeCode: "treatment",
-      permissionCode
+      permissionCode,
+      serviceId
     });
     const patientContext = await resolve("patient.create");
     const encounterContext = await resolve("encounter.create");

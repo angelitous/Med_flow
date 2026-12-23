@@ -41,7 +41,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm audit --audit-level=high
@@ -51,6 +51,50 @@ jobs:
       - run: bash scripts/validate-nginx-config.sh
       - name: Build institutional container image
         run: docker build --pull --tag medflow:ci .
+      - name: Smoke-test the hardened Distroless runtime with synthetic data
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          name=medflow-runtime-smoke
+          cleanup() {
+            docker logs "$name" >&2 || true
+            docker rm --force "$name" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          # Demo mode is synthetic-only and is deliberately forbidden under NODE_ENV=production.
+          docker run --detach \
+            --name "$name" \
+            --init \
+            --read-only \
+            --tmpfs /tmp:rw,noexec,nosuid,size=16m \
+            --cap-drop ALL \
+            --security-opt no-new-privileges:true \
+            --pids-limit 128 \
+            --memory 512m \
+            --cpus 1.0 \
+            --publish 127.0.0.1:4173:4173 \
+            --env NODE_ENV=development \
+            --env MEDFLOW_RUNTIME_MODE=demo \
+            --env PORT=4173 \
+            medflow:ci
+
+          healthy=false
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/healthz >/dev/null; then
+              healthy=true
+              break
+            fi
+            sleep 1
+          done
+          test "$healthy" = true
+
+          docker exec "$name" /nodejs/bin/node -e "if (process.version.split('.')[0] !== 'v26') process.exit(1); if (process.getuid() !== 65532) process.exit(2); console.log('runtime=' + process.version + ' uid=' + process.getuid())"
+          test "$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' "$name")" = true
+          docker inspect --format '{{json .HostConfig.CapDrop}}' "$name" | grep -q '"ALL"'
+          docker inspect --format '{{json .HostConfig.SecurityOpt}}' "$name" | grep -q 'no-new-privileges:true'
+          test "$(docker inspect --format '{{.HostConfig.Memory}}' "$name")" -eq 536870912
+
       - name: Validate institutional Compose configuration
         shell: bash
         run: |

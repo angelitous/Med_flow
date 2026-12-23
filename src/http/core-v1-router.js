@@ -2,12 +2,21 @@ import { randomUUID } from "node:crypto";
 import { extractBearerToken } from "../infrastructure/identity/oidc-access-token.js";
 import { resolveAuthorizationContext } from "../infrastructure/identity/resolve-authorization-context.js";
 import { createPatient, createEncounter, listPatients, listEncounters, updateEncounter } from "../patient-administration/repository.js";
+import {
+  listPatientCareTeamAssignments, createPatientCareTeamAssignment,
+  approvePatientCareTeamAssignment, endPatientCareTeamAssignment
+} from "../patient-administration/care-team-repository.js";
+import {
+  assertPatientCareTeamAssignmentCreate, assertCareTeamExpectedVersion,
+  assertPatientCareTeamEnd
+} from "../patient-administration/care-team-contracts.js";
 import { listBeds, changeBedAssignment } from "../patient-administration/bed-management-repository.js";
 import { assertPersistedIntakeImport } from "../intake/persisted-intake-contract.js";
 import { createPersistedIntakeImport, getPersistedIntakeImport, reviewPersistedIntakeCandidate } from "../intake/persisted-intake-repository.js";
 import { createIdentityMatchCase, listIdentityMatchCases, getIdentityMatchCase, adjudicateIdentityMatchCase } from "../patient-administration/identity-reconciliation-repository.js";
 import {
-  startWorkflowForEncounter, startWorkflowForMaintenanceRequest, listWorkflowTasks, getWorkflowInstance,
+  startWorkflowForEncounter, startWorkflowForMaintenanceRequest, startWorkflowForSupplyRequisition,
+  listWorkflowTasks, getWorkflowInstance,
   claimWorkflowTask, transitionWorkflowTask, advanceWorkflowStage,
   createWorkflowTaskHandoff, listWorkflowHandoffs, respondWorkflowHandoff,
   cancelWorkflowHandoff
@@ -24,6 +33,13 @@ import {
   createMaintenanceAsset, listMaintenanceAssets, createMaintenanceRequest,
   listMaintenanceRequests, verifyMaintenanceRequest
 } from "../operations/maintenance-repository.js";
+import {
+  createSupplyCatalogItem, listSupplyCatalogItems, createSupplyRequisition,
+  listSupplyRequisitions, decideSupplyRequisition
+} from "../operations/supply-requisition-repository.js";
+import {listHospitalServices,createHospitalService,approveHospitalService,activateHospitalService,listMyWorkforceAssignments,listWorkforceAssignments,createWorkforceAssignment,approveWorkforceAssignment,suspendWorkforceAssignment} from "../workforce/repository.js";
+import {assertCreateHospitalService,assertCreateWorkforceAssignment,assertExpectedVersion,assertWorkforceSuspension,assertServiceSelectorScope} from "../workforce/contracts.js";
+import {listWorkforceLifecycleProfiles,listWorkforceAccessBlocks,reviewWorkforceLifecycleProfile,reinstateWorkforceAccess} from "../workforce/scim-repository.js";
 
 const PURPOSE_CODES = new Set(["treatment", "payment", "operations", "quality", "research"]);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -95,6 +111,8 @@ function requestContextHeaders(req) {
   const tenantId = req.headers["x-medflow-tenant-id"];
   const facilityId = req.headers["x-medflow-facility-id"];
   const purposeCode = req.headers["x-medflow-purpose"];
+  const serviceId = req.headers["x-medflow-service-id"];
+  if (serviceId !== undefined && (typeof serviceId !== "string" || !UUID_PATTERN.test(serviceId))) { const error = new Error("x-medflow-service-id must be a UUID selector"); error.status=400; error.code="INVALID_SERVICE_CONTEXT"; throw error; }
   if (
     typeof tenantId !== "string" || !UUID_PATTERN.test(tenantId) ||
     typeof facilityId !== "string" || !UUID_PATTERN.test(facilityId) ||
@@ -105,7 +123,7 @@ function requestContextHeaders(req) {
     error.code = "INVALID_REQUEST_CONTEXT";
     throw error;
   }
-  return { tenantId: tenantId.toLowerCase(), facilityId: facilityId.toLowerCase(), purposeCode };
+  return { tenantId:tenantId.toLowerCase(), facilityId:facilityId.toLowerCase(), purposeCode, serviceId:serviceId ? serviceId.toLowerCase() : null };
 }
 
 export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring = null }) {
@@ -136,6 +154,18 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       : "";
     const encounterIdMatch = req.method === "PATCH" && /^[0-9a-f-]{36}$/i.test(encounterPath)
       ? [null, encounterPath]
+      : null;
+    const patientCareTeamListMatch = req.method === "GET"
+      ? url.pathname.match(/^\/core\/v1\/patients\/([0-9a-f-]{36})\/care-team$/i)
+      : null;
+    const patientCareTeamCreateMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/patients\/([0-9a-f-]{36})\/care-team$/i)
+      : null;
+    const patientCareTeamApproveMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/patient-care-team\/([0-9a-f-]{36})\/approve$/i)
+      : null;
+    const patientCareTeamEndMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/patient-care-team\/([0-9a-f-]{36})\/end$/i)
       : null;
     const intakeImportMatch = url.pathname.match(/^\/core\/v1\/intake-imports\/([0-9a-f-]{36})$/i);
     const intakeCandidateReviewMatch = url.pathname.match(/^\/core\/v1\/intake-imports\/([0-9a-f-]{36})\/fields\/([a-z]+)$/i);
@@ -202,12 +232,47 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
     const maintenanceRequestVerifyMatch = req.method === "POST"
       ? url.pathname.match(/^\/core\/v1\/maintenance-requests\/([0-9a-f-]{36})\/verify$/i)
       : null;
-    const route = req.method === "GET" && url.pathname === "/core/v1/maintenance-assets" ? "operations.maintenance.asset.read"
+    const supplyWorkflowStartMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/supply-requisitions\/([0-9a-f-]{36})\/workflow$/i)
+      : null;
+    const supplyRequisitionDecisionMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/supply-requisitions\/([0-9a-f-]{36})\/decision$/i)
+      : null;
+    const serviceApproveMatch = req.method === "POST" ? url.pathname.match(new RegExp("^/core/v1/services/([0-9a-f-]{36})/approve$","i")) : null;
+    const serviceActivateMatch = req.method === "POST" ? url.pathname.match(new RegExp("^/core/v1/services/([0-9a-f-]{36})/activate$","i")) : null;
+    const workforceAssignmentApproveMatch = req.method === "POST" ? url.pathname.match(new RegExp("^/core/v1/workforce/assignments/([0-9a-f-]{36})/approve$","i")) : null;
+    const workforceAssignmentSuspendMatch = req.method === "POST" ? url.pathname.match(new RegExp("^/core/v1/workforce/assignments/([0-9a-f-]{36})/suspend$","i")) : null;
+    const workforceLifecycleProfileReviewMatch = req.method === "POST" ? url.pathname.match(new RegExp("^/core/v1/workforce/lifecycle-profiles/([0-9a-f-]{36})/review$","i")) : null;
+    const workforceAccessBlockReinstateMatch = req.method === "POST" ? url.pathname.match(new RegExp("^/core/v1/workforce/access-blocks/([0-9a-f-]{36})/reinstate$","i")) : null;
+    const route = req.method === "GET" && url.pathname === "/core/v1/supply-catalog-items" ? "operations.supply.catalog.read"
+      : req.method === "POST" && url.pathname === "/core/v1/supply-catalog-items" ? "operations.supply.catalog.create"
+      : req.method === "GET" && url.pathname === "/core/v1/supply-requisitions" ? "operations.supply.requisition.read"
+      : req.method === "POST" && url.pathname === "/core/v1/supply-requisitions" ? "operations.supply.requisition.create"
+      : supplyWorkflowStartMatch ? "workflow.instance.start"
+      : supplyRequisitionDecisionMatch ? "operations.supply.requisition.decide"
+      : req.method === "GET" && url.pathname === "/core/v1/services" ? "organization.services.read"
+      : req.method === "POST" && url.pathname === "/core/v1/services" ? "organization.services.create"
+      : serviceApproveMatch ? "organization.services.approve"
+      : serviceActivateMatch ? "organization.services.activate"
+      : req.method === "GET" && url.pathname === "/core/v1/workforce/me" ? "workforce.self.read"
+      : req.method === "GET" && url.pathname === "/core/v1/workforce/assignments" ? "workforce.assignment.read"
+      : req.method === "POST" && url.pathname === "/core/v1/workforce/assignments" ? "workforce.assignment.create"
+      : workforceAssignmentApproveMatch ? "workforce.assignment.approve"
+      : workforceAssignmentSuspendMatch ? "workforce.assignment.suspend"
+      : req.method === "GET" && url.pathname === "/core/v1/workforce/lifecycle-profiles" ? "workforce.lifecycle.read"
+      : req.method === "GET" && url.pathname === "/core/v1/workforce/access-blocks" ? "workforce.lifecycle.read"
+      : workforceLifecycleProfileReviewMatch ? "workforce.lifecycle.review"
+      : workforceAccessBlockReinstateMatch ? "workforce.lifecycle.reinstate"
+      : req.method === "GET" && url.pathname === "/core/v1/maintenance-assets" ? "operations.maintenance.asset.read"
       : req.method === "POST" && url.pathname === "/core/v1/maintenance-assets" ? "operations.maintenance.asset.create"
       : req.method === "GET" && url.pathname === "/core/v1/maintenance-requests" ? "operations.maintenance.request.read"
       : req.method === "POST" && url.pathname === "/core/v1/maintenance-requests" ? "operations.maintenance.request.create"
       : maintenanceWorkflowStartMatch ? "workflow.instance.start"
       : maintenanceRequestVerifyMatch ? "operations.maintenance.request.verify"
+      : patientCareTeamListMatch ? "patient.care_team.read"
+      : patientCareTeamCreateMatch ? "patient.care_team.assign"
+      : patientCareTeamApproveMatch ? "patient.care_team.approve"
+      : patientCareTeamEndMatch ? "patient.care_team.end"
       : req.method === "GET" && url.pathname === "/core/v1/patients" ? "patient.read"
       : req.method === "POST" && url.pathname === "/core/v1/patients" ? "patient.create"
       : req.method === "GET" && url.pathname === "/core/v1/encounters" ? "encounter.read"
@@ -262,8 +327,9 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         ...requestContextHeaders(req),
         permissionCode: route
       });
+      assertServiceSelectorScope(route, context.serviceId, context.purposeCode);
 
-      if ((route.startsWith("operations.maintenance.") || maintenanceWorkflowStartMatch) && context.purposeCode !== "operations") {
+      if ((route.startsWith("operations.maintenance.") || route.startsWith("operations.supply.") || supplyWorkflowStartMatch || maintenanceWorkflowStartMatch || route.startsWith("organization.services.") || route.startsWith("workforce.")) && context.purposeCode !== "operations") {
         throw Object.assign(new Error("Maintenance operations require operations purpose"), { status: 403, code: "AUTHORIZATION_DENIED" });
       }
 
@@ -277,6 +343,54 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         });
       }
 
+      if (route === "organization.services.read" && req.method === "GET") { const result=await listHospitalServices(pool,context,{limit:url.searchParams.get("limit")??100}); sendJson(res,200,traceId,result); return true; }
+      if (route === "workforce.self.read" && req.method === "GET") { const result=await listMyWorkforceAssignments(pool,context,{limit:url.searchParams.get("limit")??100}); sendJson(res,200,traceId,result); return true; }
+      if (route === "workforce.assignment.read" && req.method === "GET") { const result=await listWorkforceAssignments(pool,context,{limit:url.searchParams.get("limit")??100}); sendJson(res,200,traceId,result); return true; }
+
+      if (route === "workforce.lifecycle.read" && req.method === "GET" && url.pathname === "/core/v1/workforce/lifecycle-profiles") {
+        const result = await listWorkforceLifecycleProfiles(pool, context, { limit: url.searchParams.get("limit") ?? 100 });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+      if (route === "workforce.lifecycle.read" && req.method === "GET" && url.pathname === "/core/v1/workforce/access-blocks") {
+        const result = await listWorkforceAccessBlocks(pool, context, { limit: url.searchParams.get("limit") ?? 100 });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+      if (route === "workforce.lifecycle.review" && workforceLifecycleProfileReviewMatch) {
+        const body = await readJsonBody(req, { maxBytes: 8192 });
+        assertExactKeys(body, ["expected_version", "issuer", "subject"]);
+        if (!Number.isSafeInteger(body.expected_version) || body.expected_version < 1 ||
+            typeof body.issuer !== "string" || !/^https:\/\//.test(body.issuer) || body.issuer.length > 512 ||
+            typeof body.subject !== "string" || body.subject.length < 1 || body.subject.length > 512) {
+          throw Object.assign(new Error("expected_version, HTTPS issuer and OIDC subject are required"), { status: 400, code: "INVALID_LIFECYCLE_REVIEW" });
+        }
+        const result = await reviewWorkforceLifecycleProfile(pool, context, {
+          profileId: workforceLifecycleProfileReviewMatch[1],
+          expectedVersion: body.expected_version,
+          issuer: body.issuer,
+          subject: body.subject,
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+      if (route === "workforce.lifecycle.reinstate" && workforceAccessBlockReinstateMatch) {
+        const body = await readJsonBody(req, { maxBytes: 8192 });
+        assertExactKeys(body, ["expected_version", "reason_code"]);
+        if (!Number.isSafeInteger(body.expected_version) || body.expected_version < 1 ||
+            !["rehire_verified", "administrative_review"].includes(body.reason_code)) {
+          throw Object.assign(new Error("expected_version and a supported reason_code are required"), { status: 400, code: "INVALID_REINSTATEMENT" });
+        }
+        const result = await reinstateWorkforceAccess(pool, context, {
+          blockId: workforceAccessBlockReinstateMatch[1],
+          expectedVersion: body.expected_version,
+          reasonCode: body.reason_code,
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
       if (route === "organization.commissioning.read" && req.method === "GET" &&
           url.pathname === "/core/v1/commissioning/preflight") {
         const report = await runInstitutionalCommissioningPreflight(pool, context, { correlationId: traceId });
@@ -356,6 +470,16 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         return true;
       }
 
+      if (route === "patient.care_team.read") {
+        const rawLimit = url.searchParams.get("limit");
+        const limit = rawLimit === null ? 100 : Number(rawLimit);
+        const assignments = await listPatientCareTeamAssignments(pool, context, {
+          patientId: patientCareTeamListMatch[1], limit, correlationId: traceId
+        });
+        sendJson(res, 200, traceId, assignments);
+        return true;
+      }
+
       if (route === "patient.read" || route === "encounter.read" || route === "bed.read" || (route === "patient.identity.adjudicate" && req.method === "GET")) {
         const rawLimit = url.searchParams.get("limit");
         const limit = rawLimit === null ? 100 : Number(rawLimit);
@@ -369,6 +493,24 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
                 ? await getIdentityMatchCase(pool, context, { caseId: identityDetailMatch[1], correlationId: traceId })
                 : await listIdentityMatchCases(pool, context, { limit, correlationId: traceId });
         sendJson(res, 200, traceId, records);
+        return true;
+      }
+
+      if (route === "operations.supply.catalog.read") {
+        const rawLimit = url.searchParams.get("limit");
+        const limit = rawLimit === null ? 200 : Number(rawLimit);
+        const catalog = await listSupplyCatalogItems(pool, context, {
+          limit, category: url.searchParams.get("category"), correlationId: traceId
+        });
+        sendJson(res, 200, traceId, catalog);
+        return true;
+      }
+
+      if (route === "operations.supply.requisition.read") {
+        const rawLimit = url.searchParams.get("limit");
+        const limit = rawLimit === null ? 100 : Number(rawLimit);
+        const requisitions = await listSupplyRequisitions(pool, context, { limit, correlationId: traceId });
+        sendJson(res, 200, traceId, requisitions);
         return true;
       }
 
@@ -389,9 +531,42 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       }
 
       const body = await readJsonBody(req, {
-        maxBytes: route === "piset.aggregate.import" ? 2097152 : route.startsWith("organization.profile.") ? 131072 : 8192
+        maxBytes: route === "piset.aggregate.import" ? 2097152 : (route.startsWith("organization.profile.") || route.startsWith("organization.services.") || route.startsWith("workforce.")) ? 131072 : 8192
       });
 
+      if (route === "patient.care_team.assign") {
+        const command = assertPatientCareTeamAssignmentCreate(body);
+        const result = await createPatientCareTeamAssignment(pool, context, {
+          patientId: patientCareTeamCreateMatch[1], ...command
+        }, { idempotencyKey: req.headers["idempotency-key"], correlationId: traceId });
+        sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
+
+      if (route === "patient.care_team.approve") {
+        const expectedVersion = assertCareTeamExpectedVersion(body);
+        const result = await approvePatientCareTeamAssignment(pool, context, {
+          assignmentId: patientCareTeamApproveMatch[1], expectedVersion
+        }, { idempotencyKey: req.headers["idempotency-key"], correlationId: traceId });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+
+      if (route === "patient.care_team.end") {
+        const command = assertPatientCareTeamEnd(body);
+        const result = await endPatientCareTeamAssignment(pool, context, {
+          assignmentId: patientCareTeamEndMatch[1], ...command
+        }, { idempotencyKey: req.headers["idempotency-key"], correlationId: traceId });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+
+      if (route === "organization.services.create") { const command=assertCreateHospitalService(body); const result=await createHospitalService(pool,context,command,{idempotencyKey:req.headers["idempotency-key"],correlationId:traceId}); sendJson(res,result.replayed?200:201,traceId,result); return true; }
+      if (route === "organization.services.approve") { const result=await approveHospitalService(pool,context,{serviceId:serviceApproveMatch[1],expectedVersion:assertExpectedVersion(body),idempotencyKey:req.headers["idempotency-key"],correlationId:traceId}); sendJson(res,200,traceId,result); return true; }
+      if (route === "organization.services.activate") { const result=await activateHospitalService(pool,context,{serviceId:serviceActivateMatch[1],expectedVersion:assertExpectedVersion(body),idempotencyKey:req.headers["idempotency-key"],correlationId:traceId}); sendJson(res,200,traceId,result); return true; }
+      if (route === "workforce.assignment.create") { const command=assertCreateWorkforceAssignment(body); const result=await createWorkforceAssignment(pool,context,command,{idempotencyKey:req.headers["idempotency-key"],correlationId:traceId}); sendJson(res,result.replayed?200:201,traceId,result); return true; }
+      if (route === "workforce.assignment.approve") { const result=await approveWorkforceAssignment(pool,context,{assignmentId:workforceAssignmentApproveMatch[1],expectedVersion:assertExpectedVersion(body),idempotencyKey:req.headers["idempotency-key"],correlationId:traceId}); sendJson(res,200,traceId,result); return true; }
+      if (route === "workforce.assignment.suspend") { const command=assertWorkforceSuspension(body); const result=await suspendWorkforceAssignment(pool,context,{assignmentId:workforceAssignmentSuspendMatch[1],...command,idempotencyKey:req.headers["idempotency-key"],correlationId:traceId}); sendJson(res,200,traceId,result); return true; }
       if (route === "piset.aggregate.import") {
         const command = assertAggregateImport(body);
         const result = await createPisetAggregateImport(pool, context, command, {
@@ -469,6 +644,33 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         return true;
       }
 
+      if (route === "operations.supply.catalog.create") {
+        const result = await createSupplyCatalogItem(pool, context, {
+          command: body, idempotencyKey: req.headers["idempotency-key"], correlationId: traceId
+        });
+        sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
+
+      if (route === "operations.supply.requisition.create") {
+        const result = await createSupplyRequisition(pool, context, {
+          command: body, idempotencyKey: req.headers["idempotency-key"], correlationId: traceId
+        });
+        sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
+
+      if (route === "operations.supply.requisition.decide") {
+        const result = await decideSupplyRequisition(pool, context, {
+          requisitionId: supplyRequisitionDecisionMatch[1],
+          command: body,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+
       if (route === "operations.maintenance.asset.create") {
         const result = await createMaintenanceAsset(pool, context, {
           command: body, idempotencyKey: req.headers["idempotency-key"], correlationId: traceId
@@ -503,7 +705,13 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
 
       if (route === "workflow.instance.start") {
         assertExactKeys(body, ["pathway_id", "pathway_version"]);
-        const result = maintenanceWorkflowStartMatch
+        const result = supplyWorkflowStartMatch
+          ? await startWorkflowForSupplyRequisition(pool, context, {
+              requestId: supplyWorkflowStartMatch[1], pathwayId: body.pathway_id,
+              pathwayVersion: body.pathway_version, idempotencyKey: req.headers["idempotency-key"],
+              correlationId: traceId
+            })
+          : maintenanceWorkflowStartMatch
           ? await startWorkflowForMaintenanceRequest(pool, context, {
               requestId: maintenanceWorkflowStartMatch[1], pathwayId: body.pathway_id,
               pathwayVersion: body.pathway_version, idempotencyKey: req.headers["idempotency-key"],

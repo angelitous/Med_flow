@@ -11,17 +11,30 @@ const PERMISSION_CODES = new Set([
   "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate", "workflow.stage.advance",
   "workflow.handoff.create", "workflow.handoff.read", "workflow.handoff.respond", "workflow.handoff.cancel",
   "workflow.sla.process",
+  "integration.partner.sandbox.read",
+  "integration.partner.sandbox.manage",
+  "integration.partner.sandbox.capacity.manage",
+  "integration.partner.sandbox.process",
   "organization.profile.read", "organization.profile.create",
   "organization.profile.revise", "organization.profile.approve",
   "organization.profile.activate", "organization.commissioning.read",
+  "organization.services.read", "organization.services.create", "organization.services.approve", "organization.services.activate",
+  "workforce.self.read", "workforce.assignment.read", "workforce.assignment.create", "workforce.assignment.approve", "workforce.assignment.suspend",
+  "workforce.lifecycle.read", "workforce.lifecycle.review", "workforce.lifecycle.reinstate",
+  "patient.care_team.read", "patient.care_team.assign", "patient.care_team.approve", "patient.care_team.end", "patient.care_team.initial_intake",
   "piset.read", "piset.aggregate.import", "piset.alert.review",
   "operations.maintenance.asset.read", "operations.maintenance.asset.create",
   "operations.maintenance.request.read", "operations.maintenance.request.create",
-  "operations.maintenance.request.verify"
+  "operations.maintenance.request.verify",
+  "operations.supply.catalog.read",
+  "operations.supply.catalog.create",
+  "operations.supply.requisition.read",
+  "operations.supply.requisition.create",
+  "operations.supply.requisition.decide"
 ]);
 
 export async function resolveAuthorizationContext({
-  pool, verifiedToken, tenantId, facilityId, purposeCode, permissionCode
+  pool, verifiedToken, tenantId, facilityId, purposeCode, permissionCode, serviceId = null
 }) {
   if (
     !verifiedToken ||
@@ -35,12 +48,14 @@ export async function resolveAuthorizationContext({
   if (
     !UUID_PATTERN.test(tenantId || "") ||
     !UUID_PATTERN.test(facilityId || "") ||
+    (serviceId !== null && !UUID_PATTERN.test(serviceId || "")) ||
     !PURPOSE_CODES.has(purposeCode) ||
     !PERMISSION_CODES.has(permissionCode)
   ) throw new RequestContextError();
 
   tenantId = tenantId.toLowerCase();
   facilityId = facilityId.toLowerCase();
+  if (serviceId !== null) serviceId = serviceId.toLowerCase();
 
   return inTransaction(pool, async client => {
     await client.query(
@@ -49,8 +64,9 @@ export async function resolveAuthorizationContext({
       "set_config('medflow.tenant_id', $3, true), " +
       "set_config('medflow.facility_id', $4, true), " +
       "set_config('medflow.purpose_code', $5, true), " +
-      "set_config('medflow.permission_code', $6, true)",
-      [verifiedToken.issuer, verifiedToken.subject, tenantId, facilityId, purposeCode, permissionCode]
+      "set_config('medflow.permission_code', $6, true), " +
+      "set_config('medflow.service_id', $7, true)",
+      [verifiedToken.issuer, verifiedToken.subject, tenantId, facilityId, purposeCode, permissionCode, serviceId || ""]
     );
 
     const principal = await client.query(
@@ -68,6 +84,13 @@ export async function resolveAuthorizationContext({
     );
     if (revoked.rowCount > 0) throw new AuthenticationError();
 
+    const lifecycleBlock = await client.query(
+      "SELECT 1 FROM identity.workforce_access_blocks WHERE tenant_id=$1 AND facility_id=$2 " +
+      "AND issuer=$3 AND subject=$4 AND status='active' LIMIT 1",
+      [tenantId, facilityId, verifiedToken.issuer, verifiedToken.subject]
+    );
+    if (lifecycleBlock.rowCount > 0) throw new AuthenticationError();
+
     const permission = await client.query(
       "SELECT rb.role_code, pg.policy_version " +
       "FROM identity.tenant_memberships tm " +
@@ -82,8 +105,12 @@ export async function resolveAuthorizationContext({
       "AND tm.status = 'active' AND fm.status = 'active' AND rb.status = 'active' " +
       "AND rb.valid_from <= now() AND (rb.valid_until IS NULL OR rb.valid_until > now()) " +
       "AND pg.permission_code = $5 AND pg.purpose_code = $6 AND pg.status = 'active' " +
-      "ORDER BY rb.role_code LIMIT 1",
-      [tenantId, facilityId, verifiedToken.issuer, verifiedToken.subject, permissionCode, purposeCode]
+      "AND ($7::uuid IS NULL OR EXISTS (SELECT 1 FROM identity.workforce_assignments wa " +
+      "JOIN organization.hospital_services hs ON hs.tenant_id=wa.tenant_id AND hs.facility_id=wa.facility_id AND hs.id=wa.service_id AND hs.status='active' " +
+      "WHERE wa.tenant_id=rb.tenant_id AND wa.facility_id=rb.facility_id AND wa.issuer=rb.issuer AND wa.subject=rb.subject " +
+      "AND wa.service_id=$7 AND wa.authorization_role_code=rb.role_code AND wa.status='active' AND wa.valid_from<=now() " +
+      "AND (wa.valid_until IS NULL OR wa.valid_until>now()))) ORDER BY rb.role_code LIMIT 1",
+      [tenantId, facilityId, verifiedToken.issuer, verifiedToken.subject, permissionCode, purposeCode, serviceId]
     );
     if (permission.rowCount !== 1) throw new AuthorizationError();
 
@@ -95,6 +122,7 @@ export async function resolveAuthorizationContext({
       clientId: verifiedToken.clientId,
       tenantId,
       facilityId,
+      serviceId,
       purposeCode,
       permissionCode,
       roleCode: permission.rows[0].role_code,

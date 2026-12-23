@@ -8,7 +8,10 @@ const CORE_ASSETS = new Set([
   "core/oidc-pkce-client.js",
   "core/piset.html",
   "core/piset.css",
-  "core/piset.js"
+  "core/piset.js",
+  "core/workforce.html",
+  "core/workforce.css",
+  "core/workforce.js"
 ]);
 
 export function resolveRuntimeMode(env = process.env) {

@@ -11,6 +11,11 @@ import { createPostgresPool } from "../../src/infrastructure/postgres/pool.js";
 import { withAuthorizedTransaction } from "../../src/infrastructure/postgres/transaction.js";
 import { resolveAuthorizationContext } from "../../src/infrastructure/identity/resolve-authorization-context.js";
 import { createPatient, createEncounter, listPatients, listEncounters, updateEncounter } from "../../src/patient-administration/repository.js";
+import {
+  createPatientCareTeamAssignment, approvePatientCareTeamAssignment,
+  listPatientCareTeamAssignments, endPatientCareTeamAssignment
+} from "../../src/patient-administration/care-team-repository.js";
+import { suspendWorkforceAssignment } from "../../src/workforce/repository.js";
 import { createCoreV1Handler } from "../../src/http/core-v1-router.js";
 import { listBeds, changeBedAssignment } from "../../src/patient-administration/bed-management-repository.js";
 import { assertPersistedIntakeImport } from "../../src/intake/persisted-intake-contract.js";
@@ -118,7 +123,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       [tenantA, facilityA, facilityA2, tenantB, issuer, subject, facilityB]
     );
     for (const tenantId of [tenantA, tenantB]) {
-      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign", "patient.identity.match", "patient.identity.adjudicate", "capture.import.create", "capture.import.read", "capture.import.review", "capture.media.create", "capture.media.read", "capture.media.review", "capture.media.delete", "capture.media.reconcile", "capture.media.retention", "workflow.definition.read", "workflow.instance.start", "workflow.instance.read", "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate", "workflow.stage.advance", "workflow.handoff.create", "workflow.handoff.read", "workflow.handoff.cancel"]) {
+      for (const permissionCode of ["patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign", "patient.identity.match", "patient.identity.adjudicate", "capture.import.create", "capture.import.read", "capture.import.review", "capture.media.create", "capture.media.read", "capture.media.review", "capture.media.delete", "capture.media.reconcile", "capture.media.retention", "workflow.definition.read", "workflow.instance.start", "workflow.instance.read", "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate", "workflow.stage.advance", "workflow.handoff.create", "workflow.handoff.read", "workflow.handoff.cancel", "patient.care_team.read", "patient.care_team.assign", "patient.care_team.approve", "patient.care_team.end", "patient.care_team.initial_intake", "workforce.assignment.suspend"]) {
         await admin.query(
           `INSERT INTO identity.role_permission_grants (
              tenant_id, role_code, permission_code, purpose_code, policy_version,
@@ -164,7 +169,11 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, 'receiving_clinician')",
       [tenantA, facilityA, issuer, receiverSubject]
     );
-    for (const permissionCode of ["workflow.handoff.read", "workflow.handoff.respond", "workflow.task.update"]) {
+    for (const permissionCode of [
+      "patient.read", "encounter.read", "encounter.create", "capture.media.read",
+      "workflow.instance.read", "workflow.task.read",
+      "workflow.handoff.read", "workflow.handoff.respond", "workflow.task.update"
+    ]) {
       await admin.query(
         `INSERT INTO identity.role_permission_grants (
            tenant_id, role_code, permission_code, purpose_code, policy_version,
@@ -181,15 +190,77 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, 'identity_reviewer')",
       [tenantA, facilityA, issuer, reviewerSubject]
     );
-    await admin.query(
-      "INSERT INTO identity.role_permission_grants (tenant_id, role_code, permission_code, purpose_code, policy_version, approved_by_issuer, approved_by_subject, approved_at) " +
-      "VALUES ($1, 'identity_reviewer', 'patient.identity.adjudicate', 'treatment', 'test-policy-v1', $2, $3, now())",
-      [tenantA, issuer, subject]
-    );
+    for (const permissionCode of ["patient.identity.adjudicate", "patient.care_team.assign", "patient.care_team.approve", "patient.create"]) {
+      await admin.query(
+        "INSERT INTO identity.role_permission_grants (tenant_id, role_code, permission_code, purpose_code, policy_version, approved_by_issuer, approved_by_subject, approved_at) " +
+        "VALUES ($1, 'identity_reviewer', $2, 'treatment', 'test-policy-v1', $3, $4, now())",
+        [tenantA, permissionCode, issuer, subject]
+      );
+    }
 
-    const resolve = (tenantId, facilityId, permissionCode) => resolveAuthorizationContext({
-      pool: app, verifiedToken: token, tenantId, facilityId,
-      purposeCode: "treatment", permissionCode
+    const serviceA = randomUUID();
+    const serviceAAlt = randomUUID();
+    const serviceA2 = randomUUID();
+    const serviceB = randomUUID();
+    const serviceMap = new Map([
+      [`${tenantA}:${facilityA}`, serviceA],
+      [`${tenantA}:${facilityA2}`, serviceA2],
+      [`${tenantB}:${facilityB}`, serviceB]
+    ]);
+    for (const item of [
+      { tenantId: tenantA, facilityId: facilityA, id: serviceA, code: "MED_A", name: "Synthetic Medicine A" },
+      { tenantId: tenantA, facilityId: facilityA, id: serviceAAlt, code: "MED_A_ALT", name: "Synthetic Medicine A Alternate" },
+      { tenantId: tenantA, facilityId: facilityA2, id: serviceA2, code: "MED_A2", name: "Synthetic Medicine A2" },
+      { tenantId: tenantB, facilityId: facilityB, id: serviceB, code: "MED_B", name: "Synthetic Medicine B" }
+    ]) {
+      await admin.query(
+        `INSERT INTO organization.hospital_services (
+           tenant_id,facility_id,id,service_code,name,service_type,status,
+           created_by_issuer,created_by_subject,
+           approved_by_issuer,approved_by_subject,approved_at,
+           activated_by_issuer,activated_by_subject,activated_at
+         ) VALUES ($1,$2,$3,$4,$5,'clinical','active',$6,$7,$6,$7,now(),$6,$7,now())`,
+        [item.tenantId,item.facilityId,item.id,item.code,item.name,issuer,subject]
+      );
+    }
+    const workforceIds = {
+      actorA: randomUUID(), actorAAlt: randomUUID(), actorA2: randomUUID(), actorB: randomUUID(),
+      receiverA: randomUUID(), reviewerA: randomUUID()
+    };
+    const workforceRows = [
+      { id: workforceIds.actorA, tenantId: tenantA, facilityId: facilityA, serviceId: serviceA, worker: subject, role: "integration_clinician", workforceRole: "attending_physician" },
+      { id: workforceIds.actorAAlt, tenantId: tenantA, facilityId: facilityA, serviceId: serviceAAlt, worker: subject, role: "integration_clinician", workforceRole: "attending_physician" },
+      { id: workforceIds.actorA2, tenantId: tenantA, facilityId: facilityA2, serviceId: serviceA2, worker: subject, role: "integration_clinician", workforceRole: "attending_physician" },
+      { id: workforceIds.actorB, tenantId: tenantB, facilityId: facilityB, serviceId: serviceB, worker: subject, role: "integration_clinician", workforceRole: "attending_physician" },
+      { id: workforceIds.receiverA, tenantId: tenantA, facilityId: facilityA, serviceId: serviceA, worker: receiverSubject, role: "receiving_clinician", workforceRole: "attending_physician" },
+      { id: workforceIds.reviewerA, tenantId: tenantA, facilityId: facilityA, serviceId: serviceA, worker: reviewerSubject, role: "identity_reviewer", workforceRole: "nursing_supervisor" }
+    ];
+    for (const item of workforceRows) {
+      await admin.query(
+        `INSERT INTO identity.workforce_assignments (
+           tenant_id,facility_id,id,issuer,subject,service_id,workforce_role_code,
+           authorization_role_code,status,valid_from,created_by_issuer,created_by_subject,
+           approved_by_issuer,approved_by_subject,approved_at
+         ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'active',now()-interval '1 hour',$4,$9,$4,$9,now())`,
+        [item.tenantId,item.facilityId,item.id,issuer,item.worker,item.serviceId,item.workforceRole,item.role,subject]
+      );
+    }
+
+    const serviceScopedPermissions = new Set([
+      "patient.read","patient.create","encounter.read","encounter.create","encounter.update",
+      "bed.read","bed.assign","patient.care_team.read","patient.care_team.assign",
+      "patient.care_team.approve","patient.care_team.end","workforce.assignment.suspend",
+      "capture.import.create","capture.import.read","capture.import.review",
+      "capture.media.create","capture.media.read","capture.media.review","capture.media.delete",
+      "capture.media.reconcile","capture.media.retention",
+      "workflow.instance.start","workflow.instance.read","workflow.task.read","workflow.task.claim",
+      "workflow.task.update","workflow.task.escalate","workflow.stage.advance",
+      "workflow.handoff.create","workflow.handoff.read","workflow.handoff.respond","workflow.handoff.cancel"
+    ]);
+    const resolve = (tenantId, facilityId, permissionCode, verifiedToken = token) => resolveAuthorizationContext({
+      pool: app, verifiedToken, tenantId, facilityId,
+      purposeCode: "treatment", permissionCode,
+      serviceId: serviceScopedPermissions.has(permissionCode) ? (serviceMap.get(`${tenantId}:${facilityId}`) ?? null) : null
     });
 
     const createContext = await resolve(tenantA, facilityA, "patient.create");
@@ -210,9 +281,38 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const mediaRetentionContext = await resolve(tenantA, facilityA, "capture.media.retention");
     const identityMatchContext = await resolve(tenantA, facilityA, "patient.identity.match");
     const identityAdjudicateContext = await resolve(tenantA, facilityA, "patient.identity.adjudicate");
+    const careTeamAssignContext = await resolve(tenantA, facilityA, "patient.care_team.assign");
+    const careTeamReadContext = await resolve(tenantA, facilityA, "patient.care_team.read");
+    const careTeamEndContext = await resolve(tenantA, facilityA, "patient.care_team.end");
+    const careTeamApproveSelfContext = await resolve(tenantA, facilityA, "patient.care_team.approve");
+    const workforceSuspendContext = await resolve(tenantA, facilityA, "workforce.assignment.suspend");
+    const receiverPatientReadContext = await resolve(tenantA, facilityA, "patient.read", receiverToken);
+    const receiverEncounterReadContext = await resolve(tenantA, facilityA, "encounter.read", receiverToken);
+    const sameFacilityOtherServicePatientReadContext = await resolveAuthorizationContext({
+      pool: app, verifiedToken: token, tenantId: tenantA, facilityId: facilityA,
+      purposeCode: "treatment", permissionCode: "patient.read", serviceId: serviceAAlt
+    });
+    const sameFacilityOtherServiceEncounterCreateContext = await resolveAuthorizationContext({
+      pool: app, verifiedToken: token, tenantId: tenantA, facilityId: facilityA,
+      purposeCode: "treatment", permissionCode: "encounter.create", serviceId: serviceAAlt
+    });
+    const receiverCaptureMediaReadContext = await resolve(tenantA, facilityA, "capture.media.read", receiverToken);
+    const receiverWorkflowReadContext = await resolve(tenantA, facilityA, "workflow.instance.read", receiverToken);
     const reviewerIdentityContext = await resolveAuthorizationContext({
       pool: app, verifiedToken: reviewerToken, tenantId: tenantA, facilityId: facilityA,
       purposeCode: "treatment", permissionCode: "patient.identity.adjudicate"
+    });
+    const reviewerPatientCreateContext = await resolveAuthorizationContext({
+      pool: app, verifiedToken: reviewerToken, tenantId: tenantA, facilityId: facilityA,
+      purposeCode: "treatment", permissionCode: "patient.create", serviceId: serviceA
+    });
+    const reviewerCareTeamApproveContext = await resolveAuthorizationContext({
+      pool: app, verifiedToken: reviewerToken, tenantId: tenantA, facilityId: facilityA,
+      purposeCode: "treatment", permissionCode: "patient.care_team.approve", serviceId: serviceA
+    });
+    const reviewerCareTeamAssignContext = await resolveAuthorizationContext({
+      pool: app, verifiedToken: reviewerToken, tenantId: tenantA, facilityId: facilityA,
+      purposeCode: "treatment", permissionCode: "patient.care_team.assign", serviceId: serviceA
     });
     const identityKeyring = createIdentifierKeyring({
       keys: { v1: "a".repeat(64), v2: "b".repeat(64) }, activeVersion: "v1"
@@ -232,15 +332,15 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     });
     const receiverHandoffReadContext = await resolveAuthorizationContext({
       pool: app, verifiedToken: receiverToken, tenantId: tenantA, facilityId: facilityA,
-      purposeCode: "treatment", permissionCode: "workflow.handoff.read"
+      purposeCode: "treatment", permissionCode: "workflow.handoff.read", serviceId: serviceA
     });
     const receiverHandoffRespondContext = await resolveAuthorizationContext({
       pool: app, verifiedToken: receiverToken, tenantId: tenantA, facilityId: facilityA,
-      purposeCode: "treatment", permissionCode: "workflow.handoff.respond"
+      purposeCode: "treatment", permissionCode: "workflow.handoff.respond", serviceId: serviceA
     });
     const receiverTaskUpdateContext = await resolveAuthorizationContext({
       pool: app, verifiedToken: receiverToken, tenantId: tenantA, facilityId: facilityA,
-      purposeCode: "treatment", permissionCode: "workflow.task.update"
+      purposeCode: "treatment", permissionCode: "workflow.task.update", serviceId: serviceA
     });
     const admissionSafetyPolicy = {
       version: "hospital-core-safety/1.0.0",
@@ -433,6 +533,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
         "SELECT current_user AS current_user, " +
         "current_setting('medflow.tenant_id', true) AS tenant_id, " +
         "current_setting('medflow.facility_id', true) AS facility_id, " +
+        "current_setting('medflow.service_id', true) AS service_id, " +
         "current_setting('medflow.actor_issuer', true) AS actor_issuer, " +
         "current_setting('medflow.actor_subject', true) AS actor_subject, " +
         "current_setting('medflow.permission_code', true) AS permission_code"
@@ -443,12 +544,20 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       current_user: "medflow_app",
       tenant_id: tenantA,
       facility_id: facilityA,
+      service_id: serviceA,
       actor_issuer: issuer,
       actor_subject: subject,
       permission_code: "patient.create"
     });
     const idempotencyKey = randomUUID();
     const correlationId = randomUUID();
+
+    await assert.rejects(
+      createPatient(app, reviewerPatientCreateContext, {
+        idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      error => error.code === "INITIAL_INTAKE_AUTHORITY_REQUIRED" && error.status === 403
+    );
 
     const [createOne, createTwo] = await Promise.all([
       createPatient(app, createContext, { idempotencyKey, correlationId }),
@@ -462,6 +571,77 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const secondPatient = await createPatient(app, createContext, {
       idempotencyKey: randomUUID(), correlationId: randomUUID()
     });
+
+    // A different service in the same facility must not see this patient either.
+    assert.equal((await listPatients(app, sameFacilityOtherServicePatientReadContext, {
+      correlationId: randomUUID()
+    })).length, 0);
+    await assert.rejects(
+      createEncounter(app, sameFacilityOtherServiceEncounterCreateContext, {
+        patientId: createOne.id, idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      error => error.code === "PATIENT_NOT_FOUND" && error.status === 404
+    );
+
+    // A service assignment alone must not expose any patient. A separately approved
+    // patient-care-team relationship grants access only to the assigned patient.
+    assert.equal((await listPatients(app, receiverPatientReadContext, { correlationId: randomUUID() })).length, 0);
+    assert.equal((await listEncounters(app, receiverEncounterReadContext, {
+      correlationId: randomUUID()
+    })).length, 0);
+    await assert.rejects(
+      createEncounter(app, await resolve(tenantA, facilityA, "encounter.create", receiverToken), {
+        patientId: createOne.id, idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      error => error.code === "PATIENT_NOT_FOUND" && error.status === 404
+    );
+    await assert.rejects(
+      createPatientCareTeamAssignment(app, careTeamAssignContext, {
+        patientId: createOne.id, workforceAssignmentId: workforceIds.actorA,
+        careRoleCode: "consulting_clinician",
+        validFrom: new Date(Date.now() - 1000).toISOString(),
+        validUntil: new Date(Date.now() + 3600000).toISOString()
+      }, { idempotencyKey: randomUUID(), correlationId: randomUUID() }),
+      error => error.code === "SELF_DELEGATION_FORBIDDEN" && error.status === 403
+    );
+    const pendingCareAssignment = await createPatientCareTeamAssignment(app, careTeamAssignContext, {
+      patientId: createOne.id, workforceAssignmentId: workforceIds.receiverA,
+      careRoleCode: "consulting_clinician",
+      validFrom: new Date(Date.now() - 1000).toISOString(),
+      validUntil: new Date(Date.now() + 3600000).toISOString()
+    }, { idempotencyKey: randomUUID(), correlationId: randomUUID() });
+    assert.equal(pendingCareAssignment.status, "pending_approval");
+    assert.equal((await listPatients(app, receiverPatientReadContext, { correlationId: randomUUID() })).length, 0);
+    await assert.rejects(
+      withAuthorizedTransaction(app, careTeamApproveSelfContext, client => client.query(
+        `UPDATE patient_administration.patient_care_team_assignments
+            SET status='active', approved_by_issuer=$5, approved_by_subject=$6,
+                approved_at=now(), record_version=record_version+1
+          WHERE tenant_id=$1 AND facility_id=$2 AND service_id=$3 AND id=$4`,
+        [tenantA, facilityA, serviceA, pendingCareAssignment.id, issuer, subject]
+      )),
+      error => error.code === "42501"
+    );
+    await assert.rejects(
+      approvePatientCareTeamAssignment(app, careTeamApproveSelfContext, {
+        assignmentId: pendingCareAssignment.id, expectedVersion: pendingCareAssignment.record_version
+      }, { idempotencyKey: randomUUID(), correlationId: randomUUID() }),
+      error => error.code === "SEPARATION_OF_DUTIES_REQUIRED" && error.status === 403
+    );
+    const approvedCareAssignment = await approvePatientCareTeamAssignment(app, reviewerCareTeamApproveContext, {
+      assignmentId: pendingCareAssignment.id, expectedVersion: pendingCareAssignment.record_version
+    }, { idempotencyKey: randomUUID(), correlationId: randomUUID() });
+    assert.equal(approvedCareAssignment.status, "active");
+    assert.equal(approvedCareAssignment.approved_by_subject, reviewerSubject);
+    const receiverVisiblePatients = await listPatients(app, receiverPatientReadContext, { correlationId: randomUUID() });
+    assert.deepEqual(receiverVisiblePatients.map(row => row.id), [createOne.id]);
+    const visibleCareTeam = await listPatientCareTeamAssignments(app, careTeamReadContext, {
+      patientId: createOne.id, correlationId: randomUUID()
+    });
+    assert.equal(visibleCareTeam.length, 2);
+    const initialCareAssignment = visibleCareTeam.find(row => row.origin_code === "initial_registration");
+    assert.ok(initialCareAssignment, "patient registration must create the registrar's initial-intake relationship");
+    assert.ok(visibleCareTeam.some(row => row.id === approvedCareAssignment.id && row.status === "active"));
 
     const identityCase = await createIdentityMatchCase(app, identityMatchContext, {
       patientId: createOne.id, identifierSystem: "https://hospital.example.org/mrn",
@@ -1579,6 +1759,26 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       error => error.code === "VERSION_CONFLICT" && error.status === 409
     );
 
+    const endedCareAssignment = await endPatientCareTeamAssignment(app, careTeamEndContext, {
+      assignmentId: approvedCareAssignment.id,
+      expectedVersion: approvedCareAssignment.record_version,
+      reasonCode: "care_completed"
+    }, { idempotencyKey: randomUUID(), correlationId: randomUUID() });
+    assert.equal(endedCareAssignment.status, "ended");
+    assert.equal((await listPatients(app, receiverPatientReadContext, { correlationId: randomUUID() })).length, 0);
+    await assert.rejects(
+      getWorkflowInstance(app, receiverWorkflowReadContext, {
+        instanceId: workflowStarted.instance.id, correlationId: randomUUID()
+      }),
+      error => error.code === "WORKFLOW_INSTANCE_NOT_FOUND" && error.status === 404
+    );
+    await assert.rejects(
+      getCaptureMediaObject(app, receiverCaptureMediaReadContext, mediaUpload.id, {
+        correlationId: randomUUID()
+      }),
+      error => error.code === "MEDIA_OBJECT_NOT_FOUND" && error.status === 404
+    );
+
     const otherFacilityRead = await resolve(tenantA, facilityA2, "patient.read");
     assert.equal((await listPatients(app, otherFacilityRead, { correlationId: randomUUID() })).length, 0);
     const otherTenantRead = await resolve(tenantB, facilityB, "patient.read");
@@ -1647,6 +1847,7 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
       identityKeyring,
       verifyAccessToken: async bearer => {
         if (bearer === "reviewer.a.b") return reviewerToken;
+        if (bearer === "receiver.a.b") return receiverToken;
         assert.equal(bearer, "a.b.c");
         return token;
       }
@@ -1658,12 +1859,15 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     await once(httpServer, "listening");
     const address = httpServer.address();
     const base = `http://127.0.0.1:${address.port}`;
-    const headers = {
+    const identityHeaders = {
       authorization: "Bearer a.b.c",
       "x-medflow-tenant-id": tenantA,
       "x-medflow-facility-id": facilityA,
       "x-medflow-purpose": "treatment"
     };
+    const headers = { ...identityHeaders, "x-medflow-service-id": serviceA };
+    const reviewerHeaders = { ...identityHeaders, authorization: "Bearer reviewer.a.b" };
+    const reviewerClinicalHeaders = { ...headers, authorization: "Bearer reviewer.a.b" };
     const unauthorized = await fetch(`${base}/core/v1/patients`, {
       headers: { ...headers, authorization: "Basic invalid" }
     });
@@ -1686,9 +1890,49 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     });
     assert.equal(apiCreate.status, 201);
     const apiPatient = (await apiCreate.json()).data;
-    const apiIdentityCreate = await fetch(`${base}/core/v1/patients/${apiPatient.id}/identity-cases`, {
+    const unscopedPatientList = await fetch(`${base}/core/v1/patients`, { headers: identityHeaders });
+    assert.equal(unscopedPatientList.status, 409);
+    assert.equal((await unscopedPatientList.json()).error.code, "SERVICE_CONTEXT_REQUIRED");
+
+    const apiCareTeamCreate = await fetch(`${base}/core/v1/patients/${apiPatient.id}/care-team`, {
       method: "POST",
       headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({
+        workforce_assignment_id: workforceIds.receiverA,
+        care_role_code: "consulting_clinician",
+        valid_from: new Date(Date.now() - 1000).toISOString(),
+        valid_until: new Date(Date.now() + 3600000).toISOString()
+      })
+    });
+    assert.equal(apiCareTeamCreate.status, 201);
+    const apiCareTeamPending = (await apiCareTeamCreate.json()).data;
+    assert.equal(apiCareTeamPending.status, "pending_approval");
+    const apiCareTeamRead = await fetch(`${base}/core/v1/patients/${apiPatient.id}/care-team`, { headers });
+    assert.equal(apiCareTeamRead.status, 200);
+    assert.equal((await apiCareTeamRead.json()).data.length, 2);
+    const apiCareTeamSelfApprove = await fetch(`${base}/core/v1/patient-care-team/${apiCareTeamPending.id}/approve`, {
+      method: "POST",
+      headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({ expected_version: 1 })
+    });
+    assert.equal(apiCareTeamSelfApprove.status, 403);
+    assert.equal((await apiCareTeamSelfApprove.json()).error.code, "SEPARATION_OF_DUTIES_REQUIRED");
+    const apiCareTeamApprove = await fetch(`${base}/core/v1/patient-care-team/${apiCareTeamPending.id}/approve`, {
+      method: "POST",
+      headers: { ...reviewerClinicalHeaders, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({ expected_version: 1 })
+    });
+    assert.equal(apiCareTeamApprove.status, 200);
+    assert.equal((await apiCareTeamApprove.json()).data.status, "active");
+    const receiverApiPatients = await fetch(`${base}/core/v1/patients`, {
+      headers: { ...headers, authorization: "Bearer receiver.a.b" }
+    });
+    assert.equal(receiverApiPatients.status, 200);
+    assert.deepEqual((await receiverApiPatients.json()).data.map(item => item.id), [apiPatient.id]);
+
+    const apiIdentityCreate = await fetch(`${base}/core/v1/patients/${apiPatient.id}/identity-cases`, {
+      method: "POST",
+      headers: { ...identityHeaders, "content-type": "application/json", "idempotency-key": randomUUID() },
       body: JSON.stringify({
         identifier_system: "https://hospital.example.org/mrn", identifier_type: "mrn",
         identifier_value: "MRN-HTTP-INTEGRATION-0001", source_record_ref: "SRC-HIS-HTTP-0001",
@@ -1698,7 +1942,6 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     assert.equal(apiIdentityCreate.status, 201);
     const apiIdentityCase = (await apiIdentityCreate.json()).data;
     assert.equal(apiIdentityCase.status, "pending");
-    const reviewerHeaders = { ...headers, authorization: "Bearer reviewer.a.b" };
     const identityQueueResponse = await fetch(`${base}/core/v1/identity-cases`, { headers: reviewerHeaders });
     assert.equal(identityQueueResponse.status, 200);
     assert.ok((await identityQueueResponse.json()).data.some(row => row.case_id === apiIdentityCase.case_id));
@@ -1714,6 +1957,19 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     const identityDetailData = (await identityDetail.json()).data;
     assert.equal(identityDetailData.decisions.length, 1);
     assert.equal(Object.hasOwn(identityDetailData.case, "identifier_hmac"), false);
+    const apiCareTeamEnd = await fetch(`${base}/core/v1/patient-care-team/${apiCareTeamPending.id}/end`, {
+      method: "POST",
+      headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
+      body: JSON.stringify({ expected_version: 2, reason_code: "care_completed" })
+    });
+    assert.equal(apiCareTeamEnd.status, 200);
+    assert.equal((await apiCareTeamEnd.json()).data.status, "ended");
+    const receiverApiPatientsAfterEnd = await fetch(`${base}/core/v1/patients`, {
+      headers: { ...headers, authorization: "Bearer receiver.a.b" }
+    });
+    assert.equal(receiverApiPatientsAfterEnd.status, 200);
+    assert.equal((await receiverApiPatientsAfterEnd.json()).data.length, 0);
+
     const apiEncounterCreate = await fetch(`${base}/core/v1/encounters`, {
       method: "POST",
       headers: { ...headers, "content-type": "application/json", "idempotency-key": randomUUID() },
@@ -1887,6 +2143,122 @@ test("PostgreSQL RLS, institutional IAM, idempotent patient/encounter commands a
     });
     assert.equal(invalidApiCreate.status, 400);
 
+    // Exercise the entire suspension/reassignment lifecycle on an isolated patient so
+    // later API closeout tests cannot pre-end the relationship being asserted here.
+    const suspensionPatient = await createPatient(app, createContext, {
+      idempotencyKey: randomUUID(), correlationId: randomUUID()
+    });
+    const initialSuspensionLink = await admin.query(
+      `SELECT id, record_version
+         FROM patient_administration.patient_care_team_assignments
+        WHERE tenant_id=$1 AND facility_id=$2 AND patient_id=$3
+          AND origin_code='initial_registration' AND status='active'`,
+      [tenantA, facilityA, suspensionPatient.id]
+    );
+    assert.equal(initialSuspensionLink.rowCount, 1);
+
+    const suspensionCareRequest = await createPatientCareTeamAssignment(app, reviewerCareTeamAssignContext, {
+      patientId: suspensionPatient.id,
+      workforceAssignmentId: workforceIds.receiverA,
+      careRoleCode: "consulting_clinician",
+      validFrom: new Date(Date.now() - 1000).toISOString(),
+      validUntil: new Date(Date.now() + 3600000).toISOString()
+    }, { idempotencyKey: randomUUID(), correlationId: randomUUID() });
+    assert.equal(suspensionCareRequest.status, "pending_approval");
+    const suspensionCareAssignment = await approvePatientCareTeamAssignment(app, careTeamApproveSelfContext, {
+      assignmentId: suspensionCareRequest.id,
+      expectedVersion: suspensionCareRequest.record_version
+    }, { idempotencyKey: randomUUID(), correlationId: randomUUID() });
+    assert.equal(suspensionCareAssignment.status, "active");
+
+    const endedInitialCareAssignment = await endPatientCareTeamAssignment(app, careTeamEndContext, {
+      assignmentId: initialSuspensionLink.rows[0].id,
+      expectedVersion: initialSuspensionLink.rows[0].record_version,
+      reasonCode: "transferred"
+    }, { idempotencyKey: randomUUID(), correlationId: randomUUID() });
+    assert.equal(endedInitialCareAssignment.status, "ended");
+
+    // Suspending the workforce assignment must terminally end the only remaining link.
+    const suspendedReceiverWorkforce = await suspendWorkforceAssignment(app, workforceSuspendContext, {
+      assignmentId: workforceIds.receiverA,
+      expectedVersion: 1,
+      reasonCode: "employment_change",
+      idempotencyKey: randomUUID(),
+      correlationId: randomUUID()
+    });
+    assert.equal(suspendedReceiverWorkforce.status, "suspended");
+    const terminalCareLink = await admin.query(
+      `SELECT status, end_reason_code, ended_by_issuer, ended_by_subject, record_version
+         FROM patient_administration.patient_care_team_assignments
+        WHERE tenant_id=$1 AND facility_id=$2 AND id=$3`,
+      [tenantA, facilityA, suspensionCareAssignment.id]
+    );
+    assert.equal(terminalCareLink.rowCount, 1);
+    assert.equal(terminalCareLink.rows[0].status, "ended");
+    assert.equal(terminalCareLink.rows[0].end_reason_code, "workforce_suspended");
+    assert.equal(terminalCareLink.rows[0].ended_by_issuer, issuer);
+    assert.equal(terminalCareLink.rows[0].ended_by_subject, subject);
+    assert.equal(terminalCareLink.rows[0].record_version, suspensionCareAssignment.record_version + 1);
+    const suspensionAudit = await admin.query(
+      `SELECT count(*)::int AS count
+         FROM audit.access_events
+        WHERE tenant_id=$1 AND facility_id=$2
+          AND resource_type='patient_care_team_assignment' AND resource_id=$3
+          AND action='update' AND actor_subject=$4`,
+      [tenantA, facilityA, suspensionCareAssignment.id, subject]
+    );
+    assert.ok(suspensionAudit.rows[0].count >= 1, "automatic care-team termination must be audited");
+
+    // Even a privileged workforce correction cannot resurrect the historical care-team grant.
+    await admin.query(
+      `UPDATE identity.workforce_assignments
+          SET status='active', suspended_by_issuer=NULL, suspended_by_subject=NULL,
+              suspended_at=NULL, suspension_reason_code=NULL,
+              record_version=record_version+1, updated_at=now()
+        WHERE tenant_id=$1 AND facility_id=$2 AND id=$3`,
+      [tenantA, facilityA, workforceIds.receiverA]
+    );
+    assert.equal((await listPatients(app, receiverPatientReadContext, {
+      correlationId: randomUUID()
+    })).some(row => row.id === suspensionPatient.id), false,
+    "a reactivated workforce row must not restore an ended patient-care relationship");
+
+    // With no active care-team member, an authorized service manager retains only the
+    // minimum patient-registry access needed to request a new, independently approved link.
+    const reassignmentRequest = await createPatientCareTeamAssignment(app, reviewerCareTeamAssignContext, {
+      patientId: suspensionPatient.id,
+      workforceAssignmentId: workforceIds.receiverA,
+      careRoleCode: "consulting_clinician",
+      validFrom: new Date(Date.now() - 1000).toISOString(),
+      validUntil: new Date(Date.now() + 3600000).toISOString()
+    }, { idempotencyKey: randomUUID(), correlationId: randomUUID() });
+    assert.equal(reassignmentRequest.status, "pending_approval");
+    assert.equal((await listPatients(app, receiverPatientReadContext, {
+      correlationId: randomUUID()
+    })).some(row => row.id === suspensionPatient.id), false,
+    "reassignment must not grant clinical access before independent approval");
+    const reassignmentApproval = await approvePatientCareTeamAssignment(app, careTeamApproveSelfContext, {
+      assignmentId: reassignmentRequest.id,
+      expectedVersion: reassignmentRequest.record_version
+    }, { idempotencyKey: randomUUID(), correlationId: randomUUID() });
+    assert.equal(reassignmentApproval.status, "active");
+    assert.equal(reassignmentApproval.approved_by_subject, subject);
+    const linksAfterReassignment = await admin.query(
+      `SELECT status, end_reason_code FROM patient_administration.patient_care_team_assignments
+        WHERE tenant_id=$1 AND facility_id=$2 AND workforce_assignment_id=$3
+          AND patient_id=$4
+        ORDER BY created_at, id`,
+      [tenantA, facilityA, workforceIds.receiverA, suspensionPatient.id]
+    );
+    assert.ok(linksAfterReassignment.rows.some(row => row.status === "ended" && row.end_reason_code === "workforce_suspended"));
+    assert.ok(linksAfterReassignment.rows.some(row => row.status === "active" && row.end_reason_code === null));
+    assert.deepEqual(
+      (await listPatients(app, receiverPatientReadContext, { correlationId: randomUUID() }))
+        .filter(row => row.id === suspensionPatient.id).map(row => row.id),
+      [suspensionPatient.id],
+      "only the newly created and independently approved link may restore access"
+    );
+
     // A context resolved earlier must stop working when the token is revoked.
     await admin.query(
       "INSERT INTO identity.revoked_access_tokens (issuer, token_jti, subject, expires_at, reason_code, revoked_by_issuer, revoked_by_subject) " +
@@ -1923,17 +2295,19 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     const author = "profile-author-" + randomUUID();
     const reviewer = "profile-reviewer-" + randomUUID();
     const activator = "profile-activator-" + randomUUID();
+    const supplyReviewer = "supply-reviewer-" + randomUUID();
     const actors = [
-      { subject: author, role: "profile_author", permissions: [
+      { subject: author, role: "profile_author", token: "author.a.b", permissions: [
         "organization.commissioning.read", "organization.profile.read", "organization.profile.create",
         "organization.profile.revise", "organization.profile.approve"
       ]},
-      { subject: reviewer, role: "profile_reviewer", permissions: [
+      { subject: reviewer, role: "profile_reviewer", token: "reviewer.a.b", permissions: [
         "organization.profile.read", "organization.profile.approve"
       ]},
-      { subject: activator, role: "profile_activator", permissions: [
+      { subject: activator, role: "profile_activator", token: "activator.a.b", permissions: [
         "organization.profile.read", "organization.profile.activate"
-      ]}
+      ]},
+      { subject: supplyReviewer, role: "supply_chain_reviewer", token: "supplyreviewer.a.b", permissions: []}
     ];
 
     await admin.query(
@@ -1946,7 +2320,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     );
 
     const tokens = {};
-    for (const [index, actor] of actors.entries()) {
+    for (const actor of actors) {
       await admin.query(
         "INSERT INTO identity.principals (issuer, subject, display_name) VALUES ($1, $2, $3)",
         [issuer, actor.subject, actor.role]
@@ -1972,7 +2346,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
           [tenantId, actor.role, permissionCode, issuer, author]
         );
       }
-      tokens[["author.a.b", "reviewer.a.b", "activator.a.b"][index]] = Object.freeze({
+      tokens[actor.token] = Object.freeze({
         issuer,
         subject: actor.subject,
         tokenJti: randomUUID(),
@@ -1982,8 +2356,10 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     }
 
     await admin.query(
-      "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, 'facilities_maintenance'), ($1, $2, $3, $5, 'maintenance_self_test'), ($1, $2, $3, $6, 'maintenance_verifier')",
-      [tenantId, facilityId, issuer, reviewer, reviewer, activator]
+      "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES " +
+      "($1, $2, $3, $4, 'facilities_maintenance'), ($1, $2, $3, $4, 'maintenance_self_test'), " +
+      "($1, $2, $3, $5, 'maintenance_verifier'), ($1, $2, $3, $5, 'supply_authorizer')",
+      [tenantId, facilityId, issuer, reviewer, activator]
     );
 
     const maintenanceGrants = [
@@ -1992,16 +2368,28 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
         "operations.maintenance.asset.read",
         "operations.maintenance.request.create",
         "operations.maintenance.request.read",
+        "operations.supply.catalog.create",
+        "operations.supply.catalog.read",
+        "operations.supply.requisition.create",
+        "operations.supply.requisition.read",
         "workflow.instance.start"
+      ]],
+      ["supply_chain_reviewer", [
+        "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate",
+        "operations.supply.requisition.read", "operations.supply.requisition.decide"
       ]],
       ["facilities_maintenance", [
         "workflow.task.read", "workflow.task.claim", "workflow.task.update", "workflow.task.escalate"
       ]],
       ["maintenance_self_test", [
-        "operations.maintenance.request.read", "operations.maintenance.request.verify"
+        "operations.maintenance.request.read", "operations.maintenance.request.verify",
+        "operations.supply.requisition.read", "operations.supply.requisition.decide"
       ]],
       ["maintenance_verifier", [
         "operations.maintenance.request.read", "operations.maintenance.request.verify"
+      ]],
+      ["supply_authorizer", [
+        "operations.supply.requisition.read", "operations.supply.requisition.decide"
       ]]
     ];
     for (const [roleCode, permissionCodes] of maintenanceGrants) {
@@ -2042,6 +2430,35 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
         tenantId, facilityId, JSON.stringify(maintenancePathwayDefinition),
         sha256Canonical(maintenancePathwayDefinition),
         issuer, reviewer, issuer, author
+      ]
+    );
+
+    const supplyPathwayDefinition = {
+      operational_domain: "supply_chain",
+      subject_type: "supply_requisition",
+      initial_stage: "authorize_requisition",
+      transitions: [],
+      stages: [{
+        id: "authorize_requisition",
+        owner: "supply_chain_reviewer",
+        title: "Review institutional non-clinical supply requisition",
+        automation_class: "D",
+        requires_evidence: false,
+        terminal: true,
+        priority: "high"
+      }]
+    };
+    await admin.query(
+      `INSERT INTO workflow.pathway_definitions (
+         tenant_id, facility_id, purpose_code, pathway_id, version, status,
+         definition, definition_sha256, approved_by_issuer, approved_by_subject,
+         approved_at, created_by_issuer, created_by_subject
+       ) VALUES ($1, $2, 'operations', 'supply-requisition-authorization-test', 1, 'approved',
+         $3::jsonb, $4, $5, $6, now(), $7, $8)`,
+      [
+        tenantId, facilityId, JSON.stringify(supplyPathwayDefinition),
+        sha256Canonical(supplyPathwayDefinition),
+        issuer, activator, issuer, author
       ]
     );
 
@@ -2321,6 +2738,148 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     );
     assert.equal(maintenanceOutbox.rows[0].count, 1);
 
+    const supplyCatalogKey = randomUUID();
+    const supplyCatalogCreate = await post(
+      "/core/v1/supply-catalog-items",
+      "author.a.b",
+      {
+        item_code: "SYN-CLEAN-001",
+        category: "cleaning_supply",
+        label: "Detergente neutro sintético",
+        unit_code: "liter"
+      },
+      supplyCatalogKey
+    );
+    assert.equal(supplyCatalogCreate.status, 201);
+    const supplyItem = (await supplyCatalogCreate.json()).data.item;
+    const supplyCatalogReplay = await post(
+      "/core/v1/supply-catalog-items",
+      "author.a.b",
+      {
+        item_code: "SYN-CLEAN-001",
+        category: "cleaning_supply",
+        label: "Detergente neutro sintético",
+        unit_code: "liter"
+      },
+      supplyCatalogKey
+    );
+    assert.equal(supplyCatalogReplay.status, 200);
+    assert.equal((await supplyCatalogReplay.json()).data.replayed, true);
+    const supplyRequisitionResponse = await post(
+      "/core/v1/supply-requisitions",
+      "author.a.b",
+      {
+        requesting_service_code: "urgencias",
+        delivery_location_code: "almacen-urgencias",
+        priority: "high",
+        reason_code: "unplanned_consumption",
+        lines: [{ catalog_item_id: supplyItem.id, quantity: 12.5 }]
+      }
+    );
+    assert.equal(supplyRequisitionResponse.status, 201);
+    const supplyRequisition = (await supplyRequisitionResponse.json()).data.requisition;
+    assert.equal(supplyRequisition.approval_status, "pending");
+    assert.equal(supplyRequisition.lines.length, 1);
+    assert.equal(Number(supplyRequisition.lines[0].quantity), 12.5);
+
+    const supplyWorkflowStart = await post(
+      `/core/v1/supply-requisitions/${supplyRequisition.id}/workflow`,
+      "author.a.b",
+      { pathway_id: "supply-requisition-authorization-test", pathway_version: 1 }
+    );
+    const supplyWorkflowStartPayload = await supplyWorkflowStart.clone().json();
+    assert.equal(supplyWorkflowStart.status, 201, JSON.stringify(supplyWorkflowStartPayload));
+    const supplyWorkflow = (await supplyWorkflowStart.json()).data;
+    assert.equal(supplyWorkflow.instance.subject_type, "supply_requisition");
+    assert.equal(supplyWorkflow.instance.subject_id, supplyRequisition.id);
+    assert.equal(supplyWorkflow.initial_task.owner_role_code, "supply_chain_reviewer");
+
+    const supplyTaskClaim = await post(
+      `/core/v1/tasks/${supplyWorkflow.initial_task.id}/claim`,
+      "supplyreviewer.a.b",
+      { expected_version: 1 }
+    );
+    const supplyTaskClaimPayload = await supplyTaskClaim.clone().json();
+    assert.equal(supplyTaskClaim.status, 200, JSON.stringify(supplyTaskClaimPayload));
+    const supplyTaskStart = await fetch(base + `/core/v1/tasks/${supplyWorkflow.initial_task.id}`, {
+      method: "PATCH",
+      headers: {
+        ...contextHeaders("supplyreviewer.a.b"),
+        "content-type": "application/json",
+        "idempotency-key": randomUUID()
+      },
+      body: JSON.stringify({
+        operation: "start", expected_version: 2,
+        reason_code: "supply_review_started", evidence_refs: []
+      })
+    });
+    assert.equal(supplyTaskStart.status, 200);
+    const supplyTaskComplete = await fetch(base + `/core/v1/tasks/${supplyWorkflow.initial_task.id}`, {
+      method: "PATCH",
+      headers: {
+        ...contextHeaders("supplyreviewer.a.b"),
+        "content-type": "application/json",
+        "idempotency-key": randomUUID()
+      },
+      body: JSON.stringify({
+        operation: "complete", expected_version: 3,
+        reason_code: "supply_review_completed", evidence_refs: []
+      })
+    });
+    assert.equal(supplyTaskComplete.status, 200);
+
+    const supplyReviewerSelfDecision = await post(
+      `/core/v1/supply-requisitions/${supplyRequisition.id}/decision`,
+      "supplyreviewer.a.b",
+      {
+        expected_version: 2,
+        decision: "approved",
+        decision_reason_code: "approved_need_confirmed",
+        evidence_type: "need_assessment",
+        source_system_code: "institution_dms",
+        source_reference: "urn:medflow:source:supply:need-review-0001",
+        source_sha256: "b".repeat(64)
+      }
+    );
+    assert.equal(supplyReviewerSelfDecision.status, 403);
+    assert.equal((await supplyReviewerSelfDecision.json()).error.code, "SEPARATION_OF_DUTIES_REQUIRED");
+
+    const supplyDecision = await post(
+      `/core/v1/supply-requisitions/${supplyRequisition.id}/decision`,
+      "activator.a.b",
+      {
+        expected_version: 2,
+        decision: "approved",
+        decision_reason_code: "approved_budget_reviewed",
+        evidence_type: "budget_review",
+        source_system_code: "finance_system",
+        source_reference: "urn:medflow:source:supply:budget-review-0001",
+        source_sha256: "c".repeat(64)
+      }
+    );
+    assert.equal(supplyDecision.status, 200);
+    const decidedSupply = (await supplyDecision.json()).data;
+    assert.equal(decidedSupply.requisition.approval_status, "approved");
+    assert.equal(decidedSupply.workflow_status, "completed");
+
+    const supplyList = await fetch(base + "/core/v1/supply-requisitions", {
+      headers: contextHeaders("author.a.b")
+    });
+    assert.equal(supplyList.status, 200);
+    const approvedSupply = (await supplyList.json()).data.find(item => item.id === supplyRequisition.id);
+    assert.equal(approvedSupply.status, "approved");
+    assert.equal(approvedSupply.lines.length, 1);
+    const supplyAudit = await admin.query(
+      "SELECT count(*)::int AS count FROM audit.access_events WHERE tenant_id=$1 AND facility_id=$2 AND resource_type='supply_requisition' AND resource_id=$3",
+      [tenantId, facilityId, supplyRequisition.id]
+    );
+    assert.ok(supplyAudit.rows[0].count >= 3);
+    const supplyOutbox = await admin.query(
+      "SELECT count(*)::int AS count FROM integration.outbox_events WHERE tenant_id=$1 AND facility_id=$2 AND aggregate_type='workflow' AND aggregate_id=$3 AND event_type='com.medflow.supply.requisition.decided.v1'",
+      [tenantId, facilityId, supplyWorkflow.instance.id]
+    );
+    assert.equal(supplyOutbox.rows[0].count, 1);
+
     const makeProfile = (name, environment = "sandbox") => ({
       schema_version: "medflow.institution-profile.v1",
       profile_id: "synthetic-profile-registry",
@@ -2442,7 +3001,7 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     assert.equal(profileDetail.history.length, 7);
 
     const unauthorizedPreflight = await fetch(base + "/core/v1/commissioning/preflight", {
-      headers: contextHeaders("reviewer.a.b")
+      headers: contextHeaders("supplyreviewer.a.b")
     });
     assert.equal(unauthorizedPreflight.status, 403);
 
