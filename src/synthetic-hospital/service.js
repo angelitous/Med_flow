@@ -190,6 +190,10 @@ export function createSyntheticHospitalService({ seed = 20261218 } = {}) {
     runSequence = 0;
     lastSimulation = null;
     history = [];
+    const networkReset = network.handle("POST", "/api/synthetic-hospital/network/reset", {});
+    if (!networkReset || networkReset.status !== 200) {
+      throw new Error("No fue posible reiniciar la red hospitalaria sintética.");
+    }
     return success("synthetic-hospital-reset", {
       reset: true,
       state: runtime.getSnapshot(),
