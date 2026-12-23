@@ -48,7 +48,7 @@ jobs:
           exit-code: "0"
       - name: Publish filesystem findings
         if: always() && hashFiles('trivy-filesystem.sarif') != ''
-        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: trivy-filesystem.sarif
       - name: Retain filesystem SARIF diagnostic
@@ -106,7 +106,7 @@ jobs:
           exit-code: "0"
       - name: Publish container findings
         if: always() && hashFiles('trivy-container.sarif') != ''
-        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: trivy-container.sarif
       - name: Retain container SARIF diagnostic
