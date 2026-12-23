@@ -13,6 +13,7 @@ const PERMISSION_CODES = new Set([
   "workflow.sla.process",
   "integration.partner.sandbox.read",
   "integration.partner.sandbox.manage",
+  "integration.partner.sandbox.capacity.manage",
   "integration.partner.sandbox.process",
   "organization.profile.read", "organization.profile.create",
   "organization.profile.revise", "organization.profile.approve",
