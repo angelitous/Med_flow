@@ -164,7 +164,7 @@ export async function configurePartnerWorkerCapacityPolicy(pool, context, {
       `UPDATE integration.partner_worker_capacity_policies
           SET max_concurrent=$3,
               max_per_facility=$4,
-              max_job_admissions_per_minute=$5,
+              max_job_admissions_per_minute=$5::integer,
               admission_tokens=LEAST(admission_tokens,$5::numeric),
               admission_refilled_at=clock_timestamp(),
               updated_by_issuer=$6,
@@ -184,7 +184,7 @@ export async function configurePartnerWorkerCapacityPolicy(pool, context, {
            tenant_id, service_code, max_concurrent, max_per_facility,
            max_job_admissions_per_minute, admission_tokens, admission_refilled_at,
            updated_by_issuer, updated_by_subject, updated_at
-         ) VALUES ($1,$2,$3,$4,$5,$5,clock_timestamp(),$6,$7,clock_timestamp())
+         ) VALUES ($1,$2,$3,$4,$5::integer,$5::numeric,clock_timestamp(),$6,$7,clock_timestamp())
          RETURNING service_code, max_concurrent, max_per_facility,
                    max_job_admissions_per_minute, updated_at`,
         [
