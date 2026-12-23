@@ -18,7 +18,8 @@ const PERMISSION_CODES = new Set([
   "operations.maintenance.request.read", "operations.maintenance.request.create",
   "operations.maintenance.request.verify",
   "organization.services.read", "organization.services.create", "organization.services.approve", "organization.services.activate",
-  "workforce.self.read", "workforce.assignment.read", "workforce.assignment.create", "workforce.assignment.approve", "workforce.assignment.suspend"
+  "workforce.self.read", "workforce.assignment.read", "workforce.assignment.create", "workforce.assignment.approve", "workforce.assignment.suspend",
+  "workforce.lifecycle.read", "workforce.lifecycle.review", "workforce.lifecycle.reinstate"
 ]);
 const authorizedContexts = new WeakSet();
 
@@ -101,6 +102,13 @@ async function assertPrincipalAndTokenActive(client, context) {
     [context.actorIssuer, context.tokenJti]
   );
   if (revoked.rowCount > 0) throw new AuthenticationError();
+
+  const lifecycleBlock = await client.query(
+    "SELECT 1 FROM identity.workforce_access_blocks WHERE tenant_id=$1 AND facility_id=$2 " +
+    "AND issuer=$3 AND subject=$4 AND status='active' LIMIT 1",
+    [context.tenantId, context.facilityId, context.actorIssuer, context.actorSubject]
+  );
+  if (lifecycleBlock.rowCount > 0) throw new AuthenticationError();
 }
 
 async function assertInstitutionalPermission(client, context) {

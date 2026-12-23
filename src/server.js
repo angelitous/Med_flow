@@ -13,6 +13,8 @@ import {loadOidcBrowserConfig} from "./infrastructure/identity/oidc-browser-conf
 import {createSyntheticHospitalService} from "./synthetic-hospital/service.js";
 import {createPisetDemoService} from "./piset/demo-service.js";
 import {loadFileSecrets} from "./infrastructure/config/load-file-secrets.js";
+import {loadScimConnectorConfig} from "./workforce/scim-config.js";
+import {createScimV2Handler} from "./workforce/scim-http-handler.js";
 import {resolveRuntimeMode,isInstitutionalStaticAsset,securityHeadersFor,statusForError} from "./infrastructure/security/runtime-policy.js";
 await loadFileSecrets(process.env);
 const runtimeMode=resolveRuntimeMode(process.env);
@@ -37,6 +39,12 @@ const verifyAccessToken = oidcConfiguration.every(Boolean)
     })
   : null;
 const identityKeyring = loadIdentifierKeyring(process.env);
+const scimConnectors = loadScimConnectorConfig(process.env);
+const handleScimV2 = createScimV2Handler({
+  pool: corePool,
+  connectors: scimConnectors,
+  publicOrigin: process.env.MEDFLOW_PUBLIC_ORIGIN
+});
 if(runtimeMode==="institutional"&&(!verifyAccessToken||!identityKeyring)){
   throw new Error("Institutional runtime requires complete OIDC verification and identity HMAC key configuration");
 }
@@ -164,6 +172,10 @@ const server=http.createServer(async(req,res)=>{
     if(runtimeMode==="institutional"&&req.method==="GET"&&url.pathname==="/core/workforce/config"){
       if(!oidcWorkforceBrowserConfig||!verifyAccessToken)return json(res,503,{error:{code:"OIDC_BROWSER_NOT_CONFIGURED",message:"Workforce browser OIDC is not configured"}});
       return json(res,200,{oidc:oidcWorkforceBrowserConfig});
+    }
+    if(url.pathname.startsWith("/scim/v2")){
+      if(runtimeMode!=="institutional")return json(res,404,{error:{code:"NOT_FOUND",message:"SCIM endpoint not found"}});
+      return await handleScimV2(req,res,url);
     }
     if(url.pathname.startsWith("/core/v1")){
       if(runtimeMode!=="institutional")return json(res,404,{error:{code:"NOT_FOUND",message:"Endpoint no encontrado."}});

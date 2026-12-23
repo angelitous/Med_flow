@@ -17,12 +17,17 @@ services:
       MEDFLOW_OIDC_SETUP_CLIENT_ID: ${MEDFLOW_OIDC_SETUP_CLIENT_ID:?Set institutional setup client ID}
       MEDFLOW_OIDC_REDIRECT_URI: ${MEDFLOW_OIDC_REDIRECT_URI:?Set exact identity review redirect URI}
       MEDFLOW_OIDC_SETUP_REDIRECT_URI: ${MEDFLOW_OIDC_SETUP_REDIRECT_URI:?Set exact setup redirect URI}
+      MEDFLOW_OIDC_WORKFORCE_CLIENT_ID: ${MEDFLOW_OIDC_WORKFORCE_CLIENT_ID:-}
+      MEDFLOW_OIDC_WORKFORCE_REDIRECT_URI: ${MEDFLOW_OIDC_WORKFORCE_REDIRECT_URI:-}
+      MEDFLOW_SCIM_CONNECTORS_JSON_FILE: /run/secrets/medflow_scim_connectors
+      MEDFLOW_PUBLIC_ORIGIN: ${MEDFLOW_PUBLIC_ORIGIN:-}
       MEDFLOW_DATA_DIR: /var/lib/medflow
     ports:
       - "127.0.0.1:${MEDFLOW_BIND_PORT:-4173}:4173"
     secrets:
       - medflow_database_url
       - medflow_identity_hmac_keys
+      - medflow_scim_connectors
     volumes:
       - type: bind
         source: ${MEDFLOW_DATA_HOST_DIR:?Set an institution-owned data directory}
@@ -121,6 +126,8 @@ secrets:
     file: ${MEDFLOW_MIGRATION_DATABASE_URL_SECRET_FILE:?Set protected migration DB URL file}
   medflow_identity_hmac_keys:
     file: ${MEDFLOW_IDENTITY_HMAC_KEYS_SECRET_FILE:?Set protected HMAC keyring JSON file}
+  medflow_scim_connectors:
+    file: ${MEDFLOW_SCIM_CONNECTORS_SECRET_FILE:?Set protected SCIM connector registry JSON file}
 
 networks:
   hospital-backend:

@@ -26,6 +26,36 @@
 <div class="form-grid"><label>OIDC issuer<input id="assignment-issuer" type="url" maxlength="512" placeholder="https://identity.hospital.example/" required></label><label>OIDC subject<input id="assignment-subject" maxlength="512" autocomplete="off" placeholder="Subject exacto del IdP" required></label><label>Servicio activo<select id="assignment-service" required><option value="">Selecciona servicio</option></select></label><label>Nombre visible (opcional)<input id="assignment-name" maxlength="160" autocomplete="off"></label>
 <label>Función laboral<select id="workforce-role"><option value="attending_physician">Médico adscrito</option><option value="medical_intern">Médico interno</option><option value="resident">Médico residente</option><option value="nurse">Enfermería</option><option value="nursing_supervisor">Supervisión de enfermería</option><option value="porter">Camillero</option><option value="laboratory_professional">Laboratorio</option><option value="imaging_professional">Imagenología</option><option value="pharmacist">Farmacia</option><option value="patient_access">Admisión / acceso</option><option value="social_worker">Trabajo social</option><option value="operations_coordinator">Coordinación operativa</option></select></label><label>Rol de autorización preprovisionado<input id="authorization-role" maxlength="64" pattern="[a-z][a-z0-9_]{1,63}" placeholder="medical_staff" required></label><label>Puesto (opcional)<input id="job-title" maxlength="160"></label><label>Vigente desde<input id="valid-from" type="datetime-local" required></label><label>Vigente hasta (opcional)<input id="valid-until" type="datetime-local"></label><label>Supervisor OIDC issuer (internos/residentes)<input id="supervisor-issuer" type="url" maxlength="512"></label><label>Supervisor OIDC subject<input id="supervisor-subject" maxlength="512"></label><label class="wide">Referencias de credenciales opacas · una por línea<textarea id="credential-refs" maxlength="3200" rows="3" placeholder="credential://institution/records/123"></textarea></label></div><button class="primary-button" type="submit">Crear para aprobación <span>→</span></button></form>
 </section>
+
+<section class="panel lifecycle-panel">
+  <div class="panel-head">
+    <div><span class="eyebrow">HR / SCIM LIFECYCLE</span><h2>Conciliación de personal institucional</h2><p>Las observaciones de RH se vinculan manualmente con una identidad OIDC existente. Ninguna sincronización crea cuentas o permisos.</p></div>
+    <span class="tag">Revisión humana</span>
+  </div>
+  <div class="form-note">Una baja recibida para una identidad ya vinculada bloquea el acceso en esta sede. Una recontratación no retira el bloqueo: exige revisión independiente y reprovisionamiento de roles por el IAM institucional.</div>
+  <div id="lifecycle-status" class="panel-status" role="status">Pendiente de consulta.</div>
+  <div id="lifecycle-profiles" class="record-list"><div class="empty-state">Sin observaciones HR/SCIM.</div></div>
+  <form id="lifecycle-review-form" class="form-card">
+    <h3>Revisar y vincular un registro HR con OIDC</h3>
+    <p class="form-note">Selecciona un registro. El principal debe existir, estar activo y contar con membresía activa en esta sede. La revisión no concede rol ni adscripción.</p>
+    <input id="lifecycle-profile-id" type="hidden">
+    <div class="form-grid">
+      <label>Versión esperada<input id="lifecycle-expected-version" type="number" min="1" step="1" readonly required></label>
+      <label>OIDC issuer<input id="lifecycle-issuer" type="url" maxlength="512" placeholder="https://identity.hospital.example/" required></label>
+      <label class="wide">OIDC subject<input id="lifecycle-subject" maxlength="512" autocomplete="off" placeholder="Subject exacto del proveedor OIDC" required></label>
+    </div>
+    <button class="primary-button" type="submit" disabled id="lifecycle-review-submit">Vincular y registrar revisión <span>→</span></button>
+  </form>
+  <div class="panel-head lifecycle-blocks-heading"><div><span class="eyebrow">ACCESS BLOCKS</span><h2>Bloqueos activos de acceso</h2><p>La baja confirmada se aplica por sede y se mantiene aunque RH envíe active=true posteriormente.</p></div></div>
+  <div id="blocks-status" class="panel-status" role="status">Pendiente de consulta.</div>
+  <div id="access-blocks" class="record-list"><div class="empty-state">Sin bloqueos activos.</div></div>
+  <div class="scope-row">
+    <label>Motivo de restitución administrativa
+      <select id="reinstate-reason"><option value="rehire_verified">Recontratación verificada</option><option value="administrative_review">Revisión administrativa</option></select>
+    </label>
+  </div>
+</section>
+
 </section>
 <footer class="boundary"><span>MEDFLOW · Workforce Identity & Service Registry</span><span>La adscripción laboral no equivale a concesión de permisos clínicos · No sustituye RH institucional</span></footer>
 </main></body></html>
