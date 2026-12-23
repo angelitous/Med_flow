@@ -2,26 +2,29 @@
   "schemaVersion": "medflow.merge-plan.v1",
   "baseline": {
     "branch": "integration/medflow-platform-train-20261223",
-    "commit": "ae6cc428e93a5c39df84ce6dddb2b2629168a25b",
-    "recordedAt": "2026-12-23T20:41:05.979Z"
+    "commit": "7b44392da5170a932f0e5561d90b578fe064d72c",
+    "recordedAt": "2026-12-23T21:34:54.745Z"
   },
   "mergePolicy": "rebase-to-current-base-resolve-shared-files-run-contract-and-full-ci-before-merge",
   "sequence": [
     {
-      "pullRequest": 76,
-      "branch": "adaptive-clinical-learning-runtime-20261223",
+      "pullRequest": 102,
+      "branch": "integration/clinical-learning-gate-current-20261223",
       "after": [],
       "sharedFiles": [
         "package.json",
-        ".github/workflows/test.yml"
+        ".github/workflows/test.yml",
+        "README.md",
+        "src/clinical-intelligence/diagnostic-evidence-maturity.js",
+        "test/clinical-intelligence/diagnostic-evidence-maturity.test.js"
       ],
-      "notes": "Independent clinical-learning runtime; base already contains clinical learning persistence contracts, so reconcile those interfaces rather than create a second persistence layer.",
+      "notes": "Combines former PRs #76 and #95 as one offline research runtime. Synthetic/port-contract validation only; live patient-data adapter remains blocked by ADR-056 pending secondary-use RLS and target-specific label mapping.",
       "baseBranch": "integration/medflow-platform-train-20261223",
-      "baseSha": "7956f49aeffb8cf75b4050a6c73e7e9ade257aae",
-      "headSha": "13b1d9d6df9fe400681dbed5f6bc6d1512347e90",
-      "commitsBehindTargetBase": 17,
-      "commitsBehindIntegrationSnapshot": 17,
-      "mergeStatus": "needs_rebase"
+      "baseSha": "7b44392da5170a932f0e5561d90b578fe064d72c",
+      "headSha": "b6825763091b42f60e26e6b12a64e56c61824802",
+      "commitsBehindTargetBase": 0,
+      "commitsBehindIntegrationSnapshot": 0,
+      "mergeStatus": "ci_pending"
     },
     {
       "pullRequest": 77,
@@ -83,23 +86,6 @@
       "mergeStatus": "needs_rebase"
     },
     {
-      "pullRequest": 95,
-      "branch": "feat/clinical-diagnostic-learning-gate-20261223",
-      "after": [
-        76
-      ],
-      "sharedFiles": [
-        "README.md"
-      ],
-      "notes": "Stacked on PR #76. Reconcile the diagnostic-maturity contract, label/reference agreement, pseudonymous record handling and identifier-feature exclusions before integration.",
-      "baseBranch": "adaptive-clinical-learning-runtime-20261223",
-      "baseSha": "13b1d9d6df9fe400681dbed5f6bc6d1512347e90",
-      "headSha": "e624e1cdeacd9849a83b82ca3c0740b1ae833710",
-      "commitsBehindTargetBase": 0,
-      "commitsBehindIntegrationSnapshot": 17,
-      "mergeStatus": "needs_rebase"
-    },
-    {
       "pullRequest": 98,
       "branch": "feat/piset-clinical-case-rate-bridge-20261223",
       "after": [
@@ -121,9 +107,12 @@
   ],
   "sharedPathOwners": {
     "package.json": [
-      76,
+      102,
       77,
       78
+    ],
+    ".github/workflows/test.yml": [
+      102
     ],
     "src/piset/population-health-signals.js": [
       77,
@@ -141,9 +130,9 @@
       98
     ],
     "README.md": [
+      102,
       77,
-      78,
-      95
+      78
     ]
   },
   "mergeGate": [
@@ -158,11 +147,11 @@
     "security_quality_gates_pass",
     "independent_clinical_or_epidemiology_review_when_applicable"
   ],
-  "snapshotAt": "2026-12-23T20:41:05.979Z",
+  "snapshotAt": "2026-12-23T21:34:54.745Z",
   "sharedPathResolution": {
-    "package.json": "Keep every valid package script from #76, #77 and #78; reconcile dependencies and keep package-lock.json consistent.",
-    ".github/workflows/test.yml": "Retain existing CI jobs; add the integration readiness check exactly once; verify workflow order and actionlint.",
-    "README.md": "Append links and descriptions from #77, #78 and #95; preserve the current integration, Querétaro and diagnostic evidence content.",
+    "package.json": "Preserve all current on-prem, engineering-loop and clinical-learning simulation scripts; merge PISET #77/#78 scripts without dropping existing checks; keep package-lock consistent.",
+    ".github/workflows/test.yml": "Retain PostgreSQL, container, security and integration-readiness checks; run the clinical-learning offline simulation and add PISET/hospital-network simulations only in their owning PRs.",
+    "README.md": "Preserve the mainline platform, Querétaro source registry, population frame and clinical-learning boundary; append PISET/workforce additions without duplicating sections.",
     "src/piset/population-health-signals.js": "Compose #77 robust median/MAD screening, #79 source-version/denominator provenance and #98 authorized case-rate projection; preserve source, denominator, case-definition and geography isolation.",
     "src/piset/repository.js": "Three-way semantic composition of #77 signal persistence, #79 provenance fingerprinting, and #78 read-only workforce aggregate; retain tenant/facility/purpose scoping and audit.",
     "test/piset/population-health-signals.test.js": "Combine #77, #79 and #98 signal fixtures; retain source-version, denominator, duplicate-period, privacy and small-cell suppression regression cases.",
