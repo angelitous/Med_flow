@@ -31,6 +31,22 @@ const AGGREGATE_ID = "33333333-3333-4333-8333-333333333333";
 const LOCATION_ID = "44444444-4444-4444-8444-444444444444";
 const CLOCK = new Date("2026-12-22T09:00:00.000Z");
 
+function verifiedResponse(body, init = {}) {
+  const response = new Response(body, init);
+  Object.defineProperty(response, "transportSecurity", {
+    value: Object.freeze({
+      scheme: "mtls",
+      credentialRef: connector.auth.credentialRef,
+      peerVerified: true,
+      serverName: connector.auth.expectedServerName,
+      tlsProtocol: "TLSv1.3",
+      peerCertificateSha256: "a".repeat(64),
+      clientCertificateSha256: "b".repeat(64)
+    })
+  });
+  return response;
+}
+
 function ports({ cursor = null, save = true, shadowStored = true } = {}) {
   const calls = { requests: [], observations: [], cursorWrites: [] };
   const state = { cursor };
@@ -41,12 +57,13 @@ function ports({ cursor = null, save = true, shadowStored = true } = {}) {
       security: {
         scheme: "mtls",
         credentialRef: connector.auth.credentialRef,
-        peerVerified: true,
+        peerVerified: false,
+        peerVerification: "per-response",
         serverName: connector.auth.expectedServerName
       },
       async request(url, init) {
         calls.requests.push({ url: String(url), init });
-        return new Response(JSON.stringify(resource), {
+        return verifiedResponse(JSON.stringify(resource), {
           status: 200,
           headers: {
             "content-type": "application/fhir+json",
@@ -131,7 +148,7 @@ test("sandbox connector rejects production, search, write, inline-secret and una
 
 test("runtime fails closed when the institutional transport cannot attest mTLS peer identity", async () => {
   const p = ports();
-  p.transport.security.peerVerified = false;
+  p.transport.security.peerVerification = "unverified";
   await assert.rejects(
     () => executeFhirSandboxPull({
       connector, profile, trustedResourceId: resource.id, ...p, now: CLOCK
@@ -182,7 +199,7 @@ test("runtime sends If-None-Match and returns 304 without writing a duplicate ob
   } });
   p.transport.request = async (_url, init) => {
     p.calls.requests.push({ init });
-    return new Response(null, { status: 304 });
+    return verifiedResponse(null, { status: 304 });
   };
   const result = await executeFhirSandboxPull({
     connector, profile, trustedResourceId: resource.id, ...p, now: CLOCK
@@ -195,13 +212,13 @@ test("runtime sends If-None-Match and returns 304 without writing a duplicate ob
 
 test("runtime quarantines 304 without a baseline, mismatched ETag and mismatched resource identity", async () => {
   const noBaseline = ports();
-  noBaseline.transport.request = async () => new Response(null, { status: 304 });
+  noBaseline.transport.request = async () => verifiedResponse(null, { status: 304 });
   assert.equal((await executeFhirSandboxPull({
     connector, profile, trustedResourceId: resource.id, ...noBaseline, now: CLOCK
   })).reasonCode, "NOT_MODIFIED_WITHOUT_BASELINE");
 
   const badEtag = ports();
-  badEtag.transport.request = async () => new Response(JSON.stringify(resource), {
+  badEtag.transport.request = async () => verifiedResponse(JSON.stringify(resource), {
     status: 200,
     headers: { "content-type": "application/fhir+json", etag: 'W/"wrong-version"' }
   });
@@ -211,7 +228,7 @@ test("runtime quarantines 304 without a baseline, mismatched ETag and mismatched
   assert.equal(badEtag.calls.cursorWrites.length, 0);
 
   const badIdentity = ports();
-  badIdentity.transport.request = async () => new Response(JSON.stringify({
+  badIdentity.transport.request = async () => verifiedResponse(JSON.stringify({
     ...resource, id: "another-encounter"
   }), { status: 200, headers: { "content-type": "application/fhir+json" } });
   assert.equal((await executeFhirSandboxPull({
@@ -221,7 +238,7 @@ test("runtime quarantines 304 without a baseline, mismatched ETag and mismatched
 
 test("runtime bounds response bytes and rejects non-FHIR content types", async () => {
   const oversized = ports();
-  oversized.transport.request = async () => new Response(JSON.stringify(resource) + " ".repeat(5000), {
+  oversized.transport.request = async () => verifiedResponse(JSON.stringify(resource) + " ".repeat(5000), {
     status: 200,
     headers: { "content-type": "application/fhir+json" }
   });
@@ -233,7 +250,7 @@ test("runtime bounds response bytes and rejects non-FHIR content types", async (
   assert.equal(oversized.calls.cursorWrites.length, 0);
 
   const wrongType = ports();
-  wrongType.transport.request = async () => new Response(JSON.stringify(resource), {
+  wrongType.transport.request = async () => verifiedResponse(JSON.stringify(resource), {
     status: 200, headers: { "content-type": "text/html" }
   });
   const invalidType = await executeFhirSandboxPull({
@@ -244,7 +261,7 @@ test("runtime bounds response bytes and rejects non-FHIR content types", async (
 
 test("transient partner failures receive bounded exponential retry plans; auth failures do not retry", async () => {
   const transient = ports();
-  transient.transport.request = async () => new Response("", {
+  transient.transport.request = async () => verifiedResponse("", {
     status: 503,
     headers: { "retry-after": "5" }
   });
@@ -257,7 +274,7 @@ test("transient partner failures receive bounded exponential retry plans; auth f
   assert.equal(retry.nextAttemptAt, "2026-12-22T09:00:05.000Z");
 
   const auth = ports();
-  auth.transport.request = async () => new Response("", { status: 401 });
+  auth.transport.request = async () => verifiedResponse("", { status: 401 });
   const denied = await executeFhirSandboxPull({
     connector, profile, trustedResourceId: resource.id, ...auth, now: CLOCK
   });
@@ -286,7 +303,7 @@ test("shadow evidence must persist before the cursor can advance", async () => {
 test("runtime records non-discharge state without converting it into a discharge candidate", async () => {
   const p = ports();
   const unfinished = { ...resource, status: "in-progress" };
-  p.transport.request = async () => new Response(JSON.stringify(unfinished), {
+  p.transport.request = async () => verifiedResponse(JSON.stringify(unfinished), {
     status: 200,
     headers: { "content-type": "application/fhir+json", etag: 'W/"opaque-v42-a"' }
   });
@@ -312,4 +329,37 @@ test("retry policy caps attempts and delay, including Retry-After headers", () =
   assert.throws(() => computeSandboxRetryPlan(connector, profile, {
     attempt: 6, now: CLOCK
   }), /outside the connector retry policy/);
+});
+
+
+test("runtime quarantines a response that lacks evidence from the actual TLS socket", async () => {
+  const p = ports();
+  p.transport.request = async () => new Response(JSON.stringify(resource), {
+    status: 200,
+    headers: { "content-type": "application/fhir+json", etag: 'W/"opaque-v42-a"' }
+  });
+  const result = await executeFhirSandboxPull({
+    connector, profile, trustedResourceId: resource.id, ...p, now: CLOCK
+  });
+  assert.equal(result.status, "quarantined");
+  assert.equal(result.reasonCode, "TRANSPORT_PEER_VERIFICATION_FAILED");
+  assert.equal(p.calls.observations.length, 0);
+  assert.equal(p.calls.cursorWrites.length, 0);
+});
+
+
+test("runtime quarantines TLS certificate and hostname validation failures instead of retrying them", async () => {
+  const p = ports();
+  p.transport.request = async () => {
+    const error = new Error("private certificate details must not escape");
+    error.code = "MTLS_PEER_VERIFICATION_FAILED";
+    throw error;
+  };
+  const result = await executeFhirSandboxPull({
+    connector, profile, trustedResourceId: resource.id, ...p, now: CLOCK
+  });
+  assert.equal(result.status, "quarantined");
+  assert.equal(result.reasonCode, "MTLS_PEER_VERIFICATION_FAILED");
+  assert.equal(p.calls.observations.length, 0);
+  assert.equal(p.calls.cursorWrites.length, 0);
 });
