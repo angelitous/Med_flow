@@ -53,7 +53,7 @@ Keep SESEQ, IMSS, ISSSTE, IMSS-Bienestar, Cruz Roja, DIF and unresolved institut
 
 The SESEQ primary-care directory provides service indicators and days/hours per facility. A service flag is not a count of rooms, equipment, professionals or appointment capacity. Likewise a published 24-hour facility schedule does not mean every listed service is staffed continuously.
 
-Facility capacity is explicitly nullable. Keep beds (censable/non-censable), consultation rooms, operating rooms, delivery rooms, ICU, imaging equipment, lab capability, workforce by role and daily throughput in distinct fields. Each physical datum requires its own source, date, facility key, unit and operational state.
+Facility capacity is explicitly nullable. Keep beds (censable/non-censable), consultation rooms, operating rooms, delivery rooms, ICU, imaging equipment, lab capability, workforce by role and daily throughput in distinct fields. Each physical datum requires its own source, date, facility key, unit and operational state. The importer accepts dated infrastructure observations with CURRENT_VERIFIED, PUBLISHED_HISTORICAL, PLANNED or NOT_VERIFIED status. Only CURRENT_VERIFIED plus FUNCTIONAL can populate a current operational capacity field; all observations remain in the evidence history.
 
 Historical works and planning records must not be represented as currently functional assets. The 2024 infrastructure master-plan records a historical/project reference for Hospital General de Querétaro consultation rooms; this is not treated as a current operational room count in the model.
 
@@ -69,6 +69,8 @@ These populations have different definitions, reference periods and possible ove
 ## Locality data and catchment assignments
 
 The ITER importer accepts Censo 2020 locality rows with entity, municipality, locality and population keys. Geographic joins use municipal and locality codes, not locality names alone.
+
+Referral relationships are stored separately from catchments. Each edge records origin CLUES, destination CLUES, provider, relationship type, service line, effective date and source. Allowed types are REFERRAL, REGIONAL_REFERRAL, EMERGENCY_TRANSFER and DIAGNOSTIC_SERVICE. No referral edge is generated from geographic proximity or inferred merely because a hospital is the nearest one.
 
 Catchment assignment uses one of three explicit methods:
 1. OFFICIAL_ASSIGNMENT: a source directly assigns the locality to the facility for the named institution.
@@ -89,9 +91,9 @@ Required source inputs:
 
 Example command:
 
-    node scripts/health-system-import.js --clues=./imports/ESTABLECIMIENTO_SALUD_202611.csv --seseq=./imports/seseq-centros.csv --iter=./imports/ITER_Queretaro_2020.csv --assignments=./imports/areas-responsabilidad.json --out=./data/health-system/queretaro-registry.imported.json
+    node scripts/health-system-import.js --clues=./imports/ESTABLECIMIENTO_SALUD_202611.csv --seseq=./imports/seseq-centros.csv --iter=./imports/ITER_Queretaro_2020.csv --assignments=./imports/areas-responsabilidad.json --capacity=./imports/infrastructure-observations.json --referrals=./imports/referrals.json --out=./data/health-system/queretaro-registry.imported.json
 
-The assignment file is a JSON array with clues, institution, municipalityCode, localityCode, assignmentMethod, sourceName, sourceUrl and optionally retrievedOn. The importer validates each locality against ITER and requires a source for every assignment.
+The assignment file is a JSON array with clues, institution, municipalityCode, localityCode, assignmentMethod, sourceName, sourceUrl and optionally retrievedOn. The importer validates each locality against ITER, verifies that the CLUES exists in the imported/seed facility registry and requires a source for every assignment. The capacity JSON is a list of facility-specific metric observations with clues, metric, value, unit, evidenceStatus, currentOperationalStatus, observedOn, sourceName and sourceUrl. The referrals JSON is a list of directed facility relationships with originClues, destinationClues, institution, relationshipType, effectiveDate, sourceName and sourceUrl.
 
 The derived JSON is generated separately from the hand-maintained seed data. Retain the source exports, SHA-256 hashes, retrieval time and import configuration with every promoted snapshot. Never commit a dataset until its provenance and licensing have been checked.
 
@@ -104,6 +106,8 @@ The derived JSON is generated separately from the hand-maintained seed data. Ret
 - GET /api/health-system/facilities/:CLUES
 - GET /api/health-system/localities
 - GET /api/health-system/catchments
+- GET /api/health-system/infrastructure-observations
+- GET /api/health-system/referrals
 - GET /api/health-system/resources
 - GET /api/health-system/reconciliation
 
