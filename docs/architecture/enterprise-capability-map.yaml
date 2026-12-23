@@ -1,0 +1,200 @@
+version: 1
+status: proposed_target_architecture
+product: MEDFLOW
+architecture_style:
+  core: domain_oriented_modular_monolith
+  integration: ports_and_adapters
+  asynchronous_delivery: transactional_outbox_inbox
+  deployment: on_premises_first_federated
+  tenant_isolation: mandatory
+  network_phi_replication: prohibited_by_default
+
+planes:
+  - id: institution_execution
+    purpose: local institutional operations and data custody
+    data_authority: institution
+    cloud_dependency_for_critical_workflows: false
+  - id: federated_network
+    purpose: explicitly authorized cross-facility coordination
+    data_authority: participating_institutions
+    default_payload: opaque_references_and_minimum_metadata
+  - id: medflow_operator
+    purpose: signed release, configuration, node health, entitlement and support
+    data_authority: medflow_for_service_metadata_only
+    clinical_content_access: prohibited_by_default
+  - id: engineering_governance
+    purpose: secure development, quality, regulatory and company operations
+    production_phi_in_development: prohibited_by_default
+
+product_lines:
+  - id: medflow_os
+    buyer: institution_or_health_authority
+    capabilities:
+      - patient_access
+      - patient_administration_adt
+      - clinical_documentation
+      - nursing_and_care_coordination
+      - workflow_and_task_execution
+      - bed_and_resource_operations
+      - diagnostic_service_coordination
+      - pharmacy_and_medication_workflows
+      - administrative_case_resolution
+  - id: medflow_network
+    buyer: health_network_or_hospital_group
+    capabilities:
+      - facility_and_service_registry
+      - authorized_referral_and_transfer
+      - cross_facility_task_handoff
+      - capacity_coordination
+      - identity_reconciliation_workflow
+      - shared_health_information_exchange
+  - id: medflow_intelligence
+    buyer: institution_or_network
+    capabilities:
+      - operational_analytics
+      - population_intelligence
+      - diagnostic_decision_support
+      - longitudinal_patient_intelligence
+      - model_registry_and_evaluation
+      - clinical_feedback_governance
+  - id: medflow_access
+    buyer: care_network_or_program_sponsor
+    capabilities:
+      - patient_portal_and_communications
+      - community_health_workflows
+      - remote_follow_up
+      - telehealth_coordination
+  - id: medflow_research
+    buyer: research_institution_or_sponsor
+    capabilities:
+      - protocol_registry
+      - governed_cohort_builder
+      - dataset_manifest_and_lineage
+      - model_evaluation
+      - disclosure_review
+  - id: medflow_infrastructure_operations
+    buyer: institution_or_network
+    capabilities:
+      - institutional_discovery
+      - profile_validation
+      - deployment_and_commissioning
+      - partner_adapter_lifecycle
+      - upgrade_and_rollback
+      - managed_support_and_recovery
+
+bounded_contexts:
+  - id: organization_tenancy
+    owner: organization_domain
+    primary_data: tenant_organization_facility_service_unit
+    risk_class: high
+    dependencies: []
+  - id: identity_authorization
+    owner: identity_domain
+    primary_data: actor_membership_role_scope_and_grants
+    risk_class: critical
+    dependencies: [organization_tenancy]
+  - id: patient_identity
+    owner: patient_identity_domain
+    primary_data: patient_reference_identifiers_and_adjudication
+    risk_class: critical
+    dependencies: [organization_tenancy, identity_authorization]
+  - id: patient_administration
+    owner: adt_domain
+    primary_data: encounter_admission_transfer_discharge_location
+    risk_class: critical
+    dependencies: [organization_tenancy, patient_identity]
+  - id: clinical_record_evidence
+    owner: clinical_record_domain
+    primary_data: clinical_fact_document_revision_attestation
+    risk_class: critical
+    dependencies: [patient_identity, patient_administration, identity_authorization]
+  - id: capture_intake
+    owner: capture_domain
+    primary_data: source_asset_extraction_candidate_review
+    risk_class: high
+    dependencies: [clinical_record_evidence, identity_authorization]
+  - id: workflow_task
+    owner: workflow_domain
+    primary_data: workflow_instance_task_deadline_handoff
+    risk_class: critical
+    dependencies: [organization_tenancy, identity_authorization]
+  - id: patient_safety_pathways
+    owner: patient_safety_domain
+    primary_data: policy_pathway_finding_acknowledgement
+    risk_class: critical
+    dependencies: [clinical_record_evidence, workflow_task]
+  - id: workforce_care_team
+    owner: workforce_domain
+    primary_data: credential_assignment_service_scope_team
+    risk_class: high
+    dependencies: [organization_tenancy, identity_authorization]
+  - id: diagnostic_device_integration
+    owner: diagnostic_integration_domain
+    primary_data: device_endpoint_acquisition_result_reference
+    risk_class: high
+    dependencies: [interoperability, clinical_record_evidence]
+  - id: interoperability
+    owner: interoperability_domain
+    primary_data: partner_profile_mapping_exchange_reconciliation
+    risk_class: critical
+    dependencies: [organization_tenancy, identity_authorization]
+  - id: resource_operations
+    owner: resource_operations_domain
+    primary_data: bed_asset_maintenance_and_availability
+    risk_class: high
+    dependencies: [organization_tenancy, workflow_task]
+  - id: supply_logistics
+    owner: supply_domain
+    primary_data: catalogue_stock_movement_requisition_fulfilment
+    risk_class: high
+    dependencies: [organization_tenancy, workflow_task]
+  - id: finance_administration
+    owner: finance_domain
+    primary_data: budget_cost_case_and_administrative_evidence
+    risk_class: high
+    dependencies: [organization_tenancy, workflow_task]
+  - id: network_coordination
+    owner: network_domain
+    primary_data: cross_facility_reference_referral_transfer_acknowledgement
+    risk_class: critical
+    dependencies: [organization_tenancy, patient_identity, interoperability]
+  - id: operational_intelligence
+    owner: analytics_domain
+    primary_data: versioned_metric_snapshot_projection
+    risk_class: medium
+    dependencies: [resource_operations, workflow_task, finance_administration]
+  - id: clinical_intelligence
+    owner: clinical_intelligence_domain
+    primary_data: feature_prediction_uncertainty_model_feedback
+    risk_class: critical
+    dependencies: [clinical_record_evidence, diagnostic_device_integration]
+  - id: research_governance
+    owner: research_domain
+    primary_data: protocol_cohort_dataset_manifest_evaluation
+    risk_class: high
+    dependencies: [clinical_record_evidence, clinical_intelligence]
+
+cross_cutting_controls:
+  - tenant_facility_purpose_actor_scope
+  - module_owned_write_models
+  - optimistic_concurrency_and_idempotency
+  - transactional_outbox_and_inbox
+  - immutable_source_evidence
+  - append_only_audit_and_provenance
+  - versioned_schemas_and_mappings
+  - bounded_retries_and_dead_letter_quarantine
+  - institution_controlled_keys_and_object_storage
+  - signed_release_and_configuration
+  - synthetic_first_validation
+  - human_authority_for_consequential_clinical_actions
+
+release_gates:
+  - architecture_and_domain_ownership_review
+  - privacy_and_data_flow_review
+  - threat_model_and_security_tests
+  - contract_and_partner_conformance
+  - migration_and_rollback_verification
+  - backup_restore_and_downtime_drill
+  - synthetic_and_integration_validation
+  - clinical_intended_use_and_hazard_review_when_applicable
+  - institutional_acceptance_and_commissioning
