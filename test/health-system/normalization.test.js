@@ -174,9 +174,6 @@ test("CLUES import enriches matching records with the seed reference and keeps p
 });
  
 test("officially assigned localities must point to an imported facility of the same institution", () => {
-  const localities = normalizeIterRows([
-    { ENTIDAD: "22", MUN: "014", LOC: "1", NOM_MUN: "Querétaro", NOM_LOC: "Localidad A", POBTOT: "100" }
-  ]);
   assert.throws(() => buildHealthSystemRegistry({
     areaAssignments: [{
       clues: "QTSSA001752", institution: "IMSS", municipalityCode: "014", localityCode: "0001",
