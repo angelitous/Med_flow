@@ -1,0 +1,126 @@
+{
+  "schemaVersion": "1.0.0",
+  "snapshotDate": "2026-12-23",
+  "repository": "angelitous/Med_flow",
+  "defaultBranch": {
+    "name": "main",
+    "head": "f9363f68ebd845bdb8a9248f582e7e8477b456ef",
+    "mergeCommit": "f9363f68ebd845bdb8a9248f582e7e8477b456ef",
+    "previousHead": "de0c0915a810b82a54ad314f5c382c128acfe89a"
+  },
+  "integrations": [
+    {
+      "pullRequest": 73,
+      "status": "merged",
+      "mergeCommit": "f4e621d1102f0e0c4a55e5d3b04b42872edbc496",
+      "scope": "first institutional demo manifest and coordinated reset; synthetic command-center and campus datasets remain separate"
+    },
+    {
+      "pullRequest": 75,
+      "status": "merged",
+      "branchHead": "2c922764c99ad84d33793a2085c90c3dc466b71c",
+      "mergeCommit": "f9363f68ebd845bdb8a9248f582e7e8477b456ef",
+      "mergedAt": "2026-12-23T17:04:53Z",
+      "scope": "on-prem platform train, workforce/care-team RLS, PISET, maintenance/supply workflows and append-only clinical-learning persistence"
+    }
+  ],
+  "pr75Checks": {
+    "exactHead": "2c922764c99ad84d33793a2085c90c3dc466b71c",
+    "checks": [
+      {
+        "name": "MEDFLOW tests",
+        "runId": 51388976377,
+        "status": "success"
+      },
+      {
+        "name": "MEDFLOW code quality",
+        "runId": 51388975996,
+        "status": "success"
+      },
+      {
+        "name": "MEDFLOW security",
+        "runId": 51388976108,
+        "status": "success"
+      },
+      {
+        "name": "MEDFLOW secret protection",
+        "runId": 51388976074,
+        "status": "success"
+      },
+      {
+        "name": "MEDFLOW supply-chain security",
+        "runId": 51388976842,
+        "status": "success"
+      },
+      {
+        "name": "MEDFLOW isolated adversarial testing",
+        "runId": 51388975951,
+        "status": "success"
+      }
+    ]
+  },
+  "postMergeMainChecks": {
+    "exactHead": "f9363f68ebd845bdb8a9248f582e7e8477b456ef",
+    "checks": [
+      {
+        "name": "MEDFLOW tests",
+        "runId": 51389638682,
+        "status": "success"
+      },
+      {
+        "name": "MEDFLOW code quality",
+        "runId": 51389638513,
+        "status": "success"
+      },
+      {
+        "name": "MEDFLOW security",
+        "runId": 51389638661,
+        "status": "success"
+      },
+      {
+        "name": "MEDFLOW secret protection",
+        "runId": 51389638501,
+        "status": "success"
+      },
+      {
+        "name": "MEDFLOW supply-chain security",
+        "runId": 51389639422,
+        "status": "success"
+      },
+      {
+        "name": "MEDFLOW isolated adversarial testing",
+        "runId": 51389638561,
+        "status": "success"
+      },
+      {
+        "name": "MEDFLOW OpenSSF Scorecard",
+        "runId": 51389638672,
+        "status": "success"
+      }
+    ]
+  },
+  "unintegratedFollowUps": [
+    {
+      "pullRequest": 65,
+      "status": "open-draft-on-historical-stack",
+      "branch": "feat/architecture-conformance-engine-20261222",
+      "head": "afecb3e29d1f9a613b5213b4b8683b3713bfca1a",
+      "baseBranch": "feat/medflow-global-reference-architecture-20261222",
+      "note": "Do not merge the old stacked ancestry. Reconcile the conformance-engine changes against current main."
+    },
+    {
+      "pullRequest": 68,
+      "status": "open-draft-on-historical-stack",
+      "branch": "feat/closed-loop-engineering-governance-20261222",
+      "head": "54d48691efd41e80801aae4e11ea52c91f848386",
+      "baseBranch": "feat/architecture-conformance-engine-20261222",
+      "note": "Only the supervisor, backlog, tests and documentation are being ported. Its VEX/container/supply-chain changes are already present in current main."
+    }
+  ],
+  "boundaries": [
+    "The command-center and synthetic-campus demo workspaces use separate synthetic datasets.",
+    "No real PHI, live external HIS/EHR/LIS/RIS/PACS write-back, autonomous clinical decision-making, model promotion, automatic training or production activation is enabled.",
+    "Clinical-learning persistence is an evidence/governance layer; it does not authorize research dataset construction or training.",
+    "Institutional IdP/KMS, privacy/legal, clinical safety, partner conformance and site commissioning remain external acceptance gates."
+  ]
+}
