@@ -39,6 +39,66 @@ const oidcSetupBrowserConfig = loadOidcBrowserConfig(process.env, {
 });
 const handleCoreV1 = createCoreV1Handler({pool:corePool,verifyAccessToken,identityKeyring});
 const syntheticHospital = createSyntheticHospitalService();
+
+function buildDemoManifest() {
+  const campus = syntheticHospital.getOverview();
+  return {
+    schemaVersion: "1.0.0",
+    environment: "DEMO",
+    deployment: {
+      name: "MEDFLOW First Institutional Demo",
+      mode: "single-process",
+      sharedLocalServer: true
+    },
+    workspaces: {
+      hospitalOperations: {
+        route: "/",
+        institution: state.institution.facility,
+        patientRecords: state.patients.length,
+        bedRecordsInSample: state.beds.length,
+        activeTasks: state.tasks.filter(task => task.status !== "completed").length,
+        persistence: "volatile-memory"
+      },
+      syntheticHospital: {
+        route: "/synthetic-hospital.html",
+        institution: campus.hospital.name,
+        modeledBeds: campus.metrics.totalBeds,
+        trackedSyntheticPatients: campus.metrics.trackedSyntheticPatients,
+        buildings: campus.metrics.buildingCount,
+        networkSites: campus.metrics.networkSiteCount,
+        persistence: "volatile-memory"
+      }
+    },
+    integration: {
+      sharedLocalServer: true,
+      sharedPatientRegistry: false,
+      sharedOperationalState: false,
+      clinicalCoreWriteback: false,
+      coordinatedDemoReset: true
+    },
+    boundaries: [
+      "The hospital operations workspace and the 2.5D simulation use separate synthetic datasets.",
+      "The two datasets are not a shared patient registry and do not synchronize patient, bed or task records.",
+      "The workspaces run in the same local Node.js process and share a coordinated demonstration reset.",
+      "Neither workspace writes to the authenticated PostgreSQL clinical Core or to external hospital systems.",
+      "All records and simulation parameters are hypothetical; no PHI or clinical decision support is enabled."
+    ]
+  };
+}
+
+function resetDemoState() {
+  for (const key of Object.keys(state)) delete state[key];
+  Object.assign(state, structuredClone(demoSeed));
+  const syntheticReset = syntheticHospital.handle("POST", "/api/synthetic-hospital/reset", {});
+  if (!syntheticReset || syntheticReset.status !== 200) {
+    throw new Error("No fue posible reiniciar el entorno hospitalario sintético.");
+  }
+  return {
+    reset: true,
+    resetAt: new Date().toISOString(),
+    workspaces: ["hospitalOperations", "syntheticHospital"]
+  };
+}
 const workspaceData = {"diagnostics":{"title":"Diagnóstico y laboratorio","description":"Seguimiento de solicitudes y resultados sintéticos.","columns":["Solicitud","Paciente","Servicio","Estado","Responsable"],"rows":[["LAB-DEMO-201","DEMO-002","Laboratorio","Pendiente de reconocimiento","Equipo médico"],["IMG-DEMO-114","DEMO-004","Imagenología","Estudio realizado · informe pendiente","Radiología"],["LAB-DEMO-202","DEMO-001","Laboratorio","En proceso","Laboratorio"]]},"pharmacy":{"title":"Farmacia y medicamentos","description":"Vista operativa de conciliación, dispensación e inventario ficticio. No permite prescribir.","columns":["Elemento","Referencia","Existencia","Estado"],"rows":[["Medicamento DEMO A","MED-001","120 unidades","Disponible"],["Medicamento DEMO B","MED-002","18 unidades","Reposición sugerida"],["Conciliación DEMO-001","ENC-DEMO-1001","Pendiente","Revisión profesional"]]},"workforce":{"title":"Personal y cobertura","description":"Cobertura de turnos y asignaciones de demostración.","columns":["Servicio","Turno","Cobertura","Estado"],"rows":[["Urgencias","Vespertino","12 / 14","2 vacantes"],["Medicina Interna","Vespertino","8 / 8","Completo"],["Enfermería","Nocturno","10 / 12","Cobertura parcial"]]},"supply":{"title":"Abasto y suministros","description":"Existencias y solicitudes de reposición de ejemplo.","columns":["Insumo","Almacén","Existencia","Estado"],"rows":[["Material de curación","Central","64 cajas","Disponible"],["Equipo de protección","Central","12 cajas","Reposición sugerida"],["Solución DEMO","Farmacia","31 unidades","Disponible"]]},"finance":{"title":"Finanzas y ciclo de ingresos","description":"Indicadores administrativos sintéticos; no representan contabilidad oficial.","columns":["Proceso","Referencia","Estado","Área responsable"],"rows":[["Cuenta hospitalaria","FIN-DEMO-01","En conciliación","Finanzas"],["Autorización","FIN-DEMO-02","Pendiente","Trabajo social"],["Corte operativo","FIN-DEMO-03","Preparado","Administración"]]},"facilities":{"title":"Infraestructura y biomédica","description":"Disponibilidad de equipo e incidencias de mantenimiento ficticias.","columns":["Activo","Ubicación","Orden","Estado"],"rows":[["Monitor DEMO-01","Urgencias","MTTO-101","Operativo"],["Bomba DEMO-04","Medicina Interna","MTTO-102","Mantenimiento programado"],["Elevador DEMO-02","Edificio A","MTTO-103","Operativo"]]},"intelligence":{"title":"Inteligencia institucional","description":"Indicadores descriptivos de ejemplo; requieren definición y validación institucional.","columns":["Indicador","Valor DEMO","Ventana","Nota"],"rows":[["Ocupación hospitalaria","78.9%","Corte diario","Denominador sintético"],["Tiempo de asignación de cama","42 min","Últimos 7 días","No validado"],["Tareas con responsable","94%","Corte diario","Indicador de workflow"]]}};
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".svg":"image/svg+xml"};
 const json=(res,status,payload)=>{res.writeHead(status,{"content-type":"application/json; charset=utf-8","cache-control":"no-store"});res.end(JSON.stringify(payload));};
@@ -48,6 +108,16 @@ function can(role,permission){const map={task_update:["director","nurse","admiss
 const server=http.createServer(async(req,res)=>{
   const url=new URL(req.url,"http://localhost");
   try{
+    if (url.pathname === "/api/demo/manifest") {
+      if (req.method !== "GET") return json(res, 405, { error: { code: "METHOD_NOT_ALLOWED", message: "Método no permitido." } });
+      return json(res, 200, envelope("demo-manifest", buildDemoManifest()));
+    }
+    if (url.pathname === "/api/demo/reset") {
+      if (req.method !== "POST") return json(res, 405, { error: { code: "METHOD_NOT_ALLOWED", message: "Método no permitido." } });
+      const command = await readBody(req);
+      if (Object.keys(command).length) return json(res, 400, { error: { code: "UNKNOWN_FIELD", message: "El reinicio no acepta parámetros." } });
+      return json(res, 200, envelope("demo-reset", resetDemoState()));
+    }
     if(url.pathname.startsWith("/api/synthetic-hospital/")){
       if(!["GET","POST"].includes(req.method))return json(res,405,{error:{code:"METHOD_NOT_ALLOWED",message:"Método no permitido."}});
       const body=req.method==="POST"?await readBody(req):undefined;
