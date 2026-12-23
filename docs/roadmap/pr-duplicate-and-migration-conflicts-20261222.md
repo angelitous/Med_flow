@@ -50,6 +50,32 @@ The same table names with incompatible service codes, quotas, permission codes, 
 
 **Required action:** adjudicate the intended bounded context and capacity contract first. Select one implementation or design a single compatible schema/API, then produce one migration and one set of RLS/authorization tests. Re-run all worker tests across acquire, renew, completion, failure, cancellation, shutdown, expiry, concurrent replicas and facility isolation. Keep #66 and #67 unmerged until this decision is recorded.
 
+## P0 — Duplicate ADR number and divergent partner-worker capacity contracts: #66 vs #67
+
+The capacity alternatives also collide in the architecture decision record namespace:
+
+- #66 adds `docs/adr/ADR-033-postgres-distributed-partner-worker-admission.md`.
+- #67 adds `docs/adr/ADR-033-distributed-worker-capacity-admission.md`.
+
+They both claim ADR-033 but describe materially different policy contracts:
+
+| Design property | #66 — distributed capacity/rate | #67 — global + facility capacity |
+|---|---|---|
+| Service code | `partner_fhir_poll` | `partner_sandbox_poll` |
+| Defaults | 2 global concurrent / 60 admissions per minute | 8 global / 4 per facility |
+| Hard config bounds | 1–32 concurrent; 1–3600 admissions/minute | 1–256 global; 1–50 per facility |
+| Per-facility quota | Not in the described policy contract | Explicit per-facility hard limit |
+| Rate limiting | PostgreSQL token bucket | No request-rate token bucket |
+| Serialization | Policy-row `FOR UPDATE` plus DB triggers/guards | Tenant/service transaction advisory lock |
+| Reservation ownership | Opaque lease token/generation and reservation rows | Opaque capacity reservation ID linked to the poll job |
+| Database enforcement | Multiple triggers independently guard lease and reservation transitions | Composite FK, RLS and transaction/repository enforcement; migration has no equivalent trigger set |
+| Fail-closed model | Refuses local-only admission when the distributed policy is unavailable | PostgreSQL is the shared admission authority; no Redis/local quota fallback |
+| Key test evidence | Tests rate-token exhaustion, concurrent claim bound, trigger rejection of direct SQL lease transition and fenced release | Tests per-tenant + per-facility concurrent bounds, policy authorization, lease reservation and release |
+
+**Technical assessment:** neither ADR can be accepted verbatim as the single architecture decision. #67 explicitly solves facility fairness/burst isolation. #66 has stronger independent database guards and adds upstream request-rate protection. A reconciled design should preserve both requirements if supported by the upstream partner contract: one tenant-wide concurrency cap, one per-facility sublimit, a separately configurable partner rate budget, atomic job+reservation transactions, monotonic fencing, RLS/column grants, and database-enforced lease/reservation invariants. Use a transaction-scoped tenant/service lock as the one serialization primitive and avoid mixing two competing lock protocols unless a measured need exists.
+
+**Required action:** write one superseding ADR-033 (or retain one canonical ADR-033 and assign the other ADR a new number only if it records a genuinely separate decision). Define the canonical service code from the actual adapter and connector registry; do not rename it by assumption. Produce one schema and repository API, with tests for (a) global cap, (b) per-facility cap, (c) partner request-rate budget, (d) simultaneous replicas, (e) direct SQL transition attempts, (f) expired lease reclamation, (g) failed transactions and (h) cross-facility isolation. Keep both PRs unmerged until the unified contract has one implementation and one migration.
+
 ## P0 — Same migration path changed by divergent PRs: #56 and #57
 
 Both PRs touch the exact path `db/migrations/0028_clinical_learning_persistence.sql`, but their current branch HEADs are **diverged**, not a fast-forward parent/child pair. Direct compare #56 HEAD `70a98386...` against #57 HEAD `6c603536...` returns 19 commits ahead and 19 behind, with merge base `1467c3ea...`. The two versions of the same-path SQL are materially different: #56's file is 683 lines (blob `535b6e78...`); #57's is 1,152 lines (blob `264eb943...`). The #57 base SHA is an older ancestor of #56, but that does not mean #57 contains current #56 HEAD.
