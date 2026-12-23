@@ -204,6 +204,8 @@ export function normalizeIterRows(rows, options = {}) {
       municipality: aliases(row, ["NOM_MUN", "MUNICIPIO"]),
       localityCode: locality ? locality.padStart(4, "0") : null,
       locality: aliases(row, ["NOM_LOC", "LOCALIDAD"]),
+      localityType: locality === "9998" ? "ONE_DWELLING_LOCALITIES_AGGREGATE" : locality === "9999" ? "TWO_DWELLING_LOCALITIES_AGGREGATE" : "LOCALITY",
+      assignableToFacility: locality !== "9998" && locality !== "9999",
       populationTotal: intOrNull(aliases(row, ["POBTOT", "POBLACION_TOTAL", "POBLACION"])),
       populationMale: intOrNull(aliases(row, ["POBMAS", "POBLACION_MASCULINA", "HOMBRES"])),
       populationFemale: intOrNull(aliases(row, ["POBFEM", "POBLACION_FEMENINA", "MUJERES"])),
@@ -301,6 +303,7 @@ export function normalizeAreaAssignments(assignments, localities, establishments
     const key = mun + ":" + loc;
     const locality = lookup.get(key);
     if (!locality) throw new Error("Localidad no encontrada en ITER: " + key);
+    if (locality.assignableToFacility === false || locality.localityType !== "LOCALITY") throw new Error("Los acumulados ITER 9998/9999 no pueden asignarse a centros: " + key);
     if (!["OFFICIAL_ASSIGNMENT", "DOCUMENTED_REFERRAL", "GEOSPATIAL_ESTIMATE"].includes(method)) throw new Error("Método de asignación inválido: " + method);
     if (method === "OFFICIAL_ASSIGNMENT") {
       const uniqueKey = (item.institution || "SESEQ") + ":" + key;
