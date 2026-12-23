@@ -21,7 +21,7 @@ export function satisfiesContractRange(version, range) {
   if (operator === "~") return actual[0] === requested[0] && actual[1] === requested[1];
   if (requested[0] > 0) return actual[0] === requested[0];
   if (requested[1] > 0) return actual[0] === 0 && actual[1] === requested[1];
-  return actual[0] === 0 && actual[1] === 0 && actual[2] >= requested[2];
+  return actual[0] === 0 && actual[1] === 0 && actual[2] === requested[2];
 }
 
 export function validateModuleCatalog(catalog) {
