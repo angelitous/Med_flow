@@ -521,7 +521,7 @@ function simulateOne(profile, state, scenario, seed, horizonHours) {
   const diagnosticTurnaroundMinutes = round(
     (profile.providerCode === "IMSS" ? 52 : 68) * scenario.diagnosticMultiplier /
       Math.max(0.5, staffFactor) +
-      Math.max(0, laboratoryOrders - laboratoryCompleted) * 0.025
+      Math.max(0, totalDiagnosticOrders - laboratoryCompleted - imagingCompleted) * 0.025
   );
 
   const metrics = {
@@ -569,6 +569,11 @@ function simulateOne(profile, state, scenario, seed, horizonHours) {
       classification: NETWORK_CLASSIFICATION,
       publishedInputsRetained: true,
       modeledInputsClearlyMarked: true,
+      simulationMethod: "AGGREGATED_DISCRETE_EVENT_ADMISSION_QUEUE",
+      diagnosticCapacity: {
+        slotsPerTechnicianHour: DIAGNOSTIC_SLOTS_PER_TECHNICIAN_HOUR,
+        classification: "SYNTHETIC_ASSUMPTION"
+      },
       calibration: "NOT_CALIBRATED",
       clinicalUse: false
     }
@@ -838,7 +843,7 @@ export function createSyntheticHospitalNetworkService({ seed = 20261223 } = {}) 
         replications.push(simulateOne(profile, state, scenario, replicationSeed, input.horizonHours));
       }
       const metrics = meanMetricRuns(replications);
-      syncBedInventory(state, replications[0].metrics.occupiedBedsEnd);
+      syncBedInventory(state, metrics.occupiedBedsEnd);
       state.latestMetrics = clone(metrics);
       state.events = clone(replications[0].events);
       state.stateVersion += 1;
