@@ -88,3 +88,60 @@ test("registry has all municipalities and jurisdictions but does not invent catc
   assert.equal(registry.reconciliation.completeStateCatalogImported, false);
   assert.ok(registry.establishments.every(item => item.populationAssociation?.status === "NOT_ASSIGNED"));
 });
+
+test("facility capacity evidence preserves historical versus currently verified infrastructure", () => {
+  const registry = buildHealthSystemRegistry({
+    capacityObservations: [
+      {
+        clues: "QTSSA001752", metric: "censableBeds", value: 120, unit: "beds",
+        evidenceStatus: "CURRENT_VERIFIED", currentOperationalStatus: "FUNCTIONAL",
+        observedOn: "2026-12-01", sourceName: "Facility physical inventory",
+        sourceUrl: "https://example.gob.mx/inventory"
+      },
+      {
+        clues: "QTSSA001752", metric: "consultationRooms", value: 32, unit: "rooms",
+        evidenceStatus: "PUBLISHED_HISTORICAL", currentOperationalStatus: "NOT_VERIFIED",
+        observedOn: "2020-09-02", sourceName: "Hospital opening release",
+        sourceUrl: "https://example.gob.mx/hospital-opening"
+      }
+    ]
+  });
+  const facility = registry.establishments.find(item => item.clues === "QTSSA001752");
+  assert.equal(facility.capacity.censableBeds, 120);
+  assert.equal(facility.capacity.consultationRooms, null);
+  assert.equal(facility.capacityEvidence.length, 2);
+});
+
+test("capacity observations and referral edges reject unknown facilities", () => {
+  assert.throws(() => buildHealthSystemRegistry({
+    capacityObservations: [{
+      clues: "QTSSA999999", metric: "censableBeds", value: 10, unit: "beds",
+      evidenceStatus: "CURRENT_VERIFIED", currentOperationalStatus: "FUNCTIONAL",
+      observedOn: "2026-12-01", sourceName: "Inventory", sourceUrl: "https://example.gob.mx"
+    }]
+  }), /CLUES de infraestructura no existe/i);
+  assert.throws(() => buildHealthSystemRegistry({
+    referralRelationships: [{
+      originClues: "QTSSA001752", destinationClues: "QTSSA999999",
+      institution: "SESEQ", relationshipType: "REFERRAL",
+      effectiveDate: "2026-01-01", sourceName: "Referral map",
+      sourceUrl: "https://example.gob.mx/referrals"
+    }]
+  }), /Relación de referencia incompleta o inválida/i);
+});
+
+test("documented referrals preserve direction, institution, type and citation", () => {
+  const registry = buildHealthSystemRegistry({
+    referralRelationships: [{
+      originClues: "QTSSA001752", destinationClues: "QTSSA001740",
+      institution: "SESEQ", relationshipType: "REFERRAL",
+      serviceLine: "Pediatría y ginecoobstetricia",
+      effectiveDate: "2026-01-01", sourceName: "Hospital referral protocol",
+      sourceUrl: "https://example.gob.mx/referrals"
+    }]
+  });
+  assert.equal(registry.referrals.length, 1);
+  assert.equal(registry.referrals[0].originClues, "QTSSA001752");
+  assert.equal(registry.referrals[0].destinationClues, "QTSSA001740");
+  assert.equal(registry.referrals[0].institution, "SESEQ");
+});
