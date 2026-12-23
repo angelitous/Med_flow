@@ -196,7 +196,7 @@ export function normalizeIterRows(rows, options = {}) {
       longitude: decimalOrNull(aliases(row, ["LON_DECIMAL", "LONGITUD", "LON"])),
       source
     };
-  }).filter(item => item.municipalityCode && item.localityCode && Number.isInteger(item.populationTotal));
+  }).filter(item => item.municipalityCode && item.localityCode && item.localityCode !== "0000" && Number.isInteger(item.populationTotal));
 }
 
 const normalizeText = value => headerKey(value);
@@ -242,7 +242,7 @@ export function mergeFacilitySources(cluesFacilities = [], seseqFacilities = [])
 export function normalizeAreaAssignments(assignments, localities, establishments = null) {
   if (!Array.isArray(assignments)) throw new TypeError("Asignaciones debe ser arreglo.");
   const lookup = new Map(localities.map(item => [item.municipalityCode + ":" + item.localityCode, item]));
-  const facilityIds = establishments ? new Set(establishments.map(item => item.clues)) : null;
+  const facilityMap = establishments ? new Map(establishments.map(item => [item.clues, item])) : null;
   const official = new Set();
   return assignments.map((item, index) => {
     const clues = clean(item.clues)?.toUpperCase();
@@ -252,7 +252,10 @@ export function normalizeAreaAssignments(assignments, localities, establishments
     if (!clues || !mun || !loc || !method || !clean(item.sourceUrl) || !clean(item.sourceName)) {
       throw new Error("Asignación territorial incompleta en fila " + (index + 1));
     }
-    if (facilityIds && !facilityIds.has(clues)) throw new Error("CLUES no existe en el padrón importado: " + clues);
+    if (facilityMap && !facilityMap.has(clues)) throw new Error("CLUES no existe en el padrón importado: " + clues);
+    const facility = facilityMap?.get(clues);
+    if (facility?.institution && item.institution && facility.institution !== item.institution) throw new Error("La institución de la adscripción no coincide con el establecimiento: " + clues);
+    if (method === "GEOSPATIAL_ESTIMATE" && !clean(item.methodDetails)) throw new Error("Toda asignación geoespacial requiere methodDetails.");
     const key = mun + ":" + loc;
     const locality = lookup.get(key);
     if (!locality) throw new Error("Localidad no encontrada en ITER: " + key);
@@ -266,6 +269,7 @@ export function normalizeAreaAssignments(assignments, localities, establishments
       id: item.id || clues + ":" + key, clues, institution: item.institution || "SESEQ",
       municipalityCode: mun, localityCode: loc, assignmentMethod: method,
       assignmentStatus: method === "OFFICIAL_ASSIGNMENT" ? "OFFICIAL" : method === "DOCUMENTED_REFERRAL" ? "DOCUMENTED_REGIONAL_REFERRAL" : "ESTIMATED",
+      methodDetails: clean(item.methodDetails),
       source: { sourceName: item.sourceName, sourceUrl: item.sourceUrl, retrievedOn: item.retrievedOn || new Date().toISOString().slice(0, 10) },
       populationTotal: locality.populationTotal
     };
@@ -309,7 +313,7 @@ export function normalizeCapacityObservations(observations, establishments) {
     const metric = clean(item.metric);
     const value = Number(item.value);
     const status = clean(item.evidenceStatus);
-    if (!clues || !metric || !Number.isFinite(value) || value < 0 ||
+    if (!clues || !metric || item.value === null || item.value === undefined || item.value === "" || !Number.isInteger(value) || value < 0 ||
         !clean(item.unit) || !clean(item.sourceName) || !clean(item.sourceUrl) ||
         !clean(item.observedOn) || !CAPACITY_METRICS.has(metric) || !CAPACITY_STATUSES.has(status)) {
       throw new Error("Observación de infraestructura incompleta o inválida en fila " + (index + 1));
@@ -348,6 +352,8 @@ export function normalizeReferralRelationships(relationships, establishments) {
         !clean(item.sourceName) || !clean(item.sourceUrl) || !clean(item.effectiveDate)) {
       throw new Error("Relación de referencia incompleta o inválida en fila " + (index + 1));
     }
+    const status = item.status || "DOCUMENTED";
+    if (!["DOCUMENTED", "PLANNED", "SYNTHETIC_ONLY"].includes(status)) throw new Error("Estado de relación de referencia inválido: " + status);
     const key = [item.institution, originClues, destinationClues, type, item.serviceLine || ""].join(":");
     if (seen.has(key)) throw new Error("Relación de referencia duplicada: " + key);
     seen.add(key);
@@ -355,7 +361,7 @@ export function normalizeReferralRelationships(relationships, establishments) {
       id: item.id || "REF-" + String(index + 1).padStart(5, "0"),
       originClues, destinationClues, institution: item.institution,
       relationshipType: type, serviceLine: clean(item.serviceLine),
-      status: item.status || "DOCUMENTED",
+      status,
       effectiveDate: item.effectiveDate,
       source: { sourceName: item.sourceName, sourceUrl: item.sourceUrl, retrievedOn: item.retrievedOn || new Date().toISOString().slice(0, 10) },
       note: clean(item.note)
@@ -400,10 +406,12 @@ export function buildHealthSystemRegistry(options = {}) {
       ...imported.reconciliation,
       seedFacilityCount: seedOnly.length,
       totalRegistryFacilityCount: establishments.length,
-      completeStateCatalogImported: clues.length > 0,
+      cluesSnapshotImported: clues.length > 0,
+      completeStateCatalogVerified: false,
+      completenessStatus: clues.length > 0 ? "CLUES_IMPORTED_REQUIRES_RECONCILIATION" : "PARTIAL_SEED_ONLY",
       caveat: clues.length > 0
-        ? "El catálogo CLUES fue importado; el estado operativo y la completitud deben reconciliarse por corte."
-        : "No se importó el corte CLUES completo; solo hay registros semilla de referencia. No presentar como padrón estatal completo."
+        ? "Se importaron filas CLUES; no se declara completo el padrón ni se valida el estado operativo sin reconciliación independiente."
+        : "No se importó el catálogo CLUES; solo hay registros semilla de referencia. No presentar como padrón estatal completo."
     }
   };
 }
