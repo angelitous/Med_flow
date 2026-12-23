@@ -56,7 +56,11 @@ export function validateModuleCatalog(catalog) {
   const domainOwners = new Map();
   for (const module of byId.values()) {
     if (typeof module.domainId !== "string" || !MODULE_ID.test(module.domainId) ||
-        !Array.isArray(module.readsFrom) || !Array.isArray(module.writesTo)) {
+        !Array.isArray(module.readsFrom) || !Array.isArray(module.writesTo) ||
+        new Set(module.readsFrom).size !== module.readsFrom.length ||
+        new Set(module.writesTo).size !== module.writesTo.length ||
+        module.readsFrom.some(value => typeof value !== "string" || !MODULE_ID.test(value)) ||
+        module.writesTo.some(value => typeof value !== "string" || !MODULE_ID.test(value))) {
       errors.push("invalid_domain_boundary_contract:" + module.moduleId);
       continue;
     }
