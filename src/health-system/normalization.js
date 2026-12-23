@@ -270,7 +270,7 @@ export function normalizeAreaAssignments(assignments, localities, establishments
       municipalityCode: mun, localityCode: loc, assignmentMethod: method,
       assignmentStatus: method === "OFFICIAL_ASSIGNMENT" ? "OFFICIAL" : method === "DOCUMENTED_REFERRAL" ? "DOCUMENTED_REGIONAL_REFERRAL" : "ESTIMATED",
       methodDetails: clean(item.methodDetails),
-      source: { sourceName: item.sourceName, sourceUrl: item.sourceUrl, retrievedOn: item.retrievedOn || new Date().toISOString().slice(0, 10) },
+      source: { sourceId: item.sourceId || null, sourceName: item.sourceName, sourceUrl: item.sourceUrl, retrievedOn: item.retrievedOn || new Date().toISOString().slice(0, 10) },
       populationTotal: locality.populationTotal
     };
   });
@@ -326,7 +326,7 @@ export function normalizeCapacityObservations(observations, establishments) {
       clues, metric, value, unit: item.unit, evidenceStatus: status,
       currentOperationalStatus: item.currentOperationalStatus || "NOT_VERIFIED",
       observedOn: item.observedOn,
-      source: { sourceName: item.sourceName, sourceUrl: item.sourceUrl, retrievedOn: item.retrievedOn || new Date().toISOString().slice(0, 10) },
+      source: { sourceId: item.sourceId || null, sourceName: item.sourceName, sourceUrl: item.sourceUrl, retrievedOn: item.retrievedOn || new Date().toISOString().slice(0, 10) },
       note: clean(item.note)
     };
     target.capacityEvidence.push(observation);
@@ -373,11 +373,42 @@ export function buildHealthSystemRegistry(options = {}) {
   const clues = normalizeCluesRows(options.cluesRows || []);
   const seseq = normalizeSeseqRows(options.seseqRows || []);
   const imported = mergeFacilitySources(clues, seseq);
-  const importedIds = new Set(imported.establishments.map(item => item.clues));
-  const seedOnly = (options.seedFacilities || SEED_FACILITIES).filter(item => !importedIds.has(item.clues)).map(item => ({
-    ...structuredClone(item), normalizationStatus: "SEED_REFERENCE_ONLY"
-  }));
-  const establishments = [...imported.establishments, ...seedOnly].map(item => {
+  const establishmentMap = new Map(imported.establishments.map(item => [item.clues, item]));
+  let seedOnlyCount = 0;
+  let matchedSeedReferenceCount = 0;
+  for (const seed of (options.seedFacilities || SEED_FACILITIES)) {
+    const current = establishmentMap.get(seed.clues);
+    if (!current) {
+      establishmentMap.set(seed.clues, { ...structuredClone(seed), normalizationStatus: "SEED_REFERENCE_ONLY" });
+      seedOnlyCount += 1;
+      continue;
+    }
+    matchedSeedReferenceCount += 1;
+    establishmentMap.set(seed.clues, {
+      ...structuredClone(seed),
+      ...current,
+      id: seed.clues,
+      clues: seed.clues,
+      name: current.name || seed.name,
+      institution: current.institution === "OTHER_UNRESOLVED" ? seed.institution : current.institution || seed.institution,
+      municipalityCode: current.municipalityCode || seed.municipalityCode,
+      municipality: current.municipality || seed.municipality,
+      jurisdictionId: seed.jurisdictionId || current.jurisdictionId || null,
+      facilityType: ["UNKNOWN", "OTHER", "HOSPITAL"].includes(current.facilityType) ? seed.facilityType : current.facilityType,
+      levelOfCare: current.levelOfCare || seed.levelOfCare,
+      address: current.address || seed.address,
+      schedule: current.schedule || seed.schedule,
+      services: current.services || seed.services,
+      capacity: current.capacity || seed.capacity,
+      capacityEvidence: [...(seed.capacityEvidence || []), ...(current.capacityEvidence || [])],
+      workforceEvidence: [...(seed.workforceEvidence || []), ...(current.workforceEvidence || [])],
+      populationAssociation: current.populationAssociation || seed.populationAssociation,
+      sources: [...(current.sources || []), ...(seed.sources || [])],
+      seedReferenceMatched: true,
+      normalizationStatus: "MATCHED_BY_CLUES_WITH_SEED_REFERENCE"
+    });
+  }
+  const establishments = [...establishmentMap.values()].map(item => {
     const municipality = item.municipalityCode ? null : MUNICIPALITIES.find(entry => headerKey(entry.name) === headerKey(item.municipality));
     const code = item.municipalityCode || municipality?.code || null;
     const jurisdiction = item.institution === "SESEQ" ? JURISDICTIONS.find(entry => entry.municipalityCodes.includes(code)) : null;
@@ -385,7 +416,8 @@ export function buildHealthSystemRegistry(options = {}) {
   });
   const localities = normalizeIterRows(options.iterRows || []);
   const assignments = normalizeAreaAssignments(options.areaAssignments || [], localities, establishments);
-  const infrastructureObservations = normalizeCapacityObservations(options.capacityObservations || [], establishments);
+  normalizeCapacityObservations(options.capacityObservations || [], establishments);
+  const infrastructureObservations = establishments.flatMap(item => item.capacityEvidence || []);
   const referrals = normalizeReferralRelationships(options.referralRelationships || [], establishments);
   const totalPopulation = MUNICIPALITIES.reduce((sum, item) => sum + item.population2020, 0);
   const municipalities = MUNICIPALITIES.map(item => ({
@@ -404,7 +436,8 @@ export function buildHealthSystemRegistry(options = {}) {
     infrastructureObservations, referrals,
     reconciliation: {
       ...imported.reconciliation,
-      seedFacilityCount: seedOnly.length,
+      seedFacilityCount: seedOnlyCount,
+      matchedSeedReferenceCount,
       totalRegistryFacilityCount: establishments.length,
       cluesSnapshotImported: clues.length > 0,
       completeStateCatalogVerified: false,
