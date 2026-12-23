@@ -177,7 +177,7 @@ export function createClinicalLearningSourceAdapter({
           let maturityAssessment;
           try {
             maturityAssessment = await diagnosticEvidenceRepository.assessForLearning({
-              ...query, predictionRef, outcomeRef, subjectPartitionKey, snapshotAt: at, readOnly: true
+              ...query, predictionRef, outcomeRef, subjectPartitionKey: patientPartitionKey, snapshotAt: at, readOnly: true
             });
           } catch {
             reject(predictionRef, outcomeRef, ["diagnostic_evidence_assessment_unavailable"]);
