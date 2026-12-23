@@ -443,3 +443,12 @@ The demo now exposes a read-only, source-backed registry for the 18 municipaliti
 - `node scripts/health-system-import.js --help` — offline import of CLUES, SESEQ, ITER, capacity and referral exports with SHA-256 input manifests.
 
 **Evidence boundary:** the current seed contains 17 selected facility records, not the complete statewide CLUES catalogue. No full CLUES or ITER export has yet been imported; no official facility catchments are asserted; unverified facility capacity remains `null`. Institutional populations are not summed as unique people, service flags are not converted into capacity, and SESEQ jurisdiction is not treated as an exclusive catchment. See [Querétaro health-system registry](docs/engineering/queretaro-health-system-registry.md) and [source manifest](data/health-system/source-manifest.json).
+
+
+## Governed diagnostic evidence maturation
+
+The Clinical Intelligence bounded context includes a deterministic, pure evidence-maturation component. It distinguishes source-linked observations from clinician-owned diagnostic hypotheses and clinician-adjudicated outcomes. It evaluates provenance, verification state, chronology, corrections, evidence recency, independent source groups, required domains and institution-defined thresholds.
+
+The only outputs are review states: `not_assessable`, `evidence_gathering`, `discordant` and `review_ready`. The component does not produce a diagnosis or disease probability, mutate a patient diagnosis, issue an order, trigger treatment, or authorize model-training eligibility. It has no HTTP route, database migration, external connector, model-inference endpoint or clinical activation.
+
+Any future workflow must obtain an authenticated, versioned institutional policy and undergo separate authorization, RLS, audit, clinical-safety and local validation review. A clinician's acceptance of a suggestion is not an independent reference standard. See [ADR-054](docs/adr/ADR-054-governed-diagnostic-evidence-maturation.md) and [Diagnostic Evidence Maturation](docs/architecture/diagnostic-evidence-maturation.md).
