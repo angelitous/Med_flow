@@ -287,7 +287,8 @@
         "src/synthetic-hospital/network-catalog.js",
         "src/synthetic-hospital/network-service.js",
         "src/synthetic-hospital/population.js",
-        "src/synthetic-hospital/service.js"
+        "src/synthetic-hospital/service.js",
+        "src/synthetic-hospital/invariants.js"
       ],
       "dependsOn": [
         {
