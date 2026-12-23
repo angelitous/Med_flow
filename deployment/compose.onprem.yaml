@@ -19,13 +19,7 @@ services:
       MEDFLOW_OIDC_CLIENT_ID: ${MEDFLOW_OIDC_CLIENT_ID:?Set institutional browser client ID}
       MEDFLOW_OIDC_SETUP_CLIENT_ID: ${MEDFLOW_OIDC_SETUP_CLIENT_ID:?Set institutional setup client ID}
       MEDFLOW_OIDC_REDIRECT_URI: ${MEDFLOW_OIDC_REDIRECT_URI:?Set exact identity review redirect URI}
-      MEDFLOW_OIDC_CLIENT_ID: ${MEDFLOW_OIDC_CLIENT_ID:?Set institutional browser client ID}
-      MEDFLOW_OIDC_SETUP_CLIENT_ID: ${MEDFLOW_OIDC_SETUP_CLIENT_ID:?Set institutional setup client ID}
-      MEDFLOW_OIDC_REDIRECT_URI: ${MEDFLOW_OIDC_REDIRECT_URI:?Set exact identity review redirect URI}
       MEDFLOW_OIDC_SETUP_REDIRECT_URI: ${MEDFLOW_OIDC_SETUP_REDIRECT_URI:?Set exact setup redirect URI}
-            MEDFLOW_OIDC_AUTHORIZATION_ENDPOINT: ${MEDFLOW_OIDC_AUTHORIZATION_ENDPOINT:?Set institutional OIDC authorization endpoint}
-      MEDFLOW_OIDC_TOKEN_ENDPOINT: ${MEDFLOW_OIDC_TOKEN_ENDPOINT:?Set institutional OIDC token endpoint}
-      MEDFLOW_IDENTITY_HMAC_ACTIVE_KEY_VERSION: ${MEDFLOW_IDENTITY_HMAC_ACTIVE_KEY_VERSION:?Set active HMAC key version}
       MEDFLOW_DATA_DIR: /var/lib/medflow
     ports:
       - "127.0.0.1:${MEDFLOW_BIND_PORT:-4173}:4173"
