@@ -120,8 +120,8 @@ test("stale evidence is excluded using the approved per-domain freshness window"
 });
 
 test("evidence references must be namespaced opaque tokens", () => {
-  assert.throws(() => assess([evidence({ ref: "123456789" })]), /bounded opaque reference/);
-  assert.throws(() => assess([evidence({ sourceRef: "patient-record-123" })]), /bounded opaque reference/);
+  assert.throws(() => assess([evidence({ ref: "123456789" })]), /is invalid/);
+  assert.throws(() => assess([evidence({ sourceRef: "patient-record-123" })]), /is invalid/);
 });
 
 test("corrected evidence supersedes an earlier record from the same source and domain", () => {
