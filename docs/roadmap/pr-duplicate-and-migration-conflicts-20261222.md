@@ -76,6 +76,31 @@ They both claim ADR-033 but describe materially different policy contracts:
 
 **Required action:** write one superseding ADR-033 (or retain one canonical ADR-033 and assign the other ADR a new number only if it records a genuinely separate decision). Define the canonical service code from the actual adapter and connector registry; do not rename it by assumption. Produce one schema and repository API, with tests for (a) global cap, (b) per-facility cap, (c) partner request-rate budget, (d) simultaneous replicas, (e) direct SQL transition attempts, (f) expired lease reclamation, (g) failed transactions and (h) cross-facility isolation. Keep both PRs unmerged until the unified contract has one implementation and one migration.
 
+## Update — Proposed reconciliation branch for #66/#67 capacity conflict: PR #74
+
+As of 2026-12-23, PR #74 (`feat/partner-worker-admission-control-20261223`) is a Draft stacked on #69 → #67. Its current head is `5ec9b02eda302a4df0c3db4f8b6a23fc9aa5d824`.
+
+The proposed implementation takes #67 as the concurrency/reservation foundation and adds a separate PostgreSQL token bucket for **poll-job admissions**. It does not reuse #66's label `max_requests_per_minute`, because a single admitted job can generate more than one outbound HTTP/FHIR request.
+
+Changes captured by #74:
+- Retains tenant-wide and facility-specific concurrent lease caps from #67.
+- Adds `max_job_admissions_per_minute`, `admission_tokens` and `admission_refilled_at` under a DB-time token bucket.
+- Enforces token consumption in the same PostgreSQL transaction as capacity reservation creation, with an insert trigger that checks the current leased job, fencing metadata, global cap, facility cap and token budget.
+- Denies runtime-role policy deletion; configuration updates policy rows in place so `ON DELETE CASCADE` cannot erase active capacity reservations.
+- Defers the job/reservation FK to transaction commit so job state transition and reservation release are atomic, with deferred consistency validation.
+- Adds ADR-034 to state that this rate limit is for *job admissions*, not actual HTTP requests.
+
+This is a **proposed reconciliation**, not an accepted architecture decision yet. Keep #66 and #67 unmerged until ADR-033 is made canonical, the actual upstream partner rate contract is confirmed, and the PR #74 tests/security gates are accepted. If the partner requires a separate network/HTTP request quota, implement it independently in the connector/egress layer and name it precisely.
+
+Validation at this update:
+- PR #74 PostgreSQL 17 tests, `npm test`, core and interoperability simulations: PASS.
+- Code quality: PASS.
+- Secret scan: PASS.
+- CodeQL/dependency audit: PASS at last completed checks.
+- OWASP ZAP: PASS; bounded 20-VU synthetic burst still running at last check.
+- Trivy source/dependency scans: PASS.
+- Trivy institutional container scan: FAIL on inherited Debian 13 glibc `CVE-2026-146838`; do not merge until a verified image remediation or documented risk disposition is completed.
+
 ## P0 — Same migration path changed by divergent PRs: #56 and #57
 
 Both PRs touch the exact path `db/migrations/0028_clinical_learning_persistence.sql`, but their current branch HEADs are **diverged**, not a fast-forward parent/child pair. Direct compare #56 HEAD `70a98386...` against #57 HEAD `6c603536...` returns 19 commits ahead and 19 behind, with merge base `1467c3ea...`. The two versions of the same-path SQL are materially different: #56's file is 683 lines (blob `535b6e78...`); #57's is 1,152 lines (blob `264eb943...`). The #57 base SHA is an older ancestor of #56, but that does not mean #57 contains current #56 HEAD.
