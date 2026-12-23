@@ -2,7 +2,7 @@
   "schemaVersion": "medflow.merge-plan.v1",
   "baseline": {
     "branch": "integration/medflow-platform-train-20261223",
-    "commit": "93af2fecc178a74d61d520b8cbf8c46b83f9e218",
+    "commit": "2c922764c99ad84d33793a2085c90c3dc466b71c",
     "recordedAt": "2026-12-23T10:53:00-06:00"
   },
   "mergePolicy": "rebase-to-current-base-resolve-shared-files-run-contract-and-full-ci-before-merge",
