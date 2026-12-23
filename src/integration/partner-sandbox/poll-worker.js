@@ -2,6 +2,7 @@ import {
   claimDuePartnerPollJobs,
   completePartnerPollJob,
   retryPartnerPollJob,
+  releasePartnerPollJob,
   quarantinePartnerPollJob,
   createPartnerSandboxPersistencePorts
 } from "./persistence-repository.js";
@@ -43,7 +44,7 @@ function sanitizedErrorCode(error) {
     : "PARTNER_WORKER_EXECUTION_ERROR";
 }
 
-async function runBounded(items, concurrency, operation) {
+async function runBounded(items, concurrency, operation, { signal, onSkipped } = {}) {
   const results = new Array(items.length);
   let nextIndex = 0;
   const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
@@ -51,6 +52,10 @@ async function runBounded(items, concurrency, operation) {
       const index = nextIndex;
       nextIndex += 1;
       if (index >= items.length) return;
+      if (signal?.aborted) {
+        results[index] = await onSkipped(items[index]);
+        continue;
+      }
       results[index] = await operation(items[index]);
     }
   });
@@ -58,13 +63,25 @@ async function runBounded(items, concurrency, operation) {
   return results;
 }
 
-async function processClaimedJob(pool, context, job, ports) {
+async function releaseClaimedJob(pool, context, job) {
+  const lease = { jobId: job.id, leaseToken: job.leaseToken, leaseGeneration: job.leaseGeneration };
+  try {
+    const released = await releasePartnerPollJob(pool, context, { ...lease, errorCode: "WORKER_SHUTDOWN" });
+    return { jobId: job.id, status: released.status, reasonCode: "WORKER_SHUTDOWN", attemptCount: released.attemptCount };
+  } catch (error) {
+    if (error?.code === "PARTNER_POLL_LEASE_LOST") return { jobId: job.id, status: "lease_lost" };
+    return { jobId: job.id, status: "worker_error", errorCode: sanitizedErrorCode(error) };
+  }
+}
+
+async function processClaimedJob(pool, context, job, ports, signal) {
   const lease = {
     jobId: job.id,
     leaseToken: job.leaseToken,
     leaseGeneration: job.leaseGeneration
   };
   try {
+    if (signal?.aborted) return await releaseClaimedJob(pool, context, job);
     const resourceId = await ports.resourceReferenceStore.resolve({
       tenantId: context.tenantId,
       facilityId: context.facilityId,
@@ -91,9 +108,13 @@ async function processClaimedJob(pool, context, job, ports) {
       ...persistence,
       resolveEncounter: ports.resolveEncounter,
       resolveLocation: ports.resolveLocation,
-      attempt: job.attempt
+      attempt: job.attempt,
+      signal
     });
 
+    if (signal?.aborted && RETRY_STATUSES.has(result.status)) {
+      return await releaseClaimedJob(pool, context, job);
+    }
     if (SUCCESS_STATUSES.has(result.status)) {
       const scheduled = await completePartnerPollJob(pool, context, {
         ...lease,
@@ -132,6 +153,7 @@ async function processClaimedJob(pool, context, job, ports) {
       reasonCode: result.reasonCode || "PARTNER_SOURCE_REJECTED"
     };
   } catch (error) {
+    if (signal?.aborted) return await releaseClaimedJob(pool, context, job);
     if (error?.code === "PARTNER_POLL_LEASE_LOST") {
       return { jobId: job.id, status: "lease_lost" };
     }
@@ -175,7 +197,8 @@ export async function runPartnerSandboxBatch(pool, context, ports, {
   limit = 10,
   leaseSeconds = 120,
   concurrency = 3,
-  correlationId
+  correlationId,
+  signal
 } = {}) {
   assertWorkerScope(context);
   if (typeof ports?.resourceReferenceStore?.resolve !== "function" ||
@@ -188,6 +211,9 @@ export async function runPartnerSandboxBatch(pool, context, ports, {
   const boundedLease = boundedInteger(leaseSeconds, 120, 30, 900, "leaseSeconds");
   const boundedConcurrency = boundedInteger(concurrency, 3, 1, 8, "concurrency");
 
+  if (signal?.aborted) {
+    return { claimed: 0, scheduled: 0, retryScheduled: 0, dead: 0, quarantined: 0, leaseLost: 0, shutdownReleased: 0, workerErrors: 0, exhaustedToDead: 0, results: [] };
+  }
   const batch = await claimDuePartnerPollJobs(pool, context, {
     limit: boundedLimit,
     leaseSeconds: boundedLease,
@@ -196,7 +222,8 @@ export async function runPartnerSandboxBatch(pool, context, ports, {
   const results = await runBounded(
     batch.claimed,
     boundedConcurrency,
-    job => processClaimedJob(pool, context, job, ports)
+    job => processClaimedJob(pool, context, job, ports, signal),
+    { signal, onSkipped: job => releaseClaimedJob(pool, context, job) }
   );
   const summary = {
     claimed: batch.claimed.length,
@@ -205,6 +232,7 @@ export async function runPartnerSandboxBatch(pool, context, ports, {
     dead: results.filter(result => result.status === "dead").length,
     quarantined: results.filter(result => result.status === "quarantined").length,
     leaseLost: results.filter(result => result.status === "lease_lost").length,
+    shutdownReleased: results.filter(result => result.reasonCode === "WORKER_SHUTDOWN").length,
     workerErrors: results.filter(result => result.status === "worker_error").length,
     exhaustedToDead: batch.exhaustedToDead,
     results

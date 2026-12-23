@@ -337,6 +337,68 @@ test("retry policy caps attempts and delay, including Retry-After headers", () =
 });
 
 
+test("runtime releases an aborted worker request for immediate scheduler recovery without writing evidence", async () => {
+  const p = ports();
+  const controller = new AbortController();
+  p.transport.request = async (_url, init) => new Promise((_resolve, reject) => {
+    init.signal.addEventListener("abort", () => {
+      const error = new Error("synthetic request aborted by worker shutdown");
+      error.code = "MTLS_REQUEST_ABORTED";
+      reject(error);
+    }, { once: true });
+  });
+  const pending = executeFhirSandboxPull({
+    connector, profile, trustedResourceId: resource.id, ...p,
+    now: CLOCK, signal: controller.signal
+  });
+  setTimeout(() => controller.abort(new Error("worker stopping")), 10);
+  const result = await pending;
+  assert.equal(result.status, "retry_scheduled");
+  assert.equal(result.reasonCode, "PARTNER_WORKER_SHUTDOWN");
+  assert.equal(result.delayMs, 0);
+  assert.equal(p.calls.observations.length, 0);
+  assert.equal(p.calls.cursorWrites.length, 0);
+});
+
+test("runtime cancels an in-progress FHIR response stream when the worker shuts down", async () => {
+  const p = ports();
+  const controller = new AbortController();
+  let streamCancelled = false;
+  let notifyReadPending;
+  const readPending = new Promise(resolve => { notifyReadPending = resolve; });
+  p.transport.request = async () => {
+    const body = new ReadableStream({
+      start(stream) {
+        stream.enqueue(new TextEncoder().encode("{"));
+      },
+      pull() {
+        notifyReadPending();
+        return new Promise(() => {});
+      },
+      cancel() {
+        streamCancelled = true;
+      }
+    });
+    return verifiedResponse(body, {
+      status: 200,
+      headers: { "content-type": "application/fhir+json" }
+    });
+  };
+  const pending = executeFhirSandboxPull({
+    connector, profile, trustedResourceId: resource.id, ...p,
+    now: CLOCK, signal: controller.signal
+  });
+  await readPending;
+  controller.abort(new Error("worker shutdown while reading FHIR response"));
+  const result = await pending;
+  assert.equal(result.status, "retry_scheduled");
+  assert.equal(result.reasonCode, "PARTNER_WORKER_SHUTDOWN");
+  assert.equal(result.delayMs, 0);
+  assert.equal(streamCancelled, true);
+  assert.equal(p.calls.observations.length, 0);
+  assert.equal(p.calls.cursorWrites.length, 0);
+});
+
 test("runtime quarantines a response that lacks evidence from the actual TLS socket", async () => {
   const p = ports();
   p.transport.request = async () => new Response(JSON.stringify(resource), {

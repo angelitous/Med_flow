@@ -147,7 +147,7 @@ test("supervisor verifies one service token and runs only explicitly configured 
     intervalMs: 5000,
     healthPort,
     batchLimit: 4,
-    leaseSeconds: 60,
+    leaseSeconds: 90,
     concurrency: 2,
     onLog: () => {}
   });
@@ -169,6 +169,135 @@ test("supervisor verifies one service token and runs only explicitly configured 
   await supervisor.stop();
   assert.equal(supervisor.state.stopping, true);
   await assert.rejects(() => fetch("http://127.0.0.1:" + healthPort + "/healthz"));
+});
+
+test("supervisor isolates one tenant/facility authorization failure from healthy scopes", async t => {
+  const root = await mkdtemp(join(tmpdir(), "medflow-worker-isolated-scope-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const tokenFile = join(root, "worker.token");
+  await writeFile(tokenFile, SYNTHETIC_ACCESS_TOKEN);
+  await chmod(tokenFile, 0o400);
+  const healthPort = await freePort();
+  const batchCalls = [];
+  const supervisor = createPartnerSandboxWorkerSupervisor({
+    pool: { connect() {} },
+    scopes: [
+      { tenantId: TENANT_A, facilityId: FACILITY_A },
+      { tenantId: TENANT_B, facilityId: FACILITY_B }
+    ],
+    tokenFile,
+    verifyAccessToken: async () => ({
+      issuer: "https://identity.medflow.test/",
+      subject: "partner-worker",
+      tokenJti: "worker-token-123",
+      expiresAt: Date.now() / 1000 + 300
+    }),
+    ports: {
+      resourceReferenceStore: { resolve: async () => "enc-synthetic" },
+      resolveEncounter: async () => ({ aggregateId: "55555555-5555-4555-8555-555555555555" }),
+      resolveLocation: async () => ({ locationId: "66666666-6666-4666-8666-666666666666" })
+    },
+    transportProvider: { getTransport: async () => ({}) },
+    resolveContext: async input => {
+      if (input.facilityId === FACILITY_A) {
+        const error = new Error("scope A authorization denied");
+        error.code = "AUTHORIZATION_DENIED";
+        throw error;
+      }
+      return {
+        tenantId: input.tenantId,
+        facilityId: input.facilityId,
+        purposeCode: input.purposeCode,
+        permissionCode: input.permissionCode
+      };
+    },
+    runBatch: async (_pool, context) => {
+      batchCalls.push(context.facilityId);
+      return { claimed: 0, scheduled: 0, retryScheduled: 0, quarantined: 0, workerErrors: 0 };
+    },
+    intervalMs: 5000,
+    healthPort,
+    batchLimit: 4,
+    leaseSeconds: 90,
+    concurrency: 2,
+    onLog: () => {}
+  });
+  t.after(() => supervisor.stop());
+  await supervisor.start();
+  await waitFor(() => supervisor.state.completedCycles >= 1);
+  assert.deepEqual(batchCalls, [FACILITY_B]);
+  assert.equal(supervisor.state.failedScopes, 1);
+  assert.equal(supervisor.state.successfulScopes, 1);
+  assert.equal(supervisor.state.openCircuitScopes, 1);
+  assert.equal(supervisor.state.lastErrorCode, "AUTHORIZATION_DENIED");
+  const ready = await fetch("http://127.0.0.1:" + healthPort + "/readyz");
+  assert.equal(ready.status, 200);
+  const payload = await ready.json();
+  assert.equal(payload.status, "degraded");
+  assert.equal(payload.failedScopes, 1);
+  await supervisor.stop();
+});
+
+test("supervisor propagates shutdown to an active scoped batch before closing", async t => {
+  const root = await mkdtemp(join(tmpdir(), "medflow-worker-shutdown-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const tokenFile = join(root, "worker.token");
+  await writeFile(tokenFile, SYNTHETIC_ACCESS_TOKEN);
+  await chmod(tokenFile, 0o400);
+  const healthPort = await freePort();
+  let batchStarted = false;
+  let observedAbort = false;
+  const supervisor = createPartnerSandboxWorkerSupervisor({
+    pool: { connect() {} },
+    scopes: [{ tenantId: TENANT_A, facilityId: FACILITY_A }],
+    tokenFile,
+    verifyAccessToken: async () => ({
+      issuer: "https://identity.medflow.test/",
+      subject: "partner-worker",
+      tokenJti: "worker-token-123",
+      expiresAt: Date.now() / 1000 + 300
+    }),
+    ports: {
+      resourceReferenceStore: { resolve: async () => "enc-synthetic" },
+      resolveEncounter: async () => ({ aggregateId: "55555555-5555-4555-8555-555555555555" }),
+      resolveLocation: async () => ({ locationId: "66666666-6666-4666-8666-666666666666" })
+    },
+    transportProvider: { getTransport: async () => ({}) },
+    resolveContext: async input => ({
+      tenantId: input.tenantId,
+      facilityId: input.facilityId,
+      purposeCode: input.purposeCode,
+      permissionCode: input.permissionCode
+    }),
+    runBatch: async (_pool, _context, _ports, options) => {
+      assert.ok(options.signal);
+      batchStarted = true;
+      await new Promise(resolve => {
+        if (options.signal.aborted) {
+          observedAbort = true;
+          resolve();
+          return;
+        }
+        options.signal.addEventListener("abort", () => {
+          observedAbort = true;
+          resolve();
+        }, { once: true });
+      });
+      return { claimed: 0, scheduled: 0, retryScheduled: 0, quarantined: 0, workerErrors: 0 };
+    },
+    intervalMs: 5000,
+    healthPort,
+    batchLimit: 4,
+    leaseSeconds: 90,
+    concurrency: 2,
+    onLog: () => {}
+  });
+  t.after(() => supervisor.stop());
+  await supervisor.start();
+  await waitFor(() => batchStarted);
+  await supervisor.stop();
+  assert.equal(observedAbort, true);
+  assert.equal(supervisor.state.stopping, true);
 });
 
 test("supervisor fails readiness closed on token/authorization failure and logs only sanitized codes", async t => {
