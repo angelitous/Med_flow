@@ -59,6 +59,21 @@ test("service exposes the state population frame and tripled 144-record demo cen
   assert.equal(sample.body.data.records.length, 144);
 });
 
+test("coordinated demo reset also clears network simulation and transfer history", () => {
+  const service = createSyntheticHospitalService({ seed: 23 });
+  const run = service.handle("POST", "/api/synthetic-hospital/network/run", {
+    scenarioId: "baseline",
+    seed: 23,
+    replications: 1,
+    horizonHours: 2
+  });
+  assert.equal(run.status, 201);
+  assert.equal(service.handle("GET", "/api/synthetic-hospital/network/runs").body.data.length, 1);
+  service.handle("POST", "/api/synthetic-hospital/reset", {});
+  assert.equal(service.handle("GET", "/api/synthetic-hospital/network/runs").body.data.length, 0);
+  assert.equal(service.handle("GET", "/api/synthetic-hospital/network/transfers").body.data.length, 0);
+});
+
 test("primary demo service mounts the statewide health-system registry", () => {
   const service = createSyntheticHospitalService({ seed: 22 });
   const overview = service.handle("GET", "/api/health-system/overview");
