@@ -38,7 +38,7 @@ The model tiers currently selected by the bootstrapper are:
 | 15 GB reported | qwen3.5:4b | 3.3–4.0 GB | 4,096 tokens | evaluation/connectivity only |
 | Under 15 GB | none | — | bootstrap stops |
 
-These are memory/disk heuristics, not guarantees of usable speed or reliable tool calling. GPU VRAM, memory bandwidth, CPU and context length affect performance. The controller refuses all code-modification tasks on the 4B evaluation-only tier. The 9B tier is limited to one local-only cycle at a time with no automatic push; the 27B/35B tiers are allowed the supervised engineering controller, but every tool action and resulting diff still requires human review.
+These are memory/disk heuristics, not guarantees of usable speed or reliable tool calling. GPU VRAM, memory bandwidth, CPU and context length affect performance. On the 4B evaluation-only tier, the bootstrap aligns `GOOSE_CONTEXT_LIMIT` and `GOOSE_INPUT_LIMIT` with Ollama's `OLLAMA_CONTEXT_LENGTH`, caps generated output at 128 tokens for the connectivity check, disables session naming, and disables the Developer extension to reduce prompt overhead. These settings make the bootstrap smoke test smaller; they do not make the model suitable for engineering. The controller refuses all code-modification tasks on the 4B evaluation-only tier. The 9B tier is limited to one local-only cycle at a time with no automatic push; the 27B/35B tiers are allowed the supervised engineering controller, but every tool action and resulting diff still requires human review.
 
 ## One-time interactive requirements
 
