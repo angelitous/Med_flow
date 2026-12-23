@@ -5,7 +5,7 @@ const IDENTIFIER_FEATURE = /(^|_)(patient|person|subject|member|medical_record|m
 
 const REQUIRED_PORTS = [
   "predictionRepository", "feedbackRepository", "adjudicationRepository",
-  "authorizationRepository", "privacyAssessmentRepository", "diagnosticEvidenceRepository"
+  "authorizationRepository", "privacyAssessmentRepository"
 ];
 
 function requireMethod(port, method, label) {
