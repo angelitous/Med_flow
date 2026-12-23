@@ -21,7 +21,7 @@ test("rejects duplicate numeric prefixes even when descriptions differ", () => {
   ]);
 
   assert.equal(result.valid, false);
-  assert.match(result.errors.join("\n"), /Duplicate migration prefix 19/);
+  assert.match(result.errors.join("\n"), /Duplicate migration prefix 0019/);
 });
 
 test("rejects malformed SQL migration filenames", () => {
