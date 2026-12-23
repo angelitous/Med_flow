@@ -186,3 +186,40 @@ test("officially assigned localities must point to an imported facility of the s
     iterRows: [{ ENTIDAD: "22", MUN: "014", LOC: "1", NOM_MUN: "Querétaro", NOM_LOC: "Localidad A", POBTOT: "100" }]
   }), /institución de la adscripción no coincide/i);
 });
+
+test("SESEQ directory importer recognizes the published column set and all service flags", () => {
+  const [facility] = normalizeSeseqRows([{
+    Jurisdicción: "1",
+    CLUES: "QTSSA000830",
+    "Nombre Establecimiento": "C.S. Santa Barbara",
+    Municipio: "Corregidora",
+    Dirección: "Calle Luis Echeverria s/n",
+    "Dias de Atención": "Lunes a Domingo",
+    "Horarios de Atención": "L-V 8:00 a 20:00",
+    "C. Médica General": "SI",
+    "C. de Odontólogica": "SI",
+    "C. de Nutrición": "NO",
+    "C. de Psicología": "NO",
+    "Ultrasonido Obstétrico": "NO",
+    "S. Vacunación": "SI",
+    "Rayos X": "NO",
+    "Toma de Muestras Lab.": "NO",
+    Telemedicina: "NO",
+    "C. Especialidad": "NO",
+    "Medicina Tradicional": "NO"
+  }]);
+  assert.equal(facility.clues, "QTSSA000830");
+  assert.equal(facility.jurisdictionNumber, 1);
+  assert.equal(facility.municipality, "Corregidora");
+  assert.equal(facility.services.generalMedicine, true);
+  assert.equal(facility.services.dentistry, true);
+  assert.equal(facility.services.nutrition, false);
+  assert.equal(facility.services.psychology, false);
+  assert.equal(facility.services.obstetricUltrasound, false);
+  assert.equal(facility.services.vaccination, true);
+  assert.equal(facility.services.xray, false);
+  assert.equal(facility.services.laboratorySampling, false);
+  assert.equal(facility.services.telemedicine, false);
+  assert.equal(facility.services.specialtyConsultation, false);
+  assert.equal(facility.services.traditionalMedicine, false);
+});
