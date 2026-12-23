@@ -332,7 +332,9 @@ export function compareDiagnosticEvidenceMaturity(previous, current) {
   }
   const previousSubject = previous.subjectPartitionKey ?? null;
   const currentSubject = current.subjectPartitionKey ?? null;
-  if (previousSubject !== currentSubject) {
+  if (!SUBJECT_PARTITION_KEY.test(previousSubject || "") ||
+      !SUBJECT_PARTITION_KEY.test(currentSubject || "") ||
+      previousSubject !== currentSubject) {
     throw new TypeError("longitudinal assessments must refer to the same subject partition");
   }
 
