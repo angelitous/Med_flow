@@ -112,6 +112,10 @@ test("merge plan captures PR dependencies, shared paths and mandatory merge gate
   invalid.sequence.find(item => item.pullRequest === 78).after = [79];
   invalid.sequence.find(item => item.pullRequest === 79).after = [78];
   assert.equal(validateMergePlan(invalid, catalog).valid, false);
+
+  const wrongSharedOrder = structuredClone(plan);
+  wrongSharedOrder.sharedPathOwners["src/piset/repository.js"] = [77, 78, 79];
+  assert.equal(validateMergePlan(wrongSharedOrder, catalog).valid, false);
 });
 
 test("domain event producer and consumer share aggregate-type contract", () => {
