@@ -42,6 +42,7 @@ CREATE POLICY partner_worker_capacity_policy_insert
   WITH CHECK (
     tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
     AND current_setting('medflow.purpose_code', true) = 'operations'
+    AND admission_refilled_at <= clock_timestamp()
     AND (
       (
         current_setting('medflow.permission_code', true) = 'integration.partner.sandbox.process'
