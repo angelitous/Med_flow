@@ -53,6 +53,40 @@ export function validateModuleCatalog(catalog) {
     }
   }
 
+  const domainOwners = new Map();
+  for (const module of byId.values()) {
+    if (typeof module.domainId !== "string" || !MODULE_ID.test(module.domainId) ||
+        !Array.isArray(module.readsFrom) || !Array.isArray(module.writesTo)) {
+      errors.push("invalid_domain_boundary_contract:" + module.moduleId);
+      continue;
+    }
+    if (module.status === "implemented") {
+      if (domainOwners.has(module.domainId)) {
+        errors.push("duplicate_domain_owner:" + module.domainId);
+      } else {
+        domainOwners.set(module.domainId, module);
+      }
+    }
+    if (!module.writesTo.includes(module.domainId) ||
+        module.writesTo.some(domainId => domainId !== module.domainId)) {
+      errors.push("cross_domain_write_forbidden:" + module.moduleId);
+    }
+  }
+
+  for (const module of byId.values()) {
+    for (const readDomain of module.readsFrom || []) {
+      const ownerModule = domainOwners.get(readDomain);
+      if (!ownerModule) {
+        errors.push("unknown_read_domain:" + module.moduleId + "->" + readDomain);
+        continue;
+      }
+      if (readDomain !== module.domainId &&
+          !(module.dependsOn || []).some(dependency => dependency.moduleId === ownerModule.moduleId)) {
+        errors.push("missing_domain_read_dependency:" + module.moduleId + "->" + ownerModule.moduleId);
+      }
+    }
+  }
+
   for (const module of byId.values()) {
     for (const dependency of module.dependsOn || []) {
       const target = byId.get(dependency.moduleId);
