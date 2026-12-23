@@ -146,9 +146,11 @@ BEGIN
         USING ERRCODE = '42501';
     END IF;
   ELSE
-    IF NEW.admission_tokens IS DISTINCT FROM OLD.admission_tokens
-       OR NEW.admission_refilled_at IS DISTINCT FROM OLD.admission_refilled_at THEN
-      RAISE EXCEPTION 'capacity manager cannot directly alter the admission token bucket'
+    IF NEW.admission_tokens IS DISTINCT FROM
+         LEAST(OLD.admission_tokens, NEW.max_job_admissions_per_minute::numeric)
+       OR NEW.admission_refilled_at < OLD.admission_refilled_at
+       OR NEW.admission_refilled_at > v_now THEN
+      RAISE EXCEPTION 'capacity manager may only clamp the admission bucket when lowering its ceiling'
         USING ERRCODE = '42501';
     END IF;
 
