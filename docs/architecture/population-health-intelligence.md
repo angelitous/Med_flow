@@ -30,7 +30,7 @@ The architecture follows the Learning Health System (LHS) cycle: data capture â†
 
 ## 4. Analytical contract
 
-An observation must declare source, dataset, measure, unit, period, geography level/code, dimension, and where relevant a case definition and denominator source. Comparisons are restricted to the same source, geography level/code, measure, case definition, dimension and comparable period duration. Mixed sources, mixed geographies, incompatible periods, duplicate rows or ambiguous denominators are not silently pooled.
+An observation must declare source, dataset, measure, unit, period, geography level/code, dimension, and where relevant a case definition and denominator source. Comparisons are restricted to the same source, geography level/code, measure, case definition, dimension and comparable period duration. Mixed sources, mixed geographies, incompatible periods, duplicate rows or ambiguous denominators are not silently pooled. Temporal baselines additionally remain isolated by dataset code, source-version identifier, denominator-source provenance and unit. Persisted candidate-alert fingerprints include the same provenance dimensions (plus geography, period, case definition and stratification) so distinct source releases or denominators cannot suppress one another through an idempotency collision. A source-version change starts a separate baseline until an explicit, reviewed harmonization policy permits continuity.
 
 The initial signal increment implements a **review-only robust temporal count screen** for aggregate incident-case series:
 
