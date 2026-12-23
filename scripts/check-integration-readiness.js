@@ -1,0 +1,140 @@
+import { readFile, readdir, stat } from "node:fs/promises";
+import { dirname, resolve, sep } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { buildMergeReadinessReport, validateModuleCatalog } from "../src/integration/module-registry.js";
+import { SUPPORTED_AGGREGATE_TYPES, EVENT_TYPE_PATTERN } from "../src/integration/event-catalog.js";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = resolve(here, "..");
+
+async function readJson(relativePath) {
+  return JSON.parse(await readFile(resolve(root, relativePath), "utf8"));
+}
+
+async function pathExists(relativePath) {
+  try {
+    const target = resolve(root, relativePath);
+    if (!target.startsWith(root + sep)) return false;
+    await stat(target);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function validateMergePlan(plan, catalog) {
+  const errors = [];
+  if (!plan || plan.schemaVersion !== "medflow.merge-plan.v1" ||
+      !Array.isArray(plan.sequence) || !plan.baseline?.branch ||
+      !/^[a-f0-9]{40}$/.test(plan.baseline.commit || "")) {
+    return { valid: false, errors: ["invalid_merge_plan_root"] };
+  }
+  const entries = new Map();
+  for (const item of plan.sequence) {
+    if (!Number.isInteger(item.pullRequest) || item.pullRequest < 1 ||
+        typeof item.branch !== "string" || !Array.isArray(item.after) ||
+        !Array.isArray(item.sharedFiles)) {
+      errors.push("invalid_merge_sequence_entry");
+      continue;
+    }
+    if (entries.has(item.pullRequest)) errors.push("duplicate_pull_request:" + item.pullRequest);
+    entries.set(item.pullRequest, item);
+  }
+  const positions = new Map(plan.sequence.map((item, index) => [item.pullRequest, index]));
+  for (const item of plan.sequence) {
+    for (const dependency of item.after || []) {
+      if (!entries.has(dependency)) {
+        errors.push("missing_pr_dependency:" + item.pullRequest + "->" + dependency);
+      } else if (positions.get(dependency) >= positions.get(item.pullRequest)) {
+        errors.push("invalid_pr_merge_order:" + dependency + "->" + item.pullRequest);
+      }
+    }
+  }
+  for (const module of catalog?.modules || []) {
+    if (module.status !== "pending_pr") continue;
+    const planEntry = entries.get(module.pullRequest);
+    if (!planEntry) errors.push("pending_module_not_in_merge_plan:" + module.moduleId);
+  }
+  for (const [path, owners] of Object.entries(plan.sharedPathOwners || {})) {
+    if (!Array.isArray(owners) || owners.length < 2 ||
+        owners.some(owner => !entries.has(owner))) {
+      errors.push("invalid_shared_path_ownership:" + path);
+    }
+    for (const owner of owners || []) {
+      const entry = entries.get(owner);
+      if (entry && !entry.sharedFiles.includes(path)) {
+        errors.push("shared_path_not_declared_by_pr:" + owner + ":" + path);
+      }
+    }
+  }
+  const requiredGates = [
+    "current_base_verified",
+    "pull_request_dependencies_satisfied",
+    "module_contracts_valid",
+    "event_envelope_schema_matches_producer_and_consumer",
+    "migration_registry_passes",
+    "targeted_module_tests_pass",
+    "cross_module_integration_tests_pass",
+    "full_repository_ci_passes",
+    "security_quality_gates_pass"
+  ];
+  for (const gate of requiredGates) {
+    if (!plan.mergeGate?.includes(gate)) errors.push("missing_merge_gate:" + gate);
+  }
+  return { valid: errors.length === 0, errors };
+}
+
+async function main() {
+  const [catalog, plan, eventSchema] = await Promise.all([
+    readJson("contracts/integration/v1/module-catalog.json"),
+    readJson("contracts/integration/v1/merge-plan.json"),
+    readJson("contracts/v2/event-envelope.schema.json")
+  ]);
+  const implementedPaths = [];
+  for (const module of catalog.modules || []) {
+    if (module.status !== "implemented") continue;
+    for (const path of module.requiredPaths || []) {
+      if (!await pathExists(path)) {
+        process.stderr.write("Missing implemented module path: " + module.moduleId + " -> " + path + "\n");
+        process.exitCode = 1;
+        return;
+      }
+      implementedPaths.push(path);
+    }
+  }
+  const catalogResult = validateModuleCatalog(catalog);
+  const planResult = validateMergePlan(plan, catalog);
+  const schemaAggregateTypes = eventSchema?.properties?.aggregatetype?.enum || [];
+  const missingAggregateTypes = SUPPORTED_AGGREGATE_TYPES.filter(type => !schemaAggregateTypes.includes(type));
+  const unexpectedSchemaTypes = schemaAggregateTypes.filter(type => !SUPPORTED_AGGREGATE_TYPES.includes(type));
+  const schemaPattern = eventSchema?.properties?.type?.pattern || "";
+  const regexEquivalent = schemaPattern === "^com\\\\.medflow(?:\\\\.[a-z0-9-]+)+\\\\.v[1-9][0-9]*$";
+  const errors = [
+    ...catalogResult.errors,
+    ...planResult.errors,
+    ...missingAggregateTypes.map(type => "event_schema_missing_aggregate_type:" + type),
+    ...unexpectedSchemaTypes.map(type => "event_schema_has_unsupported_aggregate_type:" + type),
+    ...(!regexEquivalent || !EVENT_TYPE_PATTERN.test("com.medflow.integration.health.v1")
+      ? ["event_type_pattern_mismatch"] : [])
+  ];
+  const report = buildMergeReadinessReport(catalog, { existingPaths: implementedPaths });
+  if (errors.length || !report.valid) {
+    process.stderr.write("MEDFLOW integration readiness check failed:\n");
+    for (const error of [...errors, ...report.errors]) process.stderr.write("- " + error + "\n");
+    process.exitCode = 1;
+    return;
+  }
+  const pending = report.stagedModules.map(item => "PR #" + item.pullRequest + " (" + item.moduleId + ")");
+  process.stdout.write(
+    "MEDFLOW integration foundation valid. " +
+    report.availableModules.length + " base modules, " +
+    pending.length + " staged merge units.\n" +
+    "Dependency order: " + report.dependencyOrder.join(" -> ") + "\n" +
+    "Staged: " + pending.join(", ") + "\n" +
+    "Merge execution remains blocked until each PR is rebased, conflicts resolved, and all gates pass.\n"
+  );
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  await main();
+}
