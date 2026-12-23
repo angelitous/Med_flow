@@ -223,3 +223,37 @@ test("SESEQ directory importer recognizes the published column set and all servi
   assert.equal(facility.services.specialtyConsultation, false);
   assert.equal(facility.services.traditionalMedicine, false);
 });
+ 
+test("ITER locality import retains age, sex and health-affiliation aggregates without imputing suppressed values", () => {
+  const [locality] = normalizeIterRows([{
+    ENTIDAD: "22", MUN: "014", NOM_MUN: "Querétaro", LOC: "123", NOM_LOC: "Localidad de prueba",
+    POBTOT: "1000", POBMAS: "480", POBFEM: "520",
+    POB0_14: "210", POB15_64: "690", POB65_MAS: "100",
+    P_60YMAS: "130", P_60YMAS_F: "75", P_60YMAS_M: "55",
+    P_0A2: "22", P_0A2_F: "10", P_0A2_M: "12",
+    P_18A24: "90", P_18A24_F: "45", P_18A24_M: "45",
+    PDER_SS: "800", PSINDER: "200", PDER_IMSS: "500",
+    PDER_ISTE: "100", PDER_ISTEE: "20", PDER_SEGP: "30",
+    PDER_IMSSB: "0", PAFIL_IPRI: "40", PAFIL_OTRA: "10",
+    LATITUD: "20.5", LONGITUD: "-100.4"
+  }]);
+  assert.deepEqual(locality.ageStructure, {
+    age0To14: 210, age15To64: 690, age65Plus: 100,
+    age60Plus: 130, age60PlusFemale: 75, age60PlusMale: 55,
+    age0To2: 22, age0To2Female: 10, age0To2Male: 12,
+    age18To24: 90, age18To24Female: 45, age18To24Male: 45
+  });
+  assert.deepEqual(locality.healthAffiliation, {
+    affiliatedTotal: 800, notAffiliated: 200, imss: 500, issste: 100,
+    isssteState: 20, formerSeguroPopular: 30, imssBienestar: 0,
+    privateInstitution: 40, otherInstitution: 10
+  });
+  assert.equal(locality.latitude, 20.5);
+  assert.equal(locality.longitude, -100.4);
+  const [suppressed] = normalizeIterRows([{
+    ENTIDAD: "22", MUN: "014", LOC: "124", POBTOT: "4", POBMAS: "*", POBFEM: "*", PSINDER: "*"
+  }]);
+  assert.equal(suppressed.populationTotal, 4);
+  assert.equal(suppressed.populationMale, null);
+  assert.equal(suppressed.healthAffiliation.notAffiliated, null);
+});
