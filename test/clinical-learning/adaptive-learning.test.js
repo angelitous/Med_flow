@@ -61,8 +61,8 @@ test("clinical eligibility rejects administrative coding and unsupported labels"
   const record = makeClinicalRecord(1, {
     adjudication: {
       verdict: "confirmed_against_reference", referenceStandard: "administrative_coding_only",
-      independentReviewer: true, adjudicationRef: "adjudication-1",
-      referenceLabel: index % 2,
+      independentReviewer: true, adjudicationRef: "adjudication:1",
+      referenceLabel: 1,
       adjudicatedAt: "2026-12-03T10:00:00.000Z"
     }
   });
