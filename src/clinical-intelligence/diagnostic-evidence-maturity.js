@@ -24,7 +24,8 @@ const MATURITY_STATES = new Set([
   "discordant",
   "review_ready"
 ]);
-const REF = /^[a-z][a-z0-9_-]{1,31}:[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$/i;
+const REF = /^[a-z][a-z0-9_-]{1,31}:[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/i;
+const SUBJECT_PARTITION_KEY = /^hmac-sha256:[a-f0-9]{64}$/;
 const CODE = /^[a-z][a-z0-9_-]{1,63}$/;
 
 function assertObject(value, label) {
@@ -135,7 +136,7 @@ function validateEvidence(item, index) {
   return { ...item, observedAtMs };
 }
 
-function digestEvidence(items) {
+function digestEvidence(items, { subjectPartitionKey = null, policy, asOf } = {}) {
   const canonical = items
     .map(item => ({
       ref: item.ref,
@@ -150,7 +151,21 @@ function digestEvidence(items) {
       supersedesEvidenceRef: item.supersedesEvidenceRef ?? null
     }))
     .sort((a, b) => a.ref.localeCompare(b.ref));
-  return createHash("sha256").update(JSON.stringify(canonical)).digest("hex");
+  const policyPayload = policy ? {
+    ...policy,
+    requiredDomains: [...policy.requiredDomains].sort(),
+    maxAgeHoursByDomain: Object.fromEntries(
+      Object.entries(policy.maxAgeHoursByDomain).sort(([left], [right]) => left.localeCompare(right))
+    )
+  } : null;
+  const payload = {
+    schemaVersion: "medflow.diagnostic-evidence-maturity-digest.v1",
+    subjectPartitionKey,
+    assessedAt: asOf,
+    policy: policyPayload,
+    evidence: canonical
+  };
+  return createHash("sha256").update(JSON.stringify(payload)).digest("hex");
 }
 
 /**
@@ -162,9 +177,13 @@ function digestEvidence(items) {
  * universal clinical cut-offs. Evidence must be source-linked, verified,
  * final/corrected, temporally valid, and assessed under an approved policy.
  */
-export function assessDiagnosticEvidenceMaturity({ evidence, policy, asOf }) {
+export function assessDiagnosticEvidenceMaturity({ evidence, policy, asOf, subjectPartitionKey = null }) {
   const asOfMs = parseIsoTimestamp(asOf, "asOf");
   const approvedPolicy = validatePolicy(policy, asOfMs);
+  if (subjectPartitionKey !== null &&
+      (typeof subjectPartitionKey !== "string" || !SUBJECT_PARTITION_KEY.test(subjectPartitionKey))) {
+    throw new TypeError("subjectPartitionKey must be a bounded HMAC-SHA256 partition key");
+  }
   if (!Array.isArray(evidence) || evidence.length > 500) {
     throw new TypeError("evidence must be an array containing at most 500 items");
   }
@@ -256,6 +275,7 @@ export function assessDiagnosticEvidenceMaturity({ evidence, policy, asOf }) {
   return {
     schemaVersion: "1.0.0",
     assessedAt: asOf,
+    subjectPartitionKey,
     policy: {
       version: approvedPolicy.version,
       approvedBy: approvedPolicy.approvedBy,
@@ -285,7 +305,7 @@ export function assessDiagnosticEvidenceMaturity({ evidence, policy, asOf }) {
     missingDomains,
     usableEvidenceRefs: usable.map(item => item.ref).sort(),
     excludedEvidence: excludedEvidence.sort((a, b) => a.ref.localeCompare(b.ref)),
-    evidenceDigest: digestEvidence(usable),
+    evidenceDigest: digestEvidence(usable, { subjectPartitionKey, policy: approvedPolicy, asOf }),
     discordanceType: hasCrossGroupConflict
       ? "independent_sources"
       : hasWithinGroupConflict
@@ -310,6 +330,11 @@ export function compareDiagnosticEvidenceMaturity(previous, current) {
   if (!Array.isArray(previous.usableEvidenceRefs) || !Array.isArray(current.usableEvidenceRefs)) {
     throw new TypeError("both assessments must contain usableEvidenceRefs arrays");
   }
+  const previousSubject = previous.subjectPartitionKey ?? null;
+  const currentSubject = current.subjectPartitionKey ?? null;
+  if (previousSubject !== currentSubject) {
+    throw new TypeError("longitudinal assessments must refer to the same subject partition");
+  }
 
   const previousRefs = new Set(previous.usableEvidenceRefs);
   const currentRefs = new Set(current.usableEvidenceRefs);
@@ -322,6 +347,7 @@ export function compareDiagnosticEvidenceMaturity(previous, current) {
     (noLongerIncludedEvidenceRefs.length > 0 && current.maturityStatus !== "review_ready");
 
   return {
+    subjectPartitionKey: currentSubject,
     previousMaturityStatus: previous.maturityStatus,
     currentMaturityStatus: current.maturityStatus,
     statusChanged,
