@@ -118,10 +118,11 @@ test("demo API enforces role scope and supports task state updates",async t=>{
  const healthSystemWrite=await fetch(base+"/api/health-system/facilities",{method:"POST",headers:{"content-type":"application/json"},body:"{}"});
  assert.equal(healthSystemWrite.status,405,"health-system reference registry is read-only in DEMO");
 
- const networkOverview=await fetch(base+"/api/synthetic-hospital/network/overview").then(r=>r.json());
- assert.equal(networkOverview.status,200);
- assert.equal(networkOverview.body.environment,"SYNTHETIC_ONLY");
- assert.equal(networkOverview.body.data.network.hospitalCount,3);
+ const networkOverviewResponse=await fetch(base+"/api/synthetic-hospital/network/overview");
+ assert.equal(networkOverviewResponse.status,200);
+ const networkOverview=await networkOverviewResponse.json();
+ assert.equal(networkOverview.environment,"SYNTHETIC_ONLY");
+ assert.equal(networkOverview.data.network.hospitalCount,3);
  const networkRun=await fetch(base+"/api/synthetic-hospital/network/run",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({scenarioId:"baseline",seed:23,replications:1,horizonHours:2})});
  assert.equal(networkRun.status,201);
  const networkRuns=await fetch(base+"/api/synthetic-hospital/network/runs").then(r=>r.json());
