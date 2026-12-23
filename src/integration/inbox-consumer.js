@@ -1,7 +1,9 @@
 import { sha256Canonical } from "./domain-events.js";
 import { assertMedflowEventEnvelope } from "./event-catalog.js";
 
-const CONSUMER_ID_PATTERN = /^[a-z][a-z0-9._-]{1,63}$/;\n\nasync function withConsumerTransaction(pool, tenantId, consumerId, callback) {
+const CONSUMER_ID_PATTERN = /^[a-z][a-z0-9._-]{1,63}$/;
+
+async function withConsumerTransaction(pool, tenantId, consumerId, callback) {
   const client = await pool.connect();
   let destroy = false;
   try {
