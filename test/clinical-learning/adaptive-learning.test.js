@@ -157,6 +157,23 @@ test("clinical dataset builder signs manifest and splits by patient without leak
   assert.deepEqual(Object.keys(dataset.splits).sort(), ["test", "train", "validation"]);
 });
 
+test("clinical dataset signature cryptographically binds its signing key identifier", () => {
+  const records = Array.from({ length: 600 }, (_, index) => makeClinicalRecord(index + 1000));
+  const dataset = buildClinicalDataset(records, {
+    splitSecret, snapshotAt: now,
+    signingKeyPem: keyPair.privateKey.export({ type: "pkcs8", format: "pem" }),
+    signingKeyId: "key:institution-test-v1"
+  });
+  const publicKey = keyPair.publicKey.export({ type: "spki", format: "pem" });
+  const changedManifest = { ...dataset.manifest, signingKeyId: "key:attacker" };
+  assert.equal(verifyDatasetManifestSignature(changedManifest, changedManifest.signature, publicKey), false);
+  const changedSignature = {
+    ...dataset.manifest.signature,
+    keyId: "key:attacker"
+  };
+  assert.equal(verifyDatasetManifestSignature(dataset.manifest, changedSignature, publicKey), false);
+});
+
 test("clinical dataset builder fails closed without institution signing credentials", () => {
   assert.throws(() => buildClinicalDataset(
     Array.from({ length: 30 }, (_, index) => makeClinicalRecord(index)), { splitSecret, snapshotAt: now }
