@@ -257,3 +257,33 @@ test("ITER locality import retains age, sex and health-affiliation aggregates wi
   assert.equal(suppressed.populationMale, null);
   assert.equal(suppressed.healthAffiliation.notAffiliated, null);
 });
+ 
+test("municipal and sanitary-jurisdiction summaries conserve the census reference population", () => {
+  const registry = buildHealthSystemRegistry();
+  assert.equal(registry.municipalities.reduce((sum, item) => sum + item.population2020, 0), 2368467);
+  assert.equal(registry.jurisdictions.reduce((sum, item) => sum + item.censusPopulation2020, 0), 2368467);
+  assert.deepEqual(registry.jurisdictions.map(item => item.municipalityCount), [4, 5, 5, 4]);
+  const queretaro = registry.municipalities.find(item => item.code === "014");
+  assert.equal(queretaro.facilityCountByInstitution.SESEQ, 3);
+  assert.equal(queretaro.censusYear, 2020);
+});
+
+test("official locality catchment totals are attached to the matching facility and remain scoped", () => {
+  const registry = buildHealthSystemRegistry({
+    iterRows: [
+      { ENTIDAD: "22", MUN: "014", LOC: "1", NOM_MUN: "Querétaro", NOM_LOC: "Localidad A", POBTOT: "100" },
+      { ENTIDAD: "22", MUN: "014", LOC: "2", NOM_MUN: "Querétaro", NOM_LOC: "Localidad B", POBTOT: "150" }
+    ],
+    areaAssignments: [{
+      clues: "QTSSA001752", municipalityCode: "014", localityCode: "0001",
+      assignmentMethod: "OFFICIAL_ASSIGNMENT", sourceName: "Official jurisdiction list",
+      sourceUrl: "https://example.gob.mx/adscripcion"
+    }]
+  });
+  const facility = registry.establishments.find(item => item.clues === "QTSSA001752");
+  assert.equal(facility.populationAssociation.status, "OFFICIAL_ASSIGNMENT_PRESENT");
+  assert.equal(facility.populationAssociation.officialAssignedResidents, 100);
+  assert.equal(facility.populationAssociation.assignedLocalityCount, 1);
+  assert.equal(facility.populationAssociation.estimatedResidents, 0);
+  assert.equal(registry.catchments.length, 1);
+});
