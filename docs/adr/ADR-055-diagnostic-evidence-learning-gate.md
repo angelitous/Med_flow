@@ -32,3 +32,17 @@ The existing learning eligibility evaluator remains independently mandatory. It 
 This creates a reproducible lineage from verified evidence through clinical review and independent adjudication to an offline candidate dataset. It also makes policy version changes and evidence changes auditable without creating a parallel clinical database.
 
 The integration remains synthetic-first and requires independent clinical, privacy and institutional governance review before any use with real patients.
+
+
+## Additional implementation constraints
+
+The integrated implementation tightens the original decision as follows:
+
+1. The diagnostic evidence assessment is bound to the same HMAC-SHA256 patient partition as the candidate record. The subject partition and normalized policy are part of the evidence digest; longitudinal comparisons cannot cross patient partitions.
+2. Each eligible record must carry namespaced opaque source-manifest references. The dataset manifest retains the sorted source-manifest set and per-record maturity attestations.
+3. The training label must match the explicit reference label recorded by independent adjudication. A missing or conflicting reference label fails closed.
+4. Feature projection rejects identifier-like feature names, and source-adapter rejection results contain only hashed references.
+5. The institutional Ed25519 signing-key identifier is included in the signed manifest payload and must match the signature envelope.
+6. The manifest distinguishes offline model development from clinical use: `modelDevelopmentEligible=true`, `clinicalUseEligible=false`, and `releaseAllowed=false`.
+
+These controls strengthen provenance and privacy; they do not turn evidence maturity into a diagnostic conclusion or establish clinical validity.
