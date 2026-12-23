@@ -1,0 +1,99 @@
+# MEDFLOW Population Health Intelligence — Architecture and Evidence
+
+**Status:** implemented screening increment; institutional source commissioning and epidemiological validation remain gated.  
+**Owner:** PISET / Operational Intelligence bounded context.  
+**Deployment:** institution-controlled on-premises; no default central PHI replication.
+
+## 1. Purpose
+
+Population Health Intelligence (PHI) is the institution- and network-authorized analytical capability that identifies unmet need, access barriers, capacity mismatch and aggregate epidemiological changes that routine operational reporting may fail to expose. It complements, but does not replace, surveillance authorities, clinical judgment or public-health investigation.
+
+The existing PISET domain is the owner of imported aggregate observations, source batches, measure snapshots and candidate alerts. This increment extends its candidate-signal engine; it does not create a second population database or write to patient-level clinical records.
+
+## 2. Reference architecture and evidence
+
+The architecture follows the Learning Health System (LHS) cycle: data capture → provenance/quality → analysis → interpretation → action → evaluation → feedback. LHS literature identifies legacy EHRs, registries, decision support, organizational learning and data-quality/provenance as core building blocks. The platform therefore uses existing domain-owned repositories and explicit adapters rather than replacing them with a central data lake.
+
+- **LHS framework:** Foley et al., *A framework for understanding, designing, developing and evaluating learning health systems* (2023), DOI 10.1002/lrh2.10315.
+- **LHS architecture:** *Architectural frameworks: defining the structures for implementing learning health systems* (2017), DOI 10.1186/s13012-017-0607-7.
+- **Interoperability:** HL7 FHIR R4/R5 partner-specific profiles; Bulk Data asynchronous export for governed cohort-scale extraction. Bulk Data is transport/exchange, not legal authority or a substitute for downstream validation.
+- **Analytical harmonization:** OMOP CDM v5.4 / OHDSI for observational research and reproducible cohort analysis; OMOP is not the transactional hospital record.
+- **AI governance:** WHO *Ethics and governance of AI for health* (2021) and LMM guidance (2024); FUTURE-AI consensus (2025); TRIPOD+AI and DECIDE-AI for reporting and early clinical evaluation where predictive models are proposed.
+
+## 3. Data planes and ownership
+
+1. **Source systems:** HIS/ADT, LIS, RIS/PACS, pharmacy, workforce, resource ledgers, public-health registries and official statistics remain authoritative for the facts they originate.
+2. **Institutional execution plane:** MEDFLOW domain adapters ingest approved, minimum-necessary data with source identifiers, source version, timestamps, terminology mapping and freshness metadata. Identifiable data stay inside the institution trust boundary.
+3. **PISET analytical plane:** stores approved aggregate observations, import manifests, measure definitions, data-quality flags, candidate alerts and human review history. Each observation is tenant/facility/purpose scoped.
+4. **Federated plane:** exchanges only explicitly authorized aggregates or opaque references. No default central patient-level replication.
+5. **Research/clinical learning plane:** receives separate purpose-specific, approved and adjudicated records through the existing clinical-learning adapter. It is not fed automatically by population alerts.
+
+## 4. Analytical contract
+
+An observation must declare source, dataset, measure, unit, period, geography level/code, dimension, and where relevant a case definition and denominator source. Comparisons are restricted to the same source, geography level/code, measure, case definition, dimension and comparable period duration. Mixed sources, mixed geographies, incompatible periods, duplicate rows or ambiguous denominators are not silently pooled.
+
+The initial signal increment implements a **review-only robust temporal count screen** for aggregate incident-case series:
+
+- At least eight prior comparable periods.
+- Same source, geographic unit, measure, dimension and case-definition reference.
+- Period durations within three days.
+- Median and median absolute deviation (MAD) as robust baseline summaries.
+- Modified robust score using 1.4826 × MAD; candidate threshold 3.5.
+- A conservative floor for zero-MAD baselines.
+- Minimum cell size of five, consistent with the existing PISET aggregate-import disclosure floor.
+- No output if a period is duplicated or ambiguous.
+
+This is a deterministic descriptive screen, not a validated outbreak detector. It does not adjust for seasonality, population growth, reporting completeness, testing volume, delayed notifications or spatial autocorrelation. It must not be used to declare an outbreak, diagnose an individual, allocate resources automatically or initiate public communication. A qualified epidemiology/public-health reviewer must validate source coverage, case definition, denominator, reporting delay and local context.
+
+## 5. Clinical learning boundary
+
+The clinical learning loop remains separate:
+
+prediction → physician feedback → observed outcome → independent adjudication → purpose/privacy eligibility → frozen dataset → offline training → independent evaluation → governance decision.
+
+Population signals are not patient labels. Aggregate trends must never be expanded into patient-level diagnoses or used as pseudo-ground-truth. A physician's accept/reject action is immutable feedback evidence, not an automatic label. The existing adaptive clinical learning runtime keeps all candidates non-deployable until institution-approved validation and release gates are satisfied.
+
+## 6. Governance and privacy
+
+- Purpose, tenant, facility and actor authorization are resolved by the institutional server.
+- Source data retain provenance and licensing; import does not imply permission for secondary use.
+- Direct identifiers and free text are rejected from aggregate payloads.
+- Small cells are suppressed at ingestion; outputs preserve the disclosure floor.
+- Aggregate exports require a separate disclosure review, including differencing/linkage risk and geographic granularity.
+- Alerts are candidates until a human review records accept, false-positive or defer with reason and optimistic version.
+- Every import and review is audited; idempotency and immutable batch digests prevent duplicate or ambiguous ingestion.
+- Public/network release requires additional policy review; minimum cell size alone is not a complete anonymization guarantee.
+
+## 7. Integration sequence
+
+1. PISET aggregate sources: official INEGI/DGIS/SINAVE/CONAPO and institution-owned aggregate exports, each with source version, license, methodology and coverage.
+2. Operational measures: encounter flow, bed capacity, workforce FTE, diagnostics turnaround, pharmacy stock and referral/access measures through owner-approved read adapters.
+3. FHIR/HL7 adapters: use partner-specific CapabilityStatements, profiles, terminology and conformance tests; use Bulk Data for asynchronous cohort-scale extraction where supported.
+4. Cross-facility federation: exchange approved aggregate snapshots and service/capacity metadata only.
+5. Population evaluation: prospective alert review, sensitivity/PPV against independently adjudicated events, timeliness, false-alert burden and equity-stratified performance.
+
+No live Mexican public-hospital feed is claimed. The current demo and sample data are synthetic. Each government/institution source requires a formal source contract, license/legal basis, methodology review, refresh schedule and owner.
+
+## 8. Release gates
+
+- Data-source authority and licensing confirmed.
+- Measure/denominator semantics and terminology mapped.
+- Data quality and freshness thresholds declared.
+- Tenant/facility/purpose isolation and RLS tests passed.
+- Small-cell and disclosure-risk review passed.
+- Alert thresholds and intended use preregistered.
+- Epidemiology/public-health reviewer approves workflow and limitations.
+- Operational fallback, audit, backup/restore and monitoring commissioned.
+- Clinical AI functions receive separate intended-use, hazard, validation and regulatory review.
+
+## 9. References
+
+1. Foley T, Vale L. *A framework for understanding, designing, developing and evaluating learning health systems.* Learn Health Syst. 2023. DOI: 10.1002/lrh2.10315.
+2. *Architectural frameworks: defining the structures for implementing learning health systems.* Implement Sci. 2017. DOI: 10.1186/s13012-017-0607-7.
+3. HL7 FHIR Bulk Data Access Implementation Guide, v4.0.0; FHIR R4-based asynchronous bulk exchange.
+4. OHDSI. OMOP Common Data Model v5.4.
+5. WHO. *Ethics and governance of artificial intelligence for health.* 2021. ISBN 978-92-4-002920-0.
+6. WHO. *Ethics and governance of artificial intelligence for health: large multi-modal models.* 2024. ISBN 978-92-4-008475-9.
+7. FUTURE-AI: international consensus guideline for trustworthy and deployable healthcare AI. BMJ. 2025. DOI: 10.1136/bmj-2024-081554.
+8. TRIPOD+AI, BMJ. 2024. DOI: 10.1136/bmj-2023-078378.
+9. DECIDE-AI, BMJ. 2022. DOI: 10.1136/bmj-2022-070904.
