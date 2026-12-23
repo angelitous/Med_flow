@@ -58,3 +58,13 @@ test("service exposes the state population frame and tripled 144-record demo cen
   assert.equal(sample.status, 201);
   assert.equal(sample.body.data.records.length, 144);
 });
+
+test("primary demo service mounts the statewide health-system registry", () => {
+  const service = createSyntheticHospitalService({ seed: 22 });
+  const overview = service.handle("GET", "/api/health-system/overview");
+  const facilities = service.handle("GET", "/api/health-system/facilities");
+  assert.equal(overview.status, 200);
+  assert.equal(overview.body.classification, "PUBLIC_SOURCE_REGISTRY");
+  assert.equal(overview.body.data.municipalityCount, 18);
+  assert.ok(facilities.body.data.some(item => item.clues === "QTSSA001752"));
+});
