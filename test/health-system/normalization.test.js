@@ -111,7 +111,7 @@ test("facility capacity evidence preserves historical versus currently verified 
   const facility = registry.establishments.find(item => item.clues === "QTSSA001752");
   assert.equal(facility.capacity.censableBeds, 120);
   assert.equal(facility.capacity.consultationRooms, null);
-  assert.equal(facility.capacityEvidence.length, 2);
+  assert.equal(facility.capacityEvidence.length, 4);
 });
 
 test("capacity observations and referral edges reject unknown facilities", () => {
@@ -155,4 +155,20 @@ test("partial CLUES import never claims complete state coverage", () => {
   assert.equal(registry.reconciliation.cluesSnapshotImported, true);
   assert.equal(registry.reconciliation.completeStateCatalogVerified, false);
   assert.equal(registry.reconciliation.completenessStatus, "CLUES_IMPORTED_REQUIRES_RECONCILIATION");
+});
+ 
+test("CLUES import enriches matching records with the seed reference and keeps provenance", () => {
+  const registry = buildHealthSystemRegistry({
+    cluesRows: [{
+      CLUES: "QTSSA001752", ENTIDAD: "22", MUN: "014",
+      NOM_MUN: "Querétaro", NOM_ESTAB: "Hospital General de Querétaro",
+      INSTITUCION: "SESEQ", TIPOLOGIA: "Hospital"
+    }]
+  });
+  const facility = registry.establishments.find(item => item.clues === "QTSSA001752");
+  assert.equal(registry.reconciliation.matchedSeedReferenceCount, 1);
+  assert.equal(facility.facilityType, "GENERAL_HOSPITAL");
+  assert.ok(facility.services.specialties.length > 0);
+  assert.ok(facility.sources.some(item => item.sourceId === "DGIS_CLUES"));
+  assert.ok(facility.sources.some(item => item.sourceId === "SESEQ_HOSPITAL_DIRECTORY"));
 });
