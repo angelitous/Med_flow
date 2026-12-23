@@ -41,6 +41,14 @@ The four SESEQ sanitary jurisdictions follow the official territorial agreement:
 
 Jurisdiction is an administrative SESEQ boundary. It is not automatically an institutional affiliation area or a primary-care facility's exclusive catchment.
 
+## Municipality and sanitary-jurisdiction summaries
+
+The API calculates each municipality's population reference, establishment-record counts by provider and type, imported locality rows and any locality-assignment counts. It also calculates jurisdiction summaries from the four official municipal groupings: total 2020 resident population, municipality count, facility records located in member municipalities by institution, explicitly registered SESEQ jurisdiction facility records, imported locality rows and catchment-assignment counts.
+
+A provider's facility being physically located in the municipalities of a SESEQ jurisdiction does not make it part of SESEQ or assign it to that jurisdiction. The summary therefore distinguishes `facilitiesLocatedInMunicipalitySet` from `seseqJurisdictionFacilityRecords`. Non-SESEQ networks retain their own institutional identity.
+
+Facility records receive a population-association summary only from imported locality assignments. The API keeps three independent values: official assigned residents, documented referral residents and geospatially estimated residents. No locality assignment means status `NOT_ASSIGNED`, not zero patients or a proven zero catchment.
+
 ## Establishment identity and provider separation
 
 CLUES is the primary establishment key for the national catalogue. The monthly source includes establishment identity, entity/municipality/locality, address, typology and institution fields. The DGIS catalog information page reports September 2026 as its last update, while the historical archive separately lists a November 2026 file (ESTABLECIMIENTO_SALUD_202611.xlsx). MEDFLOW records both dates rather than treating the archive filename as proof that every field was refreshed in that month. DGIS warns that catalogue maintenance relies on updates submitted by responsible state and institutional contacts.
