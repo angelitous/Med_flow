@@ -396,3 +396,29 @@ For institutional commissioning and exact permissions, environment configuration
 ## First institutional demo integration
 
 The command-center and synthetic-campus browser workspaces are coordinated through a shared local demo manifest and a single reset operation. Their synthetic datasets remain deliberately separate: no patient, bed or task synchronization is implied, and neither workspace writes to the authenticated clinical Core or external hospital systems. See the [First Institutional Demo Runbook](docs/engineering/first-institutional-demo-runbook.md) for the presentation sequence, reset behavior and evidence boundaries.
+
+
+## Three-hospital Querétaro network simulation
+
+The synthetic-hospital bounded context now exposes a second, network-level model with three independently scoped public-hospital profiles: Hospital General de Querétaro (SESEQ), Hospital General Regional No. 1 (IMSS) and Hospital General Querétaro (ISSSTE). The reference capacity totals 501 censable bed slots, 117 consultorios and 22 operating rooms. Published figures retain field-level provenance; unreported staffing, department allocation, occupancy and throughput are marked as synthetic assumptions.
+
+The API is mounted in the existing demo process:
+
+- `GET /api/synthetic-hospital/network/manifest` — model versions, source provenance, limits and scenarios.
+- `GET /api/synthetic-hospital/network/overview` — consolidated network capacity and activity.
+- `GET /api/synthetic-hospital/network/hospitals` — institution-separated summaries.
+- `GET /api/synthetic-hospital/network/hospitals/{hospitalId}/state` — hospital-specific operational projection.
+- `GET /api/synthetic-hospital/network/hospitals/{hospitalId}/beds`, `/patients`, `/staff`, `/departments`, `/events` — synthetic resource inventories and projections.
+- `POST /api/synthetic-hospital/network/run` — execute the same scenario over all three hospitals with a deterministic seed, 1–50 replications and a 1–168 hour horizon.
+- `POST /api/synthetic-hospital/network/reset` — restore the initial synthetic baseline.
+
+Example:
+
+```bash
+curl -s http://localhost:4173/api/synthetic-hospital/network/overview
+curl -s -X POST http://localhost:4173/api/synthetic-hospital/network/run \
+  -H "content-type: application/json" \
+  -d '{"scenarioId":"demand-surge","seed":20261223,"replications":10,"horizonHours":24}'
+```
+
+All generated patients, encounters, staff and events are synthetic. The network is in-memory, does not write to the authenticated clinical Core or external hospital systems, and is not a calibrated digital twin or operational forecast. The three institutions are representative profiles, not an exhaustive list of all public hospitals in the state. See [Querétaro three-hospital simulation](docs/engineering/queretaro-three-hospital-simulation.md) for source lineage, assumption boundaries and calibration gates.
