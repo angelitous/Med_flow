@@ -18,6 +18,14 @@ test("demo API enforces role scope and supports task state updates",async t=>{
  let ready=false;
  for(let i=0;i<60;i++){try{const r=await fetch(base+"/api/health");if(r.ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,100));}
  assert.equal(ready,true,"server did not become ready ("+exitState+"). Child output: "+output.join("").slice(-6000));
+ const cspRoutes=["/","/index.html","/core/piset.html","/synthetic-hospital.html"];
+ for(const path of cspRoutes){
+  const response=await fetch(base+path);
+  assert.equal(response.status,200,"demo page should remain available: "+path);
+  const policy=response.headers.get("content-security-policy")||"";
+  assert.match(policy,/style-src-attr 'none'/,"inline style attributes must be blocked: "+path);
+  assert.doesNotMatch(policy,/unsafe-inline/,"unsafe-inline must not be allowed: "+path);
+ }
  const health=await fetch(base+"/api/health").then(r=>r.json());assert.equal(health.data.persistence,"volatile-memory");
  const manifestResponse=await fetch(base+"/api/demo/manifest");assert.equal(manifestResponse.status,200);
  const manifest=await manifestResponse.json();
