@@ -45,4 +45,3 @@ test("demo responses carry a restrictive CSP compatible with existing inline sty
   assert.match(csp, /frame-ancestors 'none'/);
   assert.doesNotMatch(csp, /script-src[^;]*unsafe-inline|script-src[^;]*unsafe-eval/);
 });
-});
