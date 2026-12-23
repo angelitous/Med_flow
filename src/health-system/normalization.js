@@ -239,9 +239,10 @@ export function mergeFacilitySources(cluesFacilities = [], seseqFacilities = [])
   };
 }
 
-export function normalizeAreaAssignments(assignments, localities) {
+export function normalizeAreaAssignments(assignments, localities, establishments = null) {
   if (!Array.isArray(assignments)) throw new TypeError("Asignaciones debe ser arreglo.");
   const lookup = new Map(localities.map(item => [item.municipalityCode + ":" + item.localityCode, item]));
+  const facilityIds = establishments ? new Set(establishments.map(item => item.clues)) : null;
   const official = new Set();
   return assignments.map((item, index) => {
     const clues = clean(item.clues)?.toUpperCase();
@@ -251,6 +252,7 @@ export function normalizeAreaAssignments(assignments, localities) {
     if (!clues || !mun || !loc || !method || !clean(item.sourceUrl) || !clean(item.sourceName)) {
       throw new Error("Asignación territorial incompleta en fila " + (index + 1));
     }
+    if (facilityIds && !facilityIds.has(clues)) throw new Error("CLUES no existe en el padrón importado: " + clues);
     const key = mun + ":" + loc;
     const locality = lookup.get(key);
     if (!locality) throw new Error("Localidad no encontrada en ITER: " + key);
@@ -292,6 +294,75 @@ export function calculateFacilityCatchments(assignments = []) {
   return [...grouped.values()].sort((a, b) => a.clues.localeCompare(b.clues));
 }
 
+const CAPACITY_METRICS = new Set([
+  "consultationRooms", "censableBeds", "nonCensableBeds", "intensiveCareBeds",
+  "operatingRooms", "deliveryRooms", "laboratoryStations", "radiologyRooms",
+  "ultrasoundUnits", "CTUnits", "MRIUnits", "dialysisStations"
+]);
+const CAPACITY_STATUSES = new Set(["CURRENT_VERIFIED", "PUBLISHED_HISTORICAL", "PLANNED", "NOT_VERIFIED"]);
+
+export function normalizeCapacityObservations(observations, establishments) {
+  if (!Array.isArray(observations)) throw new TypeError("Observaciones de infraestructura debe ser arreglo.");
+  const facilityMap = new Map(establishments.map(item => [item.clues, item]));
+  return observations.map((item, index) => {
+    const clues = clean(item.clues)?.toUpperCase();
+    const metric = clean(item.metric);
+    const value = Number(item.value);
+    const status = clean(item.evidenceStatus);
+    if (!clues || !metric || !Number.isFinite(value) || value < 0 ||
+        !clean(item.unit) || !clean(item.sourceName) || !clean(item.sourceUrl) ||
+        !clean(item.observedOn) || !CAPACITY_METRICS.has(metric) || !CAPACITY_STATUSES.has(status)) {
+      throw new Error("Observación de infraestructura incompleta o inválida en fila " + (index + 1));
+    }
+    const target = facilityMap.get(clues);
+    if (!target) throw new Error("CLUES de infraestructura no existe en el padrón: " + clues);
+    if (!target.capacityEvidence) target.capacityEvidence = [];
+    if (!target.capacity) target.capacity = {};
+    const observation = {
+      clues, metric, value, unit: item.unit, evidenceStatus: status,
+      currentOperationalStatus: item.currentOperationalStatus || "NOT_VERIFIED",
+      observedOn: item.observedOn,
+      source: { sourceName: item.sourceName, sourceUrl: item.sourceUrl, retrievedOn: item.retrievedOn || new Date().toISOString().slice(0, 10) },
+      note: clean(item.note)
+    };
+    target.capacityEvidence.push(observation);
+    if (status === "CURRENT_VERIFIED" && observation.currentOperationalStatus === "FUNCTIONAL") {
+      target.capacity[metric] = value;
+    }
+    return observation;
+  });
+}
+
+export function normalizeReferralRelationships(relationships, establishments) {
+  if (!Array.isArray(relationships)) throw new TypeError("Relaciones de referencia debe ser arreglo.");
+  const facilityIds = new Set(establishments.map(item => item.clues));
+  const allowedTypes = new Set(["REFERRAL", "REGIONAL_REFERRAL", "EMERGENCY_TRANSFER", "DIAGNOSTIC_SERVICE"]);
+  const seen = new Set();
+  return relationships.map((item, index) => {
+    const originClues = clean(item.originClues)?.toUpperCase();
+    const destinationClues = clean(item.destinationClues)?.toUpperCase();
+    const type = clean(item.relationshipType);
+    if (!originClues || !destinationClues || originClues === destinationClues ||
+        !facilityIds.has(originClues) || !facilityIds.has(destinationClues) ||
+        !allowedTypes.has(type) || !clean(item.institution) ||
+        !clean(item.sourceName) || !clean(item.sourceUrl) || !clean(item.effectiveDate)) {
+      throw new Error("Relación de referencia incompleta o inválida en fila " + (index + 1));
+    }
+    const key = [item.institution, originClues, destinationClues, type, item.serviceLine || ""].join(":");
+    if (seen.has(key)) throw new Error("Relación de referencia duplicada: " + key);
+    seen.add(key);
+    return {
+      id: item.id || "REF-" + String(index + 1).padStart(5, "0"),
+      originClues, destinationClues, institution: item.institution,
+      relationshipType: type, serviceLine: clean(item.serviceLine),
+      status: item.status || "DOCUMENTED",
+      effectiveDate: item.effectiveDate,
+      source: { sourceName: item.sourceName, sourceUrl: item.sourceUrl, retrievedOn: item.retrievedOn || new Date().toISOString().slice(0, 10) },
+      note: clean(item.note)
+    };
+  });
+}
+
 export function buildHealthSystemRegistry(options = {}) {
   const clues = normalizeCluesRows(options.cluesRows || []);
   const seseq = normalizeSeseqRows(options.seseqRows || []);
@@ -302,7 +373,9 @@ export function buildHealthSystemRegistry(options = {}) {
   }));
   const establishments = [...imported.establishments, ...seedOnly];
   const localities = normalizeIterRows(options.iterRows || []);
-  const assignments = normalizeAreaAssignments(options.areaAssignments || [], localities);
+  const assignments = normalizeAreaAssignments(options.areaAssignments || [], localities, establishments);
+  const infrastructureObservations = normalizeCapacityObservations(options.capacityObservations || [], establishments);
+  const referrals = normalizeReferralRelationships(options.referralRelationships || [], establishments);
   const totalPopulation = MUNICIPALITIES.reduce((sum, item) => sum + item.population2020, 0);
   const municipalities = MUNICIPALITIES.map(item => ({
     ...item,
@@ -317,6 +390,7 @@ export function buildHealthSystemRegistry(options = {}) {
     referencePopulation: { censusYear: 2020, totalPopulation, sourceId: "INEGI_CPV2020_ITER" },
     municipalities, jurisdictions: JURISDICTIONS, establishments, localities,
     areaAssignments: assignments, catchments: calculateFacilityCatchments(assignments),
+    infrastructureObservations, referrals,
     reconciliation: {
       ...imported.reconciliation,
       seedFacilityCount: seedOnly.length,
