@@ -41,6 +41,13 @@ export function securityHeadersFor(mode) {
       "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
       "font-src 'self' data:; connect-src 'self' https:; form-action 'self' https:; " +
       "base-uri 'none'; object-src 'none'; frame-ancestors 'none'";
+  } else {
+    // Demo screens use a small number of inline style attributes for layout,
+    // but all executable JavaScript remains same-origin and no eval is allowed.
+    headers["content-security-policy"] =
+      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; " +
+      "font-src 'self' data:; connect-src 'self'; form-action 'self'; " +
+      "base-uri 'none'; object-src 'none'; frame-ancestors 'none'";
   }
   return Object.freeze(headers);
 }
