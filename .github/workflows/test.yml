@@ -90,6 +90,8 @@ jobs:
           test "$healthy" = true
 
           docker exec "$name" node -e "if (process.version.split('.')[0] !== 'v26') process.exit(1); if (process.getuid() !== 1000) process.exit(2); console.log('runtime=' + process.version + ' uid=' + process.getuid())"
+          docker exec "$name" apk info -v busybox
+          docker exec "$name" apk info -v musl
           test "$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' "$name")" = true
           docker inspect --format '{{json .HostConfig.CapDrop}}' "$name" | grep -q '"ALL"'
           docker inspect --format '{{json .HostConfig.SecurityOpt}}' "$name" | grep -q 'no-new-privileges:true'
