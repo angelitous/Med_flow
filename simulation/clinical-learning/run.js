@@ -22,6 +22,7 @@ process.stdout.write(JSON.stringify({
     exampleCount: dataset.manifest.exampleCount,
     patientCount: dataset.manifest.patientCount,
     splitCounts: dataset.manifest.splitCounts,
+    modelDevelopmentEligible: dataset.manifest.modelDevelopmentEligible,
     clinicalUseEligible: dataset.manifest.clinicalUseEligible
   },
   candidate: {
