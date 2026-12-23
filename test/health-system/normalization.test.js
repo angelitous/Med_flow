@@ -35,11 +35,13 @@ test("SESEQ import maps service booleans, schedules and unreported values", () =
     CLUES: "QTSSA000001", "Nombre Establecimiento": "C.S. Prueba",
     Municipio: "Querétaro", Jurisdicción: "1",
     "Días de Atención": "Lunes a viernes", "Horarios de Atención": "08:00 a 15:30",
-    "C. Médica General": "SI", "C. Odontológica": "NO", "C. de Nutrición": ""
+    "C. Médica General": "SI", "C. de Odontólogica": "NO", "C. de Nutrición": "", "C. de Psicología": "SI", "S. Vacunación": "SI"
   }]);
   assert.equal(result[0].services.generalMedicine, true);
   assert.equal(result[0].services.dentistry, false);
   assert.equal(result[0].services.nutrition, null);
+  assert.equal(result[0].services.psychology, true);
+  assert.equal(result[0].services.vaccination, true);
   assert.equal(result[0].schedule.hours, "08:00 a 15:30");
 });
 
