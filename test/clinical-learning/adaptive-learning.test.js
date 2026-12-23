@@ -126,10 +126,13 @@ test("clinical eligibility rejects post-index features and revoked authorization
 test("clinical dataset builder signs manifest and splits by patient without leakage", () => {
   const records = Array.from({ length: 600 }, (_, index) => makeClinicalRecord(index));
   // Two encounters for one patient must land in the same split.
-  records.push({
-    ...makeClinicalRecord(600, { patientPartitionKey: records[0].patientPartitionKey }),
-    recordRef: "case:opaque-600"
-  });
+  const secondEncounter = makeClinicalRecord(600);
+  secondEncounter.patientPartitionKey = records[0].patientPartitionKey;
+  secondEncounter.diagnosticEvidenceMaturity = {
+    ...secondEncounter.diagnosticEvidenceMaturity,
+    subjectPartitionKey: records[0].patientPartitionKey
+  };
+  records.push({ ...secondEncounter, recordRef: "case:opaque-600" });
   const dataset = buildClinicalDataset(records, {
     splitSecret, snapshotAt: now,
     signingKeyPem: keyPair.privateKey.export({ type: "pkcs8", format: "pem" }),
