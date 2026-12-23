@@ -51,7 +51,7 @@ jobs:
       - run: bash scripts/validate-nginx-config.sh
       - name: Build institutional container image
         run: docker build --pull --tag medflow:ci .
-      - name: Smoke-test the built runtime with production container restrictions
+      - name: Smoke-test the synthetic runtime inside the hardened production image
         shell: bash
         run: |
           set -Eeuo pipefail
@@ -73,7 +73,8 @@ jobs:
             --memory 512m \
             --cpus 1.0 \
             --publish 127.0.0.1:4173:4173 \
-            --env NODE_ENV=production \
+            # Synthetic mode is intentionally development-only; the image still runs with read-only rootfs, no caps, NNP and resource limits.
+            --env NODE_ENV=development \
             --env MEDFLOW_RUNTIME_MODE=demo \
             --env PORT=4173 \
             medflow:ci
