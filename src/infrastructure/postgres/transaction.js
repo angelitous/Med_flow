@@ -1,13 +1,8 @@
 import { AuthenticationError, AuthorizationError } from "../identity/errors.js";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const PURPOSE_CODES = new Set(["treatment", "payment", "operations", "quality", "research"  "clinical.intelligence.assessment.read", "clinical.intelligence.assessment.create",
-  "clinical.intelligence.hypothesis.feedback.read", "clinical.intelligence.hypothesis.feedback",
-  "clinical.outcome.read", "clinical.outcome.reconcile", "clinical.outcome.adjudication.read",
-  "clinical.outcome.adjudicate", "clinical.learning.authorization.read",
-  "clinical.learning.authorization.manage", "clinical.learning.eligibility.read",
-  "clinical.learning.eligibility.evaluate",
-]);
+const PURPOSE_CODES = new Set(["treatment", "payment", "operations", "quality", "research"]);
+
 const PERMISSION_CODES = new Set([
   "patient.read", "patient.create", "encounter.read", "encounter.create", "encounter.update", "bed.read", "bed.assign",
   "patient.identity.match", "patient.identity.adjudicate", "capture.import.create", "capture.import.read", "capture.import.review",
@@ -33,6 +28,12 @@ const PERMISSION_CODES = new Set([
   "patient.care_team.read", "patient.care_team.assign", "patient.care_team.approve", "patient.care_team.end", "patient.care_team.initial_intake",
   "operations.supply.catalog.read", "operations.supply.catalog.create",
   "operations.supply.requisition.read", "operations.supply.requisition.create", "operations.supply.requisition.decide"
+  "clinical.intelligence.assessment.read", "clinical.intelligence.assessment.create",
+  "clinical.intelligence.hypothesis.feedback.read", "clinical.intelligence.hypothesis.feedback",
+  "clinical.outcome.read", "clinical.outcome.reconcile", "clinical.outcome.adjudication.read",
+  "clinical.outcome.adjudicate", "clinical.learning.authorization.read",
+  "clinical.learning.authorization.manage", "clinical.learning.eligibility.read",
+  "clinical.learning.eligibility.evaluate",
 ]);
 const authorizedContexts = new WeakSet();
 
