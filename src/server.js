@@ -151,7 +151,15 @@ const server=http.createServer(async(req,res)=>{
     const file=normalize(join(root,requested));
     const fromRoot=relative(root,file);
     if(fromRoot.startsWith(".."+sep)||isAbsolute(fromRoot)){res.writeHead(403);return res.end();}
-    const body=await readFile(file);
+    let body;
+    try {
+      body = await readFile(file);
+    } catch (error) {
+      if (error?.code === "ENOENT") {
+        return json(res, 404, { error: { code: "NOT_FOUND", message: "Resource not found" } });
+      }
+      throw error;
+    }
     res.writeHead(200,{"content-type":mime[extname(file)]||"application/octet-stream","cache-control":"no-cache"});
     return req.method==="HEAD"?res.end():res.end(body);
   }catch(error){return json(res,error.status||500,{error:{code:error.code||"INTERNAL_ERROR",message:error.status?error.message:"Error interno"}});}
