@@ -2791,6 +2791,8 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     assert.equal(supplyWorkflowStart.status, 201, JSON.stringify(supplyWorkflowStartPayload));
     const supplyWorkflow = (await supplyWorkflowStart.json()).data;
     assert.equal(supplyWorkflow.instance.subject_type, "supply_requisition");
+    assert.equal(supplyWorkflow.instance.patient_id, null);
+    assert.equal(supplyWorkflow.instance.encounter_id, null);
     assert.equal(supplyWorkflow.instance.subject_id, supplyRequisition.id);
     assert.equal(supplyWorkflow.initial_task.owner_role_code, "supply_chain_reviewer");
 
