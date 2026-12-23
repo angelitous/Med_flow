@@ -7,11 +7,16 @@
   "baseline": {
     "branch": "main",
     "commit": "2f11464ec8b5a50b5799e32730adf7823bf8f6ac",
-    "lastMigration": "0018_commissioning_preflight_permission.sql"
+    "lastMigration": "0018_commissioning_preflight_permission.sql",
+    "migrationCount": 18
   },
   "proposalSummary": {
-    "firstProposedMigration": 19,
-    "lastProposedMigration": 44,
+    "proposedEntries": 24,
+    "contestedReservedSequences": [
+      "0040",
+      "0041"
+    ],
+    "lastProposedSequence": "0044",
     "collidingPrefixes": [
       "0019",
       "0020",
@@ -24,326 +29,386 @@
       "0028",
       "0029"
     ],
-    "samePathParentChild": [
-      {
-        "prs": [
-          56,
-          57
-        ],
-        "path": "db/migrations/0028_clinical_learning_persistence.sql",
-        "gitAncestry": "PR #57 base is ancestor of PR #56 head; 15 commits ahead, 0 behind; one final file, not two migrations."
-      }
-    ],
-    "mutuallyExclusiveCandidates": [
-      {
-        "prs": [
-          66,
-          67
-        ],
-        "tableNames": [
-          "integration.partner_worker_capacity_policies",
-          "integration.partner_worker_capacity_leases"
-        ],
-        "decisionRequired": "Choose one canonical contract or design a unified schema before generating a single migration 0041."
-      }
+    "notes": [
+      "This mapping is an integration-order proposal, not an approved migration plan.",
+      "#56/#57 do not form a fast-forward parent/child pair at their current heads; their same-path SQL files differ substantially.",
+      "#66/#67 are competing sibling designs; their schemas cannot both be applied as-is."
     ]
   },
   "proposedEntries": [
     {
+      "proposedSequence": "0019",
       "sourcePr": 28,
       "sourceBranch": "feat/internal-resolution-learning-20261218",
       "sourceHeadSha": "d93f45eaf513ef21ff36c0f5993809291a3b7e5d",
       "sourceBaseBranch": "feat/onprem-lifecycle-security-20261218",
       "sourceBaseSha": "2424c29ce5a7cafd1232e0c4bb77389ecc664b97",
       "sourcePath": "db/migrations/0019_internal_resolution_case_registry.sql",
-      "proposedPath": "db/migrations/0019_internal_resolution_case_registry.sql",
-      "disposition": "confirmed_candidate"
+      "proposedPath": "db/migrations/0019_internal_resolution_case_registry.sql"
     },
     {
+      "proposedSequence": "0020",
       "sourcePr": 28,
       "sourceBranch": "feat/internal-resolution-learning-20261218",
       "sourceHeadSha": "d93f45eaf513ef21ff36c0f5993809291a3b7e5d",
       "sourceBaseBranch": "feat/onprem-lifecycle-security-20261218",
       "sourceBaseSha": "2424c29ce5a7cafd1232e0c4bb77389ecc664b97",
       "sourcePath": "db/migrations/0020_resolution_reporter_identity_scope.sql",
-      "proposedPath": "db/migrations/0020_resolution_reporter_identity_scope.sql",
-      "disposition": "confirmed_candidate"
+      "proposedPath": "db/migrations/0020_resolution_reporter_identity_scope.sql"
     },
     {
+      "proposedSequence": "0021",
       "sourcePr": 28,
       "sourceBranch": "feat/internal-resolution-learning-20261218",
       "sourceHeadSha": "d93f45eaf513ef21ff36c0f5993809291a3b7e5d",
       "sourceBaseBranch": "feat/onprem-lifecycle-security-20261218",
       "sourceBaseSha": "2424c29ce5a7cafd1232e0c4bb77389ecc664b97",
       "sourcePath": "db/migrations/0021_resolution_security_case_scope.sql",
-      "proposedPath": "db/migrations/0021_resolution_security_case_scope.sql",
-      "disposition": "confirmed_candidate"
+      "proposedPath": "db/migrations/0021_resolution_security_case_scope.sql"
     },
     {
+      "proposedSequence": "0022",
       "sourcePr": 28,
       "sourceBranch": "feat/internal-resolution-learning-20261218",
       "sourceHeadSha": "d93f45eaf513ef21ff36c0f5993809291a3b7e5d",
       "sourceBaseBranch": "feat/onprem-lifecycle-security-20261218",
       "sourceBaseSha": "2424c29ce5a7cafd1232e0c4bb77389ecc664b97",
       "sourcePath": "db/migrations/0022_resolution_transition_integrity.sql",
-      "proposedPath": "db/migrations/0022_resolution_transition_integrity.sql",
-      "disposition": "confirmed_candidate"
+      "proposedPath": "db/migrations/0022_resolution_transition_integrity.sql"
     },
     {
+      "proposedSequence": "0023",
       "sourcePr": 28,
       "sourceBranch": "feat/internal-resolution-learning-20261218",
       "sourceHeadSha": "d93f45eaf513ef21ff36c0f5993809291a3b7e5d",
       "sourceBaseBranch": "feat/onprem-lifecycle-security-20261218",
       "sourceBaseSha": "2424c29ce5a7cafd1232e0c4bb77389ecc664b97",
       "sourcePath": "db/migrations/0023_resolution_confidential_reporter_columns.sql",
-      "proposedPath": "db/migrations/0023_resolution_confidential_reporter_columns.sql",
-      "disposition": "confirmed_candidate"
+      "proposedPath": "db/migrations/0023_resolution_confidential_reporter_columns.sql"
     },
     {
+      "proposedSequence": "0024",
       "sourcePr": 28,
       "sourceBranch": "feat/internal-resolution-learning-20261218",
       "sourceHeadSha": "d93f45eaf513ef21ff36c0f5993809291a3b7e5d",
       "sourceBaseBranch": "feat/onprem-lifecycle-security-20261218",
       "sourceBaseSha": "2424c29ce5a7cafd1232e0c4bb77389ecc664b97",
       "sourcePath": "db/migrations/0024_resolution_triage_and_assignments.sql",
-      "proposedPath": "db/migrations/0024_resolution_triage_and_assignments.sql",
-      "disposition": "confirmed_candidate"
+      "proposedPath": "db/migrations/0024_resolution_triage_and_assignments.sql"
     },
     {
+      "proposedSequence": "0025",
       "sourcePr": 28,
       "sourceBranch": "feat/internal-resolution-learning-20261218",
       "sourceHeadSha": "d93f45eaf513ef21ff36c0f5993809291a3b7e5d",
       "sourceBaseBranch": "feat/onprem-lifecycle-security-20261218",
       "sourceBaseSha": "2424c29ce5a7cafd1232e0c4bb77389ecc664b97",
       "sourcePath": "db/migrations/0025_resolution_assignment_sla_and_escalation.sql",
-      "proposedPath": "db/migrations/0025_resolution_assignment_sla_and_escalation.sql",
-      "disposition": "confirmed_candidate"
+      "proposedPath": "db/migrations/0025_resolution_assignment_sla_and_escalation.sql"
     },
     {
+      "proposedSequence": "0026",
       "sourcePr": 35,
       "sourceBranch": "feat/clinical-documentation-runtime-port-20261218",
       "sourceHeadSha": "b672c0c2a66018872b4cf27eb9c3b049d03ceb10",
       "sourceBaseBranch": "feat/clinical-intelligence-census-governance-current-20261219",
       "sourceBaseSha": "4b8f7d0168926342f51309b9c0e6e712f3d73a79",
       "sourcePath": "db/migrations/0019_clinical_documentation_runtime.sql",
-      "proposedPath": "db/migrations/0026_clinical_documentation_runtime.sql",
-      "disposition": "provisional_resequence"
+      "proposedPath": "db/migrations/0026_clinical_documentation_runtime.sql"
     },
     {
+      "proposedSequence": "0027",
       "sourcePr": 39,
       "sourceBranch": "feat/piset-economic-epidemiological-territorial-20261221",
       "sourceHeadSha": "ec6b9c2d863006349f19773086f2b45bfacc9d8b",
       "sourceBaseBranch": "feat/clinical-intelligence-census-governance-current-20261219",
       "sourceBaseSha": "4b8f7d0168926342f51309b9c0e6e712f3d73a79",
       "sourcePath": "db/migrations/0019_piset_aggregate_intelligence.sql",
-      "proposedPath": "db/migrations/0027_piset_aggregate_intelligence.sql",
-      "disposition": "provisional_resequence"
+      "proposedPath": "db/migrations/0027_piset_aggregate_intelligence.sql"
     },
     {
+      "proposedSequence": "0028",
       "sourcePr": 39,
       "sourceBranch": "feat/piset-economic-epidemiological-territorial-20261221",
       "sourceHeadSha": "ec6b9c2d863006349f19773086f2b45bfacc9d8b",
       "sourceBaseBranch": "feat/clinical-intelligence-census-governance-current-20261219",
       "sourceBaseSha": "4b8f7d0168926342f51309b9c0e6e712f3d73a79",
       "sourcePath": "db/migrations/0020_piset_database_privacy_invariants.sql",
-      "proposedPath": "db/migrations/0028_piset_database_privacy_invariants.sql",
-      "disposition": "provisional_resequence"
+      "proposedPath": "db/migrations/0028_piset_database_privacy_invariants.sql"
     },
     {
+      "proposedSequence": "0029",
       "sourcePr": 39,
       "sourceBranch": "feat/piset-economic-epidemiological-territorial-20261221",
       "sourceHeadSha": "ec6b9c2d863006349f19773086f2b45bfacc9d8b",
       "sourceBaseBranch": "feat/clinical-intelligence-census-governance-current-20261219",
       "sourceBaseSha": "4b8f7d0168926342f51309b9c0e6e712f3d73a79",
       "sourcePath": "db/migrations/0021_piset_additional_privacy_checks.sql",
-      "proposedPath": "db/migrations/0029_piset_additional_privacy_checks.sql",
-      "disposition": "provisional_resequence"
+      "proposedPath": "db/migrations/0029_piset_additional_privacy_checks.sql"
     },
     {
+      "proposedSequence": "0030",
       "sourcePr": 39,
       "sourceBranch": "feat/piset-economic-epidemiological-territorial-20261221",
       "sourceHeadSha": "ec6b9c2d863006349f19773086f2b45bfacc9d8b",
       "sourceBaseBranch": "feat/clinical-intelligence-census-governance-current-20261219",
       "sourceBaseSha": "4b8f7d0168926342f51309b9c0e6e712f3d73a79",
       "sourcePath": "db/migrations/0022_piset_privacy_regex_correction.sql",
-      "proposedPath": "db/migrations/0030_piset_privacy_regex_correction.sql",
-      "disposition": "provisional_resequence"
+      "proposedPath": "db/migrations/0030_piset_privacy_regex_correction.sql"
     },
     {
+      "proposedSequence": "0031",
       "sourcePr": 38,
       "sourceBranch": "security/hospital-cyber-resilience-20261221",
       "sourceHeadSha": "0d81e23e02e91b0b38dcf5b18bd0856b7ea569ed",
       "sourceBaseBranch": "feat/piset-economic-epidemiological-territorial-20261221",
       "sourceBaseSha": "ba5c0c82ecf02c0e53e9519b913d4ad0610a9e9e",
       "sourcePath": "db/migrations/0023_audit_action_resource_type_registry.sql",
-      "proposedPath": "db/migrations/0031_audit_action_resource_type_registry.sql",
-      "disposition": "provisional_resequence"
+      "proposedPath": "db/migrations/0031_audit_action_resource_type_registry.sql"
     },
     {
+      "proposedSequence": "0032",
       "sourcePr": 42,
       "sourceBranch": "feat/piset-live-operational-capacity-bridge-20261221",
       "sourceHeadSha": "ef41b12b9b91fafda894c8eb382824ac0eedfa0a",
       "sourceBaseBranch": "feat/piset-economic-epidemiological-territorial-20261221",
       "sourceBaseSha": "ec6b9c2d863006349f19773086f2b45bfacc9d8b",
       "sourcePath": "db/migrations/0023_piset_live_bed_capacity_projection.sql",
-      "proposedPath": "db/migrations/0032_piset_live_bed_capacity_projection.sql",
-      "disposition": "provisional_resequence"
+      "proposedPath": "db/migrations/0032_piset_live_bed_capacity_projection.sql"
     },
     {
+      "proposedSequence": "0033",
       "sourcePr": 42,
       "sourceBranch": "feat/piset-live-operational-capacity-bridge-20261221",
       "sourceHeadSha": "ef41b12b9b91fafda894c8eb382824ac0eedfa0a",
       "sourceBaseBranch": "feat/piset-economic-epidemiological-territorial-20261221",
       "sourceBaseSha": "ec6b9c2d863006349f19773086f2b45bfacc9d8b",
       "sourcePath": "db/migrations/0024_piset_resource_small_cell_suppression.sql",
-      "proposedPath": "db/migrations/0033_piset_resource_small_cell_suppression.sql",
-      "disposition": "provisional_resequence"
+      "proposedPath": "db/migrations/0033_piset_resource_small_cell_suppression.sql"
     },
     {
+      "proposedSequence": "0034",
       "sourcePr": 42,
       "sourceBranch": "feat/piset-live-operational-capacity-bridge-20261221",
       "sourceHeadSha": "ef41b12b9b91fafda894c8eb382824ac0eedfa0a",
       "sourceBaseBranch": "feat/piset-economic-epidemiological-territorial-20261221",
       "sourceBaseSha": "ec6b9c2d863006349f19773086f2b45bfacc9d8b",
       "sourcePath": "db/migrations/0025_piset_explicit_denominator_source.sql",
-      "proposedPath": "db/migrations/0034_piset_explicit_denominator_source.sql",
-      "disposition": "provisional_resequence"
+      "proposedPath": "db/migrations/0034_piset_explicit_denominator_source.sql"
     },
     {
+      "proposedSequence": "0035",
       "sourcePr": 45,
       "sourceBranch": "feat/medflow-operational-maintenance-workflow-20261221",
       "sourceHeadSha": "5e52b9db63603e8b892bcbadc06c017585222e52",
       "sourceBaseBranch": "feat/medflow-infrastructure-operator-robotics-clean-20261221",
       "sourceBaseSha": "449b43a38fe6815aa4436b5bd729aa46d360be47",
       "sourcePath": "db/migrations/0026_operational_workflow_subjects_and_maintenance.sql",
-      "proposedPath": "db/migrations/0035_operational_workflow_subjects_and_maintenance.sql",
-      "disposition": "provisional_resequence"
+      "proposedPath": "db/migrations/0035_operational_workflow_subjects_and_maintenance.sql"
     },
     {
+      "proposedSequence": "0036",
       "sourcePr": 47,
       "sourceBranch": "feat/medflow-nonclinical-supply-requisition-20261221",
       "sourceHeadSha": "35d74c269200ca9fd0a6478d18095ab425f7d21c",
       "sourceBaseBranch": "feat/medflow-operational-maintenance-workflow-20261221",
       "sourceBaseSha": "5e52b9db63603e8b892bcbadc06c017585222e52",
       "sourcePath": "db/migrations/0027_nonclinical_supply_requisitions.sql",
-      "proposedPath": "db/migrations/0036_nonclinical_supply_requisitions.sql",
-      "disposition": "provisional_resequence"
+      "proposedPath": "db/migrations/0036_nonclinical_supply_requisitions.sql"
     },
     {
+      "proposedSequence": "0037",
       "sourcePr": 49,
       "sourceBranch": "feat/identity-service-scoped-access-20261221",
       "sourceHeadSha": "7cbcde3faddec989d28ed7e28c715c741e399b9f",
       "sourceBaseBranch": "feat/medflow-operational-maintenance-workflow-20261221",
       "sourceBaseSha": "5e52b9db63603e8b892bcbadc06c017585222e52",
       "sourcePath": "db/migrations/0027_workforce_service_scoped_access.sql",
-      "proposedPath": "db/migrations/0037_workforce_service_scoped_access.sql",
-      "disposition": "provisional_resequence"
+      "proposedPath": "db/migrations/0037_workforce_service_scoped_access.sql"
     },
     {
+      "proposedSequence": "0038",
       "sourcePr": 55,
       "sourceBranch": "feat/partner-sandbox-persistence-scheduler-20261222",
       "sourceHeadSha": "1ce38b03dc0e36b7696114b2e75849029d415fc4",
       "sourceBaseBranch": "feat/partner-sandbox-runtime-20261222",
       "sourceBaseSha": "f4253ba2c928ded8ec02ce5a283bad0ff480b22e",
       "sourcePath": "db/migrations/0027_partner_sandbox_runtime.sql",
-      "proposedPath": "db/migrations/0038_partner_sandbox_runtime.sql",
-      "disposition": "provisional_resequence"
+      "proposedPath": "db/migrations/0038_partner_sandbox_runtime.sql"
     },
     {
+      "proposedSequence": "0039",
       "sourcePr": 53,
       "sourceBranch": "feat/scim-workforce-lifecycle-20261222",
       "sourceHeadSha": "ff00ada5bc4f7e13b58f0a7546d17e1cbd5f68f3",
       "sourceBaseBranch": "feat/workforce-admin-ui-pkce-20261221",
       "sourceBaseSha": "b46d582bbef425078be3eeaeac63a9aa8c87869e",
       "sourcePath": "db/migrations/0028_workforce_scim_lifecycle.sql",
-      "proposedPath": "db/migrations/0039_workforce_scim_lifecycle.sql",
-      "disposition": "provisional_resequence"
+      "proposedPath": "db/migrations/0039_workforce_scim_lifecycle.sql"
     },
     {
-      "sourcePr": 56,
-      "sourceBranch": "feat/physician-controlled-clinical-learning-loop-20261221",
-      "sourceHeadSha": "70a98386e7fb35738f5c42320917dde97f96bcb6",
-      "sourceBaseBranch": "feat/medflow-nonclinical-supply-requisition-20261221",
-      "sourceBaseSha": "35d74c269200ca9fd0a6478d18095ab425f7d21c",
-      "sourcePath": "db/migrations/0028_clinical_learning_persistence.sql",
-      "proposedPath": "db/migrations/0040_clinical_learning_persistence.sql",
-      "disposition": "single_parent_child_migration"
-    },
-    {
-      "sourcePr": 53,
-      "sourceBranch": "feat/scim-workforce-lifecycle-20261222",
-      "sourceHeadSha": "ff00ada5bc4f7e13b58f0a7546d17e1cbd5f68f3",
-      "sourceBaseBranch": "feat/workforce-admin-ui-pkce-20261221",
-      "sourceBaseSha": "b46d582bbef425078be3eeaeac63a9aa8c87869e",
-      "sourcePath": "db/migrations/0028_workforce_scim_lifecycle.sql",
-      "proposedPath": "db/migrations/0039_workforce_scim_lifecycle.sql",
-      "disposition": "same_as_above_duplicate_pointer"
-    },
-    {
+      "proposedSequence": "0042",
       "sourcePr": 58,
       "sourceBranch": "feat/patient-care-team-rls-20261221",
       "sourceHeadSha": "c0418091c5acdd5161f59850c75170d9210eac57",
       "sourceBaseBranch": "feat/scim-workforce-lifecycle-20261222",
       "sourceBaseSha": "ff00ada5bc4f7e13b58f0a7546d17e1cbd5f68f3",
       "sourcePath": "db/migrations/0029_patient_care_team_rls.sql",
-      "proposedPath": "db/migrations/0042_patient_care_team_rls.sql",
-      "disposition": "provisional_resequence"
+      "proposedPath": "db/migrations/0042_patient_care_team_rls.sql"
     },
     {
+      "proposedSequence": "0043",
       "sourcePr": 59,
       "sourceBranch": "feat/clinical-learning-core-api-20261222",
       "sourceHeadSha": "599cb1918c140f1b782aad6828084b94ef256fd5",
       "sourceBaseBranch": "feat/clinical-learning-persistence-rls-20261222",
       "sourceBaseSha": "6c6035360f033a23eba0dc8ca77f9db7e77a94af",
       "sourcePath": "db/migrations/0029_assessment_feedback_read_scope.sql",
-      "proposedPath": "db/migrations/0043_assessment_feedback_read_scope.sql",
-      "disposition": "provisional_resequence"
+      "proposedPath": "db/migrations/0043_assessment_feedback_read_scope.sql"
     },
     {
+      "proposedSequence": "0044",
       "sourcePr": 58,
       "sourceBranch": "feat/patient-care-team-rls-20261221",
       "sourceHeadSha": "c0418091c5acdd5161f59850c75170d9210eac57",
       "sourceBaseBranch": "feat/scim-workforce-lifecycle-20261222",
       "sourceBaseSha": "ff00ada5bc4f7e13b58f0a7546d17e1cbd5f68f3",
       "sourcePath": "db/migrations/0030_end_care_team_on_workforce_suspension.sql",
-      "proposedPath": "db/migrations/0044_end_care_team_on_workforce_suspension.sql",
-      "disposition": "provisional_resequence"
+      "proposedPath": "db/migrations/0044_end_care_team_on_workforce_suspension.sql"
     }
   ],
-  "conditionalAlternatives": [
+  "contestedEntries": [
     {
-      "sourcePr": 66,
-      "sourceBranch": "feat/distributed-partner-worker-capacity-20261222",
-      "sourceHeadSha": "d10ea193e0ce0c0797761af204391fa84f058583",
-      "sourceBaseBranch": "feat/partner-worker-isolation-recovery-20261222",
-      "sourceBaseSha": "259c66277895dbded7c1e8df3567f3a60100fbf7",
-      "sourcePath": "db/migrations/0028_partner_worker_distributed_capacity.sql",
-      "proposedPath": "db/migrations/0041_partner_worker_capacity.sql",
-      "disposition": "mutually_exclusive_candidate"
+      "reservedProposedSequence": "0040",
+      "proposedPath": "db/migrations/0040_clinical_learning_persistence.sql",
+      "status": "blocked_competing_migration_contents",
+      "candidates": [
+        {
+          "sourcePr": 56,
+          "branch": "feat/physician-controlled-clinical-learning-loop-20261221",
+          "headSha": "70a98386e7fb35738f5c42320917dde97f96bcb6",
+          "baseBranch": "feat/medflow-nonclinical-supply-requisition-20261221",
+          "baseSha": "35d74c269200ca9fd0a6478d18095ab425f7d21c",
+          "sourcePath": "db/migrations/0028_clinical_learning_persistence.sql"
+        },
+        {
+          "sourcePr": 57,
+          "branch": "feat/clinical-learning-persistence-rls-20261222",
+          "headSha": "6c6035360f033a23eba0dc8ca77f9db7e77a94af",
+          "baseBranch": "feat/physician-controlled-clinical-learning-loop-20261221",
+          "baseSha": "da4fe7c44e60c58743d99245279e159b708d7421",
+          "sourcePath": "db/migrations/0028_clinical_learning_persistence.sql"
+        }
+      ],
+      "gitComparison": {
+        "status": "diverged",
+        "ahead": 19,
+        "behind": 19,
+        "mergeBase": "1467c3ea78a6801a70b98af659573d5374c12756"
+      },
+      "contentComparison": {
+        "samePath": true,
+        "parentCandidateLines": 683,
+        "otherCandidateLines": 1152,
+        "blobShas": [
+          "535b6e786130594861b2d2e6bc8dadbcc6c0e57d",
+          "264eb94393c216ff2628b6a32fcddb631ab83bc8"
+        ],
+        "conclusion": "not a linear child update; materially different migration definitions require a schema/security adjudication before one canonical migration is authored."
+      }
     },
     {
-      "sourcePr": 67,
-      "sourceBranch": "feat/partner-worker-global-capacity-20261222",
-      "sourceHeadSha": "5fa2fdb3e611cedfdfd093f9be1d27b4001fb99e",
-      "sourceBaseBranch": "feat/partner-worker-isolation-recovery-20261222",
-      "sourceBaseSha": "259c66277895dbded7c1e8df3567f3a60100fbf7",
-      "sourcePath": "db/migrations/0028_partner_worker_global_capacity.sql",
+      "reservedProposedSequence": "0041",
       "proposedPath": "db/migrations/0041_partner_worker_capacity.sql",
-      "disposition": "mutually_exclusive_candidate"
+      "status": "blocked_competing_schema_designs",
+      "candidates": [
+        {
+          "sourcePr": 66,
+          "branch": "feat/distributed-partner-worker-capacity-20261222",
+          "headSha": "d10ea193e0ce0c0797761af204391fa84f058583",
+          "baseBranch": "feat/partner-worker-isolation-recovery-20261222",
+          "baseSha": "259c66277895dbded7c1e8df3567f3a60100fbf7"
+        },
+        {
+          "sourcePr": 67,
+          "branch": "feat/partner-worker-global-capacity-20261222",
+          "headSha": "5fa2fdb3e611cedfdfd093f9be1d27b4001fb99e",
+          "baseBranch": "feat/partner-worker-isolation-recovery-20261222",
+          "baseSha": "259c66277895dbded7c1e8df3567f3a60100fbf7"
+        }
+      ],
+      "gitComparison": {
+        "status": "sibling_branches_same_parent",
+        "commonParentPr": 63
+      },
+      "conclusion": "Both create the same capacity policy and lease table names with incompatible service codes, quotas, fields and permission models. Choose or redesign one canonical schema before writing a migration."
+    }
+  ],
+  "staleParentHeads": [
+    {
+      "childPr": 38,
+      "parentPr": 39,
+      "compare": {
+        "status": "diverged",
+        "ahead": 45,
+        "behind": 113,
+        "mergeBase": "e41d6e8b42d820d2b8217712078bcd661a60c4cf"
+      }
+    },
+    {
+      "childPr": 40,
+      "parentPr": 39,
+      "compare": {
+        "status": "diverged",
+        "ahead": 9,
+        "behind": 22,
+        "mergeBase": "dfd653f372b6c398210648353bb0ec47f04e71b7"
+      }
+    },
+    {
+      "childPr": 41,
+      "parentPr": 39,
+      "compare": {
+        "status": "diverged",
+        "ahead": 124,
+        "behind": 19,
+        "mergeBase": "f0fd018dc466de4e741b1aadc10a4a3ec40d193b"
+      }
+    },
+    {
+      "childPr": 57,
+      "parentPr": 56,
+      "compare": {
+        "status": "diverged",
+        "ahead": 19,
+        "behind": 19,
+        "mergeBase": "1467c3ea78a6801a70b98af659573d5374c12756"
+      }
+    },
+    {
+      "childPr": 61,
+      "parentPr": 59,
+      "compare": {
+        "status": "diverged",
+        "ahead": 10,
+        "behind": 37,
+        "mergeBase": "7fb480d53f5d672ee0386d645cdc008e55f62681"
+      }
     }
   ],
   "rules": [
-    "This is a sequence proposal only. No migration file was renamed or changed by this plan.",
-    "Every migration must be inspected for dependencies, lock behavior, RLS/grants, data backfill, rollback/recovery and compatibility before final sequence assignment.",
-    "Never edit a migration that has been applied in any environment; use a new forward-only correction.",
-    "The final registry must be derived from the actual integration branch's tree, not PR numbering.",
-    "Re-run PostgreSQL 17 clean-install and upgrade tests on the full selected integration branch."
+    "No migration was renamed or changed by this proposal.",
+    "All SQL must be reviewed for dependencies, transactionality, lock duration, RLS/grants, data backfill, idempotency and recovery before final sequencing.",
+    "Never edit a migration that has been applied in any environment; use a forward-only corrective migration.",
+    "The final registry must be generated from one reconciled integration branch, not assembled by blindly cherry-picking PRs.",
+    "Run PostgreSQL 17 clean-install and upgrade tests on the complete selected branch."
   ],
   "blockers": [
-    "Confirm whether any draft migration has been applied outside disposable GitHub Actions databases.",
-    "Rebase/resolve base PRs #24 and #27 before choosing the integration tree.",
-    "Inspect full SQL dependency order and the exact final #56/#57 migration contents.",
-    "Adjudicate #66 versus #67 capacity semantics.",
-    "Reconcile shared router, identity and transaction files before treating branch tests as integration evidence."
+    "Confirm whether any draft migration has been applied outside disposable CI databases.",
+    "Resolve #24 and #27 baseline branch health and mergeability.",
+    "Reconcile stale child heads #38/#40/#41/#57/#61 with their current parent heads.",
+    "Adjudicate the divergent #56/#57 clinical-learning migration definitions.",
+    "Adjudicate #66 versus #67 worker-capacity data model and authorization semantics.",
+    "Reconcile shared identity, router and transaction files before treating isolated PR tests as integrated evidence."
   ]
 }
