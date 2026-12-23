@@ -254,7 +254,8 @@ export function normalizeAreaAssignments(assignments, localities, establishments
     }
     if (facilityMap && !facilityMap.has(clues)) throw new Error("CLUES no existe en el padrón importado: " + clues);
     const facility = facilityMap?.get(clues);
-    if (facility?.institution && item.institution && facility.institution !== item.institution) throw new Error("La institución de la adscripción no coincide con el establecimiento: " + clues);
+    const assignmentInstitution = item.institution || facility?.institution || "SESEQ";
+    if (facility?.institution && facility.institution !== assignmentInstitution) throw new Error("La institución de la adscripción no coincide con el establecimiento: " + clues);
     if (method === "GEOSPATIAL_ESTIMATE" && !clean(item.methodDetails)) throw new Error("Toda asignación geoespacial requiere methodDetails.");
     const key = mun + ":" + loc;
     const locality = lookup.get(key);
@@ -266,7 +267,7 @@ export function normalizeAreaAssignments(assignments, localities, establishments
       official.add(uniqueKey);
     }
     return {
-      id: item.id || clues + ":" + key, clues, institution: item.institution || "SESEQ",
+      id: item.id || clues + ":" + key, clues, institution: assignmentInstitution,
       municipalityCode: mun, localityCode: loc, assignmentMethod: method,
       assignmentStatus: method === "OFFICIAL_ASSIGNMENT" ? "OFFICIAL" : method === "DOCUMENTED_REFERRAL" ? "DOCUMENTED_REGIONAL_REFERRAL" : "ESTIMATED",
       methodDetails: clean(item.methodDetails),
