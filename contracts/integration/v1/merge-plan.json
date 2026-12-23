@@ -63,12 +63,6 @@
       77,
       78
     ],
-    ".github/workflows/test.yml": [
-      76
-    ],
-    "src/piset/engine.js": [
-      77
-    ],
     "src/piset/population-health-signals.js": [
       77,
       79
