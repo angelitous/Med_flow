@@ -74,7 +74,7 @@ Temporal constraints are enforced per record:
 t_{feature\_asof} \le t_{prediction} < t_{outcome} \le t_{adjudication} \le t_{snapshot}
 \]
 
-The dataset manifest includes schema version, feature names, split policy, split counts, source-manifest lineage and a content digest. Clinical manifests require an Ed25519 signature from an institution-managed signing key. Keep the signing private key outside the application repository and rotate it under institutional key-management procedures.
+The dataset manifest includes schema version, feature names, split policy, split counts, source-manifest lineage and SHA-256 digests of the actual train, validation and test payloads. The orchestrator recomputes all three digests before training and fails closed on any mismatch. Clinical manifests require an Ed25519 signature from an institution-managed signing key. Keep the signing private key outside the application repository and rotate it under institutional key-management procedures.
 
 ## 5. Reference training and continual-learning extension
 

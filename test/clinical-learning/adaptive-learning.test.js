@@ -204,6 +204,22 @@ test("candidate orchestrator rejects an unsigned or tampered clinical manifest",
   }), /signed dataset manifest/);
 });
 
+
+test("candidate orchestrator rejects dataset partition tampering after snapshot creation", async () => {
+  const dataset = buildSyntheticDataset(createSyntheticClinicalScenarios({ count: 600 }), {
+    splitSecret, snapshotAt: now
+  });
+  const tamperedTest = dataset.splits.test.map((row, index) =>
+    index === 0 ? { ...row, label: row.label === 1 ? 0 : 1 } : row
+  );
+  const tampered = { ...dataset, splits: { ...dataset.splits, test: tamperedTest } };
+  await assert.rejects(() => runCandidateTrainingCycle({
+    dataset: tampered,
+    acceptancePolicy: clinicalLearningAcceptancePolicy(),
+    evaluateBootstrapReplicates: 100
+  }), /Frozen dataset content hash mismatch: test/);
+});
+
 test("model artifact registry is write-once and verifies content digest", async t => {
   const directory = await mkdtemp(join(tmpdir(), "medflow-model-registry-"));
   t.after(() => rm(directory, { recursive: true, force: true }));

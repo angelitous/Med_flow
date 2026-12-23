@@ -42,6 +42,12 @@ function validateDatasetForTraining(dataset, publicKeyPem) {
     throw new Error("A frozen dataset snapshot with train/validation/test splits is required");
   }
   if (dataset.manifest.releaseAllowed !== false) throw new Error("Dataset manifest must not authorize release");
+  for (const splitName of ["train", "validation", "test"]) {
+    const actualDigest = sha256(canonicalJson(dataset.splits[splitName]));
+    if (dataset.manifest.splitContentSha256?.[splitName] !== actualDigest) {
+      throw new Error("Frozen dataset content hash mismatch: " + splitName);
+    }
+  }
   if (dataset.manifest.dataClass === "clinical") {
     if (dataset.manifest.clinicalUseEligible !== true || !publicKeyPem ||
         !verifyDatasetManifestSignature(dataset.manifest, dataset.manifest.signature, publicKeyPem)) {

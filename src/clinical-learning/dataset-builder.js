@@ -44,7 +44,7 @@ function normalizeRecord(record, split, splitSecret, dataClass) {
     exampleRefHash: sha256(String(reference)),
     patientGroupRef: "hmac-sha256:" + createHmac("sha256", splitSecret).update(record.patientPartitionKey).digest("hex"),
     split,
-    features: Object.fromEntries(Object.keys(record.features).sort().map(name => [name, record.features[name]])),
+    features: Object.freeze(Object.fromEntries(Object.keys(record.features).sort().map(name => [name, record.features[name]]))),
     label: record.label,
     dataClass
   };
@@ -94,6 +94,9 @@ function buildSnapshot(records, { dataClass, splitSecret, splitRatios, snapshotA
   for (const name of SPLIT_NAMES) {
     if (splits[name].length === 0) throw new Error("Dataset split is empty: " + name);
   }
+  const splitContentSha256 = Object.fromEntries(SPLIT_NAMES.map(name => [
+    name, sha256(canonicalJson(splits[name]))
+  ]));
   const manifest = {
     schemaVersion: "medflow.dataset-manifest.v1",
     snapshotAt,
@@ -112,6 +115,7 @@ function buildSnapshot(records, { dataClass, splitSecret, splitRatios, snapshotA
     splitCounts: Object.fromEntries(SPLIT_NAMES.map(name => [name, {
       examples: splits[name].length, labels: countLabels(splits[name])
     }])),
+    splitContentSha256,
     clinicalUseEligible: dataClass === "clinical",
     releaseAllowed: false
   };

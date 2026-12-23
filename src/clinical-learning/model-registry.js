@@ -37,7 +37,7 @@ export function createLocalModelArtifactRegistry({ directory }) {
       const modelJson = canonicalJson(candidate.model);
       const actualHash = digest(modelJson);
       if (actualHash !== candidate.artifactSha256) throw new Error("Candidate model artifact hash mismatch");
-      const body = JSON.stringify({
+      const payload = {
         schemaVersion: "medflow.model-candidate-artifact.v1",
         candidateId,
         model: candidate.model,
@@ -45,7 +45,12 @@ export function createLocalModelArtifactRegistry({ directory }) {
         datasetManifestHash: candidate.datasetManifestHash,
         dataClass: candidate.dataClass,
         releaseAllowed: false
-      }, null, 2);
+      };
+      const envelope = {
+        payload,
+        payloadSha256: digest(canonicalJson(payload))
+      };
+      const body = JSON.stringify(envelope, null, 2);
       await writeFile(target, body, { flag: "wx", mode: 0o600 });
       return Object.freeze({ path: target, sha256: digest(body), artifactSha256: actualHash });
     },
@@ -56,8 +61,10 @@ export function createLocalModelArtifactRegistry({ directory }) {
       const target = resolve(root, modelId, version + "-" + candidateId + ".json");
       if (!target.startsWith(root + sep)) throw new Error("Artifact path escaped registry root");
       const body = await readFile(target, "utf8");
-      const artifact = JSON.parse(body);
-      if (artifact.releaseAllowed !== false ||
+      const envelope = JSON.parse(body);
+      const artifact = envelope.payload;
+      if (!artifact || envelope.payloadSha256 !== digest(canonicalJson(artifact)) ||
+          artifact.releaseAllowed !== false ||
           digest(canonicalJson(artifact.model)) !== artifact.artifactSha256) {
         throw new Error("Stored candidate artifact failed integrity verification");
       }
