@@ -7,7 +7,8 @@ import { assertPersistedIntakeImport } from "../intake/persisted-intake-contract
 import { createPersistedIntakeImport, getPersistedIntakeImport, reviewPersistedIntakeCandidate } from "../intake/persisted-intake-repository.js";
 import { createIdentityMatchCase, listIdentityMatchCases, getIdentityMatchCase, adjudicateIdentityMatchCase } from "../patient-administration/identity-reconciliation-repository.js";
 import {
-  startWorkflowForEncounter, startWorkflowForMaintenanceRequest, listWorkflowTasks, getWorkflowInstance,
+  startWorkflowForEncounter, startWorkflowForMaintenanceRequest, startWorkflowForSupplyRequisition,
+  listWorkflowTasks, getWorkflowInstance,
   claimWorkflowTask, transitionWorkflowTask, advanceWorkflowStage,
   createWorkflowTaskHandoff, listWorkflowHandoffs, respondWorkflowHandoff,
   cancelWorkflowHandoff
@@ -24,6 +25,10 @@ import {
   createMaintenanceAsset, listMaintenanceAssets, createMaintenanceRequest,
   listMaintenanceRequests, verifyMaintenanceRequest
 } from "../operations/maintenance-repository.js";
+import {
+  createSupplyCatalogItem, listSupplyCatalogItems, createSupplyRequisition,
+  listSupplyRequisitions, decideSupplyRequisition
+} from "../operations/supply-requisition-repository.js";
 
 const PURPOSE_CODES = new Set(["treatment", "payment", "operations", "quality", "research"]);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -202,7 +207,19 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
     const maintenanceRequestVerifyMatch = req.method === "POST"
       ? url.pathname.match(/^\/core\/v1\/maintenance-requests\/([0-9a-f-]{36})\/verify$/i)
       : null;
-    const route = req.method === "GET" && url.pathname === "/core/v1/maintenance-assets" ? "operations.maintenance.asset.read"
+    const supplyWorkflowStartMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/supply-requisitions\/([0-9a-f-]{36})\/workflow$/i)
+      : null;
+    const supplyRequisitionDecisionMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/supply-requisitions\/([0-9a-f-]{36})\/decision$/i)
+      : null;
+    const route = req.method === "GET" && url.pathname === "/core/v1/supply-catalog-items" ? "operations.supply.catalog.read"
+      : req.method === "POST" && url.pathname === "/core/v1/supply-catalog-items" ? "operations.supply.catalog.create"
+      : req.method === "GET" && url.pathname === "/core/v1/supply-requisitions" ? "operations.supply.requisition.read"
+      : req.method === "POST" && url.pathname === "/core/v1/supply-requisitions" ? "operations.supply.requisition.create"
+      : supplyWorkflowStartMatch ? "workflow.instance.start"
+      : supplyRequisitionDecisionMatch ? "operations.supply.requisition.decide"
+      : req.method === "GET" && url.pathname === "/core/v1/maintenance-assets" ? "operations.maintenance.asset.read"
       : req.method === "POST" && url.pathname === "/core/v1/maintenance-assets" ? "operations.maintenance.asset.create"
       : req.method === "GET" && url.pathname === "/core/v1/maintenance-requests" ? "operations.maintenance.request.read"
       : req.method === "POST" && url.pathname === "/core/v1/maintenance-requests" ? "operations.maintenance.request.create"
@@ -263,7 +280,8 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         permissionCode: route
       });
 
-      if ((route.startsWith("operations.maintenance.") || maintenanceWorkflowStartMatch) && context.purposeCode !== "operations") {
+      if ((route.startsWith("operations.maintenance.") || route.startsWith("operations.supply.") ||
+           maintenanceWorkflowStartMatch || supplyWorkflowStartMatch) && context.purposeCode !== "operations") {
         throw Object.assign(new Error("Maintenance operations require operations purpose"), { status: 403, code: "AUTHORIZATION_DENIED" });
       }
 
@@ -372,6 +390,24 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         return true;
       }
 
+      if (route === "operations.supply.catalog.read") {
+        const rawLimit = url.searchParams.get("limit");
+        const limit = rawLimit === null ? 200 : Number(rawLimit);
+        const catalog = await listSupplyCatalogItems(pool, context, {
+          limit, category: url.searchParams.get("category"), correlationId: traceId
+        });
+        sendJson(res, 200, traceId, catalog);
+        return true;
+      }
+
+      if (route === "operations.supply.requisition.read") {
+        const rawLimit = url.searchParams.get("limit");
+        const limit = rawLimit === null ? 100 : Number(rawLimit);
+        const requisitions = await listSupplyRequisitions(pool, context, { limit, correlationId: traceId });
+        sendJson(res, 200, traceId, requisitions);
+        return true;
+      }
+
       if (route === "operations.maintenance.asset.read") {
         const rawLimit = url.searchParams.get("limit");
         const limit = rawLimit === null ? 100 : Number(rawLimit);
@@ -469,6 +505,33 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         return true;
       }
 
+      if (route === "operations.supply.catalog.create") {
+        const result = await createSupplyCatalogItem(pool, context, {
+          command: body, idempotencyKey: req.headers["idempotency-key"], correlationId: traceId
+        });
+        sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
+
+      if (route === "operations.supply.requisition.create") {
+        const result = await createSupplyRequisition(pool, context, {
+          command: body, idempotencyKey: req.headers["idempotency-key"], correlationId: traceId
+        });
+        sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
+
+      if (route === "operations.supply.requisition.decide") {
+        const result = await decideSupplyRequisition(pool, context, {
+          requisitionId: supplyRequisitionDecisionMatch[1],
+          command: body,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+
       if (route === "operations.maintenance.asset.create") {
         const result = await createMaintenanceAsset(pool, context, {
           command: body, idempotencyKey: req.headers["idempotency-key"], correlationId: traceId
@@ -503,7 +566,13 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
 
       if (route === "workflow.instance.start") {
         assertExactKeys(body, ["pathway_id", "pathway_version"]);
-        const result = maintenanceWorkflowStartMatch
+        const result = supplyWorkflowStartMatch
+          ? await startWorkflowForSupplyRequisition(pool, context, {
+              requestId: supplyWorkflowStartMatch[1], pathwayId: body.pathway_id,
+              pathwayVersion: body.pathway_version, idempotencyKey: req.headers["idempotency-key"],
+              correlationId: traceId
+            })
+          : maintenanceWorkflowStartMatch
           ? await startWorkflowForMaintenanceRequest(pool, context, {
               requestId: maintenanceWorkflowStartMatch[1], pathwayId: body.pathway_id,
               pathwayVersion: body.pathway_version, idempotencyKey: req.headers["idempotency-key"],

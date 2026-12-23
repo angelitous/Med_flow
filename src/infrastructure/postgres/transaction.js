@@ -16,7 +16,12 @@ const PERMISSION_CODES = new Set([
   "piset.read", "piset.aggregate.import", "piset.alert.review",
   "operations.maintenance.asset.read", "operations.maintenance.asset.create",
   "operations.maintenance.request.read", "operations.maintenance.request.create",
-  "operations.maintenance.request.verify"
+  "operations.maintenance.request.verify",
+  "operations.supply.catalog.read",
+  "operations.supply.catalog.create",
+  "operations.supply.requisition.read",
+  "operations.supply.requisition.create",
+  "operations.supply.requisition.decide"
 ]);
 const authorizedContexts = new WeakSet();
 
