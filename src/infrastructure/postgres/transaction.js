@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { AuthenticationError, AuthorizationError } from "../identity/errors.js";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -12,7 +13,19 @@ const PERMISSION_CODES = new Set([
   "workflow.sla.process",
   "organization.profile.read", "organization.profile.create",
   "organization.profile.revise", "organization.profile.approve",
-  "organization.profile.activate", "organization.commissioning.read"
+  "organization.profile.activate", "organization.commissioning.read",
+  "resolution.case.create", "resolution.case.read", "resolution.case.reporter_identity.read",
+  "resolution.case.security.read", "resolution.case.security.reporter_identity.read",
+  "resolution.case.acknowledge", "resolution.case.triage", "resolution.case.assign",
+  "resolution.case.assignment.respond", "resolution.case.assignment.cancel", "resolution.case.assignment.read",
+  "resolution.case.security.acknowledge", "resolution.case.security.triage", "resolution.case.security.assign",
+  "resolution.case.security.assignment.respond", "resolution.case.security.assignment.cancel",
+  "resolution.case.security.assignment.read",
+  "resolution.case.assignment.expiry.process", "resolution.case.assignment.escalation.read",
+  "resolution.case.assignment.escalation.acknowledge",
+  "resolution.case.security.assignment.expiry.process",
+  "resolution.case.security.assignment.escalation.read",
+  "resolution.case.security.assignment.escalation.acknowledge"
 ]);
 const authorizedContexts = new WeakSet();
 
@@ -73,10 +86,12 @@ async function setTransactionContext(client, context) {
     "set_config('medflow.facility_id', $4, true), " +
     "set_config('medflow.purpose_code', $5, true), " +
     "set_config('medflow.permission_code', $6, true), " +
-    "set_config('medflow.role_code', $7, true)",
+    "set_config('medflow.role_code', $7, true), " +
+    "set_config('medflow.actor_hash', $8, true)",
     [
       context.actorIssuer, context.actorSubject, context.tenantId,
-      context.facilityId, context.purposeCode, context.permissionCode, context.roleCode
+      context.facilityId, context.purposeCode, context.permissionCode, context.roleCode,
+      createHash("sha256").update(JSON.stringify({ issuer: context.actorIssuer, subject: context.actorSubject })).digest("hex")
     ]
   );
 }

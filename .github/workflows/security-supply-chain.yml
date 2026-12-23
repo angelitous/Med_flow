@@ -81,6 +81,7 @@ jobs:
           vuln-type: os,library
           version: v0.77.0
           severity: CRITICAL,HIGH
+          limit-severities-for-sarif: true
           ignore-unfixed: false
           format: sarif
           output: trivy-container.sarif

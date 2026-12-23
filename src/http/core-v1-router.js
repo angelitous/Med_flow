@@ -18,6 +18,11 @@ import {
   approveInstitutionProfile, activateInstitutionProfile
 } from "../institutional-bootstrap/profile-registry-repository.js";
 import { runInstitutionalCommissioningPreflight } from "../commissioning/preflight-repository.js";
+import { createResolutionCase, listResolutionCases } from "../resolution/resolution-repository.js";
+import {
+  acknowledgeResolutionCase, triageResolutionCase, createResolutionAssignment,
+  listResolutionAssignments, respondResolutionAssignment, cancelResolutionAssignment
+} from "../resolution/resolution-command-repository.js";
 
 const PURPOSE_CODES = new Set(["treatment", "payment", "operations", "quality", "research"]);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -187,6 +192,17 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
     const institutionProfileActivateMatch = req.method === "POST"
       ? url.pathname.match(/^\/core\/v1\/institution-profiles\/([0-9a-f-]{36})\/activate$/i)
       : null;
+    const resolutionCaseCommandMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/resolution-cases\/([0-9a-f-]{36})\/(acknowledge|triage|assignments)$/i)
+      : null;
+    const resolutionAssignmentRespondMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/resolution-assignments\/([0-9a-f-]{36})\/respond$/i)
+      : null;
+    const resolutionAssignmentCancelMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/resolution-assignments\/([0-9a-f-]{36})\/cancel$/i)
+      : null;
+    const resolutionAssignmentQueueMatch = req.method === "GET" && url.pathname === "/core/v1/resolution-assignments";
+    const resolutionSecurityDomain = url.searchParams.get("domain") === "privacy_security";
     const route = req.method === "GET" && url.pathname === "/core/v1/patients" ? "patient.read"
       : req.method === "POST" && url.pathname === "/core/v1/patients" ? "patient.create"
       : req.method === "GET" && url.pathname === "/core/v1/encounters" ? "encounter.read"
@@ -210,6 +226,18 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       : workflowTaskHandoffCreateMatch ? "workflow.handoff.create"
       : workflowHandoffRespondMatch ? "workflow.handoff.respond"
       : workflowHandoffCancelMatch ? "workflow.handoff.cancel"
+      : resolutionAssignmentQueueMatch ? (resolutionSecurityDomain
+        ? "resolution.case.security.assignment.read" : "resolution.case.assignment.read")
+      : resolutionCaseCommandMatch ? (resolutionSecurityDomain
+        ? "resolution.case.security." + (resolutionCaseCommandMatch[2] === "assignments" ? "assign" : resolutionCaseCommandMatch[2])
+        : "resolution.case." + (resolutionCaseCommandMatch[2] === "assignments" ? "assign" : resolutionCaseCommandMatch[2]))
+      : resolutionAssignmentRespondMatch ? (resolutionSecurityDomain
+        ? "resolution.case.security.assignment.respond" : "resolution.case.assignment.respond")
+      : resolutionAssignmentCancelMatch ? (resolutionSecurityDomain
+        ? "resolution.case.security.assignment.cancel" : "resolution.case.assignment.cancel")
+      : req.method === "GET" && url.pathname === "/core/v1/resolution-cases" && url.searchParams.get("domain") === "privacy_security" ? "resolution.case.security.read"
+      : req.method === "GET" && url.pathname === "/core/v1/resolution-cases" ? "resolution.case.read"
+      : req.method === "POST" && url.pathname === "/core/v1/resolution-cases" ? "resolution.case.create"
       : req.method === "GET" && url.pathname === "/core/v1/commissioning/preflight" ? "organization.commissioning.read"
       : req.method === "POST" && url.pathname === "/core/v1/institution-profiles/validate" ? "organization.profile.read"
       : req.method === "GET" && url.pathname === "/core/v1/institution-profiles" ? "organization.profile.read"
@@ -241,6 +269,27 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         throw Object.assign(new Error("Institution profile administration requires operations purpose"), {
           status: 403, code: "AUTHORIZATION_DENIED"
         });
+      }
+
+      if (route === "resolution.case.assignment.read" || route === "resolution.case.security.assignment.read") {
+        const rawLimit = url.searchParams.get("limit");
+        const limit = rawLimit === null ? 50 : Number(rawLimit);
+        const assignments = await listResolutionAssignments(pool, context, { limit, correlationId: traceId });
+        sendJson(res, 200, traceId, assignments);
+        return true;
+      }
+
+      if ((route === "resolution.case.read" || route === "resolution.case.security.read") && req.method === "GET") {
+        const rawLimit = url.searchParams.get("limit");
+        const limit = rawLimit === null ? 50 : Number(rawLimit);
+        const cases = await listResolutionCases(pool, context, {
+          domain: url.searchParams.get("domain"),
+          status: url.searchParams.get("status"),
+          limit,
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, cases);
+        return true;
       }
 
       if (route === "organization.commissioning.read" && req.method === "GET" &&
@@ -321,6 +370,85 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       const body = await readJsonBody(req, {
         maxBytes: route.startsWith("organization.profile.") ? 131072 : 8192
       });
+      if (resolutionCaseCommandMatch && resolutionCaseCommandMatch[2] === "acknowledge") {
+        assertExactKeys(body, ["expected_version"]);
+        const result = await acknowledgeResolutionCase(pool, context, {
+          caseId: resolutionCaseCommandMatch[1], expectedVersion: body.expected_version,
+          idempotencyKey: req.headers["idempotency-key"], correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+
+      if (resolutionCaseCommandMatch && resolutionCaseCommandMatch[2] === "triage") {
+        assertExactKeys(body, [
+          "expected_version", "triage_severity", "triage_category_code", "triage_reason_code"
+        ]);
+        const result = await triageResolutionCase(pool, context, {
+          caseId: resolutionCaseCommandMatch[1], expectedVersion: body.expected_version,
+          triageSeverity: body.triage_severity, triageCategoryCode: body.triage_category_code,
+          triageReasonCode: body.triage_reason_code,
+          idempotencyKey: req.headers["idempotency-key"], correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+
+      if (resolutionCaseCommandMatch && resolutionCaseCommandMatch[2] === "assignments") {
+        assertExactKeys(body, [
+          "expected_version", "target_role_code", "target_issuer", "target_subject", "reason_code"
+        ]);
+        const result = await createResolutionAssignment(pool, context, {
+          caseId: resolutionCaseCommandMatch[1], expectedVersion: body.expected_version,
+          targetRoleCode: body.target_role_code, targetIssuer: body.target_issuer ?? null,
+          targetSubject: body.target_subject ?? null, reasonCode: body.reason_code,
+          idempotencyKey: req.headers["idempotency-key"], correlationId: traceId
+        });
+        sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
+
+      if (resolutionAssignmentRespondMatch) {
+        assertExactKeys(body, ["decision", "expected_version", "reason_code"]);
+        const result = await respondResolutionAssignment(pool, context, {
+          assignmentId: resolutionAssignmentRespondMatch[1], decision: body.decision,
+          expectedVersion: body.expected_version, reasonCode: body.reason_code,
+          idempotencyKey: req.headers["idempotency-key"], correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+
+      if (resolutionAssignmentCancelMatch) {
+        assertExactKeys(body, ["expected_version", "reason_code"]);
+        const result = await cancelResolutionAssignment(pool, context, {
+          assignmentId: resolutionAssignmentCancelMatch[1],
+          expectedVersion: body.expected_version, reasonCode: body.reason_code,
+          idempotencyKey: req.headers["idempotency-key"], correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+
+      if (route === "resolution.case.create") {
+        assertExactKeys(body, [
+          "domain", "event_type", "category_code", "summary", "reported_severity",
+          "observed_at", "evidence_refs", "reporter_visibility", "source_channel"
+        ]);
+        if (body.source_channel !== "staff_ui") {
+          throw Object.assign(new Error("Staff intake may only identify staff_ui as its source channel"), {
+            status: 403, code: "SOURCE_CHANNEL_NOT_AUTHORIZED"
+          });
+        }
+        const result = await createResolutionCase(pool, context, {
+          report: body,
+          idempotencyKey: req.headers["idempotency-key"],
+          correlationId: traceId
+        });
+        sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
+
       if (route === "organization.profile.create") {
         assertExactKeys(body, ["profile"]);
         const result = await createInstitutionProfile(pool, context, {
