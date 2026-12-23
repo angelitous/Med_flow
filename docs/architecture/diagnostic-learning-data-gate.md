@@ -55,3 +55,8 @@ The integrated adapter and dataset builder enforce the following additional inva
 - Dataset metadata separates offline development from clinical use: `modelDevelopmentEligible=true`, `clinicalUseEligible=false`, `releaseAllowed=false`.
 
 The evidence digest now binds the subject partition, assessment time, normalized policy (including approval provenance and thresholds) and canonical usable evidence. This makes a policy or subject change produce a different digest even when the underlying evidence rows are unchanged.
+
+
+## Live persistence connection status
+
+No production PostgreSQL source adapter is enabled. The source adapter uses institution-owned ports and synthetic fixtures. A live read model must respect the existing purpose/tenant/facility RLS boundary, current authorization-chain version and patient access scope. Structured diagnostic adjudication must be mapped to a predeclared target-specific label schema; it must not be treated as a generic binary label. See [ADR-056](../adr/ADR-056-clinical-learning-source-read-model-and-label-contract.md).
