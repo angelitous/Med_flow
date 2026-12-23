@@ -27,7 +27,7 @@ const PERMISSION_CODES = new Set([
   "workforce.lifecycle.read", "workforce.lifecycle.review", "workforce.lifecycle.reinstate",
   "patient.care_team.read", "patient.care_team.assign", "patient.care_team.approve", "patient.care_team.end", "patient.care_team.initial_intake",
   "operations.supply.catalog.read", "operations.supply.catalog.create",
-  "operations.supply.requisition.read", "operations.supply.requisition.create", "operations.supply.requisition.decide"
+  "operations.supply.requisition.read", "operations.supply.requisition.create", "operations.supply.requisition.decide",
   "clinical.intelligence.assessment.read", "clinical.intelligence.assessment.create",
   "clinical.intelligence.hypothesis.feedback.read", "clinical.intelligence.hypothesis.feedback",
   "clinical.outcome.read", "clinical.outcome.reconcile", "clinical.outcome.adjudication.read",

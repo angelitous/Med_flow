@@ -31,7 +31,7 @@ const PERMISSION_CODES = new Set([
   "operations.supply.catalog.create",
   "operations.supply.requisition.read",
   "operations.supply.requisition.create",
-  "operations.supply.requisition.decide"
+  "operations.supply.requisition.decide",
   "clinical.intelligence.assessment.read", "clinical.intelligence.assessment.create",
   "clinical.intelligence.hypothesis.feedback.read", "clinical.intelligence.hypothesis.feedback",
   "clinical.outcome.read", "clinical.outcome.reconcile", "clinical.outcome.adjudication.read",
