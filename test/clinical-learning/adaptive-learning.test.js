@@ -207,7 +207,7 @@ test("candidate orchestrator rejects an unsigned or tampered clinical manifest",
 test("model artifact registry is write-once and verifies content digest", async t => {
   const directory = await mkdtemp(join(tmpdir(), "medflow-model-registry-"));
   t.after(() => rm(directory, { recursive: true, force: true }));
-  const dataset = buildSyntheticDataset(createSyntheticClinicalScenarios({ count: 500 }), {
+  const dataset = buildSyntheticDataset(createSyntheticClinicalScenarios({ count: 900 }), {
     splitSecret, snapshotAt: now
   });
   const candidate = await runCandidateTrainingCycle({

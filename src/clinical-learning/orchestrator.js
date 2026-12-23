@@ -73,7 +73,7 @@ export async function runCandidateTrainingCycle({
   if (new Set([...train, ...validation, ...test].map(row => row.label)).size !== 2) {
     throw new Error("Frozen dataset must contain both binary classes");
   }
-  const candidateBase = trainBinaryLogisticRegression({ rows: train, featureNames, ...trainingOptions });
+  const candidateBase = trainBinaryLogisticRegression({ ...trainingOptions, rows: train, featureNames });
   const validationLogits = validation.map(row => predictLogit(candidateBase, row.features));
   const calibration = fitTemperatureScaling(validationLogits, validation.map(row => row.label));
   const candidate = Object.freeze({
