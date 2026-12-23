@@ -37,7 +37,8 @@
           "dependsOn",
           "domainId",
           "readsFrom",
-          "writesTo"
+          "writesTo",
+          "migrationPolicy"
         ],
         "properties": {
           "moduleId": {
@@ -109,6 +110,13 @@
               "type": "string",
               "pattern": "^[a-z][a-z0-9-]{1,63}$"
             }
+          },
+          "migrationPolicy": {
+            "enum": [
+              "none",
+              "owned_domain_only",
+              "requires_cross_domain_adr"
+            ]
           }
         }
       }
