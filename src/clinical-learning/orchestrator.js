@@ -52,11 +52,13 @@ function validateDatasetForTraining(dataset, publicKeyPem) {
     }
   }
   if (dataset.manifest.dataClass === "clinical") {
-    if (dataset.manifest.clinicalUseEligible !== true || !publicKeyPem ||
+    if (dataset.manifest.modelDevelopmentEligible !== true ||
+        dataset.manifest.clinicalUseEligible !== false || !publicKeyPem ||
         !verifyDatasetManifestSignature(dataset.manifest, dataset.manifest.signature, publicKeyPem)) {
       throw new Error("Clinical training requires a valid institution-signed dataset manifest");
     }
-  } else if (dataset.manifest.dataClass !== "synthetic" || dataset.manifest.clinicalUseEligible !== false) {
+  } else if (dataset.manifest.dataClass !== "synthetic" ||
+      dataset.manifest.modelDevelopmentEligible !== true || dataset.manifest.clinicalUseEligible !== false) {
     throw new Error("Training data class is not supported");
   }
 }
