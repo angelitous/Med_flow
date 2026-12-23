@@ -46,3 +46,8 @@ The integrated implementation tightens the original decision as follows:
 6. The manifest distinguishes offline model development from clinical use: `modelDevelopmentEligible=true`, `clinicalUseEligible=false`, and `releaseAllowed=false`.
 
 These controls strengthen provenance and privacy; they do not turn evidence maturity into a diagnostic conclusion or establish clinical validity.
+
+
+## Persistence adapter boundary
+
+The offline source adapter remains a port contract; it is not wired to the clinical persistence tables. The required read-model, secondary-use RLS and target-specific label mapping are specified in [ADR-056](ADR-056-clinical-learning-source-read-model-and-label-contract.md). The persistence-layer eligibility decision is not a training approval.
