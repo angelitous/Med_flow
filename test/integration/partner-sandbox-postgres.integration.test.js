@@ -290,6 +290,17 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     assert.ok(Number(defaultCapacityPolicy.rows[0].admission_tokens) >= 0);
     assert.ok(Number(defaultCapacityPolicy.rows[0].admission_tokens) <= 60);
 
+    await assert.rejects(
+      () => withAuthorizedTransaction(app, workerContext, client => client.query(
+        `INSERT INTO integration.partner_worker_capacity_policies (
+           tenant_id, service_code, max_concurrent, max_per_facility,
+           max_job_admissions_per_minute, admission_tokens, admission_refilled_at
+         ) VALUES ($1,'partner_sandbox_poll',8,4,60,60,clock_timestamp()+interval '1 day')`,
+        [tenantId]
+      )),
+      error => error.code === "42501"
+    );
+
     const persisted = await admin.query(
       `SELECT c.status AS connector_status, c.approved_by_subject,
               c.activated_by_subject,
