@@ -46,7 +46,7 @@ async function main() {
     assignments: registry.areaAssignments.length,
     capacityObservations: registry.infrastructureObservations.length,
     referrals: registry.referrals.length,
-    completeness: registry.reconciliation.completeStateCatalogImported ? "IMPORT_PRESENT_REQUIRES_RECONCILIATION" : "PARTIAL_SEED_ONLY"
+    completeness: registry.reconciliation.completenessStatus
   }, null, 2) + "\n");
 }
 
