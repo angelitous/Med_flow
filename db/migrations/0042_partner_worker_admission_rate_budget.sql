@@ -100,9 +100,9 @@ BEGIN
   v_now := clock_timestamp();
 
   IF current_setting('medflow.purpose_code', true) IS DISTINCT FROM 'operations'
-     OR v_permission NOT IN (
-       'integration.partner.sandbox.process',
-       'integration.partner.sandbox.capacity.manage'
+     OR (
+       v_permission IS DISTINCT FROM 'integration.partner.sandbox.process'
+       AND v_permission IS DISTINCT FROM 'integration.partner.sandbox.capacity.manage'
      ) THEN
     RAISE EXCEPTION 'only an authorized partner worker or institutional capacity manager may update the capacity policy'
       USING ERRCODE = '42501';
