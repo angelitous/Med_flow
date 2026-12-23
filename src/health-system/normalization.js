@@ -192,7 +192,33 @@ export function normalizeIterRows(rows, options = {}) {
       populationTotal: intOrNull(aliases(row, ["POBTOT", "POBLACION_TOTAL", "POBLACION"])),
       populationMale: intOrNull(aliases(row, ["POBMAS", "POBLACION_MASCULINA", "HOMBRES"])),
       populationFemale: intOrNull(aliases(row, ["POBFEM", "POBLACION_FEMENINA", "MUJERES"])),
-      latitude: decimalOrNull(aliases(row, ["LAT_DECIMAL", "LATITUD", "LAT"])),
+      ageStructure: {
+        age0To14: intOrNull(aliases(row, ["POB0_14"])),
+        age15To64: intOrNull(aliases(row, ["POB15_64"])),
+        age65Plus: intOrNull(aliases(row, ["POB65_MAS"])),
+        age60Plus: intOrNull(aliases(row, ["P_60YMAS"])),
+        age60PlusFemale: intOrNull(aliases(row, ["P_60YMAS_F"])),
+        age60PlusMale: intOrNull(aliases(row, ["P_60YMAS_M"])),
+        age0To2: intOrNull(aliases(row, ["P_0A2"])),
+        age0To2Female: intOrNull(aliases(row, ["P_0A2_F"])),
+        age0To2Male: intOrNull(aliases(row, ["P_0A2_M"])),
+        age18To24: intOrNull(aliases(row, ["P_18A24"])),
+        age18To24Female: intOrNull(aliases(row, ["P_18A24_F"])),
+        age18To24Male: intOrNull(aliases(row, ["P_18A24_M"]))
+      },
+      healthAffiliation: {
+        affiliatedTotal: intOrNull(aliases(row, ["PDER_SS"])),
+        notAffiliated: intOrNull(aliases(row, ["PSINDER"])),
+        imss: intOrNull(aliases(row, ["PDER_IMSS"])),
+        issste: intOrNull(aliases(row, ["PDER_ISTE"])),
+        isssteState: intOrNull(aliases(row, ["PDER_ISTEE"])),
+        formerSeguroPopular: intOrNull(aliases(row, ["PDER_SEGP"])),
+        imssBienestar: intOrNull(aliases(row, ["PDER_IMSSB"])),
+        privateInstitution: intOrNull(aliases(row, ["PAFIL_IPRI"])),
+        otherInstitution: intOrNull(aliases(row, ["PAFIL_OTRA", "PAFIL_OTRAI"]))
+      },
+      latitude: decimalOrNull(aliases(row, ["LATITUD", "LATITUDE", "LAT"])),
+      longitude: decimalOrNull(aliases(row, ["LONGITUD", "LONGITUDE", "LON", "LONG"])),
       longitude: decimalOrNull(aliases(row, ["LON_DECIMAL", "LONGITUD", "LON"])),
       source
     };
