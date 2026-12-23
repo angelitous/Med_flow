@@ -2244,7 +2244,8 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
       "supply.reviewer.a.b",
       { expected_version: 1 }
     );
-    assert.equal(supplyTaskClaim.status, 200);
+    const supplyTaskClaimPayload = await supplyTaskClaim.clone().json();
+    assert.equal(supplyTaskClaim.status, 200, JSON.stringify(supplyTaskClaimPayload));
     const supplyTaskStart = await fetch(base + `/core/v1/tasks/${supplyWorkflow.initial_task.id}`, {
       method: "PATCH",
       headers: {
