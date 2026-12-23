@@ -100,7 +100,7 @@ test("source adapter assembles only finalized, independently adjudicated, author
   const result = await adapter.collectEligibleRecords({
     tenantRef: "tenant:a", facilityRef: "facility:a"
   });
-  assert.equal(result.recordCount, 1);
+  assert.equal(result.recordCount, 1, JSON.stringify(result.rejected));
   assert.equal(result.rejectedCount, 0);
   assert.deepEqual(result.records[0].features, { age_normalized: 0.2, risk_marker: 0.8 });
   assert.equal(result.records[0].label, 1);
