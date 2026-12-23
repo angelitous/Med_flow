@@ -75,3 +75,8 @@ The unit suite covers policy approval, evidence coverage, independent and within
 - External validation study of the Epic Sepsis Model, demonstrating why local validation is necessary.
 
 This specification is an engineering control document. It is not legal or regulatory approval and does not authorize patient-care use.
+
+
+## Reference privacy and trust boundary
+
+All evidence references, source references and independence-group identifiers supplied to this component must be opaque pseudonymous tokens. Do not pass names, CURP, NSS, MRN, dates of birth, phone/email values or free-text clinical content. The component does not pseudonymize data, authenticate a source record, or cryptographically verify policy approval; trusted source adapters and an institutional policy registry must enforce those controls.
