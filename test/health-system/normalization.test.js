@@ -87,7 +87,7 @@ test("registry has all municipalities and jurisdictions but does not invent catc
   assert.equal(registry.jurisdictions.length, 4);
   assert.equal(registry.referencePopulation.totalPopulation, 2368467);
   assert.equal(registry.areaAssignments.length, 0);
-  assert.equal(registry.reconciliation.completeStateCatalogImported, false);
+  assert.equal(registry.reconciliation.completeStateCatalogVerified, false);
   assert.ok(registry.establishments.every(item => item.populationAssociation?.status === "NOT_ASSIGNED"));
 });
 
@@ -146,4 +146,13 @@ test("documented referrals preserve direction, institution, type and citation", 
   assert.equal(registry.referrals[0].originClues, "QTSSA001752");
   assert.equal(registry.referrals[0].destinationClues, "QTSSA001740");
   assert.equal(registry.referrals[0].institution, "SESEQ");
+});
+ 
+test("partial CLUES import never claims complete state coverage", () => {
+  const registry = buildHealthSystemRegistry({
+    cluesRows: [{ CLUES: "QTSSA000001", ENTIDAD: "22", NOM_MUN: "Querétaro", MUN: "014", NOM_ESTAB: "Centro de prueba" }]
+  });
+  assert.equal(registry.reconciliation.cluesSnapshotImported, true);
+  assert.equal(registry.reconciliation.completeStateCatalogVerified, false);
+  assert.equal(registry.reconciliation.completenessStatus, "CLUES_IMPORTED_REQUIRES_RECONCILIATION");
 });
