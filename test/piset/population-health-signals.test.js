@@ -8,6 +8,9 @@ function row(period, value, overrides = {}) {
   const end = new Date(Date.UTC(Number(year), Number(month), 0)).toISOString().slice(0, 10);
   return {
     source_code: "DGIS_SINBA",
+    dataset_code: "disease_cases",
+    source_version: "2026-01",
+    denominator_source_code: "CONAPO",
     geography_level: "municipality",
     geo_code: "QRO-001",
     geo_label: "Municipio de prueba",
@@ -36,6 +39,12 @@ test("emits a review-only anomaly after at least eight comparable baseline perio
   assert.equal(signal.status, "candidate");
   assert.equal(signal.evidence.baseline_periods, 8);
   assert.equal(signal.evidence.current_count, 35);
+  assert.equal(signal.evidence.dataset_code, "disease_cases");
+  assert.equal(signal.evidence.source_version, "2026-01");
+  assert.equal(signal.evidence.denominator_source_code, "CONAPO");
+  assert.equal(signal.evidence.dimension_code, "condition_code");
+  assert.equal(signal.evidence.dimension_value, "I10");
+  assert.equal(signal.evidence.unit_code, "case");
   assert.match(signal.summary, /no una declaración de brote/);
 });
 
@@ -63,6 +72,13 @@ test("does not pool different datasets or denominator provenance", () => {
   assert.deepEqual(buildPopulationHealthSignals(otherDataset), []);
   const otherDenominator = [...base, row("2025-09", 35, { denominator_source_code: "CONAPO" })];
   assert.deepEqual(buildPopulationHealthSignals(otherDenominator), []);
+});
+
+
+test("does not pool different source versions into one temporal baseline", () => {
+  const base = baseline([10, 11, 9, 10, 12, 9, 11, 10]);
+  const changedVersion = [...base, row("2025-09", 35, { source_version: "2026-02" })];
+  assert.deepEqual(buildPopulationHealthSignals(changedVersion), []);
 });
 
 test("does not expose small cells below the configured privacy floor", () => {
