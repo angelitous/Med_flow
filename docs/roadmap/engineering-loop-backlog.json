@@ -139,16 +139,20 @@
         "Only one canonical migration creates the shared capacity policy and lease tables.",
         "Tenant/facility isolation, RLS, authorization permissions, lease ownership, expiry and release semantics are consistent.",
         "Concurrent multi-replica tests prove global and per-facility bounds without double admission or leaked capacity.",
-        "Tests cover completion, failure, retry, cancellation, shutdown, expiry and lease reclamation."
+        "Tests cover completion, failure, retry, cancellation, shutdown, expiry and lease reclamation.",
+        "Exactly one canonical ADR-033 owns the distributed partner-worker admission decision; duplicate ADR-033 files are reconciled.",
+        "The design explicitly adjudicates global concurrency, per-facility fairness and partner request-rate controls, including database-enforced lease invariants."
       ],
       "required_evidence": [
         "ADR comparing #66 and #67 data/permission/lease semantics",
         "canonical migration and contract",
         "RLS and permission matrix",
         "multi-replica PostgreSQL integration test logs",
-        "capacity release regression tests"
+        "capacity release regression tests",
+        "ADR-033 conflict reconciliation and final canonical ADR",
+        "single migration/repository implementation with no duplicate policy/lease tables"
       ],
-      "blocker": null
+      "blocker": "PR #66 and #67 are sibling variants on the same parent with incompatible service codes, quota models, schema behavior and two different ADR-033 documents. Preserve #67 per-facility cap/fairness and #66 database-level trigger protections/rate token budget only if the actual partner contract requires it; define one canonical design before coding."
     },
     {
       "id": "DIRTY-BASELINES-001",
