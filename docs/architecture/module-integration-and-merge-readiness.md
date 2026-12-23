@@ -85,3 +85,11 @@ The readiness checker reports an order and blockers; it always reports `readyToM
 `baseline.commit` is an immutable integration snapshot, not a value that must equal the moving target branch head. The readiness checker verifies that the current target branch still descends from that snapshot. Behind counts for integration-targeted PRs are calculated against the pinned snapshot; stacked PRs are measured against their pinned parent branch. This prevents the merge-readiness gate from invalidating itself every time the PR containing the plan is merged. A force-push or history rewrite that removes the snapshot from target history still fails the gate.
 
 The integration CI currently runs repository tests, integration readiness, PostgreSQL migrations/integration, npm audit at high severity, static syntax checks, container smoke/security constraints and code quality. Security or adversarial workflows that are not triggered for integration-targeted PRs must be completed before promotion to `main`; passing the integration train is not a production security approval.
+
+
+## Repository-wide branch inventory snapshot — 2026-12-23
+
+- **104 branch refs** and **62 open pull requests** were visible in the repository at this audit snapshot.
+- The platform integration train is **46 commits ahead of `main` and 2 commits behind `main`**. It is a staging line, not yet a release candidate for promotion to `main`.
+- This machine-readable merge plan tracks the immediate integration chain: #76, #77, #79, #78, #95 and #98. The current integration candidate #97 is the PR that carries this updated catalog and plan.
+- The other open PR chains remain outside this plan until their base branch, dependency order, shared-file overlap, migration ownership and CI evidence are audited. Do not merge them directly to `main` merely because an individual branch is green.
