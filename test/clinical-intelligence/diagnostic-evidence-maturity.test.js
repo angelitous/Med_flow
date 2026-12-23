@@ -119,9 +119,12 @@ test("stale evidence is excluded using the approved per-domain freshness window"
   assert.ok(result.excludedEvidence.some(item => item.ref === "evidence:old-lab" && item.reason === "evidence_outside_policy_freshness_window"));
 });
 
-test("corrected evidence supersedes the old reference and requires a linked source record", () => {
+test("corrected evidence supersedes an earlier record from the same source and domain", () => {
   const result = assess([
-    evidence({ ref: "evidence:lab-old", domain: "laboratory", independenceGroup: "source:lab", sourceRef: "record:lab-old" }),
+    evidence({
+      ref: "evidence:lab-old", domain: "laboratory", independenceGroup: "source:lab",
+      sourceRef: "record:lab-old", observedAt: "2026-12-21T10:00:00.000Z"
+    }),
     evidence({
       ref: "evidence:lab-corrected", domain: "laboratory", independenceGroup: "source:lab",
       sourceRef: "record:lab-corrected", resultStatus: "corrected", supersedesEvidenceRef: "evidence:lab-old"
@@ -130,6 +133,47 @@ test("corrected evidence supersedes the old reference and requires a linked sour
   ]);
   assert.ok(result.excludedEvidence.some(item => item.ref === "evidence:lab-old" && item.reason === "superseded_by_correction"));
   assert.ok(result.usableEvidenceRefs.includes("evidence:lab-corrected"));
+});
+
+test("corrections cannot cross source groups or domains, move backward in time, or branch", () => {
+  const oldEvidence = evidence({
+    ref: "evidence:lab-old", domain: "laboratory", independenceGroup: "source:lab",
+    sourceRef: "record:lab-old", observedAt: "2026-12-21T10:00:00.000Z"
+  });
+  assert.throws(() => assess([
+    oldEvidence,
+    evidence({
+      ref: "evidence:lab-other-source", domain: "laboratory", independenceGroup: "source:lab",
+      sourceSystem: "lis:other", resultStatus: "corrected", supersedesEvidenceRef: "evidence:lab-old"
+    })
+  ]), /preserve the source system/);
+  assert.throws(() => assess([
+    oldEvidence,
+    evidence({
+      ref: "evidence:lab-other-domain", domain: "imaging", independenceGroup: "source:lab",
+      resultStatus: "corrected", supersedesEvidenceRef: "evidence:lab-old"
+    })
+  ]), /preserve the source system/);
+  assert.throws(() => assess([
+    oldEvidence,
+    evidence({
+      ref: "evidence:lab-older-correction", domain: "laboratory", independenceGroup: "source:lab",
+      observedAt: "2026-12-20T10:00:00.000Z",
+      resultStatus: "corrected", supersedesEvidenceRef: "evidence:lab-old"
+    })
+  ]), /later than the superseded evidence/);
+  assert.throws(() => assess([
+    oldEvidence,
+    evidence({
+      ref: "evidence:lab-corrected-a", domain: "laboratory", independenceGroup: "source:lab",
+      resultStatus: "corrected", supersedesEvidenceRef: "evidence:lab-old"
+    }),
+    evidence({
+      ref: "evidence:lab-corrected-b", domain: "laboratory", independenceGroup: "source:lab",
+      observedAt: "2026-12-23T11:00:00.000Z",
+      resultStatus: "corrected", supersedesEvidenceRef: "evidence:lab-old"
+    })
+  ]), /multiple corrections/);
 });
 
 test("corrected results without an existing superseded reference fail closed", () => {
