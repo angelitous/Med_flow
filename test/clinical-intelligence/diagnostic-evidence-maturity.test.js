@@ -119,6 +119,11 @@ test("stale evidence is excluded using the approved per-domain freshness window"
   assert.ok(result.excludedEvidence.some(item => item.ref === "evidence:old-lab" && item.reason === "evidence_outside_policy_freshness_window"));
 });
 
+test("evidence references must be namespaced opaque tokens", () => {
+  assert.throws(() => assess([evidence({ ref: "123456789" })]), /bounded opaque reference/);
+  assert.throws(() => assess([evidence({ sourceRef: "patient-record-123" })]), /bounded opaque reference/);
+});
+
 test("corrected evidence supersedes an earlier record from the same source and domain", () => {
   const result = assess([
     evidence({
