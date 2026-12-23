@@ -382,10 +382,15 @@ function simulateNetworkAdmissionQueue({
 }) {
   const events = [
     ...admissionRequests.map((request, sequence) => ({
-      type: "admission_request", minute: request.minute, sequence, request
+      type: "admission_request",
+      minute: request.minute,
+      sequence,
+      request
     })),
     ...scheduledDischarges.map((minute, sequence) => ({
-      type: "bed_release", minute, sequence
+      type: "bed_release",
+      minute,
+      sequence: admissionRequests.length + sequence
     }))
   ];
   const queue = [];
@@ -394,31 +399,48 @@ function simulateNetworkAdmissionQueue({
   let accepted = 0;
   let completedDischarges = 0;
   let peakQueue = 0;
+  let nextEventSequence = events.length;
 
-  events.sort((left, right) =>
-    left.minute - right.minute ||
-    (left.type === right.type ? 0 : left.type === "bed_release" ? -1 : 1) ||
-    left.sequence - right.sequence
-  );
+  function scheduleRelease(request, admissionMinute) {
+    const releaseMinute = admissionMinute + request.losMinutes;
+    if (releaseMinute <= horizonMinutes) {
+      events.push({
+        type: "bed_release",
+        minute: releaseMinute,
+        sequence: nextEventSequence++
+      });
+    }
+  }
 
-  for (const event of events) {
+  function admit(request, minute) {
+    accepted += 1;
+    admissionWaits.push(Math.max(0, minute - request.minute));
+    scheduleRelease(request, minute);
+  }
+
+  while (events.length) {
+    events.sort((left, right) =>
+      left.minute - right.minute ||
+      (left.type === right.type ? 0 : left.type === "bed_release" ? -1 : 1) ||
+      left.sequence - right.sequence
+    );
+    const event = events.shift();
     if (event.minute > horizonMinutes) continue;
+
     if (event.type === "bed_release") {
       completedDischarges += 1;
       freeBeds += 1;
       if (queue.length) {
         const next = queue.shift();
         freeBeds -= 1;
-        accepted += 1;
-        admissionWaits.push(event.minute - next.minute);
+        admit(next, event.minute);
       }
       continue;
     }
 
     if (freeBeds > 0) {
       freeBeds -= 1;
-      accepted += 1;
-      admissionWaits.push(0);
+      admit(event.request, event.minute);
     } else {
       queue.push(event.request);
       peakQueue = Math.max(peakQueue, queue.length);

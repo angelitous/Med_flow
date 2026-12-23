@@ -140,7 +140,10 @@ test("strict validation and unknown hospital routes fail closed", () => {
     () => get(service, "/hospitals/not-a-real-hospital"),
     error => error.status === 404 && error.code === "HOSPITAL_NOT_FOUND"
   );
-  assert.equal(get(service, "/not-a-route").status, 404);
+  assert.throws(
+    () => get(service, "/not-a-route"),
+    error => error.status === 404 && error.code === "NOT_FOUND"
+  );
 });
 
 test("manifest preserves field-level provenance and synthetic assumptions", () => {
