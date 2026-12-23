@@ -128,3 +128,17 @@ test("source adapter requires a bounded HMAC patient partition key", async () =>
   assert.equal(result.recordCount, 0);
   assert.ok(result.rejected[0].reasons.includes("invalid_patient_partition_key"));
 });
+
+test("source adapter blocks direct identifiers from the feature projection", async () => {
+  const adapter = adapterFor(ports(), {
+    featureProjection: {
+      async project() {
+        return { features: { mrn: 12345, risk_marker: 0.7 } };
+      }
+    }
+  });
+  await assert.rejects(
+    () => adapter.collectEligibleRecords({ tenantRef: "tenant-a", facilityRef: "facility-a" }),
+    /prohibited direct identifier/
+  );
+});
