@@ -107,7 +107,7 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
     $("#m-cost-meta").textContent=periodLabel("cost_mxn")+" · MXN; validar método y año";
     $("#m-budget-meta").textContent=periodLabel("budget_mxn")+" · no equivale a gasto pagado";
     renderOperationalCapacity(payload.operational_capacity||null);
-    renderResourceIntegrations(payload.resource_integrations||[]);
+    renderResourceIntegrations(payload.resource_integrations||[],payload.operational_workforce||null);
     renderEconomicBreakdown(measures);
     renderImportedResources(overview?.resource_measure_rows||[],overview?.resource_measure_row_count??0,overview?.resource_measure_rows_truncated===true);
     $("#geo-period").textContent=overview?.as_of||"Sin periodo";
@@ -158,11 +158,11 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
       root.append(el("div","empty-state","No se publican cifras operativas para este contexto."));
     }
   }
-  function renderResourceIntegrations(rows){
+  function renderResourceIntegrations(rows,workforceSnapshot=null){
     const root=$("#resource-integrations");root.replaceChildren();
     const names={
       bed_capacity:"Camas y ocupación",
-      workforce:"Personal y turnos",
+      workforce:"Personal y asignaciones activas",
       pharmacy_inventory:"Farmacia e inventario",
       diagnostics_equipment:"Equipo diagnóstico",
       financial_ledger:"Contabilidad y costos"
@@ -180,8 +180,19 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
     };
     for(const item of rows){
       const row=el("div","resource-integration"),left=el("div");
+      let detail=(item.source_code||"Sin fuente registrada")+" · "+(item.mode||"sin adaptador");
+      if(item.domain==="workforce"&&workforceSnapshot?.status==="available"){
+        const examples=(workforceSnapshot.groups||[]).slice(0,3).map(group=>
+          group.service_code+"/"+group.workforce_role_code+": "+number(group.active_assignments)
+        ).join(" · ");
+        detail=number(workforceSnapshot.total_active_assignments)+" asignaciones activas · "+
+          (workforceSnapshot.scope==="service"?"servicio":"instalación")+" · corte "+
+          new Date(workforceSnapshot.observed_at).toLocaleString("es-MX")+
+          (examples?" · "+examples:"")+
+          " · No equivale a personas únicas, FTE ni cobertura de turnos.";
+      }
       left.append(el("div","resource-integration-name",names[item.domain]||item.domain),
-        el("div","resource-integration-detail",(item.source_code||"Sin fuente registrada")+" · "+(item.mode||"sin adaptador")));
+        el("div","resource-integration-detail",detail));
       const [textLabel,kind]=labels[item.state]||[item.state||"Sin estado","warning"];
       row.append(left,el("span","resource-integration-state "+kind,textLabel));root.append(row);
     }

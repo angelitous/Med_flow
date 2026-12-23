@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { withAuthorizedTransaction } from "../infrastructure/postgres/transaction.js";
 import { buildPisetOverview, buildPisetCandidateAlerts } from "./engine.js";
+import { buildWorkforceSnapshot } from "./workforce-snapshot.js";
 
 function httpError(status, code, message) {
   const error = new Error(message); error.status = status; error.code = code; return error;
@@ -214,18 +215,42 @@ export async function getPisetOverview(pool,context,{correlationId=randomUUID()}
       };
       await audit(client,context,{action:"read",resourceType:"piset_operational_capacity",resourceId:null,correlationId});
     }
+    let operationalWorkforce={
+      source_code:"MEDFLOW_WORKFORCE_ASSIGNMENTS",scope:context.serviceId?"service":"facility",
+      status:"purpose_restricted",observed_at:new Date().toISOString(),total_active_assignments:null,groups:[]
+    };
+    if(context.purposeCode==="operations"){
+      const workforceResult=await client.query(
+        `SELECT hs.service_code,wa.workforce_role_code,count(*)::int AS active_assignments
+           FROM identity.workforce_assignments wa
+           JOIN organization.hospital_services hs
+             ON hs.tenant_id=wa.tenant_id AND hs.facility_id=wa.facility_id AND hs.id=wa.service_id
+          WHERE wa.tenant_id=$1 AND wa.facility_id=$2
+            AND ($3::uuid IS NULL OR wa.service_id=$3)
+            AND wa.status='active' AND wa.valid_from<=now()
+            AND (wa.valid_until IS NULL OR wa.valid_until>now())
+          GROUP BY hs.service_code,wa.workforce_role_code
+          ORDER BY hs.service_code,wa.workforce_role_code LIMIT 5001`,
+        [context.tenantId,context.facilityId,context.serviceId??null]
+      );
+      operationalWorkforce=buildWorkforceSnapshot(workforceResult.rows,{
+        scope:context.serviceId?"service":"facility",observedAt:new Date().toISOString()
+      });
+      await audit(client,context,{action:"read",resourceType:"piset_operational_workforce",resourceId:null,correlationId});
+    }
     const resourceIntegrations=[
       {domain:"bed_capacity",state:operationalCapacity.status==="available"?"connected_live_aggregate":
         operationalCapacity.status==="not_provisioned"?"adapter_connected_source_not_provisioned":operationalCapacity.status,
         source_code:"MEDFLOW_BED_LEDGER",mode:"read_only_facility_aggregate"},
-      {domain:"workforce",state:"aggregate_import_only",source_code:"INSTITUTION_AGGREGATE",mode:"staff_fte_snapshot_only_no_HR_or_shift_connector"},
+      {domain:"workforce",state:operationalWorkforce.status==="available"?"connected_live_aggregate":operationalWorkforce.status,
+        source_code:"MEDFLOW_WORKFORCE_ASSIGNMENTS",mode:"read_only_active_assignment_aggregate_no_FTE_or_shift_inference"},
       {domain:"pharmacy_inventory",state:"aggregate_import_only",source_code:"INSTITUTION_AGGREGATE",mode:"aggregate_stock_dispense_counts_only_no_lot_or_expiry_connector"},
       {domain:"diagnostics_equipment",state:"aggregate_import_only",source_code:"INSTITUTION_AGGREGATE",mode:"equipment_unit_counts_only_no_CMMS_or_functional_state_connector"},
       {domain:"financial_ledger",state:"aggregate_import_only",source_code:"INSTITUTION_AGGREGATE",mode:"aggregate_values_only_no_ERP_reconciliation"}
     ];
     await audit(client,context,{action:"read",resourceType:"piset_import_batch",resourceId:null,correlationId});
     return {mode:"institutional",overview,batches:batches.rows,operational_capacity:operationalCapacity,
-      resource_integrations:resourceIntegrations,
+      operational_workforce:operationalWorkforce,resource_integrations:resourceIntegrations,
       alerts_summary:Object.fromEntries(alertCounts.rows.map(row=>[row.status,row.count]))};
   });
 }
