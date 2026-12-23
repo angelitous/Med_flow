@@ -4,7 +4,7 @@
   "auditDate": "2026-12-22",
   "source": "GitHub REST open pull request snapshot",
   "openPrCount": 42,
-  "batch": 1,
+  "batch": 2,
   "prRecords": [
     {
       "number": 71,
@@ -286,6 +286,331 @@
         "test/integration/partner-mtls-transport.test.js",
         "test/integration/partner-sandbox-postgres.integration.test.js",
         "test/integration/partner-sandbox-runtime.test.js"
+      ]
+    },
+    {
+      "number": 61,
+      "title": "feat(ui): add institutional clinical learning workspace",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-22T05:13:07Z",
+      "updatedAt": "2026-12-22T05:14:09Z",
+      "head": {
+        "branch": "feat/clinical-learning-workspace-ui-20261222",
+        "sha": "49c4025527e0cc3d95fd98ddac4ae49dab38b9fb"
+      },
+      "base": {
+        "branch": "feat/clinical-learning-core-api-20261222",
+        "sha": "7fb480d53f5d672ee0386d645cdc008e55f62681"
+      },
+      "changedFiles": [
+        "public/core/clinical-workspace.css",
+        "public/core/clinical-workspace.html",
+        "public/core/clinical-workspace.js",
+        "public/core/oidc-pkce-client.js"
+      ]
+    },
+    {
+      "number": 60,
+      "title": "feat(integration): add concrete partner mTLS and supervised worker",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-22T04:54:49Z",
+      "updatedAt": "2026-12-22T05:14:33Z",
+      "head": {
+        "branch": "feat/partner-mtls-worker-supervisor-20261222",
+        "sha": "e397cc07641ef29b9dafc6d15f0f39546f93c5af"
+      },
+      "base": {
+        "branch": "feat/partner-sandbox-persistence-scheduler-20261222",
+        "sha": "1ce38b03dc0e36b7696114b2e75849029d415fc4"
+      },
+      "changedFiles": [
+        "deployment/README.md",
+        "deployment/compose.onprem.yaml",
+        "deployment/onprem.env.example",
+        "docs/adr/ADR-030-concrete-partner-mtls-and-supervised-worker.md",
+        "docs/architecture/partner-sandbox-runtime.md",
+        "package.json",
+        "scripts/partner-sandbox-worker-healthcheck.js",
+        "scripts/partner-sandbox-worker.js",
+        "src/integration/partner-sandbox/mtls-transport.js",
+        "src/integration/partner-sandbox/runtime.js",
+        "src/integration/partner-sandbox/worker-supervisor.js",
+        "test/integration/partner-mtls-transport.test.js",
+        "test/integration/partner-sandbox-postgres.integration.test.js",
+        "test/integration/partner-sandbox-runtime.test.js",
+        "test/integration/partner-sandbox-worker-supervisor.test.js"
+      ]
+    },
+    {
+      "number": 59,
+      "title": "feat(api): expose physician-controlled clinical learning through Core v1",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-22T04:51:31Z",
+      "updatedAt": "2026-12-22T05:33:14Z",
+      "head": {
+        "branch": "feat/clinical-learning-core-api-20261222",
+        "sha": "599cb1918c140f1b782aad6828084b94ef256fd5"
+      },
+      "base": {
+        "branch": "feat/clinical-learning-persistence-rls-20261222",
+        "sha": "6c6035360f033a23eba0dc8ca77f9db7e77a94af"
+      },
+      "changedFiles": [
+        "contracts/v1/clinical-outcome-reconcile.schema.json",
+        "db/migrations/0029_assessment_feedback_read_scope.sql",
+        "deployment/onprem.env.example",
+        "docs/architecture/clinical-reasoning-and-learning-governance.md",
+        "docs/roadmap/clinical-learning-loop-execution-plan.md",
+        "docs/runbooks/oidc-clinical-review-onboarding.md",
+        "public/core/clinical-review.css",
+        "public/core/clinical-review.html",
+        "public/core/clinical-review.js",
+        "public/core/identity-review.css",
+        "public/core/identity-review.html",
+        "public/core/oidc-pkce-client.js",
+        "src/clinical-intelligence/clinical-learning-repository.js",
+        "src/http/core-v1-router.js",
+        "src/infrastructure/security/runtime-policy.js",
+        "src/server.js",
+        "test/contracts/clinical-learning-loop-contracts.test.js",
+        "test/infrastructure/oidc-browser-config.test.js",
+        "test/infrastructure/oidc-pkce-flow.test.js",
+        "test/infrastructure/postgres.integration.test.js",
+        "test/integration/clinical-learning-persistence.integration.test.js",
+        "test/security/runtime-policy.test.js"
+      ]
+    },
+    {
+      "number": 58,
+      "title": "feat(clinical access): enforce patient-specific care-team authorization",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-22T04:49:20Z",
+      "updatedAt": "2026-12-22T05:32:21Z",
+      "head": {
+        "branch": "feat/patient-care-team-rls-20261221",
+        "sha": "c0418091c5acdd5161f59850c75170d9210eac57"
+      },
+      "base": {
+        "branch": "feat/scim-workforce-lifecycle-20261222",
+        "sha": "ff00ada5bc4f7e13b58f0a7546d17e1cbd5f68f3"
+      },
+      "changedFiles": [
+        "db/migrations/0029_patient_care_team_rls.sql",
+        "db/migrations/0030_end_care_team_on_workforce_suspension.sql",
+        "docs/adr/ADR-030-patient-care-team-authorization.md",
+        "docs/architecture/workforce-identity-and-service-access.md",
+        "docs/runbooks/scim-workforce-lifecycle-onboarding.md",
+        "package.json",
+        "src/http/core-v1-router.js",
+        "src/infrastructure/identity/resolve-authorization-context.js",
+        "src/infrastructure/postgres/transaction.js",
+        "src/patient-administration/care-team-contracts.js",
+        "src/patient-administration/care-team-repository.js",
+        "src/patient-administration/repository.js",
+        "src/workforce/contracts.js",
+        "test/infrastructure/postgres.integration.test.js",
+        "test/integration/durable-outbox-inbox.integration.test.js",
+        "test/patient-administration/care-team-contracts.test.js",
+        "test/workforce/contracts.test.js"
+      ]
+    },
+    {
+      "number": 57,
+      "title": "feat(clinical-intelligence): implement learning persistence and RLS",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-22T04:47:27Z",
+      "updatedAt": "2026-12-22T04:47:44Z",
+      "head": {
+        "branch": "feat/clinical-learning-persistence-rls-20261222",
+        "sha": "6c6035360f033a23eba0dc8ca77f9db7e77a94af"
+      },
+      "base": {
+        "branch": "feat/physician-controlled-clinical-learning-loop-20261221",
+        "sha": "da4fe7c44e60c58743d99245279e159b708d7421"
+      },
+      "changedFiles": [
+        "db/migrations/0028_clinical_learning_persistence.sql",
+        "docs/roadmap/clinical-learning-loop-execution-plan.md",
+        "src/clinical-intelligence/clinical-learning-repository.js",
+        "src/infrastructure/identity/resolve-authorization-context.js",
+        "src/infrastructure/postgres/transaction.js",
+        "src/integration/domain-events.js",
+        "test/integration/clinical-learning-persistence.integration.test.js"
+      ]
+    },
+    {
+      "number": 56,
+      "title": "feat(clinical-intelligence): physician-controlled learning loop contracts",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-22T04:24:00Z",
+      "updatedAt": "2026-12-22T04:54:24Z",
+      "head": {
+        "branch": "feat/physician-controlled-clinical-learning-loop-20261221",
+        "sha": "70a98386e7fb35738f5c42320917dde97f96bcb6"
+      },
+      "base": {
+        "branch": "feat/medflow-nonclinical-supply-requisition-20261221",
+        "sha": "35d74c269200ca9fd0a6478d18095ab425f7d21c"
+      },
+      "changedFiles": [
+        "contracts/v1/clinical-diagnostic-adjudication.schema.json",
+        "contracts/v1/clinical-hypothesis-feedback.schema.json",
+        "contracts/v1/clinical-learning-eligibility-decision.schema.json",
+        "contracts/v1/clinical-learning-eligibility-evaluate.schema.json",
+        "contracts/v1/clinical-outcome-reconcile.schema.json",
+        "db/migrations/0028_clinical_learning_persistence.sql",
+        "docs/adr/ADR-026-physician-controlled-clinical-learning-loop.md",
+        "docs/architecture/clinical-reasoning-and-learning-governance.md",
+        "docs/roadmap/clinical-learning-loop-execution-plan.md",
+        "test/contracts/clinical-learning-loop-contracts.test.js",
+        "test/infrastructure/clinical-learning-persistence.integration.test.js"
+      ]
+    },
+    {
+      "number": 55,
+      "title": "feat(integration): add durable partner sandbox scheduler",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-22T04:18:09Z",
+      "updatedAt": "2026-12-22T04:23:21Z",
+      "head": {
+        "branch": "feat/partner-sandbox-persistence-scheduler-20261222",
+        "sha": "1ce38b03dc0e36b7696114b2e75849029d415fc4"
+      },
+      "base": {
+        "branch": "feat/partner-sandbox-runtime-20261222",
+        "sha": "f4253ba2c928ded8ec02ce5a283bad0ff480b22e"
+      },
+      "changedFiles": [
+        "contracts/partners/sandbox-connector/v1/connector.schema.json",
+        "contracts/partners/sandbox-connector/v1/synthetic-fhir-connector.json",
+        "db/migrations/0027_partner_sandbox_runtime.sql",
+        "docs/adr/ADR-029-partner-sandbox-persistence-and-scheduler.md",
+        "docs/architecture/partner-sandbox-runtime.md",
+        "package.json",
+        "src/infrastructure/identity/resolve-authorization-context.js",
+        "src/infrastructure/postgres/transaction.js",
+        "src/integration/partner-sandbox/connector-contract.js",
+        "src/integration/partner-sandbox/persistence-repository.js",
+        "src/integration/partner-sandbox/poll-worker.js",
+        "src/integration/partner-sandbox/runtime.js",
+        "test/integration/partner-sandbox-postgres.integration.test.js",
+        "test/integration/partner-sandbox-runtime.test.js"
+      ]
+    },
+    {
+      "number": 54,
+      "title": "feat(integration): add bounded partner sandbox pull runtime",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-22T04:07:35Z",
+      "updatedAt": "2026-12-22T04:10:45Z",
+      "head": {
+        "branch": "feat/partner-sandbox-runtime-20261222",
+        "sha": "f4253ba2c928ded8ec02ce5a283bad0ff480b22e"
+      },
+      "base": {
+        "branch": "feat/partner-adapter-conformance-harness-20261222",
+        "sha": "d0c3c35733289dccafa338ce5c791d64f87f0b38"
+      },
+      "changedFiles": [
+        "contracts/partners/sandbox-connector/v1/connector.schema.json",
+        "contracts/partners/sandbox-connector/v1/synthetic-fhir-connector.json",
+        "docs/adr/ADR-028-partner-sandbox-pull-and-shadow-runtime.md",
+        "docs/architecture/partner-sandbox-runtime.md",
+        "package.json",
+        "src/integration/partner-sandbox/connector-contract.js",
+        "src/integration/partner-sandbox/runtime.js",
+        "test/integration/partner-sandbox-runtime.test.js"
+      ]
+    },
+    {
+      "number": 53,
+      "title": "feat(workforce): add scoped SCIM lifecycle sync and leaver controls",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-22T03:57:20Z",
+      "updatedAt": "2026-12-22T04:11:10Z",
+      "head": {
+        "branch": "feat/scim-workforce-lifecycle-20261222",
+        "sha": "ff00ada5bc4f7e13b58f0a7546d17e1cbd5f68f3"
+      },
+      "base": {
+        "branch": "feat/workforce-admin-ui-pkce-20261221",
+        "sha": "b46d582bbef425078be3eeaeac63a9aa8c87869e"
+      },
+      "changedFiles": [
+        "db/migrations/0028_workforce_scim_lifecycle.sql",
+        "deployment/README.md",
+        "deployment/compose.onprem.yaml",
+        "deployment/nginx/README.md",
+        "deployment/nginx/medflow-http-context.conf.example",
+        "deployment/nginx/medflow-server.conf.example",
+        "deployment/onprem.env.example",
+        "docs/adr/ADR-029-scim-workforce-lifecycle-ingestion.md",
+        "docs/architecture/workforce-identity-and-service-access.md",
+        "docs/runbooks/scim-workforce-lifecycle-onboarding.md",
+        "package.json",
+        "public/core/workforce.css",
+        "public/core/workforce.html",
+        "public/core/workforce.js",
+        "src/http/core-v1-router.js",
+        "src/infrastructure/config/load-file-secrets.js",
+        "src/infrastructure/identity/resolve-authorization-context.js",
+        "src/infrastructure/postgres/transaction.js",
+        "src/server.js",
+        "src/workforce/contracts.js",
+        "src/workforce/scim-config.js",
+        "src/workforce/scim-contracts.js",
+        "src/workforce/scim-http-handler.js",
+        "src/workforce/scim-repository.js",
+        "test/security/institutional-runtime.test.js",
+        "test/security/load-file-secrets.test.js",
+        "test/workforce/scim-config.test.js",
+        "test/workforce/scim-contracts.test.js",
+        "test/workforce/scim-http-handler.test.js",
+        "test/workforce/scim-lifecycle.integration.test.js"
+      ]
+    },
+    {
+      "number": 52,
+      "title": "feat(integration): add synthetic HL7 v2 and FHIR R4 conformance harness",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-22T03:39:38Z",
+      "updatedAt": "2026-12-22T03:47:30Z",
+      "head": {
+        "branch": "feat/partner-adapter-conformance-harness-20261222",
+        "sha": "d0c3c35733289dccafa338ce5c791d64f87f0b38"
+      },
+      "base": {
+        "branch": "feat/medflow-operational-maintenance-workflow-20261221",
+        "sha": "5e52b9db63603e8b892bcbadc06c017585222e52"
+      },
+      "changedFiles": [
+        ".github/workflows/test.yml",
+        "contracts/partners/synthetic-his/v1/partner-profile.json",
+        "contracts/partners/synthetic-his/v1/partner-profile.schema.json",
+        "docs/adr/ADR-027-partner-adapter-conformance-harness.md",
+        "docs/architecture/clinical-interoperability-adapter-platform.md",
+        "docs/architecture/partner-adapter-conformance-harness.md",
+        "package.json",
+        "simulation/interop/fixtures/adt-a03-v251.hl7",
+        "simulation/interop/fixtures/fhir-r4-encounter.json",
+        "simulation/interop/run.js",
+        "src/integration/partner-adapters/fhir-r4-encounter.js",
+        "src/integration/partner-adapters/hl7v2-adt.js",
+        "src/integration/partner-adapters/partner-event.js",
+        "src/integration/partner-adapters/profile.js",
+        "src/integration/partner-adapters/reconciliation.js",
+        "test/integration/durable-outbox-inbox.integration.test.js",
+        "test/integration/partner-adapter-conformance.test.js"
       ]
     }
   ]
