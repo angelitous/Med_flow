@@ -98,11 +98,17 @@ export function validateMergePlan(plan, catalog) {
         owners.some(owner => !entries.has(owner))) {
       errors.push("invalid_shared_path_ownership:" + path);
     }
+    let previousPosition = -1;
     for (const owner of owners || []) {
       const entry = entries.get(owner);
+      const position = positions.get(owner);
       if (entry && !entry.sharedFiles.includes(path)) {
         errors.push("shared_path_not_declared_by_pr:" + owner + ":" + path);
       }
+      if (position !== undefined && position <= previousPosition) {
+        errors.push("shared_path_merge_order_invalid:" + path + ":" + owner);
+      }
+      if (position !== undefined) previousPosition = position;
     }
   }
   const requiredGates = [
