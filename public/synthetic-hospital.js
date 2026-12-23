@@ -86,7 +86,8 @@ function renderMetrics(metrics) {
     ["Ocupación simulada", formatNumber(metrics.occupancyPct, 1) + "%", formatNumber(metrics.occupiedBeds) + " ocupadas"],
     ["Edificios", formatNumber(metrics.buildingCount), "campus central"],
     ["Departamentos", formatNumber(metrics.departmentCount), "servicios y soporte"],
-    ["Pacientes sintéticos", formatNumber(metrics.trackedSyntheticPatients), "episodios generados"]
+    ["Población estatal", formatNumber(metrics.stateResidentPopulationApprox), "residentes estimados · EIC 2025"],
+    ["Muestra sintética", formatNumber(metrics.trackedSyntheticPatients), "registros operativos · 48 → 144 (3×)"]
   ];
   $("#metrics").innerHTML = cards.map(item =>
     '<div class="metric"><small>' + escapeHtml(item[0]) + '</small><strong>' +

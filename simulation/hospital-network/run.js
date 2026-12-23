@@ -30,6 +30,17 @@ const initialService = createSyntheticHospitalNetworkService({ seed });
 const overview = call(initialService, "GET", "/overview");
 assert(overview.network.hospitalCount === 3, "expected three hospitals");
 assert(overview.capacity.censableBeds === 501, "unexpected bed denominator");
+const population = call(initialService, "GET", "/population");
+assert(population.population.privateDwellingsResidents === 2599947, "private-dwelling population denominator changed");
+assert(population.population.totalResidentsApprox === 2606847, "state population estimate changed");
+assert(population.demographicStructure.ageSexCohorts.reduce((sum, item) => sum + item.total, 0) === 2599947,
+  "age-sex cohort conservation failed");
+const residentSample = call(initialService, "POST", "/population/sample", {
+  size: 144, seed
+});
+assert(residentSample.records.length === 144, "tripled resident sample size changed");
+assert(Math.abs(residentSample.records.reduce((sum, item) => sum + item.expansionWeight, 0) - 2599947) < 0.001,
+  "resident sample expansion weights do not reconcile");
 
 const scenarioRuns = [];
 for (const scenarioId of config.scenarioIds) {
@@ -74,6 +85,7 @@ const sourceFiles = [
   "src/synthetic-hospital/network-catalog.js",
   "src/synthetic-hospital/network-service.js",
   "src/synthetic-hospital/invariants.js",
+  "src/synthetic-hospital/population.js",
   "simulation/hospital-network/config.json",
   "simulation/hospital-network/run.js"
 ];
@@ -87,6 +99,8 @@ const results = {
     classification: "SYNTHETIC_ONLY", calibration: "NOT_CALIBRATED",
     clinicalUse: false, seed, replications, horizonHours },
   networkOverview: overview,
+  residentPopulationFrame: population,
+  residentPopulationSample: residentSample,
   scenarioRuns,
   commonRandomNumbersComparison: comparison,
   transferExercise: transfer,
@@ -102,6 +116,8 @@ const manifest = {
   randomSeedSchedule: "seed + imul(replicationIndex, 2654435761) modulo 2^32",
   codeCommit: process.env.GITHUB_SHA ?? process.env.MEDFLOW_GIT_COMMIT ?? "not-provided",
   nodeVersion: process.version, sourceHashes,
+  populationFrameVersion: population.modelVersion,
+  populationReference: population.reference,
   dependencyLock: "package-lock.json", externalValidation: false, calibrationDataset: null
 };
 
@@ -116,7 +132,14 @@ const report = [
   "# MEDFLOW three-hospital network experiment", "",
   "- Classification: SYNTHETIC_ONLY", "- Calibration: NOT_CALIBRATED",
   "- Clinical use: disabled", "- Seed: " + seed, "- Replications: " + replications,
-  "- Horizon: " + horizonHours + " hours", "", "## Scenario metrics", "",
+  "- Horizon: " + horizonHours + " hours",
+  "- Querétaro residents represented: " + population.population.totalResidentsApprox + " (approximate total)",
+  "- Private-dwelling population denominator: " + population.population.privateDwellingsResidents,
+  "- Collective-dwelling component: approximately " + population.population.collectiveDwellingsResidentsApprox,
+  "- Stratified synthetic resident sample: " + residentSample.sampleSize + " (expansion weights reconcile to private-dwelling denominator)",
+  "- Demographic source: INEGI Encuesta Intercensal 2025",
+  "",
+  "## Scenario metrics", "",
   "| Scenario | Hospital | ED arrivals | Requests | Accepted | Boarding | Peak queue | Wait (min) | Diagnostic slots | Completed |",
   "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|", ...rows, "",
   "## Interpretation boundary", "",

@@ -332,3 +332,23 @@ test("network endpoints are mounted through the primary synthetic hospital servi
   assert.equal(response.body.data.network.hospitalCount, 3);
   assert.equal(response.body.data.capacity.censableBeds, 501);
 });
+
+test("network exposes the EIC 2025 state population frame without turning residents into inpatients", () => {
+  const service = createSyntheticHospitalNetworkService({ seed: 71 });
+  const population = get(service, "/population").body.data;
+  const overview = get(service, "/overview").body.data;
+  assert.equal(population.population.totalResidentsApprox, 2606847);
+  assert.equal(population.population.privateDwellingsResidents, 2599947);
+  assert.equal(overview.population.population.totalResidentsApprox, 2606847);
+  assert.equal(overview.capacity.censableBeds, 501);
+  assert.notEqual(population.population.totalResidentsApprox, overview.capacity.censableBeds);
+});
+
+test("network can return a bounded 144-person weighted synthetic demographic sample", () => {
+  const service = createSyntheticHospitalNetworkService({ seed: 72 });
+  const result = post(service, "/population/sample", { size: 144, seed: 20261223 });
+  assert.equal(result.status, 201);
+  assert.equal(result.body.data.records.length, 144);
+  assert.equal(result.body.data.sampleSize, 144);
+  assert.equal(result.body.data.classification, "SYNTHETIC_ONLY");
+});
