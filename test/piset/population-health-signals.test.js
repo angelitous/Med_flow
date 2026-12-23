@@ -57,6 +57,14 @@ test("does not pool different source systems or case definitions", () => {
   assert.deepEqual(buildPopulationHealthSignals(changedDefinition), []);
 });
 
+test("does not pool different datasets or denominator provenance", () => {
+  const base = baseline([10, 11, 9, 10, 12, 9, 11, 10]);
+  const otherDataset = [...base, row("2025-09", 35, { dataset_code: "alternate_dataset" })];
+  assert.deepEqual(buildPopulationHealthSignals(otherDataset), []);
+  const otherDenominator = [...base, row("2025-09", 35, { denominator_source_code: "CONAPO" })];
+  assert.deepEqual(buildPopulationHealthSignals(otherDenominator), []);
+});
+
 test("does not expose small cells below the configured privacy floor", () => {
   const observations = [...baseline([10, 11, 9, 10, 12, 9, 11, 10]), row("2025-09", 4)];
   assert.deepEqual(buildPopulationHealthSignals(observations), []);
