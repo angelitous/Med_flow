@@ -8,7 +8,7 @@
     { "id": "SESEQ_PRIMARY_CARE_DIRECTORY", "url": "https://www.seseq.gob.mx/dir_unidades", "role": "Primary-care service flags, schedules, location and jurisdiction" },
     { "id": "SESEQ_HOSPITAL_DIRECTORY", "url": "https://www.seseq.gob.mx/hospitales", "role": "Hospital list, service and specialty directory" },
     { "id": "SESEQ_JURISDICTIONS", "url": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2FAcuerdo+de+circunscripcion+territorial+de+las+jurisdicciones+sanitarias+SESEQ.pdf", "publishedOn": "2009-05-29", "role": "Four SESEQ sanitary jurisdictions and municipal assignments" },
-    { "id": "INEGI_CPV2020_ITER", "url": "https://www.inegi.org.mx/programas/ccpv/2020/#Datos_abiertos", "role": "Population per municipality and locality" },
+    { "id": "INEGI_CPV2020_ITER", "url": "https://www.inegi.org.mx/programas/ccpv/2020/#Datos_abiertos", "role": "Population, locality geography, age and sex structure, health-service affiliation and other census indicators at locality level" },
     { "id": "IMSS_QRO_2026", "url": "https://www.imss.gob.mx/prensa/archivo/202604/232", "publishedOn": "2026-04-29", "role": "IMSS statewide population served and network volumes" },
     { "id": "ISSSTE_REGIONALIZATION_2025", "url": "https://dof.gob.mx/2025/ISSSTE/Reglas-Regionalizacion-Operativa-del-ISSSTE.pdf", "publishedOn": "2025-06-06", "role": "ISSSTE Region II user population and aggregated physical resources" },
     { "id": "DGPLADES_PMI_QRO_2024", "url": "https://www.gob.mx/cms/uploads/attachment/file/956318/22QUERETARO.pdf", "updatedOn": "2024-09", "role": "Historical infrastructure actions and project evidence, not a live inventory" },
