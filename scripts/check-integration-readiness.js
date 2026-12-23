@@ -1,4 +1,4 @@
-import { readFile, readdir, stat } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { dirname, resolve, sep } from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -32,6 +32,59 @@ export function validateCurrentBase(plan, { baseRef, baseSha } = {}) {
   if (baseRef !== plan?.baseline?.branch) errors.push("merge_plan_base_branch_mismatch");
   if (baseSha !== plan?.baseline?.commit) errors.push("merge_plan_base_commit_stale");
   return { valid: errors.length === 0, checked: true, errors };
+}
+
+export function validateStagedBranchRefs(plan, {
+  resolveRef,
+  isAncestor,
+  countBehind
+} = {}) {
+  const errors = [];
+  if (typeof resolveRef !== "function" || typeof isAncestor !== "function" ||
+      typeof countBehind !== "function") {
+    return { valid: false, errors: ["staged_branch_git_inspector_required"] };
+  }
+  const integrationRef = "refs/remotes/origin/" + plan?.baseline?.branch;
+  const integrationSha = resolveRef(integrationRef);
+  if (!integrationSha) {
+    errors.push("integration_base_ref_missing");
+    return { valid: false, errors };
+  }
+  if (integrationSha !== plan.baseline.commit) {
+    errors.push("integration_base_sha_moved");
+  }
+  for (const item of plan.sequence || []) {
+    const headRef = "refs/remotes/origin/" + item.branch;
+    const targetBaseRef = "refs/remotes/origin/" + item.baseBranch;
+    const actualHead = resolveRef(headRef);
+    const actualBase = resolveRef(targetBaseRef);
+    if (!actualHead) {
+      errors.push("staged_pr_branch_missing:" + item.pullRequest);
+      continue;
+    }
+    if (!actualBase) {
+      errors.push("staged_pr_base_branch_missing:" + item.pullRequest);
+      continue;
+    }
+    if (actualHead !== item.headSha) {
+      errors.push("staged_pr_head_sha_stale:" + item.pullRequest);
+    }
+    if (!isAncestor(item.baseSha, actualBase)) {
+      errors.push("staged_pr_base_sha_not_in_target_history:" + item.pullRequest);
+    }
+    if (!isAncestor(item.baseSha, actualHead)) {
+      errors.push("staged_pr_head_does_not_contain_base:" + item.pullRequest);
+    }
+    const behindTarget = countBehind(actualHead, actualBase);
+    if (behindTarget !== item.commitsBehindTargetBase) {
+      errors.push("staged_pr_target_behind_count_stale:" + item.pullRequest);
+    }
+    const behindIntegration = countBehind(actualHead, integrationSha);
+    if (behindIntegration !== item.commitsBehindIntegrationSnapshot) {
+      errors.push("staged_pr_integration_behind_count_stale:" + item.pullRequest);
+    }
+  }
+  return { valid: errors.length === 0, errors };
 }
 
 export function validateMergePlan(plan, catalog) {
@@ -163,6 +216,30 @@ async function main() {
     }
   }
   const baseResult = validateCurrentBase(plan, { baseRef, baseSha });
+  const stagedBranchResult = validateStagedBranchRefs(plan, {
+    resolveRef: ref => {
+      try {
+        return execFileSync("git", ["rev-parse", "--verify", ref], {
+          cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"]
+        }).trim();
+      } catch {
+        return null;
+      }
+    },
+    isAncestor: (ancestor, descendant) => {
+      try {
+        execFileSync("git", ["merge-base", "--is-ancestor", ancestor, descendant], {
+          cwd: root, stdio: ["ignore", "ignore", "ignore"]
+        });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    countBehind: (head, targetBase) => Number(execFileSync("git", ["rev-list", "--count", head + ".." + targetBase], {
+      cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"]
+    }).trim())
+  });
   const catalogAjv = new Ajv2020({ allErrors: true, strict: true });
   addFormats(catalogAjv);
   const validateCatalogSchema = catalogAjv.compile(catalogSchema);
@@ -182,6 +259,7 @@ async function main() {
     ...catalogResult.errors,
     ...planResult.errors,
     ...baseResult.errors,
+    ...stagedBranchResult.errors,
     ...catalogSchemaErrors,
     ...mergePlanSchemaErrors,
     ...missingAggregateTypes.map(type => "event_schema_missing_aggregate_type:" + type),
