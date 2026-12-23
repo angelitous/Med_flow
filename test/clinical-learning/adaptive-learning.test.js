@@ -43,6 +43,14 @@ function makeClinicalRecord(index, overrides = {}) {
       independentReviewer: true, adjudicationRef: "adjudication-" + index,
       adjudicatedAt: "2026-12-03T10:00:00.000Z"
     },
+    diagnosticEvidenceMaturity: {
+      maturityStatus: "review_ready", evidenceDigest: "b".repeat(64),
+      policyVersion: "clinical-pathway-v1", policyApprovedBy: "institutional-clinical-governance",
+      policyApprovedAt: "2026-12-01T00:00:00.000Z", assessedAt: "2026-12-02T09:00:00.000Z",
+      clinicalConclusion: null, probability: null, probabilityStatus: "not_calibrated",
+      diagnosisMutationPermitted: false, autonomousClinicalActionPermitted: false,
+      eligibleForModelTraining: false
+    },
     ...overrides
   };
 }
@@ -256,4 +264,61 @@ test("model artifact registry is write-once and verifies content digest", async 
   assert.equal(loaded.artifactSha256, candidate.artifactSha256);
   assert.ok(saved.sha256);
   await assert.rejects(() => registry.saveCandidate(candidate), /EEXIST/);
+});
+
+test("clinical eligibility blocks training from incomplete or contradictory diagnostic evidence", () => {
+  for (const maturityStatus of ["not_assessable", "evidence_gathering", "discordant"]) {
+    const result = evaluateClinicalLearningEligibility(makeClinicalRecord(901, {
+      diagnosticEvidenceMaturity: {
+        ...makeClinicalRecord(901).diagnosticEvidenceMaturity, maturityStatus
+      }
+    }), { snapshotAt: now });
+    assert.equal(result.eligible, false);
+    assert.ok(result.reasons.includes("diagnostic_evidence_not_review_ready"));
+  }
+});
+
+test("clinical eligibility rejects missing, forged, future or unsafe diagnostic maturity attestations", () => {
+  const valid = makeClinicalRecord(902);
+  const missing = { ...valid };
+  delete missing.diagnosticEvidenceMaturity;
+  assert.ok(evaluateClinicalLearningEligibility(missing, { snapshotAt: now }).reasons.includes("diagnostic_evidence_maturity_missing"));
+
+  const forged = makeClinicalRecord(903, {
+    diagnosticEvidenceMaturity: {
+      ...makeClinicalRecord(903).diagnosticEvidenceMaturity,
+      evidenceDigest: "invalid"
+    }
+  });
+  assert.ok(evaluateClinicalLearningEligibility(forged, { snapshotAt: now }).reasons.includes("diagnostic_evidence_digest_invalid"));
+
+  const future = makeClinicalRecord(904, {
+    diagnosticEvidenceMaturity: {
+      ...makeClinicalRecord(904).diagnosticEvidenceMaturity,
+      assessedAt: "2027-01-01T00:00:00.000Z"
+    }
+  });
+  assert.ok(evaluateClinicalLearningEligibility(future, { snapshotAt: now }).reasons.includes("diagnostic_evidence_temporal_lineage_invalid"));
+
+  const unsafe = makeClinicalRecord(905, {
+    diagnosticEvidenceMaturity: {
+      ...makeClinicalRecord(905).diagnosticEvidenceMaturity,
+      eligibleForModelTraining: true
+    }
+  });
+  assert.ok(evaluateClinicalLearningEligibility(unsafe, { snapshotAt: now }).reasons.includes("diagnostic_evidence_boundary_invalid"));
+});
+
+test("clinical dataset manifest binds patient-level examples to mature diagnostic evidence without exposing source payloads", () => {
+  const records = Array.from({ length: 600 }, (_, index) => makeClinicalRecord(index + 2000));
+  const dataset = buildClinicalDataset(records, {
+    splitSecret, snapshotAt: now,
+    signingKeyPem: keyPair.privateKey.export({ type: "pkcs8", format: "pem" }),
+    signingKeyId: "institution-test-key-v1"
+  });
+  assert.equal(dataset.manifest.diagnosticEvidenceMaturity.requiredStatus, "review_ready");
+  assert.equal(dataset.manifest.diagnosticEvidenceMaturity.assessmentCount, 600);
+  assert.deepEqual(dataset.manifest.diagnosticEvidenceMaturity.policyVersions, ["clinical-pathway-v1"]);
+  assert.match(dataset.manifest.diagnosticEvidenceMaturity.attestationsSha256, /^[a-f0-9]{64}$/);
+  assert.equal(JSON.stringify(dataset.manifest).includes("source:history"), false);
 });
