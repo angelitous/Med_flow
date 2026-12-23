@@ -63,8 +63,29 @@ CREATE POLICY partner_worker_capacity_policy_admission_update
     AND current_setting('medflow.permission_code', true) = 'integration.partner.sandbox.process'
   );
 
+CREATE POLICY partner_worker_capacity_policy_manager_update
+  ON integration.partner_worker_capacity_policies
+  FOR UPDATE TO medflow_app
+  USING (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND current_setting('medflow.purpose_code', true) = 'operations'
+    AND current_setting('medflow.permission_code', true) = 'integration.partner.sandbox.capacity.manage'
+  )
+  WITH CHECK (
+    tenant_id = NULLIF(current_setting('medflow.tenant_id', true), '')::uuid
+    AND current_setting('medflow.purpose_code', true) = 'operations'
+    AND current_setting('medflow.permission_code', true) = 'integration.partner.sandbox.capacity.manage'
+  );
+
+DROP POLICY IF EXISTS partner_worker_capacity_policy_delete
+  ON integration.partner_worker_capacity_policies;
+
 GRANT UPDATE (admission_tokens, admission_refilled_at)
   ON integration.partner_worker_capacity_policies TO medflow_app;
+GRANT UPDATE (
+  max_concurrent, max_per_facility, max_job_admissions_per_minute,
+  updated_by_issuer, updated_by_subject, updated_at
+) ON integration.partner_worker_capacity_policies TO medflow_app;
 
 CREATE FUNCTION integration.guard_partner_worker_capacity_admission_update()
 RETURNS trigger
@@ -73,46 +94,71 @@ AS $$
 DECLARE
   v_refill numeric;
   v_now timestamptz;
+  v_permission text;
 BEGIN
-  IF current_setting('medflow.permission_code', true)
-       IS DISTINCT FROM 'integration.partner.sandbox.process'
-     OR current_setting('medflow.purpose_code', true) IS DISTINCT FROM 'operations' THEN
-    RAISE EXCEPTION 'only the authorized partner worker may advance the admission token bucket'
+  v_permission := current_setting('medflow.permission_code', true);
+  v_now := clock_timestamp();
+
+  IF current_setting('medflow.purpose_code', true) IS DISTINCT FROM 'operations'
+     OR v_permission NOT IN (
+       'integration.partner.sandbox.process',
+       'integration.partner.sandbox.capacity.manage'
+     ) THEN
+    RAISE EXCEPTION 'only an authorized partner worker or institutional capacity manager may update the capacity policy'
       USING ERRCODE = '42501';
   END IF;
 
   IF NEW.tenant_id IS DISTINCT FROM OLD.tenant_id
      OR NEW.service_code IS DISTINCT FROM OLD.service_code
-     OR NEW.max_concurrent IS DISTINCT FROM OLD.max_concurrent
-     OR NEW.max_per_facility IS DISTINCT FROM OLD.max_per_facility
-     OR NEW.max_job_admissions_per_minute IS DISTINCT FROM OLD.max_job_admissions_per_minute
-     OR NEW.updated_by_issuer IS DISTINCT FROM OLD.updated_by_issuer
-     OR NEW.updated_by_subject IS DISTINCT FROM OLD.updated_by_subject
-     OR NEW.created_at IS DISTINCT FROM OLD.created_at
-     OR NEW.updated_at IS DISTINCT FROM OLD.updated_at THEN
-    RAISE EXCEPTION 'worker process cannot change institutional capacity policy configuration'
+     OR NEW.created_at IS DISTINCT FROM OLD.created_at THEN
+    RAISE EXCEPTION 'worker capacity policy identity is immutable'
       USING ERRCODE = '42501';
   END IF;
 
-  v_now := clock_timestamp();
-  IF NEW.admission_refilled_at < OLD.admission_refilled_at
-     OR NEW.admission_refilled_at > v_now THEN
-    RAISE EXCEPTION 'admission token-bucket timestamp cannot move backwards or into the future'
-      USING ERRCODE = '42501';
-  END IF;
+  IF v_permission = 'integration.partner.sandbox.process' THEN
+    IF NEW.max_concurrent IS DISTINCT FROM OLD.max_concurrent
+       OR NEW.max_per_facility IS DISTINCT FROM OLD.max_per_facility
+       OR NEW.max_job_admissions_per_minute IS DISTINCT FROM OLD.max_job_admissions_per_minute
+       OR NEW.updated_by_issuer IS DISTINCT FROM OLD.updated_by_issuer
+       OR NEW.updated_by_subject IS DISTINCT FROM OLD.updated_by_subject
+       OR NEW.updated_at IS DISTINCT FROM OLD.updated_at THEN
+      RAISE EXCEPTION 'worker process cannot change institutional capacity policy configuration'
+        USING ERRCODE = '42501';
+    END IF;
 
-  v_refill := LEAST(
-    OLD.max_job_admissions_per_minute::numeric,
-    OLD.admission_tokens + GREATEST(
-      0,
-      EXTRACT(EPOCH FROM (NEW.admission_refilled_at - OLD.admission_refilled_at))
-        * OLD.max_job_admissions_per_minute::numeric / 60.0
-    )
-  );
+    IF NEW.admission_refilled_at < OLD.admission_refilled_at
+       OR NEW.admission_refilled_at > v_now THEN
+      RAISE EXCEPTION 'admission token-bucket timestamp cannot move backwards or into the future'
+        USING ERRCODE = '42501';
+    END IF;
 
-  IF NEW.admission_tokens < 0 OR NEW.admission_tokens > v_refill THEN
-    RAISE EXCEPTION 'worker process cannot mint admission tokens'
-      USING ERRCODE = '42501';
+    v_refill := LEAST(
+      OLD.max_job_admissions_per_minute::numeric,
+      OLD.admission_tokens + GREATEST(
+        0,
+        EXTRACT(EPOCH FROM (NEW.admission_refilled_at - OLD.admission_refilled_at))
+          * OLD.max_job_admissions_per_minute::numeric / 60.0
+      )
+    );
+
+    IF NEW.admission_tokens < 0 OR NEW.admission_tokens > v_refill THEN
+      RAISE EXCEPTION 'worker process cannot mint admission tokens'
+        USING ERRCODE = '42501';
+    END IF;
+  ELSE
+    IF NEW.admission_tokens IS DISTINCT FROM OLD.admission_tokens
+       OR NEW.admission_refilled_at IS DISTINCT FROM OLD.admission_refilled_at THEN
+      RAISE EXCEPTION 'capacity manager cannot directly alter the admission token bucket'
+        USING ERRCODE = '42501';
+    END IF;
+
+    IF NEW.updated_by_issuer IS DISTINCT FROM current_setting('medflow.actor_issuer', true)
+       OR NEW.updated_by_subject IS DISTINCT FROM current_setting('medflow.actor_subject', true)
+       OR NEW.updated_at < OLD.updated_at
+       OR NEW.updated_at > v_now THEN
+      RAISE EXCEPTION 'capacity policy changes must be attributed to the active institutional manager'
+        USING ERRCODE = '42501';
+    END IF;
   END IF;
 
   RETURN NEW;
