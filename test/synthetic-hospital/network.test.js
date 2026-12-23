@@ -58,7 +58,7 @@ test("hospital-specific bed, patient and staff inventories reconcile to each pro
       state.bedInventory.occupied
     );
     assert.equal(
-      beds.reduce((sum, item) => sum + 1, 0),
+      beds.length,
       state.bedInventory.total
     );
   }
