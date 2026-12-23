@@ -465,3 +465,37 @@ Any future workflow must obtain an authenticated, versioned institutional policy
 ## Integration validation for contributors
 
 Run `npm test` for the unit, API and PostgreSQL integration suites, and `npm run integration:check` to validate the module catalog, dependency order, cross-domain ownership, merge-plan baseline and staged branch references. The health-system importer is an offline operation: `npm run health-system:import -- --help` shows accepted source-file inputs and output options. Do not treat a passing synthetic simulation or a partial public-source registry as an operational hospital capacity assessment.
+
+## Adaptive clinical learning runtime — offline research boundary
+
+The clinical-learning runtime is an institution-controlled, read-only pipeline for governed dataset curation and offline candidate evaluation. It is not a diagnostic service and is not connected to the clinical HTTP API.
+
+- The source adapter reads through institution-owned repository ports only. It requires namespaced opaque references, HMAC-SHA256 patient partition keys, source-manifest provenance, active research authorization, valid privacy assessment, finalized independent adjudication, reference-label agreement and review-ready diagnostic evidence bound to the same patient partition.
+- Rejected source references are hashed in adapter output. Raw identifiers, source payloads and raw evidence are not copied into the learning dataset.
+- Feature projection is numeric-only and rejects identifier-like feature names. Post-index features, revoked authorization, expired privacy assessments, non-independent or unconfirmed labels, and cross-subject diagnostic evidence fail closed.
+- Clinical dataset manifests require Ed25519 institutional signing credentials, a namespaced signing-key identifier and source-manifest references. The signing-key identifier is included in the signed manifest payload.
+- Dataset examples are split by HMAC patient partition, not by row, to prevent patient-level leakage. Manifest attestations bind diagnostic evidence digest, subject partition, policy version and policy approval provenance.
+- Dataset snapshots are marked `modelDevelopmentEligible: true`, `clinicalUseEligible: false` and `releaseAllowed: false`. Candidate evaluation cannot promote a model into clinical use.
+- The CI simulation uses synthetic scenarios only: `npm run simulation:clinical-learning`. It does not train on real patient data or deploy a model.
+
+Architecture and governance:
+- `docs/adr/ADR-031-adaptive-clinical-learning-runtime.md`
+- `docs/adr/ADR-055-diagnostic-evidence-learning-gate.md`
+- `docs/architecture/adaptive-clinical-learning-runtime.md`
+- `docs/architecture/diagnostic-learning-data-gate.md`
+
+The clinical learning gate remains a research/development boundary. Before any institutional clinical research use, the institution must approve the data-use purpose, source verification, privacy basis, adjudication standard, signing keys, retention, and oversight process. No model is clinically validated or authorized for patient-care use by this subsystem.
+
+
+### Persistence integration boundary
+
+The offline source adapter is currently an **institution-owned port contract with synthetic contract tests**, not a live PostgreSQL adapter. It is not wired to patient records and does not bypass the clinical persistence layer.
+
+Migration `0046_clinical_learning_persistence.sql` and `clinical-learning-repository.js` provide append-only command-side persistence, versioned data-use authorization, diagnostic adjudication and learning-eligibility decisions. The current RLS design permits secondary-use reads for outcomes, authorizations, adjudications and eligibility decisions; assessment snapshots and physician-feedback events remain treatment/care-team scoped. No read adapter may bypass that boundary.
+
+Two schema mismatches also prevent a safe generic connection:
+
+- Persisted data-use authorization is versioned and revoked through an authorization chain; it is not represented as a simple `validFrom`/`validUntil` interval.
+- Persisted diagnostic adjudication is structured (`diagnosis_ref`, `verdict`, `reference_standard`, evidence), not a generic binary `0/1` label. A binary endpoint requires a predeclared, target-specific mapping and label-schema version.
+
+Before live source integration, MEDFLOW needs a reviewed read model and secondary-use RLS policies for the exact source records, a target definition and label contract, and negative tests for revocation, expired patient-access scope, cross-tenant/facility access and purpose separation. The persistence-layer `learning_eligibility_decisions` record is not interchangeable with offline dataset curation eligibility or approval for model training.
