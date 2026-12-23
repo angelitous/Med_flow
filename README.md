@@ -396,3 +396,16 @@ For institutional commissioning and exact permissions, environment configuration
 ## First institutional demo integration
 
 The command-center and synthetic-campus browser workspaces are coordinated through a shared local demo manifest and a single reset operation. Their synthetic datasets remain deliberately separate: no patient, bed or task synchronization is implied, and neither workspace writes to the authenticated clinical Core or external hospital systems. See the [First Institutional Demo Runbook](docs/engineering/first-institutional-demo-runbook.md) for the presentation sequence, reset behavior and evidence boundaries.
+
+## Supervised engineering control loop
+
+MEDFLOW includes a deterministic local backlog validator and execution planner. It checks dependency closure, required evidence and approval gates, then reports queued work by priority:
+
+```bash
+npm run medflow:engineering:loop
+npm run medflow:engineering:loop -- --json
+npm run medflow:engineering:loop -- --check
+npm run medflow:engineering:loop -- --limit=1
+```
+
+The planner does not write source code, merge pull requests, approve clinical/legal/institutional work or deploy systems. A separate supervised engineering process performs implementation, records stable evidence and requests the relevant independent approvals. See the [closed-loop engineering operating model](docs/engineering/closed-loop-development-system.md), [machine-readable backlog](docs/roadmap/closed-loop-engineering-backlog.json), [research basis](docs/research/closed-loop-engineering-evidence.md) and [current mainline integration snapshot](docs/architecture/integration-train-snapshot-20261223-mainline.json). The 2026-12-22 PR graph files are retained as historical snapshots, not current repository state.
