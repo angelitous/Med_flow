@@ -321,14 +321,17 @@ BEGIN
       RAISE EXCEPTION 'every active partner poll lease must have exactly one distributed capacity reservation'
         USING ERRCODE = '23514';
     END IF;
-  ELSIF v_status <> 'leased' AND OLD.capacity_reservation_id IS NOT NULL AND EXISTS (
-    SELECT 1
-      FROM integration.partner_worker_capacity_leases capacity
-     WHERE capacity.tenant_id = OLD.tenant_id
-       AND capacity.service_code = 'partner_sandbox_poll'
-       AND capacity.facility_id = OLD.facility_id
-       AND capacity.reservation_id = OLD.capacity_reservation_id
-  ) THEN
+  ELSIF TG_OP = 'UPDATE'
+        AND v_status <> 'leased'
+        AND OLD.capacity_reservation_id IS NOT NULL
+        AND EXISTS (
+          SELECT 1
+            FROM integration.partner_worker_capacity_leases capacity
+           WHERE capacity.tenant_id = OLD.tenant_id
+             AND capacity.service_code = 'partner_sandbox_poll'
+             AND capacity.facility_id = OLD.facility_id
+             AND capacity.reservation_id = OLD.capacity_reservation_id
+        ) THEN
     RAISE EXCEPTION 'a released partner poll job cannot retain a distributed capacity reservation'
       USING ERRCODE = '23514';
   END IF;
