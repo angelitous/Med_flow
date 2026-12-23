@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import { Pool } from "pg";
 import { createPostgresPool } from "../../src/infrastructure/postgres/pool.js";
 import { resolveAuthorizationContext } from "../../src/infrastructure/identity/resolve-authorization-context.js";
+import { withAuthorizedTransaction } from "../../src/infrastructure/postgres/transaction.js";
 import {
   registerPartnerSandboxConnector,
   approvePartnerSandboxConnector,
@@ -278,13 +279,15 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
       "a successfully completed poll must release its distributed capacity reservation");
 
     const defaultCapacityPolicy = await admin.query(
-      "SELECT max_concurrent, max_per_facility FROM integration.partner_worker_capacity_policies " +
+      "SELECT max_concurrent, max_per_facility, max_job_admissions_per_minute, admission_tokens FROM integration.partner_worker_capacity_policies " +
       "WHERE tenant_id=$1 AND service_code='partner_sandbox_poll'",
       [tenantId]
     );
     assert.equal(defaultCapacityPolicy.rowCount, 1);
     assert.equal(defaultCapacityPolicy.rows[0].max_concurrent, 8);
     assert.equal(defaultCapacityPolicy.rows[0].max_per_facility, 4);
+    assert.equal(defaultCapacityPolicy.rows[0].max_job_admissions_per_minute, 60);
+    assert.equal(Number(defaultCapacityPolicy.rows[0].admission_tokens), 60);
 
     const persisted = await admin.query(
       `SELECT c.status AS connector_status, c.approved_by_subject,
@@ -444,10 +447,12 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     const configuredCapacity = await configurePartnerWorkerCapacityPolicy(app, capacityManagerContext, {
       maxConcurrent: 2,
       maxPerFacility: 1,
+      maxJobAdmissionsPerMinute: 60,
       correlationId: randomUUID()
     });
     assert.equal(configuredCapacity.maxConcurrent, 2);
     assert.equal(configuredCapacity.maxPerFacility, 1);
+    assert.equal(configuredCapacity.maxJobAdmissionsPerMinute, 60);
     await assert.rejects(
       () => configurePartnerWorkerCapacityPolicy(app, workerContext, {
         maxConcurrent: 4, maxPerFacility: 2, correlationId: randomUUID()
@@ -457,6 +462,13 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
     await assert.rejects(
       () => configurePartnerWorkerCapacityPolicy(app, capacityManagerContext, {
         maxConcurrent: 2, maxPerFacility: 3, correlationId: randomUUID()
+      }),
+      error => error.code === "INVALID_PARTNER_WORKER_CAPACITY"
+    );
+    await assert.rejects(
+      () => configurePartnerWorkerCapacityPolicy(app, capacityManagerContext, {
+        maxConcurrent: 2, maxPerFacility: 1, maxJobAdmissionsPerMinute: 3601,
+        correlationId: randomUUID()
       }),
       error => error.code === "INVALID_PARTNER_WORKER_CAPACITY"
     );
@@ -621,6 +633,84 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
       [tenantId]
     );
     assert.equal(remainingCapacityLeases.rows[0].count, 0);
+
+    // A separate token bucket limits new poll-job admissions even when active
+    // global and per-facility concurrency slots have been released.
+    await configurePartnerWorkerCapacityPolicy(app, capacityManagerContext, {
+      maxConcurrent: 8,
+      maxPerFacility: 4,
+      maxJobAdmissionsPerMinute: 1,
+      correlationId: randomUUID()
+    });
+    const rateLimitedBatch = await claimDuePartnerPollJobs(app, workerContext, {
+      limit: 10, leaseSeconds: 60
+    });
+    assert.equal(rateLimitedBatch.claimed.length, 1);
+    assert.equal(rateLimitedBatch.capacity.maxJobAdmissionsPerMinute, 1);
+    assert.equal(rateLimitedBatch.capacity.availableJobAdmissions, 0);
+    const rateLimitedJob = rateLimitedBatch.claimed[0];
+
+    const consumedAdmissionToken = await admin.query(
+      "SELECT admission_tokens FROM integration.partner_worker_capacity_policies " +
+      "WHERE tenant_id=$1 AND service_code='partner_sandbox_poll'",
+      [tenantId]
+    );
+    assert.equal(Number(consumedAdmissionToken.rows[0].admission_tokens), 0);
+
+    await releasePartnerPollJob(app, workerContext, {
+      jobId: rateLimitedJob.id,
+      leaseToken: rateLimitedJob.leaseToken,
+      leaseGeneration: rateLimitedJob.leaseGeneration,
+      errorCode: "WORKER_SHUTDOWN",
+      correlationId: randomUUID()
+    });
+
+    const blockedByAdmissionRate = await claimDuePartnerPollJobs(app, workerContext, {
+      limit: 10, leaseSeconds: 60
+    });
+    assert.equal(blockedByAdmissionRate.claimed.length, 0);
+    assert.equal(blockedByAdmissionRate.capacity.activeTenant, 0);
+    assert.equal(blockedByAdmissionRate.capacity.availableTenant, 8);
+    assert.equal(blockedByAdmissionRate.capacity.availableFacility, 4);
+    assert.equal(blockedByAdmissionRate.capacity.availableJobAdmissions, 0);
+
+    // Direct SQL cannot bypass the admission budget by manufacturing a job lease
+    // and reservation outside claimDuePartnerPollJobs.
+    await admin.query(
+      "UPDATE integration.partner_worker_capacity_policies " +
+      "SET admission_tokens=0, admission_refilled_at=clock_timestamp() " +
+      "WHERE tenant_id=$1 AND service_code='partner_sandbox_poll'",
+      [tenantId]
+    );
+    await assert.rejects(
+      () => withAuthorizedTransaction(app, workerContext, async client => {
+        const reservationId = randomUUID();
+        const leaseToken = randomUUID();
+        const changed = await client.query(
+          `UPDATE integration.partner_poll_jobs
+              SET status='leased', attempt_count=attempt_count+1,
+                  lease_generation=lease_generation+1, lease_token=$4,
+                  lease_owner_issuer=$5, lease_owner_subject=$6,
+                  lease_until=now()+($7::text||' seconds')::interval,
+                  capacity_reservation_id=$8,
+                  record_version=record_version+1, updated_at=now()
+            WHERE tenant_id=$1 AND facility_id=$2 AND id=$3 AND status='pending'
+            RETURNING lease_until`,
+          [
+            tenantId, facilityId, rateLimitedJob.id, leaseToken,
+            workerContext.actorIssuer, workerContext.actorSubject, 60, reservationId
+          ]
+        );
+        assert.equal(changed.rowCount, 1);
+        await client.query(
+          `INSERT INTO integration.partner_worker_capacity_leases (
+             tenant_id, service_code, reservation_id, facility_id, lease_until
+           ) VALUES ($1,'partner_sandbox_poll',$2,$3,$4)`,
+          [tenantId, reservationId, facilityId, changed.rows[0].lease_until]
+        );
+      }),
+      error => error.code === "53300"
+    );
 
     const visible = await withReaderCheck(app, readerContext);
     assert.equal(visible.connectors, 1);
