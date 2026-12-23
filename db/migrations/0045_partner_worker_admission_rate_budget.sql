@@ -5,6 +5,18 @@
 -- The existing tenant/service advisory lock is the single serialization point
 -- for repository claims, direct reservation inserts and capacity policy changes.
 
+-- Job state and reservation deletion are changed in one transaction. Deferring
+-- this FK permits the job to transition out of leased before the reservation is
+-- deleted, while still requiring both changes to be consistent at COMMIT.
+ALTER TABLE integration.partner_worker_capacity_leases
+  DROP CONSTRAINT partner_worker_capacity_lease_job_fk;
+ALTER TABLE integration.partner_worker_capacity_leases
+  ADD CONSTRAINT partner_worker_capacity_lease_job_fk
+  FOREIGN KEY (tenant_id, facility_id, reservation_id)
+  REFERENCES integration.partner_poll_jobs(tenant_id, facility_id, capacity_reservation_id)
+  ON DELETE CASCADE
+  DEFERRABLE INITIALLY DEFERRED;
+
 ALTER TABLE integration.partner_worker_capacity_policies
   ADD COLUMN max_job_admissions_per_minute integer NOT NULL DEFAULT 60
     CHECK (max_job_admissions_per_minute BETWEEN 1 AND 3600),
