@@ -36,6 +36,8 @@ The machine-readable source of truth is `contracts/integration/v1/module-catalog
 | Health-system registry | Health System | None | PR #97; read-only public-source registry, partial seed |
 | Synthetic hospital network | Synthetic Hospital | None; route composition depends on Health System | PR #97; synthetic-only |
 | Diagnostic evidence maturation | Clinical Intelligence | Clinical Intelligence | PR #97; review-only, no diagnosis or training release |
+| Clinical diagnostic learning gate | Clinical Intelligence | Clinical Intelligence | PR #95 after #76; dataset curation only, safety contract still blocked |
+| Clinical case-incidence bridge | PISET | PISET | PR #98 after #77/#79; authorized aggregate-only projection |
 
 An extension can share the owning domain of its parent module. It does not receive permission to write another domain's database.
 
