@@ -110,7 +110,7 @@ const ws=await api("/api/workspaces/"+page);
 html+=table(ws.title,ws.description,ws.columns,ws.rows.map(row=>`<tr>${row.map(cell=>`<td>${esc(cell)}</td>`).join("")}</tr>`));
 }
 $("#content").innerHTML=html;
-$("#content").querySelectorAll("[data-task]").forEach(b=>b.addEventListener("click",()=>manageTask(b.dataset.task)));
+$("#content").querySelectorAll("[data-task]").forEach(b=>{b.addEventListener("click",()=>manageTask(b.dataset.task));});
 const patientSelect=$("#admission-patient");
 if(patientSelect)patientSelect.addEventListener("change",()=>{admissionPatientId=patientSelect.value;admissionNotice=null;intakePreview=null;render().catch(e=>{$("#content").innerHTML=`<div class="notice error">${esc(e.message)}</div>`;});});
 const admissionForm=$("#admission-form");
@@ -169,7 +169,7 @@ submit.innerHTML='Registrar admisión <span>→</span>';
 }
 async function manageTask(id){const tasks=await api("/api/tasks");const task=tasks.find(t=>t.id===id);if(!task)return;const next=task.status==="completed"?"open":task.status==="open"?"in_progress":"completed";if(!confirm(`¿Cambiar "${task.title}" a "${next}"? (Demostración)`))return;try{await api("/api/tasks/"+id,{method:"PATCH",body:JSON.stringify({status:next,note:"Cambio desde interfaz DEMO"})});await render();}catch(e){alert(e.message);}}
 async function setRole(next){role=next;session=await api("/api/session");const select=$("#role-select");select.value=role;$("#avatar").textContent=roleLabels[role].split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase();drawNav();const allowed=session.modules;if(!allowed.includes(page))page="overview";await setPage(page);}
-function drawNav(){const allowed=session?.modules||["overview"];$("#navigation").innerHTML=navItems.filter(n=>allowed.includes(n[0])).map(n=>`<button class="nav-item ${page===n[0]?"active":""}" data-page="${n[0]}"><span>${n[1]}</span>${n[2]}</button>`).join("");$("#navigation").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.page)));}
+function drawNav(){const allowed=session?.modules||["overview"];$("#navigation").innerHTML=navItems.filter(n=>allowed.includes(n[0])).map(n=>`<button class="nav-item ${page===n[0]?"active":""}" data-page="${n[0]}"><span>${n[1]}</span>${n[2]}</button>`).join("");$("#navigation").querySelectorAll("button").forEach(b=>{b.addEventListener("click",()=>setPage(b.dataset.page));});}
 async function setPage(next){page=next;const p=pages[page];$("#page-title").textContent=p[0];$("#page-crumb").textContent=p[0];$("#eyebrow").textContent=p[1];$("#page-description").textContent=p[2];drawNav();try{await render();}catch(e){$("#content").innerHTML=`<div class="notice error">${esc(e.message)}</div>`;}}
 function clock(){const d=new Date();$("#clock").textContent=new Intl.DateTimeFormat("es-MX",{weekday:"long",day:"2-digit",month:"long",hour:"2-digit",minute:"2-digit"}).format(d);}
 async function boot(){const h=await fetch("/api/health").then(r=>r.json());if(h.data?.status!=="ok")throw new Error("API no disponible");$("#role-select").innerHTML=Object.entries(roleLabels).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");$("#role-select").addEventListener("change",e=>setRole(e.target.value));clock();setInterval(clock,30000);await setRole("director");}

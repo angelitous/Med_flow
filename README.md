@@ -13,7 +13,7 @@ MEDFLOW is an integrated hospital operating and orchestration platform for publi
 The development branch includes a visual hospital command center with role-specific workspaces for hospital leadership, physicians, nursing, admissions, medical records, quality/safety, pharmacy and IT administration. It includes synthetic patient-flow records, bed state, task queues, operational indicators, governance/integration status and demonstrable task-state changes.
 
 ### Run locally
-Requirements: Node.js 20+.
+Requirements: Node.js 26 LTS+ (the supported on-prem container runtime is built from Node 26 LTS).
 
 ```bash
 npm ci --ignore-scripts --no-audit --no-fund

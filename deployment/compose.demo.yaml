@@ -8,10 +8,9 @@ services:
     init: true
     restart: unless-stopped
     environment:
-      NODE_ENV: production
+      NODE_ENV: development
+      MEDFLOW_RUNTIME_MODE: demo
       PORT: "4173"
-    ports:
-      - "127.0.0.1:4173:4173"
     read_only: true
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=16m

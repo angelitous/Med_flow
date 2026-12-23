@@ -433,13 +433,13 @@ export async function retryWorkflowTaskDeadlineEvent(pool, context, {
     let eventIdOutbox = null;
     let aggregateVersion = null;
     if (exhausted) {
-      const instance = await client.query(
+      const updatedInstance = await client.query(
         `UPDATE workflow.instances SET record_version=record_version+1, updated_at=now()
           WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4
           RETURNING record_version`,
         [context.tenantId, context.facilityId, context.purposeCode, instance.id]
       );
-      aggregateVersion = instance.rows[0].record_version;
+      aggregateVersion = updatedInstance.rows[0].record_version;
       const outboxEvent = createDomainEvent(context, {
         aggregateType: "workflow",
         aggregateId: instance.id,

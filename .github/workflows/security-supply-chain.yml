@@ -1,0 +1,99 @@
+name: MEDFLOW supply-chain security
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main, "feat/**"]
+  schedule:
+    - cron: "13 5 * * 1"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: medflow-supply-chain-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  osv-dependencies:
+    name: OSV dependency vulnerability scan
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
+    with:
+      fail-on-vuln: true
+
+  trivy-filesystem:
+    name: Trivy source, configuration and dependency scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Scan repository files
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,misconfig
+          version: v0.77.0
+          severity: CRITICAL,HIGH
+          ignore-unfixed: false
+          format: sarif
+          output: trivy-filesystem.sarif
+          # Dependency gates are enforced by npm audit + OSV; filesystem findings remain visible in SARIF.
+          exit-code: "0"
+      - name: Publish filesystem findings
+        if: always() && hashFiles('trivy-filesystem.sarif') != ''
+        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        with:
+          sarif_file: trivy-filesystem.sarif
+      - name: Retain filesystem SARIF diagnostic
+        if: always() && hashFiles('trivy-filesystem.sarif') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trivy-filesystem-sarif
+          path: trivy-filesystem.sarif
+          retention-days: 14
+
+  trivy-container:
+    name: Trivy institutional container image scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build the exact tested image
+        run: docker build --pull --tag medflow:${{ github.sha }} .
+      - name: Scan operating system and application packages
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: medflow:${{ github.sha }}
+          scanners: vuln,misconfig
+          vuln-type: os,library
+          version: v0.77.0
+          severity: CRITICAL,HIGH
+          ignore-unfixed: false
+          format: sarif
+          output: trivy-container.sarif
+          exit-code: "1"
+      - name: Publish container findings
+        if: always() && hashFiles('trivy-container.sarif') != ''
+        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        with:
+          sarif_file: trivy-container.sarif
+      - name: Retain container SARIF diagnostic
+        if: always() && hashFiles('trivy-container.sarif') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trivy-container-sarif
+          path: trivy-container.sarif
+          retention-days: 14

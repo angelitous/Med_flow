@@ -1,65 +1,49 @@
 # MEDFLOW deployment assets
 
-## Local synthetic demonstration
+## Synthetic demonstration
 
-Requirements: Docker Engine with the Compose plugin.
+The synthetic demo stack is for local demonstration only:
 
-From the repository root:
+    docker compose -f deployment/compose.demo.yaml up --build -d
 
-```bash
-docker compose -f deployment/compose.demo.yaml up --build -d
-```
+The demo binds to host loopback, has no PostgreSQL or institutional identity provider and runs with explicit demo runtime mode. Do not expose it to a hospital network or enter patient data.
 
-Open:
+## Institutional on-premises reference deployment
 
-- `http://127.0.0.1:4173/`
-- `http://127.0.0.1:4173/synthetic-hospital.html`
+The institutional stack is separate:
 
-Stop:
+    cp deployment/onprem.env.example deployment/onprem.env
+    # Edit onprem.env and configure institution-managed secret files.
+    docker compose --env-file deployment/onprem.env -f deployment/compose.onprem.yaml config --quiet
 
-```bash
-docker compose -f deployment/compose.demo.yaml down
-```
+It requires a pre-created external hospital backend network, institution-managed PostgreSQL roles, OIDC, protected secrets and host data/backup directories. The app is not exposed beyond loopback; place an institution-managed HTTPS reverse proxy in front.
 
-This Compose file is deliberately bound to host loopback and uses an isolated internal network. It has no PostgreSQL, institutional OIDC, production secrets, external integrations or durable application state. It is only a quick-start for the synthetic demonstration. Do not expose it to a hospital network or enter patient data.
+Build an image and npm SBOM:
 
-## Validate an institution profile
+    npm run medflow:release:build
 
-```bash
-npm ci
-npm run medflow:bootstrap:check
-```
+Run migrations with the separate maintenance role:
 
-Validate a specific non-secret profile:
+    docker compose --env-file deployment/onprem.env -f deployment/compose.onprem.yaml --profile maintenance run --rm medflow-migrate
 
-```bash
-node scripts/institutional-bootstrap.js check --profile /path/to/institution-profile.json
-```
+Start the service:
 
-## Probe a registered FHIR endpoint
+    docker compose --env-file deployment/onprem.env -f deployment/compose.onprem.yaml up -d medflow
 
-The profile must declare the FHIR integration with `activation: "discovery_only"`, `data_direction: "not_configured"`, and the endpoint origin in `integration_policy.allowed_fhir_origins`.
+Run commissioning preflight:
 
-```bash
-node scripts/institutional-bootstrap.js probe-fhir \
-  --profile /path/to/institution-profile.json \
-  --system-id HIS-01
-```
+    docker compose --env-file deployment/onprem.env -f deployment/compose.onprem.yaml --profile maintenance run --rm medflow-preflight
 
-The probe makes only an HTTPS GET request to the FHIR `metadata` endpoint. It does not send authorization credentials or request patient data. Network routing, DNS, TLS trust and firewall permissions must already be configured by the hospital's IT team. Never add credentials to the profile or endpoint URL.
+## Backup, restore and release
 
-## Production installation
+See [On-Premises Installation, Update and Recovery](../docs/runbooks/onprem-install-upgrade-and-recovery.md).
 
-No production hospital Compose file is provided in this increment. Production requires institution-managed PostgreSQL roles/migrations, OIDC, keys/secrets, object storage, network policy, backups and approved system integrations. Follow the institutional-bootstrap architecture and the PostgreSQL/IAM commissioning runbook; do not repurpose the synthetic demo profile as production configuration.
+The PostgreSQL backup job uses a libpq service file and age encryption. It excludes media objects and institution-controlled KMS/HSM keys. A PostgreSQL restore drill is required before upgrade, but it is not a full platform disaster-recovery test.
 
-## Host commissioning preflight
+## Deployment security boundary
 
-Read-only technical checks:
-
-    npm run medflow:preflight
-
-Production-mode preflight with a live PostgreSQL role and forced-RLS check:
-
-    npm run medflow:preflight:production
-
-The production command requires institution-provided PostgreSQL, OIDC, identity HMAC keyring, data directory and backup directory configuration. It does not configure those dependencies or certify the host. See [Host Preflight and Commissioning](../docs/runbooks/host-preflight-and-commissioning.md).
+- Institutional runtime fails closed without PostgreSQL, OIDC and the identity HMAC keyring.
+- Synthetic demo APIs and generic demo pages are inaccessible in institutional mode.
+- The demo Compose file must never be reused for hospital deployment.
+- Host reverse proxy, HTTPS, firewall, database roles, storage replication, HSM/KMS, monitoring and clinical/regulatory approval remain institution-controlled.
+- This reference configuration is not a certified or validated hospital installation.
