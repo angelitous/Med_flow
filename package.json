@@ -24,7 +24,8 @@
     "simulation:private-market": "node simulation/private-market/run.js",
     "simulation:interop": "node simulation/interop/run.js",
     "medflow:partner-worker": "node scripts/partner-sandbox-worker.js",
-    "medflow:partner-worker:healthcheck": "node scripts/partner-sandbox-worker-healthcheck.js"
+    "medflow:partner-worker:healthcheck": "node scripts/partner-sandbox-worker-healthcheck.js",
+    "integration:check": "node scripts/check-integration-readiness.js"
   },
   "dependencies": {
     "jose": "6.3.1",
