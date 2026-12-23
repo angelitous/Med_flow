@@ -52,6 +52,8 @@ test("health system API is read-only and returns explicit not-found responses", 
  
 test("service exposes explicit infrastructure evidence and referral collections", () => {
   const service = createHealthSystemService();
-  assert.deepEqual(service.handle("GET", "/api/health-system/infrastructure-observations").body.data, []);
+  const infrastructure = service.handle("GET", "/api/health-system/infrastructure-observations").body.data;
+  assert.equal(infrastructure.length, 2);
+  assert.ok(infrastructure.every(item => item.evidenceStatus === "PUBLISHED_HISTORICAL"));
   assert.deepEqual(service.handle("GET", "/api/health-system/referrals").body.data, []);
 });
