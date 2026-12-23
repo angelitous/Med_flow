@@ -238,7 +238,7 @@
         }
       ],
       "blockers": [
-        "Static RLS checks cannot prove semantic tenant isolation."
+        "Current PostgreSQL tests cover selected service/care-team paths; a comprehensive negative authorization matrix and independent security review are still required."
       ]
     },
     {
@@ -321,7 +321,7 @@
         }
       ],
       "blockers": [
-        "SCIM and care-team authorization are separate open branches; integration is unproven."
+        "Workforce lifecycle and patient-specific care-team authorization are integrated in main; independent authorization-matrix review and institution-owned HR/credential/IdP source validation remain outstanding."
       ]
     },
     {
@@ -1781,9 +1781,7 @@
         }
       ],
       "blockers": [
-        "PR70 CI and independent review remain pending.",
-        "HSAR remains a proposed contract/specification; persistence, Core APIs, RLS, authorization and institution commissioning are not implemented.",
-        "The service registry still needs end-to-end persistence, API/RLS ownership validation and institution commissioning; document presence alone does not close this task."
+        "HSAR remains a proposed contract/specification; persistence, Core APIs, RLS, authorization, end-to-end tests and institution commissioning are not implemented."
       ]
     },
     {
@@ -1842,7 +1840,7 @@
       "workstream": "Container and software supply-chain security",
       "priority": "P0",
       "executionClass": "engineering",
-      "state": "in_progress",
+      "state": "evidence_pending",
       "dependsOn": [
         "OPS-001"
       ],
@@ -1900,8 +1898,7 @@
         }
       ],
       "blockers": [
-        "PR70 CI must prove locale unavailability, SBOM/VEX PURL match, and that the HIGH/CRITICAL Trivy gate passes with the scoped VEX.",
-        "Revalidate against each future base-image update; a changed Debian/glibc package PURL can invalidate the current VEX applicability."
+        "The current exact-image/runtime evidence is recorded; revalidate against each future base-image update because a changed Debian/glibc package PURL can invalidate the VEX applicability."
       ]
     }
   ]
