@@ -461,3 +461,5 @@ The Clinical Intelligence bounded context includes a deterministic, pure evidenc
 The only outputs are review states: `not_assessable`, `evidence_gathering`, `discordant` and `review_ready`. The component does not produce a diagnosis or disease probability, mutate a patient diagnosis, issue an order, trigger treatment, or authorize model-training eligibility. It has no HTTP route, database migration, external connector, model-inference endpoint or clinical activation.
 
 Any future workflow must obtain an authenticated, versioned institutional policy and undergo separate authorization, RLS, audit, clinical-safety and local validation review. A clinician's acceptance of a suggestion is not an independent reference standard. See [ADR-054](docs/adr/ADR-054-governed-diagnostic-evidence-maturation.md) and [Diagnostic Evidence Maturation](docs/architecture/diagnostic-evidence-maturation.md).
+
+The evidence-maturation component accepts only opaque pseudonymous references; upstream source adapters must prevent raw patient identifiers, contact details or free-text PHI from entering its reference fields. It does not authenticate source records or policy signatures.
