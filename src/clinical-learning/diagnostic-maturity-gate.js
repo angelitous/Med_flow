@@ -1,4 +1,5 @@
 const SHA256 = /^[a-f0-9]{64}$/;
+const SUBJECT_PARTITION_KEY = /^hmac-sha256:[a-f0-9]{64}$/;
 
 function parsedTime(value) {
   const time = Date.parse(value);
@@ -19,7 +20,7 @@ function hasSafeDecisionSupportBoundary(value) {
  * needed by the learning pipeline. Raw clinical evidence and source payloads
  * never enter the training record.
  */
-export function projectDiagnosticEvidenceMaturity(assessment, { snapshotAt } = {}) {
+export function projectDiagnosticEvidenceMaturity(assessment, { snapshotAt, expectedSubjectPartitionKey } = {}) {
   if (!assessment || typeof assessment !== "object" || Array.isArray(assessment)) {
     return { eligible: false, reasons: ["diagnostic_evidence_assessment_missing"], provenance: null };
   }
@@ -28,6 +29,11 @@ export function projectDiagnosticEvidenceMaturity(assessment, { snapshotAt } = {
   }
   if (!hasSafeDecisionSupportBoundary(assessment)) {
     return { eligible: false, reasons: ["diagnostic_evidence_boundary_invalid"], provenance: null };
+  }
+  if (!SUBJECT_PARTITION_KEY.test(assessment.subjectPartitionKey || "") ||
+      !SUBJECT_PARTITION_KEY.test(expectedSubjectPartitionKey || "") ||
+      assessment.subjectPartitionKey !== expectedSubjectPartitionKey) {
+    return { eligible: false, reasons: ["diagnostic_evidence_subject_binding_invalid"], provenance: null };
   }
   const assessedAt = parsedTime(assessment.assessedAt);
   const approvedAt = parsedTime(assessment.policy?.approvedAt);
@@ -44,6 +50,7 @@ export function projectDiagnosticEvidenceMaturity(assessment, { snapshotAt } = {
 
   const provenance = Object.freeze({
     maturityStatus: "review_ready",
+    subjectPartitionKey: assessment.subjectPartitionKey,
     evidenceDigest: assessment.evidenceDigest,
     policyVersion: assessment.policy.version,
     policyApprovedBy: assessment.policy.approvedBy,
@@ -60,12 +67,17 @@ export function projectDiagnosticEvidenceMaturity(assessment, { snapshotAt } = {
 }
 
 /** Revalidate the minimized, signed-manifest-bound provenance at dataset curation. */
-export function validateDiagnosticEvidenceMaturityProjection(value, { snapshotAt } = {}) {
+export function validateDiagnosticEvidenceMaturityProjection(value, { snapshotAt, expectedSubjectPartitionKey } = {}) {
   const reasons = [];
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     return { eligible: false, reasons: ["diagnostic_evidence_maturity_missing"] };
   }
   if (value.maturityStatus !== "review_ready") reasons.push("diagnostic_evidence_not_review_ready");
+  if (!SUBJECT_PARTITION_KEY.test(value.subjectPartitionKey || "") ||
+      !SUBJECT_PARTITION_KEY.test(expectedSubjectPartitionKey || "") ||
+      value.subjectPartitionKey !== expectedSubjectPartitionKey) {
+    reasons.push("diagnostic_evidence_subject_binding_invalid");
+  }
   if (!SHA256.test(value.evidenceDigest || "")) reasons.push("diagnostic_evidence_digest_invalid");
   if (typeof value.policyVersion !== "string" || !value.policyVersion.trim() ||
       typeof value.policyApprovedBy !== "string" || !value.policyApprovedBy.trim()) {
