@@ -1,5 +1,5 @@
 const MODULE_ID = /^[a-z][a-z0-9-]{1,63}$/;
-const SEMVER = /^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$/;
+const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
 function parseVersion(value) {
   const match = SEMVER.exec(value || "");
