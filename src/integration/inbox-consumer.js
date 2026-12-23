@@ -1,34 +1,7 @@
 import { sha256Canonical } from "./domain-events.js";
+import { assertMedflowEventEnvelope } from "./event-catalog.js";
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const CONSUMER_ID_PATTERN = /^[a-z][a-z0-9._-]{1,63}$/;
-
-function assertEventEnvelope(event) {
-  if (
-    !event ||
-    event.specversion !== "1.0" ||
-    typeof event.id !== "string" ||
-    !event.id || event.id.length > 256 ||
-    typeof event.source !== "string" ||
-    !event.source || event.source.length > 512 ||
-    typeof event.type !== "string" ||
-    !/^com\.medflow(?:\.[a-z0-9-]+)+\.v[1-9][0-9]*$/.test(event.type) ||
-    !UUID_PATTERN.test(event.tenantid || "") ||
-    !UUID_PATTERN.test(event.facilityid || "") ||
-    !["patient", "encounter", "capture_import", "capture_media_object", "workflow"].includes(event.aggregatetype) ||
-    !UUID_PATTERN.test(event.aggregateid || "") ||
-    !Number.isInteger(event.aggregateversion) ||
-    event.aggregateversion < 1 ||
-    !event.data ||
-    typeof event.data.payload_ref !== "string" ||
-    !/^[a-f0-9]{64}$/.test(event.data.sha256 || "")
-  ) {
-    const error = new TypeError("Invalid or unsupported MEDFLOW event envelope");
-    error.code = "INVALID_EVENT_ENVELOPE";
-    error.status = 400;
-    throw error;
-  }
-}
 
 async function withConsumerTransaction(pool, tenantId, consumerId, callback) {
   const client = await pool.connect();
@@ -63,7 +36,7 @@ export async function processInboxEvent(pool, {
   }
   if (typeof authorizeEvent !== "function") throw new TypeError("A trusted event-authorization port is required");
   if (typeof applyEffect !== "function") throw new TypeError("A domain-owned consumer effect is required");
-  assertEventEnvelope(event);
+  assertMedflowEventEnvelope(event);
   const eventSha256 = sha256Canonical(event);
 
   return withConsumerTransaction(pool, event.tenantid, consumerId, async client => {

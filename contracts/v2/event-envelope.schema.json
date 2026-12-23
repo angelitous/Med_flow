@@ -64,12 +64,17 @@
     },
     "tenantid": {
       "type": "string",
-      "minLength": 1
+      "format": "uuid"
     },
     "facilityid": {
-      "type": [
-        "string",
-        "null"
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
       ]
     },
     "correlationid": {
@@ -84,11 +89,20 @@
     },
     "aggregatetype": {
       "type": "string",
-      "minLength": 1
+      "enum": [
+        "patient",
+        "encounter",
+        "capture_import",
+        "capture_media_object",
+        "workflow",
+        "clinical_assessment",
+        "clinical_outcome",
+        "clinical_learning_governance"
+      ]
     },
     "aggregateid": {
       "type": "string",
-      "minLength": 1
+      "format": "uuid"
     },
     "aggregateversion": {
       "type": "integer",
@@ -96,7 +110,7 @@
     },
     "actorid": {
       "type": "string",
-      "minLength": 1
+      "pattern": "^[a-f0-9]{64}$"
     },
     "actortype": {
       "enum": [

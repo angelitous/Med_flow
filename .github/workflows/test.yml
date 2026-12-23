@@ -38,6 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -47,6 +48,8 @@ jobs:
       - run: npm audit --audit-level=high
       - name: Parse every JavaScript source file
         run: node scripts/check-syntax.mjs
+      - name: Validate module merge readiness and cross-domain contracts
+        run: npm run integration:check
       - run: bash -n deployment/*.sh scripts/*.sh
       - run: bash scripts/validate-nginx-config.sh
       - name: Build institutional container image

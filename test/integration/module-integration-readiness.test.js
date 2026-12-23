@@ -1,0 +1,236 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import Ajv2020 from "ajv/dist/2020.js";
+import addFormats from "ajv-formats";
+import { resolve } from "node:path";
+import { validateModuleCatalog, satisfiesContractRange } from "../../src/integration/module-registry.js";
+import { validateCurrentBase, validateMergePlan, validateStagedBranchRefs } from "../../scripts/check-integration-readiness.js";
+import { createDomainEvent } from "../../src/integration/domain-events.js";
+import { assertMedflowEventEnvelope, SUPPORTED_AGGREGATE_TYPES } from "../../src/integration/event-catalog.js";
+
+const catalog = JSON.parse(await readFile(resolve("contracts/integration/v1/module-catalog.json"), "utf8"));
+const plan = JSON.parse(await readFile(resolve("contracts/integration/v1/merge-plan.json"), "utf8"));
+
+test("merge readiness rejects stale or mismatched pull-request base revisions", () => {
+  const baseline = { branch: "integration/medflow-platform-train-20261223", commit: "a".repeat(40) };
+  const planSnapshot = { baseline };
+  assert.equal(validateCurrentBase(planSnapshot, {
+    baseRef: baseline.branch, baseSha: baseline.commit
+  }).valid, true);
+  assert.equal(validateCurrentBase(planSnapshot, {
+    baseRef: baseline.branch, baseSha: "b".repeat(40)
+  }).errors.includes("merge_plan_base_commit_stale"), true);
+  assert.equal(validateCurrentBase(planSnapshot, {
+    baseRef: "main", baseSha: baseline.commit
+  }).errors.includes("merge_plan_base_branch_mismatch"), true);
+  assert.equal(validateCurrentBase(planSnapshot, {}).checked, false);
+});
+
+test("staged module refs must match pinned PR heads, contain base commits and preserve behind counts", () => {
+  const planFixture = {
+    baseline: { branch: "integration", commit: "a".repeat(40) },
+    sequence: [
+      {
+        pullRequest: 76, branch: "topic-clinical", headSha: "b".repeat(40),
+        baseBranch: "integration", baseSha: "0".repeat(40),
+        commitsBehindTargetBase: 2, commitsBehindIntegrationSnapshot: 2
+      },
+      {
+        pullRequest: 79, branch: "topic-piset-child", headSha: "c".repeat(40),
+        baseBranch: "topic-piset", baseSha: "d".repeat(40),
+        commitsBehindTargetBase: 0, commitsBehindIntegrationSnapshot: 4
+      }
+    ]
+  };
+  const refs = new Map([
+    ["refs/remotes/origin/integration", "a".repeat(40)],
+    ["refs/remotes/origin/topic-clinical", "b".repeat(40)],
+    ["refs/remotes/origin/topic-piset", "d".repeat(40)],
+    ["refs/remotes/origin/topic-piset-child", "c".repeat(40)]
+  ]);
+  const ancestors = new Set([
+    ["0".repeat(40), "b".repeat(40)].join(":"),
+    ["0".repeat(40), "a".repeat(40)].join(":"),
+    ["d".repeat(40), "c".repeat(40)].join(":"),
+    ["d".repeat(40), "d".repeat(40)].join(":")
+  ]);
+  const counts = new Map([
+    ["b".repeat(40)+":"+"a".repeat(40), 2],
+    ["b".repeat(40)+":"+"a".repeat(40), 2],
+    ["c".repeat(40)+":"+"d".repeat(40), 0],
+    ["c".repeat(40)+":"+"a".repeat(40), 4]
+  ]);
+  const inspect = () => validateStagedBranchRefs(planFixture, {
+    resolveRef: ref => refs.get(ref) ?? null,
+    isAncestor: (ancestor, descendant) => ancestors.has(ancestor + ":" + descendant),
+    countBehind: (head, target) => counts.get(head + ":" + target) ?? 0
+  });
+  assert.equal(inspect().valid, true, inspect().errors.join(","));
+
+  refs.set("refs/remotes/origin/topic-clinical", "e".repeat(40));
+  assert.ok(inspect().errors.includes("staged_pr_head_sha_stale:76"));
+  refs.set("refs/remotes/origin/topic-clinical", "b".repeat(40));
+
+  counts.set("b".repeat(40)+":"+"a".repeat(40), 5);
+  assert.ok(inspect().errors.includes("staged_pr_target_behind_count_stale:76"));
+  counts.set("b".repeat(40)+":"+"a".repeat(40), 2);
+
+  refs.delete("refs/remotes/origin/topic-piset-child");
+  assert.ok(inspect().errors.includes("staged_pr_branch_missing:79"));
+});
+
+test("module catalog resolves a deterministic dependency-first merge order", () => {
+  const result = validateModuleCatalog(catalog);
+  assert.equal(result.valid, true, result.errors.join(","));
+  assert.ok(result.mergeOrder.indexOf("clinical-intelligence") > result.mergeOrder.indexOf("patient-administration"));
+  assert.ok(result.mergeOrder.indexOf("population-health-signals") < result.mergeOrder.indexOf("population-alert-provenance"));
+});
+
+test("semver compatibility supports caret, tilde and exact contract ranges", () => {
+  assert.equal(satisfiesContractRange("1.4.2", "^1.0.0"), true);
+  assert.equal(satisfiesContractRange("2.0.0", "^1.0.0"), false);
+  assert.equal(satisfiesContractRange("1.4.2", "~1.4.0"), true);
+  assert.equal(satisfiesContractRange("1.5.0", "~1.4.0"), false);
+  assert.equal(satisfiesContractRange("1.4.2", "=1.4.2"), true);
+  assert.equal(satisfiesContractRange("1.4.3", "=1.4.2"), false);
+  assert.equal(satisfiesContractRange("0.2.9", "^0.2.0"), true);
+  assert.equal(satisfiesContractRange("0.3.0", "^0.2.0"), false);
+  assert.equal(satisfiesContractRange("1.2.0", "^0.2.0"), false);
+  assert.equal(satisfiesContractRange("0.0.3", "^0.0.3"), true);
+  assert.equal(satisfiesContractRange("0.0.4", "^0.0.3"), false);
+  assert.equal(satisfiesContractRange("0.1.0", "^0.0.3"), false);
+  assert.equal(satisfiesContractRange("1.4.2", "1.4.2"), false);
+
+});
+
+
+test("pending feature PRs do not claim database migrations without a domain-owned ADR", () => {
+  const pendingModules = catalog.modules.filter(module => module.status === "pending_pr");
+  assert.ok(pendingModules.length > 0);
+  assert.ok(pendingModules.every(module => module.migrationPolicy === "none"));
+  const invalid = structuredClone(catalog);
+  invalid.modules.find(module => module.moduleId === "population-health-signals").migrationPolicy = "unreviewed";
+  assert.ok(validateModuleCatalog(invalid).errors.some(error => error.startsWith("invalid_migration_policy:")));
+});
+
+test("domain ownership permits cross-domain reads but forbids cross-domain writes", () => {
+  const crossWrite = structuredClone(catalog);
+  crossWrite.modules.find(module => module.moduleId === "workforce-census").writesTo.push("workforce");
+  assert.ok(validateModuleCatalog(crossWrite).errors.some(error => error.startsWith("cross_domain_write_forbidden:workforce-census")));
+
+  const unknownRead = structuredClone(catalog);
+  unknownRead.modules.find(module => module.moduleId === "workforce-census").readsFrom.push("finance");
+  assert.ok(validateModuleCatalog(unknownRead).errors.some(error => error.startsWith("unknown_read_domain:workforce-census->finance")));
+
+  const missingDependency = structuredClone(catalog);
+  const workforceCensus = missingDependency.modules.find(module => module.moduleId === "workforce-census");
+  workforceCensus.dependsOn = workforceCensus.dependsOn.filter(dependency => dependency.moduleId !== "workforce");
+  assert.ok(validateModuleCatalog(missingDependency).errors.some(error => error.startsWith("missing_domain_read_dependency:workforce-census->workforce")));
+});
+
+
+test("module catalog JSON Schema validates contract shape; runtime enforces cross-domain writes", async () => {
+  const schema = JSON.parse(await readFile(resolve("contracts/integration/v1/module-catalog.schema.json"), "utf8"));
+  const ajv = new Ajv2020({ allErrors: true, strict: true });
+  addFormats(ajv);
+  const check = ajv.compile(schema);
+  assert.equal(check(catalog), true, JSON.stringify(check.errors));
+  const crossWrite = structuredClone(catalog);
+  crossWrite.modules.find(module => module.moduleId === "workforce-census").writesTo.push("workforce");
+  // JSON Schema checks portable structure. Relational domain ownership is enforced by validateModuleCatalog.
+  assert.equal(check(crossWrite), true);
+  assert.ok(validateModuleCatalog(crossWrite).errors.some(error =>
+    error.startsWith("cross_domain_write_forbidden:workforce-census")
+  ));
+});
+
+test("module catalog rejects missing dependencies, duplicate modules and cycles", () => {
+  const duplicate = structuredClone(catalog);
+  duplicate.modules.push(structuredClone(duplicate.modules[0]));
+  assert.equal(validateModuleCatalog(duplicate).valid, false);
+  const missing = structuredClone(catalog);
+  missing.modules[0].dependsOn.push({ moduleId: "not-installed", contractRange: "^1.0.0" });
+  assert.ok(validateModuleCatalog(missing).errors.some(error => error.startsWith("missing_dependency:")));
+  const cycle = structuredClone(catalog);
+  cycle.modules[0].dependsOn.push({ moduleId: "piset", contractRange: "^1.0.0" });
+  assert.ok(validateModuleCatalog(cycle).errors.some(error => error.startsWith("dependency_cycle:")));
+});
+
+test("merge plan JSON Schema pins each PR head, base and rebase status", async () => {
+  const schema = JSON.parse(await readFile(resolve("contracts/integration/v1/merge-plan.schema.json"), "utf8"));
+  const ajv = new Ajv2020({ allErrors: true, strict: true });
+  addFormats(ajv);
+  const validate = ajv.compile(schema);
+  assert.equal(validate(plan), true, JSON.stringify(validate.errors));
+  const unpinned = structuredClone(plan);
+  delete unpinned.sequence[0].headSha;
+  assert.equal(validate(unpinned), false);
+  const invalidStatus = structuredClone(plan);
+  invalidStatus.sequence[0].mergeStatus = "ready";
+  assert.equal(validate(invalidStatus), false);
+});
+
+test("merge plan captures PR dependencies, shared paths and mandatory merge gates", () => {
+  const result = validateMergePlan(plan, catalog);
+  assert.equal(result.valid, true, result.errors.join(","));
+  const invalid = structuredClone(plan);
+  invalid.sequence.find(item => item.pullRequest === 79).after = [];
+  assert.equal(validateMergePlan(invalid, catalog).valid, false); // staged module dependency must also be declared in the merge plan
+  invalid.sequence.find(item => item.pullRequest === 78).after = [79];
+  invalid.sequence.find(item => item.pullRequest === 79).after = [78];
+  assert.equal(validateMergePlan(invalid, catalog).valid, false);
+
+  const wrongSharedOrder = structuredClone(plan);
+  wrongSharedOrder.sharedPathOwners["src/piset/repository.js"] = [77, 78, 79];
+  assert.equal(validateMergePlan(wrongSharedOrder, catalog).valid, false);
+});
+
+test("domain event producer and consumer share aggregate-type contract", () => {
+  const context = {
+    tenantId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    facilityId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    actorIssuer: "https://issuer.test/",
+    actorSubject: "synthetic-actor"
+  };
+  for (const aggregateType of ["clinical_assessment", "clinical_outcome", "clinical_learning_governance"]) {
+    const event = createDomainEvent(context, {
+      aggregateType,
+      aggregateId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+      aggregateVersion: 1,
+      eventType: "com.medflow.clinical.learning.updated.v1",
+      correlationId: "correlation-1"
+    });
+    assert.equal(assertMedflowEventEnvelope(event), true);
+    assert.ok(SUPPORTED_AGGREGATE_TYPES.includes(aggregateType));
+    assert.equal(event.classification, "clinical");
+  }
+});
+
+test("domain event rejects incompatible aggregate identifiers and unversioned event types", () => {
+  const context = {
+    tenantId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    facilityId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    actorIssuer: "https://issuer.test/",
+    actorSubject: "synthetic-actor"
+  };
+  assert.throws(() => createDomainEvent(context, {
+    aggregateType: "clinical_outcome",
+    aggregateId: "patient-123",
+    aggregateVersion: 1,
+    eventType: "clinical.outcome.reconciled",
+    correlationId: "corr"
+  }), /UUID/);
+  assert.throws(() => createDomainEvent(context, {
+    aggregateType: "clinical_outcome",
+    aggregateId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+    aggregateVersion: 1,
+    eventType: "clinical.outcome.reconciled",
+    correlationId: "corr"
+  }), /eventType/);
+});
+
+test("version 2 JSON schema permits the producer aggregate set and rejects unknown aggregate types", async () => {
+  const schema = JSON.parse(await readFile(resolve("contracts/v2/event-envelope.schema.json"), "utf8"));
+  assert.deepEqual(schema.properties.aggregatetype.enum, [...SUPPORTED_AGGREGATE_TYPES]);
+});

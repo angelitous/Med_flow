@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { sha256Canonical } from "../../src/integration/domain-events.js";
 
 const digest = value => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const clone = value => structuredClone(value);
@@ -117,7 +118,7 @@ export class InMemoryTransactionalModel {
       tenantid: tenantId, facilityid: facilityId,
       correlationid: commandId, causationid: null,
       aggregatetype: aggregateType, aggregateid: aggregateId, aggregateversion: nextVersion,
-      actorid: actorId, actortype: actorType, classification: "operational", recordedat: now,
+      actorid: sha256Canonical({ issuer: principal.issuer, subject: actorId }), actortype: actorType, classification: "operational", recordedat: now,
       data: { payload_ref: `sim://payload/${commandId}/${nextVersion}`, sha256: requestHash }
     };
     const result = { status: "committed", aggregateId, version: nextVersion, eventId: event.id, replayed: false };

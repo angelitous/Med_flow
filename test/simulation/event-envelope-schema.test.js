@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { SyntheticIdentityProvider } from "../../simulation/core/identity.js";
 import { InMemoryTransactionalModel } from "../../simulation/core/transaction-model.js";
+import { sha256Canonical } from "../../src/integration/domain-events.js";
 
 let Ajv2020;
 let addFormats;
@@ -20,7 +21,7 @@ test("simulation event validates against the repository MEDFLOW v2 Draft 2020-12
   const validate = ajv.compile(schema);
 
   const idp = new SyntheticIdentityProvider({ identities: [
-    { id: "synthetic-clinician", status: "active", tenantIds: ["tenant-a"], facilitiesByTenant: { "tenant-a": ["facility-a"] }, permissions: ["patient:write"], purposes: ["treatment"] }
+    { id: "synthetic-clinician", status: "active", tenantIds: ["aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"], facilitiesByTenant: { "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": ["bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"] }, permissions: ["patient:write"], purposes: ["treatment"] }
   ] });
   const session = idp.issueSession("synthetic-clinician", { now: 10_000, ttlMs: 60_000 });
   const principal = idp.authenticate(session.token, { now: 10_001 }).principal;
@@ -32,10 +33,10 @@ test("simulation event validates against the repository MEDFLOW v2 Draft 2020-12
     commandId: "synthetic-command-1",
     commandType: "encounter.create",
     idempotencyKey: "synthetic-idem-0001",
-    tenantId: "tenant-a",
-    facilityId: "facility-a",
+    tenantId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    facilityId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
     aggregateType: "encounter",
-    aggregateId: "encounter-1",
+    aggregateId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
     expectedVersion: 0,
     eventType: "com.medflow.encounter.created.v1",
     payload: { state: "registered" },
@@ -46,7 +47,8 @@ test("simulation event validates against the repository MEDFLOW v2 Draft 2020-12
   });
   const event = store.outbox.get(result.eventId).event;
   assert.equal(validate(event), true, JSON.stringify(validate.errors));
-  assert.equal(event.actorid, "synthetic-clinician", "event actor is derived from the trusted principal, never from the supplied actor field");
+  assert.equal(event.actorid, sha256Canonical({ issuer: principal.issuer, subject: principal.actorId }), "event actor is a one-way hash derived from the trusted principal, never from the supplied actor field");
+  assert.notEqual(event.actorid, "attacker-controlled-actor-field");
 
   const corrupted = structuredClone(event);
   corrupted.data.sha256 = "not-a-hash";
