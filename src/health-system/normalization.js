@@ -218,8 +218,7 @@ export function normalizeIterRows(rows, options = {}) {
         otherInstitution: intOrNull(aliases(row, ["PAFIL_OTRA", "PAFIL_OTRAI"]))
       },
       latitude: decimalOrNull(aliases(row, ["LATITUD", "LATITUDE", "LAT"])),
-      longitude: decimalOrNull(aliases(row, ["LONGITUD", "LONGITUDE", "LON", "LONG"])),
-      longitude: decimalOrNull(aliases(row, ["LON_DECIMAL", "LONGITUD", "LON"])),
+      longitude: decimalOrNull(aliases(row, ["LON_DECIMAL", "LONGITUD", "LONGITUDE", "LON", "LONG"])),
       source
     };
   }).filter(item => item.municipalityCode && item.localityCode && item.localityCode !== "0000" && Number.isInteger(item.populationTotal));
