@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MEDFLOW Physician Hypothesis Feedback v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "prediction_ref",
+    "decision",
+    "reason_code",
+    "expected_hypothesis_set_version",
+    "evidence_refs",
+    "idempotency_key"
+  ],
+  "properties": {
+    "prediction_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "hypothesis_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "accepted_as_relevant",
+        "rejected_as_not_relevant",
+        "modified_by_physician",
+        "added_by_physician",
+        "deferred_for_information",
+        "prioritized_for_evaluation",
+        "clinically_confirmed",
+        "clinically_ruled_out",
+        "unresolved_at_closure"
+      ]
+    },
+    "reason_code": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+    },
+    "rationale": {
+      "type": "string",
+      "maxLength": 3000
+    },
+    "evidence_refs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 160,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+      }
+    },
+    "clinician_hypothesis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "concept_code",
+        "code_system",
+        "display",
+        "certainty",
+        "evidence_refs"
+      ],
+      "properties": {
+        "concept_code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "code_system": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 255
+        },
+        "display": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 240
+        },
+        "certainty": {
+          "type": "string",
+          "enum": [
+            "possible",
+            "probable",
+            "provisional",
+            "clinically_established",
+            "confirmed",
+            "unknown"
+          ]
+        },
+        "evidence_refs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 160,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+          }
+        }
+      }
+    },
+    "expected_hypothesis_set_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]{16,128}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "decision"
+        ],
+        "properties": {
+          "decision": {
+            "const": "added_by_physician"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "clinician_hypothesis"
+        ]
+      },
+      "else": {
+        "required": [
+          "hypothesis_ref"
+        ]
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "decision"
+        ],
+        "properties": {
+          "decision": {
+            "const": "modified_by_physician"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "clinician_hypothesis",
+          "hypothesis_ref"
+        ]
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "decision"
+        ],
+        "properties": {
+          "decision": {
+            "enum": [
+              "clinically_confirmed",
+              "clinically_ruled_out"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "rationale"
+        ],
+        "properties": {
+          "rationale": {
+            "type": "string",
+            "minLength": 8
+          }
+        }
+      }
+    }
+  ]
+}
