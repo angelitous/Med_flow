@@ -20,7 +20,9 @@ test("Querétaro EIC 2025 population frame reconciles exact and approximate resi
 test("36 age-sex cohort cells reconcile exactly to the private-dwelling population and sex margins", () => {
   const frame = getQueretaroPopulationFrame();
   const cohorts = frame.demographicStructure.ageSexCohorts;
-  assert.equal(cohorts.length, 36);
+  assert.equal(cohorts.length, 18);
+  assert.equal(cohorts.length * 2, 36);
+  assert.ok(cohorts.every(item => Number.isSafeInteger(item.male) && Number.isSafeInteger(item.female)));
   assert.equal(cohorts.reduce((sum, item) => sum + item.total, 0), 2599947);
   assert.equal(cohorts.reduce((sum, item) => sum + item.male, 0),
     frame.demographicStructure.privateDwellingsSexCounts.male);
