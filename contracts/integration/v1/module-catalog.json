@@ -50,7 +50,11 @@
       "contractVersion": "1.0.0",
       "status": "implemented",
       "requiredPaths": [
-        "src/clinical-intelligence"
+        "src/clinical-intelligence",
+        "db/migrations/0046_clinical_learning_persistence.sql",
+        "test/integration/clinical-learning-persistence.integration.test.js",
+        "docs/adr/ADR-052-clinical-learning-persistence-care-team.md",
+        "docs/adr/ADR-056-clinical-learning-source-read-model-and-label-contract.md"
       ],
       "dependsOn": [
         {
@@ -146,11 +150,18 @@
       "moduleId": "adaptive-clinical-learning-runtime",
       "owner": "clinical-intelligence",
       "contractVersion": "1.0.0",
-      "status": "pending_pr",
-      "pullRequest": 76,
+      "status": "implemented",
       "requiredPaths": [
         "src/clinical-learning/orchestrator.js",
-        "src/clinical-learning/source-adapter.js"
+        "src/clinical-learning/source-adapter.js",
+        "src/clinical-learning/dataset-builder.js",
+        "src/clinical-learning/model-registry.js",
+        "src/clinical-learning/binary-logistic.js",
+        "src/clinical-learning/metrics.js",
+        "src/clinical-learning/drift.js",
+        "simulation/clinical-learning/run.js",
+        "test/clinical-learning/adaptive-learning.test.js",
+        "test/clinical-learning/source-adapter.test.js"
       ],
       "dependsOn": [
         {
@@ -268,7 +279,10 @@
         "src/health-system/normalization.js",
         "src/health-system/service.js",
         "scripts/health-system-import.js",
-        "data/health-system/source-manifest.json"
+        "data/health-system/source-manifest.json",
+        "data/mexico/queretaro/Libro(Hoja1).csv",
+        "data/mexico/queretaro/README.md",
+        "data/mexico/queretaro/manifest.json"
       ],
       "dependsOn": [],
       "domainId": "health-system",
@@ -307,12 +321,14 @@
       "moduleId": "clinical-diagnostic-learning-gate",
       "owner": "clinical-intelligence",
       "contractVersion": "1.0.0",
-      "status": "pending_pr",
-      "pullRequest": 95,
+      "status": "implemented",
       "requiredPaths": [
         "src/clinical-learning/dataset-builder.js",
         "src/clinical-learning/diagnostic-maturity-gate.js",
-        "src/clinical-learning/eligibility.js"
+        "src/clinical-learning/eligibility.js",
+        "src/clinical-intelligence/diagnostic-evidence-maturity.js",
+        "test/clinical-intelligence/diagnostic-evidence-maturity.test.js",
+        "test/clinical-learning/source-adapter.test.js"
       ],
       "dependsOn": [
         {
