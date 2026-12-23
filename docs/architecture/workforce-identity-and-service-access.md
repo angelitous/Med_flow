@@ -37,3 +37,10 @@ This increment makes workforce service assignment part of authorization-context 
 ## Production gates
 
 Apply and test the migration against disposable PostgreSQL; verify cross-tenant/facility denial, lifecycle, independent approval, expiry/suspension, idempotency, pooled-context reset and audit atomicity. Approve the institutional role matrix and credential authority. HR/SCIM adapters and patient-to-service data scoping remain separate increments.
+
+
+## Workforce browser workspace
+
+The OIDC-authenticated workforce page at `/core/workforce.html` consumes only the existing Core routes. It exposes the caller's assignments, the facility service catalogue, the authorized assignment directory, service draft/approval/activation and assignment create/approval/suspension. The browser holds access tokens in memory and uses the existing Authorization Code + PKCE S256 client. A workforce-specific exact callback may be configured with `MEDFLOW_OIDC_WORKFORCE_REDIRECT_URI` and `MEDFLOW_OIDC_WORKFORCE_CLIENT_ID`; otherwise the configured public SPA client is reused on the same MEDFLOW origin.
+
+The UI never creates IdP accounts, assigns role bindings or creates permission grants. Assignment targets must already have an active principal, facility membership and pre-provisioned authorization role. Every operation is authorized by the Core; the page does not use browser role selectors. The service selector is sent only to workforce directory routes. It does not scope patient or encounter records and must not be presented as departmental clinical-data isolation.

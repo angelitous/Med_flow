@@ -51,6 +51,11 @@ const oidcSetupBrowserConfig = loadOidcBrowserConfig(process.env, {
   redirectUriEnv: "MEDFLOW_OIDC_SETUP_REDIRECT_URI",
   clientIdEnv: "MEDFLOW_OIDC_SETUP_CLIENT_ID"
 });
+const oidcWorkforceBrowserConfig = loadOidcBrowserConfig(process.env, {
+  redirectPath: "/core/workforce.html",
+  redirectUriEnv: "MEDFLOW_OIDC_WORKFORCE_REDIRECT_URI",
+  clientIdEnv: "MEDFLOW_OIDC_WORKFORCE_CLIENT_ID"
+});
 if(runtimeMode==="institutional"&&(!oidcBrowserConfig||!oidcSetupBrowserConfig||!oidcPisetBrowserConfig)){
   throw new Error("Institutional runtime requires both identity-review and institution-setup browser OIDC clients");
 }
@@ -155,6 +160,10 @@ const server=http.createServer(async(req,res)=>{
     if(runtimeMode==="institutional"&&req.method==="GET"&&url.pathname==="/core/institution-setup/config"){
       if(!oidcSetupBrowserConfig||!verifyAccessToken)return json(res,503,{error:{code:"OIDC_BROWSER_NOT_CONFIGURED",message:"Institutional setup OIDC is not configured"}});
       return json(res,200,{oidc:oidcSetupBrowserConfig});
+    }
+    if(runtimeMode==="institutional"&&req.method==="GET"&&url.pathname==="/core/workforce/config"){
+      if(!oidcWorkforceBrowserConfig||!verifyAccessToken)return json(res,503,{error:{code:"OIDC_BROWSER_NOT_CONFIGURED",message:"Workforce browser OIDC is not configured"}});
+      return json(res,200,{oidc:oidcWorkforceBrowserConfig});
     }
     if(url.pathname.startsWith("/core/v1")){
       if(runtimeMode!=="institutional")return json(res,404,{error:{code:"NOT_FOUND",message:"Endpoint no encontrado."}});
