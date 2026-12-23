@@ -23,7 +23,8 @@ const PERMISSION_CODES = new Set([
   "operations.maintenance.request.verify",
   "organization.services.read", "organization.services.create", "organization.services.approve", "organization.services.activate",
   "workforce.self.read", "workforce.assignment.read", "workforce.assignment.create", "workforce.assignment.approve", "workforce.assignment.suspend",
-  "workforce.lifecycle.read", "workforce.lifecycle.review", "workforce.lifecycle.reinstate"
+  "workforce.lifecycle.read", "workforce.lifecycle.review", "workforce.lifecycle.reinstate",
+  "patient.care_team.read", "patient.care_team.assign", "patient.care_team.approve", "patient.care_team.end", "patient.care_team.initial_intake"
 ]);
 const authorizedContexts = new WeakSet();
 

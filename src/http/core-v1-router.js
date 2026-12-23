@@ -2,6 +2,14 @@ import { randomUUID } from "node:crypto";
 import { extractBearerToken } from "../infrastructure/identity/oidc-access-token.js";
 import { resolveAuthorizationContext } from "../infrastructure/identity/resolve-authorization-context.js";
 import { createPatient, createEncounter, listPatients, listEncounters, updateEncounter } from "../patient-administration/repository.js";
+import {
+  listPatientCareTeamAssignments, createPatientCareTeamAssignment,
+  approvePatientCareTeamAssignment, endPatientCareTeamAssignment
+} from "../patient-administration/care-team-repository.js";
+import {
+  assertPatientCareTeamAssignmentCreate, assertCareTeamExpectedVersion,
+  assertPatientCareTeamEnd
+} from "../patient-administration/care-team-contracts.js";
 import { listBeds, changeBedAssignment } from "../patient-administration/bed-management-repository.js";
 import { assertPersistedIntakeImport } from "../intake/persisted-intake-contract.js";
 import { createPersistedIntakeImport, getPersistedIntakeImport, reviewPersistedIntakeCandidate } from "../intake/persisted-intake-repository.js";
@@ -142,6 +150,18 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
     const encounterIdMatch = req.method === "PATCH" && /^[0-9a-f-]{36}$/i.test(encounterPath)
       ? [null, encounterPath]
       : null;
+    const patientCareTeamListMatch = req.method === "GET"
+      ? url.pathname.match(/^\/core\/v1\/patients\/([0-9a-f-]{36})\/care-team$/i)
+      : null;
+    const patientCareTeamCreateMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/patients\/([0-9a-f-]{36})\/care-team$/i)
+      : null;
+    const patientCareTeamApproveMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/patient-care-team\/([0-9a-f-]{36})\/approve$/i)
+      : null;
+    const patientCareTeamEndMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/patient-care-team\/([0-9a-f-]{36})\/end$/i)
+      : null;
     const intakeImportMatch = url.pathname.match(/^\/core\/v1\/intake-imports\/([0-9a-f-]{36})$/i);
     const intakeCandidateReviewMatch = url.pathname.match(/^\/core\/v1\/intake-imports\/([0-9a-f-]{36})\/fields\/([a-z]+)$/i);
     const bedAssignmentParts = url.pathname.split("/");
@@ -232,6 +252,10 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       : req.method === "POST" && url.pathname === "/core/v1/maintenance-requests" ? "operations.maintenance.request.create"
       : maintenanceWorkflowStartMatch ? "workflow.instance.start"
       : maintenanceRequestVerifyMatch ? "operations.maintenance.request.verify"
+      : patientCareTeamListMatch ? "patient.care_team.read"
+      : patientCareTeamCreateMatch ? "patient.care_team.assign"
+      : patientCareTeamApproveMatch ? "patient.care_team.approve"
+      : patientCareTeamEndMatch ? "patient.care_team.end"
       : req.method === "GET" && url.pathname === "/core/v1/patients" ? "patient.read"
       : req.method === "POST" && url.pathname === "/core/v1/patients" ? "patient.create"
       : req.method === "GET" && url.pathname === "/core/v1/encounters" ? "encounter.read"
@@ -286,7 +310,7 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         ...requestContextHeaders(req),
         permissionCode: route
       });
-      assertServiceSelectorScope(route, context.serviceId);
+      assertServiceSelectorScope(route, context.serviceId, context.purposeCode);
 
       if ((route.startsWith("operations.maintenance.") || maintenanceWorkflowStartMatch || route.startsWith("organization.services.") || route.startsWith("workforce.")) && context.purposeCode !== "operations") {
         throw Object.assign(new Error("Maintenance operations require operations purpose"), { status: 403, code: "AUTHORIZATION_DENIED" });
@@ -429,6 +453,16 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         return true;
       }
 
+      if (route === "patient.care_team.read") {
+        const rawLimit = url.searchParams.get("limit");
+        const limit = rawLimit === null ? 100 : Number(rawLimit);
+        const assignments = await listPatientCareTeamAssignments(pool, context, {
+          patientId: patientCareTeamListMatch[1], limit, correlationId: traceId
+        });
+        sendJson(res, 200, traceId, assignments);
+        return true;
+      }
+
       if (route === "patient.read" || route === "encounter.read" || route === "bed.read" || (route === "patient.identity.adjudicate" && req.method === "GET")) {
         const rawLimit = url.searchParams.get("limit");
         const limit = rawLimit === null ? 100 : Number(rawLimit);
@@ -464,6 +498,33 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       const body = await readJsonBody(req, {
         maxBytes: route === "piset.aggregate.import" ? 2097152 : (route.startsWith("organization.profile.") || route.startsWith("organization.services.") || route.startsWith("workforce.")) ? 131072 : 8192
       });
+
+      if (route === "patient.care_team.assign") {
+        const command = assertPatientCareTeamAssignmentCreate(body);
+        const result = await createPatientCareTeamAssignment(pool, context, {
+          patientId: patientCareTeamCreateMatch[1], ...command
+        }, { idempotencyKey: req.headers["idempotency-key"], correlationId: traceId });
+        sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
+
+      if (route === "patient.care_team.approve") {
+        const expectedVersion = assertCareTeamExpectedVersion(body);
+        const result = await approvePatientCareTeamAssignment(pool, context, {
+          assignmentId: patientCareTeamApproveMatch[1], expectedVersion
+        }, { idempotencyKey: req.headers["idempotency-key"], correlationId: traceId });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+
+      if (route === "patient.care_team.end") {
+        const command = assertPatientCareTeamEnd(body);
+        const result = await endPatientCareTeamAssignment(pool, context, {
+          assignmentId: patientCareTeamEndMatch[1], ...command
+        }, { idempotencyKey: req.headers["idempotency-key"], correlationId: traceId });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
 
       if (route === "organization.services.create") { const command=assertCreateHospitalService(body); const result=await createHospitalService(pool,context,command,{idempotencyKey:req.headers["idempotency-key"],correlationId:traceId}); sendJson(res,result.replayed?200:201,traceId,result); return true; }
       if (route === "organization.services.approve") { const result=await approveHospitalService(pool,context,{serviceId:serviceApproveMatch[1],expectedVersion:assertExpectedVersion(body),idempotencyKey:req.headers["idempotency-key"],correlationId:traceId}); sendJson(res,200,traceId,result); return true; }
