@@ -312,3 +312,25 @@ test("ITER special 9998/9999 rows remain municipal aggregates and cannot be assi
     }]
   }), /acumulados ITER 9998\/9999 no pueden asignarse/i);
 });
+
+test("CLUES import accepts official geographic keys and human-readable entity values", () => {
+  const [facility] = normalizeCluesRows([{
+    CLUES: "QTSSA000830",
+    "CLAVE DE ENTIDAD": "22",
+    ENTIDAD: "Querétaro",
+    "CLAVE DE MUNICIPIO": "006",
+    MUNICIPIO: "Corregidora",
+    "CLAVE DE LOCALIDAD": "0001",
+    LOCALIDAD: "Santa Bárbara",
+    "NOMBRE DEL ESTABLECIMIENTO": "C.S. Santa Bárbara",
+    "NOMBRE DE LA INSTITUCION": "Servicios de Salud del Estado de Querétaro",
+    "NOMBRE DEL TIPO DE ESTABLECIMIENTO": "Centro de Salud",
+    "ESTATUS DE OPERACION": "En operación"
+  }]);
+  assert.equal(facility.municipalityCode, "006");
+  assert.equal(facility.localityCode, "0001");
+  assert.equal(facility.name, "C.S. Santa Bárbara");
+  assert.equal(facility.institution, "SESEQ");
+  assert.equal(facility.facilityType, "HEALTH_CENTER");
+  assert.equal(facility.operatingStatusRaw, "En operación");
+});
