@@ -231,7 +231,7 @@ test("ITER locality import retains age, sex and health-affiliation aggregates wi
     P_18A24: "90", P_18A24_F: "45", P_18A24_M: "45",
     PDER_SS: "800", PSINDER: "200", PDER_IMSS: "500",
     PDER_ISTE: "100", PDER_ISTEE: "20", PDER_SEGP: "30",
-    PDER_IMSSB: "0", PAFIL_IPRI: "40", PAFIL_OTRA: "10",
+    PDER_IMSSB: "0", PAFIL_IPRIV: "40", PAFIL_OTRA: "10",
     LATITUD: "20.5", LONGITUD: "-100.4"
   }]);
   assert.deepEqual(locality.ageStructure, {
@@ -242,11 +242,17 @@ test("ITER locality import retains age, sex and health-affiliation aggregates wi
   });
   assert.deepEqual(locality.healthAffiliation, {
     affiliatedTotal: 800, notAffiliated: 200, imss: 500, issste: 100,
-    isssteState: 20, formerSeguroPopular: 30, imssBienestar: 0,
+    isssteState: 20, insabi: 30, imssBienestar: 0, pemexDefenseMarina: null,
     privateInstitution: 40, otherInstitution: 10
   });
   assert.equal(locality.latitude, 20.5);
   assert.equal(locality.longitude, -100.4);
+  const [dmsLocality] = normalizeIterRows([{
+    ENTIDAD: "22", MUN: "014", LOC: "125", POBTOT: "10",
+    LATITUD: "20°35'12.000\"N", LONGITUD: "100°23'12.000\"W"
+  }]);
+  assert.ok(Math.abs(dmsLocality.latitude - (20 + 35 / 60 + 12 / 3600)) < 1e-8);
+  assert.ok(Math.abs(dmsLocality.longitude - -(100 + 23 / 60 + 12 / 3600)) < 1e-8);
   const [suppressed] = normalizeIterRows([{
     ENTIDAD: "22", MUN: "014", LOC: "124", POBTOT: "4", POBMAS: "*", POBFEM: "*", PSINDER: "*"
   }]);
