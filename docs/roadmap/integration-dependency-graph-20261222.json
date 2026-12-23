@@ -42,7 +42,22 @@
     "legacyDivergent": [
       31
     ],
-    "formalApprovalReviewsFound": 0
+    "formalApprovalReviewsFound": 0,
+    "staleBranchDivergences": [
+      31,
+      38,
+      40,
+      41,
+      57,
+      61
+    ],
+    "currentParentHeadDivergence": [
+      38,
+      40,
+      41,
+      57,
+      61
+    ]
   },
   "ancestryEvidence": [
     {
@@ -93,10 +108,17 @@
     {
       "childPr": 61,
       "parentPr": 59,
-      "relation": "base_sha_is_ancestor_of_parent_head",
+      "relation": "stale_base_branch_current_heads_diverged",
       "compare": "7fb480d5... -> 599cb191...",
       "ahead": 37,
-      "behind": 0
+      "behind": 0,
+      "currentHeadComparison": {
+        "status": "diverged",
+        "ahead": 10,
+        "behind": 37,
+        "mergeBase": "7fb480d53f5d672ee0386d645cdc008e55f62681"
+      },
+      "note": "PR #61 head is not based on current #59 head; rebase/reconcile before integration."
     },
     {
       "childPr": 60,
@@ -116,10 +138,17 @@
     {
       "childPr": 57,
       "parentPr": 56,
-      "relation": "base_sha_is_ancestor_of_parent_head",
+      "relation": "stale_base_branch_current_heads_diverged",
       "compare": "da4fe7c4... -> 70a98386...",
       "ahead": 15,
-      "behind": 0
+      "behind": 0,
+      "currentHeadComparison": {
+        "status": "diverged",
+        "ahead": 19,
+        "behind": 19,
+        "mergeBase": "1467c3ea78a6801a70b98af659573d5374c12756"
+      },
+      "note": "PR #57 and current #56 heads diverged; same migration path has materially different SQL contents (683 vs 1152 lines)."
     },
     {
       "childPr": 56,
@@ -189,18 +218,32 @@
     {
       "childPr": 41,
       "parentPr": 39,
-      "relation": "base_sha_is_ancestor_of_parent_head",
+      "relation": "stale_base_branch_current_heads_diverged",
       "compare": "f0fd018d... -> ec6b9c2d...",
       "ahead": 19,
-      "behind": 0
+      "behind": 0,
+      "currentHeadComparison": {
+        "status": "diverged",
+        "ahead": 124,
+        "behind": 19,
+        "mergeBase": "f0fd018dc466de4e741b1aadc10a4a3ec40d193b"
+      },
+      "note": "PR #41 head is not based on current #39 head; rebase/reconcile PISET UI and fixtures."
     },
     {
       "childPr": 40,
       "parentPr": 39,
-      "relation": "base_sha_is_ancestor_of_parent_head",
+      "relation": "stale_base_branch_current_heads_diverged",
       "compare": "dfd653f3... -> ec6b9c2d...",
       "ahead": 22,
-      "behind": 0
+      "behind": 0,
+      "currentHeadComparison": {
+        "status": "diverged",
+        "ahead": 9,
+        "behind": 22,
+        "mergeBase": "dfd653f372b6c398210648353bb0ec47f04e71b7"
+      },
+      "note": "PR #40 head is not based on current #39 head; reconcile its research branch against the current parent."
     },
     {
       "childPr": 39,
@@ -210,10 +253,17 @@
     {
       "childPr": 38,
       "parentPr": 39,
-      "relation": "base_sha_is_ancestor_of_parent_head",
+      "relation": "stale_base_branch_current_heads_diverged",
       "compare": "ba5c0c82... -> ec6b9c2d...",
       "ahead": 87,
-      "behind": 0
+      "behind": 0,
+      "currentHeadComparison": {
+        "status": "diverged",
+        "ahead": 45,
+        "behind": 113,
+        "mergeBase": "e41d6e8b42d820d2b8217712078bcd661a60c4cf"
+      },
+      "note": "PR #38 head is not based on current #39 head; reconcile audit registry migration and security changes."
     },
     {
       "childPr": 37,
@@ -597,8 +647,8 @@
       "mergeable": false,
       "mergeState": "dirty",
       "ciState": "red",
-      "disposition": "blocked_dirty_and_checks",
-      "assessment": "GitHub reports mergeable=false/dirty; latest test failed.",
+      "disposition": "blocked_dirty_and_diverged_from_parent",
+      "assessment": "GitHub reports mergeable=false/dirty; latest test failed. PR #61 head is not based on current #59 head; rebase/reconcile before integration.",
       "changedFileCount": 4,
       "changedFiles": [
         "public/core/clinical-workspace.css",
@@ -608,7 +658,8 @@
       ],
       "latestCheckSummary": "test=failure; required-quality=success; security checks=success",
       "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
-      "sourceRisk": "high_clinical_ui_and_authentication"
+      "sourceRisk": "high_clinical_ui_and_authentication",
+      "requiresRebaseOrThreeWayReconciliation": true
     },
     {
       "pr": 60,
@@ -739,8 +790,8 @@
       "mergeable": false,
       "mergeState": "dirty",
       "ciState": "incomplete",
-      "disposition": "blocked_dirty_and_migration_overlap",
-      "assessment": "GitHub reports dirty; same migration path as #56; latest test/certain checks cancelled.",
+      "disposition": "blocked_diverged_migration_conflict",
+      "assessment": "GitHub reports dirty; same migration path as #56; latest test/certain checks cancelled. PR #57 and current #56 heads diverged; same migration path has materially different SQL contents (683 vs 1152 lines).",
       "changedFileCount": 7,
       "changedFiles": [
         "db/migrations/0028_clinical_learning_persistence.sql",
@@ -753,7 +804,8 @@
       ],
       "latestCheckSummary": "test and several downstream checks=cancelled; required-quality=success",
       "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
-      "sourceRisk": "high_clinical_learning_persistence_and_rls"
+      "sourceRisk": "high_clinical_learning_persistence_and_rls",
+      "requiresRebaseOrThreeWayReconciliation": true
     },
     {
       "pr": 56,
@@ -1255,8 +1307,8 @@
       "mergeable": true,
       "mergeState": "clean",
       "ciState": "green",
-      "disposition": "integration_candidate",
-      "assessment": "Checks green; compare confirms base SHA is ancestor of #39 head.",
+      "disposition": "blocked_diverged_from_parent",
+      "assessment": "Checks green; compare confirms base SHA is ancestor of #39 head. PR #41 head is not based on current #39 head; rebase/reconcile PISET UI and fixtures.",
       "changedFileCount": 58,
       "changedFiles": [
         "docs/research/clinical-case-atlas/00-program-charter.md",
@@ -1320,7 +1372,8 @@
       ],
       "latestCheckSummary": "test=success; required-quality=success; security checks=success",
       "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
-      "sourceRisk": "high_clinical_research_corpus"
+      "sourceRisk": "high_clinical_research_corpus",
+      "requiresRebaseOrThreeWayReconciliation": true
     },
     {
       "pr": 40,
@@ -1334,8 +1387,8 @@
       "mergeable": true,
       "mergeState": "clean",
       "ciState": "green",
-      "disposition": "integration_candidate",
-      "assessment": "Checks green; compare confirms base SHA is ancestor of #39 head.",
+      "disposition": "blocked_diverged_from_parent",
+      "assessment": "Checks green; compare confirms base SHA is ancestor of #39 head. PR #40 head is not based on current #39 head; reconcile its research branch against the current parent.",
       "changedFileCount": 9,
       "changedFiles": [
         "docs/research/ai-engineering/AI-01-prompt-context-engineering-research-dossier.md",
@@ -1350,7 +1403,8 @@
       ],
       "latestCheckSummary": "test=success; required-quality=success; security checks=success",
       "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
-      "sourceRisk": "medium_ai_engineering_research"
+      "sourceRisk": "medium_ai_engineering_research",
+      "requiresRebaseOrThreeWayReconciliation": true
     },
     {
       "pr": 39,
@@ -1424,8 +1478,8 @@
       "mergeable": true,
       "mergeState": "clean",
       "ciState": "green",
-      "disposition": "integration_candidate",
-      "assessment": "Checks green; compare confirms base SHA is ancestor of #39 head.",
+      "disposition": "blocked_diverged_from_parent",
+      "assessment": "Checks green; compare confirms base SHA is ancestor of #39 head. PR #38 head is not based on current #39 head; reconcile audit registry migration and security changes.",
       "changedFileCount": 28,
       "changedFiles": [
         "contracts/architecture/v1/institution-assessment.schema.json",
@@ -1459,7 +1513,8 @@
       ],
       "latestCheckSummary": "test=success; required-quality=success; security checks=success",
       "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
-      "sourceRisk": "high_security_and_rls_governance"
+      "sourceRisk": "high_security_and_rls_governance",
+      "requiresRebaseOrThreeWayReconciliation": true
     },
     {
       "pr": 37,
@@ -1901,5 +1956,6 @@
     "changesRequestedReviewSubmissions": 0,
     "note": "No formal APPROVED or CHANGES_REQUESTED review submissions were returned by the per-PR reviews endpoint at audit time. This does not imply absence of issue comments or constitute institutional approval."
   },
-  "qualityAuditNote": "Latest check conclusions were reduced by check name and completed timestamp for each exact head SHA; historical green runs do not override a newer failed or cancelled check."
+  "qualityAuditNote": "Latest check conclusions were reduced by check name and completed timestamp for each exact head SHA; historical green runs do not override a newer failed or cancelled check.",
+  "ancestryMethodNote": "A parent/base branch name alone does not prove that the child HEAD contains the current parent HEAD. Direct parent-head...child-head comparisons identified #38/#40/#41/#57/#61 as diverged and requiring reconciliation; base-SHA ancestry to the parent is not sufficient."
 }
