@@ -1,5 +1,6 @@
 import { readFile, readdir, stat } from "node:fs/promises";
 import { dirname, resolve, sep } from "node:path";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
@@ -22,6 +23,15 @@ async function pathExists(relativePath) {
   } catch {
     return false;
   }
+}
+
+
+export function validateCurrentBase(plan, { baseRef, baseSha } = {}) {
+  if (!baseRef) return { valid: true, checked: false, errors: [] };
+  const errors = [];
+  if (baseRef !== plan?.baseline?.branch) errors.push("merge_plan_base_branch_mismatch");
+  if (baseSha !== plan?.baseline?.commit) errors.push("merge_plan_base_commit_stale");
+  return { valid: errors.length === 0, checked: true, errors };
 }
 
 export function validateMergePlan(plan, catalog) {
@@ -124,6 +134,18 @@ async function main() {
   }
   const catalogResult = validateModuleCatalog(catalog);
   const planResult = validateMergePlan(plan, catalog);
+  const baseRef = process.env.GITHUB_BASE_REF || null;
+  let baseSha = null;
+  if (baseRef) {
+    try {
+      baseSha = execFileSync("git", ["rev-parse", "origin/" + baseRef], {
+        cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"]
+      }).trim();
+    } catch {
+      baseSha = "unavailable";
+    }
+  }
+  const baseResult = validateCurrentBase(plan, { baseRef, baseSha });
   const catalogAjv = new Ajv2020({ allErrors: true, strict: true });
   addFormats(catalogAjv);
   const validateCatalogSchema = catalogAjv.compile(catalogSchema);
@@ -138,6 +160,7 @@ async function main() {
   const errors = [
     ...catalogResult.errors,
     ...planResult.errors,
+    ...baseResult.errors,
     ...catalogSchemaErrors,
     ...missingAggregateTypes.map(type => "event_schema_missing_aggregate_type:" + type),
     ...unexpectedSchemaTypes.map(type => "event_schema_has_unsupported_aggregate_type:" + type),
