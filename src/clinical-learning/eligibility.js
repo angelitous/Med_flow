@@ -8,7 +8,7 @@ const ALLOWED_REFERENCE_STANDARDS = Object.freeze([
 const OPAQUE_PATIENT_KEY = /^hmac-sha256:[a-f0-9]{64}$/;
 const OPAQUE_REF = /^[a-z][a-z0-9_-]{1,31}:[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/i;
 const SAFE_FEATURE_NAME = /^[a-z][a-z0-9_]{0,63}$/;
-const IDENTIFIER_FEATURE = /(^|_)(mrn|curp|nss|patient_id|subject_id|record_id|name|dob|birthdate|phone|email|address|identifier|uuid|account_id)(_|$)/i;
+const IDENTIFIER_FEATURE = /(^|_)(patient|person|subject|member|medical_record|mrn|curp|nss|name|address|phone|email|birth_date|date_of_birth|encounter|record|account|document|insurance|policy)_?(id|number|key|ref)?$/i;
 
 function validOpaqueRef(value) {
   return typeof value === "string" && OPAQUE_REF.test(value);
