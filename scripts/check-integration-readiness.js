@@ -50,10 +50,27 @@ export function validateMergePlan(plan, catalog) {
       }
     }
   }
+  const pendingById = new Map((catalog?.modules || [])
+    .filter(module => module.status === "pending_pr")
+    .map(module => [module.moduleId, module]));
   for (const module of catalog?.modules || []) {
     if (module.status !== "pending_pr") continue;
     const planEntry = entries.get(module.pullRequest);
-    if (!planEntry) errors.push("pending_module_not_in_merge_plan:" + module.moduleId);
+    if (!planEntry) {
+      errors.push("pending_module_not_in_merge_plan:" + module.moduleId);
+      continue;
+    }
+    for (const dependency of module.dependsOn || []) {
+      const pendingDependency = pendingById.get(dependency.moduleId);
+      if (!pendingDependency) continue;
+      const dependencyEntry = entries.get(pendingDependency.pullRequest);
+      if (!dependencyEntry || positions.get(pendingDependency.pullRequest) >= positions.get(module.pullRequest)) {
+        errors.push("module_dependency_merge_order:" + dependency.moduleId + "->" + module.moduleId);
+      }
+      if (!planEntry.after.includes(pendingDependency.pullRequest)) {
+        errors.push("pr_dependency_not_declared:" + module.pullRequest + "->" + pendingDependency.pullRequest);
+      }
+    }
   }
   for (const [path, owners] of Object.entries(plan.sharedPathOwners || {})) {
     if (!Array.isArray(owners) || owners.length < 2 ||
