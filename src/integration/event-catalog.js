@@ -9,7 +9,7 @@ export const SUPPORTED_AGGREGATE_TYPES = Object.freeze([
   "clinical_learning_governance"
 ]);
 
-export const EVENT_TYPE_PATTERN = /^com\\.medflow(?:\\.[a-z0-9-]+)+\\.v[1-9][0-9]*$/;
+export const EVENT_TYPE_PATTERN = /^com\.medflow(?:\.[a-z0-9-]+)+\.v[1-9][0-9]*$/;
 export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const CLASSIFICATIONS = new Set(["operational", "sensitive", "clinical", "restricted"]);
 const ACTOR_TYPES = new Set(["user", "service", "system"]);
