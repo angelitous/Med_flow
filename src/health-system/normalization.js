@@ -446,6 +446,18 @@ export function buildHealthSystemRegistry(options = {}) {
   normalizeCapacityObservations(options.capacityObservations || [], establishments);
   const infrastructureObservations = establishments.flatMap(item => item.capacityEvidence || []);
   const referrals = normalizeReferralRelationships(options.referralRelationships || [], establishments);
+  const catchments = calculateFacilityCatchments(assignments);
+  for (const facility of establishments) {
+    const assigned = catchments.find(item => item.clues === facility.clues && item.institution === facility.institution);
+    facility.populationAssociation = assigned ? {
+      status: assigned.officialAssignedResidents > 0 ? "OFFICIAL_ASSIGNMENT_PRESENT" :
+        assigned.documentedReferralResidents > 0 ? "DOCUMENTED_REFERRAL_PRESENT" : "GEOSPATIAL_ESTIMATE_ONLY",
+      officialAssignedResidents: assigned.officialAssignedResidents,
+      documentedReferralResidents: assigned.documentedReferralResidents,
+      estimatedResidents: assigned.estimatedResidents,
+      assignedLocalityCount: assigned.localityCount
+    } : { status: "NOT_ASSIGNED", officialAssignedResidents: 0, documentedReferralResidents: 0, estimatedResidents: 0, assignedLocalityCount: 0 };
+  }
   const totalPopulation = MUNICIPALITIES.reduce((sum, item) => sum + item.population2020, 0);
   const municipalities = MUNICIPALITIES.map(item => {
     const localFacilities = establishments.filter(facility => facility.municipalityCode === item.code);
@@ -494,7 +506,7 @@ export function buildHealthSystemRegistry(options = {}) {
     classification: "PUBLIC_SOURCE_REGISTRY_WITH_COMPLETENESS_LIMITS",
     referencePopulation: { censusYear: 2020, totalPopulation, sourceId: "INEGI_CPV2020_ITER" },
     municipalities, jurisdictions: jurisdictionSummaries, establishments, localities,
-    areaAssignments: assignments, catchments: calculateFacilityCatchments(assignments),
+    areaAssignments: assignments, catchments,
     infrastructureObservations, referrals,
     reconciliation: {
       ...imported.reconciliation,
