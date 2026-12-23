@@ -4,7 +4,7 @@
   "repository": "angelitous/Med_flow",
   "baselineBranch": "main",
   "status": "continue",
-  "updatedAt": "2026-12-22",
+  "updatedAt": "2026-12-23",
   "operatingMode": "local_codex_exec_supervised_engineering",
   "constraints": {
     "syntheticDataOnly": true,
@@ -123,7 +123,7 @@
       "title": "Adjudicate and consolidate the competing partner worker capacity models",
       "priority": "P0",
       "risk_class": "critical_tenant_isolation",
-      "status": "queued",
+      "status": "in_progress",
       "depends_on": [
         "PR-GRAPH-001"
       ],
@@ -152,7 +152,56 @@
         "ADR-033 conflict reconciliation and final canonical ADR",
         "single migration/repository implementation with no duplicate policy/lease tables"
       ],
-      "blocker": "PR #66 and #67 are sibling variants on the same parent with incompatible service codes, quota models, schema behavior and two different ADR-033 documents. Preserve #67 per-facility cap/fairness and #66 database-level trigger protections/rate token budget only if the actual partner contract requires it; define one canonical design before coding."
+      "blocker": "Final security/adversarial run must finish; the inherited Debian 13 glibc CVE in the on-prem runtime image remains a blocking HIGH. Parent PRs #67/#69 are still open Draft, so this stacked feature cannot be integrated independently.",
+      "partialEvidence": [
+        {
+          "path": "https://github.com/angelitous/Med_flow/pull/74",
+          "head": "5ec9b02eda302a4df0c3db4f8b6a23fc9aa5d824",
+          "state": "open_draft",
+          "note": "Stacked on #69 -> #67; not merged."
+        },
+        {
+          "path": "db/migrations/0045_partner_worker_admission_rate_budget.sql",
+          "note": "Proposed PostgreSQL token bucket for poll-job admissions; not HTTP requests."
+        },
+        {
+          "path": "docs/adr/ADR-034-partner-worker-job-admission-rate-budget.md",
+          "note": "Proposed ADR-034 defines scope, invariants and required tests."
+        },
+        {
+          "path": "src/integration/partner-sandbox/persistence-repository.js",
+          "note": "Manager policy updates in-place, batch admission uses token budget, reservations created from DB row with exact timestamp, state transition before reservation release."
+        },
+        {
+          "path": "test/integration/partner-sandbox-postgres.integration.test.js",
+          "note": "PostgreSQL 17 tests cover default policy, rate validation, manager downsize with active leases, one-job admission budget, rate exhaustion after release, direct SQL bypass, and future timestamp rejection."
+        },
+        {
+          "path": "https://github.com/angelitous/Med_flow/actions/runs/51263714202",
+          "state": "success",
+          "note": "Latest PostgreSQL 17 test + npm test + core/interoperability simulations."
+        },
+        {
+          "path": "https://github.com/angelitous/Med_flow/actions/runs/51263714235",
+          "state": "success",
+          "note": "Latest code quality."
+        },
+        {
+          "path": "https://github.com/angelitous/Med_flow/actions/runs/51263706243",
+          "state": "in_progress_at_audit",
+          "note": "Dependency audit passed; CodeQL still running at last check."
+        },
+        {
+          "path": "https://github.com/angelitous/Med_flow/actions/runs/51263706236",
+          "state": "in_progress_at_audit",
+          "note": "Adversarial boundary tests and ZAP completed; bounded 20-VU test still running at last check."
+        },
+        {
+          "path": "https://github.com/angelitous/Med_flow/actions/runs/51263706892",
+          "state": "failure",
+          "note": "Source/dependency scans pass; institutional container image Trivy fails only on inherited glibc CVE-2026-146838, no fixed Trixie package at audit time."
+        }
+      ]
     },
     {
       "id": "DIRTY-BASELINES-001",
@@ -283,6 +332,17 @@
     "localAgentProfile": "evaluation-only",
     "localCodeModificationLoop": "blocked_by_declared_hardware_profile",
     "note": "Successful bootstrap verifies local inference connectivity and tooling only. It does not start the engineering loop, grant GitHub credentials to Goose, merge a PR or contact production.",
-    "branchAuditUpdate": "Direct current-parent HEAD comparisons corrected five stale/diverged child branches: #38/#40/#41/#57/#61."
+    "branchAuditUpdate": "Direct current-parent HEAD comparisons corrected five stale/diverged child branches: #38/#40/#41/#57/#61.",
+    "pr74": {
+      "head": "5ec9b02eda302a4df0c3db4f8b6a23fc9aa5d824",
+      "state": "open_draft",
+      "base": "fix/partner-worker-capacity-release-completion-20261222",
+      "tests": "success",
+      "quality": "success",
+      "codeql": "in_progress_at_audit",
+      "adversarial": "ZAP_success; 20_virtual_user_burst_in_progress_at_audit",
+      "supplyChain": "failure_due_to_CVE-2026-146838_in_inherited_Debian13_glibc_runtime",
+      "noMerge": true
+    }
   }
 }
