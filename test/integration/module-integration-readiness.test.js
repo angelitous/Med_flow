@@ -50,6 +50,15 @@ test("semver compatibility supports caret, tilde and exact contract ranges", () 
 });
 
 
+test("pending feature PRs do not claim database migrations without a domain-owned ADR", () => {
+  const pendingModules = catalog.modules.filter(module => module.status === "pending_pr");
+  assert.ok(pendingModules.length > 0);
+  assert.ok(pendingModules.every(module => module.migrationPolicy === "none"));
+  const invalid = structuredClone(catalog);
+  invalid.modules.find(module => module.moduleId === "population-health-signals").migrationPolicy = "unreviewed";
+  assert.ok(validateModuleCatalog(invalid).errors.some(error => error.startsWith("invalid_migration_policy:")));
+});
+
 test("domain ownership permits cross-domain reads but forbids cross-domain writes", () => {
   const crossWrite = structuredClone(catalog);
   crossWrite.modules.find(module => module.moduleId === "workforce-census").writesTo.push("workforce");
