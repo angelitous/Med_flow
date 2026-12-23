@@ -124,7 +124,6 @@ function createInitialHospitalState(profile, networkSeed) {
   const cleaningTarget = Math.floor(profile.capacity.censableBeds * 0.025);
   const maintenanceTarget = Math.floor(profile.capacity.censableBeds * 0.015);
   const reservedTarget = Math.floor(profile.capacity.censableBeds * 0.01);
-  const occupiedBedIds = new Set();
   const patients = [];
   let patientSequence = 0;
 
