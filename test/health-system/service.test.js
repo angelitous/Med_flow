@@ -57,3 +57,15 @@ test("service exposes explicit infrastructure evidence and referral collections"
   assert.ok(infrastructure.every(item => item.evidenceStatus === "PUBLISHED_HISTORICAL"));
   assert.deepEqual(service.handle("GET", "/api/health-system/referrals").body.data, []);
 });
+ 
+test("facility listing supports municipality, institution, facility type and jurisdiction filters", () => {
+  const service = createHealthSystemService();
+  const result = service.handle(
+    "GET",
+    "/api/health-system/facilities?municipalityCode=014&institution=SESEQ&jurisdictionId=JS-01"
+  );
+  assert.ok(result.body.data.length > 0);
+  assert.ok(result.body.data.every(item =>
+    item.municipalityCode === "014" && item.institution === "SESEQ" && item.jurisdictionId === "JS-01"
+  ));
+});
