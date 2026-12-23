@@ -10,6 +10,7 @@ export const SOURCES = {
   imss: { id: "IMSS_QRO_2026", title: "IMSS y Gobierno de Querétaro dan la bienvenida a 205 especialistas", url: "https://www.imss.gob.mx/prensa/archivo/202604/232", publishedOn: "2026-04-29" },
   issste: { id: "ISSSTE_REGIONALIZATION_2025", title: "Regionalización operativa ISSSTE, Región II Querétaro", url: "https://dof.gob.mx/2025/ISSSTE/Reglas-Regionalizacion-Operativa-del-ISSSTE.pdf", publishedOn: "2025-06-06" },
   pmi: { id: "DGPLADES_PMI_QRO_2024", title: "Plan Maestro de Infraestructura Física en Salud — Querétaro", url: "https://www.gob.mx/cms/uploads/attachment/file/956318/22QUERETARO.pdf", updatedOn: "2024-09" },
+  hgqOpening2020: { id: "INSABI_HGQ_OPENING_2020", title: "Apertura del nuevo Hospital General de Querétaro", url: "https://www.gob.mx/insabi/prensa/055-nuevo-hospital-general-de-queretaro-garantiza-derecho-a-la-salud-para-los-mas-humildes-afirma-presidente", publishedOn: "2020-09-02" },
   stateReport: { id: "QUERETARO_4TO_INFORME_2025", title: "Cuarto Informe de Gobierno de Querétaro", url: "https://queretaro.gob.mx/documents/20121/1207533/4to%2BInfGobQro_baja.pdf/a217799f-884d-788f-3e63-718afc5b6580?t=1758138667371", publishedOn: "2025" }
 };
 
@@ -93,10 +94,28 @@ export const SEED_FACILITIES = [
   facility("QTSSA012991", "C.S. Landa de Matamoros", "010", "Landa de Matamoros", "JS-04", "HEALTH_CENTER", "Barrio San Esteban, Landa de Matamoros, Qro.", { days: "Lunes a viernes", hours: "08:00–21:00" }, primary({ generalMedicine: true, dentistry: true, vaccination: true }), "SESEQ_PRIMARY_CARE_DIRECTORY")
 ];
 
+const hgqSeed = SEED_FACILITIES.find(item => item.clues === "QTSSA001752");
+hgqSeed.capacityEvidence.push(
+  {
+    clues: "QTSSA001752", metric: "consultationRooms", value: 32, unit: "consultorios",
+    evidenceStatus: "PUBLISHED_HISTORICAL", currentOperationalStatus: "NOT_VERIFIED",
+    observedOn: "2020-09-02",
+    source: { sourceId: "INSABI_HGQ_OPENING_2020", sourceUrl: SOURCES.hgqOpening2020.url },
+    note: "Dato de publicación de apertura; no se interpreta como inventario funcional vigente."
+  },
+  {
+    clues: "QTSSA001752", metric: "consultationRooms", value: 37, unit: "consultorios",
+    evidenceStatus: "PUBLISHED_HISTORICAL", currentOperationalStatus: "NOT_VERIFIED",
+    observedOn: "2024-09",
+    source: { sourceId: "DGPLADES_PMI_QRO_2024", sourceUrl: SOURCES.pmi.url },
+    note: "Referencia del Plan Maestro 2024; se conserva separada del dato de apertura y no se usa como capacidad vigente."
+  }
+);
+
 export const INSTITUTION_RESOURCE_SCOPES = [
   {
     id: "SESEQ-STATE-2025", institution: "SESEQ", scopeType: "STATEWIDE_PROGRAM_OUTPUT",
-    metrics: { consultationsGeneralMedicine: 1215475, consultationsSpecialty: 185882, mobileUnitsReported: 64, mobileServiceLocalities: 544, peopleBenefitedByMobileServices: 245666, mobileVisitsAndActions: 100011 },
+    metrics: { consultationsGeneralMedicine: 1215475, consultationsSpecialty: 185882, mobileUnitsReported: 64, mobileServiceLocalities: 544, peopleBenefitedByMobileServices: 245666, mobileMedicalDentalConsultations: 100011, mobileHealthPromotionActions: 416487, surgeries: 22837, births: 10876 },
     period: "Cuarto Informe de Gobierno 2025",
     source: { sourceId: "QUERETARO_4TO_INFORME_2025", url: SOURCES.stateReport.url },
     limitation: "Resultados de programa y periodo; no son capacidad instalada ni demanda diaria por establecimiento."
