@@ -45,9 +45,18 @@ export function validateMergePlan(plan, catalog) {
   for (const item of plan.sequence) {
     if (!Number.isInteger(item.pullRequest) || item.pullRequest < 1 ||
         typeof item.branch !== "string" || !Array.isArray(item.after) ||
-        !Array.isArray(item.sharedFiles)) {
+        !Array.isArray(item.sharedFiles) ||
+        typeof item.baseBranch !== "string" ||
+        !/^[a-f0-9]{40}$/.test(item.baseSha || "") ||
+        !/^[a-f0-9]{40}$/.test(item.headSha || "") ||
+        !Number.isInteger(item.commitsBehindTargetBase) || item.commitsBehindTargetBase < 0 ||
+        !Number.isInteger(item.commitsBehindIntegrationSnapshot) || item.commitsBehindIntegrationSnapshot < 0 ||
+        !["needs_rebase", "stacked_on_pr_77"].includes(item.mergeStatus)) {
       errors.push("invalid_merge_sequence_entry");
       continue;
+    }
+    if (item.mergeStatus === "stacked_on_pr_77" && !item.after.includes(77)) {
+      errors.push("stacked_pr_missing_parent_dependency:" + item.pullRequest);
     }
     if (entries.has(item.pullRequest)) errors.push("duplicate_pull_request:" + item.pullRequest);
     entries.set(item.pullRequest, item);
