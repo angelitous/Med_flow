@@ -23,6 +23,21 @@ const decimalOrNull = value => {
   const number = Number(String(value).replace(",", "."));
   return Number.isFinite(number) ? number : null;
 };
+const coordinateOrNull = value => {
+  const decimal = decimalOrNull(value);
+  if (decimal !== null) return decimal;
+  const raw = clean(value);
+  if (!raw) return null;
+  const match = raw.match(/^(-?\\d+(?:\\.\\d+)?)\\s*[°º]\\s*(\\d+(?:\\.\\d+)?)\\s*['’′]\\s*(\\d+(?:\\.\\d+)?)(?:\\s*["”″])?\\s*([NSEWO])?$/i);
+  if (!match) return null;
+  const degrees = Number(match[1]);
+  const minutes = Number(match[2]);
+  const seconds = Number(match[3]);
+  if (!Number.isFinite(degrees) || !Number.isFinite(minutes) || !Number.isFinite(seconds) || minutes >= 60 || seconds >= 60) return null;
+  const hemisphere = (match[4] || "").toUpperCase();
+  const sign = hemisphere === "W" || hemisphere === "O" || hemisphere === "S" || degrees < 0 ? -1 : 1;
+  return sign * (Math.abs(degrees) + minutes / 60 + seconds / 3600);
+};
 const municipalityCode = value => {
   if (value === null) return null;
   const digits = String(value).replace(/\D/g, "");
@@ -118,7 +133,7 @@ export function normalizeCluesRows(rows, options = {}) {
       locality: aliases(row, ["NOM_LOC", "LOCALIDAD", "NOMBRE_LOCALIDAD"]),
       address: aliases(row, ["DOMICILIO", "DIRECCION", "VIALIDAD", "CALLE"]),
       postalCode: aliases(row, ["CODIGO_POSTAL", "CP", "COD_POSTAL"]),
-      latitude: decimalOrNull(aliases(row, ["LATITUD", "LATITUDE", "LAT"])),
+      latitude: coordinateOrNull(aliases(row, ["LAT_DECIMAL", "LATITUD", "LATITUDE", "LAT"])),
       longitude: decimalOrNull(aliases(row, ["LONGITUD", "LONGITUDE", "LON", "LONG"])),
       rawFacilityType: typeRaw,
       facilityType: facilityType(typeRaw),
@@ -212,13 +227,14 @@ export function normalizeIterRows(rows, options = {}) {
         imss: intOrNull(aliases(row, ["PDER_IMSS"])),
         issste: intOrNull(aliases(row, ["PDER_ISTE"])),
         isssteState: intOrNull(aliases(row, ["PDER_ISTEE"])),
-        formerSeguroPopular: intOrNull(aliases(row, ["PDER_SEGP"])),
+        insabi: intOrNull(aliases(row, ["PDER_SEGP"])),
         imssBienestar: intOrNull(aliases(row, ["PDER_IMSSB"])),
-        privateInstitution: intOrNull(aliases(row, ["PAFIL_IPRI"])),
+        pemexDefenseMarina: intOrNull(aliases(row, ["PAFIL_PDOM"])),
+        privateInstitution: intOrNull(aliases(row, ["PAFIL_IPRIV", "PAFIL_IPRI"])),
         otherInstitution: intOrNull(aliases(row, ["PAFIL_OTRA", "PAFIL_OTRAI"]))
       },
       latitude: decimalOrNull(aliases(row, ["LATITUD", "LATITUDE", "LAT"])),
-      longitude: decimalOrNull(aliases(row, ["LON_DECIMAL", "LONGITUD", "LONGITUDE", "LON", "LONG"])),
+      longitude: coordinateOrNull(aliases(row, ["LON_DECIMAL", "LONGITUD", "LONGITUDE", "LON", "LONG"])),
       source
     };
   }).filter(item => item.municipalityCode && item.localityCode && item.localityCode !== "0000" && Number.isInteger(item.populationTotal));
