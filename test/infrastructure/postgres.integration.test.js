@@ -2787,7 +2787,8 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
       "author.a.b",
       { pathway_id: "supply-requisition-authorization-test", pathway_version: 1 }
     );
-    assert.equal(supplyWorkflowStart.status, 201);
+    const supplyWorkflowStartPayload = await supplyWorkflowStart.clone().json();
+    assert.equal(supplyWorkflowStart.status, 201, JSON.stringify(supplyWorkflowStartPayload));
     const supplyWorkflow = (await supplyWorkflowStart.json()).data;
     assert.equal(supplyWorkflow.instance.subject_type, "supply_requisition");
     assert.equal(supplyWorkflow.instance.subject_id, supplyRequisition.id);
