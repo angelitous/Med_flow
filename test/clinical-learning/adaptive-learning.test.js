@@ -22,8 +22,8 @@ function makeClinicalRecord(index, overrides = {}) {
   const patientPartitionKey = "hmac-sha256:" +
     createHmac("sha256", "test-patient-key-material-000000000000000000").update(patient).digest("hex");
   return {
-    dataClass: "clinical", recordRef: "opaque-case-" + index,
-    tenantRef: "tenant-a", facilityRef: "facility-a", purpose: "research",
+    dataClass: "clinical", recordRef: "case:opaque-" + index,
+    tenantRef: "tenant:a", facilityRef: "facility:a", purpose: "research",
     patientPartitionKey,
     features: { age_normalized: (index % 70) / 35 - 1, risk_marker: (index % 100) / 100 },
     label: index % 2,
@@ -32,19 +32,21 @@ function makeClinicalRecord(index, overrides = {}) {
     outcomeObservedAt: "2026-12-02T10:00:00.000Z",
     learningEligibility: { status: "eligible", useType: "model_development" },
     dataUseAuthorization: {
-      status: "approved", purpose: "research", authorizationRef: "auth-" + index,
+      status: "approved", purpose: "research", authorizationRef: "auth:" + index,
       validFrom: "2026-11-01T00:00:00.000Z", validUntil: "2027-01-01T00:00:00.000Z"
     },
     privacyAssessment: {
-      status: "approved", assessmentRef: "privacy-" + index, expiresAt: "2027-01-01T00:00:00.000Z"
+      status: "approved", assessmentRef: "privacy:" + index, expiresAt: "2027-01-01T00:00:00.000Z"
     },
     adjudication: {
       verdict: "confirmed_against_reference", referenceStandard: "independent_expert_panel",
-      independentReviewer: true, adjudicationRef: "adjudication-" + index,
+      independentReviewer: true, adjudicationRef: "adjudication:" + index,
+      referenceLabel: index % 2,
       adjudicatedAt: "2026-12-03T10:00:00.000Z"
     },
+    sourceManifestRefs: ["manifest:clinical-source-" + index],
     diagnosticEvidenceMaturity: {
-      maturityStatus: "review_ready", evidenceDigest: "b".repeat(64),
+      maturityStatus: "review_ready", subjectPartitionKey: patientPartitionKey, evidenceDigest: "b".repeat(64),
       policyVersion: "clinical-pathway-v1", policyApprovedBy: "institutional-clinical-governance",
       policyApprovedAt: "2026-12-01T00:00:00.000Z", assessedAt: "2026-12-02T09:00:00.000Z",
       clinicalConclusion: null, probability: null, probabilityStatus: "not_calibrated",
@@ -60,12 +62,52 @@ test("clinical eligibility rejects administrative coding and unsupported labels"
     adjudication: {
       verdict: "confirmed_against_reference", referenceStandard: "administrative_coding_only",
       independentReviewer: true, adjudicationRef: "adjudication-1",
+      referenceLabel: index % 2,
       adjudicatedAt: "2026-12-03T10:00:00.000Z"
     }
   });
   const result = evaluateClinicalLearningEligibility(record, { snapshotAt: now });
   assert.equal(result.eligible, false);
   assert.ok(result.reasons.includes("reference_standard_not_accepted"));
+});
+
+test("clinical eligibility rejects labels that disagree with independent reference adjudication", () => {
+  const record = makeClinicalRecord(7, {
+    adjudication: { ...makeClinicalRecord(7).adjudication, referenceLabel: 1 }
+  });
+  const result = evaluateClinicalLearningEligibility(record, { snapshotAt: now });
+  assert.equal(result.eligible, false);
+  assert.ok(result.reasons.includes("training_label_does_not_match_adjudicated_reference"));
+});
+
+test("clinical eligibility rejects identifier features, missing source manifests and mismatched subjects", () => {
+  const base = makeClinicalRecord(8);
+  const identifier = evaluateClinicalLearningEligibility({
+    ...base, features: { patient_id: 12345, risk_marker: 0.8 }
+  }, { snapshotAt: now });
+  assert.ok(identifier.reasons.includes("invalid_feature_vector"));
+
+  const missingManifest = { ...base };
+  delete missingManifest.sourceManifestRefs;
+  assert.ok(evaluateClinicalLearningEligibility(missingManifest, { snapshotAt: now }).reasons
+    .includes("source_manifest_provenance_missing_or_invalid"));
+
+  const wrongSubject = {
+    ...base,
+    diagnosticEvidenceMaturity: {
+      ...base.diagnosticEvidenceMaturity,
+      subjectPartitionKey: "hmac-sha256:" + "c".repeat(64)
+    }
+  };
+  assert.ok(evaluateClinicalLearningEligibility(wrongSubject, { snapshotAt: now }).reasons
+    .includes("diagnostic_evidence_subject_binding_invalid"));
+});
+
+test("eligibility returns only a hash of the source record reference", () => {
+  const record = makeClinicalRecord(9);
+  const result = evaluateClinicalLearningEligibility(record, { snapshotAt: now });
+  assert.equal("recordRef" in result, false);
+  assert.match(result.recordRefHash, /^[a-f0-9]{64}$/);
 });
 
 test("clinical eligibility rejects post-index features and revoked authorization", () => {
@@ -91,14 +133,17 @@ test("clinical dataset builder signs manifest and splits by patient without leak
   const dataset = buildClinicalDataset(records, {
     splitSecret, snapshotAt: now,
     signingKeyPem: keyPair.privateKey.export({ type: "pkcs8", format: "pem" }),
-    signingKeyId: "institution-test-key-v1"
+    signingKeyId: "key:institution-test-v1"
   });
   const verified = verifyDatasetManifestSignature(
     dataset.manifest, dataset.manifest.signature,
     keyPair.publicKey.export({ type: "spki", format: "pem" })
   );
   assert.equal(verified, true);
-  assert.equal(dataset.manifest.clinicalUseEligible, true);
+  assert.equal(dataset.manifest.modelDevelopmentEligible, true);
+  assert.equal(dataset.manifest.clinicalUseEligible, false);
+  assert.equal(dataset.manifest.signingKeyId, "key:institution-test-v1");
+  assert.equal(dataset.manifest.signature.keyId, dataset.manifest.signingKeyId);
   assert.equal(dataset.manifest.releaseAllowed, false);
   assert.equal(dataset.manifest.exampleCount, 601);
   const splitsByPatient = new Map();
@@ -203,7 +248,7 @@ test("clinical candidate evaluation requires a predeclared paired baseline", asy
     {
       splitSecret, snapshotAt: now,
       signingKeyPem: keyPair.privateKey.export({ type: "pkcs8", format: "pem" }),
-      signingKeyId: "institution-test-key-v1"
+      signingKeyId: "key:institution-test-v1"
     }
   );
   await assert.rejects(() => runCandidateTrainingCycle({
@@ -220,7 +265,7 @@ test("candidate orchestrator rejects an unsigned or tampered clinical manifest",
     {
       splitSecret, snapshotAt: now,
       signingKeyPem: keyPair.privateKey.export({ type: "pkcs8", format: "pem" }),
-      signingKeyId: "institution-test-key-v1"
+      signingKeyId: "key:institution-test-v1"
     }
   );
   const forged = {
@@ -314,7 +359,7 @@ test("clinical dataset manifest binds patient-level examples to mature diagnosti
   const dataset = buildClinicalDataset(records, {
     splitSecret, snapshotAt: now,
     signingKeyPem: keyPair.privateKey.export({ type: "pkcs8", format: "pem" }),
-    signingKeyId: "institution-test-key-v1"
+    signingKeyId: "key:institution-test-v1"
   });
   assert.equal(dataset.manifest.diagnosticEvidenceMaturity.requiredStatus, "review_ready");
   assert.equal(dataset.manifest.diagnosticEvidenceMaturity.assessmentCount, 600);
