@@ -69,6 +69,100 @@ function clockAt(minute) {
   return String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0");
 }
 
+export function simulateFiniteBedQueue({ requests, availableBeds, horizonMinutes = HORIZON_MINUTES } = {}) {
+  if (!Array.isArray(requests)) throw new TypeError("requests must be an array.");
+  if (!Number.isSafeInteger(availableBeds) || availableBeds < 0) {
+    throw new TypeError("availableBeds must be a non-negative integer.");
+  }
+  if (!Number.isFinite(horizonMinutes) || horizonMinutes < 0) {
+    throw new TypeError("horizonMinutes must be non-negative.");
+  }
+
+  const normalized = requests.map((request, index) => {
+    if (!request || typeof request.id !== "string" || !request.id) {
+      throw new TypeError("Every admission request requires an id.");
+    }
+    if (!Number.isFinite(request.minute) || request.minute < 0) {
+      throw new TypeError("Every admission request requires a non-negative minute.");
+    }
+    if (!Number.isFinite(request.losMinutes) || request.losMinutes <= 0) {
+      throw new TypeError("Every admission request requires a positive losMinutes.");
+    }
+    return { ...request, sequence: index };
+  }).filter(request => request.minute <= horizonMinutes);
+
+  const queue = [];
+  const acceptedWaits = [];
+  const events = normalized.map(request => ({ type: "request", minute: request.minute, request }));
+  let freeBeds = availableBeds;
+  let accepted = 0;
+  let bedReleases = 0;
+  let peakQueue = 0;
+
+  function scheduleRelease(request, admissionMinute) {
+    const releaseMinute = admissionMinute + request.losMinutes;
+    if (releaseMinute <= horizonMinutes) {
+      events.push({
+        type: "release",
+        minute: releaseMinute,
+        sequence: request.sequence,
+        request
+      });
+    }
+  }
+
+  function admit(request, minute) {
+    accepted += 1;
+    acceptedWaits.push(Math.max(0, minute - request.minute));
+    scheduleRelease(request, minute);
+  }
+
+  events.sort((left, right) =>
+    left.minute - right.minute ||
+    (left.type === "release" ? -1 : 1) ||
+    (left.sequence ?? left.request.sequence) - (right.sequence ?? right.request.sequence)
+  );
+
+  while (events.length) {
+    events.sort((left, right) =>
+      left.minute - right.minute ||
+      (left.type === "release" ? -1 : 1) ||
+      (left.request.sequence ?? 0) - (right.request.sequence ?? 0)
+    );
+    const event = events.shift();
+    if (event.type === "release") {
+      bedReleases += 1;
+      freeBeds += 1;
+      if (queue.length) {
+        const next = queue.shift();
+        freeBeds -= 1;
+        admit(next, event.minute);
+      }
+      continue;
+    }
+
+    if (freeBeds > 0) {
+      freeBeds -= 1;
+      admit(event.request, event.minute);
+    } else {
+      queue.push(event.request);
+      peakQueue = Math.max(peakQueue, queue.length);
+    }
+  }
+
+  return {
+    requests: normalized.length,
+    accepted,
+    boardingPatients: queue.length,
+    peakBoardingPatients: peakQueue,
+    bedReleases,
+    availableBedsAtHorizon: freeBeds,
+    meanAdmissionWaitMinutes: round(average(acceptedWaits)),
+    p90AdmissionWaitMinutes: round(quantile(acceptedWaits, 0.9)),
+    waitingPatientIds: queue.map(request => request.id)
+  };
+}
+
 function simulateReplication(scenario, seed, replication) {
   const random = randomFromSeed(seed);
   const parameters = scenario.parameters;
@@ -78,7 +172,7 @@ function simulateReplication(scenario, seed, replication) {
   const events = [];
   let arrivals = 0;
   let completed = 0;
-  let admissions = 0;
+  const admissionRequests = [];
   let busyMinutes = 0;
   let time = exponential(random, 60 / parameters.arrivalsPerHour);
   let patientSequence = 0;
@@ -109,7 +203,6 @@ function simulateReplication(scenario, seed, replication) {
     }
 
     const admissionRequested = random() < parameters.admissionProbability;
-    if (admissionRequested) admissions += 1;
 
     const addEvent = (eventMinute, type, label, extra = {}) => {
       if (eventMinute > HORIZON_MINUTES) return;
@@ -145,6 +238,14 @@ function simulateReplication(scenario, seed, replication) {
       const admissionMinute = hasDiagnostics
         ? serviceEnd + diagnosticDelay + 0.01
         : serviceEnd + 0.01;
+      if (admissionMinute <= HORIZON_MINUTES) {
+        admissionRequests.push({
+          id: patientId,
+          minute: admissionMinute,
+          losMinutes: plannedLosMinutes,
+          targetDepartmentId
+        });
+      }
       addEvent(admissionMinute, "admission_requested", "Solicitud de ingreso hospitalario", {
         targetDepartmentId,
         plannedLosMinutes
@@ -154,15 +255,24 @@ function simulateReplication(scenario, seed, replication) {
     time += exponential(random, 60 / parameters.arrivalsPerHour);
   }
 
-  const boarding = Math.max(0, admissions - parameters.availableBeds);
+  const admissionFlow = simulateFiniteBedQueue({
+    requests: admissionRequests,
+    availableBeds: parameters.availableBeds,
+    horizonMinutes: HORIZON_MINUTES
+  });
   return {
     arrivals,
     completed,
     averageWaitMinutes: round(average(waitTimes)),
     waitP90Minutes: round(quantile(waitTimes, 0.9)),
     waitsOver60Minutes: waitTimes.filter(value => value > 60).length,
-    admissions,
-    boardingPatients: boarding,
+    admissions: admissionFlow.requests,
+    admissionsAccepted: admissionFlow.accepted,
+    boardingPatients: admissionFlow.boardingPatients,
+    peakBoardingPatients: admissionFlow.peakBoardingPatients,
+    bedReleases: admissionFlow.bedReleases,
+    admissionWaitMinutes: admissionFlow.meanAdmissionWaitMinutes,
+    admissionWaitP90Minutes: admissionFlow.p90AdmissionWaitMinutes,
     delayedDiagnostics: diagnosticTimes.filter(value => value > 90).length,
     clinicianUtilizationPct: round(Math.min(100, busyMinutes / (parameters.clinicians * HORIZON_MINUTES) * 100)),
     diagnosticOrders: diagnosticTimes.length,
@@ -194,7 +304,12 @@ export function runScenarioSimulation({ scenarioId, seed = 20261218, replication
     waitP90MinutesMean: round(average(results.map(item => item.waitP90Minutes))),
     waitsOver60MinutesMean: round(average(results.map(item => item.waitsOver60Minutes))),
     admissionsMean: round(average(results.map(item => item.admissions))),
+    admissionsAcceptedMean: round(average(results.map(item => item.admissionsAccepted))),
     boardingPatientsMean: round(average(results.map(item => item.boardingPatients))),
+    peakBoardingPatientsMean: round(average(results.map(item => item.peakBoardingPatients))),
+    bedReleasesMean: round(average(results.map(item => item.bedReleases))),
+    admissionWaitMinutesMean: round(average(results.map(item => item.admissionWaitMinutes))),
+    admissionWaitP90MinutesMean: round(average(results.map(item => item.admissionWaitP90Minutes))),
     delayedDiagnosticsMean: round(average(results.map(item => item.delayedDiagnostics))),
     clinicianUtilizationPctMean: round(average(results.map(item => item.clinicianUtilizationPct))),
     diagnosticOrdersMean: round(average(results.map(item => item.diagnosticOrders)))
@@ -215,6 +330,9 @@ export function runScenarioSimulation({ scenarioId, seed = 20261218, replication
       arrivals: item.arrivals,
       averageWaitMinutes: item.averageWaitMinutes,
       boardingPatients: item.boardingPatients,
+      admissionsAccepted: item.admissionsAccepted,
+      bedReleases: item.bedReleases,
+      admissionWaitMinutes: item.admissionWaitMinutes,
       clinicianUtilizationPct: item.clinicianUtilizationPct
     })),
     evidence: {
