@@ -49,12 +49,26 @@ export function createHealthSystemService(options = {}) {
   }
 
   function handle(method, pathname) {
-    const path = pathname.split("?")[0];
+    const requestUrl = new URL(pathname, "http://health-system.local");
+    const path = requestUrl.pathname;
     if (method !== "GET") return null;
     if (path === PREFIX + "/overview") return response("health-system-overview", overview());
     if (path === PREFIX + "/municipalities") return response("health-system-municipalities", clone(registry.municipalities));
     if (path === PREFIX + "/jurisdictions") return response("health-system-jurisdictions", clone(registry.jurisdictions));
-    if (path === PREFIX + "/facilities") return response("health-system-facilities", clone(registry.establishments));
+    if (path === PREFIX + "/facilities") {
+      const institution = requestUrl.searchParams.get("institution");
+      const municipalityCode = requestUrl.searchParams.get("municipalityCode");
+      const facilityType = requestUrl.searchParams.get("facilityType");
+      const jurisdictionId = requestUrl.searchParams.get("jurisdictionId");
+      const items = registry.establishments.filter(item => {
+        if (institution && item.institution !== institution) return false;
+        if (municipalityCode && item.municipalityCode !== municipalityCode.padStart(3, "0")) return false;
+        if (facilityType && item.facilityType !== facilityType) return false;
+        if (jurisdictionId && item.jurisdictionId !== jurisdictionId) return false;
+        return true;
+      });
+      return response("health-system-facilities", clone(items));
+    }
     if (path === PREFIX + "/catchments") return response("health-system-catchments", clone(registry.catchments));
     if (path === PREFIX + "/infrastructure-observations") return response("health-system-infrastructure-observations", clone(registry.infrastructureObservations));
     if (path === PREFIX + "/referrals") return response("health-system-referrals", clone(registry.referrals));
