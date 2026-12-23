@@ -43,7 +43,7 @@ The initial signal increment implements a **review-only robust temporal count sc
 - Minimum cell size of five, consistent with the existing PISET aggregate-import disclosure floor.
 - No output if a period is duplicated or ambiguous.
 
-This is a deterministic descriptive screen, not a validated outbreak detector. It does not adjust for seasonality, population growth, reporting completeness, testing volume, delayed notifications or spatial autocorrelation. It must not be used to declare an outbreak, diagnose an individual, allocate resources automatically or initiate public communication. A qualified epidemiology/public-health reviewer must validate source coverage, case definition, denominator, reporting delay and local context.
+This is a deterministic descriptive screen, not a validated outbreak detector. It does not adjust for seasonality, population growth, reporting completeness, testing volume, delayed notifications or spatial autocorrelation. It is deliberately not presented as the Farrington algorithm or as a reproduction of a validated surveillance system. Farrington et al. (1996) and Noufaily et al. (2013) describe regression-based surveillance methods that explicitly address baseline structure and, in the later work, trends, seasonality, baseline reweighting and error structure. A future outbreak-surveillance capability must evaluate an appropriate count model against local historical data and prospective adjudicated events rather than relabel this screening heuristic. It must not be used to declare an outbreak, diagnose an individual, allocate resources automatically or initiate public communication. A qualified epidemiology/public-health reviewer must validate source coverage, case definition, denominator, reporting delay and local context.
 
 ## 5. Clinical learning boundary
 
@@ -96,4 +96,4 @@ No live Mexican public-hospital feed is claimed. The current demo and sample dat
 6. WHO. *Ethics and governance of artificial intelligence for health: large multi-modal models.* 2024. ISBN 978-92-4-008475-9.
 7. FUTURE-AI: international consensus guideline for trustworthy and deployable healthcare AI. BMJ. 2025. DOI: 10.1136/bmj-2024-081554.
 8. TRIPOD+AI, BMJ. 2024. DOI: 10.1136/bmj-2023-078378.
-9. DECIDE-AI, BMJ. 2022. DOI: 10.1136/bmj-2022-070904.
+9. DECIDE-AI, BMJ. 2022. DOI: 10.1136/bmj-2022-070904.\n10. Farrington CP, Andrews NJ, Beale AD, Catchpole MA. A statistical algorithm for the early detection of outbreaks of infectious disease. JRSS A. 1996;159(3):547–563. DOI: 10.2307/2983331.\n11. Noufaily A, et al. An improved algorithm for outbreak detection in multiple surveillance systems. Stat Med. 2013. DOI: 10.1002/sim.5595.
