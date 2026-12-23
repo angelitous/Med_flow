@@ -152,3 +152,8 @@ The following invariants apply to every candidate produced by the reference orch
 - DECIDE-AI (2022), early-stage clinical evaluation of AI decision support systems.
 
 This document describes an engineering implementation and its limits. It is not a declaration of clinical performance, regulatory conformity or production readiness.
+
+
+## Live persistence connection status
+
+No production PostgreSQL source adapter is enabled. The source adapter uses institution-owned ports and synthetic fixtures. A live read model must respect the existing purpose/tenant/facility RLS boundary, current authorization-chain version and patient access scope. Structured diagnostic adjudication must be mapped to a predeclared target-specific label schema; it must not be treated as a generic binary label. See [ADR-056](../adr/ADR-056-clinical-learning-source-read-model-and-label-contract.md).
