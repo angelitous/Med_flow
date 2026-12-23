@@ -2,8 +2,8 @@
   "schemaVersion": "medflow.merge-plan.v1",
   "baseline": {
     "branch": "integration/medflow-platform-train-20261223",
-    "commit": "2c922764c99ad84d33793a2085c90c3dc466b71c",
-    "recordedAt": "2026-12-23T10:53:00-06:00"
+    "commit": "ae6cc428e93a5c39df84ce6dddb2b2629168a25b",
+    "recordedAt": "2026-12-23T20:41:05.979Z"
   },
   "mergePolicy": "rebase-to-current-base-resolve-shared-files-run-contract-and-full-ci-before-merge",
   "sequence": [
@@ -19,8 +19,8 @@
       "baseBranch": "integration/medflow-platform-train-20261223",
       "baseSha": "7956f49aeffb8cf75b4050a6c73e7e9ade257aae",
       "headSha": "13b1d9d6df9fe400681dbed5f6bc6d1512347e90",
-      "commitsBehindTargetBase": 16,
-      "commitsBehindIntegrationSnapshot": 16,
+      "commitsBehindTargetBase": 17,
+      "commitsBehindIntegrationSnapshot": 17,
       "mergeStatus": "needs_rebase"
     },
     {
@@ -39,8 +39,8 @@
       "baseBranch": "integration/medflow-platform-train-20261223",
       "baseSha": "46a22f9ba7ffc897fe8ab8b7143155db95b30582",
       "headSha": "63f5b705e421923a8c073ee20e82e941dd1821f0",
-      "commitsBehindTargetBase": 10,
-      "commitsBehindIntegrationSnapshot": 10,
+      "commitsBehindTargetBase": 11,
+      "commitsBehindIntegrationSnapshot": 11,
       "mergeStatus": "needs_rebase"
     },
     {
@@ -59,7 +59,7 @@
       "baseSha": "63f5b705e421923a8c073ee20e82e941dd1821f0",
       "headSha": "d091cf50cbd4d031ffc787fce28cb74fd6de5f19",
       "commitsBehindTargetBase": 0,
-      "commitsBehindIntegrationSnapshot": 10,
+      "commitsBehindIntegrationSnapshot": 11,
       "mergeStatus": "stacked_on_pr_77"
     },
     {
@@ -78,8 +78,8 @@
       "baseBranch": "integration/medflow-platform-train-20261223",
       "baseSha": "46a22f9ba7ffc897fe8ab8b7143155db95b30582",
       "headSha": "17c7abff6aca930133dc2398bea78a6ea4d03301",
-      "commitsBehindTargetBase": 10,
-      "commitsBehindIntegrationSnapshot": 10,
+      "commitsBehindTargetBase": 11,
+      "commitsBehindIntegrationSnapshot": 11,
       "mergeStatus": "needs_rebase"
     }
   ],
@@ -119,7 +119,7 @@
     "security_quality_gates_pass",
     "independent_clinical_or_epidemiology_review_when_applicable"
   ],
-  "snapshotAt": "2026-12-23T10:53:00-06:00",
+  "snapshotAt": "2026-12-23T20:41:05.979Z",
   "sharedPathResolution": {
     "package.json": "Keep every valid package script from #76, #77 and #78; reconcile dependencies and keep package-lock.json consistent.",
     ".github/workflows/test.yml": "Retain existing CI jobs; add the integration readiness check exactly once; verify workflow order and actionlint.",
