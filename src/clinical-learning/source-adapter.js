@@ -130,7 +130,7 @@ export function createClinicalLearningSourceAdapter({
           }
           for (const [featureName, featureValue] of Object.entries(projected.features)) {
             if (IDENTIFIER_FEATURE.test(featureName)) {
-              throw new TypeError("featureProjection returned an identifier-like feature");
+              throw new TypeError("featureProjection returned a prohibited direct identifier-like feature");
             }
             if (!Number.isFinite(featureValue)) {
               throw new TypeError("featureProjection returned a non-numeric feature");
