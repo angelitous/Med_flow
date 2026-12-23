@@ -25,7 +25,8 @@
     "simulation:interop": "node simulation/interop/run.js",
     "medflow:partner-worker": "node scripts/partner-sandbox-worker.js",
     "medflow:partner-worker:healthcheck": "node scripts/partner-sandbox-worker-healthcheck.js",
-    "health-system:import": "node scripts/health-system-import.js"
+    "health-system:import": "node scripts/health-system-import.js",
+    "integration:check": "node scripts/check-integration-readiness.js"
   },
   "dependencies": {
     "jose": "6.3.1",
