@@ -41,3 +41,30 @@ test("service rejects arbitrary request properties and unknown paths", () => {
   }), /Campo no permitido/i);
   assert.equal(service.handle("GET", "/api/synthetic-hospital/unknown").status, 404);
 });
+
+test("service exposes the state population frame and tripled 144-record demo census", () => {
+  const service = createSyntheticHospitalService({ seed: 144 });
+  const overview = service.handle("GET", "/api/synthetic-hospital/overview").body.data;
+  assert.equal(overview.metrics.trackedSyntheticPatients, 144);
+  assert.equal(overview.metrics.stateResidentPopulationApprox, 2606847);
+  assert.equal(overview.metrics.populationFrameVersion, "1.0.0");
+
+  const population = service.handle("GET", "/api/synthetic-hospital/population").body.data;
+  assert.equal(population.population.privateDwellingsResidents, 2599947);
+  const sample = service.handle("POST", "/api/synthetic-hospital/population/sample", {
+    size: 144,
+    seed: 144
+  });
+  assert.equal(sample.status, 201);
+  assert.equal(sample.body.data.records.length, 144);
+});
+
+test("primary demo service mounts the statewide health-system registry", () => {
+  const service = createSyntheticHospitalService({ seed: 22 });
+  const overview = service.handle("GET", "/api/health-system/overview");
+  const facilities = service.handle("GET", "/api/health-system/facilities");
+  assert.equal(overview.status, 200);
+  assert.equal(overview.body.classification, "PUBLIC_SOURCE_REGISTRY");
+  assert.equal(overview.body.data.municipalityCount, 18);
+  assert.ok(facilities.body.data.some(item => item.clues === "QTSSA001752"));
+});
