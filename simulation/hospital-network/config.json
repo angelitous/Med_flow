@@ -1,0 +1,12 @@
+{
+  "modelVersion": "0.1.0",
+  "seed": 20261223,
+  "replications": 20,
+  "horizonHours": 24,
+  "baselineScenarioId": "baseline",
+  "scenarioIds": ["baseline", "demand-surge", "staff-shortage", "bed-saturation", "diagnostics-delay"],
+  "diagnosticSlotsPerTechnicianHour": 6,
+  "diagnosticCapacityClassification": "SYNTHETIC_ASSUMPTION",
+  "classification": "SYNTHETIC_ONLY",
+  "calibration": "NOT_CALIBRATED"
+}
