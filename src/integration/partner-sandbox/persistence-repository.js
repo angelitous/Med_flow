@@ -160,26 +160,41 @@ export async function configurePartnerWorkerCapacityPolicy(pool, context, {
   assertCorrelationId(correlationId);
   return withAuthorizedTransaction(pool, context, async client => {
     await acquirePartnerWorkerCapacityLock(client, context);
-    await client.query(
-      `DELETE FROM integration.partner_worker_capacity_policies
-        WHERE tenant_id=$1 AND service_code=$2`,
-      [context.tenantId, PARTNER_POLL_SERVICE_CODE]
-    );
-    const result = await client.query(
-      `INSERT INTO integration.partner_worker_capacity_policies (
-         tenant_id, service_code, max_concurrent, max_per_facility,
-         max_job_admissions_per_minute, admission_tokens, admission_refilled_at,
-         updated_by_issuer, updated_by_subject, updated_at
-       ) VALUES ($1,$2,$3,$4,$5,$5,clock_timestamp(),$6,$7,now())
-       RETURNING service_code, max_concurrent, max_per_facility,
-                 max_job_admissions_per_minute, updated_at`,
+    let result = await client.query(
+      `UPDATE integration.partner_worker_capacity_policies
+          SET max_concurrent=$3,
+              max_per_facility=$4,
+              max_job_admissions_per_minute=$5,
+              admission_tokens=LEAST(admission_tokens,$5::numeric),
+              admission_refilled_at=clock_timestamp(),
+              updated_by_issuer=$6,
+              updated_by_subject=$7,
+              updated_at=clock_timestamp()
+        WHERE tenant_id=$1 AND service_code=$2
+        RETURNING service_code, max_concurrent, max_per_facility,
+                  max_job_admissions_per_minute, updated_at`,
       [
         context.tenantId, PARTNER_POLL_SERVICE_CODE, maxConcurrent, maxPerFacility,
         maxJobAdmissionsPerMinute, context.actorIssuer, context.actorSubject
       ]
     );
+    if (result.rowCount === 0) {
+      result = await client.query(
+        `INSERT INTO integration.partner_worker_capacity_policies (
+           tenant_id, service_code, max_concurrent, max_per_facility,
+           max_job_admissions_per_minute, admission_tokens, admission_refilled_at,
+           updated_by_issuer, updated_by_subject, updated_at
+         ) VALUES ($1,$2,$3,$4,$5,$5,clock_timestamp(),$6,$7,clock_timestamp())
+         RETURNING service_code, max_concurrent, max_per_facility,
+                   max_job_admissions_per_minute, updated_at`,
+        [
+          context.tenantId, PARTNER_POLL_SERVICE_CODE, maxConcurrent, maxPerFacility,
+          maxJobAdmissionsPerMinute, context.actorIssuer, context.actorSubject
+        ]
+      );
+    }
     if (result.rowCount !== 1) {
-      throw repoError(503, "PARTNER_WORKER_CAPACITY_POLICY_WRITE_FAILED", "The institutional capacity policy could not be replaced");
+      throw repoError(503, "PARTNER_WORKER_CAPACITY_POLICY_WRITE_FAILED", "The institutional capacity policy could not be updated or created");
     }
     await audit(client, context, {
       action: "update",
