@@ -40,3 +40,18 @@ The bridge introduces no second clinical record or diagnosis store, no new clini
 Synthetic tests cover successful evidence gating, incomplete and discordant assessments, missing evidence repositories, invalid digests, unsafe decision-support flags, future-dated assessments, manifest digest creation and the continued requirement for independent reference adjudication.
 
 These tests establish software controls only. They do not establish clinical validity, diagnostic accuracy or clinical benefit.
+
+
+## Current contract tightening
+
+The integrated adapter and dataset builder enforce the following additional invariants:
+
+- The evidence assessment receives the record's HMAC-SHA256 patient partition key. That key is included in the assessment digest and returned provenance projection. Longitudinal comparisons across different patient partitions are rejected.
+- The learning gate requires the assessment's subject partition to equal the curated record's patient partition. A review-ready assessment for another subject cannot authorize the record.
+- Every eligible record must carry at least one namespaced opaque source-manifest reference. The signed dataset manifest contains the sorted, deduplicated source-manifest references.
+- The supervised label must equal the label explicitly confirmed by the independent adjudication. A conflicting or missing reference label is rejected.
+- Feature names are checked against an identifier denylist in addition to numeric/type validation. Raw source and patient references are never emitted in rejection results; only SHA-256 reference hashes are returned.
+- The Ed25519 signing-key identifier is included in the signed manifest payload and must match the key identifier in the signature envelope.
+- Dataset metadata separates offline development from clinical use: `modelDevelopmentEligible=true`, `clinicalUseEligible=false`, `releaseAllowed=false`.
+
+The evidence digest now binds the subject partition, assessment time, normalized policy (including approval provenance and thresholds) and canonical usable evidence. This makes a policy or subject change produce a different digest even when the underlying evidence rows are unchanged.
