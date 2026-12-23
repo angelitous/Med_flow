@@ -1,10 +1,11 @@
 import { evaluateClinicalLearningEligibility } from "./eligibility.js";
+import { projectDiagnosticEvidenceMaturity } from "./diagnostic-maturity-gate.js";
 
 const IDENTIFIER_FEATURE = /(^|_)(patient|person|subject|member|medical_record|mrn|curp|name|address|phone|email|birth_date|date_of_birth|encounter|record|account|document|insurance|policy)_?(id|number|key|ref)?$/i;
 
 const REQUIRED_PORTS = [
   "predictionRepository", "feedbackRepository", "adjudicationRepository",
-  "authorizationRepository", "privacyAssessmentRepository"
+  "authorizationRepository", "privacyAssessmentRepository", "diagnosticEvidenceRepository"
 ];
 
 function requireMethod(port, method, label) {
@@ -42,6 +43,7 @@ export function createClinicalLearningSourceAdapter({
   adjudicationRepository,
   authorizationRepository,
   privacyAssessmentRepository,
+  diagnosticEvidenceRepository,
   featureProjection,
   derivePatientPartitionKey,
   snapshotAt = () => new Date().toISOString(),
@@ -50,11 +52,12 @@ export function createClinicalLearningSourceAdapter({
 }) {
   const ports = {
     predictionRepository, feedbackRepository, adjudicationRepository,
-    authorizationRepository, privacyAssessmentRepository
+    authorizationRepository, privacyAssessmentRepository, diagnosticEvidenceRepository
   };
   for (const name of REQUIRED_PORTS) {
     requireMethod(ports[name], "listForLearning", name);
   }
+  requireMethod(diagnosticEvidenceRepository, "assessForLearning", "diagnosticEvidenceRepository");
   requireMethod(featureProjection, "project", "featureProjection");
   if (typeof derivePatientPartitionKey !== "function") {
     throw new TypeError("derivePatientPartitionKey is required");
@@ -120,6 +123,24 @@ export function createClinicalLearningSourceAdapter({
             continue;
           }
 
+          let maturityAssessment;
+          try {
+            maturityAssessment = await diagnosticEvidenceRepository.assessForLearning({
+              ...query, predictionRef, outcomeRef, snapshotAt: at, readOnly: true
+            });
+          } catch {
+            rejected.push({
+              predictionRef, outcomeRef,
+              reasons: ["diagnostic_evidence_assessment_unavailable"]
+            });
+            continue;
+          }
+          const maturity = projectDiagnosticEvidenceMaturity(maturityAssessment, { snapshotAt: at });
+          if (!maturity.eligible) {
+            rejected.push({ predictionRef, outcomeRef, reasons: maturity.reasons });
+            continue;
+          }
+
           const projected = await featureProjection.project({
             prediction, feedback, snapshotAt: at, allowIdentifiers: false
           });
@@ -151,6 +172,7 @@ export function createClinicalLearningSourceAdapter({
             learningEligibility: prediction.learningEligibility,
             dataUseAuthorization: authorization,
             privacyAssessment,
+            diagnosticEvidenceMaturity: maturity.provenance,
             adjudication: {
               verdict: adjudication.verdict,
               referenceStandard: adjudication.referenceStandard,

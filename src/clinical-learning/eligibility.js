@@ -1,3 +1,5 @@
+import { validateDiagnosticEvidenceMaturityProjection } from "./diagnostic-maturity-gate.js";
+
 const ALLOWED_REFERENCE_STANDARDS = Object.freeze([
   "histopathology", "microbiology", "validated_imaging_criteria", "operative_finding",
   "independent_expert_panel", "longitudinal_follow_up", "predefined_clinical_criteria"
@@ -61,6 +63,11 @@ export function evaluateClinicalLearningEligibility(record, { snapshotAt = new D
     const expiresAt = validDate(privacy.expiresAt);
     if (expiresAt === null || expiresAt <= snapshotTime) reasons.push("privacy_assessment_expired");
   }
+
+  const diagnosticMaturity = validateDiagnosticEvidenceMaturityProjection(
+    record.diagnosticEvidenceMaturity, { snapshotAt }
+  );
+  reasons.push(...diagnosticMaturity.reasons);
 
   const adjudication = record.adjudication ?? {};
   if (adjudication.verdict !== "confirmed_against_reference") reasons.push("label_not_reference_confirmed");

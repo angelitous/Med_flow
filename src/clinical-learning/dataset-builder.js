@@ -97,6 +97,14 @@ function buildSnapshot(records, { dataClass, splitSecret, splitRatios, snapshotA
   const splitContentSha256 = Object.fromEntries(SPLIT_NAMES.map(name => [
     name, sha256(canonicalJson(splits[name]))
   ]));
+  const maturityAttestations = dataClass === "clinical"
+    ? orderedRecords.map(record => ({
+        exampleRefHash: sha256(String(record.recordRef)),
+        evidenceDigest: record.diagnosticEvidenceMaturity.evidenceDigest,
+        policyVersion: record.diagnosticEvidenceMaturity.policyVersion
+      })).sort((left, right) => left.exampleRefHash.localeCompare(right.exampleRefHash))
+    : [];
+  const maturityPolicyVersions = [...new Set(maturityAttestations.map(item => item.policyVersion))].sort();
   const manifest = {
     schemaVersion: "medflow.dataset-manifest.v1",
     snapshotAt,
@@ -116,6 +124,12 @@ function buildSnapshot(records, { dataClass, splitSecret, splitRatios, snapshotA
       examples: splits[name].length, labels: countLabels(splits[name])
     }])),
     splitContentSha256,
+    diagnosticEvidenceMaturity: dataClass === "clinical" ? {
+      requiredStatus: "review_ready",
+      assessmentCount: maturityAttestations.length,
+      policyVersions: maturityPolicyVersions,
+      attestationsSha256: sha256(canonicalJson(maturityAttestations))
+    } : null,
     clinicalUseEligible: dataClass === "clinical",
     releaseAllowed: false
   };

@@ -42,7 +42,29 @@ function ports({ adjudicationOverrides = {}, feedbackOverrides = {} } = {}) {
     privacyAssessmentRepository: repo([{
       subjectRef: "subject-opaque-1", status: "approved",
       assessmentRef: "privacy-1", expiresAt: "2027-01-01T00:00:00.000Z"
-    }])
+    }]),
+    diagnosticEvidenceRepository: {
+      async assessForLearning(args) {
+        calls.push(args);
+        return {
+          schemaVersion: "1.0.0",
+          assessedAt: "2026-12-03T12:00:00.000Z",
+          maturityStatus: "review_ready",
+          policy: {
+            version: "clinical-pathway-v1",
+            approvedBy: "institutional-clinical-governance",
+            approvedAt: "2026-12-01T00:00:00.000Z"
+          },
+          evidenceDigest: "b".repeat(64),
+          clinicalConclusion: null,
+          probability: null,
+          probabilityStatus: "not_calibrated",
+          diagnosisMutationPermitted: false,
+          autonomousClinicalActionPermitted: false,
+          eligibleForModelTraining: false
+        };
+      }
+    }
   };
 }
 
@@ -79,6 +101,8 @@ test("source adapter assembles only finalized, independently adjudicated, author
   assert.equal(result.records[0].label, 1);
   assert.ok(p.calls.every(call => call.readOnly === true));
   assert.ok(result.records[0].recordRef);
+  assert.equal(result.records[0].diagnosticEvidenceMaturity.maturityStatus, "review_ready");
+  assert.ok(p.calls.some(call => call.readOnly === true && call.outcomeRef === "outcome-1"));
 });
 
 test("source adapter rejects unadjudicated outcomes and reports reasons without exposing source payloads", async () => {
@@ -167,4 +191,47 @@ test("source adapter blocks direct identifiers from the feature projection", asy
     () => adapter.collectEligibleRecords({ tenantRef: "tenant-a", facilityRef: "facility-a" }),
     /prohibited direct identifier/
   );
+});
+
+test("source adapter blocks cases that are not review-ready before feature projection", async () => {
+  const p = ports();
+  p.diagnosticEvidenceRepository.assessForLearning = async () => ({
+    maturityStatus: "discordant",
+    assessedAt: at,
+    policy: { version: "clinical-pathway-v1", approvedBy: "committee", approvedAt: "2026-12-01T00:00:00.000Z" },
+    evidenceDigest: "b".repeat(64),
+    clinicalConclusion: null, probability: null, probabilityStatus: "not_calibrated",
+    diagnosisMutationPermitted: false, autonomousClinicalActionPermitted: false,
+    eligibleForModelTraining: false
+  });
+  let projectionCalled = false;
+  const adapter = adapterFor(p, {
+    featureProjection: { async project() { projectionCalled = true; return { features: { risk_marker: 0.8 } }; } }
+  });
+  const result = await adapter.collectEligibleRecords({ tenantRef: "tenant-a", facilityRef: "facility-a" });
+  assert.equal(result.recordCount, 0);
+  assert.ok(result.rejected[0].reasons.includes("diagnostic_evidence_not_review_ready"));
+  assert.equal(projectionCalled, false);
+});
+
+test("source adapter rejects invalid maturity provenance and unsafe model-decision flags", async () => {
+  const p = ports();
+  p.diagnosticEvidenceRepository.assessForLearning = async () => ({
+    maturityStatus: "review_ready", assessedAt: at,
+    policy: { version: "clinical-pathway-v1", approvedBy: "committee", approvedAt: "2026-12-01T00:00:00.000Z" },
+    evidenceDigest: "not-a-digest",
+    clinicalConclusion: "confirmed", probability: 0.95, probabilityStatus: "calibrated",
+    diagnosisMutationPermitted: true, autonomousClinicalActionPermitted: false,
+    eligibleForModelTraining: true
+  });
+  const adapter = adapterFor(p);
+  const result = await adapter.collectEligibleRecords({ tenantRef: "tenant-a", facilityRef: "facility-a" });
+  assert.equal(result.recordCount, 0);
+  assert.ok(result.rejected[0].reasons.includes("diagnostic_evidence_boundary_invalid"));
+});
+
+test("source adapter fails closed when the diagnostic evidence repository is missing", () => {
+  const p = ports();
+  delete p.diagnosticEvidenceRepository;
+  assert.throws(() => adapterFor(p), /diagnosticEvidenceRepository.assessForLearning/);
 });
