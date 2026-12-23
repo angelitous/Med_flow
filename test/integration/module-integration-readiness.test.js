@@ -5,12 +5,27 @@ import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import { resolve } from "node:path";
 import { validateModuleCatalog, satisfiesContractRange } from "../../src/integration/module-registry.js";
-import { validateMergePlan } from "../../scripts/check-integration-readiness.js";
+import { validateCurrentBase, validateMergePlan } from "../../scripts/check-integration-readiness.js";
 import { createDomainEvent } from "../../src/integration/domain-events.js";
 import { assertMedflowEventEnvelope, SUPPORTED_AGGREGATE_TYPES } from "../../src/integration/event-catalog.js";
 
 const catalog = JSON.parse(await readFile(resolve("contracts/integration/v1/module-catalog.json"), "utf8"));
 const plan = JSON.parse(await readFile(resolve("contracts/integration/v1/merge-plan.json"), "utf8"));
+
+test("merge readiness rejects stale or mismatched pull-request base revisions", () => {
+  const baseline = { branch: "integration/medflow-platform-train-20261223", commit: "a".repeat(40) };
+  const planSnapshot = { baseline };
+  assert.equal(validateCurrentBase(planSnapshot, {
+    baseRef: baseline.branch, baseSha: baseline.commit
+  }).valid, true);
+  assert.equal(validateCurrentBase(planSnapshot, {
+    baseRef: baseline.branch, baseSha: "b".repeat(40)
+  }).errors.includes("merge_plan_base_commit_stale"), true);
+  assert.equal(validateCurrentBase(planSnapshot, {
+    baseRef: "main", baseSha: baseline.commit
+  }).errors.includes("merge_plan_base_branch_mismatch"), true);
+  assert.equal(validateCurrentBase(planSnapshot, {}).checked, false);
+});
 
 test("module catalog resolves a deterministic dependency-first merge order", () => {
   const result = validateModuleCatalog(catalog);
