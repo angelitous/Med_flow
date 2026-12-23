@@ -298,7 +298,10 @@
         "scripts/bootstrap-medflow-local-agent.ps1",
         "scripts/medflow-engineering-loop.ps1",
         "security/k6/medflow-synthetic-load.js"
-      ]
+      ],
+      "latestCheckSummary": "test=success; controller-static-validation=success; quality gate=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "medium_tooling_security"
     },
     {
       "pr": 70,
@@ -328,7 +331,10 @@
         "security/glibc-locale-probe.c",
         "test/contracts/hospital-service-definition-contract.test.js",
         "trivy-medflow.yaml"
-      ]
+      ],
+      "latestCheckSummary": "test=success; required-quality=success; CodeQL/OSV/Trivy/ZAP/Gitleaks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "medium_architecture_contract"
     },
     {
       "pr": 69,
@@ -347,7 +353,10 @@
       "changedFileCount": 1,
       "changedFiles": [
         "test/integration/partner-sandbox-postgres.integration.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=success; required-quality=success; security checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "low_test_only"
     },
     {
       "pr": 68,
@@ -375,7 +384,10 @@
         "package.json",
         "scripts/engineering-loop.mjs",
         "test/engineering/engineering-loop.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=failure; required-quality=success; security checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_automation_control_plane"
     },
     {
       "pr": 67,
@@ -401,7 +413,10 @@
         "src/integration/partner-sandbox/persistence-repository.js",
         "src/integration/partner-sandbox/poll-worker.js",
         "test/integration/partner-sandbox-postgres.integration.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=cancelled; required-quality=failure; security checks largely success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_database_worker_capacity_security"
     },
     {
       "pr": 66,
@@ -426,7 +441,10 @@
         "src/infrastructure/postgres/transaction.js",
         "src/integration/partner-sandbox/persistence-repository.js",
         "test/integration/partner-sandbox-postgres.integration.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=failure; required-quality=success; security checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_database_worker_capacity_security"
     },
     {
       "pr": 65,
@@ -468,7 +486,10 @@
         "test/infrastructure/postgres.integration.test.js",
         "test/integration/durable-outbox-inbox.integration.test.js",
         "test/workflow/workflow-ports.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=success; required-quality=success; security checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_architecture_and_core_api"
     },
     {
       "pr": 64,
@@ -490,7 +511,10 @@
         "docs/adr/ADR-032-enterprise-reference-architecture.md",
         "docs/architecture/enterprise-capability-map.yaml",
         "docs/architecture/medflow-global-healthcare-infrastructure-reference-architecture.md"
-      ]
+      ],
+      "latestCheckSummary": "required-quality=failure; test and downstream security checks=cancelled",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "medium_architecture_documentation"
     },
     {
       "pr": 63,
@@ -520,7 +544,10 @@
         "test/integration/partner-sandbox-runtime.test.js",
         "test/integration/partner-sandbox-worker-resilience.test.js",
         "test/integration/partner-sandbox-worker-supervisor.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=success; required-quality=success; ZAP=cancelled; remaining principal checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_worker_reliability_and_tenant_isolation"
     },
     {
       "pr": 62,
@@ -553,7 +580,10 @@
         "test/integration/partner-mtls-transport.test.js",
         "test/integration/partner-sandbox-postgres.integration.test.js",
         "test/integration/partner-sandbox-runtime.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=success; required-quality=success; security checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_network_egress_and_mtls"
     },
     {
       "pr": 61,
@@ -575,7 +605,10 @@
         "public/core/clinical-workspace.html",
         "public/core/clinical-workspace.js",
         "public/core/oidc-pkce-client.js"
-      ]
+      ],
+      "latestCheckSummary": "test=failure; required-quality=success; security checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_clinical_ui_and_authentication"
     },
     {
       "pr": 60,
@@ -608,7 +641,10 @@
         "test/integration/partner-sandbox-postgres.integration.test.js",
         "test/integration/partner-sandbox-runtime.test.js",
         "test/integration/partner-sandbox-worker-supervisor.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=success; required-quality=success; latest codeql=success; security checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_mtls_worker_runtime"
     },
     {
       "pr": 59,
@@ -648,7 +684,10 @@
         "test/infrastructure/postgres.integration.test.js",
         "test/integration/clinical-learning-persistence.integration.test.js",
         "test/security/runtime-policy.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=success; required-quality=success; security checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_clinical_learning_api_and_persistence"
     },
     {
       "pr": 58,
@@ -683,7 +722,10 @@
         "test/integration/durable-outbox-inbox.integration.test.js",
         "test/patient-administration/care-team-contracts.test.js",
         "test/workforce/contracts.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=success; required-quality=success; security checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_patient_specific_authorization_and_rls"
     },
     {
       "pr": 57,
@@ -708,7 +750,10 @@
         "src/infrastructure/postgres/transaction.js",
         "src/integration/domain-events.js",
         "test/integration/clinical-learning-persistence.integration.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test and several downstream checks=cancelled; required-quality=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_clinical_learning_persistence_and_rls"
     },
     {
       "pr": 56,
@@ -737,7 +782,10 @@
         "docs/roadmap/clinical-learning-loop-execution-plan.md",
         "test/contracts/clinical-learning-loop-contracts.test.js",
         "test/infrastructure/clinical-learning-persistence.integration.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=failure; required-quality=success; security checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_clinical_learning_contracts"
     },
     {
       "pr": 55,
@@ -769,7 +817,10 @@
         "src/integration/partner-sandbox/runtime.js",
         "test/integration/partner-sandbox-postgres.integration.test.js",
         "test/integration/partner-sandbox-runtime.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test and several security checks=cancelled; required-quality=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_partner_scheduler_and_persistence"
     },
     {
       "pr": 54,
@@ -795,7 +846,10 @@
         "src/integration/partner-sandbox/connector-contract.js",
         "src/integration/partner-sandbox/runtime.js",
         "test/integration/partner-sandbox-runtime.test.js"
-      ]
+      ],
+      "latestCheckSummary": "required-quality=failure; test and downstream scans=cancelled",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_external_adapter_runtime"
     },
     {
       "pr": 53,
@@ -843,7 +897,10 @@
         "test/workforce/scim-contracts.test.js",
         "test/workforce/scim-http-handler.test.js",
         "test/workforce/scim-lifecycle.integration.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=success; required-quality=success; security checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_workforce_scim_and_identity"
     },
     {
       "pr": 52,
@@ -878,7 +935,10 @@
         "src/integration/partner-adapters/reconciliation.js",
         "test/integration/durable-outbox-inbox.integration.test.js",
         "test/integration/partner-adapter-conformance.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=success; required-quality=success; ZAP=cancelled; remaining checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_interoperability_contracts_and_adapter"
     },
     {
       "pr": 51,
@@ -911,7 +971,10 @@
         "test/infrastructure/oidc-pkce-flow.test.js",
         "test/security/institutional-runtime.test.js",
         "test/security/runtime-policy.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=success; required-quality=success; security checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_workforce_identity_ui"
     },
     {
       "pr": 50,
@@ -942,7 +1005,10 @@
         "test/api/demo-api.test.js",
         "test/security/csp-no-inline-styles.test.js",
         "test/security/runtime-policy.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=success; required-quality=success; security checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "medium_content_security_policy"
     },
     {
       "pr": 49,
@@ -970,7 +1036,10 @@
         "src/workforce/contracts.js",
         "src/workforce/repository.js",
         "test/workforce/contracts.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=success; required-quality=success; security checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_identity_and_service_scoped_access"
     },
     {
       "pr": 48,
@@ -999,7 +1068,10 @@
         "simulation/private-market/bed-turnover-model.js",
         "simulation/private-market/run.js",
         "test/simulation/private-market-bed-turnover.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=success; required-quality=success; security checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "medium_operational_strategy_and_simulation"
     },
     {
       "pr": 47,
@@ -1030,7 +1102,10 @@
         "src/workflow/workflow-repository.js",
         "test/infrastructure/postgres.integration.test.js",
         "test/operations/supply-requisition-contract.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=failure; required-quality=success; security checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_supply_requisition_workflow"
     },
     {
       "pr": 46,
@@ -1054,7 +1129,10 @@
         "security/k6/local-model-target.js",
         "security/k6/medflow-model-inference-load.js",
         "test/security/model-load-target.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=success; required-quality=success; security checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "medium_ai_capacity_testing"
     },
     {
       "pr": 45,
@@ -1084,7 +1162,10 @@
         "src/workflow/workflow-repository.js",
         "test/infrastructure/postgres.integration.test.js",
         "test/operations/maintenance-contract.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=success; required-quality=success; security checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_operational_workflow_and_persistence"
     },
     {
       "pr": 44,
@@ -1113,7 +1194,10 @@
         "test/resolution/resolution-planner.test.js",
         "test/robotics/mission-lifecycle.test.js",
         "test/robotics/robot-mission-contract.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test and downstream scans=cancelled; required-quality=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "medium_infrastructure_and_robotics"
     },
     {
       "pr": 42,
@@ -1154,7 +1238,10 @@
         "test/piset/demo-service.test.js",
         "test/piset/engine.test.js",
         "test/piset/postgres.integration.test.js"
-      ]
+      ],
+      "latestCheckSummary": "required-quality=failure; test and downstream scans=cancelled",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_operational_capacity_and_privacy"
     },
     {
       "pr": 41,
@@ -1230,7 +1317,10 @@
         "simulation/clinical-case-atlas/test/clinical-case-governance.test.js",
         "src/infrastructure/security/runtime-policy.js",
         "test/security/runtime-policy.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=success; required-quality=success; security checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_clinical_research_corpus"
     },
     {
       "pr": 40,
@@ -1257,7 +1347,10 @@
         "simulation/ai-engineering/fixtures/prompt-eval-demo.json",
         "simulation/ai-engineering/prompt-evaluation.js",
         "simulation/ai-engineering/prompt-evaluation.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=success; required-quality=success; security checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "medium_ai_engineering_research"
     },
     {
       "pr": 39,
@@ -1314,7 +1407,10 @@
         "test/piset/repository.test.js",
         "test/security/load-file-secrets.test.js",
         "test/security/runtime-policy.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=success; required-quality=success; security checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_population_intelligence_and_privacy"
     },
     {
       "pr": 38,
@@ -1360,7 +1456,10 @@
         "test/architecture/phase-a-c-governance.test.js",
         "test/infrastructure/postgres.rls-coverage.integration.test.js",
         "test/piset/privacy-regex.integration.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=success; required-quality=success; security checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_security_and_rls_governance"
     },
     {
       "pr": 37,
@@ -1450,7 +1549,10 @@
         "scripts/validate-service-operations.js",
         "src/service-operations/validator.js",
         "test/service-operations/service-operations-contracts.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=success; required-quality=success; security checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "medium_service_operations_contracts"
     },
     {
       "pr": 35,
@@ -1483,7 +1585,10 @@
         "src/integration/inbox-consumer.js",
         "test/infrastructure/clinical-document.integration.test.js",
         "test/infrastructure/postgres.integration.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=failure; required-quality=success; security checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_clinical_document_lifecycle"
     },
     {
       "pr": 34,
@@ -1522,7 +1627,10 @@
         "scripts/hpsie/agent-profile-policy.mjs",
         "scripts/hpsie/check-agent-governance.mjs",
         "test/hpsie/agent-profile-policy.test.mjs"
-      ]
+      ],
+      "latestCheckSummary": "test=success; required-quality=success; HPSIE governance checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "medium_agent_governance"
     },
     {
       "pr": 32,
@@ -1550,7 +1658,10 @@
         "docs/roadmap/hpsie-implementation-plan.md",
         "scripts/hpsie/check-contract-compatibility.mjs",
         "scripts/hpsie/check-evidence-traceability.mjs"
-      ]
+      ],
+      "latestCheckSummary": "test=success; required-quality=success; one OSV check=cancelled; remaining checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_voice_capture_and_clinical_data"
     },
     {
       "pr": 31,
@@ -1573,7 +1684,10 @@
         "docs/adr/ADR-024-hospital-service-architecture-registry.md",
         "docs/architecture/hospital-service-architecture-registry.md",
         "test/contracts/hospital-service-definition-contract.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=failure; Biome=failure; ZAP=failure; remaining main scans mostly success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "medium_legacy_architecture_registry"
     },
     {
       "pr": 29,
@@ -1592,7 +1706,10 @@
       "changedFileCount": 1,
       "changedFiles": [
         "docs/audits/MEDFLOW_IMPLEMENTATION_BASELINE.md"
-      ]
+      ],
+      "latestCheckSummary": "test=success; required-quality=success; security checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "low_implementation_audit"
     },
     {
       "pr": 28,
@@ -1643,7 +1760,10 @@
         "test/resolution/case-contract.test.js",
         "test/resolution/resolution-policy.test.js",
         "test/resolution/resolution-repository.integration.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=failure; required-quality=success; security checks=success",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_internal_resolution_and_rls"
     },
     {
       "pr": 27,
@@ -1700,7 +1820,10 @@
         "test/contracts/clinical-intelligence-contracts.test.js",
         "test/contracts/interdisciplinary-contracts.test.js",
         "test/security/runtime-policy.test.js"
-      ]
+      ],
+      "latestCheckSummary": "required-quality=failure; test and downstream security checks=cancelled",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_clinical_intelligence_and_governed_triage"
     },
     {
       "pr": 24,
@@ -1766,7 +1889,17 @@
         "test/security/institutional-runtime.test.js",
         "test/security/load-file-secrets.test.js",
         "test/security/runtime-policy.test.js"
-      ]
+      ],
+      "latestCheckSummary": "test=failure; Trivy image scan=failure; ZAP=failure; required-quality=success; other checks mixed",
+      "formalReviewState": "no_APPROVED_or_CHANGES_REQUESTED_review_submission_found",
+      "sourceRisk": "high_onprem_deployment_security"
     }
-  ]
+  ],
+  "reviewAudit": {
+    "checkedOpenPrCount": 42,
+    "approvedReviewSubmissions": 0,
+    "changesRequestedReviewSubmissions": 0,
+    "note": "No formal APPROVED or CHANGES_REQUESTED review submissions were returned by the per-PR reviews endpoint at audit time. This does not imply absence of issue comments or constitute institutional approval."
+  },
+  "qualityAuditNote": "Latest check conclusions were reduced by check name and completed timestamp for each exact head SHA; historical green runs do not override a newer failed or cancelled check."
 }
