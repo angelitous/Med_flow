@@ -1,0 +1,18 @@
+{
+  "source_code": "DEMO_SYNTHETIC",
+  "dataset_code": "population",
+  "period_start": "2026-01-01",
+  "period_end": "2026-12-31",
+  "geography_level": "municipality",
+  "rows": [
+    {
+      "geo_code": "QRO-DEMO-IMPORT",
+      "geo_label": "Zona sintetica de validacion",
+      "measure_code": "population",
+      "dimension_code": "none",
+      "dimension_value": "all",
+      "value": 15000,
+      "unit_code": "person"
+    }
+  ]
+}

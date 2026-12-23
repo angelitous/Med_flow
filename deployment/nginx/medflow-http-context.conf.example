@@ -1,0 +1,10 @@
+# Include inside nginx.conf's http {} context, not inside a server {} block.
+# The log format intentionally uses $uri (no query string) so OIDC authorization
+# codes and other query parameters are not written to access logs.
+log_format medflow_safe '$remote_addr - $server_name [$time_local] '
+                        '"$request_method $uri $server_protocol" $status $body_bytes_sent '
+                        '"$http_user_agent" $request_time';
+
+limit_req_zone $binary_remote_addr zone=medflow_core_rate:10m rate=8r/s;
+limit_req_zone $binary_remote_addr zone=medflow_scim_rate:10m rate=2r/s;
+limit_conn_zone $binary_remote_addr zone=medflow_core_conn:10m;

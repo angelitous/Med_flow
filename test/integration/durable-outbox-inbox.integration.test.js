@@ -15,11 +15,15 @@ import { createPatient, createEncounter } from "../../src/patient-administration
 import { createDomainEvent, sha256Canonical } from "../../src/integration/domain-events.js";
 import { runOutboxBatch } from "../../src/integration/outbox-relay.js";
 import { processInboxEvent } from "../../src/integration/inbox-consumer.js";
+import { normalizeHl7AdtA03 } from "../../src/integration/partner-adapters/hl7v2-adt.js";
+import { buildPartnerCloudEvent } from "../../src/integration/partner-adapters/partner-event.js";
 
 const adminUrl = process.env.MEDFLOW_TEST_ADMIN_DATABASE_URL;
 const appUrl = process.env.MEDFLOW_DATABASE_URL;
 const relayUrl = process.env.MEDFLOW_RELAY_DATABASE_URL;
 const consumerUrl = process.env.MEDFLOW_CONSUMER_DATABASE_URL;
+const partnerProfile = JSON.parse(await readFile(new URL("../../contracts/partners/synthetic-his/v1/partner-profile.json", import.meta.url), "utf8"));
+const partnerHl7Fixture = await readFile(new URL("../../simulation/interop/fixtures/adt-a03-v251.hl7", import.meta.url), "utf8");
 
 test("durable outbox/inbox preserves atomic writes, at-least-once delivery, ordering and consumer deduplication", {
   skip: !adminUrl || !appUrl || !relayUrl || !consumerUrl
@@ -70,7 +74,27 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
       "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, 'outbox_clinician')",
       [tenantId, facilityId, issuer, subject]
     );
-    for (const permissionCode of ["patient.create", "encounter.create"]) {
+    const serviceId = randomUUID();
+    const workforceAssignmentId = randomUUID();
+    await admin.query(
+      `INSERT INTO organization.hospital_services (
+         tenant_id,facility_id,id,service_code,name,service_type,status,
+         created_by_issuer,created_by_subject,
+         approved_by_issuer,approved_by_subject,approved_at,
+         activated_by_issuer,activated_by_subject,activated_at
+       ) VALUES ($1,$2,$3,'OUTBOX_MED','Outbox Test Medicine','clinical','active',$4,$5,$4,$5,now(),$4,$5,now())`,
+      [tenantId,facilityId,serviceId,issuer,subject]
+    );
+    await admin.query(
+      `INSERT INTO identity.workforce_assignments (
+         tenant_id,facility_id,id,issuer,subject,service_id,workforce_role_code,
+         authorization_role_code,status,valid_from,created_by_issuer,created_by_subject,
+         approved_by_issuer,approved_by_subject,approved_at
+       ) VALUES ($1,$2,$3,$4,$5,$6,'attending_physician','outbox_clinician','active',
+         now()-interval '1 hour',$4,$5,$4,$5,now())`,
+      [tenantId,facilityId,workforceAssignmentId,issuer,subject,serviceId]
+    );
+    for (const permissionCode of ["patient.create", "patient.care_team.initial_intake", "encounter.create"]) {
       await admin.query(
         "INSERT INTO identity.role_permission_grants (" +
         "tenant_id, role_code, permission_code, purpose_code, policy_version, " +
@@ -86,7 +110,8 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
       tenantId,
       facilityId,
       purposeCode: "treatment",
-      permissionCode
+      permissionCode,
+      serviceId
     });
     const patientContext = await resolve("patient.create");
     const encounterContext = await resolve("encounter.create");
@@ -365,8 +390,72 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
     });
     assert.equal(stale.status, "stale_event_rejected");
 
+    const partnerCandidate = await normalizeHl7AdtA03(partnerHl7Fixture, {
+      profile: partnerProfile,
+      resolveEncounter: async input => {
+        assert.equal(input.partnerId, "synthetic-his");
+        return { aggregateId: encounter.id };
+      },
+      resolveLocation: async () => ({ locationId: null })
+    });
+    const partnerEvent = buildPartnerCloudEvent(partnerCandidate, {
+      profile: partnerProfile,
+      tenantId,
+      facilityId,
+      aggregateVersion: 1,
+      correlationId: randomUUID(),
+      recordedAt: new Date().toISOString(),
+      payloadRef: "urn:medflow:protected-payload:" + randomUUID()
+    });
+    const authorizePartnerEvent = async (_client, event) =>
+      event.source === "urn:medflow:partner:synthetic-his" &&
+      event.type === "com.medflow.patient-administration.encounter-discharge-candidate-received.v1";
+    const partnerConsume = await processInboxEvent(consumer, {
+      consumerId: "partner-adt-projection-v1",
+      event: partnerEvent,
+      authorizeEvent: authorizePartnerEvent,
+      applyEffect
+    });
+    assert.equal(partnerConsume.status, "processed");
+    const partnerDuplicate = await processInboxEvent(consumer, {
+      consumerId: "partner-adt-projection-v1",
+      event: partnerEvent,
+      authorizeEvent: authorizePartnerEvent,
+      applyEffect
+    });
+    assert.equal(partnerDuplicate.status, "duplicate_suppressed");
+    const tamperedPartnerEvent = {
+      ...partnerEvent,
+      data: { ...partnerEvent.data, sha256: "0".repeat(64) }
+    };
+    await assert.rejects(
+      processInboxEvent(consumer, {
+        consumerId: "partner-adt-projection-v1",
+        event: tamperedPartnerEvent,
+        authorizeEvent: authorizePartnerEvent,
+        applyEffect
+      }),
+      error => error.code === "EVENT_ID_PAYLOAD_CONFLICT" && error.status === 409
+    );
+    const partnerGap = await processInboxEvent(consumer, {
+      consumerId: "partner-adt-projection-v1",
+      event: { ...partnerEvent, id: partnerEvent.id + ":v3", aggregateversion: 3 },
+      authorizeEvent: authorizePartnerEvent,
+      applyEffect
+    });
+    assert.equal(partnerGap.status, "deferred_version_gap");
+    const partnerStale = await processInboxEvent(consumer, {
+      consumerId: "partner-adt-projection-v1",
+      event: { ...partnerEvent, id: partnerEvent.id + ":stale" },
+      authorizeEvent: authorizePartnerEvent,
+      applyEffect
+    });
+    assert.equal(partnerStale.status, "stale_event_rejected");
+    const partnerEffects = await admin.query("SELECT count(*)::int AS count FROM " + effectTable + " WHERE event_id = $1", [partnerEvent.id]);
+    assert.equal(partnerEffects.rows[0].count, 1);
+
     const finalEffects = await admin.query("SELECT count(*)::int AS count FROM " + effectTable);
-    assert.equal(finalEffects.rows[0].count, 2);
+    assert.equal(finalEffects.rows[0].count, 3);
   } finally {
     if (effectTableCreated) await admin.query("DROP TABLE IF EXISTS " + effectTable);
     await consumer.end();

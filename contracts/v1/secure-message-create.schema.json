@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "title": "MEDFLOW Secure Message Create v1",
+  "type": "object",
+  "required": [
+    "recipient",
+    "message_type",
+    "purpose_code",
+    "classification",
+    "priority",
+    "body",
+    "ack_required",
+    "idempotency_key"
+  ],
+  "properties": {
+    "recipient": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "practitioner_ref"
+          ],
+          "properties": {
+            "kind": {
+              "const": "practitioner"
+            },
+            "practitioner_ref": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 160,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "role_code"
+          ],
+          "properties": {
+            "kind": {
+              "const": "role_inbox"
+            },
+            "role_code": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 64,
+              "pattern": "^[a-z][a-z0-9_]{1,63}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "service_ref"
+          ],
+          "properties": {
+            "kind": {
+              "const": "service"
+            },
+            "service_ref": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 160,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+            }
+          }
+        }
+      ]
+    },
+    "message_type": {
+      "type": "string",
+      "enum": [
+        "coordination",
+        "clinical_context",
+        "urgent_notification"
+      ]
+    },
+    "purpose_code": {
+      "type": "string",
+      "enum": [
+        "treatment_coordination",
+        "operations",
+        "administration",
+        "patient_safety"
+      ]
+    },
+    "classification": {
+      "type": "string",
+      "enum": [
+        "internal_operational",
+        "clinical_confidential",
+        "sensitive_restricted"
+      ]
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "normal",
+        "high",
+        "urgent",
+        "critical"
+      ]
+    },
+    "patient_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "encounter_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "body": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 5000
+    },
+    "attachment_refs": {
+      "type": "array",
+      "maxItems": 10,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 160,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+      }
+    },
+    "related_task_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "ack_required": {
+      "type": "boolean"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 40
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]{16,128}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "message_type": {
+            "const": "clinical_context"
+          }
+        },
+        "required": [
+          "message_type"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "required": [
+          "patient_ref",
+          "encounter_ref"
+        ],
+        "properties": {
+          "purpose_code": {
+            "const": "treatment_coordination"
+          },
+          "classification": {
+            "enum": [
+              "clinical_confidential",
+              "sensitive_restricted"
+            ]
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "priority": {
+            "const": "critical"
+          }
+        },
+        "required": [
+          "priority"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "ack_required": {
+            "const": true
+          }
+        },
+        "required": [
+          "expires_at"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

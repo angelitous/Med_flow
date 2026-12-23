@@ -1,0 +1,15 @@
+node_modules/
+coverage/
+.env
+.env.*
+!.env.example
+deployment/onprem.env
+deployment/secrets/
+artifacts/
+*.log
+*.dump
+*.dump.age
+*.sha256
+*.manifest
+*.pgpass
+pg_service.conf

@@ -1,0 +1,20 @@
+{
+  "source_code": "DEMO_SYNTHETIC",
+  "dataset_code": "disease_cases",
+  "period_start": "2026-01-01",
+  "period_end": "2026-12-31",
+  "geography_level": "municipality",
+  "rows": [
+    {
+      "geo_code": "QRO-DEMO-IMPORT",
+      "geo_label": "Zona sintetica de validacion",
+      "measure_code": "incident_cases",
+      "dimension_code": "condition_code",
+      "dimension_value": "E11",
+      "value": 75,
+      "unit_code": "case",
+      "case_definition_ref": "demo-diabetes-incidence-v1",
+      "denominator_source_code": "DEMO_SYNTHETIC"
+    }
+  ]
+}

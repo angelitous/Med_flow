@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "title": "MEDFLOW Voice Capture Session Create v1",
+  "type": "object",
+  "required": [
+    "capture_context_ref",
+    "capture_mode",
+    "locale",
+    "capture_policy_ref",
+    "notice_disposition",
+    "record_audio",
+    "device_ref",
+    "idempotency_key"
+  ],
+  "properties": {
+    "capture_context_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "patient_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "encounter_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "capture_mode": {
+      "type": "string",
+      "enum": [
+        "patient_access",
+        "patient_interview",
+        "nursing_assessment",
+        "clinician_dictation",
+        "interprofessional_handoff",
+        "operational_transport"
+      ]
+    },
+    "locale": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}-[A-Z]{2}$",
+      "maxLength": 12
+    },
+    "capture_policy_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "notice_disposition": {
+      "type": "string",
+      "enum": [
+        "patient_notice_acknowledged",
+        "staff_dictation_under_approved_policy",
+        "not_required_under_approved_policy"
+      ]
+    },
+    "notice_evidence_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "record_audio": {
+      "type": "boolean"
+    },
+    "device_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]{16,128}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "notice_disposition": {
+            "const": "patient_notice_acknowledged"
+          }
+        },
+        "required": [
+          "notice_disposition"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "required": [
+          "notice_evidence_ref"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "capture_mode": {
+            "enum": [
+              "patient_interview",
+              "nursing_assessment",
+              "clinician_dictation",
+              "interprofessional_handoff"
+            ]
+          }
+        },
+        "required": [
+          "capture_mode"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "required": [
+          "patient_ref",
+          "encounter_ref"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

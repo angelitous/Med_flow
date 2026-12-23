@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <title>MEDFLOW · PISET Intelligence</title>
+  <link rel="stylesheet" href="/core/piset.css">
+  <link rel="stylesheet" href="/width-utilities.css">
+  <script type="module" src="/core/piset.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark">M</span><span>MEDFLOW <small>PISET</small></span></a>
+    <div class="top-actions"><span id="environment" class="environment"><i></i> INTELIGENCIA INSTITUCIONAL</span><button id="logout" class="quiet-button" type="button" hidden>Cerrar sesión</button></div>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <div class="eyebrow">PATHWAY DE INTELIGENCIA SANITARIA, ECONÓMICA Y TERRITORIAL</div>
+      <h1>PISET Intelligence</h1>
+      <p>Relaciona población, enfermedad, capacidad asistencial, recursos, costos y señales de riesgo. Cada resultado conserva fuente, periodo, cobertura y estado de calidad.</p>
+    </section>
+    <section id="mode-banner" class="mode-banner" role="status">Comprobando entorno y configuración…</section>
+    <section id="auth-panel" class="auth-panel" hidden>
+      <div class="auth-symbol">↗</div>
+      <div class="auth-copy">
+        <h2>Acceso institucional requerido</h2>
+        <p>El Core verificará identidad, afiliación, finalidad, instalación y permiso en cada operación. Los identificadores de contexto no conceden acceso por sí mismos.</p>
+        <div id="config-status" class="config-status">Comprobando configuración OIDC…</div>
+        <button id="login" class="primary-button" type="button" disabled>Continuar con inicio institucional <span>→</span></button>
+      </div>
+    </section>
+    <section id="workspace" hidden>
+      <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+      <section class="context-panel">
+        <div class="section-heading">
+          <div><span class="eyebrow">CONTEXTO DE CONSULTA</span><h2>Institución, unidad y finalidad</h2></div>
+          <span class="server-enforced">Permisos verificados por servidor</span>
+        </div>
+        <form id="scope-form" class="scope-grid">
+          <label>Tenant ID<input id="tenant-id" autocomplete="off" spellcheck="false" placeholder="UUID institucional" required></label>
+          <label>Facility ID<input id="facility-id" autocomplete="off" spellcheck="false" placeholder="UUID de la unidad" required></label>
+          <label>Finalidad<select id="purpose"><option value="operations">Operaciones</option><option value="quality">Calidad</option><option value="research">Investigación</option></select></label>
+          <label id="demo-role-wrap" hidden>Perfil DEMO<select id="demo-role"><option value="director">Dirección</option><option value="quality">Calidad</option><option value="it_admin">Administración TI</option></select></label>
+          <button class="secondary-button" type="submit">Actualizar inteligencia</button>
+        </form>
+        <p class="scope-note">En modo institucional, tenant y facility son UUID asignados por la institución. No incluyas datos personales en los conjuntos de importación. La pantalla de demostración usa perfiles y registros ficticios.</p>
+      </section>
+
+      <section class="metric-grid" id="metrics">
+        <article class="metric"><span>Población con denominador agregado</span><strong id="m-population">—</strong><small id="m-population-meta">No es un padrón nominal</small></article>
+        <article class="metric"><span>Casos incidentes</span><strong id="m-cases">—</strong><small id="m-cases-meta">Solo definiciones y periodos compatibles</small></article>
+        <article class="metric"><span>Personas prevalentes</span><strong id="m-prevalence">—</strong><small id="m-prevalence-meta">Cohorte prevalente separada</small></article>
+        <article class="metric"><span>Camas en conjuntos agregados</span><strong id="m-beds">—</strong><small id="m-beds-meta">Importaciones analíticas; no es ocupación en vivo</small></article>
+        <article class="metric"><span>Costo real registrado</span><strong id="m-cost">—</strong><small id="m-cost-meta">MXN; metodología y año requeridos</small></article>
+        <article class="metric"><span>Presupuesto reportado</span><strong id="m-budget">—</strong><small id="m-budget-meta">No equivale a gasto pagado</small></article>
+      </section>
+      <section class="panel capacity-panel">
+        <div class="panel-head"><div><span class="eyebrow">OPERATIONAL CENSUS · SOURCE OF TRUTH</span><h2>Censo operativo de camas</h2><p>Proyección de solo lectura desde el ledger de camas MEDFLOW. No copia asignaciones ni expone identificadores de pacientes.</p></div><span class="tag" id="capacity-source">MEDFLOW_BED_LEDGER</span></div>
+        <div id="capacity-status" class="capacity-status" role="status">Comprobando conexión operativa…</div>
+        <div id="capacity-metrics" class="capacity-metrics"><div class="empty-state">Sin instantánea operativa.</div></div>
+        <div id="capacity-watermark" class="capacity-watermark"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><div><span class="eyebrow">DOMAIN CONNECTIVITY</span><h2>Conexión de dominios hospitalarios</h2><p>Un dominio no conectado se muestra como pendiente; nunca se convierte silenciosamente en cero.</p></div></div>
+        <div id="resource-integrations" class="resource-integrations"><div class="empty-state">Comprobando contratos y adaptadores…</div></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><div><span class="eyebrow">HOSPITAL ECONOMICS</span><h2>Componentes económicos separados</h2><p>No sumar ni intercambiar costo, presupuesto, gasto, tarifa y compensación.</p></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Concepto</th><th>Valor reportado</th><th>Interpretación</th></tr></thead><tbody id="economic-breakdown"><tr><td colspan="3" class="empty-state">Sin valores económicos.</td></tr></tbody></table></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><div><span class="eyebrow">HOSPITAL RESOURCE SNAPSHOTS</span><h2>Personal, farmacia y equipo · agregados importados</h2><p>Valores de cortes agregados importados; no son inventario en vivo ni fuente transaccional de RH, farmacia o biomédica.</p></div><span class="tag">JSON agregado</span></div>
+        <div class="table-wrap"><table class="resource-measures-table"><thead><tr><th>Dominio / medida</th><th>Geografía</th><th>Dimensión</th><th>Valor</th><th>Unidad</th><th>Fuente · periodo</th></tr></thead><tbody id="resource-measures"><tr><td colspan="6" class="empty-state">Sin snapshots agregados de personal, farmacia, equipo o acceso.</td></tr></tbody></table></div><div id="resource-measures-status" class="capacity-watermark">Sin snapshots importados.</div>
+      </section>
+
+      <div class="two-column">
+        <section class="panel">
+          <div class="panel-head"><div><span class="eyebrow">TERRITORIO Y CAPACIDAD</span><h2>Necesidad y recursos por geografía</h2><p>Los agregados se mantienen separados por fuente y nivel; las membresías de cohorte no son personas únicas.</p></div><span id="geo-period" class="tag">—</span></div>
+          <div id="geography" class="geo-list"><div class="empty-state">No hay observaciones cargadas.</div></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><div><span class="eyebrow">PERFILES DE ENFERMEDAD</span><h2>Conteos y razones crudas por 100,000</h2><p>Una razón cruda no equivale a incidencia acumulada ni a una tasa ajustada.</p></div></div>
+          <div class="table-wrap"><table><thead><tr><th>Geografía</th><th>Condición / cohorte</th><th>Conteo</th><th>Razón cruda / 100,000</th><th>Fuente de casos / denominador</th><th>Periodo</th></tr></thead><tbody id="disease-rates"><tr><td colspan="6" class="empty-state">Sin datos.</td></tr></tbody></table></div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head"><div><span class="eyebrow">RISK & EARLY WARNING</span><h2>Alertas y focos de revisión</h2><p>Las señales son candidatas; no equivalen a brote, diagnóstico, causalidad ni acción clínica.</p></div><button id="refresh-alerts" class="icon-button" type="button" aria-label="Actualizar alertas">↻</button></div>
+        <div id="alerts" class="alert-list"><div class="empty-state">Sin alertas.</div></div>
+      </section>
+
+      <div class="two-column">
+        <section class="panel">
+          <div class="panel-head"><div><span class="eyebrow">DATA GOVERNANCE</span><h2>Fuentes y lotes de datos</h2><p>Los conectores reales requieren contrato y autorización de la institución.</p></div></div>
+          <div id="sources" class="source-list"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><div><span class="eyebrow">AGGREGATE INGESTION</span><h2>Importar conjunto agregado</h2><p>JSON de observaciones agregadas; sin identificadores ni datos individuales.</p></div><span class="tag">Máx. 2 MB</span></div>
+          <div class="import-box">
+            <label class="file-picker">Archivo JSON<input id="import-file" type="file" accept=".json,application/json"></label>
+            <div id="file-name" class="file-name">Ningún archivo seleccionado.</div>
+            <div id="demo-samples" class="demo-samples" hidden>
+              <span>Archivos de prueba sintéticos:</span>
+              <a href="/samples/piset-demo-population.json" download>población</a>
+              <a href="/samples/piset-demo-incident-cases.json" download>incidencia</a>
+            </div>
+            <button id="import-button" class="primary-button" type="button" disabled>Validar e importar <span>→</span></button>
+            <p class="small-note">Los contratos admiten población, casos, defunciones, capacidad, costos, farmacia y acceso. Los campos de identidad o texto clínico libre serán rechazados. En producción se conserva hash, autor, fecha, finalidad y trazabilidad del lote.</p>
+            <pre id="import-result" class="import-result" hidden></pre>
+          </div>
+        </section>
+      </div>
+
+      <section id="review-panel" class="panel review-panel" hidden>
+        <div class="panel-head"><div><span class="eyebrow">HUMAN REVIEW</span><h2>Revisión de alerta seleccionada</h2><p>Aceptar crea una decisión de revisión; no ejecuta una intervención automáticamente.</p></div><span id="selected-alert-id" class="tag">—</span></div>
+        <form id="review-form" class="review-form">
+          <label>Decisión<select id="review-decision"><option value="accept_for_action">Aceptar para asignar acción humana</option><option value="defer">Aplazar y solicitar más datos</option><option value="false_positive">Marcar como falso positivo</option></select></label>
+          <label>Motivo codificado<input id="review-reason" value="epidemiology_review" pattern="[a-z][a-z0-9_-]{2,63}" required></label>
+          <label class="notes-field">Nota de revisión<textarea id="review-notes" maxlength="500" rows="2" placeholder="Sin datos personales. Documenta únicamente el razonamiento institucional agregado."></textarea></label>
+          <button id="review-submit" class="secondary-button" type="submit">Guardar revisión</button>
+        </form>
+      </section>
+    </section>
+    <footer class="boundary"><span>MEDFLOW · PISET v0.1 · Aggregate Intelligence</span><span>Prototipo de ingeniería · No sustituye vigilancia oficial, decisión clínica ni aprobación institucional</span></footer>
+  </main>
+</body>
+</html>

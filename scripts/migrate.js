@@ -3,6 +3,9 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Pool } from "pg";
+import { loadFileSecrets } from "../src/infrastructure/config/load-file-secrets.js";
+
+await loadFileSecrets(process.env);
 
 const here = dirname(fileURLToPath(import.meta.url));
 const migrationDirectory = resolve(here, "../db/migrations");
