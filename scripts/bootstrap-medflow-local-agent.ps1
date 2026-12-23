@@ -135,8 +135,15 @@ function Select-LocalModel {
         $profile = "evaluation-only"
         $why = "16-23 GB RAM: Qwen3.5 4B (about 3.3-4 GB download); evaluation only, not suitable as the sole implementation authority for the MEDFLOW integration loop."
     }
+    elseif ($ramGB -ge 15) {
+        $model = "qwen3.5:4b"
+        $requiredFreeGB = 18
+        $contextLength = 4096
+        $profile = "evaluation-only"
+        $why = "15 GB RAM reported: Qwen3.5 4B with a reduced 4K context; connectivity/tool-call evaluation only, not code modification."
+    }
     else {
-        throw "Detected $ramGB GB RAM. This bootstrap requires at least 16 GB RAM for the local agent setup. Install the tooling without a local model or use a machine with more memory."
+        throw "Detected $ramGB GB RAM. This bootstrap requires at least 15 GB RAM for the local evaluation setup. Install the tooling without a local model or use a machine with more memory."
     }
 
     if ($freeGB -lt $requiredFreeGB) {
