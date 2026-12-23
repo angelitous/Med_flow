@@ -24,6 +24,12 @@ test("semver compatibility supports caret, tilde and exact contract ranges", () 
   assert.equal(satisfiesContractRange("1.5.0", "~1.4.0"), false);
   assert.equal(satisfiesContractRange("1.4.2", "=1.4.2"), true);
   assert.equal(satisfiesContractRange("1.4.3", "=1.4.2"), false);
+  assert.equal(satisfiesContractRange("1.2.0", "^0.2.0"), true);
+  assert.equal(satisfiesContractRange("0.3.0", "^0.2.0"), false);
+  assert.equal(satisfiesContractRange("0.0.4", "^0.0.3"), true);
+  assert.equal(satisfiesContractRange("0.1.0", "^0.0.3"), false);
+  assert.equal(satisfiesContractRange("1.4.2", "1.4.2"), false);
+
 });
 
 test("module catalog rejects missing dependencies, duplicate modules and cycles", () => {
