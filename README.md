@@ -489,3 +489,17 @@ Architecture and governance:
 - `docs/architecture/diagnostic-learning-data-gate.md`
 
 The clinical learning gate remains a research/development boundary. Before any institutional clinical research use, the institution must approve the data-use purpose, source verification, privacy basis, adjudication standard, signing keys, retention, and oversight process. No model is clinically validated or authorized for patient-care use by this subsystem.
+
+
+### Persistence integration boundary
+
+The offline source adapter is currently an **institution-owned port contract with synthetic contract tests**, not a live PostgreSQL adapter. It is not wired to patient records and does not bypass the clinical persistence layer.
+
+Migration `0046_clinical_learning_persistence.sql` and `clinical-learning-repository.js` provide append-only command-side persistence, versioned data-use authorization, diagnostic adjudication and learning-eligibility decisions. The current RLS design permits secondary-use reads for outcomes, authorizations, adjudications and eligibility decisions; assessment snapshots and physician-feedback events remain treatment/care-team scoped. No read adapter may bypass that boundary.
+
+Two schema mismatches also prevent a safe generic connection:
+
+- Persisted data-use authorization is versioned and revoked through an authorization chain; it is not represented as a simple `validFrom`/`validUntil` interval.
+- Persisted diagnostic adjudication is structured (`diagnosis_ref`, `verdict`, `reference_standard`, evidence), not a generic binary `0/1` label. A binary endpoint requires a predeclared, target-specific mapping and label-schema version.
+
+Before live source integration, MEDFLOW needs a reviewed read model and secondary-use RLS policies for the exact source records, a target definition and label contract, and negative tests for revocation, expired patient-access scope, cross-tenant/facility access and purpose separation. The persistence-layer `learning_eligibility_decisions` record is not interchangeable with offline dataset curation eligibility or approval for model training.
