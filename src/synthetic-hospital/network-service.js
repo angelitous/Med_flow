@@ -142,7 +142,6 @@ function createInitialHospitalState(profile, networkSeed) {
       const patientId = nextPatientId("PAT");
       bed.status = "occupied";
       bed.patientId = patientId;
-      occupiedBedIds.add(bed.id);
       patients.push({
         id: patientId,
         encounterId: "SYN-ENC-" + patientId,
