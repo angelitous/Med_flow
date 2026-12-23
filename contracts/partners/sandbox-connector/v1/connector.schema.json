@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:medflow:partner-sandbox-connector:1.0.0",
+  "title": "MEDFLOW Partner Sandbox Connector",
+  "description": "Institution-controlled, sandbox-only, mTLS-backed read-only FHIR R4 Encounter connector. Secret material is never embedded.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "connectorId",
+    "partnerId",
+    "profileVersion",
+    "tenantId",
+    "facilityId",
+    "environment",
+    "protocol",
+    "endpointBaseUrl",
+    "allowedOrigins",
+    "auth",
+    "permissions",
+    "shadowOnly",
+    "timeoutMs",
+    "maxResponseBytes",
+    "retry"
+  ],
+  "properties": {
+    "connectorId": { "type": "string", "format": "uuid" },
+    "partnerId": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,62}$" },
+    "profileVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "tenantId": { "type": "string", "format": "uuid" },
+    "facilityId": { "type": "string", "format": "uuid" },
+    "environment": { "const": "sandbox" },
+    "protocol": { "const": "fhir-r4" },
+    "endpointBaseUrl": { "type": "string", "format": "uri" },
+    "allowedOrigins": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "uniqueItems": true,
+      "items": { "type": "string", "format": "uri" }
+    },
+    "auth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scheme", "credentialRef", "expectedServerName"],
+      "properties": {
+        "scheme": { "const": "mtls" },
+        "credentialRef": { "type": "string", "pattern": "^vault://[A-Za-z0-9._/-]{8,180}$" },
+        "expectedServerName": { "type": "string", "minLength": 1, "maxLength": 253 }
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["encounterRead", "encounterSearch", "patientRead", "create", "update"],
+      "properties": {
+        "encounterRead": { "const": true },
+        "encounterSearch": { "const": false },
+        "patientRead": { "const": false },
+        "create": { "const": false },
+        "update": { "const": false }
+      }
+    },
+    "shadowOnly": { "const": true },
+    "timeoutMs": { "type": "integer", "minimum": 250, "maximum": 30000 },
+    "maxResponseBytes": { "type": "integer", "minimum": 1024, "maximum": 4194304 },
+    "retry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxAttempts", "baseDelayMs", "maxDelayMs"],
+      "properties": {
+        "maxAttempts": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "baseDelayMs": { "type": "integer", "minimum": 250, "maximum": 60000 },
+        "maxDelayMs": { "type": "integer", "minimum": 250, "maximum": 300000 }
+      }
+    }
+  }
+}
