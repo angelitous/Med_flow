@@ -128,7 +128,7 @@ test("clinical dataset builder signs manifest and splits by patient without leak
   // Two encounters for one patient must land in the same split.
   records.push({
     ...makeClinicalRecord(600, { patientPartitionKey: records[0].patientPartitionKey }),
-    recordRef: "opaque-case-600"
+    recordRef: "case:opaque-600"
   });
   const dataset = buildClinicalDataset(records, {
     splitSecret, snapshotAt: now,
