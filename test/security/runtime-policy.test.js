@@ -32,5 +32,17 @@ test("institutional responses carry defensive browser security headers and CSP",
   assert.equal(headers["referrer-policy"], "no-referrer");
   assert.match(headers["content-security-policy"], /frame-ancestors 'none'/);
   assert.match(headers["content-security-policy"], /object-src 'none'/);
-  assert.equal(securityHeadersFor("demo")["content-security-policy"], undefined);
+  assert.match(headers["content-security-policy"], /style-src 'self'/);
+  assert.doesNotMatch(headers["content-security-policy"], /style-src[^;]*unsafe-inline/);
+});
+
+test("demo responses carry a restrictive CSP compatible with existing inline styles", () => {
+  const csp = securityHeadersFor("demo")["content-security-policy"];
+  assert.match(csp, /default-src 'self'/);
+  assert.match(csp, /script-src 'self'/);
+  assert.match(csp, /style-src 'self' 'unsafe-inline'/);
+  assert.match(csp, /object-src 'none'/);
+  assert.match(csp, /frame-ancestors 'none'/);
+  assert.doesNotMatch(csp, /script-src[^;]*unsafe-inline|script-src[^;]*unsafe-eval/);
+});
 });
