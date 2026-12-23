@@ -172,3 +172,17 @@ test("CLUES import enriches matching records with the seed reference and keeps p
   assert.ok(facility.sources.some(item => item.sourceId === "DGIS_CLUES"));
   assert.ok(facility.sources.some(item => item.sourceId === "SESEQ_HOSPITAL_DIRECTORY"));
 });
+ 
+test("officially assigned localities must point to an imported facility of the same institution", () => {
+  const localities = normalizeIterRows([
+    { ENTIDAD: "22", MUN: "014", LOC: "1", NOM_MUN: "Querétaro", NOM_LOC: "Localidad A", POBTOT: "100" }
+  ]);
+  assert.throws(() => buildHealthSystemRegistry({
+    areaAssignments: [{
+      clues: "QTSSA001752", institution: "IMSS", municipalityCode: "014", localityCode: "0001",
+      assignmentMethod: "OFFICIAL_ASSIGNMENT", sourceName: "Institutional assignment",
+      sourceUrl: "https://example.gob.mx/assignment"
+    }],
+    iterRows: [{ ENTIDAD: "22", MUN: "014", LOC: "1", NOM_MUN: "Querétaro", NOM_LOC: "Localidad A", POBTOT: "100" }]
+  }), /institución de la adscripción no coincide/i);
+});
