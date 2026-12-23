@@ -81,6 +81,42 @@
       "commitsBehindTargetBase": 11,
       "commitsBehindIntegrationSnapshot": 11,
       "mergeStatus": "needs_rebase"
+    },
+    {
+      "pullRequest": 95,
+      "branch": "feat/clinical-diagnostic-learning-gate-20261223",
+      "after": [
+        76
+      ],
+      "sharedFiles": [
+        "README.md"
+      ],
+      "notes": "Stacked on PR #76. Reconcile the diagnostic-maturity contract, label/reference agreement, pseudonymous record handling and identifier-feature exclusions before integration.",
+      "baseBranch": "adaptive-clinical-learning-runtime-20261223",
+      "baseSha": "13b1d9d6df9fe400681dbed5f6bc6d1512347e90",
+      "headSha": "e624e1cdeacd9849a83b82ca3c0740b1ae833710",
+      "commitsBehindTargetBase": 0,
+      "commitsBehindIntegrationSnapshot": 17,
+      "mergeStatus": "needs_rebase"
+    },
+    {
+      "pullRequest": 98,
+      "branch": "feat/piset-clinical-case-rate-bridge-20261223",
+      "after": [
+        77,
+        79
+      ],
+      "sharedFiles": [
+        "src/piset/population-health-signals.js",
+        "test/piset/population-health-signals.test.js"
+      ],
+      "notes": "Stacked on PR #79 and dependent on #77. Case-definition version validation was corrected; rebase and rerun aggregate authorization, privacy, denominator and small-cell suppression tests.",
+      "baseBranch": "fix/piset-alert-provenance-fingerprint-20261223",
+      "baseSha": "d091cf50cbd4d031ffc787fce28cb74fd6de5f19",
+      "headSha": "f3eaa2604e4c3e75065eea80b04e94b6e473791f",
+      "commitsBehindTargetBase": 0,
+      "commitsBehindIntegrationSnapshot": 11,
+      "mergeStatus": "needs_rebase"
     }
   ],
   "sharedPathOwners": {
@@ -91,7 +127,8 @@
     ],
     "src/piset/population-health-signals.js": [
       77,
-      79
+      79,
+      98
     ],
     "src/piset/repository.js": [
       77,
@@ -100,11 +137,13 @@
     ],
     "test/piset/population-health-signals.test.js": [
       77,
-      79
+      79,
+      98
     ],
     "README.md": [
       77,
-      78
+      78,
+      95
     ]
   },
   "mergeGate": [
@@ -123,10 +162,10 @@
   "sharedPathResolution": {
     "package.json": "Keep every valid package script from #76, #77 and #78; reconcile dependencies and keep package-lock.json consistent.",
     ".github/workflows/test.yml": "Retain existing CI jobs; add the integration readiness check exactly once; verify workflow order and actionlint.",
-    "README.md": "Append links and descriptions; do not replace current integration/platform content.",
-    "src/piset/population-health-signals.js": "Compose #77's robust median/MAD screen with #79's source-version and denominator provenance; preserve isolation dimensions and fail-closed behavior.",
+    "README.md": "Append links and descriptions from #77, #78 and #95; preserve the current integration, Querétaro and diagnostic evidence content.",
+    "src/piset/population-health-signals.js": "Compose #77 robust median/MAD screening, #79 source-version/denominator provenance and #98 authorized case-rate projection; preserve source, denominator, case-definition and geography isolation.",
     "src/piset/repository.js": "Three-way semantic composition of #77 signal persistence, #79 provenance fingerprinting, and #78 read-only workforce aggregate; retain tenant/facility/purpose scoping and audit.",
-    "test/piset/population-health-signals.test.js": "Combine all signal, source-version, denominator, duplicate-period and provenance regression fixtures.",
+    "test/piset/population-health-signals.test.js": "Combine #77, #79 and #98 signal fixtures; retain source-version, denominator, duplicate-period, privacy and small-cell suppression regression cases.",
     "public/core/piset.js": "Integrate workforce snapshot display without removing current PISET resource, signal or review surfaces."
   },
   "validationRules": [
