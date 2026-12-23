@@ -155,11 +155,11 @@ export function normalizeSeseqRows(rows, options = {}) {
       },
       services: {
         generalMedicine: booleanOrNull(aliases(row, ["C_MEDICA_GENERAL", "CONSULTA_MEDICA_GENERAL", "MEDICINA_GENERAL"])),
-        dentistry: booleanOrNull(aliases(row, ["C_ODONTOLOGICA", "CONSULTA_ODONTOLOGICA", "ODONTOLOGIA"])),
-        nutrition: booleanOrNull(aliases(row, ["C_NUTRICION", "CONSULTA_NUTRICION", "NUTRICION"])),
-        psychology: booleanOrNull(aliases(row, ["C_PSICOLOGIA", "CONSULTA_PSICOLOGIA", "PSICOLOGIA"])),
+        dentistry: booleanOrNull(aliases(row, ["C_ODONTOLOGICA", "C_DE_ODONTOLOGICA", "CONSULTA_ODONTOLOGICA", "ODONTOLOGIA"])),
+        nutrition: booleanOrNull(aliases(row, ["C_NUTRICION", "C_DE_NUTRICION", "CONSULTA_NUTRICION", "NUTRICION"])),
+        psychology: booleanOrNull(aliases(row, ["C_PSICOLOGIA", "C_DE_PSICOLOGIA", "CONSULTA_PSICOLOGIA", "PSICOLOGIA"])),
         obstetricUltrasound: booleanOrNull(aliases(row, ["ULTRASONIDO_OBSTETRICO"])),
-        vaccination: booleanOrNull(aliases(row, ["SERVICIO_VACUNACION", "VACUNACION"])),
+        vaccination: booleanOrNull(aliases(row, ["SERVICIO_VACUNACION", "S_VACUNACION", "VACUNACION"])),
         xray: booleanOrNull(aliases(row, ["RAYOS_X", "RADIOLOGIA"])),
         laboratorySampling: booleanOrNull(aliases(row, ["TOMA_MUESTRAS_LAB", "TOMA_DE_MUESTRAS_LAB", "LABORATORIO"])),
         telemedicine: booleanOrNull(aliases(row, ["TELEMEDICINA"])),
@@ -371,7 +371,12 @@ export function buildHealthSystemRegistry(options = {}) {
   const seedOnly = (options.seedFacilities || SEED_FACILITIES).filter(item => !importedIds.has(item.clues)).map(item => ({
     ...structuredClone(item), normalizationStatus: "SEED_REFERENCE_ONLY"
   }));
-  const establishments = [...imported.establishments, ...seedOnly];
+  const establishments = [...imported.establishments, ...seedOnly].map(item => {
+    const municipality = item.municipalityCode ? null : MUNICIPALITIES.find(entry => headerKey(entry.name) === headerKey(item.municipality));
+    const code = item.municipalityCode || municipality?.code || null;
+    const jurisdiction = item.institution === "SESEQ" ? JURISDICTIONS.find(entry => entry.municipalityCodes.includes(code)) : null;
+    return { ...item, municipalityCode: code, jurisdictionId: item.jurisdictionId || jurisdiction?.id || null };
+  });
   const localities = normalizeIterRows(options.iterRows || []);
   const assignments = normalizeAreaAssignments(options.areaAssignments || [], localities, establishments);
   const infrastructureObservations = normalizeCapacityObservations(options.capacityObservations || [], establishments);
