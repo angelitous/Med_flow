@@ -3,29 +3,10 @@
   "baseline": {
     "branch": "integration/medflow-platform-train-20261223",
     "commit": "7b44392da5170a932f0e5561d90b578fe064d72c",
-    "recordedAt": "2026-12-23T21:34:54.745Z"
+    "recordedAt": "2026-12-23T21:37:11.002Z"
   },
   "mergePolicy": "rebase-to-current-base-resolve-shared-files-run-contract-and-full-ci-before-merge",
   "sequence": [
-    {
-      "pullRequest": 102,
-      "branch": "integration/clinical-learning-gate-current-20261223",
-      "after": [],
-      "sharedFiles": [
-        "package.json",
-        ".github/workflows/test.yml",
-        "README.md",
-        "src/clinical-intelligence/diagnostic-evidence-maturity.js",
-        "test/clinical-intelligence/diagnostic-evidence-maturity.test.js"
-      ],
-      "notes": "Combines former PRs #76 and #95 as one offline research runtime. Synthetic/port-contract validation only; live patient-data adapter remains blocked by ADR-056 pending secondary-use RLS and target-specific label mapping.",
-      "baseBranch": "integration/medflow-platform-train-20261223",
-      "baseSha": "7b44392da5170a932f0e5561d90b578fe064d72c",
-      "headSha": "b6825763091b42f60e26e6b12a64e56c61824802",
-      "commitsBehindTargetBase": 0,
-      "commitsBehindIntegrationSnapshot": 0,
-      "mergeStatus": "ci_pending"
-    },
     {
       "pullRequest": 77,
       "branch": "feat/population-health-signals-20261223",
@@ -42,8 +23,8 @@
       "baseBranch": "integration/medflow-platform-train-20261223",
       "baseSha": "46a22f9ba7ffc897fe8ab8b7143155db95b30582",
       "headSha": "63f5b705e421923a8c073ee20e82e941dd1821f0",
-      "commitsBehindTargetBase": 11,
-      "commitsBehindIntegrationSnapshot": 11,
+      "commitsBehindTargetBase": 22,
+      "commitsBehindIntegrationSnapshot": 22,
       "mergeStatus": "needs_rebase"
     },
     {
@@ -62,7 +43,7 @@
       "baseSha": "63f5b705e421923a8c073ee20e82e941dd1821f0",
       "headSha": "d091cf50cbd4d031ffc787fce28cb74fd6de5f19",
       "commitsBehindTargetBase": 0,
-      "commitsBehindIntegrationSnapshot": 11,
+      "commitsBehindIntegrationSnapshot": 22,
       "mergeStatus": "stacked_on_pr_77"
     },
     {
@@ -81,8 +62,8 @@
       "baseBranch": "integration/medflow-platform-train-20261223",
       "baseSha": "46a22f9ba7ffc897fe8ab8b7143155db95b30582",
       "headSha": "17c7abff6aca930133dc2398bea78a6ea4d03301",
-      "commitsBehindTargetBase": 11,
-      "commitsBehindIntegrationSnapshot": 11,
+      "commitsBehindTargetBase": 22,
+      "commitsBehindIntegrationSnapshot": 22,
       "mergeStatus": "needs_rebase"
     },
     {
@@ -101,18 +82,14 @@
       "baseSha": "d091cf50cbd4d031ffc787fce28cb74fd6de5f19",
       "headSha": "f3eaa2604e4c3e75065eea80b04e94b6e473791f",
       "commitsBehindTargetBase": 0,
-      "commitsBehindIntegrationSnapshot": 11,
+      "commitsBehindIntegrationSnapshot": 22,
       "mergeStatus": "needs_rebase"
     }
   ],
   "sharedPathOwners": {
     "package.json": [
-      102,
       77,
       78
-    ],
-    ".github/workflows/test.yml": [
-      102
     ],
     "src/piset/population-health-signals.js": [
       77,
@@ -130,7 +107,6 @@
       98
     ],
     "README.md": [
-      102,
       77,
       78
     ]
@@ -147,10 +123,9 @@
     "security_quality_gates_pass",
     "independent_clinical_or_epidemiology_review_when_applicable"
   ],
-  "snapshotAt": "2026-12-23T21:34:54.745Z",
+  "snapshotAt": "2026-12-23T21:37:11.002Z",
   "sharedPathResolution": {
     "package.json": "Preserve all current on-prem, engineering-loop and clinical-learning simulation scripts; merge PISET #77/#78 scripts without dropping existing checks; keep package-lock consistent.",
-    ".github/workflows/test.yml": "Retain PostgreSQL, container, security and integration-readiness checks; run the clinical-learning offline simulation and add PISET/hospital-network simulations only in their owning PRs.",
     "README.md": "Preserve the mainline platform, Querétaro source registry, population frame and clinical-learning boundary; append PISET/workforce additions without duplicating sections.",
     "src/piset/population-health-signals.js": "Compose #77 robust median/MAD screening, #79 source-version/denominator provenance and #98 authorized case-rate projection; preserve source, denominator, case-definition and geography isolation.",
     "src/piset/repository.js": "Three-way semantic composition of #77 signal persistence, #79 provenance fingerprinting, and #78 read-only workforce aggregate; retain tenant/facility/purpose scoping and audit.",
