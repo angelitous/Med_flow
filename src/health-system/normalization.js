@@ -422,6 +422,8 @@ export function buildHealthSystemRegistry(options = {}) {
   const totalPopulation = MUNICIPALITIES.reduce((sum, item) => sum + item.population2020, 0);
   const municipalities = MUNICIPALITIES.map(item => ({
     ...item,
+    censusYear: 2020,
+    censusSourceId: "INEGI_CPV2020_ITER",
     jurisdiction: JURISDICTIONS.find(jurisdiction => jurisdiction.municipalityCodes.includes(item.code))?.number || null,
     registryFacilityCount: establishments.filter(facility => facility.municipalityCode === item.code).length,
     localityRecordsImported: localities.filter(locality => locality.municipalityCode === item.code).length,
