@@ -151,6 +151,12 @@ const server=http.createServer(async(req,res)=>{
       return json(res, 200, envelope("demo-reset", resetDemoState()));
     }
     if(req.method==="GET"&&url.pathname==="/healthz")return json(res,200,{status:"ok"});
+    if(runtimeMode==="demo"&&url.pathname.startsWith("/api/health-system/")){
+      if(req.method!=="GET")return json(res,405,{error:{code:"METHOD_NOT_ALLOWED",message:"El registro sanitario de referencia es de solo lectura en DEMO."}});
+      const result=syntheticHospital.handle("GET",url.pathname+url.search);
+      if(result)return json(res,result.status,result.body);
+      return json(res,404,{error:{code:"NOT_FOUND",message:"Ruta del registro sanitario no encontrada."}});
+    }
     if(runtimeMode==="demo"&&url.pathname.startsWith("/api/synthetic-hospital/")){
       if(!["GET","POST"].includes(req.method))return json(res,405,{error:{code:"METHOD_NOT_ALLOWED",message:"Método no permitido."}});
       const body=req.method==="POST"?await readBody(req):undefined;

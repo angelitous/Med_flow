@@ -26,11 +26,14 @@ async function pathExists(relativePath) {
 }
 
 
-export function validateCurrentBase(plan, { baseRef, baseSha } = {}) {
+export function validateCurrentBase(plan, { baseRef, baseSha, isAncestor } = {}) {
   if (!baseRef) return { valid: true, checked: false, errors: [] };
   const errors = [];
   if (baseRef !== plan?.baseline?.branch) errors.push("merge_plan_base_branch_mismatch");
-  if (baseSha !== plan?.baseline?.commit) errors.push("merge_plan_base_commit_stale");
+  if (typeof isAncestor !== "function" || !baseSha ||
+      !isAncestor(plan?.baseline?.commit, baseSha)) {
+    errors.push("merge_plan_snapshot_not_in_current_base_history");
+  }
   return { valid: errors.length === 0, checked: true, errors };
 }
 
@@ -50,8 +53,8 @@ export function validateStagedBranchRefs(plan, {
     errors.push("integration_base_ref_missing");
     return { valid: false, errors };
   }
-  if (integrationSha !== plan.baseline.commit) {
-    errors.push("integration_base_sha_moved");
+  if (!isAncestor(plan.baseline.commit, integrationSha)) {
+    errors.push("integration_base_no_longer_contains_snapshot");
   }
   for (const item of plan.sequence || []) {
     const headRef = "refs/remotes/origin/" + item.branch;
@@ -69,17 +72,24 @@ export function validateStagedBranchRefs(plan, {
     if (actualHead !== item.headSha) {
       errors.push("staged_pr_head_sha_stale:" + item.pullRequest);
     }
-    if (!isAncestor(item.baseSha, actualBase)) {
+    if (item.baseBranch === plan.baseline.branch) {
+      if (!isAncestor(item.baseSha, plan.baseline.commit)) {
+        errors.push("staged_pr_base_sha_not_in_integration_snapshot:" + item.pullRequest);
+      }
+    } else if (!isAncestor(item.baseSha, actualBase)) {
       errors.push("staged_pr_base_sha_not_in_target_history:" + item.pullRequest);
     }
     if (!isAncestor(item.baseSha, actualHead)) {
       errors.push("staged_pr_head_does_not_contain_base:" + item.pullRequest);
     }
-    const behindTarget = countBehind(actualHead, actualBase);
+    const targetBaseForCount = item.baseBranch === plan.baseline.branch
+      ? plan.baseline.commit
+      : actualBase;
+    const behindTarget = countBehind(actualHead, targetBaseForCount);
     if (behindTarget !== item.commitsBehindTargetBase) {
       errors.push("staged_pr_target_behind_count_stale:" + item.pullRequest);
     }
-    const behindIntegration = countBehind(actualHead, integrationSha);
+    const behindIntegration = countBehind(actualHead, plan.baseline.commit);
     if (behindIntegration !== item.commitsBehindIntegrationSnapshot) {
       errors.push("staged_pr_integration_behind_count_stale:" + item.pullRequest);
     }
@@ -215,31 +225,30 @@ async function main() {
       baseSha = "unavailable";
     }
   }
-  const baseResult = validateCurrentBase(plan, { baseRef, baseSha });
-  const stagedBranchResult = validateStagedBranchRefs(plan, {
-    resolveRef: ref => {
-      try {
-        return execFileSync("git", ["rev-parse", "--verify", ref], {
-          cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"]
-        }).trim();
-      } catch {
-        return null;
-      }
-    },
-    isAncestor: (ancestor, descendant) => {
-      try {
-        execFileSync("git", ["merge-base", "--is-ancestor", ancestor, descendant], {
-          cwd: root, stdio: ["ignore", "ignore", "ignore"]
-        });
-        return true;
-      } catch {
-        return false;
-      }
-    },
-    countBehind: (head, targetBase) => Number(execFileSync("git", ["rev-list", "--count", head + ".." + targetBase], {
-      cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"]
-    }).trim())
-  });
+  const resolveRef = ref => {
+    try {
+      return execFileSync("git", ["rev-parse", "--verify", ref], {
+        cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"]
+      }).trim();
+    } catch {
+      return null;
+    }
+  };
+  const isAncestor = (ancestor, descendant) => {
+    try {
+      execFileSync("git", ["merge-base", "--is-ancestor", ancestor, descendant], {
+        cwd: root, stdio: ["ignore", "ignore", "ignore"]
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  const countBehind = (head, targetBase) => Number(execFileSync("git", ["rev-list", "--count", head + ".." + targetBase], {
+    cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"]
+  }).trim());
+  const baseResult = validateCurrentBase(plan, { baseRef, baseSha, isAncestor });
+  const stagedBranchResult = validateStagedBranchRefs(plan, { resolveRef, isAncestor, countBehind });
   const catalogAjv = new Ajv2020({ allErrors: true, strict: true });
   addFormats(catalogAjv);
   const validateCatalogSchema = catalogAjv.compile(catalogSchema);

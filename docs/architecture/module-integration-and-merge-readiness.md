@@ -33,6 +33,11 @@ The machine-readable source of truth is `contracts/integration/v1/module-catalog
 | Population health signals | PISET | PISET | PR #77 |
 | Population alert provenance | PISET | PISET | PR #79; depends on #77 |
 | Workforce census | PISET | PISET, Workforce | PR #78 |
+| Health-system registry | Health System | None | PR #97; read-only public-source registry, partial seed |
+| Synthetic hospital network | Synthetic Hospital | None; route composition depends on Health System | PR #97; synthetic-only |
+| Diagnostic evidence maturation | Clinical Intelligence | Clinical Intelligence | PR #97; review-only, no diagnosis or training release |
+| Clinical diagnostic learning gate | Clinical Intelligence | Clinical Intelligence | PR #95 after #76; dataset curation only, safety contract still blocked |
+| Clinical case-incidence bridge | PISET | PISET | PR #98 after #77/#79; authorized aggregate-only projection |
 
 An extension can share the owning domain of its parent module. It does not receive permission to write another domain's database.
 
@@ -51,6 +56,10 @@ An extension can share the owning domain of its parent module. It does not recei
 2. **#77** — Population Health Signal Engine. Rebase and integrate the median/MAD engine through PISET's existing observations and alert repository.
 3. **#79** — Alert provenance hardening. Integrate after #77 because it modifies the same signal implementation and alert fingerprinting/persistence.
 4. **#78** — Workforce census. Integrate after the PISET changes; manually compose `src/piset/repository.js` and `public/core/piset.js` to preserve both the signal engine and workforce read projection.
+5. **#95** — Clinical diagnostic learning gate. Stacked on #76; do not integrate until the learning-runtime base is reconciled and the maturity-output contract, label/reference agreement, opaque record references and feature identifier exclusions are corrected and tested.
+6. **#98** — Clinical case-rate bridge. Stacked on #79; integrate only after #77/#79 and after the aggregate authorization, privacy, denominator and small-cell suppression tests pass.
+
+**Current integration candidate — #97:** carries the Querétaro public-source registry, synthetic three-hospital network, bounded population frame and review-only diagnostic evidence maturation on the current platform train. It supersedes the stale parallel paths in #89, #92, #93, #94 and #96; those source PRs should be closed after #97 is merged and verified.
 
 PRs are independent proposals, not a single automatic merge. Every branch must be brought onto the then-current base before its merge.
 
@@ -69,3 +78,18 @@ PRs are independent proposals, not a single automatic merge. Every branch must b
 Run `npm run integration:check`, targeted module tests, cross-module contract tests, migrations, PostgreSQL integration, full `npm test`, Core/interop simulations, lint, shell/workflow review, Dockerfile analysis, CodeQL/dependency audit, secret scanning and image scanning. Clinical-learning and epidemiology changes also require their respective independent domain review before operational use.
 
 The readiness checker reports an order and blockers; it always reports `readyToMerge=false`. A human reviewer still decides whether to merge after all checks pass.
+
+
+## Integration snapshot semantics
+
+`baseline.commit` is an immutable integration snapshot, not a value that must equal the moving target branch head. The readiness checker verifies that the current target branch still descends from that snapshot. Behind counts for integration-targeted PRs are calculated against the pinned snapshot; stacked PRs are measured against their pinned parent branch. This prevents the merge-readiness gate from invalidating itself every time the PR containing the plan is merged. A force-push or history rewrite that removes the snapshot from target history still fails the gate.
+
+The integration CI currently runs repository tests, integration readiness, PostgreSQL migrations/integration, npm audit at high severity, static syntax checks, container smoke/security constraints and code quality. Security or adversarial workflows that are not triggered for integration-targeted PRs must be completed before promotion to `main`; passing the integration train is not a production security approval.
+
+
+## Repository-wide branch inventory snapshot — 2026-12-23
+
+- **104 branch refs** and **62 open pull requests** were visible in the repository at this audit snapshot.
+- The platform integration train is **46 commits ahead of `main` and 2 commits behind `main`**. It is a staging line, not yet a release candidate for promotion to `main`.
+- This machine-readable merge plan tracks the immediate integration chain: #76, #77, #79, #78, #95 and #98. The current integration candidate #97 is the PR that carries this updated catalog and plan.
+- The other open PR chains remain outside this plan until their base branch, dependency order, shared-file overlap, migration ownership and CI evidence are audited. Do not merge them directly to `main` merely because an individual branch is green.

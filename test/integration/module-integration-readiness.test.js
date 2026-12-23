@@ -12,17 +12,22 @@ import { assertMedflowEventEnvelope, SUPPORTED_AGGREGATE_TYPES } from "../../src
 const catalog = JSON.parse(await readFile(resolve("contracts/integration/v1/module-catalog.json"), "utf8"));
 const plan = JSON.parse(await readFile(resolve("contracts/integration/v1/merge-plan.json"), "utf8"));
 
-test("merge readiness rejects stale or mismatched pull-request base revisions", () => {
+test("merge readiness accepts a current base that descends from the pinned integration snapshot", () => {
   const baseline = { branch: "integration/medflow-platform-train-20261223", commit: "a".repeat(40) };
   const planSnapshot = { baseline };
+  const isAncestor = (ancestor, descendant) =>
+    ancestor === baseline.commit && ["a".repeat(40), "b".repeat(40)].includes(descendant);
   assert.equal(validateCurrentBase(planSnapshot, {
-    baseRef: baseline.branch, baseSha: baseline.commit
+    baseRef: baseline.branch, baseSha: baseline.commit, isAncestor
   }).valid, true);
   assert.equal(validateCurrentBase(planSnapshot, {
-    baseRef: baseline.branch, baseSha: "b".repeat(40)
-  }).errors.includes("merge_plan_base_commit_stale"), true);
+    baseRef: baseline.branch, baseSha: "b".repeat(40), isAncestor
+  }).valid, true, "the integration branch may advance after the snapshot is merged");
   assert.equal(validateCurrentBase(planSnapshot, {
-    baseRef: "main", baseSha: baseline.commit
+    baseRef: baseline.branch, baseSha: "c".repeat(40), isAncestor
+  }).errors.includes("merge_plan_snapshot_not_in_current_base_history"), true);
+  assert.equal(validateCurrentBase(planSnapshot, {
+    baseRef: "main", baseSha: baseline.commit, isAncestor
   }).errors.includes("merge_plan_base_branch_mismatch"), true);
   assert.equal(validateCurrentBase(planSnapshot, {}).checked, false);
 });
@@ -63,10 +68,18 @@ test("staged module refs must match pinned PR heads, contain base commits and pr
   ]);
   const inspect = () => validateStagedBranchRefs(planFixture, {
     resolveRef: ref => refs.get(ref) ?? null,
-    isAncestor: (ancestor, descendant) => ancestors.has(ancestor + ":" + descendant),
+    isAncestor: (ancestor, descendant) => ancestor === descendant || ancestors.has(ancestor + ":" + descendant),
     countBehind: (head, target) => counts.get(head + ":" + target) ?? 0
   });
   assert.equal(inspect().valid, true, inspect().errors.join(","));
+
+  // The target integration branch may advance after the pinned snapshot is merged.
+  refs.set("refs/remotes/origin/integration", "e".repeat(40));
+  ancestors.add("a".repeat(40) + ":" + "e".repeat(40));
+  ancestors.add("0".repeat(40) + ":" + "e".repeat(40));
+  counts.set("b".repeat(40) + ":" + "e".repeat(40), 99);
+  assert.equal(inspect().valid, true, "behind counts remain pinned to the integration snapshot");
+  refs.set("refs/remotes/origin/integration", "a".repeat(40));
 
   refs.set("refs/remotes/origin/topic-clinical", "e".repeat(40));
   assert.ok(inspect().errors.includes("staged_pr_head_sha_stale:76"));
