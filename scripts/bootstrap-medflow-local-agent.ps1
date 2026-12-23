@@ -279,11 +279,17 @@ if (-not (Get-Command goose -ErrorAction SilentlyContinue)) {
 }
 
 # Persist local-only provider settings. Approval mode is mandatory for supervised operation.
+$modelContextLength = [string]$hardware.ContextLength
+$gooseMaxTokens = if ($hardware.Profile -eq "evaluation-only") { "128" } else { "4096" }
 $userSettings = @{
     GOOSE_PROVIDER = "ollama"
     GOOSE_MODEL = $hardware.Model
     OLLAMA_HOST = "http://127.0.0.1:11434"
-    OLLAMA_CONTEXT_LENGTH = [string]$hardware.ContextLength
+    OLLAMA_CONTEXT_LENGTH = $modelContextLength
+    GOOSE_CONTEXT_LIMIT = $modelContextLength
+    GOOSE_INPUT_LIMIT = $modelContextLength
+    GOOSE_MAX_TOKENS = $gooseMaxTokens
+    GOOSE_DISABLE_SESSION_NAMING = "true"
     GOOSE_MODE = "approve"
     GOOSE_SHELL = "pwsh"
     MEDFLOW_LOCAL_MODEL = $hardware.Model
@@ -294,7 +300,9 @@ foreach ($entry in $userSettings.GetEnumerator()) {
     Set-Item -Path ("Env:" + $entry.Key) -Value ([string]$entry.Value)
 }
 
-# Make the Developer extension available, while retaining manual approval on all tool use.
+# Enable shell/tool access only on profiles that are allowed to perform supervised engineering.
+# The 4B evaluation-only profile disables Developer tools to reduce prompt overhead and attack surface.
+$developerExtensionEnabled = if ($hardware.Profile -eq "evaluation-only") { "false" } else { "true" }
 $gooseConfigDirectory = Join-Path $env:APPDATA "Block\goose\config"
 New-Item -ItemType Directory -Force -Path $gooseConfigDirectory | Out-Null
 $gooseConfigPath = Join-Path $gooseConfigDirectory "config.yaml"
@@ -303,7 +311,7 @@ GOOSE_MODE: approve
 extensions:
   developer:
     bundled: true
-    enabled: true
+    enabled: $developerExtensionEnabled
     name: developer
     timeout: 300
     type: builtin
@@ -422,9 +430,18 @@ if ($LASTEXITCODE -ne 0) { throw "Could not download postgres:17-alpine." }
 $env:GOOSE_PROVIDER = "ollama"
 $env:GOOSE_MODEL = $hardware.Model
 $env:OLLAMA_HOST = "http://127.0.0.1:11434"
+$env:OLLAMA_CONTEXT_LENGTH = $modelContextLength
+$env:GOOSE_CONTEXT_LIMIT = $modelContextLength
+$env:GOOSE_INPUT_LIMIT = $modelContextLength
+$env:GOOSE_MAX_TOKENS = $gooseMaxTokens
+$env:GOOSE_DISABLE_SESSION_NAMING = "true"
 $env:GOOSE_MODE = "approve"
 $env:GOOSE_SHELL = "pwsh"
 
+Write-Step ("Goose context limits: " + $env:GOOSE_CONTEXT_LIMIT + " (model and input); max output tokens: " + $env:GOOSE_MAX_TOKENS)
+if ($hardware.Profile -eq "evaluation-only") {
+    Write-Warn "Developer tools are disabled for the 4B evaluation-only profile; this smoke test checks inference only."
+}
 Write-Step "Running a local inference smoke test through Goose; no repository edits are allowed."
 $smokeOutput = & goose run --no-session --output-format json -t "This is a connectivity check only. Do not use tools, do not inspect files, do not execute commands and do not modify anything. Respond with exactly: MEDFLOW-LOCAL-AGENT-READY." 2>&1
 $smokeExit = $LASTEXITCODE
