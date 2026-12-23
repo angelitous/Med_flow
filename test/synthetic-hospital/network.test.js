@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createSyntheticHospitalNetworkService } from "../../src/synthetic-hospital/network-service.js";
+import { createSyntheticHospitalService } from "../../src/synthetic-hospital/service.js";
 
 const PREFIX = "/api/synthetic-hospital/network";
 
@@ -318,4 +319,16 @@ test("network comparison rejects duplicate or baseline scenario ids", () => {
     baselineScenarioId: "baseline",
     scenarioIds: ["demand-surge", "demand-surge"]
   }), error => error.code === "INVALID_SCENARIOS");
+});
+
+test("network endpoints are mounted through the primary synthetic hospital service", () => {
+  const service = createSyntheticHospitalService({ seed: 20261223 });
+  const response = service.handle(
+    "GET",
+    "/api/synthetic-hospital/network/overview"
+  );
+  assert.equal(response.status, 200);
+  assert.equal(response.body.environment, "SYNTHETIC_ONLY");
+  assert.equal(response.body.data.network.hospitalCount, 3);
+  assert.equal(response.body.data.capacity.censableBeds, 501);
 });
