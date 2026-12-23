@@ -53,6 +53,8 @@ export function createHealthSystemService(options = {}) {
     if (path === PREFIX + "/jurisdictions") return response("health-system-jurisdictions", clone(registry.jurisdictions));
     if (path === PREFIX + "/facilities") return response("health-system-facilities", clone(registry.establishments));
     if (path === PREFIX + "/catchments") return response("health-system-catchments", clone(registry.catchments));
+    if (path === PREFIX + "/infrastructure-observations") return response("health-system-infrastructure-observations", clone(registry.infrastructureObservations));
+    if (path === PREFIX + "/referrals") return response("health-system-referrals", clone(registry.referrals));
     if (path === PREFIX + "/localities") return response("health-system-localities", clone(registry.localities));
     if (path === PREFIX + "/resources") return response("health-system-resource-scopes", clone(INSTITUTION_RESOURCE_SCOPES));
     if (path === PREFIX + "/reconciliation") return response("health-system-reconciliation", clone(registry.reconciliation));
