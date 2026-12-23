@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "title": "MEDFLOW Patient Transport Request Create v1",
+  "type": "object",
+  "required": [
+    "patient_ref",
+    "encounter_ref",
+    "origin_location_ref",
+    "destination_location_ref",
+    "priority",
+    "transport_mode",
+    "mobility_support",
+    "support_requirements",
+    "reason_code",
+    "idempotency_key"
+  ],
+  "properties": {
+    "patient_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "encounter_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "origin_location_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "destination_location_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "routine",
+        "urgent",
+        "immediate"
+      ]
+    },
+    "transport_mode": {
+      "type": "string",
+      "enum": [
+        "stretcher",
+        "wheelchair",
+        "ambulatory",
+        "hospital_bed",
+        "other_approved"
+      ]
+    },
+    "mobility_support": {
+      "type": "string",
+      "enum": [
+        "independent",
+        "one_person_assist",
+        "two_person_assist",
+        "mechanical_lift",
+        "unknown_requires_assessment"
+      ]
+    },
+    "support_requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "oxygen",
+        "monitoring",
+        "infusion",
+        "isolation",
+        "fall_precautions",
+        "escort_required"
+      ],
+      "properties": {
+        "oxygen": {
+          "type": "boolean"
+        },
+        "monitoring": {
+          "type": "boolean"
+        },
+        "infusion": {
+          "type": "boolean"
+        },
+        "isolation": {
+          "type": "boolean"
+        },
+        "fall_precautions": {
+          "type": "boolean"
+        },
+        "escort_required": {
+          "type": "boolean"
+        },
+        "escort_role_code": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-z][a-z0-9_]{1,63}$"
+        }
+      }
+    },
+    "reason_code": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+    },
+    "special_instructions_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]{16,128}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "support_requirements": {
+            "properties": {
+              "escort_required": {
+                "const": true
+              }
+            },
+            "required": [
+              "escort_required"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "support_requirements"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "support_requirements": {
+            "required": [
+              "escort_role_code"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "object"
+      }
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "title": "MEDFLOW Clinical Request Review Response v1",
+  "required": [
+    "decision",
+    "expected_request_version",
+    "reason_code",
+    "idempotency_key"
+  ],
+  "properties": {
+    "decision": {
+      "type": "string",
+      "enum": [
+        "accept",
+        "return_for_clarification",
+        "decline_out_of_scope",
+        "not_indicated",
+        "redirect",
+        "capacity_unavailable",
+        "escalate_immediately",
+        "complete"
+      ]
+    },
+    "expected_request_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "reason_code": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+    },
+    "missing_context_codes": {
+      "type": "array",
+      "maxItems": 30,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 80,
+        "pattern": "^[a-z][a-z0-9_.-]{1,79}$"
+      }
+    },
+    "redirect_service_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "alternative_pathway_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "review_comment": {
+      "type": "string",
+      "maxLength": 3000
+    },
+    "ack_required": {
+      "type": "boolean"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]{16,128}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "return_for_clarification"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "required": [
+          "missing_context_codes"
+        ],
+        "properties": {
+          "missing_context_codes": {
+            "minItems": 1,
+            "type": "array"
+          },
+          "ack_required": {
+            "const": true
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "enum": [
+              "decline_out_of_scope",
+              "not_indicated",
+              "capacity_unavailable",
+              "redirect"
+            ]
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "required": [
+          "review_comment"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "redirect"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "required": [
+          "redirect_service_ref"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "escalate_immediately"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "ack_required": {
+            "const": true
+          }
+        },
+        "required": [
+          "ack_required"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

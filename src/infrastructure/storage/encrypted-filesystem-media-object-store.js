@@ -310,8 +310,14 @@ export function createEncryptedFilesystemMediaObjectStore({
         await rename(temporaryPath, path);
       }
 
-      const directoryHandle = await open(dirname(path), fsConstants.O_RDONLY);
-      try { await directoryHandle.sync(); } finally { await directoryHandle.close(); }
+      // Directory fsync is supported by POSIX filesystems but not consistently
+      // available on Windows. The file itself is fsynced before publication on
+      // every platform; retain the additional directory durability barrier on
+      // the Linux production target.
+      if (process.platform !== "win32") {
+        const directoryHandle = await open(dirname(path), fsConstants.O_RDONLY);
+        try { await directoryHandle.sync(); } finally { await directoryHandle.close(); }
+      }
     } catch (error) {
       await unlink(temporaryPath).catch(() => {});
       if (Number.isInteger(error.status)) throw error;

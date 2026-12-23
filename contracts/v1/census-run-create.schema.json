@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "title": "MEDFLOW Census Run Create v1",
+  "required": [
+    "definition_ref",
+    "definition_version",
+    "as_of",
+    "run_reason",
+    "scope_ref",
+    "idempotency_key"
+  ],
+  "properties": {
+    "definition_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "definition_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 40
+    },
+    "run_reason": {
+      "type": "string",
+      "enum": [
+        "scheduled",
+        "on_demand",
+        "source_reconciliation",
+        "correction_recompute"
+      ]
+    },
+    "scope_ref": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$"
+    },
+    "requesting_purpose": {
+      "type": "string",
+      "enum": [
+        "operations",
+        "treatment",
+        "quality",
+        "public_health",
+        "research"
+      ]
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]{16,128}$"
+    }
+  }
+}

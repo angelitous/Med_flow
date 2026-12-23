@@ -323,6 +323,62 @@ Synthetic command endpoint:
 
 The commands and actorRole labels are demo controls, not production authorization. The runtime is volatile, synthetic-only and isolated from the PostgreSQL clinical Core and external systems. See [Operational Runtime](docs/architecture/synthetic-hospital-operational-runtime.md).
 
+## Clinical evolution, contextual intelligence and automatic hospital census
+
+This branch adds architecture, proposed ADRs, evidence and versioned contracts for:
+- Clinical evolution via push-to-talk voice, writing, structured forms and hybrid reconstruction, with manual-only fallback.
+- Separate immutable source evidence, normalized candidates, professional interpretation and attested clinical documents.
+- Source-linked longitudinal patient timelines, temporal status, contradictory/stale fact handling and context bundles.
+- Four governed census families: operational occupancy, service/care-team, disease cohort and capacity/workforce.
+- Specialist request governance distinguishing acceptance, return for clarification, out-of-scope decline, not-indicated decision, redirect, capacity unavailable and immediate escalation.
+- Adaptive completeness policies with risk-critical hard requirements, contextual/suggested/conditional fields, explicit exception states and emergency bypass.
+- Non-punitive service/team learning measures rather than raw individual scores or incentives tied to note length, field count or referral volume.
+
+Key architecture and evidence:
+- [Clinical evolution and contextual intelligence](docs/architecture/clinical-evolution-and-context-intelligence.md)
+- [Automatic hospital census and population intelligence](docs/architecture/automatic-hospital-census-and-population-intelligence.md)
+- [Clinical request triage and governance](docs/architecture/clinical-request-triage-and-governance.md)
+- [Clinical reasoning, census and documentation evidence](docs/research/clinical-reasoning-census-and-documentation-governance.md)
+- [ADR-021 clinical evolution](docs/adr/ADR-021-clinical-evolution-and-contextual-intelligence.md)
+- [ADR-022 automatic census](docs/adr/ADR-022-automatic-census-and-population-intelligence.md)
+- [ADR-023 adaptive specialist triage](docs/adr/ADR-023-adaptive-clinical-request-triage.md)
+- [Execution plan](docs/roadmap/clinical-intelligence-census-execution-plan.md)
+
+Versioned contracts and positive/negative tests cover evolution drafts/reviews, census definitions/runs and specialist review responses. The implementation boundary remains explicit: these are architecture and contract artifacts, not production clinical document, census, consult or ASR runtime. No PHI is enabled and no AI output may autonomously diagnose, prescribe, triage, sign or approve.
+
+### Interdisciplinary workforce and voice architecture
+
+Carried forward from the earlier interdisciplinary increment:
+- [Workforce and care coordination](docs/architecture/interdisciplinary-workforce-and-care-coordination.md)
+- [Clinical interoperability adapters](docs/architecture/clinical-interoperability-adapter-platform.md)
+- [Voice-first capture and data quality](docs/architecture/voice-first-clinical-capture-and-data-quality.md)
+- [Workforce/interop/voice evidence](docs/research/workforce-interop-voice-evidence.md)
+- [Implementation plan](docs/roadmap/interdisciplinary-interop-voice-implementation-plan.md)
+
+The branch also carries the corresponding workforce, messaging, consultation, handoff, transport and voice-capture contract schemas and tests. Production endpoints, migrations, role workspaces, LIS/RIS/PACS connectors and ASR are still follow-on work.
+
+
+## PISET — Economic, epidemiological and territorial intelligence
+
+The PISET workspace at `/core/piset.html` extends the governed census and institutional Core with aggregate epidemiological, economic and territorial intelligence.
+
+Implemented:
+- Synthetic PISET workspace linked from the command center; demo values are fictional and in-memory.
+- Institutional Core routes for overview, source/import batch summaries, aggregate JSON ingestion and human alert review.
+- PostgreSQL `intelligence` schema and migrations 0019–0022 plus migrations 0023–0025 for operational bed-capacity, expanded resource small-cell suppression and explicit epidemiological denominator provenance: forced RLS, tenant/facility/purpose partitioning, idempotency, provenance, audit, small-cell suppression and identifier screening.
+- Separate incident/prevalent disease counts and population denominators; disease observations explicitly declare `denominator_source_code`, and crude rates require exact source, geography and reporting-period matching.
+- Separate cost, budget, expenditure, tariff and compensation measures.
+- Candidate alert generation, explicit limitations, versioned human review and audit.
+- Read-only internal `MEDFLOW_BED_LEDGER` projection for facility-wide bed totals under operations purpose, implemented in migration 0023. It uses a dedicated NOLOGIN aggregate function owner, FORCE RLS, no direct PISET access to assignment rows, reconciliation status and minimum-cell suppression.
+- Workforce, pharmacy, diagnostics-equipment and finance can display curated aggregate observations with geography/dimension/source/period preserved; resource preview is bounded at 200 rows with explicit total/truncation metadata. Live HR/payroll, pharmacy lot/expiry, biomedical CMMS and ERP/ledger connectors are not implemented. The UI never converts missing integrations into numeric zero.
+- PISET commissioning runbook, source register, indicator registry, alert catalogue, ADR-023, ADR-024 and architecture specification.
+
+Open locally:
+- `http://localhost:4173/core/piset.html`
+
+For institutional commissioning and exact permissions, environment configuration, API contracts and data boundaries, see [PISET commissioning runbook](docs/runbooks/piset-institutional-commissioning.md).
+
+**Delivery boundary:** no live external INEGI/SINBA/SINAVE/CLUES/IMSS/ISSSTE connector is activated. The internal bed adapter is usable only when the institution has provisioned MEDFLOW's bed ledger and formally designated it as the assignment system of record; it is not an external HIS/ADT feed. Aggregate public/institutional packages are uploaded by an authorized data steward. Official GIS polygons, travel-time accessibility models, governed case-definition approval registry, direct INEGI/SINBA/SINAVE refresh, full TDABC cost capture and intervention-effect evaluation remain future work. The current workspace is suitable for controlled engineering demonstration and synthetic/public aggregate validation; it is not a live surveillance service or a clinical production release. Do not import PHI or use the prototype to direct clinical care.
 
 ## First institutional demo integration
 

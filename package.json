@@ -6,19 +6,25 @@
   "description": "On-premises integrated hospital operating and intelligence platform",
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --check src/institutional-bootstrap/profile.js && node --check src/institutional-bootstrap/fhir-capability-probe.js && node --check src/institutional-bootstrap/profile-registry-repository.js && node --check public/core/institution-setup.js && node --check scripts/institutional-bootstrap.js && node --check src/server.js && node --check src/synthetic-hospital/runtime.js && node --check src/synthetic-hospital/service.js && node --check src/synthetic-hospital/simulation.js && node --check src/workflow/workflow-repository.js && node --check src/workflow/workflow-sla-worker.js && node --check public/app.js && node --check public/core/identity-review.js && node --check public/core/oidc-pkce-client.js && node --check public/synthetic-hospital.js && node scripts/check-migration-registry.js && node --test && node scripts/institutional-bootstrap.js check",
+    "test": "node --check src/institutional-bootstrap/profile.js && node --check src/institutional-bootstrap/fhir-capability-probe.js && node --check src/institutional-bootstrap/profile-registry-repository.js && node --check public/core/institution-setup.js && node --check scripts/institutional-bootstrap.js && node --check src/server.js && node --check src/piset/contracts.js && node --check src/piset/engine.js && node --check src/piset/demo-service.js && node --check src/piset/repository.js && node --check public/core/piset.js && node --check src/synthetic-hospital/runtime.js && node --check src/synthetic-hospital/service.js && node --check src/synthetic-hospital/simulation.js && node --check src/workflow/workflow-repository.js && node --check src/workflow/workflow-sla-worker.js && node --check public/app.js && node --check public/core/identity-review.js && node --check public/core/oidc-pkce-client.js && node --check public/synthetic-hospital.js && node scripts/check-migration-registry.js && node --experimental-test-coverage --test && node scripts/institutional-bootstrap.js check",
     "simulation:core": "node simulation/core/run.js",
     "migrate": "node scripts/migrate.js",
     "test:postgres:bootstrap": "node scripts/bootstrap-test-db.js",
     "medflow:bootstrap:check": "node scripts/institutional-bootstrap.js check",
     "medflow:bootstrap:probe": "node scripts/institutional-bootstrap.js probe-fhir",
-    "migrations:check": "node scripts/check-migration-registry.js"
+    "migrations:check": "node scripts/check-migration-registry.js",
+    "medflow:preflight": "node scripts/host-preflight.js",
+    "medflow:preflight:production": "node scripts/host-preflight.js --production --verify-database",
+    "medflow:backup": "bash scripts/backup-postgres.sh",
+    "medflow:restore-drill": "bash scripts/restore-postgres-drill.sh",
+    "medflow:release:build": "bash deployment/build-release.sh",
+    "medflow:release:upgrade": "bash deployment/upgrade-onprem.sh",
+    "medflow:release:rollback": "bash deployment/rollback-onprem.sh",
+    "lint": "npx --yes @biomejs/biome@2.6.11 ci"
   },
   "dependencies": {
     "jose": "6.3.1",
-    "pg": "8.23.1"
-  },
-  "devDependencies": {
+    "pg": "8.23.1",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1"
   },

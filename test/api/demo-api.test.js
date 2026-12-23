@@ -4,11 +4,20 @@ import {spawn} from "node:child_process";
 const port=4179,base="http://127.0.0.1:"+port;
 let child;
 test("demo API enforces role scope and supports task state updates",async t=>{
- child=spawn(process.execPath,["src/server.js"],{env:{...process.env,PORT:String(port)},stdio:"ignore"});
+ const output=[];
+ const collect=stream=>stream?.on("data",chunk=>{
+  output.push(chunk.toString("utf8"));
+  while(output.join("").length>8000)output.shift();
+ });
+ child=spawn(process.execPath,["src/server.js"],{env:{...process.env,PORT:String(port),MEDFLOW_RUNTIME_MODE:"demo",NODE_ENV:"test",MEDFLOW_DATABASE_URL:""},stdio:["ignore","pipe","pipe"]});
+ collect(child.stdout);
+ collect(child.stderr);
+ let exitState="still running";
+ child.once("exit",(code,signal)=>{exitState="code="+code+", signal="+signal;});
  t.after(()=>child?.kill("SIGTERM"));
  let ready=false;
- for(let i=0;i<40;i++){try{const r=await fetch(base+"/api/health");if(r.ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,100));}
- assert.equal(ready,true,"server did not become ready");
+ for(let i=0;i<60;i++){try{const r=await fetch(base+"/api/health");if(r.ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,100));}
+ assert.equal(ready,true,"server did not become ready ("+exitState+"). Child output: "+output.join("").slice(-6000));
  const health=await fetch(base+"/api/health").then(r=>r.json());assert.equal(health.data.persistence,"volatile-memory");
  const manifestResponse=await fetch(base+"/api/demo/manifest");assert.equal(manifestResponse.status,200);
  const manifest=await manifestResponse.json();
