@@ -30,6 +30,26 @@ function canonicalize(value) {
   return JSON.stringify(value);
 }
 function sha256(value) { return createHash("sha256").update(value).digest("hex"); }
+
+export function buildPisetAlertFingerprint(candidate) {
+  const evidence = candidate?.evidence || {};
+  return sha256(canonicalize({
+    alert_code:candidate?.alert_code || null,
+    source_code:evidence.source_code || null,
+    dataset_code:evidence.dataset_code || null,
+    source_version:evidence.source_version || null,
+    geography_code:candidate?.geography_code || null,
+    geography_level:evidence.geography_level || candidate?.geography_level || null,
+    measure_code:candidate?.measure_code || null,
+    unit_code:evidence.unit_code || null,
+    period_start:evidence.period_start || null,
+    period_end:evidence.period_end || candidate?.as_of || null,
+    dimension_code:evidence.dimension_code || null,
+    dimension_value:evidence.dimension_value || null,
+    case_definition_ref:evidence.case_definition_ref || null,
+    denominator_source_code:evidence.denominator_source_code || null
+  }));
+}
 function assertIdempotency(key) {
   if (typeof key !== "string" || !/^[A-Za-z0-9._~-]{8,128}$/.test(key)) {
     throw httpError(400, "INVALID_IDEMPOTENCY_KEY", "A valid Idempotency-Key header is required");
@@ -80,7 +100,7 @@ async function audit(client, context, { action, resourceType, resourceId, correl
 }
 async function selectObservations(client, context, limit = PISET_ANALYTICS_OBSERVATION_LIMIT) {
   const result = await client.query(
-    `SELECT b.source_code,b.dataset_code,
+    `SELECT b.source_code,b.dataset_code,b.source_version,
             o.geography_code AS geo_code,o.geography_label AS geo_label,o.geography_level,
             o.measure_code,o.dimension_code,o.dimension_value,o.value_numeric::float8 AS value,
             o.unit_code,o.case_definition_ref,o.denominator_source_code,o.period_start::text,o.period_end::text
@@ -98,14 +118,7 @@ async function persistCandidateAlerts(client, context, observations, correlation
   const candidates = [...buildPisetCandidateAlerts(observations), ...buildPopulationHealthSignals(observations)];
   let created = 0;
   for (const candidate of candidates) {
-    const fingerprint = sha256(canonicalize({
-      alert_code:candidate.alert_code, source_code:candidate.evidence?.source_code || null,
-      geography_code:candidate.geography_code, measure_code:candidate.measure_code,
-      period_start:candidate.evidence?.period_start || null, as_of:candidate.as_of,
-      dimension_code:candidate.evidence?.dimension_code || null, dimension_value:candidate.evidence?.dimension_value || null,
-      case_definition_ref:candidate.evidence?.case_definition_ref || null,
-      denominator_source_code:candidate.evidence?.denominator_source_code || null
-    }));
+    const fingerprint = buildPisetAlertFingerprint(candidate);
     const inserted = await client.query(
       `INSERT INTO intelligence.piset_alerts (
         tenant_id,facility_id,purpose_code,alert_fingerprint,alert_code,severity,status,payload,
