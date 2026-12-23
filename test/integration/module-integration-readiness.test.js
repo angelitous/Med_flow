@@ -43,7 +43,7 @@ test("merge plan captures PR dependencies, shared paths and mandatory merge gate
   assert.equal(result.valid, true, result.errors.join(","));
   const invalid = structuredClone(plan);
   invalid.sequence.find(item => item.pullRequest === 79).after = [];
-  assert.equal(validateMergePlan(invalid, catalog).valid, true); // dependency on PR 77 is encoded by module graph
+  assert.equal(validateMergePlan(invalid, catalog).valid, false); // staged module dependency must also be declared in the merge plan
   invalid.sequence.find(item => item.pullRequest === 78).after = [79];
   invalid.sequence.find(item => item.pullRequest === 79).after = [78];
   assert.equal(validateMergePlan(invalid, catalog).valid, false);
