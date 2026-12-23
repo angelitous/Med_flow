@@ -5,6 +5,7 @@ import {
   QUERETARO_HOSPITAL_PROFILES
 } from "./network-catalog.js";
 import { assertBedPatientConservation } from "./invariants.js";
+import { createSyntheticResidentSample, getQueretaroPopulationFrame } from "./population.js";
 
 const PREFIX = "/api/synthetic-hospital/network";
 const clone = value => structuredClone(value);
@@ -728,6 +729,7 @@ export function createSyntheticHospitalNetworkService({ seed = 20261223 } = {}) 
     const beds = hospitals.reduce((sum, item) => sum + item.bedInventory.total, 0);
     const occupied = hospitals.reduce((sum, item) => sum + item.bedInventory.occupied, 0);
     return {
+      population: getQueretaroPopulationFrame(),
       network: {
         id: "SYN-QRO-PUBLIC-NETWORK-01",
         name: "Red hospitalaria pública sintética de Querétaro",
@@ -1054,6 +1056,7 @@ export function createSyntheticHospitalNetworkService({ seed = 20261223 } = {}) 
       return response("synthetic-hospital-network-manifest", {
         modelVersion: NETWORK_MODEL_VERSION,
         classification: NETWORK_CLASSIFICATION,
+        populationFrame: getQueretaroPopulationFrame(),
         defaultSeed: baseSeed,
         scenarios: clone(NETWORK_SCENARIOS),
         hospitals: QUERETARO_HOSPITAL_PROFILES.map(profile => ({
@@ -1077,6 +1080,23 @@ export function createSyntheticHospitalNetworkService({ seed = 20261223 } = {}) 
           bedPatientConservationEnforced: true
         }
       });
+    }
+
+    if (method === "GET" && pathname === PREFIX + "/population") {
+      return response("synthetic-hospital-network-population", getQueretaroPopulationFrame());
+    }
+
+    if (method === "POST" && pathname === PREFIX + "/population/sample") {
+      assertAllowedKeys(body || {}, ["size", "seed"], "populationSample");
+      const size = body?.size === undefined ? 144 : body.size;
+      const sampleSeed = body?.seed === undefined ? baseSeed : body.seed;
+      let sample;
+      try {
+        sample = createSyntheticResidentSample({ size, seed: sampleSeed });
+      } catch (error) {
+        throw domainError(error.message, 400, "INVALID_POPULATION_SAMPLE");
+      }
+      return response("synthetic-hospital-network-population-sample", sample, 201);
     }
 
     if (method === "GET" && pathname === PREFIX + "/overview") {
