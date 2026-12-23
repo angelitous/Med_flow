@@ -43,7 +43,7 @@ Jurisdiction is an administrative SESEQ boundary. It is not automatically an ins
 
 ## Establishment identity and provider separation
 
-CLUES is the primary establishment key for the national catalogue. The monthly source includes establishment identity, entity/municipality/locality, address, typology and institution fields. The November 2026 snapshot is the latest month listed in the DGIS archive at the time of this work. DGIS warns that catalogue maintenance relies on updates submitted by responsible state and institutional contacts.
+CLUES is the primary establishment key for the national catalogue. The monthly source includes establishment identity, entity/municipality/locality, address, typology and institution fields. The DGIS catalog information page reports September 2026 as its last update, while the historical archive separately lists a November 2026 file (ESTABLECIMIENTO_SALUD_202611.xlsx). MEDFLOW records both dates rather than treating the archive filename as proof that every field was refreshed in that month. DGIS warns that catalogue maintenance relies on updates submitted by responsible state and institutional contacts.
 
 The current seed set contains 17 selected SESEQ examples to define and exercise the contract; it is explicitly not the complete statewide catalog and not the full set of 198 reported SESEQ health centers. A full CLUES data export and the current SESEQ provider-directory rows must be imported before any full state count is asserted.
 
