@@ -23,9 +23,45 @@ function Require-Winget {
         throw "WinGet is missing. Install or update Microsoft App Installer from https://aka.ms/getwinget, then rerun this command."
     }
 }
+function Get-InstalledCommandPath([string]$CommandName) {
+    $resolved = Get-Command $CommandName -ErrorAction SilentlyContinue
+    if ($resolved) {
+        if ($resolved.Source) { return $resolved.Source }
+        return $resolved.Definition
+    }
+
+    # The official Grafana Labs MSI installs k6 under %ProgramFiles%\k6.
+    # Some MSI/WinGet combinations register the package without refreshing PATH.
+    if ($CommandName -eq "k6") {
+        $candidates = @(
+            (Join-Path $env:ProgramFiles "k6\k6.exe"),
+            (Join-Path ${env:ProgramFiles(x86)} "k6\k6.exe")
+        )
+        foreach ($candidate in $candidates) {
+            if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+                $directory = Split-Path -Parent $candidate
+                if (($env:Path -split ";") -notcontains $directory) {
+                    $env:Path = "$directory;$env:Path"
+                }
+
+                $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+                $userEntries = @($userPath -split ";" | Where-Object { $_ })
+                if (-not ($userEntries | Where-Object { $_.TrimEnd("\") -ieq $directory.TrimEnd("\") })) {
+                    $newUserPath = (@($userEntries) + $directory) -join ";"
+                    [Environment]::SetEnvironmentVariable("Path", $newUserPath, "User")
+                }
+                return $candidate
+            }
+        }
+    }
+
+    return $null
+}
+
 function Install-WingetPackage([string]$PackageId, [string]$CommandName) {
-    if (Get-Command $CommandName -ErrorAction SilentlyContinue) {
-        Write-Step "$CommandName is already installed."
+    $installedCommand = Get-InstalledCommandPath -CommandName $CommandName
+    if ($installedCommand) {
+        Write-Step "$CommandName is already installed: $installedCommand"
         return
     }
 
@@ -35,13 +71,24 @@ function Install-WingetPackage([string]$PackageId, [string]$CommandName) {
         "--silent", "--accept-source-agreements", "--accept-package-agreements"
     )
     $process = Start-Process -FilePath "winget" -ArgumentList $arguments -Wait -PassThru -NoNewWindow
-    if ($process.ExitCode -ne 0) {
-        throw "WinGet installation failed for $PackageId (exit $($process.ExitCode)). Resolve the installer/UAC message and rerun this same bootstrap command."
-    }
     Refresh-Path
-    if (-not (Get-Command $CommandName -ErrorAction SilentlyContinue)) {
-        throw "$PackageId installed but '$CommandName' is not available in PATH yet. Close all PowerShell windows, open a new one and rerun the bootstrap command."
+
+    $installedCommand = Get-InstalledCommandPath -CommandName $CommandName
+    if ($installedCommand) {
+        if ($process.ExitCode -ne 0) {
+            Write-Warn "WinGet returned $($process.ExitCode) for $PackageId, but the executable was found and will be verified: $installedCommand"
+        }
+        return
     }
+
+    if ($process.ExitCode -eq -1978335189) {
+        throw "WinGet reports that no update applies to $PackageId (0x8A15002B), but '$CommandName' was not found. Check the MSI installation under %ProgramFiles%\k6 and rerun; no unverified installation will be accepted."
+    }
+    if ($process.ExitCode -ne 0) {
+        throw "WinGet installation failed for $PackageId (exit $($process.ExitCode)). The executable '$CommandName' is not available; inspect the installer output before retrying."
+    }
+
+    throw "$PackageId returned success, but '$CommandName' is not available in PATH or its expected install location. Close PowerShell, reopen it and rerun the bootstrap command."
 }
 function Test-OllamaApi {
     try {
