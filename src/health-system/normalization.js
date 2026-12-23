@@ -447,20 +447,53 @@ export function buildHealthSystemRegistry(options = {}) {
   const infrastructureObservations = establishments.flatMap(item => item.capacityEvidence || []);
   const referrals = normalizeReferralRelationships(options.referralRelationships || [], establishments);
   const totalPopulation = MUNICIPALITIES.reduce((sum, item) => sum + item.population2020, 0);
-  const municipalities = MUNICIPALITIES.map(item => ({
-    ...item,
-    censusYear: 2020,
-    censusSourceId: "INEGI_CPV2020_ITER",
-    jurisdiction: JURISDICTIONS.find(jurisdiction => jurisdiction.municipalityCodes.includes(item.code))?.number || null,
-    registryFacilityCount: establishments.filter(facility => facility.municipalityCode === item.code).length,
-    localityRecordsImported: localities.filter(locality => locality.municipalityCode === item.code).length,
-    localityPopulationImported: localities.filter(locality => locality.municipalityCode === item.code).reduce((sum, locality) => sum + locality.populationTotal, 0)
-  }));
+  const municipalities = MUNICIPALITIES.map(item => {
+    const localFacilities = establishments.filter(facility => facility.municipalityCode === item.code);
+    const countBy = key => Object.fromEntries([...new Set(localFacilities.map(facility => facility[key]).filter(Boolean))]
+      .sort().map(value => [value, localFacilities.filter(facility => facility[key] === value).length]));
+    const localityRows = localities.filter(locality => locality.municipalityCode === item.code);
+    return {
+      ...item,
+      censusYear: 2020,
+      censusSourceId: "INEGI_CPV2020_ITER",
+      jurisdiction: JURISDICTIONS.find(jurisdiction => jurisdiction.municipalityCodes.includes(item.code))?.number || null,
+      registryFacilityCount: localFacilities.length,
+      facilityCountByInstitution: countBy("institution"),
+      facilityCountByType: countBy("facilityType"),
+      localityRecordsImported: localityRows.length,
+      localityPopulationImported: localityRows.reduce((sum, locality) => sum + locality.populationTotal, 0),
+      facilityCatchmentsAssigned: assignments.filter(assignment => assignment.municipalityCode === item.code).length
+    };
+  });
+  const jurisdictionSummaries = JURISDICTIONS.map(jurisdiction => {
+    const memberMunicipalities = municipalities.filter(item => jurisdiction.municipalityCodes.includes(item.code));
+    const inAreaFacilities = establishments.filter(item => jurisdiction.municipalityCodes.includes(item.municipalityCode));
+    const institutionCounts = Object.fromEntries([...new Set(inAreaFacilities.map(item => item.institution).filter(Boolean))]
+      .sort().map(institution => [institution, inAreaFacilities.filter(item => item.institution === institution).length]));
+    return {
+      ...jurisdiction,
+      municipalityCount: memberMunicipalities.length,
+      censusPopulation2020: memberMunicipalities.reduce((sum, item) => sum + item.population2020, 0),
+      censusSourceId: "INEGI_CPV2020_ITER",
+      facilitiesLocatedInMunicipalitySet: inAreaFacilities.length,
+      facilityRecordsByInstitution: institutionCounts,
+      seseqJurisdictionFacilityRecords: inAreaFacilities.filter(item => item.institution === "SESEQ" && item.jurisdictionId === jurisdiction.id).length,
+      localityRecordsImported: localities.filter(item => jurisdiction.municipalityCodes.includes(item.municipalityCode)).length,
+      officialCatchmentAssignments: assignments.filter(item =>
+        item.assignmentMethod === "OFFICIAL_ASSIGNMENT" &&
+        jurisdiction.municipalityCodes.includes(item.municipalityCode)
+      ).length,
+      estimatedCatchmentAssignments: assignments.filter(item =>
+        item.assignmentMethod === "GEOSPATIAL_ESTIMATE" &&
+        jurisdiction.municipalityCodes.includes(item.municipalityCode)
+      ).length
+    };
+  });
   return {
     version: "1.0.0", entityCode: QUERETARO_ENTITY_CODE,
     classification: "PUBLIC_SOURCE_REGISTRY_WITH_COMPLETENESS_LIMITS",
     referencePopulation: { censusYear: 2020, totalPopulation, sourceId: "INEGI_CPV2020_ITER" },
-    municipalities, jurisdictions: JURISDICTIONS, establishments, localities,
+    municipalities, jurisdictions: jurisdictionSummaries, establishments, localities,
     areaAssignments: assignments, catchments: calculateFacilityCatchments(assignments),
     infrastructureObservations, referrals,
     reconciliation: {
