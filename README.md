@@ -463,3 +463,8 @@ The only outputs are review states: `not_assessable`, `evidence_gathering`, `dis
 Any future workflow must obtain an authenticated, versioned institutional policy and undergo separate authorization, RLS, audit, clinical-safety and local validation review. A clinician's acceptance of a suggestion is not an independent reference standard. See [ADR-054](docs/adr/ADR-054-governed-diagnostic-evidence-maturation.md) and [Diagnostic Evidence Maturation](docs/architecture/diagnostic-evidence-maturation.md).
 
 The evidence-maturation component accepts only opaque pseudonymous references; upstream source adapters must prevent raw patient identifiers, contact details or free-text PHI from entering its reference fields. It does not authenticate source records or policy signatures.
+
+
+## Integration validation for contributors
+
+Run `npm test` for the unit, API and PostgreSQL integration suites, and `npm run integration:check` to validate the module catalog, dependency order, cross-domain ownership, merge-plan baseline and staged branch references. The health-system importer is an offline operation: `npm run health-system:import -- --help` shows accepted source-file inputs and output options. Do not treat a passing synthetic simulation or a partial public-source registry as an operational hospital capacity assessment.
