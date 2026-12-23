@@ -24,7 +24,7 @@ const MATURITY_STATES = new Set([
   "discordant",
   "review_ready"
 ]);
-const REF = /^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$/;
+const REF = /^[a-z][a-z0-9_-]{1,31}:[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$/i;
 const CODE = /^[a-z][a-z0-9_-]{1,63}$/;
 
 function assertObject(value, label) {
