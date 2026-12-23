@@ -119,14 +119,14 @@ export function simulateFiniteBedQueue({ requests, availableBeds, horizonMinutes
 
   events.sort((left, right) =>
     left.minute - right.minute ||
-    (left.type === "release" ? -1 : 1) ||
-    (left.sequence ?? left.request.sequence) - (right.sequence ?? right.request.sequence)
+    (left.type === right.type ? 0 : left.type === "release" ? -1 : 1) ||
+    (left.request.sequence ?? 0) - (right.request.sequence ?? 0)
   );
 
   while (events.length) {
     events.sort((left, right) =>
       left.minute - right.minute ||
-      (left.type === "release" ? -1 : 1) ||
+      (left.type === right.type ? 0 : left.type === "release" ? -1 : 1) ||
       (left.request.sequence ?? 0) - (right.request.sequence ?? 0)
     );
     const event = events.shift();

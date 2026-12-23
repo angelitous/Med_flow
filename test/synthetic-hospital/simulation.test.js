@@ -54,7 +54,7 @@ test("finite-bed queue admits patients from timed requests and releases, not an 
   assert.equal(result.boardingPatients, 0);
   assert.equal(result.bedReleases, 2);
   assert.equal(result.peakBoardingPatients, 2);
-  assert.equal(result.meanAdmissionWaitMinutes, 16.67);
+  assert.equal(result.meanAdmissionWaitMinutes, 15.67);
   assert.equal(result.waitingPatientIds.length, 0);
 });
 
