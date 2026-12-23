@@ -5,6 +5,7 @@ const ALLOWED_REFERENCE_STANDARDS = new Set([
 const ALLOWED_PURPOSES = new Set(["quality", "research"]);
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const REF = /^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$/;
+const VERSION = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 const ALLOWED_FIELDS = new Set([
   "source_code", "dataset_code", "source_version", "denominator_source_code",
   "geography_level", "geo_code", "geo_label", "period_start", "period_end",
@@ -75,6 +76,9 @@ function validateSourceRow(row, index, asOfMs, config, purposeCode) {
     "source_code", "dataset_code", "source_version", "denominator_source_code",
     "geography_level", "geo_code", "case_definition_ref", "case_definition_version"
   ]) assertRef(row[key], "row." + key);
+  if (typeof row.case_definition_version !== "string" || !VERSION.test(row.case_definition_version)) {
+    throw new TypeError("case_definition_version is invalid");
+  }
 
   if (row.case_definition_status !== "approved") {
     throw new TypeError("case definition is not institution-approved");
