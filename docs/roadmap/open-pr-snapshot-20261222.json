@@ -4,7 +4,7 @@
   "auditDate": "2026-12-22",
   "source": "GitHub REST open pull request snapshot",
   "openPrCount": 42,
-  "batch": 4,
+  "batch": 5,
   "prRecords": [
     {
       "number": 71,
@@ -1255,6 +1255,250 @@
         "scripts/hpsie/agent-profile-policy.mjs",
         "scripts/hpsie/check-agent-governance.mjs",
         "test/hpsie/agent-profile-policy.test.mjs"
+      ]
+    },
+    {
+      "number": 32,
+      "title": "feat: establish governed MEDFLOW HPSIE voice-intelligence foundation",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-19T03:53:25Z",
+      "updatedAt": "2026-12-19T03:53:25Z",
+      "head": {
+        "branch": "feat/hpsie-voice-intelligence-foundation-20261218",
+        "sha": "e1135c1a30a7f5f39cbaeda5a1892040eedfbe0f"
+      },
+      "base": {
+        "branch": "feat/clinical-intelligence-census-governance-current-20261219",
+        "sha": "4b8f7d0168926342f51309b9c0e6e712f3d73a79"
+      },
+      "changedFiles": [
+        ".github/workflows/hpsie-governance.yml",
+        "docs/adr/ADR-024-hpsie-voice-intelligence-engineering-governance.md",
+        "docs/architecture/hpsie-voice-intelligence-architecture.md",
+        "docs/requirements/hpsie-voice-intelligence-requirements.md",
+        "docs/research/hpsie-asr-evidence-review.md",
+        "docs/research/hpsie/contract-compatibility-baseline.v1.json",
+        "docs/research/hpsie/evidence-claims.v1.json",
+        "docs/roadmap/hpsie-implementation-plan.md",
+        "scripts/hpsie/check-contract-compatibility.mjs",
+        "scripts/hpsie/check-evidence-traceability.mjs"
+      ]
+    },
+    {
+      "number": 31,
+      "title": "feat(architecture): establish hospital service architecture registry",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-19T03:52:29Z",
+      "updatedAt": "2026-12-22T07:38:52Z",
+      "head": {
+        "branch": "feat/hospital-service-architecture-registry-20261218",
+        "sha": "d7f51596deac0c71ea2b399ceb0244cefde417ec"
+      },
+      "base": {
+        "branch": "feat/clinical-intelligence-census-governance-20261218",
+        "sha": "a7e04fa3d01dbabbf67bb9e74dcfcf94e3062210"
+      },
+      "changedFiles": [
+        "README.md",
+        "contracts/v1/hospital-service-definition.schema.json",
+        "docs/adr/ADR-024-hospital-service-architecture-registry.md",
+        "docs/architecture/hospital-service-architecture-registry.md",
+        "test/contracts/hospital-service-definition-contract.test.js"
+      ]
+    },
+    {
+      "number": 29,
+      "title": "docs(audit): establish verified MEDFLOW implementation baseline",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-19T03:47:06Z",
+      "updatedAt": "2026-12-19T04:13:25Z",
+      "head": {
+        "branch": "audit/medflow-implementation-baseline-20261218",
+        "sha": "7952c10e5cc3767cd9d34c4518a578683aba71bd"
+      },
+      "base": {
+        "branch": "feat/clinical-intelligence-census-governance-current-20261219",
+        "sha": "4b8f7d0168926342f51309b9c0e6e712f3d73a79"
+      },
+      "changedFiles": [
+        "docs/audits/MEDFLOW_IMPLEMENTATION_BASELINE.md"
+      ]
+    },
+    {
+      "number": 28,
+      "title": "feat: implement evidence-based internal resolution and learning R0-R2",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-19T03:32:23Z",
+      "updatedAt": "2026-12-19T05:18:36Z",
+      "head": {
+        "branch": "feat/internal-resolution-learning-20261218",
+        "sha": "d93f45eaf513ef21ff36c0f5993809291a3b7e5d"
+      },
+      "base": {
+        "branch": "feat/onprem-lifecycle-security-20261218",
+        "sha": "2424c29ce5a7cafd1232e0c4bb77389ecc664b97"
+      },
+      "changedFiles": [
+        ".github/workflows/security-adversarial.yml",
+        ".github/workflows/security-supply-chain.yml",
+        "contracts/v2/resolution-case-report.schema.json",
+        "db/migrations/0019_internal_resolution_case_registry.sql",
+        "db/migrations/0020_resolution_reporter_identity_scope.sql",
+        "db/migrations/0021_resolution_security_case_scope.sql",
+        "db/migrations/0022_resolution_transition_integrity.sql",
+        "db/migrations/0023_resolution_confidential_reporter_columns.sql",
+        "db/migrations/0024_resolution_triage_and_assignments.sql",
+        "db/migrations/0025_resolution_assignment_sla_and_escalation.sql",
+        "db/roles/003_resolution_target_checker.sql",
+        "docs/adr/ADR-013-institutional-identity-postgresql-rls.md",
+        "docs/adr/ADR-019-internal-resolution-and-organizational-learning.md",
+        "docs/adr/ADR-020-recipient-accepted-case-assignment.md",
+        "docs/api/internal-resolution-api.md",
+        "docs/architecture/internal-resolution-and-learning-system.md",
+        "docs/engineering/postgres-iam-vertical-slice.md",
+        "docs/research/internal-resolution-learning-evidence-review.md",
+        "package-lock.json",
+        "package.json",
+        "scripts/bootstrap-test-db.js",
+        "security/k6/medflow-synthetic-load.js",
+        "src/http/core-v1-router.js",
+        "src/infrastructure/identity/resolve-authorization-context.js",
+        "src/infrastructure/postgres/transaction.js",
+        "src/integration/domain-events.js",
+        "src/resolution/case-contract.js",
+        "src/resolution/resolution-command-repository.js",
+        "src/resolution/resolution-policy.js",
+        "src/resolution/resolution-repository.js",
+        "test/resolution/case-contract.test.js",
+        "test/resolution/resolution-policy.test.js",
+        "test/resolution/resolution-repository.integration.test.js"
+      ]
+    },
+    {
+      "number": 27,
+      "title": "feat: clinical intelligence, automatic census and governed specialist triage",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-19T03:25:42Z",
+      "updatedAt": "2026-12-19T03:31:55Z",
+      "head": {
+        "branch": "feat/clinical-intelligence-census-governance-current-20261219",
+        "sha": "4b8f7d0168926342f51309b9c0e6e712f3d73a79"
+      },
+      "base": {
+        "branch": "feat/onprem-lifecycle-security-20261218",
+        "sha": "2424c29ce5a7cafd1232e0c4bb77389ecc664b97"
+      },
+      "changedFiles": [
+        ".github/workflows/security-adversarial.yml",
+        ".github/workflows/security-supply-chain.yml",
+        "README.md",
+        "contracts/v1/census-definition-create.schema.json",
+        "contracts/v1/census-run-create.schema.json",
+        "contracts/v1/clinical-consultation-create.schema.json",
+        "contracts/v1/clinical-evolution-draft-create.schema.json",
+        "contracts/v1/clinical-evolution-review.schema.json",
+        "contracts/v1/clinical-handoff-create.schema.json",
+        "contracts/v1/clinical-handoff-response.schema.json",
+        "contracts/v1/clinical-request-review-response.schema.json",
+        "contracts/v1/secure-message-create.schema.json",
+        "contracts/v1/transport-request-create.schema.json",
+        "contracts/v1/voice-capture-session-create.schema.json",
+        "contracts/v1/voice-extraction-candidate.schema.json",
+        "contracts/v1/workforce-assignment-create.schema.json",
+        "docs/adr/ADR-019-interdisciplinary-workforce-and-secure-communications.md",
+        "docs/adr/ADR-020-supervised-voice-first-clinical-capture.md",
+        "docs/adr/ADR-021-clinical-evolution-and-contextual-intelligence.md",
+        "docs/adr/ADR-022-automatic-census-and-population-intelligence.md",
+        "docs/adr/ADR-023-adaptive-clinical-request-triage.md",
+        "docs/architecture/automatic-hospital-census-and-population-intelligence.md",
+        "docs/architecture/clinical-evolution-and-context-intelligence.md",
+        "docs/architecture/clinical-interoperability-adapter-platform.md",
+        "docs/architecture/clinical-request-triage-and-governance.md",
+        "docs/architecture/interdisciplinary-workforce-and-care-coordination.md",
+        "docs/architecture/voice-first-clinical-capture-and-data-quality.md",
+        "docs/research/clinical-reasoning-census-and-documentation-governance.md",
+        "docs/research/workforce-interop-voice-evidence.md",
+        "docs/roadmap/clinical-intelligence-census-execution-plan.md",
+        "docs/roadmap/interdisciplinary-interop-voice-implementation-plan.md",
+        "package-lock.json",
+        "package.json",
+        "security/k6/medflow-synthetic-load.js",
+        "src/infrastructure/security/runtime-policy.js",
+        "src/server.js",
+        "test/contracts/clinical-intelligence-contracts.test.js",
+        "test/contracts/interdisciplinary-contracts.test.js",
+        "test/security/runtime-policy.test.js"
+      ]
+    },
+    {
+      "number": 24,
+      "title": "feat: secure repeatable on-prem installation and recovery lifecycle",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-12-18T20:36:36Z",
+      "updatedAt": "2026-12-22T17:01:22Z",
+      "head": {
+        "branch": "feat/onprem-lifecycle-security-20261218",
+        "sha": "6d0d403ca2158efc0dbc8209e8f6fe5fec195789"
+      },
+      "base": {
+        "branch": "feat/synthetic-hospital-environment-20261218",
+        "sha": "ca9c56fbf86868af1a0ca8123d0092edd7fb6cf2"
+      },
+      "changedFiles": [
+        ".dockerignore",
+        ".github/dependabot.yml",
+        ".github/workflows/quality.yml",
+        ".github/workflows/security-adversarial.yml",
+        ".github/workflows/security-scorecard.yml",
+        ".github/workflows/security-secrets.yml",
+        ".github/workflows/security-supply-chain.yml",
+        ".github/workflows/security.yml",
+        ".github/workflows/test.yml",
+        ".gitignore",
+        "Dockerfile",
+        "SECURITY.md",
+        "biome.json",
+        "deployment/README.md",
+        "deployment/build-release.sh",
+        "deployment/compose.demo.yaml",
+        "deployment/compose.onprem.yaml",
+        "deployment/nginx/README.md",
+        "deployment/nginx/medflow-http-context.conf.example",
+        "deployment/nginx/medflow-server.conf.example",
+        "deployment/onprem.env.example",
+        "deployment/rollback-onprem.sh",
+        "deployment/upgrade-onprem.sh",
+        "docs/runbooks/onprem-install-upgrade-and-recovery.md",
+        "docs/security/security-baseline.md",
+        "package-lock.json",
+        "package.json",
+        "public/app.js",
+        "public/core/identity-review.html",
+        "public/core/institution-setup.html",
+        "scripts/backup-postgres.sh",
+        "scripts/check-syntax.mjs",
+        "scripts/host-preflight.js",
+        "scripts/migrate.js",
+        "scripts/restore-postgres-drill.sh",
+        "scripts/validate-nginx-config.sh",
+        "security/README.md",
+        "security/adversarial-smoke.mjs",
+        "security/k6/medflow-synthetic-load.js",
+        "security/reports/.gitignore",
+        "src/infrastructure/config/load-file-secrets.js",
+        "src/infrastructure/security/runtime-policy.js",
+        "src/server.js",
+        "src/workflow/workflow-sla-worker.js",
+        "test/api/demo-api.test.js",
+        "test/security/institutional-runtime.test.js",
+        "test/security/load-file-secrets.test.js",
+        "test/security/runtime-policy.test.js"
       ]
     }
   ]
