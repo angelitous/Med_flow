@@ -133,8 +133,12 @@ function createInitialHospitalState(profile, networkSeed) {
     return "SYN-" + profile.providerCode + "-" + kind + "-" + String(patientSequence).padStart(6, "0");
   }
 
-  for (let index = 0; index < beds.length; index += 1) {
-    const bed = beds[index];
+  const bedOrder = beds
+    .map(bed => ({ bed, sortKey: random() }))
+    .sort((left, right) => left.sortKey - right.sortKey)
+    .map(item => item.bed);
+  for (let index = 0; index < bedOrder.length; index += 1) {
+    const bed = bedOrder[index];
     if (index < occupiedTarget) {
       const patientId = nextPatientId("PAT");
       bed.status = "occupied";
