@@ -28,7 +28,7 @@ const coordinateOrNull = value => {
   if (decimal !== null) return decimal;
   const raw = clean(value);
   if (!raw) return null;
-  const match = raw.match(/^(-?\\d+(?:\\.\\d+)?)\\s*[°º]\\s*(\\d+(?:\\.\\d+)?)\\s*['’′]\\s*(\\d+(?:\\.\\d+)?)(?:\\s*["”″])?\\s*([NSEWO])?$/i);
+  const match = raw.match(/^(-?\d+(?:\\.\d+)?)\\s*[°º]\\s*(\d+(?:\\.\d+)?)\\s*['’′]\\s*(\d+(?:\\.\d+)?)(?:\\s*["”″])?\\s*([NSEWO])?$/i);
   if (!match) return null;
   const degrees = Number(match[1]);
   const minutes = Number(match[2]);
