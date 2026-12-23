@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { assertMedflowEventEnvelope, EVENT_TYPE_PATTERN, isSupportedAggregateType, UUID_PATTERN } from "./event-catalog.js";
 
 function canonicalize(value) {
   if (value === null || typeof value !== "object") return JSON.stringify(value);
@@ -19,14 +20,30 @@ export function createDomainEvent(context, {
   occurredAt = new Date().toISOString(),
   actorType = "user"
 }) {
-  if (!["patient", "encounter", "capture_import", "capture_media_object", "workflow", "clinical_assessment", "clinical_outcome", "clinical_learning_governance"].includes(aggregateType)) {
+  if (!isSupportedAggregateType(aggregateType)) {
     throw new TypeError("Unsupported domain event aggregate type");
   }
-  if (typeof aggregateId !== "string" || typeof eventType !== "string" || typeof correlationId !== "string") {
-    throw new TypeError("Aggregate identifier, event type and correlation id are required");
+  if (!UUID_PATTERN.test(context?.tenantId || "") ||
+      !(context.facilityId === null || UUID_PATTERN.test(context.facilityId || ""))) {
+    throw new TypeError("Domain event tenant and facility context must use UUID identifiers");
+  }
+  if (!UUID_PATTERN.test(aggregateId || "")) {
+    throw new TypeError("aggregateId must be a UUID");
+  }
+  if (typeof eventType !== "string" || !EVENT_TYPE_PATTERN.test(eventType)) {
+    throw new TypeError("eventType must be a versioned MEDFLOW event type");
+  }
+  if (typeof correlationId !== "string" || !correlationId || correlationId.length > 256) {
+    throw new TypeError("correlationId is required and must be at most 256 characters");
   }
   if (!Number.isInteger(aggregateVersion) || aggregateVersion < 1) {
     throw new TypeError("aggregateVersion must be a positive integer");
+  }
+  if (!["user", "service", "system"].includes(actorType)) {
+    throw new TypeError("Unsupported domain event actor type");
+  }
+  if (typeof occurredAt !== "string" || !Number.isFinite(Date.parse(occurredAt))) {
+    throw new TypeError("occurredAt must be a valid timestamp");
   }
   const eventId = randomUUID();
   const payloadRef = [
@@ -75,13 +92,15 @@ export function createDomainEvent(context, {
     aggregateversion: aggregateVersion,
     actorid: actorId,
     actortype: actorType,
-    classification: "operational",
+    classification: ["clinical_assessment", "clinical_outcome", "clinical_learning_governance"].includes(aggregateType)
+      ? "clinical" : "operational",
     recordedat: new Date().toISOString(),
     data
   });
 }
 
 export async function appendOutboxEvent(client, context, event) {
+  assertMedflowEventEnvelope(event);
   const envelopeSha256 = sha256Canonical(event);
   await client.query(
     "INSERT INTO integration.outbox_events (" +
