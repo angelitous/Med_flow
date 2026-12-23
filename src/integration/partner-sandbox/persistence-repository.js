@@ -564,15 +564,26 @@ export async function claimDuePartnerPollJobs(pool, context, {
       );
       if (changed.rowCount !== 1) continue;
       const lease = changed.rows[0];
-      await client.query(
+      const reservation = await client.query(
         `INSERT INTO integration.partner_worker_capacity_leases (
            tenant_id, service_code, reservation_id, facility_id, lease_until
-         ) VALUES ($1,$2,$3,$4,$5)`,
+         )
+         SELECT job.tenant_id, $2, job.capacity_reservation_id, job.facility_id, job.lease_until
+           FROM integration.partner_poll_jobs job
+          WHERE job.tenant_id=$1 AND job.facility_id=$3 AND job.id=$4
+            AND job.status='leased'
+            AND job.capacity_reservation_id=$5
+            AND job.lease_token=$6
+            AND job.lease_generation=$7
+         RETURNING reservation_id`,
         [
-          context.tenantId, PARTNER_POLL_SERVICE_CODE, lease.capacity_reservation_id,
-          context.facilityId, lease.lease_until
+          context.tenantId, PARTNER_POLL_SERVICE_CODE, context.facilityId, row.id,
+          lease.capacity_reservation_id, lease.lease_token, lease.lease_generation
         ]
       );
+      if (reservation.rowCount !== 1) {
+        throw repoError(409, "PARTNER_WORKER_CAPACITY_LEASE_LOST", "The current partner poll job lease changed before its capacity reservation was created");
+      }
       await appendTransition(client, context, {
         jobId: row.id, fromStatus: priorStatus, toStatus: "leased",
         attemptCount: lease.attempt_count, leaseGeneration: lease.lease_generation,
