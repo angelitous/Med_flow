@@ -109,4 +109,27 @@ test("demo API enforces role scope and supports task state updates",async t=>{
  assert.equal(census.data.find(b=>b.id==="U-203").status,"occupied");
  const updatedPatients=await fetch(base+"/api/patients",{headers:{"x-demo-role":"admissions"}}).then(r=>r.json());
  assert.equal(updatedPatients.data.find(p=>p.id==="DEMO-003").status,"Hospitalizada");
+
+ const healthSystemOverview=await fetch(base+"/api/health-system/overview").then(r=>r.json());
+ assert.equal(healthSystemOverview.classification,"PUBLIC_SOURCE_REGISTRY");
+ assert.equal(healthSystemOverview.data.municipalityCount,18);
+ const healthSystemFacilities=await fetch(base+"/api/health-system/facilities?institution=SESEQ").then(r=>r.json());
+ assert.ok(healthSystemFacilities.data.length>0);
+ const healthSystemWrite=await fetch(base+"/api/health-system/facilities",{method:"POST",headers:{"content-type":"application/json"},body:"{}"});
+ assert.equal(healthSystemWrite.status,405,"health-system reference registry is read-only in DEMO");
+
+ const networkOverview=await fetch(base+"/api/synthetic-hospital/network/overview").then(r=>r.json());
+ assert.equal(networkOverview.status,200);
+ assert.equal(networkOverview.body.environment,"SYNTHETIC_ONLY");
+ assert.equal(networkOverview.body.data.network.hospitalCount,3);
+ const networkRun=await fetch(base+"/api/synthetic-hospital/network/run",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({scenarioId:"baseline",seed:23,replications:1,horizonHours:2})});
+ assert.equal(networkRun.status,201);
+ const networkRuns=await fetch(base+"/api/synthetic-hospital/network/runs").then(r=>r.json());
+ assert.equal(networkRuns.data.length,1);
+ const coordinatedReset=await fetch(base+"/api/demo/reset",{method:"POST",headers:{"content-type":"application/json"},body:"{}"});
+ assert.equal(coordinatedReset.status,200);
+ const networkRunsAfterReset=await fetch(base+"/api/synthetic-hospital/network/runs").then(r=>r.json());
+ const networkTransfersAfterReset=await fetch(base+"/api/synthetic-hospital/network/transfers").then(r=>r.json());
+ assert.equal(networkRunsAfterReset.data.length,0);
+ assert.equal(networkTransfersAfterReset.data.length,0);
 });
