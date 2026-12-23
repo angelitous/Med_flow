@@ -14,7 +14,9 @@ export function createHealthSystemService(options = {}) {
     cluesRows: options.cluesRows || [],
     seseqRows: options.seseqRows || [],
     iterRows: options.iterRows || [],
-    areaAssignments: options.areaAssignments || []
+    areaAssignments: options.areaAssignments || [],
+    capacityObservations: options.capacityObservations || [],
+    referralRelationships: options.referralRelationships || []
   });
 
   function overview() {
