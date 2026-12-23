@@ -117,7 +117,7 @@ function isQueretaro(row) {
 
 export function normalizeCluesRows(rows, options = {}) {
   if (!Array.isArray(rows)) throw new TypeError("CLUES rows debe ser arreglo.");
-  const source = { sourceId: options.sourceId || "DGIS_CLUES", url: options.sourceUrl || "https://www.dgis.salud.gob.mx/contenidos/sinais/s_clues.html", retrievedOn: options.retrievedOn || new Date().toISOString().slice(0, 10) };
+  const source = { sourceId: options.sourceId || "DGIS_CLUES", url: options.sourceUrl || "https://www.dgis.salud.gob.mx/contenidos/intercambio/clues_gobmx.html", retrievedOn: options.retrievedOn || new Date().toISOString().slice(0, 10) };
   const result = rows.filter(isQueretaro).map(row => {
     const clues = aliases(row, ["CLUES", "CLAVE_CLUES", "CLAVE_UNICA"]);
     if (!clues) return null;
@@ -126,15 +126,15 @@ export function normalizeCluesRows(rows, options = {}) {
       id: clues.toUpperCase(), clues: clues.toUpperCase(),
       name: aliases(row, ["NOMBRE DEL ESTABLECIMIENTO", "NOMBRE_ESTABLECIMIENTO", "NOMBRE DE LA UNIDAD", "NOM_ESTAB", "NOM_UNIDAD", "NOMBRE_UNIDAD", "ESTABLECIMIENTO"]),
       institution: institutionCode(aliases(row, ["NOMBRE DE LA INSTITUCION", "NOMBRE_INSTITUCION", "INSTITUCION_NOMBRE", "INSTITUCION", "CLAVE_INSTITUCION"])),
-      institutionRaw: aliases(row, ["INSTITUCION", "NOMBRE_INSTITUCION", "INSTITUCION_NOMBRE", "CLAVE_INSTITUCION"]),
-      municipalityCode: municipalityCode(aliases(row, ["MUN", "CVE_MUN", "CLAVE_MUNICIPIO"])),
+      institutionRaw: aliases(row, ["NOMBRE DE LA INSTITUCION", "INSTITUCION", "NOMBRE_INSTITUCION", "INSTITUCION_NOMBRE", "CLAVE_INSTITUCION"]),
+      municipalityCode: municipalityCode(aliases(row, ["CLAVE DE MUNICIPIO", "CLAVE_MUNICIPIO", "MUN", "CVE_MUN"])),
       municipality: aliases(row, ["NOM_MUN", "MUNICIPIO", "NOMBRE_MUNICIPIO"]),
-      localityCode: aliases(row, ["LOC", "CVE_LOC", "CLAVE_LOCALIDAD"]),
+      localityCode: aliases(row, ["CLAVE DE LOCALIDAD", "CLAVE_LOCALIDAD", "LOC", "CVE_LOC"]),
       locality: aliases(row, ["NOM_LOC", "LOCALIDAD", "NOMBRE_LOCALIDAD"]),
       address: aliases(row, ["DOMICILIO", "DIRECCION", "VIALIDAD", "CALLE"]),
       postalCode: aliases(row, ["CODIGO_POSTAL", "CP", "COD_POSTAL"]),
       latitude: coordinateOrNull(aliases(row, ["LAT_DECIMAL", "LATITUD", "LATITUDE", "LAT"])),
-      longitude: decimalOrNull(aliases(row, ["LONGITUD", "LONGITUDE", "LON", "LONG"])),
+      longitude: coordinateOrNull(aliases(row, ["LONGITUD", "LONGITUDE", "LON", "LONG"])),
       rawFacilityType: typeRaw,
       facilityType: facilityType(typeRaw),
       levelOfCare: aliases(row, ["NIVEL_ATENCION", "NIVEL_DE_ATENCION", "NIVEL"]),
