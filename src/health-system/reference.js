@@ -2,7 +2,7 @@ export const HEALTH_SYSTEM_MODEL_VERSION = "0.1.0";
 export const QUERETARO_ENTITY_CODE = "22";
 
 export const SOURCES = {
-  clues: { id: "DGIS_CLUES", title: "Catálogo CLUES", url: "https://www.dgis.salud.gob.mx/contenidos/sinais/s_clues.html", downloadUrl: "https://gobi.salud.gob.mx/Bases_Clues.html", latestListedArchiveSnapshot: "2026-11", catalogPageLastUpdated: "2026-09" },
+  clues: { id: "DGIS_CLUES", title: "Catálogo CLUES", url: "https://www.dgis.salud.gob.mx/contenidos/intercambio/clues_gobmx.html", downloadUrl: "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx?V=2026.10.27", latestPublishedSnapshot: "2026-09", catalogPageLastUpdated: "2026-09", format: "XLSX", sizeMB: 25.4 },
   seseq: { id: "SESEQ_PRIMARY_CARE_DIRECTORY", title: "Directorio de Centros de Salud SESEQ", url: "https://www.seseq.gob.mx/dir_unidades" },
   hospitals: { id: "SESEQ_HOSPITAL_DIRECTORY", title: "Directorio de Hospitales SESEQ", url: "https://www.seseq.gob.mx/hospitales" },
   iter: { id: "INEGI_CPV2020_ITER", title: "Censo de Población y Vivienda 2020 — ITER", url: "https://www.inegi.org.mx/programas/ccpv/2020/#Datos_abiertos" },
