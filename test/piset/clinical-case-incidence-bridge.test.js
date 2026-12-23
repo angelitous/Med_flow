@@ -51,7 +51,7 @@ function aggregate(period, count, denominator = 100000, overrides = {}) {
 
 test("projects authorized, adjudicated aggregate case counts into a per-100k incidence rate", () => {
   const result = projectAuthorizedClinicalCaseRates([aggregate("2026-11", 20, 50000)], { policy, asOf });
-  assert.equal(result.acceptedCount, 1);
+  assert.equal(result.acceptedCount, 1, JSON.stringify(result.rejected));
   assert.equal(result.rejectedCount, 0);
   assert.equal(result.suppressedCount, 0);
   assert.equal(result.observations[0].measure_code, "incidence_rate_per_100k");
