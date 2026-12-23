@@ -33,7 +33,15 @@ No prediction, acceptance click, provisional discharge code or unadjudicated out
 | Model artifact registry | src/clinical-learning/model-registry.js | Local write-once non-PHI candidate artifact storage |
 | Synthetic demonstrator | simulation/clinical-learning/ | Generated data only; never clinically releasable |
 
-## 3. Dataset eligibility
+## 3. Read-only clinical source adapter
+
+`src/clinical-learning/source-adapter.js` is the anti-corruption boundary between institutional repositories and the dataset builder. It accepts institution-owned read-only ports for prediction records, finalized feedback, independent adjudication, purpose-specific authorization and privacy assessments. A separate feature projection must explicitly return a minimized numeric feature vector; the adapter requests projection with identifiers disallowed and derives the patient partition key through an institution-controlled HMAC service.
+
+The adapter only assembles a supervised example when the finalized outcome is linked to an independently adjudicated reference and current authorization/privacy evidence. It runs the same temporal and eligibility checks used by the dataset builder. Rejections expose opaque references and reason codes, not source payloads. Pagination is bounded and repeated cursors fail closed.
+
+This is a tested integration contract, not a claim that a particular hospital's repositories are already connected. Implementations must bind the ports to the institution's actual physician feedback, outcome, adjudication, authorization and privacy repositories; the adapter does not create parallel clinical records or write to those systems.
+
+## 4. Dataset eligibility
 
 A clinical example must satisfy all of the following at snapshot time:
 
@@ -49,7 +57,7 @@ A clinical example must satisfy all of the following at snapshot time:
 
 This first reference implementation intentionally supports a binary endpoint only. Multiclass, time-to-event, competing-risk, causal and multimodal tasks need separate task definitions and evaluation protocols.
 
-## 4. Patient-level split and leakage prevention
+## 5. Patient-level split and leakage prevention
 
 Patients, not encounters, are assigned to train, validation and test using a keyed deterministic hash:
 
@@ -76,7 +84,7 @@ t_{feature\_asof} \le t_{prediction} < t_{outcome} \le t_{adjudication} \le t_{s
 
 The dataset manifest includes schema version, feature names, split policy, split counts, source-manifest lineage and SHA-256 digests of the actual train, validation and test payloads. The orchestrator recomputes all three digests before training and fails closed on any mismatch. Clinical manifests require an Ed25519 signature from an institution-managed signing key. Keep the signing private key outside the application repository and rotate it under institutional key-management procedures.
 
-## 5. Reference training and continual-learning extension
+## 6. Reference training and continual-learning extension
 
 The initial learner is transparent binary logistic regression:
 
@@ -98,7 +106,7 @@ An EWC-compatible extension is provided through a supplied diagonal Fisher estim
 
 The reference trainer accepts a previous model, Fisher diagonal and an explicitly supplied replay set. It never fetches cases or silently constructs replay from production encounters. Replay selection, privacy controls, sampling weights and task compatibility must be governed by the upstream dataset builder.
 
-## 6. Calibration and metrics
+## 7. Calibration and metrics
 
 Temperature scaling is fitted on the validation split only:
 
@@ -110,7 +118,7 @@ Evaluation is performed against a held-out test split per declared experiment. R
 
 The acceptance policy must be predeclared for the intended task. The synthetic demonstrator uses absolute sensitivity/AUROC/calibration gates and does not compare sensitivity against the trivial all-positive constant baseline. Clinical candidates must supply a predeclared reference model and use paired sensitivity non-inferiority. Thresholds in the synthetic demonstration are engineering test values only; they are not clinical acceptance criteria. Repeatedly selecting candidates against the same test set creates test-set overfitting. A real study needs a locked external or prospective evaluation set and an evaluation-use registry that prevents untracked reuse.
 
-## 7. Drift monitoring
+## 8. Drift monitoring
 
 The initial monitor computes population stability index (PSI) for configured numeric features:
 
@@ -120,7 +128,7 @@ PSI = \sum_b (p_b-q_b)\ln(p_b/q_b)
 
 PSI is a screening signal, not proof of model performance deterioration or clinical harm. A drift alert creates a review signal only. It does not change model weights, calibration, thresholds, clinical protocols or patient-care recommendations.
 
-## 8. Model state and safety boundary
+## 9. Model state and safety boundary
 
 Every artifact stores model parameters, feature schema, dataset manifest digest, artifact digest, training configuration, calibration provenance and evaluation metrics. The local registry is write-once.
 
@@ -132,7 +140,7 @@ The following invariants apply to every candidate produced by the reference orch
 - deploymentPerformed = false
 - eligibleForClinicalUse = false
 
-## 9. References
+## 10. References
 
 - Kirkpatrick et al. (2017), Overcoming catastrophic forgetting in neural networks, PNAS. DOI: 10.1073/pnas.1611835114.
 - Li & Hoiem (2017), Learning without Forgetting, IEEE TPAMI. DOI: 10.1109/TPAMI.2017.2773081.
