@@ -230,7 +230,7 @@ export async function getPisetOverview(pool,context,{correlationId=randomUUID()}
             AND wa.status='active' AND wa.valid_from<=now()
             AND (wa.valid_until IS NULL OR wa.valid_until>now())
           GROUP BY hs.service_code,wa.workforce_role_code
-          ORDER BY hs.service_code,wa.workforce_role_code`,
+          ORDER BY hs.service_code,wa.workforce_role_code LIMIT 5001`,
         [context.tenantId,context.facilityId,context.serviceId??null]
       );
       operationalWorkforce=buildWorkforceSnapshot(workforceResult.rows,{
