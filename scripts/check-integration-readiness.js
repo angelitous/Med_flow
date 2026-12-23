@@ -1,6 +1,8 @@
 import { readFile, readdir, stat } from "node:fs/promises";
 import { dirname, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import Ajv2020 from "ajv/dist/2020.js";
+import addFormats from "ajv-formats";
 import { buildMergeReadinessReport, validateModuleCatalog } from "../src/integration/module-registry.js";
 import { SUPPORTED_AGGREGATE_TYPES, EVENT_TYPE_PATTERN } from "../src/integration/event-catalog.js";
 
@@ -102,8 +104,9 @@ export function validateMergePlan(plan, catalog) {
 }
 
 async function main() {
-  const [catalog, plan, eventSchema] = await Promise.all([
+  const [catalog, catalogSchema, plan, eventSchema] = await Promise.all([
     readJson("contracts/integration/v1/module-catalog.json"),
+    readJson("contracts/integration/v1/module-catalog.schema.json"),
     readJson("contracts/integration/v1/merge-plan.json"),
     readJson("contracts/v2/event-envelope.schema.json")
   ]);
@@ -121,6 +124,12 @@ async function main() {
   }
   const catalogResult = validateModuleCatalog(catalog);
   const planResult = validateMergePlan(plan, catalog);
+  const catalogAjv = new Ajv2020({ allErrors: true, strict: true });
+  addFormats(catalogAjv);
+  const validateCatalogSchema = catalogAjv.compile(catalogSchema);
+  const catalogSchemaValid = validateCatalogSchema(catalog);
+  const catalogSchemaErrors = catalogSchemaValid ? [] : (validateCatalogSchema.errors || [])
+    .map(error => "module_catalog_schema:" + error.instancePath + ":" + error.message);
   const schemaAggregateTypes = eventSchema?.properties?.aggregatetype?.enum || [];
   const missingAggregateTypes = SUPPORTED_AGGREGATE_TYPES.filter(type => !schemaAggregateTypes.includes(type));
   const unexpectedSchemaTypes = schemaAggregateTypes.filter(type => !SUPPORTED_AGGREGATE_TYPES.includes(type));
@@ -129,6 +138,7 @@ async function main() {
   const errors = [
     ...catalogResult.errors,
     ...planResult.errors,
+    ...catalogSchemaErrors,
     ...missingAggregateTypes.map(type => "event_schema_missing_aggregate_type:" + type),
     ...unexpectedSchemaTypes.map(type => "event_schema_has_unsupported_aggregate_type:" + type),
     ...(!regexEquivalent || !EVENT_TYPE_PATTERN.test("com.medflow.integration.health.v1")
