@@ -5,7 +5,7 @@ import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import { resolve } from "node:path";
 import { validateModuleCatalog, satisfiesContractRange } from "../../src/integration/module-registry.js";
-import { validateCurrentBase, validateMergePlan } from "../../scripts/check-integration-readiness.js";
+import { validateCurrentBase, validateMergePlan, validateStagedBranchRefs } from "../../scripts/check-integration-readiness.js";
 import { createDomainEvent } from "../../src/integration/domain-events.js";
 import { assertMedflowEventEnvelope, SUPPORTED_AGGREGATE_TYPES } from "../../src/integration/event-catalog.js";
 
@@ -25,6 +25,59 @@ test("merge readiness rejects stale or mismatched pull-request base revisions", 
     baseRef: "main", baseSha: baseline.commit
   }).errors.includes("merge_plan_base_branch_mismatch"), true);
   assert.equal(validateCurrentBase(planSnapshot, {}).checked, false);
+});
+
+test("staged module refs must match pinned PR heads, contain base commits and preserve behind counts", () => {
+  const planFixture = {
+    baseline: { branch: "integration", commit: "a".repeat(40) },
+    sequence: [
+      {
+        pullRequest: 76, branch: "topic-clinical", headSha: "b".repeat(40),
+        baseBranch: "integration", baseSha: "0".repeat(40),
+        commitsBehindTargetBase: 2, commitsBehindIntegrationSnapshot: 2
+      },
+      {
+        pullRequest: 79, branch: "topic-piset-child", headSha: "c".repeat(40),
+        baseBranch: "topic-piset", baseSha: "d".repeat(40),
+        commitsBehindTargetBase: 0, commitsBehindIntegrationSnapshot: 4
+      }
+    ]
+  };
+  const refs = new Map([
+    ["refs/remotes/origin/integration", "a".repeat(40)],
+    ["refs/remotes/origin/topic-clinical", "b".repeat(40)],
+    ["refs/remotes/origin/topic-piset", "d".repeat(40)],
+    ["refs/remotes/origin/topic-piset-child", "c".repeat(40)]
+  ]);
+  const ancestors = new Set([
+    ["0".repeat(40), "b".repeat(40)].join(":"),
+    ["0".repeat(40), "a".repeat(40)].join(":"),
+    ["d".repeat(40), "c".repeat(40)].join(":"),
+    ["d".repeat(40), "d".repeat(40)].join(":")
+  ]);
+  const counts = new Map([
+    ["b".repeat(40)+":"+"a".repeat(40), 2],
+    ["b".repeat(40)+":"+"a".repeat(40), 2],
+    ["c".repeat(40)+":"+"d".repeat(40), 0],
+    ["c".repeat(40)+":"+"a".repeat(40), 4]
+  ]);
+  const inspect = () => validateStagedBranchRefs(planFixture, {
+    resolveRef: ref => refs.get(ref) ?? null,
+    isAncestor: (ancestor, descendant) => ancestors.has(ancestor + ":" + descendant),
+    countBehind: (head, target) => counts.get(head + ":" + target) ?? 0
+  });
+  assert.equal(inspect().valid, true, inspect().errors.join(","));
+
+  refs.set("refs/remotes/origin/topic-clinical", "e".repeat(40));
+  assert.ok(inspect().errors.includes("staged_pr_head_sha_stale:76"));
+  refs.set("refs/remotes/origin/topic-clinical", "b".repeat(40));
+
+  counts.set("b".repeat(40)+":"+"a".repeat(40), 5);
+  assert.ok(inspect().errors.includes("staged_pr_target_behind_count_stale:76"));
+  counts.set("b".repeat(40)+":"+"a".repeat(40), 2);
+
+  refs.delete("refs/remotes/origin/topic-piset-child");
+  assert.ok(inspect().errors.includes("staged_pr_branch_missing:79"));
 });
 
 test("module catalog resolves a deterministic dependency-first merge order", () => {
