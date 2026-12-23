@@ -73,7 +73,7 @@ test("clinical eligibility rejects administrative coding and unsupported labels"
 
 test("clinical eligibility rejects labels that disagree with independent reference adjudication", () => {
   const record = makeClinicalRecord(7, {
-    adjudication: { ...makeClinicalRecord(7).adjudication, referenceLabel: 1 }
+    adjudication: { ...makeClinicalRecord(7).adjudication, referenceLabel: 0 }
   });
   const result = evaluateClinicalLearningEligibility(record, { snapshotAt: now });
   assert.equal(result.eligible, false);
