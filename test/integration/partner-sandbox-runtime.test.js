@@ -143,8 +143,10 @@ test("runtime fails closed when the institutional transport cannot attest mTLS p
 
 test("runtime performs one read-only FHIR GET and records only a redacted shadow observation", async () => {
   const p = ports();
+  const trustedDigest = "a".repeat(64);
   const result = await executeFhirSandboxPull({
-    connector, profile, trustedResourceId: resource.id, ...p, now: CLOCK
+    connector, profile, trustedResourceId: resource.id,
+    trustedSourceReferenceDigest: trustedDigest, ...p, now: CLOCK
   });
   assert.equal(result.status, "shadow_recorded");
   assert.equal(result.outcome, "discharge_candidate");
@@ -157,6 +159,7 @@ test("runtime performs one read-only FHIR GET and records only a redacted shadow
   assert.equal(p.calls.requests[0].init.headers.accept, "application/fhir+json");
   assert.equal("authorization" in p.calls.requests[0].init.headers, false);
   assert.equal(p.calls.observations.length, 1);
+  assert.equal(p.calls.observations[0].observation.sourceReferenceDigest, trustedDigest);
   const stored = JSON.stringify(p.calls.observations[0]);
   for (const externalValue of ["enc-synth-0042", "pat-synth-0042", "Paciente", "Patient/"]) {
     assert.equal(stored.includes(externalValue), false);

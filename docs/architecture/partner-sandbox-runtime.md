@@ -82,14 +82,52 @@ FHIR non-discharge states may be recorded as non-discharge observations, but the
 | Shadow sink unavailable | Preserve cursor and retry through the scheduler |
 | Cursor conflict | Keep idempotent shadow evidence; re-read cursor before next attempt |
 
-## 7. Deployment and activation boundary
+## 7. Durable registry and approval
 
-The implementation currently includes the connector contract, runtime, synthetic example, and unit tests. It deliberately does **not** include:
-- a production credential provider, mTLS client implementation or live secret-manager adapter;
-- a database migration/repository for connector records, cursors or shadow evidence;
-- a scheduler/lease worker for partner pulls;
-- partner-specific approval, certificate rotation, DNS/egress firewall enforcement or live sandbox access;
-- automatic routing from shadow evidence into the durable clinical event inbox;
-- write-back, Patient search, MPI matching, bed assignment, discharge mutation, signature or clinical decision.
+Migration `0029_partner_sandbox_runtime.sql` creates the following tenant/facility-scoped resources in the existing `integration` schema:
 
-These are separate institutional integration gates. A live partner must supply its implementation guide, signed source authority, test credentials, certificate identity, endpoint allowlist, retention requirements and downtime/correction policy. Security, privacy, clinical and operations owners must approve a shadow comparison before any downstream workflow activation.
+- `partner_connectors`: immutable partner-profile and connector JSON snapshots, canonical digests, activation status and creator/approver/activator identities.
+- `partner_connector_targets`: one pre-authorized resource target per partner and digest. It stores a protected-reference URI and a 256-bit source-reference digest, never the external FHIR resource ID.
+- `partner_poll_jobs`: recurring poll state, bounded attempts, due time, lease token, lease generation, owner and expiry.
+- `partner_connector_cursors`: ETag, opaque version token and optimistic revision for each target.
+- `partner_shadow_observations`: append-only redacted outcome, internal aggregate/location reference, source lineage and payload digest.
+- `partner_poll_job_transitions`: append-only audit trail for enqueue, claim/reclaim, completion, retry and quarantine.
+
+Registration is restricted to the closed synthetic partner schema and sandbox connector schema. Connector JSON can contain a Vault reference and TLS server name, but never certificate bytes, private keys, access tokens or passwords. The partner profile schema is validated again at the persistence boundary so unknown fields—including accidental patient data—cannot be stored.
+
+Connector activation has a two-person gate: the creator cannot approve their own connector. The record must transition from `draft` to `approved` before it can become `active`. “Active” here means active for the synthetic sandbox only; it does not authorize a production connector.
+
+## 8. Tenant scope and database permissions
+
+The application uses the existing `medflow_app` role with RLS forced on all new tables. Permissions are explicit:
+
+- `integration.partner.sandbox.read`: inspect the connector, job, cursor and shadow projection for the authorized facility.
+- `integration.partner.sandbox.manage`: register, independently approve and activate connectors; add pre-authorized targets.
+- `integration.partner.sandbox.process`: claim jobs, persist cursors and append shadow observations.
+
+The worker receives a MEDFLOW authorization context resolved from an active service principal, current facility membership, role binding, policy grant and verified token. It processes one tenant/facility scope at a time. It does not scan every tenant and does not use a BYPASSRLS or superuser login.
+
+The resource-reference vault is responsible for validating that the protected reference belongs to the connector and returning the external Encounter ID only at execution time. The runtime receives a trusted 256-bit reference digest separately. PostgreSQL persists the protected reference URI and digest, not the partner resource ID. The transport provider retrieves the referenced mTLS material from the institutional secret manager and must validate the actual peer certificate chain and server name.
+
+## 9. Poll scheduler, retries and fencing
+
+The worker claims due jobs with `FOR UPDATE SKIP LOCKED`. Each claim increments the attempt count and lease generation and assigns a new random fencing token. Expired leases can be reclaimed; a worker with an older token/generation cannot complete, quarantine or reschedule a job after another worker has reclaimed it.
+
+Worker concurrency is bounded from 1 to 8. The connector contract controls a poll interval between 30 seconds and 24 hours, and retry attempts and delays are bounded. Successful and 304 polls return the job to `pending` with the next scheduled time. Transient transport/server failures receive a capped retry; exhausted work becomes `dead`; invalid source/profile, authorization failures or conflicting shadow evidence become `quarantined`.
+
+The worker does not hold a database transaction open during network access. It claims and commits a lease, performs the one remote GET through the injected mTLS transport, writes a shadow observation in a separate authorized transaction, advances the cursor with compare-and-swap only after durable evidence, then finalizes the job under its lease token.
+
+## 10. Deployment and activation boundary
+
+The implementation now includes the synthetic connector registry, approval flow, target enqueueing, PostgreSQL cursor/shadow repositories and recurring leased worker. The following remain unimplemented and are separate institutional gates:
+
+- a concrete production mTLS transport and Vault/secret-manager adapter;
+- host-level egress allowlisting, DNS-rebinding protection and private-address/metadata-service blocking;
+- institution-specific onboarding for non-synthetic partner implementation guides, vocabulary and source-authority mappings;
+- operator UI for quarantined/dead queues, reviewed redrive, certificate rotation and partner downtime;
+- backup/restore and retention schedules for connector metadata, cursor state and shadow evidence;
+- approved live partner sandbox credentials and clinical/security/privacy/operations acceptance.
+
+No PHI production activation is authorized by this synthetic runtime. No partner write-back, Patient search, automatic MPI match, encounter discharge, bed assignment, clinical signature or financial transaction is implemented. Shadow observations are not routed into the clinical inbox/outbox and do not mutate clinical or operational domain state.
+
+A live partner requires its signed implementation guide, source authority, endpoint/network and certificate controls, protected payload/reference custody, retention policy, outage/correction contract, read-back and shadow comparison evidence, a rollback plan and formal institutional approval.
