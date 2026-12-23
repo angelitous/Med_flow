@@ -233,7 +233,7 @@ export function normalizeIterRows(rows, options = {}) {
         privateInstitution: intOrNull(aliases(row, ["PAFIL_IPRIV", "PAFIL_IPRI"])),
         otherInstitution: intOrNull(aliases(row, ["PAFIL_OTRA", "PAFIL_OTRAI"]))
       },
-      latitude: decimalOrNull(aliases(row, ["LATITUD", "LATITUDE", "LAT"])),
+      latitude: coordinateOrNull(aliases(row, ["LAT_DECIMAL", "LATITUD", "LATITUDE", "LAT"])),
       longitude: coordinateOrNull(aliases(row, ["LON_DECIMAL", "LONGITUD", "LONGITUDE", "LON", "LONG"])),
       source
     };
