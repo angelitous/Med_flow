@@ -1,0 +1,750 @@
+import {
+  NETWORK_CLASSIFICATION,
+  NETWORK_MODEL_VERSION,
+  NETWORK_SCENARIOS,
+  QUERETARO_HOSPITAL_PROFILES
+} from "./network-catalog.js";
+
+const PREFIX = "/api/synthetic-hospital/network";
+const clone = value => structuredClone(value);
+const round = value => Math.round(value * 100) / 100;
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+function domainError(message, status = 400, code = "INVALID_REQUEST") {
+  return Object.assign(new Error(message), { status, code });
+}
+
+function response(kind, data, status = 200) {
+  return {
+    status,
+    body: {
+      kind,
+      version: NETWORK_MODEL_VERSION,
+      environment: NETWORK_CLASSIFICATION,
+      data
+    }
+  };
+}
+
+function assertAllowedKeys(value, allowed, label) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw domainError(label + " debe ser un objeto JSON.", 400, "INVALID_BODY");
+  }
+  for (const key of Object.keys(value)) {
+    if (!allowed.includes(key)) {
+      throw domainError("Campo no permitido: " + key, 400, "UNKNOWN_FIELD");
+    }
+  }
+}
+
+function hashText(value) {
+  let hash = 2166136261;
+  for (const character of value) {
+    hash ^= character.charCodeAt(0);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function seededRandom(seed) {
+  let state = Number(seed) >>> 0;
+  return function random() {
+    state = (state + 0x6D2B79F5) >>> 0;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function allocateCounts(total, entries) {
+  const fixed = entries.reduce((sum, entry) => sum + (Number.isInteger(entry.fixedBeds) ? entry.fixedBeds : 0), 0);
+  if (fixed > total) throw new Error("Fixed department beds exceed hospital capacity.");
+  const variable = entries.filter(entry => !Number.isInteger(entry.fixedBeds));
+  const weightTotal = variable.reduce((sum, entry) => sum + entry.bedWeight, 0);
+  if (variable.length && weightTotal <= 0) throw new Error("Department bed weights must be positive.");
+
+  const allocation = new Map();
+  for (const entry of entries) {
+    if (Number.isInteger(entry.fixedBeds)) allocation.set(entry.id, entry.fixedBeds);
+  }
+  let assigned = fixed;
+  for (let index = 0; index < variable.length; index += 1) {
+    const entry = variable[index];
+    const beds = index === variable.length - 1
+      ? total - assigned
+      : Math.floor((total - fixed) * entry.bedWeight / weightTotal);
+    allocation.set(entry.id, beds);
+    assigned += beds;
+  }
+  return allocation;
+}
+
+function workforceDistribution(profile) {
+  const weights = [
+    ["medical", 0.18],
+    ["nursing", 0.34],
+    ["diagnostics", 0.10],
+    ["administration", 0.10],
+    ["operations", 0.13],
+    ["support", 0.15]
+  ];
+  let assigned = 0;
+  return weights.map(([role, weight], index) => {
+    const count = index === weights.length - 1
+      ? profile.workforce.total - assigned
+      : Math.floor(profile.workforce.total * weight);
+    assigned += count;
+    return { role, count };
+  });
+}
+
+function createInitialHospitalState(profile, networkSeed) {
+  const random = seededRandom((networkSeed ^ hashText(profile.id)) >>> 0);
+  const allocations = allocateCounts(profile.capacity.censableBeds, profile.departmentModel);
+  const beds = [];
+  let bedSequence = 0;
+
+  for (const department of profile.departmentModel) {
+    const count = allocations.get(department.id) || 0;
+    for (let index = 0; index < count; index += 1) {
+      bedSequence += 1;
+      beds.push({
+        id: profile.providerCode + "-" + profile.id.slice(-3).toUpperCase() + "-" + String(bedSequence).padStart(4, "0"),
+        departmentId: department.id,
+        departmentName: department.name,
+        status: "available",
+        patientId: null,
+        synthetic: true
+      });
+    }
+  }
+
+  const occupiedTarget = Math.round(profile.capacity.censableBeds * profile.initialOccupancy);
+  const cleaningTarget = Math.floor(profile.capacity.censableBeds * 0.025);
+  const maintenanceTarget = Math.floor(profile.capacity.censableBeds * 0.015);
+  const reservedTarget = Math.floor(profile.capacity.censableBeds * 0.01);
+  const occupiedBedIds = new Set();
+  const patients = [];
+  let patientSequence = 0;
+
+  function nextPatientId(kind) {
+    patientSequence += 1;
+    return "SYN-" + profile.providerCode + "-" + kind + "-" + String(patientSequence).padStart(6, "0");
+  }
+
+  for (let index = 0; index < beds.length; index += 1) {
+    const bed = beds[index];
+    if (index < occupiedTarget) {
+      const patientId = nextPatientId("PAT");
+      bed.status = "occupied";
+      bed.patientId = patientId;
+      occupiedBedIds.add(bed.id);
+      patients.push({
+        id: patientId,
+        encounterId: "SYN-ENC-" + patientId,
+        hospitalId: profile.id,
+        careSetting: "inpatient",
+        status: "admitted",
+        departmentId: bed.departmentId,
+        bedId: bed.id,
+        synthetic: true
+      });
+    } else if (index < occupiedTarget + cleaningTarget) {
+      bed.status = "cleaning";
+    } else if (index < occupiedTarget + cleaningTarget + maintenanceTarget) {
+      bed.status = "maintenance";
+    } else if (index < occupiedTarget + cleaningTarget + maintenanceTarget + reservedTarget) {
+      bed.status = "reserved";
+    }
+  }
+
+  for (let index = 0; index < profile.emergencyCensus; index += 1) {
+    const patientId = nextPatientId("ED");
+    patients.push({
+      id: patientId,
+      encounterId: "SYN-ENC-" + patientId,
+      hospitalId: profile.id,
+      careSetting: "emergency",
+      status: ["waiting", "triage", "assessment"][index % 3],
+      departmentId: "ED",
+      bedId: null,
+      synthetic: true
+    });
+  }
+
+  const outpatientCount = profile.activity.outpatientConsultations.value;
+  for (let index = 0; index < outpatientCount; index += 1) {
+    const patientId = nextPatientId("OUT");
+    patients.push({
+      id: patientId,
+      encounterId: "SYN-ENC-" + patientId,
+      hospitalId: profile.id,
+      careSetting: "outpatient",
+      status: index % 5 === 0 ? "scheduled" : "completed",
+      departmentId: "OUT",
+      bedId: null,
+      synthetic: true
+    });
+  }
+
+  const workforce = [];
+  let staffSequence = 0;
+  const roleCounts = workforceDistribution(profile);
+  for (const role of roleCounts) {
+    for (let index = 0; index < role.count; index += 1) {
+      staffSequence += 1;
+      const onDuty = random() < profile.workforce.shiftShare;
+      workforce.push({
+        id: "SYN-" + profile.providerCode + "-STAFF-" + String(staffSequence).padStart(5, "0"),
+        hospitalId: profile.id,
+        role: role.role,
+        status: !onDuty ? "off_duty" : random() < 0.28 ? "busy" : "available",
+        onDuty,
+        synthetic: true
+      });
+    }
+  }
+
+  const bedMetrics = summarizeBeds(beds);
+  const staffMetrics = summarizeWorkforce(workforce);
+  const departments = profile.departmentModel.map(item => ({
+    id: item.id,
+    name: item.name,
+    modeledBedCapacity: allocations.get(item.id) || 0,
+    occupiedBeds: beds.filter(bed => bed.departmentId === item.id && bed.status === "occupied").length,
+    availableBeds: beds.filter(bed => bed.departmentId === item.id && bed.status === "available").length,
+    allocationClassification: "SYNTHETIC_ASSUMPTION"
+  }));
+
+  return {
+    profile,
+    beds,
+    patients,
+    workforce,
+    departments,
+    bedMetrics,
+    staffMetrics,
+    patientSequence,
+    latestMetrics: null,
+    events: [],
+    stateVersion: 0
+  };
+}
+
+function summarizeBeds(beds) {
+  const result = {
+    total: beds.length,
+    occupied: 0,
+    available: 0,
+    reserved: 0,
+    cleaning: 0,
+    maintenance: 0
+  };
+  for (const bed of beds) {
+    if (Object.hasOwn(result, bed.status)) result[bed.status] += 1;
+  }
+  result.occupancyPct = result.total ? round(result.occupied / result.total * 100) : 0;
+  return result;
+}
+
+function summarizeWorkforce(workforce) {
+  const byRole = {};
+  const onDutyByRole = {};
+  for (const member of workforce) {
+    byRole[member.role] = (byRole[member.role] || 0) + 1;
+    if (member.onDuty) onDutyByRole[member.role] = (onDutyByRole[member.role] || 0) + 1;
+  }
+  return {
+    total: workforce.length,
+    onDuty: workforce.filter(member => member.onDuty).length,
+    byRole,
+    onDutyByRole,
+    sourceClassification: workforce.length ? workforce[0].synthetic ? "SYNTHETIC_ONLY" : "UNKNOWN" : "SYNTHETIC_ONLY"
+  };
+}
+
+function summarizeHospital(profile, state) {
+  const encounterCounts = state.patients.reduce((counts, patient) => {
+    counts[patient.careSetting] = (counts[patient.careSetting] || 0) + 1;
+    return counts;
+  }, {});
+  return {
+    id: profile.id,
+    name: profile.name,
+    shortName: profile.shortName,
+    provider: profile.provider,
+    providerCode: profile.providerCode,
+    municipality: profile.municipality,
+    hospitalType: profile.hospitalType,
+    capacity: clone(profile.capacity),
+    workforce: {
+      total: profile.workforce.total,
+      basis: profile.workforce.basis,
+      method: profile.workforce.method,
+      modeledOnDuty: state.staffMetrics.onDuty,
+      distribution: clone(state.staffMetrics.byRole),
+      onDutyDistribution: clone(state.staffMetrics.onDutyByRole)
+    },
+    infrastructure: {
+      censableBeds: profile.capacity.censableBeds,
+      consultationRooms: profile.capacity.consultationRooms,
+      operatingRooms: profile.capacity.operatingRooms,
+      departments: state.departments.length
+    },
+    bedInventory: clone(state.bedMetrics),
+    encounterCounts,
+    activityPer24Hours: Object.fromEntries(
+      Object.entries(profile.activity).map(([key, item]) => [key, {
+        value: item.value,
+        classification: item.classification,
+        basis: item.method || item.source || null
+      }])
+    ),
+    campusModel: clone(profile.campusModel),
+    latestMetrics: clone(state.latestMetrics),
+    stateVersion: state.stateVersion,
+    classification: NETWORK_CLASSIFICATION
+  };
+}
+
+function makeEvents(profile, arrivals, horizonHours, random, limit = 600) {
+  const types = [
+    "patient.arrived",
+    "triage.started",
+    "assessment.completed",
+    "diagnostic.ordered",
+    "patient.admission_requested"
+  ];
+  const events = [];
+  const eventCount = Math.min(arrivals * types.length, limit);
+  for (let index = 0; index < eventCount; index += 1) {
+    const minute = Math.floor(random() * horizonHours * 60);
+    events.push({
+      eventId: profile.id + ":SIM-EVENT:" + String(index + 1).padStart(6, "0"),
+      hospitalId: profile.id,
+      minute,
+      eventType: types[index % types.length],
+      patientRef: "SYN-" + profile.providerCode + "-FLOW-" + String(Math.floor(index / types.length) + 1).padStart(6, "0"),
+      classification: NETWORK_CLASSIFICATION
+    });
+  }
+  events.sort((left, right) => left.minute - right.minute || left.eventId.localeCompare(right.eventId));
+  return events;
+}
+
+function simulateOne(profile, state, scenario, seed, horizonHours) {
+  const random = seededRandom((seed ^ hashText(profile.id)) >>> 0);
+  const period = horizonHours / 24;
+  const demandVariation = 0.94 + random() * 0.12;
+  const staffFactor = scenario.staffAvailability;
+  const demandFactor = scenario.demandMultiplier;
+  const activity = profile.activity;
+
+  const outpatientDemand = Math.round(activity.outpatientConsultations.value * period * demandVariation * demandFactor);
+  const outpatientCapacity = Math.round(activity.outpatientConsultations.value * period * 1.08 * staffFactor);
+  const outpatientCompleted = Math.min(outpatientDemand, outpatientCapacity);
+
+  const emergencyArrivals = Math.round(activity.emergencyVisits.value * period * (0.94 + random() * 0.12) * demandFactor);
+  const emergencyCapacity = Math.round(activity.emergencyVisits.value * period * 1.04 * staffFactor);
+  const emergencyServed = Math.min(emergencyArrivals, emergencyCapacity);
+  const emergencyBacklog = Math.max(0, emergencyArrivals - emergencyServed);
+
+  const admissionRate = profile.providerCode === "IMSS" ? 0.3 : 0.2;
+  const admissionRequests = Math.round(emergencyArrivals * admissionRate * scenario.admissionMultiplier);
+  const discharges = Math.min(
+    state.bedMetrics.occupied,
+    Math.round(activity.discharges.value * period * (0.96 + random() * 0.08))
+  );
+  const availableAtStart = state.bedMetrics.available;
+  const accessibleBeds = Math.floor(availableAtStart * scenario.bedAvailabilityMultiplier);
+  const admissionCapacity = Math.max(0, accessibleBeds + discharges);
+  const admissionsAccepted = Math.min(admissionRequests, admissionCapacity);
+  const boardingPatients = Math.max(0, admissionRequests - admissionsAccepted);
+  const occupiedBedsEnd = clamp(state.bedMetrics.occupied - discharges + admissionsAccepted, 0, profile.capacity.censableBeds);
+
+  const laboratoryOrders = Math.round(activity.laboratoryTests.value * period * demandFactor);
+  const laboratoryCapacity = Math.round(activity.laboratoryTests.value * period * staffFactor / scenario.diagnosticMultiplier);
+  const laboratoryCompleted = Math.min(laboratoryOrders, laboratoryCapacity);
+  const imagingOrders = Math.round(activity.imagingStudies.value * period * demandFactor);
+  const imagingCapacity = Math.round(activity.imagingStudies.value * period * staffFactor / scenario.diagnosticMultiplier);
+  const imagingCompleted = Math.min(imagingOrders, imagingCapacity);
+
+  const surgeriesRequested = Math.round(activity.surgeries.value * period * demandFactor);
+  const surgeriesCapacity = Math.round(activity.surgeries.value * period * staffFactor);
+  const surgeriesCompleted = Math.min(surgeriesRequested, surgeriesCapacity);
+  const staffOnDuty = Math.round(state.staffMetrics.onDuty * staffFactor);
+  const staffUtilizationPct = round(clamp(
+    62 + (demandFactor - 1) * 42 + (1 - staffFactor) * 45 + (scenario.diagnosticMultiplier - 1) * 8,
+    15,
+    100
+  ));
+  const averageEmergencyWaitMinutes = round(
+    14 + emergencyBacklog * 0.9 + (1 - staffFactor) * 24 + random() * 8
+  );
+  const diagnosticTurnaroundMinutes = round(
+    (profile.providerCode === "IMSS" ? 52 : 68) * scenario.diagnosticMultiplier /
+      Math.max(0.5, staffFactor) +
+      Math.max(0, laboratoryOrders - laboratoryCompleted) * 0.025
+  );
+
+  const metrics = {
+    outpatientDemand,
+    outpatientCompleted,
+    outpatientBacklog: Math.max(0, outpatientDemand - outpatientCompleted),
+    emergencyArrivals,
+    emergencyServed,
+    emergencyBacklog,
+    admissionRequests,
+    admissionsAccepted,
+    boardingPatients,
+    discharges,
+    occupiedBedsEnd,
+    availableBedsEnd: profile.capacity.censableBeds - occupiedBedsEnd -
+      state.bedMetrics.cleaning - state.bedMetrics.maintenance - state.bedMetrics.reserved,
+    occupancyPctEnd: round(occupiedBedsEnd / profile.capacity.censableBeds * 100),
+    laboratoryOrders,
+    laboratoryCompleted,
+    laboratoryBacklog: Math.max(0, laboratoryOrders - laboratoryCompleted),
+    imagingOrders,
+    imagingCompleted,
+    imagingBacklog: Math.max(0, imagingOrders - imagingCompleted),
+    surgeriesRequested,
+    surgeriesCompleted,
+    surgeryBacklog: Math.max(0, surgeriesRequested - surgeriesCompleted),
+    staffOnDuty,
+    staffUtilizationPct,
+    averageEmergencyWaitMinutes,
+    diagnosticTurnaroundMinutes
+  };
+
+  return {
+    metrics,
+    events: makeEvents(profile, emergencyArrivals, horizonHours, random),
+    evidence: {
+      classification: NETWORK_CLASSIFICATION,
+      publishedInputsRetained: true,
+      modeledInputsClearlyMarked: true,
+      calibration: "NOT_CALIBRATED",
+      clinicalUse: false
+    }
+  };
+}
+
+function meanMetricRuns(runs) {
+  const keys = Object.keys(runs[0].metrics);
+  return Object.fromEntries(keys.map(key => [
+    key,
+    round(runs.reduce((sum, run) => sum + run.metrics[key], 0) / runs.length)
+  ]));
+}
+
+function syncBedInventory(state, targetOccupied) {
+  const beds = state.beds;
+  let currentOccupied = beds.filter(bed => bed.status === "occupied").length;
+  const target = clamp(Math.round(targetOccupied), 0, beds.length);
+  if (target > currentOccupied) {
+    for (const bed of beds) {
+      if (currentOccupied >= target) break;
+      if (bed.status !== "available") continue;
+      state.patientSequence += 1;
+      const patientId = "SYN-" + state.profile.providerCode + "-ADM-" + String(state.patientSequence).padStart(6, "0");
+      bed.status = "occupied";
+      bed.patientId = patientId;
+      state.patients.push({
+        id: patientId,
+        encounterId: "SYN-ENC-" + patientId,
+        hospitalId: state.profile.id,
+        careSetting: "inpatient",
+        status: "admitted",
+        departmentId: bed.departmentId,
+        bedId: bed.id,
+        synthetic: true
+      });
+      currentOccupied += 1;
+    }
+  } else if (target < currentOccupied) {
+    for (let index = beds.length - 1; index >= 0 && currentOccupied > target; index -= 1) {
+      const bed = beds[index];
+      if (bed.status !== "occupied") continue;
+      const patient = state.patients.find(item => item.bedId === bed.id);
+      if (patient) {
+        patient.status = "discharged";
+        patient.bedId = null;
+      }
+      bed.status = "available";
+      bed.patientId = null;
+      currentOccupied -= 1;
+    }
+  }
+  state.bedMetrics = summarizeBeds(beds);
+  for (const department of state.departments) {
+    department.occupiedBeds = beds.filter(bed =>
+      bed.departmentId === department.id && bed.status === "occupied"
+    ).length;
+    department.availableBeds = beds.filter(bed =>
+      bed.departmentId === department.id && bed.status === "available"
+    ).length;
+  }
+}
+
+function validateRun(body, defaultSeed) {
+  assertAllowedKeys(body, ["scenarioId", "seed", "replications", "horizonHours"], "run");
+  const scenarioId = body.scenarioId === undefined ? "baseline" : body.scenarioId;
+  if (typeof scenarioId !== "string" || !NETWORK_SCENARIOS.some(item => item.id === scenarioId)) {
+    throw domainError("scenarioId no corresponde a un escenario de red conocido.", 400, "UNKNOWN_SCENARIO");
+  }
+  const seed = body.seed === undefined ? defaultSeed : body.seed;
+  if (!Number.isSafeInteger(seed) || seed < 0 || seed > 4294967295) {
+    throw domainError("La semilla debe ser un entero entre 0 y 4294967295.", 400, "INVALID_SEED");
+  }
+  const replications = body.replications === undefined ? 10 : body.replications;
+  if (!Number.isInteger(replications) || replications < 1 || replications > 50) {
+    throw domainError("Las réplicas deben estar entre 1 y 50.", 400, "INVALID_REPLICATIONS");
+  }
+  const horizonHours = body.horizonHours === undefined ? 24 : body.horizonHours;
+  if (!Number.isInteger(horizonHours) || horizonHours < 1 || horizonHours > 168) {
+    throw domainError("horizonHours debe ser un entero entre 1 y 168.", 400, "INVALID_HORIZON");
+  }
+  return { scenarioId, seed, replications, horizonHours };
+}
+
+export function createSyntheticHospitalNetworkService({ seed = 20261223 } = {}) {
+  if (!Number.isSafeInteger(seed) || seed < 0 || seed > 4294967295) {
+    throw new TypeError("A valid unsigned 32-bit network seed is required.");
+  }
+
+  const baseSeed = seed;
+  let states = new Map();
+  let history = [];
+  let runSequence = 0;
+
+  function resetState() {
+    states = new Map(QUERETARO_HOSPITAL_PROFILES.map(profile => [
+      profile.id,
+      createInitialHospitalState(profile, baseSeed)
+    ]));
+    history = [];
+    runSequence = 0;
+  }
+
+  function hospitalSummaries() {
+    return QUERETARO_HOSPITAL_PROFILES.map(profile =>
+      summarizeHospital(profile, states.get(profile.id))
+    );
+  }
+
+  function overview() {
+    const hospitals = hospitalSummaries();
+    const total = key => hospitals.reduce((sum, item) => sum + item.infrastructure[key], 0);
+    const beds = hospitals.reduce((sum, item) => sum + item.bedInventory.total, 0);
+    const occupied = hospitals.reduce((sum, item) => sum + item.bedInventory.occupied, 0);
+    return {
+      network: {
+        id: "SYN-QRO-PUBLIC-NETWORK-01",
+        name: "Red hospitalaria pública sintética de Querétaro",
+        hospitalCount: hospitals.length,
+        classification: NETWORK_CLASSIFICATION,
+        modelVersion: NETWORK_MODEL_VERSION,
+        stateVersion: history.length
+      },
+      capacity: {
+        censableBeds: total("censableBeds"),
+        occupiedBeds: occupied,
+        availableBeds: beds - occupied - hospitals.reduce((sum, item) =>
+          sum + item.bedInventory.cleaning + item.bedInventory.maintenance + item.bedInventory.reserved, 0),
+        occupancyPct: beds ? round(occupied / beds * 100) : 0,
+        consultationRooms: total("consultationRooms"),
+        operatingRooms: total("operatingRooms"),
+        modeledDepartments: hospitals.reduce((sum, item) => sum + item.infrastructure.departments, 0)
+      },
+      workforce: {
+        reportedPersonnel: QUERETARO_HOSPITAL_PROFILES.reduce((sum, profile) =>
+          sum + (profile.capacity.reportedWorkforceTotal || 0), 0),
+        modeledPersonnel: QUERETARO_HOSPITAL_PROFILES.reduce((sum, profile) =>
+          sum + (profile.capacity.reportedWorkforceTotal ? 0 : profile.workforce.total), 0),
+        totalSyntheticRoster: hospitals.reduce((sum, item) => sum + item.workforce.total, 0),
+        onDutySyntheticRoster: hospitals.reduce((sum, item) => sum + item.workforce.modeledOnDuty, 0)
+      },
+      activityPer24Hours: {
+        outpatientConsultations: hospitals.reduce((sum, item) => sum + item.activityPer24Hours.outpatientConsultations.value, 0),
+        emergencyVisits: hospitals.reduce((sum, item) => sum + item.activityPer24Hours.emergencyVisits.value, 0),
+        surgeries: hospitals.reduce((sum, item) => sum + item.activityPer24Hours.surgeries.value, 0),
+        laboratoryTests: hospitals.reduce((sum, item) => sum + item.activityPer24Hours.laboratoryTests.value, 0),
+        imagingStudies: hospitals.reduce((sum, item) => sum + item.activityPer24Hours.imagingStudies.value, 0)
+      },
+      hospitals,
+      boundaries: [
+        "Three selected public-hospital profiles; this is not a complete directory of every public hospital in Querétaro.",
+        "All patient, staff, encounter, bed-state and event records generated by the service are synthetic.",
+        "Published capacities are retained with provenance; unreported details are explicit synthetic assumptions.",
+        "The current model does not reproduce real floor plans, real patient flows or actual staffing rosters.",
+        "No clinical Core write-back, external integration or patient-care use is enabled."
+      ]
+    };
+  }
+
+  function run(body) {
+    const input = validateRun(body || {}, baseSeed);
+    const scenario = NETWORK_SCENARIOS.find(item => item.id === input.scenarioId);
+    const results = [];
+
+    for (const profile of QUERETARO_HOSPITAL_PROFILES) {
+      const state = states.get(profile.id);
+      const replications = [];
+      for (let index = 0; index < input.replications; index += 1) {
+        const replicationSeed = (input.seed + Math.imul(index, 2654435761)) >>> 0;
+        replications.push(simulateOne(profile, state, scenario, replicationSeed, input.horizonHours));
+      }
+      const metrics = meanMetricRuns(replications);
+      syncBedInventory(state, replications[0].metrics.occupiedBedsEnd);
+      state.latestMetrics = clone(metrics);
+      state.events = clone(replications[0].events);
+      state.stateVersion += 1;
+      results.push({
+        hospitalId: profile.id,
+        hospitalName: profile.name,
+        providerCode: profile.providerCode,
+        metrics,
+        firstReplicationEvents: replications[0].events.length,
+        replicationCount: input.replications,
+        evidence: clone(replications[0].evidence)
+      });
+    }
+
+    runSequence += 1;
+    const record = {
+      runId: "QRO-NET-SIM-" + String(runSequence).padStart(5, "0"),
+      scenarioId: input.scenarioId,
+      scenarioName: scenario.label,
+      seed: input.seed,
+      replications: input.replications,
+      horizonHours: input.horizonHours,
+      createdAt: new Date().toISOString(),
+      hospitals: results,
+      network: {
+        totalEmergencyArrivals: results.reduce((sum, item) => sum + item.metrics.emergencyArrivals, 0),
+        totalAdmissionsRequested: results.reduce((sum, item) => sum + item.metrics.admissionRequests, 0),
+        totalBoardingPatients: results.reduce((sum, item) => sum + item.metrics.boardingPatients, 0),
+        totalOutpatientBacklog: results.reduce((sum, item) => sum + item.metrics.outpatientBacklog, 0),
+        totalDiagnosticBacklog: results.reduce((sum, item) => sum + item.metrics.laboratoryBacklog + item.metrics.imagingBacklog, 0)
+      },
+      evidence: {
+        classification: NETWORK_CLASSIFICATION,
+        calibration: "NOT_CALIBRATED",
+        clinicalUse: false,
+        note: "Replicated operational sensitivity simulation. These outputs are not observed hospital KPIs or forecasts."
+      }
+    };
+    history = [record, ...history].slice(0, 30);
+    return response("synthetic-hospital-network-run", record, 201);
+  }
+
+  function reset(body) {
+    assertAllowedKeys(body || {}, [], "reset");
+    resetState();
+    return response("synthetic-hospital-network-reset", {
+      reset: true,
+      overview: overview()
+    });
+  }
+
+  function handle(method, pathname, body) {
+    if (method === "GET" && pathname === PREFIX + "/manifest") {
+      return response("synthetic-hospital-network-manifest", {
+        modelVersion: NETWORK_MODEL_VERSION,
+        classification: NETWORK_CLASSIFICATION,
+        defaultSeed: baseSeed,
+        scenarios: clone(NETWORK_SCENARIOS),
+        hospitals: QUERETARO_HOSPITAL_PROFILES.map(profile => ({
+          id: profile.id,
+          name: profile.name,
+          provider: profile.provider,
+          capacity: clone(profile.capacity),
+          workforce: clone(profile.workforce),
+          sourceReferences: clone(profile.sourceReferences),
+          modelingBoundary: profile.campusModel
+        })),
+        controls: {
+          maxReplications: 50,
+          maxHorizonHours: 168,
+          writesToClinicalCore: false,
+          externalIntegrations: false,
+          acceptsPatientSuppliedRecords: false
+        }
+      });
+    }
+
+    if (method === "GET" && pathname === PREFIX + "/overview") {
+      return response("synthetic-hospital-network-overview", overview());
+    }
+
+    if (method === "GET" && pathname === PREFIX + "/hospitals") {
+      return response("synthetic-hospital-network-hospitals", hospitalSummaries());
+    }
+
+    if (method === "GET" && pathname === PREFIX + "/runs") {
+      return response("synthetic-hospital-network-runs", history.map(item => ({
+        runId: item.runId,
+        scenarioId: item.scenarioId,
+        scenarioName: item.scenarioName,
+        seed: item.seed,
+        replications: item.replications,
+        horizonHours: item.horizonHours,
+        createdAt: item.createdAt,
+        hospitalCount: item.hospitals.length,
+        network: clone(item.network)
+      })));
+    }
+
+    if (method === "POST" && pathname === PREFIX + "/run") return run(body);
+    if (method === "POST" && pathname === PREFIX + "/reset") return reset(body);
+
+    const match = pathname.match(/^\/api\/synthetic-hospital\/network\/hospitals\/([a-z0-9-]+)(?:\/(state|beds|patients|staff|departments|events))?$/);
+    if (match) {
+      if (method !== "GET") throw domainError("Este recurso solo admite GET.", 405, "METHOD_NOT_ALLOWED");
+      const [, hospitalId, resource] = match;
+      const profile = QUERETARO_HOSPITAL_PROFILES.find(item => item.id === hospitalId);
+      if (!profile) throw domainError("Hospital sintético no encontrado.", 404, "HOSPITAL_NOT_FOUND");
+      const state = states.get(hospitalId);
+
+      if (!resource) return response("synthetic-hospital-network-hospital", summarizeHospital(profile, state));
+      if (resource === "state") {
+        return response("synthetic-hospital-network-hospital-state", {
+          hospital: summarizeHospital(profile, state),
+          departments: clone(state.departments),
+          bedInventory: clone(state.bedMetrics),
+          workforce: clone(state.staffMetrics),
+          latestMetrics: clone(state.latestMetrics),
+          events: state.events.slice(-200),
+          stateVersion: state.stateVersion
+        });
+      }
+      if (resource === "beds") return response("synthetic-hospital-network-beds", state.beds);
+      if (resource === "patients") return response("synthetic-hospital-network-patients", state.patients);
+      if (resource === "staff") {
+        return response("synthetic-hospital-network-staff-summary", {
+          ...clone(state.staffMetrics),
+          sample: clone(state.workforce.slice(0, 100)),
+          sampleLimit: 100,
+          note: "El total y la distribución cubren la plantilla sintética completa; la lista es una muestra para evitar respuestas excesivas."
+        });
+      }
+      if (resource === "departments") return response("synthetic-hospital-network-departments", state.departments);
+      if (resource === "events") return response("synthetic-hospital-network-events", state.events.slice(-500));
+    }
+
+    if (pathname.startsWith(PREFIX + "/")) {
+      throw domainError("Endpoint de red hospitalaria no encontrado.", 404, "NOT_FOUND");
+    }
+    return null;
+  }
+
+  resetState();
+
+  return {
+    handle,
+    getOverview: overview,
+    getHospitals: hospitalSummaries
+  };
+}
