@@ -35,7 +35,8 @@ The model tiers currently selected by the bootstrapper are:
 | 48–63 GB | qwen3.6:27b-coding | 18–19 GB | 32,768 tokens | supervised |
 | 24–47 GB | qwen3.5:9b | 6.6–7.6 GB | 16,384 tokens | limited supervised pilot |
 | 16–23 GB | qwen3.5:4b | 3.3–4.0 GB | 8,192 tokens | evaluation only |
-| Under 16 GB | none | — | bootstrap stops |
+| 15 GB reported | qwen3.5:4b | 3.3–4.0 GB | 4,096 tokens | evaluation/connectivity only |
+| Under 15 GB | none | — | bootstrap stops |
 
 These are memory/disk heuristics, not guarantees of usable speed or reliable tool calling. GPU VRAM, memory bandwidth, CPU and context length affect performance. The controller refuses all code-modification tasks on the 4B evaluation-only tier. The 9B tier is limited to one local-only cycle at a time with no automatic push; the 27B/35B tiers are allowed the supervised engineering controller, but every tool action and resulting diff still requires human review.
 
