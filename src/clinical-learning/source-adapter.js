@@ -1,6 +1,8 @@
 import { evaluateClinicalLearningEligibility } from "./eligibility.js";
 
-const IDENTIFIER_FEATURE = /(^|_)(patient|person|subject|member|medical_record|mrn|curp|name|address|phone|email|birth_date|date_of_birth|encounter|record|account|document|insurance|policy)_?(id|number|key|ref)?$/i;\n\nconst REQUIRED_PORTS = [
+const IDENTIFIER_FEATURE = /(^|_)(patient|person|subject|member|medical_record|mrn|curp|name|address|phone|email|birth_date|date_of_birth|encounter|record|account|document|insurance|policy)_?(id|number|key|ref)?$/i;
+
+const REQUIRED_PORTS = [
   "predictionRepository", "feedbackRepository", "adjudicationRepository",
   "authorizationRepository", "privacyAssessmentRepository"
 ];
@@ -123,6 +125,15 @@ export function createClinicalLearningSourceAdapter({
           });
           if (!projected || typeof projected !== "object" || Array.isArray(projected)) {
             throw new TypeError("featureProjection.project must return a feature object");
+          }
+          const projectedFeatures = projected.features;
+          if (!projectedFeatures || typeof projectedFeatures !== "object" || Array.isArray(projectedFeatures)) {
+            throw new TypeError("featureProjection.project must return a features object");
+          }
+          for (const key of Object.keys(projectedFeatures)) {
+            if (IDENTIFIER_FEATURE.test(key)) {
+              throw new TypeError("featureProjection contains prohibited direct identifier field: " + key);
+            }
           }
           const patientPartitionKey = await derivePatientPartitionKey({
             tenantRef, facilityRef, subjectRef: prediction.subjectRef
