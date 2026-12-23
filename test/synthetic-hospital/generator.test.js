@@ -19,4 +19,9 @@ test("dataset has unique bed and patient identifiers and contains synthetic reco
   assert.ok(dataset.beds.every(item => item.synthetic === true));
   assert.ok(dataset.patients.every(item => item.synthetic === true && item.id.startsWith("SYN-PAT-")));
   assert.ok(dataset.patients.every(item => !Object.hasOwn(item, "name")));
+  const assigned = dataset.patients.filter(item => item.bedId);
+  const occupied = dataset.beds.filter(item => item.status === "occupied");
+  assert.equal(occupied.length, assigned.length);
+  assert.ok(occupied.every(bed => assigned.some(patient => patient.id === bed.patientId && patient.bedId === bed.id)));
+  assert.ok(dataset.patients.filter(item => item.status === "admitted").every(item => item.bedId));
 });

@@ -1,4 +1,5 @@
 import { HOSPITAL_MODEL } from "./catalog.js";
+import { assertBedPatientConservation } from "./invariants.js";
 
 export function createSeededRandom(seed) {
   let state = Number(seed) >>> 0;
@@ -61,6 +62,7 @@ export function createSyntheticHospitalDataset({ seed = 20261218, patientCount =
       : null;
 
     if (bed) bed.patientId = patientId;
+    else if (status === "admitted") status = "boarding";
 
     patients.push({
       id: patientId,
@@ -73,12 +75,17 @@ export function createSyntheticHospitalDataset({ seed = 20261218, patientCount =
     });
   }
 
+  // Never retain an occupied bed unless its patient is explicitly represented.
+  for (const bed of beds) {
+    if (bed.status === "occupied" && !bed.patientId) bed.status = "available";
+  }
+
   const bedCounts = beds.reduce((counts, bed) => {
     counts[bed.status] = (counts[bed.status] || 0) + 1;
     return counts;
   }, {});
 
-  return {
+  const dataset = {
     seed: Number(seed) >>> 0,
     generatedAt: new Date().toISOString(),
     classification: "SYNTHETIC_ONLY",
@@ -86,4 +93,6 @@ export function createSyntheticHospitalDataset({ seed = 20261218, patientCount =
     beds,
     bedCounts
   };
+  assertBedPatientConservation(dataset);
+  return dataset;
 }

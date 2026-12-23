@@ -1,4 +1,5 @@
 import { HOSPITAL_MODEL } from "./catalog.js";
+import { assertBedPatientConservation } from "./invariants.js";
 
 const clone = value => structuredClone(value);
 const INPATIENT_DEPARTMENTS = new Set(["IM", "CARD", "NEURO", "MAT", "PED", "NEO", "ONCO", "REHAB"]);
@@ -685,6 +686,7 @@ export function createSyntheticHospitalRuntime({
   }
 
   function getSnapshot() {
+    assertBedPatientConservation({ patients: [...patients.values()], beds: [...beds.values()] });
     const patientList = [...patients.values()];
     const bedList = [...beds.values()];
     const taskList = [...tasks.values()];
