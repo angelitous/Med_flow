@@ -72,6 +72,22 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
   const managerRole = "partner_sandbox_manager";
   const workerRole = "partner_sandbox_worker";
 
+  const permissionRegistry = await admin.query(
+    "SELECT pg_get_constraintdef(oid) AS definition FROM pg_constraint " +
+    "WHERE conrelid = 'identity.role_permission_grants'::regclass " +
+    "AND conname = 'role_permission_grants_permission_code_check'"
+  );
+  assert.equal(permissionRegistry.rowCount, 1);
+  for (const permissionCode of [
+    "integration.partner.sandbox.capacity.manage",
+    "patient.care_team.assign",
+    "workforce.lifecycle.read",
+    "operations.supply.requisition.create"
+  ]) {
+    assert.ok(permissionRegistry.rows[0].definition.includes(permissionCode),
+      "permission registry must preserve " + permissionCode);
+  }
+
   const tokenFor = subject => ({
     issuer,
     subject,
