@@ -173,12 +173,29 @@ export function assessDiagnosticEvidenceMaturity({ evidence, policy, asOf }) {
   const refs = normalized.map(item => item.ref);
   if (new Set(refs).size !== refs.length) throw new TypeError("evidence refs must be unique");
 
-  const correctedRefs = new Set(
-    normalized.filter(item => item.resultStatus === "corrected").map(item => item.supersedesEvidenceRef)
-  );
-  for (const ref of correctedRefs) {
-    if (!refs.includes(ref)) throw new TypeError("corrected evidence must reference an item in the same assessment");
+  const evidenceByRef = new Map(normalized.map(item => [item.ref, item]));
+  const supersededBy = new Map();
+  for (const item of normalized.filter(candidate => candidate.resultStatus === "corrected")) {
+    const superseded = evidenceByRef.get(item.supersedesEvidenceRef);
+    if (!superseded) {
+      throw new TypeError("corrected evidence must reference an item in the same assessment");
+    }
+    if (
+      item.domain !== superseded.domain ||
+      item.sourceSystem !== superseded.sourceSystem ||
+      item.independenceGroup !== superseded.independenceGroup
+    ) {
+      throw new TypeError("corrected evidence must preserve the source system, independence group and evidence domain");
+    }
+    if (item.observedAtMs <= superseded.observedAtMs) {
+      throw new TypeError("corrected evidence must be later than the superseded evidence");
+    }
+    if (supersededBy.has(superseded.ref)) {
+      throw new TypeError("evidence cannot have multiple corrections in the same assessment");
+    }
+    supersededBy.set(superseded.ref, item.ref);
   }
+  const correctedRefs = new Set(supersededBy.keys());
 
   const excludedEvidence = [];
   const usable = [];
