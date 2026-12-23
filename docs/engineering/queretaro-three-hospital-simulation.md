@@ -122,3 +122,14 @@ Transfers are explicit synthetic API commands. They require an admitted patient 
 Laboratory and imaging work share a modeled diagnostic-technician capacity of six combined slots per technician-hour. This is a synthetic assumption, not a published productivity rate. The `/compare` route uses identical replication seed schedules and hospital-keyed random streams for baseline and candidate scenarios and calculates paired differences.
 
 The admission queue remains an aggregate event model, not a full individual-level model of every clinical pathway, transport delay or specialty rule. Transfer commands demonstrate a controlled state transition but do not automatically choose a patient destination. The model remains `SYNTHETIC_ONLY / NOT_CALIBRATED`.
+
+
+## 8. State resident population frame (Cycle 4)
+
+The network overview now embeds an aggregate Querétaro population frame from INEGI EIC 2025. It represents 2,599,947 residents in private dwellings plus approximately 6,900 residents in collective dwellings, for an approximate total of 2,606,847. The collective-dwelling component is rounded by the source and is not an exact count.
+
+The private-dwelling population is allocated into 36 age-sex cells using the reported 48.2% male / 51.8% female margins and the EIC's rounded five-year age-band percentages. Largest-remainder integer allocation preserves the exact private-dwelling denominator. Collective-dwelling residents remain unstratified because the source's age-sex shares are not applied to them.
+
+The central synthetic hospital demo cohort is tripled from 48 to 144 records. This operational demonstration sample is distinct from the statewide resident denominator. A separate 144-record demographic sample is available with expansion weights that sum to the private-dwelling population. These records contain no names, addresses, dates of birth, diagnoses, patient IDs or encounters.
+
+Adding the population frame does not change the three hospital profiles, their 501 modeled censable beds, staff, admissions or observed throughput. No utilization or disease burden is inferred from the resident total. Municipality-level allocation remains disabled until the corresponding official EIC 2025 table is ingested. See [Querétaro state synthetic population frame](hospital-population-frame.md) and evidence E-020.

@@ -16,3 +16,8 @@ Outputs in `output/`:
 The runner fails closed if three-hospital, queue-conservation, diagnostic-capacity, CRN or transfer assertions fail.
 
 **Evidence status:** SYNTHETIC_ONLY / NOT_CALIBRATED. Not a forecast, measured institutional KPI, clinical decision-support tool or authority to allocate real resources.
+
+
+## Population frame
+
+The run also verifies the EIC 2025 Querétaro state population frame, its 36 age-sex cohort conservation, the 144-record stratified synthetic sample and its expansion weights. The output remains an aggregate demographic representation, not a patient register or calibrated hospital demand model. See [population-frame methodology](../../docs/engineering/hospital-population-frame.md).
