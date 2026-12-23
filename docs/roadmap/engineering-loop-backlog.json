@@ -54,22 +54,21 @@
         "External institutional, security, privacy, clinical and legal approval gates remain explicit."
       ],
       "required_evidence": [
-        "docs/roadmap/open-pr-snapshot-20261222.json (42 unique PRs with exact head/base OIDs and changed paths)",
-        "docs/roadmap/integration-dependency-graph-20261222.json (42 nodes, 41 relationship records, Git ancestry, per-PR risk/CI/review classification)",
-        "docs/roadmap/pr-duplicate-and-migration-conflicts-20261222.md (migration prefix collisions, duplicate migration path, worker-capacity design conflict, shared-file overlap and dirty/legacy branches)",
-        "GitHub check-run and review submission audit on each current PR head",
-        "Git compare checks: #61→#59, #57→#56, #41→#39, #40→#39, #38→#39, #27→#24, #28→#24, and divergent #31 vs #27"
+        "docs/roadmap/open-pr-snapshot-20261222.json",
+        "docs/roadmap/integration-dependency-graph-20261222.json",
+        "docs/roadmap/pr-duplicate-and-migration-conflicts-20261222.md",
+        "Git compare evidence for direct current parent HEAD versus child HEAD, including diverged branches #38/#40/#41/#57/#61 and legacy #31"
       ],
       "blocker": null,
       "completed_at": "2026-12-22",
-      "result": "All 42 open PRs were recorded exactly once; 41 parent/base relationships were recorded, with GitHub compare evidence for non-identical ancestral bases and an explicit divergent legacy branch; migration/file conflicts and CI/review states were classified."
+      "result": "Captured all 42 open PRs exactly once and built 41 declared base/dependency records. Direct current-head comparisons identified five stale/diverged child branches (#38, #40, #41, #57, #61), plus legacy #31 divergence; conflicts, migration namespace collisions and CI/review states are documented."
     },
     {
       "id": "MIGRATION-REGISTRY-001",
       "title": "Establish one globally ordered, append-only migration registry for the integration train",
       "priority": "P0",
       "risk_class": "critical_database",
-      "status": "queued",
+      "status": "in_progress",
       "depends_on": [
         "PR-GRAPH-001"
       ],
@@ -107,7 +106,17 @@
         "upgrade/forward-only migration report",
         "integration test logs"
       ],
-      "blocker": null
+      "blocker": "Await #24/#27 baseline reconciliation, stale child branch reconciliation, confirmation whether any draft migration has been applied outside disposable CI, and schema adjudication for #56/#57 and #66/#67.",
+      "partialEvidence": [
+        {
+          "path": "docs/roadmap/migration-resequence-proposal-20261222.json",
+          "commit": "3d3443bf861d6fc5adf23b4a0f27c00c35d24171",
+          "state": "provisional_sequence_only"
+        },
+        {
+          "note": "Main contains migrations 0001-0018. Proposed slots 0040 and 0041 are reserved/blocked for divergent clinical-learning migration candidates (#56/#57) and competing worker-capacity candidates (#66/#67)."
+        }
+      ]
     },
     {
       "id": "WORKER-CAPACITY-001",
@@ -153,14 +162,18 @@
       "source_prs": [
         24,
         27,
+        38,
+        40,
+        41,
         57,
         61
       ],
       "acceptance_criteria": [
-        "PR #27 is rebased or reconciled against #24 and GitHub no longer reports dirty.",
-        "PR #57 is rebased on the accepted #56 migration state and GitHub no longer reports dirty.",
-        "PR #61 is rebased on #59 and GitHub no longer reports dirty.",
-        "Each affected head has a complete current CI run with required tests and security checks successful.",
+        "PR #27 is reconciled against #24 and no longer reports dirty.",
+        "PRs #38/#40/#41 are reconciled against current #39 HEAD (not merely their stale base SHA).",
+        "PR #57 is reconciled against current #56 HEAD or the clinical-learning branches are explicitly split/retargeted after migration adjudication.",
+        "PR #61 is reconciled against current #59 HEAD.",
+        "Every affected head has a complete current CI run with required tests and security checks successful.",
         "No merge or production activation occurs as part of this task."
       ],
       "required_evidence": [
@@ -246,25 +259,26 @@
     {
       "task": "PR-GRAPH-001",
       "path": "docs/roadmap/integration-dependency-graph-20261222.json",
-      "commit": "494c789bfd57af6389952a242604a5916902f951"
+      "commit": "d0ffdf6649c320c6a43f1eb0a1e29e086602cc16"
     },
     {
       "task": "PR-GRAPH-001",
       "path": "docs/roadmap/pr-duplicate-and-migration-conflicts-20261222.md",
-      "commit": "c1cc87f0345fa7120f59394351b9890d6fd82cf0"
+      "commit": "f3e23212b49d04fe60ea510b30abfc039bfa188d"
     }
   ],
   "lastCycle": null,
   "auditRecord": {
     "date": "2026-12-22",
     "branch": "feat/local-engineering-loop-controller-20261222",
-    "pr71Head": "3a01142d84fa8d64a97736501b1af183e580c883",
+    "pr71Head": "8dc3f0e035346e1325a5d705d18ab2daf4f90949",
     "pr71State": "open_draft",
-    "pr71LatestCi": "success",
+    "pr71LatestCi": "controller_validation_success; product_tests_in_progress_at_last_check",
     "localBootstrap": "completed",
     "localModel": "qwen3.5:4b",
     "localAgentProfile": "evaluation-only",
     "localCodeModificationLoop": "blocked_by_declared_hardware_profile",
-    "note": "Successful bootstrap verifies local inference connectivity and tooling only. It does not start the engineering loop, grant GitHub credentials to Goose, merge a PR or contact production."
+    "note": "Successful bootstrap verifies local inference connectivity and tooling only. It does not start the engineering loop, grant GitHub credentials to Goose, merge a PR or contact production.",
+    "branchAuditUpdate": "Direct current-parent HEAD comparisons corrected five stale/diverged child branches: #38/#40/#41/#57/#61."
   }
 }
