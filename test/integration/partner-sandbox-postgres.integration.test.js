@@ -676,12 +676,6 @@ test("partner sandbox registry, RLS, persistent cursors, shadow evidence and fen
 
     // Direct SQL cannot bypass the admission budget by manufacturing a job lease
     // and reservation outside claimDuePartnerPollJobs.
-    await admin.query(
-      "UPDATE integration.partner_worker_capacity_policies " +
-      "SET admission_tokens=0, admission_refilled_at=clock_timestamp() " +
-      "WHERE tenant_id=$1 AND service_code='partner_sandbox_poll'",
-      [tenantId]
-    );
     await assert.rejects(
       () => withAuthorizedTransaction(app, workerContext, async client => {
         const reservationId = randomUUID();
