@@ -1,6 +1,6 @@
 import { evaluateClinicalLearningEligibility } from "./eligibility.js";
 
-const REQUIRED_PORTS = [
+const IDENTIFIER_FEATURE = /(^|_)(patient|person|subject|member|medical_record|mrn|curp|name|address|phone|email|birth_date|date_of_birth|encounter|record|account|document|insurance|policy)_?(id|number|key|ref)?$/i;\n\nconst REQUIRED_PORTS = [
   "predictionRepository", "feedbackRepository", "adjudicationRepository",
   "authorizationRepository", "privacyAssessmentRepository"
 ];
@@ -131,7 +131,7 @@ export function createClinicalLearningSourceAdapter({
             dataClass: "clinical",
             recordRef: assertOpaqueReference(outcomeRef, "outcomeRef"),
             tenantRef, facilityRef, patientPartitionKey,
-            features: projected.features ?? projected,
+            features: projectedFeatures,
             label: adjudication.label,
             featuresAsOf: projected.featuresAsOf ?? prediction.featuresAsOf,
             predictionAt: prediction.predictionAt,
