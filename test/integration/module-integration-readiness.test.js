@@ -89,6 +89,20 @@ test("module catalog rejects missing dependencies, duplicate modules and cycles"
   assert.ok(validateModuleCatalog(cycle).errors.some(error => error.startsWith("dependency_cycle:")));
 });
 
+test("merge plan JSON Schema pins each PR head, base and rebase status", async () => {
+  const schema = JSON.parse(await readFile(resolve("contracts/integration/v1/merge-plan.schema.json"), "utf8"));
+  const ajv = new Ajv2020({ allErrors: true, strict: true });
+  addFormats(ajv);
+  const validate = ajv.compile(schema);
+  assert.equal(validate(plan), true, JSON.stringify(validate.errors));
+  const unpinned = structuredClone(plan);
+  delete unpinned.sequence[0].headSha;
+  assert.equal(validate(unpinned), false);
+  const invalidStatus = structuredClone(plan);
+  invalidStatus.sequence[0].mergeStatus = "ready";
+  assert.equal(validate(invalidStatus), false);
+});
+
 test("merge plan captures PR dependencies, shared paths and mandatory merge gates", () => {
   const result = validateMergePlan(plan, catalog);
   assert.equal(result.valid, true, result.errors.join(","));
