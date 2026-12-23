@@ -25,7 +25,9 @@
         "package.json",
         "README.md",
         "src/piset/engine.js",
-        "src/piset/repository.js"
+        "src/piset/repository.js",
+        "src/piset/population-health-signals.js",
+        "test/piset/population-health-signals.test.js"
       ],
       "notes": "Introduces PISET-owned robust aggregate screening; must be rebased onto the latest platform train."
     },
