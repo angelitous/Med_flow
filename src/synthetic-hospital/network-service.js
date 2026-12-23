@@ -1038,7 +1038,11 @@ export function createSyntheticHospitalNetworkService({ seed = 20261223 } = {}) 
           maxHorizonHours: 168,
           writesToClinicalCore: false,
           externalIntegrations: false,
-          acceptsPatientSuppliedRecords: false
+          acceptsPatientSuppliedRecords: false,
+          transferEndpoint: PREFIX + "/transfers",
+          scenarioComparisonEndpoint: PREFIX + "/compare",
+          transferRequiresAdmittedPatientAndDestinationBed: true,
+          bedPatientConservationEnforced: true
         }
       });
     }
