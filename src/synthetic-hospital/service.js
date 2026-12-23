@@ -4,6 +4,7 @@ import { HOSPITAL_SCENARIOS, compareScenarios, runScenarioSimulation } from "./s
 import { createSyntheticHospitalRuntime } from "./runtime.js";
 import { createSyntheticHospitalNetworkService } from "./network-service.js";
 import { createSyntheticResidentSample, getQueretaroPopulationFrame } from "./population.js";
+import { createHealthSystemService } from "../health-system/service.js";
 
 const clone = value => structuredClone(value);
 const success = (kind, data, status = 200) => ({
@@ -59,6 +60,7 @@ export function createSyntheticHospitalService({ seed = 20261218 } = {}) {
   const dataset = createSyntheticHospitalDataset({ seed, patientCount: 144 });
   let runtime = createRuntime(dataset);
   const network = createSyntheticHospitalNetworkService({ seed });
+  const healthSystem = createHealthSystemService();
   let runSequence = 0;
   let lastSimulation = null;
   let history = [];
@@ -196,6 +198,10 @@ export function createSyntheticHospitalService({ seed = 20261218 } = {}) {
   }
 
   function handle(method, pathname, body) {
+    if (pathname.startsWith("/api/health-system/")) {
+      const healthSystemResponse = healthSystem.handle(method, pathname, body);
+      if (healthSystemResponse) return healthSystemResponse;
+    }
     if (pathname.startsWith("/api/synthetic-hospital/network/")) {
       const networkResponse = network.handle(method, pathname, body);
       if (networkResponse) return networkResponse;
