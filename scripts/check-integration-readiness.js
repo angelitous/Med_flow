@@ -125,7 +125,7 @@ async function main() {
   const missingAggregateTypes = SUPPORTED_AGGREGATE_TYPES.filter(type => !schemaAggregateTypes.includes(type));
   const unexpectedSchemaTypes = schemaAggregateTypes.filter(type => !SUPPORTED_AGGREGATE_TYPES.includes(type));
   const schemaPattern = eventSchema?.properties?.type?.pattern || "";
-  const regexEquivalent = schemaPattern === "^com\\\\.medflow(?:\\\\.[a-z0-9-]+)+\\\\.v[1-9][0-9]*$";
+  const regexEquivalent = new RegExp(schemaPattern).source === EVENT_TYPE_PATTERN.source;
   const errors = [
     ...catalogResult.errors,
     ...planResult.errors,
