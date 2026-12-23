@@ -74,7 +74,7 @@ function validateSourceRow(row, index, asOfMs, config, purposeCode) {
   }
   for (const key of [
     "source_code", "dataset_code", "source_version", "denominator_source_code",
-    "geography_level", "geo_code", "case_definition_ref", "case_definition_version"
+    "geography_level", "geo_code", "case_definition_ref"
   ]) assertRef(row[key], "row." + key);
   if (typeof row.case_definition_version !== "string" || !VERSION.test(row.case_definition_version)) {
     throw new TypeError("case_definition_version is invalid");
