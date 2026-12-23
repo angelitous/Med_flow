@@ -80,7 +80,7 @@ async function audit(client, context, { action, resourceType, resourceId, correl
 }
 async function selectObservations(client, context, limit = PISET_ANALYTICS_OBSERVATION_LIMIT) {
   const result = await client.query(
-    `SELECT b.source_code,b.dataset_code,
+    `SELECT b.source_code,b.dataset_code,b.source_version,
             o.geography_code AS geo_code,o.geography_label AS geo_label,o.geography_level,
             o.measure_code,o.dimension_code,o.dimension_value,o.value_numeric::float8 AS value,
             o.unit_code,o.case_definition_ref,o.denominator_source_code,o.period_start::text,o.period_end::text
@@ -100,11 +100,15 @@ async function persistCandidateAlerts(client, context, observations, correlation
   for (const candidate of candidates) {
     const fingerprint = sha256(canonicalize({
       alert_code:candidate.alert_code, source_code:candidate.evidence?.source_code || null,
-      geography_code:candidate.geography_code, measure_code:candidate.measure_code,
+      dataset_code:candidate.evidence?.dataset_code || null,
+      source_version:candidate.evidence?.source_version || null,
+      geography_code:candidate.geography_code, geography_level:candidate.evidence?.geography_level || candidate.geography_level || null,
+      measure_code:candidate.measure_code, unit_code:candidate.evidence?.unit_code || null,
       period_start:candidate.evidence?.period_start || null, as_of:candidate.as_of,
       dimension_code:candidate.evidence?.dimension_code || null, dimension_value:candidate.evidence?.dimension_value || null,
       case_definition_ref:candidate.evidence?.case_definition_ref || null,
-      denominator_source_code:candidate.evidence?.denominator_source_code || null
+      denominator_source_code:candidate.evidence?.denominator_source_code || null,
+      period_end:candidate.evidence?.period_end || candidate.as_of || null
     }));
     const inserted = await client.query(
       `INSERT INTO intelligence.piset_alerts (
