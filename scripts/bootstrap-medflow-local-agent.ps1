@@ -181,7 +181,7 @@ Install-WingetPackage -PackageId "Git.Git" -CommandName "git"
 Install-WingetPackage -PackageId "GitHub.cli" -CommandName "gh"
 Install-WingetPackage -PackageId "OpenJS.NodeJS.LTS" -CommandName "node"
 Install-WingetPackage -PackageId "Docker.DockerDesktop" -CommandName "docker"
-Install-WingetPackage -PackageId "k6" -CommandName "k6"
+Install-WingetPackage -PackageId "GrafanaLabs.k6" -CommandName "k6"
 
 # Select model size/context from actual system RAM and check disk space before downloading.
 $hardware = Select-LocalModel
