@@ -46,3 +46,8 @@ Constraints:
 - No clinical pathway may enable this engine using unapproved thresholds.
 - Any future model training requires independent adjudication, authorization and existing learning-eligibility controls.
 - Local retrospective/prospective validation and institutional review remain mandatory before use with real patients.
+
+
+## Reference privacy and trust boundary
+
+Evidence references, source references and independence-group identifiers must be opaque, pseudonymous tokens. Callers must not pass patient names, CURP, NSS, MRN, dates of birth, contact details or free-text clinical content in these fields. This pure component does not pseudonymize records, authenticate source-system assertions or verify policy signatures; source adapters and the policy registry must enforce those controls before invocation.
