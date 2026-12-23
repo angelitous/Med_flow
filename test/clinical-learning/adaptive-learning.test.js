@@ -181,9 +181,29 @@ test("candidate orchestration trains and evaluates synthetic candidates but cann
   assert.equal(candidate.eligibleForClinicalUse, false);
   assert.equal(candidate.releaseAllowed, false);
   assert.equal(candidate.deploymentPerformed, false);
-  assert.ok(["offline_evaluation_passed_review_required", "rejected"].includes(candidate.status));
+  assert.equal(candidate.status, "offline_evaluation_passed_review_required");
+  assert.equal(candidate.checks.every(item => item.passed), true);
+  assert.equal(candidate.pairedComparisons.sensitivityDelta, null);
   assert.equal(candidate.metrics.sampleCount, dataset.splits.test.length);
   assert.equal(candidate.checks.every(item => typeof item.passed === "boolean"), true);
+});
+
+
+test("clinical candidate evaluation requires a predeclared paired baseline", async () => {
+  const dataset = buildClinicalDataset(
+    Array.from({ length: 600 }, (_, index) => makeClinicalRecord(index)),
+    {
+      splitSecret, snapshotAt: now,
+      signingKeyPem: keyPair.privateKey.export({ type: "pkcs8", format: "pem" }),
+      signingKeyId: "institution-test-key-v1"
+    }
+  );
+  await assert.rejects(() => runCandidateTrainingCycle({
+    dataset,
+    acceptancePolicy: { ...clinicalLearningAcceptancePolicy(), sensitivityComparisonMode: "paired_baseline" },
+    institutionalDatasetPublicKeyPem: keyPair.publicKey.export({ type: "spki", format: "pem" }),
+    evaluateBootstrapReplicates: 100
+  }), /predeclared baseline and paired sensitivity non-inferiority/);
 });
 
 test("candidate orchestrator rejects an unsigned or tampered clinical manifest", async () => {

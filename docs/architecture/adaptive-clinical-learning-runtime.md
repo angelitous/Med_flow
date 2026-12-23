@@ -108,7 +108,7 @@ p_T(y=1|x)=\sigma(logit_\theta(x)/T)
 
 Evaluation is performed against a held-out test split per declared experiment. Report sensitivity, specificity, precision, F1, confusion matrix, AUROC, Brier score, negative log-likelihood, ECE with bin counts, and paired bootstrap lower bounds for sensitivity and Brier differences versus the baseline.
 
-The acceptance policy must be predeclared for the intended task. Thresholds in the synthetic demonstration are engineering test values only; they are not clinical acceptance criteria. Repeatedly selecting candidates against the same test set creates test-set overfitting. A real study needs a locked external or prospective evaluation set and an evaluation-use registry that prevents untracked reuse.
+The acceptance policy must be predeclared for the intended task. The synthetic demonstrator uses absolute sensitivity/AUROC/calibration gates and does not compare sensitivity against the trivial all-positive constant baseline. Clinical candidates must supply a predeclared reference model and use paired sensitivity non-inferiority. Thresholds in the synthetic demonstration are engineering test values only; they are not clinical acceptance criteria. Repeatedly selecting candidates against the same test set creates test-set overfitting. A real study needs a locked external or prospective evaluation set and an evaluation-use registry that prevents untracked reuse.
 
 ## 7. Drift monitoring
 

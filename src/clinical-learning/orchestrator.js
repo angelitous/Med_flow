@@ -7,9 +7,12 @@ function assertAcceptancePolicy(policy) {
   const required = [
     "minimumTestSamples", "minimumPositiveSamples", "minimumNegativeSamples",
     "minimumSensitivity", "minimumAuroc", "maximumBrierScore", "maximumEce",
-    "sensitivityNonInferiorityMargin", "brierNonInferiorityMargin"
+    "sensitivityNonInferiorityMargin", "brierNonInferiorityMargin", "sensitivityComparisonMode"
   ];
   for (const key of required) if (!Number.isFinite(policy?.[key])) throw new Error("Acceptance policy requires numeric " + key);
+  if (!["paired_baseline", "absolute_only"].includes(policy.sensitivityComparisonMode)) {
+    throw new Error("sensitivityComparisonMode must be paired_baseline or absolute_only");
+  }
   if (policy.minimumTestSamples < 1 || policy.minimumPositiveSamples < 1 || policy.minimumNegativeSamples < 1 ||
       policy.minimumSensitivity < 0 || policy.minimumSensitivity > 1 ||
       policy.minimumAuroc < 0 || policy.minimumAuroc > 1 ||
@@ -71,6 +74,10 @@ export async function runCandidateTrainingCycle({
 }) {
   validateDatasetForTraining(dataset, institutionalDatasetPublicKeyPem);
   assertAcceptancePolicy(acceptancePolicy);
+  if (dataset.manifest.dataClass === "clinical" &&
+      (acceptancePolicy.sensitivityComparisonMode !== "paired_baseline" || !baselineModel)) {
+    throw new Error("Clinical candidate evaluation requires a predeclared baseline and paired sensitivity non-inferiority");
+  }
   const { train, validation, test } = dataset.splits;
   const featureNames = dataset.manifest.featureNames;
   if (train.length < 20 || validation.length < 10 || test.length < acceptancePolicy.minimumTestSamples) {
@@ -96,10 +103,12 @@ export async function runCandidateTrainingCycle({
   }
   const baselineEvaluation = evaluateModel(baseline, test);
   const labels = test.map(row => row.label);
-  const sensitivityDelta = pairedBootstrapLowerBound(
-    candidateEvaluation.probabilities, baselineEvaluation.probabilities, labels, "sensitivity",
-    { replicates: evaluateBootstrapReplicates, seed: 20261223 }
-  );
+  const sensitivityDelta = acceptancePolicy.sensitivityComparisonMode === "paired_baseline"
+    ? pairedBootstrapLowerBound(
+      candidateEvaluation.probabilities, baselineEvaluation.probabilities, labels, "sensitivity",
+      { replicates: evaluateBootstrapReplicates, seed: 20261223 }
+    )
+    : null;
   const brierDelta = pairedBootstrapLowerBound(
     baselineEvaluation.probabilities, candidateEvaluation.probabilities, labels, "brierScore",
     { replicates: evaluateBootstrapReplicates, seed: 20261224 }
@@ -113,8 +122,16 @@ export async function runCandidateTrainingCycle({
     check("minimum_auroc", metrics.auroc !== null && metrics.auroc >= acceptancePolicy.minimumAuroc, metrics.auroc, acceptancePolicy.minimumAuroc),
     check("maximum_brier_score", metrics.brierScore <= acceptancePolicy.maximumBrierScore, metrics.brierScore, acceptancePolicy.maximumBrierScore),
     check("maximum_ece", metrics.expectedCalibrationError <= acceptancePolicy.maximumEce, metrics.expectedCalibrationError, acceptancePolicy.maximumEce),
-    check("sensitivity_non_inferiority", sensitivityDelta.lowerBound > -acceptancePolicy.sensitivityNonInferiorityMargin,
-      sensitivityDelta.lowerBound, -acceptancePolicy.sensitivityNonInferiorityMargin),
+    check(
+      "sensitivity_non_inferiority",
+      acceptancePolicy.sensitivityComparisonMode === "absolute_only" ||
+        (sensitivityDelta !== null &&
+         sensitivityDelta.lowerBound > -acceptancePolicy.sensitivityNonInferiorityMargin),
+      sensitivityDelta?.lowerBound ?? "not_applicable",
+      acceptancePolicy.sensitivityComparisonMode === "absolute_only"
+        ? "absolute_sensitivity_gate_only"
+        : -acceptancePolicy.sensitivityNonInferiorityMargin
+    ),
     check("brier_non_inferiority", brierDelta.lowerBound > -acceptancePolicy.brierNonInferiorityMargin,
       brierDelta.lowerBound, -acceptancePolicy.brierNonInferiorityMargin)
   ];

@@ -41,6 +41,7 @@ export function clinicalLearningAcceptancePolicy() {
     minimumNegativeSamples: 20,
     minimumSensitivity: 0.72,
     minimumAuroc: 0.76,
+    sensitivityComparisonMode: "absolute_only",
     maximumBrierScore: 0.22,
     maximumEce: 0.14,
     sensitivityNonInferiorityMargin: 0.15,
