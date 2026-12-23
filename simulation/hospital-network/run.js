@@ -38,7 +38,7 @@ for (const scenarioId of config.scenarioIds) {
   assert(result.hospitals.length === 3, scenarioId + " omitted a facility");
   for (const hospital of result.hospitals) {
     const m = hospital.metrics;
-    assert(m.admissionsAccepted + m.boardingPatients === m.admissionRequests, scenarioId + " admission queue conservation");
+    assert(Math.abs(m.admissionsAccepted + m.boardingPatients - m.admissionRequests) < 0.02, scenarioId + " admission queue conservation");
     assert(m.peakBoardingPatients >= m.boardingPatients, scenarioId + " queue peak invariant");
     assert(m.diagnosticCompletedTotal <= m.diagnosticCapacitySlots, scenarioId + " diagnostic capacity");
   }

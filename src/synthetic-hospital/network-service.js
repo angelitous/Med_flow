@@ -389,6 +389,7 @@ function simulateNetworkAdmissionQueue({
     })),
     ...scheduledDischarges.map((minute, sequence) => ({
       type: "bed_release",
+      source: "existing_inpatient",
       minute,
       sequence: admissionRequests.length + sequence
     }))
@@ -398,6 +399,8 @@ function simulateNetworkAdmissionQueue({
   let freeBeds = initiallyAvailableBeds;
   let accepted = 0;
   let completedDischarges = 0;
+  let existingInpatientDischarges = 0;
+  let simulatedAdmissionDischarges = 0;
   let peakQueue = 0;
   let nextEventSequence = events.length;
 
@@ -406,6 +409,7 @@ function simulateNetworkAdmissionQueue({
     if (releaseMinute <= horizonMinutes) {
       events.push({
         type: "bed_release",
+        source: "simulated_admission",
         minute: releaseMinute,
         sequence: nextEventSequence++
       });
@@ -429,6 +433,8 @@ function simulateNetworkAdmissionQueue({
 
     if (event.type === "bed_release") {
       completedDischarges += 1;
+      if (event.source === "simulated_admission") simulatedAdmissionDischarges += 1;
+      else existingInpatientDischarges += 1;
       freeBeds += 1;
       if (queue.length) {
         const next = queue.shift();
@@ -453,6 +459,8 @@ function simulateNetworkAdmissionQueue({
     boardingPatients: queue.length,
     peakBoardingPatients: peakQueue,
     dischargesCompleted: completedDischarges,
+    existingInpatientDischarges,
+    simulatedAdmissionDischarges,
     accessibleBedsAtHorizon: freeBeds,
     meanAdmissionWaitMinutes: round(average(admissionWaits)),
     p90AdmissionWaitMinutes: round(quantile(admissionWaits, 0.9))
@@ -561,6 +569,8 @@ function simulateOne(profile, state, scenario, seed, horizonHours) {
     admissionWaitP90Minutes: admissionFlow.p90AdmissionWaitMinutes,
     accessibleBedsAtHorizon: admissionFlow.accessibleBedsAtHorizon,
     discharges,
+    existingInpatientDischarges: admissionFlow.existingInpatientDischarges,
+    simulatedAdmissionDischarges: admissionFlow.simulatedAdmissionDischarges,
     occupiedBedsEnd,
     availableBedsEnd: profile.capacity.censableBeds - occupiedBedsEnd -
       state.bedMetrics.cleaning - state.bedMetrics.maintenance - state.bedMetrics.reserved,
