@@ -20,7 +20,7 @@ function ports({ adjudicationOverrides = {}, feedbackOverrides = {} } = {}) {
     sourceManifestRefs: ["manifest:feedback-1"], ...feedbackOverrides
   };
   const adjudication = {
-    outcomeRef: "outcome:1", status: "final", label: 1,
+    outcomeRef: "outcome:1", status: "final",
     verdict: "confirmed_against_reference", referenceStandard: "independent_expert_panel",
     independentReviewer: true, adjudicationRef: "adjudication:1", referenceLabel: 1, label: 1,
     sourceManifestRefs: ["manifest:adjudication-1"],
@@ -107,7 +107,11 @@ test("source adapter assembles only finalized, independently adjudicated, author
   assert.ok(p.calls.every(call => call.readOnly === true));
   assert.ok(result.records[0].recordRef);
   assert.equal(result.records[0].diagnosticEvidenceMaturity.maturityStatus, "review_ready");
-  assert.ok(p.calls.some(call => call.readOnly === true && call.outcomeRef === "outcome:1"));
+  assert.ok(p.calls.some(call => call.readOnly === true && call.outcomeRef === "outcome:1" &&
+    call.subjectPartitionKey === patientKey));
+  assert.ok(result.sourceManifestRefs.length >= 1);
+  assert.ok(result.records[0].sourceManifestRefs.length >= 1);
+  assert.equal(result.records[0].diagnosticEvidenceMaturity.subjectPartitionKey, patientKey);
 });
 
 test("source adapter rejects raw, unnamespaced references before repository access", async () => {
