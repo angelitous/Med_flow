@@ -32,6 +32,22 @@ test("semver compatibility supports caret, tilde and exact contract ranges", () 
 
 });
 
+
+test("domain ownership permits cross-domain reads but forbids cross-domain writes", () => {
+  const crossWrite = structuredClone(catalog);
+  crossWrite.modules.find(module => module.moduleId === "workforce-census").writesTo.push("workforce");
+  assert.ok(validateModuleCatalog(crossWrite).errors.some(error => error.startsWith("cross_domain_write_forbidden:workforce-census")));
+
+  const unknownRead = structuredClone(catalog);
+  unknownRead.modules.find(module => module.moduleId === "workforce-census").readsFrom.push("finance");
+  assert.ok(validateModuleCatalog(unknownRead).errors.some(error => error.startsWith("unknown_read_domain:workforce-census->finance")));
+
+  const missingDependency = structuredClone(catalog);
+  const workforceCensus = missingDependency.modules.find(module => module.moduleId === "workforce-census");
+  workforceCensus.dependsOn = workforceCensus.dependsOn.filter(dependency => dependency.moduleId !== "workforce");
+  assert.ok(validateModuleCatalog(missingDependency).errors.some(error => error.startsWith("missing_domain_read_dependency:workforce-census->workforce")));
+});
+
 test("module catalog rejects missing dependencies, duplicate modules and cycles", () => {
   const duplicate = structuredClone(catalog);
   duplicate.modules.push(structuredClone(duplicate.modules[0]));
