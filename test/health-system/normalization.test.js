@@ -290,3 +290,25 @@ test("official locality catchment totals are attached to the matching facility a
   assert.equal(facility.populationAssociation.estimatedResidents, 0);
   assert.equal(registry.catchments.length, 1);
 });
+ 
+test("ITER special 9998/9999 rows remain municipal aggregates and cannot be assigned to facilities", () => {
+  const rows = normalizeIterRows([
+    { ENTIDAD: "22", MUN: "014", NOM_MUN: "Querétaro", LOC: "1", NOM_LOC: "Localidad normal", POBTOT: "100" },
+    { ENTIDAD: "22", MUN: "014", NOM_MUN: "Querétaro", LOC: "9998", NOM_LOC: "Acumulado localidades de una vivienda", POBTOT: "12" },
+    { ENTIDAD: "22", MUN: "014", NOM_MUN: "Querétaro", LOC: "9999", NOM_LOC: "Acumulado localidades de dos viviendas", POBTOT: "30" }
+  ]);
+  assert.equal(rows.length, 3);
+  assert.equal(rows.find(item => item.localityCode === "9998").localityType, "ONE_DWELLING_LOCALITIES_AGGREGATE");
+  assert.equal(rows.find(item => item.localityCode === "9999").localityType, "TWO_DWELLING_LOCALITIES_AGGREGATE");
+  assert.equal(rows.find(item => item.localityCode === "0001").assignableToFacility, true);
+  assert.throws(() => buildHealthSystemRegistry({
+    iterRows: [
+      { ENTIDAD: "22", MUN: "014", LOC: "9998", NOM_MUN: "Querétaro", POBTOT: "12" }
+    ],
+    areaAssignments: [{
+      clues: "QTSSA001752", municipalityCode: "014", localityCode: "9998",
+      assignmentMethod: "OFFICIAL_ASSIGNMENT", sourceName: "Invalid aggregate assignment",
+      sourceUrl: "https://example.gob.mx/invalid"
+    }]
+  }), /acumulados ITER 9998\/9999 no pueden asignarse/i);
+});
