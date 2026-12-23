@@ -6,6 +6,7 @@ import {
 } from "../../src/clinical-intelligence/diagnostic-evidence-maturity.js";
 
 const asOf = "2026-12-23T12:00:00.000Z";
+const defaultSubjectPartitionKey = "hmac-sha256:" + "d".repeat(64);
 const policy = {
   version: "queretaro-diagnostic-evidence-v1",
   approvedBy: "institutional-clinical-governance",
@@ -34,7 +35,7 @@ function evidence(overrides = {}) {
   };
 }
 
-function assess(items, policyOverride = policy, at = asOf, subjectPartitionKey = null) {
+function assess(items, policyOverride = policy, at = asOf, subjectPartitionKey = defaultSubjectPartitionKey) {
   return assessDiagnosticEvidenceMaturity({
     evidence: items, policy: policyOverride, asOf: at, subjectPartitionKey
   });
@@ -134,6 +135,15 @@ test("diagnostic evidence digest binds a HMAC patient partition and rejects raw 
   assert.equal(first.subjectPartitionKey, keyA);
   assert.notEqual(first.evidenceDigest, second.evidenceDigest);
   assert.throws(() => assess([evidence()], policy, asOf, "raw-patient-123"), /bounded HMAC-SHA256/);
+});
+
+test("longitudinal evidence comparison requires a patient partition binding", () => {
+  const previous = assess([evidence()], policy, asOf, null);
+  const current = assess([evidence()], policy, asOf, null);
+  assert.throws(
+    () => compareDiagnosticEvidenceMaturity(previous, current),
+    /same subject partition/
+  );
 });
 
 test("longitudinal evidence comparison cannot cross patient partitions", () => {
