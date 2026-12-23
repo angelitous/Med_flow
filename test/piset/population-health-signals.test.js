@@ -75,6 +75,17 @@ test("does not mix different geography levels or period durations", () => {
   assert.deepEqual(buildPopulationHealthSignals(observations), []);
 });
 
+test("rejects invalid calendar dates and non-comparable period durations", () => {
+  const invalidDate = [...baseline([10, 11, 9, 10, 12, 9, 11, 10]), row("2025-09", 80, {
+    period_start: "2025-09-01", period_end: "2025-02-31"
+  })];
+  assert.deepEqual(buildPopulationHealthSignals(invalidDate), []);
+  const shortWindow = [...baseline([10, 11, 9, 10, 12, 9, 11, 10]), row("2025-09", 80, {
+    period_start: "2025-09-01", period_end: "2025-09-07"
+  })];
+  assert.deepEqual(buildPopulationHealthSignals(shortWindow), []);
+});
+
 test("validates resource bounds and option ranges", () => {
   assert.throws(() => buildPopulationHealthSignals({}, {}), /array/);
   assert.throws(() => buildPopulationHealthSignals([], { minimumHistoryPeriods: 2 }), /between 6 and 60/);
