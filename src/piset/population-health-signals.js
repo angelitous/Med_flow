@@ -2,8 +2,11 @@ const DEFAULT_MINIMUM_HISTORY_PERIODS = 8;
 const DEFAULT_MINIMUM_CELL_COUNT = 5;
 const DEFAULT_ROBUST_SCORE_THRESHOLD = 3.5;
 const CASE_MEASURES = new Set(["incident_cases"]);
-const isoDate = value => typeof value === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(value) &&
-  !Number.isNaN(Date.parse(value + "T00:00:00Z"));
+const isoDate = value => {
+  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + "T00:00:00Z");
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+};
 const periodKey = row => [row.period_start, row.period_end].join("|");
 const durationDays = row => {
   if (!isoDate(row.period_start) || !isoDate(row.period_end)) return null;
@@ -23,6 +26,7 @@ const seriesKey = row => [
   row.measure_code,
   row.dimension_code || "none",
   row.dimension_value || "all",
+  row.unit_code || "unknown",
   row.case_definition_ref || ""
 ].join("|");
 
@@ -115,6 +119,10 @@ export function buildPopulationHealthSignals(observations = [], options = {}) {
       measure_code: current.measure_code,
       as_of: current.period_end,
       evidence: {
+        algorithm_version: "median_mad_screen_v1",
+        robust_score_threshold: config.robustScoreThreshold,
+        minimum_history_periods: config.minimumHistoryPeriods,
+        minimum_cell_count: config.minimumCellCount,
         source_code: current.source_code,
         period_start: current.period_start,
         period_end: current.period_end,
