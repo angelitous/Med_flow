@@ -4,6 +4,7 @@ import {
   NETWORK_SCENARIOS,
   QUERETARO_HOSPITAL_PROFILES
 } from "./network-catalog.js";
+import { assertBedPatientConservation } from "./invariants.js";
 
 const PREFIX = "/api/synthetic-hospital/network";
 const clone = value => structuredClone(value);
@@ -248,6 +249,32 @@ function summarizeBeds(beds) {
   }
   result.occupancyPct = result.total ? round(result.occupied / result.total * 100) : 0;
   return result;
+}
+
+function refreshHospitalInventory(state) {
+  assertBedPatientConservation({ patients: state.patients, beds: state.beds });
+  state.bedMetrics = summarizeBeds(state.beds);
+  for (const department of state.departments) {
+    department.occupiedBeds = state.beds.filter(bed =>
+      bed.departmentId === department.id && bed.status === "occupied"
+    ).length;
+    department.availableBeds = state.beds.filter(bed =>
+      bed.departmentId === department.id && bed.status === "available"
+    ).length;
+  }
+  return state.bedMetrics;
+}
+
+function assertNetworkConservation(states) {
+  const patientIds = new Set();
+  for (const state of states.values()) {
+    refreshHospitalInventory(state);
+    for (const patient of state.patients) {
+      if (patientIds.has(patient.id)) throw new Error("DUPLICATE_NETWORK_PATIENT:" + patient.id);
+      patientIds.add(patient.id);
+    }
+  }
+  return { hospitalCount: states.size, uniquePatients: patientIds.size };
 }
 
 function summarizeWorkforce(workforce) {
@@ -519,6 +546,9 @@ export function createSyntheticHospitalNetworkService({ seed = 20261223 } = {}) 
   const baseSeed = seed;
   let states = new Map();
   let history = [];
+  let transfers = [];
+  let transferCommands = new Map();
+  let transferSequence = 0;
   let runSequence = 0;
 
   function resetState() {
@@ -527,7 +557,11 @@ export function createSyntheticHospitalNetworkService({ seed = 20261223 } = {}) 
       createInitialHospitalState(profile, baseSeed)
     ]));
     history = [];
+    transfers = [];
+    transferCommands = new Map();
+    transferSequence = 0;
     runSequence = 0;
+    assertNetworkConservation(states);
   }
 
   function hospitalSummaries() {
@@ -548,7 +582,8 @@ export function createSyntheticHospitalNetworkService({ seed = 20261223 } = {}) 
         hospitalCount: hospitals.length,
         classification: NETWORK_CLASSIFICATION,
         modelVersion: NETWORK_MODEL_VERSION,
-        stateVersion: history.length
+        stateVersion: history.length,
+        completedTransfers: transfers.length
       },
       capacity: {
         censableBeds: total("censableBeds"),
@@ -639,7 +674,129 @@ export function createSyntheticHospitalNetworkService({ seed = 20261223 } = {}) 
       }
     };
     history = [record, ...history].slice(0, 30);
+    assertNetworkConservation(states);
     return response("synthetic-hospital-network-run", record, 201);
+  }
+
+  function transferPatient(body) {
+    assertAllowedKeys(body, [
+      "commandId", "patientId", "originHospitalId", "destinationHospitalId",
+      "destinationDepartmentId", "minute"
+    ], "transfer");
+    if (typeof body.commandId !== "string" || body.commandId.length < 8 || body.commandId.length > 120) {
+      throw domainError("commandId debe contener entre 8 y 120 caracteres.", 400, "INVALID_COMMAND_ID");
+    }
+    if (typeof body.patientId !== "string" || !body.patientId) {
+      throw domainError("patientId es obligatorio.", 400, "PATIENT_REQUIRED");
+    }
+    if (typeof body.originHospitalId !== "string" || typeof body.destinationHospitalId !== "string" ||
+        body.originHospitalId === body.destinationHospitalId) {
+      throw domainError("El hospital de origen y destino deben ser distintos.", 400, "INVALID_TRANSFER_ROUTE");
+    }
+    const minute = body.minute === undefined ? 0 : body.minute;
+    if (!Number.isFinite(minute) || minute < 0) {
+      throw domainError("minute debe ser un valor numérico no negativo.", 400, "INVALID_TRANSFER_TIME");
+    }
+
+    const signature = JSON.stringify([
+      body.patientId, body.originHospitalId, body.destinationHospitalId,
+      body.destinationDepartmentId || null, minute
+    ]);
+    const prior = transferCommands.get(body.commandId);
+    if (prior) {
+      if (prior.signature !== signature) {
+        throw domainError("commandId ya fue usado para una transferencia diferente.", 409, "IDEMPOTENCY_CONFLICT");
+      }
+      return response("synthetic-hospital-network-transfer", { ...clone(prior.result), duplicate: true });
+    }
+
+    const origin = states.get(body.originHospitalId);
+    const destination = states.get(body.destinationHospitalId);
+    if (!origin || !destination) throw domainError("Hospital de origen o destino desconocido.", 404, "HOSPITAL_NOT_FOUND");
+
+    const patientIndex = origin.patients.findIndex(item =>
+      item.id === body.patientId && item.careSetting === "inpatient" &&
+      item.status === "admitted" && typeof item.bedId === "string"
+    );
+    if (patientIndex < 0) {
+      throw domainError("El paciente debe estar hospitalizado y anclado a una cama en el hospital de origen.", 409, "PATIENT_NOT_TRANSFERABLE");
+    }
+    const patient = origin.patients[patientIndex];
+    const originBed = origin.beds.find(item => item.id === patient.bedId);
+    if (!originBed || originBed.status !== "occupied" || originBed.patientId !== patient.id) {
+      throw domainError("La relación paciente-cama de origen no es consistente.", 409, "BED_ASSIGNMENT_INCONSISTENT");
+    }
+    const destinationBed = destination.beds
+      .filter(item => item.status === "available" &&
+        (!body.destinationDepartmentId || item.departmentId === body.destinationDepartmentId))
+      .sort((left, right) => left.id.localeCompare(right.id))[0];
+    if (!destinationBed) {
+      throw domainError("El hospital de destino no tiene camas disponibles para el servicio solicitado.", 409, "DESTINATION_CAPACITY_UNAVAILABLE");
+    }
+
+    transferSequence += 1;
+    const transferId = "QRO-NET-TRF-" + String(transferSequence).padStart(6, "0");
+    const movedPatient = {
+      ...patient,
+      hospitalId: destination.profile.id,
+      departmentId: destinationBed.departmentId,
+      bedId: destinationBed.id,
+      transferredFromHospitalId: origin.profile.id,
+      transferredAtMinute: round(minute),
+      transferId,
+      synthetic: true
+    };
+
+    origin.patients.splice(patientIndex, 1);
+    originBed.status = "cleaning";
+    originBed.patientId = null;
+    destinationBed.status = "occupied";
+    destinationBed.patientId = movedPatient.id;
+    destination.patients.push(movedPatient);
+
+    const transferData = {
+      transferId,
+      patientId: movedPatient.id,
+      originHospitalId: origin.profile.id,
+      destinationHospitalId: destination.profile.id
+    };
+    origin.events.push({
+      eventId: transferId + ":OUT",
+      hospitalId: origin.profile.id,
+      minute: round(minute),
+      eventType: "patient.transferred_out",
+      patientRef: movedPatient.id,
+      data: clone(transferData),
+      classification: NETWORK_CLASSIFICATION
+    });
+    destination.events.push({
+      eventId: transferId + ":IN",
+      hospitalId: destination.profile.id,
+      minute: round(minute),
+      eventType: "patient.transferred_in",
+      patientRef: movedPatient.id,
+      data: clone(transferData),
+      classification: NETWORK_CLASSIFICATION
+    });
+    origin.events = origin.events.slice(-1000);
+    destination.events = destination.events.slice(-1000);
+    origin.stateVersion += 1;
+    destination.stateVersion += 1;
+
+    const result = {
+      ...transferData,
+      commandId: body.commandId,
+      originBedId: originBed.id,
+      destinationBedId: destinationBed.id,
+      destinationDepartmentId: destinationBed.departmentId,
+      minute: round(minute),
+      status: "completed",
+      classification: NETWORK_CLASSIFICATION,
+      conservation: assertNetworkConservation(states)
+    };
+    transfers = [result, ...transfers].slice(0, 1000);
+    transferCommands.set(body.commandId, { signature, result: clone(result) });
+    return response("synthetic-hospital-network-transfer", result, 201);
   }
 
   function reset(body) {
@@ -698,6 +855,11 @@ export function createSyntheticHospitalNetworkService({ seed = 20261223 } = {}) 
         network: clone(item.network)
       })));
     }
+
+    if (method === "GET" && pathname === PREFIX + "/transfers") {
+      return response("synthetic-hospital-network-transfers", clone(transfers));
+    }
+    if (method === "POST" && pathname === PREFIX + "/transfers") return transferPatient(body);
 
     if (method === "POST" && pathname === PREFIX + "/run") return run(body);
     if (method === "POST" && pathname === PREFIX + "/reset") return reset(body);

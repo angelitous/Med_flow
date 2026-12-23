@@ -158,3 +158,85 @@ test("manifest preserves field-level provenance and synthetic assumptions", () =
   assert.equal(manifest.controls.writesToClinicalCore, false);
   assert.equal(manifest.controls.acceptsPatientSuppliedRecords, false);
 });
+
+test("network transfer moves one inpatient between hospitals and preserves the global patient-bed bijection", () => {
+  const service = createSyntheticHospitalNetworkService({ seed: 20261223 });
+  const hospitals = get(service, "/hospitals").body.data;
+  const origin = hospitals.find(item => item.id === "qro-seseq-hospital-general");
+  const destination = hospitals.find(item => item.id === "qro-imss-hgr-1");
+  const patient = get(service, "/hospitals/" + origin.id + "/patients").body.data
+    .find(item => item.careSetting === "inpatient" && item.status === "admitted" && item.bedId);
+  assert.ok(patient, "origin must have a transferable inpatient");
+
+  const beforeTotal = hospitals.reduce((sum, hospital) =>
+    sum + get(service, "/hospitals/" + hospital.id + "/patients").body.data.length, 0);
+  const result = post(service, "/transfers", {
+    commandId: "transfer-command-0001",
+    patientId: patient.id,
+    originHospitalId: origin.id,
+    destinationHospitalId: destination.id,
+    minute: 42
+  });
+  assert.equal(result.status, 201);
+  assert.equal(result.body.data.status, "completed");
+
+  const originPatients = get(service, "/hospitals/" + origin.id + "/patients").body.data;
+  const destinationPatients = get(service, "/hospitals/" + destination.id + "/patients").body.data;
+  const originBed = get(service, "/hospitals/" + origin.id + "/beds").body.data
+    .find(item => item.id === result.body.data.originBedId);
+  const destinationBed = get(service, "/hospitals/" + destination.id + "/beds").body.data
+    .find(item => item.id === result.body.data.destinationBedId);
+  assert.equal(originPatients.some(item => item.id === patient.id), false);
+  assert.equal(destinationPatients.filter(item => item.id === patient.id).length, 1);
+  assert.equal(originBed.status, "cleaning");
+  assert.equal(originBed.patientId, null);
+  assert.equal(destinationBed.status, "occupied");
+  assert.equal(destinationBed.patientId, patient.id);
+  assert.equal(destinationPatients.find(item => item.id === patient.id).hospitalId, destination.id);
+
+  const afterHospitals = get(service, "/hospitals").body.data;
+  const afterTotal = afterHospitals.reduce((sum, hospital) =>
+    sum + get(service, "/hospitals/" + hospital.id + "/patients").body.data.length, 0);
+  assert.equal(afterTotal, beforeTotal);
+  assert.equal(result.body.data.conservation.hospitalCount, 3);
+  assert.equal(get(service, "/transfers").body.data.length, 1);
+});
+
+test("network transfer command is idempotent and rejects command-id payload changes", () => {
+  const service = createSyntheticHospitalNetworkService({ seed: 33 });
+  const hospitals = get(service, "/hospitals").body.data;
+  const patient = get(service, "/hospitals/" + hospitals[0].id + "/patients").body.data
+    .find(item => item.careSetting === "inpatient" && item.status === "admitted" && item.bedId);
+  const payload = {
+    commandId: "transfer-command-0002",
+    patientId: patient.id,
+    originHospitalId: hospitals[0].id,
+    destinationHospitalId: hospitals[1].id,
+    minute: 12
+  };
+  const first = post(service, "/transfers", payload);
+  const second = post(service, "/transfers", payload);
+  assert.equal(first.status, 201);
+  assert.equal(second.status, 200);
+  assert.equal(second.body.data.duplicate, true);
+  assert.equal(get(service, "/transfers").body.data.length, 1);
+  assert.throws(() => post(service, "/transfers", {
+    ...payload,
+    patientId: "SYN-OTHER-PATIENT"
+  }), error => error.code === "IDEMPOTENCY_CONFLICT");
+});
+
+test("network transfer fails closed when the destination has no matching available bed", () => {
+  const service = createSyntheticHospitalNetworkService({ seed: 44 });
+  const hospitals = get(service, "/hospitals").body.data;
+  const patient = get(service, "/hospitals/" + hospitals[0].id + "/patients").body.data
+    .find(item => item.careSetting === "inpatient" && item.status === "admitted" && item.bedId);
+  assert.ok(patient);
+  assert.throws(() => post(service, "/transfers", {
+    commandId: "transfer-command-0003",
+    patientId: patient.id,
+    originHospitalId: hospitals[0].id,
+    destinationHospitalId: hospitals[1].id,
+    destinationDepartmentId: "NO-SUCH-DEPARTMENT"
+  }), error => error.code === "DESTINATION_CAPACITY_UNAVAILABLE");
+});
