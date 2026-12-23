@@ -53,11 +53,9 @@ test("domain ownership permits cross-domain reads but forbids cross-domain write
 
 test("module catalog JSON Schema validates domain ownership and rejects cross-domain writes", async () => {
   const schema = JSON.parse(await readFile(resolve("contracts/integration/v1/module-catalog.schema.json"), "utf8"));
-  const validate = new Ajv2020({ allErrors: true, strict: true }).addFormat
-    ? new Ajv2020({ allErrors: true, strict: true })
-    : new Ajv2020({ allErrors: true, strict: true });
-  addFormats(validate);
-  const check = validate.compile(schema);
+  const ajv = new Ajv2020({ allErrors: true, strict: true });
+  addFormats(ajv);
+  const check = ajv.compile(schema);
   assert.equal(check(catalog), true, JSON.stringify(check.errors));
   const invalid = structuredClone(catalog);
   invalid.modules.find(module => module.moduleId === "workforce-census").writesTo.push("workforce");
