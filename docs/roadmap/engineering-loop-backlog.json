@@ -152,7 +152,7 @@
         "ADR-033 conflict reconciliation and final canonical ADR",
         "single migration/repository implementation with no duplicate policy/lease tables"
       ],
-      "blocker": "Final security/adversarial run must finish; the inherited Debian 13 glibc CVE in the on-prem runtime image remains a blocking HIGH. Parent PRs #67/#69 are still open Draft, so this stacked feature cannot be integrated independently.",
+      "blocker": "The code/test/security/adversarial suite is green; the only known failing required gate is Trivy on inherited Debian 13 runtime libc6 CVE-2026-146838. PR #74 remains stacked on open Draft #69/#67, so do not merge it independently.",
       "partialEvidence": [
         {
           "path": "https://github.com/angelitous/Med_flow/pull/74",
@@ -179,27 +179,27 @@
         {
           "path": "https://github.com/angelitous/Med_flow/actions/runs/51263714202",
           "state": "success",
-          "note": "Latest PostgreSQL 17 test + npm test + core/interoperability simulations."
+          "note": "Latest head 5ec9b02: PostgreSQL 17 bootstrap+migrations, npm test, core and interoperability simulations all passed."
         },
         {
           "path": "https://github.com/angelitous/Med_flow/actions/runs/51263714235",
           "state": "success",
-          "note": "Latest code quality."
+          "note": "Latest head 5ec9b02: Biome, shell review, workflow review, Dockerfile static analysis and required quality gate passed."
         },
         {
           "path": "https://github.com/angelitous/Med_flow/actions/runs/51263706243",
-          "state": "in_progress_at_audit",
-          "note": "Dependency audit passed; CodeQL still running at last check."
+          "state": "success",
+          "note": "Latest head 5ec9b02: dependency audit and CodeQL passed."
         },
         {
           "path": "https://github.com/angelitous/Med_flow/actions/runs/51263706236",
-          "state": "in_progress_at_audit",
-          "note": "Adversarial boundary tests and ZAP completed; bounded 20-VU test still running at last check."
+          "state": "success",
+          "note": "Latest head 5ec9b02: adversarial boundary checks and OWASP ZAP passed; 20-VU k6 burst completed with 16,929/16,929 checks, http_req_failed 0%, p95 726.4us, p99 1ms, FAIL-NEW 0, WARN-NEW 1 (demo style-src unsafe-inline), 113 PASS alerts."
         },
         {
           "path": "https://github.com/angelitous/Med_flow/actions/runs/51263706892",
           "state": "failure",
-          "note": "Source/dependency scans pass; institutional container image Trivy fails only on inherited glibc CVE-2026-146838, no fixed Trixie package at audit time."
+          "note": "Latest head 5ec9b02: Trivy source and OSV dependency scans passed; Trivy institutional container image gate failed on inherited libc6 CVE-2026-146838 (HIGH), Debian 13 Trixie has no fixed release yet at audit time."
         }
       ]
     },
@@ -263,6 +263,38 @@
         "tests for the selected registry contract"
       ],
       "blocker": null
+    },
+    {
+      "id": "CONTAINER-BASELINE-001",
+      "title": "Resolve the inherited Debian 13 runtime image HIGH CVE without scanner suppression",
+      "priority": "P0",
+      "risk_class": "critical_supply_chain",
+      "status": "queued",
+      "depends_on": [
+        "PR-GRAPH-001"
+      ],
+      "source_prs": [
+        24,
+        67,
+        69,
+        74
+      ],
+      "acceptance_criteria": [
+        "Keep Node.js major version 22 unless a separately approved runtime compatibility upgrade is completed.",
+        "Select a runtime image/base with verified CVE remediation and maintain a nonroot, read-only, capability-dropped institutional container profile.",
+        "Confirm the exact final image digest, architecture and signed SBOM/provenance.",
+        "Run the complete application test suite inside the final image and validate healthcheck, migrations, signal shutdown, filesystem permissions and container Compose configuration.",
+        "Trivy image scan reports no unaccepted HIGH/CRITICAL vulnerabilities; no CVE ignore file, severity downgrade or scanner exclusion may be used to obtain a green result.",
+        "Reconcile all stacked child branch ancestry after the root image change."
+      ],
+      "required_evidence": [
+        "official runtime image tags and SBOM",
+        "runtime Node version verification",
+        "final image digest and provenance",
+        "PostgreSQL 17 + application integration tests",
+        "Trivy image report"
+      ],
+      "blocker": "Current gcr.io/distroless/nodejs22-debian13:nonroot image includes libc6 2.41-12+deb13u6 flagged for CVE-2026-146838. Debian's tracker marks Trixie security vulnerable/no DSA (minor issue), with no fixed Trixie package. Do not assume the locale-specific trigger is absent without inspecting the actual shipped image."
     }
   ],
   "externalGates": [
@@ -339,10 +371,12 @@
       "base": "fix/partner-worker-capacity-release-completion-20261222",
       "tests": "success",
       "quality": "success",
-      "codeql": "in_progress_at_audit",
-      "adversarial": "ZAP_success; 20_virtual_user_burst_in_progress_at_audit",
+      "codeql": "success",
+      "adversarial": "success",
       "supplyChain": "failure_due_to_CVE-2026-146838_in_inherited_Debian13_glibc_runtime",
-      "noMerge": true
+      "noMerge": true,
+      "zap": "success; FAIL-NEW 0; WARN-NEW 1 demo style-src unsafe-inline; 113 PASS",
+      "k6": "success; 20 VUs; 16929/16929 checks; http_req_failed 0%; p95 726.4us; p99 1ms"
     }
   }
 }
