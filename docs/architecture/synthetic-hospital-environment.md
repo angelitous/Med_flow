@@ -19,7 +19,7 @@ The first implementation intentionally avoids a new renderer or a cloud visualiz
 - Twenty-one departments with explicit building and floor references.
 - A declared 1,240-bed capacity reconciled from floor-level capacities.
 - Five synthetic network facilities with distinct roles.
-- A generated sample of 48 synthetic encounters and a 1,240-slot bed inventory.
+- A generated sample of 144 synthetic encounters (tripled from 48) and a 1,240-slot bed inventory.
 
 No real patient names, identifiers, records, facility plans or staffing rosters are included. Every record is marked SYNTHETIC_ONLY.
 
@@ -102,3 +102,10 @@ Every processed event increments a state version and creates a trace record. Dup
 The scenario's aggregate KPIs are calculated across all requested replications. The visual operational projection is derived from the first replication only so that a single coherent trace can be inspected. These are deliberately separate evidence products and must not be conflated.
 
 The runtime uses an in-memory projection and synthetic actors. The `actorRole` field is attribution metadata, not an authorization boundary. There is no database persistence, production-grade role authorization, external event broker, clinical Core write path or real staff/bed feed. A process restart clears the runtime and history.
+
+
+## EIC 2025 resident population frame
+
+A separate aggregate frame represents the statewide Querétaro resident population at approximately 2,606,847, comprising 2,599,947 residents in private dwellings plus an approximate 6,900 residents in collective dwellings. The EIC 2025 sex and age structure creates 36 weighted cells within the private-dwelling denominator. It does not generate millions of identifiable records or infer clinical histories.
+
+The hospital demo census has been tripled from 48 to 144 synthetic operational records. This is separate from the statewide demographic frame. It does not change the modeled 1,240-bed campus or the 501-bed three-hospital capacity model. Municipality-level distribution is not yet implemented pending ingestion of official municipal EIC 2025 estimates. See [population-frame methodology](../engineering/hospital-population-frame.md).
