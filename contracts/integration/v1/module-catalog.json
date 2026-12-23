@@ -1,0 +1,172 @@
+{
+  "schemaVersion": "medflow.module-catalog.v1",
+  "releaseTrain": "0.3.0",
+  "versioningPolicy": "monorepo-release-train-with-versioned-module-contracts",
+  "modules": [
+    {
+      "moduleId": "integration-events",
+      "owner": "integration",
+      "contractVersion": "1.0.0",
+      "status": "implemented",
+      "requiredPaths": [
+        "src/integration/domain-events.js",
+        "src/integration/inbox-consumer.js",
+        "src/integration/outbox-relay.js"
+      ],
+      "dependsOn": []
+    },
+    {
+      "moduleId": "patient-administration",
+      "owner": "patient-administration",
+      "contractVersion": "1.0.0",
+      "status": "implemented",
+      "requiredPaths": [
+        "src/patient-administration"
+      ],
+      "dependsOn": [
+        {
+          "moduleId": "integration-events",
+          "contractRange": "^1.0.0"
+        }
+      ]
+    },
+    {
+      "moduleId": "clinical-intelligence",
+      "owner": "clinical-intelligence",
+      "contractVersion": "1.0.0",
+      "status": "implemented",
+      "requiredPaths": [
+        "src/clinical-intelligence"
+      ],
+      "dependsOn": [
+        {
+          "moduleId": "patient-administration",
+          "contractRange": "^1.0.0"
+        },
+        {
+          "moduleId": "integration-events",
+          "contractRange": "^1.0.0"
+        }
+      ]
+    },
+    {
+      "moduleId": "workforce",
+      "owner": "workforce",
+      "contractVersion": "1.0.0",
+      "status": "implemented",
+      "requiredPaths": [
+        "src/workforce"
+      ],
+      "dependsOn": [
+        {
+          "moduleId": "integration-events",
+          "contractRange": "^1.0.0"
+        }
+      ]
+    },
+    {
+      "moduleId": "piset",
+      "owner": "piset",
+      "contractVersion": "1.0.0",
+      "status": "implemented",
+      "requiredPaths": [
+        "src/piset"
+      ],
+      "dependsOn": [
+        {
+          "moduleId": "integration-events",
+          "contractRange": "^1.0.0"
+        }
+      ]
+    },
+    {
+      "moduleId": "partner-interoperability",
+      "owner": "integration",
+      "contractVersion": "1.0.0",
+      "status": "implemented",
+      "requiredPaths": [
+        "src/integration/partner-adapters",
+        "src/integration/partner-sandbox"
+      ],
+      "dependsOn": [
+        {
+          "moduleId": "integration-events",
+          "contractRange": "^1.0.0"
+        }
+      ]
+    },
+    {
+      "moduleId": "adaptive-clinical-learning-runtime",
+      "owner": "clinical-intelligence",
+      "contractVersion": "1.0.0",
+      "status": "pending_pr",
+      "pullRequest": 76,
+      "requiredPaths": [
+        "src/clinical-learning/orchestrator.js",
+        "src/clinical-learning/source-adapter.js"
+      ],
+      "dependsOn": [
+        {
+          "moduleId": "clinical-intelligence",
+          "contractRange": "^1.0.0"
+        },
+        {
+          "moduleId": "integration-events",
+          "contractRange": "^1.0.0"
+        }
+      ]
+    },
+    {
+      "moduleId": "population-health-signals",
+      "owner": "piset",
+      "contractVersion": "1.0.0",
+      "status": "pending_pr",
+      "pullRequest": 77,
+      "requiredPaths": [
+        "src/piset/population-health-signals.js"
+      ],
+      "dependsOn": [
+        {
+          "moduleId": "piset",
+          "contractRange": "^1.0.0"
+        }
+      ]
+    },
+    {
+      "moduleId": "population-alert-provenance",
+      "owner": "piset",
+      "contractVersion": "1.0.0",
+      "status": "pending_pr",
+      "pullRequest": 79,
+      "requiredPaths": [
+        "src/piset/repository.js"
+      ],
+      "dependsOn": [
+        {
+          "moduleId": "population-health-signals",
+          "contractRange": "^1.0.0"
+        }
+      ]
+    },
+    {
+      "moduleId": "workforce-census",
+      "owner": "piset",
+      "contractVersion": "1.0.0",
+      "status": "pending_pr",
+      "pullRequest": 78,
+      "requiredPaths": [
+        "src/piset/workforce-snapshot.js"
+      ],
+      "dependsOn": [
+        {
+          "moduleId": "piset",
+          "contractRange": "^1.0.0"
+        },
+        {
+          "moduleId": "workforce",
+          "contractRange": "^1.0.0"
+        }
+      ]
+    }
+  ]
+}
