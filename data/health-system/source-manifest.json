@@ -4,7 +4,7 @@
   "entityCode": "22",
   "reviewedOn": "2026-12-23",
   "sources": [
-    { "id": "DGIS_CLUES", "url": "https://www.dgis.salud.gob.mx/contenidos/sinais/s_clues.html", "downloadUrl": "https://gobi.salud.gob.mx/Bases_Clues.html", "latestListedArchiveSnapshot": "2026-11", "catalogPageLastUpdated": "2026-09", "note": "The archive lists a November file while the CLUES product page reports a September last-update date; retain both labels and verify workbook metadata/content.", "role": "CLUES identity, provider, geography, establishment type and registration status" },
+    { "id": "DGIS_CLUES", "url": "https://www.dgis.salud.gob.mx/contenidos/intercambio/clues_gobmx.html", "downloadUrl": "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx?V=2026.10.27", "publishedSnapshot": "2026-09", "catalogPageLastUpdated": "2026-09", "format": "XLSX", "sizeMB": 25.4, "role": "CLUES identity, provider, geography, establishment type and registration status" },
     { "id": "SESEQ_PRIMARY_CARE_DIRECTORY", "url": "https://www.seseq.gob.mx/dir_unidades", "role": "Primary-care service flags, schedules, location and jurisdiction" },
     { "id": "SESEQ_HOSPITAL_DIRECTORY", "url": "https://www.seseq.gob.mx/hospitales", "role": "Hospital list, service and specialty directory" },
     { "id": "SESEQ_JURISDICTIONS", "url": "https://www.seseq.gob.mx/pages/organizacion/download.php?id=Organizacion_V%2Fimages%2FOrganizacion%2FAcuerdo+de+circunscripcion+territorial+de+las+jurisdicciones+sanitarias+SESEQ.pdf", "publishedOn": "2009-05-29", "role": "Four SESEQ sanitary jurisdictions and municipal assignments" },
