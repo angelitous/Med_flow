@@ -2,6 +2,7 @@ import { createHash, createHmac, createPrivateKey, sign as cryptoSign, verify as
 import { assertEligibleClinicalRecord } from "./eligibility.js";
 
 const SPLIT_NAMES = Object.freeze(["train", "validation", "test"]);
+const OPAQUE_REF = /^[a-z][a-z0-9_-]{1,31}:[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/i;
 const DEFAULT_SPLITS = Object.freeze({ train: 0.70, validation: 0.15, test: 0.15 });
 
 export function canonicalJson(value) {
@@ -60,10 +61,23 @@ function countLabels(rows) {
     positive: rows.filter(row => row.label === 1).length
   };
 }
-function buildSnapshot(records, { dataClass, splitSecret, splitRatios, snapshotAt, sourceManifestRefs = [] }) {
+function buildSnapshot(records, {
+  dataClass, splitSecret, splitRatios, snapshotAt, sourceManifestRefs = [], signingKeyId = null
+}) {
   requireSplitSecret(splitSecret);
   const ratios = validateSplitRatios(splitRatios);
   if (!Array.isArray(records) || records.length === 0) throw new Error("Dataset requires at least one eligible record");
+  if (!Array.isArray(sourceManifestRefs) ||
+      sourceManifestRefs.some(ref => typeof ref !== "string" || !OPAQUE_REF.test(ref))) {
+    throw new Error("Source manifest references must be namespaced opaque references");
+  }
+  const uniqueSourceManifestRefs = [...new Set(sourceManifestRefs)].sort();
+  if (dataClass === "clinical" && uniqueSourceManifestRefs.length === 0) {
+    throw new Error("Clinical dataset snapshots require source manifest provenance");
+  }
+  if (dataClass === "clinical" && (typeof signingKeyId !== "string" || !OPAQUE_REF.test(signingKeyId))) {
+    throw new Error("Clinical dataset signing key id must be a namespaced opaque reference");
+  }
   const patientSplits = new Map();
   const seenExamples = new Set();
   for (const record of records) {
@@ -100,8 +114,11 @@ function buildSnapshot(records, { dataClass, splitSecret, splitRatios, snapshotA
   const maturityAttestations = dataClass === "clinical"
     ? orderedRecords.map(record => ({
         exampleRefHash: sha256(String(record.recordRef)),
+        subjectPartitionKey: record.diagnosticEvidenceMaturity.subjectPartitionKey,
         evidenceDigest: record.diagnosticEvidenceMaturity.evidenceDigest,
-        policyVersion: record.diagnosticEvidenceMaturity.policyVersion
+        policyVersion: record.diagnosticEvidenceMaturity.policyVersion,
+        policyApprovedBy: record.diagnosticEvidenceMaturity.policyApprovedBy,
+        policyApprovedAt: record.diagnosticEvidenceMaturity.policyApprovedAt
       })).sort((left, right) => left.exampleRefHash.localeCompare(right.exampleRefHash))
     : [];
   const maturityPolicyVersions = [...new Set(maturityAttestations.map(item => item.policyVersion))].sort();
@@ -110,7 +127,8 @@ function buildSnapshot(records, { dataClass, splitSecret, splitRatios, snapshotA
     snapshotAt,
     dataClass,
     useType: dataClass === "clinical" ? "model_development" : "synthetic_demonstration",
-    sourceManifestRefs: [...sourceManifestRefs].sort(),
+    sourceManifestRefs: uniqueSourceManifestRefs,
+    signingKeyId: dataClass === "clinical" ? signingKeyId : null,
     exampleCount: rows.length,
     patientCount: patientSplits.size,
     featureNames,
@@ -130,7 +148,8 @@ function buildSnapshot(records, { dataClass, splitSecret, splitRatios, snapshotA
       policyVersions: maturityPolicyVersions,
       attestationsSha256: sha256(canonicalJson(maturityAttestations))
     } : null,
-    clinicalUseEligible: dataClass === "clinical",
+    modelDevelopmentEligible: true,
+    clinicalUseEligible: false,
     releaseAllowed: false
   };
   const manifestHash = sha256(canonicalJson(manifest));
@@ -159,8 +178,13 @@ export function buildClinicalDataset(records, {
     else excluded.push({ recordRef: record?.recordRef ?? null, reasons: result.reasons });
   }
   if (eligible.length === 0) throw new Error("No clinically eligible records remain after curation");
+  const eligibleSourceManifestRefs = [...new Set([
+    ...sourceManifestRefs,
+    ...eligible.flatMap(record => record.sourceManifestRefs ?? [])
+  ])].sort();
   const snapshot = buildSnapshot(eligible, {
-    dataClass: "clinical", splitSecret, splitRatios, snapshotAt, sourceManifestRefs
+    dataClass: "clinical", splitSecret, splitRatios, snapshotAt,
+    sourceManifestRefs: eligibleSourceManifestRefs, signingKeyId
   });
   const signedPayload = canonicalJson(snapshot.manifest);
   const signature = cryptoSign(null, Buffer.from(signedPayload), createPrivateKey(signingKeyPem)).toString("base64");
@@ -203,7 +227,8 @@ export function buildSyntheticDataset(records, {
 
 export function verifyDatasetManifestSignature(manifest, signature, publicKeyPem) {
   if (!manifest || !signature || signature.algorithm !== "Ed25519" ||
-      typeof signature.value !== "string" || typeof signature.keyId !== "string") return false;
+      typeof signature.value !== "string" || typeof signature.keyId !== "string" ||
+      signature.keyId !== manifest.signingKeyId) return false;
   const { signature: ignoredSignature, ...signedManifest } = manifest;
   const { manifestHash, ...manifestPayload } = signedManifest;
   if (sha256(canonicalJson(manifestPayload)) !== manifestHash) return false;
