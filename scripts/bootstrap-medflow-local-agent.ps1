@@ -236,6 +236,16 @@ Install-WingetPackage -PackageId "GitHub.cli" -CommandName "gh"
 Install-WingetPackage -PackageId "OpenJS.NodeJS.LTS" -CommandName "node"
 Install-WingetPackage -PackageId "Docker.DockerDesktop" -CommandName "docker"
 Install-WingetPackage -PackageId "GrafanaLabs.k6" -CommandName "k6"
+$k6Executable = Get-InstalledCommandPath -CommandName "k6"
+if (-not $k6Executable -or -not (Test-Path -LiteralPath $k6Executable -PathType Leaf)) {
+    throw "k6 is not available after installation. Expected k6.exe under %ProgramFiles%\\k6 or on PATH."
+}
+$k6VersionOutput = & $k6Executable version 2>&1
+$k6VersionExit = $LASTEXITCODE
+if ($k6VersionExit -ne 0 -or (($k6VersionOutput -join " ") -notmatch "k6")) {
+    throw "k6 executable was found at $k6Executable but 'k6 version' failed (exit $k6VersionExit): $($k6VersionOutput -join ' ')"
+}
+Write-Step ("Verified k6: " + ($k6VersionOutput -join " "))
 
 # Select model size/context from actual system RAM and check disk space before downloading.
 $hardware = Select-LocalModel
