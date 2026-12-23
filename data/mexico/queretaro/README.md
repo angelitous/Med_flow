@@ -1,3 +1,6 @@
+: Catálogo de establecimientos de salud de Querétaro. Fuente: Secretaría de Salud, SIS 202609.
+
+
 clues,sub_abreviacion,tip_abreviacion,nombre_unidad,en_operacion,id_entidad_federativa,tipo_unidad,institucion
 QTSSA000031,99,P,UMME AMEALCO,1,22,3,SSA
 QTSSA000043,99,P,UMME APARTADERO,1,22,3,SSA
