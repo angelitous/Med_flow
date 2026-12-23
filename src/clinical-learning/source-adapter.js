@@ -123,8 +123,18 @@ export function createClinicalLearningSourceAdapter({
           const projected = await featureProjection.project({
             prediction, feedback, snapshotAt: at, allowIdentifiers: false
           });
-          if (!projected || typeof projected !== "object" || Array.isArray(projected)) {
-            throw new TypeError("featureProjection.project must return a feature object");
+          if (!projected || typeof projected !== "object" || Array.isArray(projected) ||
+              !projected.features || typeof projected.features !== "object" ||
+              Array.isArray(projected.features) || Object.keys(projected.features).length === 0) {
+            throw new TypeError("featureProjection.project must return a non-empty numeric feature object");
+          }
+          for (const [featureName, featureValue] of Object.entries(projected.features)) {
+            if (IDENTIFIER_FEATURE.test(featureName)) {
+              throw new TypeError("featureProjection returned an identifier-like feature");
+            }
+            if (!Number.isFinite(featureValue)) {
+              throw new TypeError("featureProjection returned a non-numeric feature");
+            }
           }
           const patientPartitionKey = await derivePatientPartitionKey({
             tenantRef, facilityRef, subjectRef: prediction.subjectRef
@@ -133,7 +143,7 @@ export function createClinicalLearningSourceAdapter({
             dataClass: "clinical",
             recordRef: assertOpaqueReference(outcomeRef, "outcomeRef"),
             tenantRef, facilityRef, patientPartitionKey,
-            features: projected,
+            features: projected.features,
             label: adjudication.label,
             featuresAsOf: projected.featuresAsOf ?? prediction.featuresAsOf,
             predictionAt: prediction.predictionAt,
