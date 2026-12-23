@@ -68,7 +68,7 @@ test("staged module refs must match pinned PR heads, contain base commits and pr
   ]);
   const inspect = () => validateStagedBranchRefs(planFixture, {
     resolveRef: ref => refs.get(ref) ?? null,
-    isAncestor: (ancestor, descendant) => ancestors.has(ancestor + ":" + descendant),
+    isAncestor: (ancestor, descendant) => ancestor === descendant || ancestors.has(ancestor + ":" + descendant),
     countBehind: (head, target) => counts.get(head + ":" + target) ?? 0
   });
   assert.equal(inspect().valid, true, inspect().errors.join(","));
