@@ -107,12 +107,12 @@ export function parseDelimitedText(input, delimiter) {
 }
 
 function isQueretaro(row) {
-  const code = aliases(row, ["ENTIDAD", "CVE_ENT", "CLAVE_ENTIDAD", "CVE_ENTIDAD"]);
+  const code = aliases(row, ["CLAVE DE ENTIDAD", "CLAVE_ENTIDAD", "CVE_ENT", "CVE_ENTIDAD", "ENTIDAD"]);
   if (code !== null) {
     const digits = code.replace(/\D/g, "");
     if (digits !== "") return digits === QUERETARO_ENTITY_CODE;
   }
-  return headerKey(aliases(row, ["NOM_ENT", "NOMBRE_ENTIDAD"]) || "").includes("queretaro");
+  return headerKey(aliases(row, ["NOMBRE DE LA ENTIDAD", "ENTIDAD", "NOM_ENT", "NOMBRE_ENTIDAD", "ENTIDAD_FEDERATIVA"]) || "").includes("queretaro");
 }
 
 export function normalizeCluesRows(rows, options = {}) {
@@ -121,11 +121,11 @@ export function normalizeCluesRows(rows, options = {}) {
   const result = rows.filter(isQueretaro).map(row => {
     const clues = aliases(row, ["CLUES", "CLAVE_CLUES", "CLAVE_UNICA"]);
     if (!clues) return null;
-    const typeRaw = aliases(row, ["NOMBRE_TIPO_ESTABLECIMIENTO", "NOMBRE_TIPOLOGIA", "DESCRIPCION_TIPO_ESTABLECIMIENTO", "TIPOLOGIA", "TIPO_UNIDAD", "TIPO_ESTABLECIMIENTO"]);
+    const typeRaw = aliases(row, ["NOMBRE DEL TIPO DE ESTABLECIMIENTO", "NOMBRE_TIPO_ESTABLECIMIENTO", "NOMBRE_TIPOLOGIA", "DESCRIPCION_TIPO_ESTABLECIMIENTO", "TIPOLOGIA", "TIPO_UNIDAD", "TIPO_ESTABLECIMIENTO"]);
     return {
       id: clues.toUpperCase(), clues: clues.toUpperCase(),
-      name: aliases(row, ["NOMBRE_ESTABLECIMIENTO", "NOM_ESTAB", "NOMBRE_UNIDAD", "ESTABLECIMIENTO"]),
-      institution: institutionCode(aliases(row, ["NOMBRE_INSTITUCION", "INSTITUCION_NOMBRE", "INSTITUCION", "CLAVE_INSTITUCION"])),
+      name: aliases(row, ["NOMBRE DEL ESTABLECIMIENTO", "NOMBRE_ESTABLECIMIENTO", "NOMBRE DE LA UNIDAD", "NOM_ESTAB", "NOM_UNIDAD", "NOMBRE_UNIDAD", "ESTABLECIMIENTO"]),
+      institution: institutionCode(aliases(row, ["NOMBRE DE LA INSTITUCION", "NOMBRE_INSTITUCION", "INSTITUCION_NOMBRE", "INSTITUCION", "CLAVE_INSTITUCION"])),
       institutionRaw: aliases(row, ["INSTITUCION", "NOMBRE_INSTITUCION", "INSTITUCION_NOMBRE", "CLAVE_INSTITUCION"]),
       municipalityCode: municipalityCode(aliases(row, ["MUN", "CVE_MUN", "CLAVE_MUNICIPIO"])),
       municipality: aliases(row, ["NOM_MUN", "MUNICIPIO", "NOMBRE_MUNICIPIO"]),
@@ -196,8 +196,8 @@ export function normalizeIterRows(rows, options = {}) {
   if (!Array.isArray(rows)) throw new TypeError("ITER rows debe ser arreglo.");
   const source = { sourceId: options.sourceId || "INEGI_CPV2020_ITER", url: options.sourceUrl || "https://www.inegi.org.mx/programas/ccpv/2020/#Datos_abiertos", retrievedOn: options.retrievedOn || new Date().toISOString().slice(0, 10) };
   return rows.filter(isQueretaro).map(row => {
-    const municipality = municipalityCode(aliases(row, ["MUN", "CVE_MUN", "CLAVE_MUNICIPIO"]));
-    const locality = aliases(row, ["LOC", "CVE_LOC", "CLAVE_LOCALIDAD"]);
+    const municipality = municipalityCode(aliases(row, ["CLAVE DE MUNICIPIO", "CLAVE_MUNICIPIO", "MUN", "CVE_MUN"]));
+    const locality = aliases(row, ["CLAVE DE LOCALIDAD", "CLAVE_LOCALIDAD", "LOC", "CVE_LOC"]);
     return {
       entityCode: QUERETARO_ENTITY_CODE,
       municipalityCode: municipality,
