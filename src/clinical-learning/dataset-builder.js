@@ -175,7 +175,7 @@ export function buildClinicalDataset(records, {
     try { result = assertEligibleClinicalRecord(record, { snapshotAt }); }
     catch (error) { result = { eligible: false, reasons: error.reasons ?? ["eligibility_evaluation_failed"] }; }
     if (result.eligible) eligible.push(record);
-    else excluded.push({ recordRef: record?.recordRef ?? null, reasons: result.reasons });
+    else excluded.push({ recordRefHash: record?.recordRef ? sha256(String(record.recordRef)) : null, reasons: result.reasons });
   }
   if (eligible.length === 0) throw new Error("No clinically eligible records remain after curation");
   const eligibleSourceManifestRefs = [...new Set([
