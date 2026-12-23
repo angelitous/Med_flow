@@ -179,3 +179,14 @@ Primary references and review dates are catalogued in docs/research/workforce-in
 This platform does not replace the partner MPI, LIS, PACS, RIS or CPOE by assumption. It does not scrape web services, scan networks, guess credentials, silently rewrite patient identity, or activate connectors from metadata discovery alone. It does not treat a FHIR resource server as a hospital integration engine by itself.
 
 No PHI production activation until the institution accepts identity proofing, partner authorization, object custody, media backup/restore, key recovery, audit, RPO/RTO, legal/privacy assessment, conformance, security testing and clinical validation.
+
+
+## 10. Executable synthetic conformance profile
+
+The first executable profile is documented in [partner-adapter-conformance-harness.md](partner-adapter-conformance-harness.md) and versioned under `contracts/partners/synthetic-his/v1`. It tests a narrow HL7 v2.5.1 ADT^A03 message and a read-only FHIR R4 4.0.1 Encounter snapshot. It deliberately uses the existing MEDFLOW CloudEvents v2 envelope and durable inbox rather than creating another queue or event store.
+
+The synthetic profile marks the partner authoritative for Encounter and bed/location state, disables write-back, and accepts only HL7 processing ID `T`. The HL7 source sequence is supplied by a test-only ZMF extension; this is not a standard HL7 sequence field and must be replaced by the actual partner's revision contract. FHIR `meta.versionId` is opaque and is never cast or sorted as a number. A trusted crosswalk provides MEDFLOW's integer aggregate version.
+
+Adapter normalization is pure and endpoint-free. Identity/location crosswalks, protected-payload storage, tenant/facility context and aggregate-version resolution are injected trust ports. Reconciliation is read-only: a missing projection, source-version mismatch, same-version divergence or authority mismatch becomes an explicit exception; no last-write-wins or direct SQL update occurs.
+
+This harness proves only its synthetic profile. It does not implement MLLP transport, live FHIR HTTP, external authentication, partner credential management, real payload custody or production conformance.

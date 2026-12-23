@@ -1,0 +1,38 @@
+{
+  "partnerId": "synthetic-his",
+  "profileVersion": "1.0.0",
+  "environment": "synthetic",
+  "direction": "inbound",
+  "writeBack": false,
+  "hl7v2Identities": {
+    "sendingApplication": "SYNTH_HIS",
+    "sendingFacility": "SYNTH_FAC",
+    "receivingApplication": "MEDFLOW",
+    "receivingFacility": "MEDFLOW_FAC"
+  },
+  "authorities": {
+    "encounter": "partner",
+    "bedLocation": "partner"
+  },
+  "hl7v2": {
+    "version": "2.5.1",
+    "processingId": "T",
+    "messageType": "ADT^A03",
+    "acknowledgementMode": "original-mode-application",
+    "sequenceExtension": {
+      "segment": "ZMF",
+      "field": 1
+    }
+  },
+  "fhir": {
+    "version": "4.0.1",
+    "resourceType": "Encounter",
+    "readOnly": true,
+    "allowedInteractions": ["read", "vread"],
+    "dischargeStatus": "finished",
+    "inpatientClass": {
+      "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+      "code": "IMP"
+    }
+  }
+}
