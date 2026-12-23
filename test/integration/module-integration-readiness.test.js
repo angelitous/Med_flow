@@ -41,9 +41,11 @@ test("semver compatibility supports caret, tilde and exact contract ranges", () 
   assert.equal(satisfiesContractRange("1.5.0", "~1.4.0"), false);
   assert.equal(satisfiesContractRange("1.4.2", "=1.4.2"), true);
   assert.equal(satisfiesContractRange("1.4.3", "=1.4.2"), false);
-  assert.equal(satisfiesContractRange("1.2.0", "^0.2.0"), true);
+  assert.equal(satisfiesContractRange("0.2.9", "^0.2.0"), true);
   assert.equal(satisfiesContractRange("0.3.0", "^0.2.0"), false);
-  assert.equal(satisfiesContractRange("0.0.4", "^0.0.3"), true);
+  assert.equal(satisfiesContractRange("1.2.0", "^0.2.0"), false);
+  assert.equal(satisfiesContractRange("0.0.3", "^0.0.3"), true);
+  assert.equal(satisfiesContractRange("0.0.4", "^0.0.3"), false);
   assert.equal(satisfiesContractRange("0.1.0", "^0.0.3"), false);
   assert.equal(satisfiesContractRange("1.4.2", "1.4.2"), false);
 
@@ -75,15 +77,19 @@ test("domain ownership permits cross-domain reads but forbids cross-domain write
 });
 
 
-test("module catalog JSON Schema validates domain ownership and rejects cross-domain writes", async () => {
+test("module catalog JSON Schema validates contract shape; runtime enforces cross-domain writes", async () => {
   const schema = JSON.parse(await readFile(resolve("contracts/integration/v1/module-catalog.schema.json"), "utf8"));
   const ajv = new Ajv2020({ allErrors: true, strict: true });
   addFormats(ajv);
   const check = ajv.compile(schema);
   assert.equal(check(catalog), true, JSON.stringify(check.errors));
-  const invalid = structuredClone(catalog);
-  invalid.modules.find(module => module.moduleId === "workforce-census").writesTo.push("workforce");
-  assert.equal(check(invalid), false);
+  const crossWrite = structuredClone(catalog);
+  crossWrite.modules.find(module => module.moduleId === "workforce-census").writesTo.push("workforce");
+  // JSON Schema checks portable structure. Relational domain ownership is enforced by validateModuleCatalog.
+  assert.equal(check(crossWrite), true);
+  assert.ok(validateModuleCatalog(crossWrite).errors.some(error =>
+    error.startsWith("cross_domain_write_forbidden:workforce-census")
+  ));
 });
 
 test("module catalog rejects missing dependencies, duplicate modules and cycles", () => {
