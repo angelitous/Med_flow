@@ -114,7 +114,9 @@ export function buildExecutionPlan(backlog, limit = 3) {
     ? "ALL_TASKS_ACCEPTED"
     : ready.length > 0
       ? "ACTIONABLE_WORK_AVAILABLE"
-      : "WAITING_FOR_EXTERNAL_EVIDENCE_OR_DEPENDENCY";
+      : counts.in_progress > 0
+        ? "RESUME_IN_PROGRESS_TASKS"
+        : "WAITING_FOR_EXTERNAL_EVIDENCE_OR_DEPENDENCY";
 
   return {
     repository: backlog.repository,
