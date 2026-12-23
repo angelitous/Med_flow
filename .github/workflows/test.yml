@@ -62,6 +62,7 @@ jobs:
           }
           trap cleanup EXIT
 
+          # Synthetic mode is intentionally development-only; the image still runs with read-only rootfs, no caps, NNP and resource limits.
           docker run --detach \
             --name "$name" \
             --init \
@@ -73,7 +74,6 @@ jobs:
             --memory 512m \
             --cpus 1.0 \
             --publish 127.0.0.1:4173:4173 \
-            # Synthetic mode is intentionally development-only; the image still runs with read-only rootfs, no caps, NNP and resource limits.
             --env NODE_ENV=development \
             --env MEDFLOW_RUNTIME_MODE=demo \
             --env PORT=4173 \
