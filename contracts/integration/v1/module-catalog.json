@@ -302,6 +302,64 @@
         "synthetic-hospital"
       ],
       "migrationPolicy": "none"
+    },
+    {
+      "moduleId": "clinical-diagnostic-learning-gate",
+      "owner": "clinical-intelligence",
+      "contractVersion": "1.0.0",
+      "status": "pending_pr",
+      "pullRequest": 95,
+      "requiredPaths": [
+        "src/clinical-learning/dataset-builder.js",
+        "src/clinical-learning/diagnostic-maturity-gate.js",
+        "src/clinical-learning/eligibility.js"
+      ],
+      "dependsOn": [
+        {
+          "moduleId": "adaptive-clinical-learning-runtime",
+          "contractRange": "^1.0.0"
+        },
+        {
+          "moduleId": "clinical-intelligence",
+          "contractRange": "^1.0.0"
+        }
+      ],
+      "domainId": "clinical-intelligence",
+      "readsFrom": [
+        "clinical-intelligence"
+      ],
+      "writesTo": [
+        "clinical-intelligence"
+      ],
+      "migrationPolicy": "none"
+    },
+    {
+      "moduleId": "clinical-case-incidence-bridge",
+      "owner": "piset",
+      "contractVersion": "1.0.0",
+      "status": "pending_pr",
+      "pullRequest": 98,
+      "requiredPaths": [
+        "src/piset/clinical-case-incidence-bridge.js"
+      ],
+      "dependsOn": [
+        {
+          "moduleId": "population-health-signals",
+          "contractRange": "^1.0.0"
+        },
+        {
+          "moduleId": "population-alert-provenance",
+          "contractRange": "^1.0.0"
+        }
+      ],
+      "domainId": "piset",
+      "readsFrom": [
+        "piset"
+      ],
+      "writesTo": [
+        "piset"
+      ],
+      "migrationPolicy": "none"
     }
   ]
 }
