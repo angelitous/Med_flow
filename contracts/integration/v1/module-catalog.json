@@ -257,6 +257,50 @@
         "piset"
       ],
       "migrationPolicy": "none"
+    },
+    {
+      "moduleId": "health-system-registry",
+      "owner": "health-system",
+      "contractVersion": "1.0.0",
+      "status": "implemented",
+      "requiredPaths": [
+        "src/health-system/reference.js",
+        "src/health-system/normalization.js",
+        "src/health-system/service.js",
+        "scripts/health-system-import.js",
+        "data/health-system/source-manifest.json"
+      ],
+      "dependsOn": [],
+      "domainId": "health-system",
+      "readsFrom": [],
+      "writesTo": [
+        "health-system"
+      ],
+      "migrationPolicy": "none"
+    },
+    {
+      "moduleId": "synthetic-hospital-network",
+      "owner": "synthetic-hospital",
+      "contractVersion": "1.0.0",
+      "status": "implemented",
+      "requiredPaths": [
+        "src/synthetic-hospital/network-catalog.js",
+        "src/synthetic-hospital/network-service.js",
+        "src/synthetic-hospital/population.js",
+        "src/synthetic-hospital/service.js"
+      ],
+      "dependsOn": [
+        {
+          "moduleId": "health-system-registry",
+          "contractRange": "^1.0.0"
+        }
+      ],
+      "domainId": "synthetic-hospital",
+      "readsFrom": [],
+      "writesTo": [
+        "synthetic-hospital"
+      ],
+      "migrationPolicy": "none"
     }
   ]
 }
