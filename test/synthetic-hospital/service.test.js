@@ -69,6 +69,20 @@ test("coordinated demo reset also clears network simulation and transfer history
   });
   assert.equal(run.status, 201);
   assert.equal(service.handle("GET", "/api/synthetic-hospital/network/runs").body.data.length, 1);
+  const hospitals = service.handle("GET", "/api/synthetic-hospital/network/hospitals").body.data;
+  const origin = hospitals.find(item => item.id === "qro-seseq-hospital-general");
+  const destination = hospitals.find(item => item.id === "qro-imss-hgr-1");
+  const patient = service.handle("GET", "/api/synthetic-hospital/network/hospitals/" + origin.id + "/patients")
+    .body.data.find(item => item.careSetting === "inpatient" && item.status === "admitted" && item.bedId);
+  const transfer = service.handle("POST", "/api/synthetic-hospital/network/transfers", {
+    commandId: "coordinated-reset-transfer",
+    patientId: patient.id,
+    originHospitalId: origin.id,
+    destinationHospitalId: destination.id,
+    minute: 42
+  });
+  assert.equal(transfer.status, 201);
+  assert.equal(service.handle("GET", "/api/synthetic-hospital/network/transfers").body.data.length, 1);
   service.handle("POST", "/api/synthetic-hospital/reset", {});
   assert.equal(service.handle("GET", "/api/synthetic-hospital/network/runs").body.data.length, 0);
   assert.equal(service.handle("GET", "/api/synthetic-hospital/network/transfers").body.data.length, 0);
