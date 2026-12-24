@@ -124,11 +124,13 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
         [tenantId, permissionCode, issuer, subject]
       );
     }
-    await admin.query(
-      "INSERT INTO identity.role_permission_grants (tenant_id,role_code,permission_code,purpose_code,policy_version,approved_by_issuer,approved_by_subject,approved_at) " +
-      "VALUES ($1,'outbox_clinician','workforce.assignment.create','operations','outbox-test-policy-v1',$2,$3,now())",
-      [tenantId,issuer,subject]
-    );
+    for (const permissionCode of ["workforce.assignment.create","workforce.assignment.read"]) {
+      await admin.query(
+        "INSERT INTO identity.role_permission_grants (tenant_id,role_code,permission_code,purpose_code,policy_version,approved_by_issuer,approved_by_subject,approved_at) " +
+        "VALUES ($1,'outbox_clinician',$2,'operations','outbox-test-policy-v1',$3,$4,now())",
+        [tenantId,permissionCode,issuer,subject]
+      );
+    }
     for (const permissionCode of ["workforce.assignment.approve","workforce.assignment.suspend","workforce.assignment.read"]) {
       await admin.query(
         "INSERT INTO identity.role_permission_grants (tenant_id,role_code,permission_code,purpose_code,policy_version,approved_by_issuer,approved_by_subject,approved_at) " +
@@ -150,7 +152,7 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
     const workforceContext = await resolveWorkforce("workforce.assignment.create");
     const workforceApproveContext = await resolveWorkforce("workforce.assignment.approve", approverToken, null);
     const workforceSuspendContext = await resolveWorkforce("workforce.assignment.suspend", approverToken, null);
-    const workforceReadContext = await resolveWorkforce("workforce.assignment.read", approverToken, null);
+    const workforceReadContext = await resolveWorkforce("workforce.assignment.read", token, serviceId);
 
     const patientIdempotencyKey = randomUUID();
     const [patient, patientRetry] = await Promise.all([
