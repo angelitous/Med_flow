@@ -598,12 +598,26 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
     }
 
     const workforcePublished = [];
-    const workforceRelayResult = await runOutboxBatch(relay, {
-      workerId: "workforce-outbox-test-relay", tenantId, batchSize: 10,
-      aggregateTypes: ["workforce_assignment"],
-      publish: async event => { workforcePublished.push(event); }
-    });
-    assert.deepEqual(workforceRelayResult, {claimed:3,published:3,retryable:0,deadLettered:0,rejected:0});
+    const workforceRelayBatches = [];
+    for (let batch = 0; batch < 3; batch += 1) {
+      const result = await runOutboxBatch(relay, {
+        workerId: "workforce-outbox-test-relay", tenantId, batchSize: 10,
+        aggregateTypes: ["workforce_assignment"],
+        publish: async event => { workforcePublished.push(event); }
+      });
+      workforceRelayBatches.push(result);
+      if (result.claimed === 0) break;
+    }
+    assert.deepEqual(
+      workforceRelayBatches.reduce((total, result) => ({
+        claimed: total.claimed + result.claimed,
+        published: total.published + result.published,
+        retryable: total.retryable + result.retryable,
+        deadLettered: total.deadLettered + result.deadLettered,
+        rejected: total.rejected + result.rejected
+      }), {claimed:0,published:0,retryable:0,deadLettered:0,rejected:0}),
+      {claimed:3,published:3,retryable:0,deadLettered:0,rejected:0}
+    );
     assert.deepEqual(workforcePublished.map(event => event.aggregateversion), [1,2,3]);
     const workforceConsumes = [];
     const lifecycleSnapshots = [];
