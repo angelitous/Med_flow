@@ -226,5 +226,14 @@ export const NETWORK_SCENARIOS = [
     admissionMultiplier: 1,
     diagnosticMultiplier: 2.5,
     bedAvailabilityMultiplier: 1
+  },
+  {
+    id: "compound-saturation",
+    label: "Saturación compuesta extrema (solo estrés sintético)",
+    demandMultiplier: 2,
+    staffAvailability: 0.55,
+    admissionMultiplier: 1.6,
+    diagnosticMultiplier: 2,
+    bedAvailabilityMultiplier: 0.1
   }
 ];

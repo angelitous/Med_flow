@@ -28,7 +28,8 @@
     "health-system:import": "node scripts/health-system-import.js",
     "integration:check": "node scripts/check-integration-readiness.js",
     "medflow:engineering:loop": "node scripts/engineering-loop.mjs",
-    "simulation:clinical-learning": "node simulation/clinical-learning/run.js"
+    "simulation:clinical-learning": "node simulation/clinical-learning/run.js",
+    "simulation:operational-load": "node simulation/operational-load/run.js"
   },
   "dependencies": {
     "jose": "6.3.1",

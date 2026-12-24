@@ -133,3 +133,17 @@ The private-dwelling population is allocated into 36 age-sex cells using the rep
 The central synthetic hospital demo cohort is tripled from 48 to 144 records. This operational demonstration sample is distinct from the statewide resident denominator. A separate 144-record demographic sample is available with expansion weights that sum to the private-dwelling population. These records contain no names, addresses, dates of birth, diagnoses, patient IDs or encounters.
 
 Adding the population frame does not change the three hospital profiles, their 501 modeled censable beds, staff, admissions or observed throughput. No utilization or disease burden is inferred from the resident total. Municipality-level allocation remains disabled until the corresponding official EIC 2025 table is ingested. See [Querétaro state synthetic population frame](hospital-population-frame.md) and evidence E-020.
+
+## 9. Synthetic saturation and sustained API load validation
+
+The catalog includes `compound-saturation`, an intentionally severe stress-only vector: 2.0× demand, 0.55 staff availability, 1.6× admission requests, 2.0× diagnostic delay factor and 0.10× accessible-bed availability. It is not a forecast, probability statement, clinical deterioration model or calibrated representation of any named hospital.
+
+Run the paired discrete-event comparison and 30-lane loopback HTTP workload:
+
+    npm run simulation:operational-load
+
+The default profile executes 30 fixed-concurrency lanes (10 per hospital) for 90 seconds at a one-second target cadence. Each completed workflow reads state, beds, patients, staff, events and the network overview. Every 30 successful cycles per lane, the lane submits one compound-saturation simulation. The target is 2,700 complete workflow cycles, 16,200 GET requests and 90 POST requests (16,290 operational HTTP requests). The same runner performs a 24-hour, 30-replication common-random-numbers comparison of the baseline against all five stress scenarios (540 hospital-scenario replication outputs).
+
+The JSON report records actual—not target—flow counts, per-lane distribution, request/status counts, response bytes, p50/p95/p99 latency, event-loop delay, CPU time, memory, scenario deltas and post-load bed/patient conservation. A performance pass uses provisional engineering tripwires (at least 70% of target cycles, p95 no greater than 3 seconds, p99 no greater than 10 seconds and no unexpected request failures). These are CI regression thresholds only; they are not production SLOs or clinical acceptance limits.
+
+Output: `simulation/operational-load/output/report.json`. All generated records remain `SYNTHETIC_ONLY`, in-memory, non-clinical and not calibrated. Passing this workload validates only the tested code path and machine profile. It does not validate capacity, access, resilience or safety at an actual hospital.
