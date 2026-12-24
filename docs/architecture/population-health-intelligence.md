@@ -53,6 +53,32 @@ prediction → physician feedback → observed outcome → independent adjudicat
 
 Population signals are not patient labels. Aggregate trends must never be expanded into patient-level diagnoses or used as pseudo-ground-truth. A physician's accept/reject action is immutable feedback evidence, not an automatic label. The existing adaptive clinical learning runtime keeps all candidates non-deployable until institution-approved validation and release gates are satisfied.
 
+
+
+## 5A. Reference-confirmed clinical case-rate bridge
+
+The PISET clinical case-rate bridge is a pure aggregate projection, not a patient-level connector. Its `buildAuthorizedClinicalCaseRateImportCommand` adapter produces a homogeneous, validated `disease_cases` import command, and `createPisetClinicalCaseRateImport` persists it through the canonical PISET repository path. No alternate persistence path or new endpoint is introduced. Its input contract is strictly allowlisted and contains only an institution-approved case definition/version, municipality/geographic code, period, aggregate incident numerator, population denominator, source/version/watermark, reference-standard quality, and active purpose/privacy attestations. Unknown fields (including patient identifiers, encounter references, free-text notes or individual records) are rejected.
+
+The projection requires:
+
+- a versioned institution-approved case definition with approver and approval timestamp;
+- a validated source and current source watermark;
+- a reference-confirmed numerator using an accepted reference standard;
+- a non-expired purpose-specific quality or research authorization;
+- a non-expired privacy assessment;
+- a positive, explicitly sourced population denominator;
+- a minimum numerator of five by default, with smaller cells suppressed before any rate is emitted.
+
+The rate is `incident_case_count / population_denominator × 100,000`. It retains numerator, denominator, source and definition versions for audit. The rate engine verifies that the declared rate matches numerator and denominator, and keeps temporal series separate by source, version, denominator provenance (including its version), geography, measure, case definition, case-definition version and evidence-policy version. The same `intelligence.piset_observations` ledger persists numerator, denominator, denominator-source version, case-definition version, approved evidence-policy version, authorization/privacy references, explicit reference-confirmation verdict, policy approver/approval timestamp and source watermark; no patient-level record is added. The current median/MAD method remains a descriptive screening rule; denominator adjustment does not correct seasonal effects, reporting delays or incomplete case ascertainment. Every signal remains a candidate for epidemiological review and cannot declare an outbreak or create an individual diagnosis.
+
+### 5B. Persistent institutional governance registry
+
+Migration 0049 adds versioned, tenant/facility-scoped approval records for source/dataset versions, case definitions, secondary-use authorizations, privacy assessments and evidence policies. The runtime `medflow_app` role has tenant/facility/purpose-scoped read access under RLS and no INSERT/UPDATE/DELETE grants. A transaction-scoped advisory lock serializes case-rate imports with registry insert/update/delete triggers, so revoked or changed approvals cannot race the projection transaction. Registry rows are provisioned through the institution-controlled commissioning/governance plane and retain approval references, approver identifiers and validity intervals. Suspended, revoked, missing or expired records fail closed.
+
+Before a clinical case-rate projection is persisted, the adapter resolves all five governance records under the same PostgreSQL transaction used for the PISET import. It checks the numerator and denominator source versions, source license/methodology and extraction interval, case-definition version/condition/reference standard, purpose-specific authorization/source pair/geographic scope, aggregate-only privacy assessment and cell threshold, and evidence-policy freshness/threshold limits. Authoritative approval metadata and expiry timestamps are read from the registry; caller-supplied status, approver, expiry and policy-limit claims are not trusted. The import and the registry-read audit event commit or roll back together. The resolver's tenant/facility-scoped advisory lock is also acquired by write triggers on all five registries, preventing a concurrent revocation or validity update from racing the persistence transaction.
+
+This registry is an enforcement primitive, not proof that the institution's legal approval is substantively correct. Before any real-data use, the institution must define a controlled commissioning process for loading and revoking approvals, link approval references to retrievable signed institutional records, and validate the source contracts. The current integration tests seed only synthetic approvals. No production Querétaro authorization, source, privacy assessment or case definition is implied.
+
 ## 6. Governance and privacy
 
 - Purpose, tenant, facility and actor authorization are resolved by the institutional server.

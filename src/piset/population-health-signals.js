@@ -1,7 +1,7 @@
 const DEFAULT_MINIMUM_HISTORY_PERIODS = 8;
 const DEFAULT_MINIMUM_CELL_COUNT = 5;
 const DEFAULT_ROBUST_SCORE_THRESHOLD = 3.5;
-const CASE_MEASURES = new Set(["incident_cases"]);
+const CASE_MEASURES = new Set(["incident_cases", "incidence_rate_per_100k"]);
 const isoDate = value => {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const parsed = new Date(value + "T00:00:00Z");
@@ -30,7 +30,10 @@ const seriesKey = row => [
   row.dimension_code || "none",
   row.dimension_value || "all",
   row.unit_code || "unknown",
-  row.case_definition_ref || ""
+  row.case_definition_ref || "",
+  row.case_definition_version || "unversioned",
+  row.denominator_source_version || "unversioned",
+  row.evidence_policy_version || "unversioned"
 ].join("|");
 
 function validateOptions(options) {
@@ -66,8 +69,23 @@ export function buildPopulationHealthSignals(observations = [], options = {}) {
     if (!row || typeof row !== "object" || !CASE_MEASURES.has(row.measure_code)) continue;
     if (typeof row.geo_code !== "string" || !row.geo_code.trim() ||
         typeof row.source_code !== "string" || !row.source_code.trim() ||
-        !isoDate(row.period_start) || !isoDate(row.period_end) ||
-        !Number.isSafeInteger(row.value) || row.value < config.minimumCellCount) continue;
+        !isoDate(row.period_start) || !isoDate(row.period_end)) continue;
+
+    if (row.measure_code === "incident_cases") {
+      if (!Number.isSafeInteger(row.value) || row.value < config.minimumCellCount) continue;
+    } else {
+      if (!Number.isFinite(row.value) || row.value < 0 ||
+          row.unit_code !== "cases_per_100k" ||
+          !Number.isSafeInteger(row.numerator_count) || row.numerator_count < config.minimumCellCount ||
+          !Number.isSafeInteger(row.denominator_value) || row.denominator_value <= 0 ||
+          typeof row.case_definition_version !== "string" || !row.case_definition_version.trim() ||
+          typeof row.denominator_source_code !== "string" || !row.denominator_source_code.trim() ||
+          typeof row.denominator_source_version !== "string" || !row.denominator_source_version.trim() ||
+          typeof row.evidence_policy_version !== "string" || !row.evidence_policy_version.trim()) continue;
+      const expectedRate = (row.numerator_count / row.denominator_value) * 100000;
+      if (Math.abs(row.value - expectedRate) > 0.000001) continue;
+    }
+
     const duration = durationDays(row);
     if (duration === null) continue;
     const key = seriesKey(row);
@@ -104,25 +122,32 @@ export function buildPopulationHealthSignals(observations = [], options = {}) {
     const scale = 1.4826 * mad;
     const robustScore = scale > 0 ? (current.value - center) / scale : null;
     const exceedsZeroVarianceFloor = scale === 0 &&
-      current.value >= Math.max(center + config.minimumCellCount, center * 2);
+      (current.measure_code === "incidence_rate_per_100k"
+        ? current.value >= Math.max(center + 0.1, center * 2)
+        : current.value >= Math.max(center + config.minimumCellCount, center * 2));
     const candidate = scale > 0
       ? robustScore >= config.robustScoreThreshold
       : exceedsZeroVarianceFloor;
     if (!candidate) continue;
 
+    const isRate = current.measure_code === "incidence_rate_per_100k";
     alerts.push({
-      alert_code: "POP_TEMPORAL_COUNT_ANOMALY_CANDIDATE",
+      alert_code: isRate
+        ? "POP_TEMPORAL_INCIDENCE_RATE_ANOMALY_CANDIDATE"
+        : "POP_TEMPORAL_COUNT_ANOMALY_CANDIDATE",
       severity: scale > 0 && robustScore >= config.robustScoreThreshold * 1.5 ? "high" : "medium",
       status: "candidate",
       title: "Cambio temporal agregado que requiere revisión epidemiológica",
-      summary: "El conteo de incidencia supera un umbral robusto descriptivo de su propia serie histórica comparable. Es una señal para revisión, no una declaración de brote, diagnóstico ni inferencia causal.",
+      summary: isRate
+        ? "La tasa de incidencia por 100,000 habitantes supera un umbral robusto descriptivo de su propia serie histórica comparable. Es una señal para revisión, no una declaración de brote, diagnóstico ni inferencia causal."
+        : "El conteo de incidencia supera un umbral robusto descriptivo de su propia serie histórica comparable. Es una señal para revisión, no una declaración de brote, diagnóstico ni inferencia causal.",
       geography_code: current.geo_code,
       geography_label: current.geo_label || current.geo_code,
       geography_level: current.geography_level || "unknown",
       measure_code: current.measure_code,
       as_of: current.period_end,
       evidence: {
-        algorithm_version: "median_mad_screen_v1",
+        algorithm_version: "median_mad_screen_v2_count_rate",
         robust_score_threshold: config.robustScoreThreshold,
         minimum_history_periods: config.minimumHistoryPeriods,
         minimum_cell_count: config.minimumCellCount,
@@ -136,16 +161,21 @@ export function buildPopulationHealthSignals(observations = [], options = {}) {
         geography_level: current.geography_level || "unknown",
         period_start: current.period_start,
         period_end: current.period_end,
-        current_count: current.value,
-        historical_median: Number(center.toFixed(3)),
-        historical_mad: Number(mad.toFixed(3)),
+        ...(isRate
+          ? { current_rate_per_100k: current.value, numerator_count: current.numerator_count, denominator_value: current.denominator_value, denominator_source_version: current.denominator_source_version, evidence_policy_version: current.evidence_policy_version }
+          : { current_count: current.value }),
+        historical_median: Number(center.toFixed(6)),
+        historical_mad: Number(mad.toFixed(6)),
         robust_score: robustScore === null ? null : Number(robustScore.toFixed(3)),
         baseline_periods: history.length,
-        case_definition_ref: current.case_definition_ref || null
+        case_definition_ref: current.case_definition_ref || null,
+        case_definition_version: current.case_definition_version || null,
+        denominator_source_version: current.denominator_source_version || null,
+        evidence_policy_version: current.evidence_policy_version || null
       },
       limitations: [
         "Regla de cribado descriptivo; no estima probabilidad de brote ni causalidad",
-        "No ajusta estacionalidad, cambios de notificación, cobertura ni crecimiento poblacional",
+        "La tasa ajusta el conteo por el denominador poblacional declarado, pero no corrige estacionalidad, rezago de notificación ni cambios de cobertura",
         "Verificar definición de caso, denominador, completitud, rezago y duplicados antes de interpretar",
         "La señal requiere revisión por epidemiología y decisión institucional independiente"
       ]
