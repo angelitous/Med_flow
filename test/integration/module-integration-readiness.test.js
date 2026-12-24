@@ -32,6 +32,35 @@ test("merge readiness accepts a current base that descends from the pinned integ
   assert.equal(validateCurrentBase(planSnapshot, {}).checked, false);
 });
 
+
+test("merge readiness validates integration promotion against PR head, not main history", () => {
+  const baseline = { branch: "integration/medflow-platform-train-20261223", commit: "a".repeat(40) };
+  const planSnapshot = { baseline };
+  const mainSha = "c".repeat(40);
+  const candidateSha = "b".repeat(40);
+  const ancestors = new Set([
+    [baseline.commit, candidateSha].join(":"),
+    [mainSha, candidateSha].join(":")
+  ]);
+  const isAncestor = (ancestor, descendant) =>
+    ancestor === descendant || ancestors.has(ancestor + ":" + descendant);
+
+  const valid = validateCurrentBase(planSnapshot, {
+    baseRef: "main", baseSha: mainSha, headRef: baseline.branch, headSha: candidateSha, isAncestor
+  });
+  assert.equal(valid.valid, true, valid.errors.join(","));
+
+  const staleSnapshot = validateCurrentBase(planSnapshot, {
+    baseRef: "main", baseSha: mainSha, headRef: baseline.branch, headSha: "d".repeat(40), isAncestor
+  });
+  assert.ok(staleSnapshot.errors.includes("merge_plan_snapshot_not_in_candidate_history"));
+
+  const staleMain = validateCurrentBase(planSnapshot, {
+    baseRef: "main", baseSha: "e".repeat(40), headRef: baseline.branch, headSha: candidateSha, isAncestor
+  });
+  assert.ok(staleMain.errors.includes("current_base_not_in_integration_candidate_history"));
+});
+
 test("staged module refs must match pinned PR heads, contain base commits and preserve behind counts", () => {
   const planFixture = {
     baseline: { branch: "integration", commit: "a".repeat(40) },
@@ -142,6 +171,46 @@ test("domain ownership permits cross-domain reads but forbids cross-domain write
   assert.ok(validateModuleCatalog(missingDependency).errors.some(error => error.startsWith("missing_domain_read_dependency:workforce-census->workforce")));
 });
 
+
+
+test("same-domain extensions share one root owner through an explicit dependency path", () => {
+  const extended = structuredClone(catalog);
+  extended.modules.push({
+    moduleId: "clinical-learning-audit-extension",
+    owner: "clinical-intelligence",
+    contractVersion: "1.0.0",
+    status: "implemented",
+    requiredPaths: [],
+    dependsOn: [{ moduleId: "clinical-diagnostic-learning-gate", contractRange: "^1.0.0" }],
+    domainId: "clinical-intelligence",
+    readsFrom: ["clinical-intelligence"],
+    writesTo: ["clinical-intelligence"],
+    migrationPolicy: "none"
+  });
+  const valid = validateModuleCatalog(extended);
+  assert.equal(valid.valid, true, valid.errors.join(","));
+
+  const duplicateOwner = structuredClone(extended);
+  duplicateOwner.modules.push({
+    moduleId: "clinical-intelligence-second-owner",
+    owner: "clinical-intelligence",
+    contractVersion: "1.0.0",
+    status: "implemented",
+    requiredPaths: [],
+    dependsOn: [],
+    domainId: "clinical-intelligence",
+    readsFrom: [],
+    writesTo: ["clinical-intelligence"],
+    migrationPolicy: "none"
+  });
+  assert.ok(validateModuleCatalog(duplicateOwner).errors.includes("duplicate_domain_owner:clinical-intelligence"));
+
+  const wrongTeam = structuredClone(extended);
+  wrongTeam.modules.find(module => module.moduleId === "clinical-learning-audit-extension").owner = "other-team";
+  assert.ok(validateModuleCatalog(wrongTeam).errors.some(error =>
+    error.startsWith("domain_owner_mismatch:clinical-learning-audit-extension->")
+  ));
+});
 
 test("module catalog JSON Schema validates contract shape; runtime enforces cross-domain writes", async () => {
   const schema = JSON.parse(await readFile(resolve("contracts/integration/v1/module-catalog.schema.json"), "utf8"));

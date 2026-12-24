@@ -26,13 +26,32 @@ async function pathExists(relativePath) {
 }
 
 
-export function validateCurrentBase(plan, { baseRef, baseSha, isAncestor } = {}) {
+export function validateCurrentBase(plan, {
+  baseRef, baseSha, headRef, headSha, isAncestor
+} = {}) {
   if (!baseRef) return { valid: true, checked: false, errors: [] };
   const errors = [];
-  if (baseRef !== plan?.baseline?.branch) errors.push("merge_plan_base_branch_mismatch");
-  if (typeof isAncestor !== "function" || !baseSha ||
-      !isAncestor(plan?.baseline?.commit, baseSha)) {
-    errors.push("merge_plan_snapshot_not_in_current_base_history");
+  const integrationBranch = plan?.baseline?.branch;
+  if (baseRef === integrationBranch) {
+    // Feature PR: the target integration branch must still contain the pinned snapshot.
+    if (typeof isAncestor !== "function" || !baseSha ||
+        !isAncestor(plan?.baseline?.commit, baseSha)) {
+      errors.push("merge_plan_snapshot_not_in_current_base_history");
+    }
+  } else if (headRef === integrationBranch) {
+    // Promotion PR: the current target base and pinned snapshot must both precede the candidate head.
+    if (typeof isAncestor !== "function" || !baseSha || !headSha) {
+      errors.push("integration_candidate_ancestry_unavailable");
+    } else {
+      if (!isAncestor(plan?.baseline?.commit, headSha)) {
+        errors.push("merge_plan_snapshot_not_in_candidate_history");
+      }
+      if (!isAncestor(baseSha, headSha)) {
+        errors.push("current_base_not_in_integration_candidate_history");
+      }
+    }
+  } else {
+    errors.push("merge_plan_base_branch_mismatch");
   }
   return { valid: errors.length === 0, checked: true, errors };
 }
@@ -215,6 +234,7 @@ async function main() {
   const catalogResult = validateModuleCatalog(catalog);
   const planResult = validateMergePlan(plan, catalog);
   const baseRef = process.env.GITHUB_BASE_REF || null;
+  const headRef = process.env.GITHUB_HEAD_REF || null;
   let baseSha = null;
   if (baseRef) {
     try {
@@ -234,6 +254,20 @@ async function main() {
       return null;
     }
   };
+  const headSha = (() => {
+    if (!headRef) return null;
+    if (process.env.GITHUB_EVENT_NAME === "pull_request") {
+      try {
+        // GitHub checks out refs/pull/<number>/merge; HEAD^2 is the PR source head.
+        return execFileSync("git", ["rev-parse", "--verify", "HEAD^2"], {
+          cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"]
+        }).trim();
+      } catch {
+        // Use a fetched branch ref when not running against the GitHub merge checkout.
+      }
+    }
+    return resolveRef("refs/remotes/origin/" + headRef);
+  })();
   const isAncestor = (ancestor, descendant) => {
     try {
       execFileSync("git", ["merge-base", "--is-ancestor", ancestor, descendant], {
@@ -247,7 +281,7 @@ async function main() {
   const countBehind = (head, targetBase) => Number(execFileSync("git", ["rev-list", "--count", head + ".." + targetBase], {
     cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"]
   }).trim());
-  const baseResult = validateCurrentBase(plan, { baseRef, baseSha, isAncestor });
+  const baseResult = validateCurrentBase(plan, { baseRef, baseSha, headRef, headSha, isAncestor });
   const stagedBranchResult = validateStagedBranchRefs(plan, { resolveRef, isAncestor, countBehind });
   const catalogAjv = new Ajv2020({ allErrors: true, strict: true });
   addFormats(catalogAjv);
