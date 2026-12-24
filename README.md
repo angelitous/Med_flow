@@ -465,3 +465,16 @@ Any future workflow must obtain an authenticated, versioned institutional policy
 ## Integration validation for contributors
 
 Run `npm test` for the unit, API and PostgreSQL integration suites, and `npm run integration:check` to validate the module catalog, dependency order, cross-domain ownership, merge-plan baseline and staged branch references. The health-system importer is an offline operation: `npm run health-system:import -- --help` shows accepted source-file inputs and output options. Do not treat a passing synthetic simulation or a partial public-source registry as an operational hospital capacity assessment.
+
+
+## Synthetic intervention and hospital stress laboratory
+
+MEDFLOW includes a reproducible intervention and stress-testing harness for the synthetic hospital prototype. It covers demand surges, workforce shortage/reinforcement, bed saturation, diagnostic delays/outage, centre shifts and data-quality faults. Scenario design combines baseline, one-factor-at-a-time, pairwise covering arrays and a compound extreme case.
+
+- Run a fast check: `npm run simulation:interventions:smoke`
+- Run the stress campaign: `npm run simulation:interventions:stress`
+- Read the protocol: [Synthetic Intervention Validation Protocol](docs/research/synthetic-intervention-validation-protocol.md)
+- Read the simulation model: [Synthetic Hospital Simulation Methodology](docs/research/synthetic-hospital-simulation-methodology.md)
+- Demo API: `GET /api/synthetic-hospital/intervention-lab/scenarios` and `POST /api/synthetic-hospital/intervention-lab/run`.
+
+The current laboratory generates only synthetic operational/workflow cases and data-quality perturbations. It does **not** simulate treatment effects, diagnoses or independent clinical outcomes. Its cases are evaluation-only (`trainingEligible=false`, `clinicalUseEligible=false`); passing the stress suite is not clinical validation or authorization for patient-care use.
