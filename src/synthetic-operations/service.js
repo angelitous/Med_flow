@@ -1,0 +1,373 @@
+import { createHash, randomUUID } from "node:crypto";
+
+const ROLE_SET = new Set(["director","doctor","nurse","admissions","medical_records","quality","it_admin","pharmacy","social_work","specialist"]);
+const ADMISSION_ROLES = new Set(["director","nurse","admissions"]);
+const REVIEW_ROLES = new Set(["director","doctor","nurse","specialist","quality"]);
+const OBSERVATION_CODES = new Set(["heart_rate","respiratory_rate","temperature","oxygen_saturation","systolic_bp","diastolic_bp"]);
+
+function fail(status, code, message) {
+  const error = new Error(message);
+  error.status = status;
+  error.code = code;
+  return error;
+}
+function stable(value) {
+  if (Array.isArray(value)) return "[" + value.map(stable).join(",") + "]";
+  if (value && typeof value === "object") {
+    return "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + stable(value[key])).join(",") + "}";
+  }
+  return JSON.stringify(value);
+}
+function digest(value) {
+  return createHash("sha256").update(stable(value)).digest("hex");
+}
+function assertFields(body, allowed) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) throw fail(400,"INVALID_BODY","Se requiere un objeto JSON.");
+  const unknown = Object.keys(body).filter(key => !allowed.has(key));
+  if (unknown.length) throw fail(400,"UNKNOWN_FIELD","Campo no permitido: " + unknown.join(", "));
+}
+function textField(value, name, min, max) {
+  if (typeof value !== "string" || value.trim().length < min || value.trim().length > max) {
+    throw fail(400,"INVALID_FIELD",name + " debe contener entre " + min + " y " + max + " caracteres.");
+  }
+  return value.trim();
+}
+function idempotency(value) {
+  return textField(value,"idempotencyKey",8,128);
+}
+async function startCommand(client, key, type, requestDigest) {
+  await client.query(
+    "INSERT INTO synthetic_demo.commands(idempotency_key,command_type,request_digest) VALUES($1,$2,$3) ON CONFLICT(idempotency_key) DO NOTHING",
+    [key,type,requestDigest]
+  );
+  const result = await client.query(
+    "SELECT command_type,request_digest,response FROM synthetic_demo.commands WHERE idempotency_key=$1 FOR UPDATE",
+    [key]
+  );
+  if (result.rowCount !== 1) throw fail(500,"IDEMPOTENCY_STATE_MISSING","No se pudo confirmar el estado de idempotencia.");
+  const row = result.rows[0];
+  if (row.command_type !== type || row.request_digest !== requestDigest) {
+    throw fail(409,"IDEMPOTENCY_KEY_REUSED","La clave de idempotencia ya se utilizó con otro comando o contenido.");
+  }
+  if (row.response !== null) return { replayed:true,response:row.response };
+  return { replayed:false };
+}
+async function finishCommand(client,key,response) {
+  await client.query("UPDATE synthetic_demo.commands SET response=$2::jsonb WHERE idempotency_key=$1",[key,JSON.stringify(response)]);
+}
+async function appendEvent(client,encounterId,eventType,actorRole,payload) {
+  const versionResult = await client.query(
+    "SELECT COALESCE(MAX(event_version),0)::int+1 AS next_version FROM synthetic_demo.encounter_events WHERE encounter_id=$1",
+    [encounterId]
+  );
+  const version = versionResult.rows[0].next_version;
+  await client.query(
+    "INSERT INTO synthetic_demo.encounter_events(event_id,encounter_id,event_version,event_type,actor_role,payload) VALUES($1,$2,$3,$4,$5,$6::jsonb)",
+    [randomUUID(),encounterId,version,eventType,actorRole,JSON.stringify(payload)]
+  );
+  return {version,eventType,actorRole,payload,classification:"SYNTHETIC_ONLY"};
+}
+async function updateEncounter(client,encounterId,values) {
+  await client.query(
+    "UPDATE synthetic_demo.encounters SET status=$2,service_id=COALESCE($3,service_id),triage_acuity=COALESCE($4,triage_acuity),record_version=record_version+1,admitted_at=COALESCE($5,admitted_at),discharged_at=COALESCE($6,discharged_at),updated_at=now() WHERE encounter_id=$1",
+    [encounterId,values.status,values.serviceId ?? null,values.triageAcuity ?? null,values.admittedAt ?? null,values.dischargedAt ?? null]
+  );
+}
+function validateObservations(observations) {
+  if (observations === undefined) return [];
+  if (!Array.isArray(observations) || observations.length > 8) throw fail(400,"INVALID_OBSERVATIONS","Observations debe ser un arreglo de máximo ocho elementos.");
+  return observations.map(item => {
+    assertFields(item,new Set(["metricCode","value","unitCode"]));
+    if (!OBSERVATION_CODES.has(item.metricCode)) throw fail(400,"INVALID_OBSERVATION_CODE","Código de observación no permitido.");
+    if (typeof item.value !== "number" || !Number.isFinite(item.value)) throw fail(400,"INVALID_OBSERVATION_VALUE","El valor de observación debe ser numérico y finito.");
+    const unitCode=textField(item.unitCode,"unitCode",1,24);
+    return {metricCode:item.metricCode,value:item.value,unitCode};
+  });
+}
+async function hospitalExists(client,hospitalId) {
+  const result=await client.query("SELECT hospital_id FROM synthetic_demo.hospitals WHERE hospital_id=$1",[hospitalId]);
+  if(result.rowCount!==1) throw fail(404,"HOSPITAL_NOT_FOUND","Hospital sintético no encontrado.");
+}
+async function serviceExists(client,hospitalId,serviceId) {
+  const result=await client.query("SELECT service_id FROM synthetic_demo.services WHERE hospital_id=$1 AND service_id=$2",[hospitalId,serviceId]);
+  if(result.rowCount!==1) throw fail(404,"SERVICE_NOT_FOUND","Servicio sintético no encontrado en el hospital seleccionado.");
+}
+async function lockEncounter(client,encounterId) {
+  const result=await client.query(
+    "SELECT e.encounter_id,e.patient_id,e.hospital_id,e.service_id,e.status,e.record_version,p.patient_reference FROM synthetic_demo.encounters e JOIN synthetic_demo.patients p ON p.patient_id=e.patient_id WHERE e.encounter_id=$1 FOR UPDATE OF e",
+    [encounterId]
+  );
+  if(result.rowCount!==1) throw fail(404,"ENCOUNTER_NOT_FOUND","Encuentro sintético no encontrado.");
+  return result.rows[0];
+}
+async function lockActiveBed(client,encounterId) {
+  const result=await client.query(
+    "SELECT a.assignment_id,a.hospital_id,a.bed_id,b.bed_code,b.service_id FROM synthetic_demo.bed_assignments a JOIN synthetic_demo.beds b ON b.bed_id=a.bed_id WHERE a.encounter_id=$1 AND a.released_at IS NULL FOR UPDATE OF a,b",
+    [encounterId]
+  );
+  if(result.rowCount!==1) throw fail(409,"ACTIVE_BED_NOT_FOUND","El encuentro no tiene exactamente una cama activa.");
+  return result.rows[0];
+}
+
+export function createSyntheticOperationsService({pool}) {
+  if(!pool || typeof pool.connect!=="function") throw new TypeError("A dedicated synthetic demo PostgreSQL pool is required.");
+
+  async function overview() {
+    const result=await pool.query(
+      "SELECT h.hospital_id,h.name,h.short_name,h.provider,h.provider_code,h.municipality,h.capacity_reference_beds,h.source_references,h.classification,COUNT(b.bed_id)::int AS inventory_beds,COUNT(b.bed_id) FILTER (WHERE b.status='occupied')::int AS occupied_beds,COUNT(b.bed_id) FILTER (WHERE b.status='available')::int AS available_beds,(SELECT COUNT(*)::int FROM synthetic_demo.encounters e WHERE e.hospital_id=h.hospital_id AND e.status NOT IN ('discharged','cancelled')) AS active_encounters,(SELECT COUNT(*)::int FROM synthetic_demo.transfers t WHERE t.destination_hospital_id=h.hospital_id OR t.source_hospital_id=h.hospital_id) AS transfers FROM synthetic_demo.hospitals h LEFT JOIN synthetic_demo.beds b ON b.hospital_id=h.hospital_id GROUP BY h.hospital_id ORDER BY h.provider_code"
+    );
+    const hospitals=result.rows.map(row=>({...row,source_references:row.source_references,classification:"SYNTHETIC_ONLY"}));
+    return {
+      environment:"SYNTHETIC_ONLY",
+      persistence:"postgresql-dedicated-synthetic-schema",
+      clinicalCoreWriteback:false,
+      totals:{
+        hospitals:hospitals.length,
+        referenceBeds:hospitals.reduce((sum,row)=>sum+row.capacity_reference_beds,0),
+        inventoryBeds:hospitals.reduce((sum,row)=>sum+row.inventory_beds,0),
+        occupiedBeds:hospitals.reduce((sum,row)=>sum+row.occupied_beds,0),
+        availableBeds:hospitals.reduce((sum,row)=>sum+row.available_beds,0),
+        activeEncounters:hospitals.reduce((sum,row)=>sum+row.active_encounters,0),
+        transfers:hospitals.reduce((sum,row)=>sum+row.transfers,0)
+      },
+      hospitals,
+      limitations:["Los perfiles y eventos son sintéticos; las capacidades publicadas conservan su referencia y fecha.","El rol DEMO es una selección de interfaz, no IAM ni autenticación clínica.","Las revisiones del prototipo no son atestaciones profesionales ni validación clínica.","Este esquema no escribe ni consulta el expediente clínico institucional."]
+    };
+  }
+
+  async function hospitals() {
+    const result=await pool.query(
+      "SELECT h.hospital_id,h.name,h.short_name,h.provider,h.provider_code,h.municipality,h.hospital_type,h.capacity_reference_beds,h.source_references,h.model_version,h.classification,s.service_id,s.service_code,s.name AS service_name,s.bed_weight FROM synthetic_demo.hospitals h LEFT JOIN synthetic_demo.services s ON s.hospital_id=h.hospital_id ORDER BY h.provider_code,s.service_code"
+    );
+    const map=new Map();
+    for(const row of result.rows) {
+      if(!map.has(row.hospital_id)) map.set(row.hospital_id,{
+        id:row.hospital_id,name:row.name,shortName:row.short_name,provider:row.provider,
+        providerCode:row.provider_code,municipality:row.municipality,hospitalType:row.hospital_type,
+        capacityReferenceBeds:row.capacity_reference_beds,sourceReferences:row.source_references,
+        modelVersion:row.model_version,classification:row.classification,services:[]
+      });
+      if(row.service_id) map.get(row.hospital_id).services.push({
+        id:row.service_id,code:row.service_code,name:row.service_name,bedWeight:Number(row.bed_weight)
+      });
+    }
+    return Array.from(map.values());
+  }
+
+  async function listJourneys() {
+    const result=await pool.query(
+      "SELECT e.encounter_id,e.status,e.triage_acuity,e.opened_at,e.admitted_at,e.discharged_at,p.patient_reference,h.hospital_id,h.short_name,s.service_code,s.name AS service_name,b.bed_code FROM synthetic_demo.encounters e JOIN synthetic_demo.patients p ON p.patient_id=e.patient_id JOIN synthetic_demo.hospitals h ON h.hospital_id=e.hospital_id LEFT JOIN synthetic_demo.services s ON s.service_id=e.service_id LEFT JOIN synthetic_demo.bed_assignments a ON a.encounter_id=e.encounter_id AND a.released_at IS NULL LEFT JOIN synthetic_demo.beds b ON b.bed_id=a.bed_id ORDER BY e.opened_at DESC LIMIT 200"
+    );
+    return result.rows;
+  }
+
+  async function journeyDetail(encounterId) {
+    const result=await pool.query(
+      "SELECT e.encounter_id,e.status,e.triage_acuity,e.record_version,e.opened_at,e.admitted_at,e.discharged_at,p.patient_reference,p.age_years,p.sex_at_registration,h.hospital_id,h.short_name,s.service_code,s.name AS service_name,b.bed_code,b.status AS bed_status FROM synthetic_demo.encounters e JOIN synthetic_demo.patients p ON p.patient_id=e.patient_id JOIN synthetic_demo.hospitals h ON h.hospital_id=e.hospital_id LEFT JOIN synthetic_demo.services s ON s.service_id=e.service_id LEFT JOIN synthetic_demo.bed_assignments a ON a.encounter_id=e.encounter_id AND a.released_at IS NULL LEFT JOIN synthetic_demo.beds b ON b.bed_id=a.bed_id WHERE e.encounter_id=$1",
+      [encounterId]
+    );
+    if(result.rowCount!==1) throw fail(404,"ENCOUNTER_NOT_FOUND","Encuentro sintético no encontrado.");
+    const [events,observations,evolutions,consultations,reviews]=await Promise.all([
+      pool.query("SELECT event_version,event_type,actor_role,payload,classification,recorded_at FROM synthetic_demo.encounter_events WHERE encounter_id=$1 ORDER BY event_version",[encounterId]),
+      pool.query("SELECT metric_code,value_numeric,unit_code,observed_at,classification FROM synthetic_demo.observations WHERE encounter_id=$1 ORDER BY observed_at",[encounterId]),
+      pool.query("SELECT note,author_role,classification,created_at FROM synthetic_demo.evolutions WHERE encounter_id=$1 ORDER BY created_at",[encounterId]),
+      pool.query("SELECT specialty_code,status,requested_by_role,created_at FROM synthetic_demo.consultations WHERE encounter_id=$1 ORDER BY created_at",[encounterId]),
+      pool.query("SELECT review_decision,reviewer_role,review_type,clinical_attestation,note,reviewed_at FROM synthetic_demo.professional_reviews WHERE encounter_id=$1 ORDER BY reviewed_at",[encounterId])
+    ]);
+    return {encounter:result.rows[0],events:events.rows,observations:observations.rows,evolutions:evolutions.rows,consultations:consultations.rows,reviews:reviews.rows,environment:"SYNTHETIC_ONLY"};
+  }
+
+  async function createJourney(body,role) {
+    if(!ADMISSION_ROLES.has(role)) throw fail(403,"DEMO_ROLE_FORBIDDEN","El perfil DEMO seleccionado no puede ejecutar este flujo sintético.");
+    assertFields(body,new Set(["hospitalId","serviceId","triageAcuity","idempotencyKey","ageYears","sexAtRegistration","observations","evolutionNote","consultationSpecialty","requestedBedId"]));
+    const hospitalId=textField(body.hospitalId,"hospitalId",3,100);
+    const serviceId=textField(body.serviceId,"serviceId",3,140);
+    const acuity=body.triageAcuity;
+    if(!Number.isInteger(acuity)||acuity<1||acuity>5) throw fail(400,"INVALID_TRIAGE_ACUITY","triageAcuity debe ser entero entre 1 y 5.");
+    const age=body.ageYears===undefined?null:body.ageYears;
+    if(age!==null&&(!Number.isInteger(age)||age<0||age>120)) throw fail(400,"INVALID_AGE","ageYears debe estar entre 0 y 120.");
+    const sex=body.sexAtRegistration===undefined?"UNSPECIFIED":body.sexAtRegistration;
+    if(!["F","M","X","UNSPECIFIED"].includes(sex)) throw fail(400,"INVALID_SEX","sexAtRegistration no permitido.");
+    const observations=validateObservations(body.observations);
+    const evolutionNote=textField(body.evolutionNote??"Evolución simulada: recorrido sintético de prueba.", "evolutionNote",1,2000);
+    const consultation=body.consultationSpecialty===undefined?null:textField(body.consultationSpecialty,"consultationSpecialty",2,60);
+    const requestedBedId=body.requestedBedId??null;
+    if(requestedBedId!==null&&typeof requestedBedId!=="string") throw fail(400,"INVALID_BED_ID","requestedBedId inválido.");
+    const key=idempotency(body.idempotencyKey);
+    const input={hospitalId,serviceId,acuity,age,sex,observations,evolutionNote,consultation,requestedBedId};
+    const requestDigest=digest(input);
+    const client=await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const command=await startCommand(client,key,"journey.create",requestDigest);
+      if(command.replayed) {
+        await client.query("COMMIT");
+        return {status:200,body:{environment:"SYNTHETIC_ONLY",replayed:true,data:command.response}};
+      }
+      await hospitalExists(client,hospitalId);
+      await serviceExists(client,hospitalId,serviceId);
+      const patientId=randomUUID();
+      const encounterId=randomUUID();
+      const patientReference="SYN-"+patientId.toUpperCase();
+      await client.query(
+        "INSERT INTO synthetic_demo.patients(patient_id,patient_reference,age_years,sex_at_registration) VALUES($1,$2,$3,$4)",
+        [patientId,patientReference,age,sex]
+      );
+      await client.query(
+        "INSERT INTO synthetic_demo.encounters(encounter_id,patient_id,hospital_id,status,triage_acuity) VALUES($1,$2,$3,'registered',$4)",
+        [encounterId,patientId,hospitalId,acuity]
+      );
+      const events=[];
+      events.push(await appendEvent(client,encounterId,"patient.registered",role,{patientReference,classification:"SYNTHETIC_ONLY"}));
+      events.push(await appendEvent(client,encounterId,"encounter.registered",role,{status:"registered"}));
+      await updateEncounter(client,encounterId,{status:"triaged",triageAcuity:acuity});
+      events.push(await appendEvent(client,encounterId,"encounter.triaged",role,{acuity,classification:"SYNTHETIC_ONLY"}));
+      await updateEncounter(client,encounterId,{status:"service_assigned",serviceId});
+      events.push(await appendEvent(client,encounterId,"encounter.service_assigned",role,{serviceId}));
+      const bedResult=await client.query(
+        "SELECT bed_id,bed_code FROM synthetic_demo.beds WHERE hospital_id=$1 AND service_id=$2 AND status='available' AND ($3::uuid IS NULL OR bed_id=$3::uuid) ORDER BY bed_code LIMIT 1 FOR UPDATE SKIP LOCKED",
+        [hospitalId,serviceId,requestedBedId]
+      );
+      if(bedResult.rowCount!==1) throw fail(409,"NO_SYNTHETIC_BED_AVAILABLE","No hay una cama sintética disponible para ese servicio.");
+      const bed=bedResult.rows[0];
+      await client.query("UPDATE synthetic_demo.beds SET status='occupied',updated_at=now() WHERE bed_id=$1 AND status='available'",[bed.bed_id]);
+      await client.query("INSERT INTO synthetic_demo.bed_assignments(assignment_id,encounter_id,hospital_id,bed_id) VALUES($1,$2,$3,$4)",[randomUUID(),encounterId,hospitalId,bed.bed_id]);
+      await updateEncounter(client,encounterId,{status:"admitted",admittedAt:new Date().toISOString()});
+      events.push(await appendEvent(client,encounterId,"encounter.bed_assigned",role,{bedId:bed.bed_id,bedCode:bed.bed_code}));
+      await updateEncounter(client,encounterId,{status:"in_care"});
+      for(const observation of observations) {
+        await client.query(
+          "INSERT INTO synthetic_demo.observations(observation_id,encounter_id,metric_code,value_numeric,unit_code) VALUES($1,$2,$3,$4,$5)",
+          [randomUUID(),encounterId,observation.metricCode,observation.value,observation.unitCode]
+        );
+        events.push(await appendEvent(client,encounterId,"observation.recorded",role,observation));
+      }
+      await client.query(
+        "INSERT INTO synthetic_demo.evolutions(evolution_id,encounter_id,note,author_role) VALUES($1,$2,$3,$4)",
+        [randomUUID(),encounterId,evolutionNote,role]
+      );
+      events.push(await appendEvent(client,encounterId,"evolution.recorded",role,{classification:"SYNTHETIC_ONLY"}));
+      if(consultation) {
+        await client.query(
+          "INSERT INTO synthetic_demo.consultations(consultation_id,encounter_id,specialty_code,status,requested_by_role) VALUES($1,$2,$3,'requested',$4)",
+          [randomUUID(),encounterId,consultation,role]
+        );
+        events.push(await appendEvent(client,encounterId,"consultation.requested",role,{specialtyCode:consultation}));
+      }
+      const reviewerRole=REVIEW_ROLES.has(role)?role:"director";
+      const reviewNote="Checkpoint de revisión de demostración. No constituye interpretación ni atestación clínica.";
+      await client.query(
+        "INSERT INTO synthetic_demo.professional_reviews(review_id,encounter_id,review_decision,reviewer_role,note) VALUES($1,$2,'deferred',$3,$4)",
+        [randomUUID(),encounterId,reviewerRole,reviewNote]
+      );
+      events.push(await appendEvent(client,encounterId,"review.simulated_deferred",reviewerRole,{clinicalAttestation:false,reviewType:"SIMULATED_DEMO_ROLE_REVIEW"}));
+      await updateEncounter(client,encounterId,{status:"reviewed"});
+      events.push(await appendEvent(client,encounterId,"encounter.reviewed",reviewerRole,{clinicalAttestation:false}));
+      const response={
+        patient:{id:patientId,reference:patientReference,ageYears:age,sexAtRegistration:sex},
+        encounter:{id:encounterId,status:"reviewed",triageAcuity:acuity},
+        hospital:{id:hospitalId},
+        service:{id:serviceId},
+        bed:{id:bed.bed_id,code:bed.bed_code},
+        eventCount:events.length,
+        events,
+        review:{decision:"deferred",reviewType:"SIMULATED_DEMO_ROLE_REVIEW",clinicalAttestation:false},
+        classification:"SYNTHETIC_ONLY"
+      };
+      await finishCommand(client,key,response);
+      await client.query("COMMIT");
+      return {status:201,body:{environment:"SYNTHETIC_ONLY",replayed:false,data:response}};
+    } catch(error) {
+      try { await client.query("ROLLBACK"); } catch {}
+      throw error;
+    } finally { client.release(); }
+  }
+
+  async function transferJourney(encounterId,body,role) {
+    if(!ADMISSION_ROLES.has(role)) throw fail(403,"DEMO_ROLE_FORBIDDEN","El perfil DEMO seleccionado no puede ejecutar traslados sintéticos.");
+    assertFields(body,new Set(["destinationHospitalId","destinationServiceId","idempotencyKey"]));
+    const destinationHospitalId=textField(body.destinationHospitalId,"destinationHospitalId",3,100);
+    const destinationServiceId=textField(body.destinationServiceId,"destinationServiceId",3,140);
+    const key=idempotency(body.idempotencyKey);
+    const input={encounterId,destinationHospitalId,destinationServiceId};
+    const requestDigest=digest(input);
+    const client=await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const command=await startCommand(client,key,"journey.transfer",requestDigest);
+      if(command.replayed){await client.query("COMMIT");return {status:200,body:{environment:"SYNTHETIC_ONLY",replayed:true,data:command.response}};}
+      const encounter=await lockEncounter(client,encounterId);
+      if(["discharged","cancelled"].includes(encounter.status)) throw fail(409,"TERMINAL_ENCOUNTER","No se puede trasladar un encuentro cerrado.");
+      if(encounter.hospital_id===destinationHospitalId) throw fail(409,"SAME_HOSPITAL_TRANSFER","El hospital destino debe ser distinto.");
+      await hospitalExists(client,destinationHospitalId);
+      await serviceExists(client,destinationHospitalId,destinationServiceId);
+      const sourceBed=await lockActiveBed(client,encounterId);
+      const target=await client.query(
+        "SELECT bed_id,bed_code FROM synthetic_demo.beds WHERE hospital_id=$1 AND service_id=$2 AND status='available' ORDER BY bed_code LIMIT 1 FOR UPDATE SKIP LOCKED",
+        [destinationHospitalId,destinationServiceId]
+      );
+      if(target.rowCount!==1) throw fail(409,"DESTINATION_BED_UNAVAILABLE","No hay cama disponible en el hospital destino.");
+      const targetBed=target.rows[0];
+      await client.query("UPDATE synthetic_demo.bed_assignments SET released_at=now() WHERE assignment_id=$1 AND released_at IS NULL",[sourceBed.assignment_id]);
+      await client.query("UPDATE synthetic_demo.beds SET status='available',updated_at=now() WHERE bed_id=$1",[sourceBed.bed_id]);
+      await client.query("UPDATE synthetic_demo.beds SET status='occupied',updated_at=now() WHERE bed_id=$1 AND status='available'",[targetBed.bed_id]);
+      await client.query("INSERT INTO synthetic_demo.bed_assignments(assignment_id,encounter_id,hospital_id,bed_id) VALUES($1,$2,$3,$4)",[randomUUID(),encounterId,destinationHospitalId,targetBed.bed_id]);
+      await client.query("INSERT INTO synthetic_demo.transfers(transfer_id,encounter_id,source_hospital_id,destination_hospital_id,source_bed_id,destination_bed_id) VALUES($1,$2,$3,$4,$5,$6)",[randomUUID(),encounterId,encounter.hospital_id,destinationHospitalId,sourceBed.bed_id,targetBed.bed_id]);
+      await client.query("UPDATE synthetic_demo.encounters SET hospital_id=$2,service_id=$3,record_version=record_version+1,updated_at=now() WHERE encounter_id=$1",[encounterId,destinationHospitalId,destinationServiceId]);
+      const event=await appendEvent(client,encounterId,"encounter.transferred",role,{sourceHospitalId:encounter.hospital_id,destinationHospitalId,sourceBedId:sourceBed.bed_id,destinationBedId:targetBed.bed_id});
+      const response={encounterId,sourceHospitalId:encounter.hospital_id,destinationHospitalId,sourceBed:{id:sourceBed.bed_id,code:sourceBed.bed_code},destinationBed:{id:targetBed.bed_id,code:targetBed.bed_code},event,classification:"SYNTHETIC_ONLY"};
+      await finishCommand(client,key,response);
+      await client.query("COMMIT");
+      return {status:201,body:{environment:"SYNTHETIC_ONLY",replayed:false,data:response}};
+    } catch(error) {
+      try {await client.query("ROLLBACK");}catch{}
+      throw error;
+    } finally {client.release();}
+  }
+
+  async function dischargeJourney(encounterId,body,role) {
+    if(!ADMISSION_ROLES.has(role)) throw fail(403,"DEMO_ROLE_FORBIDDEN","El perfil DEMO seleccionado no puede ejecutar egresos sintéticos.");
+    assertFields(body,new Set(["idempotencyKey","dischargeSummary"]));
+    const key=idempotency(body.idempotencyKey);
+    const summary=textField(body.dischargeSummary??"Egreso simulado completado.","dischargeSummary",1,1000);
+    const requestDigest=digest({encounterId,summary});
+    const client=await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const command=await startCommand(client,key,"journey.discharge",requestDigest);
+      if(command.replayed){await client.query("COMMIT");return {status:200,body:{environment:"SYNTHETIC_ONLY",replayed:true,data:command.response}};}
+      const encounter=await lockEncounter(client,encounterId);
+      if(encounter.status!=="reviewed"&&encounter.status!=="in_care") throw fail(409,"INVALID_DISCHARGE_STATE","El encuentro debe estar en revisión o atención antes del egreso.");
+      const active=await lockActiveBed(client,encounterId);
+      await client.query("UPDATE synthetic_demo.bed_assignments SET released_at=now() WHERE assignment_id=$1",[active.assignment_id]);
+      await client.query("UPDATE synthetic_demo.beds SET status='available',updated_at=now() WHERE bed_id=$1",[active.bed_id]);
+      await updateEncounter(client,encounterId,{status:"discharged",dischargedAt:new Date().toISOString()});
+      const event=await appendEvent(client,encounterId,"encounter.discharged",role,{summary,bedReleased:active.bed_code});
+      const response={encounterId,status:"discharged",releasedBed:{id:active.bed_id,code:active.bed_code},event,classification:"SYNTHETIC_ONLY"};
+      await finishCommand(client,key,response);
+      await client.query("COMMIT");
+      return {status:201,body:{environment:"SYNTHETIC_ONLY",replayed:false,data:response}};
+    } catch(error) {
+      try {await client.query("ROLLBACK");}catch{}
+      throw error;
+    } finally {client.release();}
+  }
+
+  async function handle(method,path,body,role) {
+    if(!ROLE_SET.has(role)) throw fail(403,"INVALID_DEMO_ROLE","Rol DEMO no reconocido.");
+    if(method==="GET"&&path==="/api/synthetic-operations/overview") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await overview()}};
+    if(method==="GET"&&path==="/api/synthetic-operations/hospitals") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await hospitals()}};
+    if(method==="GET"&&path==="/api/synthetic-operations/journeys") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await listJourneys()}};
+    const detail=path.match(/^\/api\/synthetic-operations\/journeys\/([0-9a-f-]{36})$/i);
+    if(method==="GET"&&detail) return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await journeyDetail(detail[1])}};
+    if(method==="POST"&&path==="/api/synthetic-operations/journeys") return createJourney(body,role);
+    const transfer=path.match(/^\/api\/synthetic-operations\/journeys\/([0-9a-f-]{36})\/transfer$/i);
+    if(method==="POST"&&transfer) return transferJourney(transfer[1],body,role);
+    const discharge=path.match(/^\/api\/synthetic-operations\/journeys\/([0-9a-f-]{36})\/discharge$/i);
+    if(method==="POST"&&discharge) return dischargeJourney(discharge[1],body,role);
+    if(method!=="GET"&&method!=="POST") throw fail(405,"METHOD_NOT_ALLOWED","Método no permitido.");
+    throw fail(404,"NOT_FOUND","Ruta de operaciones sintéticas no encontrada.");
+  }
+
+  return Object.freeze({handle,overview,hospitals,listJourneys});
+}
