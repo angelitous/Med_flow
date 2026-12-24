@@ -7,7 +7,8 @@ ALTER TABLE intelligence.piset_observations
 ALTER TABLE intelligence.piset_observations
   DROP CONSTRAINT IF EXISTS piset_observations_measure_code_check,
   DROP CONSTRAINT IF EXISTS piset_observations_unit_code_check,
-  DROP CONSTRAINT IF EXISTS piset_observations_denominator_source_check;
+  DROP CONSTRAINT IF EXISTS piset_observations_denominator_source_check,
+  DROP CONSTRAINT IF EXISTS piset_observations_case_definition_code_check;
 
 ALTER TABLE intelligence.piset_observations
   ADD COLUMN case_definition_version text,
@@ -40,6 +41,20 @@ ALTER TABLE intelligence.piset_observations
   CHECK (unit_code IN (
     'person','case','death','bed','fte','equipment','service_unit','MXN','unit','minutes','cases_per_100k'
   )),
+  ADD CONSTRAINT piset_observations_case_definition_code_check
+  CHECK (
+    (
+      measure_code IN ('incident_cases','prevalent_cases','disease_cases','disease_deaths','incidence_rate_per_100k')
+      AND dimension_code='condition_code'
+      AND case_definition_ref IS NOT NULL
+      AND case_definition_ref ~ '^[A-Za-z0-9][A-Za-z0-9._:-]{2,99}$'
+    )
+    OR
+    (
+      measure_code NOT IN ('incident_cases','prevalent_cases','disease_cases','disease_deaths','incidence_rate_per_100k')
+      AND case_definition_ref IS NULL
+    )
+  ),
   ADD CONSTRAINT piset_observations_denominator_source_check
   CHECK (
     (
