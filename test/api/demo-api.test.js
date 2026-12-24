@@ -26,16 +26,21 @@ test("demo API enforces role scope and supports task state updates",async t=>{
   assert.match(policy,/style-src-attr 'none'/,"inline style attributes must be blocked: "+path);
   assert.doesNotMatch(policy,/unsafe-inline/,"unsafe-inline must not be allowed: "+path);
  }
- const health=await fetch(base+"/api/health").then(r=>r.json());assert.equal(health.data.persistence,"volatile-memory");
+ const health=await fetch(base+"/api/health").then(r=>r.json());assert.equal(health.data.persistence,health.data.syntheticOperationsPersistence==="dedicated-postgresql-schema"?"mixed-volatile-and-postgresql-demo":"volatile-memory");
  const manifestResponse=await fetch(base+"/api/demo/manifest");assert.equal(manifestResponse.status,200);
  const manifest=await manifestResponse.json();
  assert.equal(manifest.data.environment,"DEMO");
  assert.equal(manifest.data.deployment.sharedLocalServer,true);
- assert.equal(manifest.data.workspaces.hospitalOperations.patientRecords,4);
+ assert.equal(manifest.data.workspaces.hospitalOperations.legacyVolatileData.patientRecords,4);
+ assert.equal(manifest.data.workspaces.hospitalOperations.sourceOfTruth,process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL?"synthetic_demo":"not_configured");
+ assert.equal(manifest.data.workspaces.hospitalOperations.persistence,process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL?"postgresql-dedicated-synthetic-schema":"not_configured");
+ assert.equal(manifest.data.workspaces.piset.operationalProjection,process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL?"/api/piset/overview":"not_connected");
  assert.equal(manifest.data.workspaces.syntheticHospital.modeledBeds,1240);
  assert.equal(manifest.data.integration.sharedPatientRegistry,false);
  assert.equal(manifest.data.integration.sharedOperationalState,false);
- assert.equal(manifest.data.integration.coordinatedDemoReset,true);
+ assert.equal(manifest.data.integration.coordinatedDemoReset,false);
+ assert.equal(manifest.data.integration.persistentOperationsReset,"not_included_in_legacy-demo-reset");
+ assert.equal(manifest.data.integration.dashboardPatientCensusSource,process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL?"synthetic_demo":"not_configured");
  const denied=await fetch(base+"/api/beds",{headers:{"x-demo-role":"pharmacy"}});assert.equal(denied.status,403);
  const allowed=await fetch(base+"/api/beds",{headers:{"x-demo-role":"nurse"}});assert.equal(allowed.status,200);
  const pharmacy=await fetch(base+"/api/workspaces/pharmacy",{headers:{"x-demo-role":"pharmacy"}});assert.equal(pharmacy.status,200);
