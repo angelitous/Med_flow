@@ -376,6 +376,35 @@
         "piset"
       ],
       "migrationPolicy": "none"
+    },
+    {
+      "moduleId": "critical-care-physiologic-monitoring",
+      "owner": "clinical-intelligence",
+      "contractVersion": "1.0.0",
+      "status": "implemented",
+      "requiredPaths": [
+        "src/clinical-intelligence/physiologic-monitoring-contract.js",
+        "src/clinical-intelligence/physiologic-window-features.js",
+        "simulation/critical-care/fixtures.js",
+        "simulation/critical-care/run.js",
+        "test/clinical-intelligence/physiologic-monitoring.test.js",
+        "docs/adr/ADR-057-critical-care-physiologic-monitoring-ingestion.md",
+        "docs/architecture/critical-care-physiologic-monitoring.md"
+      ],
+      "dependsOn": [
+        {
+          "moduleId": "clinical-intelligence",
+          "contractRange": "^1.0.0"
+        }
+      ],
+      "domainId": "clinical-intelligence",
+      "readsFrom": [
+        "clinical-intelligence"
+      ],
+      "writesTo": [
+        "clinical-intelligence"
+      ],
+      "migrationPolicy": "none"
     }
   ]
 }
