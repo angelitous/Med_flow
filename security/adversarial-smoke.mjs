@@ -58,6 +58,13 @@ await check("synthetic hospital endpoint explicitly identifies synthetic data", 
   assert.match(response.body, /SYNTHETIC_ONLY/);
 });
 
+await check("demo form query parameters are not reflected into HTML attributes", async () => {
+  const marker = "MEDFLOW_ZAP_REFLECTION_PROBE_7f9d2c";
+  const response = await request("/synthetic-operations.html?ageYears=" + encodeURIComponent(marker) + "&consultationSpecialty=" + encodeURIComponent(marker));
+  assert.equal(response.status, 200);
+  assert.doesNotMatch(response.body, new RegExp(marker));
+});
+
 await check("oversized request body is rejected", async () => {
   const response = await request("/api/synthetic-hospital/run", {
     method: "POST",
