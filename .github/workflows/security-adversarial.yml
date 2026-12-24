@@ -36,7 +36,9 @@ jobs:
           set -Eeuo pipefail
           mkdir -p security/reports
           chmod 777 security/reports
-          docker compose -p medflow-security -f deployment/compose.demo.yaml up --build -d
+          MEDFLOW_DEMO_POSTGRES_ADMIN_PASSWORD=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \
+          MEDFLOW_SYNTHETIC_DEMO_PASSWORD=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb \
+            docker compose -p medflow-security -f deployment/compose.demo.yaml up --build -d
 
       - name: Verify synthetic app and isolated network
         shell: bash
