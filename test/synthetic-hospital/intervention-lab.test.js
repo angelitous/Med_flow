@@ -47,7 +47,6 @@ test("one-factor interventions move operational metrics in the expected directio
     replications: 20
   });
   const scenario = (key, value) => report.scenarios.find(item =>
-    item.kind === "one-factor-at-a-time" &&
     item.factors[key] === value &&
     Object.entries(item.factors).every(([factor, level]) =>
       factor === key || level === "normal" || (factor === "dataQuality" && level === "clean") ||
