@@ -38,6 +38,7 @@ import {
   listSupplyRequisitions, decideSupplyRequisition
 } from "../operations/supply-requisition-repository.js";
 import {listHospitalServices,createHospitalService,approveHospitalService,activateHospitalService,listMyWorkforceAssignments,listWorkforceAssignments,createWorkforceAssignment,approveWorkforceAssignment,suspendWorkforceAssignment} from "../workforce/repository.js";
+import { getWorkforceOperationalProjection } from "../workforce/projection-repository.js";
 import {assertCreateHospitalService,assertCreateWorkforceAssignment,assertExpectedVersion,assertWorkforceSuspension,assertServiceSelectorScope} from "../workforce/contracts.js";
 import {listWorkforceLifecycleProfiles,listWorkforceAccessBlocks,reviewWorkforceLifecycleProfile,reinstateWorkforceAccess} from "../workforce/scim-repository.js";
 
@@ -256,6 +257,7 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       : serviceActivateMatch ? "organization.services.activate"
       : req.method === "GET" && url.pathname === "/core/v1/workforce/me" ? "workforce.self.read"
       : req.method === "GET" && url.pathname === "/core/v1/workforce/assignments" ? "workforce.assignment.read"
+      : req.method === "GET" && url.pathname === "/core/v1/workforce/projection" ? "workforce.assignment.read"
       : req.method === "POST" && url.pathname === "/core/v1/workforce/assignments" ? "workforce.assignment.create"
       : workforceAssignmentApproveMatch ? "workforce.assignment.approve"
       : workforceAssignmentSuspendMatch ? "workforce.assignment.suspend"
@@ -345,7 +347,8 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
 
       if (route === "organization.services.read" && req.method === "GET") { const result=await listHospitalServices(pool,context,{limit:url.searchParams.get("limit")??100}); sendJson(res,200,traceId,result); return true; }
       if (route === "workforce.self.read" && req.method === "GET") { const result=await listMyWorkforceAssignments(pool,context,{limit:url.searchParams.get("limit")??100}); sendJson(res,200,traceId,result); return true; }
-      if (route === "workforce.assignment.read" && req.method === "GET") { const result=await listWorkforceAssignments(pool,context,{limit:url.searchParams.get("limit")??100}); sendJson(res,200,traceId,result); return true; }
+      if (route === "workforce.assignment.read" && req.method === "GET" && url.pathname === "/core/v1/workforce/assignments") { const result=await listWorkforceAssignments(pool,context,{limit:url.searchParams.get("limit")??100}); sendJson(res,200,traceId,result); return true; }
+      if (route === "workforce.assignment.read" && req.method === "GET" && url.pathname === "/core/v1/workforce/projection") { const result=await getWorkforceOperationalProjection(pool,context); sendJson(res,200,traceId,result); return true; }
 
       if (route === "workforce.lifecycle.read" && req.method === "GET" && url.pathname === "/core/v1/workforce/lifecycle-profiles") {
         const result = await listWorkforceLifecycleProfiles(pool, context, { limit: url.searchParams.get("limit") ?? 100 });

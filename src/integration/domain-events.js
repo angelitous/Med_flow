@@ -18,7 +18,8 @@ export function createDomainEvent(context, {
   eventType,
   correlationId,
   occurredAt = new Date().toISOString(),
-  actorType = "user"
+  actorType = "user",
+  workforceAssignment = null
 }) {
   if (!isSupportedAggregateType(aggregateType)) {
     throw new TypeError("Unsupported domain event aggregate type");
@@ -53,16 +54,53 @@ export function createDomainEvent(context, {
     aggregateType,
     aggregateId
   ].join(":");
+  let workforceAttributes = null;
+  if (aggregateType === "workforce_assignment") {
+    const roleCodes = new Set([
+      "medical_intern", "resident", "attending_physician", "nurse", "nursing_supervisor",
+      "porter", "laboratory_professional", "imaging_professional", "pharmacist",
+      "patient_access", "social_worker", "operations_coordinator"
+    ]);
+    const statuses = {
+      "com.medflow.workforce.assignment-created.v1": "pending_approval",
+      "com.medflow.workforce.assignment-approved.v1": "active",
+      "com.medflow.workforce.assignment-suspended.v1": "suspended"
+    };
+    const expectedStatus = statuses[eventType];
+    const validFrom = workforceAssignment?.valid_from instanceof Date ? workforceAssignment.valid_from : new Date(workforceAssignment?.valid_from);
+    const validUntil = workforceAssignment?.valid_until == null ? null :
+      workforceAssignment.valid_until instanceof Date ? workforceAssignment.valid_until : new Date(workforceAssignment.valid_until);
+    if (!workforceAssignment || !UUID_PATTERN.test(workforceAssignment.service_id || "") ||
+        !roleCodes.has(workforceAssignment.workforce_role_code) ||
+        workforceAssignment.status !== expectedStatus ||
+        !Number.isFinite(validFrom.getTime()) ||
+        (validUntil && !Number.isFinite(validUntil.getTime())) ||
+        (validUntil && validUntil <= validFrom)) {
+      throw new TypeError("Workforce events require valid minimized assignment attributes");
+    }
+    workforceAttributes = Object.freeze({
+      service_id: workforceAssignment.service_id,
+      workforce_role_code: workforceAssignment.workforce_role_code,
+      status: workforceAssignment.status,
+      valid_from: validFrom.toISOString(),
+      valid_until: validUntil ? validUntil.toISOString() : null
+    });
+  } else if (workforceAssignment !== null) {
+    throw new TypeError("Workforce attributes are only valid for workforce_assignment events");
+  }
+  const integrityPayload = {
+    tenantid: context.tenantId,
+    facilityid: context.facilityId,
+    aggregatetype: aggregateType,
+    aggregateid: aggregateId,
+    aggregateversion: aggregateVersion,
+    payload_ref: payloadRef,
+    ...(workforceAttributes ? { workforce_assignment: workforceAttributes } : {})
+  };
   const data = {
     payload_ref: payloadRef,
-    sha256: sha256Canonical({
-      tenantid: context.tenantId,
-      facilityid: context.facilityId,
-      aggregatetype: aggregateType,
-      aggregateid: aggregateId,
-      aggregateversion: aggregateVersion,
-      payload_ref: payloadRef
-    })
+    sha256: sha256Canonical(integrityPayload),
+    ...(workforceAttributes ? { workforce_assignment: workforceAttributes } : {})
   };
   const actorId = sha256Canonical({
     issuer: context.actorIssuer,

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { sha256Canonical } from "./domain-events.js";
+import { isSupportedAggregateType } from "./event-catalog.js";
 
 const WORKER_ID_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{1,127}$/;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -31,7 +32,8 @@ export async function claimOutboxBatch(pool, {
   workerId,
   batchSize = 25,
   leaseMs = 30000,
-  tenantId = null
+  tenantId = null,
+  aggregateTypes = null
 }) {
   if (typeof workerId !== "string" || !WORKER_ID_PATTERN.test(workerId)) {
     throw new TypeError("workerId must be a stable non-secret worker identifier");
@@ -41,6 +43,12 @@ export async function claimOutboxBatch(pool, {
   if (tenantId !== null && !UUID_PATTERN.test(tenantId)) {
     throw new TypeError("tenantId must be null or a UUID");
   }
+  if (aggregateTypes !== null &&
+      (!Array.isArray(aggregateTypes) || aggregateTypes.length < 1 ||
+       aggregateTypes.length > 20 || new Set(aggregateTypes).size !== aggregateTypes.length ||
+       aggregateTypes.some(value => !isSupportedAggregateType(value)))) {
+    throw new TypeError("aggregateTypes must contain unique supported aggregate types");
+  }
 
   return withRelayTransaction(pool, async client => {
     const claimed = await client.query(
@@ -49,6 +57,7 @@ export async function claimOutboxBatch(pool, {
       " WHERE candidate.status = 'pending' AND candidate.next_attempt_at <= now()" +
       " AND (candidate.lease_expires_at IS NULL OR candidate.lease_expires_at <= now())" +
       " AND ($4::uuid IS NULL OR candidate.tenant_id = $4::uuid)" +
+      " AND ($5::text[] IS NULL OR candidate.aggregate_type = ANY($5::text[]))" +
       " AND NOT EXISTS (" +
       "   SELECT 1 FROM integration.outbox_events AS earlier" +
       "    WHERE earlier.tenant_id = candidate.tenant_id" +
@@ -66,7 +75,7 @@ export async function claimOutboxBatch(pool, {
       " FROM candidates WHERE event.id = candidates.id" +
       " RETURNING event.id, event.envelope, event.envelope_sha256," +
       " event.attempt_count, event.lease_token",
-      [batchSize, workerId, leaseMs, tenantId]
+      [batchSize, workerId, leaseMs, tenantId, aggregateTypes]
     );
     return claimed.rows;
   });
@@ -116,13 +125,14 @@ export async function runOutboxBatch(pool, {
   maxAttempts = 8,
   baseBackoffMs = 1000,
   maxBackoffMs = 300000,
-  tenantId = null
+  tenantId = null,
+  aggregateTypes = null
 }) {
   if (typeof publish !== "function") throw new TypeError("A trusted publisher adapter is required");
   assertInteger("maxAttempts", maxAttempts, 1, 100);
   assertInteger("baseBackoffMs", baseBackoffMs, 0, 300000);
   assertInteger("maxBackoffMs", maxBackoffMs, 0, 3600000);
-  const claimed = await claimOutboxBatch(pool, { workerId, batchSize, leaseMs, tenantId });
+  const claimed = await claimOutboxBatch(pool, { workerId, batchSize, leaseMs, tenantId, aggregateTypes });
   const result = {
     claimed: claimed.length,
     published: 0,
@@ -157,7 +167,7 @@ export async function runOutboxBatch(pool, {
         leaseToken: row.lease_token,
         workerId,
         attemptCount: row.attempt_count,
-        maxAttempts,
+        maxAttempts: error?.permanent === true ? attemptCount : maxAttempts,
         baseBackoffMs,
         maxBackoffMs,
         errorCode: normalizePublisherError(error)

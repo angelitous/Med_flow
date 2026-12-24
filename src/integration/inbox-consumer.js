@@ -3,7 +3,7 @@ import { assertMedflowEventEnvelope } from "./event-catalog.js";
 
 const CONSUMER_ID_PATTERN = /^[a-z][a-z0-9._-]{1,63}$/;
 
-async function withConsumerTransaction(pool, tenantId, consumerId, callback) {
+async function withConsumerTransaction(pool, tenantId, facilityId, purposeCode, consumerId, callback) {
   const client = await pool.connect();
   let destroy = false;
   try {
@@ -11,8 +11,10 @@ async function withConsumerTransaction(pool, tenantId, consumerId, callback) {
     await client.query("SET LOCAL ROLE medflow_consumer");
     await client.query(
       "SELECT set_config('medflow.tenant_id', $1, true), " +
-      "set_config('medflow.consumer_id', $2, true)",
-      [tenantId, consumerId]
+      "set_config('medflow.facility_id', $2, true), " +
+      "set_config('medflow.purpose_code', $3, true), " +
+      "set_config('medflow.consumer_id', $4, true)",
+      [tenantId, facilityId || "", purposeCode, consumerId]
     );
     const result = await callback(client);
     await client.query("COMMIT");
@@ -29,17 +31,21 @@ export async function processInboxEvent(pool, {
   consumerId,
   event,
   authorizeEvent,
-  applyEffect
+  applyEffect,
+  purposeCode = "operations"
 }) {
   if (typeof consumerId !== "string" || !CONSUMER_ID_PATTERN.test(consumerId)) {
     throw new TypeError("consumerId must be a stable consumer identifier");
+  }
+  if (!["treatment", "payment", "operations", "quality", "research"].includes(purposeCode)) {
+    throw new TypeError("purposeCode must be an approved MEDFLOW purpose");
   }
   if (typeof authorizeEvent !== "function") throw new TypeError("A trusted event-authorization port is required");
   if (typeof applyEffect !== "function") throw new TypeError("A domain-owned consumer effect is required");
   assertMedflowEventEnvelope(event);
   const eventSha256 = sha256Canonical(event);
 
-  return withConsumerTransaction(pool, event.tenantid, consumerId, async client => {
+  return withConsumerTransaction(pool, event.tenantid, event.facilityid, purposeCode, consumerId, async client => {
     const authorized = await authorizeEvent(client, event, { consumerId });
     if (authorized !== true) {
       const error = new Error("The event producer or event scope is not authorized for this consumer");
