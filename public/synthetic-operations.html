@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1422">
+<title>MEDFLOW · Operación hospitalaria sintética</title>
+<link rel="stylesheet" href="/synthetic-operations.css">
+</head>
+<body>
+<div class="shell">
+<header class="topbar">
+  <a class="back-link" href="/">← Centro de mando</a>
+  <div class="brand"><strong>MEDFLOW</strong><span>HOSPITAL OPERATING SYSTEM</span></div>
+  <label class="role-label">Rol DEMO
+    <select id="role-select" aria-label="Rol de demostración">
+      <option value="admissions">Admisión</option>
+      <option value="nurse">Enfermería</option>
+      <option value="director">Dirección</option>
+      <option value="doctor">Médico</option>
+      <option value="specialist">Especialista</option>
+      <option value="quality">Calidad</option>
+    </select>
+  </label>
+</header>
+<main>
+  <section class="hero">
+    <div><span class="eyebrow">ENTORNO SINTÉTICO · POSTGRESQL AISLADO</span>
+      <h1>Operación hospitalaria integrada</h1>
+      <p>Recorrido reproducible de paciente y encuentro en tres hospitales modelados, con eventos persistidos, asignación concurrente de camas y trazabilidad.</p>
+    </div>
+    <span class="synthetic-badge">SYNTHETIC_ONLY</span>
+  </section>
+  <div class="warning">
+    <strong>Demostración de software, no atención médica.</strong>
+    Pacientes, observaciones, signos vitales, eventos, roles y decisiones son ficticios. El selector de rol no es autenticación institucional. La revisión es una simulación y nunca genera atestación clínica, diagnóstico ni tratamiento.
+  </div>
+  <section id="summary" class="summary-grid" aria-live="polite"><div class="loading">Consultando red sintética…</div></section>
+  <div class="workspace-grid">
+    <section class="panel">
+      <div class="panel-heading"><div><span class="eyebrow">01 · REGISTRO Y ATENCIÓN</span><h2>Crear recorrido sintético</h2><p>Alta, triage, servicio, cama, observaciones, evolución, consulta y checkpoint de revisión.</p></div></div>
+      <form id="journey-form" class="form-grid">
+        <label>Hospital
+          <select name="hospitalId" id="hospital-select" required></select>
+        </label>
+        <label>Servicio de destino
+          <select name="serviceId" id="service-select" required></select>
+        </label>
+        <label>Prioridad de triage (modelo 1–5)
+          <select name="triageAcuity" required>
+            <option value="1">1 · Prioridad más alta</option>
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
+            <option value="4">4</option>
+            <option value="5">5 · Prioridad más baja</option>
+          </select>
+        </label>
+        <label>Edad sintética
+          <input name="ageYears" type="number" min="0" max="120" value="42">
+        </label>
+        <label>Sexo registrado
+          <select name="sexAtRegistration">
+            <option value="UNSPECIFIED">No especificado</option>
+            <option value="F">F</option><option value="M">M</option><option value="X">X</option>
+          </select>
+        </label>
+        <label>Consulta simulada
+          <select name="consultationSpecialty">
+            <option value="">No solicitar</option>
+            <option value="MEDICINA_INTERNA" selected>Medicina interna</option>
+            <option value="CIRUGIA">Cirugía</option>
+            <option value="PEDIATRIA">Pediatría</option>
+            <option value="GINECOLOGIA">Ginecología</option>
+          </select>
+        </label>
+        <label class="full-width">Nota de evolución sintética
+          <textarea name="evolutionNote" rows="3" maxlength="2000">Evolución sintética del escenario de integración. No representa atención clínica real.</textarea>
+        </label>
+        <div class="form-foot full-width">
+          <p>La API crea una referencia aleatoria sintética. Las observaciones de prueba se etiquetan como sintéticas; no se interpretan ni se usan para entrenar modelos.</p>
+          <button type="submit" id="create-button">Ejecutar recorrido completo <span>→</span></button>
+        </div>
+      </form>
+      <div id="create-feedback" class="feedback" role="status" aria-live="polite"></div>
+    </section>
+    <section class="panel">
+      <div class="panel-heading"><div><span class="eyebrow">02 · CENSO PERSISTIDO</span><h2>Red de hospitales</h2><p>Ocupación derivada de las asignaciones almacenadas en PostgreSQL.</p></div><button class="quiet-button" id="refresh-button" type="button">Actualizar</button></div>
+      <div id="hospital-cards" class="hospital-cards"><div class="loading">Cargando hospitales…</div></div>
+    </section>
+  </div>
+  <section class="panel journey-panel">
+    <div class="panel-heading"><div><span class="eyebrow">03 · REGISTRO LONGITUDINAL</span><h2>Encuentros sintéticos recientes</h2><p>Estado, ubicación, cama y trazabilidad para los tres hospitales.</p></div><span class="count" id="journey-count">—</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Referencia</th><th>Hospital</th><th>Servicio</th><th>Estado</th><th>Cama</th><th></th></tr></thead><tbody id="journey-rows"><tr><td colspan="6" class="empty">Cargando…</td></tr></tbody></table></div>
+  </section>
+  <section class="panel detail-panel" id="detail-panel">
+    <div class="panel-heading"><div><span class="eyebrow">04 · EVIDENCIA Y TRANSICIONES</span><h2>Detalle del encuentro</h2><p>Selecciona un encuentro para revisar su secuencia de eventos.</p></div></div>
+    <div id="journey-detail" class="detail-empty">Selecciona un encuentro en la tabla anterior.</div>
+  </section>
+</main>
+<footer>MEDFLOW · Prototipo 0.1 en desarrollo · Datos y capacidades sintéticos · No usar para atención clínica real.</footer>
+</div>
+<script type="module" src="/synthetic-operations.js"></script>
+</body>
+</html>
