@@ -153,7 +153,19 @@ test("demo API enforces role scope and supports task state updates",async t=>{
   assert.equal(operationsOverview.data.totals.referenceBeds,501);
   assert.equal(operationsOverview.data.totals.inventoryBeds,501);
   const doctorDeniedOperations=await fetch(base+"/api/synthetic-operations/journeys",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"doctor"},body:"{}"});
-  assert.equal(doctorDeniedOperations.status,403,"clinical demo role does not grant the synthetic admission command permission");
+  assert.equal(doctorDeniedOperations.status,403,"clinical demo role does not grant the synthetic admission command permission");  const syntheticHospitals=await fetch(base+"/api/synthetic-operations/hospitals",{headers:{"x-demo-role":"admissions"}}).then(r=>r.json());
+  const testHospital=syntheticHospitals.data[0];
+  const testService=testHospital.services[0];
+  const durableCreate=await fetch(base+"/api/synthetic-operations/journeys",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify({hospitalId:testHospital.id,serviceId:testService.id,triageAcuity:3,evolutionNote:"Persistencia ante reinicio de los espacios base.",idempotencyKey:"api-reset-preserve-"+Date.now()})});
+  assert.equal(durableCreate.status,201);
+  const durableEncounter=(await durableCreate.json()).data.encounter.id;
+  const resetBaseAgain=await fetch(base+"/api/demo/reset",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"director"},body:"{}"});
+  assert.equal(resetBaseAgain.status,200);
+  const afterBaseReset=await fetch(base+"/api/synthetic-operations/journeys/"+durableEncounter,{headers:{"x-demo-role":"admissions"}});
+  assert.equal(afterBaseReset.status,200,"base demo reset must not erase persisted synthetic operations");
+  assert.equal((await afterBaseReset.json()).data.encounter.status,"reviewed");
+  const durableDischarge=await fetch(base+"/api/synthetic-operations/journeys/"+durableEncounter+"/discharge",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify({idempotencyKey:"api-reset-discharge-"+Date.now(),dischargeSummary:"Cleanup after API reset persistence test."})});
+  assert.equal(durableDischarge.status,201);
  }else{
   assert.equal(operationsOverviewResponse.status,503,"persistent synthetic operations must fail closed when the isolated database is not configured");
  }
