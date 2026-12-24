@@ -21,9 +21,9 @@ Add a pure transformation component `projectAuthorizedClinicalCaseRates`. It acc
 - validated source quality;
 - reference-confirmed numerator using an accepted clinical reference standard.
 
-The component calculates `incident_case_count / population_denominator × 100000`, suppresses counts below the approved privacy floor (five by default), and returns only aggregate observations with source and definition provenance. Any extra input field, including patient identifiers, encounter references or free-text payloads, is rejected.
+The component calculates `incident_case_count / population_denominator × 100000`, suppresses counts below the approved privacy floor (five by default), and returns only aggregate observations with source and definition provenance. It also requires an explicit `confirmed_against_reference` verdict and records the evidence-policy version, approver and approval time. Any extra input field, including patient identifiers, encounter references or free-text payloads, is rejected.
 
-Extend PISET's existing median/MAD candidate screen to accept `incidence_rate_per_100k`. Rate observations must have a valid numerator, denominator, source version, denominator-source and case-definition version. The engine verifies the declared rate against numerator and denominator and never pools across different definitions or source versions.
+Extend PISET's existing median/MAD candidate screen to accept `incidence_rate_per_100k`. Rate observations must have a valid numerator, denominator, numerator-source version, denominator-source version, case-definition version and evidence-policy version. The engine verifies the declared rate against numerator and denominator and never pools across different definitions, denominator versions or evidence-policy versions.
 
 ## Safety and interpretation
 
@@ -32,10 +32,12 @@ Extend PISET's existing median/MAD candidate screen to accept `incidence_rate_pe
 - Small numerator cells are suppressed before rate calculation/output.
 - The rate corrects for the supplied population denominator but does not correct seasonality, reporting completeness, delayed notification or ascertainment bias.
 - The rate screen remains shadow/review-only and requires epidemiologist/public-health review.
-- No patient-level connector, database migration, clinical record writeback, automatic notification or automatic resource allocation is introduced.
+- The generic PISET aggregate-import endpoint cannot persist clinical incidence-rate observations. Only the internal governed projection adapter may call the canonical PISET repository for these rates.
+- Migration 0048 extends the existing `intelligence.piset_observations` ledger with numerator, denominator, evidence-policy, adjudication, authorization and privacy provenance. It creates no second cohort table or patient-level store.
+- No patient-level connector, clinical record writeback, automatic notification or automatic resource allocation is introduced.
 
 ## Consequences
 
-PISET can compare aggregate disease incidence more meaningfully over time when population denominators change. The architecture maintains auditable source, definition, denominator and authorization provenance without introducing a second cohort or patient database.
+PISET can compare aggregate disease incidence more meaningfully over time when population denominators change. The architecture maintains auditable source, definition, denominator, reference-adjudication, evidence-policy, authorization and privacy provenance in the existing PISET observation ledger, without introducing a second cohort or patient database.
 
 Before institutional use, each source requires a data contract, approved purpose, definition review, privacy/disclosure review, freshness objective, and epidemiological validation. No live Querétaro public-health feed is implied by this implementation.
