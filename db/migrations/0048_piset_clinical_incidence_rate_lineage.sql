@@ -7,6 +7,7 @@ ALTER TABLE intelligence.piset_observations
 ALTER TABLE intelligence.piset_observations
   DROP CONSTRAINT IF EXISTS piset_observations_measure_code_check,
   DROP CONSTRAINT IF EXISTS piset_observations_unit_code_check,
+  DROP CONSTRAINT IF EXISTS piset_observations_unit_measure_check,
   DROP CONSTRAINT IF EXISTS piset_observations_denominator_source_check,
   DROP CONSTRAINT IF EXISTS piset_observations_case_definition_code_check,
   -- Legacy anonymous CHECK from migration 0019 still rejected incidence-rate
@@ -45,6 +46,20 @@ ALTER TABLE intelligence.piset_observations
   CHECK (unit_code IN (
     'person','case','death','bed','fte','equipment','service_unit','MXN','unit','minutes','cases_per_100k'
   )),
+  ADD CONSTRAINT piset_observations_unit_measure_check
+  CHECK (
+    (measure_code IN ('population','accessible_population','population_travel_time_gt_30m') AND unit_code='person')
+    OR (measure_code IN ('incident_cases','prevalent_cases','disease_cases') AND unit_code='case')
+    OR (measure_code='disease_deaths' AND unit_code='death')
+    OR (measure_code='available_beds' AND unit_code='bed')
+    OR (measure_code='staff_fte' AND unit_code='fte')
+    OR (measure_code='equipment_units' AND unit_code='equipment')
+    OR (measure_code IN ('cost_mxn','budget_mxn','expenditure_mxn','tariff_mxn','compensation_mxn') AND unit_code='MXN')
+    OR (measure_code='travel_time_minutes' AND unit_code='minutes')
+    OR (measure_code IN ('stock_units','dispensed_units','prescribed_units') AND unit_code='unit')
+    OR (measure_code='service_capacity' AND unit_code='service_unit')
+    OR (measure_code='incidence_rate_per_100k' AND unit_code='cases_per_100k')
+  ),
   ADD CONSTRAINT piset_observations_case_definition_code_check
   CHECK (
     (
