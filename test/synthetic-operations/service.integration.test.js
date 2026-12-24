@@ -60,6 +60,7 @@ test("durable three-hospital lifecycle, transfer, idempotency and discharge", {
     assert.equal(pisetProjection.sourceSchema,"synthetic_demo");
     assert.equal(pisetProjection.projectionVersion,"medflow.synthetic-operations.piset-capacity.v1");
     assert.equal(pisetProjection.geographyLevel,"facility");
+    assert.equal(pisetProjection.reconciliation.bedStatusDiscrepancies,0);
     assert.equal(pisetProjection.hospitals.length,3);
     for(const item of pisetProjection.hospitals){
       assert.ok(item.sourceReferences);
