@@ -119,11 +119,13 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
     await admin.query(
       `INSERT INTO intelligence.piset_governance_privacy_assessments
         (tenant_id,facility_id,privacy_assessment_ref,purpose_code,
-         numerator_source_code,denominator_source_code,condition_code,
+         numerator_source_code,numerator_source_version,denominator_source_code,denominator_source_version,
+         condition_code,geography_level,geography_scope_code,
          aggregate_only,patient_level_processing_permitted,minimum_cell_count,status_code,
          valid_from,valid_until,approval_ref,approved_by,approved_at)
        VALUES ($1,$2,'privacy-assessment-qro-v1','quality',
-         'SINAVE_SUIVE','INEGI_EIC','N18',true,false,5,'approved',
+         'SINAVE_SUIVE','SINAVE-RATE-2025-v1','INEGI_EIC','EIC-2025-v1',
+         'N18','municipality','22-014',true,false,5,'approved',
          $3,'2027-06-01T00:00:00Z','qro-privacy-approval-v1','qro-privacy-committee',$4)`,
       [tenantA,facilityA,governanceValidFrom,governanceApprovedAt]
     );
@@ -345,6 +347,12 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
       "SELECT count(*)::int AS count FROM intelligence.piset_governance_source_versions",
     ));
     assert.equal(governanceVisibility.rows[0].count,2);
+    const deniedGovernanceMutation=await withAuthorizedTransaction(app,qualityImportContext,client=>client.query(
+      "UPDATE intelligence.piset_governance_evidence_policies SET status_code='revoked' WHERE tenant_id=$1 AND facility_id=$2 AND policy_version='qro-case-rates-v1'",
+      [tenantA,facilityA]
+    ));
+    assert.equal(deniedGovernanceMutation.rowCount,0,
+      "RLS must prevent the runtime role from revoking its own evidence policy");
     assert.equal(storedRate.rows[0].case_definition_version,"1");
     assert.equal(storedRate.rows[0].denominator_source_code,"INEGI_EIC");
     assert.equal(storedRate.rows[0].denominator_source_version,"EIC-2025-v1");

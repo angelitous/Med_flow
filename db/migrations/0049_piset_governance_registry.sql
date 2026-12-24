@@ -98,8 +98,12 @@ CREATE TABLE intelligence.piset_governance_privacy_assessments (
   privacy_assessment_ref text NOT NULL CHECK (privacy_assessment_ref ~ '^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$'),
   purpose_code text NOT NULL CHECK (purpose_code IN ('quality','research')),
   numerator_source_code text NOT NULL,
+  numerator_source_version text NOT NULL,
   denominator_source_code text NOT NULL,
+  denominator_source_version text NOT NULL,
   condition_code text NOT NULL,
+  geography_level text NOT NULL CHECK (geography_level IN ('state','municipality','locality','facility')),
+  geography_scope_code text,
   aggregate_only boolean NOT NULL DEFAULT true CHECK (aggregate_only IS TRUE),
   patient_level_processing_permitted boolean NOT NULL DEFAULT false CHECK (patient_level_processing_permitted IS FALSE),
   minimum_cell_count integer NOT NULL CHECK (minimum_cell_count BETWEEN 5 AND 1000),
@@ -112,6 +116,12 @@ CREATE TABLE intelligence.piset_governance_privacy_assessments (
   created_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (tenant_id,facility_id,privacy_assessment_ref),
   FOREIGN KEY (tenant_id,facility_id) REFERENCES organization.facilities(tenant_id,id),
+  FOREIGN KEY (tenant_id,facility_id,numerator_source_code,numerator_dataset_code,numerator_source_version)
+    REFERENCES intelligence.piset_governance_source_versions
+      (tenant_id,facility_id,source_code,dataset_code,source_version),
+  FOREIGN KEY (tenant_id,facility_id,denominator_source_code,denominator_dataset_code,denominator_source_version)
+    REFERENCES intelligence.piset_governance_source_versions
+      (tenant_id,facility_id,source_code,dataset_code,source_version),
   CHECK (valid_until > valid_from),
   CHECK (approved_at <= valid_from)
 );
@@ -204,6 +214,12 @@ GRANT SELECT ON intelligence.piset_governance_case_definitions TO medflow_app;
 GRANT SELECT ON intelligence.piset_governance_secondary_use_authorizations TO medflow_app;
 GRANT SELECT ON intelligence.piset_governance_privacy_assessments TO medflow_app;
 GRANT SELECT ON intelligence.piset_governance_evidence_policies TO medflow_app;
+-- SELECT ... FOR SHARE requires UPDATE privilege; RLS intentionally has no UPDATE policy.
+GRANT UPDATE (status_code,valid_until) ON intelligence.piset_governance_source_versions TO medflow_app;
+GRANT UPDATE (status_code,valid_until) ON intelligence.piset_governance_case_definitions TO medflow_app;
+GRANT UPDATE (status_code,valid_until) ON intelligence.piset_governance_secondary_use_authorizations TO medflow_app;
+GRANT UPDATE (status_code,valid_until) ON intelligence.piset_governance_privacy_assessments TO medflow_app;
+GRANT UPDATE (status_code,valid_until) ON intelligence.piset_governance_evidence_policies TO medflow_app;
 
 ALTER TABLE audit.access_events
   DROP CONSTRAINT IF EXISTS access_events_resource_type_check;
