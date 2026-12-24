@@ -8,6 +8,7 @@ import { createPostgresPool } from "../../src/infrastructure/postgres/pool.js";
 import { resolveAuthorizationContext } from "../../src/infrastructure/identity/resolve-authorization-context.js";
 import { withAuthorizedTransaction } from "../../src/infrastructure/postgres/transaction.js";
 import { createCoreV1Handler } from "../../src/http/core-v1-router.js";
+import { createPisetClinicalCaseRateImport } from "../../src/piset/repository.js";
 
 const adminUrl=process.env.MEDFLOW_TEST_ADMIN_DATABASE_URL;
 const runtimeUrl=process.env.MEDFLOW_DATABASE_URL;
@@ -77,6 +78,7 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
     const importContext=await createContext(tenantA,facilityA,"piset.aggregate.import");
     const readContext=await createContext(tenantA,facilityA,"piset.read");
     const qualityReadContext=await createContext(tenantA,facilityA,"piset.read","quality");
+    const qualityImportContext=await createContext(tenantA,facilityA,"piset.aggregate.import","quality");
     const reviewContext=await createContext(tenantA,facilityA,"piset.alert.review");
 
     const core=createCoreV1Handler({pool:app,verifyAccessToken:async bearer=>{
@@ -195,7 +197,7 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
       body:JSON.stringify(importDisease)});
     assert.equal(diseaseResponse.status,201);
 
-    const importIncidenceRate={
+    const directRateImport={
       source_code:"SINAVE_SUIVE",dataset_code:"disease_cases",
       source_metadata:{...sourceMetadata,source_version:"SINAVE-RATE-2025-v1",
         methodology_ref:"SINAVE-SUIVE:reference-confirmed-rate-v1",
@@ -210,13 +212,44 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
         privacy_assessment_ref:"privacy-assessment-qro-v1",privacy_expires_at:"2027-06-01T00:00:00Z",
         case_definition_approved_by:"institutional-epidemiology-committee",
         case_definition_approved_at:"2026-12-01T00:00:00Z",
-        reference_standard:"independent_expert_panel",reference_verdict:"confirmed_against_reference",source_watermark_at:"2026-12-20T12:00:00Z",
-        evidence_policy_approved_by:"institutional-epidemiology-committee",evidence_policy_approved_at:"2026-12-01T00:00:00Z"}]
+        reference_standard:"independent_expert_panel",reference_verdict:"confirmed_against_reference",
+        source_watermark_at:"2026-12-20T12:00:00Z",
+        evidence_policy_approved_by:"institutional-epidemiology-committee",
+        evidence_policy_approved_at:"2026-12-01T00:00:00Z"}]
     };
-    const rateImportResponse=await fetch(base+"/core/v1/piset/imports",{method:"POST",
+    const directRateResponse=await fetch(base+"/core/v1/piset/imports",{method:"POST",
       headers:{...headers(tenantA,facilityA,"quality"),"content-type":"application/json","idempotency-key":randomUUID()},
-      body:JSON.stringify(importIncidenceRate)});
-    assert.equal(rateImportResponse.status,201,JSON.stringify(await rateImportResponse.clone().json()));
+      body:JSON.stringify(directRateImport)});
+    assert.equal(directRateResponse.status,403);
+    assert.equal((await directRateResponse.json()).error.code,"CLINICAL_CASE_RATE_PROJECTION_REQUIRED");
+
+    const clinicalRateImport=await createPisetClinicalCaseRateImport(app,qualityImportContext,{
+      rows:[{
+        source_code:"SINAVE_SUIVE",dataset_code:"disease_cases",source_version:"SINAVE-RATE-2025-v1",
+        denominator_source_code:"INEGI_EIC",denominator_source_version:"EIC-2025-v1",
+        geography_level:"municipality",geo_code:"22-014",geo_label:"Municipio de prueba",
+        period_start:"2025-01-01",period_end:"2025-12-31",condition_code:"N18",
+        case_definition_ref:"ckd.incidence.v1",case_definition_version:"1",
+        case_definition_status:"approved",case_definition_approved_by:"institutional-epidemiology-committee",
+        case_definition_approved_at:"2026-12-01T00:00:00Z",
+        incident_case_count:12,population_denominator:12000,
+        authorization_purpose:"quality",authorization_status:"approved",
+        authorization_ref:"quality-authorization-qro-v1",authorization_expires_at:"2027-12-01T00:00:00Z",
+        privacy_status:"approved",privacy_assessment_ref:"privacy-assessment-qro-v1",
+        privacy_expires_at:"2027-06-01T00:00:00Z",
+        reference_verdict:"confirmed_against_reference",reference_standard:"independent_expert_panel",
+        source_quality_status:"validated",source_watermark_at:"2026-12-22T12:00:00Z"
+      }],
+      policy:{version:"qro-case-rates-v1",approvedBy:"institutional-epidemiology-committee",
+        approvedAt:"2026-12-01T00:00:00Z",purposeCode:"quality",minimumCellCount:5,maxSourceAgeDays:45},
+      asOf:"2026-12-23T12:00:00Z",
+      sourceMetadata:{...sourceMetadata,source_version:"SINAVE-RATE-2025-v1",
+        extracted_at:"2026-12-23T12:00:00Z",methodology_ref:"SINAVE-SUIVE:reference-confirmed-rate-v1",
+        coverage_note:"Tasa municipal de incidencia con denominador y definicion aprobados."},
+      idempotencyKey:randomUUID(),correlationId:randomUUID()
+    });
+    assert.equal(clinicalRateImport.imported,true);
+    assert.equal(clinicalRateImport.projection.acceptedCount,1);
     const storedRate=await withAuthorizedTransaction(app,qualityReadContext,client=>client.query(
       "SELECT value_numeric::float8 AS rate,numerator_value,denominator_value,case_definition_version,denominator_source_code,denominator_source_version,evidence_policy_version,authorization_ref,privacy_assessment_ref,reference_verdict,evidence_policy_approved_by,evidence_policy_approved_at FROM intelligence.piset_observations WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='quality' AND measure_code='incidence_rate_per_100k' AND geography_code='22-014' AND period_end='2025-12-31'",
       [tenantA,facilityA]

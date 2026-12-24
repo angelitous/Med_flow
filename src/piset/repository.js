@@ -156,8 +156,15 @@ async function persistCandidateAlerts(client, context, observations, correlation
   return created;
 }
 
-export async function createPisetAggregateImport(pool, context, command, { idempotencyKey, correlationId }) {
+export async function createPisetAggregateImport(pool, context, command, {
+  idempotencyKey, correlationId, allowClinicalCaseRateProjection = false
+}) {
   assertPermission(context,"piset.aggregate.import");
+  if (command?.rows?.some(row => row?.measure_code === "incidence_rate_per_100k") &&
+      allowClinicalCaseRateProjection !== true) {
+    throw httpError(403, "CLINICAL_CASE_RATE_PROJECTION_REQUIRED",
+      "Incidence-rate observations must be created by the governed clinical case-rate projection adapter");
+  }
   assertPisetClinicalCaseRatePurpose(command?.rows,context.purposeCode);
   assertIdempotency(idempotencyKey); assertUuid(correlationId,"correlation_id");
   const digest = sha256(canonicalize(command));
@@ -264,7 +271,7 @@ export async function createPisetClinicalCaseRateImport(pool, context, {
   }
   assertPisetClinicalCaseRatePurpose(built.command.rows, context.purposeCode);
   const result = await createPisetAggregateImport(pool, context, built.command, {
-    idempotencyKey, correlationId
+    idempotencyKey, correlationId, allowClinicalCaseRateProjection: true
   });
   return {
     imported: true,
