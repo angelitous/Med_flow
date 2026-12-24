@@ -5,6 +5,7 @@ import { createSyntheticHospitalRuntime } from "./runtime.js";
 import { createSyntheticHospitalNetworkService } from "./network-service.js";
 import { createSyntheticResidentSample, getQueretaroPopulationFrame } from "./population.js";
 import { createHealthSystemService } from "../health-system/service.js";
+import { getSyntheticInterventionScenarioCatalogue, runSyntheticInterventionSuite } from "./intervention-lab.js";
 
 const clone = value => structuredClone(value);
 const success = (kind, data, status = 200) => ({
@@ -244,6 +245,28 @@ export function createSyntheticHospitalService({ seed = 20261218 } = {}) {
         samplePatients: runtime.getPatients().slice(0, 100)
       });
     }
+    if (method === "GET" && pathname === "/api/synthetic-hospital/intervention-lab/scenarios") {
+      return success("synthetic-intervention-lab-catalogue", getSyntheticInterventionScenarioCatalogue());
+    }
+    if (method === "POST" && pathname === "/api/synthetic-hospital/intervention-lab/run") {
+      assertAllowedKeys(body || {}, ["seed", "casesPerScenario", "replications"], "interventionLab");
+      const seed = body?.seed === undefined ? dataset.seed : body.seed;
+      const casesPerScenario = body?.casesPerScenario === undefined ? 100 : body.casesPerScenario;
+      const replications = body?.replications === undefined ? 5 : body.replications;
+      if (!Number.isSafeInteger(seed) || seed < 0 || seed > 4294967295) {
+        throw domainError("Semilla fuera de rango.", 400, "INVALID_SEED");
+      }
+      if (!Number.isInteger(casesPerScenario) || casesPerScenario < 1 || casesPerScenario > 500) {
+        throw domainError("Los casos por escenario deben estar entre 1 y 500.", 400, "INVALID_CASE_COUNT");
+      }
+      if (!Number.isInteger(replications) || replications < 1 || replications > 20) {
+        throw domainError("Las réplicas deben estar entre 1 y 20.", 400, "INVALID_REPLICATIONS");
+      }
+      const result = runSyntheticInterventionSuite({ seed, casesPerScenario, replications });
+      const record = recordRun("intervention-lab", "Laboratorio de intervenciones sintéticas", result);
+      return success("synthetic-intervention-lab-run", record, 201);
+    }
+
     if (method === "GET" && pathname === "/api/synthetic-hospital/scenarios") {
       return success("synthetic-hospital-scenarios", clone(HOSPITAL_SCENARIOS));
     }
@@ -253,7 +276,8 @@ export function createSyntheticHospitalService({ seed = 20261218 } = {}) {
         type: item.type,
         label: item.label,
         createdAt: item.createdAt,
-        scenarioCount: item.type === "comparison" ? item.result.scenarios.length : 1,
+        scenarioCount: item.type === "comparison" ? item.result.scenarios.length :
+        item.type === "intervention-lab" ? item.result.scenarioCount : 1,
         operationalStateVersion: item.result.operationalState?.stateVersion ?? null
       })));
     }
