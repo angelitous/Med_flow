@@ -81,6 +81,61 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
     const qualityImportContext=await createContext(tenantA,facilityA,"piset.aggregate.import","quality");
     const reviewContext=await createContext(tenantA,facilityA,"piset.alert.review");
 
+    const governanceValidFrom="2026-01-01T00:00:00Z";
+    const governanceApprovedAt="2025-12-01T00:00:00Z";
+    const governanceValidUntil="2027-12-01T00:00:00Z";
+    await admin.query(
+      `INSERT INTO intelligence.piset_governance_source_versions
+        (tenant_id,facility_id,source_code,dataset_code,source_version,status_code,quality_status,
+         license_code,methodology_ref,valid_from,valid_until,approval_ref,approved_by,approved_at)
+       VALUES
+        ($1,$2,'SINAVE_SUIVE','disease_cases','SINAVE-RATE-2025-v1','approved','validated',
+         'INSTITUTIONAL_AUTHORIZED','SINAVE-SUIVE:reference-confirmed-rate-v1',$3,$4,'qro-source-approval-sinave-v1','qro-source-committee',$5),
+        ($1,$2,'INEGI_EIC','population','EIC-2025-v1','approved','validated',
+         'PUBLIC_OFFICIAL','INEGI-EIC-2025:population-denominator-v1',$3,$4,'qro-source-approval-inegi-v1','qro-source-committee',$5)`,
+      [tenantA,facilityA,governanceValidFrom,governanceValidUntil,governanceApprovedAt]
+    );
+    await admin.query(
+      `INSERT INTO intelligence.piset_governance_case_definitions
+        (tenant_id,facility_id,case_definition_ref,case_definition_version,condition_code,reference_standard,
+         status_code,valid_from,valid_until,approval_ref,approved_by,approved_at)
+       VALUES ($1,$2,'ckd.incidence.v1','1','N18','independent_expert_panel',
+         'approved',$3,$4,'qro-case-definition-approval-ckd-v1','independent-qro-case-committee',$5)`,
+      [tenantA,facilityA,governanceValidFrom,governanceValidUntil,governanceApprovedAt]
+    );
+    await admin.query(
+      `INSERT INTO intelligence.piset_governance_secondary_use_authorizations
+        (tenant_id,facility_id,authorization_ref,purpose_code,
+         numerator_source_code,numerator_dataset_code,numerator_source_version,
+         denominator_source_code,denominator_dataset_code,denominator_source_version,
+         condition_code,geography_level,geography_scope_code,status_code,
+         valid_from,valid_until,approval_ref,approved_by,approved_at)
+       VALUES ($1,$2,'quality-authorization-qro-v1','quality',
+         'SINAVE_SUIVE','disease_cases','SINAVE-RATE-2025-v1',
+         'INEGI_EIC','population','EIC-2025-v1','N18','municipality','22-014','approved',
+         $3,$4,'qro-secondary-use-approval-v1','qro-data-governance-committee',$5)`,
+      [tenantA,facilityA,governanceValidFrom,governanceValidUntil,governanceApprovedAt]
+    );
+    await admin.query(
+      `INSERT INTO intelligence.piset_governance_privacy_assessments
+        (tenant_id,facility_id,privacy_assessment_ref,purpose_code,
+         numerator_source_code,denominator_source_code,condition_code,
+         aggregate_only,patient_level_processing_permitted,minimum_cell_count,status_code,
+         valid_from,valid_until,approval_ref,approved_by,approved_at)
+       VALUES ($1,$2,'privacy-assessment-qro-v1','quality',
+         'SINAVE_SUIVE','INEGI_EIC','N18',true,false,5,'approved',
+         $3,'2027-06-01T00:00:00Z','qro-privacy-approval-v1','qro-privacy-committee',$4)`,
+      [tenantA,facilityA,governanceValidFrom,governanceApprovedAt]
+    );
+    await admin.query(
+      `INSERT INTO intelligence.piset_governance_evidence_policies
+        (tenant_id,facility_id,policy_version,purpose_code,minimum_cell_count,max_source_age_days,
+         status_code,valid_from,valid_until,approval_ref,approved_by,approved_at)
+       VALUES ($1,$2,'qro-case-rates-v1','quality',5,45,'approved',
+         $3,$4,'qro-evidence-policy-approval-v1','institutional-epidemiology-committee',$5)`,
+      [tenantA,facilityA,governanceValidFrom,governanceValidUntil,governanceApprovedAt]
+    );
+
     const core=createCoreV1Handler({pool:app,verifyAccessToken:async bearer=>{
       if(bearer!=="a.b.c")throw Object.assign(new Error("Invalid test token"),{status:401,code:"AUTHENTICATION_FAILED"});
       return token;
@@ -230,21 +285,22 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
         geography_level:"municipality",geo_code:"22-014",geo_label:"Municipio de prueba",
         period_start:"2025-01-01",period_end:"2025-12-31",condition_code:"N18",
         case_definition_ref:"ckd.incidence.v1",case_definition_version:"1",
-        case_definition_status:"approved",case_definition_approved_by:"institutional-epidemiology-committee",
-        case_definition_approved_at:"2026-12-01T00:00:00Z",
+        case_definition_status:"rejected",case_definition_approved_by:"caller-forged",
+        case_definition_approved_at:"2026-12-22T00:00:00Z",
         incident_case_count:12,population_denominator:12000,
-        authorization_purpose:"quality",authorization_status:"approved",
-        authorization_ref:"quality-authorization-qro-v1",authorization_expires_at:"2027-12-01T00:00:00Z",
-        privacy_status:"approved",privacy_assessment_ref:"privacy-assessment-qro-v1",
-        privacy_expires_at:"2027-06-01T00:00:00Z",
-        reference_verdict:"confirmed_against_reference",reference_standard:"independent_expert_panel",
-        source_quality_status:"validated",source_watermark_at:"2026-12-22T12:00:00Z"
+        authorization_purpose:"treatment",authorization_status:"revoked",
+        authorization_ref:"quality-authorization-qro-v1",authorization_expires_at:"2020-01-01T00:00:00Z",
+        privacy_status:"rejected",privacy_assessment_ref:"privacy-assessment-qro-v1",
+        privacy_expires_at:"2020-01-01T00:00:00Z",
+        reference_verdict:"confirmed_against_reference",reference_standard:"histopathology",
+        source_quality_status:"rejected",source_watermark_at:"2026-12-22T12:00:00Z"
       }],
-      policy:{version:"qro-case-rates-v1",approvedBy:"institutional-epidemiology-committee",
-        approvedAt:"2026-12-01T00:00:00Z",purposeCode:"quality",minimumCellCount:5,maxSourceAgeDays:45},
+      policy:{version:"qro-case-rates-v1",approvedBy:"caller-forged",
+        approvedAt:"2026-12-22T00:00:00Z",purposeCode:"quality",minimumCellCount:1000,maxSourceAgeDays:1},
       asOf:"2026-12-23T12:00:00Z",
       sourceMetadata:{...sourceMetadata,source_version:"SINAVE-RATE-2025-v1",
-        extracted_at:"2026-12-23T12:00:00Z",methodology_ref:"SINAVE-SUIVE:reference-confirmed-rate-v1",
+        extracted_at:"2026-12-23T12:00:00Z",license_code:"INSTITUTIONAL_AUTHORIZED",
+        methodology_ref:"SINAVE-SUIVE:reference-confirmed-rate-v1",
         coverage_note:"Tasa municipal de incidencia con denominador y definicion aprobados."},
       idempotencyKey:randomUUID(),correlationId:randomUUID()
     });
@@ -258,6 +314,37 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
     assert.equal(storedRate.rows[0].rate,100);
     assert.equal(Number(storedRate.rows[0].numerator_value),12);
     assert.equal(Number(storedRate.rows[0].denominator_value),12000);
+    assert.equal(storedRate.rows[0].case_definition_approved_by,"independent-qro-case-committee",
+      "case-definition approver must come from the persistent registry, not caller input");
+    assert.equal(storedRate.rows[0].evidence_policy_approved_by,"institutional-epidemiology-committee",
+      "evidence-policy approver must come from the persistent registry, not caller input");
+    assert.equal(new Date(storedRate.rows[0].authorization_expires_at).toISOString(),"2027-12-01T00:00:00.000Z");
+    assert.equal(new Date(storedRate.rows[0].privacy_expires_at).toISOString(),"2027-06-01T00:00:00.000Z");
+
+    await assert.rejects(
+      createPisetClinicalCaseRateImport(app,qualityImportContext,{
+        rows:[{
+          source_code:"SINAVE_SUIVE",dataset_code:"disease_cases",source_version:"SINAVE-RATE-2025-v1",
+          denominator_source_code:"INEGI_EIC",denominator_source_version:"EIC-2025-v1",
+          geography_level:"municipality",geo_code:"22-014",geo_label:"Municipio de prueba",
+          period_start:"2025-01-01",period_end:"2025-12-31",condition_code:"N18",
+          case_definition_ref:"ckd.incidence.v1",case_definition_version:"1",
+          incident_case_count:12,population_denominator:12000,
+          authorization_ref:"missing-authorization-v1",privacy_assessment_ref:"privacy-assessment-qro-v1",
+          reference_verdict:"confirmed_against_reference",source_watermark_at:"2026-12-22T12:00:00Z"
+        }],
+        policy:{version:"qro-case-rates-v1"},asOf:"2026-12-23T12:00:00Z",
+        sourceMetadata:{...sourceMetadata,source_version:"SINAVE-RATE-2025-v1",
+          extracted_at:"2026-12-23T12:00:00Z",license_code:"INSTITUTIONAL_AUTHORIZED",
+          methodology_ref:"SINAVE-SUIVE:reference-confirmed-rate-v1"},
+        idempotencyKey:randomUUID(),correlationId:randomUUID()
+      }),
+      error=>error.code==="CLINICAL_CASE_GOVERNANCE_NOT_APPROVED"
+    );
+    const governanceVisibility=await withAuthorizedTransaction(app,qualityReadContext,client=>client.query(
+      "SELECT count(*)::int AS count FROM intelligence.piset_governance_source_versions",
+    ));
+    assert.equal(governanceVisibility.rows[0].count,2);
     assert.equal(storedRate.rows[0].case_definition_version,"1");
     assert.equal(storedRate.rows[0].denominator_source_code,"INEGI_EIC");
     assert.equal(storedRate.rows[0].denominator_source_version,"EIC-2025-v1");
