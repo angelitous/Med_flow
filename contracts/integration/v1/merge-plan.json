@@ -113,7 +113,7 @@
       "notes": "Stacked on PR #79 and dependent on #77. Case-definition version validation was corrected; rebase and rerun aggregate authorization, privacy, denominator and small-cell suppression tests.",
       "baseBranch": "fix/piset-alert-provenance-fingerprint-20261223",
       "baseSha": "d091cf50cbd4d031ffc787fce28cb74fd6de5f19",
-      "headSha": "f3eaa2604e4c3e75065eea80b04e94b6e473791f",
+      "headSha": "b7451e558e98043ed0c27192d467dfddc96ca41a",
       "commitsBehindTargetBase": 0,
       "commitsBehindIntegrationSnapshot": 11,
       "mergeStatus": "needs_rebase"
@@ -158,7 +158,7 @@
     "security_quality_gates_pass",
     "independent_clinical_or_epidemiology_review_when_applicable"
   ],
-  "snapshotAt": "2026-12-23T20:41:05.979Z",
+  "snapshotAt": "2026-12-24T03:19:12.189Z",
   "sharedPathResolution": {
     "package.json": "Keep every valid package script from #76, #77 and #78; reconcile dependencies and keep package-lock.json consistent.",
     ".github/workflows/test.yml": "Retain existing CI jobs; add the integration readiness check exactly once; verify workflow order and actionlint.",
