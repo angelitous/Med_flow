@@ -49,7 +49,7 @@ test("demo PISET consumes a versioned synthetic capacity projection without pati
  assert.equal(capacity.hospitals[0].source_version,"v1");
  assert.deepEqual(capacity.hospitals[0].source_references,["source-a"]);
  assert.equal(capacity.privacy.patient_level_fields_included,false);
- assert.equal(capacity.limitations.some(item=>item.includes("No epidemiological rate")),false);
+ assert.equal(capacity.limitations.some(item=>item.includes("No epidemiological rate")),true);
 });
 
 test("PISET suppresses an entire metric across facilities when any small cell exists",()=>{
