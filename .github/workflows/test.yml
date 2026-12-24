@@ -21,6 +21,8 @@ jobs:
       MEDFLOW_RELAY_DATABASE_URL: postgres://medflow_relay_runtime:medflow_relay_test_password@127.0.0.1:5432/medflow
       MEDFLOW_CONSUMER_DATABASE_URL: postgres://medflow_consumer_runtime:medflow_consumer_test_password@127.0.0.1:5432/medflow
       MEDFLOW_DB_POOL_MAX: "4"
+      MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL: postgres://medflow_synthetic_demo_runtime:medflow_synthetic_demo_password@127.0.0.1:5432/medflow
+      MEDFLOW_SYNTHETIC_DEMO_MIGRATION_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/medflow
     services:
       postgres:
         image: postgres:17-alpine
@@ -119,6 +121,7 @@ jobs:
             --file deployment/compose.onprem.yaml config --quiet
       - run: node scripts/bootstrap-test-db.js
       - run: node scripts/migrate.js
+      - run: node scripts/migrate-synthetic-demo.js
       - run: npm test
       - run: npm run simulation:core
       - run: npm run simulation:interop

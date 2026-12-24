@@ -36,3 +36,7 @@ export function createOutboxRelayPool(env = process.env) {
 export function createInboxConsumerPool(env = process.env) {
   return buildPool(env.MEDFLOW_CONSUMER_DATABASE_URL, env, "medflow-inbox-consumer");
 }
+
+export function createSyntheticDemoPool(env = process.env) {
+  return buildPool(env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL, env, "medflow-synthetic-demo");
+}
