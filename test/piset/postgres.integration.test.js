@@ -307,7 +307,7 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
     assert.equal(clinicalRateImport.imported,true);
     assert.equal(clinicalRateImport.projection.acceptedCount,1);
     const storedRate=await withAuthorizedTransaction(app,qualityReadContext,client=>client.query(
-      "SELECT value_numeric::float8 AS rate,numerator_value,denominator_value,case_definition_version,denominator_source_code,denominator_source_version,evidence_policy_version,authorization_ref,privacy_assessment_ref,reference_verdict,evidence_policy_approved_by,evidence_policy_approved_at FROM intelligence.piset_observations WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='quality' AND measure_code='incidence_rate_per_100k' AND geography_code='22-014' AND period_end='2025-12-31'",
+      "SELECT value_numeric::float8 AS rate,numerator_value,denominator_value,case_definition_version,denominator_source_code,denominator_source_version,evidence_policy_version,authorization_ref,authorization_expires_at,privacy_assessment_ref,privacy_expires_at,reference_verdict,evidence_policy_approved_by,evidence_policy_approved_at FROM intelligence.piset_observations WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='quality' AND measure_code='incidence_rate_per_100k' AND geography_code='22-014' AND period_end='2025-12-31'",
       [tenantA,facilityA]
     ));
     assert.equal(storedRate.rowCount,1);
