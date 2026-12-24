@@ -332,34 +332,6 @@
         "clinical-intelligence"
       ],
       "migrationPolicy": "none"
-    },
-    {
-      "moduleId": "clinical-case-incidence-bridge",
-      "owner": "piset",
-      "contractVersion": "1.0.0",
-      "status": "pending_pr",
-      "pullRequest": 98,
-      "requiredPaths": [
-        "src/piset/clinical-case-incidence-bridge.js"
-      ],
-      "dependsOn": [
-        {
-          "moduleId": "population-health-signals",
-          "contractRange": "^1.0.0"
-        },
-        {
-          "moduleId": "population-alert-provenance",
-          "contractRange": "^1.0.0"
-        }
-      ],
-      "domainId": "piset",
-      "readsFrom": [
-        "piset"
-      ],
-      "writesTo": [
-        "piset"
-      ],
-      "migrationPolicy": "none"
     }
   ]
 }
