@@ -119,6 +119,7 @@ jobs:
             --file deployment/compose.onprem.yaml config --quiet
       - run: node scripts/bootstrap-test-db.js
       - run: node scripts/migrate.js
+      - run: npm run simulation:clinical-learning
       - run: npm test
       - run: npm run simulation:core
       - run: npm run simulation:interop
