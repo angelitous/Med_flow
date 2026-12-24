@@ -141,16 +141,16 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
       pool: app, verifiedToken: token, tenantId, facilityId,
       purposeCode: "treatment", permissionCode, serviceId
     });
-    const resolveWorkforce = (permissionCode, verifiedToken = token) => resolveAuthorizationContext({
+    const resolveWorkforce = (permissionCode, verifiedToken = token, scopedServiceId = serviceId) => resolveAuthorizationContext({
       pool: app, verifiedToken, tenantId, facilityId,
-      purposeCode: "operations", permissionCode, serviceId
+      purposeCode: "operations", permissionCode, serviceId: scopedServiceId
     });
     const patientContext = await resolve("patient.create");
     const encounterContext = await resolve("encounter.create");
     const workforceContext = await resolveWorkforce("workforce.assignment.create");
-    const workforceApproveContext = await resolveWorkforce("workforce.assignment.approve", approverToken);
-    const workforceSuspendContext = await resolveWorkforce("workforce.assignment.suspend", approverToken);
-    const workforceReadContext = await resolveWorkforce("workforce.assignment.read", approverToken);
+    const workforceApproveContext = await resolveWorkforce("workforce.assignment.approve", approverToken, null);
+    const workforceSuspendContext = await resolveWorkforce("workforce.assignment.suspend", approverToken, null);
+    const workforceReadContext = await resolveWorkforce("workforce.assignment.read", approverToken, null);
 
     const patientIdempotencyKey = randomUUID();
     const [patient, patientRetry] = await Promise.all([
@@ -604,10 +604,18 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
     assert.deepEqual(workforceRelayResult, {claimed:3,published:3,retryable:0,deadLettered:0,rejected:0});
     assert.deepEqual(workforcePublished.map(event => event.aggregateversion), [1,2,3]);
     const workforceConsumes = [];
+    const lifecycleSnapshots = [];
     for (const event of workforcePublished) {
       workforceConsumes.push(await consumeWorkforceAssignmentEvent(consumer, event));
+      lifecycleSnapshots.push(await getWorkforceOperationalProjection(app, workforceReadContext));
     }
     assert.deepEqual(workforceConsumes.map(result => result.status), ["processed","processed","processed"]);
+    assert.equal(lifecycleSnapshots[0].totals.pending_approval_count, 1);
+    assert.equal(lifecycleSnapshots[0].totals.eligible_active_count, 0);
+    assert.equal(lifecycleSnapshots[1].totals.eligible_active_count, 1);
+    assert.equal(lifecycleSnapshots[1].totals.pending_approval_count, 0);
+    assert.equal(lifecycleSnapshots[2].totals.eligible_active_count, 0);
+    assert.equal(lifecycleSnapshots[2].totals.suspended_count, 1);
     assert.equal((await consumeWorkforceAssignmentEvent(consumer, workforcePublished[0])).status, "duplicate_suppressed");
 
     const versionGapEvent = createDomainEvent(
