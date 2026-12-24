@@ -43,13 +43,13 @@ test("synthetic runtime role is least-privilege and cannot rewrite immutable evi
       "has_table_privilege(current_user,'synthetic_demo.encounter_events','INSERT') AS can_insert_events, " +
       "has_table_privilege(current_user,'synthetic_demo.encounter_events','UPDATE') AS can_update_events, " +
       "has_table_privilege(current_user,'synthetic_demo.encounter_events','DELETE') AS can_delete_events, " +
-      "has_table_privilege(current_user,'patient_administration.patients','SELECT') AS can_read_clinical_patients"
+      "has_schema_privilege(current_user,'patient_administration','USAGE') AS can_read_clinical_schema"
     );
     assert.equal(privileges.rows[0].can_read_events,true);
     assert.equal(privileges.rows[0].can_insert_events,true);
     assert.equal(privileges.rows[0].can_update_events,false);
     assert.equal(privileges.rows[0].can_delete_events,false);
-    assert.equal(privileges.rows[0].can_read_clinical_patients,false);
+    assert.equal(privileges.rows[0].can_read_clinical_schema,false);
   } finally {
     await pool.end();
   }
