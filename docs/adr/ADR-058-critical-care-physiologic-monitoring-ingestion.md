@@ -1,4 +1,4 @@
-# ADR-057 — Critical-care physiologic monitoring ingestion and feature contract
+# ADR-058 — Critical-care physiologic monitoring ingestion and feature contract
 
 - **Status:** Accepted for research/software engineering prototype only
 - **Date:** 2026-12-23

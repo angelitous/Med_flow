@@ -4,8 +4,6 @@ export const PHYSIOLOGIC_OBSERVATION_SCHEMA = "medflow.physiologic-observation.v
 
 const OPAQUE_REF = /^[a-z][a-z0-9_-]{1,31}:[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/i;
 const HMAC_PATIENT_KEY = /^hmac-sha256:[a-f0-9]{64}$/;
-const TIMEZONE_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/;
-
 // Wide technical plausibility limits only. These are not diagnostic cut-offs,
 // alarm thresholds, treatment targets, or definitions of patient deterioration.
 const MC_MED_MEASURES = Object.freeze({
@@ -28,9 +26,27 @@ function requireOpaqueRef(value, label) {
   return value;
 }
 
+export function isStrictIsoTimestamp(value) {
+  if (typeof value !== "string") return false;
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,9}))?(Z|([+-])(\d{2}):(\d{2}))$/.exec(value);
+  if (!match) return false;
+  const [, yearText, monthText, dayText, hourText, minuteText, secondText, fraction = "", zone, , offsetHourText, offsetMinuteText] = match;
+  const year = Number(yearText), month = Number(monthText), day = Number(dayText);
+  const hour = Number(hourText), minute = Number(minuteText), second = Number(secondText);
+  if (month < 1 || month > 12 || hour > 23 || minute > 59 || second > 59) return false;
+  if (zone !== "Z" && (Number(offsetHourText) > 23 || Number(offsetMinuteText) > 59)) return false;
+  const calendar = new Date(0);
+  calendar.setUTCFullYear(year, month - 1, day);
+  calendar.setUTCHours(hour, minute, second, Number((fraction + "000").slice(0, 3)));
+  if (calendar.getUTCFullYear() !== year || calendar.getUTCMonth() !== month - 1 ||
+      calendar.getUTCDate() !== day || calendar.getUTCHours() !== hour ||
+      calendar.getUTCMinutes() !== minute || calendar.getUTCSeconds() !== second) return false;
+  return Number.isFinite(Date.parse(value));
+}
+
 function requireTimestamp(value, label) {
-  if (typeof value !== "string" || !TIMEZONE_TIMESTAMP.test(value) || !Number.isFinite(Date.parse(value))) {
-    throw new TypeError(`${label} must be an ISO-8601 timestamp with an explicit timezone`);
+  if (!isStrictIsoTimestamp(value)) {
+    throw new TypeError(`${label} must be a valid ISO-8601 timestamp with an explicit timezone`);
   }
   return new Date(value).toISOString();
 }

@@ -1,8 +1,7 @@
-import { PHYSIOLOGIC_OBSERVATION_SCHEMA } from "./physiologic-monitoring-contract.js";
+import { isStrictIsoTimestamp, PHYSIOLOGIC_OBSERVATION_SCHEMA } from "./physiologic-monitoring-contract.js";
 
-const TIMEZONE_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/;
 function parseWindowTimestamp(value, label) {
-  if (typeof value !== "string" || !TIMEZONE_TIMESTAMP.test(value) || !Number.isFinite(Date.parse(value))) throw new TypeError(`${label} must be a valid ISO-8601 timestamp with an explicit timezone`);
+  if (!isStrictIsoTimestamp(value)) throw new TypeError(`${label} must be a valid ISO-8601 timestamp with an explicit timezone`);
   return Date.parse(value);
 }
 function median(values) {

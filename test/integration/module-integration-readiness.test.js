@@ -33,6 +33,29 @@ test("merge readiness accepts a current base that descends from the pinned integ
 });
 
 
+test("merge readiness permits only an explicitly pinned stacked PR base with valid ancestry", () => {
+  const baseline = { branch: "integration", commit: "a".repeat(40) };
+  const parentHead = "b".repeat(40), candidateHead = "c".repeat(40);
+  const planSnapshot = { baseline, stackedBases: [{
+    pullRequest: 102, branch: "feature/parent-pr", baseBranch: "integration",
+    baseSha: baseline.commit, headSha: parentHead
+  }] };
+  const ancestors = new Set([[baseline.commit,parentHead].join(":"),[parentHead,candidateHead].join(":")]);
+  const isAncestor = (ancestor,descendant) => ancestor===descendant || ancestors.has(ancestor+":"+descendant);
+  const valid = validateCurrentBase(planSnapshot,{baseRef:"feature/parent-pr",baseSha:parentHead,
+    headRef:"feature/child-pr",headSha:candidateHead,isAncestor});
+  assert.equal(valid.valid,true,valid.errors.join(","));
+  const stale = validateCurrentBase(planSnapshot,{baseRef:"feature/parent-pr",baseSha:"d".repeat(40),
+    headRef:"feature/child-pr",headSha:candidateHead,isAncestor});
+  assert.ok(stale.errors.includes("stacked_parent_base_sha_stale:102"));
+  const unlisted = validateCurrentBase(planSnapshot,{baseRef:"feature/unlisted",baseSha:parentHead,
+    headRef:"feature/child-pr",headSha:candidateHead,isAncestor});
+  assert.ok(unlisted.errors.includes("merge_plan_base_branch_mismatch"));
+  const missingParentHistory = validateCurrentBase(planSnapshot,{baseRef:"feature/parent-pr",baseSha:parentHead,
+    headRef:"feature/child-pr",headSha:"e".repeat(40),isAncestor});
+  assert.ok(missingParentHistory.errors.includes("stacked_pr_base_not_in_candidate_history"));
+});
+
 test("merge readiness validates integration promotion against PR head, not main history", () => {
   const baseline = { branch: "integration/medflow-platform-train-20261223", commit: "a".repeat(40) };
   const planSnapshot = { baseline };
@@ -245,6 +268,9 @@ test("merge plan JSON Schema pins each PR head, base and rebase status", async (
   addFormats(ajv);
   const validate = ajv.compile(schema);
   assert.equal(validate(plan), true, JSON.stringify(validate.errors));
+  const missingAllowlist = structuredClone(plan);
+  delete missingAllowlist.stackedBases;
+  assert.equal(validate(missingAllowlist), false);
   const unpinned = structuredClone(plan);
   delete unpinned.sequence[0].headSha;
   assert.equal(validate(unpinned), false);

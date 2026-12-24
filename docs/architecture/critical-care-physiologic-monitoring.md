@@ -2,7 +2,7 @@
 
 **State:** implemented as a research/software prototype; no clinical validation  
 **Module owner:** `clinical-intelligence`  
-**Decision:** [ADR-057](../adr/ADR-057-critical-care-physiologic-monitoring-ingestion.md)
+**Decision:** [ADR-058](../adr/ADR-058-critical-care-physiologic-monitoring-ingestion.md)
 
 ## Current capability
 

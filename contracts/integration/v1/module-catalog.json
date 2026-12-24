@@ -388,7 +388,7 @@
         "simulation/critical-care/fixtures.js",
         "simulation/critical-care/run.js",
         "test/clinical-intelligence/physiologic-monitoring.test.js",
-        "docs/adr/ADR-057-critical-care-physiologic-monitoring-ingestion.md",
+        "docs/adr/ADR-058-critical-care-physiologic-monitoring-ingestion.md",
         "docs/architecture/critical-care-physiologic-monitoring.md"
       ],
       "dependsOn": [

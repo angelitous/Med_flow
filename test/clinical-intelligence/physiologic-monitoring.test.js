@@ -29,6 +29,7 @@ test("rejects transient join mismatches, unsupported source, invalid timestamps 
   assert.throws(() => normalizeMcMedNumericRow(row(), context({ sourceVisitId: "99999" })), /join mismatch/);
   assert.throws(() => normalizeMcMedNumericRow(row({ Source: "Device" }), context()), /Source must be/);
   assert.throws(() => normalizeMcMedNumericRow(row({ Time: "2026-01-01T00:00:00" }), context()), /explicit timezone/);
+  assert.throws(() => normalizeMcMedNumericRow(row({ Time: "2026-02-30T00:00:00Z" }), context()), /valid ISO-8601/);
   assert.throws(() => normalizeMcMedNumericRow(row({ Measure: "HR", Value: 0 }), context()), /plausibility bounds/);
   assert.throws(() => normalizeMcMedNumericRow(row({ Measure: "unknown" }), context()), /Unsupported MC-MED measure/);
   assert.throws(() => normalizeMcMedNumericRow(row({ Value: "" }), context()), /non-empty number/);
@@ -77,4 +78,5 @@ test("deterministic synthetic stress batch exercises acceptance and rejection pa
 test("rejects invalid window ranges", () => {
   assert.throws(() => aggregatePhysiologicWindow([], { windowStart: "2026-01-01T00:01:00Z", windowEnd: "2026-01-01T00:00:00Z" }), /later than/);
   assert.throws(() => aggregatePhysiologicWindow([], { windowStart: "2026-01-01T00:00:00", windowEnd: "2026-01-01T00:01:00Z" }), /explicit timezone/);
+  assert.throws(() => aggregatePhysiologicWindow([], { windowStart: "2026-02-30T00:00:00Z", windowEnd: "2026-03-01T00:00:00Z" }), /valid ISO-8601/);
 });
