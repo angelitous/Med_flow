@@ -124,10 +124,12 @@ export function createPisetDemoService() {
     period_start:"2023-01-01",period_end:"2026-12-31",created_at:"2026-12-21T12:00:00.000Z",status:"synthetic"}];
   const reviews=[];
   return {
-    overview({operationalProjection=null}={}){return {mode:"synthetic-demo",generated_at:new Date().toISOString(),overview:buildPisetOverview(observations),
-      operational_capacity:buildOperationalCapacityProjection(operationalProjection),
+    overview({operationalProjection=null}={}){
+      const operationalCapacity=buildOperationalCapacityProjection(operationalProjection);
+      return {mode:"synthetic-demo",generated_at:new Date().toISOString(),overview:buildPisetOverview(observations),
+      operational_capacity:operationalCapacity,
       resource_integrations:[
-        {domain:"bed_capacity",state:"demo_synthetic_only",source_code:"DEMO_SYNTHETIC",mode:"synthetic_only_not_ledger"},
+        {domain:"bed_capacity",state:operationalCapacity.status,source_code:"DEMO_SYNTHETIC",mode:"read_only_governed_aggregate_projection"},
         {domain:"workforce",state:"aggregate_import_only",source_code:"DEMO_SYNTHETIC",mode:"synthetic_FTE_import_only"},
         {domain:"pharmacy_inventory",state:"aggregate_import_only",source_code:"DEMO_SYNTHETIC",mode:"synthetic_stock_dispense_counts_only"},
         {domain:"diagnostics_equipment",state:"aggregate_import_only",source_code:"DEMO_SYNTHETIC",mode:"synthetic_equipment_counts_only"},
