@@ -27,6 +27,79 @@ function allocateBeds(profile) {
   return allocations;
 }
 
+
+async function seedSyntheticWorkforce(client, profile) {
+  const shifts = [
+    { code: "DAY", label: "Matutino" },
+    { code: "EVENING", label: "Vespertino" },
+    { code: "NIGHT", label: "Nocturno" }
+  ];
+  const roles = [
+    { code: "attending_physician", suffix: "MD", label: "médico", planned: 1 },
+    { code: "nurse", suffix: "RN", label: "enfermería", planned: 2 }
+  ];
+  for (const department of profile.departmentModel || []) {
+    const serviceId = profile.id + ":" + department.id;
+    for (const shift of shifts) {
+      for (const role of roles) {
+        await client.query(
+          "INSERT INTO synthetic_demo.workforce_planning_targets " +
+          "(hospital_id,service_id,shift_code,workforce_role_code,planned_positions,target_basis,model_version) " +
+          "VALUES ($1,$2,$3,$4,$5,'SYNTHETIC_DEMO_SCENARIO_PARAMETER','medflow.synthetic-workforce-coverage.v1') " +
+          "ON CONFLICT (hospital_id,service_id,shift_code,workforce_role_code) DO NOTHING",
+          [profile.id, serviceId, shift.code, role.code, role.planned]
+        );
+        const staffReference = "SYN-WF-" + profile.providerCode + "-" + department.id + "-" + shift.code + "-" + role.suffix;
+        const displayName = "Personal sintético " + profile.providerCode + " · " + department.name + " · " + shift.label + " · " + role.label;
+        await client.query(
+          "INSERT INTO synthetic_demo.workforce_members " +
+          "(hospital_id,staff_reference,display_name,workforce_role_code) " +
+          "VALUES ($1,$2,$3,$4) ON CONFLICT (staff_reference) DO NOTHING",
+          [profile.id, staffReference, displayName, role.code]
+        );
+        const member = await client.query(
+          "SELECT member_id FROM synthetic_demo.workforce_members " +
+          "WHERE hospital_id=$1 AND staff_reference=$2 AND workforce_role_code=$3 AND status='active'",
+          [profile.id, staffReference, role.code]
+        );
+        if (member.rowCount !== 1) throw new Error("Synthetic workforce member seed reconciliation failed: " + staffReference);
+        const assignment = await client.query(
+          "INSERT INTO synthetic_demo.workforce_assignments " +
+          "(hospital_id,service_id,member_id,workforce_role_code,shift_date,shift_code,status,created_by_role) " +
+          "SELECT $1,$2,$3,$4,CURRENT_DATE,$5,'assigned','director' " +
+          "WHERE NOT EXISTS (SELECT 1 FROM synthetic_demo.workforce_assignments " +
+          "WHERE member_id=$3 AND shift_date=CURRENT_DATE AND shift_code=$5) " +
+          "RETURNING assignment_id,member_id",
+          [profile.id, serviceId, member.rows[0].member_id, role.code, shift.code]
+        );
+        if (assignment.rowCount === 1) {
+          await client.query(
+            "INSERT INTO synthetic_demo.workforce_events " +
+            "(assignment_id,member_id,event_version,event_type,payload) " +
+            "VALUES ($1,$2,1,'assignment.seeded',$3::jsonb)",
+            [assignment.rows[0].assignment_id, assignment.rows[0].member_id, JSON.stringify({
+              hospitalId: profile.id,
+              serviceId,
+              shiftCode: shift.code,
+              workforceRoleCode: role.code,
+              targetBasis: "SYNTHETIC_DEMO_SCENARIO_PARAMETER"
+            })]
+          );
+        }
+      }
+    }
+    for (let reserve = 1; reserve <= 2; reserve++) {
+      const staffReference = "SYN-WF-" + profile.providerCode + "-" + department.id + "-RESERVE-RN-0" + reserve;
+      await client.query(
+        "INSERT INTO synthetic_demo.workforce_members " +
+        "(hospital_id,staff_reference,display_name,workforce_role_code) " +
+        "VALUES ($1,$2,$3,'nurse') ON CONFLICT (staff_reference) DO NOTHING",
+        [profile.id, staffReference, "Reserva sintética " + profile.providerCode + " · " + department.name + " · " + reserve]
+      );
+    }
+  }
+}
+
 export async function seedSyntheticOperations(pool) {
   const client=await pool.connect();
   try {
@@ -56,14 +129,25 @@ export async function seedSyntheticOperations(pool) {
           );
         }
       }
+      await seedSyntheticWorkforce(client, profile);
     }
     const result=await client.query("SELECT (SELECT count(*)::int FROM synthetic_demo.hospitals) AS hospitals,(SELECT count(*)::int FROM synthetic_demo.beds) AS beds");
     const actual=result.rows[0];
     if(actual.hospitals!==QUERETARO_HOSPITAL_PROFILES.length||actual.beds!==expectedBeds) {
       throw new Error("Synthetic seed reconciliation failed: expected 3 hospitals / "+expectedBeds+" beds, found "+actual.hospitals+" / "+actual.beds);
     }
+    const workforceCounts = await client.query(
+      "SELECT (SELECT COUNT(*)::int FROM synthetic_demo.workforce_members) AS members," +
+      "(SELECT COUNT(*)::int FROM synthetic_demo.workforce_assignments WHERE status='assigned' AND shift_date=CURRENT_DATE) AS assignments"
+    );
     await client.query("COMMIT");
-    return {hospitalCount:actual.hospitals,bedCount:actual.beds,classification:"SYNTHETIC_ONLY"};
+    return {
+      hospitalCount: actual.hospitals,
+      bedCount: actual.beds,
+      workforceMemberCount: workforceCounts.rows[0].members,
+      workforceAssignmentCount: workforceCounts.rows[0].assignments,
+      classification: "SYNTHETIC_ONLY"
+    };
   } catch(error) {
     try{await client.query("ROLLBACK");}catch{}
     throw error;

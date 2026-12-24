@@ -164,6 +164,28 @@ ${metric("Calidad de agregación",esc(epidemiology.aggregation_state||"No dispon
 </div><p class="network-boundary-note">Los datos de población y casos de esta sección son muestras sintéticas preexistentes de PISET. La conexión operativa aporta exclusivamente capacidad y flujo agregado; no genera diagnósticos, casos ni incidencia.</p></section>`;
 }
 
+
+function workforcePanel(data){
+const totals=data.totals||{};
+const provenance=data.provenance||{};
+const date=data.period?.shiftDate||"No disponible";
+const rows=(data.hospitals||[]).flatMap(hospital=>(hospital.services||[]).flatMap(service=>(service.shifts||[]).flatMap(shift=>(shift.roles||[]).map(item=>`<tr><td><b>${esc(hospital.shortName)}</b><small class="subline">${esc(hospital.provider)}</small></td><td>${esc(service.serviceCode)} · ${esc(service.serviceName)}</td><td>${esc(shift.shiftLabel)}<small class="subline">${esc(shift.startsAt)}–${esc(shift.endsAt)}${shift.endsNextDay?" (+1 día)":""}</small></td><td>${esc(item.roleCode)}</td><td>${Number(item.assignedPositions).toLocaleString("es-MX")}</td><td>${Number(item.plannedPositions).toLocaleString("es-MX")}</td><td>${Number(item.unfilledPositions).toLocaleString("es-MX")}</td><td>${Number(item.absentPositions).toLocaleString("es-MX")}</td></tr>`))));
+const coverage=totals.coveragePercent===null||totals.coveragePercent===undefined?"No calculable":Number(totals.coveragePercent).toFixed(1)+"%";
+return `<div class="metric-grid compact">
+${metric("Personal registrado",Number(totals.registeredStaffCount||0).toLocaleString("es-MX"),"Miembros del roster sintético","♙")}
+${metric("Posiciones asignadas",Number(totals.assignedPositions||0).toLocaleString("es-MX"),"Programación persistida para ${esc(date)}","✓")}
+${metric("Meta del escenario",Number(totals.plannedPositions||0).toLocaleString("es-MX"),"Parámetro sintético, no plantilla normativa","◎")}
+${metric("Posiciones sin cubrir",Number(totals.unfilledPositions||0).toLocaleString("es-MX"),"Meta menos asignaciones efectivas","!")}
+${metric("Cobertura del escenario",coverage,"Asignadas / planeadas · no suficiencia clínica","%")}
+</div>
+<section class="panel"><div class="panel-head"><div><h2>Workforce · roster y turnos sintéticos</h2><p>Fuente PostgreSQL ${esc(data.sourceSchema)} · fecha de turno ${esc(date)} · corte ${esc(provenance.snapshotAt||"No disponible")}</p></div><span class="live-tag">SYNTHETIC_ONLY · PERSISTENTE</span></div>
+<div class="table-wrap"><table><thead><tr><th>Hospital</th><th>Servicio</th><th>Turno</th><th>Rol</th><th>Asignadas</th><th>Meta</th><th>Vacantes</th><th>Ausencias</th></tr></thead><tbody>${rows.join("")||`<tr><td colspan="8" class="empty">No hay proyecciones de Workforce.</td></tr>`}</tbody></table></div>
+<div class="callout"><b>Procedencia, alcance y límites</b><p>Proyección ${esc(data.projectionVersion||"No disponible")} · tablas: ${esc((provenance.sourceTables||[]).join(", "))} · método: ${esc(provenance.method||"No disponible")}.</p><p>La meta proviene de ${esc(provenance.targetBasis||"un escenario sintético")}. No equivale a una plantilla real, norma de personal, asistencia observada, credencial profesional ni prueba de cobertura segura.</p><p>El roster no consulta ni escribe el registro institucional de identidad o el módulo Workforce del Core clínico. Los identificadores mostrados son referencias ficticias.</p></div></section>`;
+}
+function workforceUnavailablePanel(message){
+return `<section class="panel"><div class="panel-head"><div><h2>Workforce DEMO</h2><p>La proyección persistida no está disponible.</p></div><span class="pill amber">NO CONFIGURADO</span></div><div class="callout"><b>Sin cifras de plantilla</b><p>${esc(message||"Configura la base de datos sintética dedicada.")}</p><p>El módulo no sustituye la fuente PostgreSQL con filas heredadas en memoria.</p></div></section>`;
+}
+
 async function render(){
 const [tasks,syntheticOperations]=await Promise.all([
   api("/api/tasks"),
@@ -179,7 +201,8 @@ html=syntheticOperationsPanel(syntheticOperations);
 html+=`<section class="panel"><div class="panel-head"><div><h2>Fronteras de integración</h2><p>El censo principal ya no combina cifras operativas de bases incompatibles.</p></div><span class="pill gray">ALCANCE EXPLÍCITO</span></div>
 <div class="control-row"><span class="check">✓</span> El censo de camas y encuentros activos proviene de PostgreSQL synthetic_demo; pacientes y camas se consultan en las mismas tablas operativas.</div>
 <div class="control-row"><span class="check">✓</span> El campus 2.5D permanece como simulación independiente y no se suma al inventario persistido ni a la ocupación del centro de mando.</div>
-<div class="control-row"><span class="check">✓</span> PISET, Workforce y los espacios auxiliares siguen pendientes de integración gobernada; sus valores no se presentan como indicadores del censo canónico.</div>
+<div class="control-row"><span class="check">✓</span> Workforce usa un roster y una programación sintéticos persistidos en synthetic_demo; no comparte identidades ni credenciales con el Core institucional.</div>
+<div class="control-row"><span class="check">✓</span> PISET y los demás espacios auxiliares conservan sus propias fronteras de datos y denominadores.</div>
 <div class="control-row"><span class="check">✓</span> No existe lectura ni escritura del expediente clínico institucional desde este entorno sintético.</div></section>`;
 }else if(page==="patient-flow"){
 if(!syntheticOperations){html=syntheticOperationsPanel(null);}
@@ -210,10 +233,17 @@ html+=table("Encuentros sintéticos activos","La fuente es synthetic_demo; esta 
 }else if(page==="governance"){
 const g=await api("/api/governance");
 html+=`<div class="metric-grid compact">${metric("Eventos visibles",g.audit_events,"Actividad sintética","◇")}${metric("Entorno","DEMO","Sin datos identificables","⌑")}${metric("Fuentes autoritativas","Por configurar","No conectadas a sistemas reales","⇄")}${metric("Persistencia","Temporal","Memoria del proceso","◷")}</div><div class="two-col"><section class="panel"><div class="panel-head"><div><h2>Integraciones institucionales</h2><p>Estado explícito de conectores</p></div></div>${g.integrations.map(i=>`<div class="integration-row"><span>${esc(i.name)}</span>${status(i.state==="simulado"?"in_progress":"blocked")}</div>`).join("")}</section><section class="panel"><div class="panel-head"><div><h2>Controles activos</h2><p>Límites del prototipo</p></div></div>${g.controls.map(c=>`<div class="control-row"><span class="check">✓</span>${esc(c)}</div>`).join("")}</section></div>`;
+}else if(page==="workforce"){
+try{
+const workforce=await api("/api/synthetic-operations/workforce");
+html=workforcePanel(workforce);
+}catch(error){
+html=workforceUnavailablePanel(error.message);
+}
 }else if(page==="intelligence"){
 const piset=await api("/api/piset/overview");
 html=pisetPanel(piset);
-}else if(["diagnostics","pharmacy","workforce","supply","finance","facilities"].includes(page)){
+}else if(["diagnostics","pharmacy","supply","finance","facilities"].includes(page)){
 const ws=await api("/api/workspaces/"+page);
 html+=table(ws.title,ws.description,ws.columns,ws.rows.map(row=>`<tr>${row.map(cell=>`<td>${esc(cell)}</td>`).join("")}</tr>`));
 }

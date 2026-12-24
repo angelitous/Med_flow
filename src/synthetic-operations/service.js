@@ -425,8 +425,434 @@ export function createSyntheticOperationsService({pool}) {
     } finally {client.release();}
   }
 
+
+  function parseWorkforceShiftDate(value) {
+    const date = textField(value, "shiftDate", 10, 10);
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) ||
+        !Number.isFinite(Date.parse(date + "T00:00:00Z")) ||
+        new Date(date + "T00:00:00Z").toISOString().slice(0, 10) !== date) {
+      throw fail(400, "INVALID_SHIFT_DATE", "shiftDate debe ser una fecha calendario válida en formato YYYY-MM-DD.");
+    }
+    return date;
+  }
+
+  function assertWorkforceManager(role) {
+    if (!["director", "it_admin"].includes(role)) {
+      throw fail(403, "WORKFORCE_DEMO_FORBIDDEN", "Solo los perfiles de dirección o administración TI pueden modificar la programación sintética.");
+    }
+  }
+
+  async function appendWorkforceEvent(client, assignmentId, memberId, eventType, payload) {
+    const version = await client.query(
+      "SELECT COALESCE(MAX(event_version),0)::int+1 AS next_version " +
+      "FROM synthetic_demo.workforce_events WHERE assignment_id=$1",
+      [assignmentId]
+    );
+    await client.query(
+      "INSERT INTO synthetic_demo.workforce_events " +
+      "(assignment_id,member_id,event_version,event_type,payload) VALUES ($1,$2,$3,$4,$5::jsonb)",
+      [assignmentId, memberId, version.rows[0].next_version, eventType, JSON.stringify(payload)]
+    );
+    return { eventVersion: version.rows[0].next_version, eventType, classification: "SYNTHETIC_ONLY" };
+  }
+
+  async function lockWorkforceTarget(client, hospitalId, serviceId, shiftCode, roleCode, shiftDate, excludeAssignmentId = null) {
+    const target = await client.query(
+      "SELECT planned_positions FROM synthetic_demo.workforce_planning_targets " +
+      "WHERE hospital_id=$1 AND service_id=$2 AND shift_code=$3 AND workforce_role_code=$4 FOR UPDATE",
+      [hospitalId, serviceId, shiftCode, roleCode]
+    );
+    if (target.rowCount !== 1) throw fail(409, "WORKFORCE_TARGET_NOT_DEFINED", "No existe una meta sintética para ese servicio, turno y rol.");
+    const current = await client.query(
+      "SELECT COUNT(*)::int AS assigned_positions FROM synthetic_demo.workforce_assignments " +
+      "WHERE hospital_id=$1 AND service_id=$2 AND shift_date=$3::date AND shift_code=$4 " +
+      "AND workforce_role_code=$5 AND status='assigned' AND ($6::uuid IS NULL OR assignment_id<>$6::uuid)",
+      [hospitalId, serviceId, shiftDate, shiftCode, roleCode, excludeAssignmentId]
+    );
+    if (current.rows[0].assigned_positions >= target.rows[0].planned_positions) {
+      throw fail(409, "WORKFORCE_TARGET_FULL", "La meta de dotación del escenario ya está cubierta para ese turno y rol.");
+    }
+  }
+
+  async function assertNoWorkforceShiftOverlap(client, memberId, shiftDate, shiftCode, excludeAssignmentId = null) {
+    const overlap = await client.query(
+      "SELECT existing.assignment_id FROM synthetic_demo.workforce_assignments existing " +
+      "JOIN synthetic_demo.workforce_shifts existing_shift ON existing_shift.shift_code=existing.shift_code " +
+      "JOIN synthetic_demo.workforce_shifts requested_shift ON requested_shift.shift_code=$3 " +
+      "WHERE existing.member_id=$1 AND existing.status='assigned' " +
+      "AND ($4::uuid IS NULL OR existing.assignment_id<>$4::uuid) " +
+      "AND (existing.shift_date::timestamp + existing_shift.starts_at) < " +
+      "($2::date::timestamp + requested_shift.ends_at + CASE WHEN requested_shift.ends_next_day THEN INTERVAL '1 day' ELSE INTERVAL '0' END) " +
+      "AND ($2::date::timestamp + requested_shift.starts_at) < " +
+      "(existing.shift_date::timestamp + existing_shift.ends_at + CASE WHEN existing_shift.ends_next_day THEN INTERVAL '1 day' ELSE INTERVAL '0' END) " +
+      "LIMIT 1 FOR UPDATE OF existing",
+      [memberId, shiftDate, shiftCode, excludeAssignmentId]
+    );
+    if (overlap.rowCount) {
+      throw fail(409, "WORKFORCE_SHIFT_OVERLAP", "La persona sintética ya tiene una asignación activa cuyo intervalo se solapa con el turno solicitado.");
+    }
+  }
+
+  async function workforceProjection() {
+    const dateResult = await pool.query("SELECT CURRENT_DATE::text AS shift_date");
+    const shiftDate = dateResult.rows[0].shift_date;
+    const [rosterResult, slotResult] = await Promise.all([
+      pool.query(
+        "SELECT hospital_id,COUNT(*)::int AS registered_staff_count " +
+        "FROM synthetic_demo.workforce_members WHERE status='active' GROUP BY hospital_id"
+      ),
+      pool.query(
+        "SELECT h.hospital_id,h.name AS hospital_name,h.short_name,h.provider,h.provider_code," +
+        "s.service_id,s.service_code,s.name AS service_name,sh.shift_code,sh.label AS shift_label," +
+        "to_char(sh.starts_at,'HH24:MI') AS starts_at,to_char(sh.ends_at,'HH24:MI') AS ends_at," +
+        "sh.ends_next_day,t.workforce_role_code,t.planned_positions,t.target_basis,t.model_version," +
+        "COUNT(a.assignment_id) FILTER (WHERE a.status='assigned')::int AS assigned_positions," +
+        "COUNT(a.assignment_id) FILTER (WHERE a.status='absent')::int AS absent_positions " +
+        "FROM synthetic_demo.workforce_planning_targets t " +
+        "JOIN synthetic_demo.hospitals h ON h.hospital_id=t.hospital_id " +
+        "JOIN synthetic_demo.services s ON s.hospital_id=t.hospital_id AND s.service_id=t.service_id " +
+        "JOIN synthetic_demo.workforce_shifts sh ON sh.shift_code=t.shift_code " +
+        "LEFT JOIN synthetic_demo.workforce_assignments a ON a.hospital_id=t.hospital_id " +
+        "AND a.service_id=t.service_id AND a.shift_code=t.shift_code " +
+        "AND a.workforce_role_code=t.workforce_role_code AND a.shift_date=$1::date " +
+        "LEFT JOIN synthetic_demo.workforce_members m ON m.member_id=a.member_id " +
+        "WHERE h.classification='SYNTHETIC_ONLY' " +
+        "GROUP BY h.hospital_id,s.service_id,sh.shift_code,t.workforce_role_code " +
+        "ORDER BY h.provider_code,s.service_code,sh.starts_at,t.workforce_role_code",
+        [shiftDate]
+      )
+    ]);
+    const rosterCounts = new Map(rosterResult.rows.map(row => [row.hospital_id, row.registered_staff_count]));
+    const facilities = new Map();
+    for (const row of slotResult.rows) {
+      if (!facilities.has(row.hospital_id)) {
+        facilities.set(row.hospital_id, {
+          hospitalId: row.hospital_id,
+          hospitalName: row.hospital_name,
+          shortName: row.short_name,
+          provider: row.provider,
+          providerCode: row.provider_code,
+          registeredStaffCount: rosterCounts.get(row.hospital_id) || 0,
+          services: [],
+          totals: { assignedPositions: 0, plannedPositions: 0, absentPositions: 0, unfilledPositions: 0 }
+        });
+      }
+      const facility = facilities.get(row.hospital_id);
+      let service = facility.services.find(item => item.serviceId === row.service_id);
+      if (!service) {
+        service = { serviceId: row.service_id, serviceCode: row.service_code, serviceName: row.service_name, shifts: [] };
+        facility.services.push(service);
+      }
+      let shift = service.shifts.find(item => item.shiftCode === row.shift_code);
+      if (!shift) {
+        shift = {
+          shiftCode: row.shift_code,
+          shiftLabel: row.shift_label,
+          startsAt: row.starts_at,
+          endsAt: row.ends_at,
+          endsNextDay: row.ends_next_day,
+          roles: []
+        };
+        service.shifts.push(shift);
+      }
+      const planned = row.planned_positions;
+      const assigned = row.assigned_positions;
+      const absent = row.absent_positions;
+      const unfilled = Math.max(0, planned - assigned);
+      shift.roles.push({
+        roleCode: row.workforce_role_code,
+        plannedPositions: planned,
+        assignedPositions: assigned,
+        absentPositions: absent,
+        unfilledPositions: unfilled,
+        targetBasis: row.target_basis,
+        modelVersion: row.model_version
+      });
+      facility.totals.plannedPositions += planned;
+      facility.totals.assignedPositions += assigned;
+      facility.totals.absentPositions += absent;
+      facility.totals.unfilledPositions += unfilled;
+    }
+    const hospitals = Array.from(facilities.values()).map(facility => ({
+      ...facility,
+      totals: {
+        ...facility.totals,
+        coveragePercent: facility.totals.plannedPositions
+          ? Math.round(1000 * facility.totals.assignedPositions / facility.totals.plannedPositions) / 10
+          : null
+      }
+    }));
+    const totals = hospitals.reduce((sum, facility) => ({
+      registeredStaffCount: sum.registeredStaffCount + facility.registeredStaffCount,
+      assignedPositions: sum.assignedPositions + facility.totals.assignedPositions,
+      plannedPositions: sum.plannedPositions + facility.totals.plannedPositions,
+      absentPositions: sum.absentPositions + facility.totals.absentPositions,
+      unfilledPositions: sum.unfilledPositions + facility.totals.unfilledPositions
+    }), { registeredStaffCount: 0, assignedPositions: 0, plannedPositions: 0, absentPositions: 0, unfilledPositions: 0 });
+    totals.coveragePercent = totals.plannedPositions
+      ? Math.round(1000 * totals.assignedPositions / totals.plannedPositions) / 10
+      : null;
+    return {
+      classification: "SYNTHETIC_ONLY",
+      sourceSchema: "synthetic_demo",
+      projectionVersion: "medflow.synthetic-workforce.coverage.v1",
+      period: { kind: "shift_date", shiftDate },
+      geography: { level: "facility", facilityCount: hospitals.length },
+      totals,
+      hospitals,
+      provenance: {
+        sourceTables: [
+          "synthetic_demo.workforce_members",
+          "synthetic_demo.workforce_assignments",
+          "synthetic_demo.workforce_planning_targets",
+          "synthetic_demo.workforce_shifts",
+          "synthetic_demo.services",
+          "synthetic_demo.hospitals"
+        ],
+        method: "assignedPositions / plannedPositions * 100",
+        targetBasis: "SYNTHETIC_DEMO_SCENARIO_PARAMETER",
+        modelVersion: "medflow.synthetic-workforce-coverage.v1",
+        snapshotAt: new Date().toISOString(),
+        classification: "SYNTHETIC_ONLY"
+      },
+      limitations: [
+        "El padrón es una muestra sintética y no contiene identidades, cédulas, credenciales ni datos laborales reales.",
+        "Las metas de un médico y dos integrantes de enfermería por servicio y turno son parámetros ilustrativos del escenario, no estándares normativos ni plantillas aprobadas.",
+        "El porcentaje representa posiciones asignadas frente a posiciones planeadas por el escenario; no demuestra suficiencia, calidad ni seguridad de la atención.",
+        "Esta proyección no consulta identity.workforce_assignments ni otros registros institucionales."
+      ]
+    };
+  }
+
+  async function assignWorkforceMember(body, role) {
+    assertWorkforceManager(role);
+    assertFields(body, new Set(["memberReference","serviceId","shiftDate","shiftCode","idempotencyKey"]));
+    const memberReference = textField(body.memberReference, "memberReference", 8, 100);
+    const serviceId = textField(body.serviceId, "serviceId", 3, 140);
+    const shiftDate = parseWorkforceShiftDate(body.shiftDate);
+    const shiftCode = textField(body.shiftCode, "shiftCode", 3, 16);
+    const key = idempotency(body.idempotencyKey);
+    const requestDigest = digest({ memberReference, serviceId, shiftDate, shiftCode });
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const command = await startCommand(client, key, "workforce.assignment.create", requestDigest);
+      if (command.replayed) {
+        await client.query("COMMIT");
+        return { status: 200, body: { environment: "SYNTHETIC_ONLY", replayed: true, data: command.response } };
+      }
+      const memberResult = await client.query(
+        "SELECT member_id,hospital_id,staff_reference,workforce_role_code FROM synthetic_demo.workforce_members " +
+        "WHERE staff_reference=$1 AND status='active' FOR UPDATE",
+        [memberReference]
+      );
+      if (memberResult.rowCount !== 1) throw fail(404, "WORKFORCE_MEMBER_NOT_FOUND", "No existe una persona activa en el roster sintético.");
+      const member = memberResult.rows[0];
+      const service = await client.query(
+        "SELECT hospital_id FROM synthetic_demo.services WHERE service_id=$1",
+        [serviceId]
+      );
+      if (service.rowCount !== 1) throw fail(404, "SERVICE_NOT_FOUND", "El servicio sintético solicitado no existe.");
+      if (service.rows[0].hospital_id !== member.hospital_id) {
+        throw fail(409, "WORKFORCE_FACILITY_MISMATCH", "La persona y el servicio deben pertenecer al mismo hospital sintético.");
+      }
+      await lockWorkforceTarget(client, member.hospital_id, serviceId, shiftCode, member.workforce_role_code, shiftDate);
+      await assertNoWorkforceShiftOverlap(client, member.member_id, shiftDate, shiftCode);
+      const inserted = await client.query(
+        "INSERT INTO synthetic_demo.workforce_assignments " +
+        "(hospital_id,service_id,member_id,workforce_role_code,shift_date,shift_code,status,created_by_role) " +
+        "VALUES ($1,$2,$3,$4,$5::date,$6,'assigned',$7) " +
+        "RETURNING assignment_id,record_version,status",
+        [member.hospital_id, serviceId, member.member_id, member.workforce_role_code, shiftDate, shiftCode, role]
+      );
+      const event = await appendWorkforceEvent(client, inserted.rows[0].assignment_id, member.member_id, "assignment.created", {
+        hospitalId: member.hospital_id, serviceId, shiftDate, shiftCode,
+        workforceRoleCode: member.workforce_role_code, actorRole: role
+      });
+      const response = {
+        assignment: {
+          id: inserted.rows[0].assignment_id,
+          memberReference: member.staff_reference,
+          hospitalId: member.hospital_id,
+          serviceId,
+          shiftDate,
+          shiftCode,
+          workforceRoleCode: member.workforce_role_code,
+          status: inserted.rows[0].status,
+          recordVersion: inserted.rows[0].record_version
+        },
+        event,
+        classification: "SYNTHETIC_ONLY"
+      };
+      await finishCommand(client, key, response);
+      await client.query("COMMIT");
+      return { status: 201, body: { environment: "SYNTHETIC_ONLY", replayed: false, data: response } };
+    } catch (error) {
+      try { await client.query("ROLLBACK"); } catch {}
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  async function reassignWorkforceMember(assignmentId, body, role) {
+    assertWorkforceManager(role);
+    assertFields(body, new Set(["serviceId","shiftDate","shiftCode","idempotencyKey"]));
+    const serviceId = textField(body.serviceId, "serviceId", 3, 140);
+    const shiftDate = parseWorkforceShiftDate(body.shiftDate);
+    const shiftCode = textField(body.shiftCode, "shiftCode", 3, 16);
+    const key = idempotency(body.idempotencyKey);
+    const input = { assignmentId, serviceId, shiftDate, shiftCode };
+    const requestDigest = digest(input);
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const command = await startCommand(client, key, "workforce.assignment.reassign", requestDigest);
+      if (command.replayed) {
+        await client.query("COMMIT");
+        return { status: 200, body: { environment: "SYNTHETIC_ONLY", replayed: true, data: command.response } };
+      }
+      const assignmentResult = await client.query(
+        "SELECT assignment_id,hospital_id,service_id,member_id,workforce_role_code,shift_date::text,shift_code,status,record_version " +
+        "FROM synthetic_demo.workforce_assignments WHERE assignment_id=$1 FOR UPDATE",
+        [assignmentId]
+      );
+      if (assignmentResult.rowCount !== 1) throw fail(404, "WORKFORCE_ASSIGNMENT_NOT_FOUND", "La asignación sintética no existe.");
+      const assignment = assignmentResult.rows[0];
+      if (assignment.status !== "assigned") throw fail(409, "WORKFORCE_ASSIGNMENT_NOT_ACTIVE", "Solo se pueden reprogramar asignaciones activas.");
+      const memberResult = await client.query(
+        "SELECT member_id,hospital_id,staff_reference FROM synthetic_demo.workforce_members " +
+        "WHERE member_id=$1 AND status='active' FOR UPDATE",
+        [assignment.member_id]
+      );
+      if (memberResult.rowCount !== 1) throw fail(409, "WORKFORCE_MEMBER_INACTIVE", "La persona sintética ya no está activa en el roster.");
+      const service = await client.query("SELECT hospital_id FROM synthetic_demo.services WHERE service_id=$1", [serviceId]);
+      if (service.rowCount !== 1) throw fail(404, "SERVICE_NOT_FOUND", "El servicio sintético solicitado no existe.");
+      if (service.rows[0].hospital_id !== assignment.hospital_id) {
+        throw fail(409, "WORKFORCE_FACILITY_MISMATCH", "La reasignación no puede cruzar hospitales.");
+      }
+      await lockWorkforceTarget(client, assignment.hospital_id, serviceId, shiftCode, assignment.workforce_role_code, shiftDate, assignmentId);
+      await assertNoWorkforceShiftOverlap(client, assignment.member_id, shiftDate, shiftCode, assignmentId);
+      const updated = await client.query(
+        "UPDATE synthetic_demo.workforce_assignments SET service_id=$2,shift_date=$3::date,shift_code=$4," +
+        "updated_by_role=$5,record_version=record_version+1,updated_at=now() " +
+        "WHERE assignment_id=$1 AND status='assigned' RETURNING assignment_id,record_version,status",
+        [assignmentId, serviceId, shiftDate, shiftCode, role]
+      );
+      if (updated.rowCount !== 1) throw fail(409, "WORKFORCE_ASSIGNMENT_CONFLICT", "La asignación cambió durante la reprogramación.");
+      const event = await appendWorkforceEvent(client, assignmentId, assignment.member_id, "assignment.reassigned", {
+        hospitalId: assignment.hospital_id,
+        from: { serviceId: assignment.service_id, shiftDate: assignment.shift_date, shiftCode: assignment.shift_code },
+        to: { serviceId, shiftDate, shiftCode },
+        actorRole: role
+      });
+      const response = {
+        assignment: {
+          id: assignmentId,
+          memberReference: memberResult.rows[0].staff_reference,
+          hospitalId: assignment.hospital_id,
+          serviceId,
+          shiftDate,
+          shiftCode,
+          workforceRoleCode: assignment.workforce_role_code,
+          status: updated.rows[0].status,
+          recordVersion: updated.rows[0].record_version
+        },
+        event,
+        classification: "SYNTHETIC_ONLY"
+      };
+      await finishCommand(client, key, response);
+      await client.query("COMMIT");
+      return { status: 200, body: { environment: "SYNTHETIC_ONLY", replayed: false, data: response } };
+    } catch (error) {
+      try { await client.query("ROLLBACK"); } catch {}
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  async function changeWorkforceAssignmentStatus(assignmentId, body, role, nextStatus) {
+    assertWorkforceManager(role);
+    const allowed = nextStatus === "absent"
+      ? new Set(["idempotencyKey","reasonCode"])
+      : new Set(["idempotencyKey"]);
+    assertFields(body, allowed);
+    const key = idempotency(body.idempotencyKey);
+    const reasonCode = nextStatus === "absent" ? textField(body.reasonCode, "reasonCode", 3, 40) : null;
+    if (reasonCode && !["unplanned_absence","scheduled_leave","training"].includes(reasonCode)) {
+      throw fail(400, "INVALID_ABSENCE_REASON", "reasonCode debe ser un código de ausencia sintético permitido.");
+    }
+    const input = { assignmentId, nextStatus, reasonCode };
+    const requestDigest = digest(input);
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const commandType = nextStatus === "absent" ? "workforce.assignment.absence" : "workforce.assignment.release";
+      const command = await startCommand(client, key, commandType, requestDigest);
+      if (command.replayed) {
+        await client.query("COMMIT");
+        return { status: 200, body: { environment: "SYNTHETIC_ONLY", replayed: true, data: command.response } };
+      }
+      const current = await client.query(
+        "SELECT assignment_id,member_id,hospital_id,service_id,workforce_role_code,shift_date::text,shift_code,status,record_version " +
+        "FROM synthetic_demo.workforce_assignments WHERE assignment_id=$1 FOR UPDATE",
+        [assignmentId]
+      );
+      if (current.rowCount !== 1) throw fail(404, "WORKFORCE_ASSIGNMENT_NOT_FOUND", "La asignación sintética no existe.");
+      if (current.rows[0].status !== "assigned") throw fail(409, "WORKFORCE_ASSIGNMENT_NOT_ACTIVE", "Solo una asignación activa puede marcarse como ausencia o liberarse.");
+      const updated = await client.query(
+        "UPDATE synthetic_demo.workforce_assignments SET status=$2,updated_by_role=$3," +
+        "record_version=record_version+1,updated_at=now() WHERE assignment_id=$1 AND status='assigned' " +
+        "RETURNING assignment_id,record_version,status",
+        [assignmentId, nextStatus, role]
+      );
+      if (updated.rowCount !== 1) throw fail(409, "WORKFORCE_ASSIGNMENT_CONFLICT", "La asignación cambió durante la actualización.");
+      const eventType = nextStatus === "absent" ? "assignment.absence_recorded" : "assignment.released";
+      const event = await appendWorkforceEvent(client, assignmentId, current.rows[0].member_id, eventType, {
+        hospitalId: current.rows[0].hospital_id,
+        serviceId: current.rows[0].service_id,
+        shiftDate: current.rows[0].shift_date,
+        shiftCode: current.rows[0].shift_code,
+        workforceRoleCode: current.rows[0].workforce_role_code,
+        reasonCode,
+        actorRole: role
+      });
+      const response = {
+        assignment: {
+          id: assignmentId,
+          hospitalId: current.rows[0].hospital_id,
+          serviceId: current.rows[0].service_id,
+          shiftDate: current.rows[0].shift_date,
+          shiftCode: current.rows[0].shift_code,
+          workforceRoleCode: current.rows[0].workforce_role_code,
+          status: updated.rows[0].status,
+          recordVersion: updated.rows[0].record_version
+        },
+        event,
+        classification: "SYNTHETIC_ONLY"
+      };
+      await finishCommand(client, key, response);
+      await client.query("COMMIT");
+      return { status: 200, body: { environment: "SYNTHETIC_ONLY", replayed: false, data: response } };
+    } catch (error) {
+      try { await client.query("ROLLBACK"); } catch {}
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
   async function handle(method,path,body,role) {
     if(!ROLE_SET.has(role)) throw fail(403,"INVALID_DEMO_ROLE","Rol DEMO no reconocido.");
+    if(method==="GET"&&path==="/api/synthetic-operations/workforce") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await workforceProjection()}};
+    if(method==="POST"&&path==="/api/synthetic-operations/workforce/assignments") return assignWorkforceMember(body,role);
+    const workforceReassign=path.match(/^\\/api\\/synthetic-operations\\/workforce\\/assignments\\/([0-9a-f-]{36})\\/reassign$/i);
+    if(method==="POST"&&workforceReassign) return reassignWorkforceMember(workforceReassign[1],body,role);
+    const workforceAbsence=path.match(/^\\/api\\/synthetic-operations\\/workforce\\/assignments\\/([0-9a-f-]{36})\\/absence$/i);
+    if(method==="POST"&&workforceAbsence) return changeWorkforceAssignmentStatus(workforceAbsence[1],body,role,"absent");
+    const workforceRelease=path.match(/^\\/api\\/synthetic-operations\\/workforce\\/assignments\\/([0-9a-f-]{36})\\/release$/i);
+    if(method==="POST"&&workforceRelease) return changeWorkforceAssignmentStatus(workforceRelease[1],body,role,"released");
     if(method==="GET"&&path==="/api/synthetic-operations/overview") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await overview()}};
     if(method==="GET"&&path==="/api/synthetic-operations/hospitals") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await hospitals()}};
     if(method==="GET"&&path==="/api/synthetic-operations/patients") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await patientCensus()}};
@@ -443,5 +869,5 @@ export function createSyntheticOperationsService({pool}) {
     throw fail(404,"NOT_FOUND","Ruta de operaciones sintéticas no encontrada.");
   }
 
-  return Object.freeze({handle,overview,hospitals,pisetProjection,patientCensus,bedInventory,listJourneys});
+  return Object.freeze({handle,overview,hospitals,pisetProjection,patientCensus,bedInventory,listJourneys,workforceProjection});
 }

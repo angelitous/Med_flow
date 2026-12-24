@@ -173,3 +173,157 @@ test("concurrent synthetic admissions cannot allocate the same bed", {
     await pool.end();
   }
 });
+
+
+test("synthetic Workforce projection, assignment lifecycle, idempotency and absence are persisted", {
+  skip:!runtimeUrl ? "requires MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL" : false
+}, async()=>{
+  const pool=new Pool({connectionString:runtimeUrl,max:8,application_name:"medflow-synthetic-workforce-it"});
+  const service=createSyntheticOperationsService({pool});
+  try {
+    const dateResult=await pool.query("SELECT CURRENT_DATE::text AS shift_date");
+    const shiftDate=dateResult.rows[0].shift_date;
+    const projection=await service.workforceProjection();
+    assert.equal(projection.classification,"SYNTHETIC_ONLY");
+    assert.equal(projection.sourceSchema,"synthetic_demo");
+    assert.equal(projection.projectionVersion,"medflow.synthetic-workforce.coverage.v1");
+    assert.equal(projection.period.shiftDate,shiftDate);
+    assert.equal(projection.geography.facilityCount,3);
+    assert.ok(projection.totals.registeredStaffCount>0);
+    assert.ok(projection.totals.plannedPositions>projection.totals.assignedPositions);
+    assert.equal(projection.provenance.targetBasis,"SYNTHETIC_DEMO_SCENARIO_PARAMETER");
+    assert.equal(projection.hospitals.some(h=>h.services.some(s=>s.serviceCode==="IM")),true);
+
+    const hospital=projection.hospitals.find(h=>h.providerCode==="SESEQ");
+    const serviceRow=hospital.services.find(s=>s.serviceCode==="IM");
+    const day=serviceRow.shifts.find(s=>s.shiftCode==="DAY");
+    const nurse=day.roles.find(r=>r.roleCode==="nurse");
+    assert.equal(nurse.plannedPositions,2);
+    assert.equal(nurse.assignedPositions,1);
+    assert.equal(nurse.unfilledPositions,1);
+
+    const memberReference="SYN-WF-SESEQ-IM-RESERVE-RN-01";
+    const createBody={
+      memberReference,
+      serviceId:serviceRow.serviceId,
+      shiftDate,
+      shiftCode:"DAY",
+      idempotencyKey:"wf-assign-"+randomUUID()
+    };
+    const created=await service.handle("POST","/api/synthetic-operations/workforce/assignments",createBody,"director");
+    assert.equal(created.status,201);
+    assert.equal(created.body.environment,"SYNTHETIC_ONLY");
+    assert.equal(created.body.data.assignment.status,"assigned");
+    assert.equal(created.body.data.assignment.memberReference,memberReference);
+
+    const replay=await service.handle("POST","/api/synthetic-operations/workforce/assignments",createBody,"director");
+    assert.equal(replay.status,200);
+    assert.equal(replay.body.replayed,true);
+    assert.equal(replay.body.data.assignment.id,created.body.data.assignment.id);
+
+    await assert.rejects(
+      service.handle("POST","/api/synthetic-operations/workforce/assignments",{
+        ...createBody,shiftCode:"EVENING"
+      },"director"),
+      error=>error.code==="IDEMPOTENCY_KEY_REUSED"&&error.status===409
+    );
+
+    await assert.rejects(
+      service.handle("POST","/api/synthetic-operations/workforce/assignments",{
+        memberReference,serviceId:serviceRow.serviceId,shiftDate,shiftCode:"EVENING",
+        idempotencyKey:"wf-overlap-"+randomUUID()
+      },"director"),
+      error=>error.code==="WORKFORCE_SHIFT_OVERLAP"&&error.status===409
+    );
+
+    const reassigned=await service.handle("POST",
+      "/api/synthetic-operations/workforce/assignments/"+created.body.data.assignment.id+"/reassign",
+      {serviceId:serviceRow.serviceId,shiftDate,shiftCode:"EVENING",idempotencyKey:"wf-reassign-"+randomUUID()},
+      "it_admin"
+    );
+    assert.equal(reassigned.status,200);
+    assert.equal(reassigned.body.data.assignment.shiftCode,"EVENING");
+    assert.equal(reassigned.body.data.assignment.recordVersion,2);
+
+    const releaseBody={idempotencyKey:"wf-release-"+randomUUID()};
+    const released=await service.handle("POST",
+      "/api/synthetic-operations/workforce/assignments/"+created.body.data.assignment.id+"/release",
+      releaseBody,"director"
+    );
+    assert.equal(released.status,200);
+    assert.equal(released.body.data.assignment.status,"released");
+    const releaseReplay=await service.handle("POST",
+      "/api/synthetic-operations/workforce/assignments/"+created.body.data.assignment.id+"/release",
+      releaseBody,"director"
+    );
+    assert.equal(releaseReplay.body.replayed,true);
+
+    const eventLog=await pool.query(
+      "SELECT event_type,event_version FROM synthetic_demo.workforce_events WHERE assignment_id=$1 ORDER BY event_version",
+      [created.body.data.assignment.id]
+    );
+    assert.deepEqual(eventLog.rows.map(row=>row.event_type),[
+      "assignment.created","assignment.reassigned","assignment.released"
+    ]);
+    assert.deepEqual(eventLog.rows.map(row=>row.event_version),[1,2,3]);
+
+    const absenceAssignment=await pool.query(
+      "SELECT a.assignment_id FROM synthetic_demo.workforce_assignments a " +
+      "JOIN synthetic_demo.workforce_members m ON m.member_id=a.member_id " +
+      "WHERE m.staff_reference='SYN-WF-SESEQ-IM-NIGHT-RN' AND a.shift_date=$1::date AND a.status='assigned'",
+      [shiftDate]
+    );
+    assert.equal(absenceAssignment.rowCount,1);
+    const absence=await service.handle("POST",
+      "/api/synthetic-operations/workforce/assignments/"+absenceAssignment.rows[0].assignment_id+"/absence",
+      {reasonCode:"unplanned_absence",idempotencyKey:"wf-absence-"+randomUUID()},
+      "director"
+    );
+    assert.equal(absence.status,200);
+    assert.equal(absence.body.data.assignment.status,"absent");
+    const updatedProjection=await service.workforceProjection();
+    const updatedHospital=updatedProjection.hospitals.find(h=>h.providerCode==="SESEQ");
+    const updatedInternalMedicine=updatedHospital.services.find(s=>s.serviceCode==="IM");
+    const nightNurse=updatedInternalMedicine.shifts.find(s=>s.shiftCode==="NIGHT").roles.find(r=>r.roleCode==="nurse");
+    assert.equal(nightNurse.assignedPositions,0);
+    assert.equal(nightNurse.absentPositions,1);
+    assert.equal(nightNurse.unfilledPositions,2);
+  } finally {
+    await pool.end();
+  }
+});
+
+test("concurrent Workforce assignments for overlapping shifts serialize on the member roster row", {
+  skip:!runtimeUrl ? "requires MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL" : false
+}, async()=>{
+  const pool=new Pool({connectionString:runtimeUrl,max:8,application_name:"medflow-synthetic-workforce-concurrency-it"});
+  const service=createSyntheticOperationsService({pool});
+  try {
+    const dateResult=await pool.query("SELECT CURRENT_DATE::text AS shift_date");
+    const shiftDate=dateResult.rows[0].shift_date;
+    const hospital=(await service.hospitals()).find(h=>h.provider==="Servicios de Salud del Estado de Querétaro");
+    const serviceRow=hospital.services.find(s=>s.code==="IM");
+    const memberReference="SYN-WF-SESEQ-IM-RESERVE-RN-02";
+    const requests=[
+      service.handle("POST","/api/synthetic-operations/workforce/assignments",{
+        memberReference,serviceId:serviceRow.id,shiftDate,shiftCode:"EVENING",
+        idempotencyKey:"wf-race-evening-"+randomUUID()
+      },"director"),
+      service.handle("POST","/api/synthetic-operations/workforce/assignments",{
+        memberReference,serviceId:serviceRow.id,shiftDate,shiftCode:"NIGHT",
+        idempotencyKey:"wf-race-night-"+randomUUID()
+      },"it_admin")
+    ];
+    const outcomes=await Promise.allSettled(requests);
+    const successes=outcomes.filter(item=>item.status==="fulfilled"&&item.value.status===201);
+    const conflicts=outcomes.filter(item=>item.status==="rejected"&&item.reason.code==="WORKFORCE_SHIFT_OVERLAP");
+    assert.equal(successes.length,1);
+    assert.equal(conflicts.length,1);
+    const assignmentId=successes[0].value.body.data.assignment.id;
+    await service.handle("POST","/api/synthetic-operations/workforce/assignments/"+assignmentId+"/release",{
+      idempotencyKey:"wf-race-cleanup-"+randomUUID()
+    },"director");
+  } finally {
+    await pool.end();
+  }
+});

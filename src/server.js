@@ -79,7 +79,7 @@ function buildDemoManifest() {
   const campus = syntheticHospital.getOverview();
   const persistent = Boolean(syntheticOperations);
   return {
-    schemaVersion: "1.1.0",
+    schemaVersion: "1.2.0",
     environment: "DEMO",
     deployment: {
       name: "MEDFLOW Prototype 0.1 synthetic hospital network",
@@ -113,6 +113,14 @@ function buildDemoManifest() {
         persistence: "volatile-memory",
         sharedWithCanonicalCensus: false
       },
+      workforce: {
+        route: "/",
+        sourceOfTruth: persistent ? "synthetic_demo" : "not_configured",
+        rosterEndpoint: persistent ? "/api/synthetic-operations/workforce" : null,
+        persistence: persistent ? "postgresql-dedicated-synthetic-schema" : "not_configured",
+        classification: "SYNTHETIC_ONLY",
+        institutionalIdentityRegistry: "not_accessed"
+      },
       piset: {
         route: "/",
         operationalProjection: persistent ? "/api/piset/overview" : "not_connected",
@@ -127,6 +135,7 @@ function buildDemoManifest() {
       sharedOperationalState: false,
       dashboardPatientCensusSource: persistent ? "synthetic_demo" : "not_configured",
       dashboardBedInventorySource: persistent ? "synthetic_demo" : "not_configured",
+      dashboardWorkforceSource: persistent ? "synthetic_demo" : "not_configured",
       pisetOperationalProjection: persistent ? "versioned_governed_aggregate" : "not_connected",
       legacyVolatileEndpointsRemain: ["/api/patients", "/api/beds", "/api/overview", "/api/tasks", "/api/synthetic-hospital/*"],
       clinicalCoreWriteback: false,
@@ -137,6 +146,8 @@ function buildDemoManifest() {
       "The main patient census, bed inventory and operational overview read from the dedicated synthetic_demo PostgreSQL schema when configured.",
       "Legacy /api/patients, /api/beds, /api/overview and /api/tasks endpoints remain volatile demonstration data and are not consumed by the canonical census views.",
       "The 2.5D synthetic hospital campus remains an independent in-memory simulation and is not added to the persisted operational census.",
+      "The demo Workforce roster, planning targets, assignments and append-only events are persisted only in synthetic_demo; they never query or reuse institutional identity.workforce_assignments.",
+      "Demo staffing targets are scenario parameters and do not represent actual employees, professional credentials, legal staffing ratios or evidence of care adequacy.",
       "PISET receives only versioned read-only facility aggregates; small cells are suppressed and patient-level identifiers or encounter rows are not exported.",
       "The legacy demonstration reset does not delete or reset durable synthetic_demo operations.",
       "Neither the synthetic operations schema nor the demo endpoints read or write the authenticated PostgreSQL clinical Core or external hospital systems.",
@@ -158,7 +169,7 @@ function resetDemoState() {
     workspaces: ["hospitalOperations", "syntheticHospital"]
   };
 }
-const workspaceData = {"diagnostics":{"title":"Diagnóstico y laboratorio","description":"Seguimiento de solicitudes y resultados sintéticos.","columns":["Solicitud","Paciente","Servicio","Estado","Responsable"],"rows":[["LAB-DEMO-201","DEMO-002","Laboratorio","Pendiente de reconocimiento","Equipo médico"],["IMG-DEMO-114","DEMO-004","Imagenología","Estudio realizado · informe pendiente","Radiología"],["LAB-DEMO-202","DEMO-001","Laboratorio","En proceso","Laboratorio"]]},"pharmacy":{"title":"Farmacia y medicamentos","description":"Vista operativa de conciliación, dispensación e inventario ficticio. No permite prescribir.","columns":["Elemento","Referencia","Existencia","Estado"],"rows":[["Medicamento DEMO A","MED-001","120 unidades","Disponible"],["Medicamento DEMO B","MED-002","18 unidades","Reposición sugerida"],["Conciliación DEMO-001","ENC-DEMO-1001","Pendiente","Revisión profesional"]]},"workforce":{"title":"Personal y cobertura","description":"Cobertura de turnos y asignaciones de demostración.","columns":["Servicio","Turno","Cobertura","Estado"],"rows":[["Urgencias","Vespertino","12 / 14","2 vacantes"],["Medicina Interna","Vespertino","8 / 8","Completo"],["Enfermería","Nocturno","10 / 12","Cobertura parcial"]]},"supply":{"title":"Abasto y suministros","description":"Existencias y solicitudes de reposición de ejemplo.","columns":["Insumo","Almacén","Existencia","Estado"],"rows":[["Material de curación","Central","64 cajas","Disponible"],["Equipo de protección","Central","12 cajas","Reposición sugerida"],["Solución DEMO","Farmacia","31 unidades","Disponible"]]},"finance":{"title":"Finanzas y ciclo de ingresos","description":"Indicadores administrativos sintéticos; no representan contabilidad oficial.","columns":["Proceso","Referencia","Estado","Área responsable"],"rows":[["Cuenta hospitalaria","FIN-DEMO-01","En conciliación","Finanzas"],["Autorización","FIN-DEMO-02","Pendiente","Trabajo social"],["Corte operativo","FIN-DEMO-03","Preparado","Administración"]]},"facilities":{"title":"Infraestructura y biomédica","description":"Disponibilidad de equipo e incidencias de mantenimiento ficticias.","columns":["Activo","Ubicación","Orden","Estado"],"rows":[["Monitor DEMO-01","Urgencias","MTTO-101","Operativo"],["Bomba DEMO-04","Medicina Interna","MTTO-102","Mantenimiento programado"],["Elevador DEMO-02","Edificio A","MTTO-103","Operativo"]]},"intelligence":{"title":"Inteligencia institucional","description":"Indicadores descriptivos de ejemplo; requieren definición y validación institucional.","columns":["Indicador","Valor DEMO","Ventana","Nota"],"rows":[["Ocupación hospitalaria","78.9%","Corte diario","Denominador sintético"],["Tiempo de asignación de cama","42 min","Últimos 7 días","No validado"],["Tareas con responsable","94%","Corte diario","Indicador de workflow"]]}};
+const workspaceData = {"diagnostics":{"title":"Diagnóstico y laboratorio","description":"Seguimiento de solicitudes y resultados sintéticos.","columns":["Solicitud","Paciente","Servicio","Estado","Responsable"],"rows":[["LAB-DEMO-201","DEMO-002","Laboratorio","Pendiente de reconocimiento","Equipo médico"],["IMG-DEMO-114","DEMO-004","Imagenología","Estudio realizado · informe pendiente","Radiología"],["LAB-DEMO-202","DEMO-001","Laboratorio","En proceso","Laboratorio"]]},"pharmacy":{"title":"Farmacia y medicamentos","description":"Vista operativa de conciliación, dispensación e inventario ficticio. No permite prescribir.","columns":["Elemento","Referencia","Existencia","Estado"],"rows":[["Medicamento DEMO A","MED-001","120 unidades","Disponible"],["Medicamento DEMO B","MED-002","18 unidades","Reposición sugerida"],["Conciliación DEMO-001","ENC-DEMO-1001","Pendiente","Revisión profesional"]]},"supply":{"title":"Abasto y suministros","description":"Existencias y solicitudes de reposición de ejemplo.","columns":["Insumo","Almacén","Existencia","Estado"],"rows":[["Material de curación","Central","64 cajas","Disponible"],["Equipo de protección","Central","12 cajas","Reposición sugerida"],["Solución DEMO","Farmacia","31 unidades","Disponible"]]},"finance":{"title":"Finanzas y ciclo de ingresos","description":"Indicadores administrativos sintéticos; no representan contabilidad oficial.","columns":["Proceso","Referencia","Estado","Área responsable"],"rows":[["Cuenta hospitalaria","FIN-DEMO-01","En conciliación","Finanzas"],["Autorización","FIN-DEMO-02","Pendiente","Trabajo social"],["Corte operativo","FIN-DEMO-03","Preparado","Administración"]]},"facilities":{"title":"Infraestructura y biomédica","description":"Disponibilidad de equipo e incidencias de mantenimiento ficticias.","columns":["Activo","Ubicación","Orden","Estado"],"rows":[["Monitor DEMO-01","Urgencias","MTTO-101","Operativo"],["Bomba DEMO-04","Medicina Interna","MTTO-102","Mantenimiento programado"],["Elevador DEMO-02","Edificio A","MTTO-103","Operativo"]]},"intelligence":{"title":"Inteligencia institucional","description":"Indicadores descriptivos de ejemplo; requieren definición y validación institucional.","columns":["Indicador","Valor DEMO","Ventana","Nota"],"rows":[["Ocupación hospitalaria","78.9%","Corte diario","Denominador sintético"],["Tiempo de asignación de cama","42 min","Últimos 7 días","No validado"],["Tareas con responsable","94%","Corte diario","Indicador de workflow"]]}};
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".svg":"image/svg+xml"};
 const json=(res,status,payload)=>{res.writeHead(status,{"content-type":"application/json; charset=utf-8","cache-control":"no-store"});res.end(JSON.stringify(payload));};
 const readBody=async(req,maxBytes=8192)=>{let raw="";for await(const chunk of req){raw+=chunk;if(Buffer.byteLength(raw)>maxBytes)throw Object.assign(new Error("Payload demasiado grande"),{status:413,code:"PAYLOAD_TOO_LARGE"});}try{return JSON.parse(raw||"{}");}catch{throw Object.assign(new Error("JSON inválido"),{status:400,code:"INVALID_JSON"});}};
@@ -295,6 +306,10 @@ const server=http.createServer(async(req,res)=>{
       if(req.method==="GET"&&workspaceMatch){
         const name=workspaceMatch;
         if(!MODULES[role].includes(name))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no tiene acceso a este módulo."}});
+        if(name==="workforce"){
+          if(!syntheticOperations)return json(res,503,{error:{code:"SYNTHETIC_DATABASE_NOT_CONFIGURED",message:"Workforce DEMO requiere el roster persistido en synthetic_demo."}});
+          return json(res,410,{error:{code:"WORKFORCE_SOURCE_MOVED",message:"El módulo Workforce DEMO ahora consume la proyección persistida de synthetic_demo.",canonicalEndpoint:"/api/synthetic-operations/workforce"}});
+        }
         if(!workspaceData[name])return json(res,404,{error:{code:"NOT_FOUND",message:"Módulo no disponible."}});
         return json(res,200,envelope("workspace",workspaceData[name]));
       }

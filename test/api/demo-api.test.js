@@ -35,6 +35,9 @@ test("demo API enforces role scope and supports task state updates",async t=>{
  assert.equal(manifest.data.workspaces.hospitalOperations.sourceOfTruth,process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL?"synthetic_demo":"not_configured");
  assert.equal(manifest.data.workspaces.hospitalOperations.persistence,process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL?"postgresql-dedicated-synthetic-schema":"not_configured");
  assert.equal(manifest.data.workspaces.piset.operationalProjection,process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL?"/api/piset/overview":"not_connected");
+ assert.equal(manifest.data.workspaces.workforce.sourceOfTruth,process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL?"synthetic_demo":"not_configured");
+ assert.equal(manifest.data.workspaces.workforce.rosterEndpoint,process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL?"/api/synthetic-operations/workforce":null);
+ assert.equal(manifest.data.integration.dashboardWorkforceSource,process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL?"synthetic_demo":"not_configured");
  assert.equal(manifest.data.workspaces.syntheticHospital.modeledBeds,1240);
  assert.equal(manifest.data.integration.sharedPatientRegistry,false);
  assert.equal(manifest.data.integration.sharedOperationalState,false);
@@ -44,6 +47,20 @@ test("demo API enforces role scope and supports task state updates",async t=>{
  const denied=await fetch(base+"/api/beds",{headers:{"x-demo-role":"pharmacy"}});assert.equal(denied.status,403);
  const allowed=await fetch(base+"/api/beds",{headers:{"x-demo-role":"nurse"}});assert.equal(allowed.status,200);
  const pharmacy=await fetch(base+"/api/workspaces/pharmacy",{headers:{"x-demo-role":"pharmacy"}});assert.equal(pharmacy.status,200);
+ const legacyWorkforce=await fetch(base+"/api/workspaces/workforce",{headers:{"x-demo-role":"director"}});
+ assert.equal(legacyWorkforce.status,process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL?410:503);
+ if(process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL){
+  const workforceResponse=await fetch(base+"/api/synthetic-operations/workforce",{headers:{"x-demo-role":"nurse"}});
+  assert.equal(workforceResponse.status,200);
+  const workforcePayload=await workforceResponse.json();
+  assert.equal(workforcePayload.environment,"SYNTHETIC_ONLY");
+  assert.equal(workforcePayload.data.sourceSchema,"synthetic_demo");
+  assert.equal(workforcePayload.data.classification,"SYNTHETIC_ONLY");
+  assert.equal(workforcePayload.data.projectionVersion,"medflow.synthetic-workforce.coverage.v1");
+  assert.equal(workforcePayload.data.geography.facilityCount,3);
+  assert.ok(workforcePayload.data.totals.registeredStaffCount>0);
+  assert.ok(workforcePayload.data.totals.plannedPositions>workforcePayload.data.totals.assignedPositions);
+ }
  const pharmacyDenied=await fetch(base+"/api/workspaces/pharmacy",{headers:{"x-demo-role":"doctor"}});assert.equal(pharmacyDenied.status,403);
  const update=await fetch(base+"/api/tasks/TASK-001",{method:"PATCH",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify({status:"in_progress",note:"test"})});assert.equal(update.status,200);
  const task=await update.json();assert.equal(task.data.status,"in_progress");
