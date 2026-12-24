@@ -108,3 +108,9 @@ The integration CI currently runs repository tests, integration readiness, Postg
 - The other open PR chains remain outside this plan until their base branch, dependency order, shared-file overlap, migration ownership and CI evidence are audited. Do not merge them directly to `main` merely because an individual branch is green.
 
 **Staged-dependency exception:** PR #98 (PISET clinical case-rate bridge) is intentionally outside the machine-checked sequence while its source branch is actively changing. Its work remains open in its own PR; re-add it only after the branch head/base is stable and the required authorization, denominator, source-provenance and small-cell suppression review passes.
+
+## Synthetic intervention validation lab — module registration
+
+The `synthetic-intervention-validation-lab` is an implemented extension of the `synthetic-hospital` bounded context. It depends on `synthetic-hospital-network`, owns no database migration, reads and writes only its own synthetic simulation domain, and is registered with the module catalogue. Its CLI, service API, test contracts and research protocol are all required paths.
+
+The lab remains evaluation-only: no clinical inference, real patient data, treatment effects, model-training eligibility or EHR write-back. Passing its module and CI gates validates software behavior only.
