@@ -170,7 +170,12 @@ export function buildInterventionScenarioDesign() {
     site: "site_c"
   };
   const combinedKey = makeScenarioKey(combined);
-  if (!selectedKeys.has(combinedKey)) selected.push({ values: combined, kind: "combined-worst-case" });
+  const combinedIndex = selected.findIndex(item => makeScenarioKey(item.values) === combinedKey);
+  if (combinedIndex >= 0) {
+    selected[combinedIndex] = { values: combined, kind: "combined-worst-case" };
+  } else {
+    selected.push({ values: combined, kind: "combined-worst-case" });
+  }
 
   return Object.freeze(selected.map((item, index) =>
     makeDesignEntry(item.values, item.kind, index + 1)
@@ -592,7 +597,7 @@ export function runSyntheticInterventionSuite({
       for (const issue of validation.issues) {
         scenarioIssues[issue] = (scenarioIssues[issue] || 0) + 1;
         issueCounts[issue] = (issueCounts[issue] || 0) + 1;
-        if (!expected.includes(issue) && issue !== "synthetic_training_or_clinical_use_boundary_invalid") {
+        if (!expected.includes(issue)) {
           scenarioUnexpected += 1;
           unexpectedIssues += 1;
         }
