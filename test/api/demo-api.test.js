@@ -143,4 +143,18 @@ test("demo API enforces role scope and supports task state updates",async t=>{
  const networkTransfersAfterReset=await fetch(base+"/api/synthetic-hospital/network/transfers").then(r=>r.json());
  assert.equal(networkRunsAfterReset.data.length,0);
  assert.equal(networkTransfersAfterReset.data.length,0);
+ const operationsOverviewResponse=await fetch(base+"/api/synthetic-operations/overview",{headers:{"x-demo-role":"admissions"}});
+ if(process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL){
+  assert.equal(operationsOverviewResponse.status,200);
+  const operationsOverview=await operationsOverviewResponse.json();
+  assert.equal(operationsOverview.environment,"SYNTHETIC_ONLY");
+  assert.equal(operationsOverview.data.persistence,"postgresql-dedicated-synthetic-schema");
+  assert.equal(operationsOverview.data.totals.hospitals,3);
+  assert.equal(operationsOverview.data.totals.referenceBeds,501);
+  assert.equal(operationsOverview.data.totals.inventoryBeds,501);
+  const doctorDeniedOperations=await fetch(base+"/api/synthetic-operations/journeys",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"doctor"},body:"{}"});
+  assert.equal(doctorDeniedOperations.status,403,"clinical demo role does not grant the synthetic admission command permission");
+ }else{
+  assert.equal(operationsOverviewResponse.status,503,"persistent synthetic operations must fail closed when the isolated database is not configured");
+ }
 });
