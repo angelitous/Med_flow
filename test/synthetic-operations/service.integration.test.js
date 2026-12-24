@@ -55,6 +55,12 @@ test("durable three-hospital lifecycle, transfer, idempotency and discharge", {
       journeys.push({created,hospital,service:targetService});
     }
 
+    const initialPatientProjection=await service.patientCensus();
+    assert.equal(initialPatientProjection.length,3);
+    const initialBedProjection=await service.bedInventory();
+    assert.equal(initialBedProjection.length,501);
+    assert.equal(initialBedProjection.filter(item=>item.status==="occupied").length,3);
+
     const source=journeys[0];
     const destination=journeys[1];
     const encounterId=source.created.body.data.encounter.id;
@@ -70,6 +76,11 @@ test("durable three-hospital lifecycle, transfer, idempotency and discharge", {
     assert.equal(transferReplay.body.replayed,true);
     const afterTransfer=await service.handle("GET","/api/synthetic-operations/journeys/"+encounterId,undefined,"admissions");
     assert.equal(afterTransfer.body.data.encounter.hospital_id,destination.hospital.id);
+    const transferOverview=await service.overview();
+    assert.equal(transferOverview.totals.transfers,1,"one transfer row must be counted once, not once per hospital endpoint");
+    assert.equal(transferOverview.reconciliation.bedStatusDiscrepancies,0);
+    assert.equal(transferOverview.reconciliation.occupiedBeds,3);
+    assert.equal(transferOverview.reconciliation.activeBedAssignments,3);
 
     for(const item of journeys) {
       const id=item.created.body.data.encounter.id;
@@ -89,6 +100,16 @@ test("durable three-hospital lifecycle, transfer, idempotency and discharge", {
     assert.equal(overview.totals.inventoryBeds,501);
     assert.equal(overview.totals.activeEncounters,0);
     assert.equal(overview.totals.occupiedBeds,0);
+    assert.equal(overview.totals.transfers,1);
+    assert.equal(overview.provenance.projectionVersion,"synthetic-operations-overview.v1");
+    assert.equal(overview.provenance.schema,"synthetic_demo");
+    assert.equal(overview.reconciliation.bedStatusDiscrepancies,0);
+    assert.equal(overview.reconciliation.occupiedBeds,0);
+    assert.equal(overview.reconciliation.activeBedAssignments,0);
+    assert.equal((await service.patientCensus()).length,0);
+    const finalBeds=await service.bedInventory();
+    assert.equal(finalBeds.length,501);
+    assert.equal(finalBeds.filter(item=>item.status==="occupied").length,0);
   } finally {
     await pool.end();
   }
