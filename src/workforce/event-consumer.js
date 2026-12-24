@@ -10,7 +10,8 @@ function consumerError(code,message,permanent=false) {
   return Object.assign(new Error(message),{code,permanent});
 }
 export async function consumeWorkforceAssignmentEvent(pool,event) {
-  return processInboxEvent(pool,{
+  try {
+    return await processInboxEvent(pool,{
     consumerId:WORKFORCE_PROJECTION_CONSUMER_ID,
     purposeCode:"operations",
     event,
@@ -43,5 +44,18 @@ export async function consumeWorkforceAssignmentEvent(pool,event) {
         "The durable Workforce projection could not advance exactly one aggregate version"
       );
     }
-  });
+    });
+  } catch (error) {
+    const permanentCodes = new Set([
+      "INVALID_EVENT_ENVELOPE",
+      "INVALID_WORKFORCE_EVENT",
+      "EVENT_AUTHORIZATION_DENIED",
+      "EVENT_ID_PAYLOAD_CONFLICT",
+      "WORKFORCE_PROJECTION_VERSION_CONFLICT"
+    ]);
+    if (permanentCodes.has(error?.code) || error?.status === 400 || error?.status === 403) {
+      error.permanent = true;
+    }
+    throw error;
+  }
 }

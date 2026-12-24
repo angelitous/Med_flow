@@ -623,6 +623,20 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
     assert.equal(lifecycleSnapshots[2].totals.event_pending_count, 1);
     assert.equal(lifecycleSnapshots[2].reconciliation.state, "pending");
     assert.equal((await consumeWorkforceAssignmentEvent(consumer, workforcePublished[0])).status, "duplicate_suppressed");
+    const invalidWorkforceEvent = {
+      ...workforcePublished[0],
+      data: {
+        ...workforcePublished[0].data,
+        workforce_assignment: {
+          ...workforcePublished[0].data.workforce_assignment,
+          status: "unrecognized_status"
+        }
+      }
+    };
+    await assert.rejects(
+      () => consumeWorkforceAssignmentEvent(consumer, invalidWorkforceEvent),
+      error => error.code === "INVALID_WORKFORCE_EVENT" && error.permanent === true
+    );
 
     const versionGapEvent = createDomainEvent(
       {tenantId,facilityId,actorIssuer:issuer,actorSubject:subject},

@@ -56,14 +56,15 @@ function renderProjection(){
  if(!projection.by_service.length)root.append(el("div","empty-state","No hay asignaciones institucionales persistidas en el contexto seleccionado."));
  for(const item of projection.by_service){
   const view=card(item.service_code+" · "+item.service_name,item.event_pending_count>0?"pending_review":item.service_status);
-  meta(view.meta,"Asignaciones",item.assignment_count);
-  meta(view.meta,"Elegible activo",item.eligible_active_count);
-  meta(view.meta,"Pendiente de aprobación",item.pending_approval_count);
-  meta(view.meta,"Suspendido",item.suspended_count);
+  meta(view.meta,"Adscripciones",item.assignment_count);
+  meta(view.meta,"Elegibles activas",item.eligible_active_count);
+  meta(view.meta,"Pendientes de aprobación",item.pending_approval_count);
+  meta(view.meta,"Suspendidas",item.suspended_count);
   meta(view.meta,"Eventos por conciliar",item.event_pending_count);
   meta(view.meta,"Última proyección",dateLabel(item.last_projected_at));
   root.append(view.root);
  }
+ $("#projection-metadata").textContent="Actualizado: "+dateLabel(projection.generated_at)+" · Conciliación: "+projection.reconciliation.state+" · Fuente: "+projection.provenance.canonical_source+".";
  const coverage=projection.indicators?.staffing_coverage;
  $("#projection-coverage-note").textContent=coverage?.state==="unavailable"
   ?"Cobertura porcentual bloqueada: faltan objetivos de dotación aprobados y versionados. No se inventan turnos ni ausencias."

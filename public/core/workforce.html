@@ -17,15 +17,16 @@
 <p class="scope-note">Tenant y facility son selectores, no credenciales. Se exige finalidad <strong>operations</strong>. El filtro de servicio se transmite únicamente a rutas de workforce; no habilita acceso departamental a expedientes clínicos.</p></section>
 <section class="metric-grid"><article class="metric"><span>Mis adscripciones</span><strong id="metric-mine">—</strong><small>Registros del principal autenticado</small></article><article class="metric"><span>Asignaciones pendientes</span><strong id="metric-pending">—</strong><small>Requieren aprobación independiente</small></article><article class="metric"><span>Servicios activos</span><strong id="metric-services">—</strong><small>Catálogo de la unidad</small></article><article class="metric"><span>Directorio visible</span><strong id="metric-directory">—</strong><small>Según permisos y filtro aplicado</small></article></section>
 <section class="panel" aria-labelledby="projection-heading">
-  <div class="panel-head"><div><span class="eyebrow">PERSISTED OPERATIONAL PROJECTION</span><h2 id="projection-heading">Estado operativo del personal</h2><p>Lectura derivada del Core institucional y conciliada por versión de evento. No utiliza el roster sintético.</p></div><span class="tag">PostgreSQL · lectura</span></div>
+  <div class="panel-head"><div><span class="eyebrow">PERSISTED OPERATIONAL PROJECTION</span><h2 id="projection-heading">Estado operativo de adscripciones</h2><p>Lectura derivada del Core institucional y conciliada por versión de evento. Muestra adscripciones, no personas únicas; no utiliza el roster sintético.</p></div><span class="tag">PostgreSQL · lectura</span></div>
   <div id="projection-status" class="panel-status" role="status">Pendiente de consulta.</div>
   <div class="metric-grid">
-    <article class="metric"><span>Personal activo elegible</span><strong id="projection-active">—</strong><small>Requiere identidad, membresía, rol, servicio y proyección vigentes</small></article>
-    <article class="metric"><span>Pendiente de aprobación</span><strong id="projection-pending">—</strong><small>No contabilizado como personal activo</small></article>
-    <article class="metric"><span>Suspendido</span><strong id="projection-suspended">—</strong><small>Fuera de la disponibilidad efectiva</small></article>
+    <article class="metric"><span>Adscripciones activas elegibles</span><strong id="projection-active">—</strong><small>Conteo de adscripciones con identidad, membresía, rol, servicio y proyección vigentes</small></article>
+    <article class="metric"><span>Adscripciones pendientes</span><strong id="projection-pending">—</strong><small>No contabilizadas como elegibles activas</small></article>
+    <article class="metric"><span>Adscripciones suspendidas</span><strong id="projection-suspended">—</strong><small>Fuera de la disponibilidad efectiva</small></article>
     <article class="metric"><span>Eventos por conciliar</span><strong id="projection-event-pending">—</strong><small>El indicador permanece pendiente hasta procesarse</small></article>
   </div>
   <div id="projection-list" class="record-list"><div class="empty-state">Selecciona institución y unidad.</div></div>
+  <p id="projection-metadata" class="form-note">Fuente: registro institucional de adscripciones y proyección durable de eventos.</p>
   <p id="projection-coverage-note" class="form-note">Cobertura porcentual no disponible hasta configurar objetivos de dotación aprobados y versionados por la institución. Turnos y ausencias tampoco se infieren.</p>
 </section>
 <div class="workspace-grid">
