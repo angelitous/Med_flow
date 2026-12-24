@@ -54,6 +54,50 @@ services:
         max-size: "10m"
         max-file: "5"
 
+  medflow-workforce-event-worker:
+    image: medflow:${MEDFLOW_RELEASE_ID:?MEDFLOW_RELEASE_ID must be a full release SHA}
+    init: true
+    restart: unless-stopped
+    user: "65532:65532"
+    command: ["scripts/workforce-event-worker.js"]
+    environment:
+      NODE_ENV: production
+      MEDFLOW_RELAY_DATABASE_URL_FILE: /run/secrets/medflow_relay_database_url
+      MEDFLOW_CONSUMER_DATABASE_URL_FILE: /run/secrets/medflow_consumer_database_url
+      MEDFLOW_WORKFORCE_EVENT_INTERVAL_MS: "${MEDFLOW_WORKFORCE_EVENT_INTERVAL_MS:-1000}"
+      MEDFLOW_WORKFORCE_EVENT_BATCH_SIZE: "${MEDFLOW_WORKFORCE_EVENT_BATCH_SIZE:-25}"
+      MEDFLOW_WORKFORCE_EVENT_MAX_ATTEMPTS: "${MEDFLOW_WORKFORCE_EVENT_MAX_ATTEMPTS:-8}"
+      MEDFLOW_DB_POOL_MAX: "3"
+      MEDFLOW_DB_CONNECT_TIMEOUT_MS: "3000"
+      MEDFLOW_DB_STATEMENT_TIMEOUT_MS: "10000"
+    secrets:
+      - medflow_relay_database_url
+      - medflow_consumer_database_url
+    networks:
+      - hospital-backend
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 384m
+    cpus: 1.0
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD", "/nodejs/bin/node", "scripts/workforce-event-worker-healthcheck.js"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "5"
+
   medflow-partner-worker:
     image: medflow:${MEDFLOW_RELEASE_ID:?MEDFLOW_RELEASE_ID must be a full release SHA}
     profiles: ["partner-worker"]
@@ -191,6 +235,10 @@ services:
 secrets:
   medflow_database_url:
     file: ${MEDFLOW_DATABASE_URL_SECRET_FILE:?Set protected application DB URL file}
+  medflow_relay_database_url:
+    file: ${MEDFLOW_RELAY_DATABASE_URL_SECRET_FILE:?Set protected outbox relay DB URL file}
+  medflow_consumer_database_url:
+    file: ${MEDFLOW_CONSUMER_DATABASE_URL_SECRET_FILE:?Set protected inbox consumer DB URL file}
   medflow_migration_database_url:
     file: ${MEDFLOW_MIGRATION_DATABASE_URL_SECRET_FILE:?Set protected migration DB URL file}
   medflow_identity_hmac_keys:

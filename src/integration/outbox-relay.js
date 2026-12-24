@@ -167,7 +167,7 @@ export async function runOutboxBatch(pool, {
         leaseToken: row.lease_token,
         workerId,
         attemptCount: row.attempt_count,
-        maxAttempts: error?.permanent === true ? attemptCount : maxAttempts,
+        maxAttempts: error?.permanent === true ? row.attempt_count : maxAttempts,
         baseBackoffMs,
         maxBackoffMs,
         errorCode: normalizePublisherError(error)

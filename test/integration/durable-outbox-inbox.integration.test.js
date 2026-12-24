@@ -282,11 +282,13 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
       workerId: "outbox-test-deadletter",
       tenantId,
       batchSize: 10,
-      maxAttempts: 1,
+      maxAttempts: 8,
       baseBackoffMs: 0,
       maxBackoffMs: 0,
       publish: async () => {
-        throw Object.assign(new Error("simulated permanent delivery failure"), { code: "UPSTREAM_REJECTED" });
+        throw Object.assign(new Error("simulated permanent delivery failure"), {
+          code: "UPSTREAM_REJECTED", permanent: true
+        });
       }
     });
     assert.equal(deadLetterRun.claimed, 1);
