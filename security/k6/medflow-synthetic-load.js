@@ -78,6 +78,7 @@ export default function (data) {
       triageAcuity: 3,
       ageYears: 42,
       sexAtRegistration: "UNSPECIFIED",
+      idempotencyKey: key,
       observations: [{ metricCode: "heart_rate", value: 82, unitCode: "bpm" }],
       evolutionNote: "Escenario de carga sintético k6; no representa atención real."
     }),
