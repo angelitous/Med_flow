@@ -1,4 +1,44 @@
 services:
+  synthetic-demo-db:
+    image: postgres:17-alpine
+    container_name: medflow-synthetic-demo-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: medflow_synthetic_demo
+      POSTGRES_USER: medflow_demo_admin
+      POSTGRES_PASSWORD: \${MEDFLOW_DEMO_POSTGRES_ADMIN_PASSWORD:?Set a local-only admin password in deployment/demo.env}
+      MEDFLOW_SYNTHETIC_DEMO_PASSWORD: \${MEDFLOW_SYNTHETIC_DEMO_PASSWORD:?Set a synthetic runtime password in deployment/demo.env}
+    volumes:
+      - synthetic-demo-postgres:/var/lib/postgresql/data
+      - ./demo-postgres-init.sh:/docker-entrypoint-initdb.d/10-medflow-roles.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medflow_demo_admin -d medflow_synthetic_demo"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 384m
+    cpus: 0.5
+    networks:
+      - isolated-demo
+
+  medflow-demo-migrate:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: medflow:synthetic-demo
+    container_name: medflow-synthetic-demo-migrate
+    entrypoint: ["node", "scripts/migrate-synthetic-demo.js"]
+    restart: "no"
+    environment:
+      NODE_ENV: development
+      MEDFLOW_SYNTHETIC_DEMO_MIGRATION_DATABASE_URL: postgres://medflow_demo_admin:\${MEDFLOW_DEMO_POSTGRES_ADMIN_PASSWORD}@synthetic-demo-db:5432/medflow_synthetic_demo
+      MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL: postgres://medflow_synthetic_demo_runtime:\${MEDFLOW_SYNTHETIC_DEMO_PASSWORD}@synthetic-demo-db:5432/medflow_synthetic_demo
+    depends_on:
+      synthetic-demo-db:
+        condition: service_healthy
+    networks:
+      - isolated-demo
+
   medflow-demo:
     build:
       context: ..
@@ -10,7 +50,15 @@ services:
     environment:
       NODE_ENV: development
       MEDFLOW_RUNTIME_MODE: demo
+      MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL: postgres://medflow_synthetic_demo_runtime:\${MEDFLOW_SYNTHETIC_DEMO_PASSWORD}@synthetic-demo-db:5432/medflow_synthetic_demo
       PORT: "4173"
+    depends_on:
+      synthetic-demo-db:
+        condition: service_healthy
+      medflow-demo-migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:4173:4173"
     read_only: true
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=16m
@@ -23,6 +71,9 @@ services:
     cpus: 1.0
     networks:
       - isolated-demo
+
+volumes:
+  synthetic-demo-postgres:
 
 networks:
   isolated-demo:
