@@ -97,3 +97,35 @@ test("primary demo service mounts the statewide health-system registry", () => {
   assert.equal(overview.body.data.municipalityCount, 18);
   assert.ok(facilities.body.data.some(item => item.clues === "QTSSA001752"));
 });
+
+test("service exposes the synthetic intervention laboratory catalogue and report", () => {
+  const service = createSyntheticHospitalService({ seed: 20261223 });
+  const catalogue = service.handle("GET", "/api/synthetic-hospital/intervention-lab/scenarios");
+  assert.equal(catalogue.status, 200);
+  assert.equal(catalogue.body.environment, "SYNTHETIC_ONLY");
+  assert.equal(catalogue.body.data.modelTrainingEligible, false);
+  assert.equal(catalogue.body.data.clinicalUseEligible, false);
+
+  const run = service.handle("POST", "/api/synthetic-hospital/intervention-lab/run", {
+    seed: 20261223,
+    casesPerScenario: 2,
+    replications: 1
+  });
+  assert.equal(run.status, 201);
+  assert.equal(run.body.data.result.qualityGate.passed, true);
+  assert.ok(run.body.data.result.generatedCases > 0);
+  assert.equal(run.body.data.result.governance.modelTrainingEligible, false);
+  assert.equal(run.body.data.result.governance.clinicalUseEligible, false);
+  const runs = service.handle("GET", "/api/synthetic-hospital/runs");
+  assert.equal(runs.body.data[0].scenarioCount, run.body.data.result.scenarioCount);
+});
+
+test("service bounds intervention lab requests and rejects unknown properties", () => {
+  const service = createSyntheticHospitalService();
+  assert.throws(() => service.handle("POST", "/api/synthetic-hospital/intervention-lab/run", {
+    casesPerScenario: 501
+  }), /entre 1 y 500/i);
+  assert.throws(() => service.handle("POST", "/api/synthetic-hospital/intervention-lab/run", {
+    useRealPatients: true
+  }), /Campo no permitido/i);
+});
