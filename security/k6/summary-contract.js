@@ -34,7 +34,6 @@ export function verifyK6Summary(summary,consoleOutput) {
     if(exceeded===passed) {
       throw new Error("The summary-export threshold flag contradicts its measured value: "+expected.metric+" "+expected.expression);
     }
-    const escaped=escapeRegex(expected.expression);
     const outputLine=lines.find(line=>line.includes("'"+expected.expression+"'"));
     if(!outputLine)throw new Error("The k6 console output does not contain threshold "+expected.expression);
     if(!outputLine.includes(passed?"✓":"✗")) {
