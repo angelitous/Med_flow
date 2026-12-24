@@ -67,6 +67,18 @@ Coverage was produced in the exact SHA test run: **88.75% lines, 73.14% branches
 
 The 10,000-case bed-turnover simulation is not a 10,000-patient PostgreSQL data-volume test. The k6 burst ran for **45 seconds**, reached **20 VU**, completed **1,080 iterations / 7,561 HTTP requests / 7,561 checks**, with zero failed HTTP requests and zero failed checks; throughput was **167.85 requests/s**, HTTP p95 **283.84 ms**, p99 **391.27 ms**, and end-to-end synthetic journey p95 **690 ms**. The five configured thresholds passed. This bounded burst is not the required 20-VU/10-minute sustained benchmark, 40/60-VU stress or 10-VU/30-minute soak, and gives no production scalability claim.
 
+### 3.1 Follow-up verification on the latest PR code HEAD
+
+The follow-up run on code HEAD `d92c1fd1c1e35bfec191c2b3464e68539d42b0ab` completed on 2026-12-24. All six PR workflows passed on this exact SHA: tests, code quality, security/CodeQL, secret protection, supply-chain security and isolated adversarial testing. The PostgreSQL-backed test suite remained **472 passed, 0 failed, 0 skipped**; the 203-file parser, 43-migration registry, Core 44/44 simulation, interoperability simulation, deterministic 10,000-case model and pairwise intervention campaign also passed.
+
+**Final isolated adversarial artifact:** workflow run `51529782983`, artifact ID `17745158362`, SHA `d92c1fd1c1e35bfec191c2b3464e68539d42b0ab`.
+
+The 45-second k6 burst reached **20 VUs**, completed **1,138 iterations**, **7,967 HTTP requests** and **7,967 checks** with zero HTTP failures and zero failed checks. Throughput was **176.54 requests/s**; HTTP p95 **281.15 ms** and p99 **386.71 ms**; end-to-end synthetic journey p95 **603 ms**. All five machine-verifiable thresholds passed (HTTP failures <1%, checks >99%, HTTP p95 <1,500 ms, HTTP p99 <3,000 ms, synthetic journey p95 <1,000 ms). This is still a 45-second burst, not a sustained 10-minute test, progressive 40/60-VU stress or 30-minute soak.
+
+ZAP 2.17.1 reported two instances of plugin 10031, both **Informational (Low), confidence 1**, no attack string and no evidence of successful exploitation. They correspond to the static page's default `ageYears=42` input and `consultationSpecialty=MEDICINA_INTERNA` option values. Source-to-sink review confirmed the server returns the static file using `url.pathname`, the query string is not incorporated into the response, and the client does not read `location.search` or `URLSearchParams`. Dynamic values subsequently inserted into UI HTML are escaped by `escapeHtml`. The expanded isolated regression supplied an attribute-breakout and an element-breakout payload to both flagged parameters and verified the complete response was byte-for-byte identical to the baseline page, with the original safe attributes intact.
+
+**Disposition:** plugin 10031 is **not exploitable in the inspected `/synthetic-operations.html` query-parameter path, based on the reviewed source and passing payload regression**. This disposition is scoped to those two findings and that static route only. It is not a global XSS assessment, an ASVS evaluation or proof that all MEDFLOW HTML sinks are safe; those broader checks remain in C2-08/C2-09's security backlog. The isolated workflow completed scan, k6 threshold verification, artifact upload and environment cleanup successfully.
+
 ## 4. Remaining Prototype 0.2 acceptance gates
 | ID | Open requirement | Closure evidence |
 |---|---|---|
@@ -78,7 +90,7 @@ The 10,000-case bed-turnover simulation is not a 10,000-patient PostgreSQL data-
 | C2-06 | Persistent data-volume campaigns | DB-backed 100/1,000/10,000 patient datasets with reconciliation and resource reports. |
 | C2-07 | Resilience | API/PostgreSQL/worker interruption, transaction crash, replay/retry and backup-restore drills; committed commands survive and uncommitted changes roll back. |
 | C2-08 | OWASP ASVS 5.0.0 | Requirement→implementation→test→evidence→result mapping and independent review; no certification claim. |
-| C2-09 | ZAP plugin 10031 hotspot | Two informational instances (confidence 1, risk 0) map to `ageYears` and `consultationSpecialty`. Source-to-sink review shows a static HTML response, no query-string consumption in the client, and escaped dynamic `innerHTML` values. A stronger attribute/element breakout regression now compares the entire hostile-query response with the baseline static HTML; disposition remains pending its CI rerun. |
+| C2-09 | ZAP plugin 10031 hotspot | Scoped finding closed as not exploitable for the inspected static `/synthetic-operations.html` query path: two informational instances, confidence 1, no attack/evidence; source-to-sink trace and attribute/element-breakout regression passed with an identical baseline HTML response. No global XSS or ASVS closure is claimed. |
 | C2-10 | Trivy suppression/VEX review | Exact package/version/CVE, reachability, rationale, expiry and owner; no blanket exclusions. |
 | C2-11 | FHIR R4/HL7 v2/IHE | Validator-backed profiles, terminology/identifiers, ACK/NACK, retry/reconciliation and authorized partner test. |
 | C2-12 | Mexico and Querétaro legal mapping | Current legal text, responsible/processor role, local state law, EIPDP, notices, ARCO, retention, transfers and counsel review. |
@@ -86,6 +98,6 @@ The 10,000-case bed-turnover simulation is not a 10,000-patient PostgreSQL data-
 | C2-14 | Coverage | Exact final-HEAD repository aggregate and per-critical-module line/branch/function coverage. |
 
 ## 5. Release decision
-**Cycle 2: PARTIAL IMPLEMENTATION — Prototype 0.2 NOT ACCEPTED.** Synthetic Workforce is durably backed; institutional Workforce now emits events through the existing transactional outbox. Global line coverage exceeds 85% on the tested SHA and core scans (CodeQL, Trivy, OSV, Gitleaks) passed, but the aggregate ZAP workflow still needs a green rerun and the plugin 10031 disposition awaits the stronger regression. Full hospital workflow and multi-domain event integration, PISET operational measures, long-duration/scale tests, recovery drills, complete ASVS evidence, interoperability conformance and institutional/legal approval remain open.
+**Cycle 2: PARTIAL IMPLEMENTATION — Prototype 0.2 NOT ACCEPTED.** Synthetic Workforce is durably backed; institutional Workforce now emits events through the existing transactional outbox. On code HEAD `d92c1fd`, all six PR workflows passed, global line coverage was above 85%, and the scoped ZAP 10031 static-page finding was not exploitable with the documented source trace and payload regression. Full hospital workflow and multi-domain event integration, PISET operational measures, long-duration/scale tests, recovery drills, complete ASVS evidence, interoperability conformance and institutional/legal approval remain open.
 
 Keep PR #99 open. Do not merge or deploy with real patient data on this evidence.
