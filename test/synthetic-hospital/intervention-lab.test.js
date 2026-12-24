@@ -19,6 +19,13 @@ test("scenario design is deterministic and achieves complete pairwise factor cov
   assert.equal(report.pairwiseCoverage.coverageRatio, 1);
   assert.equal(report.pairwiseCoverage.coveredPairs, report.pairwiseCoverage.requiredPairs);
   assert.ok(report.scenarioCount >= 15);
+  assert.equal(first.filter(item => item.kind === "combined-worst-case").length, 1);
+  assert.ok(first.some(item => item.factors.demand === "extreme" &&
+    item.factors.workforce === "shortage" &&
+    item.factors.bedCapacity === "critical" &&
+    item.factors.diagnostics === "outage" &&
+    item.factors.dataQuality === "mixed_corruption" &&
+    item.factors.site === "site_c"));
 });
 
 test("synthetic intervention suite is reproducible and detects every injected data-quality fault", () => {
@@ -89,6 +96,25 @@ test("missing values are not imputed and direct identifiers fail closed", () => 
   assert.equal(unsafe.acceptedForWorkflow, false);
   assert.ok(unsafe.issues.includes("direct_identifier_field"));
   assert.equal(unsafe.trainingEligible, false);
+
+  const trainingFlagViolation = validateSyntheticWorkflowCase({
+    caseRef: "SYN-STRESS-UNSAFE-00002",
+    syntheticSubjectRef: "SYN-SUBJECT-00000002",
+    syntheticFacilityRef: "SYN-FACILITY-SITE_A",
+    presentationCode: "PRES-RESPIRATORY",
+    trainingEligible: true,
+    clinicalUseEligible: false,
+    evaluationOnly: true,
+    classification: "SYNTHETIC_ONLY",
+    events: [{
+      eventId: "SYN-STRESS-UNSAFE-00002:arrival",
+      sequence: 0,
+      eventType: "arrival",
+      occurredAtMinute: 0,
+      timeUnit: "minute"
+    }]
+  });
+  assert.ok(trainingFlagViolation.issues.includes("synthetic_training_or_clinical_use_boundary_invalid"));
 });
 
 test("scenario catalogue clearly excludes treatment effects and clinical-use eligibility", () => {
