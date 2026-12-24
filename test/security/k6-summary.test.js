@@ -1,0 +1,45 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { verifyK6Summary } from "../../security/k6/summary-contract.js";
+
+function fixture(overrides={}) {
+  const metrics={
+    http_req_failed:{value:0,thresholds:{"rate<0.01":false}},
+    checks:{value:1,thresholds:{"rate>0.99":false}},
+    http_req_duration:{"p(95)":291.5,"p(99)":391.19,thresholds:{"p(95)<1500":false,"p(99)<3000":false}},
+    synthetic_journey_duration:{"p(95)":691,thresholds:{"p(95)<1000":false}}
+  };
+  return {metrics:{...metrics,...overrides}};
+}
+const consoleOutput=[
+  "✓ 'rate<0.01' rate=0.00%",
+  "✓ 'rate>0.99' rate=100.00%",
+  "✓ 'p(95)<1500' p(95)=291.5ms",
+  "✓ 'p(99)<3000' p(99)=391.19ms",
+  "✓ 'p(95)<1000' p(95)=691ms"
+].join("\n");
+
+test("interprets legacy k6 summary-export false as not exceeded",()=>{
+  const result=verifyK6Summary(fixture(),consoleOutput);
+  assert.equal(result.result,"PASS");
+  assert.equal(result.verified_thresholds.length,5);
+  assert.ok(result.verified_thresholds.every(item=>item.summary_export_threshold_boolean===false));
+  assert.ok(result.note.includes("false means not exceeded"));
+});
+
+test("fails closed when JSON threshold status contradicts measured values",()=>{
+  const invalid=fixture();
+  invalid.metrics.http_req_failed.thresholds["rate<0.01"]=true;
+  assert.throws(()=>verifyK6Summary(invalid,consoleOutput),/contradicts its measured value/);
+});
+
+test("fails closed when console threshold output disagrees with the numeric metrics",()=>{
+  const invalid=consoleOutput.replace("✓ 'p(95)<1500' p(95)=291.5ms","✗ 'p(95)<1500' p(95)=291.5ms");
+  assert.throws(()=>verifyK6Summary(fixture(),invalid),/console threshold status contradicts/);
+});
+
+test("fails closed when the JSON omits p99 or a required threshold",()=>{
+  const invalid=fixture();
+  delete invalid.metrics.http_req_duration["p(99)"];
+  assert.throws(()=>verifyK6Summary(invalid,consoleOutput),/contradicts its measured value/);
+});
