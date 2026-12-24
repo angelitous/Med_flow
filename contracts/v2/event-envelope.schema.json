@@ -227,7 +227,12 @@
             "type": "object",
             "required": [
               "workforce_assignment"
-            ]
+            ],
+            "properties": {
+              "workforce_assignment": {
+                "$ref": "#/properties/data/properties/workforce_assignment"
+              }
+            }
           }
         }
       }
