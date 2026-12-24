@@ -164,6 +164,17 @@ test("demo API enforces role scope and supports task state updates",async t=>{
   const afterBaseReset=await fetch(base+"/api/synthetic-operations/journeys/"+durableEncounter,{headers:{"x-demo-role":"admissions"}});
   assert.equal(afterBaseReset.status,200,"base demo reset must not erase persisted synthetic operations");
   assert.equal((await afterBaseReset.json()).data.encounter.status,"reviewed");
+  const projectedPatients=await fetch(base+"/api/synthetic-operations/patients",{headers:{"x-demo-role":"admissions"}}).then(r=>r.json());
+  assert.equal(projectedPatients.environment,"SYNTHETIC_ONLY");
+  assert.ok(projectedPatients.data.some(item=>item.encounter_id===durableEncounter),"patient census projection must include the durable encounter");
+  const projectedBeds=await fetch(base+"/api/synthetic-operations/beds",{headers:{"x-demo-role":"admissions"}}).then(r=>r.json());
+  assert.equal(projectedBeds.environment,"SYNTHETIC_ONLY");
+  assert.equal(projectedBeds.data.length,501);
+  assert.equal(projectedBeds.data.filter(item=>item.status==="occupied").length,1);
+  const reconciledOverview=await fetch(base+"/api/synthetic-operations/overview",{headers:{"x-demo-role":"admissions"}}).then(r=>r.json());
+  assert.equal(reconciledOverview.data.totals.occupiedBeds,1);
+  assert.equal(reconciledOverview.data.reconciliation.bedStatusDiscrepancies,0);
+  assert.equal(reconciledOverview.data.reconciliation.activeBedAssignments,1);
   const durableDischarge=await fetch(base+"/api/synthetic-operations/journeys/"+durableEncounter+"/discharge",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify({idempotencyKey:"api-reset-discharge-"+Date.now(),dischargeSummary:"Cleanup after API reset persistence test."})});
   assert.equal(durableDischarge.status,201);
  }else{
