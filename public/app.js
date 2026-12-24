@@ -23,7 +23,7 @@ function widthClass(value){const number=Number(value);const bounded=Number.isFin
 function status(s){const map={open:["Pendiente","amber"],in_progress:["En proceso","blue"],blocked:["Bloqueada","red"],completed:["Completada","green"],occupied:["Ocupada","blue"],available:["Disponible","green"],cleaning:["Limpieza","amber"],reserved:["Reservada","purple"]};const x=map[s]||[s,"gray"];return `<span class="pill ${x[1]}">${x[0]}</span>`;}
 function metric(label,value,detail,icon){return `<article class="metric"><div class="metric-top"><span>${label}</span><i>${icon}</i></div><strong>${value}</strong><small>${detail}</small></article>`;}
 function taskRows(tasks){return tasks.map(t=>`<tr><td><b>${esc(t.title)}</b><small class="subline">${esc(t.id)} · ${esc(t.kind)}</small></td><td>${esc(t.patient)}</td><td>${esc(t.owner)}</td><td><span class="priority ${t.priority==="Crítica"?"critical":t.priority==="Alta"?"high":"normal"}">${esc(t.priority)}</span></td><td>${status(t.status)}</td><td><button class="mini-btn" data-task="${esc(t.id)}">Gestionar</button></td></tr>`).join("");}
-function patientRows(patients){return patients.map(p=>`<tr><td><b>${esc(p.name)}</b><small class="subline">${esc(p.id)} · ${esc(p.encounter)}</small></td><td>${esc(p.unit)}</td><td>${esc(p.bed)}</td><td>${esc(p.status)}</td><td><span class="priority ${p.risk==="Alto"?"high":"normal"}">${esc(p.risk)}</span></td><td><div class="progress"><span class="${widthClass(p.completeness)}"></span></div><small class="subline">${p.completeness}% documentación</small></td></tr>`).join("");}
+function patientRows(patients){return patients.map(p=>`<tr><td><b>${esc(p.patient_reference)}</b><small class="subline">${esc(p.encounter_id)}</small></td><td>${esc(p.hospital_short_name)}</td><td>${esc(p.service_name||"Sin servicio")}</td><td>${esc(p.bed_code||"—")}</td><td>${status(p.status)}</td><td>${esc(p.triage_acuity??"—")}</td></tr>`).join("");}
 function admissionWorkspace(patients,beds){
 const pending=patients.filter(p=>p.status==="Admisión pendiente"&&p.bed==="—");
 if(admissionNotice)return `<section class="panel admission-panel"><div class="panel-head"><div><h2>Admisión asistida</h2><p>Registro operativo del entorno de demostración</p></div><span class="pill green">Registrada</span></div><div class="admission-success"><b>✓ ${esc(admissionNotice)}</b><p>El censo DEMO se actualizó en memoria. No se creó ni modificó un expediente clínico real.</p><button class="mini-btn" id="admission-reset">Registrar otra admisión</button></div></section>`;
@@ -84,16 +84,25 @@ const canReset=["director","it_admin"].includes(role);
 return `<section class="panel"><div class="panel-head"><div><h2>Entorno MEDFLOW integrado</h2><p>Los dos espacios DEMO originales siguen en memoria; Operación hospitalaria durable usa PostgreSQL en un esquema sintético aislado.</p></div><span class="live-tag">SERVIDOR COMPARTIDO</span></div><div class="two-col"><section class="callout"><b>Centro de operaciones hospitalarias</b><p>${esc(operations.institution)} · ${esc(operations.patientRecords)} referencias sintéticas · ${esc(operations.bedRecordsInSample)} registros de cama en muestra · ${esc(operations.activeTasks)} tareas activas.</p><p><a class="mini-btn" href="/">Abrir centro de mando</a></p></section><section class="callout"><b>Campus y simulación 2.5D</b><p>${esc(campus.institution)} · ${esc(campus.modeledBeds)} camas modeladas · ${esc(campus.trackedSyntheticPatients)} pacientes sintéticos · ${esc(campus.buildings)} edificios · ${esc(campus.networkSites)} nodos de red.</p><p><a class="mini-btn" href="/synthetic-hospital.html">Abrir hospital sintético ↗</a></p></section></div><div class="control-row"><span class="check">✓</span> El centro de mando y el campus comparten el proceso y el reinicio base; Operación sintética durable conserva sus encuentros en PostgreSQL.</div><div class="control-row"><span class="check">✓</span> Los conjuntos históricos del centro de mando y campus no se sincronizan automáticamente con el esquema operativo persistido; la vista de PostgreSQL se muestra por separado.</div><div class="control-row"><span class="check">✓</span> Sin escritura al Core clínico PostgreSQL ni a sistemas hospitalarios externos.</div>${canReset?`<div class="callout"><b>Control de demostración</b><p>Restablece solo el centro de mando y el campus DEMO en memoria. No elimina encuentros ni camas del módulo Operación sintética durable.</p><button id="demo-reset-environment" class="mini-btn" type="button">Reiniciar espacios base</button><span id="demo-reset-feedback" role="status"></span></div>`:""}</section>`;
 }
 function syntheticOperationsPanel(data){
-if(!data)return `<section class="panel"><div class="panel-head"><div><h2>Operación hospitalaria persistida</h2><p>El censo PostgreSQL no está disponible en este modo de ejecución.</p></div><span class="pill amber">NO CONFIGURADO</span></div><div class="callout"><b>Sin cifras operativas disponibles</b><p>El módulo no sustituye el censo DEMO en memoria. Configura el esquema aislado de operaciones sintéticas para habilitar admisiones, camas, traslados y egresos persistidos.</p><p><a class="mini-btn" href="/synthetic-operations.html">Abrir operación sintética ↗</a></p></div></section>`;
+if(!data)return `<section class="panel"><div class="panel-head"><div><h2>Censo operativo persistido</h2><p>La fuente PostgreSQL aislada no está disponible en este modo de ejecución.</p></div><span class="pill amber">NO CONFIGURADO</span></div><div class="callout"><b>Sin cifras operativas disponibles</b><p>El centro de mando no sustituye este censo con registros de memoria. Configura el esquema synthetic_demo para mostrar camas, encuentros y traslados persistidos.</p><p><a class="mini-btn" href="/synthetic-operations.html">Abrir operación sintética ↗</a></p></div></section>`;
 const totals=data.totals||{};
-return `<section class="panel"><div class="panel-head"><div><h2>Operación hospitalaria persistida</h2><p>Resumen de los tres hospitales desde PostgreSQL; separado de la simulación de red en memoria.</p></div><span class="live-tag">POSTGRESQL · SYNTHETIC_ONLY</span></div>
+const provenance=data.provenance||{};
+const reconciliation=data.reconciliation||{};
+const snapshot=provenance.period?.snapshotAt?new Date(provenance.period.snapshotAt).toLocaleString("es-MX"):"No disponible";
+const discrepancies=Number(reconciliation.bedStatusDiscrepancies??-1);
+const consistency=discrepancies===0&&Number(reconciliation.occupiedBeds)===Number(reconciliation.activeBedAssignments)
+  ? "Inventario y asignaciones conciliados"
+  : "Conciliación pendiente: revisar cama y asignación antes de interpretar el censo";
+const sourceTables=Array.isArray(provenance.sourceTables)?provenance.sourceTables.join(", "):"synthetic_demo";
+return `<section class="panel"><div class="panel-head"><div><h2>Censo operativo persistido</h2><p>Fuente canónica de demostración para camas, encuentros activos y traslados de los tres hospitales.</p></div><span class="live-tag">POSTGRESQL · SYNTHETIC_ONLY</span></div>
 <div class="metric-grid compact">
 ${metric("Hospitales",totals.hospitals??0,"Perfiles persistidos","▦")}
-${metric("Camas inventariadas",totals.inventoryBeds??0,"Inventario persistido","▥")}
-${metric("Camas ocupadas",totals.occupiedBeds??0,"Asignaciones activas","●")}
-${metric("Encuentros activos",totals.activeEncounters??0,"Episodios abiertos","⇄")}
-${metric("Traslados",totals.transfers??0,"Movimientos persistidos","↗")}
-</div><div class="callout"><b>Fuente y límites</b><p>El censo se deriva de las asignaciones transaccionales del esquema synthetic_demo. Los perfiles, pacientes y episodios son ficticios; las capacidades de referencia no constituyen un censo operativo observado. No se comparte expediente con el Core clínico.</p><p><a class="mini-btn" href="/synthetic-operations.html">Abrir el flujo hospitalario persistido ↗</a></p></div></section>`;
+${metric("Camas de inventario",totals.inventoryBeds??0,"Registros de synthetic_demo.beds","▥")}
+${metric("Camas ocupadas",totals.occupiedBeds??0,"Estado persistido","●")}
+${metric("Camas disponibles",totals.availableBeds??0,"Estado persistido","＋")}
+${metric("Encuentros activos",totals.activeEncounters??0,"Excluye egresados y cancelados","⇄")}
+${metric("Traslados únicos",totals.transfers??0,"Una fila por traslado","↗")}
+</div><div class="callout"><b>Procedencia y conciliación</b><p>${esc(consistency)} · ${discrepancies<0?"sin reporte":discrepancies+" discrepancia(s) de cama"}.</p><p>Proyección: ${esc(provenance.projectionVersion||"synthetic-operations-overview.v1")} · corte: ${esc(snapshot)} · tablas: ${esc(sourceTables)}.</p><p>Los 501 cupos de referencia describen perfiles sintéticos y no equivalen a una observación de capacidad institucional. El esquema no consulta ni escribe en el Core clínico.</p><p><a class="mini-btn" href="/synthetic-operations.html">Abrir el flujo hospitalario persistido ↗</a></p></div></section>`;
 }
 function syntheticNetworkPanel(data){
 const hospitals=Array.isArray(data?.hospitals)?data.hospitals:[];
@@ -122,40 +131,52 @@ return `<section class="panel network-overview-panel">
 </section>`;
 }
 async function render(){
-const [overview,tasks,patients,manifest,network,syntheticOperations]=await Promise.all([api("/api/overview"),api("/api/tasks"),api("/api/patients"),api("/api/demo/manifest"),api("/api/synthetic-hospital/network/overview"),api("/api/synthetic-operations/overview").catch(()=>null)]);
+const [tasks,syntheticOperations]=await Promise.all([
+  api("/api/tasks"),
+  api("/api/synthetic-operations/overview").catch(()=>null)
+]);
+const needsPatients=syntheticOperations&&["patient-flow","clinical"].includes(page);
+const patients=needsPatients?await api("/api/synthetic-operations/patients"):[];
+let beds=[];
+if(syntheticOperations&&page==="beds")beds=await api("/api/synthetic-operations/beds");
 let html="";
 if(page==="overview"){
-const m=overview.metrics;
-const occupancyPct=m.total_beds?Math.round(m.occupied_beds/m.total_beds*100):0;
-const completedTaskPct=tasks.length?Math.round(tasks.filter(task=>task.status==="completed").length/tasks.length*100):0;
-html=`<div class="metric-grid">${metric("Camas ocupadas",m.occupied_beds+"/"+m.total_beds,occupancyPct+"% de ocupación reportada","▥")}${metric("Pacientes en espera",m.ed_waiting,"Urgencias y admisión","◷")}${metric("Admisiones del día",m.admissions_today,"Corte operativo DEMO","＋")}${metric("Pendientes activos",m.open_tasks,"Con responsable asignado","☷")}${metric("Alertas por reconocer",m.critical_alerts,"Requieren revisión del equipo","!")}${metric("Documentación",m.documentation_completion+"%","Indicador de completitud","▤")}</div>
-${syntheticNetworkPanel(network)}
-${syntheticOperationsPanel(syntheticOperations)}
-<div class="two-col"><section class="panel"><div class="panel-head"><div><h2>Actividad reciente</h2><p>Eventos registrados en el entorno de demostración</p></div><span class="live-tag">EN VIVO · DEMO</span></div><div class="timeline">${overview.activity.map(a=>`<div class="timeline-item"><span class="timeline-dot"></span><div><div class="timeline-title">${esc(a.title)}</div><p>${esc(a.detail)}</p><small>${esc(a.time)} · ${esc(a.actor)}</small></div></div>`).join("")}</div></section>
-<section class="panel"><div class="panel-head"><div><h2>Rendimiento operativo</h2><p>Indicadores de la institución sintética</p></div></div><div class="progress-block"><div><span>Ocupación hospitalaria reportada</span><b>${occupancyPct}%</b></div><div class="bar"><i class="${widthClass(occupancyPct)}"></i></div></div><div class="progress-block"><div><span>Completitud documental</span><b>${m.documentation_completion}%</b></div><div class="bar"><i class="${widthClass(m.documentation_completion)}"></i></div></div><div class="progress-block"><div><span>Resolución de tareas DEMO</span><b>${completedTaskPct}%</b></div><div class="bar"><i class="${widthClass(completedTaskPct)}"></i></div></div><div class="callout"><b>Alcance de los indicadores</b><p>Son cifras de muestra sintética. El inventario visible de camas es una selección de registros, no el inventario completo de 180 camas reportadas.</p></div></section></div>`;
-html+=demoIntegrationPanel(manifest);
-html+=table("Pendientes que requieren atención","Cola priorizada de trabajo institucional",["Actividad","Referencia","Responsable","Prioridad","Estado",""],tasks.filter(t=>t.status!=="completed").slice(0,4).map(t=>{return document.createElement("tr"),null;}));
-html=html.replace(/<tbody>.*?<\/tbody>/s, `<tbody>${taskRows(tasks.filter(t=>t.status!=="completed").slice(0,4))}</tbody>`);
+html=syntheticOperationsPanel(syntheticOperations);
+html+=`<section class="panel"><div class="panel-head"><div><h2>Fronteras de integración</h2><p>El censo principal ya no combina cifras operativas de bases incompatibles.</p></div><span class="pill gray">ALCANCE EXPLÍCITO</span></div>
+<div class="control-row"><span class="check">✓</span> El censo de camas y encuentros activos proviene de PostgreSQL synthetic_demo; pacientes y camas se consultan en las mismas tablas operativas.</div>
+<div class="control-row"><span class="check">✓</span> El campus 2.5D permanece como simulación independiente y no se suma al inventario persistido ni a la ocupación del centro de mando.</div>
+<div class="control-row"><span class="check">✓</span> PISET, Workforce y los espacios auxiliares siguen pendientes de integración gobernada; sus valores no se presentan como indicadores del censo canónico.</div>
+<div class="control-row"><span class="check">✓</span> No existe lectura ni escritura del expediente clínico institucional desde este entorno sintético.</div></section>`;
 }else if(page==="patient-flow"){
-html=`<div class="metric-grid compact">${metric("En seguimiento",patients.length,"Pacientes DEMO","◎")}${metric("Admisión pendiente",patients.filter(p=>p.status.includes("pendiente")).length,"Requiere completar flujo","＋")}${metric("Riesgo alto",patients.filter(p=>p.risk==="Alto").length,"Señal informativa no diagnóstica","!")}${metric("Documentación promedio",Math.round(patients.reduce((a,p)=>a+p.completeness,0)/patients.length)+"%","Completitud de campos","▤")}</div>`;
-html+=table("Censo y recorrido del paciente","Identificadores ficticios · estado operativo y pendientes",["Paciente / episodio","Servicio","Cama","Estado","Nivel de atención","Expediente"],patientRows(patients));
-if(["director","nurse","admissions"].includes(role)){
-const beds=await api("/api/beds");
-html+=admissionWorkspace(patients,beds);
+if(!syntheticOperations){html=syntheticOperationsPanel(null);}
+else{
+const assigned=patients.filter(p=>p.bed_id).length;
+const unassigned=patients.length-assigned;
+const urgent=patients.filter(p=>Number(p.triage_acuity)<=2).length;
+html=`<div class="metric-grid compact">${metric("Encuentros activos",patients.length,"Censo PostgreSQL","◎")}${metric("Con cama asignada",assigned,"Asignación activa persistida","▥")}${metric("Sin cama asignada",unassigned,"Requiere revisión operativa","＋")}${metric("Triage 1–2",urgent,"Prioridad sintética; no diagnóstico","!")}</div>`;
+html+=table("Censo activo de encuentros","Una fila por encuentro activo · identificadores sintéticos · sin expediente clínico institucional",["Paciente / encuentro","Hospital","Servicio","Cama","Estado","Triage"],patientRows(patients));
+html+=`<section class="panel"><div class="callout"><b>Recorrido y transiciones</b><p>El registro, asignación de cama, observaciones, evolución, interconsulta simulada, revisión no profesional, traslado y egreso se ejecutan en el módulo persistido.</p><p><a class="mini-btn" href="/synthetic-operations.html">Abrir operación hospitalaria ↗</a></p></div></section>`;
 }
 }else if(page==="tasks"){
-html+=table("Bandeja institucional de tareas","Actualiza el estado para demostrar el flujo de trabajo",["Actividad","Referencia","Responsable","Prioridad","Estado","Acción"],taskRows(tasks));
+html+=table("Bandeja de tareas de demostración","Muestra volátil heredada; no forma parte del censo PostgreSQL ni de una asignación institucional",["Actividad","Referencia","Responsable","Prioridad","Estado","Acción"],taskRows(tasks));
 }else if(page==="beds"){
-const beds=await api("/api/beds");
-html+=`<div class="metric-grid compact">${metric("Total de camas",beds.length,"Muestra del inventario DEMO","▥")}${metric("Ocupadas",beds.filter(b=>b.status==="occupied").length,"Con episodio asociado","●")}${metric("Disponibles",beds.filter(b=>b.status==="available").length,"Listas para asignación","＋")}${metric("En proceso",beds.filter(b=>["cleaning","reserved"].includes(b.status)).length,"Limpieza o reserva","◷")}</div><div class="bed-grid">${beds.map(b=>`<article class="bed-card"><div class="bed-top"><b>${esc(b.id)}</b>${status(b.status)}</div><span>${esc(b.unit)}</span><strong>${esc(b.patient||"Sin paciente asignado")}</strong><small>${b.since?"Desde "+esc(b.since):"Disponible"}</small></article>`).join("")}</div>`;
+if(!syntheticOperations){html=syntheticOperationsPanel(null);}
+else{
+const occupied=beds.filter(b=>b.status==="occupied").length;
+const available=beds.filter(b=>b.status==="available").length;
+const other=beds.length-occupied-available;
+html=`<div class="metric-grid compact">${metric("Camas inventariadas",beds.length,"Inventario PostgreSQL","▥")}${metric("Ocupadas",occupied,"Asignación activa","●")}${metric("Disponibles",available,"Estado persistido","＋")}${metric("No asignables",other,"Reserva, limpieza o mantenimiento","◷")}</div><div class="bed-grid">${beds.map(b=>`<article class="bed-card"><div class="bed-top"><b>${esc(b.bed_code)}</b>${status(b.status)}</div><span>${esc(b.hospital_short_name)} · ${esc(b.service_name)}</span><strong>${esc(b.patient_reference||"Sin encuentro activo")}</strong><small>${b.assigned_at?"Asignada desde "+esc(new Date(b.assigned_at).toLocaleString("es-MX")):"Sin asignación activa"}</small></article>`).join("")}</div>`;
+}
 }else if(page==="clinical"){
-html+=`<div class="notice"><b>Área clínica de demostración.</b> Los siguientes registros son ejemplos sintéticos. No constituyen notas clínicas reales ni recomendaciones médicas.</div>`;
-html+=table("Episodios con documentación","Separación entre captura, borrador y validación profesional",["Paciente / episodio","Servicio","Estado","Nivel de documentación","Pendiente"],patients.map(p=>`<tr><td><b>${esc(p.name)}</b><small class="subline">${esc(p.encounter)}</small></td><td>${esc(p.unit)}</td><td>${esc(p.status)}</td><td><div class="progress"><span class="${widthClass(p.completeness)}"></span></div><small class="subline">${p.completeness}% · indicador de completitud</small></td><td>${esc(p.pending)}</td></tr>`)); 
+if(!syntheticOperations){html=syntheticOperationsPanel(null);}
+else{
+html+=`<div class="notice"><b>Vista de demostración no clínica.</b> Se muestran referencias sintéticas de encuentros y su estado operativo. No contiene diagnósticos, decisiones terapéuticas ni atestaciones profesionales.</div>`;
+html+=table("Encuentros sintéticos activos","La fuente es synthetic_demo; esta vista no es un expediente clínico",["Paciente / encuentro","Hospital","Servicio","Estado","Triage"],patientRows(patients));
+}
 }else if(page==="governance"){
 const g=await api("/api/governance");
 html+=`<div class="metric-grid compact">${metric("Eventos visibles",g.audit_events,"Actividad sintética","◇")}${metric("Entorno","DEMO","Sin datos identificables","⌑")}${metric("Fuentes autoritativas","Por configurar","No conectadas a sistemas reales","⇄")}${metric("Persistencia","Temporal","Memoria del proceso","◷")}</div><div class="two-col"><section class="panel"><div class="panel-head"><div><h2>Integraciones institucionales</h2><p>Estado explícito de conectores</p></div></div>${g.integrations.map(i=>`<div class="integration-row"><span>${esc(i.name)}</span>${status(i.state==="simulado"?"in_progress":"blocked")}</div>`).join("")}</section><section class="panel"><div class="panel-head"><div><h2>Controles activos</h2><p>Límites del prototipo</p></div></div>${g.controls.map(c=>`<div class="control-row"><span class="check">✓</span>${esc(c)}</div>`).join("")}</section></div>`;
-}
-else if(["diagnostics","pharmacy","workforce","supply","finance","facilities","intelligence"].includes(page)){
+}else if(["diagnostics","pharmacy","workforce","supply","finance","facilities","intelligence"].includes(page)){
 const ws=await api("/api/workspaces/"+page);
 html+=table(ws.title,ws.description,ws.columns,ws.rows.map(row=>`<tr>${row.map(cell=>`<td>${esc(cell)}</td>`).join("")}</tr>`));
 }
