@@ -139,3 +139,131 @@ test("worker configuration and lifecycle transitions fail closed", async () => {
   assert.throws(() => supervisor.start(), /only be started once/);
   await supervisor.stop();
 });
+
+test("worker publisher accepts processed and duplicate events and emits only bounded batch metadata", async () => {
+  for (const status of ["processed", "duplicate_suppressed"]) {
+    const batches = [];
+    let attempts = 0;
+    const supervisor = createWorkforceEventWorkerSupervisor({
+      relayPool: fakePool(),
+      consumerPool: fakePool(),
+      workerId: "medflow-workforce-test:publisher-" + status,
+      intervalMs: 250,
+      batchSize: 7,
+      maxAttempts: 3,
+      runBatch: async (_pool, options) => {
+        attempts += 1;
+        assert.equal(options.batchSize, 7);
+        assert.equal(options.maxAttempts, 3);
+        assert.deepEqual(options.aggregateTypes, ["workforce_assignment"]);
+        await options.publish({ id: "synthetic-event" });
+        return { claimed: 1, published: 1, retryable: 0, deadLettered: 0, rejected: 0 };
+      },
+      consumeEvent: async (_pool, event) => {
+        assert.deepEqual(event, { id: "synthetic-event" });
+        return { status };
+      },
+      onBatch: entry => batches.push(entry)
+    });
+
+    supervisor.start();
+    await waitFor(() => supervisor.snapshot().completedBatches === 1);
+    await supervisor.stop();
+
+    assert.equal(attempts, 1);
+    assert.equal(batches.length, 1);
+    assert.equal(batches[0].event, "workforce_event_batch");
+    assert.equal(batches[0].claimed, 1);
+    assert.equal(supervisor.snapshot().failedBatches, 0);
+  }
+});
+
+test("deferred version gaps stay retryable while other consumer rejections are permanent", async () => {
+  for (const status of ["deferred_version_gap", "invalid_event"]) {
+    const errors = [];
+    let publishError;
+    const supervisor = createWorkforceEventWorkerSupervisor({
+      relayPool: fakePool(),
+      consumerPool: fakePool(),
+      workerId: "medflow-workforce-test:consumer-" + status,
+      intervalMs: 250,
+      runBatch: async (_pool, options) => {
+        try {
+          await options.publish({ id: "synthetic-event" });
+        } catch (error) {
+          publishError = error;
+          throw error;
+        }
+        return { claimed: 1, published: 1, retryable: 0, deadLettered: 0, rejected: 0 };
+      },
+      consumeEvent: async () => ({ status }),
+      onError: entry => {
+        errors.push(entry);
+        throw new Error("Logging adapter failure must be isolated");
+      },
+      onStopped: () => {
+        throw new Error("Stopped logger failure must be isolated");
+      }
+    });
+
+    supervisor.start();
+    await waitFor(() => supervisor.snapshot().failedBatches === 1);
+    await supervisor.stop();
+
+    assert.equal(publishError.code, status.toUpperCase());
+    assert.equal(publishError.permanent, status !== "deferred_version_gap");
+    assert.equal(errors.length, 1);
+    assert.equal(errors[0].error_code, status.toUpperCase());
+    assert.equal(supervisor.snapshot().stopped, true);
+  }
+});
+
+test("supervisor validates adapters and observers and reports pool-close failures after closing both pools", async () => {
+  const relayPool = fakePool();
+  const consumerPool = fakePool();
+  assert.throws(
+    () => createWorkforceEventWorkerSupervisor({ consumerPool }),
+    /relay pool/
+  );
+  assert.throws(
+    () => createWorkforceEventWorkerSupervisor({ relayPool }),
+    /consumer pool/
+  );
+  assert.throws(
+    () => createWorkforceEventWorkerSupervisor({ relayPool, consumerPool, runBatch: null }),
+    /adapters/
+  );
+  assert.throws(
+    () => createWorkforceEventWorkerSupervisor({ relayPool, consumerPool, consumeEvent: null }),
+    /adapters/
+  );
+  assert.throws(
+    () => createWorkforceEventWorkerSupervisor({ relayPool, consumerPool, onBatch: null }),
+    /observers/
+  );
+
+  let relayCloseCalls = 0;
+  let consumerCloseCalls = 0;
+  const failing = createWorkforceEventWorkerSupervisor({
+    relayPool: {
+      end: async () => {
+        relayCloseCalls += 1;
+        throw new Error("relay pool close failed");
+      }
+    },
+    consumerPool: {
+      end: async () => {
+        consumerCloseCalls += 1;
+      }
+    },
+    workerId: "medflow-workforce-test:pool-close",
+    intervalMs: 250,
+    runBatch: async () => ({ claimed: 0 })
+  });
+  failing.start();
+  await assert.rejects(() => failing.stop(), AggregateError);
+  assert.equal(relayCloseCalls, 1);
+  assert.equal(consumerCloseCalls, 1);
+  assert.equal(failing.snapshot().stopped, true);
+});
+
