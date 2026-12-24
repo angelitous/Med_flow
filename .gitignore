@@ -4,6 +4,7 @@ coverage/
 .env.*
 !.env.example
 deployment/onprem.env
+deployment/demo.env
 deployment/secrets/
 artifacts/
 *.log
