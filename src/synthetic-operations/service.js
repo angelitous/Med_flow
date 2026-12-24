@@ -184,7 +184,7 @@ export function createSyntheticOperationsService({pool}) {
 
   async function pisetProjection() {
     const result=await pool.query(
-      "SELECT h.hospital_id,h.short_name,h.provider,h.municipality,h.model_version,h.source_references,h.capacity_reference_beds,COUNT(b.bed_id)::int AS inventory_beds,COUNT(b.bed_id) FILTER (WHERE b.status='occupied')::int AS occupied_beds,COUNT(b.bed_id) FILTER (WHERE b.status='available')::int AS available_beds,(SELECT COUNT(*)::int FROM synthetic_demo.encounters e WHERE e.hospital_id=h.hospital_id AND e.status NOT IN ('discharged','cancelled')) AS active_encounters,statement_timestamp() AS snapshot_at FROM synthetic_demo.hospitals h LEFT JOIN synthetic_demo.beds b ON b.hospital_id=h.hospital_id GROUP BY h.hospital_id ORDER BY h.provider_code"
+      "SELECT h.hospital_id,h.short_name,h.provider,h.municipality,h.model_version,h.source_references,h.capacity_reference_beds,COUNT(b.bed_id)::int AS inventory_beds,COUNT(a.assignment_id)::int AS occupied_beds,COUNT(b.bed_id) FILTER (WHERE b.status='available')::int AS available_beds,COUNT(*) FILTER (WHERE b.bed_id IS NOT NULL AND ((b.status='occupied') <> (a.assignment_id IS NOT NULL)))::int AS bed_status_discrepancies,(SELECT COUNT(*)::int FROM synthetic_demo.encounters e WHERE e.hospital_id=h.hospital_id AND e.status NOT IN ('discharged','cancelled')) AS active_encounters,statement_timestamp() AS snapshot_at FROM synthetic_demo.hospitals h LEFT JOIN synthetic_demo.beds b ON b.hospital_id=h.hospital_id LEFT JOIN synthetic_demo.bed_assignments a ON a.hospital_id=b.hospital_id AND a.bed_id=b.bed_id AND a.released_at IS NULL GROUP BY h.hospital_id ORDER BY h.provider_code"
     );
     const snapshotAt=result.rows[0]?.snapshot_at||new Date().toISOString();
     return {
@@ -195,6 +195,7 @@ export function createSyntheticOperationsService({pool}) {
       projectionVersion:"medflow.synthetic-operations.piset-capacity.v1",
       geographyLevel:"facility",
       period:{kind:"point_in_time",snapshotAt,date:new Date(snapshotAt).toISOString().slice(0,10)},
+      reconciliation:{bedStatusDiscrepancies:result.rows.reduce((sum,row)=>sum+row.bed_status_discrepancies,0)},
       hospitals:result.rows.map(row=>({
         geoCode:row.hospital_id,
         geoLabel:row.short_name,
