@@ -11,6 +11,8 @@ import {assertStructuredIntakeImport,buildStructuredIntakePreview} from "./intak
 import {loadIdentifierKeyring} from "./patient-administration/identifier-tokenization.js";
 import {loadOidcBrowserConfig} from "./infrastructure/identity/oidc-browser-config.js";
 import {createSyntheticHospitalService} from "./synthetic-hospital/service.js";
+import {createSyntheticDemoPool} from "./infrastructure/postgres/pool.js";
+import {createSyntheticOperationsService} from "./synthetic-operations/service.js";
 import {createPisetDemoService} from "./piset/demo-service.js";
 import {loadFileSecrets} from "./infrastructure/config/load-file-secrets.js";
 import {loadScimConnectorConfig} from "./workforce/scim-config.js";
@@ -69,6 +71,8 @@ if(runtimeMode==="institutional"&&(!oidcBrowserConfig||!oidcSetupBrowserConfig||
 }
 const handleCoreV1 = createCoreV1Handler({pool:corePool,verifyAccessToken,identityKeyring});
 const syntheticHospital = runtimeMode==="demo" ? createSyntheticHospitalService() : null;
+const syntheticDemoPool = runtimeMode==="demo" && Boolean(process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL) ? createSyntheticDemoPool() : null;
+const syntheticOperations = syntheticDemoPool ? createSyntheticOperationsService({pool:syntheticDemoPool}) : null;
 const pisetDemo = runtimeMode==="demo" ? createPisetDemoService() : null;
 
 function buildDemoManifest() {
@@ -150,6 +154,13 @@ const server=http.createServer(async(req,res)=>{
       if (Object.keys(command).length) return json(res, 400, { error: { code: "UNKNOWN_FIELD", message: "El reinicio no acepta parámetros." } });
       return json(res, 200, envelope("demo-reset", resetDemoState()));
     }
+    if(runtimeMode==="demo"&&url.pathname.startsWith("/api/synthetic-operations/")){
+      if(!syntheticOperations)return json(res,503,{error:{code:"SYNTHETIC_DATABASE_NOT_CONFIGURED",message:"La base de operaciones sintéticas no está configurada. El padrón DEMO original permanece separado."}});
+      if(!["GET","POST"].includes(req.method))return json(res,405,{error:{code:"METHOD_NOT_ALLOWED",message:"Método no permitido."}});
+      const body=req.method==="POST"?await readBody(req,65536):undefined;
+      const result=await syntheticOperations.handle(req.method,url.pathname,body,roleOf(req));
+      return json(res,result.status,result.body);
+    }
     if(req.method==="GET"&&url.pathname==="/healthz")return json(res,200,{status:"ok"});
     if(runtimeMode==="demo"&&url.pathname.startsWith("/api/health-system/")){
       if(req.method!=="GET")return json(res,405,{error:{code:"METHOD_NOT_ALLOWED",message:"El registro sanitario de referencia es de solo lectura en DEMO."}});
@@ -187,7 +198,7 @@ const server=http.createServer(async(req,res)=>{
       if(runtimeMode!=="institutional")return json(res,404,{error:{code:"NOT_FOUND",message:"Endpoint no encontrado."}});
       return await handleCoreV1(req,res,url);
     }
-    if(runtimeMode==="demo"&&req.method==="GET"&&url.pathname==="/api/health")return json(res,200,envelope("health",{status:"ok",mode:"synthetic-demo",persistence:"volatile-memory",database:"not-configured"}));
+    if(runtimeMode==="demo"&&req.method==="GET"&&url.pathname==="/api/health")return json(res,200,envelope("health",{status:"ok",mode:"synthetic-demo",persistence:"volatile-memory",syntheticOperationsPersistence:syntheticDemoPool?"dedicated-postgresql-schema":"not-configured",database:"clinical-core-not-configured"}));
     if(runtimeMode==="demo"&&url.pathname.startsWith("/api/")){
       const role=roleOf(req);
       if(url.pathname==="/api/piset/overview"&&req.method==="GET"){
@@ -298,7 +309,7 @@ server.maxHeadersCount=64;
 server.headersTimeout=15000;
 server.requestTimeout=30000;
 server.keepAliveTimeout=5000;
-server.on("close",()=>{if(corePool)void corePool.end();});
+server.on("close",()=>{if(corePool)void corePool.end();if(syntheticDemoPool)void syntheticDemoPool.end();});
 server.listen(port,"0.0.0.0",()=>console.log("MEDFLOW "+runtimeMode+" runtime listening on port "+port));
 let shuttingDown=false;
 function shutdown(){
