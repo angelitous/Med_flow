@@ -334,30 +334,30 @@
       "migrationPolicy": "none"
     },
     {
-      "moduleId": "clinical-case-incidence-bridge",
-      "owner": "piset",
+      "moduleId": "synthetic-intervention-validation-lab",
+      "owner": "synthetic-hospital",
       "contractVersion": "1.0.0",
-      "status": "pending_pr",
-      "pullRequest": 98,
+      "status": "implemented",
       "requiredPaths": [
-        "src/piset/clinical-case-incidence-bridge.js"
+        "src/synthetic-hospital/intervention-lab.js",
+        "src/synthetic-hospital/service.js",
+        "simulation/interventions/run.js",
+        "test/synthetic-hospital/intervention-lab.test.js",
+        "test/synthetic-hospital/service.test.js",
+        "docs/research/synthetic-intervention-validation-protocol.md"
       ],
       "dependsOn": [
         {
-          "moduleId": "population-health-signals",
-          "contractRange": "^1.0.0"
-        },
-        {
-          "moduleId": "population-alert-provenance",
+          "moduleId": "synthetic-hospital-network",
           "contractRange": "^1.0.0"
         }
       ],
-      "domainId": "piset",
+      "domainId": "synthetic-hospital",
       "readsFrom": [
-        "piset"
+        "synthetic-hospital"
       ],
       "writesTo": [
-        "piset"
+        "synthetic-hospital"
       ],
       "migrationPolicy": "none"
     }

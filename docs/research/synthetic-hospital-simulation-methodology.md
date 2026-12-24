@@ -57,3 +57,18 @@ The first replication emits a full, time-ordered stream with stable event IDs: a
 The simulation's summary metrics are aggregated over all replications. The operational state projection is only the first replication. It is intended for interface integration and deterministic scenario inspection, not for estimating the distribution of real hospital states.
 
 The runtime enforces internal transition guards, event de-duplication and optimistic state-version checks for demo commands. It does not implement database transactions, cross-process idempotency, real workforce credentials, clinical role authorization, external event delivery or persistence. These remain separate engineering work before any institutional deployment.
+
+
+## Synthetic intervention and stress-validation extension (v1.0)
+
+The intervention laboratory extends this baseline with six controlled factors: demand, workforce slots, bed availability, diagnostic capacity/turnaround, data quality, and site shift. Its scenario design combines a baseline, a deterministic pairwise covering array, one-factor-at-a-time contrasts, and a compound worst-case scenario.
+
+It creates synthetic workflow sequences with explicit anomaly oracles (missing references, duplicate event IDs, non-monotonic timestamps, unsupported presentation codes, and incompatible time units). The validation gate checks that each injected anomaly is detected, no missing value is imputed, duplicate events are removed idempotently from the normalized projection, and no synthetic record becomes training- or clinically-eligible.
+
+- Protocol: [Synthetic Intervention Validation Protocol](synthetic-intervention-validation-protocol.md)
+- Source: `src/synthetic-hospital/intervention-lab.js`
+- Unit tests: `test/synthetic-hospital/intervention-lab.test.js`
+- CLI: `npm run simulation:interventions:smoke` and `npm run simulation:interventions:stress`
+- Demo API: `GET /api/synthetic-hospital/intervention-lab/scenarios` and `POST /api/synthetic-hospital/intervention-lab/run`
+
+**Boundary:** this is an operational/data-quality stress laboratory, not a clinical treatment simulator. It deliberately does not simulate medication, surgical or other treatment effects, diagnostic truth, or patient outcomes. A successful run proves only the stated software invariants and simulator properties. Local calibration, external validation and independent clinical review remain outstanding.

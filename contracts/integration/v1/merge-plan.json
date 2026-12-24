@@ -98,25 +98,6 @@
       "commitsBehindTargetBase": 0,
       "commitsBehindIntegrationSnapshot": 17,
       "mergeStatus": "needs_rebase"
-    },
-    {
-      "pullRequest": 98,
-      "branch": "feat/piset-clinical-case-rate-bridge-20261223",
-      "after": [
-        77,
-        79
-      ],
-      "sharedFiles": [
-        "src/piset/population-health-signals.js",
-        "test/piset/population-health-signals.test.js"
-      ],
-      "notes": "Stacked on PR #79 and dependent on #77. Case-definition version validation was corrected; rebase and rerun aggregate authorization, privacy, denominator and small-cell suppression tests.",
-      "baseBranch": "fix/piset-alert-provenance-fingerprint-20261223",
-      "baseSha": "d091cf50cbd4d031ffc787fce28cb74fd6de5f19",
-      "headSha": "be15d7c8bfeae45a70da23a34ec79a6ce066ddd7",
-      "commitsBehindTargetBase": 0,
-      "commitsBehindIntegrationSnapshot": 11,
-      "mergeStatus": "needs_rebase"
     }
   ],
   "sharedPathOwners": {
@@ -127,8 +108,7 @@
     ],
     "src/piset/population-health-signals.js": [
       77,
-      79,
-      98
+      79
     ],
     "src/piset/repository.js": [
       77,
@@ -137,8 +117,7 @@
     ],
     "test/piset/population-health-signals.test.js": [
       77,
-      79,
-      98
+      79
     ],
     "README.md": [
       77,
@@ -158,7 +137,7 @@
     "security_quality_gates_pass",
     "independent_clinical_or_epidemiology_review_when_applicable"
   ],
-  "snapshotAt": "2026-12-23T20:41:05.979Z",
+  "snapshotAt": "2026-12-24T03:34:19.005Z",
   "sharedPathResolution": {
     "package.json": "Keep every valid package script from #76, #77 and #78; reconcile dependencies and keep package-lock.json consistent.",
     ".github/workflows/test.yml": "Retain existing CI jobs; add the integration readiness check exactly once; verify workflow order and actionlint.",
@@ -173,6 +152,7 @@
     "PR #79 must remain stacked on #77 until #77 is merged; then retarget #79 to the integration base and revalidate.",
     "No shared file is resolved by taking an entire stale branch file; use semantic composition and review the complete result.",
     "All feature PRs must be retargeted to the same current integration branch before final merge.",
-    "The exact candidate merge commit must pass all mandatory checks."
+    "The exact candidate merge commit must pass all mandatory checks.",
+    "PR #98 is deferred from the staged merge sequence until its upstream branch is stable and its aggregate authorization, source/denominator provenance and small-cell suppression contract has been revalidated."
   ]
 }
