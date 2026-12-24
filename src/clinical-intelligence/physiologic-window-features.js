@@ -31,8 +31,22 @@ export function aggregatePhysiologicWindow(observations, { windowStart, windowEn
   const end = parseWindowTimestamp(windowEnd, "windowEnd");
   if (end <= start) throw new RangeError("windowEnd must be later than windowStart");
   const groups = new Map();
+  let scope = null;
   for (const observation of observations) {
     if (!observation || observation.schemaVersion !== PHYSIOLOGIC_OBSERVATION_SCHEMA) throw new TypeError("Unsupported physiologic observation schema");
+    const candidateScope = {
+      datasetRef: observation.datasetRef,
+      facilityRef: observation.facilityRef,
+      visitRef: observation.visitRef,
+      patientPartitionKey: observation.patientPartitionKey
+    };
+    if (Object.values(candidateScope).some(value => typeof value !== "string" || value.length === 0)) {
+      throw new TypeError("Physiologic observation is missing required patient/visit/dataset scope");
+    }
+    if (scope === null) scope = candidateScope;
+    else if (Object.keys(scope).some(key => scope[key] !== candidateScope[key])) {
+      throw new Error("Physiologic window cannot mix patient, visit, facility or dataset scopes");
+    }
     const timestamp = parseWindowTimestamp(observation.observedAt, "observation.observedAt");
     if (timestamp < start || timestamp >= end) continue;
     const measure = observation.measurement;
@@ -73,5 +87,11 @@ export function aggregatePhysiologicWindow(observations, { windowStart, windowEn
     }));
   }
   summaries.sort((left, right) => left.measureCode.localeCompare(right.measureCode) || left.sourceKind.localeCompare(right.sourceKind));
-  return Object.freeze({ schemaVersion: "medflow.physiologic-window-features.v1", windowStart: new Date(start).toISOString(), windowEndExclusive: new Date(end).toISOString(), groups: Object.freeze(summaries) });
+  return Object.freeze({
+    schemaVersion: "medflow.physiologic-window-features.v1",
+    scope: scope ? Object.freeze({ ...scope }) : null,
+    windowStart: new Date(start).toISOString(),
+    windowEndExclusive: new Date(end).toISOString(),
+    groups: Object.freeze(summaries)
+  });
 }

@@ -12,7 +12,7 @@
 - Preserves `source_native` for perfusion index and HRV because the source dictionary does not define a canonical unit for those fields.
 - Requires opaque dataset/visit/facility/batch/manifest references and an HMAC-SHA256 patient partition key supplied by the caller.
 - Uses the source visit identifier only for a transient join consistency check; the identifier is not returned by the adapter.
-- Aggregates descriptive statistics over explicit `[windowStart, windowEnd)` intervals. Exact duplicate observations are counted once; conflicting same-time values are excluded as a set; monitor and chart groups remain separate.
+- Aggregates descriptive statistics over explicit `[windowStart, windowEnd)` intervals and rejects any input spanning multiple patient, visit, facility or dataset scopes. The output carries pseudonymous scope references. Exact duplicate observations are counted once; conflicting same-time values are excluded as a set; monitor and chart groups remain separate.
 - Includes deterministic synthetic stress fixtures and a CLI report for parser, provenance and window-feature robustness.
 
 ## MC-MED mapping

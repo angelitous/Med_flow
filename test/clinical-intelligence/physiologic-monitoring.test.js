@@ -55,6 +55,31 @@ test("window aggregation uses [start,end), ignores future rows, deduplicates exa
   assert.equal(result.groups[0].features.mean, 80);
 });
 
+test("refuses to aggregate observations across patient, visit, facility or dataset boundaries", () => {
+  const base = normalizeMcMedNumericRow(row(), context());
+  const alternatePatientKey = "hmac-sha256:" + createHmac("sha256", "test-key").update("patient-2").digest("hex");
+  const alternateScopes = [
+    { visitRef: "visit:study-2" },
+    { facilityRef: "facility:other-ed" },
+    { datasetRef: "dataset:other-v1" },
+    { patientPartitionKey: alternatePatientKey }
+  ];
+  for (const [index, overrides] of alternateScopes.entries()) {
+    const other = normalizeMcMedNumericRow(row({ Value: 81 }), context({ rowNumber: index + 2, ...overrides }));
+    assert.throws(
+      () => aggregatePhysiologicWindow([base, other], { windowStart: "2026-01-01T00:00:00Z", windowEnd: "2026-01-01T00:01:00Z" }),
+      /cannot mix patient, visit, facility or dataset scopes/
+    );
+  }
+  const sameScope = aggregatePhysiologicWindow([base], { windowStart: "2026-01-01T00:00:00Z", windowEnd: "2026-01-01T00:01:00Z" });
+  assert.deepEqual(sameScope.scope, {
+    datasetRef: base.datasetRef,
+    facilityRef: base.facilityRef,
+    visitRef: base.visitRef,
+    patientPartitionKey: base.patientPartitionKey
+  });
+});
+
 test("computes descriptive features and slope without generating a clinical alert", () => {
   const observations = [0, 30, 60].map((seconds, index) => normalizeMcMedNumericRow(row({ Value: 60 + index * 10, Time: new Date(Date.parse("2026-01-01T00:00:00Z") + seconds * 1000).toISOString() }), context({ rowNumber: index + 1 })));
   const result = aggregatePhysiologicWindow(observations, { windowStart: "2026-01-01T00:00:00Z", windowEnd: "2026-01-01T00:02:00Z" });
