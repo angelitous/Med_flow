@@ -224,6 +224,7 @@
       "then": {
         "properties": {
           "data": {
+            "type": "object",
             "required": [
               "workforce_assignment"
             ]
