@@ -495,10 +495,10 @@ export function createSyntheticOperationsService({pool}) {
       "JOIN synthetic_demo.workforce_shifts requested_shift ON requested_shift.shift_code=$3 " +
       "WHERE existing.member_id=$1 AND existing.status IN ('assigned','absent') " +
       "AND ($4::uuid IS NULL OR existing.assignment_id<>$4::uuid) " +
-      "AND (existing.shift_date::timestamp + existing_shift.starts_at) < " +
-      "($2::date::timestamp + requested_shift.ends_at + CASE WHEN requested_shift.ends_next_day THEN INTERVAL '1 day' ELSE INTERVAL '0' END) " +
-      "AND ($2::date::timestamp + requested_shift.starts_at) < " +
-      "(existing.shift_date::timestamp + existing_shift.ends_at + CASE WHEN existing_shift.ends_next_day THEN INTERVAL '1 day' ELSE INTERVAL '0' END) " +
+      "AND (existing.shift_date + existing_shift.starts_at) < " +
+      "($2::date + requested_shift.ends_at + CASE WHEN requested_shift.ends_next_day THEN INTERVAL '1 day' ELSE INTERVAL '0' END) " +
+      "AND ($2::date + requested_shift.starts_at) < " +
+      "(existing.shift_date + existing_shift.ends_at + CASE WHEN existing_shift.ends_next_day THEN INTERVAL '1 day' ELSE INTERVAL '0' END) " +
       "LIMIT 1",
       [memberId, shiftDate, shiftCode, excludeAssignmentId]
     );
