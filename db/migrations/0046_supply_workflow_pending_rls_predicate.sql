@@ -86,8 +86,17 @@ CREATE POLICY workflow_instance_patient_care_team_scope
       AND purpose_code='operations'
       AND patient_id IS NULL
       AND encounter_id IS NULL
-      AND workflow.actor_can_access_instance(
-        tenant_id,facility_id,purpose_code,id
+      AND (
+        (
+          current_setting('medflow.permission_code',true)='workflow.instance.start'
+          AND subject_id=NULLIF(current_setting('medflow.supply_requisition_id',true),'')::uuid
+          AND workflow.is_pending_supply_requisition_for_workflow_start(
+            tenant_id,facility_id,subject_id
+          )
+        )
+        OR workflow.actor_can_access_instance(
+          tenant_id,facility_id,purpose_code,id
+        )
       )
     )
   )
@@ -138,9 +147,9 @@ CREATE POLICY workflow_instance_patient_care_team_scope
           current_setting('medflow.permission_code',true)='workflow.instance.start'
           AND subject_id=NULLIF(current_setting('medflow.supply_requisition_id',true),'')::uuid
           AND workflow.is_pending_supply_requisition_for_workflow_start(
-            workflow.instances.tenant_id,
-            workflow.instances.facility_id,
-            workflow.instances.subject_id
+            tenant_id,
+            facility_id,
+            subject_id
           )
         )
         OR workflow.actor_can_access_instance(

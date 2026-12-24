@@ -1751,38 +1751,6 @@ export async function startWorkflowForSupplyRequisition(pool, context, {
       [requestId]
     );
 
-    const startScope = await client.query(
-      `SELECT
-         current_setting('medflow.permission_code',true) AS permission_code,
-         current_setting('medflow.purpose_code',true) AS purpose_code,
-         current_setting('medflow.supply_requisition_id',true) AS bound_subject_id,
-         current_setting('medflow.actor_issuer',true) = $4 AS actor_issuer_matches,
-         current_setting('medflow.actor_subject',true) = $5 AS actor_subject_matches,
-         workflow.is_pending_supply_requisition_for_workflow_start($1,$2,$3) AS pending_subject_allowed,
-         EXISTS (
-           SELECT 1 FROM pg_policies
-            WHERE schemaname='workflow'
-              AND tablename='instances'
-              AND policyname='workflow_instance_patient_care_team_scope'
-              AND with_check LIKE '%is_pending_supply_requisition_for_workflow_start%'
-         ) AS restrictive_policy_installed
-      `,
-      [context.tenantId,context.facilityId,requestId,context.actorIssuer,context.actorSubject]
-    );
-    const scope = startScope.rows[0];
-    if (
-      scope.permission_code !== "workflow.instance.start" ||
-      scope.purpose_code !== "operations" ||
-      scope.bound_subject_id !== requestId ||
-      scope.actor_issuer_matches !== true ||
-      scope.actor_subject_matches !== true ||
-      scope.pending_subject_allowed !== true ||
-      scope.restrictive_policy_installed !== true
-    ) {
-      throw httpError(403,"SUPPLY_REQUISITION_WORKFLOW_SCOPE_DENIED",
-        "The transaction context does not satisfy the pending supply workflow authorization predicate");
-    }
-
     const request = await client.query(
       `SELECT r.id, r.due_at, r.workflow_instance_id, r.approval_status
          FROM operations.supply_requisitions r
