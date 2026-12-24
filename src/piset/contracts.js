@@ -177,6 +177,10 @@ export function assertAggregateImport(command, { allowSynthetic = false } = {}) 
       dateTime(row.authorization_expires_at,"authorization_expires_at");
       dateTime(row.privacy_expires_at,"privacy_expires_at");
       dateTime(row.source_watermark_at,"source_watermark_at");
+      const denominatorSourceVersion=requireVersion(row.denominator_source_version,"denominator_source_version");
+      const evidencePolicyVersion=requireVersion(row.evidence_policy_version,"evidence_policy_version");
+      const authorizationRef=requireRef(row.authorization_ref,"authorization_ref");
+      const privacyAssessmentRef=requireRef(row.privacy_assessment_ref,"privacy_assessment_ref");
       const extractedAt=Date.parse(sourceMetadata.extracted_at);
       const approvedAt=Date.parse(row.case_definition_approved_at);
       const policyApprovedAt=Date.parse(row.evidence_policy_approved_at);
@@ -188,16 +192,17 @@ export function assertAggregateImport(command, { allowSynthetic = false } = {}) 
       }
       rateProvenance={numerator_count:row.numerator_count,denominator_value:row.denominator_value,
         case_definition_version:row.case_definition_version,
-        denominator_source_version:requireVersion(row.denominator_source_version,"denominator_source_version"),
-        evidence_policy_version:requireVersion(row.evidence_policy_version,"evidence_policy_version"),
-        authorization_ref:requireRef(row.authorization_ref,"authorization_ref"),authorization_expires_at:row.authorization_expires_at,
-        privacy_assessment_ref:requireRef(row.privacy_assessment_ref,"privacy_assessment_ref"),privacy_expires_at:row.privacy_expires_at,
+        denominator_source_version:denominatorSourceVersion,
+        evidence_policy_version:evidencePolicyVersion,
+        authorization_ref:authorizationRef,authorization_expires_at:row.authorization_expires_at,
+        privacy_assessment_ref:privacyAssessmentRef,privacy_expires_at:row.privacy_expires_at,
         case_definition_approved_by:approvedBy,case_definition_approved_at:row.case_definition_approved_at,
         reference_standard:row.reference_standard,reference_verdict:row.reference_verdict,source_watermark_at:row.source_watermark_at,
         evidence_policy_approved_by:policyApprovedBy,evidence_policy_approved_at:row.evidence_policy_approved_at};
-    } else if ((row.denominator_source_code !== undefined && row.denominator_source_code !== null) ||
-      ["numerator_count","denominator_value","case_definition_version","denominator_source_version","evidence_policy_version","authorization_ref","authorization_expires_at","privacy_assessment_ref","privacy_expires_at","case_definition_approved_by","case_definition_approved_at","reference_standard","reference_verdict","source_watermark_at","evidence_policy_approved_by","evidence_policy_approved_at"].some(key=>row[key]!==undefined)) {
-      fail(422,"DENOMINATOR_SOURCE_NOT_APPLICABLE","denominator_source_code and rate provenance are permitted only on disease-count or incidence-rate observations");
+    } else if (row.denominator_source_code !== undefined && row.denominator_source_code !== null) {
+      fail(422,"DENOMINATOR_SOURCE_NOT_APPLICABLE","denominator_source_code is permitted only on disease-count or incidence-rate observations");
+    } else if (["numerator_count","denominator_value","case_definition_version","denominator_source_version","evidence_policy_version","authorization_ref","authorization_expires_at","privacy_assessment_ref","privacy_expires_at","case_definition_approved_by","case_definition_approved_at","reference_standard","reference_verdict","source_watermark_at","evidence_policy_approved_by","evidence_policy_approved_at"].some(key=>row[key]!==undefined)) {
+      fail(422,"RATE_PROVENANCE_NOT_APPLICABLE","Rate provenance fields are permitted only on incidence-rate observations");
     }
     if (dimensionValue.includes(" ") || !/^[A-Za-z0-9._:-]{1,100}$/.test(dimensionValue.trim())) {
       fail(422, "DIMENSION_VALUE_MUST_BE_CODED", "dimension_value must be a coded value, not free text");

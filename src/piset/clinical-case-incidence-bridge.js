@@ -12,7 +12,7 @@ const ALLOWED_FIELDS = new Set([
   "source_code", "dataset_code", "source_version", "denominator_source_code", "denominator_source_version", "condition_code",
   "geography_level", "geo_code", "geo_label", "period_start", "period_end",
   "case_definition_ref", "case_definition_version", "case_definition_status",
-  "case_definition_approved_by", "case_definition_approved_at", "evidence_policy_version",
+  "case_definition_approved_by", "case_definition_approved_at",
   "incident_case_count", "population_denominator", "authorization_purpose",
   "authorization_status", "authorization_ref", "authorization_expires_at",
   "privacy_status", "privacy_assessment_ref", "privacy_expires_at",
@@ -194,7 +194,7 @@ export function projectAuthorizedClinicalCaseRates(rows, { policy, asOf } = {}) 
     } catch (error) {
       rejected.push({
         rowIndex: index,
-        reason: error instanceof TypeError ? error.message : "invalid_aggregate_record"
+        reason: typeof error?.message === "string" ? error.message.slice(0, 240) : "invalid_aggregate_record"
       });
     }
   }

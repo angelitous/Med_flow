@@ -22,6 +22,8 @@ function aggregate(period, count, denominator = 100000, overrides = {}) {
     dataset_code: "qro_disease_cohort",
     source_version: "2026-12-v1",
     denominator_source_code: "INEGI_CENSUS",
+    denominator_source_version: "INEGI-EIC-2025-v1",
+    condition_code: "I10",
     geography_level: "municipality",
     geo_code: "QRO-001",
     geo_label: "Municipio de prueba",
