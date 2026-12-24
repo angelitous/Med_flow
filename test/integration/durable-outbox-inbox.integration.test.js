@@ -576,8 +576,7 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
         assignmentId: workforceAssignment.id, expectedVersion: 3, reasonCode: "reassignment",
         idempotencyKey: randomUUID(), correlationId: randomUUID()
       }),
-      // RLS intentionally hides a suspended assignment from the active-suspension command.
-      error => error.code === "WORKFORCE_ASSIGNMENT_NOT_FOUND"
+      error => error.code === "INVALID_ASSIGNMENT_TRANSITION"
     );
 
     const workforceEvents = await admin.query(
