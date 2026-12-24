@@ -389,7 +389,7 @@ function createSyntheticWorkflowCase(scenario, index, random) {
       eventId: caseRef + ":diagnostic_result",
       sequence: 4,
       eventType: "diagnostic_result",
-      occurredAtMinute: baseMinute + 42 + scenario.factors.diagnostics === "delayed" ? 180 : 48,
+      occurredAtMinute: baseMinute + 42 + (scenario.factors.diagnostics === "delayed" ? 180 : 48),
       timeUnit: "minute"
     });
   }
