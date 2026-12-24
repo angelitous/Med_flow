@@ -15,6 +15,7 @@ COPY scripts ./scripts
 
 # Distroless Node 26 on Debian 13, running as its built-in nonroot user.
 FROM gcr.io/distroless/nodejs26-debian13:nonroot AS runtime
+USER 65532:65532
 ENV NODE_ENV=production
 ENV PORT=4173
 ENV LANG=C.UTF-8
