@@ -43,9 +43,9 @@ function requireSameBatch(rows, fields) {
 }
 
 /**
- * Resolves all authority from tenant/facility/purpose-scoped, read-only PostgreSQL
- * registry rows. The caller must execute this with the same transaction/client
- * that persists the PISET import to avoid a revocation time-of-check/time-of-use gap.
+ * Resolves authority from tenant/facility/purpose-scoped PostgreSQL records.
+ * A transaction-scoped advisory lock serializes this read with database triggers
+ * on every registry write; the caller must persist the PISET import in this transaction.
  */
 export async function resolvePisetClinicalCaseRateGovernance(client, context, {
   rows, policyVersion, sourceMetadata, asOf, correlationId = randomUUID()
@@ -65,7 +65,6 @@ export async function resolvePisetClinicalCaseRateGovernance(client, context, {
     "case_definition_ref","case_definition_version","authorization_ref","privacy_assessment_ref"
   ]);
   const asOfMs = timestamp(asOf, "asOf");
-  const asOfDate = new Date(asOfMs);
   if (!sourceMetadata || sourceMetadata.source_version !== first.source_version) {
     throw governanceError("CLINICAL_CASE_GOVERNANCE_SOURCE_MISMATCH",
       "Source metadata version does not match the registered numerator source version");

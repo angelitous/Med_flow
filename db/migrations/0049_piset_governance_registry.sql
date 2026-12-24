@@ -1,6 +1,6 @@
 -- Persistent institutional approval registry for PISET clinical case-rate projection.
 -- Approval records are provisioned by the trusted institutional commissioning plane.
--- The runtime application role receives read-only, purpose-scoped access only.
+-- The runtime application role receives SELECT-only, purpose-scoped access only.
 
 CREATE TABLE intelligence.piset_governance_source_versions (
   tenant_id uuid NOT NULL,
