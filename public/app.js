@@ -83,14 +83,41 @@ const campus=manifest.workspaces.syntheticHospital;
 const canReset=["director","it_admin"].includes(role);
 return `<section class="panel"><div class="panel-head"><div><h2>Entorno MEDFLOW integrado</h2><p>Dos espacios demostrativos coordinados desde el mismo servidor local.</p></div><span class="live-tag">SERVIDOR COMPARTIDO</span></div><div class="two-col"><section class="callout"><b>Centro de operaciones hospitalarias</b><p>${esc(operations.institution)} · ${esc(operations.patientRecords)} referencias sintéticas · ${esc(operations.bedRecordsInSample)} registros de cama en muestra · ${esc(operations.activeTasks)} tareas activas.</p><p><a class="mini-btn" href="/">Abrir centro de mando</a></p></section><section class="callout"><b>Campus y simulación 2.5D</b><p>${esc(campus.institution)} · ${esc(campus.modeledBeds)} camas modeladas · ${esc(campus.trackedSyntheticPatients)} pacientes sintéticos · ${esc(campus.buildings)} edificios · ${esc(campus.networkSites)} nodos de red.</p><p><a class="mini-btn" href="/synthetic-hospital.html">Abrir hospital sintético ↗</a></p></section></div><div class="control-row"><span class="check">✓</span> Ambos espacios comparten el proceso local y el reinicio de demostración.</div><div class="control-row"><span class="check">✓</span> Cada espacio conserva su propio conjunto sintético; no existe sincronización de pacientes, camas ni tareas.</div><div class="control-row"><span class="check">✓</span> Sin escritura al Core clínico PostgreSQL ni a sistemas hospitalarios externos.</div>${canReset?`<div class="callout"><b>Control de demostración</b><p>Restablece los registros operativos y el estado de simulación de ambos espacios a su configuración inicial.</p><button id="demo-reset-environment" class="mini-btn" type="button">Reiniciar demo completa</button><span id="demo-reset-feedback" role="status"></span></div>`:""}</section>`;
 }
+function syntheticNetworkPanel(data){
+const hospitals=Array.isArray(data?.hospitals)?data.hospitals:[];
+const network=data?.network||{};
+const capacity=data?.capacity||{};
+const cards=hospitals.map(h=>{
+const referenceBeds=Number(h.capacity?.censableBeds??h.infrastructure?.censableBeds??0);
+const inventory=h.bedInventory||{};
+const municipality=h.municipality||"Municipio no especificado";
+const provider=h.provider||"Institución no especificada";
+return `<article class="network-hospital-card">
+<div class="network-hospital-heading"><div><b>${esc(h.shortName||h.name||h.id)}</b><small>${esc(provider)} · ${esc(municipality)}</small></div><span class="network-state-tag">SINTÉTICO</span></div>
+<div class="network-card-capacity"><strong>${referenceBeds.toLocaleString("es-MX")}</strong><span>camas de referencia del perfil</span></div>
+<div class="network-card-stats"><div><small>Inventario modelado</small><b>${Number(inventory.total||0).toLocaleString("es-MX")}</b></div><div><small>Ocupadas en simulación</small><b>${Number(inventory.occupied||0).toLocaleString("es-MX")}</b></div><div><small>Disponibles en simulación</small><b>${Number(inventory.available||0).toLocaleString("es-MX")}</b></div></div>
+</article>`;
+}).join("");
+return `<section class="panel network-overview-panel">
+<div class="panel-head"><div><h2>Red hospitalaria · tres perfiles</h2><p>Vista agregada de la red simulada, independiente del censo del centro de mando.</p></div><span class="network-state-tag">MODELO SINTÉTICO</span></div>
+<div class="network-summary">
+<div><small>Hospitales modelados</small><strong>${Number(network.hospitalCount||hospitals.length).toLocaleString("es-MX")}</strong></div>
+<div><small>Capacidad de referencia agregada</small><strong>${Number(capacity.censableBeds||0).toLocaleString("es-MX")}</strong></div>
+<div><small>Traslados simulados registrados</small><strong>${Number(network.completedTransfers||0).toLocaleString("es-MX")}</strong></div>
+</div>
+<div class="network-hospital-grid">${cards}</div>
+<div class="network-boundary-note"><b>Límite de interpretación.</b> Las camas de referencia conservan la procedencia del perfil; el inventario, ocupación y disponibilidad mostrados son estados generados por el modelo. No son un censo operativo observado y no se sincronizan con pacientes, camas o encuentros del otro espacio DEMO ni con el Core clínico institucional.</div>
+</section>`;
+}
 async function render(){
-const [overview,tasks,patients,manifest]=await Promise.all([api("/api/overview"),api("/api/tasks"),api("/api/patients"),api("/api/demo/manifest")]);
+const [overview,tasks,patients,manifest,network]=await Promise.all([api("/api/overview"),api("/api/tasks"),api("/api/patients"),api("/api/demo/manifest"),api("/api/synthetic-hospital/network/overview")]);
 let html="";
 if(page==="overview"){
 const m=overview.metrics;
 const occupancyPct=m.total_beds?Math.round(m.occupied_beds/m.total_beds*100):0;
 const completedTaskPct=tasks.length?Math.round(tasks.filter(task=>task.status==="completed").length/tasks.length*100):0;
 html=`<div class="metric-grid">${metric("Camas ocupadas",m.occupied_beds+"/"+m.total_beds,occupancyPct+"% de ocupación reportada","▥")}${metric("Pacientes en espera",m.ed_waiting,"Urgencias y admisión","◷")}${metric("Admisiones del día",m.admissions_today,"Corte operativo DEMO","＋")}${metric("Pendientes activos",m.open_tasks,"Con responsable asignado","☷")}${metric("Alertas por reconocer",m.critical_alerts,"Requieren revisión del equipo","!")}${metric("Documentación",m.documentation_completion+"%","Indicador de completitud","▤")}</div>
+${syntheticNetworkPanel(network)}
 <div class="two-col"><section class="panel"><div class="panel-head"><div><h2>Actividad reciente</h2><p>Eventos registrados en el entorno de demostración</p></div><span class="live-tag">EN VIVO · DEMO</span></div><div class="timeline">${overview.activity.map(a=>`<div class="timeline-item"><span class="timeline-dot"></span><div><div class="timeline-title">${esc(a.title)}</div><p>${esc(a.detail)}</p><small>${esc(a.time)} · ${esc(a.actor)}</small></div></div>`).join("")}</div></section>
 <section class="panel"><div class="panel-head"><div><h2>Rendimiento operativo</h2><p>Indicadores de la institución sintética</p></div></div><div class="progress-block"><div><span>Ocupación hospitalaria reportada</span><b>${occupancyPct}%</b></div><div class="bar"><i class="${widthClass(occupancyPct)}"></i></div></div><div class="progress-block"><div><span>Completitud documental</span><b>${m.documentation_completion}%</b></div><div class="bar"><i class="${widthClass(m.documentation_completion)}"></i></div></div><div class="progress-block"><div><span>Resolución de tareas DEMO</span><b>${completedTaskPct}%</b></div><div class="bar"><i class="${widthClass(completedTaskPct)}"></i></div></div><div class="callout"><b>Alcance de los indicadores</b><p>Son cifras de muestra sintética. El inventario visible de camas es una selección de registros, no el inventario completo de 180 camas reportadas.</p></div></section></div>`;
 html+=demoIntegrationPanel(manifest);

@@ -15,6 +15,28 @@ test("service exposes campus, overview and scenario catalog as synthetic resourc
   assert.equal(scenarios.body.data.length, 5);
 });
 
+test("primary demo exposes a read-only three-hospital network summary without conflating the command-center registry", () => {
+  const service = createSyntheticHospitalService({ seed: 20261223 });
+  const response = service.handle("GET", "/api/synthetic-hospital/network/overview");
+  assert.equal(response.status, 200);
+  assert.equal(response.body.environment, "SYNTHETIC_ONLY");
+  assert.equal(response.body.data.network.hospitalCount, 3);
+  assert.equal(response.body.data.hospitals.length, 3);
+  assert.equal(response.body.data.capacity.censableBeds, 501);
+  assert.equal(new Set(response.body.data.hospitals.map(item => item.id)).size, 3);
+  assert.ok(response.body.data.boundaries.some(item => item.includes("No clinical Core write-back")));
+  assert.ok(response.body.data.hospitals.every(item => item.classification === "SYNTHETIC_ONLY"));
+
+  const commandCenterPatients = service.handle("GET", "/api/patients").body.data;
+  const networkPatients = service.handle("GET", "/api/synthetic-hospital/network/hospitals/" +
+    response.body.data.hospitals[0].id + "/patients").body.data;
+  assert.ok(commandCenterPatients.length > 0);
+  assert.ok(networkPatients.length > 0);
+  assert.equal(commandCenterPatients.some(patient =>
+    networkPatients.some(networkPatient => patient.id === networkPatient.id)
+  ), false);
+});
+
 test("simulation runs are retained as volatile demonstration history", () => {
   const service = createSyntheticHospitalService();
   const result = service.handle("POST", "/api/synthetic-hospital/run", {
