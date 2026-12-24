@@ -29,6 +29,19 @@ test("demo API enforces role scope and supports task state updates",async t=>{
  const health=await fetch(base+"/api/health").then(r=>r.json());assert.equal(health.data.persistence,health.data.syntheticOperationsPersistence==="dedicated-postgresql-schema"?"mixed-volatile-and-postgresql-demo":"volatile-memory");
  const manifestResponse=await fetch(base+"/api/demo/manifest");assert.equal(manifestResponse.status,200);
  const manifest=await manifestResponse.json();
+ const dataSourceResponse=await fetch(base+"/api/data-sources");
+ assert.equal(dataSourceResponse.status,200,"the demo must expose its data-source registry");
+ const dataSourcePayload=await dataSourceResponse.json();
+ assert.equal(dataSourcePayload.data.connectedSources,0,"registered metadata must not be represented as a live connection");
+ assert.equal(dataSourcePayload.data.sources.length,9);
+ assert.ok(dataSourcePayload.data.sources.every(source=>source.connectionStatus==="NOT_CONNECTED"));
+ assert.ok(dataSourcePayload.data.sources.every(source=>source.clinicalCoreWritebackAllowed===false));
+ const mimicSource=await fetch(base+"/api/data-sources/mimic_iv").then(r=>r.json());
+ assert.equal(mimicSource.data.accessStatus,"CREDENTIALS_AND_DUA_REQUIRED");
+ assert.equal(mimicSource.data.dataPlane,"RESTRICTED_LOCAL_RESEARCH");
+ const sourceRegistryWrite=await fetch(base+"/api/data-sources",{method:"POST",headers:{"content-type":"application/json"},body:"{}"});
+ assert.equal(sourceRegistryWrite.status,405,"the public source registry must remain read-only");
+
  assert.equal(manifest.data.environment,"DEMO");
  assert.equal(manifest.data.deployment.sharedLocalServer,true);
  assert.equal(manifest.data.workspaces.hospitalOperations.legacyVolatileData.patientRecords,4);

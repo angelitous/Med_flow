@@ -478,3 +478,18 @@ MEDFLOW includes a reproducible intervention and stress-testing harness for the 
 - Demo API: `GET /api/synthetic-hospital/intervention-lab/scenarios` and `POST /api/synthetic-hospital/intervention-lab/run`.
 
 The current laboratory generates only synthetic operational/workflow cases and data-quality perturbations. It does **not** simulate treatment effects, diagnoses or independent clinical outcomes. Its cases are evaluation-only (`trainingEligible=false`, `clinicalUseEligible=false`); passing the stress suite is not clinical validation or authorization for patient-care use.
+
+## External data-source onboarding
+
+The branch includes a governed, read-only registry for nine external research/simulation sources and a local metadata-staging CLI. The registry is available in DEMO at GET /api/data-sources; it does not imply an upstream connection.
+
+See docs/runbooks/data-source-access-and-staging.md for Synthea, DGIS/SINBA, ENSANUT, MIMIC-IV, eICU-CRD, eICU Demo, CMS SynPUFs and OHDSI Eunomia access boundaries and staging instructions.
+
+Commands:
+
+    npm run medflow:data-sources -- list
+    npm run medflow:data-sources -- check --source=eicu_demo
+    npm run medflow:data-sources -- stage --source=synthea --path=/absolute/path/to/package --version=<pinned-release>
+
+Restricted PhysioNet packages additionally require a local operator attestation after the individual user has completed credentialing, CITI training and the DUA. Staging creates only a SHA-256 manifest; it does not parse or import raw rows, grant clinical Core write access, or authorize model training.
+
