@@ -66,7 +66,8 @@ function validatePolicy(policy, asOfMs) {
   return { minimumCellCount, maxSourceAgeDays };
 }
 
-function validateSourceRow(row, index, asOfMs, config, purposeCode) {
+function validateSourceRow(row, index, asOfMs, config, policy) {
+  const purposeCode = policy.purposeCode;
   if (!row || typeof row !== "object" || Array.isArray(row)) {
     throw new TypeError("aggregate row " + index + " must be an object");
   }
@@ -185,7 +186,7 @@ export function projectAuthorizedClinicalCaseRates(rows, { policy, asOf } = {}) 
 
   for (let index = 0; index < rows.length; index += 1) {
     try {
-      const observation = validateSourceRow(rows[index], index, asOfMs, config, policy.purposeCode);
+      const observation = validateSourceRow(rows[index], index, asOfMs, config, policy);
       if (observation.numerator_count < config.minimumCellCount) {
         suppressed += 1;
         continue;
