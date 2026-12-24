@@ -8,7 +8,11 @@ ALTER TABLE intelligence.piset_observations
   DROP CONSTRAINT IF EXISTS piset_observations_measure_code_check,
   DROP CONSTRAINT IF EXISTS piset_observations_unit_code_check,
   DROP CONSTRAINT IF EXISTS piset_observations_denominator_source_check,
-  DROP CONSTRAINT IF EXISTS piset_observations_case_definition_code_check;
+  DROP CONSTRAINT IF EXISTS piset_observations_case_definition_code_check,
+  -- Legacy anonymous CHECK from migration 0019 still rejected incidence-rate
+  -- rows carrying a case-definition reference; the named replacement below
+  -- preserves the intended invariant and adds the new rate measure.
+  DROP CONSTRAINT IF EXISTS piset_observations_check1;
 
 ALTER TABLE intelligence.piset_observations
   ADD COLUMN case_definition_version text,
