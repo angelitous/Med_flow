@@ -8,6 +8,7 @@ import { createPostgresPool } from "../../src/infrastructure/postgres/pool.js";
 import { resolveAuthorizationContext } from "../../src/infrastructure/identity/resolve-authorization-context.js";
 import { withAuthorizedTransaction } from "../../src/infrastructure/postgres/transaction.js";
 import { createCoreV1Handler } from "../../src/http/core-v1-router.js";
+import { createPisetClinicalCaseRateImport } from "../../src/piset/repository.js";
 
 const adminUrl=process.env.MEDFLOW_TEST_ADMIN_DATABASE_URL;
 const runtimeUrl=process.env.MEDFLOW_DATABASE_URL;
@@ -67,15 +68,17 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
       }
     }
 
-    const createContext=async(tenantId,facilityId,permissionCode)=>resolveAuthorizationContext({
-      pool:app,verifiedToken:token,tenantId,facilityId,purposeCode:"operations",permissionCode
+    const createContext=async(tenantId,facilityId,permissionCode,purposeCode="operations")=>resolveAuthorizationContext({
+      pool:app,verifiedToken:token,tenantId,facilityId,purposeCode,permissionCode
     });
     await admin.query(
-      "INSERT INTO identity.role_permission_grants (tenant_id,role_code,permission_code,purpose_code,policy_version,approved_by_issuer,approved_by_subject,approved_at) VALUES ($1,'piset_steward','piset.read','quality','piset-test-policy-v1',$2,$3,now())",
+      "INSERT INTO identity.role_permission_grants (tenant_id,role_code,permission_code,purpose_code,policy_version,approved_by_issuer,approved_by_subject,approved_at) VALUES ($1,'piset_steward','piset.read','quality','piset-test-policy-v1',$2,$3,now()),($1,'piset_steward','piset.aggregate.import','quality','piset-test-policy-v1',$2,$3,now())",
       [tenantA,issuer,subject]
     );
     const importContext=await createContext(tenantA,facilityA,"piset.aggregate.import");
     const readContext=await createContext(tenantA,facilityA,"piset.read");
+    const qualityReadContext=await createContext(tenantA,facilityA,"piset.read","quality");
+    const qualityImportContext=await createContext(tenantA,facilityA,"piset.aggregate.import","quality");
     const reviewContext=await createContext(tenantA,facilityA,"piset.alert.review");
 
     const core=createCoreV1Handler({pool:app,verifyAccessToken:async bearer=>{
@@ -193,6 +196,77 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
       headers:{...headers(),"content-type":"application/json","idempotency-key":randomUUID()},
       body:JSON.stringify(importDisease)});
     assert.equal(diseaseResponse.status,201);
+
+    const directRateImport={
+      source_code:"SINAVE_SUIVE",dataset_code:"disease_cases",
+      source_metadata:{...sourceMetadata,source_version:"SINAVE-RATE-2025-v1",
+        methodology_ref:"SINAVE-SUIVE:reference-confirmed-rate-v1",
+        coverage_note:"Tasa municipal de incidencia con denominador y definicion aprobados."},
+      period_start:"2025-01-01",period_end:"2025-12-31",geography_level:"municipality",
+      rows:[{geo_code:"22-014",geo_label:"Municipio de prueba",measure_code:"incidence_rate_per_100k",
+        dimension_code:"condition_code",dimension_value:"N18",value:100,unit_code:"cases_per_100k",
+        case_definition_ref:"ckd.incidence.v1",case_definition_version:"1",
+        denominator_source_code:"INEGI_EIC",denominator_source_version:"EIC-2025-v1",
+        numerator_count:12,denominator_value:12000,evidence_policy_version:"qro-case-rates-v1",
+        authorization_ref:"quality-authorization-qro-v1",authorization_expires_at:"2027-12-01T00:00:00Z",
+        privacy_assessment_ref:"privacy-assessment-qro-v1",privacy_expires_at:"2027-06-01T00:00:00Z",
+        case_definition_approved_by:"institutional-epidemiology-committee",
+        case_definition_approved_at:"2026-12-01T00:00:00Z",
+        reference_standard:"independent_expert_panel",reference_verdict:"confirmed_against_reference",
+        source_watermark_at:"2026-12-20T12:00:00Z",
+        evidence_policy_approved_by:"institutional-epidemiology-committee",
+        evidence_policy_approved_at:"2026-12-01T00:00:00Z"}]
+    };
+    const directRateResponse=await fetch(base+"/core/v1/piset/imports",{method:"POST",
+      headers:{...headers(tenantA,facilityA,"quality"),"content-type":"application/json","idempotency-key":randomUUID()},
+      body:JSON.stringify(directRateImport)});
+    assert.equal(directRateResponse.status,403);
+    assert.equal((await directRateResponse.json()).error.code,"CLINICAL_CASE_RATE_PROJECTION_REQUIRED");
+
+    const clinicalRateImport=await createPisetClinicalCaseRateImport(app,qualityImportContext,{
+      rows:[{
+        source_code:"SINAVE_SUIVE",dataset_code:"disease_cases",source_version:"SINAVE-RATE-2025-v1",
+        denominator_source_code:"INEGI_EIC",denominator_source_version:"EIC-2025-v1",
+        geography_level:"municipality",geo_code:"22-014",geo_label:"Municipio de prueba",
+        period_start:"2025-01-01",period_end:"2025-12-31",condition_code:"N18",
+        case_definition_ref:"ckd.incidence.v1",case_definition_version:"1",
+        case_definition_status:"approved",case_definition_approved_by:"institutional-epidemiology-committee",
+        case_definition_approved_at:"2026-12-01T00:00:00Z",
+        incident_case_count:12,population_denominator:12000,
+        authorization_purpose:"quality",authorization_status:"approved",
+        authorization_ref:"quality-authorization-qro-v1",authorization_expires_at:"2027-12-01T00:00:00Z",
+        privacy_status:"approved",privacy_assessment_ref:"privacy-assessment-qro-v1",
+        privacy_expires_at:"2027-06-01T00:00:00Z",
+        reference_verdict:"confirmed_against_reference",reference_standard:"independent_expert_panel",
+        source_quality_status:"validated",source_watermark_at:"2026-12-22T12:00:00Z"
+      }],
+      policy:{version:"qro-case-rates-v1",approvedBy:"institutional-epidemiology-committee",
+        approvedAt:"2026-12-01T00:00:00Z",purposeCode:"quality",minimumCellCount:5,maxSourceAgeDays:45},
+      asOf:"2026-12-23T12:00:00Z",
+      sourceMetadata:{...sourceMetadata,source_version:"SINAVE-RATE-2025-v1",
+        extracted_at:"2026-12-23T12:00:00Z",methodology_ref:"SINAVE-SUIVE:reference-confirmed-rate-v1",
+        coverage_note:"Tasa municipal de incidencia con denominador y definicion aprobados."},
+      idempotencyKey:randomUUID(),correlationId:randomUUID()
+    });
+    assert.equal(clinicalRateImport.imported,true);
+    assert.equal(clinicalRateImport.projection.acceptedCount,1);
+    const storedRate=await withAuthorizedTransaction(app,qualityReadContext,client=>client.query(
+      "SELECT value_numeric::float8 AS rate,numerator_value,denominator_value,case_definition_version,denominator_source_code,denominator_source_version,evidence_policy_version,authorization_ref,privacy_assessment_ref,reference_verdict,evidence_policy_approved_by,evidence_policy_approved_at FROM intelligence.piset_observations WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='quality' AND measure_code='incidence_rate_per_100k' AND geography_code='22-014' AND period_end='2025-12-31'",
+      [tenantA,facilityA]
+    ));
+    assert.equal(storedRate.rowCount,1);
+    assert.equal(storedRate.rows[0].rate,100);
+    assert.equal(Number(storedRate.rows[0].numerator_value),12);
+    assert.equal(Number(storedRate.rows[0].denominator_value),12000);
+    assert.equal(storedRate.rows[0].case_definition_version,"1");
+    assert.equal(storedRate.rows[0].denominator_source_code,"INEGI_EIC");
+    assert.equal(storedRate.rows[0].denominator_source_version,"EIC-2025-v1");
+    assert.equal(storedRate.rows[0].evidence_policy_version,"qro-case-rates-v1");
+    assert.equal(storedRate.rows[0].authorization_ref,"quality-authorization-qro-v1");
+    assert.equal(storedRate.rows[0].privacy_assessment_ref,"privacy-assessment-qro-v1");
+    assert.equal(storedRate.rows[0].reference_verdict,"confirmed_against_reference");
+    assert.equal(storedRate.rows[0].evidence_policy_approved_by,"institutional-epidemiology-committee");
+    assert.ok(storedRate.rows[0].evidence_policy_approved_at);
 
     // Synthetic operational ledger: only facility-level aggregate counts may escape.
     const unitId=randomUUID(),roomId=randomUUID();

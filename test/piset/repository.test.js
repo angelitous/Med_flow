@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   PISET_ANALYTICS_OBSERVATION_LIMIT,
-  assertPisetAnalyticsObservationLimit
+  assertPisetAnalyticsObservationLimit,
+  assertPisetClinicalCaseRatePurpose
 } from "../../src/piset/repository.js";
 
 test("PISET analytics accepts datasets at or below the configured synchronous limit",()=>{
@@ -22,4 +23,14 @@ test("PISET analytics rejects invalid limit arguments",()=>{
  assert.throws(()=>assertPisetAnalyticsObservationLimit({},10),TypeError);
  assert.throws(()=>assertPisetAnalyticsObservationLimit([],0),TypeError);
  assert.throws(()=>assertPisetAnalyticsObservationLimit([],1.5),TypeError);
+});
+
+test("reference-confirmed clinical case-rate imports require quality or research purpose",()=>{
+ assert.equal(assertPisetClinicalCaseRatePurpose([{measure_code:"incident_cases"}],"operations"),true);
+ assert.equal(assertPisetClinicalCaseRatePurpose([{measure_code:"incidence_rate_per_100k"}],"quality"),true);
+ assert.equal(assertPisetClinicalCaseRatePurpose([{measure_code:"incidence_rate_per_100k"}],"research"),true);
+ assert.throws(
+  ()=>assertPisetClinicalCaseRatePurpose([{measure_code:"incidence_rate_per_100k"}],"operations"),
+  error=>error.status===403&&error.code==="CLINICAL_CASE_RATE_PURPOSE_DENIED"
+ );
 });

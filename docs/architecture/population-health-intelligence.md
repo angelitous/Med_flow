@@ -53,6 +53,24 @@ prediction → physician feedback → observed outcome → independent adjudicat
 
 Population signals are not patient labels. Aggregate trends must never be expanded into patient-level diagnoses or used as pseudo-ground-truth. A physician's accept/reject action is immutable feedback evidence, not an automatic label. The existing adaptive clinical learning runtime keeps all candidates non-deployable until institution-approved validation and release gates are satisfied.
 
+
+
+## 5A. Reference-confirmed clinical case-rate bridge
+
+The PISET clinical case-rate bridge is a pure aggregate projection, not a patient-level connector. Its `buildAuthorizedClinicalCaseRateImportCommand` adapter produces a homogeneous, validated `disease_cases` import command, and `createPisetClinicalCaseRateImport` persists it through the canonical PISET repository path. No alternate persistence path or new endpoint is introduced. Its input contract is strictly allowlisted and contains only an institution-approved case definition/version, municipality/geographic code, period, aggregate incident numerator, population denominator, source/version/watermark, reference-standard quality, and active purpose/privacy attestations. Unknown fields (including patient identifiers, encounter references, free-text notes or individual records) are rejected.
+
+The projection requires:
+
+- a versioned institution-approved case definition with approver and approval timestamp;
+- a validated source and current source watermark;
+- a reference-confirmed numerator using an accepted reference standard;
+- a non-expired purpose-specific quality or research authorization;
+- a non-expired privacy assessment;
+- a positive, explicitly sourced population denominator;
+- a minimum numerator of five by default, with smaller cells suppressed before any rate is emitted.
+
+The rate is `incident_case_count / population_denominator × 100,000`. It retains numerator, denominator, source and definition versions for audit. The rate engine verifies that the declared rate matches numerator and denominator, and keeps temporal series separate by source, version, denominator provenance (including its version), geography, measure, case definition, case-definition version and evidence-policy version. The same `intelligence.piset_observations` ledger persists numerator, denominator, denominator-source version, case-definition version, approved evidence-policy version, authorization/privacy references, explicit reference-confirmation verdict, policy approver/approval timestamp and source watermark; no patient-level record is added. The current median/MAD method remains a descriptive screening rule; denominator adjustment does not correct seasonal effects, reporting delays or incomplete case ascertainment. Every signal remains a candidate for epidemiological review and cannot declare an outbreak or create an individual diagnosis.
+
 ## 6. Governance and privacy
 
 - Purpose, tenant, facility and actor authorization are resolved by the institutional server.

@@ -2,12 +2,22 @@ import { createHash, randomUUID } from "node:crypto";
 import { withAuthorizedTransaction } from "../infrastructure/postgres/transaction.js";
 import { buildPisetOverview, buildPisetCandidateAlerts } from "./engine.js";
 import { buildPopulationHealthSignals } from "./population-health-signals.js";
+import { buildAuthorizedClinicalCaseRateImportCommand } from "./clinical-case-incidence-bridge.js";
 
 function httpError(status, code, message) {
   const error = new Error(message); error.status = status; error.code = code; return error;
 }
 
 export const PISET_ANALYTICS_OBSERVATION_LIMIT = 50000;
+export function assertPisetClinicalCaseRatePurpose(rows, purposeCode) {
+  if (!Array.isArray(rows)) throw new TypeError("PISET import rows must be an array");
+  if (rows.some(row => row?.measure_code === "incidence_rate_per_100k") &&
+      !["quality", "research"].includes(purposeCode)) {
+    throw httpError(403, "CLINICAL_CASE_RATE_PURPOSE_DENIED",
+      "Reference-confirmed clinical case rates require quality or research purpose authorization");
+  }
+  return true;
+}
 export function assertPisetAnalyticsObservationLimit(rows, limit = PISET_ANALYTICS_OBSERVATION_LIMIT) {
   if (!Array.isArray(rows) || !Number.isInteger(limit) || limit < 1) {
     throw new TypeError("PISET observation limit requires an array and a positive integer limit");
@@ -47,7 +57,10 @@ export function buildPisetAlertFingerprint(candidate) {
     dimension_code:evidence.dimension_code || null,
     dimension_value:evidence.dimension_value || null,
     case_definition_ref:evidence.case_definition_ref || null,
-    denominator_source_code:evidence.denominator_source_code || null
+    case_definition_version:evidence.case_definition_version || null,
+    denominator_source_code:evidence.denominator_source_code || null,
+    denominator_source_version:evidence.denominator_source_version || null,
+    evidence_policy_version:evidence.evidence_policy_version || null
   }));
 }
 function assertIdempotency(key) {
@@ -103,7 +116,13 @@ async function selectObservations(client, context, limit = PISET_ANALYTICS_OBSER
     `SELECT b.source_code,b.dataset_code,b.source_version,
             o.geography_code AS geo_code,o.geography_label AS geo_label,o.geography_level,
             o.measure_code,o.dimension_code,o.dimension_value,o.value_numeric::float8 AS value,
-            o.unit_code,o.case_definition_ref,o.denominator_source_code,o.period_start::text,o.period_end::text
+            o.unit_code,o.case_definition_ref,o.case_definition_version,
+            o.numerator_value::double precision AS numerator_count,o.denominator_value::double precision AS denominator_value,
+            o.denominator_source_code,o.denominator_source_version,o.evidence_policy_version,
+            o.authorization_ref,o.authorization_expires_at,o.privacy_assessment_ref,o.privacy_expires_at,
+            o.case_definition_approved_by,o.case_definition_approved_at,o.reference_standard,o.reference_verdict,o.source_watermark_at,
+            o.evidence_policy_approved_by,o.evidence_policy_approved_at,
+            o.period_start::text,o.period_end::text
        FROM intelligence.piset_observations o
        JOIN intelligence.piset_import_batches b
          ON b.tenant_id=o.tenant_id AND b.facility_id=o.facility_id
@@ -137,8 +156,16 @@ async function persistCandidateAlerts(client, context, observations, correlation
   return created;
 }
 
-export async function createPisetAggregateImport(pool, context, command, { idempotencyKey, correlationId }) {
+export async function createPisetAggregateImport(pool, context, command, {
+  idempotencyKey, correlationId, allowClinicalCaseRateProjection = false
+}) {
   assertPermission(context,"piset.aggregate.import");
+  if (command?.rows?.some(row => row?.measure_code === "incidence_rate_per_100k") &&
+      allowClinicalCaseRateProjection !== true) {
+    throw httpError(403, "CLINICAL_CASE_RATE_PROJECTION_REQUIRED",
+      "Incidence-rate observations must be created by the governed clinical case-rate projection adapter");
+  }
+  assertPisetClinicalCaseRatePurpose(command?.rows,context.purposeCode);
   assertIdempotency(idempotencyKey); assertUuid(correlationId,"correlation_id");
   const digest = sha256(canonicalize(command));
   return withAuthorizedTransaction(pool,context,async client=>{
@@ -162,21 +189,40 @@ export async function createPisetAggregateImport(pool, context, command, { idemp
       geography_code:row.geo_code, geography_label:row.geo_label,
       measure_code:row.measure_code,dimension_code:row.dimension_code,
       dimension_value:row.dimension_value,value_numeric:row.value,unit_code:row.unit_code,
-      case_definition_ref:row.case_definition_ref ?? null,denominator_source_code:row.denominator_source_code ?? null,
+      case_definition_ref:row.case_definition_ref ?? null,case_definition_version:row.case_definition_version ?? null,
+      denominator_source_code:row.denominator_source_code ?? null,numerator_value:row.numerator_count ?? null,
+      denominator_value:row.denominator_value ?? null,denominator_source_version:row.denominator_source_version ?? null,
+      evidence_policy_version:row.evidence_policy_version ?? null,authorization_ref:row.authorization_ref ?? null,
+      authorization_expires_at:row.authorization_expires_at ?? null,privacy_assessment_ref:row.privacy_assessment_ref ?? null,
+      privacy_expires_at:row.privacy_expires_at ?? null,case_definition_approved_by:row.case_definition_approved_by ?? null,
+      case_definition_approved_at:row.case_definition_approved_at ?? null,reference_standard:row.reference_standard ?? null,
+      reference_verdict:row.reference_verdict ?? null,source_watermark_at:row.source_watermark_at ?? null,
+      evidence_policy_approved_by:row.evidence_policy_approved_by ?? null,evidence_policy_approved_at:row.evidence_policy_approved_at ?? null,
       period_start:command.period_start,period_end:command.period_end
     }));
     await client.query(
       `INSERT INTO intelligence.piset_observations (
         tenant_id,facility_id,purpose_code,batch_id,row_number,geography_level,geography_code,geography_label,
-        measure_code,dimension_code,dimension_value,value_numeric,unit_code,case_definition_ref,denominator_source_code,period_start,period_end
+        measure_code,dimension_code,dimension_value,value_numeric,unit_code,case_definition_ref,case_definition_version,
+        denominator_source_code,numerator_value,denominator_value,denominator_source_version,evidence_policy_version,
+        authorization_ref,authorization_expires_at,privacy_assessment_ref,privacy_expires_at,
+        case_definition_approved_by,case_definition_approved_at,reference_standard,reference_verdict,source_watermark_at,evidence_policy_approved_by,evidence_policy_approved_at,period_start,period_end
       )
       SELECT $1,$2,$3,$4,r.row_number,r.geography_level,r.geography_code,r.geography_label,
-        r.measure_code,r.dimension_code,r.dimension_value,r.value_numeric,r.unit_code,r.case_definition_ref,r.denominator_source_code,
-        r.period_start::date,r.period_end::date
+        r.measure_code,r.dimension_code,r.dimension_value,r.value_numeric,r.unit_code,r.case_definition_ref,r.case_definition_version,
+        r.denominator_source_code,r.numerator_value,r.denominator_value,r.denominator_source_version,r.evidence_policy_version,
+        r.authorization_ref,r.authorization_expires_at,r.privacy_assessment_ref,r.privacy_expires_at,
+        r.case_definition_approved_by,r.case_definition_approved_at,r.reference_standard,r.reference_verdict,r.source_watermark_at,
+        r.evidence_policy_approved_by,r.evidence_policy_approved_at,r.period_start::date,r.period_end::date
       FROM jsonb_to_recordset($5::jsonb) AS r(
         row_number integer,geography_level text,geography_code text,geography_label text,
-        measure_code text,dimension_code text,dimension_value text,value_numeric numeric,
-        unit_code text,case_definition_ref text,denominator_source_code text,period_start text,period_end text
+        measure_code text,dimension_code text,dimension_value text,value_numeric numeric,unit_code text,
+        case_definition_ref text,case_definition_version text,denominator_source_code text,numerator_value bigint,
+        denominator_value bigint,denominator_source_version text,evidence_policy_version text,
+        authorization_ref text,authorization_expires_at timestamptz,privacy_assessment_ref text,privacy_expires_at timestamptz,
+        case_definition_approved_by text,case_definition_approved_at timestamptz,reference_standard text,reference_verdict text,
+        source_watermark_at timestamptz,evidence_policy_approved_by text,evidence_policy_approved_at timestamptz,
+        period_start text,period_end text
       )`,
       [context.tenantId,context.facilityId,context.purposeCode,batchId,JSON.stringify(rows)]
     );
@@ -192,6 +238,51 @@ export async function createPisetAggregateImport(pool, context, command, { idemp
     await finishIdempotent(client,context,"aggregate_import",idempotencyKey,response);
     return response;
   });
+}
+
+/**
+ * Internal aggregate ingestion adapter: project adjudicated incidence evidence,
+ * validate one homogeneous rate batch, and persist through the canonical PISET
+ * import path (RLS, purpose partitioning, idempotency and audit are unchanged).
+ */
+export async function createPisetClinicalCaseRateImport(pool, context, {
+  rows, policy, asOf, sourceMetadata, idempotencyKey, correlationId = randomUUID()
+}) {
+  assertPermission(context, "piset.aggregate.import");
+  if (!["quality", "research"].includes(context.purposeCode) ||
+      policy?.purposeCode !== context.purposeCode) {
+    throw httpError(403, "CLINICAL_CASE_RATE_PURPOSE_DENIED",
+      "Clinical case-rate imports require matching quality or research authorization and policy purpose");
+  }
+  const built = buildAuthorizedClinicalCaseRateImportCommand(rows, {
+    policy, asOf, sourceMetadata
+  });
+  if (!built.command) {
+    return {
+      imported: false,
+      projection: {
+        acceptedCount: built.projection.acceptedCount,
+        suppressedCount: built.projection.suppressedCount,
+        rejectedCount: built.projection.rejectedCount,
+        policyVersion: built.projection.policyVersion
+      },
+      batch: null
+    };
+  }
+  assertPisetClinicalCaseRatePurpose(built.command.rows, context.purposeCode);
+  const result = await createPisetAggregateImport(pool, context, built.command, {
+    idempotencyKey, correlationId, allowClinicalCaseRateProjection: true
+  });
+  return {
+    imported: true,
+    projection: {
+      acceptedCount: built.projection.acceptedCount,
+      suppressedCount: built.projection.suppressedCount,
+      rejectedCount: built.projection.rejectedCount,
+      policyVersion: built.projection.policyVersion
+    },
+    batch: result
+  };
 }
 
 export async function getPisetOverview(pool,context,{correlationId=randomUUID()}={}) {
