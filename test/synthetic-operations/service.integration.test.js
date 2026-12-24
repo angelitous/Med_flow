@@ -55,6 +55,20 @@ test("durable three-hospital lifecycle, transfer, idempotency and discharge", {
       journeys.push({created,hospital,service:targetService});
     }
 
+    const pisetProjection=await service.pisetProjection();
+    assert.equal(pisetProjection.classification,"SYNTHETIC_ONLY");
+    assert.equal(pisetProjection.sourceSchema,"synthetic_demo");
+    assert.equal(pisetProjection.projectionVersion,"medflow.synthetic-operations.piset-capacity.v1");
+    assert.equal(pisetProjection.geographyLevel,"facility");
+    assert.equal(pisetProjection.hospitals.length,3);
+    for(const item of pisetProjection.hospitals){
+      assert.ok(item.sourceReferences);
+      assert.ok(item.modelVersion);
+      assert.equal(typeof item.inventoryBeds,"number");
+      assert.equal(Object.hasOwn(item,"patient_reference"),false);
+      assert.equal(Object.hasOwn(item,"encounter_id"),false);
+    }
+
     const initialPatientProjection=await service.patientCensus();
     assert.equal(initialPatientProjection.length,3);
     const initialBedProjection=await service.bedInventory();
