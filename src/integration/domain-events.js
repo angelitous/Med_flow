@@ -75,6 +75,7 @@ export function createDomainEvent(context, {
     source: aggregateType === "capture_import" || aggregateType === "capture_media_object"
       ? "urn:medflow:core:capture"
       : aggregateType === "workflow" ? "urn:medflow:core:workflow"
+      : aggregateType === "workforce_assignment" ? "urn:medflow:core:workforce"
       : aggregateType === "clinical_assessment" || aggregateType === "clinical_outcome" || aggregateType === "clinical_learning_governance"
         ? "urn:medflow:core:clinical-intelligence"
         : "urn:medflow:core:patient-administration",

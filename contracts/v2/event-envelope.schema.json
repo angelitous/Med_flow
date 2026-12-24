@@ -92,6 +92,7 @@
       "enum": [
         "patient",
         "encounter",
+        "workforce_assignment",
         "capture_import",
         "capture_media_object",
         "workflow",

@@ -1,6 +1,7 @@
 export const SUPPORTED_AGGREGATE_TYPES = Object.freeze([
   "patient",
   "encounter",
+  "workforce_assignment",
   "capture_import",
   "capture_media_object",
   "workflow",
