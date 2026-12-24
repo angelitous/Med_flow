@@ -410,6 +410,38 @@
         "clinical-intelligence"
       ],
       "migrationPolicy": "none"
+    },
+    {
+      "moduleId": "physiologic-target-cohort-protocol",
+      "owner": "clinical-intelligence",
+      "contractVersion": "1.0.0",
+      "status": "implemented",
+      "requiredPaths": [
+        "src/clinical-learning/physiologic-target-registry.js",
+        "data/datasets/targets/physiologic-derangement.v1.json",
+        "contracts/clinical-intelligence/physiologic-target-registry.v1.schema.json",
+        "test/clinical-intelligence/physiologic-target-registry.test.js",
+        "docs/research/critical-care-physiologic-targets-and-cohort-protocol.md",
+        "docs/adr/ADR-060-physiologic-outcome-targets-and-temporal-cohort-contract.md"
+      ],
+      "dependsOn": [
+        {
+          "moduleId": "clinical-intelligence",
+          "contractRange": "^1.0.0"
+        },
+        {
+          "moduleId": "adaptive-clinical-learning-runtime",
+          "contractRange": "^1.0.0"
+        }
+      ],
+      "domainId": "clinical-intelligence",
+      "readsFrom": [
+        "clinical-intelligence"
+      ],
+      "writesTo": [
+        "clinical-intelligence"
+      ],
+      "migrationPolicy": "none"
     }
   ]
 }

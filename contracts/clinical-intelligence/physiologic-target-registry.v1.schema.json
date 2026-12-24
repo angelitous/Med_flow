@@ -1,0 +1,216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:medflow:schema:physiologic-target-registry:1.0.0",
+  "title": "MEDFLOW physiologic target registry v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "registryId",
+    "revision",
+    "recordedAt",
+    "status",
+    "datasetBinding",
+    "methodologicalReference",
+    "cohortDefinition",
+    "analysisProfiles",
+    "targets",
+    "splitPolicy",
+    "protocolControls",
+    "labelGenerationEnabled",
+    "modelTrainingEligible",
+    "clinicalUseEligible",
+    "releaseAllowed"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "medflow.physiologic-target-registry.v1"
+    },
+    "registryId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{1,31}:.+$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "recordedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "const": "protocol_design_only"
+    },
+    "datasetBinding": {
+      "type": "object",
+      "required": [
+        "datasetId",
+        "datasetVersion",
+        "sourceSelectionRequired",
+        "acquisitionStatus",
+        "mappingStatus"
+      ],
+      "properties": {
+        "datasetId": {
+          "const": "mc-med"
+        },
+        "datasetVersion": {
+          "const": "1.0.1"
+        },
+        "sourceSelectionRequired": {
+          "const": true
+        },
+        "acquisitionStatus": {
+          "const": "not_acquired"
+        },
+        "mappingStatus": {
+          "const": "unverified"
+        }
+      }
+    },
+    "methodologicalReference": {
+      "type": "object",
+      "required": [
+        "studyId",
+        "doi",
+        "sourceUrl",
+        "role"
+      ],
+      "properties": {
+        "studyId": {
+          "const": "vitalml-2023"
+        },
+        "doi": {
+          "const": "10.1038/s41746-023-00803-0"
+        },
+        "sourceUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "role": {
+          "const": "methodological_template_not_external_validation"
+        }
+      }
+    },
+    "cohortDefinition": {
+      "type": "object",
+      "required": [
+        "cohortId",
+        "version",
+        "status",
+        "careSetting",
+        "minimumAgeYears",
+        "monitoredBedRequired",
+        "roomedAtMappingStatus",
+        "triageMappingStatus",
+        "measurementWindowSemanticsStatus",
+        "cohortExecutionEligible",
+        "assessmentWindowSeconds",
+        "predictionHorizonSeconds",
+        "indexTimeDefinition",
+        "featureWindow",
+        "outcomeWindow",
+        "initialStability",
+        "requiredMeasures",
+        "dataMappingRequirements",
+        "missingnessPolicy",
+        "censoringRules",
+        "negativeLabelPolicy"
+      ],
+      "properties": {
+        "cohortId": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "status": {
+          "const": "proposed_requires_clinical_review"
+        },
+        "careSetting": {
+          "const": "adult_emergency_department"
+        },
+        "minimumAgeYears": {
+          "const": 18
+        },
+        "monitoredBedRequired": {
+          "const": true
+        },
+        "roomedAtMappingStatus": {
+          "const": "unverified"
+        },
+        "triageMappingStatus": {
+          "const": "unverified"
+        },
+        "measurementWindowSemanticsStatus": {
+          "const": "unverified"
+        },
+        "cohortExecutionEligible": {
+          "const": false
+        },
+        "assessmentWindowSeconds": {
+          "const": 900
+        },
+        "predictionHorizonSeconds": {
+          "const": 5400
+        },
+        "indexTimeDefinition": {
+          "const": "assessment_end"
+        },
+        "featureWindow": {
+          "type": "object"
+        },
+        "outcomeWindow": {
+          "type": "object"
+        },
+        "initialStability": {
+          "type": "object"
+        },
+        "requiredMeasures": {
+          "type": "array",
+          "minItems": 3
+        },
+        "dataMappingRequirements": {
+          "type": "array",
+          "minItems": 1
+        },
+        "missingnessPolicy": {
+          "type": "object"
+        },
+        "censoringRules": {
+          "type": "array",
+          "minItems": 1
+        },
+        "negativeLabelPolicy": {
+          "const": "complete_horizon_and_approved_coverage_only"
+        }
+      }
+    },
+    "analysisProfiles": {
+      "type": "array",
+      "minItems": 2
+    },
+    "targets": {
+      "type": "array",
+      "minItems": 4
+    },
+    "splitPolicy": {
+      "type": "object"
+    },
+    "protocolControls": {
+      "type": "object"
+    },
+    "labelGenerationEnabled": {
+      "const": false
+    },
+    "modelTrainingEligible": {
+      "const": false
+    },
+    "clinicalUseEligible": {
+      "const": false
+    },
+    "releaseAllowed": {
+      "const": false
+    }
+  }
+}

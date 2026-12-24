@@ -1,0 +1,239 @@
+{
+  "schemaVersion": "medflow.physiologic-target-registry.v1",
+  "registryId": "physiologic-targets:adult-ed",
+  "revision": 1,
+  "recordedAt": "2026-12-23T23:20:00-06:00",
+  "status": "protocol_design_only",
+  "datasetBinding": {
+    "datasetId": "mc-med",
+    "datasetVersion": "1.0.1",
+    "sourceSelectionRequired": true,
+    "acquisitionStatus": "not_acquired",
+    "mappingStatus": "unverified"
+  },
+  "methodologicalReference": {
+    "studyId": "vitalml-2023",
+    "title": "Predicting patient decompensation from continuous physiologic monitoring in the emergency department",
+    "doi": "10.1038/s41746-023-00803-0",
+    "sourceUrl": "https://www.nature.com/articles/s41746-023-00803-0",
+    "role": "methodological_template_not_external_validation",
+    "description": "VitalML used a 15-minute monitoring assessment and predicted separate new physiologic abnormalities in the next 90 minutes. Its single-center cohort, performance and clinical utility are not transferred to MC-MED or MEDFLOW."
+  },
+  "cohortDefinition": {
+    "cohortId": "adult-ed-initially-stable",
+    "version": "1.0.0",
+    "status": "proposed_requires_clinical_review",
+    "careSetting": "adult_emergency_department",
+    "minimumAgeYears": 18,
+    "monitoredBedRequired": true,
+    "roomedAtMappingStatus": "unverified",
+    "triageMappingStatus": "unverified",
+    "measurementWindowSemanticsStatus": "unverified",
+    "cohortExecutionEligible": false,
+    "assessmentWindowSeconds": 900,
+    "predictionHorizonSeconds": 5400,
+    "indexTimeDefinition": "assessment_end",
+    "featureWindow": {
+      "startBoundary": "inclusive",
+      "endBoundary": "exclusive",
+      "definition": "[assessmentStartAt,indexAt)"
+    },
+    "outcomeWindow": {
+      "startBoundary": "exclusive",
+      "endBoundary": "inclusive",
+      "definition": "(indexAt,horizonEndAt]"
+    },
+    "initialStability": {
+      "sourceKind": "Monitor",
+      "triageValuesRequired": true,
+      "assessmentWindowMustRemainStable": true,
+      "rules": [
+        {
+          "measureCode": "heart_rate",
+          "operator": "<=",
+          "threshold": 110,
+          "unit": "beats/min"
+        },
+        {
+          "measureCode": "oxygen_saturation",
+          "operator": ">=",
+          "threshold": 90,
+          "unit": "%"
+        },
+        {
+          "measureCode": "mean_arterial_pressure",
+          "operator": ">=",
+          "threshold": 65,
+          "unit": "mmHg"
+        }
+      ],
+      "note": "Candidate research cohort definition adapted from VitalML. Confirm ED roomed-at, triage mapping and monitor source semantics before executing cohort extraction."
+    },
+    "requiredMeasures": [
+      {
+        "measureCode": "heart_rate",
+        "unit": "beats/min"
+      },
+      {
+        "measureCode": "oxygen_saturation",
+        "unit": "%"
+      },
+      {
+        "measureCode": "mean_arterial_pressure",
+        "unit": "mmHg"
+      }
+    ],
+    "dataMappingRequirements": [
+      "A verified ED roomed-at timestamp and triage measurements must exist for each eligible visit.",
+      "Monitor versus Chart provenance must be retained; primary outcome observations use Monitor only.",
+      "Every predictor and outcome observation must expose observedAt, recordedAt and effectiveWindowStartAt/effectiveWindowEndAt.",
+      "The source averaging interval must be known; intervals crossing the index boundary are excluded.",
+      "Waveform cohort mapping must verify aligned ECG and PPG windows and a pre-registered signal-quality rule."
+    ],
+    "missingnessPolicy": {
+      "rowLevelImputationForPrimaryCohort": false,
+      "featureCoverageThresholdStatus": "not_configured_requires_pre_registration",
+      "outcomeCoverageThresholdStatus": "not_configured_requires_pre_registration",
+      "incompleteOutcomeHorizon": "censor_not_negative"
+    },
+    "censoringRules": [
+      {
+        "event": "early_ed_discharge",
+        "handling": "right_censored_not_negative"
+      },
+      {
+        "event": "transfer_out_of_monitored_setting",
+        "handling": "right_censored_not_negative"
+      },
+      {
+        "event": "monitor_disconnection_or_unverified_gap",
+        "handling": "censored_or_indeterminate"
+      },
+      {
+        "event": "death_before_threshold_crossing",
+        "handling": "competing_event_not_negative"
+      },
+      {
+        "event": "incomplete_outcome_coverage",
+        "handling": "indeterminate_not_negative"
+      }
+    ],
+    "negativeLabelPolicy": "complete_horizon_and_approved_coverage_only"
+  },
+  "analysisProfiles": [
+    {
+      "profileId": "numeric_baseline",
+      "status": "protocol_only",
+      "requiredModalities": [
+        "numeric_vital_signs"
+      ],
+      "sourceKinds": [
+        "Monitor"
+      ],
+      "trainingEligible": false
+    },
+    {
+      "profileId": "multimodal_waveform_candidate",
+      "status": "blocked_not_implemented",
+      "requiredModalities": [
+        "numeric_vital_signs",
+        "ECG_waveform",
+        "PPG_waveform"
+      ],
+      "waveformDecoderStatus": "not_implemented",
+      "signalQualityRuleStatus": "not_pre_registered",
+      "trainingEligible": false
+    }
+  ],
+  "targets": [
+    {
+      "targetId": "new-tachycardia-90m",
+      "version": "1.0.0",
+      "name": "New tachycardia within 90 minutes",
+      "status": "proposed_research_only",
+      "outcomeKind": "future_measurement_threshold_crossing",
+      "measureCode": "heart_rate",
+      "operator": ">",
+      "threshold": 110,
+      "unit": "beats/min",
+      "predictionHorizonSeconds": 5400,
+      "sourceKind": "Monitor",
+      "isComposite": false,
+      "eventRule": "First valid post-index Monitor observation with heart_rate >110 beats/min inside the prediction window.",
+      "interpretation": "Future monitor-derived threshold exceedance; not a diagnosis, treatment decision or major adverse event.",
+      "labelGenerationEnabled": false
+    },
+    {
+      "targetId": "new-hypoxia-90m",
+      "version": "1.0.0",
+      "name": "New hypoxia within 90 minutes",
+      "status": "proposed_research_only",
+      "outcomeKind": "future_measurement_threshold_crossing",
+      "measureCode": "oxygen_saturation",
+      "operator": "<",
+      "threshold": 90,
+      "unit": "%",
+      "predictionHorizonSeconds": 5400,
+      "sourceKind": "Monitor",
+      "isComposite": false,
+      "eventRule": "First valid post-index Monitor observation with oxygen_saturation <90% inside the prediction window.",
+      "interpretation": "Future monitor-derived threshold exceedance; not a diagnosis, treatment decision or major adverse event.",
+      "labelGenerationEnabled": false
+    },
+    {
+      "targetId": "new-hypotension-90m",
+      "version": "1.0.0",
+      "name": "New hypotension within 90 minutes",
+      "status": "proposed_research_only",
+      "outcomeKind": "future_measurement_threshold_crossing",
+      "measureCode": "mean_arterial_pressure",
+      "operator": "<",
+      "threshold": 65,
+      "unit": "mmHg",
+      "predictionHorizonSeconds": 5400,
+      "sourceKind": "Monitor",
+      "isComposite": false,
+      "eventRule": "First valid post-index Monitor observation with mean_arterial_pressure <65 mmHg inside the prediction window.",
+      "interpretation": "Future monitor-derived threshold exceedance; not a diagnosis, treatment decision or major adverse event.",
+      "labelGenerationEnabled": false
+    },
+    {
+      "targetId": "modified-mews-four-90m",
+      "version": "1.0.0",
+      "name": "VitalML modified MEWS threshold (exploratory)",
+      "status": "blocked_not_enabled",
+      "outcomeKind": "composite_score_threshold",
+      "measureCode": "modified_early_warning_score",
+      "operator": ">=",
+      "threshold": 4,
+      "unit": "score",
+      "predictionHorizonSeconds": 5400,
+      "sourceKind": "Monitor",
+      "interpretation": "not_equivalent_to_full_MEWS",
+      "labelGenerationEnabled": false,
+      "limitations": [
+        "Not equivalent to full MEWS.",
+        "VitalML omitted neurologic status because documentation was inconsistent; requires a separately approved definition and complete component mapping."
+      ]
+    }
+  ],
+  "splitPolicy": {
+    "patientGrouping": "hmac_patient_partition_key",
+    "rowLevelSplitAllowed": false,
+    "crossPatientCalendarTimeHoldoutAllowed": false,
+    "primaryStrategy": "patient_hmac_grouped_random",
+    "chronologicalStrategy": "blocked_until_MC_MED_patient_date_shift_semantics_are_verified",
+    "allVisitsForOnePatientMustRemainInOneSplit": true
+  },
+  "protocolControls": {
+    "requiresClinicalReview": true,
+    "requiresIndependentStatisticalReview": true,
+    "requiresDatasetAccessSelection": true,
+    "requiresSourceMappingApproval": true,
+    "requiresOutcomeCoveragePreRegistration": true
+  },
+  "labelGenerationEnabled": false,
+  "modelTrainingEligible": false,
+  "clinicalUseEligible": false,
+  "releaseAllowed": false
+}

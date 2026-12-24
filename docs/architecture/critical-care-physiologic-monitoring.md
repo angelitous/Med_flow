@@ -49,8 +49,8 @@ The runner creates no clinical labels and performs no training. It reports rows 
 - The adapter currently accepts already-parsed numeric rows; no MC-MED source files are downloaded, mounted, streamed or ingested from disk yet. MC-MED is not authorized for general commercial product development under its current credentialed/research terms; use it only within an approved scientific-research project and access agreement.
 - No Globus/PhysioNet/credentialed dataset connector.
 - No WFDB decoder or ECG/PPG/respiration signal-processing pipeline.
-- No outcome label, prediction horizon, censoring policy or adjudication protocol.
-- No baseline deterioration model, deep sequence model, calibration study or external validation.
+- No executed outcome-labeling pipeline. A separate research-only target/cohort protocol defines 15-minute assessment, a 90-minute horizon, three independent physiologic threshold outcomes, censoring and effective-window leakage guards; its mapping and label-generation switches remain blocked.
+- No baseline deterioration model, deep sequence model, calibration study or external validation. The target registry is a methodology template, not a label generator or clinical validation.
 - No live hospital connector, clinical inference endpoint, alarm, treatment recommendation, EHR write or model release.
 
 ## Next research increments
