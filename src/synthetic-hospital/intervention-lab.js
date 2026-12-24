@@ -13,7 +13,7 @@ const PRESENTATION_CODES = new Set([
 ]);
 const PRESENTATION_VALUES = [...PRESENTATION_CODES];
 const AGE_BANDS = ["0_17", "18_39", "40_64", "65_plus"];
-const IDENTIFIER_KEY = /^(name|fullName|mrn|curp|nss|phone|email|address|patientId|patient_id|medicalRecordNumber)$/i;
+const IDENTIFIER_KEY = /^(name|full.?name|patient.?name|given.?name|family.?name|first.?name|last.?name|mrn|medical.?record.?number|curp|nss|phone|telephone|email|address|patient.?id|subject.?id|record.?id|uuid|dob|date.?of.?birth|identifier)$/i;
 
 export const INTERVENTION_FACTORS = Object.freeze([
   Object.freeze({ key: "demand", levels: ["normal", "surge", "extreme"] }),
@@ -154,7 +154,10 @@ export function buildInterventionScenarioDesign() {
     for (const level of factor.levels.slice(1)) {
       const values = { ...baseline, [factor.key]: level };
       const key = makeScenarioKey(values);
-      if (!selectedKeys.has(key)) {
+      const existingIndex = selected.findIndex(item => makeScenarioKey(item.values) === key);
+      if (existingIndex >= 0) {
+        selected[existingIndex] = { values, kind: "one-factor-at-a-time" };
+      } else {
         selected.push({ values, kind: "one-factor-at-a-time" });
         selectedKeys.add(key);
       }
