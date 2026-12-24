@@ -130,6 +130,40 @@ return `<section class="panel network-overview-panel">
 <div class="network-boundary-note"><b>Límite de interpretación.</b> Las camas de referencia conservan la procedencia del perfil; el inventario, ocupación y disponibilidad mostrados son estados generados por el modelo. No son un censo operativo observado y no se sincronizan con pacientes, camas o encuentros del otro espacio DEMO ni con el Core clínico institucional.</div>
 </section>`;
 }
+function pisetPanel(data){
+const epidemiology=data.overview||{};
+const capacity=data.operational_capacity||{};
+const totals=capacity.totals||{};
+const hospitals=Array.isArray(capacity.hospitals)?capacity.hospitals:[];
+const fmt=value=>value===null||value===undefined?"Suprimido / no disponible":Number(value).toLocaleString("es-MX");
+const rows=hospitals.map(h=>{
+ const values=h.measures||{};
+ return `<tr><td><b>${esc(h.geography_label)}</b><small class="subline">${esc(h.geography_code)}</small></td><td>${esc(h.provider)}</td><td>${esc(h.municipality)}</td><td>${fmt(values.inventoryBeds)}</td><td>${fmt(values.occupiedBeds)}</td><td>${fmt(values.availableBeds)}</td><td>${fmt(values.activeEncounters)}</td><td>${esc(h.source_version)}</td></tr>`;
+}).join("");
+const snapshot=capacity.period?.start||"No disponible";
+const statusLabel=capacity.status==="connected_live_aggregate"?"AGREGADO CONECTADO":capacity.status==="connected_live_aggregate_with_suppression"?"AGREGADO CON SUPRESIÓN":"NO CONECTADO";
+const population=epidemiology.totals?.population;
+const incident=epidemiology.totals?.incident_cases;
+const rateCount=Array.isArray(epidemiology.disease_rates)?epidemiology.disease_rates.filter(x=>x.rate_per_100000!==null).length:0;
+return `<div class="metric-grid compact">
+${metric("Camas de inventario",fmt(totals.inventoryBeds),"Denominador de capacidad · no poblacional","▥")}
+${metric("Ocupadas",fmt(totals.occupiedBeds),"Conteo agregado con supresión","●")}
+${metric("Disponibles",fmt(totals.availableBeds),"Conteo agregado con supresión","＋")}
+${metric("Encuentros activos",fmt(totals.activeEncounters),"Conteo agregado con supresión","⇄")}
+</div>
+<section class="panel"><div class="panel-head"><div><h2>PISET · Capacidad hospitalaria sintética</h2><p>Proyección SQL de solo lectura desde la fuente canónica PostgreSQL de operaciones.</p></div><span class="live-tag">${esc(statusLabel)}</span></div>
+<div class="table-wrap"><table><thead><tr><th>Hospital</th><th>Institución</th><th>Municipio</th><th>Inventario</th><th>Ocupadas</th><th>Disponibles</th><th>Encuentros</th><th>Versión</th></tr></thead><tbody>${rows||`<tr><td colspan="8" class="empty">No hay agregados operativos conectados.</td></tr>`}</tbody></table></div>
+<div class="callout"><b>Procedencia y denominador</b><p>Proyección ${esc(capacity.projection_version||"No disponible")} · esquema ${esc(capacity.source_schema||"No conectado")} · corte ${esc(snapshot)} · geografía ${esc(capacity.geography?.level||"No disponible")}.</p><p>Denominador: ${esc(capacity.denominator?.measure||"No disponible")} = ${fmt(capacity.denominator?.value)} camas inventariadas. No equivale a población expuesta; no se calcula tasa epidemiológica con este denominador.</p><p>Privacidad: umbral mínimo ${fmt(capacity.privacy?.minimum_cell_size)}; supresión complementaria: ${esc((capacity.privacy?.suppressed_measures||[]).join(", ")||"No aplicada")}. No se exponen campos a nivel paciente.</p></div>
+</section>
+<section class="panel"><div class="panel-head"><div><h2>Indicadores epidemiológicos de demostración</h2><p>Conjunto sintético independiente; no se mezcla con el censo operativo de hospitales.</p></div><span class="pill gray">DEMO_SYNTHETIC</span></div>
+<div class="metric-grid compact">
+${metric("Población de muestra",fmt(population),"Denominador del conjunto sintético independiente","◎")}
+${metric("Casos incidentes de muestra",fmt(incident),"Requieren definición de caso y denominador compatibles","＋")}
+${metric("Tasas calculadas",fmt(rateCount),"Solo filas con denominador único y compatible","↗")}
+${metric("Calidad de agregación",esc(epidemiology.aggregation_state||"No disponible"),"No es vigilancia epidemiológica real","◇")}
+</div><p class="network-boundary-note">Los datos de población y casos de esta sección son muestras sintéticas preexistentes de PISET. La conexión operativa aporta exclusivamente capacidad y flujo agregado; no genera diagnósticos, casos ni incidencia.</p></section>`;
+}
+
 async function render(){
 const [tasks,syntheticOperations]=await Promise.all([
   api("/api/tasks"),
@@ -176,7 +210,10 @@ html+=table("Encuentros sintéticos activos","La fuente es synthetic_demo; esta 
 }else if(page==="governance"){
 const g=await api("/api/governance");
 html+=`<div class="metric-grid compact">${metric("Eventos visibles",g.audit_events,"Actividad sintética","◇")}${metric("Entorno","DEMO","Sin datos identificables","⌑")}${metric("Fuentes autoritativas","Por configurar","No conectadas a sistemas reales","⇄")}${metric("Persistencia","Temporal","Memoria del proceso","◷")}</div><div class="two-col"><section class="panel"><div class="panel-head"><div><h2>Integraciones institucionales</h2><p>Estado explícito de conectores</p></div></div>${g.integrations.map(i=>`<div class="integration-row"><span>${esc(i.name)}</span>${status(i.state==="simulado"?"in_progress":"blocked")}</div>`).join("")}</section><section class="panel"><div class="panel-head"><div><h2>Controles activos</h2><p>Límites del prototipo</p></div></div>${g.controls.map(c=>`<div class="control-row"><span class="check">✓</span>${esc(c)}</div>`).join("")}</section></div>`;
-}else if(["diagnostics","pharmacy","workforce","supply","finance","facilities","intelligence"].includes(page)){
+}else if(page==="intelligence"){
+const piset=await api("/api/piset/overview");
+html=pisetPanel(piset);
+}else if(["diagnostics","pharmacy","workforce","supply","finance","facilities"].includes(page)){
 const ws=await api("/api/workspaces/"+page);
 html+=table(ws.title,ws.description,ws.columns,ws.rows.map(row=>`<tr>${row.map(cell=>`<td>${esc(cell)}</td>`).join("")}</tr>`));
 }
