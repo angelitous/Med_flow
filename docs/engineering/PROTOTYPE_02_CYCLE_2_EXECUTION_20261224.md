@@ -9,7 +9,7 @@ Cycle 2 has two separate Workforce integrations:
 
 The contexts must remain separate. Synthetic roster members are fictitious; they never query/write institutional identity and do not enter the clinical outbox. Institutional event payloads contain a protected opaque reference and hash, not staff display names or credential data.
 
-The current candidate's PostgreSQL-backed CI test job passed: **472 tests, 472 pass, 0 fail, 0 skipped** (18.75 s). Core simulation passed **44/44**, interoperability simulation returned `passed`, the deterministic 10,000-case private-market bed-turnover simulation completed, and intervention validation achieved complete pairwise coverage (`coverageRatio=1`, anomaly detection and resource invariants passed). The candidate also passed the 203-file JavaScript parser gate, 43-migration registry check, container build/runtime smoke, institutional and synthetic Compose validation, code quality, security/dependency audit, secret protection and supply-chain jobs. The isolated ZAP/k6 job was still running at capture time; its final result must be checked on the exact PR head before release.
+The PostgreSQL-backed CI test job on code SHA `f4592022469f21fd4a554048de8f1dc5f58ab0c5` passed: **472 tests, 472 pass, 0 fail, 0 skipped** (18.75 s). Core simulation passed **44/44**, interoperability simulation returned `passed`, the deterministic 10,000-case private-market bed-turnover simulation completed, and intervention validation achieved complete pairwise coverage (`coverageRatio=1`, anomaly detection and resource invariants passed). The candidate also passed the 203-file JavaScript parser gate, 43-migration registry check, container build/runtime smoke, institutional and synthetic Compose validation, code quality, CodeQL, Trivy, OSV, Gitleaks and dependency audit. The ZAP/k6 workflow completed all scanner, burst, threshold-verification and artifact-upload steps but GitHub marked the overall run `cancelled` while the branch ref was updated concurrently. Treat the workflow-level gate as pending until it is rerun on a stable HEAD. Its retained artifact reports all five k6 thresholds PASS.
 
 This is **partial implementation, not Prototype 0.2 acceptance**.
 
@@ -61,11 +61,11 @@ The existing Workflow Engine, event catalogue, outbox relay and inbox are reused
 | Institutional container build and hardened runtime smoke | PASS |
 | Compose validation | PASS — institutional and synthetic |
 | Code quality/security/dependency audit/secret protection/supply chain | PASS |
-| Isolated ZAP and bounded k6 | PENDING AT REPORT CAPTURE |
+| Isolated ZAP and bounded k6 | PARTIAL — ZAP and k6 steps completed; aggregate run marked `cancelled`; all five k6 thresholds verified PASS; rerun required for a green workflow conclusion |
 
-No reliable global line-coverage percentage or current critical-module coverage table was produced in the captured evidence. Therefore the >85% global and per-critical-module gate is **not verified**.
+Coverage was produced in the exact SHA test run: **88.75% lines, 73.14% branches and 93.69% functions** globally. Critical modules by line coverage: `server.js` 95.30%; `workflow-repository.js` 88.91%; institutional `workforce/repository.js` 93.75%; `domain-events.js` 90.32%; `inbox-consumer.js` 98.52%; `outbox-relay.js` 85.56%; `synthetic-operations/service.js` 89.16%; `piset/demo-service.js` 89.50%; and `synthetic-hospital/network-service.js` 96.19%. The global line target and the listed critical-module line targets are met in this test run. Branch/function coverage is not uniformly above 85%, and this evidence must be refreshed on the final release SHA.
 
-The 10,000-case bed-turnover simulation is not a 10,000-patient PostgreSQL data-volume test. A bounded short k6 profile is not a 20-VU/10-minute sustained benchmark; it gives no production scalability claim.
+The 10,000-case bed-turnover simulation is not a 10,000-patient PostgreSQL data-volume test. The k6 burst ran for **45 seconds**, reached **20 VU**, completed **1,080 iterations / 7,561 HTTP requests / 7,561 checks**, with zero failed HTTP requests and zero failed checks; throughput was **167.85 requests/s**, HTTP p95 **283.84 ms**, p99 **391.27 ms**, and end-to-end synthetic journey p95 **690 ms**. The five configured thresholds passed. This bounded burst is not the required 20-VU/10-minute sustained benchmark, 40/60-VU stress or 10-VU/30-minute soak, and gives no production scalability claim.
 
 ## 4. Remaining Prototype 0.2 acceptance gates
 | ID | Open requirement | Closure evidence |
@@ -78,7 +78,7 @@ The 10,000-case bed-turnover simulation is not a 10,000-patient PostgreSQL data-
 | C2-06 | Persistent data-volume campaigns | DB-backed 100/1,000/10,000 patient datasets with reconciliation and resource reports. |
 | C2-07 | Resilience | API/PostgreSQL/worker interruption, transaction crash, replay/retry and backup-restore drills; committed commands survive and uncommitted changes roll back. |
 | C2-08 | OWASP ASVS 5.0.0 | Requirement→implementation→test→evidence→result mapping and independent review; no certification claim. |
-| C2-09 | ZAP plugin 10031 hotspot | Manual source-to-sink tracing and multi-payload evidence; disposition exploitable/not exploitable with evidence/pending. |
+| C2-09 | ZAP plugin 10031 hotspot | Two informational instances (confidence 1, risk 0) map to `ageYears` and `consultationSpecialty`. Source-to-sink review shows a static HTML response, no query-string consumption in the client, and escaped dynamic `innerHTML` values. A stronger attribute/element breakout regression now compares the entire hostile-query response with the baseline static HTML; disposition remains pending its CI rerun. |
 | C2-10 | Trivy suppression/VEX review | Exact package/version/CVE, reachability, rationale, expiry and owner; no blanket exclusions. |
 | C2-11 | FHIR R4/HL7 v2/IHE | Validator-backed profiles, terminology/identifiers, ACK/NACK, retry/reconciliation and authorized partner test. |
 | C2-12 | Mexico and Querétaro legal mapping | Current legal text, responsible/processor role, local state law, EIPDP, notices, ARCO, retention, transfers and counsel review. |
@@ -86,6 +86,6 @@ The 10,000-case bed-turnover simulation is not a 10,000-patient PostgreSQL data-
 | C2-14 | Coverage | Exact final-HEAD repository aggregate and per-critical-module line/branch/function coverage. |
 
 ## 5. Release decision
-**Cycle 2: PARTIAL IMPLEMENTATION — Prototype 0.2 NOT ACCEPTED.** Synthetic Workforce is durably backed; institutional Workforce now emits events through the existing transactional outbox. Full hospital workflow and multi-domain event integration, PISET operational measures, long-duration/scale tests, recovery drills, complete ASVS evidence, XSS hotspot disposition, interoperability conformance, coverage and institutional/legal approval remain open.
+**Cycle 2: PARTIAL IMPLEMENTATION — Prototype 0.2 NOT ACCEPTED.** Synthetic Workforce is durably backed; institutional Workforce now emits events through the existing transactional outbox. Global line coverage exceeds 85% on the tested SHA and core scans (CodeQL, Trivy, OSV, Gitleaks) passed, but the aggregate ZAP workflow still needs a green rerun and the plugin 10031 disposition awaits the stronger regression. Full hospital workflow and multi-domain event integration, PISET operational measures, long-duration/scale tests, recovery drills, complete ASVS evidence, interoperability conformance and institutional/legal approval remain open.
 
 Keep PR #99 open. Do not merge or deploy with real patient data on this evidence.
