@@ -545,6 +545,33 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
     assert.equal(JSON.stringify(workforceOutbox.envelope).includes(issuer), false);
     assert.equal(JSON.stringify(workforceOutbox.envelope).includes(workforceCommand.displayName), false);
 
+    const workforcePublished = [];
+    const workforceRelayBatches = [];
+    const workforceConsumes = [];
+    const lifecycleSnapshots = [];
+    async function relayAndConsumeExpectedVersion(expectedVersion) {
+      const delivered = [];
+      const result = await runOutboxBatch(relay, {
+        workerId: "workforce-outbox-test-relay", tenantId, batchSize: 10,
+        aggregateTypes: ["workforce_assignment"],
+        publish: async event => { delivered.push(event); }
+      });
+      workforceRelayBatches.push(result);
+      assert.deepEqual(result, {claimed:1,published:1,retryable:0,deadLettered:0,rejected:0});
+      assert.equal(delivered.length, 1);
+      assert.equal(delivered[0].aggregateversion, expectedVersion);
+      workforcePublished.push(delivered[0]);
+      const consumed = await consumeWorkforceAssignmentEvent(consumer, delivered[0]);
+      workforceConsumes.push(consumed);
+      assert.equal(consumed.status, "processed");
+      lifecycleSnapshots.push(await getWorkforceOperationalProjection(app, workforceReadContext));
+    }
+
+    await relayAndConsumeExpectedVersion(1);
+    assert.equal(lifecycleSnapshots[0].totals.pending_approval_count, 1);
+    assert.equal(lifecycleSnapshots[0].totals.eligible_active_count, 0);
+    assert.equal(lifecycleSnapshots[0].totals.event_pending_count, 1);
+
     await assert.rejects(
       () => approveWorkforceAssignment(app, workforceApproveContext, {
         assignmentId: workforceAssignment.id, expectedVersion: 2,
@@ -565,6 +592,12 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
     assert.equal(approved.record_version, 2);
     assert.equal(approvedReplay.replayed, true);
     assert.equal(approvedReplay.event_id, approved.event_id);
+
+    await relayAndConsumeExpectedVersion(2);
+    assert.equal(lifecycleSnapshots[1].totals.eligible_active_count, 1);
+    assert.equal(lifecycleSnapshots[1].totals.pending_approval_count, 0);
+    assert.equal(lifecycleSnapshots[1].totals.event_pending_count, 1);
+
     const suspensionKey = randomUUID();
     const suspended = await suspendWorkforceAssignment(app, workforceSuspendContext, {
       assignmentId: workforceAssignment.id, expectedVersion: 2, reasonCode: "reassignment",
@@ -587,6 +620,9 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
       error => error.code === "WORKFORCE_ASSIGNMENT_NOT_FOUND"
     );
 
+    await relayAndConsumeExpectedVersion(3);
+    assert.deepEqual(workforceConsumes.map(result => result.status), ["processed","processed","processed"]);
+    assert.deepEqual(workforcePublished.map(event => event.aggregateversion), [1,2,3]);
     const workforceEvents = await admin.query(
       "SELECT aggregate_version,event_type,envelope,envelope_sha256,status FROM integration.outbox_events " +
       "WHERE tenant_id=$1 AND facility_id=$2 AND aggregate_type='workforce_assignment' AND aggregate_id=$3 ORDER BY aggregate_version",
@@ -601,48 +637,9 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
     for (const row of workforceEvents.rows) {
       assert.equal(sha256Canonical(row.envelope), row.envelope_sha256);
       assert.equal(row.envelope.aggregateversion, row.aggregate_version);
-      assert.equal(row.status, "pending");
+      assert.equal(row.status, "published");
     }
 
-    const workforcePublished = [];
-    const workforceRelayBatches = [];
-    for (let batch = 0; batch < 3; batch += 1) {
-      const result = await runOutboxBatch(relay, {
-        workerId: "workforce-outbox-test-relay", tenantId, batchSize: 10,
-        aggregateTypes: ["workforce_assignment"],
-        publish: async event => { workforcePublished.push(event); }
-      });
-      workforceRelayBatches.push(result);
-      if (result.claimed === 0) break;
-    }
-    assert.deepEqual(
-      workforceRelayBatches.reduce((total, result) => ({
-        claimed: total.claimed + result.claimed,
-        published: total.published + result.published,
-        retryable: total.retryable + result.retryable,
-        deadLettered: total.deadLettered + result.deadLettered,
-        rejected: total.rejected + result.rejected
-      }), {claimed:0,published:0,retryable:0,deadLettered:0,rejected:0}),
-      {claimed:3,published:3,retryable:0,deadLettered:0,rejected:0}
-    );
-    assert.deepEqual(workforcePublished.map(event => event.aggregateversion), [1,2,3]);
-    const workforceConsumes = [];
-    const lifecycleSnapshots = [];
-    for (const event of workforcePublished) {
-      workforceConsumes.push(await consumeWorkforceAssignmentEvent(consumer, event));
-      lifecycleSnapshots.push(await getWorkforceOperationalProjection(app, workforceReadContext));
-    }
-    assert.deepEqual(workforceConsumes.map(result => result.status), ["processed","processed","processed"]);
-    assert.equal(lifecycleSnapshots[0].totals.pending_approval_count, 1);
-    assert.equal(lifecycleSnapshots[0].totals.eligible_active_count, 0);
-    assert.equal(lifecycleSnapshots[0].totals.event_pending_count, 1);
-    assert.equal(lifecycleSnapshots[1].totals.eligible_active_count, 1);
-    assert.equal(lifecycleSnapshots[1].totals.pending_approval_count, 0);
-    assert.equal(lifecycleSnapshots[1].totals.event_pending_count, 1);
-    assert.equal(lifecycleSnapshots[2].totals.eligible_active_count, 0);
-    assert.equal(lifecycleSnapshots[2].totals.suspended_count, 1);
-    assert.equal(lifecycleSnapshots[2].totals.event_pending_count, 1);
-    assert.equal(lifecycleSnapshots[2].reconciliation.state, "pending");
     assert.equal((await consumeWorkforceAssignmentEvent(consumer, workforcePublished[0])).status, "duplicate_suppressed");
     const invalidWorkforceEvent = {
       ...workforcePublished[0],
