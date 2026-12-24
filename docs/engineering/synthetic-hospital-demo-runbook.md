@@ -49,3 +49,21 @@ Useful local read routes:
 A scenario run resets the projection to the seeded baseline and replays the first replication's event stream. The KPI summary still aggregates all replications. A comparison run is analytical only and does not mutate the current operational projection.
 
 For command demonstrations, read `stateVersion` from the state endpoint and submit it as `expectedVersion`. Use a unique `commandId` when posting `bed.assign`, `patient.discharge`, `task.update` or `staff.setAvailability` to `POST /api/synthetic-hospital/commands`. A retry with the same command ID returns the prior result; a stale state version returns HTTP 409. These are synthetic engineering controls, not production permissions.
+
+
+## Synthetic intervention stress laboratory
+
+The laboratory exposes a pairwise scenario catalogue and a bounded run endpoint:
+
+- `GET /api/synthetic-hospital/intervention-lab/scenarios`
+- `POST /api/synthetic-hospital/intervention-lab/run` with `seed`, `casesPerScenario` (1–500) and `replications` (1–20).
+
+For a full local stress campaign, run:
+
+```bash
+npm run simulation:interventions:stress
+```
+
+The CLI writes a deterministic JSON summary to `simulation/interventions/output/stress-report.json`. The default campaign generates 400 synthetic workflow cases per scenario and runs 10 operational replications per scenario. The report includes pairwise factor coverage, anomaly-detection rates, data-quality issue counts, wait/boarding/diagnostic metrics and a machine-readable quality gate.
+
+Do not use the synthetic parameters as institutional baselines. The report is not a measure of clinical accuracy, treatment effectiveness or hospital capacity. A failed input case is intentionally rejected; the laboratory must never fill in missing clinical information as if it were observed.
