@@ -182,6 +182,35 @@ export function createSyntheticOperationsService({pool}) {
     return Array.from(map.values());
   }
 
+  async function pisetProjection() {
+    const result=await pool.query(
+      "SELECT h.hospital_id,h.short_name,h.provider,h.municipality,h.model_version,h.source_references,h.capacity_reference_beds,COUNT(b.bed_id)::int AS inventory_beds,COUNT(b.bed_id) FILTER (WHERE b.status='occupied')::int AS occupied_beds,COUNT(b.bed_id) FILTER (WHERE b.status='available')::int AS available_beds,(SELECT COUNT(*)::int FROM synthetic_demo.encounters e WHERE e.hospital_id=h.hospital_id AND e.status NOT IN ('discharged','cancelled')) AS active_encounters,statement_timestamp() AS snapshot_at FROM synthetic_demo.hospitals h LEFT JOIN synthetic_demo.beds b ON b.hospital_id=h.hospital_id GROUP BY h.hospital_id ORDER BY h.provider_code"
+    );
+    const snapshotAt=result.rows[0]?.snapshot_at||new Date().toISOString();
+    return {
+      classification:"SYNTHETIC_ONLY",
+      sourceCode:"DEMO_SYNTHETIC",
+      sourceSchema:"synthetic_demo",
+      sourceTables:["hospitals","beds","bed_assignments","encounters"],
+      projectionVersion:"medflow.synthetic-operations.piset-capacity.v1",
+      geographyLevel:"facility",
+      period:{kind:"point_in_time",snapshotAt,date:new Date(snapshotAt).toISOString().slice(0,10)},
+      hospitals:result.rows.map(row=>({
+        geoCode:row.hospital_id,
+        geoLabel:row.short_name,
+        provider:row.provider,
+        municipality:row.municipality,
+        modelVersion:row.model_version,
+        sourceReferences:row.source_references,
+        capacityReferenceBeds:row.capacity_reference_beds,
+        inventoryBeds:row.inventory_beds,
+        occupiedBeds:row.occupied_beds,
+        availableBeds:row.available_beds,
+        activeEncounters:row.active_encounters
+      }))
+    };
+  }
+
   async function patientCensus() {
     const result=await pool.query(
       "SELECT p.patient_reference,e.encounter_id,e.status,e.triage_acuity,e.opened_at,e.admitted_at,h.hospital_id,h.short_name AS hospital_short_name,s.service_id,s.service_code,s.name AS service_name,b.bed_id,b.bed_code FROM synthetic_demo.encounters e JOIN synthetic_demo.patients p ON p.patient_id=e.patient_id JOIN synthetic_demo.hospitals h ON h.hospital_id=e.hospital_id LEFT JOIN synthetic_demo.services s ON s.service_id=e.service_id LEFT JOIN synthetic_demo.bed_assignments a ON a.encounter_id=e.encounter_id AND a.released_at IS NULL LEFT JOIN synthetic_demo.beds b ON b.bed_id=a.bed_id WHERE e.status NOT IN ('discharged','cancelled') ORDER BY e.opened_at DESC,e.encounter_id LIMIT 10000"
@@ -413,5 +442,5 @@ export function createSyntheticOperationsService({pool}) {
     throw fail(404,"NOT_FOUND","Ruta de operaciones sintéticas no encontrada.");
   }
 
-  return Object.freeze({handle,overview,hospitals,patientCensus,bedInventory,listJourneys});
+  return Object.freeze({handle,overview,hospitals,pisetProjection,patientCensus,bedInventory,listJourneys});
 }
