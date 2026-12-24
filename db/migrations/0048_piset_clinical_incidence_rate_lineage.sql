@@ -54,7 +54,7 @@ ALTER TABLE intelligence.piset_observations
       measure_code NOT IN ('incident_cases','prevalent_cases','disease_cases','disease_deaths','incidence_rate_per_100k')
       AND case_definition_ref IS NULL
     )
-  ),
+  ) NOT VALID,
   ADD CONSTRAINT piset_observations_denominator_source_check
   CHECK (
     (
