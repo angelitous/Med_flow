@@ -227,7 +227,7 @@ REVOKE INSERT, UPDATE, DELETE ON intelligence.piset_governance_evidence_policies
 CREATE FUNCTION intelligence.lock_piset_governance_registry_change()
 RETURNS trigger
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
   IF TG_OP = 'DELETE' THEN
     PERFORM pg_advisory_xact_lock(hashtextextended(
@@ -247,7 +247,7 @@ BEGIN
   ));
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER piset_governance_source_write_lock
   BEFORE INSERT OR UPDATE OR DELETE ON intelligence.piset_governance_source_versions
