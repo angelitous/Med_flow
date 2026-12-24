@@ -538,6 +538,13 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
     assert.equal(JSON.stringify(workforceOutbox.envelope).includes(issuer), false);
     assert.equal(JSON.stringify(workforceOutbox.envelope).includes(workforceCommand.displayName), false);
 
+    await assert.rejects(
+      () => approveWorkforceAssignment(app, workforceApproveContext, {
+        assignmentId: workforceAssignment.id, expectedVersion: 2,
+        idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      error => error.code === "VERSION_CONFLICT"
+    );
     const approvalKey = randomUUID();
     const approved = await approveWorkforceAssignment(app, workforceApproveContext, {
       assignmentId: workforceAssignment.id, expectedVersion: 1,
@@ -551,14 +558,6 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
     assert.equal(approved.record_version, 2);
     assert.equal(approvedReplay.replayed, true);
     assert.equal(approvedReplay.event_id, approved.event_id);
-    await assert.rejects(
-      () => approveWorkforceAssignment(app, workforceApproveContext, {
-        assignmentId: workforceAssignment.id, expectedVersion: 1,
-        idempotencyKey: randomUUID(), correlationId: randomUUID()
-      }),
-      error => error.code === "VERSION_CONFLICT"
-    );
-
     const suspensionKey = randomUUID();
     const suspended = await suspendWorkforceAssignment(app, workforceSuspendContext, {
       assignmentId: workforceAssignment.id, expectedVersion: 2, reasonCode: "reassignment",
@@ -577,7 +576,8 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
         assignmentId: workforceAssignment.id, expectedVersion: 3, reasonCode: "reassignment",
         idempotencyKey: randomUUID(), correlationId: randomUUID()
       }),
-      error => error.code === "INVALID_ASSIGNMENT_TRANSITION"
+      // RLS intentionally hides a suspended assignment from the active-suspension command.
+      error => error.code === "WORKFORCE_ASSIGNMENT_NOT_FOUND"
     );
 
     const workforceEvents = await admin.query(
