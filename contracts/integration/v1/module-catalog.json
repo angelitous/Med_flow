@@ -332,6 +332,34 @@
         "clinical-intelligence"
       ],
       "migrationPolicy": "none"
+    },
+    {
+      "moduleId": "synthetic-intervention-validation-lab",
+      "owner": "synthetic-hospital",
+      "contractVersion": "1.0.0",
+      "status": "implemented",
+      "requiredPaths": [
+        "src/synthetic-hospital/intervention-lab.js",
+        "src/synthetic-hospital/service.js",
+        "simulation/interventions/run.js",
+        "test/synthetic-hospital/intervention-lab.test.js",
+        "test/synthetic-hospital/service.test.js",
+        "docs/research/synthetic-intervention-validation-protocol.md"
+      ],
+      "dependsOn": [
+        {
+          "moduleId": "synthetic-hospital-network",
+          "contractRange": "^1.0.0"
+        }
+      ],
+      "domainId": "synthetic-hospital",
+      "readsFrom": [
+        "synthetic-hospital"
+      ],
+      "writesTo": [
+        "synthetic-hospital"
+      ],
+      "migrationPolicy": "none"
     }
   ]
 }
