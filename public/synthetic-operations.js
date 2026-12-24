@@ -41,7 +41,7 @@ function renderHospitals(overview){
       '<small>'+escapeHtml(h.provider)+' · '+escapeHtml(h.municipality)+'</small>'+
       '<div class="hospital-capacity"><b>'+Number(h.capacity_reference_beds).toLocaleString("es-MX")+'</b><span>camas de referencia del perfil</span></div>'+
       '<div class="hospital-stats"><div><small>Inventario</small><b>'+h.inventory_beds+'</b></div><div><small>Ocupadas</small><b>'+h.occupied_beds+'</b></div><div><small>Disponibles</small><b>'+h.available_beds+'</b></div></div>'+
-      '<div class="occupancy"><div><span>Ocupación modelada</span><b>'+rate+'%</b></div><i><span style="width:'+rate+'%"></span></i></div></article>';
+      '<div class="occupancy"><div><span>Ocupación modelada</span><b>'+rate+'%</b></div><i><span class="width-'+rate+'"></span></i></div></article>';
   }).join("");
 }
 function fillServices(hospitalId,targetId){

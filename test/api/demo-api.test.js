@@ -18,7 +18,7 @@ test("demo API enforces role scope and supports task state updates",async t=>{
  let ready=false;
  for(let i=0;i<60;i++){try{const r=await fetch(base+"/api/health");if(r.ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,100));}
  assert.equal(ready,true,"server did not become ready ("+exitState+"). Child output: "+output.join("").slice(-6000));
- const cspRoutes=["/","/index.html","/core/piset.html","/synthetic-hospital.html"];
+ const cspRoutes=["/","/index.html","/core/piset.html","/synthetic-hospital.html","/synthetic-operations.html"];
  for(const path of cspRoutes){
   const response=await fetch(base+path);
   assert.equal(response.status,200,"demo page should remain available: "+path);
