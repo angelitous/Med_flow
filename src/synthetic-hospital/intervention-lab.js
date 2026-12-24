@@ -243,35 +243,37 @@ function runBedQueue(admissionRequests, availableBeds, horizonMinutes) {
       releaseTimes.shift();
       freeBeds += 1;
     }
+
     let admissionMinute = request.minute;
     if (freeBeds > 0) {
       freeBeds -= 1;
-    } else if (releaseTimes.length) {
+    } else if (releaseTimes.length && releaseTimes[0] <= horizonMinutes) {
       admissionMinute = releaseTimes.shift();
     } else {
       unplacedAtHorizon += 1;
       continue;
     }
+
     if (admissionMinute > horizonMinutes) {
       unplacedAtHorizon += 1;
       continue;
     }
+
     waits.push(admissionMinute - request.minute);
     admitted += 1;
-    const nextRelease = admissionMinute + request.lengthOfStayMinutes;
-    if (nextRelease <= horizonMinutes) {
-      releaseTimes.push(nextRelease);
-    } else {
-      releaseTimes.push(nextRelease);
-    }
+    releaseTimes.push(admissionMinute + request.lengthOfStayMinutes);
   }
+  const boardingPatients = waits.filter(wait => wait > 0).length + unplacedAtHorizon;
+  const resourceInvariant = admitted + unplacedAtHorizon === requests.length &&
+    waits.every(wait => Number.isFinite(wait) && wait >= 0);
   return {
     admissionRequests: requests.length,
     admitted,
-    boardingPatients: waits.filter(wait => wait > 0).length + unplacedAtHorizon,
+    boardingPatients,
     unplacedAtHorizon,
     boardingWaitMeanMinutes: round(average(waits)),
-    boardingWaitP90Minutes: quantile(waits, 0.9)
+    boardingWaitP90Minutes: quantile(waits, 0.9),
+    resourceInvariant
   };
 }
 
@@ -384,12 +386,14 @@ function createSyntheticWorkflowCase(scenario, index, random) {
     { eventId: caseRef + ":assessment", sequence: 2, eventType: "assessment", occurredAtMinute: baseMinute + 18, timeUnit: "minute" },
     { eventId: caseRef + ":diagnostic_order", sequence: 3, eventType: "diagnostic_order", occurredAtMinute: baseMinute + 42, timeUnit: "minute" }
   ];
+  const diagnosticResultMinute = baseMinute + 42 +
+    (scenario.factors.diagnostics === "delayed" ? 180 : 48);
   if (!diagnosticOutage) {
     events.push({
       eventId: caseRef + ":diagnostic_result",
       sequence: 4,
       eventType: "diagnostic_result",
-      occurredAtMinute: baseMinute + 42 + (scenario.factors.diagnostics === "delayed" ? 180 : 48),
+      occurredAtMinute: diagnosticResultMinute,
       timeUnit: "minute"
     });
   }
@@ -397,25 +401,18 @@ function createSyntheticWorkflowCase(scenario, index, random) {
     eventId: caseRef + ":disposition_review",
     sequence: events.length,
     eventType: "disposition_review",
-    occurredAtMinute: baseMinute + 120,
+    occurredAtMinute: diagnosticOutage
+      ? baseMinute + 120
+      : Math.max(baseMinute + 120, diagnosticResultMinute + 10),
     timeUnit: "minute"
   });
 
   const dataQuality = scenario.factors.dataQuality;
-  if (dataQuality === "missingness" || dataQuality === "mixed_corruption") {
-    // Missing data remain missing; no synthetic imputation is performed.
-    // The validator must reject the source reference rather than inventing one.
-    // eslint-disable-next-line no-unused-vars
-    void 0;
-  }
   if (dataQuality === "duplicate_events" || dataQuality === "mixed_corruption") {
     events.push({ ...events[1] });
   }
   if (dataQuality === "clock_skew" || dataQuality === "mixed_corruption") {
     events[2] = { ...events[2], occurredAtMinute: Math.max(0, baseMinute + 2) };
-  }
-  if (dataQuality === "schema_shift" || dataQuality === "mixed_corruption") {
-    // Deliberately unknown source-code dialect; it must not be silently reinterpreted.
   }
   if (dataQuality === "unit_shift" || dataQuality === "mixed_corruption") {
     events[3] = { ...events[3], timeUnit: "second" };
@@ -616,6 +613,7 @@ export function runSyntheticInterventionSuite({
       simulateOperationalReplication(scenario.factors, (seed + Math.imul(index + 1, 2654435761)) >>> 0)
     );
     const operationalMetrics = summarizeReplications(operationalReplications);
+    const resourceInvariantFailures = operationalReplications.filter(item => !item.resourceInvariant).length;
     scenarioResults.push(Object.freeze({
       scenarioId: scenario.scenarioId,
       kind: scenario.kind,
@@ -630,6 +628,7 @@ export function runSyntheticInterventionSuite({
         ? round(scenarioExpectedDetected / scenarioExpectedChecks * 100)
         : 100,
       unexpectedIssueCount: scenarioUnexpected,
+      resourceInvariantFailures,
       operationalMetrics,
       deltaFromBaseline: meanMetricDelta(operationalMetrics, baselineMetrics),
       replications
@@ -640,6 +639,7 @@ export function runSyntheticInterventionSuite({
     ? round(detectedExpectedIssues / expectedIssueChecks * 100)
     : 100;
   const resourceInvariantsPass = scenarioResults.every(result =>
+    result.resourceInvariantFailures === 0 &&
     Number.isFinite(result.operationalMetrics.arrivals) &&
     Number.isFinite(result.operationalMetrics.completedAssessments) &&
     result.operationalMetrics.unplacedAtHorizon >= 0
