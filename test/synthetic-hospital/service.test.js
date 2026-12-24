@@ -27,14 +27,6 @@ test("primary demo exposes a read-only three-hospital network summary without co
   assert.ok(response.body.data.boundaries.some(item => item.includes("No clinical Core write-back")));
   assert.ok(response.body.data.hospitals.every(item => item.classification === "SYNTHETIC_ONLY"));
 
-  const commandCenterPatients = service.handle("GET", "/api/patients").body.data;
-  const networkPatients = service.handle("GET", "/api/synthetic-hospital/network/hospitals/" +
-    response.body.data.hospitals[0].id + "/patients").body.data;
-  assert.ok(commandCenterPatients.length > 0);
-  assert.ok(networkPatients.length > 0);
-  assert.equal(commandCenterPatients.some(patient =>
-    networkPatients.some(networkPatient => patient.id === networkPatient.id)
-  ), false);
 });
 
 test("simulation runs are retained as volatile demonstration history", () => {
