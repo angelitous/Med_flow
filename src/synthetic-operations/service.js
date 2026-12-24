@@ -458,10 +458,22 @@ export function createSyntheticOperationsService({pool}) {
     return { eventVersion: version.rows[0].next_version, eventType, classification: "SYNTHETIC_ONLY" };
   }
 
+  async function lockWorkforceMember(client, memberId) {
+    await client.query(
+      "SELECT pg_advisory_xact_lock(hashtextextended($1,0))",
+      ["synthetic-workforce-member:" + memberId]
+    );
+  }
+
   async function lockWorkforceTarget(client, hospitalId, serviceId, shiftCode, roleCode, shiftDate, excludeAssignmentId = null) {
+    const lockKey = ["synthetic-workforce-target",hospitalId,serviceId,shiftCode,roleCode].join(":");
+    await client.query(
+      "SELECT pg_advisory_xact_lock(hashtextextended($1,0))",
+      [lockKey]
+    );
     const target = await client.query(
       "SELECT planned_positions FROM synthetic_demo.workforce_planning_targets " +
-      "WHERE hospital_id=$1 AND service_id=$2 AND shift_code=$3 AND workforce_role_code=$4 FOR UPDATE",
+      "WHERE hospital_id=$1 AND service_id=$2 AND shift_code=$3 AND workforce_role_code=$4",
       [hospitalId, serviceId, shiftCode, roleCode]
     );
     if (target.rowCount !== 1) throw fail(409, "WORKFORCE_TARGET_NOT_DEFINED", "No existe una meta sintética para ese servicio, turno y rol.");
@@ -487,7 +499,7 @@ export function createSyntheticOperationsService({pool}) {
       "($2::date::timestamp + requested_shift.ends_at + CASE WHEN requested_shift.ends_next_day THEN INTERVAL '1 day' ELSE INTERVAL '0' END) " +
       "AND ($2::date::timestamp + requested_shift.starts_at) < " +
       "(existing.shift_date::timestamp + existing_shift.ends_at + CASE WHEN existing_shift.ends_next_day THEN INTERVAL '1 day' ELSE INTERVAL '0' END) " +
-      "LIMIT 1 FOR UPDATE OF existing",
+      "LIMIT 1",
       [memberId, shiftDate, shiftCode, excludeAssignmentId]
     );
     if (overlap.rowCount) {
@@ -644,12 +656,18 @@ export function createSyntheticOperationsService({pool}) {
         await client.query("COMMIT");
         return { status: 200, body: { environment: "SYNTHETIC_ONLY", replayed: true, data: command.response } };
       }
-      const memberResult = await client.query(
-        "SELECT member_id,hospital_id,staff_reference,workforce_role_code FROM synthetic_demo.workforce_members " +
-        "WHERE staff_reference=$1 AND status='active' FOR UPDATE",
+      const memberSnapshot = await client.query(
+        "SELECT member_id FROM synthetic_demo.workforce_members WHERE staff_reference=$1 AND status='active'",
         [memberReference]
       );
-      if (memberResult.rowCount !== 1) throw fail(404, "WORKFORCE_MEMBER_NOT_FOUND", "No existe una persona activa en el roster sintético.");
+      if (memberSnapshot.rowCount !== 1) throw fail(404, "WORKFORCE_MEMBER_NOT_FOUND", "No existe una persona activa en el roster sintético.");
+      await lockWorkforceMember(client, memberSnapshot.rows[0].member_id);
+      const memberResult = await client.query(
+        "SELECT member_id,hospital_id,staff_reference,workforce_role_code FROM synthetic_demo.workforce_members " +
+        "WHERE member_id=$1 AND staff_reference=$2 AND status='active'",
+        [memberSnapshot.rows[0].member_id, memberReference]
+      );
+      if (memberResult.rowCount !== 1) throw fail(409, "WORKFORCE_MEMBER_INACTIVE", "La persona dejó de estar activa en el roster.");
       const member = memberResult.rows[0];
       const service = await client.query(
         "SELECT hospital_id FROM synthetic_demo.services WHERE service_id=$1",
@@ -716,6 +734,12 @@ export function createSyntheticOperationsService({pool}) {
         await client.query("COMMIT");
         return { status: 200, body: { environment: "SYNTHETIC_ONLY", replayed: true, data: command.response } };
       }
+      const assignmentSnapshot = await client.query(
+        "SELECT member_id FROM synthetic_demo.workforce_assignments WHERE assignment_id=$1",
+        [assignmentId]
+      );
+      if (assignmentSnapshot.rowCount !== 1) throw fail(404, "WORKFORCE_ASSIGNMENT_NOT_FOUND", "La asignación sintética no existe.");
+      await lockWorkforceMember(client, assignmentSnapshot.rows[0].member_id);
       const assignmentResult = await client.query(
         "SELECT assignment_id,hospital_id,service_id,member_id,workforce_role_code,shift_date::text,shift_code,status,record_version " +
         "FROM synthetic_demo.workforce_assignments WHERE assignment_id=$1 FOR UPDATE",
@@ -724,9 +748,10 @@ export function createSyntheticOperationsService({pool}) {
       if (assignmentResult.rowCount !== 1) throw fail(404, "WORKFORCE_ASSIGNMENT_NOT_FOUND", "La asignación sintética no existe.");
       const assignment = assignmentResult.rows[0];
       if (assignment.status !== "assigned") throw fail(409, "WORKFORCE_ASSIGNMENT_NOT_ACTIVE", "Solo se pueden reprogramar asignaciones activas.");
+      if (assignment.member_id !== assignmentSnapshot.rows[0].member_id) throw fail(409, "WORKFORCE_ASSIGNMENT_CONFLICT", "El titular de la asignación cambió durante la reprogramación.");
       const memberResult = await client.query(
         "SELECT member_id,hospital_id,staff_reference FROM synthetic_demo.workforce_members " +
-        "WHERE member_id=$1 AND status='active' FOR UPDATE",
+        "WHERE member_id=$1 AND status='active'",
         [assignment.member_id]
       );
       if (memberResult.rowCount !== 1) throw fail(409, "WORKFORCE_MEMBER_INACTIVE", "La persona sintética ya no está activa en el roster.");
@@ -798,12 +823,19 @@ export function createSyntheticOperationsService({pool}) {
         await client.query("COMMIT");
         return { status: 200, body: { environment: "SYNTHETIC_ONLY", replayed: true, data: command.response } };
       }
+      const assignmentSnapshot = await client.query(
+        "SELECT member_id FROM synthetic_demo.workforce_assignments WHERE assignment_id=$1",
+        [assignmentId]
+      );
+      if (assignmentSnapshot.rowCount !== 1) throw fail(404, "WORKFORCE_ASSIGNMENT_NOT_FOUND", "La asignación sintética no existe.");
+      await lockWorkforceMember(client, assignmentSnapshot.rows[0].member_id);
       const current = await client.query(
         "SELECT assignment_id,member_id,hospital_id,service_id,workforce_role_code,shift_date::text,shift_code,status,record_version " +
         "FROM synthetic_demo.workforce_assignments WHERE assignment_id=$1 FOR UPDATE",
         [assignmentId]
       );
       if (current.rowCount !== 1) throw fail(404, "WORKFORCE_ASSIGNMENT_NOT_FOUND", "La asignación sintética no existe.");
+      if (current.rows[0].member_id !== assignmentSnapshot.rows[0].member_id) throw fail(409, "WORKFORCE_ASSIGNMENT_CONFLICT", "El titular de la asignación cambió durante la actualización.");
       if (current.rows[0].status !== "assigned") throw fail(409, "WORKFORCE_ASSIGNMENT_NOT_ACTIVE", "Solo una asignación activa puede marcarse como ausencia o liberarse.");
       const updated = await client.query(
         "UPDATE synthetic_demo.workforce_assignments SET status=$2,updated_by_role=$3," +

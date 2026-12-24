@@ -183,6 +183,14 @@ test("synthetic Workforce projection, assignment lifecycle, idempotency and abse
   try {
     const dateResult=await pool.query("SELECT CURRENT_DATE::text AS shift_date");
     const shiftDate=dateResult.rows[0].shift_date;
+    const privilegeCheck=await pool.query(
+      "SELECT has_table_privilege(current_user,'synthetic_demo.workforce_members','UPDATE') AS can_update_members," +
+      "has_table_privilege(current_user,'synthetic_demo.workforce_planning_targets','UPDATE') AS can_update_targets," +
+      "has_table_privilege(current_user,'synthetic_demo.workforce_events','UPDATE') AS can_update_events"
+    );
+    assert.equal(privilegeCheck.rows[0].can_update_members,false);
+    assert.equal(privilegeCheck.rows[0].can_update_targets,false);
+    assert.equal(privilegeCheck.rows[0].can_update_events,false);
     const projection=await service.workforceProjection();
     assert.equal(projection.classification,"SYNTHETIC_ONLY");
     assert.equal(projection.sourceSchema,"synthetic_demo");
