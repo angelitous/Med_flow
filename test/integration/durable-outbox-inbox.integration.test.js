@@ -12,7 +12,9 @@ import {
 } from "../../src/infrastructure/postgres/pool.js";
 import { resolveAuthorizationContext } from "../../src/infrastructure/identity/resolve-authorization-context.js";
 import { createPatient, createEncounter } from "../../src/patient-administration/repository.js";
-import { createWorkforceAssignment } from "../../src/workforce/repository.js";
+import { createWorkforceAssignment, approveWorkforceAssignment, suspendWorkforceAssignment } from "../../src/workforce/repository.js";
+import { getWorkforceOperationalProjection } from "../../src/workforce/projection-repository.js";
+import { consumeWorkforceAssignmentEvent, WORKFORCE_PROJECTION_CONSUMER_ID } from "../../src/workforce/event-consumer.js";
 import { createDomainEvent, sha256Canonical } from "../../src/integration/domain-events.js";
 import { runOutboxBatch } from "../../src/integration/outbox-relay.js";
 import { processInboxEvent } from "../../src/integration/inbox-consumer.js";
@@ -41,11 +43,13 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
   const issuer = "https://issuer.medflow.test/";
   const subject = "outbox-test-" + randomUUID();
   const token = Object.freeze({
-    issuer,
-    subject,
-    tokenJti: randomUUID(),
-    clientId: "medflow-outbox-test",
+    issuer, subject, tokenJti: randomUUID(), clientId: "medflow-outbox-test",
     expiresAt: Math.floor(Date.now() / 1000) + 300
+  });
+  const approverSubject = "outbox-approver-" + randomUUID();
+  const approverToken = Object.freeze({
+    issuer, subject: approverSubject, tokenJti: randomUUID(),
+    clientId: "medflow-outbox-approver-test", expiresAt: Math.floor(Date.now() / 1000) + 300
   });
   const effectTable = "integration.test_consumer_effects_" + randomUUID().replaceAll("-", "");
   let effectTableCreated = false;
@@ -75,6 +79,22 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
       "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, 'outbox_clinician')",
       [tenantId, facilityId, issuer, subject]
     );
+    await admin.query(
+      "INSERT INTO identity.principals (issuer, subject, display_name) VALUES ($1, $2, 'Synthetic Workforce Approver')",
+      [issuer, approverSubject]
+    );
+    await admin.query(
+      "INSERT INTO identity.tenant_memberships (tenant_id, issuer, subject) VALUES ($1, $2, $3)",
+      [tenantId, issuer, approverSubject]
+    );
+    await admin.query(
+      "INSERT INTO identity.facility_memberships (tenant_id, facility_id, issuer, subject) VALUES ($1, $2, $3, $4)",
+      [tenantId, facilityId, issuer, approverSubject]
+    );
+    await admin.query(
+      "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, 'outbox_approver')",
+      [tenantId, facilityId, issuer, approverSubject]
+    );
     const serviceId = randomUUID();
     const workforceAssignmentId = randomUUID();
     await admin.query(
@@ -95,7 +115,7 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
          now()-interval '1 hour',$4,$5,$4,$5,now())`,
       [tenantId,facilityId,workforceAssignmentId,issuer,subject,serviceId]
     );
-    for (const permissionCode of ["patient.create", "patient.care_team.initial_intake", "encounter.create", "workforce.assignment.create"]) {
+    for (const permissionCode of ["patient.create", "patient.care_team.initial_intake", "encounter.create"]) {
       await admin.query(
         "INSERT INTO identity.role_permission_grants (" +
         "tenant_id, role_code, permission_code, purpose_code, policy_version, " +
@@ -104,19 +124,33 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
         [tenantId, permissionCode, issuer, subject]
       );
     }
+    await admin.query(
+      "INSERT INTO identity.role_permission_grants (tenant_id,role_code,permission_code,purpose_code,policy_version,approved_by_issuer,approved_by_subject,approved_at) " +
+      "VALUES ($1,'outbox_clinician','workforce.assignment.create','operations','outbox-test-policy-v1',$2,$3,now())",
+      [tenantId,issuer,subject]
+    );
+    for (const permissionCode of ["workforce.assignment.approve","workforce.assignment.suspend","workforce.assignment.read"]) {
+      await admin.query(
+        "INSERT INTO identity.role_permission_grants (tenant_id,role_code,permission_code,purpose_code,policy_version,approved_by_issuer,approved_by_subject,approved_at) " +
+        "VALUES ($1,'outbox_approver',$2,'operations','outbox-test-policy-v1',$3,$4,now())",
+        [tenantId,permissionCode,issuer,subject]
+      );
+    }
 
     const resolve = permissionCode => resolveAuthorizationContext({
-      pool: app,
-      verifiedToken: token,
-      tenantId,
-      facilityId,
-      purposeCode: "treatment",
-      permissionCode,
-      serviceId
+      pool: app, verifiedToken: token, tenantId, facilityId,
+      purposeCode: "treatment", permissionCode, serviceId
+    });
+    const resolveWorkforce = (permissionCode, verifiedToken = token) => resolveAuthorizationContext({
+      pool: app, verifiedToken, tenantId, facilityId,
+      purposeCode: "operations", permissionCode, serviceId
     });
     const patientContext = await resolve("patient.create");
     const encounterContext = await resolve("encounter.create");
-    const workforceContext = await resolve("workforce.assignment.create");
+    const workforceContext = await resolveWorkforce("workforce.assignment.create");
+    const workforceApproveContext = await resolveWorkforce("workforce.assignment.approve", approverToken);
+    const workforceSuspendContext = await resolveWorkforce("workforce.assignment.suspend", approverToken);
+    const workforceReadContext = await resolveWorkforce("workforce.assignment.read", approverToken);
 
     const patientIdempotencyKey = randomUUID();
     const [patient, patientRetry] = await Promise.all([
@@ -497,36 +531,122 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
     assert.equal(JSON.stringify(workforceOutbox.envelope).includes(subject), false);
     assert.equal(JSON.stringify(workforceOutbox.envelope).includes(workforceCommand.displayName), false);
 
+    assert.equal(workforceOutbox.envelope.data.workforce_assignment.status, "pending_approval");
+    assert.equal(workforceOutbox.envelope.data.workforce_assignment.service_id, serviceId);
+    assert.equal(JSON.stringify(workforceOutbox.envelope).includes(issuer), false);
+    assert.equal(JSON.stringify(workforceOutbox.envelope).includes(workforceCommand.displayName), false);
+
+    const approvalKey = randomUUID();
+    const approved = await approveWorkforceAssignment(app, workforceApproveContext, {
+      assignmentId: workforceAssignment.id, expectedVersion: 1,
+      idempotencyKey: approvalKey, correlationId: randomUUID()
+    });
+    const approvedReplay = await approveWorkforceAssignment(app, workforceApproveContext, {
+      assignmentId: workforceAssignment.id, expectedVersion: 1,
+      idempotencyKey: approvalKey, correlationId: randomUUID()
+    });
+    assert.equal(approved.status, "active");
+    assert.equal(approved.record_version, 2);
+    assert.equal(approvedReplay.replayed, true);
+    assert.equal(approvedReplay.event_id, approved.event_id);
+    await assert.rejects(
+      () => approveWorkforceAssignment(app, workforceApproveContext, {
+        assignmentId: workforceAssignment.id, expectedVersion: 1,
+        idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      error => error.code === "VERSION_CONFLICT"
+    );
+
+    const suspensionKey = randomUUID();
+    const suspended = await suspendWorkforceAssignment(app, workforceSuspendContext, {
+      assignmentId: workforceAssignment.id, expectedVersion: 2, reasonCode: "reassignment",
+      idempotencyKey: suspensionKey, correlationId: randomUUID()
+    });
+    const suspendedReplay = await suspendWorkforceAssignment(app, workforceSuspendContext, {
+      assignmentId: workforceAssignment.id, expectedVersion: 2, reasonCode: "reassignment",
+      idempotencyKey: suspensionKey, correlationId: randomUUID()
+    });
+    assert.equal(suspended.status, "suspended");
+    assert.equal(suspended.record_version, 3);
+    assert.equal(suspendedReplay.replayed, true);
+    assert.equal(suspendedReplay.event_id, suspended.event_id);
+    await assert.rejects(
+      () => suspendWorkforceAssignment(app, workforceSuspendContext, {
+        assignmentId: workforceAssignment.id, expectedVersion: 3, reasonCode: "reassignment",
+        idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      error => error.code === "INVALID_ASSIGNMENT_TRANSITION"
+    );
+
+    const workforceEvents = await admin.query(
+      "SELECT aggregate_version,event_type,envelope,envelope_sha256,status FROM integration.outbox_events " +
+      "WHERE tenant_id=$1 AND facility_id=$2 AND aggregate_type='workforce_assignment' AND aggregate_id=$3 ORDER BY aggregate_version",
+      [tenantId, facilityId, workforceAssignment.id]
+    );
+    assert.deepEqual(workforceEvents.rows.map(row => row.aggregate_version), [1,2,3]);
+    assert.deepEqual(workforceEvents.rows.map(row => row.event_type), [
+      "com.medflow.workforce.assignment-created.v1",
+      "com.medflow.workforce.assignment-approved.v1",
+      "com.medflow.workforce.assignment-suspended.v1"
+    ]);
+    for (const row of workforceEvents.rows) {
+      assert.equal(sha256Canonical(row.envelope), row.envelope_sha256);
+      assert.equal(row.envelope.aggregateversion, row.aggregate_version);
+      assert.equal(row.status, "pending");
+    }
+
     const workforcePublished = [];
     const workforceRelayResult = await runOutboxBatch(relay, {
       workerId: "workforce-outbox-test-relay", tenantId, batchSize: 10,
+      aggregateTypes: ["workforce_assignment"],
       publish: async event => { workforcePublished.push(event); }
     });
-    assert.deepEqual(workforceRelayResult, {claimed:1,published:1,retryable:0,deadLettered:0,rejected:0});
-    assert.equal(workforcePublished[0].id, workforceAssignment.event_id);
+    assert.deepEqual(workforceRelayResult, {claimed:3,published:3,retryable:0,deadLettered:0,rejected:0});
+    assert.deepEqual(workforcePublished.map(event => event.aggregateversion), [1,2,3]);
+    const workforceConsumes = [];
+    for (const event of workforcePublished) {
+      workforceConsumes.push(await consumeWorkforceAssignmentEvent(consumer, event));
+    }
+    assert.deepEqual(workforceConsumes.map(result => result.status), ["processed","processed","processed"]);
+    assert.equal((await consumeWorkforceAssignmentEvent(consumer, workforcePublished[0])).status, "duplicate_suppressed");
 
-    const workforceConsume = await processInboxEvent(consumer, {
-      consumerId: "workforce-projection-v1", event: workforcePublished[0],
-      authorizeEvent: async (_client,event) => event.source === "urn:medflow:core:workforce" && event.type === "com.medflow.workforce.assignment-created.v1",
-      applyEffect
-    });
-    assert.equal(workforceConsume.status, "processed");
-    const workforceDuplicate = await processInboxEvent(consumer, {
-      consumerId: "workforce-projection-v1", event: workforcePublished[0],
-      authorizeEvent: async (_client,event) => event.source === "urn:medflow:core:workforce" && event.type === "com.medflow.workforce.assignment-created.v1",
-      applyEffect
-    });
-    assert.equal(workforceDuplicate.status, "duplicate_suppressed");
+    const versionGapEvent = createDomainEvent(
+      {tenantId,facilityId,actorIssuer:issuer,actorSubject:subject},
+      {
+        aggregateType:"workforce_assignment",aggregateId:workforceAssignment.id,aggregateVersion:5,
+        eventType:"com.medflow.workforce.assignment-approved.v1",correlationId:randomUUID(),
+        workforceAssignment:{
+          service_id:serviceId,workforce_role_code:"attending_physician",status:"active",
+          valid_from:workforceCommand.validFrom,valid_until:null
+        }
+      }
+    );
+    const versionGap = await consumeWorkforceAssignmentEvent(consumer, versionGapEvent);
+    assert.equal(versionGap.status, "deferred_version_gap");
     const workforcePosition = await admin.query(
       "SELECT aggregate_type,aggregate_version FROM integration.consumer_aggregate_positions " +
-      "WHERE tenant_id=$1 AND consumer_id='workforce-projection-v1' AND aggregate_id=$2",
-      [tenantId, workforceAssignment.id]
+      "WHERE tenant_id=$1 AND consumer_id=$2 AND aggregate_id=$3",
+      [tenantId,WORKFORCE_PROJECTION_CONSUMER_ID,workforceAssignment.id]
     );
     assert.equal(workforcePosition.rowCount, 1);
     assert.equal(workforcePosition.rows[0].aggregate_type, "workforce_assignment");
-    assert.equal(workforcePosition.rows[0].aggregate_version, 1);
-    const workforceEffect = await admin.query("SELECT count(*)::int AS count FROM " + effectTable + " WHERE event_id=$1", [workforceAssignment.event_id]);
-    assert.equal(workforceEffect.rows[0].count, 1);
+    assert.equal(workforcePosition.rows[0].aggregate_version, 3);
+    const workforceProjectionRow = await admin.query(
+      "SELECT assignment_status,aggregate_version,service_id,workforce_role_code FROM workforce.assignment_event_projection " +
+      "WHERE tenant_id=$1 AND facility_id=$2 AND assignment_id=$3",
+      [tenantId,facilityId,workforceAssignment.id]
+    );
+    assert.deepEqual(workforceProjectionRow.rows[0], {
+      assignment_status:"suspended",aggregate_version:3,service_id:serviceId,workforce_role_code:"attending_physician"
+    });
+
+    const workforceProjection = await getWorkforceOperationalProjection(app, workforceReadContext);
+    assert.equal(workforceProjection.totals.assignment_count, 1);
+    assert.equal(workforceProjection.totals.eligible_active_count, 0);
+    assert.equal(workforceProjection.totals.suspended_count, 1);
+    assert.equal(workforceProjection.reconciliation.state, "reconciled");
+    assert.equal(workforceProjection.indicators.staffing_coverage.state, "unavailable");
+    assert.equal(workforceProjection.indicators.staffing_coverage.denominator, null);
   } finally {
     if (effectTableCreated) await admin.query("DROP TABLE IF EXISTS " + effectTable);
     await consumer.end();
