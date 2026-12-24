@@ -17,6 +17,7 @@ import {createPisetDemoService} from "./piset/demo-service.js";
 import {loadFileSecrets} from "./infrastructure/config/load-file-secrets.js";
 import {loadScimConnectorConfig} from "./workforce/scim-config.js";
 import {createScimV2Handler} from "./workforce/scim-http-handler.js";
+import {createDataSourceService} from "./data-sources/service.js";
 import {resolveRuntimeMode,isInstitutionalStaticAsset,securityHeadersFor,statusForError} from "./infrastructure/security/runtime-policy.js";
 await loadFileSecrets(process.env);
 const runtimeMode=resolveRuntimeMode(process.env);
@@ -74,6 +75,7 @@ const syntheticHospital = runtimeMode==="demo" ? createSyntheticHospitalService(
 const syntheticDemoPool = runtimeMode==="demo" && Boolean(process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL) ? createSyntheticDemoPool() : null;
 const syntheticOperations = syntheticDemoPool ? createSyntheticOperationsService({pool:syntheticDemoPool}) : null;
 const pisetDemo = runtimeMode==="demo" ? createPisetDemoService() : null;
+const dataSourceService = createDataSourceService();
 
 function buildDemoManifest() {
   const campus = syntheticHospital.getOverview();
@@ -179,6 +181,10 @@ const server=http.createServer(async(req,res)=>{
   for(const [name,value] of Object.entries(securityHeaders))res.setHeader(name,value);
   const url=new URL(req.url,"http://localhost");
   try{
+    if (runtimeMode === "demo" && url.pathname.startsWith("/api/data-sources")) {
+      const result = dataSourceService.handle(req.method, url.pathname);
+      if (result) return json(res, result.status, envelope("data-source-registry", result.data));
+    }
     if (url.pathname === "/api/demo/manifest") {
       if (req.method !== "GET") return json(res, 405, { error: { code: "METHOD_NOT_ALLOWED", message: "Método no permitido." } });
       return json(res, 200, envelope("demo-manifest", buildDemoManifest()));
