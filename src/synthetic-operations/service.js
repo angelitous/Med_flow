@@ -428,7 +428,9 @@ export function createSyntheticOperationsService({pool}) {
 
   function parseWorkforceShiftDate(value) {
     const date = textField(value, "shiftDate", 10, 10);
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) ||
+    const parts = date.split("-");
+    if (parts.length !== 3 || parts[0].length !== 4 || parts[1].length !== 2 || parts[2].length !== 2 ||
+        parts.some(part => !Number.isInteger(Number(part))) ||
         !Number.isFinite(Date.parse(date + "T00:00:00Z")) ||
         new Date(date + "T00:00:00Z").toISOString().slice(0, 10) !== date) {
       throw fail(400, "INVALID_SHIFT_DATE", "shiftDate debe ser una fecha calendario válida en formato YYYY-MM-DD.");
@@ -479,7 +481,7 @@ export function createSyntheticOperationsService({pool}) {
       "SELECT existing.assignment_id FROM synthetic_demo.workforce_assignments existing " +
       "JOIN synthetic_demo.workforce_shifts existing_shift ON existing_shift.shift_code=existing.shift_code " +
       "JOIN synthetic_demo.workforce_shifts requested_shift ON requested_shift.shift_code=$3 " +
-      "WHERE existing.member_id=$1 AND existing.status='assigned' " +
+      "WHERE existing.member_id=$1 AND existing.status IN ('assigned','absent') " +
       "AND ($4::uuid IS NULL OR existing.assignment_id<>$4::uuid) " +
       "AND (existing.shift_date::timestamp + existing_shift.starts_at) < " +
       "($2::date::timestamp + requested_shift.ends_at + CASE WHEN requested_shift.ends_next_day THEN INTERVAL '1 day' ELSE INTERVAL '0' END) " +
@@ -631,6 +633,7 @@ export function createSyntheticOperationsService({pool}) {
     const serviceId = textField(body.serviceId, "serviceId", 3, 140);
     const shiftDate = parseWorkforceShiftDate(body.shiftDate);
     const shiftCode = textField(body.shiftCode, "shiftCode", 3, 16);
+    if (!new Set(["DAY","EVENING","NIGHT"]).has(shiftCode)) throw fail(400, "INVALID_SHIFT_CODE", "shiftCode no está en el catálogo sintético.");
     const key = idempotency(body.idempotencyKey);
     const requestDigest = digest({ memberReference, serviceId, shiftDate, shiftCode });
     const client = await pool.connect();
@@ -701,6 +704,7 @@ export function createSyntheticOperationsService({pool}) {
     const serviceId = textField(body.serviceId, "serviceId", 3, 140);
     const shiftDate = parseWorkforceShiftDate(body.shiftDate);
     const shiftCode = textField(body.shiftCode, "shiftCode", 3, 16);
+    if (!new Set(["DAY","EVENING","NIGHT"]).has(shiftCode)) throw fail(400, "INVALID_SHIFT_CODE", "shiftCode no está en el catálogo sintético.");
     const key = idempotency(body.idempotencyKey);
     const input = { assignmentId, serviceId, shiftDate, shiftCode };
     const requestDigest = digest(input);
@@ -847,11 +851,11 @@ export function createSyntheticOperationsService({pool}) {
     if(!ROLE_SET.has(role)) throw fail(403,"INVALID_DEMO_ROLE","Rol DEMO no reconocido.");
     if(method==="GET"&&path==="/api/synthetic-operations/workforce") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await workforceProjection()}};
     if(method==="POST"&&path==="/api/synthetic-operations/workforce/assignments") return assignWorkforceMember(body,role);
-    const workforceReassign=path.match(/^\\/api\\/synthetic-operations\\/workforce\\/assignments\\/([0-9a-f-]{36})\\/reassign$/i);
+    const workforceReassign=path.match(new RegExp("^/api/synthetic-operations/workforce/assignments/([0-9a-f-]{36})/reassign$","i"));
     if(method==="POST"&&workforceReassign) return reassignWorkforceMember(workforceReassign[1],body,role);
-    const workforceAbsence=path.match(/^\\/api\\/synthetic-operations\\/workforce\\/assignments\\/([0-9a-f-]{36})\\/absence$/i);
+    const workforceAbsence=path.match(new RegExp("^/api/synthetic-operations/workforce/assignments/([0-9a-f-]{36})/absence$","i"));
     if(method==="POST"&&workforceAbsence) return changeWorkforceAssignmentStatus(workforceAbsence[1],body,role,"absent");
-    const workforceRelease=path.match(/^\\/api\\/synthetic-operations\\/workforce\\/assignments\\/([0-9a-f-]{36})\\/release$/i);
+    const workforceRelease=path.match(new RegExp("^/api/synthetic-operations/workforce/assignments/([0-9a-f-]{36})/release$","i"));
     if(method==="POST"&&workforceRelease) return changeWorkforceAssignmentStatus(workforceRelease[1],body,role,"released");
     if(method==="GET"&&path==="/api/synthetic-operations/overview") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await overview()}};
     if(method==="GET"&&path==="/api/synthetic-operations/hospitals") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await hospitals()}};

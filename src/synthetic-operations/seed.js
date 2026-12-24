@@ -104,6 +104,7 @@ export async function seedSyntheticOperations(pool) {
   const client=await pool.connect();
   try {
     await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock(hashtext('medflow.synthetic_demo.seed'))");
     await client.query("SET LOCAL ROLE medflow_synthetic_demo_owner");
     let expectedBeds=0;
     for(const profile of QUERETARO_HOSPITAL_PROFILES) {

@@ -66,9 +66,12 @@ CREATE TABLE synthetic_demo.workforce_assignments (
   FOREIGN KEY (hospital_id,member_id,workforce_role_code)
     REFERENCES synthetic_demo.workforce_members(hospital_id,member_id,workforce_role_code),
   FOREIGN KEY (hospital_id,service_id,shift_code,workforce_role_code)
-    REFERENCES synthetic_demo.workforce_planning_targets(hospital_id,service_id,shift_code,workforce_role_code),
-  UNIQUE (member_id,shift_date,shift_code)
+    REFERENCES synthetic_demo.workforce_planning_targets(hospital_id,service_id,shift_code,workforce_role_code)
 );
+
+CREATE UNIQUE INDEX synthetic_workforce_member_slot_unique
+  ON synthetic_demo.workforce_assignments(member_id,shift_date,shift_code)
+  WHERE status IN ('assigned','absent');
 
 CREATE INDEX synthetic_workforce_assignments_schedule
   ON synthetic_demo.workforce_assignments(hospital_id,service_id,shift_date,shift_code,status);
