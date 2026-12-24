@@ -14,6 +14,7 @@
 - Uses the source visit identifier only for a transient join consistency check; the identifier is not returned by the adapter.
 - Aggregates descriptive statistics over explicit `[windowStart, windowEnd)` intervals and rejects any input spanning multiple patient, visit, facility or dataset scopes. The output carries pseudonymous scope references. Exact duplicate observations are counted once; conflicting same-time values are excluded as a set; monitor and chart groups remain separate.
 - Includes deterministic synthetic stress fixtures and a CLI report for parser, provenance and window-feature robustness.
+- Clinical dataset snapshots require an exact registry-bound source selection, verified acquisition-manifest digest and current access authorization where required; the Ed25519 dataset signature covers that selection.
 
 ## MC-MED mapping
 

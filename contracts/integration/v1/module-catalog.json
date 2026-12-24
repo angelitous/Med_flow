@@ -161,7 +161,12 @@
         "src/clinical-learning/drift.js",
         "simulation/clinical-learning/run.js",
         "test/clinical-learning/adaptive-learning.test.js",
-        "test/clinical-learning/source-adapter.test.js"
+        "test/clinical-learning/source-adapter.test.js",
+        "src/clinical-learning/dataset-registry.js",
+        "data/datasets/registry.v1.json",
+        "contracts/clinical-intelligence/dataset-registry.v1.schema.json",
+        "test/clinical-intelligence/dataset-registry.test.js",
+        "docs/research/dataset-registry-and-acquisition-governance.md"
       ],
       "dependsOn": [
         {

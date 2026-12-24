@@ -1,5 +1,6 @@
 import { createHash, createHmac, createPrivateKey, sign as cryptoSign, verify as cryptoVerify } from "node:crypto";
 import { assertEligibleClinicalRecord } from "./eligibility.js";
+import { validateDatasetSourceSelection } from "./dataset-registry.js";
 
 const SPLIT_NAMES = Object.freeze(["train", "validation", "test"]);
 const OPAQUE_REF = /^[a-z][a-z0-9_-]{1,31}:[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/i;
@@ -62,7 +63,8 @@ function countLabels(rows) {
   };
 }
 function buildSnapshot(records, {
-  dataClass, splitSecret, splitRatios, snapshotAt, sourceManifestRefs = [], signingKeyId = null
+  dataClass, splitSecret, splitRatios, snapshotAt, sourceManifestRefs = [], signingKeyId = null,
+  sourceDatasetSelection = null
 }) {
   requireSplitSecret(splitSecret);
   const ratios = validateSplitRatios(splitRatios);
@@ -71,7 +73,17 @@ function buildSnapshot(records, {
       sourceManifestRefs.some(ref => typeof ref !== "string" || !OPAQUE_REF.test(ref))) {
     throw new Error("Source manifest references must be namespaced opaque references");
   }
-  const uniqueSourceManifestRefs = [...new Set(sourceManifestRefs)].sort();
+  if (dataClass === "clinical") {
+    const selectionCheck = validateDatasetSourceSelection(sourceDatasetSelection);
+    if (!selectionCheck.valid || sourceDatasetSelection.purpose !== "scientific_research") {
+      throw new Error("Clinical dataset snapshots require a valid registered source selection for scientific research");
+    }
+  } else if (sourceDatasetSelection !== null) {
+    throw new Error("Synthetic dataset snapshots cannot carry clinical source selections");
+  }
+  const registeredManifestRefs = dataClass === "clinical"
+    ? sourceDatasetSelection.sources.map(source => source.sourceManifestRef) : [];
+  const uniqueSourceManifestRefs = [...new Set([...sourceManifestRefs, ...registeredManifestRefs])].sort();
   if (dataClass === "clinical" && uniqueSourceManifestRefs.length === 0) {
     throw new Error("Clinical dataset snapshots require source manifest provenance");
   }
@@ -128,6 +140,7 @@ function buildSnapshot(records, {
     dataClass,
     useType: dataClass === "clinical" ? "model_development" : "synthetic_demonstration",
     sourceManifestRefs: uniqueSourceManifestRefs,
+    sourceDatasetSelection: dataClass === "clinical" ? sourceDatasetSelection : null,
     signingKeyId: dataClass === "clinical" ? signingKeyId : null,
     exampleCount: rows.length,
     patientCount: patientSplits.size,
@@ -163,10 +176,14 @@ function buildSnapshot(records, {
 
 export function buildClinicalDataset(records, {
   splitSecret, splitRatios = DEFAULT_SPLITS, snapshotAt = new Date().toISOString(),
-  signingKeyPem, signingKeyId, sourceManifestRefs = []
+  signingKeyPem, signingKeyId, sourceManifestRefs = [], sourceDatasetSelection
 }) {
   if (!signingKeyPem || !signingKeyId) {
     throw new Error("Clinical dataset snapshots require an institutional signing key and key id");
+  }
+  const sourceSelectionCheck = validateDatasetSourceSelection(sourceDatasetSelection);
+  if (!sourceSelectionCheck.valid || sourceDatasetSelection.purpose !== "scientific_research") {
+    throw new Error("Clinical dataset snapshots require a registered and authorized research dataset source selection");
   }
   const eligible = [];
   const excluded = [];
@@ -184,7 +201,7 @@ export function buildClinicalDataset(records, {
   ])].sort();
   const snapshot = buildSnapshot(eligible, {
     dataClass: "clinical", splitSecret, splitRatios, snapshotAt,
-    sourceManifestRefs: eligibleSourceManifestRefs, signingKeyId
+    sourceManifestRefs: eligibleSourceManifestRefs, signingKeyId, sourceDatasetSelection
   });
   const signedPayload = canonicalJson(snapshot.manifest);
   const signature = cryptoSign(null, Buffer.from(signedPayload), createPrivateKey(signingKeyPem)).toString("base64");

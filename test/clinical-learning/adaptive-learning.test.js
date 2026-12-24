@@ -1,10 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { generateKeyPairSync, createHmac } from "node:crypto";
 import { evaluateClinicalLearningEligibility } from "../../src/clinical-learning/eligibility.js";
+import { createDatasetSourceSelection } from "../../src/clinical-learning/dataset-registry.js";
 import { assignPatientSplit, buildClinicalDataset, buildSyntheticDataset, verifyDatasetManifestSignature } from "../../src/clinical-learning/dataset-builder.js";
 import { computeBinaryMetrics, fitTemperatureScaling, pairedBootstrapLowerBound } from "../../src/clinical-learning/metrics.js";
 import { estimateDiagonalFisher, predictProbability, trainBinaryLogisticRegression } from "../../src/clinical-learning/binary-logistic.js";
@@ -16,6 +17,25 @@ import { createSyntheticClinicalScenarios, clinicalLearningAcceptancePolicy } fr
 const splitSecret = "test-only-split-secret-with-at-least-32-bytes";
 const keyPair = generateKeyPairSync("ed25519");
 const now = "2026-12-23T12:00:00.000Z";
+const datasetRegistry = JSON.parse(await readFile(new URL("../../data/datasets/registry.v1.json", import.meta.url), "utf8"));
+function createTestDatasetSourceSelection() {
+  const sourceManifestRef = "manifest:test-mc-med-v1";
+  return createDatasetSourceSelection(datasetRegistry, [{
+    datasetId: "mc-med", version: "1.0.1", sourceManifestRef,
+    accessGrant: {
+      status: "approved", purpose: "scientific_research",
+      authorizationRef: "authorization:test-mc-med",
+      validUntil: "2027-01-01T00:00:00.000Z",
+      evidence: { credentialing: true, training: true, dua: true, terms: true }
+    },
+    acquisitionManifest: {
+      verified: true, datasetId: "mc-med", datasetVersion: "1.0.1", sourceManifestRef,
+      sourceArtifactRef: "artifact:test-mc-med-v1",
+      manifestSha256: "a".repeat(64), fileInventorySha256: "b".repeat(64),
+      fileCount: 1, totalBytes: 1024, verifiedAt: now, verifiedBy: "actor:test-acquisition-reviewer"
+    }
+  }], { purpose: "scientific_research", splitStrategy: "patient_hmac_grouped_random", snapshotAt: now });
+}
 
 function makeClinicalRecord(index, overrides = {}) {
   const patient = "clinical-test-patient-" + index;
@@ -136,7 +156,8 @@ test("clinical dataset builder signs manifest and splits by patient without leak
   const dataset = buildClinicalDataset(records, {
     splitSecret, snapshotAt: now,
     signingKeyPem: keyPair.privateKey.export({ type: "pkcs8", format: "pem" }),
-    signingKeyId: "key:institution-test-v1"
+    signingKeyId: "key:institution-test-v1",
+    sourceDatasetSelection: createTestDatasetSourceSelection()
   });
   const verified = verifyDatasetManifestSignature(
     dataset.manifest, dataset.manifest.signature,
@@ -165,7 +186,8 @@ test("clinical dataset signature cryptographically binds its signing key identif
   const dataset = buildClinicalDataset(records, {
     splitSecret, snapshotAt: now,
     signingKeyPem: keyPair.privateKey.export({ type: "pkcs8", format: "pem" }),
-    signingKeyId: "key:institution-test-v1"
+    signingKeyId: "key:institution-test-v1",
+    sourceDatasetSelection: createTestDatasetSourceSelection()
   });
   const publicKey = keyPair.publicKey.export({ type: "spki", format: "pem" });
   const changedManifest = { ...dataset.manifest, signingKeyId: "key:attacker" };
@@ -268,7 +290,8 @@ test("clinical candidate evaluation requires a predeclared paired baseline", asy
     {
       splitSecret, snapshotAt: now,
       signingKeyPem: keyPair.privateKey.export({ type: "pkcs8", format: "pem" }),
-      signingKeyId: "key:institution-test-v1"
+      signingKeyId: "key:institution-test-v1",
+    sourceDatasetSelection: createTestDatasetSourceSelection()
     }
   );
   await assert.rejects(() => runCandidateTrainingCycle({
@@ -285,7 +308,8 @@ test("candidate orchestrator rejects an unsigned or tampered clinical manifest",
     {
       splitSecret, snapshotAt: now,
       signingKeyPem: keyPair.privateKey.export({ type: "pkcs8", format: "pem" }),
-      signingKeyId: "key:institution-test-v1"
+      signingKeyId: "key:institution-test-v1",
+    sourceDatasetSelection: createTestDatasetSourceSelection()
     }
   );
   const forged = {
@@ -379,7 +403,8 @@ test("clinical dataset manifest binds patient-level examples to mature diagnosti
   const dataset = buildClinicalDataset(records, {
     splitSecret, snapshotAt: now,
     signingKeyPem: keyPair.privateKey.export({ type: "pkcs8", format: "pem" }),
-    signingKeyId: "key:institution-test-v1"
+    signingKeyId: "key:institution-test-v1",
+    sourceDatasetSelection: createTestDatasetSourceSelection()
   });
   assert.equal(dataset.manifest.diagnosticEvidenceMaturity.requiredStatus, "review_ready");
   assert.equal(dataset.manifest.diagnosticEvidenceMaturity.assessmentCount, 600);

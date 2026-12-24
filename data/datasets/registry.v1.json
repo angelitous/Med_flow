@@ -1,0 +1,419 @@
+{
+  "schemaVersion": "medflow.dataset-registry.v1",
+  "registryId": "dataset-registry:clinical-intelligence",
+  "revision": 1,
+  "recordedAt": "2026-12-23T22:16:00-06:00",
+  "status": "discovery_only",
+  "policy": "Dataset metadata and access requirements only. No dataset files are acquired or cleared for training by registry inclusion.",
+  "datasets": [
+    {
+      "datasetId": "mc-med",
+      "version": "1.0.1",
+      "title": "Multimodal Clinical Monitoring in the Emergency Department (MC-MED)",
+      "publisher": "Stanford Health Care / Nightingale Open Science / PhysioNet",
+      "doi": "10.13026/wvyw-g663",
+      "sourceUrl": "https://physionet.org/content/mc-med/1.0.1/",
+      "licenseName": "PhysioNet Credentialed Health Data Use Agreement 1.5.0; Nightingale Open Science terms",
+      "licenseUrl": "https://physionet.org/content/mc-med/view-dua/1.0.1/",
+      "accessTier": "credentialed_dua",
+      "requiredAccess": [
+        "PhysioNet credentialing",
+        "Human-subjects research training",
+        "Signed dataset DUA",
+        "Acceptance of Nightingale terms"
+      ],
+      "permittedPurposes": [
+        "scientific_research"
+      ],
+      "commercialUse": "written_permission_required",
+      "redistribution": "prohibited_without_provider_permission",
+      "careSetting": "adult_emergency_department",
+      "population": "Adults treated in monitored beds at one academic emergency department; study period 2020-2022",
+      "modalities": [
+        "numeric_vital_signs",
+        "ECG_waveform",
+        "PPG_waveform",
+        "respiratory_waveform",
+        "orders",
+        "medications",
+        "laboratory",
+        "imaging",
+        "visit_outcomes"
+      ],
+      "candidateRole": "primary_ed_multimodal",
+      "temporalSemantics": "Continuously recorded waveforms and monitor values; selected numerics are reported as one-minute means. Date-times are shifted per patient. Never compare transformed calendar dates across patients as a real calendar-time axis.",
+      "splitStrategies": [
+        "patient_hmac_grouped_random",
+        "official_patient_grouped_random",
+        "dataset_defined_chronological_unverified"
+      ],
+      "knownLimitations": [
+        "Single-center ED population; no cross-hospital external validation by itself",
+        "Age may be perturbed; ages greater than 90 are top-coded",
+        "Chronological split is dataset-defined; verify how patient-wise date shifting affects temporal interpretation",
+        "Credentialed research-only terms and Nightingale non-commercial terms; written permission is needed before commercial product use"
+      ],
+      "approximateUncompressedBytes": null,
+      "acquisitionStatus": "not_acquired",
+      "grantStatus": "not_requested",
+      "checkedAt": "2026-12-23T22:16:00-06:00"
+    },
+    {
+      "datasetId": "mimic-iv-ed",
+      "version": "2.2",
+      "title": "MIMIC-IV-ED",
+      "publisher": "MIT Laboratory for Computational Physiology / PhysioNet",
+      "doi": "10.13026/5ntk-km72",
+      "sourceUrl": "https://physionet.org/content/mimic-iv-ed/2.2/",
+      "licenseName": "PhysioNet Credentialed Health Data License 1.5.0",
+      "licenseUrl": "https://physionet.org/content/mimic-iv-ed/view-dua/2.2/",
+      "accessTier": "credentialed_dua",
+      "requiredAccess": [
+        "PhysioNet credentialing",
+        "CITI Data or Specimens Only Research training",
+        "Signed project DUA"
+      ],
+      "permittedPurposes": [
+        "scientific_research"
+      ],
+      "commercialUse": "prohibited_by_data_use_agreement",
+      "redistribution": "prohibited_without_provider_permission",
+      "careSetting": "adult_emergency_department",
+      "population": "Emergency department stays at Beth Israel Deaconess Medical Center, 2011-2019",
+      "modalities": [
+        "triage",
+        "vital_signs",
+        "medication_reconciliation",
+        "medication_administration",
+        "discharge_diagnoses",
+        "ed_encounters"
+      ],
+      "candidateRole": "secondary_ed_ehr",
+      "temporalSemantics": "Encounter-level and charted ED data; not continuous waveform monitoring.",
+      "splitStrategies": [
+        "patient_hmac_grouped_random",
+        "dataset_defined_patient_splits"
+      ],
+      "knownLimitations": [
+        "Single-center US ED population",
+        "No continuous ECG/PPG/respiration waveforms in the ED module",
+        "The paper's cohort, variable definitions and version must be frozen before benchmarking",
+        "DUA limits use to approved scientific research; do not use for product development without separate authorization"
+      ],
+      "approximateUncompressedBytes": null,
+      "acquisitionStatus": "not_acquired",
+      "grantStatus": "not_requested",
+      "checkedAt": "2026-12-23T22:16:00-06:00"
+    },
+    {
+      "datasetId": "mimic-iv-ecg",
+      "version": "1.0",
+      "title": "MIMIC-IV-ECG: Diagnostic Electrocardiogram Matched Subset",
+      "publisher": "MIT Laboratory for Computational Physiology / PhysioNet",
+      "doi": "10.13026/4nqg-sb35",
+      "sourceUrl": "https://physionet.org/content/mimic-iv-ecg/1.0/",
+      "licenseName": "Open Data Commons Open Database License 1.0",
+      "licenseUrl": "https://physionet.org/content/mimic-iv-ecg/1.0/",
+      "accessTier": "open",
+      "requiredAccess": [
+        "Review and comply with ODbL 1.0 obligations"
+      ],
+      "permittedPurposes": [
+        "scientific_research",
+        "academic_benchmark"
+      ],
+      "commercialUse": "legal_review_required",
+      "redistribution": "odbl_share_alike_obligations",
+      "careSetting": "diagnostic_ecg_archive",
+      "population": "Diagnostic ECGs matched to MIMIC-IV v2.2 records",
+      "modalities": [
+        "12_lead_ECG_waveform",
+        "machine_measurements",
+        "ECG_metadata"
+      ],
+      "candidateRole": "diagnostic_ecg_pretraining_only",
+      "temporalSemantics": "Discrete diagnostic ECG acquisitions; not continuous ED telemetry.",
+      "splitStrategies": [
+        "patient_hmac_grouped_random"
+      ],
+      "knownLimitations": [
+        "Not continuous telemetry or an ED deterioration cohort",
+        "The 1.0 release changed access to open after removing free-text report content; do not join removed note content back in",
+        "ODbL obligations require review before distributing adapted databases or derivative database products",
+        "Parent MIMIC-IV linkage does not grant access to MIMIC-IV clinical tables"
+      ],
+      "approximateUncompressedBytes": 90400000000,
+      "acquisitionStatus": "not_acquired",
+      "grantStatus": "not_required",
+      "checkedAt": "2026-12-23T22:16:00-06:00"
+    },
+    {
+      "datasetId": "ptb-xl",
+      "version": "1.0.3",
+      "title": "PTB-XL, a large publicly available electrocardiography dataset",
+      "publisher": "PhysioNet / University Hospital Basel",
+      "doi": "10.13026/kfzx-aw45",
+      "sourceUrl": "https://physionet.org/content/ptb-xl/1.0.3/",
+      "licenseName": "Creative Commons Attribution 4.0 International",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "accessTier": "open",
+      "requiredAccess": [
+        "Provide attribution and indicate changes under CC BY 4.0"
+      ],
+      "permittedPurposes": [
+        "scientific_research",
+        "academic_benchmark",
+        "commercial_product_development_with_attribution"
+      ],
+      "commercialUse": "permitted_with_attribution",
+      "redistribution": "permitted_with_attribution",
+      "careSetting": "diagnostic_ecg_archive",
+      "population": "Adult clinical 12-lead ECG recordings from a German tertiary-care center",
+      "modalities": [
+        "12_lead_ECG_waveform",
+        "ECG_diagnostic_labels",
+        "ECG_metadata"
+      ],
+      "candidateRole": "diagnostic_ecg_pretraining_only",
+      "temporalSemantics": "Discrete 10-second ECG recordings; diagnostic labels are not acute deterioration outcomes.",
+      "splitStrategies": [
+        "official_patient_grouped_folds",
+        "patient_hmac_grouped_random"
+      ],
+      "knownLimitations": [
+        "ECG classification pretraining does not establish ED deterioration prediction",
+        "Single-center source population and referral spectrum may differ from Mexican ED patients",
+        "Follow the patient-level fold definition; do not split individual ECG recordings independently"
+      ],
+      "approximateUncompressedBytes": 3000000000,
+      "acquisitionStatus": "not_acquired",
+      "grantStatus": "not_required",
+      "checkedAt": "2026-12-23T22:16:00-06:00"
+    },
+    {
+      "datasetId": "physionet-challenge-2019",
+      "version": "1.0.0",
+      "title": "Early Prediction of Sepsis from Clinical Data: PhysioNet/Computing in Cardiology Challenge 2019",
+      "publisher": "PhysioNet / 2019 Challenge Organizers",
+      "doi": "10.13026/v64v-d857",
+      "sourceUrl": "https://physionet.org/content/challenge-2019/1.0.0/",
+      "licenseName": "Creative Commons Attribution 4.0 International",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "accessTier": "open",
+      "requiredAccess": [
+        "Provide attribution and indicate changes under CC BY 4.0"
+      ],
+      "permittedPurposes": [
+        "scientific_research",
+        "academic_benchmark",
+        "commercial_product_development_with_attribution"
+      ],
+      "commercialUse": "permitted_with_attribution",
+      "redistribution": "permitted_with_attribution",
+      "careSetting": "intensive_care",
+      "population": "De-identified ICU time-series records curated for the 2019 sepsis prediction challenge",
+      "modalities": [
+        "vital_signs",
+        "laboratory",
+        "clinical_time_series",
+        "challenge_sepsis_labels"
+      ],
+      "candidateRole": "sepsis_endpoint_benchmark_only",
+      "temporalSemantics": "Challenge time-series observations and labels follow the challenge's sepsis definition and prediction task; do not relabel as generic physiological deterioration.",
+      "splitStrategies": [
+        "official_challenge_partition",
+        "patient_hmac_grouped_random"
+      ],
+      "knownLimitations": [
+        "Challenge-specific sepsis endpoint is not a general deterioration endpoint",
+        "ICU cohort is not an ED cohort",
+        "Challenge labels and scoring rules must be preserved as a separate target definition"
+      ],
+      "approximateUncompressedBytes": null,
+      "acquisitionStatus": "not_acquired",
+      "grantStatus": "not_required",
+      "checkedAt": "2026-12-23T22:16:00-06:00"
+    },
+    {
+      "datasetId": "hirid",
+      "version": "1.1.1",
+      "title": "HiRID, a high time-resolution ICU dataset",
+      "publisher": "University Hospital Bern / PhysioNet",
+      "doi": "10.13026/323r-nk04",
+      "sourceUrl": "https://physionet.org/content/hirid/1.1.1/",
+      "licenseName": "PhysioNet Contributor Review Health Data License 1.5.0",
+      "licenseUrl": "https://physionet.org/content/hirid/1.0/",
+      "accessTier": "contributor_review",
+      "requiredAccess": [
+        "PhysioNet credentialing",
+        "CITI Data or Specimens Only Research training",
+        "Signed contributor-review DUA",
+        "Individual project approval by the data contributor"
+      ],
+      "permittedPurposes": [
+        "scientific_research"
+      ],
+      "commercialUse": "prohibited_without_separate_permission",
+      "redistribution": "prohibited_without_provider_permission",
+      "careSetting": "intensive_care",
+      "population": "Adult ICU admissions at University Hospital Bern, 2008-2016",
+      "modalities": [
+        "high_resolution_vital_signs",
+        "laboratory",
+        "medication",
+        "clinical_events"
+      ],
+      "candidateRole": "external_icu_validation",
+      "temporalSemantics": "High-resolution ICU observations with dataset-specific time grids; not ED monitoring.",
+      "splitStrategies": [
+        "patient_hmac_grouped_random",
+        "temporal_holdout_after_time_semantics_review"
+      ],
+      "knownLimitations": [
+        "Single-center ICU setting and older cohort",
+        "Contributor project approval is required in addition to PhysioNet credentialing",
+        "No ED waveform equivalence; use for external setting/robustness evaluation"
+      ],
+      "approximateUncompressedBytes": null,
+      "acquisitionStatus": "not_acquired",
+      "grantStatus": "not_requested",
+      "checkedAt": "2026-12-23T22:16:00-06:00"
+    },
+    {
+      "datasetId": "eicu-crd",
+      "version": "2.0",
+      "title": "eICU Collaborative Research Database",
+      "publisher": "MIT Laboratory for Computational Physiology / PhysioNet",
+      "doi": "10.13026/C2WM1R",
+      "sourceUrl": "https://physionet.org/content/eicu-crd/2.0/",
+      "licenseName": "PhysioNet Credentialed Health Data License 1.5.0",
+      "licenseUrl": "https://physionet.org/content/eicu-crd/2.0/",
+      "accessTier": "credentialed_dua",
+      "requiredAccess": [
+        "PhysioNet credentialing",
+        "CITI Data or Specimens Only Research training",
+        "Signed project DUA"
+      ],
+      "permittedPurposes": [
+        "scientific_research"
+      ],
+      "commercialUse": "prohibited_by_data_use_agreement",
+      "redistribution": "prohibited_without_provider_permission",
+      "careSetting": "intensive_care_multi_center",
+      "population": "De-identified ICU stays from a multi-center US critical-care network",
+      "modalities": [
+        "vital_signs",
+        "laboratory",
+        "medications",
+        "diagnoses",
+        "treatments",
+        "clinical_events"
+      ],
+      "candidateRole": "external_icu_validation",
+      "temporalSemantics": "Multi-center ICU clinical data; variable observation frequency and charting processes.",
+      "splitStrategies": [
+        "patient_hmac_grouped_random",
+        "site_holdout_when_site_mapping_is_validated"
+      ],
+      "knownLimitations": [
+        "ICU population and care processes differ from ED",
+        "Site identifiers and measurement semantics require harmonization",
+        "Credentialed scientific research use only under PhysioNet DUA"
+      ],
+      "approximateUncompressedBytes": null,
+      "acquisitionStatus": "not_acquired",
+      "grantStatus": "not_requested",
+      "checkedAt": "2026-12-23T22:16:00-06:00"
+    },
+    {
+      "datasetId": "amsterdamumcdb",
+      "version": "1.5.0",
+      "title": "AmsterdamUMCdb",
+      "publisher": "Amsterdam University Medical Centers / Amsterdam Medical Data Science",
+      "doi": "10.1097/CCM.0000000000004916",
+      "sourceUrl": "https://github.com/AmsterdamUMC/AmsterdamUMCdb",
+      "licenseName": "Dataset access agreement issued by Amsterdam Medical Data Science; request-specific terms",
+      "licenseUrl": "https://amsterdammedicaldatascience.nl/",
+      "accessTier": "access_request",
+      "requiredAccess": [
+        "Submit and receive approval for a research access request",
+        "Accept the version-specific access agreement",
+        "Do not redistribute data without permission"
+      ],
+      "permittedPurposes": [
+        "scientific_research"
+      ],
+      "commercialUse": "permission_required",
+      "redistribution": "prohibited_without_provider_permission",
+      "careSetting": "intensive_care_high_dependency",
+      "population": "Adult ICU and high-dependency admissions; version 1.5.0 covers 2003-2016",
+      "modalities": [
+        "vital_signs",
+        "laboratory",
+        "medications",
+        "diagnoses",
+        "treatments",
+        "clinical_events"
+      ],
+      "candidateRole": "external_icu_validation",
+      "temporalSemantics": "OMOP CDM 5.4 publication; event timestamps and mappings must be taken from version 1.5.0 documentation.",
+      "splitStrategies": [
+        "patient_hmac_grouped_random",
+        "temporal_holdout_after_time_semantics_review"
+      ],
+      "knownLimitations": [
+        "Access is request-based and data must not be shared without permission",
+        "ICU/HDU not ED; external validation only after variable/endpoint mapping",
+        "Current public materials describe version 1.5.0; confirm availability and terms at time of each request"
+      ],
+      "approximateUncompressedBytes": null,
+      "acquisitionStatus": "not_acquired",
+      "grantStatus": "not_requested",
+      "checkedAt": "2026-12-23T22:16:00-06:00"
+    },
+    {
+      "datasetId": "vitaldb-open",
+      "version": "open-dataset",
+      "title": "VitalDB Open Dataset",
+      "publisher": "VitalDB / Seoul National University Hospital",
+      "doi": "10.1038/s41597-022-01411-5",
+      "sourceUrl": "https://vitaldb.net/docs/?documentId=OpenDataset%2FOverview.md",
+      "licenseName": "Creative Commons Attribution 4.0 International",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "accessTier": "open",
+      "requiredAccess": [
+        "Provide attribution and indicate changes under CC BY 4.0",
+        "Do not attempt re-identification under VitalDB terms"
+      ],
+      "permittedPurposes": [
+        "scientific_research",
+        "academic_benchmark",
+        "commercial_product_development_with_attribution"
+      ],
+      "commercialUse": "permitted_with_attribution",
+      "redistribution": "permitted_with_attribution",
+      "careSetting": "perioperative_anesthesia",
+      "population": "6,388 surgical patients in an intraoperative monitoring dataset",
+      "modalities": [
+        "high_frequency_waveforms",
+        "numeric_vital_signs",
+        "anesthesia_context",
+        "clinical_variables"
+      ],
+      "candidateRole": "signal_processing_methodology_only",
+      "temporalSemantics": "Published documentation describes waveforms at up to 500 Hz and numeric values at intervals of 1-7 seconds; intraoperative time base.",
+      "splitStrategies": [
+        "patient_hmac_grouped_random"
+      ],
+      "knownLimitations": [
+        "Perioperative cohort is not ED or ICU deterioration cohort",
+        "Signal-processing lessons may transfer but model performance does not",
+        "Use only after time-series definitions, device channels and missingness have been harmonized"
+      ],
+      "approximateUncompressedBytes": null,
+      "acquisitionStatus": "not_acquired",
+      "grantStatus": "not_required",
+      "checkedAt": "2026-12-23T22:16:00-06:00"
+    }
+  ]
+}
