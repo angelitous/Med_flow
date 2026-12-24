@@ -203,7 +203,8 @@ const server=http.createServer(async(req,res)=>{
       const role=roleOf(req);
       if(url.pathname==="/api/piset/overview"&&req.method==="GET"){
         if(!["director","quality","it_admin"].includes(role))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no tiene acceso a inteligencia institucional PISET."}});
-        return json(res,200,envelope("piset-overview",pisetDemo.overview()));
+        const operationalProjection=syntheticOperations?await syntheticOperations.pisetProjection():null;
+        return json(res,200,envelope("piset-overview",pisetDemo.overview({operationalProjection})));
       }
       if(url.pathname==="/api/piset/alerts"&&req.method==="GET"){
         if(!["director","quality","it_admin"].includes(role))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no tiene acceso a alertas PISET."}});
