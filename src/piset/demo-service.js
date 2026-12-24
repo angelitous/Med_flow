@@ -54,6 +54,19 @@ function buildOperationalCapacityProjection(projection) {
     error.status=422;error.code="INVALID_OPERATIONAL_PROJECTION";throw error;
   }
   const measures=["inventoryBeds","occupiedBeds","availableBeds","activeEncounters"];
+  if (!projection.reconciliation || projection.reconciliation.bedStatusDiscrepancies!==0) {
+    return {
+      source_code:"DEMO_SYNTHETIC",scope:"three_hospital_network",status:"blocked_reconciliation",
+      projection_version:projection.projectionVersion,source_schema:projection.sourceSchema,
+      source_tables:projection.sourceTables,observed_at:projection.period.snapshotAt,
+      period:{kind:projection.period.kind,start:projection.period.date,end:projection.period.date},
+      geography:{level:projection.geographyLevel,count:projection.hospitals.length,code_system:"MEDFLOW_SYNTHETIC_HOSPITAL_ID"},
+      totals:null,hospitals:[],denominator:null,
+      privacy:{minimum_cell_size:MINIMUM_AGGREGATE_CELL_SIZE,method:"closed until census reconciliation",suppressed_measures:[],patient_level_fields_included:false},
+      reconciliation:projection.reconciliation,
+      limitations:["La proyección no se publica mientras el estado de camas y asignaciones activas no esté conciliado."]
+    };
+  }
   const suppressedMeasures=new Set(measures.filter(measure=>
     projection.hospitals.some(hospital=>Number(hospital[measure])>0&&Number(hospital[measure])<MINIMUM_AGGREGATE_CELL_SIZE)
   ));
@@ -93,6 +106,7 @@ function buildOperationalCapacityProjection(projection) {
       ])),
       suppressed_measures:[...suppressedMeasures]
     })),
+    reconciliation:projection.reconciliation,
     privacy:{
       minimum_cell_size:MINIMUM_AGGREGATE_CELL_SIZE,
       method:"metric-wide complementary suppression across all facilities and network totals",
