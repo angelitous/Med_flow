@@ -24,6 +24,7 @@ export const options = {
     http_req_duration: ["p(95)<1500", "p(99)<3000"],
     synthetic_journey_duration: ["p(95)<1000"]
   },
+  summaryTrendStats: ["avg","min","med","max","p(90)","p(95)","p(99)"],
   noConnectionReuse: false
 };
 
