@@ -77,22 +77,31 @@ const pisetDemo = runtimeMode==="demo" ? createPisetDemoService() : null;
 
 function buildDemoManifest() {
   const campus = syntheticHospital.getOverview();
+  const persistent = Boolean(syntheticOperations);
   return {
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     environment: "DEMO",
     deployment: {
-      name: "MEDFLOW First Institutional Demo",
+      name: "MEDFLOW Prototype 0.1 synthetic hospital network",
       mode: "single-process",
       sharedLocalServer: true
     },
     workspaces: {
       hospitalOperations: {
         route: "/",
-        institution: state.institution.facility,
-        patientRecords: state.patients.length,
-        bedRecordsInSample: state.beds.length,
-        activeTasks: state.tasks.filter(task => task.status !== "completed").length,
-        persistence: "volatile-memory"
+        institution: "Three-hospital synthetic operations network",
+        sourceOfTruth: persistent ? "synthetic_demo" : "not_configured",
+        patientCensusEndpoint: persistent ? "/api/synthetic-operations/patients" : null,
+        bedInventoryEndpoint: persistent ? "/api/synthetic-operations/beds" : null,
+        overviewEndpoint: persistent ? "/api/synthetic-operations/overview" : null,
+        persistence: persistent ? "postgresql-dedicated-synthetic-schema" : "not_configured",
+        legacyVolatileData: {
+          patientRecords: state.patients.length,
+          bedRecordsInSample: state.beds.length,
+          activeTasks: state.tasks.filter(task => task.status !== "completed").length,
+          persistence: "volatile-memory",
+          consumedByCanonicalCensus: false
+        }
       },
       syntheticHospital: {
         route: "/synthetic-hospital.html",
@@ -101,22 +110,37 @@ function buildDemoManifest() {
         trackedSyntheticPatients: campus.metrics.trackedSyntheticPatients,
         buildings: campus.metrics.buildingCount,
         networkSites: campus.metrics.networkSiteCount,
-        persistence: "volatile-memory"
+        persistence: "volatile-memory",
+        sharedWithCanonicalCensus: false
+      },
+      piset: {
+        route: "/",
+        operationalProjection: persistent ? "/api/piset/overview" : "not_connected",
+        projectionVersion: "medflow.synthetic-operations.piset-capacity.v1",
+        mode: "read_only_aggregate",
+        patientLevelDataExposed: false
       }
     },
     integration: {
       sharedLocalServer: true,
       sharedPatientRegistry: false,
       sharedOperationalState: false,
+      dashboardPatientCensusSource: persistent ? "synthetic_demo" : "not_configured",
+      dashboardBedInventorySource: persistent ? "synthetic_demo" : "not_configured",
+      pisetOperationalProjection: persistent ? "versioned_governed_aggregate" : "not_connected",
+      legacyVolatileEndpointsRemain: ["/api/patients", "/api/beds", "/api/overview", "/api/tasks", "/api/synthetic-hospital/*"],
       clinicalCoreWriteback: false,
-      coordinatedDemoReset: true
+      coordinatedDemoReset: false,
+      persistentOperationsReset: "not_included_in_legacy-demo-reset"
     },
     boundaries: [
-      "The hospital operations workspace and the 2.5D simulation use separate synthetic datasets.",
-      "The two datasets are not a shared patient registry and do not synchronize patient, bed or task records.",
-      "The workspaces run in the same local Node.js process and share a coordinated demonstration reset.",
-      "Neither workspace writes to the authenticated PostgreSQL clinical Core or to external hospital systems.",
-      "All records and simulation parameters are hypothetical; no PHI or clinical decision support is enabled."
+      "The main patient census, bed inventory and operational overview read from the dedicated synthetic_demo PostgreSQL schema when configured.",
+      "Legacy /api/patients, /api/beds, /api/overview and /api/tasks endpoints remain volatile demonstration data and are not consumed by the canonical census views.",
+      "The 2.5D synthetic hospital campus remains an independent in-memory simulation and is not added to the persisted operational census.",
+      "PISET receives only versioned read-only facility aggregates; small cells are suppressed and patient-level identifiers or encounter rows are not exported.",
+      "The legacy demonstration reset does not delete or reset durable synthetic_demo operations.",
+      "Neither the synthetic operations schema nor the demo endpoints read or write the authenticated PostgreSQL clinical Core or external hospital systems.",
+      "DEMO role headers are simulation controls, not institutional authentication or authorization."
     ]
   };
 }
