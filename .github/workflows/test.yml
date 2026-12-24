@@ -119,6 +119,13 @@ jobs:
           MEDFLOW_IDENTITY_HMAC_KEYS_SECRET_FILE="$temp_dir/hmac.json" \
           docker compose --env-file deployment/onprem.env.example \
             --file deployment/compose.onprem.yaml config --quiet
+      - name: Validate synthetic demo Compose configuration
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          MEDFLOW_DEMO_POSTGRES_ADMIN_PASSWORD=ci_demo_admin_password_0123456789abcdef \
+          MEDFLOW_SYNTHETIC_DEMO_PASSWORD=ci_demo_runtime_password_0123456789abcdef \
+            docker compose --file deployment/compose.demo.yaml config --quiet
       - run: node scripts/bootstrap-test-db.js
       - run: node scripts/migrate.js
       - run: node scripts/migrate-synthetic-demo.js

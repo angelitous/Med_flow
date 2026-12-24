@@ -7,20 +7,21 @@
 
 ## 1. Start the demo
 
-Requirements: Node.js 20 or later.
+Requirements: Node.js 22 or later (the package declares `engines.node >=22`), Docker Engine and Docker Compose v2.
 
 ```powershell
-npm ci --ignore-scripts --no-audit --no-fund
-npm test
-npm start
+Copy-Item deployment/demo.env.example deployment/demo.env
+# Edit deployment/demo.env with two different random passwords (64 lowercase hex characters recommended).
+docker compose --env-file deployment/demo.env --file deployment/compose.demo.yaml up --build
 ```
 
 Open:
 
 - Hospital operations workspace: http://localhost:4173/
 - Campus and simulation workspace: http://localhost:4173/synthetic-hospital.html
+- Durable synthetic hospital operations: http://localhost:4173/synthetic-operations.html
 
-The two browser workspaces are served by one local MEDFLOW process. Both expose the same demo manifest at `GET /api/demo/manifest`.
+The workspaces are served by one local MEDFLOW process. The command center and campus remain separate in-memory contexts. The new operations workspace uses a dedicated PostgreSQL 17 database/schema, initialized by the Compose migration job with a restricted runtime login. The manifest is available at `GET /api/demo/manifest`.
 
 ## 2. Recommended presentation sequence
 
@@ -31,7 +32,21 @@ The two browser workspaces are served by one local MEDFLOW process. Both expose 
 5. **Campus and capacity simulation.** Inspect buildings, floors, departments and the regional network. Run a scenario using the displayed seed and replication count, then compare the five scenarios. Explain that outputs are hypothetical sensitivity experiments, not measured hospital performance.
 6. **Return and reset.** Return to the command center. Use *Reiniciar demo completa* from either workspace to reset the command-center sample and the simulation history together. The initial patient and bed state is restored.
 
-## 3. Integration contract
+## 3. Durable synthetic hospital operations
+
+Open `/synthetic-operations.html` and execute one journey in each hospital. The page supports synthetic patient registration, triage, service and bed allocation, synthetic observations, an evolution note, optional specialist consultation, a simulated deferred review checkpoint, transfer to a second hospital and discharge. The census is calculated from persisted assignments, and each encounter exposes its ordered event history.
+
+To verify persistence, create an encounter and restart only the app container:
+
+```powershell
+docker compose --env-file deployment/demo.env --file deployment/compose.demo.yaml restart medflow-demo
+```
+
+Reopen the operations page and verify the encounter and census remain. The original command-center and campus contexts still reset when their Node process restarts; the PostgreSQL-backed operations context survives while its named volume is preserved.
+
+The review record is hard-constrained to `SIMULATED_DEMO_ROLE_REVIEW` and `clinical_attestation=false`. The role selector is not IAM, and this flow is not a real professional review, diagnosis, treatment or clinical record.
+
+## 4. Integration contract
 
 The manifest explicitly reports:
 
@@ -43,22 +58,22 @@ The manifest explicitly reports:
 
 The command-center seed contains a small visible bed sample; its institutional bed KPI is a separate synthetic aggregate. The campus environment is a separate conceptual hospital model. Do not compare those counts as if they were one inventory.
 
-## 4. Reset endpoint
+## 5. Reset endpoint
 
-`POST /api/demo/reset` accepts an empty JSON object and restores both demo workspaces. It is a demonstration-only reset utility; it is not a production administrative control.
+`POST /api/demo/reset` accepts an empty JSON object and restores the original command-center and campus in-memory workspaces. It does not delete the durable synthetic-operations database. To erase that local synthetic database and its encounters, run `docker compose --env-file deployment/demo.env --file deployment/compose.demo.yaml down --volumes`. This destroys the named PostgreSQL volume and is not a production reset control.
 
-## 5. Evidence and limitations to disclose
+## 6. Evidence and limitations to disclose
 
 - All records, identities, activity, staffing, beds, workloads and outputs are synthetic.
-- State is volatile and resets when the Node.js server stops.
+- The original command-center and campus state is volatile and resets when the Node.js server stops. The new synthetic-operations workspace persists to a dedicated PostgreSQL volume when started with the supplied Compose stack.
 - The demo does not process PHI, authenticate institutional users, sign clinical records, make diagnoses, execute patient-care recommendations or write to external systems.
 - The role selector is not IAM.
-- The two synthetic contexts share a server and reset command, not a clinical database or operational source of truth.
+- The command-center and campus contexts remain independent from the durable synthetic-operations schema. No synthetic record is written to the institutional clinical Core.
 - The spatial model is conceptual 2.5D, not surveyed architecture, BIM/IFC or a live digital twin.
 - Simulation outputs are not calibrated to a Mexican hospital and must not be represented as forecasts, validated KPIs or evidence of operational capacity.
 - A passing software test suite is engineering evidence only; it is not institutional, legal, security or clinical approval.
 
-## 6. Release acceptance
+## 7. Release acceptance
 
 The first demo is ready for a supervised presentation when:
 
