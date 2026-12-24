@@ -91,13 +91,16 @@ jobs:
               break
             fi
             sleep 1
+            if (( attempt % 10 == 0 )); then
+              printf 'Waiting for demo health endpoint (attempt %s/30)\n' "$attempt"
+            fi
           done
           test "$healthy" = true
 
           docker exec "$name" /nodejs/bin/node -e "if (process.version.split('.')[0] !== 'v26') process.exit(1); if (process.getuid() !== 65532) process.exit(2); console.log('runtime=' + process.version + ' uid=' + process.getuid())"
           test "$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' "$name")" = true
-          docker inspect --format '{{json .HostConfig.CapDrop}}' "$name" | grep -q '"ALL"'
-          docker inspect --format '{{json .HostConfig.SecurityOpt}}' "$name" | grep -q 'no-new-privileges:true'
+          grep -q '"ALL"' <<<"$(docker inspect --format '{{json .HostConfig.CapDrop}}' "$name")"
+          grep -q 'no-new-privileges:true' <<<"$(docker inspect --format '{{json .HostConfig.SecurityOpt}}' "$name")"
           test "$(docker inspect --format '{{.HostConfig.Memory}}' "$name")" -eq 536870912
 
       - name: Validate institutional Compose configuration
