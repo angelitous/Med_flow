@@ -12,7 +12,7 @@ import {
 } from "../../src/infrastructure/postgres/pool.js";
 import { resolveAuthorizationContext } from "../../src/infrastructure/identity/resolve-authorization-context.js";
 import { createPatient, createEncounter } from "../../src/patient-administration/repository.js";
-import { createWorkforceAssignment, approveWorkforceAssignment, suspendWorkforceAssignment } from "../../src/workforce/repository.js";
+import { createWorkforceAssignment, approveWorkforceAssignment, suspendWorkforceAssignment, listWorkforceAssignments } from "../../src/workforce/repository.js";
 import { getWorkforceOperationalProjection } from "../../src/workforce/projection-repository.js";
 import { consumeWorkforceAssignmentEvent, WORKFORCE_PROJECTION_CONSUMER_ID } from "../../src/workforce/event-consumer.js";
 import { createDomainEvent, sha256Canonical } from "../../src/integration/domain-events.js";
@@ -516,6 +516,11 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
     assert.equal(workforceReplay.replayed, true);
     assert.equal(workforceReplay.id, workforceAssignment.id);
     assert.equal(workforceReplay.event_id, workforceAssignment.event_id);
+    assert.equal(workforceAssignment.status, "pending_approval");
+    const workforceReadRowsAfterCreate = await listWorkforceAssignments(app, workforceReadContext, {limit:20});
+    const visiblePendingAssignment = workforceReadRowsAfterCreate.find(row => row.id === workforceAssignment.id);
+    assert.ok(visiblePendingAssignment, "service-scoped workforce reader must see the newly created assignment");
+    assert.equal(visiblePendingAssignment.status, "pending_approval");
 
     const workforceOutboxResult = await admin.query(
       "SELECT aggregate_type,aggregate_id,aggregate_version,event_type,envelope,envelope_sha256,status " +
