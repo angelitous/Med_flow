@@ -47,7 +47,7 @@ function requiredEvidenceCodes(dataset) {
     [/credential|credentialed/i, "credentialing"],
     [/training|human.subject|citi/i, "training"],
     [/dua|data use agreement/i, "dua"],
-    [/nightingale|terms|license conditions|license obligations/i, "terms"],
+    [/nightingale|terms|agreement|license conditions|license obligations/i, "terms"],
     [/contributor|author.*approval|project.*approval/i, "contributor_approval"],
     [/access request|request.*approval|receive approval/i, "access_request_approved"]
   ];

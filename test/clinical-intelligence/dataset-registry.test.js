@@ -31,6 +31,7 @@ test("registry preserves dataset-specific access, licence and commercial-use dis
   assert.equal(getDatasetRegistryEntry(registry, "mimic-iv-ecg", "1.0").licenseName, "Open Data Commons Open Database License 1.0");
   assert.equal(getDatasetRegistryEntry(registry, "hirid", "1.1.1").accessTier, "contributor_review");
   assert.equal(getDatasetRegistryEntry(registry, "amsterdamumcdb", "1.5.0").accessTier, "access_request");
+  assert.equal(getDatasetRegistryEntry(registry, "amsterdamumcdb", "1.5.0").commercialUse, "prohibited_by_data_use_agreement");
 });
 
 test("credentialed MC-MED selection fails closed without current access approval and all required evidence", () => {
@@ -101,6 +102,36 @@ test("source selection prevents silent multi-dataset mixing and unregistered spl
   assert.throws(() => createDatasetSourceSelection(registry, [source], {
     purpose: "academic_benchmark", splitStrategy: "random_row_split", snapshotAt: now
   }), /not registered/);
+});
+
+test("AmsterdamUMCdb selection requires approved access and agreement acceptance and remains non-commercial", () => {
+  const sourceManifestRef = "manifest:test-amsterdamumcdb-v150";
+  const source = {
+    datasetId: "amsterdamumcdb", version: "1.5.0", sourceManifestRef,
+    accessGrant: {
+      status: "approved", purpose: "scientific_research",
+      authorizationRef: "authorization:test-amsterdamumcdb",
+      validUntil: "2027-01-01T00:00:00Z",
+      evidence: { access_request_approved: true, terms: true }
+    },
+    acquisitionManifest: acquisition("amsterdamumcdb", "1.5.0", sourceManifestRef)
+  };
+  const selection = createDatasetSourceSelection(registry, [source], {
+    purpose: "scientific_research",
+    splitStrategy: "patient_hmac_grouped_random",
+    snapshotAt: now
+  });
+  assert.equal(selection.commercialProductUseEligible, false);
+  assert.equal(selection.sources[0].commercialUse, "prohibited_by_data_use_agreement");
+  assert.equal(validateDatasetSourceSelection(selection).valid, true);
+  assert.throws(() => createDatasetSourceSelection(registry, [{
+    ...source,
+    accessGrant: { ...source.accessGrant, evidence: { access_request_approved: true, terms: false } }
+  }], {
+    purpose: "scientific_research",
+    splitStrategy: "patient_hmac_grouped_random",
+    snapshotAt: now
+  }), /required evidence: terms/);
 });
 
 test("source selection hash detects post-approval tampering", () => {

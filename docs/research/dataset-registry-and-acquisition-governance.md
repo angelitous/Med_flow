@@ -13,7 +13,7 @@
 | PhysioNet Challenge 2019 1.0.0 | ICU sepsis benchmark; separate endpoint | Open, CC BY 4.0 | Attribution and change notice required; challenge labels are not a generic deterioration label |
 | HiRID 1.1.1 | ICU external validation | Credentialing, CITI, DUA and contributor approval | Research agreement only; contributor approval is additional |
 | eICU-CRD 2.0 | Multicenter ICU external validation | Credentialing, CITI and DUA | Scientific research only under current DUA |
-| AmsterdamUMCdb 1.5.0 | ICU/HDU external validation | Project access request | Use only within the access agreement; do not redistribute |
+| AmsterdamUMCdb 1.5.0 | ICU/HDU external validation | Approved project access request and signed EULA | Non-commercial scientific research only under current EULA; no commercial product use or redistribution |
 | VitalDB Open Dataset | Perioperative signals; signal-processing methodology | Open, CC BY 4.0 | Attribution and change notice required |
 
 Exact DOI, version, source URL and licence records are stored in `data/datasets/registry.v1.json`. Re-check version, DUA and terms at each acquisition: a version number or open download endpoint is not a grant of every use right.
@@ -23,7 +23,7 @@ Exact DOI, version, source URL and licence records are stored in `data/datasets/
 1. **MC-MED is the primary ED physiology candidate**, not automatically the first downloaded source. Its current terms require credentialed research access and non-commercial use; it must not flow into a commercial MEDFLOW product without separate written permission.
 2. **PTB-XL is a lower-friction ECG signal engineering source** under CC BY 4.0. It provides diagnostic 12-lead ECGs, not continuous ED monitoring or a deterioration outcome.
 3. **PhysioNet Challenge 2019 remains a sepsis-specific benchmark.** Preserve its endpoint and scoring semantics; do not relabel it as generic deterioration.
-4. **HiRID, eICU and AmsterdamUMCdb are ICU/HDU external-setting sources**, not substitutes for ED cohort validation.
+4. **HiRID, eICU and AmsterdamUMCdb are ICU/HDU external-setting sources**, not substitutes for ED cohort validation. AmsterdamUMCdb's current EULA limits both access and resulting work to lawful non-commercial scientific research; keep it outside commercial product development.
 5. **MIMIC-IV-ECG is open under ODbL 1.0**, but its 90.4 GB uncompressed footprint makes a full local mirror inappropriate for the current engineering environment. Any adapted database or redistributed derivative requires a separate ODbL review. Joining its records to MIMIC-IV clinical tables is a separate access and linkage decision.
 6. **VitalDB is perioperative.** It can inform signal-processing methodology but cannot establish ED deterioration performance.
 
