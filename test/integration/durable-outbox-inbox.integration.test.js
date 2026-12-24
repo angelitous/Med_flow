@@ -621,8 +621,8 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
         }
       }
     );
-    const versionGap = await consumeWorkforceAssignmentEvent(consumer, versionGapEvent);
-    assert.equal(versionGap.status, "deferred_version_gap");
+    const workforceVersionGap = await consumeWorkforceAssignmentEvent(consumer, versionGapEvent);
+    assert.equal(workforceVersionGap.status, "deferred_version_gap");
     const workforcePosition = await admin.query(
       "SELECT aggregate_type,aggregate_version FROM integration.consumer_aggregate_positions " +
       "WHERE tenant_id=$1 AND consumer_id=$2 AND aggregate_id=$3",
