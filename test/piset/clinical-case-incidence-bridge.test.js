@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { projectAuthorizedClinicalCaseRates } from "../../src/piset/clinical-case-incidence-bridge.js";
+import { buildAuthorizedClinicalCaseRateImportCommand, projectAuthorizedClinicalCaseRates } from "../../src/piset/clinical-case-incidence-bridge.js";
 import { buildPopulationHealthSignals } from "../../src/piset/population-health-signals.js";
 
 const asOf = "2026-12-23T12:00:00.000Z";
@@ -18,10 +18,12 @@ function aggregate(period, count, denominator = 100000, overrides = {}) {
   const start = year + "-" + month + "-01";
   const end = new Date(Date.UTC(Number(year), Number(month), 0)).toISOString().slice(0, 10);
   return {
-    source_code: "SESEQ_AGGREGATE",
-    dataset_code: "qro_disease_cohort",
+    source_code: "INSTITUTION_AGGREGATE",
+    dataset_code: "disease_cases",
     source_version: "2026-12-v1",
-    denominator_source_code: "INEGI_CENSUS",
+    denominator_source_code: "INEGI_EIC",
+    denominator_source_version: "INEGI-EIC-2025-v1",
+    condition_code: "I10",
     geography_level: "municipality",
     geo_code: "QRO-001",
     geo_label: "Municipio de prueba",
@@ -60,6 +62,15 @@ test("projects authorized, adjudicated aggregate case counts into a per-100k inc
   assert.equal(result.observations[0].numerator_count, 20);
   assert.equal(result.observations[0].denominator_value, 50000);
   assert.equal(result.observations[0].case_definition_version, "2");
+  assert.equal(result.observations[0].denominator_source_version, "INEGI-EIC-2025-v1");
+  assert.equal(result.observations[0].dimension_code, "condition_code");
+  assert.equal(result.observations[0].dimension_value, "I10");
+  assert.equal(result.observations[0].evidence_policy_version, policy.version);
+  assert.equal(result.observations[0].reference_verdict, "confirmed_against_reference");
+  assert.equal(result.observations[0].evidence_policy_approved_by, policy.approvedBy);
+  assert.equal(result.observations[0].evidence_policy_approved_at, policy.approvedAt);
+  assert.equal(result.observations[0].authorization_ref, "auth-chain-qro-v1");
+  assert.equal(result.observations[0].privacy_assessment_ref, "privacy-assessment-qro-v1");
   assert.equal("patient_id" in result.observations[0], false);
 });
 
@@ -125,6 +136,8 @@ function rateRow(period, numerator, denominator = 100000, overrides = {}) {
     dataset_code: source.dataset_code,
     source_version: source.source_version,
     denominator_source_code: source.denominator_source_code,
+    denominator_source_version: "INEGI-EIC-2025-v1",
+    evidence_policy_version: "qro-case-rates-v1",
     geography_level: source.geography_level,
     geo_code: source.geo_code,
     geo_label: source.geo_label,
@@ -150,8 +163,9 @@ test("temporal anomaly screen supports incidence rates and retains denominator p
   assert.equal(signal.evidence.current_rate_per_100k, 35);
   assert.equal(signal.evidence.numerator_count, 35);
   assert.equal(signal.evidence.denominator_value, 100000);
-  assert.equal(signal.evidence.denominator_source_code, "INEGI_CENSUS");
+  assert.equal(signal.evidence.denominator_source_code, "INEGI_EIC");
   assert.equal(signal.evidence.case_definition_version, "2");
+  assert.equal(signal.evidence.evidence_policy_version, "qro-case-rates-v1");
 });
 
 test("incidence rate series are not pooled across denominator or case-definition versions", () => {
@@ -161,6 +175,8 @@ test("incidence rate series are not pooled across denominator or case-definition
   assert.deepEqual(buildPopulationHealthSignals(wrongDenominator), []);
   const wrongDefinitionVersion = [...baseline, rateRow("2025-09", 35, 100000, { case_definition_version: "3" })];
   assert.deepEqual(buildPopulationHealthSignals(wrongDefinitionVersion), []);
+  const wrongPolicyVersion = [...baseline, rateRow("2025-09", 35, 100000, { evidence_policy_version: "qro-case-rates-v2" })];
+  assert.deepEqual(buildPopulationHealthSignals(wrongPolicyVersion), []);
 });
 
 test("rate inputs fail closed when numerator, denominator or rate disagree", () => {
@@ -170,4 +186,51 @@ test("rate inputs fail closed when numerator, denominator or rate disagree", () 
     rateRow("2025-03", 20, 100000, { value: 99 })
   ];
   assert.deepEqual(buildPopulationHealthSignals(invalid), []);
+});
+
+
+const sourceMetadata = {
+  source_version: "2026-12-v1",
+  published_at: "2026-12-22T00:00:00.000Z",
+  extracted_at: "2026-12-23T12:00:00.000Z",
+  license_code: "INSTITUTIONAL_AUTHORIZED",
+  methodology_ref: "SESEQ-AGGREGATE:reference-confirmed-v1",
+  coverage_note: "Municipal aggregate with approved denominator and reference adjudication."
+};
+
+test("builds a canonical PISET import command from a homogeneous authorized rate projection", () => {
+  const built = buildAuthorizedClinicalCaseRateImportCommand(
+    [aggregate("2026-11", 20, 50000)],
+    { policy, asOf, sourceMetadata }
+  );
+  assert.equal(built.projection.acceptedCount, 1);
+  assert.equal(built.command.source_code, "INSTITUTION_AGGREGATE");
+  assert.equal(built.command.dataset_code, "disease_cases");
+  assert.equal(built.command.source_metadata.source_version, "2026-12-v1");
+  assert.equal(built.command.period_start, "2026-11-01");
+  assert.equal(built.command.period_end, "2026-11-30");
+  assert.equal(built.command.rows[0].value, 40);
+  assert.equal(built.command.rows[0].numerator_count, 20);
+  assert.equal(built.command.rows[0].denominator_value, 50000);
+  assert.equal(built.command.rows[0].reference_verdict, "confirmed_against_reference");
+  assert.equal(built.command.rows[0].evidence_policy_approved_by, policy.approvedBy);
+});
+
+test("does not create a canonical import from mixed periods or rejected evidence", () => {
+  assert.throws(() => buildAuthorizedClinicalCaseRateImportCommand(
+    [aggregate("2026-10", 20), aggregate("2026-11", 21)],
+    { policy, asOf, sourceMetadata }
+  ), /one source\/version, geography level and reporting period/);
+
+  assert.throws(() => buildAuthorizedClinicalCaseRateImportCommand(
+    [aggregate("2026-11", 20, 50000, { reference_verdict: "provisional" })],
+    { policy, asOf, sourceMetadata }
+  ), error => error.code === "CLINICAL_CASE_RATE_SOURCE_REJECTED");
+});
+
+test("requires source metadata to match the numerator source version before PISET import", () => {
+  assert.throws(() => buildAuthorizedClinicalCaseRateImportCommand(
+    [aggregate("2026-11", 20, 50000)],
+    { policy, asOf, sourceMetadata: { ...sourceMetadata, source_version: "different-v2" } }
+  ), /sourceMetadata.source_version must match/);
 });

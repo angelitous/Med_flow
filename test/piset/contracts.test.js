@@ -115,3 +115,94 @@ test("disease counts require an allowlisted denominator source and non-disease m
  assert.throws(()=>assertAggregateImport({...base,rows:[{...base.rows[0],denominator_source_code:"INEGI_EIC"}]}),
   {code:"DENOMINATOR_SOURCE_NOT_APPLICABLE"});
 });
+
+
+test("accepts reference-confirmed incidence rates only with full denominator and authorization provenance",()=>{
+ const rateCommand={...base,source_code:"INSTITUTION_AGGREGATE",dataset_code:"disease_cases",
+  source_metadata:{...base.source_metadata,source_version:"SESEQ-COHORT-2026-v1",extracted_at:"2026-12-23T12:00:00Z"},
+  rows:[{geo_code:"22-014",geo_label:"Municipio de prueba",measure_code:"incidence_rate_per_100k",
+   dimension_code:"condition_code",dimension_value:"I10",value:25,unit_code:"cases_per_100k",
+   case_definition_ref:"I10.case-definition.v2",case_definition_version:"2",
+   denominator_source_code:"INEGI_EIC",denominator_source_version:"INEGI-EIC-2025-v1",
+   numerator_count:25,denominator_value:100000,evidence_policy_version:"qro-case-rates-v1",
+   authorization_ref:"auth-chain-qro-v1",authorization_expires_at:"2027-12-01T00:00:00Z",
+   privacy_assessment_ref:"privacy-assessment-qro-v1",privacy_expires_at:"2027-06-01T00:00:00Z",
+   case_definition_approved_by:"institutional-epidemiology-committee",
+   case_definition_approved_at:"2026-12-01T00:00:00Z",
+   reference_standard:"independent_expert_panel",reference_verdict:"confirmed_against_reference",source_watermark_at:"2026-12-22T12:00:00Z",
+   evidence_policy_approved_by:"institutional-epidemiology-committee",evidence_policy_approved_at:"2026-12-01T00:00:00Z"}]};
+ const result=assertAggregateImport(rateCommand);
+ assert.equal(result.rows[0].measure_code,"incidence_rate_per_100k");
+ assert.equal(result.rows[0].numerator_count,25);
+ assert.equal(result.rows[0].denominator_value,100000);
+ assert.equal(result.rows[0].denominator_source_version,"INEGI-EIC-2025-v1");
+ assert.equal(result.rows[0].case_definition_version,"2");
+ assert.equal(result.rows[0].evidence_policy_version,"qro-case-rates-v1");
+});
+
+test("rejects incidence rates with suppressed numerator, invalid denominator or mismatched arithmetic",()=>{
+ const row={geo_code:"22-014",geo_label:"Municipio de prueba",measure_code:"incidence_rate_per_100k",
+  dimension_code:"condition_code",dimension_value:"I10",value:25,unit_code:"cases_per_100k",
+  case_definition_ref:"I10.case-definition.v2",case_definition_version:"2",
+  denominator_source_code:"INEGI_EIC",denominator_source_version:"INEGI-EIC-2025-v1",
+  numerator_count:25,denominator_value:100000,evidence_policy_version:"qro-case-rates-v1",
+  authorization_ref:"auth-chain-qro-v1",authorization_expires_at:"2027-12-01T00:00:00Z",
+  privacy_assessment_ref:"privacy-assessment-qro-v1",privacy_expires_at:"2027-06-01T00:00:00Z",
+  case_definition_approved_by:"institutional-epidemiology-committee",
+  case_definition_approved_at:"2026-12-01T00:00:00Z",
+  reference_standard:"independent_expert_panel",reference_verdict:"confirmed_against_reference",source_watermark_at:"2026-12-22T12:00:00Z",evidence_policy_approved_by:"institutional-epidemiology-committee",evidence_policy_approved_at:"2026-12-01T00:00:00Z"};
+ const command={...base,source_code:"INSTITUTION_AGGREGATE",dataset_code:"disease_cases",
+  source_metadata:{...base.source_metadata,extracted_at:"2026-12-23T12:00:00Z"},rows:[row]};
+ assert.throws(()=>assertAggregateImport({...command,rows:[{...row,numerator_count:4}] }),{code:"SMALL_CELL_SUPPRESSION_REQUIRED"});
+ assert.throws(()=>assertAggregateImport({...command,rows:[{...row,denominator_value:0}] }),{code:"INVALID_POPULATION_DENOMINATOR"});
+ assert.throws(()=>assertAggregateImport({...command,rows:[{...row,value:99}] }),{code:"INCIDENCE_RATE_MISMATCH"});
+});
+
+test("rejects incidence rates without live privacy/authorization or approved evidence provenance",()=>{
+ const row={geo_code:"22-014",geo_label:"Municipio de prueba",measure_code:"incidence_rate_per_100k",
+  dimension_code:"condition_code",dimension_value:"I10",value:25,unit_code:"cases_per_100k",
+  case_definition_ref:"I10.case-definition.v2",case_definition_version:"2",
+  denominator_source_code:"INEGI_EIC",denominator_source_version:"INEGI-EIC-2025-v1",
+  numerator_count:25,denominator_value:100000,evidence_policy_version:"qro-case-rates-v1",
+  authorization_ref:"auth-chain-qro-v1",authorization_expires_at:"2026-12-22T00:00:00Z",
+  privacy_assessment_ref:"privacy-assessment-qro-v1",privacy_expires_at:"2027-06-01T00:00:00Z",
+  case_definition_approved_by:"institutional-epidemiology-committee",
+  case_definition_approved_at:"2026-12-01T00:00:00Z",
+  reference_standard:"independent_expert_panel",reference_verdict:"confirmed_against_reference",source_watermark_at:"2026-12-22T12:00:00Z",evidence_policy_approved_by:"institutional-epidemiology-committee",evidence_policy_approved_at:"2026-12-01T00:00:00Z"};
+ const command={...base,source_code:"INSTITUTION_AGGREGATE",dataset_code:"disease_cases",
+  source_metadata:{...base.source_metadata,extracted_at:"2026-12-23T12:00:00Z"},rows:[row]};
+ assert.throws(()=>assertAggregateImport(command),{code:"RATE_PROVENANCE_TEMPORAL_CONFLICT"});
+ assert.throws(()=>assertAggregateImport({...command,rows:[{...row,reference_standard:"administrative_coding_only"}]}),{code:"INVALID_REFERENCE_STANDARD"});
+ const missingRef={...row};delete missingRef.privacy_assessment_ref;
+ assert.throws(()=>assertAggregateImport({...command,rows:[missingRef]}),{code:"INVALID_RATE_PROVENANCE"});
+});
+
+test("disallows rate provenance on non-rate observations",()=>{
+ const row={...base.rows[0],numerator_count:20};
+ assert.throws(()=>assertAggregateImport({...base,rows:[row]}),{code:"RATE_PROVENANCE_NOT_APPLICABLE"});
+});
+
+
+test("incidence-rate contracts fail closed when reference adjudication or policy approval provenance is missing",()=>{
+ const row={geo_code:"22-014",geo_label:"Municipio de prueba",measure_code:"incidence_rate_per_100k",
+  dimension_code:"condition_code",dimension_value:"I10",value:25,unit_code:"cases_per_100k",
+  case_definition_ref:"I10.case-definition.v2",case_definition_version:"2",
+  denominator_source_code:"INEGI_EIC",denominator_source_version:"INEGI-EIC-2025-v1",
+  numerator_count:25,denominator_value:100000,evidence_policy_version:"qro-case-rates-v1",
+  authorization_ref:"auth-chain-qro-v1",authorization_expires_at:"2027-12-01T00:00:00Z",
+  privacy_assessment_ref:"privacy-assessment-qro-v1",privacy_expires_at:"2027-06-01T00:00:00Z",
+  case_definition_approved_by:"institutional-epidemiology-committee",
+  case_definition_approved_at:"2026-12-01T00:00:00Z",
+  reference_standard:"independent_expert_panel",reference_verdict:"confirmed_against_reference",
+  source_watermark_at:"2026-12-22T12:00:00Z",
+  evidence_policy_approved_by:"institutional-epidemiology-committee",
+  evidence_policy_approved_at:"2026-12-01T00:00:00Z"};
+ const command={...base,source_code:"INSTITUTION_AGGREGATE",dataset_code:"disease_cases",
+  source_metadata:{...base.source_metadata,extracted_at:"2026-12-23T12:00:00Z"},rows:[row]};
+ const missingVerdict={...row}; delete missingVerdict.reference_verdict;
+ assert.throws(()=>assertAggregateImport({...command,rows:[missingVerdict]}),{code:"REFERENCE_ADJUDICATION_REQUIRED"});
+ const missingApprover={...row}; delete missingApprover.evidence_policy_approved_by;
+ assert.throws(()=>assertAggregateImport({...command,rows:[missingApprover]}),{code:"INVALID_RATE_PROVENANCE"});
+ const missingApprovalAt={...row}; delete missingApprovalAt.evidence_policy_approved_at;
+ assert.throws(()=>assertAggregateImport({...command,rows:[missingApprovalAt]}),{code:"INVALID_EVIDENCE_POLICY_APPROVED_AT"});
+});

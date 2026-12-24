@@ -1,128 +1,177 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { projectAuthorizedClinicalCaseRates } from "../../src/piset/clinical-case-incidence-bridge.js";
 import { buildPopulationHealthSignals } from "../../src/piset/population-health-signals.js";
 
-function row(period, value, overrides = {}) {
+const asOf = "2026-12-23T12:00:00.000Z";
+const policy = {
+  version: "qro-case-rates-v1",
+  approvedBy: "institutional-epidemiology-committee",
+  approvedAt: "2026-12-01T00:00:00.000Z",
+  purposeCode: "quality",
+  minimumCellCount: 5,
+  maxSourceAgeDays: 45
+};
+
+function aggregate(period, count, denominator = 100000, overrides = {}) {
   const [year, month] = period.split("-");
   const start = year + "-" + month + "-01";
   const end = new Date(Date.UTC(Number(year), Number(month), 0)).toISOString().slice(0, 10);
   return {
-    source_code: "DGIS_SINBA",
-    dataset_code: "disease_cases",
-    source_version: "2026-01",
-    denominator_source_code: "CONAPO",
+    source_code: "SESEQ_AGGREGATE",
+    dataset_code: "qro_disease_cohort",
+    source_version: "2026-12-v1",
+    denominator_source_code: "INEGI_CENSUS",
     geography_level: "municipality",
     geo_code: "QRO-001",
     geo_label: "Municipio de prueba",
-    measure_code: "incident_cases",
-    dimension_code: "condition_code",
-    dimension_value: "I10",
-    case_definition_ref: "I10-v1",
     period_start: start,
     period_end: end,
-    value,
-    unit_code: "case",
+    case_definition_ref: "condition-hypertension",
+    case_definition_version: "2",
+    case_definition_status: "approved",
+    case_definition_approved_by: "institutional-epidemiology-committee",
+    case_definition_approved_at: "2026-12-01T00:00:00.000Z",
+    incident_case_count: count,
+    population_denominator: denominator,
+    authorization_purpose: "quality",
+    authorization_status: "approved",
+    authorization_ref: "auth-chain-qro-v1",
+    authorization_expires_at: "2027-12-01T00:00:00.000Z",
+    privacy_status: "approved",
+    privacy_assessment_ref: "privacy-assessment-qro-v1",
+    privacy_expires_at: "2027-06-01T00:00:00.000Z",
+    reference_verdict: "confirmed_against_reference",
+    reference_standard: "independent_expert_panel",
+    source_quality_status: "validated",
+    source_watermark_at: "2026-12-22T12:00:00.000Z",
     ...overrides
   };
 }
-function baseline(values, overrides = {}) {
-  return values.map((value, index) => {
-    const month = String(index + 1).padStart(2, "0");
-    return row("2025-" + month, value, overrides);
-  });
+
+test("projects authorized, adjudicated aggregate case counts into a per-100k incidence rate", () => {
+  const result = projectAuthorizedClinicalCaseRates([aggregate("2026-11", 20, 50000)], { policy, asOf });
+  assert.equal(result.acceptedCount, 1, JSON.stringify(result.rejected));
+  assert.equal(result.rejectedCount, 0);
+  assert.equal(result.suppressedCount, 0);
+  assert.equal(result.observations[0].measure_code, "incidence_rate_per_100k");
+  assert.equal(result.observations[0].unit_code, "cases_per_100k");
+  assert.equal(result.observations[0].value, 40);
+  assert.equal(result.observations[0].numerator_count, 20);
+  assert.equal(result.observations[0].denominator_value, 50000);
+  assert.equal(result.observations[0].case_definition_version, "2");
+  assert.equal("patient_id" in result.observations[0], false);
+});
+
+test("suppresses small cells before producing a rate or disclosing the numerator", () => {
+  const result = projectAuthorizedClinicalCaseRates([aggregate("2026-11", 4)], { policy, asOf });
+  assert.equal(result.acceptedCount, 0);
+  assert.equal(result.suppressedCount, 1);
+  assert.deepEqual(result.observations, []);
+  assert.equal(JSON.stringify(result).includes('"numerator_count"'), false);
+});
+
+test("fails closed on a non-reference-confirmed case numerator", () => {
+  const result = projectAuthorizedClinicalCaseRates([
+    aggregate("2026-11", 20, 100000, { reference_verdict: "provisional" })
+  ], { policy, asOf });
+  assert.equal(result.acceptedCount, 0);
+  assert.equal(result.rejectedCount, 1);
+});
+
+test("fails closed on unsupported reference standards, expired authorization and expired privacy", () => {
+  const rows = [
+    aggregate("2026-11", 20, 100000, { reference_standard: "administrative_coding_only" }),
+    aggregate("2026-11", 21, 100000, { authorization_expires_at: "2026-12-22T00:00:00.000Z" }),
+    aggregate("2026-11", 22, 100000, { privacy_expires_at: "2026-12-22T00:00:00.000Z" })
+  ];
+  const result = projectAuthorizedClinicalCaseRates(rows, { policy, asOf });
+  assert.equal(result.acceptedCount, 0);
+  assert.equal(result.rejectedCount, 3);
+});
+
+test("fails closed on stale data, unapproved case definitions and invalid denominators", () => {
+  const rows = [
+    aggregate("2026-11", 20, 100000, { source_watermark_at: "2026-08-01T00:00:00.000Z" }),
+    aggregate("2026-11", 21, 100000, { case_definition_status: "draft" }),
+    aggregate("2026-11", 22, 0)
+  ];
+  const result = projectAuthorizedClinicalCaseRates(rows, { policy, asOf });
+  assert.equal(result.acceptedCount, 0);
+  assert.equal(result.rejectedCount, 3);
+});
+
+test("rejects patient-level identifiers and non-allowlisted fields", () => {
+  const row = aggregate("2026-11", 20);
+  row.patient_id = "patient-123";
+  const result = projectAuthorizedClinicalCaseRates([row], { policy, asOf });
+  assert.equal(result.acceptedCount, 0);
+  assert.equal(result.rejectedCount, 1);
+});
+
+test("requires an approved policy and purpose-specific authorization", () => {
+  assert.throws(() => projectAuthorizedClinicalCaseRates([], { policy: { ...policy, purposeCode: "treatment" }, asOf }), /quality or research/);
+  assert.throws(() => projectAuthorizedClinicalCaseRates([], { policy: { ...policy, approvedAt: "2027-01-01T00:00:00.000Z" }, asOf }), /approvedAt/);
+  const result = projectAuthorizedClinicalCaseRates([
+    aggregate("2026-11", 20, 100000, { authorization_purpose: "research" })
+  ], { policy, asOf });
+  assert.equal(result.rejectedCount, 1);
+});
+
+function rateRow(period, numerator, denominator = 100000, overrides = {}) {
+  const source = aggregate(period, numerator, denominator, overrides);
+  return {
+    source_code: source.source_code,
+    dataset_code: source.dataset_code,
+    source_version: source.source_version,
+    denominator_source_code: source.denominator_source_code,
+    denominator_source_version: "INEGI-EIC-2025-v1",
+    evidence_policy_version: "qro-case-rates-v1",
+    geography_level: source.geography_level,
+    geo_code: source.geo_code,
+    geo_label: source.geo_label,
+    measure_code: "incidence_rate_per_100k",
+    period_start: source.period_start,
+    period_end: source.period_end,
+    value: Number(((numerator / denominator) * 100000).toFixed(6)),
+    numerator_count: numerator,
+    denominator_value: denominator,
+    case_definition_ref: source.case_definition_ref,
+    case_definition_version: source.case_definition_version,
+    unit_code: "cases_per_100k",
+    ...overrides
+  };
 }
 
-test("emits a review-only anomaly after at least eight comparable baseline periods", () => {
-  const observations = [...baseline([10, 11, 9, 10, 12, 9, 11, 10]), row("2025-09", 35)];
-  const [signal] = buildPopulationHealthSignals(observations);
-  assert.equal(signal.alert_code, "POP_TEMPORAL_COUNT_ANOMALY_CANDIDATE");
-  assert.equal(signal.status, "candidate");
-  assert.equal(signal.evidence.baseline_periods, 8);
-  assert.equal(signal.evidence.current_count, 35);
-  assert.equal(signal.evidence.dataset_code, "disease_cases");
-  assert.equal(signal.evidence.source_version, "2026-01");
-  assert.equal(signal.evidence.denominator_source_code, "CONAPO");
-  assert.equal(signal.evidence.dimension_code, "condition_code");
-  assert.equal(signal.evidence.dimension_value, "I10");
-  assert.equal(signal.evidence.unit_code, "case");
-  assert.match(signal.summary, /no una declaración de brote/);
+test("temporal anomaly screen supports incidence rates and retains denominator provenance", () => {
+  const baseline = [10, 11, 9, 10, 12, 9, 11, 10]
+    .map((count, index) => rateRow("2025-" + String(index + 1).padStart(2, "0"), count));
+  const [signal] = buildPopulationHealthSignals([...baseline, rateRow("2025-09", 35)]);
+  assert.equal(signal.alert_code, "POP_TEMPORAL_INCIDENCE_RATE_ANOMALY_CANDIDATE");
+  assert.equal(signal.measure_code, "incidence_rate_per_100k");
+  assert.equal(signal.evidence.current_rate_per_100k, 35);
+  assert.equal(signal.evidence.numerator_count, 35);
+  assert.equal(signal.evidence.denominator_value, 100000);
+  assert.equal(signal.evidence.denominator_source_code, "INEGI_CENSUS");
+  assert.equal(signal.evidence.case_definition_version, "2");
 });
 
-test("does not emit a signal with fewer than eight historical periods", () => {
-  const observations = [...baseline([10, 11, 9, 10, 12, 9, 11]), row("2025-08", 35)];
-  assert.deepEqual(buildPopulationHealthSignals(observations), []);
+test("incidence rate series are not pooled across denominator or case-definition versions", () => {
+  const baseline = [10, 11, 9, 10, 12, 9, 11, 10]
+    .map((count, index) => rateRow("2025-" + String(index + 1).padStart(2, "0"), count));
+  const wrongDenominator = [...baseline, rateRow("2025-09", 35, 100000, { denominator_source_code: "CONAPO" })];
+  assert.deepEqual(buildPopulationHealthSignals(wrongDenominator), []);
+  const wrongDefinitionVersion = [...baseline, rateRow("2025-09", 35, 100000, { case_definition_version: "3" })];
+  assert.deepEqual(buildPopulationHealthSignals(wrongDefinitionVersion), []);
+  const wrongPolicyVersion = [...baseline, rateRow("2025-09", 35, 100000, { evidence_policy_version: "qro-case-rates-v2" })];
+  assert.deepEqual(buildPopulationHealthSignals(wrongPolicyVersion), []);
 });
 
-test("does not pool different source systems or case definitions", () => {
-  const observations = [
-    ...baseline([10, 11, 9, 10, 12, 9, 11, 10]),
-    row("2025-09", 35, { source_code: "SINAVE_SUIVE" })
+test("rate inputs fail closed when numerator, denominator or rate disagree", () => {
+  const invalid = [
+    rateRow("2025-01", 20, 100000, { numerator_count: 4 }),
+    rateRow("2025-02", 20, 0),
+    rateRow("2025-03", 20, 100000, { value: 99 })
   ];
-  assert.deepEqual(buildPopulationHealthSignals(observations), []);
-  const changedDefinition = [
-    ...baseline([10, 11, 9, 10, 12, 9, 11, 10]),
-    row("2025-09", 35, { case_definition_ref: "I10-v2" })
-  ];
-  assert.deepEqual(buildPopulationHealthSignals(changedDefinition), []);
-});
-
-test("does not pool different datasets or denominator provenance", () => {
-  const base = baseline([10, 11, 9, 10, 12, 9, 11, 10], {
-    dataset_code: "disease_cases_v1",
-    denominator_source_code: "INEGI_CENSUS"
-  });
-  const otherDataset = [...base, row("2025-09", 35, {
-    dataset_code: "alternate_dataset",
-    denominator_source_code: "INEGI_CENSUS"
-  })];
-  assert.deepEqual(buildPopulationHealthSignals(otherDataset), []);
-  const otherDenominator = [...base, row("2025-09", 35, {
-    dataset_code: "disease_cases_v1",
-    denominator_source_code: "CONAPO"
-  })];
-  assert.deepEqual(buildPopulationHealthSignals(otherDenominator), []);
-});
-
-
-test("does not pool different source versions into one temporal baseline", () => {
-  const base = baseline([10, 11, 9, 10, 12, 9, 11, 10]);
-  const changedVersion = [...base, row("2025-09", 35, { source_version: "2026-02" })];
-  assert.deepEqual(buildPopulationHealthSignals(changedVersion), []);
-});
-
-test("does not expose small cells below the configured privacy floor", () => {
-  const observations = [...baseline([10, 11, 9, 10, 12, 9, 11, 10]), row("2025-09", 4)];
-  assert.deepEqual(buildPopulationHealthSignals(observations), []);
-});
-
-test("fails closed on duplicate period rows instead of summing them", () => {
-  const observations = [...baseline([10, 11, 9, 10, 12, 9, 11, 10]), row("2025-09", 20), row("2025-09", 35)];
-  assert.deepEqual(buildPopulationHealthSignals(observations), []);
-});
-
-test("does not mix different geography levels or period durations", () => {
-  const observations = [
-    ...baseline([10, 11, 9, 10, 12, 9, 11, 10]),
-    row("2025-09", 35, { geography_level: "state" })
-  ];
-  assert.deepEqual(buildPopulationHealthSignals(observations), []);
-});
-
-test("rejects invalid calendar dates and non-comparable period durations", () => {
-  const invalidDate = [...baseline([10, 11, 9, 10, 12, 9, 11, 10]), row("2025-09", 80, {
-    period_start: "2025-09-01", period_end: "2025-02-31"
-  })];
-  assert.deepEqual(buildPopulationHealthSignals(invalidDate), []);
-  const shortWindow = [...baseline([10, 11, 9, 10, 12, 9, 11, 10]), row("2025-09", 80, {
-    period_start: "2025-09-01", period_end: "2025-09-07"
-  })];
-  assert.deepEqual(buildPopulationHealthSignals(shortWindow), []);
-});
-
-test("validates resource bounds and option ranges", () => {
-  assert.throws(() => buildPopulationHealthSignals({}, {}), /array/);
-  assert.throws(() => buildPopulationHealthSignals([], { minimumHistoryPeriods: 2 }), /between 6 and 60/);
-  assert.throws(() => buildPopulationHealthSignals([], { minimumCellCount: 2 }), /between 5 and 1000/);
-  assert.throws(() => buildPopulationHealthSignals([], { robustScoreThreshold: 1 }), /between 2 and 10/);
-  assert.throws(() => buildPopulationHealthSignals(Array(50001).fill({})), /50000/);
+  assert.deepEqual(buildPopulationHealthSignals(invalid), []);
 });

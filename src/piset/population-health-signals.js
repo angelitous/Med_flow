@@ -31,7 +31,9 @@ const seriesKey = row => [
   row.dimension_value || "all",
   row.unit_code || "unknown",
   row.case_definition_ref || "",
-  row.case_definition_version || "unversioned"
+  row.case_definition_version || "unversioned",
+  row.denominator_source_version || "unversioned",
+  row.evidence_policy_version || "unversioned"
 ].join("|");
 
 function validateOptions(options) {
@@ -77,7 +79,9 @@ export function buildPopulationHealthSignals(observations = [], options = {}) {
           !Number.isSafeInteger(row.numerator_count) || row.numerator_count < config.minimumCellCount ||
           !Number.isSafeInteger(row.denominator_value) || row.denominator_value <= 0 ||
           typeof row.case_definition_version !== "string" || !row.case_definition_version.trim() ||
-          typeof row.denominator_source_code !== "string" || !row.denominator_source_code.trim()) continue;
+          typeof row.denominator_source_code !== "string" || !row.denominator_source_code.trim() ||
+          typeof row.denominator_source_version !== "string" || !row.denominator_source_version.trim() ||
+          typeof row.evidence_policy_version !== "string" || !row.evidence_policy_version.trim()) continue;
       const expectedRate = (row.numerator_count / row.denominator_value) * 100000;
       if (Math.abs(row.value - expectedRate) > 0.000001) continue;
     }
@@ -158,14 +162,16 @@ export function buildPopulationHealthSignals(observations = [], options = {}) {
         period_start: current.period_start,
         period_end: current.period_end,
         ...(isRate
-          ? { current_rate_per_100k: current.value, numerator_count: current.numerator_count, denominator_value: current.denominator_value }
+          ? { current_rate_per_100k: current.value, numerator_count: current.numerator_count, denominator_value: current.denominator_value, denominator_source_version: current.denominator_source_version, evidence_policy_version: current.evidence_policy_version }
           : { current_count: current.value }),
         historical_median: Number(center.toFixed(6)),
         historical_mad: Number(mad.toFixed(6)),
         robust_score: robustScore === null ? null : Number(robustScore.toFixed(3)),
         baseline_periods: history.length,
         case_definition_ref: current.case_definition_ref || null,
-        case_definition_version: current.case_definition_version || null
+        case_definition_version: current.case_definition_version || null,
+        denominator_source_version: current.denominator_source_version || null,
+        evidence_policy_version: current.evidence_policy_version || null
       },
       limitations: [
         "Regla de cribado descriptivo; no estima probabilidad de brote ni causalidad",

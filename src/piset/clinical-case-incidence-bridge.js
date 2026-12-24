@@ -1,3 +1,5 @@
+import { assertAggregateImport } from "./contracts.js";
+
 const ALLOWED_REFERENCE_STANDARDS = new Set([
   "histopathology", "microbiology", "validated_imaging_criteria",
   "operative_finding", "independent_expert_panel"
@@ -7,10 +9,10 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const REF = /^[A-Za-z0-9][A-Za-z0-9._:/-]{1,159}$/;
 const VERSION = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 const ALLOWED_FIELDS = new Set([
-  "source_code", "dataset_code", "source_version", "denominator_source_code",
+  "source_code", "dataset_code", "source_version", "denominator_source_code", "denominator_source_version", "condition_code",
   "geography_level", "geo_code", "geo_label", "period_start", "period_end",
   "case_definition_ref", "case_definition_version", "case_definition_status",
-  "case_definition_approved_by", "case_definition_approved_at",
+  "case_definition_approved_by", "case_definition_approved_at", "evidence_policy_version",
   "incident_case_count", "population_denominator", "authorization_purpose",
   "authorization_status", "authorization_ref", "authorization_expires_at",
   "privacy_status", "privacy_assessment_ref", "privacy_expires_at",
@@ -130,6 +132,8 @@ function validateSourceRow(row, index, asOfMs, config, purposeCode) {
     throw new TypeError("source watermark is stale, future-dated or invalid");
   }
 
+  assertRef(row.condition_code, "condition_code");
+  assertRef(row.denominator_source_version, "denominator_source_version");
   const startMs = Date.parse(row.period_start + "T00:00:00.000Z");
   const endMs = Date.parse(row.period_end + "T00:00:00.000Z");
   return {
@@ -148,16 +152,22 @@ function validateSourceRow(row, index, asOfMs, config, purposeCode) {
     denominator_value: row.population_denominator,
     case_definition_ref: row.case_definition_ref,
     case_definition_version: row.case_definition_version,
-    unit_code: "cases_per_100k",
-    period_duration_days: Math.floor((endMs - startMs) / 86400000) + 1,
-    evidence_provenance: {
-      authorization_ref: row.authorization_ref,
-      privacy_assessment_ref: row.privacy_assessment_ref,
-      reference_standard: row.reference_standard,
-      source_watermark_at: row.source_watermark_at,
-      case_definition_approved_by: row.case_definition_approved_by,
-      case_definition_approved_at: row.case_definition_approved_at
-    }
+    reference_verdict: row.reference_verdict,
+    evidence_policy_version: policy.version,
+    evidence_policy_approved_by: policy.approvedBy,
+    evidence_policy_approved_at: policy.approvedAt,
+    dimension_code: "condition_code",
+    dimension_value: row.condition_code,
+    denominator_source_version: row.denominator_source_version,
+    authorization_ref: row.authorization_ref,
+    authorization_expires_at: row.authorization_expires_at,
+    privacy_assessment_ref: row.privacy_assessment_ref,
+    privacy_expires_at: row.privacy_expires_at,
+    case_definition_approved_by: row.case_definition_approved_by,
+    case_definition_approved_at: row.case_definition_approved_at,
+    reference_standard: row.reference_standard,
+    source_watermark_at: row.source_watermark_at,
+    unit_code: "cases_per_100k"
   };
 }
 
@@ -200,4 +210,78 @@ export function projectAuthorizedClinicalCaseRates(rows, { policy, asOf } = {}) 
     rejected: Object.freeze(rejected.map(item => Object.freeze(item))),
     boundary: "Aggregate, review-only rate projection; not an individual diagnosis, outbreak declaration or autonomous public-health action."
   });
+}
+
+
+/**
+ * Builds one validated PISET import command from a homogeneous aggregate rate batch.
+ * The existing PISET import endpoint/repository remains the only persistence path.
+ */
+export function buildAuthorizedClinicalCaseRateImportCommand(rows, {
+  policy, asOf, sourceMetadata
+} = {}) {
+  const projection = projectAuthorizedClinicalCaseRates(rows, { policy, asOf });
+  if (projection.rejectedCount > 0) {
+    const error = new TypeError("Clinical case-rate batch contains rejected aggregate evidence; no import command was created");
+    error.code = "CLINICAL_CASE_RATE_SOURCE_REJECTED";
+    error.rejectedCount = projection.rejectedCount;
+    throw error;
+  }
+  if (projection.acceptedCount === 0) {
+    return { projection, command: null };
+  }
+
+  const first = projection.observations[0];
+  const homogeneous = projection.observations.every(item =>
+    item.source_code === first.source_code &&
+    item.dataset_code === first.dataset_code &&
+    item.source_version === first.source_version &&
+    item.geography_level === first.geography_level &&
+    item.period_start === first.period_start &&
+    item.period_end === first.period_end
+  );
+  if (!homogeneous) {
+    throw new TypeError("A PISET clinical case-rate import must contain one source/version, geography level and reporting period");
+  }
+  if (!sourceMetadata || sourceMetadata.source_version !== first.source_version) {
+    throw new TypeError("sourceMetadata.source_version must match the aggregate numerator source version");
+  }
+
+  const command = {
+    source_code: first.source_code,
+    dataset_code: first.dataset_code,
+    source_metadata: sourceMetadata,
+    period_start: first.period_start,
+    period_end: first.period_end,
+    geography_level: first.geography_level,
+    rows: projection.observations.map(item => ({
+      geo_code: item.geo_code,
+      geo_label: item.geo_label,
+      measure_code: item.measure_code,
+      dimension_code: item.dimension_code,
+      dimension_value: item.dimension_value,
+      value: item.value,
+      unit_code: item.unit_code,
+      case_definition_ref: item.case_definition_ref,
+      case_definition_version: item.case_definition_version,
+      denominator_source_code: item.denominator_source_code,
+      numerator_count: item.numerator_count,
+      denominator_value: item.denominator_value,
+      denominator_source_version: item.denominator_source_version,
+      evidence_policy_version: item.evidence_policy_version,
+      authorization_ref: item.authorization_ref,
+      authorization_expires_at: item.authorization_expires_at,
+      privacy_assessment_ref: item.privacy_assessment_ref,
+      privacy_expires_at: item.privacy_expires_at,
+      case_definition_approved_by: item.case_definition_approved_by,
+      case_definition_approved_at: item.case_definition_approved_at,
+      reference_standard: item.reference_standard,
+      reference_verdict: item.reference_verdict,
+      source_watermark_at: item.source_watermark_at,
+      evidence_policy_approved_by: item.evidence_policy_approved_by,
+      evidence_policy_approved_at: item.evidence_policy_approved_at
+    }))
+  };
+
+  return { projection, command: assertAggregateImport(command) };
 }
