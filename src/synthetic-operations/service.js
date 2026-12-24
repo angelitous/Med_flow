@@ -116,7 +116,15 @@ export function createSyntheticOperationsService({pool}) {
     const result=await pool.query(
       "SELECT h.hospital_id,h.name,h.short_name,h.provider,h.provider_code,h.municipality,h.capacity_reference_beds,h.source_references,h.classification,COUNT(b.bed_id)::int AS inventory_beds,COUNT(b.bed_id) FILTER (WHERE b.status='occupied')::int AS occupied_beds,COUNT(b.bed_id) FILTER (WHERE b.status='available')::int AS available_beds,(SELECT COUNT(*)::int FROM synthetic_demo.encounters e WHERE e.hospital_id=h.hospital_id AND e.status NOT IN ('discharged','cancelled')) AS active_encounters,(SELECT COUNT(*)::int FROM synthetic_demo.transfers t WHERE t.destination_hospital_id=h.hospital_id OR t.source_hospital_id=h.hospital_id) AS transfers FROM synthetic_demo.hospitals h LEFT JOIN synthetic_demo.beds b ON b.hospital_id=h.hospital_id GROUP BY h.hospital_id ORDER BY h.provider_code"
     );
+    const [transferResult,reconciliationResult,snapshotResult]=await Promise.all([
+      pool.query("SELECT COUNT(*)::int AS transfer_count FROM synthetic_demo.transfers"),
+      pool.query("SELECT COUNT(*) FILTER (WHERE b.status='occupied')::int AS occupied_beds,COUNT(a.assignment_id)::int AS active_assignments,COUNT(*) FILTER (WHERE (b.status='occupied') <> (a.assignment_id IS NOT NULL))::int AS bed_status_discrepancies FROM synthetic_demo.beds b LEFT JOIN synthetic_demo.bed_assignments a ON a.bed_id=b.bed_id AND a.hospital_id=b.hospital_id AND a.released_at IS NULL"),
+      pool.query("SELECT statement_timestamp() AS snapshot_at")
+    ]);
     const hospitals=result.rows.map(row=>({...row,source_references:row.source_references,classification:"SYNTHETIC_ONLY"}));
+    const transferCount=transferResult.rows[0].transfer_count;
+    const reconciliation=reconciliationResult.rows[0];
+    const snapshotAt=snapshotResult.rows[0].snapshot_at;
     return {
       environment:"SYNTHETIC_ONLY",
       persistence:"postgresql-dedicated-synthetic-schema",
@@ -128,7 +136,27 @@ export function createSyntheticOperationsService({pool}) {
         occupiedBeds:hospitals.reduce((sum,row)=>sum+row.occupied_beds,0),
         availableBeds:hospitals.reduce((sum,row)=>sum+row.available_beds,0),
         activeEncounters:hospitals.reduce((sum,row)=>sum+row.active_encounters,0),
-        transfers:hospitals.reduce((sum,row)=>sum+row.transfers,0)
+        transfers:transferCount
+      },
+      provenance:{
+        projectionVersion:"synthetic-operations-overview.v1",
+        schema:"synthetic_demo",
+        sourceTables:["hospitals","services","beds","bed_assignments","patients","encounters","transfers"],
+        period:{kind:"point_in_time",snapshotAt},
+        geography:{kind:"selected_synthetic_hospital_network",hospitalCount:hospitals.length},
+        classification:"SYNTHETIC_ONLY",
+        metricDefinitions:{
+          inventoryBeds:"COUNT(synthetic_demo.beds.bed_id)",
+          occupiedBeds:"COUNT(beds WHERE status='occupied')",
+          availableBeds:"COUNT(beds WHERE status='available')",
+          activeEncounters:"COUNT(encounters WHERE status NOT IN ('discharged','cancelled'))",
+          transfers:"COUNT(synthetic_demo.transfers.transfer_id); one row per transfer"
+        }
+      },
+      reconciliation:{
+        occupiedBeds:reconciliation.occupied_beds,
+        activeBedAssignments:reconciliation.active_assignments,
+        bedStatusDiscrepancies:reconciliation.bed_status_discrepancies
       },
       hospitals,
       limitations:["Los perfiles y eventos son sintéticos; las capacidades publicadas conservan su referencia y fecha.","El rol DEMO es una selección de interfaz, no IAM ni autenticación clínica.","Las revisiones del prototipo no son atestaciones profesionales ni validación clínica.","Este esquema no escribe ni consulta el expediente clínico institucional."]
@@ -152,6 +180,20 @@ export function createSyntheticOperationsService({pool}) {
       });
     }
     return Array.from(map.values());
+  }
+
+  async function patientCensus() {
+    const result=await pool.query(
+      "SELECT p.patient_reference,e.encounter_id,e.status,e.triage_acuity,e.opened_at,e.admitted_at,h.hospital_id,h.short_name AS hospital_short_name,s.service_id,s.service_code,s.name AS service_name,b.bed_id,b.bed_code FROM synthetic_demo.encounters e JOIN synthetic_demo.patients p ON p.patient_id=e.patient_id JOIN synthetic_demo.hospitals h ON h.hospital_id=e.hospital_id LEFT JOIN synthetic_demo.services s ON s.service_id=e.service_id LEFT JOIN synthetic_demo.bed_assignments a ON a.encounter_id=e.encounter_id AND a.released_at IS NULL LEFT JOIN synthetic_demo.beds b ON b.bed_id=a.bed_id WHERE e.status NOT IN ('discharged','cancelled') ORDER BY e.opened_at DESC,e.encounter_id LIMIT 10000"
+    );
+    return result.rows;
+  }
+
+  async function bedInventory() {
+    const result=await pool.query(
+      "SELECT b.bed_id,b.bed_code,b.status,h.hospital_id,h.short_name AS hospital_short_name,s.service_id,s.service_code,s.name AS service_name,p.patient_reference,e.encounter_id,a.assigned_at FROM synthetic_demo.beds b JOIN synthetic_demo.hospitals h ON h.hospital_id=b.hospital_id JOIN synthetic_demo.services s ON s.service_id=b.service_id LEFT JOIN synthetic_demo.bed_assignments a ON a.hospital_id=b.hospital_id AND a.bed_id=b.bed_id AND a.released_at IS NULL LEFT JOIN synthetic_demo.encounters e ON e.encounter_id=a.encounter_id LEFT JOIN synthetic_demo.patients p ON p.patient_id=e.patient_id ORDER BY h.provider_code,s.service_code,b.bed_code LIMIT 20000"
+    );
+    return result.rows;
   }
 
   async function listJourneys() {
@@ -357,6 +399,8 @@ export function createSyntheticOperationsService({pool}) {
     if(!ROLE_SET.has(role)) throw fail(403,"INVALID_DEMO_ROLE","Rol DEMO no reconocido.");
     if(method==="GET"&&path==="/api/synthetic-operations/overview") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await overview()}};
     if(method==="GET"&&path==="/api/synthetic-operations/hospitals") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await hospitals()}};
+    if(method==="GET"&&path==="/api/synthetic-operations/patients") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await patientCensus()}};
+    if(method==="GET"&&path==="/api/synthetic-operations/beds") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await bedInventory()}};
     if(method==="GET"&&path==="/api/synthetic-operations/journeys") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await listJourneys()}};
     const detail=path.match(/^\/api\/synthetic-operations\/journeys\/([0-9a-f-]{36})$/i);
     if(method==="GET"&&detail) return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await journeyDetail(detail[1])}};
@@ -369,5 +413,5 @@ export function createSyntheticOperationsService({pool}) {
     throw fail(404,"NOT_FOUND","Ruta de operaciones sintéticas no encontrada.");
   }
 
-  return Object.freeze({handle,overview,hospitals,listJourneys});
+  return Object.freeze({handle,overview,hospitals,patientCensus,bedInventory,listJourneys});
 }
