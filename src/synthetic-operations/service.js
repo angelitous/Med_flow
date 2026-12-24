@@ -529,9 +529,10 @@ export function createSyntheticOperationsService({pool}) {
         "LEFT JOIN synthetic_demo.workforce_assignments a ON a.hospital_id=t.hospital_id " +
         "AND a.service_id=t.service_id AND a.shift_code=t.shift_code " +
         "AND a.workforce_role_code=t.workforce_role_code AND a.shift_date=$1::date " +
-        "LEFT JOIN synthetic_demo.workforce_members m ON m.member_id=a.member_id " +
         "WHERE h.classification='SYNTHETIC_ONLY' " +
-        "GROUP BY h.hospital_id,s.service_id,sh.shift_code,t.workforce_role_code " +
+        "GROUP BY h.hospital_id,h.name,h.short_name,h.provider,h.provider_code," +
+        "s.service_id,s.service_code,s.name,sh.shift_code,sh.label,sh.starts_at,sh.ends_at,sh.ends_next_day," +
+        "t.workforce_role_code,t.planned_positions,t.target_basis,t.model_version " +
         "ORDER BY h.provider_code,s.service_code,sh.starts_at,t.workforce_role_code",
         [shiftDate]
       )
