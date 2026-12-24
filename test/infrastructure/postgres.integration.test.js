@@ -2782,6 +2782,40 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     assert.equal(supplyRequisition.lines.length, 1);
     assert.equal(Number(supplyRequisition.lines[0].quantity), 12.5);
 
+    // Exercise the SECURITY DEFINER RLS escape hatch with exact server-derived scope.
+    const pendingPredicateClient = await admin.connect();
+    try {
+      await pendingPredicateClient.query("BEGIN");
+      await pendingPredicateClient.query(
+        "SELECT set_config('medflow.tenant_id',$1,true), set_config('medflow.facility_id',$2,true), set_config('medflow.purpose_code','operations',true), set_config('medflow.permission_code','workflow.instance.start',true), set_config('medflow.supply_requisition_id',$3,true)",
+        [tenantId,facilityId,supplyRequisition.id]
+      );
+      const allowedPending = await pendingPredicateClient.query(
+        "SELECT workflow.is_pending_supply_requisition_for_workflow_start($1,$2,$3) AS allowed",
+        [tenantId,facilityId,supplyRequisition.id]
+      );
+      assert.equal(allowedPending.rows[0].allowed,true,
+        "only the exact pending, unlinked requisition in the current facility may start");
+      const wrongRequest = await pendingPredicateClient.query(
+        "SELECT workflow.is_pending_supply_requisition_for_workflow_start($1,$2,$3) AS allowed",
+        [tenantId,facilityId,randomUUID()]
+      );
+      assert.equal(wrongRequest.rows[0].allowed,false,
+        "the predicate must reject any requisition ID other than the transaction-bound ID");
+      const wrongFacility = await pendingPredicateClient.query(
+        "SELECT workflow.is_pending_supply_requisition_for_workflow_start($1,$2,$3) AS allowed",
+        [tenantId,otherFacilityId,supplyRequisition.id]
+      );
+      assert.equal(wrongFacility.rows[0].allowed,false,
+        "the predicate must reject a facility outside the transaction-bound scope");
+      await pendingPredicateClient.query("COMMIT");
+    } catch (error) {
+      await pendingPredicateClient.query("ROLLBACK");
+      throw error;
+    } finally {
+      pendingPredicateClient.release();
+    }
+
     const supplyWorkflowStart = await post(
       `/core/v1/supply-requisitions/${supplyRequisition.id}/workflow`,
       "author.a.b",
@@ -2795,6 +2829,27 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     assert.equal(supplyWorkflow.instance.encounter_id, null);
     assert.equal(supplyWorkflow.instance.subject_id, supplyRequisition.id);
     assert.equal(supplyWorkflow.initial_task.owner_role_code, "supply_chain_reviewer");
+
+    const postStartPredicateClient=await admin.connect();
+    try {
+      await postStartPredicateClient.query("BEGIN");
+      await postStartPredicateClient.query(
+        "SELECT set_config('medflow.tenant_id',$1,true), set_config('medflow.facility_id',$2,true), set_config('medflow.purpose_code','operations',true), set_config('medflow.permission_code','workflow.instance.start',true), set_config('medflow.supply_requisition_id',$3,true)",
+        [tenantId,facilityId,supplyRequisition.id]
+      );
+      const alreadyLinked=await postStartPredicateClient.query(
+        "SELECT workflow.is_pending_supply_requisition_for_workflow_start($1,$2,$3) AS allowed",
+        [tenantId,facilityId,supplyRequisition.id]
+      );
+      assert.equal(alreadyLinked.rows[0].allowed,false,
+        "once a workflow is linked the pending-start predicate must close");
+      await postStartPredicateClient.query("COMMIT");
+    } catch (error) {
+      await postStartPredicateClient.query("ROLLBACK");
+      throw error;
+    } finally {
+      postStartPredicateClient.release();
+    }
 
     const linkedSupplyAdmin = await admin.query(
       "SELECT workflow_instance_id FROM operations.supply_requisitions WHERE tenant_id=$1 AND facility_id=$2 AND id=$3",
