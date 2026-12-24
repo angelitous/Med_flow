@@ -74,25 +74,29 @@ export async function resolvePisetClinicalCaseRateGovernance(client, context, {
   const tenantId = context.tenantId;
   const facilityId = context.facilityId;
   const purposeCode = context.purposeCode;
+  // Use one transaction-scoped lock per tenant/facility. Governance-table write
+  // triggers take the same lock, so revocation cannot race the subsequent reads/import.
+  await client.query(
+    "SELECT pg_advisory_xact_lock(hashtextextended($1::text || ':' || $2::text || ':piset-governance-registry', 0))",
+    [tenantId,facilityId]
+  );
+
   const numeratorResult = await client.query(
     `SELECT status_code,quality_status,license_code,methodology_ref,valid_from,valid_until,approval_ref,approved_by,approved_at
        FROM intelligence.piset_governance_source_versions
-      WHERE tenant_id=$1 AND facility_id=$2 AND source_code=$3 AND dataset_code=$4 AND source_version=$5
-      FOR SHARE`,
+      WHERE tenant_id=$1 AND facility_id=$2 AND source_code=$3 AND dataset_code=$4 AND source_version=$5`,
     [tenantId,facilityId,first.source_code,first.dataset_code,first.source_version]
   );
   const denominatorResult = await client.query(
     `SELECT status_code,quality_status,valid_from,valid_until,approval_ref,approved_by,approved_at
        FROM intelligence.piset_governance_source_versions
-      WHERE tenant_id=$1 AND facility_id=$2 AND source_code=$3 AND dataset_code='population' AND source_version=$4
-      FOR SHARE`,
+      WHERE tenant_id=$1 AND facility_id=$2 AND source_code=$3 AND dataset_code='population' AND source_version=$4`,
     [tenantId,facilityId,first.denominator_source_code,first.denominator_source_version]
   );
   const definitionResult = await client.query(
     `SELECT status_code,condition_code,reference_standard,valid_from,valid_until,approval_ref,approved_by,approved_at
        FROM intelligence.piset_governance_case_definitions
-      WHERE tenant_id=$1 AND facility_id=$2 AND case_definition_ref=$3 AND case_definition_version=$4
-      FOR SHARE`,
+      WHERE tenant_id=$1 AND facility_id=$2 AND case_definition_ref=$3 AND case_definition_version=$4`,
     [tenantId,facilityId,first.case_definition_ref,first.case_definition_version]
   );
   const authorizationResult = await client.query(
@@ -101,8 +105,7 @@ export async function resolvePisetClinicalCaseRateGovernance(client, context, {
             condition_code,geography_level,geography_scope_code,status_code,valid_from,valid_until,
             approval_ref,approved_by,approved_at
        FROM intelligence.piset_governance_secondary_use_authorizations
-      WHERE tenant_id=$1 AND facility_id=$2 AND authorization_ref=$3
-      FOR SHARE`,
+      WHERE tenant_id=$1 AND facility_id=$2 AND authorization_ref=$3`,
     [tenantId,facilityId,first.authorization_ref]
   );
   const privacyResult = await client.query(
@@ -111,16 +114,14 @@ export async function resolvePisetClinicalCaseRateGovernance(client, context, {
             aggregate_only,patient_level_processing_permitted,minimum_cell_count,status_code,
             valid_from,valid_until,approval_ref,approved_by,approved_at
        FROM intelligence.piset_governance_privacy_assessments
-      WHERE tenant_id=$1 AND facility_id=$2 AND privacy_assessment_ref=$3
-      FOR SHARE`,
+      WHERE tenant_id=$1 AND facility_id=$2 AND privacy_assessment_ref=$3`,
     [tenantId,facilityId,first.privacy_assessment_ref]
   );
   const policyResult = await client.query(
     `SELECT purpose_code,minimum_cell_count,max_source_age_days,status_code,valid_from,valid_until,
             approval_ref,approved_by,approved_at
        FROM intelligence.piset_governance_evidence_policies
-      WHERE tenant_id=$1 AND facility_id=$2 AND policy_version=$3 AND purpose_code=$4
-      FOR SHARE`,
+      WHERE tenant_id=$1 AND facility_id=$2 AND policy_version=$3 AND purpose_code=$4`,
     [tenantId,facilityId,policyVersion,purposeCode]
   );
 

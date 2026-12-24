@@ -347,12 +347,18 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
       "SELECT count(*)::int AS count FROM intelligence.piset_governance_source_versions",
     ));
     assert.equal(governanceVisibility.rows[0].count,2);
-    const deniedGovernanceMutation=await withAuthorizedTransaction(app,qualityImportContext,client=>client.query(
-      "UPDATE intelligence.piset_governance_evidence_policies SET status_code='revoked' WHERE tenant_id=$1 AND facility_id=$2 AND policy_version='qro-case-rates-v1'",
-      [tenantA,facilityA]
-    ));
-    assert.equal(deniedGovernanceMutation.rowCount,0,
-      "RLS must prevent the runtime role from revoking its own evidence policy");
+    await assert.rejects(
+      withAuthorizedTransaction(app,qualityImportContext,client=>client.query(
+        "UPDATE intelligence.piset_governance_evidence_policies SET status_code='revoked' WHERE tenant_id=$1 AND facility_id=$2 AND policy_version='qro-case-rates-v1'",
+        [tenantA,facilityA]
+      )),
+      error=>error.code==="42501",
+      "runtime role must have no UPDATE privilege on institutional approval records"
+    );
+    const noRuntimeUpdate=await admin.query(
+      "SELECT has_table_privilege('medflow_app','intelligence.piset_governance_evidence_policies','UPDATE') AS can_update"
+    );
+    assert.equal(noRuntimeUpdate.rows[0].can_update,false);
     assert.equal(storedRate.rows[0].case_definition_version,"1");
     assert.equal(storedRate.rows[0].denominator_source_code,"INEGI_EIC");
     assert.equal(storedRate.rows[0].denominator_source_version,"EIC-2025-v1");

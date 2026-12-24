@@ -216,12 +216,54 @@ GRANT SELECT ON intelligence.piset_governance_case_definitions TO medflow_app;
 GRANT SELECT ON intelligence.piset_governance_secondary_use_authorizations TO medflow_app;
 GRANT SELECT ON intelligence.piset_governance_privacy_assessments TO medflow_app;
 GRANT SELECT ON intelligence.piset_governance_evidence_policies TO medflow_app;
--- SELECT ... FOR SHARE requires UPDATE privilege; RLS intentionally has no UPDATE policy.
-GRANT UPDATE (status_code,valid_until) ON intelligence.piset_governance_source_versions TO medflow_app;
-GRANT UPDATE (status_code,valid_until) ON intelligence.piset_governance_case_definitions TO medflow_app;
-GRANT UPDATE (status_code,valid_until) ON intelligence.piset_governance_secondary_use_authorizations TO medflow_app;
-GRANT UPDATE (status_code,valid_until) ON intelligence.piset_governance_privacy_assessments TO medflow_app;
-GRANT UPDATE (status_code,valid_until) ON intelligence.piset_governance_evidence_policies TO medflow_app;
+-- Runtime receives no INSERT/UPDATE/DELETE privileges on approval registries.
+-- Resolver reads are serialized with all registry writes through transaction-scoped advisory locks.
+REVOKE INSERT, UPDATE, DELETE ON intelligence.piset_governance_source_versions FROM medflow_app;
+REVOKE INSERT, UPDATE, DELETE ON intelligence.piset_governance_case_definitions FROM medflow_app;
+REVOKE INSERT, UPDATE, DELETE ON intelligence.piset_governance_secondary_use_authorizations FROM medflow_app;
+REVOKE INSERT, UPDATE, DELETE ON intelligence.piset_governance_privacy_assessments FROM medflow_app;
+REVOKE INSERT, UPDATE, DELETE ON intelligence.piset_governance_evidence_policies FROM medflow_app;
+
+CREATE FUNCTION intelligence.lock_piset_governance_registry_change()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    PERFORM pg_advisory_xact_lock(hashtextextended(
+      OLD.tenant_id::text || ':' || OLD.facility_id::text || ':piset-governance-registry', 0
+    ));
+    RETURN OLD;
+  END IF;
+
+  IF TG_OP = 'UPDATE' AND
+     (OLD.tenant_id <> NEW.tenant_id OR OLD.facility_id <> NEW.facility_id) THEN
+    RAISE EXCEPTION 'governance registry tenant and facility scope are immutable'
+      USING ERRCODE = '23514';
+  END IF;
+
+  PERFORM pg_advisory_xact_lock(hashtextextended(
+    NEW.tenant_id::text || ':' || NEW.facility_id::text || ':piset-governance-registry', 0
+  ));
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER piset_governance_source_write_lock
+  BEFORE INSERT OR UPDATE OR DELETE ON intelligence.piset_governance_source_versions
+  FOR EACH ROW EXECUTE FUNCTION intelligence.lock_piset_governance_registry_change();
+CREATE TRIGGER piset_governance_case_definition_write_lock
+  BEFORE INSERT OR UPDATE OR DELETE ON intelligence.piset_governance_case_definitions
+  FOR EACH ROW EXECUTE FUNCTION intelligence.lock_piset_governance_registry_change();
+CREATE TRIGGER piset_governance_authorization_write_lock
+  BEFORE INSERT OR UPDATE OR DELETE ON intelligence.piset_governance_secondary_use_authorizations
+  FOR EACH ROW EXECUTE FUNCTION intelligence.lock_piset_governance_registry_change();
+CREATE TRIGGER piset_governance_privacy_write_lock
+  BEFORE INSERT OR UPDATE OR DELETE ON intelligence.piset_governance_privacy_assessments
+  FOR EACH ROW EXECUTE FUNCTION intelligence.lock_piset_governance_registry_change();
+CREATE TRIGGER piset_governance_policy_write_lock
+  BEFORE INSERT OR UPDATE OR DELETE ON intelligence.piset_governance_evidence_policies
+  FOR EACH ROW EXECUTE FUNCTION intelligence.lock_piset_governance_registry_change();
 
 ALTER TABLE audit.access_events
   DROP CONSTRAINT IF EXISTS access_events_resource_type_check;
