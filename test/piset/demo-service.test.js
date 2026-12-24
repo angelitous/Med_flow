@@ -10,7 +10,7 @@ test("demo service exposes synthetic aggregates and review state",()=>{
  assert.equal(overview.overview.data_state,"available");
  assert.ok(overview.overview.totals.population>0);
  assert.equal(overview.operational_capacity.source_code,"DEMO_SYNTHETIC");
- assert.equal(overview.operational_capacity.status,"demo_synthetic_only");
+ assert.equal(overview.operational_capacity.status,"not_connected");
  assert.equal(overview.operational_capacity.totals,null);
  assert.ok(overview.resource_integrations.some(item=>item.domain==="workforce"&&item.state==="aggregate_import_only"));
  assert.ok(overview.resource_integrations.some(item=>item.domain==="financial_ledger"&&item.state==="aggregate_import_only"));
@@ -26,6 +26,7 @@ test("demo PISET consumes a versioned synthetic capacity projection without pati
   classification:"SYNTHETIC_ONLY",sourceCode:"DEMO_SYNTHETIC",sourceSchema:"synthetic_demo",
   sourceTables:["hospitals","beds","bed_assignments","encounters"],
   projectionVersion:"medflow.synthetic-operations.piset-capacity.v1",
+  reconciliation:{bedStatusDiscrepancies:0},
   geographyLevel:"facility",
   period:{kind:"point_in_time",snapshotAt:"2026-12-24T12:00:00.000Z",date:"2026-12-24"},
   hospitals:[
@@ -57,6 +58,7 @@ test("PISET suppresses an entire metric across facilities when any small cell ex
  const projection={
   classification:"SYNTHETIC_ONLY",sourceCode:"DEMO_SYNTHETIC",sourceSchema:"synthetic_demo",
   sourceTables:["hospitals","beds"],projectionVersion:"medflow.synthetic-operations.piset-capacity.v1",
+  reconciliation:{bedStatusDiscrepancies:0},
   geographyLevel:"facility",period:{kind:"point_in_time",snapshotAt:"2026-12-24T12:00:00.000Z",date:"2026-12-24"},
   hospitals:[
    {geoCode:"A",geoLabel:"Hospital A",provider:"SESEQ",municipality:"Querétaro",modelVersion:"v1",sourceReferences:[],capacityReferenceBeds:100,inventoryBeds:100,occupiedBeds:10,availableBeds:90,activeEncounters:12},
