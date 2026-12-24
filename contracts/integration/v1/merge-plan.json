@@ -145,7 +145,7 @@
       "branch": "integration/clinical-learning-gate-current-20261223",
       "baseBranch": "integration/medflow-platform-train-20261223",
       "baseSha": "7b44392da5170a932f0e5561d90b578fe064d72c",
-      "headSha": "a8af3866fa3a0f4fc50c699ca8b29821e9ec36ce"
+      "headSha": "932cad56de64b61a2ca754c7b17df3b1fb8fc7c8"
     }
   ]
 }

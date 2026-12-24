@@ -352,3 +352,52 @@ test("network can return a bounded 144-person weighted synthetic demographic sam
   assert.equal(result.body.data.sampleSize, 144);
   assert.equal(result.body.data.classification, "SYNTHETIC_ONLY");
 });
+
+test("compound saturation stresses demand, workforce, admissions, diagnostics and accessible beds together", () => {
+  const service = createSyntheticHospitalNetworkService({ seed: 20261223 });
+  const manifest = get(service, "/manifest").body.data;
+  const scenario = manifest.scenarios.find(item => item.id === "compound-saturation");
+
+  assert.deepEqual(
+    {
+      demandMultiplier: scenario.demandMultiplier,
+      staffAvailability: scenario.staffAvailability,
+      admissionMultiplier: scenario.admissionMultiplier,
+      diagnosticMultiplier: scenario.diagnosticMultiplier,
+      bedAvailabilityMultiplier: scenario.bedAvailabilityMultiplier
+    },
+    {
+      demandMultiplier: 2,
+      staffAvailability: 0.55,
+      admissionMultiplier: 1.6,
+      diagnosticMultiplier: 2,
+      bedAvailabilityMultiplier: 0.1
+    }
+  );
+
+  const comparison = post(service, "/compare", {
+    baselineScenarioId: "baseline",
+    scenarioIds: ["compound-saturation"],
+    seed: 20261223,
+    replications: 8,
+    horizonHours: 24
+  });
+  assert.equal(comparison.status, 200);
+  assert.equal(comparison.body.data.method, "COMMON_RANDOM_NUMBERS");
+  assert.equal(comparison.body.data.replications, 8);
+  assert.equal(comparison.body.data.hospitals.length, 3);
+
+  for (const hospital of comparison.body.data.hospitals) {
+    const candidate = hospital.candidates[0];
+    const delta = candidate.pairedMeanDifferences;
+    assert.equal(candidate.scenarioId, "compound-saturation");
+    assert.ok(delta.outpatientDemand > 0);
+    assert.ok(delta.outpatientBacklog > 0);
+    assert.ok(delta.admissionRequests > 0);
+    assert.ok(delta.laboratoryBacklog + delta.imagingBacklog > 0);
+    assert.ok(delta.staffOnDuty < 0);
+    assert.ok(delta.accessibleBedsAtHorizon < 0);
+  }
+  assert.equal(comparison.body.data.evidence.classification, "SYNTHETIC_ONLY");
+  assert.equal(comparison.body.data.evidence.clinicalUse, false);
+});

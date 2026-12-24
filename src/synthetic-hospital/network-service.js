@@ -785,7 +785,7 @@ export function createSyntheticHospitalNetworkService({ seed = 20261223 } = {}) 
       ? NETWORK_SCENARIOS.filter(item => item.id !== baselineScenarioId).map(item => item.id)
       : body.scenarioIds;
     if (!Array.isArray(scenarioIds) || scenarioIds.length < 1 || scenarioIds.length > NETWORK_SCENARIOS.length - 1) {
-      throw domainError("scenarioIds debe contener entre 1 y 4 escenarios.", 400, "INVALID_SCENARIOS");
+      throw domainError("scenarioIds debe contener entre 1 y " + (NETWORK_SCENARIOS.length - 1) + " escenarios.", 400, "INVALID_SCENARIOS");
     }
     const uniqueIds = new Set(scenarioIds);
     if (uniqueIds.size !== scenarioIds.length || uniqueIds.has(baselineScenarioId)) {
