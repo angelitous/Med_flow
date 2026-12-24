@@ -161,7 +161,12 @@
         "src/clinical-learning/drift.js",
         "simulation/clinical-learning/run.js",
         "test/clinical-learning/adaptive-learning.test.js",
-        "test/clinical-learning/source-adapter.test.js"
+        "test/clinical-learning/source-adapter.test.js",
+        "src/clinical-learning/dataset-registry.js",
+        "data/datasets/registry.v1.json",
+        "contracts/clinical-intelligence/dataset-registry.v1.schema.json",
+        "test/clinical-intelligence/dataset-registry.test.js",
+        "docs/research/dataset-registry-and-acquisition-governance.md"
       ],
       "dependsOn": [
         {
@@ -374,6 +379,67 @@
       ],
       "writesTo": [
         "piset"
+      ],
+      "migrationPolicy": "none"
+    },
+    {
+      "moduleId": "critical-care-physiologic-monitoring",
+      "owner": "clinical-intelligence",
+      "contractVersion": "1.0.0",
+      "status": "implemented",
+      "requiredPaths": [
+        "src/clinical-intelligence/physiologic-monitoring-contract.js",
+        "src/clinical-intelligence/physiologic-window-features.js",
+        "simulation/critical-care/fixtures.js",
+        "simulation/critical-care/run.js",
+        "test/clinical-intelligence/physiologic-monitoring.test.js",
+        "docs/adr/ADR-058-critical-care-physiologic-monitoring-ingestion.md",
+        "docs/architecture/critical-care-physiologic-monitoring.md"
+      ],
+      "dependsOn": [
+        {
+          "moduleId": "clinical-intelligence",
+          "contractRange": "^1.0.0"
+        }
+      ],
+      "domainId": "clinical-intelligence",
+      "readsFrom": [
+        "clinical-intelligence"
+      ],
+      "writesTo": [
+        "clinical-intelligence"
+      ],
+      "migrationPolicy": "none"
+    },
+    {
+      "moduleId": "physiologic-target-cohort-protocol",
+      "owner": "clinical-intelligence",
+      "contractVersion": "1.0.0",
+      "status": "implemented",
+      "requiredPaths": [
+        "src/clinical-learning/physiologic-target-registry.js",
+        "data/datasets/targets/physiologic-derangement.v1.json",
+        "contracts/clinical-intelligence/physiologic-target-registry.v1.schema.json",
+        "test/clinical-intelligence/physiologic-target-registry.test.js",
+        "docs/research/critical-care-physiologic-targets-and-cohort-protocol.md",
+        "docs/adr/ADR-060-physiologic-outcome-targets-and-temporal-cohort-contract.md"
+      ],
+      "dependsOn": [
+        {
+          "moduleId": "clinical-intelligence",
+          "contractRange": "^1.0.0"
+        },
+        {
+          "moduleId": "adaptive-clinical-learning-runtime",
+          "contractRange": "^1.0.0"
+        }
+      ],
+      "domainId": "clinical-intelligence",
+      "readsFrom": [
+        "clinical-intelligence"
+      ],
+      "writesTo": [
+        "clinical-intelligence"
       ],
       "migrationPolicy": "none"
     }

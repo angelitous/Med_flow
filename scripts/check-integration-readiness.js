@@ -51,7 +51,17 @@ export function validateCurrentBase(plan, {
       }
     }
   } else {
-    errors.push("merge_plan_base_branch_mismatch");
+    const stackedBase = (plan?.stackedBases || []).find(item => item.branch === baseRef);
+    if (!stackedBase) {
+      errors.push("merge_plan_base_branch_mismatch");
+    } else if (typeof isAncestor !== "function" || !baseSha || !headSha) {
+      errors.push("stacked_pr_ancestry_unavailable");
+    } else {
+      if (baseSha !== stackedBase.headSha) errors.push("stacked_parent_base_sha_stale:" + stackedBase.pullRequest);
+      if (!isAncestor(baseSha, headSha)) errors.push("stacked_pr_base_not_in_candidate_history");
+      if (!isAncestor(plan?.baseline?.commit, headSha)) errors.push("merge_plan_snapshot_not_in_candidate_history");
+      if (!isAncestor(stackedBase.baseSha, stackedBase.headSha)) errors.push("stacked_parent_base_not_in_parent_history:" + stackedBase.pullRequest);
+    }
   }
   return { valid: errors.length === 0, checked: true, errors };
 }
@@ -122,6 +132,26 @@ export function validateMergePlan(plan, catalog) {
       !Array.isArray(plan.sequence) || !plan.baseline?.branch ||
       !/^[a-f0-9]{40}$/.test(plan.baseline.commit || "")) {
     return { valid: false, errors: ["invalid_merge_plan_root"] };
+  }
+  if (!Array.isArray(plan.stackedBases)) {
+    errors.push("stacked_base_allowlist_required");
+  } else {
+    const stackedBranches = new Set();
+    const stackedPullRequests = new Set();
+    for (const item of plan.stackedBases) {
+      if (!Number.isInteger(item.pullRequest) || item.pullRequest < 1 ||
+          typeof item.branch !== "string" || !item.branch ||
+          typeof item.baseBranch !== "string" || !item.baseBranch ||
+          !/^[a-f0-9]{40}$/.test(item.baseSha || "") ||
+          !/^[a-f0-9]{40}$/.test(item.headSha || "")) {
+        errors.push("invalid_stacked_base_reference");
+        continue;
+      }
+      if (stackedBranches.has(item.branch)) errors.push("duplicate_stacked_base_branch:" + item.branch);
+      if (stackedPullRequests.has(item.pullRequest)) errors.push("duplicate_stacked_base_pr:" + item.pullRequest);
+      stackedBranches.add(item.branch);
+      stackedPullRequests.add(item.pullRequest);
+    }
   }
   const entries = new Map();
   for (const item of plan.sequence) {

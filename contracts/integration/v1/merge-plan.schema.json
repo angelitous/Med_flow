@@ -13,7 +13,8 @@
     "sharedPathOwners",
     "sharedPathResolution",
     "validationRules",
-    "mergeGate"
+    "mergeGate",
+    "stackedBases"
   ],
   "properties": {
     "schemaVersion": {
@@ -161,6 +162,42 @@
       "items": {
         "type": "string",
         "minLength": 1
+      }
+    },
+    "stackedBases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pullRequest",
+          "branch",
+          "baseBranch",
+          "baseSha",
+          "headSha"
+        ],
+        "properties": {
+          "pullRequest": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "branch": {
+            "type": "string",
+            "minLength": 1
+          },
+          "baseBranch": {
+            "type": "string",
+            "minLength": 1
+          },
+          "baseSha": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "headSha": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          }
+        }
       }
     }
   }

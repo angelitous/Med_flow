@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { fitTemperatureScaling, pairedBootstrapLowerBound } from "./metrics.js";
 import { evaluateModel, predictLogit, trainBinaryLogisticRegression } from "./binary-logistic.js";
 import { canonicalJson, sha256, verifyDatasetManifestSignature } from "./dataset-builder.js";
+import { validateDatasetSourceSelection } from "./dataset-registry.js";
 
 function assertAcceptancePolicy(policy) {
   const required = [
@@ -52,6 +53,10 @@ function validateDatasetForTraining(dataset, publicKeyPem) {
     }
   }
   if (dataset.manifest.dataClass === "clinical") {
+    const sourceSelectionCheck = validateDatasetSourceSelection(dataset.manifest.sourceDatasetSelection);
+    if (!sourceSelectionCheck.valid || dataset.manifest.sourceDatasetSelection.purpose !== "scientific_research") {
+      throw new Error("Clinical training requires a valid registered scientific-research dataset source selection");
+    }
     if (dataset.manifest.modelDevelopmentEligible !== true ||
         dataset.manifest.clinicalUseEligible !== false || !publicKeyPem ||
         !verifyDatasetManifestSignature(dataset.manifest, dataset.manifest.signature, publicKeyPem)) {
