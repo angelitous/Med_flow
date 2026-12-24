@@ -175,6 +175,20 @@ test("demo API enforces role scope and supports task state updates",async t=>{
   assert.equal(reconciledOverview.data.totals.occupiedBeds,1);
   assert.equal(reconciledOverview.data.reconciliation.bedStatusDiscrepancies,0);
   assert.equal(reconciledOverview.data.reconciliation.activeBedAssignments,1);
+  const pisetResponse=await fetch(base+"/api/piset/overview",{headers:{"x-demo-role":"director"}});
+  assert.equal(pisetResponse.status,200);
+  const piset=(await pisetResponse.json()).data.operational_capacity;
+  assert.equal(piset.source_schema,"synthetic_demo");
+  assert.equal(piset.projection_version,"medflow.synthetic-operations.piset-capacity.v1");
+  assert.equal(piset.period.kind,"point_in_time");
+  assert.equal(piset.geography.level,"facility");
+  assert.equal(piset.denominator.measure,"inventoryBeds");
+  assert.equal(piset.denominator.value,501);
+  assert.equal(piset.totals.occupiedBeds,null,"single-encounter occupied cells must be suppressed");
+  assert.equal(piset.totals.activeEncounters,null,"small active-encounter counts must be suppressed across all facilities");
+  assert.ok(piset.privacy.suppressed_measures.includes("occupiedBeds"));
+  assert.equal(piset.privacy.patient_level_fields_included,false);
+  assert.equal(piset.hospitals[0].measures.occupiedBeds,null);
   const durableDischarge=await fetch(base+"/api/synthetic-operations/journeys/"+durableEncounter+"/discharge",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify({idempotencyKey:"api-reset-discharge-"+Date.now(),dischargeSummary:"Cleanup after API reset persistence test."})});
   assert.equal(durableDischarge.status,201);
  }else{
