@@ -80,7 +80,7 @@
       "notes": "Stacked on PR #79 and dependent on #77. Case-definition version validation was corrected; rebase and rerun aggregate authorization, privacy, denominator and small-cell suppression tests.",
       "baseBranch": "fix/piset-alert-provenance-fingerprint-20261223",
       "baseSha": "d091cf50cbd4d031ffc787fce28cb74fd6de5f19",
-      "headSha": "f3eaa2604e4c3e75065eea80b04e94b6e473791f",
+      "headSha": "be15d7c8bfeae45a70da23a34ec79a6ce066ddd7",
       "commitsBehindTargetBase": 0,
       "commitsBehindIntegrationSnapshot": 22,
       "mergeStatus": "needs_rebase"
