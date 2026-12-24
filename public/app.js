@@ -93,7 +93,7 @@ ${metric("Camas inventariadas",totals.inventoryBeds??0,"Inventario persistido","
 ${metric("Camas ocupadas",totals.occupiedBeds??0,"Asignaciones activas","●")}
 ${metric("Encuentros activos",totals.activeEncounters??0,"Episodios abiertos","⇄")}
 ${metric("Traslados",totals.transfers??0,"Movimientos persistidos","↗")}
-</div><div class="callout"><b>Fuente y límites</b><p>El censo se deriva de las asignaciones transaccionales del esquema `synthetic_demo`. Los perfiles, pacientes y episodios son ficticios; las capacidades de referencia no constituyen un censo operativo observado. No se comparte expediente con el Core clínico.</p><p><a class="mini-btn" href="/synthetic-operations.html">Abrir el flujo hospitalario persistido ↗</a></p></div></section>`;
+</div><div class="callout"><b>Fuente y límites</b><p>El censo se deriva de las asignaciones transaccionales del esquema synthetic_demo. Los perfiles, pacientes y episodios son ficticios; las capacidades de referencia no constituyen un censo operativo observado. No se comparte expediente con el Core clínico.</p><p><a class="mini-btn" href="/synthetic-operations.html">Abrir el flujo hospitalario persistido ↗</a></p></div></section>`;
 }
 function syntheticNetworkPanel(data){
 const hospitals=Array.isArray(data?.hospitals)?data.hospitals:[];

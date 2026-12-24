@@ -27,7 +27,7 @@ services:
       dockerfile: Dockerfile
     image: medflow:synthetic-demo
     container_name: medflow-synthetic-demo-migrate
-    entrypoint: ["node", "scripts/migrate-synthetic-demo.js"]
+    entrypoint: ["/nodejs/bin/node", "scripts/migrate-synthetic-demo.js"]
     restart: "no"
     environment:
       NODE_ENV: development

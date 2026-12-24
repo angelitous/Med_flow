@@ -102,4 +102,7 @@ jobs:
 
       - name: Stop and remove ephemeral environment
         if: always()
-        run: docker compose -p medflow-security -f deployment/compose.demo.yaml down --volumes --remove-orphans
+        run: |
+          MEDFLOW_DEMO_POSTGRES_ADMIN_PASSWORD=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \
+          MEDFLOW_SYNTHETIC_DEMO_PASSWORD=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb \
+            docker compose -p medflow-security -f deployment/compose.demo.yaml down --volumes --remove-orphans
