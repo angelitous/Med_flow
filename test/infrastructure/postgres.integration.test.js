@@ -2782,7 +2782,30 @@ test("PostgreSQL institution profile registry enforces RLS, independent approval
     assert.equal(supplyRequisition.lines.length, 1);
     assert.equal(Number(supplyRequisition.lines[0].quantity), 12.5);
 
-    // Exercise the SECURITY DEFINER RLS escape hatch with exact server-derived scope.
+    // Exercise the SECURITY DEFINER predicate as the actual restricted runtime role.
+    const runtimePredicateClient=await app.connect();
+    try {
+      await runtimePredicateClient.query("BEGIN");
+      await runtimePredicateClient.query("SET LOCAL ROLE medflow_app");
+      await runtimePredicateClient.query(
+        "SELECT set_config('medflow.tenant_id',$1,true), set_config('medflow.facility_id',$2,true), set_config('medflow.purpose_code','operations',true), set_config('medflow.permission_code','workflow.instance.start',true), set_config('medflow.supply_requisition_id',$3,true)",
+        [tenantId,facilityId,supplyRequisition.id]
+      );
+      const runtimePending=await runtimePredicateClient.query(
+        "SELECT workflow.is_pending_supply_requisition_for_workflow_start($1,$2,$3) AS allowed",
+        [tenantId,facilityId,supplyRequisition.id]
+      );
+      assert.equal(runtimePending.rows[0].allowed,true,
+        "the restricted runtime role must resolve the exact pending request through SECURITY DEFINER");
+      await runtimePredicateClient.query("COMMIT");
+    } catch(error) {
+      await runtimePredicateClient.query("ROLLBACK");
+      throw error;
+    } finally {
+      runtimePredicateClient.release();
+    }
+
+    // The predicate must also reject mismatched or stale scope.
     const pendingPredicateClient = await admin.connect();
     try {
       await pendingPredicateClient.query("BEGIN");
