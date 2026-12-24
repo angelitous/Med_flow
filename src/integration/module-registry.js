@@ -56,7 +56,7 @@ export function validateModuleCatalog(catalog) {
     }
   }
 
-  const domainOwners = new Map();
+  const modulesByDomain = new Map();
   for (const module of byId.values()) {
     if (typeof module.domainId !== "string" || !MODULE_ID.test(module.domainId) ||
         !Array.isArray(module.readsFrom) || !Array.isArray(module.writesTo) ||
@@ -67,16 +67,49 @@ export function validateModuleCatalog(catalog) {
       errors.push("invalid_domain_boundary_contract:" + module.moduleId);
       continue;
     }
-    if (module.status === "implemented") {
-      if (domainOwners.has(module.domainId)) {
-        errors.push("duplicate_domain_owner:" + module.domainId);
-      } else {
-        domainOwners.set(module.domainId, module);
-      }
-    }
+    if (!modulesByDomain.has(module.domainId)) modulesByDomain.set(module.domainId, []);
+    modulesByDomain.get(module.domainId).push(module);
     if (!module.writesTo.includes(module.domainId) ||
         module.writesTo.some(domainId => domainId !== module.domainId)) {
       errors.push("cross_domain_write_forbidden:" + module.moduleId);
+    }
+  }
+
+  // A bounded context has one root owner. Extensions may share the domain only
+  // when their dependency graph leads back to that root module.
+  function dependsOnModule(moduleId, targetModuleId, visited = new Set()) {
+    if (visited.has(moduleId)) return false;
+    visited.add(moduleId);
+    const module = byId.get(moduleId);
+    for (const dependency of module?.dependsOn || []) {
+      if (dependency.moduleId === targetModuleId) return true;
+      if (byId.has(dependency.moduleId) &&
+          dependsOnModule(dependency.moduleId, targetModuleId, visited)) return true;
+    }
+    return false;
+  }
+
+  const domainOwners = new Map();
+  for (const [domainId, modules] of modulesByDomain) {
+    const roots = modules.filter(module =>
+      !(module.dependsOn || []).some(dependency =>
+        byId.get(dependency.moduleId)?.domainId === domainId
+      )
+    );
+    if (roots.length !== 1) {
+      errors.push((roots.length > 1 ? "duplicate_domain_owner:" : "missing_domain_owner:") + domainId);
+      continue;
+    }
+    const ownerModule = roots[0];
+    domainOwners.set(domainId, ownerModule);
+    for (const module of modules) {
+      if (module.moduleId === ownerModule.moduleId) continue;
+      if (module.owner !== ownerModule.owner) {
+        errors.push("domain_owner_mismatch:" + module.moduleId + "->" + ownerModule.moduleId);
+      }
+      if (!dependsOnModule(module.moduleId, ownerModule.moduleId)) {
+        errors.push("missing_domain_owner_dependency:" + module.moduleId + "->" + ownerModule.moduleId);
+      }
     }
   }
 
