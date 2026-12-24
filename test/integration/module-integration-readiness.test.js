@@ -40,7 +40,11 @@ test("merge readiness permits only an explicitly pinned stacked PR base with val
     pullRequest: 102, branch: "feature/parent-pr", baseBranch: "integration",
     baseSha: baseline.commit, headSha: parentHead
   }] };
-  const ancestors = new Set([[baseline.commit,parentHead].join(":"),[parentHead,candidateHead].join(":")]);
+  const ancestors = new Set([
+    [baseline.commit,parentHead].join(":"),
+    [parentHead,candidateHead].join(":"),
+    [baseline.commit,candidateHead].join(":")
+  ]);
   const isAncestor = (ancestor,descendant) => ancestor===descendant || ancestors.has(ancestor+":"+descendant);
   const valid = validateCurrentBase(planSnapshot,{baseRef:"feature/parent-pr",baseSha:parentHead,
     headRef:"feature/child-pr",headSha:candidateHead,isAncestor});

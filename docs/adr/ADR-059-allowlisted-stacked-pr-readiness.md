@@ -1,7 +1,7 @@
 # ADR-059 — Allowlisted stacked pull-request readiness
 
 - **Status:** accepted for feature-branch integration only
-- **Date:** 2026-12-24
+- **Date:** 2026-12-23
 - **Scope:** integration readiness validation when a child PR targets the exact head branch of a parent PR
 - **Related:** ADR-057 integration readiness; ADR-058 critical-care physiologic monitoring
 
