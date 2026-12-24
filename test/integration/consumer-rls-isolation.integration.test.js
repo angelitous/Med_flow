@@ -41,7 +41,7 @@ test("durable consumer inbox and aggregate positions enforce tenant and facility
       if (!fixtures.some(item => item.tenantId === scope.tenantId)) {
         await admin.query(
           "INSERT INTO organization.tenants (id, code, name) VALUES ($1, $2, $3)",
-          [scope.tenantId, "iso-" + suffix + "-" + scope.code, "Synthetic consumer isolation tenant " + scope.code]
+          [scope.tenantId, "iso-" + suffix + "-" + scope.code.toLowerCase(), "Synthetic consumer isolation tenant " + scope.code]
         );
       }
       await admin.query(
