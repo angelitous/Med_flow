@@ -55,7 +55,7 @@ export async function processInboxEvent(pool, {
     }
 
     const lockKey = [
-      consumerId, event.tenantid, event.aggregatetype, event.aggregateid
+      consumerId, event.tenantid, event.facilityid || "global", event.aggregatetype, event.aggregateid
     ].join(":");
     await client.query(
       "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))",
@@ -80,8 +80,9 @@ export async function processInboxEvent(pool, {
     const position = await client.query(
       "SELECT aggregate_version FROM integration.consumer_aggregate_positions " +
       "WHERE consumer_id = $1 AND tenant_id = $2 " +
-      "AND aggregate_type = $3 AND aggregate_id = $4 FOR UPDATE",
-      [consumerId, event.tenantid, event.aggregatetype, event.aggregateid]
+      "AND facility_id IS NOT DISTINCT FROM $3::uuid " +
+      "AND aggregate_type = $4 AND aggregate_id = $5 FOR UPDATE",
+      [consumerId, event.tenantid, event.facilityid, event.aggregatetype, event.aggregateid]
     );
     const lastVersion = position.rowCount === 1 ? position.rows[0].aggregate_version : 0;
 
@@ -125,11 +126,11 @@ export async function processInboxEvent(pool, {
 
     await client.query(
       "INSERT INTO integration.consumer_aggregate_positions (" +
-      "consumer_id, tenant_id, aggregate_type, aggregate_id, aggregate_version" +
-      ") VALUES ($1, $2, $3, $4, $5) " +
-      "ON CONFLICT (consumer_id, tenant_id, aggregate_type, aggregate_id) " +
+      "consumer_id, tenant_id, facility_id, aggregate_type, aggregate_id, aggregate_version" +
+      ") VALUES ($1, $2, $3, $4, $5, $6) " +
+      "ON CONFLICT (consumer_id, tenant_id, facility_scope, aggregate_type, aggregate_id) " +
       "DO UPDATE SET aggregate_version = EXCLUDED.aggregate_version, updated_at = now()",
-      [consumerId, event.tenantid, event.aggregatetype, event.aggregateid, event.aggregateversion]
+      [consumerId, event.tenantid, event.facilityid, event.aggregatetype, event.aggregateid, event.aggregateversion]
     );
 
     return {

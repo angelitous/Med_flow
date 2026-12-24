@@ -624,13 +624,14 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
     const workforceVersionGap = await consumeWorkforceAssignmentEvent(consumer, versionGapEvent);
     assert.equal(workforceVersionGap.status, "deferred_version_gap");
     const workforcePosition = await admin.query(
-      "SELECT aggregate_type,aggregate_version FROM integration.consumer_aggregate_positions " +
+      "SELECT aggregate_type,aggregate_version,facility_id FROM integration.consumer_aggregate_positions " +
       "WHERE tenant_id=$1 AND consumer_id=$2 AND aggregate_id=$3",
       [tenantId,WORKFORCE_PROJECTION_CONSUMER_ID,workforceAssignment.id]
     );
     assert.equal(workforcePosition.rowCount, 1);
     assert.equal(workforcePosition.rows[0].aggregate_type, "workforce_assignment");
     assert.equal(workforcePosition.rows[0].aggregate_version, 3);
+    assert.equal(workforcePosition.rows[0].facility_id, facilityId);
     const workforceProjectionRow = await admin.query(
       "SELECT assignment_status,aggregate_version,service_id,workforce_role_code FROM workforce.assignment_event_projection " +
       "WHERE tenant_id=$1 AND facility_id=$2 AND assignment_id=$3",
