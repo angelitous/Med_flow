@@ -5,6 +5,7 @@ import { Pool } from "pg";
 
 const runtimeUrl = process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL;
 const adminUrl = process.env.MEDFLOW_TEST_ADMIN_DATABASE_URL;
+const clinicalRuntimeUrl = process.env.MEDFLOW_DATABASE_URL;
 
 test("isolated synthetic operations database has exactly three profiles and 501 seeded beds", {
   skip: !runtimeUrl ? "requires MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL" : false
@@ -50,6 +51,24 @@ test("synthetic runtime role is least-privilege and cannot rewrite immutable evi
     assert.equal(privileges.rows[0].can_update_events,false);
     assert.equal(privileges.rows[0].can_delete_events,false);
     assert.equal(privileges.rows[0].can_read_clinical_schema,false);
+  } finally {
+    await pool.end();
+  }
+});
+
+test("institutional Core runtime cannot read the isolated synthetic operations schema", {
+  skip: !clinicalRuntimeUrl ? "requires MEDFLOW_DATABASE_URL" : false
+}, async () => {
+  const pool = new Pool({ connectionString: clinicalRuntimeUrl, max: 1, application_name: "medflow-clinical-synthetic-isolation-it" });
+  try {
+    const privilege = await pool.query(
+      "SELECT has_schema_privilege(current_user,'synthetic_demo','USAGE') AS can_use_synthetic_schema"
+    );
+    assert.equal(privilege.rows[0].can_use_synthetic_schema,false);
+    await assert.rejects(
+      pool.query("SELECT count(*) FROM synthetic_demo.patients"),
+      error => error.code === "42501"
+    );
   } finally {
     await pool.end();
   }
