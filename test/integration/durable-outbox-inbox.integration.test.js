@@ -614,10 +614,14 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
     assert.deepEqual(workforceConsumes.map(result => result.status), ["processed","processed","processed"]);
     assert.equal(lifecycleSnapshots[0].totals.pending_approval_count, 1);
     assert.equal(lifecycleSnapshots[0].totals.eligible_active_count, 0);
+    assert.equal(lifecycleSnapshots[0].totals.event_pending_count, 1);
     assert.equal(lifecycleSnapshots[1].totals.eligible_active_count, 1);
     assert.equal(lifecycleSnapshots[1].totals.pending_approval_count, 0);
+    assert.equal(lifecycleSnapshots[1].totals.event_pending_count, 1);
     assert.equal(lifecycleSnapshots[2].totals.eligible_active_count, 0);
     assert.equal(lifecycleSnapshots[2].totals.suspended_count, 1);
+    assert.equal(lifecycleSnapshots[2].totals.event_pending_count, 1);
+    assert.equal(lifecycleSnapshots[2].reconciliation.state, "pending");
     assert.equal((await consumeWorkforceAssignmentEvent(consumer, workforcePublished[0])).status, "duplicate_suppressed");
 
     const versionGapEvent = createDomainEvent(
@@ -652,10 +656,12 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
     });
 
     const workforceProjection = await getWorkforceOperationalProjection(app, workforceReadContext);
-    assert.equal(workforceProjection.totals.assignment_count, 1);
+    assert.equal(workforceProjection.totals.assignment_count, 2);
     assert.equal(workforceProjection.totals.eligible_active_count, 0);
     assert.equal(workforceProjection.totals.suspended_count, 1);
-    assert.equal(workforceProjection.reconciliation.state, "reconciled");
+    assert.equal(workforceProjection.totals.event_pending_count, 1);
+    assert.equal(workforceProjection.reconciliation.state, "pending");
+    assert.equal(workforceProjection.reconciliation.pending_assignment_count, 1);
     assert.equal(workforceProjection.indicators.staffing_coverage.state, "unavailable");
     assert.equal(workforceProjection.indicators.staffing_coverage.denominator, null);
   } finally {
