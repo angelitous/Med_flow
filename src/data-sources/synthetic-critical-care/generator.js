@@ -282,7 +282,7 @@ function buildMimicSyntheticDataset({ seed, patients }) {
   const hosp = buildTables(MIMIC_HOSP_COLUMNS);
   const icu = buildTables(MIMIC_ICU_COLUMNS);
   const ed = buildTables(MIMIC_ED_COLUMNS);
-  const startBase = new Date("2022-01-01T00:00:00.000Z");
+  const startBase = new Date("2008-01-01T00:00:00.000Z");
   let hadmSequence = 980000000;
   let transferSequence = 970000000;
   let labSequence = 950000000;
@@ -322,17 +322,21 @@ function buildMimicSyntheticDataset({ seed, patients }) {
     const subjectId = 990000000 + patientIndex + 1;
     const gender = random.bool(0.51) ? "M" : "F";
     const age = random.int(...DATASET_METHOD_PROFILES.mimic.syntheticAgeSamplingYears);
+    const patientAnchorDate = plusMinutes(startBase, patientIndex * 190 + random.int(0, 1440));
+    const anchorYear = patientAnchorDate.getUTCFullYear();
+    const anchorYearGroupStart = 2008 + Math.floor((anchorYear - 2008) / 3) * 3;
+    const anchorYearGroup = anchorYearGroupStart + " - " + Math.min(2022, anchorYearGroupStart + 2);
     addTableRow(hosp, "patients", {
       subject_id: subjectId,
       gender,
       anchor_age: age,
-      anchor_year: 2022,
-      anchor_year_group: "2020 - 2022",
+      anchor_year: anchorYear,
+      anchor_year_group: anchorYearGroup,
       dod: null
     });
 
     if (!random.bool(DATASET_METHOD_PROFILES.mimic.admittedPatientShare)) {
-      const edStart = plusMinutes(startBase, patientIndex * 190 + random.int(0, 1440));
+      const edStart = plusMinutes(patientAnchorDate, random.int(0, 1440));
       const edEnd = plusMinutes(edStart, random.int(30, 720));
       addMimicEmergencyStay({
         ed, hosp, random, subjectId, hadmId: null, gender,
@@ -346,7 +350,7 @@ function buildMimicSyntheticDataset({ seed, patients }) {
     for (let admissionIndex = 0; admissionIndex < admissionsForPerson; admissionIndex += 1) {
       const hadmId = ++hadmSequence;
       admissionCount += 1;
-      const admissionStart = plusMinutes(startBase, patientIndex * 190 + admissionIndex * 250000 + random.int(0, 1440));
+      const admissionStart = plusMinutes(patientAnchorDate, admissionIndex * 250000);
       const hospitalLosHours = random.int(30, 24 * 12);
       const discharge = plusMinutes(admissionStart, hospitalLosHours * 60);
       const isEmergency = random.bool(DATASET_METHOD_PROFILES.mimic.syntheticEmergencyDepartmentShare);
@@ -761,7 +765,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
     medication: 800000000,
     infusionDrug: 790000000,
     intakeOutput: 780000000,
-    vitalPeriodic: 770000000000,
+    vitalPeriodic: 1700000000,
     vitalAperiodic: 760000000,
     apacheApsVar: 750000000,
     treatment: 740000000,
