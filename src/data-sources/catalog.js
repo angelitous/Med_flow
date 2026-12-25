@@ -82,7 +82,7 @@ const DATA_SOURCES = [
     documentationUrl: "https://ensanut.insp.mx/preguntas_frecuentes.php",
     versionPolicy: "Pin survey cycle, component, dataset release, questionnaire, codebook and weighting documentation.",
     supportedFormats: ["CSV", "DTA", "SAV", "SAS7BDAT", "XPT", "XLSX", "ZIP"],
-    allowedFileSuffixes: [".csv", ".dta", ".sav", ".sas7bdat", ".xpt", ".xlsx", ".zip", ".txt"],
+    allowedFileSuffixes: [".csv", ".dta", ".sav", ".sas7bdat", ".xpt", ".xlsx", ".zip", ".txt", ".pdf", ".docx"],
     maxPackageBytes: 21474836480,
     intendedUse: "Population-health epidemiology and survey-weighted estimates, not hospital encounter simulation.",
     limitations: [
