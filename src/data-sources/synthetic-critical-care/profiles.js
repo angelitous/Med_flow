@@ -27,6 +27,8 @@ export const DATASET_METHOD_PROFILES = {
     additionalAdmissionsPoissonMean: (546028 / 223452) - 1,
     icuStayPerAdmission: 94458 / 546028,
     syntheticVentilationProbability: 0.25,
+    syntheticAgeSamplingYears: [18, 89],
+    syntheticAdmissionEmergencyShareMethod: "APPROXIMATE_DERIVED_RATIO_NOT_A_PUBLISHED_CONDITIONAL_PROBABILITY",
     syntheticEmergencyDepartmentShare: (425087 - 141175) / 546028,
     edTriageMissingness: {
       temperature: 23415 / 425087,
@@ -99,8 +101,23 @@ export const DATASET_METHOD_PROFILES = {
       intakeOutput: 0.8
     },
     engineeringAssumptions: {
-      repeatPatientReadmissionProbability: (200859 / 139367) - 1,
-      repeatPatientReadmissionMethod: "One Bernoulli readmission per unique person; matches cohort mean encounters-per-person approximately but not the empirical repeat-count distribution.",
+      repeatPatientReadmissionProbability: ((200859 / 139367) - 1) / (1 - 0.054),
+      repeatPatientReadmissionMethod: "One Bernoulli readmission opportunity per unique person; probability is adjusted for the independent 5.4% synthetic mortality setting to approximate the source cohort mean encounters-per-person, not the empirical repeat-count distribution.",
+      admissionDrugRecordProbability: 0.04,
+      eventGenerationProbabilities: {
+        allergy: 0.08,
+        carePlanCareProvider: 0.25,
+        carePlanEol: 0.03,
+        carePlanGeneral: 0.35,
+        carePlanGoal: 0.25,
+        carePlanInfectiousDisease: 0.08,
+        customLabConditionalOnLabInterface: 0.15,
+        note: 0.4,
+        nurseAssessment: 0.6,
+        nurseCare: 0.6,
+        physicalExam: 0.75,
+        microLab: 0.08
+      },
       hospitalSizeCategoryProbabilities: { under100Beds: 0.25, beds100to249: 0.45, beds250to499: 0.22, beds500Plus: 0.08 },
       unitAllocationWeightsByHospitalSize: { under100Beds: 1, beds100to249: 1.3, beds250to499: 2, beds500Plus: 3.2 },
       interfaceCoverageSource: "ENGINEERING_STRESS_PARAMETER_NOT_AN_EICU_PAPER_ESTIMATE",
