@@ -1343,9 +1343,9 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
     },
     assumptions: {
       interfaceCoverage,
+      ...DATASET_METHOD_PROFILES.eicu.engineeringAssumptions,
       intervalMinutes: periodicIntervalMinutes,
-      unitTransferProbability,
-      ...DATASET_METHOD_PROFILES.eicu.engineeringAssumptions
+      unitTransferProbability
     },
     tables
   };
@@ -1475,7 +1475,7 @@ export function validateEicuSyntheticDataset(dataset) {
   // A hospital-system stay may contain multiple unit stays. Each unit has
   // its own offset origin, while hospital-level offsets preserve one common
   // hospital admission/discharge interval across all rows in the group.
-  for (const [healthSystemStayID, rows] of hospitalSystemStayRows) {
+  for (const rows of hospitalSystemStayRows.values()) {
     if (rows.length < 2) {
       if (rows[0]?.unitVisitNumber !== 1) errors.push("unit_visit_number_sequence");
       continue;
