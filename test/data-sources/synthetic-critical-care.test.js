@@ -1,12 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { appendFile, mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import {
   buildEicuSyntheticForTests,
   buildMimicSyntheticForTests,
+  auditSyntheticCriticalCarePackage,
   generateSyntheticCriticalCare,
   validateEicuSyntheticDataset,
   validateMimicSyntheticDataset,
@@ -187,6 +188,9 @@ test("generator writes gzip CSV table subsets and a synthetic-only provenance ma
     outputDir: root
   });
   assert.equal(result.classification, "SYNTHETIC_ONLY");
+  assert.equal(result.packageAudit.valid, true);
+  assert.ok(result.packageAudit.fileCount > 0);
+  assert.ok(result.packageAudit.totalRows > 0);
   assert.ok(result.profiles.mimic.fileCount > 0);
   assert.ok(result.profiles.eicu.fileCount > 0);
 
@@ -210,4 +214,19 @@ test("generator writes gzip CSV table subsets and a synthetic-only provenance ma
   assert.ok(outputFiles.includes("patients.csv.gz"));
   const report = JSON.parse(await readFile(join(root, "generation-report.json"), "utf8"));
   assert.equal(report.classification, "SYNTHETIC_ONLY");
+  assert.equal(report.packageAudit.valid, true);
+
+  const independentAudit = await auditSyntheticCriticalCarePackage(root);
+  assert.equal(independentAudit.valid, true);
+  assert.equal(independentAudit.fileCount, mimicManifest.files.length + eicuManifest.files.length);
+
+  await appendFile(patientFile, Buffer.from([0]));
+  const tamperedAudit = await auditSyntheticCriticalCarePackage(root);
+  assert.equal(tamperedAudit.valid, false);
+  assert.ok(tamperedAudit.errors.some(error =>
+    error.profile === "eicu-crd-2.0-synthetic" &&
+    error.file === "eicu/patient.csv.gz" &&
+    error.code === "PACKAGE_FILE_SIZE_MISMATCH"
+  ));
+  assert.ok(tamperedAudit.errors.some(error => error.code === "PACKAGE_FILE_SHA256_MISMATCH"));
 });
