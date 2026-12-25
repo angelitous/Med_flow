@@ -12,6 +12,7 @@ on:
   push:
     branches:
       - feat/data-source-automated-acquisition-20261225
+      - feat/synthetic-mimic-eicu-validation-20261225
     paths:
       - "scripts/data-source-download.ps1"
       - ".github/workflows/data-source-acquisition-powershell.yml"
