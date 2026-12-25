@@ -693,8 +693,8 @@ function createEicuHospitals(random, hospitalCount, unitCount, interfaceCoverage
     const sizeProfile = DATASET_METHOD_PROFILES.eicu.engineeringAssumptions.hospitalSizeCategoryProbabilities;
     const sizeDraw = random.next();
     const bedCategory = sizeDraw < sizeProfile.under100Beds ? "<100"
-      : sizeDraw < sizeProfile.under100Beds + sizeProfile.beds100to249 ? "100-249"
-        : sizeDraw < sizeProfile.under100Beds + sizeProfile.beds100to249 + sizeProfile.beds250to499 ? "250-499" : "500+";
+      : sizeDraw < sizeProfile.under100Beds + sizeProfile.beds100to249 ? "100 - 249"
+        : sizeDraw < sizeProfile.under100Beds + sizeProfile.beds100to249 + sizeProfile.beds250to499 ? "250 - 499" : ">= 500";
     const weightProfile = DATASET_METHOD_PROFILES.eicu.engineeringAssumptions.unitAllocationWeightsByHospitalSize;
     const sizeWeight = bedCategory === "<100" ? weightProfile.under100Beds
       : bedCategory === "100 - 249" ? weightProfile.beds100to249
@@ -1764,7 +1764,7 @@ export async function auditSyntheticCriticalCarePackage(outputDir) {
     const expectedFiles = new Map();
     for (const [moduleName, tables] of Object.entries(moduleDefinitions)) {
       for (const [tableName, definition] of Object.entries(tables)) {
-        expectedFiles.set(moduleName + "/" + tableName + ".csv.gz", definition.columns);
+        expectedFiles.set(moduleName + "/" + tableName + ".csv.gz", definition);
       }
     }
     const manifestFiles = Array.isArray(manifest.files) ? manifest.files : [];
