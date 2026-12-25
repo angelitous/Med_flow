@@ -681,8 +681,8 @@ function createEicuHospitals(random, hospitalCount, unitCount, interfaceCoverage
         : sizeDraw < sizeProfile.under100Beds + sizeProfile.beds100to249 + sizeProfile.beds250to499 ? "250-499" : "500+";
     const weightProfile = DATASET_METHOD_PROFILES.eicu.engineeringAssumptions.unitAllocationWeightsByHospitalSize;
     const sizeWeight = bedCategory === "<100" ? weightProfile.under100Beds
-      : bedCategory === "100-249" ? weightProfile.beds100to249
-        : bedCategory === "250-499" ? weightProfile.beds250to499 : weightProfile.beds500Plus;
+      : bedCategory === "100 - 249" ? weightProfile.beds100to249
+        : bedCategory === "250 - 499" ? weightProfile.beds250to499 : weightProfile.beds500Plus;
     hospitalRows.push({
       hospitalID,
       numbedscategory: bedCategory,
