@@ -203,6 +203,13 @@ test("generator writes gzip CSV table subsets and a synthetic-only provenance ma
   assert.equal(eicuManifest.derivedFromRestrictedRows, false);
   assert.equal(mimicManifest.classification, "SYNTHETIC_ONLY");
   assert.equal(eicuManifest.classification, "SYNTHETIC_ONLY");
+  assert.equal(mimicManifest.schemaTableCount, 35);
+  assert.equal(mimicManifest.files.length, 35);
+  assert.equal(eicuManifest.schemaTableCount, 31);
+  assert.equal(eicuManifest.files.length, 31);
+  assert.ok(mimicManifest.emptyHeaderTableCount > 0);
+  assert.ok(mimicManifest.files.some(file => file.path === "hosp/microbiologyevents.csv.gz" && file.rows === 0));
+  assert.ok(mimicManifest.files.some(file => file.path === "icu/datetimeevents.csv.gz" && file.rows === 0));
   assert.ok(mimicManifest.files.every(file => file.path.endsWith(".csv.gz") && /^[a-f0-9]{64}$/.test(file.sha256)));
 
   const mimicEdFiles = await readdir(join(root, "mimic-iv-3.1-synthetic", "ed"));
