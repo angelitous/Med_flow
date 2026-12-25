@@ -19,13 +19,32 @@ export const DATASET_METHOD_PROFILES = {
       hospitalAdmissions: 546028,
       icuStays: 94458,
       dataPeriod: "2008–2022",
+      emergencyOnlyPatients: 141175,
+      emergencyDepartmentStays: 425087,
       note: "Published source-cohort scale anchors only; not the size or distribution of this synthetic sample."
     },
     admittedPatientShare: 223452 / 364627,
     additionalAdmissionsPoissonMean: (546028 / 223452) - 1,
     icuStayPerAdmission: 94458 / 546028,
     syntheticVentilationProbability: 0.25,
-    syntheticEmergencyDepartmentShare: 0.72,
+    syntheticEmergencyDepartmentShare: (425087 - 141175) / 546028,
+    edTriageMissingness: {
+      temperature: 23415 / 425087,
+      heartRate: 17090 / 425087,
+      respiratoryRate: 20353 / 425087,
+      oxygenSaturation: 20596 / 425087,
+      systolicBloodPressure: 18291 / 425087,
+      diastolicBloodPressure: 19091 / 425087,
+      acuity: 6987 / 425087
+    },
+    edVitalSignMissingness: {
+      temperature: 564968 / 1564610,
+      heartRate: 69710 / 1564610,
+      respiratoryRate: 89393 / 1564610,
+      oxygenSaturation: 135836 / 1564610,
+      systolicBloodPressure: 81256 / 1564610,
+      diastolicBloodPressure: 81256 / 1564610
+    },
     structuralRules: [
       "subject_id identifies a person; hadm_id identifies one hospitalization.",
       "stay_id identifies an ICU stay and is linked to subject_id and hadm_id.",
@@ -35,6 +54,8 @@ export const DATASET_METHOD_PROFILES = {
     ],
     nonPaperAssumptions: [
       "Age sampling, admission LOS, event density, synthetic diagnosis mix, vital-value noise, medication choices and ventilation probability are software-test assumptions.",
+      "The 52% ED-linked-admission share is a derived calibration knob using ED stay counts minus ED-only patients divided by hospital admissions; it is not a published conditional probability and does not enforce exact cohort counts.",
+      "ED missingness rates are taken from the official MIMIC-IV-ED v2.1 table documentation and used as approximate QA parameters; they are not asserted as v3.1 rates.",
       "This structural subset intentionally omits many official MIMIC-IV tables and is not a drop-in replacement for the full database."
     ]
   },
