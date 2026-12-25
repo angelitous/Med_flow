@@ -167,7 +167,8 @@ function Ensure-PhysioNetCli {
     }
 
     Write-Status "Instalando/actualizando cliente oficial de PhysioNet..."
-    & $python.Source -m pip install --upgrade physionet
+    $pipOutput = & $python.Source -m pip install --upgrade physionet 2>&1
+    $pipOutput | ForEach-Object { Write-Host $_ }
     if ($LASTEXITCODE -ne 0) { throw "No fue posible instalar el paquete oficial physionet." }
 
     # Run via python -m so Windows user-site Scripts PATH differences do not break the workflow.
@@ -181,7 +182,8 @@ function Ensure-PhysioNetCli {
 function Invoke-PhysioNetCliCommand {
     param([Parameter(Mandatory)]$Cli, [Parameter(Mandatory)][string[]]$Arguments)
     $allArguments = @($Cli.Prefix) + $Arguments
-    & $Cli.Executable @allArguments
+    $commandOutput = & $Cli.Executable @allArguments 2>&1
+    $commandOutput | ForEach-Object { Write-Host $_ }
     return $LASTEXITCODE
 }
 
