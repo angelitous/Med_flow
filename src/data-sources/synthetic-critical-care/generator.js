@@ -1046,7 +1046,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
   return dataset;
 }
 
-function validateMimicSyntheticDataset(dataset) {
+export function validateMimicSyntheticDataset(dataset) {
   const hosp = dataset.tables.hosp;
   const icu = dataset.tables.icu;
   const ed = dataset.tables.ed;
@@ -1129,7 +1129,7 @@ function validateMimicSyntheticDataset(dataset) {
   } };
 }
 
-function validateEicuSyntheticDataset(dataset) {
+export function validateEicuSyntheticDataset(dataset) {
   const tables = dataset.tables;
   const hospitalIds = new Set(tables.hospital.rows.map(row => row.hospitalID));
   const wardToHospital = new Map((dataset.generated.unitHospitalAssignments || []).map(unit => [unit.wardID, unit.hospitalID]));
