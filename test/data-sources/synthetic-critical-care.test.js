@@ -75,7 +75,8 @@ test("eICU synthetic profile preserves multi-hospital keys, offsets, order-vs-in
     patients: 48,
     hospitalCount: 8,
     unitCount: 12,
-    periodicIntervalMinutes: 5
+    periodicIntervalMinutes: 5,
+    unitTransferProbability: 1
   });
   assert.equal(dataset.tables.hospital.rows.length, 8);
   assert.ok(dataset.tables.hospital.rows.every(row =>
@@ -85,7 +86,27 @@ test("eICU synthetic profile preserves multi-hospital keys, offsets, order-vs-in
   assert.equal(dataset.tables.patient.rows.length, dataset.generated.patientUnitStays);
   assert.ok(dataset.tables.patient.rows.every(row => /^SYN\d{7}$/.test(row.uniquePid)));
   assert.ok(dataset.tables.patient.rows.every(row => row.hospitalAdmitOffset < 0 && row.unitDischargeOffset > 0));
-  assert.equal(new Set(dataset.tables.patient.rows.map(row => row.patientHealthSystemStayID)).size, dataset.tables.patient.rows.length);
+  assert.equal(new Set(dataset.tables.patient.rows.map(row => row.patientUnitStayID)).size, dataset.tables.patient.rows.length);
+  assert.ok(dataset.generated.unitTransfers.additionalUnitStays > 0);
+  const rowsByHealthSystemStay = new Map();
+  for (const row of dataset.tables.patient.rows) {
+    const group = rowsByHealthSystemStay.get(row.patientHealthSystemStayID) || [];
+    group.push(row);
+    rowsByHealthSystemStay.set(row.patientHealthSystemStayID, group);
+  }
+  const transferredEpisodes = [...rowsByHealthSystemStay.values()].filter(rows => rows.length > 1);
+  assert.ok(transferredEpisodes.length > 0);
+  for (const rows of transferredEpisodes) {
+    const ordered = [...rows].sort((left, right) => right.hospitalAdmitOffset - left.hospitalAdmitOffset);
+    assert.equal(ordered[0].unitVisitNumber, 1);
+    assert.equal(ordered[1].unitVisitNumber, 2);
+    assert.equal(ordered[1].unitStayType, "transfer");
+    assert.equal(ordered[0].hospitalID, ordered[1].hospitalID);
+    assert.notEqual(ordered[0].wardID, ordered[1].wardID);
+    assert.equal(ordered[0].unitDischargeOffset, ordered[0].hospitalAdmitOffset - ordered[1].hospitalAdmitOffset);
+    assert.equal(ordered[0].hospitalDischargeOffset - ordered[0].hospitalAdmitOffset,
+      ordered[1].hospitalDischargeOffset - ordered[1].hospitalAdmitOffset);
+  }
   assert.ok(dataset.tables.patient.rows.every(row => row.hospitalDischargeYear >= 2014 && row.hospitalDischargeYear <= 2015));
   assert.ok(dataset.tables.patient.rows.some(row => row.unitStayType === "readmit"), "the synthetic cohort should include repeated admissions");
   assert.ok(dataset.tables.patient.rows.every(row => {
@@ -93,9 +114,9 @@ test("eICU synthetic profile preserves multi-hospital keys, offsets, order-vs-in
     return ward && ward.hospitalID === row.hospitalID;
   }));
   assert.ok(dataset.tables.patient.rows.every(row =>
-    row.hospitalDischargeStatus === "Expired"
-      ? row.unitDischargeStatus === "Expired" && row.hospitalDischargeOffset === row.unitDischargeOffset
-      : row.unitDischargeStatus === "Alive" && row.hospitalDischargeOffset > row.unitDischargeOffset
+    row.unitDischargeStatus === "Expired"
+      ? row.hospitalDischargeStatus === "Expired" && row.hospitalDischargeOffset === row.unitDischargeOffset
+      : row.hospitalDischargeOffset > row.unitDischargeOffset
   ));
   assert.ok(dataset.tables.vitalperiodic.rows.length > 0);
   assert.ok(dataset.tables.nursecharting.rows.length > 0);
