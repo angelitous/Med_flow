@@ -55,6 +55,10 @@ References:
 
 The source's multi-centre structure is retained: `hospitalID` identifies a contributing hospital, `wardID` identifies a unit, `patientUnitStayID` identifies a unit stay, `patientHealthSystemStayID` groups a hospital-system stay, and `uniquePid` links repeat encounters for a person. Clinical offsets are minute offsets relative to unit admission.
 
+A single hospital-system stay can contain multiple ICU unit stays. The synthetic generator now represents a transfer as another patient row with the same `patientHealthSystemStayID` and `uniquePid`, a new `patientUnitStayID`, incremented `unitVisitNumber`, and `unitStayType=transfer`. The destination unit is selected from the same synthetic hospital. For the subsequent unit row, `hospitalAdmitOffset` and `hospitalDischargeOffset` are shifted by the elapsed minutes since the prior unit admission, preserving the same hospital-level length of stay while making all offsets relative to the new unit admission. Events at or after the transfer are re-keyed to the destination `patientUnitStayID` and their minute offsets are shifted; medication and ventilation intervals crossing the boundary are split.
+
+The configured transfer probability is 0.15 by default. This is an explicit MEDFLOW engineering stress parameter, not a frequency estimate from Pollard et al. or the eICU source cohort. It is configurable in tests and the generator API so deterministic edge-case suites can force or disable transfer generation.
+
 The selected eICU output tables include:
 - episode, admission and diagnosis: `hospital`, `patient`, `admissiondx`, `diagnosis`;
 - physiologic and laboratory observations: `lab`, `customlab`, `vitalPeriodic`, `vitalAperiodic`, `apacheApsVar`;
@@ -96,6 +100,7 @@ This is a **column-name-only static comparison**. It does not yet prove full typ
 | eICU observed hospital mortality | 5.4%, as a synthetic discharge-status stress parameter independent of generated diagnosis labels | eICU data-quality characterization; not used as clinical truth |
 | eICU monitor interval | 5 minutes | Official `vitalPeriodic` table documentation |
 | eICU repeat encounter probability | one Bernoulli readmission opportunity; adjusted for the independent 5.4% synthetic mortality parameter to approximate the cohort mean encounters/person | Derived approximation from 200,859 / 139,367; does not reproduce the empirical repeat-count distribution |
+| eICU multiple ICU-unit stays within one hospital-system stay | 0.15 transfer probability per eligible synthetic unit stay by default | **MEDFLOW engineering stress parameter; not a published eICU transfer prevalence** |
 | eICU interface coverage | source-default: 88% lab, 92% periodic vitals, 78% medication, 80% intake/output | **MEDFLOW engineering stress knobs; not measured paper prevalence** |\n| eICU interface stress presets | complete: 100% each; sparse: 25% / 40% / 30% / 35%; offline: 0% each | **MEDFLOW engineering scenarios, not source prevalence estimates** |
 | eICU hospital size categories | `<100`, `100 - 249`, `250 - 499`, `>= 500` | Official eICU hospital table/demo value labels; the synthetic profile uses these exact category strings |\n| eICU hospital size weights and unit allocation | right-skewed synthetic distribution with minimum one unit per hospital | **MEDFLOW engineering assumption**; paper describes the multicentre cohort, but these exact weights are not published cohort proportions |
 | eICU note/nursing/care-plan/respiratory row probabilities | configurable Bernoulli generation probabilities in the method profile | **MEDFLOW engineering assumptions**; not source prevalence estimates |
@@ -159,7 +164,7 @@ The manifests distinguish schema completeness from row population: MIMIC emits 3
 The generator validates before writing:
 - person/admission/ICU/ED/transfer foreign-key scope and identifier uniqueness;
 - MIMIC `stay_id` / `itemid` dictionary relationships, ED-to-transfer mapping, triage range, ED-vitals time bounds and ICU event time bounds;
-- eICU hospital/unit/stay scope, patient-system-stay uniqueness, offset bounds, medication order/start/stop chronology and nursing/respiratory entry ordering;
+- eICU hospital/unit/stay scope, multiple unit stays grouped under one hospital-system stay, unitVisitNumber/unitStayType sequence, hospital-level offset consistency, offset bounds, medication order/start/stop chronology and nursing/respiratory entry ordering;
 - eICU interface-driven missingness and the exact configured `vitalPeriodic` interval;
 - synthetic manifests, gzip CSV headers and per-file SHA-256 digests.
 
