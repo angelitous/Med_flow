@@ -175,38 +175,45 @@ The two NOM pages report the standards as vigente at audit time. This report is 
 
 ## 8. Completion status — implementation update 2026-12-25
 
-The initial audit-only snapshot has been superseded by the implementation commits now present on the PR #108 branch.
+The initial read-only audit was followed by a synthetic-only backend integration on PR #108.
 
 | Work item | Status |
 |---|---|
 | Repository and contract inventory | **VERIFIED** |
-| Existing flow and gaps | **VERIFIED** |
-| Historical PR #35 migration-order defect | **VERIFIED from CI logs and SQL order** |
-| FHIR R4 / SDC / SMART / openEHR research | **RESEARCHED** |
-| Architecture decision | **PROPOSED in ADR-058** |
-| Synthetic clinical-document lifecycle module | **IMPLEMENTED on branch** |
-| Forward migration 0051 and current permission/event allowlists | **IMPLEMENTED on branch; CI validation pending** |
-| Core API routes for create/read/revise/submit/review/sign/amend | **IMPLEMENTED on branch; CI validation pending** |
-| Independent review and fail-closed attestation behavior | **IMPLEMENTED in the synthetic runtime; integration test pending** |
-| Clinical-evolution contract binding (template_ref/version, policy_ref, section-state provenance) | **NOT YET IMPLEMENTED** |
-| Approved/effective contextual template resolver | **NOT YET IMPLEMENTED** |
-| Direct voice-extraction candidate → clinical document workflow | **NOT YET IMPLEMENTED** |
-| Android/iOS installed client | **NOT IMPLEMENTED** |
-| Encrypted offline queue, device key lifecycle and conflict resolution | **NOT IMPLEMENTED** |
-| Clean PostgreSQL 17 migration and integration test result | **PENDING CI; not yet verified** |
-| Real clinical validation or authorization | **NOT PERFORMED / NOT AUTHORIZED** |
+| Existing flow and architectural gaps | **VERIFIED** |
+| Historical PR #35 migration-order and compatibility defects | **VERIFIED from source/CI logs** |
+| FHIR R4 / SDC / SMART / openEHR compatibility research | **RESEARCHED** |
+| ADR-058 architecture direction | **PROPOSED** |
+| Synthetic clinical-document create/read/revise/submit/review/sign/amend lifecycle | **IMPLEMENTED on branch** |
+| Forward migration 0051 and current permission/event registries | **IMPLEMENTED on branch** |
+| Core API routes, authz and domain event integration | **IMPLEMENTED on branch** |
+| Clinical-evolution v1 schema validation via AJV | **IMPLEMENTED on branch** |
+| Full clinical-evolution snapshot, template/policy references and section states retained inside content-hashed revision | **IMPLEMENTED on branch** |
+| Patient, encounter and encounter-version binding | **IMPLEMENTED on branch** |
+| Canonical external evidence validation and manifest revalidation | **IMPLEMENTED on branch** |
+| PostgreSQL 17 clean migration for institutional and synthetic-demo databases | **PASS in current GitHub CI run** |
+| Container build/smoke test and static quality checks | **PASS in current GitHub CI run** |
+| Full `npm test` suite | **IN PROGRESS at audit update** |
+| Remaining full simulation/stress steps | **PENDING current CI** |
+| First-class clinician-authored manual text provenance source | **NOT IMPLEMENTED** |
+| Direct integration of voice-extraction-candidate runtime | **NOT IMPLEMENTED** |
+| Approved/effective context-based template and policy resolver | **NOT IMPLEMENTED** |
+| Installed Android/iOS client | **NOT IMPLEMENTED** |
+| Encrypted offline drafts, key lifecycle, device revocation and conflict reconciliation | **NOT IMPLEMENTED** |
+| Verified institutional attestation provider | **NOT CONFIGURED; signing fails closed** |
+| Real-patient clinical validation or production activation | **NOT PERFORMED / NOT AUTHORIZED** |
 
-### Implementation detail
+### What the implemented adapter does
 
-The branch now contains:
-- `src/clinical-documentation/clinical-document-contract.js` and `clinical-document-repository.js`, ported from historical work.
-- `db/migrations/0051_clinical_documentation_runtime.sql`, created as a forward migration on the current platform base. It carries forward the current permission, audit-resource, audit-action and event-aggregate registries; adds a document-specific outbox policy; and moves workflow task patient/encounter scope materialization before document RLS policies that query it.
-- Core API routes for document create/read/revise/submit/review/sign/amend, wired to the existing authorization context and event catalog.
-- Contract unit and PostgreSQL integration tests, plus package syntax-check integration and module-catalog entries.
+`src/clinical-documentation/clinical-evolution-contract.js` validates incoming data against the repository's actual `contracts/v1/clinical-evolution-draft-create.schema.json` using AJV 2020 and `ajv-formats`. It preserves the complete snapshot, including `template_ref`, `template_version`, `policy_ref`, `input_modes`, `source_refs`, section states and exception reason codes. It checks patient, encounter and `expected_encounter_version` against the server-authorized encounter.
 
-### Explicit limitation
+The snapshot is stored inside `clinical.document_revisions.content`, which is protected by the revision content hash. The system explicitly sets `template_policy_resolution: "unresolved"`: retaining template/policy identifiers is not proof that they correspond to an institution-approved and currently effective contract.
 
-This port retains the source runtime's **synthetic-only** guard. It is a backend engineering/test slice, not a production clinical documentation feature. The current clinical-evolution and voice-extraction contracts have **not yet been bound** to the persisted document revision; template/policy reference resolution and mobile/offline behavior remain the next work. No production patient data may be sent to these routes.
+The current validator still requires canonical evidence references for a section in state `present`. Generic `source_refs` are retained as provenance and are not upgraded to verified clinical evidence. Existing resolver types include reviewed capture media, human-reviewed intake candidates and independently reviewed identity decisions. A plain typed sentence cannot yet mint a valid evidence reference. This is a real product gap and must be solved by a dedicated clinician-authored capture-provenance source, separately classified as an authored assertion rather than independently verified clinical evidence.
 
-CI status must be read from PR #108 at the current head commit. Do not report PASS until GitHub checks complete successfully.
+### Current scope and safety limitations
+
+The document lifecycle remains synthetic-only. This branch does not enable real-patient documentation. It does not yet deliver mobile UI, voice candidate persistence, an approved/effective template registry, or offline synchronization. The current signature path requires a configured attestation verifier and fails closed otherwise.
+
+The latest successful CI steps include clean PostgreSQL 17 migration for institutional and synthetic demo databases, container build/smoke checks, npm audit, JS parsing, module-integration readiness and static code-quality checks. The full npm test and subsequent simulation/stress steps must be checked on the current PR head before declaring the implementation fully green.
 
