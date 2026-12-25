@@ -156,44 +156,48 @@ function Invoke-Stage {
 
 function Ensure-PhysioNetCli {
     $command = Get-Command physionet -ErrorAction SilentlyContinue
-    if ($command) { return $command.Source }
+    if ($command) {
+        return [pscustomobject]@{ Executable = $command.Source; Prefix = @() }
+    }
 
     $python = Get-Command py -ErrorAction SilentlyContinue
     if (-not $python) { $python = Get-Command python -ErrorAction SilentlyContinue }
     if (-not $python) {
-        throw "Se requiere Python para instalar el cliente oficial de PhysioNet. Instala Python 3 y vuelve a ejecutar."
+        throw "Se requiere Python 3.10 o posterior para instalar el cliente oficial de PhysioNet."
     }
 
     Write-Status "Instalando/actualizando cliente oficial de PhysioNet..."
     & $python.Source -m pip install --upgrade physionet
     if ($LASTEXITCODE -ne 0) { throw "No fue posible instalar el paquete oficial physionet." }
 
-    $command = Get-Command physionet -ErrorAction SilentlyContinue
-    if ($command) { return $command.Source }
+    # Run via python -m so Windows user-site Scripts PATH differences do not break the workflow.
+    & $python.Source -m physionet --help *> $null
+    if ($LASTEXITCODE -ne 0) {
+        throw "El paquete physionet se instaló, pero python -m physionet no pudo ejecutarse."
+    }
+    return [pscustomobject]@{ Executable = $python.Source; Prefix = @("-m", "physionet") }
+}
 
-    # Windows Python installs user scripts under the Python Scripts directory.
-    $pythonPath = (& $python.Source -c "import sysconfig; print(sysconfig.get_path('scripts'))").Trim()
-    $candidate = Join-Path $pythonPath "physionet.exe"
-    if (Test-Path $candidate) { return $candidate }
-    throw "El paquete se instaló pero no se encontró physionet.exe. Abre una nueva consola y vuelve a ejecutar."
+function Invoke-PhysioNetCliCommand {
+    param([Parameter(Mandatory)]$Cli, [Parameter(Mandatory)][string[]]$Arguments)
+    $allArguments = @($Cli.Prefix) + $Arguments
+    & $Cli.Executable @allArguments
+    return $LASTEXITCODE
 }
 
 function Invoke-PhysioNetDownload {
-    param([string]$Cli, [string]$Dataset, [string]$Version, [string]$Folder)
+    param([Parameter(Mandatory)]$Cli, [string]$Dataset, [string]$Version, [string]$Folder)
 
     New-Item -ItemType Directory -Force -Path $Folder | Out-Null
     $arguments = @("download", $Dataset, "--version", $Version, "--output", $Folder, "--jobs", "4")
-    if ($PhysioNetUsername) {
-        $arguments += @("--username", $PhysioNetUsername)
-    }
     Write-Status "PhysioNet: descargando $Dataset versión $Version. La descarga puede tardar."
-    & $Cli @arguments
-    if ($LASTEXITCODE -ne 0) {
-        throw "PhysioNet no pudo descargar $Dataset. Revisa acceso, CITI, DUA y vuelve a ejecutar; las descargas completas se conservan y pueden verificarse/reintentarse."
+    $exitCode = Invoke-PhysioNetCliCommand -Cli $Cli -Arguments $arguments
+    if ($exitCode -ne 0) {
+        throw "PhysioNet no pudo descargar $Dataset. Revisa acceso, CITI, DUA y vuelve a ejecutar; las descargas completas se conservan y las parciales se reanudan cuando el servidor lo permite."
     }
 
-    & $Cli verify $Folder
-    if ($LASTEXITCODE -ne 0) {
+    $verifyExitCode = Invoke-PhysioNetCliCommand -Cli $Cli -Arguments @("verify", $Folder)
+    if ($verifyExitCode -ne 0) {
         throw "PhysioNet no pudo validar los checksums locales de $Dataset."
     }
 }
@@ -283,10 +287,10 @@ if ($IncludeRestricted) {
     try {
         if (-not $physionetCli) { $physionetCli = Ensure-PhysioNetCli }
         Write-Status "Se comprobará tu sesión individual de PhysioNet. No introduzcas credenciales en el repositorio ni en archivos."
-        & $physionetCli whoami
+        [void](Invoke-PhysioNetCliCommand -Cli $physionetCli -Arguments @("whoami"))
         if ($LASTEXITCODE -ne 0) {
             Write-Status "Se abrirá el proceso oficial de inicio de sesión/autorización de PhysioNet."
-            & $physionetCli login
+            [void](Invoke-PhysioNetCliCommand -Cli $physionetCli -Arguments @("login"))
             if ($LASTEXITCODE -ne 0) { throw "No se completó el inicio de sesión de PhysioNet." }
         }
 
