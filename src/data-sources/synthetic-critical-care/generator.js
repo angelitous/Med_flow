@@ -13,7 +13,7 @@ const MIMIC_HOSP_COLUMNS = {
   d_icd_diagnoses: ["icd_code","icd_version","long_title"],
   d_labitems: ["itemid","label","fluid","category"],
   labevents: ["labevent_id","subject_id","hadm_id","specimen_id","itemid","order_provider_id","charttime","storetime","value","valuenum","valueuom","ref_range_lower","ref_range_upper","flag","priority","comments"],
-  prescriptions: ["subject_id","hadm_id","pharmacy_id","poe_id","poe_seq","order_provider_id","starttime","stoptime","drug_type","drug","formulary_drug_cd","gsn","ndc","prod_strength","form_rx","dose_val_rx","dose_unit_rx","form_val_disp","form_unit_disp","doses_per_24_hrs","route"]
+  prescriptions: ["subject_id","hadm_id","pharmacy_id","poe_id","poe_seq","order_provider_id","starttime","stoptime","drug_type","drug","formulary_drug_cd","gsn","ndc","prod_strength","form_rx","dose_val_rx","dose_unit_rx","form_val_disp","form_unit_disp","doses_per_24_hrs","route"],
   d_hcpcs: ["code", "category", "long_description", "short_description"],
   d_icd_procedures: ["icd_code", "icd_version", "long_title"],
   drgcodes: ["subject_id", "hadm_id", "drg_type", "drg_code", "description", "drg_severity", "drg_mortality"],
@@ -37,7 +37,7 @@ const MIMIC_ICU_COLUMNS = {
   chartevents: ["subject_id","hadm_id","stay_id","caregiver_id","charttime","storetime","itemid","value","valuenum","valueuom","warning"],
   inputevents: ["subject_id","hadm_id","stay_id","caregiver_id","starttime","endtime","storetime","itemid","amount","amountuom","rate","rateuom","orderid","linkorderid","ordercategoryname","secondaryordercategoryname","ordercomponenttypedescription","ordercategorydescription","patientweight","totalamount","totalamountuom","isopenbag","continueinnextdept","statusdescription","originalamount","originalrate"],
   outputevents: ["subject_id","hadm_id","stay_id","caregiver_id","charttime","storetime","itemid","value","valueuom"],
-  procedureevents: ["subject_id","hadm_id","stay_id","caregiver_id","starttime","endtime","storetime","itemid","value","valueuom","location","locationcategory","orderid","linkorderid","ordercategoryname","ordercategorydescription","patientweight","isopenbag","continueinnextdept","statusdescription","originalamount","originalrate"]
+  procedureevents: ["subject_id","hadm_id","stay_id","caregiver_id","starttime","endtime","storetime","itemid","value","valueuom","location","locationcategory","orderid","linkorderid","ordercategoryname","ordercategorydescription","patientweight","isopenbag","continueinnextdept","statusdescription","originalamount","originalrate"],
   datetimeevents: ["subject_id", "hadm_id", "stay_id", "caregiver_id", "charttime", "storetime", "itemid", "value", "valueuom", "warning"],
   ingredientevents: ["subject_id", "hadm_id", "stay_id", "caregiver_id", "starttime", "endtime", "storetime", "itemid", "amount", "amountuom", "rate", "rateuom", "orderid", "linkorderid", "statusdescription", "originalamount", "originalrate"],
 };
