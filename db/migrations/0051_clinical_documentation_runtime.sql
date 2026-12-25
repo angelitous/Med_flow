@@ -851,7 +851,7 @@ CREATE POLICY clinical_document_media_objects_select ON capture.media_objects
     )
   );
 
-DROP POLICY clinical_document_identity_match_case_select
+DROP POLICY IF EXISTS clinical_document_identity_match_case_select
   ON patient_administration.identity_match_cases;
 CREATE POLICY clinical_document_identity_match_case_select
   ON patient_administration.identity_match_cases
@@ -876,7 +876,7 @@ CREATE POLICY clinical_document_identity_match_case_select
     )
   );
 
-DROP POLICY clinical_document_identity_match_decision_select
+DROP POLICY IF EXISTS clinical_document_identity_match_decision_select
   ON patient_administration.identity_match_decisions;
 CREATE POLICY clinical_document_identity_match_decision_select
   ON patient_administration.identity_match_decisions

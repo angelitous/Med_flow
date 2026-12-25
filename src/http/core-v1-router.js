@@ -230,25 +230,25 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       ? url.pathname.match(/^\/core\/v1\/institution-profiles\/([0-9a-f-]{36})\/activate$/i)
       : null;
     const clinicalDocumentMatch = req.method === "GET"
-      ? url.pathname.match(/^\\/core\\/v1\\/clinical-documents\\/([0-9a-f-]{36})$/i)
+      ? url.pathname.match(/^\/core\/v1\/clinical-documents\/([0-9a-f-]{36})$/i)
       : null;
     const clinicalDocumentCreateMatch = req.method === "POST"
-      ? url.pathname.match(/^\\/core\\/v1\\/encounters\\/([0-9a-f-]{36})\\/clinical-documents$/i)
+      ? url.pathname.match(/^\/core\/v1\/encounters\/([0-9a-f-]{36})\/clinical-documents$/i)
       : null;
     const clinicalDocumentRevisionMatch = req.method === "PATCH"
-      ? url.pathname.match(/^\\/core\\/v1\\/clinical-documents\\/([0-9a-f-]{36})$/i)
+      ? url.pathname.match(/^\/core\/v1\/clinical-documents\/([0-9a-f-]{36})$/i)
       : null;
     const clinicalDocumentSubmitMatch = req.method === "POST"
-      ? url.pathname.match(/^\\/core\\/v1\\/clinical-documents\\/([0-9a-f-]{36})\\/submit$/i)
+      ? url.pathname.match(/^\/core\/v1\/clinical-documents\/([0-9a-f-]{36})\/submit$/i)
       : null;
     const clinicalDocumentReviewMatch = req.method === "POST"
-      ? url.pathname.match(/^\\/core\\/v1\\/clinical-documents\\/([0-9a-f-]{36})\\/review$/i)
+      ? url.pathname.match(/^\/core\/v1\/clinical-documents\/([0-9a-f-]{36})\/review$/i)
       : null;
     const clinicalDocumentSignMatch = req.method === "POST"
-      ? url.pathname.match(/^\\/core\\/v1\\/clinical-documents\\/([0-9a-f-]{36})\\/sign$/i)
+      ? url.pathname.match(/^\/core\/v1\/clinical-documents\/([0-9a-f-]{36})\/sign$/i)
       : null;
     const clinicalDocumentAmendMatch = req.method === "POST"
-      ? url.pathname.match(/^\\/core\\/v1\\/clinical-documents\\/([0-9a-f-]{36})\\/amend$/i)
+      ? url.pathname.match(/^\/core\/v1\/clinical-documents\/([0-9a-f-]{36})\/amend$/i)
       : null;
     const pisetAlertReviewMatch = req.method === "POST"
       ? url.pathname.match(new RegExp("^/core/v1/piset/alerts/([0-9a-f-]{36})/reviews$","i"))
