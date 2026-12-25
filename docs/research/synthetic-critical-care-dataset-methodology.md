@@ -28,9 +28,9 @@ References:
 
 The synthetic package keeps three source modules distinct:
 
-- `hosp`: `patients`, `admissions`, `transfers`, `diagnoses_icd`, `d_icd_diagnoses`, `d_labitems`, `labevents`, and `prescriptions`.
-- `icu`: `icustays`, `caregiver`, `d_items`, `chartevents`, `inputevents`, `outputevents`, and `procedureevents`.
-- `ed`: `edstays`, `triage`, `vitalsign`, and `diagnosis`.
+- `hosp`: all 22 core MIMIC-IV hospital tables receive CSV.GZ files with source DDL column headers. Synthetic rows are currently generated for `patients`, `admissions`, `transfers`, `diagnoses_icd`, `d_icd_diagnoses`, `d_labitems`, `labevents`, and `prescriptions`; the other 14 tables are header-only.
+- `icu`: all 9 core MIMIC-IV ICU tables receive CSV.GZ files with source DDL column headers. Synthetic rows are currently generated for `icustays`, `caregiver`, `d_items`, `chartevents`, `inputevents`, `outputevents`, and `procedureevents`; `datetimeevents` and `ingredientevents` are header-only.
+- `ed`: the 4 MIMIC-IV-ED tables `edstays`, `triage`, `vitalsign`, and `diagnosis` are emitted as a separately versioned module and receive synthetic rows.
 
 The generator respects the source identifier hierarchy: `subject_id` identifies a person, `hadm_id` a hospitalization, and `stay_id` an ICU stay or ED stay in the ED module. ICU events link by `stay_id` and `itemid`; `d_items` resolves the ICU item. ED stays link to hospital admissions when admitted; an ED-only encounter has a null `hadm_id`. The ED stay is joined to the corresponding ED transfer event. ICU stay IDs are derived from the transfer ID of the ICU-entry location.
 
@@ -76,7 +76,7 @@ The current eICU fixture models a repeated `uniquePid` encounter as a separate h
 
 A static audit compared the column arrays used by the generator against the official source PostgreSQL DDL checked into the MIT-LCP repositories:
 
-- **MIMIC-IV:** the selected 8 `hosp` tables and 7 `icu` tables have exact column-name parity with `MIT-LCP/mimic-code/mimic-iv/buildmimic/postgres/create.sql`.
+- **MIMIC-IV:** all 22 `hosp` and all 9 `icu` table headers have exact column-name parity with `MIT-LCP/mimic-code/mimic-iv/buildmimic/postgres/create.sql`. Four separately defined MIMIC-IV-ED tables are included from the companion release.
 - **eICU-CRD:** all 31 selected `eicu` tables have exact column-name parity with `MIT-LCP/eicu-code/build-db/postgres/postgres_create_tables.sql`, including the source spellings `cplcareprovderid` and `apachepatientresultsid`.
 - **MIMIC-IV-ED:** the `edstays`, `triage`, `vitalsign`, and `diagnosis` columns were checked against the official MIMIC-IV-ED 2.2 release descriptions. This companion module is not part of the core MIMIC-IV `hosp`/`icu` DDL file used for the first two comparisons.
 
@@ -152,7 +152,7 @@ The local output contains:
 - `.local/medflow-data-sources/synthetic-critical-care/eicu-crd-2.0-synthetic/eicu/*.csv.gz`
 - per-profile `synthetic-manifest.json` and top-level `generation-report.json`.
 
-The MIMIC and eICU profiles intentionally use synthetic ID ranges, synthetic diagnostic code strings (`SYN000x`), and conspicuous synthetic values. CSV column names and selected table relationships are source-shaped; clinical content is not.
+The manifests distinguish schema completeness from row population: MIMIC emits 35 tables total (22 `hosp`, 9 `icu`, 4 ED), while the eICU profile emits all 31 core tables. Header-only tables are explicitly counted and listed; an empty file is not a claim that the actual source release has no records. The MIMIC and eICU profiles intentionally use synthetic ID ranges, synthetic diagnostic code strings (`SYN000x`), and conspicuous synthetic values. CSV column names and selected table relationships are source-shaped; clinical content is not.
 
 ## Validation included
 
