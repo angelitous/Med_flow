@@ -190,6 +190,15 @@ A first synthetic-only clinical-documentation backend slice is now present on PR
 
 **Not yet delivered:** direct binding to `clinical-evolution-draft-create` and `voice-extraction-candidate`, approved/effective template and policy resolution, Android/iOS client, encrypted offline persistence/synchronization, and real clinical activation. The inherited document validator still rejects non-synthetic content. The attestation provider remains unconfigured and therefore signature requests fail closed. PR #108 CI is pending; no database migration or integration test is claimed as passing until its jobs complete.
 
+
+## Implementation addendum — 2026-12-25
+
+The current PR branch now includes a synthetic-only clinical-document backend slice and a direct adapter to the repository's actual clinical-evolution v1 schema. The complete submitted snapshot is persisted inside a content-hashed revision and bound to the authorized patient, encounter and encounter record version. The template and policy references are retained but remain explicitly `unresolved` until an approved/effective institutional resolver exists.
+
+The clean PostgreSQL 17 migration, institutional/synthetic database migration, container smoke and static quality steps have passed in the latest CI run. The full test suite and stress simulations remain pending at the time of this update.
+
+A critical remaining design gap is manual typed capture provenance. Existing `evidence_refs` are resolved to reviewed source evidence. A typed statement from an intern is an authored clinical assertion, not independently verified evidence. Do not relax source validation or re-label text as external evidence. Implement a dedicated immutable capture-provenance source with author, encounter, time, content digest and an explicit `authored` state before treating ordinary typed/voice input as supported clinical-evolution evidence.
+
 ## Primary references
 
 - HL7 SDC 4.0.0 publication history: https://hl7.org/fhir/uv/sdc/history.html
