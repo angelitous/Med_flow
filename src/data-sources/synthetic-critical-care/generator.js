@@ -330,7 +330,7 @@ function buildMimicSyntheticDataset({ seed, patients }) {
     const subjectId = 990000000 + patientIndex + 1;
     const gender = random.bool(0.51) ? "M" : "F";
     const age = random.int(...DATASET_METHOD_PROFILES.mimic.syntheticAgeSamplingYears);
-    const patientAnchorDate = plusMinutes(startBase, patientIndex * 190 + random.int(0, 1440));
+    const patientAnchorDate = plusMinutes(startBase, random.int(0, 10 * 365 * 24 * 60));
     const anchorYear = patientAnchorDate.getUTCFullYear();
     const anchorYearGroupStart = 2008 + Math.floor((anchorYear - 2008) / 3) * 3;
     const anchorYearGroup = anchorYearGroupStart + " - " + Math.min(2022, anchorYearGroupStart + 2);
@@ -356,11 +356,14 @@ function buildMimicSyntheticDataset({ seed, patients }) {
     const admissionsForPerson = 1 + poisson(random, DATASET_METHOD_PROFILES.mimic.additionalAdmissionsPoissonMean);
 
     for (let admissionIndex = 0; admissionIndex < admissionsForPerson; admissionIndex += 1) {
-      const hadmId = ++hadmSequence;
-      admissionCount += 1;
       const admissionStart = plusMinutes(patientAnchorDate, admissionIndex * 250000);
+      const maxSourceDate = new Date("2022-12-31T23:59:59.000Z");
+      if (admissionStart >= maxSourceDate) break;
       const hospitalLosHours = random.int(30, 24 * 12);
       const discharge = plusMinutes(admissionStart, hospitalLosHours * 60);
+      if (discharge > maxSourceDate) break;
+      const hadmId = ++hadmSequence;
+      admissionCount += 1;
       const isEmergency = random.bool(DATASET_METHOD_PROFILES.mimic.syntheticEmergencyDepartmentShare);
       const edDurationMinutes = isEmergency ? random.int(30, 360) : 0;
       const edStart = isEmergency ? plusMinutes(admissionStart, -edDurationMinutes) : null;
