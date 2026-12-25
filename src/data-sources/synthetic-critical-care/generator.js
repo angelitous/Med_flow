@@ -26,6 +26,13 @@ const MIMIC_ICU_COLUMNS = {
   procedureevents: ["subject_id","hadm_id","stay_id","caregiver_id","starttime","endtime","storetime","itemid","value","valueuom","location","locationcategory","orderid","linkorderid","ordercategoryname","ordercategorydescription","patientweight","isopenbag","continueinnextdept","statusdescription","originalamount","originalrate"]
 };
 
+const MIMIC_ED_COLUMNS = {
+  edstays: ["subject_id","stay_id","hadm_id","intime","outtime","gender","race","arrival_transport","disposition"],
+  triage: ["subject_id","stay_id","temperature","heartrate","resprate","o2sat","sbp","dbp","pain","acuity","chiefcomplaint"],
+  vitalsign: ["subject_id","stay_id","charttime","temperature","heartrate","resprate","o2sat","sbp","dbp","rhythm","pain"],
+  diagnosis: ["subject_id","stay_id","seq_num","icd_code","icd_version","icd_title"]
+};
+
 const EICU_COLUMNS = {
   hospital: ["hospitalID","numbedscategory","teachingstatus","region"],
   patient: ["patientUnitStayID","patientHealthSystemStayID","gender","age","ethnicity","hospitalID","wardID","apacheAdmissionDx","admissionHeight","hospitalAdmitTime24","hospitalAdmitOffset","hospitalAdmitSource","hospitalDischargeYear","hospitalDischargeTime24","hospitalDischargeOffset","hospitalDischargeLocation","hospitalDischargeStatus","unitType","unitAdmitTime24","unitAdmitSource","unitVisitNumber","unitStayType","admissionWeight","dischargeWeight","unitDischargeTime24","unitDischargeOffset","unitDischargeLocation","unitDischargeStatus","uniquePid"],
@@ -151,14 +158,97 @@ function addTableRow(tables, name, row) {
   add(tables[name], row);
 }
 
+function addMimicEmergencyStay({ ed, hosp, random, subjectId, hadmId, gender, stayId, start, end }) {
+  const durationMinutes = Math.max(1, Math.round((end.getTime() - start.getTime()) / 60000));
+  const disposition = hadmId !== null
+    ? "ADMITTED"
+    : random.pick(["HOME", "TRANSFER", "LEFT WITHOUT BEING SEEN", "OTHER"]);
+  const arrivalTransport = random.pick(["WALK IN", "AMBULANCE", "UNKNOWN", "OTHER", "HELICOPTER"]);
+  addTableRow(ed, "edstays", {
+    subject_id: subjectId,
+    stay_id: stayId,
+    hadm_id: hadmId,
+    intime: formatTimestamp(start),
+    outtime: formatTimestamp(end),
+    gender,
+    race: "SYNTHETIC_NOT_A_DEMOGRAPHIC_REFERENCE",
+    arrival_transport: arrivalTransport,
+    disposition
+  });
+  addTableRow(hosp, "transfers", {
+    subject_id: subjectId,
+    hadm_id: hadmId,
+    transfer_id: stayId,
+    eventtype: "ed",
+    careunit: "Emergency Department",
+    intime: formatTimestamp(start),
+    outtime: formatTimestamp(end)
+  });
+
+  const severity = random.next();
+  const triageTemperatureF = round(random.normal(98.6 + severity * 0.6, 0.8), 1);
+  const heartRate = clamp(round(random.normal(82 + severity * 24, 12), 1), 35, 190);
+  const respiratoryRate = clamp(round(random.normal(17 + severity * 7, 4), 1), 5, 45);
+  const oxygenSaturation = clamp(round(random.normal(98 - severity * 7, 2), 1), 65, 100);
+  const systolic = clamp(round(random.normal(124 - severity * 22, 14), 1), 60, 230);
+  const diastolic = clamp(round(random.normal(76 - severity * 10, 9), 1), 25, 140);
+  const acuity = clamp(Math.round(1 + severity * 4), 1, 5);
+  addTableRow(ed, "triage", {
+    subject_id: subjectId,
+    stay_id: stayId,
+    temperature: random.bool(0.02) ? null : triageTemperatureF,
+    heartrate: random.bool(0.01) ? null : heartRate,
+    resprate: random.bool(0.02) ? null : respiratoryRate,
+    o2sat: random.bool(0.02) ? null : oxygenSaturation,
+    sbp: random.bool(0.01) ? null : systolic,
+    dbp: random.bool(0.01) ? null : diastolic,
+    pain: String(random.int(0, 10)),
+    acuity,
+    chiefcomplaint: random.pick([
+      "SYNTHETIC TEST — respiratory complaint",
+      "SYNTHETIC TEST — abdominal complaint",
+      "SYNTHETIC TEST — weakness",
+      "SYNTHETIC TEST — chest discomfort",
+      "SYNTHETIC TEST — fever"
+    ])
+  });
+
+  const cadenceMinutes = random.int(60, 240);
+  for (let offset = cadenceMinutes; offset < durationMinutes; offset += random.int(60, 240)) {
+    const charttime = plusMinutes(start, offset);
+    addTableRow(ed, "vitalsign", {
+      subject_id: subjectId,
+      stay_id: stayId,
+      charttime: formatTimestamp(charttime),
+      temperature: random.bool(0.1) ? null : round(random.normal(triageTemperatureF, 0.6), 1),
+      heartrate: random.bool(0.04) ? null : Math.round(random.normal(heartRate, 5)),
+      resprate: random.bool(0.06) ? null : Math.round(random.normal(respiratoryRate, 2)),
+      o2sat: random.bool(0.06) ? null : Math.round(random.normal(oxygenSaturation, 1.5)),
+      sbp: random.bool(0.05) ? null : Math.round(random.normal(systolic, 8)),
+      dbp: random.bool(0.05) ? null : Math.round(random.normal(diastolic, 6)),
+      rhythm: random.pick(["SYNTHETIC_NORMAL_TEST_RHYTHM", "SYNTHETIC_TEST_RHYTHM_VARIATION"]),
+      pain: String(random.int(0, 10))
+    });
+  }
+  const edDiagnosis = random.pick(SYNTHETIC_DIAGNOSES);
+  addTableRow(ed, "diagnosis", {
+    subject_id: subjectId,
+    stay_id: stayId,
+    seq_num: 1,
+    icd_code: edDiagnosis.code,
+    icd_version: 10,
+    icd_title: edDiagnosis.name
+  });
+}
+
 function buildMimicSyntheticDataset({ seed, patients }) {
   const random = makeRandom(seed ^ 0x4D494D49);
   const hosp = buildTables(MIMIC_HOSP_COLUMNS);
   const icu = buildTables(MIMIC_ICU_COLUMNS);
+  const ed = buildTables(MIMIC_ED_COLUMNS);
   const startBase = new Date("2022-01-01T00:00:00.000Z");
   let hadmSequence = 980000000;
   let transferSequence = 970000000;
-  let staySequence = 960000000;
   let labSequence = 950000000;
   let specimenSequence = 940000000;
   let prescriptionSequence = 930000000;
@@ -205,7 +295,15 @@ function buildMimicSyntheticDataset({ seed, patients }) {
       dod: null
     });
 
-    if (!random.bool(DATASET_METHOD_PROFILES.mimic.admittedPatientShare)) continue;
+    if (!random.bool(DATASET_METHOD_PROFILES.mimic.admittedPatientShare)) {
+      const edStart = plusMinutes(startBase, patientIndex * 190 + random.int(0, 1440));
+      const edEnd = plusMinutes(edStart, random.int(30, 720));
+      addMimicEmergencyStay({
+        ed, hosp, random, subjectId, hadmId: null, gender,
+        stayId: ++transferSequence, start: edStart, end: edEnd
+      });
+      continue;
+    }
     admittedPeople += 1;
     const admissionsForPerson = 1 + poisson(random, DATASET_METHOD_PROFILES.mimic.additionalAdmissionsPoissonMean);
 
@@ -215,7 +313,9 @@ function buildMimicSyntheticDataset({ seed, patients }) {
       const admissionStart = plusMinutes(startBase, patientIndex * 190 + admissionIndex * 250000 + random.int(0, 1440));
       const hospitalLosHours = random.int(30, 24 * 12);
       const discharge = plusMinutes(admissionStart, hospitalLosHours * 60);
-      const isEmergency = random.bool(0.72);
+      const isEmergency = random.bool(DATASET_METHOD_PROFILES.mimic.syntheticEmergencyDepartmentShare);
+      const edDurationMinutes = isEmergency ? random.int(30, 360) : 0;
+      const edStart = isEmergency ? plusMinutes(admissionStart, -edDurationMinutes) : null;
       const hasIcu = random.bool(DATASET_METHOD_PROFILES.mimic.icuStayPerAdmission);
       const preIcuHours = hasIcu ? random.int(2, Math.max(2, Math.min(24, Math.floor(hospitalLosHours * 0.35)))) : 0;
       const maxIcuHours = Math.max(12, Math.min(96, hospitalLosHours - preIcuHours - 2));
@@ -239,8 +339,8 @@ function buildMimicSyntheticDataset({ seed, patients }) {
         language: random.pick(["English", "Spanish", "Other"]),
         marital_status: random.pick(["SINGLE", "MARRIED", "WIDOWED", "UNKNOWN"]),
         race: "SYNTHETIC_NOT_A_DEMOGRAPHIC_REFERENCE",
-        edregtime: isEmergency ? formatTimestamp(admissionStart) : null,
-        edouttime: isEmergency ? formatTimestamp(plusMinutes(admissionStart, random.int(60, 360))) : null,
+        edregtime: isEmergency ? formatTimestamp(edStart) : null,
+        edouttime: isEmergency ? formatTimestamp(admissionStart) : null,
         hospital_expire_flag: 0
       });
       addTableRow(hosp, "diagnoses_icd", {
@@ -250,6 +350,13 @@ function buildMimicSyntheticDataset({ seed, patients }) {
         icd_code: diagnosis.code,
         icd_version: 10
       });
+
+      if (isEmergency) {
+        addMimicEmergencyStay({
+          ed, hosp, random, subjectId, hadmId, gender,
+          stayId: ++transferSequence, start: edStart, end: admissionStart
+        });
+      }
 
       const transferRows = [];
       if (hasIcu) {
@@ -291,7 +398,7 @@ function buildMimicSyntheticDataset({ seed, patients }) {
           intime: formatTimestamp(transfer.intime),
           outtime: formatTimestamp(transfer.outtime)
         });
-        if (transfer.careunit.includes("Intensive Care")) currentStayId = ++staySequence;
+        if (transfer.careunit.includes("Intensive Care")) currentStayId = transferId;
       }
 
       const labCount = random.int(2, 5);
@@ -486,9 +593,15 @@ function buildMimicSyntheticDataset({ seed, patients }) {
     profile: "mimic_iv_3_1_synthetic",
     seed,
     patientsRequested: patients,
-    generated: { admittedPeople, admissionCount, icuStayCount },
-    tables: { hosp, icu },
-    tableCount: Object.values(hosp).length + Object.values(icu).length
+    generated: {
+      admittedPeople,
+      admissionCount,
+      icuStayCount,
+      emergencyDepartmentStays: ed.edstays.rows.length,
+      emergencyOnlyPatients: ed.edstays.rows.filter(row => row.hadm_id === null).length
+    },
+    tables: { hosp, icu, ed },
+    tableCount: Object.values(hosp).length + Object.values(icu).length + Object.values(ed).length
   };
   validateMimicSyntheticDataset(dataset);
   return dataset;
