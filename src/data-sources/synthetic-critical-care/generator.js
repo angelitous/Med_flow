@@ -721,44 +721,37 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
     ageNumber: Math.round(clamp(random.normal(paper.ageMeanYears, paper.ageStandardDeviationYears), 18, 110)),
     ethnicity: "Synthetic distribution — not a population estimate"
   }));
-  let stayNumber = 0;
   for (const person of patientsUnique) {
-    const visitCount = 1 + (random.bool(DATASET_METHOD_PROFILES.eicu.repeatUnitStayProbability) ? 1 : 0);
-    let sharedHospitalStayId = null;
-    let sharedHospitalId = null;
+    const visitCount = 1 + (random.bool(DATASET_METHOD_PROFILES.eicu.repeatPatientReadmissionProbability) ? 1 : 0);
+    let lastHospitalDischarge = null;
     for (let visit = 0; visit < visitCount; visit += 1) {
-      stayNumber += 1;
-      const unit = visit > 0 && sharedHospitalId
-        ? random.pick(network.units.filter(candidate => candidate.hospitalID === sharedHospitalId))
-        : random.pick(network.units);
+      const unit = random.pick(network.units);
       const unitDurationDays = clamp(
         Math.exp(random.normal(paper.icuLosLogMean, paper.icuLosLogStandardDeviation)),
         0.25,
         12
       );
       const unitDischargeOffset = Math.max(periodicIntervalMinutes, Math.round(unitDurationDays * 24 * 60));
-      const unitAdmitClockOffset = random.int(0, 23 * 60);
-      const unitAdmitBase = plusMinutes(baseDate, random.int(0, 365 * 2 * 24 * 60 - 14 * 24 * 60));
-      const unitAdmitDate = plusMinutes(unitAdmitBase, unitAdmitClockOffset);
+      const unitAdmitDate = visit === 0
+        ? plusMinutes(baseDate, random.int(0, 365 * 24 * 60))
+        : plusMinutes(lastHospitalDischarge, random.int(30 * 24 * 60, 90 * 24 * 60));
       const hospitalAdmitOffset = -random.int(60, 48 * 60);
-      const hospitalDischargeOffset = unitDischargeOffset + random.int(60, 24 * 60);
       const patientUnitStayID = ++ids.patientUnitStay;
-      const patientHealthSystemStayID = visit === 0 || !sharedHospitalStayId ? ++ids.patientHealthSystemStay : sharedHospitalStayId;
-      if (visit === 0) {
-        sharedHospitalStayId = patientHealthSystemStayID;
-        sharedHospitalId = unit.hospitalID;
-      }
-      const hospitalID = visit > 0 && sharedHospitalId ? sharedHospitalId : unit.hospitalID;
+      const patientHealthSystemStayID = ++ids.patientHealthSystemStay;
+      const hospitalID = unit.hospitalID;
       const assignedUnit = unit;
-      const interfaceFlags = interfaceByHospital.get(hospitalID) || interfaceByHospital.get(unit.hospitalID);
+      const interfaceFlags = interfaceByHospital.get(hospitalID);
       const hospitalAdmitDate = plusMinutes(unitAdmitDate, hospitalAdmitOffset);
+      const syntheticExpired = random.bool(paper.observedHospitalMortalityShare);
+      const hospitalDischargeOffset = syntheticExpired
+        ? unitDischargeOffset
+        : unitDischargeOffset + random.int(60, 24 * 60);
       const hospitalDischargeDate = plusMinutes(unitAdmitDate, hospitalDischargeOffset);
       const severity = random.next();
       const ventilated = random.bool(DATASET_METHOD_PROFILES.eicu.ventilationProbability);
       const intubated = ventilated && random.bool(DATASET_METHOD_PROFILES.eicu.intubationConditionalOnVentilation);
       const dialysis = random.bool(DATASET_METHOD_PROFILES.eicu.dialysisProbability);
       const admissionDiagnosis = random.pick(SYNTHETIC_DIAGNOSES);
-      const syntheticExpired = random.bool(paper.observedHospitalMortalityShare);
       const stay = {
         patientUnitStayID,
         patientHealthSystemStayID,
@@ -794,7 +787,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
         unitType: assignedUnit.unitType,
         unitAdmitTime24: clockTime(unitAdmitDate),
         unitAdmitSource: random.pick(["Emergency Department", "Floor", "Operating Room", "Other ICU"]),
-        unitVisitNumber: visit + 1,
+        unitVisitNumber: 1,
         unitStayType: visit === 0 ? "admit" : "readmit",
         admissionWeight: round(random.normal(78, 15), 2),
         dischargeWeight: round(random.normal(79, 15), 2),
@@ -987,6 +980,8 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
           sensitivityLevel: random.pick(["SYNTHETIC_SENSITIVE", "SYNTHETIC_INTERMEDIATE", "SYNTHETIC_RESISTANT"])
         });
       }
+      lastHospitalDischarge = hospitalDischargeDate;
+      if (syntheticExpired) break;
     }
   }
 
