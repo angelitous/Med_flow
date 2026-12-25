@@ -51,7 +51,7 @@ const EICU_COLUMNS = {
   allergy: ["allergyID","patientUnitStayID","allergyOffset","allergyEnteredOffset","allergyNoteType","specialtyType","userType","rxIncluded","writtenInEICU","drugName","allergyType","allergyName","drugHiclSeqno"],
   apachepatientresult: ["apachePatientsResultsID","patientUnitStayID","physicianSpeciality","physicianInterventionCategory","acutePhysiologyScore","apacheScore","apacheVersion","predictedICUMortality","actualICUMortality","predictedICULOS","actualICULOS","predictedHospitalMortality","actualHospitalMortality","predictedHospitalLOS","actualHospitalLOS","preopMI","preopCardiacCath","ptcaWithin24h","unabridgedUnitLOS","unabridgedHospLOS","actualVentDays","predVentDays","unabridgedActualVentDays"],
   apachepredvar: ["apachePredVarID","patientUnitStayID","sicuDay","saps3day1","saps3today","saps3yesterday","gender","teachType","region","bedCount","admitSource","graftCount","meds","verbal","motor","eyes","age","admitDiagnosis","thrombolytics","diedInHospital","aids","hepaticFailure","lymphoma","metastaticCancer","leukemia","immunosuppression","cirrhosis","electiveSurgery","activeTx","readmit","ima","midur","ventDay1","oobVentDay1","oobIntubDay1","diabetes","managementSystem","var03hspxlos","pao2","fio2","ejectFx","creatinine","dischargeLocation","visitNumber","amiLocation","day1Meds","day1Verbal","day1Motor","day1Eyes","day1Pao2","day1Fio2"],
-  careplancareprovider: ["cplCareProviderID","patientUnitStayID","careProviderSaveOffset","providerType","specialty","interventionCategory","managingPhysician","activeUponDischarge"],
+  careplancareprovider: ["cplCareProvderID","patientUnitStayID","careProviderSaveOffset","providerType","specialty","interventionCategory","managingPhysician","activeUponDischarge"],
   careplaneol: ["cplEolID","patientUnitStayID","cplEolSaveOffset","cplEolDiscussionOffset","activeUponDischarge"],
   careplangeneral: ["cplGeneralID","patientUnitStayID","activeUponDischarge","cplItemOffset","cplGroup","cplItemValue"],
   careplangoal: ["cplGoalID","patientUnitStayID","cplGoalOffset","cplGoalCategory","cplGoalValue","cplGoalStatus","activeUponDischarge"],
@@ -947,7 +947,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
       if (random.bool(DATASET_METHOD_PROFILES.eicu.engineeringAssumptions.eventGenerationProbabilities.carePlanCareProvider)) {
         const offset = random.int(0, Math.max(1, unitDischargeOffset - 1));
         addTableRow(tables, "careplancareprovider", {
-          cplCareProviderID: ++ids.carePlanCareProvider,
+          cplCareProvderID: ++ids.carePlanCareProvider,
           patientUnitStayID,
           careProviderSaveOffset: offset,
           providerType: "SYNTHETIC_TEST_PROVIDER",
