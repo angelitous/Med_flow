@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { generateSyntheticCriticalCare } from "../src/data-sources/synthetic-critical-care/generator.js";
+import { auditSyntheticCriticalCarePackage, generateSyntheticCriticalCare } from "../src/data-sources/synthetic-critical-care/generator.js";
 
 function parseArguments(argv) {
   const result = new Map();
@@ -42,6 +42,7 @@ function printHelp() {
     "  --units=INTEGER                    eICU profile; default: 335",
     "  --periodic-minutes=5|10|15|30|60   eICU vitalPeriodic interval; default: 5",
     "  --output=PATH                     Default: .local/medflow-data-sources/synthetic-critical-care",
+    "  --audit-only                       Verify existing manifests, gzip, headers, row counts and SHA-256 without generating data",
     "",
     "Creates selected MIMIC-IV 3.1 and/or eICU-CRD 2.0 table subsets as CSV.GZ.",
     "All identifiers and rows are generated locally. No provider data, credentials or",
@@ -56,6 +57,13 @@ export async function runSyntheticCriticalCareCommand(argv) {
     printHelp();
     return;
   }
+  const outputDir = resolve(args.get("output") || ".local/medflow-data-sources/synthetic-critical-care");
+  if (args.has("audit-only")) {
+    const audit = await auditSyntheticCriticalCarePackage(outputDir);
+    process.stdout.write(JSON.stringify(audit, null, 2) + "\n");
+    if (!audit.valid) process.exitCode = 1;
+    return;
+  }
   const summary = await generateSyntheticCriticalCare({
     profile: args.get("profile") || "both",
     patients: numberOption(args, "patients", 500),
@@ -63,7 +71,7 @@ export async function runSyntheticCriticalCareCommand(argv) {
     hospitalCount: numberOption(args, "hospitals", 208),
     unitCount: numberOption(args, "units", 335),
     periodicIntervalMinutes: numberOption(args, "periodic-minutes", 5),
-    outputDir: resolve(args.get("output") || ".local/medflow-data-sources/synthetic-critical-care")
+    outputDir
   });
   process.stdout.write(JSON.stringify(summary, null, 2) + "\n");
 }
