@@ -1,12 +1,18 @@
 # MEDFLOW — Synthetic critical-care datasets: MIMIC-IV and eICU-CRD
 
-**Status:** deterministic structural test fixtures; not copies, extracts, reconstructions, or validated replicas of the restricted source databases.
+**Status:** deterministic, source-shaped software fixtures. These files are not copies, extracts, reconstructions, or validated replicas of the restricted source databases.
 
-## Purpose
+## Purpose and isolation
 
-Credentialed access to MIMIC-IV and full eICU-CRD is pending. MEDFLOW can meanwhile develop and test source-specific ingestion contracts against synthetic relational packages using the published schema, identifier hierarchy, timestamp conventions, table semantics, and a clearly separated set of paper-reported cohort anchors.
+PhysioNet credentialed access to MIMIC-IV and full eICU-CRD is pending. MEDFLOW can develop source-specific ingestion contracts now by generating synthetic relational packages that follow documented table structures, identifier hierarchies, time conventions, and selected cohort-level parameters.
 
-The generator emits CSV.GZ packages in a local ignored directory. It never downloads, reads, uploads, or derives values from restricted records. It does not write to PostgreSQL, PISET, or the institutional clinical Core.
+The generator:
+- creates CSV.GZ packages locally in `.local/medflow-data-sources/synthetic-critical-care`;
+- creates a per-profile provenance manifest and a generation report with SHA-256 hashes;
+- never downloads, reads, uploads, or derives values from restricted patient records;
+- never writes rows to PostgreSQL, PISET, or the institutional clinical Core.
+
+Every package declares `SYNTHETIC_ONLY`, `containsRealPatientData=false`, and `derivedFromRestrictedRows=false`. Generated values must not be presented as actual MIMIC/eICU records.
 
 ## Evidence base and structural choices
 
@@ -16,17 +22,24 @@ References:
 - Johnson et al. (2023), *MIMIC-IV, a freely accessible electronic health record dataset*, Scientific Data. DOI: https://doi.org/10.1038/s41597-022-01899-x
 - Official MIMIC-IV v3.1 release and release notes: https://physionet.org/content/mimiciv/3.1/
 - Official schema overview: https://mimic.mit.edu/docs/iv/about/schema-overview.html
-- Official PostgreSQL loader/schema: https://github.com/MIT-LCP/mimic-code/tree/main/mimic-iv/buildmimic/postgres
+- Official PostgreSQL schema/loader: https://github.com/MIT-LCP/mimic-code/tree/main/mimic-iv/buildmimic/postgres
+- MIMIC-IV-ED paper/data documentation: https://physionet.org/content/mimic-iv-ed/2.2/
 
-The fixture preserves these structural constraints:
+The synthetic package keeps three source modules distinct:
 
-- \`subject_id\` identifies the person; \`hadm_id\` identifies a hospitalization; \`stay_id\` identifies an ICU stay.
-- The hospital-wide \`hosp\` module and ICU \`icu\` module remain separate.
-- Hospital rows include patients, admissions, transfers, diagnoses, laboratory dictionary/results, and prescriptions.
-- ICU rows include ICU stays, caregiver and item dictionaries, chart events, input events, output events, and procedure events.
-- ICU event tables carry \`stay_id\` and \`itemid\`; \`d_items\` resolves the event concept. This is a small structural subset, not all MIMIC-IV tables.
+- `hosp`: `patients`, `admissions`, `transfers`, `diagnoses_icd`, `d_icd_diagnoses`, `d_labitems`, `labevents`, and `prescriptions`.
+- `icu`: `icustays`, `caregiver`, `d_items`, `chartevents`, `inputevents`, `outputevents`, and `procedureevents`.
+- `ed`: `edstays`, `triage`, `vitalsign`, and `diagnosis`.
 
-The release notes describe 364,627 unique individuals, 223,452 people with at least one hospitalization, 546,028 hospitalizations, and 94,458 ICU stays in the v3.0 cohort. MEDFLOW uses the derived ratios only to set a synthetic *administrative hierarchy* (probability of a person having an admission, repeat admissions, and ICU stays per admission). They are not exact targets, and the generated count will not be forced to equal the original cohort.
+The generator respects the source identifier hierarchy: `subject_id` identifies a person, `hadm_id` a hospitalization, and `stay_id` an ICU stay or ED stay in the ED module. ICU events link by `stay_id` and `itemid`; `d_items` resolves the ICU item. ED stays link to hospital admissions when admitted; an ED-only encounter has a null `hadm_id`. The ED stay is joined to the corresponding ED transfer event. ICU stay IDs are derived from the transfer ID of the ICU-entry location.
+
+The MIMIC-IV release notes report 364,627 unique individuals, 223,452 people with at least one hospitalization, 546,028 hospital admissions, and 94,458 ICU stays in the published cohort. The ED module's release documentation reports 425,087 ED stays, including 141,175 people seen in the ED without a hospital admission. MEDFLOW uses these counts only as coarse hierarchy/scaling anchors. It does not force the small synthetic sample to match source counts.
+
+ED details retained by the fixture:
+- Triage uses ESI-style acuity 1–5 (1 is most acute), without inventing a separate timestamp field; in the source, ED arrival time is the closest approximation for triage time.
+- Triage temperature is generated in Fahrenheit, matching the ED field convention.
+- ED vital signs use irregular 1–4 hour intervals rather than an artificial continuous monitor stream.
+- ED missingness rates are taken as approximate software parameters from MIMIC-IV-ED v2.1 table documentation; these are not asserted as v3.1-specific rates.
 
 ### eICU-CRD 2.0
 
@@ -35,88 +48,101 @@ References:
 - Official PhysioNet eICU-CRD 2.0 release: https://physionet.org/content/eicu-crd/2.0/
 - Official schema and table descriptions: https://eicu.mit.edu/gettingstarted/overview/
 - Official PostgreSQL DDL: https://github.com/MIT-LCP/eicu-code/blob/main/build-db/postgres/postgres_create_tables.sql
-- Periodic-vital table description: https://github.com/MIT-LCP/eicu-code/blob/main/website/content/eicutables/vitalPeriodic.md
+- `vitalPeriodic` table documentation: https://github.com/MIT-LCP/eicu-code/blob/main/website/content/eicutables/vitalPeriodic.md
 - eICU patient/hospital/data-quality characterization: https://pubmed.ncbi.nlm.nih.gov/33044284/
-- Patient cohort description: https://medinform.jmir.org/2019/1/e13006/
-- ICU length-of-stay quantiles cross-dataset summary: https://academic.oup.com/gigascience/article/doi/10.1093/gigascience/giad041/7198370
+- ICU length-of-stay quantiles: https://academic.oup.com/gigascience/article/doi/10.1093/gigascience/giad041/7198370
 
-The fixture preserves these source distinctions:
+The source's multi-centre structure is retained: `hospitalID` identifies a contributing hospital, `wardID` identifies a unit, `patientUnitStayID` identifies a unit stay, `patientHealthSystemStayID` groups a hospital-system stay, and `uniquePid` links repeat encounters for a person. Clinical offsets are minute offsets relative to unit admission.
 
-- \`patientUnitStayID\` is the unit-stay key; \`patientHealthSystemStayID\` groups a hospital-system stay; \`uniquePid\` links repeat stays for a synthetic person.
-- \`hospitalID\` and \`wardID\` preserve the multi-hospital/multi-unit relationship.
-- Clinical event times use minute offsets from the unit admission time.
-- \`medication\` represents orders. It is not evidence that the medication was administered. \`infusionDrug\` is generated separately for continuous infusions.
-- \`vitalPeriodic\` is emitted on the five-minute grid. The eICU documentation describes one-minute averages archived as five-minute medians, and warns that monitor values may be unvalidated. \`saO2\` is treated as monitor SpO2, not arterial blood-gas oxygen saturation.
-- Hospital-level interface availability is modelled explicitly. A missing lab/vital/medication table row can represent an unavailable source interface; it must not be translated into proof that an event did not happen.
+The selected eICU output tables include:
+- episode, admission and diagnosis: `hospital`, `patient`, `admissiondx`, `diagnosis`;
+- physiologic and laboratory observations: `lab`, `customlab`, `vitalPeriodic`, `vitalAperiodic`, `apacheApsVar`;
+- medication and fluid: `medication`, `infusionDrug`, `admissionDrug`, `intakeOutput`, `allergy`;
+- nursing, history and care planning: `note`, `nurseAssessment`, `nurseCare`, `nurseCharting`, `pastHistory`, `physicalExam`, `carePlanCareProvider`, `carePlanEOL`, `carePlanGeneral`, `carePlanGoal`, `carePlanInfectiousDisease`;
+- respiratory and treatment: `treatment`, `respiratoryCare`, `respiratoryCharting`, `microLab`.
+
+Two important source semantics are preserved:
+- `medication` represents active medication orders; it does not prove administration. Continuous infusions are represented separately in `infusionDrug`. `admissionDrug` is a sparse prior-to-ICU medication-history table.
+- `vitalPeriodic` represents monitor-derived five-minute median values (the documentation describes one-minute averages archived as five-minute medians). These values are not necessarily validated by a bedside provider. `saO2` is treated as monitor SpO2, not arterial blood-gas oxygen saturation.
+
+Hospital-level interface coverage is modelled explicitly. When an interface is absent, the corresponding synthetic rows are absent. Missing source rows must not be interpreted as proof that an event did not occur.
+
+`apacheApsVar` contains synthetic physiologic inputs only. `apachePatientResult` and `apachePredVar` headers are emitted, but no rows are generated: MEDFLOW does not fabricate APACHE scores, risk predictions, or outcome probabilities.
+
+The current eICU fixture models a repeated `uniquePid` encounter as a separate hospital-system stay. It does not yet model multiple ICU unit transfers within the same hospital-system stay; this is a deliberate mapping gap to resolve against the authorized release schema and data once access is granted.
 
 ## Parameter provenance
 
 | Parameter | Value or rule | Provenance |
 |---|---|---|
-| MIMIC person/admission/ICU hierarchy | source release counts above; ratios derived from those counts | MIMIC-IV release notes |
-| eICU unique patients, unit encounters, hospitals, units | 139,367; 200,859; 208; 335 | eICU-CRD paper |
-| eICU age | mean 62.1 years, SD 16.7; truncated to an adult synthetic range with a \`>89\` top-code | published eICU cohort description |
-| eICU male/female/other shares | 53.96% / 45.95% / 0.09% | published eICU cohort description |
-| eICU ICU LOS | median 1.57 days, IQR 0.82–2.97; approximated with a log-normal generator whose parameters are derived from these three quantiles | cross-dataset ICU summary |
-| Ventilation / intubation / dialysis | generator uses midpoints of published reported ranges 20–33%, 15–24%, and 3–5% | eICU data-quality characterization; authors report query-method variation |\n| Observed hospital mortality | 5.4% synthetic discharge-status parameter | eICU data-quality characterization; used only as an outcome-field stress parameter, not to generate clinical truth or model labels |
-| eICU monitor interval | 5 minutes | eICU table documentation |
-| Per-hospital interface coverage | 88% lab, 92% periodic vitals, 78% medication, 80% intake/output by default | **MEDFLOW engineering stress knobs, not measured source prevalence** |
-| Repeat synthetic eICU unit stay | 10% by default | **MEDFLOW engineering assumption** |
-| Lab frequency, event density, medication names, physiologic noise and synthetic diagnosis mix | deterministic seeded distributions | **MEDFLOW test assumptions, not paper estimates** |
-| MIMIC age mix, LOS, event density and ventilation rate | seeded values/assumptions | **MEDFLOW test assumptions unless explicitly named as a release-scale ratio above** |
+| MIMIC-IV cohort hierarchy | 364,627 persons; 223,452 with hospitalization; 546,028 hospital admissions; 94,458 ICU stays | MIMIC-IV release notes; published cohort anchors |
+| MIMIC-IV-ED | 425,087 ED stays; 141,175 ED-only persons | MIMIC-IV-ED release paper/documentation |
+| MIMIC ED triage and vitals missingness | approximate per-field rates derived from documented MIMIC-IV-ED v2.1 missing counts | Official ED table documentation; used as software QA parameters, not asserted as MIMIC-IV 3.1 rates |
+| eICU cohort | 139,367 unique patients; 200,859 patient-unit encounters; 208 hospitals; 335 units | eICU-CRD paper |
+| eICU age and gender | age mean 62.1 years, SD 16.7; male 53.96%, female 45.95%, other 0.09% | Published eICU cohort description |
+| eICU ICU length of stay | median 1.57 days; IQR 0.82–2.97; log-normal `mu` and `sigma` derived from those quantiles | Published cross-dataset ICU summary; generator is an approximation, not a fit to raw records |
+| eICU ventilation / intubation / dialysis | midpoint of published reported ranges 20–33%, 15–24%, and 3–5% | eICU data-quality characterization; source authors report query-method variation |
+| eICU observed hospital mortality | 5.4%, as a synthetic discharge-status stress parameter independent of generated diagnosis labels | eICU data-quality characterization; not used as clinical truth |
+| eICU monitor interval | 5 minutes | Official `vitalPeriodic` table documentation |
+| eICU repeat encounter probability | one Bernoulli readmission opportunity; adjusted for the independent 5.4% synthetic mortality parameter to approximate the cohort mean encounters/person | Derived approximation from 200,859 / 139,367; does not reproduce the empirical repeat-count distribution |
+| eICU interface coverage | 88% lab, 92% periodic vitals, 78% medication, 80% intake/output | **MEDFLOW engineering stress knobs; not measured paper prevalence** |
+| eICU hospital size categories and unit-allocation weights | right-skewed synthetic distribution with minimum one unit per hospital | **MEDFLOW engineering assumption**; published sources motivate a multicentre and small/medium-centred shape, but not these exact weights |
+| eICU note/nursing/care-plan/respiratory row probabilities | configurable Bernoulli generation probabilities in the method profile | **MEDFLOW engineering assumptions**; not source prevalence estimates |
+| MIMIC age range, admission LOS, event density and medication mix | seeded synthetic distributions | **MEDFLOW test assumptions**, not published marginal distributions |
+| MIMIC ED-linked admission share | approximate derived ratio `(425087 - 141175) / 546028` | **MEDFLOW hierarchy approximation**, not a published conditional probability |
+| MIMIC and eICU diagnosis labels | `SYN000x` software-only categories | **MEDFLOW engineering labels**, not ICD coding or clinical diagnosis |
+| APACHE result tables | schema headers only; zero generated result rows | Deliberate no-fabrication control; no synthetic score/prediction ground truth |
 
-The 5.4% observed-hospital-mortality figure is a source-cohort characterization anchor only. It is not used to label disease phenotypes, establish a validated outcome model, or estimate mortality for an actual hospital. The eICU cohort age and ICU length-of-stay parameters are distribution anchors, not a claim that a normal/log-normal random generator reproduces the real source distribution. Intervention ranges vary with query definitions in the source paper; the midpoint only creates repeatable software test cases.
+The parameter anchors do not imply that a normal or log-normal generator reproduces the real source distributions. Query definitions affect some intervention rates. Synthetic values do not encode causal or diagnostic relationships and are not model labels.
 
 ## Output
 
 Default invocation:
 
-\`\`\`powershell
+```powershell
 npm run medflow:data-synthetic-critical-care
-\`\`\`
+```
 
 Equivalent direct invocation:
 
-\`\`\`powershell
+```powershell
 node scripts/generate-synthetic-critical-care.js --profile=both --patients=500 --seed=20261225 --hospitals=208 --units=335 --periodic-minutes=5 --output=.local/medflow-data-sources/synthetic-critical-care
-\`\`\`
+```
 
 Profile-specific runs:
 
-\`\`\`powershell
+```powershell
 node scripts/generate-synthetic-critical-care.js --profile=mimic --patients=1000
 node scripts/generate-synthetic-critical-care.js --profile=eicu --patients=1000 --hospitals=208 --units=335 --periodic-minutes=5
-\`\`\`
+```
 
-The default output is ignored by Git:
+The local output contains:
+- `.local/medflow-data-sources/synthetic-critical-care/mimic-iv-3.1-synthetic/hosp/*.csv.gz`
+- `.local/medflow-data-sources/synthetic-critical-care/mimic-iv-3.1-synthetic/icu/*.csv.gz`
+- `.local/medflow-data-sources/synthetic-critical-care/mimic-iv-3.1-synthetic/ed/*.csv.gz`
+- `.local/medflow-data-sources/synthetic-critical-care/eicu-crd-2.0-synthetic/eicu/*.csv.gz`
+- per-profile `synthetic-manifest.json` and top-level `generation-report.json`.
 
-- \`.local/medflow-data-sources/synthetic-critical-care/mimic-iv-3.1-synthetic/hosp/*.csv.gz\`
-- \`.local/medflow-data-sources/synthetic-critical-care/mimic-iv-3.1-synthetic/icu/*.csv.gz\`
-- \`.local/medflow-data-sources/synthetic-critical-care/eicu-crd-2.0-synthetic/eicu/*.csv.gz\`
-- Per-profile \`synthetic-manifest.json\`, plus \`generation-report.json\`.
-
-The MIMIC and eICU profiles intentionally use synthetic ID ranges, synthetic diagnostic code strings (\`SYN000x\`), and conspicuous synthetic labels. The CSV column names and selected table relationships are source-shaped; the clinical content is not.
+The MIMIC and eICU profiles intentionally use synthetic ID ranges, synthetic diagnostic code strings (`SYN000x`), and conspicuous synthetic values. CSV column names and selected table relationships are source-shaped; clinical content is not.
 
 ## Validation included
 
-The generator rejects invalid parameters and validates before writing:
+The generator validates before writing:
+- person/admission/ICU/ED/transfer foreign-key scope and identifier uniqueness;
+- MIMIC `stay_id` / `itemid` dictionary relationships, ED-to-transfer mapping, triage range, ED-vitals time bounds and ICU event time bounds;
+- eICU hospital/unit/stay scope, patient-system-stay uniqueness, offset bounds, medication order/start/stop chronology and nursing/respiratory entry ordering;
+- eICU interface-driven missingness and the exact configured `vitalPeriodic` interval;
+- synthetic manifests, gzip CSV headers and per-file SHA-256 digests.
 
-- foreign-key scope across patients, admissions, transfers, ICU stays and event tables;
-- \`stay_id\` and \`itemid\` dictionary links in the MIMIC profile;
-- unit-stay and hospital IDs in the eICU profile;
-- offset/time bounds and medication order/start/stop chronology;
-- exact configured five-minute periodic sampling intervals;
-- manifest classification and per-file SHA-256 hashes.
-
-The automated tests additionally verify determinism for a fixed seed, interface-driven missingness, gzip CSV headers and output-manifest flags.
+Tests cover deterministic output for fixed seeds, ED-only MIMIC encounters, eICU repeated-patient encounters, interface absence, APACHE no-fabrication controls and local artifact manifests. These are software/schema integrity tests, not clinical validation.
 
 ## Explicit limits and acceptance boundary
 
-1. **Structural subset:** neither generated profile contains all tables/columns in the full source release. Use the source-specific DDL and official versioned package once credentials arrive to close mapping gaps.
-2. **No clinical distribution validation:** generated vital signs, labs, interventions, diagnoses and outcomes are software fixtures. They are not a reference standard, treatment recommendation, or clinically representative cohort.
-3. **No model-training permission:** do not use them to report model performance, clinical accuracy, generalization or benefit.
-4. **No Mexican population inference:** neither source represents Querétaro or the Mexican hospital network. The multi-hospital shape is a schema/ETL test scaffold only.
+1. **Structural subset:** neither generated profile contains every table/column in the complete release. Compare against the exact source DDL and versioned package after credentialed access is granted.
+2. **No clinical distribution validation:** generated vital signs, labs, interventions, diagnoses, ventilation and outcomes are software fixtures. They are not clinical ground truth, a treatment recommendation, or a clinically representative cohort.
+3. **No model-training or evaluation claim:** do not use these fixtures to report clinical accuracy, model generalization, model benefit, or performance against a reference standard.
+4. **No Mexican population inference:** neither source represents Querétaro or the Mexican hospital network. The multi-hospital structure is an ETL/schema stress scaffold only.
 5. **No source connection claim:** generator output is local synthetic staging, not an upstream MIMIC/eICU connection.
-6. **No clinical Core write:** generated files are not imported into production/institutional patient tables.
+6. **No clinical Core write:** these fixtures are not imported into production or institutional patient tables.
 
-When PhysioNet access is granted, run a release-specific schema comparison against MIMIC-IV 3.1 and eICU-CRD 2.0, then execute the same referential-integrity and temporal QA suite on the authorized local data without copying raw restricted rows to GitHub, CI, this chat, or external services.
+When PhysioNet access is granted, perform a release-specific schema and field-width comparison against MIMIC-IV 3.1 and eICU-CRD 2.0. Then run the same integrity and temporal QA suite against the authorized local data. Do not copy restricted raw rows to GitHub, CI, this chat, or external services.
