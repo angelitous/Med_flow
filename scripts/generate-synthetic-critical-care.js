@@ -41,6 +41,7 @@ function printHelp() {
     "  --hospitals=INTEGER                eICU profile; default: 208",
     "  --units=INTEGER                    eICU profile; default: 335",
     "  --periodic-minutes=5|10|15|30|60   eICU vitalPeriodic interval; default: 5",
+    "  --interface-profile=source-default|complete|sparse|offline  Default: source-default",
     "  --output=PATH                     Default: .local/medflow-data-sources/synthetic-critical-care",
     "  --audit-only                       Verify existing manifests, gzip, headers, row counts and SHA-256 without generating data",
     "",
@@ -58,6 +59,15 @@ export async function runSyntheticCriticalCareCommand(argv) {
     return;
   }
   const outputDir = resolve(args.get("output") || ".local/medflow-data-sources/synthetic-critical-care");
+  const interfaceProfile = args.get("interface-profile") || "source-default";
+  const interfaceProfiles = {
+    complete: { lab: 1, vitalPeriodic: 1, medication: 1, intakeOutput: 1 },
+    sparse: { lab: 0.25, vitalPeriodic: 0.4, medication: 0.3, intakeOutput: 0.35 },
+    offline: { lab: 0, vitalPeriodic: 0, medication: 0, intakeOutput: 0 }
+  };
+  if (!["source-default", ...Object.keys(interfaceProfiles)].includes(interfaceProfile)) {
+    throw new TypeError("--interface-profile must be source-default, complete, sparse or offline");
+  }
   if (args.has("audit-only")) {
     const audit = await auditSyntheticCriticalCarePackage(outputDir);
     process.stdout.write(JSON.stringify(audit, null, 2) + "\n");
@@ -71,6 +81,7 @@ export async function runSyntheticCriticalCareCommand(argv) {
     hospitalCount: numberOption(args, "hospitals", 208),
     unitCount: numberOption(args, "units", 335),
     periodicIntervalMinutes: numberOption(args, "periodic-minutes", 5),
+    interfaceCoverage: interfaceProfile === "source-default" ? undefined : interfaceProfiles[interfaceProfile],
     outputDir
   });
   process.stdout.write(JSON.stringify(summary, null, 2) + "\n");
