@@ -1615,6 +1615,11 @@ async function writeDatasetProfile(root, datasetName, modules, details) {
     derivedFromRestrictedRows: false,
     intendedUse: ["schema-contract tests", "ETL rehearsal", "referential-integrity tests", "temporal validation", "load and failure testing"],
     prohibitedClaims: ["not source data", "not clinically representative", "not clinical validation", "not training evidence", "not a Mexican population estimate"],
+    schemaTableCount: files.length,
+    populatedTableCount: files.filter(file => file.rows > 0).length,
+    emptyHeaderTableCount: files.filter(file => file.rows === 0).length,
+    emptyHeaderTables: files.filter(file => file.rows === 0).map(file => file.path),
+    schemaCoverageStatus: "ALL_INCLUDED_SOURCE_DDL_TABLES_HAVE_HEADERS_POPULATED_ROWS_ARE_SYNTHETIC_SUBSET_ONLY",
     ...details,
     files
   };
