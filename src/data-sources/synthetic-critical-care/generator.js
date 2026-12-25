@@ -918,7 +918,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
           allergyID: ++ids.allergy,
           patientUnitStayID,
           allergyOffset: offset,
-          allergyEnteredOffset: offset + random.int(0, 15),
+          allergyEnteredOffset: Math.min(unitDischargeOffset, offset + random.int(0, 15)),
           allergyNoteType: "SYNTHETIC_TEST_NOTE",
           specialtyType: "SYNTHETIC",
           userType: "SYNTHETIC_TEST_USER",
@@ -1007,7 +1007,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
           noteID: ++ids.note,
           patientUnitStayID,
           noteOffset: offset,
-          noteEnteredOffset: offset + random.int(0, 20),
+          noteEnteredOffset: Math.min(unitDischargeOffset, offset + random.int(0, 20)),
           noteType: "SYNTHETIC_TEST_NOTE",
           notePath: "synthetic|critical-care|test",
           noteValue: "SYNTHETIC",
@@ -1020,7 +1020,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
           nurseAssessID: ++ids.nurseAssessment,
           patientUnitStayID,
           nurseAssessOffset: offset,
-          nurseAssessEntryOffset: offset + random.int(0, 10),
+          nurseAssessEntryOffset: Math.min(unitDischargeOffset, offset + random.int(0, 10)),
           cellAttributePath: "synthetic|nursing-assessment",
           cellLabel: "Synthetic test assessment",
           cellAttribute: "syntheticTestField",
@@ -1034,7 +1034,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
           patientUnitStayID,
           cellLabel: "Synthetic test nursing care",
           nurseCareOffset: offset,
-          nurseCareEntryOffset: offset + random.int(0, 10),
+          nurseCareEntryOffset: Math.min(unitDischargeOffset, offset + random.int(0, 10)),
           cellAttributePath: "synthetic|nursing-care",
           cellAttribute: "syntheticTestField",
           cellAttributeValue: "SYNTHETIC_TEST_VALUE"
@@ -1047,7 +1047,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
           nursingChartID: ++ids.nurseCharting,
           patientUnitStayID,
           nursingChartOffset: offset,
-          nursingChartEntryOffset: offset + random.int(0, 10),
+          nursingChartEntryOffset: Math.min(unitDischargeOffset, offset + random.int(0, 10)),
           nursingChartCellTypeCat: "SYNTHETIC_TEST_CATEGORY",
           nursingChartCellTypeValLabel: "Synthetic test observation",
           nursingChartCellTypeValName: "Synthetic test value",
@@ -1060,7 +1060,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
           pastHistoryID: ++ids.pastHistory,
           patientUnitStayID,
           pastHistoryOffset: offset,
-          pastHistoryEnteredOffset: offset + random.int(0, 15),
+          pastHistoryEnteredOffset: Math.min(unitDischargeOffset, offset + random.int(0, 15)),
           pastHistoryNoteType: "SYNTHETIC_TEST_HISTORY",
           pastHistoryPath: "synthetic|past-history",
           pastHistoryValue: "SYNTHETIC",
@@ -1124,7 +1124,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
             labResultText: String(result),
             labMeasureNameSystem: "SYNTHETIC_TEST_SYSTEM",
             labMeasureNameInterface: "SYNTHETIC_TEST_INTERFACE",
-            labResultRevisedOffset: offset + random.int(0, 30)
+            labResultRevisedOffset: Math.min(unitDischargeOffset, offset + random.int(0, 30))
           });
         }
       }
@@ -1180,7 +1180,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
             outputTotal: output,
             dialysisTotal: dialysis ? round(random.int(0, 200), 2) : 0,
             netTotal: round(intake - output, 2),
-            intakeOutputEntryOffset: offset + random.int(0, 10),
+            intakeOutputEntryOffset: Math.min(unitDischargeOffset, offset + random.int(0, 10)),
             cellPath: "synthetic|fluid-balance",
             cellLabel: "Synthetic 6-hour fluid balance",
             cellValueNumeric: round(intake - output, 2),
@@ -1211,13 +1211,64 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
       }
 
       if (ventilated) {
+        const ventStartOffset = random.int(0, Math.max(0, unitDischargeOffset - 60));
+        const ventEndOffset = Math.min(unitDischargeOffset, ventStartOffset + random.int(60, 12 * 60));
         addTableRow(tables, "treatment", {
           treatmentID: ++ids.treatment,
           patientUnitStayID,
-          treatmentOffset: random.int(0, Math.max(1, unitDischargeOffset - 1)),
+          treatmentOffset: ventStartOffset,
           treatmentString: "SYNTHETIC_TEST_MECHANICAL_VENTILATION",
           activeUponDischarge: random.bool(0.1) ? "True" : "False"
         });
+        addTableRow(tables, "respiratorycare", {
+          respCareID: ++ids.respiratoryCare,
+          patientUnitStayID,
+          respCareStatusOffset: ventStartOffset,
+          currentHistorySeqNum: 1,
+          airwayType: "SYNTHETIC_ORAL_ETT",
+          airwaySize: "7.5",
+          airwayPosition: "SYNTHETIC_TEST_POSITION",
+          cuffPressure: 22,
+          ventStartOffset,
+          ventEndOffset,
+          priorVentStartOffset: null,
+          priorVentEndOffset: null,
+          apneaParams: "SYNTHETIC_TEST_SETTINGS",
+          lowExhMVLimit: 5,
+          hiExhMVLimit: 18,
+          lowExhTVLimit: 300,
+          hiPeakPresLimit: 35,
+          lowPeakPresLimit: 5,
+          hiRespRateLimit: 35,
+          lowRespRateLimit: 8,
+          sighPresLimit: 0,
+          lowIronOxLimit: 21,
+          highIronOxLimit: 100,
+          meanAirwayPresLimit: 25,
+          peepLimit: 12,
+          cpapLimit: 12,
+          setApneaInterval: "SYNTHETIC",
+          setApneaTV: "SYNTHETIC",
+          setApneaIPPEEPHigh: "SYNTHETIC",
+          setApneaRR: "SYNTHETIC",
+          setApneaPeakFlow: "SYNTHETIC",
+          setApneaInspTime: "SYNTHETIC",
+          setApneaIE: "SYNTHETIC",
+          setApneaFIO2: "SYNTHETIC"
+        });
+        const respiratoryRows = random.int(1, 4);
+        for (let respiratoryIndex = 0; respiratoryIndex < respiratoryRows; respiratoryIndex += 1) {
+          const offset = random.int(ventStartOffset, Math.max(ventStartOffset, ventEndOffset));
+          addTableRow(tables, "respiratorycharting", {
+            respChartID: ++ids.respiratoryCharting,
+            patientUnitStayID,
+            respChartOffset: offset,
+            respChartEntryOffset: Math.min(unitDischargeOffset, offset + random.int(0, 10)),
+            respChartTypeCat: "SYNTHETIC_TEST_VENTILATOR_SETTING",
+            respChartValueLabel: "Synthetic test respiratory value",
+            respChartValue: "SYNTHETIC_TEST_VALUE"
+          });
+        }
       }
       if (dialysis) {
         addTableRow(tables, "treatment", {
