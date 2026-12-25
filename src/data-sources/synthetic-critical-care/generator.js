@@ -127,6 +127,10 @@ function clamp(value, minimum, maximum) {
   return Math.min(maximum, Math.max(minimum, value));
 }
 
+function syntheticProviderId(random) {
+  return "SYN" + String(random.int(1, 9999999)).padStart(7, "0");
+}
+
 function formatTimestamp(date) {
   return date.toISOString().replace("T", " ").replace("Z", "").slice(0, 19);
 }
@@ -228,7 +232,7 @@ function buildMimicSyntheticDataset({ seed, patients }) {
         dischtime: formatTimestamp(discharge),
         deathtime: null,
         admission_type: admissionType,
-        admit_provider_id: "SYN-PROVIDER-" + random.int(1, 24),
+        admit_provider_id: syntheticProviderId(random),
         admission_location: isEmergency ? "EMERGENCY ROOM" : "TRANSFER FROM HOSPITAL",
         discharge_location: dischargeLocation,
         insurance: random.pick(["Medicare", "Medicaid", "Private", "Self-pay", "Other"]),
@@ -593,7 +597,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
   const stays = [];
   const patientsUnique = Array.from({ length: patients }, (_, index) => ({
     index,
-    uniquePid: "SYN-EICU-" + String(index + 1).padStart(9, "0"),
+    uniquePid: "SYN" + String(index + 1).padStart(7, "0"),
     gender: (() => { const value = random.next(); return value < paper.genderMaleShare ? "Male" : value < paper.genderMaleShare + paper.genderFemaleShare ? "Female" : "Other"; })(),
     ageNumber: Math.round(clamp(random.normal(paper.ageMeanYears, paper.ageStandardDeviationYears), 18, 110)),
     ethnicity: "Synthetic distribution — not a population estimate"
@@ -630,7 +634,6 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
       const interfaceFlags = interfaceByHospital.get(hospitalID) || interfaceByHospital.get(unit.hospitalID);
       const hospitalAdmitDate = plusMinutes(unitAdmitDate, hospitalAdmitOffset);
       const hospitalDischargeDate = plusMinutes(unitAdmitDate, hospitalDischargeOffset);
-      const year = unitAdmitDate.getUTCFullYear();
       const severity = random.next();
       const ventilated = random.bool(DATASET_METHOD_PROFILES.eicu.ventilationProbability);
       const intubated = ventilated && random.bool(DATASET_METHOD_PROFILES.eicu.intubationConditionalOnVentilation);
