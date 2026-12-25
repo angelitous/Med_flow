@@ -96,7 +96,7 @@ function Get-PageFileLinks {
     param(
         [Parameter(Mandatory)][string]$PageUrl,
         [string]$AnchorTextPattern = "",
-        [string[]]$AllowedExtensions = @(".zip", ".csv", ".csv.gz", ".xlsx", ".xls", ".dta", ".sav", ".sas7bdat", ".xpt", ".gz")
+        [string[]]$AllowedExtensions = @(".zip", ".csv", ".csv.gz", ".xlsx", ".xls", ".dta", ".sav", ".sas7bdat", ".xpt", ".gz", ".pdf", ".docx")
     )
 
     $response = Invoke-WebRequest -Uri $PageUrl -MaximumRedirection 10 -ErrorAction Stop
