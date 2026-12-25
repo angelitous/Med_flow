@@ -134,6 +134,17 @@ function clamp(value, minimum, maximum) {
   return Math.min(maximum, Math.max(minimum, value));
 }
 
+function pickWeighted(random, entries) {
+  const total = entries.reduce((sum, [, weight]) => sum + weight, 0);
+  const draw = random.next() * total;
+  let cumulative = 0;
+  for (const [value, weight] of entries) {
+    cumulative += weight;
+    if (draw <= cumulative) return value;
+  }
+  return entries.at(-1)[0];
+}
+
 function syntheticProviderId(random) {
   return "SYN" + String(random.int(1, 9999999)).padStart(7, "0");
 }
@@ -162,8 +173,13 @@ function addMimicEmergencyStay({ ed, hosp, random, subjectId, hadmId, gender, st
   const durationMinutes = Math.max(1, Math.round((end.getTime() - start.getTime()) / 60000));
   const disposition = hadmId !== null
     ? "ADMITTED"
-    : random.pick(["HOME", "TRANSFER", "LEFT WITHOUT BEING SEEN", "OTHER"]);
-  const arrivalTransport = random.pick(["WALK IN", "AMBULANCE", "UNKNOWN", "OTHER", "HELICOPTER"]);
+    : pickWeighted(random, [
+      ["HOME", 241632], ["TRANSFER", 7025], ["LEFT WITHOUT BEING SEEN", 6155],
+      ["OTHER", 4297], ["LEFT AGAINST MEDICAL ADVICE", 1881], ["ELOPED", 5710], ["EXPIRED", 377]
+    ]);
+  const arrivalTransport = pickWeighted(random, [
+    ["WALK IN", 251849], ["AMBULANCE", 155752], ["UNKNOWN", 15352], ["OTHER", 1266], ["HELICOPTER", 868]
+  ]);
   addTableRow(ed, "edstays", {
     subject_id: subjectId,
     stay_id: stayId,
@@ -1028,13 +1044,20 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
 function validateMimicSyntheticDataset(dataset) {
   const hosp = dataset.tables.hosp;
   const icu = dataset.tables.icu;
+  const ed = dataset.tables.ed;
   const subjects = new Set(hosp.patients.rows.map(row => row.subject_id));
   const admissions = new Map(hosp.admissions.rows.map(row => [row.hadm_id, row]));
   const stays = new Map(icu.icustays.rows.map(row => [row.stay_id, row]));
   const icuItems = new Set(icu.d_items.rows.map(row => row.itemid));
   const labItems = new Set(hosp.d_labitems.rows.map(row => row.itemid));
   const errors = [];
-  for (const row of hosp.admissions.rows) if (!subjects.has(row.subject_id)) errors.push("admission_subject_fk");
+  if (subjects.size !== hosp.patients.rows.length) errors.push("duplicate_subject_id");
+  if (admissions.size !== hosp.admissions.rows.length) errors.push("duplicate_hadm_id");
+  for (const row of hosp.admissions.rows) {
+    if (!subjects.has(row.subject_id)) errors.push("admission_subject_fk");
+    if (row.dischtime <= row.admittime) errors.push("admission_time_order");
+  }
+
   const transferIds = new Set();
   for (const row of hosp.transfers.rows) {
     if (!subjects.has(row.subject_id)) errors.push("transfer_subject_fk");
@@ -1044,6 +1067,7 @@ function validateMimicSyntheticDataset(dataset) {
     transferIds.add(row.transfer_id);
     if (row.outtime < row.intime) errors.push("transfer_time_order");
   }
+
   for (const row of icu.icustays.rows) {
     const admission = admissions.get(row.hadm_id);
     if (!admission || admission.subject_id !== row.subject_id) errors.push("icustay_admission_fk");
@@ -1051,6 +1075,7 @@ function validateMimicSyntheticDataset(dataset) {
     const transfer = hosp.transfers.rows.find(item => item.transfer_id === row.stay_id);
     if (!transfer || transfer.subject_id !== row.subject_id || transfer.hadm_id !== row.hadm_id || !transfer.careunit.includes("Intensive Care")) errors.push("icustay_transfer_origin");
   }
+
   const edStays = new Map(ed.edstays.rows.map(row => [row.stay_id, row]));
   if (edStays.size !== ed.edstays.rows.length) errors.push("duplicate_ed_stay_id");
   for (const row of ed.edstays.rows) {
@@ -1065,21 +1090,25 @@ function validateMimicSyntheticDataset(dataset) {
       const stay = edStays.get(row.stay_id);
       if (!stay || stay.subject_id !== row.subject_id) errors.push(tableName + "_edstay_fk");
       if (tableName === "triage" && row.acuity !== null && (row.acuity < 1 || row.acuity > 5)) errors.push("triage_esi_bounds");
-      if (tableName === "vitalsign" && stay) {
-        if (row.charttime < stay.intime || row.charttime > stay.outtime) errors.push("ed_vitalsign_time_bounds");
-      }
+      if (tableName === "vitalsign" && stay && (row.charttime < stay.intime || row.charttime > stay.outtime)) errors.push("ed_vitalsign_time_bounds");
     }
   }
+
   for (const tableName of ["chartevents", "inputevents", "outputevents", "procedureevents"]) {
     for (const row of icu[tableName].rows) {
       if (!stays.has(row.stay_id) || !icuItems.has(row.itemid)) errors.push(tableName + "_fk");
       const stay = stays.get(row.stay_id);
       if (stay && (stay.subject_id !== row.subject_id || stay.hadm_id !== row.hadm_id)) errors.push(tableName + "_stay_scope");
+      if (tableName === "chartevents" && stay && (row.charttime < stay.intime || row.charttime > stay.outtime || row.storetime < row.charttime)) errors.push("chartevents_time_bounds");
+      if (tableName === "inputevents" && stay && (row.starttime < stay.intime || row.endtime > stay.outtime || row.endtime < row.starttime || row.storetime < row.starttime)) errors.push("inputevents_time_bounds");
+      if (tableName === "outputevents" && stay && (row.charttime < stay.intime || row.charttime > stay.outtime || row.storetime < row.charttime)) errors.push("outputevents_time_bounds");
+      if (tableName === "procedureevents" && stay && (row.starttime < stay.intime || row.endtime > stay.outtime || row.endtime < row.starttime)) errors.push("procedureevents_time_bounds");
     }
   }
+
   for (const row of hosp.labevents.rows) {
     if (!subjects.has(row.subject_id) || !labItems.has(row.itemid)) errors.push("labevents_fk");
-    if (row.hadm_id !== null && !admissions.has(row.hadm_id)) errors.push("labevents_hadm_fk");
+    if (row.hadm_id !== null && (!admissions.has(row.hadm_id) || admissions.get(row.hadm_id).subject_id !== row.subject_id)) errors.push("labevents_hadm_fk");
   }
   for (const row of hosp.diagnoses_icd.rows) {
     if (!admissions.has(row.hadm_id) || admissions.get(row.hadm_id).subject_id !== row.subject_id) errors.push("diagnosis_fk");
