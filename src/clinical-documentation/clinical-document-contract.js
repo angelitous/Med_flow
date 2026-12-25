@@ -50,13 +50,14 @@ export function assertClinicalDocumentDraft(input, { allowDocumentType = true } 
     invalid("CLINICAL_DOCUMENT_TYPE_MISMATCH",
       "document_type does not match the clinical-evolution note_type mapping", 409);
   }
-  if (!input.content || typeof input.content !== "object" || Array.isArray(input.content)) {
+  const rawContent = input.content ?? (clinicalEvolution ? { sections: {} } : null);
+  if (!rawContent || typeof rawContent !== "object" || Array.isArray(rawContent)) {
     invalid("INVALID_DOCUMENT_CONTENT", "Document content must be an object");
   }
-  for (const key of Object.keys(input.content)) {
+  for (const key of Object.keys(rawContent)) {
     if (key !== "sections") invalid("UNKNOWN_FIELD", "Unsupported content object field: " + key);
   }
-  const sections = input.content.sections ?? (clinicalEvolution ? {} : null);
+  const sections = rawContent.sections ?? (clinicalEvolution ? {} : null);
   if (!sections || typeof sections !== "object" || Array.isArray(sections)) {
     invalid("INVALID_DOCUMENT_SECTIONS", "Document content requires a sections object");
   }
