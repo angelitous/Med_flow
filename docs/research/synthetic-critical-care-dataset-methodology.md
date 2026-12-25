@@ -71,6 +71,16 @@ Hospital-level interface coverage is modelled explicitly. When an interface is a
 
 The current eICU fixture models a repeated `uniquePid` encounter as a separate hospital-system stay. It does not yet model multiple ICU unit transfers within the same hospital-system stay; this is a deliberate mapping gap to resolve against the authorized release schema and data once access is granted.
 
+## Static DDL column-parity audit
+
+A static audit compared the column arrays used by the generator against the official source PostgreSQL DDL checked into the MIT-LCP repositories:
+
+- **MIMIC-IV:** the selected 8 `hosp` tables and 7 `icu` tables have exact column-name parity with `MIT-LCP/mimic-code/mimic-iv/buildmimic/postgres/create.sql`.
+- **eICU-CRD:** all 31 selected `eicu` tables have exact column-name parity with `MIT-LCP/eicu-code/build-db/postgres/postgres_create_tables.sql`, including the source spellings `cplcareprovderid` and `apachepatientresultsid`.
+- **MIMIC-IV-ED:** the `edstays`, `triage`, `vitalsign`, and `diagnosis` columns were checked against the official MIMIC-IV-ED 2.2 release descriptions. This companion module is not part of the core MIMIC-IV `hosp`/`icu` DDL file used for the first two comparisons.
+
+This is a **column-name-only static comparison**. It does not yet prove full type/nullability/primary-key/foreign-key parity, CSV-to-PostgreSQL import success, or equivalence to a downloaded release. In particular, the eICU `apachePatientResult` and `apachePredVar` files contain the matching headers but zero generated rows.
+
 ## Parameter provenance
 
 | Parameter | Value or rule | Provenance |
