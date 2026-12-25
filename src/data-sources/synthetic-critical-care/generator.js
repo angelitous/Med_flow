@@ -892,6 +892,193 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
         });
       }
 
+      // Admission medication history is intentionally sparse: the source describes this table as infrequently used.
+      if (random.bool(0.04)) {
+        const admissionDrugOffset = -random.int(1, 24 * 60);
+        addTableRow(tables, "admissiondrug", {
+          admissionDrugID: ++ids.admissionDrug,
+          patientUnitStayID,
+          drugOffset: admissionDrugOffset,
+          drugEnteredOffset: Math.min(0, admissionDrugOffset + random.int(0, 60)),
+          drugNoteType: "SYNTHETIC_ADMISSION_HISTORY",
+          specialtyType: "SYNTHETIC",
+          userType: "SYNTHETIC_TEST_USER",
+          rxIncluded: "False",
+          writtenInEICU: "False",
+          drugName: "SYNTHETIC_PRE_ICU_MEDICATION",
+          drugDosage: 1,
+          drugUnit: "synthetic test unit",
+          drugAdmitFrequency: "SYNTHETIC_TEST_FREQUENCY",
+          drugHiclSeqno: null
+        });
+      }
+      if (random.bool(0.08)) {
+        const offset = random.int(0, Math.max(1, unitDischargeOffset - 1));
+        addTableRow(tables, "allergy", {
+          allergyID: ++ids.allergy,
+          patientUnitStayID,
+          allergyOffset: offset,
+          allergyEnteredOffset: offset + random.int(0, 15),
+          allergyNoteType: "SYNTHETIC_TEST_NOTE",
+          specialtyType: "SYNTHETIC",
+          userType: "SYNTHETIC_TEST_USER",
+          rxIncluded: "False",
+          writtenInEICU: "True",
+          drugName: "SYNTHETIC_TEST_SUBSTANCE",
+          allergyType: "SYNTHETIC_TEST_CATEGORY",
+          allergyName: "SYNTHETIC_TEST_ALLERGY",
+          drugHiclSeqno: null
+        });
+      }
+      if (random.bool(0.25)) {
+        const offset = random.int(0, Math.max(1, unitDischargeOffset - 1));
+        addTableRow(tables, "careplancareprovider", {
+          cplCareProviderID: ++ids.carePlanCareProvider,
+          patientUnitStayID,
+          careProviderSaveOffset: offset,
+          providerType: "SYNTHETIC_TEST_PROVIDER",
+          specialty: "SYNTHETIC",
+          interventionCategory: "SYNTHETIC_TEST_CATEGORY",
+          managingPhysician: "SYNTHETIC",
+          activeUponDischarge: "False"
+        });
+      }
+      if (random.bool(0.03)) {
+        const offset = random.int(0, Math.max(1, unitDischargeOffset - 1));
+        addTableRow(tables, "careplaneol", {
+          cplEolID: ++ids.carePlanEol,
+          patientUnitStayID,
+          cplEolSaveOffset: offset,
+          cplEolDiscussionOffset: Math.min(unitDischargeOffset, offset + random.int(0, 60)),
+          activeUponDischarge: "False"
+        });
+      }
+      if (random.bool(0.35)) {
+        const offset = random.int(0, Math.max(1, unitDischargeOffset - 1));
+        addTableRow(tables, "careplangeneral", {
+          cplGeneralID: ++ids.carePlanGeneral,
+          patientUnitStayID,
+          activeUponDischarge: "False",
+          cplItemOffset: offset,
+          cplGroup: "SYNTHETIC_TEST_CARE_PLAN",
+          cplItemValue: "SYNTHETIC_TEST_VALUE"
+        });
+      }
+      if (random.bool(0.25)) {
+        const offset = random.int(0, Math.max(1, unitDischargeOffset - 1));
+        addTableRow(tables, "careplangoal", {
+          cplGoalID: ++ids.carePlanGoal,
+          patientUnitStayID,
+          cplGoalOffset: offset,
+          cplGoalCategory: "SYNTHETIC_TEST_GOAL",
+          cplGoalValue: "SYNTHETIC_TEST_VALUE",
+          cplGoalStatus: "SYNTHETIC_TEST_STATUS",
+          activeUponDischarge: "False"
+        });
+      }
+      if (random.bool(0.08)) {
+        const offset = random.int(0, Math.max(1, unitDischargeOffset - 1));
+        addTableRow(tables, "careplaninfectiousdisease", {
+          cplInfectID: ++ids.carePlanInfectiousDisease,
+          patientUnitStayID,
+          activeUponDischarge: "False",
+          cplInfectDiseaseOffset: offset,
+          infectDiseaseSite: "SYNTHETIC_TEST_SITE",
+          infectDiseaseAssessment: "SYNTHETIC_TEST_ASSESSMENT",
+          responseToTherapy: "NOT_ASSESSED",
+          treatment: "SYNTHETIC_TEST_ONLY"
+        });
+      }
+      if (interfaceFlags.lab && random.bool(0.15)) {
+        const offset = random.int(0, Math.max(1, unitDischargeOffset - 1));
+        addTableRow(tables, "customlab", {
+          customLabID: ++ids.customLab,
+          patientUnitStayID,
+          labOtherOffset: offset,
+          labOtherTypeID: 999,
+          labOtherName: "SYNTHETIC_CUSTOM_LAB",
+          labOtherResult: String(round(random.normal(10, 2), 2)),
+          labOtherValueText: "SYNTHETIC_TEST_RESULT"
+        });
+      }
+      if (random.bool(0.4)) {
+        const offset = random.int(0, Math.max(1, unitDischargeOffset - 1));
+        addTableRow(tables, "note", {
+          noteID: ++ids.note,
+          patientUnitStayID,
+          noteOffset: offset,
+          noteEnteredOffset: offset + random.int(0, 20),
+          noteType: "SYNTHETIC_TEST_NOTE",
+          notePath: "synthetic|critical-care|test",
+          noteValue: "SYNTHETIC",
+          noteText: "SYNTHETIC TEST NOTE — NO PATIENT INFORMATION OR CLINICAL ADVICE"
+        });
+      }
+      if (random.bool(0.6)) {
+        const offset = random.int(0, Math.max(1, unitDischargeOffset - 1));
+        addTableRow(tables, "nurseassessment", {
+          nurseAssessID: ++ids.nurseAssessment,
+          patientUnitStayID,
+          nurseAssessOffset: offset,
+          nurseAssessEntryOffset: offset + random.int(0, 10),
+          cellAttributePath: "synthetic|nursing-assessment",
+          cellLabel: "Synthetic test assessment",
+          cellAttribute: "syntheticTestField",
+          cellAttributeValue: "SYNTHETIC_TEST_VALUE"
+        });
+      }
+      if (random.bool(0.6)) {
+        const offset = random.int(0, Math.max(1, unitDischargeOffset - 1));
+        addTableRow(tables, "nursecare", {
+          nurseCareID: ++ids.nurseCare,
+          patientUnitStayID,
+          cellLabel: "Synthetic test nursing care",
+          nurseCareOffset: offset,
+          nurseCareEntryOffset: offset + random.int(0, 10),
+          cellAttributePath: "synthetic|nursing-care",
+          cellAttribute: "syntheticTestField",
+          cellAttributeValue: "SYNTHETIC_TEST_VALUE"
+        });
+      }
+      const nursingChartRows = random.int(1, 3);
+      for (let chartIndex = 0; chartIndex < nursingChartRows; chartIndex += 1) {
+        const offset = random.int(0, Math.max(1, unitDischargeOffset - 1));
+        addTableRow(tables, "nursecharting", {
+          nursingChartID: ++ids.nurseCharting,
+          patientUnitStayID,
+          nursingChartOffset: offset,
+          nursingChartEntryOffset: offset + random.int(0, 10),
+          nursingChartCellTypeCat: "SYNTHETIC_TEST_CATEGORY",
+          nursingChartCellTypeValLabel: "Synthetic test observation",
+          nursingChartCellTypeValName: "Synthetic test value",
+          nursingChartValue: "SYNTHETIC_TEST_VALUE"
+        });
+      }
+      if (random.bool(0.5)) {
+        const offset = random.int(0, Math.max(1, unitDischargeOffset - 1));
+        addTableRow(tables, "pasthistory", {
+          pastHistoryID: ++ids.pastHistory,
+          patientUnitStayID,
+          pastHistoryOffset: offset,
+          pastHistoryEnteredOffset: offset + random.int(0, 15),
+          pastHistoryNoteType: "SYNTHETIC_TEST_HISTORY",
+          pastHistoryPath: "synthetic|past-history",
+          pastHistoryValue: "SYNTHETIC",
+          pastHistoryValueText: "SYNTHETIC TEST HISTORY"
+        });
+      }
+      if (random.bool(0.75)) {
+        const offset = random.int(0, Math.max(1, unitDischargeOffset - 1));
+        addTableRow(tables, "physicalexam", {
+          physicalExamID: ++ids.physicalExam,
+          patientUnitStayID,
+          physicalExamOffset: offset,
+          physicalExamPath: "synthetic|physical-exam",
+          physicalExamValue: "SYNTHETIC_TEST_VALUE",
+          physicalExamText: "SYNTHETIC TEST EXAMINATION"
+        });
+      }
+
       addTableRow(tables, "apacheapsvar", {
         apacheApsVarID: ++ids.apacheApsVar,
         patientUnitStayID,
