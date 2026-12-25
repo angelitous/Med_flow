@@ -98,6 +98,44 @@
       "commitsBehindTargetBase": 0,
       "commitsBehindIntegrationSnapshot": 17,
       "mergeStatus": "needs_rebase"
+    },
+    {
+      "pullRequest": 107,
+      "branch": "feat/data-source-automated-acquisition-20261225",
+      "after": [],
+      "sharedFiles": [
+        ".github/workflows/data-source-acquisition-powershell.yml",
+        "README.md",
+        "docs/runbooks/data-source-automated-acquisition.md",
+        "scripts/data-source-download.ps1"
+      ],
+      "notes": "Parent data-source acquisition runner. Targets the pinned MEDFLOW integration train and supplies the automated authorized-download boundary used by the synthetic critical-care extension.",
+      "baseBranch": "integration/medflow-platform-train-20261223",
+      "baseSha": "78bcf24ac8c7b0d16e6771f8e531efa29bd0afc4",
+      "headSha": "fd5090089394574af079e415fe211a61ad226674",
+      "commitsBehindTargetBase": 0,
+      "commitsBehindIntegrationSnapshot": 0,
+      "mergeStatus": "staged_on_integration"
+    },
+    {
+      "pullRequest": 109,
+      "branch": "feat/synthetic-mimic-eicu-validation-20261225",
+      "after": [
+        107
+      ],
+      "sharedFiles": [
+        ".github/workflows/data-source-acquisition-powershell.yml",
+        "README.md",
+        "docs/runbooks/data-source-automated-acquisition.md",
+        "scripts/data-source-download.ps1"
+      ],
+      "notes": "Synthetic MIMIC-IV 3.1 and eICU-CRD 2.0 generation, schema/timeline validation and package provenance. Intentionally stacked on PR #107; keep this dependency explicit and retarget only after the parent is integrated.",
+      "baseBranch": "feat/data-source-automated-acquisition-20261225",
+      "baseSha": "fd5090089394574af079e415fe211a61ad226674",
+      "headSha": "9e65e7e01e61abdaa4eb20c4e12b7f166ce8872a",
+      "commitsBehindTargetBase": 0,
+      "commitsBehindIntegrationSnapshot": 0,
+      "mergeStatus": "stacked_on_pr_107"
     }
   ],
   "sharedPathOwners": {
@@ -122,7 +160,21 @@
     "README.md": [
       77,
       78,
-      95
+      95,
+      107,
+      109
+    ],
+    ".github/workflows/data-source-acquisition-powershell.yml": [
+      107,
+      109
+    ],
+    "docs/runbooks/data-source-automated-acquisition.md": [
+      107,
+      109
+    ],
+    "scripts/data-source-download.ps1": [
+      107,
+      109
     ]
   },
   "mergeGate": [
@@ -137,7 +189,7 @@
     "security_quality_gates_pass",
     "independent_clinical_or_epidemiology_review_when_applicable"
   ],
-  "snapshotAt": "2026-12-24T03:34:19.005Z",
+  "snapshotAt": "2026-12-25T23:20:00.000Z",
   "sharedPathResolution": {
     "package.json": "Keep every valid package script from #76, #77 and #78; reconcile dependencies and keep package-lock.json consistent.",
     ".github/workflows/test.yml": "Retain existing CI jobs; add the integration readiness check exactly once; verify workflow order and actionlint.",
@@ -153,6 +205,7 @@
     "No shared file is resolved by taking an entire stale branch file; use semantic composition and review the complete result.",
     "All feature PRs must be retargeted to the same current integration branch before final merge.",
     "The exact candidate merge commit must pass all mandatory checks.",
-    "PR #98 is deferred from the staged merge sequence until its upstream branch is stable and its aggregate authorization, source/denominator provenance and small-cell suppression contract has been revalidated."
+    "PR #98 is deferred from the staged merge sequence until its upstream branch is stable and its aggregate authorization, source/denominator provenance and small-cell suppression contract has been revalidated.",
+    "A stacked feature PR may target a staged parent PR only when the exact branch/base pair and pinned SHA ancestry are represented in this merge plan; retarget it to the integration branch before final merge."
   ]
 }
