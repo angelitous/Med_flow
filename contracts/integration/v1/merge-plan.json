@@ -116,26 +116,6 @@
       "commitsBehindTargetBase": 0,
       "commitsBehindIntegrationSnapshot": 0,
       "mergeStatus": "staged_on_integration"
-    },
-    {
-      "pullRequest": 109,
-      "branch": "feat/synthetic-mimic-eicu-validation-20261225",
-      "after": [
-        107
-      ],
-      "sharedFiles": [
-        ".github/workflows/data-source-acquisition-powershell.yml",
-        "README.md",
-        "docs/runbooks/data-source-automated-acquisition.md",
-        "scripts/data-source-download.ps1"
-      ],
-      "notes": "Synthetic MIMIC-IV 3.1 and eICU-CRD 2.0 generation, schema/timeline validation and package provenance. Intentionally stacked on PR #107; keep this dependency explicit and retarget only after the parent is integrated.",
-      "baseBranch": "feat/data-source-automated-acquisition-20261225",
-      "baseSha": "fd5090089394574af079e415fe211a61ad226674",
-      "headSha": "9e65e7e01e61abdaa4eb20c4e12b7f166ce8872a",
-      "commitsBehindTargetBase": 0,
-      "commitsBehindIntegrationSnapshot": 0,
-      "mergeStatus": "stacked_on_pr_107"
     }
   ],
   "sharedPathOwners": {
@@ -161,20 +141,7 @@
       77,
       78,
       95,
-      107,
-      109
-    ],
-    ".github/workflows/data-source-acquisition-powershell.yml": [
-      107,
-      109
-    ],
-    "docs/runbooks/data-source-automated-acquisition.md": [
-      107,
-      109
-    ],
-    "scripts/data-source-download.ps1": [
-      107,
-      109
+      107
     ]
   },
   "mergeGate": [
@@ -207,5 +174,20 @@
     "The exact candidate merge commit must pass all mandatory checks.",
     "PR #98 is deferred from the staged merge sequence until its upstream branch is stable and its aggregate authorization, source/denominator provenance and small-cell suppression contract has been revalidated.",
     "A stacked feature PR may target a staged parent PR only when the exact branch/base pair and pinned SHA ancestry are represented in this merge plan; retarget it to the integration branch before final merge."
+  ],
+  "approvedStacks": [
+    {
+      "parentPullRequest": 107,
+      "branch": "feat/synthetic-mimic-eicu-validation-20261225",
+      "baseBranch": "feat/data-source-automated-acquisition-20261225",
+      "baseSha": "fd5090089394574af079e415fe211a61ad226674",
+      "sharedFiles": [
+        ".github/workflows/data-source-acquisition-powershell.yml",
+        "README.md",
+        "docs/runbooks/data-source-automated-acquisition.md",
+        "scripts/data-source-download.ps1"
+      ],
+      "notes": "PR #109 is intentionally stacked on PR #107. Pin the immutable parent head and exact branch pair; validate the child head by ancestry rather than storing its own self-referential SHA in this plan."
+    }
   ]
 }
