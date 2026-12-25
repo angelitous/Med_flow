@@ -290,8 +290,11 @@ function buildMimicSyntheticDataset({ seed, patients }) {
   let prescriptionSequence = 930000000;
   let orderSequence = 920000000;
   const caregiverIds = Array.from({ length: 24 }, (_, index) => 910000 + index);
-  caregiverIds.forEach(caregiverId => addTableRow(icu, "caregiver", { caregiver_id: caregiverId }));
-  MIMIC_ITEMS.forEach(item => addTableRow(icu, "d_items", {
+  caregiverIds.forEach(caregiverId => {
+    addTableRow(icu, "caregiver", { caregiver_id: caregiverId });
+  });
+  MIMIC_ITEMS.forEach(item => {
+    addTableRow(icu, "d_items", {
     itemid: item.id,
     label: item.label,
     abbreviation: item.abbreviation,
@@ -301,18 +304,23 @@ function buildMimicSyntheticDataset({ seed, patients }) {
     param_type: item.type,
     lownormalvalue: item.low,
     highnormalvalue: item.high
-  }));
-  LABS.forEach((item, index) => addTableRow(hosp, "d_labitems", {
+    });
+  });
+  LABS.forEach((item, index) => {
+    addTableRow(hosp, "d_labitems", {
     itemid: 9920001 + index,
     label: item.label,
     fluid: "Synthetic test specimen",
     category: "Synthetic laboratory"
-  }));
-  SYNTHETIC_DIAGNOSES.forEach(item => addTableRow(hosp, "d_icd_diagnoses", {
+    });
+  });
+  SYNTHETIC_DIAGNOSES.forEach(item => {
+    addTableRow(hosp, "d_icd_diagnoses", {
     icd_code: item.code,
     icd_version: 10,
     long_title: item.name
-  }));
+    });
+  });
 
   let admittedPeople = 0;
   let admissionCount = 0;
@@ -753,7 +761,9 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
   const random = makeRandom(seed ^ 0x45494355);
   const tables = buildTables(EICU_COLUMNS);
   const network = createEicuHospitals(random, hospitalCount, unitCount, interfaceCoverage);
-  network.hospitals.forEach(row => addTableRow(tables, "hospital", row));
+  network.hospitals.forEach(row => {
+    addTableRow(tables, "hospital", row);
+  });
   const interfaceByHospital = new Map(network.interfaces.map(item => [item.hospitalID, item]));
   const baseDate = new Date("2014-01-01T00:00:00.000Z");
   const ids = {
