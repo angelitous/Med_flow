@@ -9,6 +9,7 @@ PhysioNet credentialed access to MIMIC-IV and full eICU-CRD is pending. MEDFLOW 
 The generator:
 - creates CSV.GZ packages locally in `.local/medflow-data-sources/synthetic-critical-care`;
 - creates a per-profile provenance manifest and a generation report with SHA-256 hashes;
+- reopens each written gzip table and audits checksum, compressed size, CSV column count/header, record count, path containment and synthetic governance flags;
 - never downloads, reads, uploads, or derives values from restricted patient records;
 - never writes rows to PostgreSQL, PISET, or the institutional clinical Core.
 
@@ -125,6 +126,14 @@ Profile-specific runs:
 node scripts/generate-synthetic-critical-care.js --profile=mimic --patients=1000
 node scripts/generate-synthetic-critical-care.js --profile=eicu --patients=1000 --hospitals=208 --units=335 --periodic-minutes=5
 ```
+
+Run the independent package audit without regenerating data:
+
+```powershell
+npm run medflow:data-synthetic-critical-care -- --audit-only
+```
+
+The audit reads only the local synthetic files and manifests. It does not connect to PhysioNet or PostgreSQL.
 
 The local output contains:
 - `.local/medflow-data-sources/synthetic-critical-care/mimic-iv-3.1-synthetic/hosp/*.csv.gz`
