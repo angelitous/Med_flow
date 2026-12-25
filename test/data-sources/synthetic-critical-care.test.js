@@ -99,6 +99,9 @@ test("eICU synthetic profile preserves multi-hospital keys, offsets, order-vs-in
   assert.ok(dataset.tables.respiratorycharting.rows.length > 0);
   assert.equal(dataset.tables.apachepatientresult.rows.length, 0, "do not fabricate APACHE prediction results");
   assert.equal(dataset.tables.apachepredvar.rows.length, 0, "do not invent APACHE prediction covariates");
+  assert.ok(dataset.tables.patient.columns.includes("uniquePid"));
+  assert.ok(dataset.tables.apachepatientresult.columns.includes("apachePatientResultsID"));
+  assert.ok(dataset.tables.careplancareprovider.columns.includes("cplCareProvderID"));
   assert.ok(dataset.tables.nursecharting.rows.every(row => row.patientUnitStayID > 0));
   assert.ok(dataset.tables.respiratorycare.rows.every(row =>
     dataset.tables.patient.rows.some(patient => patient.patientUnitStayID === row.patientUnitStayID)
