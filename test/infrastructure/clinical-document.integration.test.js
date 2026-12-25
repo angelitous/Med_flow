@@ -237,4 +237,49 @@ test("clinical document draft, independent review, verified signature and amendm
   assert.equal(snapshot.signatures.length, 1);
   assert.equal(snapshot.signatures[0].revision_number, 1);
   assert.equal(snapshot.signatures[0].verification_status, "verified");
+
+  const clinicalEvolution = {
+    patient_ref: patient.id,
+    encounter_ref: encounter.id,
+    note_type: "daily_inpatient_evolution",
+    template_ref: "template:synthetic-progress-note",
+    template_version: 1,
+    input_modes: ["free_text"],
+    policy_ref: "policy:synthetic-documentation-v1",
+    expected_encounter_version: encounter.record_version,
+    source_refs: ["capture-session:synthetic-evolution-001"],
+    sections: [{
+      section_code: "subjective",
+      state: "unknown",
+      content: "",
+      evidence_refs: [],
+      exception_reason_code: "not_assessed"
+    }],
+    review_state: "draft",
+    idempotency_key: "clinical-evolution-create-0001",
+    human_review_required: true
+  };
+  const evolutionDocument = await createClinicalDocument(app, authorCreateContext, {
+    encounterId: encounter.id,
+    command: {
+      document_type: "progress_note",
+      title: "Synthetic clinical-evolution contract fixture",
+      synthetic: true,
+      clinical_evolution: clinicalEvolution
+    },
+    idempotencyKey: "clinical-evolution-document-0001",
+    correlationId: randomUUID()
+  });
+  assert.equal(evolutionDocument.status, "draft");
+  const persistedEvolution = await admin.query(
+    `SELECT content, content_sha256
+       FROM clinical.document_revisions
+      WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='treatment'
+        AND document_id=$3 AND revision_number=1`,
+    [tenantId, facilityId, evolutionDocument.document_id]
+  );
+  assert.equal(persistedEvolution.rowCount, 1);
+  assert.deepEqual(persistedEvolution.rows[0].content.clinical_evolution.snapshot, clinicalEvolution);
+  assert.equal(persistedEvolution.rows[0].content.clinical_evolution.template_policy_resolution, "unresolved");
+  assert.match(persistedEvolution.rows[0].content_sha256, /^[a-f0-9]{64}$/);
 });
