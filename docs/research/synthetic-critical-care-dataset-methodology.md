@@ -96,7 +96,7 @@ This is a **column-name-only static comparison**. It does not yet prove full typ
 | eICU observed hospital mortality | 5.4%, as a synthetic discharge-status stress parameter independent of generated diagnosis labels | eICU data-quality characterization; not used as clinical truth |
 | eICU monitor interval | 5 minutes | Official `vitalPeriodic` table documentation |
 | eICU repeat encounter probability | one Bernoulli readmission opportunity; adjusted for the independent 5.4% synthetic mortality parameter to approximate the cohort mean encounters/person | Derived approximation from 200,859 / 139,367; does not reproduce the empirical repeat-count distribution |
-| eICU interface coverage | 88% lab, 92% periodic vitals, 78% medication, 80% intake/output | **MEDFLOW engineering stress knobs; not measured paper prevalence** |
+| eICU interface coverage | source-default: 88% lab, 92% periodic vitals, 78% medication, 80% intake/output | **MEDFLOW engineering stress knobs; not measured paper prevalence** |\n| eICU interface stress presets | complete: 100% each; sparse: 25% / 40% / 30% / 35%; offline: 0% each | **MEDFLOW engineering scenarios, not source prevalence estimates** |
 | eICU hospital size categories | `<100`, `100 - 249`, `250 - 499`, `>= 500` | Official eICU hospital table/demo value labels; the synthetic profile uses these exact category strings |\n| eICU hospital size weights and unit allocation | right-skewed synthetic distribution with minimum one unit per hospital | **MEDFLOW engineering assumption**; paper describes the multicentre cohort, but these exact weights are not published cohort proportions |
 | eICU note/nursing/care-plan/respiratory row probabilities | configurable Bernoulli generation probabilities in the method profile | **MEDFLOW engineering assumptions**; not source prevalence estimates |
 | MIMIC age range, admission LOS, event density and medication mix | seeded synthetic distributions | **MEDFLOW test assumptions**, not published marginal distributions |
@@ -117,8 +117,18 @@ npm run medflow:data-synthetic-critical-care
 Equivalent direct invocation:
 
 ```powershell
-node scripts/generate-synthetic-critical-care.js --profile=both --patients=500 --seed=20261225 --hospitals=208 --units=335 --periodic-minutes=5 --output=.local/medflow-data-sources/synthetic-critical-care
+node scripts/generate-synthetic-critical-care.js --profile=both --patients=500 --seed=20261225 --hospitals=208 --units=335 --periodic-minutes=5 --interface-profile=source-default --output=.local/medflow-data-sources/synthetic-critical-care
 ```
+
+Interface availability stress runs:
+
+```powershell
+node scripts/generate-synthetic-critical-care.js --profile=eicu --patients=500 --interface-profile=complete
+node scripts/generate-synthetic-critical-care.js --profile=eicu --patients=500 --interface-profile=sparse
+node scripts/generate-synthetic-critical-care.js --profile=eicu --patients=500 --interface-profile=offline
+```
+
+These presets change only whether simulated source interfaces are present; missing rows remain missing rather than being imputed. They are engineering stress conditions, not empirical eICU rates.
 
 Profile-specific runs:
 
