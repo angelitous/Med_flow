@@ -171,6 +171,8 @@ function addTableRow(tables, name, row) {
 
 function addMimicEmergencyStay({ ed, hosp, random, subjectId, hadmId, gender, stayId, start, end }) {
   const durationMinutes = Math.max(1, Math.round((end.getTime() - start.getTime()) / 60000));
+  const missingTriage = DATASET_METHOD_PROFILES.mimic.edTriageMissingness;
+  const missingVitals = DATASET_METHOD_PROFILES.mimic.edVitalSignMissingness;
   const disposition = hadmId !== null
     ? "ADMITTED"
     : pickWeighted(random, [
@@ -212,14 +214,14 @@ function addMimicEmergencyStay({ ed, hosp, random, subjectId, hadmId, gender, st
   addTableRow(ed, "triage", {
     subject_id: subjectId,
     stay_id: stayId,
-    temperature: random.bool(0.02) ? null : triageTemperatureF,
-    heartrate: random.bool(0.01) ? null : heartRate,
-    resprate: random.bool(0.02) ? null : respiratoryRate,
-    o2sat: random.bool(0.02) ? null : oxygenSaturation,
-    sbp: random.bool(0.01) ? null : systolic,
-    dbp: random.bool(0.01) ? null : diastolic,
+    temperature: random.bool(missingTriage.temperature) ? null : triageTemperatureF,
+    heartrate: random.bool(missingTriage.heartRate) ? null : heartRate,
+    resprate: random.bool(missingTriage.respiratoryRate) ? null : respiratoryRate,
+    o2sat: random.bool(missingTriage.oxygenSaturation) ? null : oxygenSaturation,
+    sbp: random.bool(missingTriage.systolicBloodPressure) ? null : systolic,
+    dbp: random.bool(missingTriage.diastolicBloodPressure) ? null : diastolic,
     pain: String(random.int(0, 10)),
-    acuity,
+    acuity: random.bool(missingTriage.acuity) ? null : acuity,
     chiefcomplaint: random.pick([
       "SYNTHETIC TEST — respiratory complaint",
       "SYNTHETIC TEST — abdominal complaint",
@@ -236,12 +238,12 @@ function addMimicEmergencyStay({ ed, hosp, random, subjectId, hadmId, gender, st
       subject_id: subjectId,
       stay_id: stayId,
       charttime: formatTimestamp(charttime),
-      temperature: random.bool(0.1) ? null : round(random.normal(triageTemperatureF, 0.6), 1),
-      heartrate: random.bool(0.04) ? null : Math.round(random.normal(heartRate, 5)),
-      resprate: random.bool(0.06) ? null : Math.round(random.normal(respiratoryRate, 2)),
-      o2sat: random.bool(0.06) ? null : Math.round(random.normal(oxygenSaturation, 1.5)),
-      sbp: random.bool(0.05) ? null : Math.round(random.normal(systolic, 8)),
-      dbp: random.bool(0.05) ? null : Math.round(random.normal(diastolic, 6)),
+      temperature: random.bool(missingVitals.temperature) ? null : round(random.normal(triageTemperatureF, 0.6), 1),
+      heartrate: random.bool(missingVitals.heartRate) ? null : Math.round(random.normal(heartRate, 5)),
+      resprate: random.bool(missingVitals.respiratoryRate) ? null : Math.round(random.normal(respiratoryRate, 2)),
+      o2sat: random.bool(missingVitals.oxygenSaturation) ? null : Math.round(random.normal(oxygenSaturation, 1.5)),
+      sbp: random.bool(missingVitals.systolicBloodPressure) ? null : Math.round(random.normal(systolic, 8)),
+      dbp: random.bool(missingVitals.diastolicBloodPressure) ? null : Math.round(random.normal(diastolic, 6)),
       rhythm: random.pick(["SYNTHETIC_NORMAL_TEST_RHYTHM", "SYNTHETIC_TEST_RHYTHM_VARIATION"]),
       pain: String(random.int(0, 10))
     });
