@@ -54,7 +54,8 @@ export const DATASET_METHOD_PROFILES = {
     ],
     nonPaperAssumptions: [
       "Age sampling, admission LOS, event density, synthetic diagnosis mix, vital-value noise, medication choices and ventilation probability are software-test assumptions.",
-      "The 52% ED-linked-admission share is a derived calibration knob using ED stay counts minus ED-only patients divided by hospital admissions; it is not a published conditional probability and does not enforce exact cohort counts.",
+      "The derived ED-linked-admission share uses ED stay counts minus ED-only patients divided by hospital admissions; it is an approximation, not a published conditional probability, and does not force exact cohort counts.",
+      "The ED transport/disposition mixture is weighted from the official ED table category counts; this is distributional scaffolding, not a clinical outcome model.",
       "ED missingness rates are taken from the official MIMIC-IV-ED v2.1 table documentation and used as approximate QA parameters; they are not asserted as v3.1 rates.",
       "This structural subset intentionally omits many official MIMIC-IV tables and is not a drop-in replacement for the full database."
     ]
@@ -116,7 +117,8 @@ export const DATASET_METHOD_PROFILES = {
       "Times in patient-related clinical tables are commonly represented as minute offsets from unit admission.",
       "medication contains active medication orders and does not prove administration; infusionDrug holds continuous-infusion details.",
       "vitalPeriodic represents monitor-derived 5-minute median values and is not bedside-provider-validated.",
-      "vitalPeriodic.saO2 represents monitor SpO2, not arterial blood-gas oxygen saturation."
+      "vitalPeriodic.saO2 represents monitor SpO2, not arterial blood-gas oxygen saturation.",
+      "The current synthetic subset models each repeated uniquePid encounter as a separate hospital-system stay; it does not yet model multiple unit transfers within one hospital-system stay."
     ],
     nonPaperAssumptions: [
       "Synthetic hospital-specific interface availability, visit recurrence, non-clinical missingness, lab frequency, drug lists, measurement noise and event density are configurable stress assumptions.",
