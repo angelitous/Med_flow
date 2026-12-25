@@ -803,7 +803,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
         12
       );
       const unitDischargeOffset = Math.max(periodicIntervalMinutes, Math.round(unitDurationDays * 24 * 60));
-      const firstAdmissionWindowDays = visitCount > 1 ? 245 : 365;
+      const firstAdmissionWindowDays = 365;
       const unitAdmitDate = visit === 0
         ? plusMinutes(baseDate, random.int(0, firstAdmissionWindowDays * 24 * 60))
         : plusMinutes(lastHospitalDischarge, random.int(30 * 24 * 60, 90 * 24 * 60));
@@ -1434,7 +1434,7 @@ export function validateEicuSyntheticDataset(dataset) {
     }
   }
 
-  const childTables = ["admissiondx","diagnosis","lab","medication","infusiondrug","intakeoutput","vitalperiodic","vitalaperiodic","apacheapsvar","treatment","microlab"];
+  const childTables = ["admissiondx","diagnosis","lab","medication","infusiondrug","intakeoutput","vitalperiodic","vitalaperiodic","apacheapsvar","treatment","microlab","admissiondrug","allergy","careplancareprovider","careplaneol","careplangeneral","careplangoal","careplaninfectiousdisease","customlab","note","nurseassessment","nursecare","nursecharting","pasthistory","physicalexam","respiratorycare","respiratorycharting"];
   for (const name of childTables) {
     for (const row of tables[name].rows) {
       const patient = patientByStay.get(row.patientUnitStayID);
@@ -1450,7 +1450,22 @@ export function validateEicuSyntheticDataset(dataset) {
         vitalperiodic: "observationOffset",
         vitalaperiodic: "observationOffset",
         treatment: "treatmentOffset",
-        microlab: "cultureTakenOffset"
+        microlab: "cultureTakenOffset",
+        allergy: "allergyOffset",
+        careplancareprovider: "careProviderSaveOffset",
+        careplaneol: "cplEolSaveOffset",
+        careplangeneral: "cplItemOffset",
+        careplangoal: "cplGoalOffset",
+        careplaninfectiousdisease: "cplInfectDiseaseOffset",
+        customlab: "labOtherOffset",
+        note: "noteOffset",
+        nurseassessment: "nurseAssessOffset",
+        nursecare: "nurseCareOffset",
+        nursecharting: "nursingChartOffset",
+        pasthistory: "pastHistoryOffset",
+        physicalexam: "physicalExamOffset",
+        respiratorycare: "respCareStatusOffset",
+        respiratorycharting: "respChartOffset"
       }[name];
       if (offsetField && patient && (row[offsetField] < 0 || row[offsetField] > patient.unitDischargeOffset)) errors.push(name + "_offset_bounds");
     }
@@ -1482,6 +1497,27 @@ export function validateEicuSyntheticDataset(dataset) {
     for (let index = 1; index < offsets.length; index += 1) {
       if (offsets[index] - offsets[index - 1] !== dataset.assumptions.intervalMinutes) errors.push("vital_periodic_interval");
     }
+  }
+  for (const row of tables.admissiondrug.rows) {
+    if (row.drugOffset > 0 || row.drugEnteredOffset > 0 || row.drugOffset < -7 * 24 * 60) errors.push("admissiondrug_pre_icu_offset_bounds");
+  }
+  for (const row of tables.nurseassessment.rows) {
+    if (row.nurseAssessEntryOffset < row.nurseAssessOffset) errors.push("nurseassessment_entry_order");
+  }
+  for (const row of tables.nursecare.rows) {
+    if (row.nurseCareEntryOffset < row.nurseCareOffset) errors.push("nursecare_entry_order");
+  }
+  for (const row of tables.nursecharting.rows) {
+    if (row.nursingChartEntryOffset < row.nursingChartOffset) errors.push("nursecharting_entry_order");
+  }
+  for (const row of tables.note.rows) {
+    if (row.noteEnteredOffset < row.noteOffset) errors.push("note_entry_order");
+  }
+  for (const row of tables.respiratorycare.rows) {
+    if (row.ventStartOffset < 0 || row.ventEndOffset > patientByStay.get(row.patientUnitStayID).unitDischargeOffset || row.ventEndOffset < row.ventStartOffset) errors.push("respiratorycare_time_bounds");
+  }
+  for (const row of tables.respiratorycharting.rows) {
+    if (row.respChartEntryOffset < row.respChartOffset) errors.push("respiratorycharting_entry_order");
   }
   for (const row of tables.medication.rows) {
     if (row.drugOrderOffset > row.drugStartOffset || row.drugStartOffset > row.drugStopOffset) errors.push("medication_offset_order");
