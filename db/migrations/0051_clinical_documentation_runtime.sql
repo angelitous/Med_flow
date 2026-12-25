@@ -57,8 +57,11 @@ ALTER TABLE workflow.tasks FORCE ROW LEVEL SECURITY;
 ALTER TABLE workflow.instances FORCE ROW LEVEL SECURITY;
 
 ALTER TABLE workflow.tasks
-  ALTER COLUMN patient_id SET NOT NULL,
-  ALTER COLUMN encounter_id SET NOT NULL,
+  ADD CONSTRAINT workflow_tasks_patient_scope_pair_check
+    CHECK (
+      (patient_id IS NULL AND encounter_id IS NULL)
+      OR (patient_id IS NOT NULL AND encounter_id IS NOT NULL)
+    ),
   ADD CONSTRAINT workflow_tasks_patient_scope_fk
     FOREIGN KEY (
       tenant_id, facility_id, purpose_code, workflow_instance_id, patient_id, encounter_id
