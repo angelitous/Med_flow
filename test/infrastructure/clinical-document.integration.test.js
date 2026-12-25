@@ -47,16 +47,6 @@ test("clinical document draft, independent review, verified signature and amendm
     "INSERT INTO organization.facilities (tenant_id, id, code, name) VALUES ($1, $2, 'doc-facility', 'Synthetic document facility')",
     [tenantId, facilityId]
   );
-  const serviceId = randomUUID();
-  await admin.query(
-    `INSERT INTO organization.hospital_services (
-       tenant_id,facility_id,id,service_code,name,service_type,status,
-       created_by_issuer,created_by_subject,
-       approved_by_issuer,approved_by_subject,approved_at,
-       activated_by_issuer,activated_by_subject,activated_at
-     ) VALUES ($1,$2,$3,'DOC_MED','Synthetic Documentation Medicine','clinical','active',$4,$5,$4,$5,now(),$4,$5,now())`,
-    [tenantId, facilityId, serviceId, issuer, authorSubject]
-  );
 
   for (const [subject, displayName] of [
     [authorSubject, "Synthetic document author"],
@@ -76,6 +66,17 @@ test("clinical document draft, independent review, verified signature and amendm
       [tenantId, facilityId, issuer, subject]
     );
   }
+
+  const serviceId = randomUUID();
+  await admin.query(
+    `INSERT INTO organization.hospital_services (
+       tenant_id,facility_id,id,service_code,name,service_type,status,
+       created_by_issuer,created_by_subject,
+       approved_by_issuer,approved_by_subject,approved_at,
+       activated_by_issuer,activated_by_subject,activated_at
+     ) VALUES ($1,$2,$3,'DOC_MED','Synthetic Documentation Medicine','clinical','active',$4,$5,$4,$5,now(),$4,$5,now())`,
+    [tenantId, facilityId, serviceId, issuer, authorSubject]
+  );
 
   const actorRoles = [
     {
