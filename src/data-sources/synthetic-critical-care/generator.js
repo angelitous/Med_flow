@@ -620,14 +620,23 @@ function createEicuHospitals(random, hospitalCount, unitCount, interfaceCoverage
   const bedCategories = ["<100", "100-249", "250-499", "500+"];
   const unitTypes = ["MICU", "SICU", "CCU-CTICU", "Neuro ICU", "Med-Surg ICU"];
   const interfaces = [];
+  const weightedHospitals = [];
   for (let index = 0; index < hospitalCount; index += 1) {
     const hospitalID = 880000 + index + 1;
+    const sizeDraw = random.next();
+    const bedCategory = sizeDraw < 0.25 ? "<100"
+      : sizeDraw < 0.70 ? "100-249"
+        : sizeDraw < 0.92 ? "250-499" : "500+";
+    const sizeWeight = bedCategory === "<100" ? 1
+      : bedCategory === "100-249" ? 1.3
+        : bedCategory === "250-499" ? 2 : 3.2;
     hospitalRows.push({
       hospitalID,
-      numbedscategory: random.pick(bedCategories),
+      numbedscategory: bedCategory,
       teachingstatus: random.bool(0.45),
       region: random.pick(regions)
     });
+    for (let repeat = 0; repeat < Math.round(sizeWeight * 10); repeat += 1) weightedHospitals.push(hospitalID);
     interfaces.push({
       hospitalID,
       lab: random.bool(interfaceCoverage.lab),
@@ -636,11 +645,19 @@ function createEicuHospitals(random, hospitalCount, unitCount, interfaceCoverage
       intakeOutput: random.bool(interfaceCoverage.intakeOutput)
     });
   }
-  for (let unitIndex = 0; unitIndex < unitCount; unitIndex += 1) {
-    const hospitalIndex = unitIndex % hospitalCount;
+  // Every contributing hospital receives at least one synthetic ICU unit.
+  for (let index = 0; index < hospitalRows.length; index += 1) {
+    units.push({
+      wardID: 870000 + index + 1,
+      hospitalID: hospitalRows[index].hospitalID,
+      unitType: random.pick(unitTypes)
+    });
+  }
+  // Remaining units are allocated with a size-weighted, deliberately right-skewed engineering distribution.
+  for (let unitIndex = hospitalCount; unitIndex < unitCount; unitIndex += 1) {
     units.push({
       wardID: 870000 + unitIndex + 1,
-      hospitalID: hospitalRows[hospitalIndex].hospitalID,
+      hospitalID: random.pick(weightedHospitals),
       unitType: random.pick(unitTypes)
     });
   }
@@ -732,8 +749,9 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
         12
       );
       const unitDischargeOffset = Math.max(periodicIntervalMinutes, Math.round(unitDurationDays * 24 * 60));
+      const firstAdmissionWindowDays = visitCount > 1 ? 245 : 365;
       const unitAdmitDate = visit === 0
-        ? plusMinutes(baseDate, random.int(0, 365 * 24 * 60))
+        ? plusMinutes(baseDate, random.int(0, firstAdmissionWindowDays * 24 * 60))
         : plusMinutes(lastHospitalDischarge, random.int(30 * 24 * 60, 90 * 24 * 60));
       const hospitalAdmitOffset = -random.int(60, 48 * 60);
       const patientUnitStayID = ++ids.patientUnitStay;
