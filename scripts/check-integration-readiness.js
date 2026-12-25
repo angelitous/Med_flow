@@ -151,11 +151,11 @@ export function validateMergePlan(plan, catalog) {
         !Number.isInteger(item.commitsBehindTargetBase) || item.commitsBehindTargetBase < 0 ||
         !Number.isInteger(item.commitsBehindIntegrationSnapshot) || item.commitsBehindIntegrationSnapshot < 0 ||
         !(item.mergeStatus === "needs_rebase" || item.mergeStatus === "staged_on_integration" ||
-          /^stacked_on_pr_\\d+$/.test(item.mergeStatus))) {
+          /^stacked_on_pr_\d+$/.test(item.mergeStatus))) {
       errors.push("invalid_merge_sequence_entry");
       continue;
     }
-    const stackedParentMatch = /^stacked_on_pr_(\\d+)$/.exec(item.mergeStatus);
+    const stackedParentMatch = /^stacked_on_pr_(\d+)$/.exec(item.mergeStatus);
     if (stackedParentMatch && !item.after.includes(Number(stackedParentMatch[1]))) {
       errors.push("stacked_pr_missing_parent_dependency:" + item.pullRequest);
     }
