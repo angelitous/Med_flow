@@ -641,13 +641,15 @@ function createEicuHospitals(random, hospitalCount, unitCount, interfaceCoverage
   const weightedHospitals = [];
   for (let index = 0; index < hospitalCount; index += 1) {
     const hospitalID = 880000 + index + 1;
+    const sizeProfile = DATASET_METHOD_PROFILES.eicu.engineeringAssumptions.hospitalSizeCategoryProbabilities;
     const sizeDraw = random.next();
-    const bedCategory = sizeDraw < 0.25 ? "<100"
-      : sizeDraw < 0.70 ? "100-249"
-        : sizeDraw < 0.92 ? "250-499" : "500+";
-    const sizeWeight = bedCategory === "<100" ? 1
-      : bedCategory === "100-249" ? 1.3
-        : bedCategory === "250-499" ? 2 : 3.2;
+    const bedCategory = sizeDraw < sizeProfile.under100Beds ? "<100"
+      : sizeDraw < sizeProfile.under100Beds + sizeProfile.beds100to249 ? "100-249"
+        : sizeDraw < sizeProfile.under100Beds + sizeProfile.beds100to249 + sizeProfile.beds250to499 ? "250-499" : "500+";
+    const weightProfile = DATASET_METHOD_PROFILES.eicu.engineeringAssumptions.unitAllocationWeightsByHospitalSize;
+    const sizeWeight = bedCategory === "<100" ? weightProfile.under100Beds
+      : bedCategory === "100-249" ? weightProfile.beds100to249
+        : bedCategory === "250-499" ? weightProfile.beds250to499 : weightProfile.beds500Plus;
     hospitalRows.push({
       hospitalID,
       numbedscategory: bedCategory,
@@ -1129,14 +1131,42 @@ function validateMimicSyntheticDataset(dataset) {
 function validateEicuSyntheticDataset(dataset) {
   const tables = dataset.tables;
   const hospitalIds = new Set(tables.hospital.rows.map(row => row.hospitalID));
+  const hospitalByWard = new Map(dataset.generated.interfaceAvailability.map(item => [item.hospitalID, item]));
+  const wardToHospital = new Map();
+  for (const [hospitalIndex, hospitalId] of tables.hospital.rows.map(row => row.hospitalID).entries()) {
+    void hospitalIndex;
+    const assignedUnits = dataset.generated.unitHospitalAssignments || [];
+    for (const unit of assignedUnits) if (unit.hospitalID === hospitalId) wardToHospital.set(unit.wardID, hospitalId);
+  }
   const patientByStay = new Map(tables.patient.rows.map(row => [row.patientUnitStayID, row]));
+  const healthSystemStayIds = new Set(tables.patient.rows.map(row => row.patientHealthSystemStayID));
   const errors = [];
   if (patientByStay.size !== tables.patient.rows.length) errors.push("duplicate_patient_unit_stay");
+  if (healthSystemStayIds.size !== tables.patient.rows.length) errors.push("duplicate_patient_healthsystem_stay");
+
+  const uniquePidRows = new Map();
   for (const row of tables.patient.rows) {
     if (!hospitalIds.has(row.hospitalID)) errors.push("patient_hospital_fk");
-    if (row.unitDischargeOffset <= 0 || row.hospitalAdmitOffset > 0) errors.push("patient_offset_bounds");
+    const unitHospitalId = wardToHospital.get(row.wardID);
+    if (unitHospitalId !== row.hospitalID) errors.push("patient_ward_hospital_scope");
+    if (row.unitDischargeOffset <= 0 || row.hospitalAdmitOffset >= 0) errors.push("patient_offset_bounds");
     if (row.hospitalDischargeOffset < row.unitDischargeOffset) errors.push("hospital_after_unit_discharge");
+    if (row.hospitalDischargeYear < 2014 || row.hospitalDischargeYear > 2015) errors.push("patient_date_outside_eicu_period");
+    const expired = row.hospitalDischargeStatus === "Expired";
+    if (expired && (row.unitDischargeStatus !== "Expired" || row.hospitalDischargeOffset !== row.unitDischargeOffset)) errors.push("death_discharge_time_semantics");
+    if (!expired && (row.unitDischargeStatus === "Expired" || row.hospitalDischargeOffset <= row.unitDischargeOffset)) errors.push("alive_discharge_time_semantics");
+    if (!/^SYN\d{7}$/.test(row.uniquePid)) errors.push("synthetic_unique_pid_width");
+    const rowsForPerson = uniquePidRows.get(row.uniquePid) || [];
+    rowsForPerson.push(row);
+    uniquePidRows.set(row.uniquePid, rowsForPerson);
   }
+  for (const rows of uniquePidRows.values()) {
+    if (rows.length > 1) {
+      if (!rows.some(row => row.unitStayType === "admit") || !rows.some(row => row.unitStayType === "readmit")) errors.push("repeat_patient_readmission_type");
+      if (new Set(rows.map(row => row.patientHealthSystemStayID)).size !== rows.length) errors.push("repeat_patient_healthsystem_stay_reuse");
+    }
+  }
+
   const childTables = ["admissiondx","diagnosis","lab","medication","infusiondrug","intakeoutput","vitalperiodic","vitalaperiodic","apacheapsvar","treatment","microlab"];
   for (const name of childTables) {
     for (const row of tables[name].rows) {
@@ -1158,11 +1188,24 @@ function validateEicuSyntheticDataset(dataset) {
       if (offsetField && patient && (row[offsetField] < 0 || row[offsetField] > patient.unitDischargeOffset)) errors.push(name + "_offset_bounds");
     }
   }
+
+  const interfaceByHospital = new Map(dataset.generated.interfaceAvailability.map(item => [item.hospitalID, item]));
+  for (const row of tables.patient.rows) {
+    const interfaceFlags = interfaceByHospital.get(row.hospitalID);
+    if (!interfaceFlags) errors.push("patient_hospital_interface_missing");
+    if (!interfaceFlags?.lab && tables.lab.rows.some(event => event.patientUnitStayID === row.patientUnitStayID)) errors.push("lab_row_without_interface");
+    if (!interfaceFlags?.vitalPeriodic && tables.vitalperiodic.rows.some(event => event.patientUnitStayID === row.patientUnitStayID)) errors.push("periodic_vital_without_interface");
+    if (!interfaceFlags?.medication && (tables.medication.rows.some(event => event.patientUnitStayID === row.patientUnitStayID) || tables.infusiondrug.rows.some(event => event.patientUnitStayID === row.patientUnitStayID))) errors.push("medication_row_without_interface");
+    if (!interfaceFlags?.intakeOutput && tables.intakeoutput.rows.some(event => event.patientUnitStayID === row.patientUnitStayID)) errors.push("intake_output_without_interface");
+  }
+
   const offsetsByStay = new Map();
   for (const row of tables.vitalperiodic.rows) {
     const values = offsetsByStay.get(row.patientUnitStayID) || [];
     values.push(row.observationOffset);
     offsetsByStay.set(row.patientUnitStayID, values);
+    if (row.saO2 !== null && (row.saO2 < 70 || row.saO2 > 100)) errors.push("periodic_spo2_range");
+    if (row.heartRate !== null && (row.heartRate < 0 || row.heartRate > 250)) errors.push("periodic_heart_rate_range");
   }
   for (const offsets of offsetsByStay.values()) {
     for (let index = 1; index < offsets.length; index += 1) {
@@ -1172,6 +1215,7 @@ function validateEicuSyntheticDataset(dataset) {
   for (const row of tables.medication.rows) {
     if (row.drugOrderOffset > row.drugStartOffset || row.drugStartOffset > row.drugStopOffset) errors.push("medication_offset_order");
   }
+
   return { valid: errors.length === 0, errors, checked: {
     uniquePatientsRequested: dataset.uniquePatientsRequested,
     patientUnitStayRows: tables.patient.rows.length,
