@@ -615,7 +615,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
       );
       const unitDischargeOffset = Math.max(periodicIntervalMinutes, Math.round(unitDurationDays * 24 * 60));
       const unitAdmitClockOffset = random.int(0, 23 * 60);
-      const unitAdmitBase = plusMinutes(baseDate, random.int(0, 365 * 2 * 24 * 60));
+      const unitAdmitBase = plusMinutes(baseDate, random.int(0, 365 * 2 * 24 * 60 - 14 * 24 * 60));
       const unitAdmitDate = plusMinutes(unitAdmitBase, unitAdmitClockOffset);
       const hospitalAdmitOffset = -random.int(60, 48 * 60);
       const hospitalDischargeOffset = unitDischargeOffset + random.int(60, 24 * 60);
@@ -636,6 +636,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
       const intubated = ventilated && random.bool(DATASET_METHOD_PROFILES.eicu.intubationConditionalOnVentilation);
       const dialysis = random.bool(DATASET_METHOD_PROFILES.eicu.dialysisProbability);
       const admissionDiagnosis = random.pick(SYNTHETIC_DIAGNOSES);
+      const syntheticExpired = random.bool(paper.observedHospitalMortalityShare);
       const stay = {
         patientUnitStayID,
         patientHealthSystemStayID,
@@ -663,11 +664,11 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
         hospitalAdmitTime24: clockTime(hospitalAdmitDate),
         hospitalAdmitOffset: hospitalAdmitOffset,
         hospitalAdmitSource: random.pick(["Emergency Department", "Floor", "Other ICU", "Direct Admit"]),
-        hospitalDischargeYear: year,
+        hospitalDischargeYear: hospitalDischargeDate.getUTCFullYear(),
         hospitalDischargeTime24: clockTime(hospitalDischargeDate),
         hospitalDischargeOffset,
-        hospitalDischargeLocation: random.pick(["Home", "Skilled Nursing Facility", "Other Hospital", "Expired"]),
-        hospitalDischargeStatus: random.bool(0.05) ? "Expired" : "Alive",
+        hospitalDischargeLocation: syntheticExpired ? "Expired" : random.pick(["Home", "Skilled Nursing Facility", "Other Hospital"]),
+        hospitalDischargeStatus: syntheticExpired ? "Expired" : "Alive",
         unitType: assignedUnit.unitType,
         unitAdmitTime24: clockTime(unitAdmitDate),
         unitAdmitSource: random.pick(["Emergency Department", "Floor", "Operating Room", "Other ICU"]),
@@ -677,8 +678,8 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
         dischargeWeight: round(random.normal(79, 15), 2),
         unitDischargeTime24: eicuClockAt(unitAdmitDate, unitDischargeOffset),
         unitDischargeOffset,
-        unitDischargeLocation: random.pick(["Floor", "Step-Down Unit", "Other ICU", "Home"]),
-        unitDischargeStatus: random.bool(0.02) ? "Expired" : "Alive",
+        unitDischargeLocation: syntheticExpired ? "Expired" : random.pick(["Floor", "Step-Down Unit", "Other ICU", "Home"]),
+        unitDischargeStatus: syntheticExpired ? "Expired" : "Alive",
         uniquePid: person.uniquePid
       });
 
