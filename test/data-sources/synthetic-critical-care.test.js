@@ -32,6 +32,8 @@ test("MIMIC-IV synthetic profile preserves person-admission-ICU hierarchy and ev
   assert.ok(admissions.length > 0);
   assert.ok(stays.length > 0);
   assert.ok(admissions.every(row => subjects.has(row.subject_id)));
+  assert.ok(admissions.every(row => row.admit_provider_id.length <= 10));
+  assert.ok(dataset.tables.hosp.prescriptions.rows.every(row => row.order_provider_id.length <= 10));
   assert.ok(stays.every(row => admissions.some(admission => admission.hadm_id === row.hadm_id && admission.subject_id === row.subject_id)));
   assert.ok(dataset.tables.icu.chartevents.rows.every(row =>
     stays.some(stay => stay.stay_id === row.stay_id && stay.subject_id === row.subject_id && stay.hadm_id === row.hadm_id)
@@ -132,7 +134,7 @@ test("generator writes gzip CSV table subsets and a synthetic-only provenance ma
   const patientFile = join(root, "eicu-crd-2.0-synthetic", "eicu", "patient.csv.gz");
   const patientCsv = gunzipSync(await readFile(patientFile)).toString("utf8");
   assert.match(patientCsv.split("\n")[0], /^patientUnitStayID,patientHealthSystemStayID/);
-  assert.match(patientCsv, /SYN-EICU-/);
+  assert.match(patientCsv, /SYN\\d{7}/);
 
   const outputFiles = await readdir(join(root, "mimic-iv-3.1-synthetic", "hosp"));
   assert.ok(outputFiles.includes("patients.csv.gz"));
