@@ -209,16 +209,22 @@ try {
     Write-Status "Synthea: $($_.Exception.Message)" "ERROR"
 }
 
-# 2. eICU Demo — public PhysioNet dataset; official client provides resumable downloads/checksums.
+# 2. eICU Demo — public PhysioNet dataset; prefer the official checksum-verifying CLI.
 $physionetCli = $null
+$eicuDemoFolder = Get-SourceFolder "eicu_demo"
 try {
     $physionetCli = Ensure-PhysioNetCli
-    $folder = Get-SourceFolder "eicu_demo"
-    Invoke-PhysioNetDownload $physionetCli "eicu-crd-demo" "2.0.1" $folder
-    Invoke-Stage "eicu_demo" $folder "2.0.1"
+    Invoke-PhysioNetDownload $physionetCli "eicu-crd-demo" "2.0.1" $eicuDemoFolder
+    Invoke-Stage "eicu_demo" $eicuDemoFolder "2.0.1"
 } catch {
-    Add-Result "eicu_demo" "FAILED" $_.Exception.Message
-    Write-Status "eICU Demo: $($_.Exception.Message)" "ERROR"
+    Write-Status "No fue posible usar el cliente PhysioNet; se intentará el ZIP público oficial de eICU Demo." "WARN"
+    try {
+        $null = Invoke-FileDownload "https://physionet.org/content/eicu-crd-demo/get-zip/2.0.1/" (Join-Path $eicuDemoFolder "eicu-crd-demo-2.0.1.zip")
+        Invoke-Stage "eicu_demo" $eicuDemoFolder "2.0.1"
+    } catch {
+        Add-Result "eicu_demo" "FAILED" $_.Exception.Message
+        Write-Status "eICU Demo: $($_.Exception.Message)" "ERROR"
+    }
 }
 
 # 3. CMS DE-SynPUF Sample 1 — discover the eight official ZIP links from the CMS page.
