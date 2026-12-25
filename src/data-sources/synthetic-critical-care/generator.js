@@ -1032,6 +1032,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
       patientUnitStays: stays.length,
       hospitals: network.hospitals.length,
       units: network.units.length,
+      unitHospitalAssignments: network.units.map(unit => ({ wardID: unit.wardID, hospitalID: unit.hospitalID })),
       interfaceAvailability: network.interfaces
     },
     assumptions: {
@@ -1131,13 +1132,7 @@ function validateMimicSyntheticDataset(dataset) {
 function validateEicuSyntheticDataset(dataset) {
   const tables = dataset.tables;
   const hospitalIds = new Set(tables.hospital.rows.map(row => row.hospitalID));
-  const hospitalByWard = new Map(dataset.generated.interfaceAvailability.map(item => [item.hospitalID, item]));
-  const wardToHospital = new Map();
-  for (const [hospitalIndex, hospitalId] of tables.hospital.rows.map(row => row.hospitalID).entries()) {
-    void hospitalIndex;
-    const assignedUnits = dataset.generated.unitHospitalAssignments || [];
-    for (const unit of assignedUnits) if (unit.hospitalID === hospitalId) wardToHospital.set(unit.wardID, hospitalId);
-  }
+  const wardToHospital = new Map((dataset.generated.unitHospitalAssignments || []).map(unit => [unit.wardID, unit.hospitalID]));
   const patientByStay = new Map(tables.patient.rows.map(row => [row.patientUnitStayID, row]));
   const healthSystemStayIds = new Set(tables.patient.rows.map(row => row.patientHealthSystemStayID));
   const errors = [];
@@ -1190,13 +1185,17 @@ function validateEicuSyntheticDataset(dataset) {
   }
 
   const interfaceByHospital = new Map(dataset.generated.interfaceAvailability.map(item => [item.hospitalID, item]));
+  const stayIdsByTable = {};
+  for (const name of ["lab", "vitalperiodic", "medication", "infusiondrug", "intakeoutput"]) {
+    stayIdsByTable[name] = new Set(tables[name].rows.map(row => row.patientUnitStayID));
+  }
   for (const row of tables.patient.rows) {
     const interfaceFlags = interfaceByHospital.get(row.hospitalID);
     if (!interfaceFlags) errors.push("patient_hospital_interface_missing");
-    if (!interfaceFlags?.lab && tables.lab.rows.some(event => event.patientUnitStayID === row.patientUnitStayID)) errors.push("lab_row_without_interface");
-    if (!interfaceFlags?.vitalPeriodic && tables.vitalperiodic.rows.some(event => event.patientUnitStayID === row.patientUnitStayID)) errors.push("periodic_vital_without_interface");
-    if (!interfaceFlags?.medication && (tables.medication.rows.some(event => event.patientUnitStayID === row.patientUnitStayID) || tables.infusiondrug.rows.some(event => event.patientUnitStayID === row.patientUnitStayID))) errors.push("medication_row_without_interface");
-    if (!interfaceFlags?.intakeOutput && tables.intakeoutput.rows.some(event => event.patientUnitStayID === row.patientUnitStayID)) errors.push("intake_output_without_interface");
+    if (!interfaceFlags?.lab && stayIdsByTable.lab.has(row.patientUnitStayID)) errors.push("lab_row_without_interface");
+    if (!interfaceFlags?.vitalPeriodic && stayIdsByTable.vitalperiodic.has(row.patientUnitStayID)) errors.push("periodic_vital_without_interface");
+    if (!interfaceFlags?.medication && (stayIdsByTable.medication.has(row.patientUnitStayID) || stayIdsByTable.infusiondrug.has(row.patientUnitStayID))) errors.push("medication_row_without_interface");
+    if (!interfaceFlags?.intakeOutput && stayIdsByTable.intakeoutput.has(row.patientUnitStayID)) errors.push("intake_output_without_interface");
   }
 
   const offsetsByStay = new Map();
