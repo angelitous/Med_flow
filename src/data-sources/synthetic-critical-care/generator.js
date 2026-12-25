@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
-import { gzipSync } from "node:zlib";
+import { lstat, mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, join, relative, resolve, sep } from "node:path";
+import { createGunzip, gzipSync } from "node:zlib";
 import { DATASET_METHOD_PROFILES } from "./profiles.js";
 
 const MIMIC_HOSP_COLUMNS = {
@@ -1606,6 +1606,214 @@ async function writeDatasetProfile(root, datasetName, modules, details) {
   return { directory: base, fileCount: files.length, totalRows: files.reduce((sum, item) => sum + item.rows, 0), files };
 }
 
+const SYNTHETIC_PACKAGE_LAYOUTS = {
+  "mimic-iv-3.1-synthetic": {
+    hosp: MIMIC_HOSP_COLUMNS,
+    icu: MIMIC_ICU_COLUMNS,
+    ed: MIMIC_ED_COLUMNS
+  },
+  "eicu-crd-2.0-synthetic": {
+    eicu: EICU_COLUMNS
+  }
+};
+
+async function inspectCsvGzip(path, expectedColumns) {
+  let header = "";
+  let headerComplete = false;
+  let inQuotes = false;
+  let quotePending = false;
+  let fieldCount = 1;
+  let rowCount = 0;
+  let malformedRows = 0;
+  let finalCharacterWasNewline = false;
+
+  const stream = createReadStream(path).pipe(createGunzip());
+  for await (const chunk of stream) {
+    const text = chunk.toString("utf8");
+    for (let index = 0; index < text.length; index += 1) {
+      const character = text[index];
+
+      if (quotePending) {
+        if (character === '"') {
+          quotePending = false;
+          if (!headerComplete) header += character;
+          finalCharacterWasNewline = false;
+          continue;
+        }
+        inQuotes = false;
+        quotePending = false;
+      }
+
+      if (character === '"') {
+        if (inQuotes) quotePending = true;
+        else inQuotes = true;
+        if (!headerComplete) header += character;
+        finalCharacterWasNewline = false;
+        continue;
+      }
+
+      if (!inQuotes && character === ",") fieldCount += 1;
+
+      if (!headerComplete) {
+        if (character === "\n" && !inQuotes) {
+          header = header.replace(/\r$/, "");
+          headerComplete = true;
+          fieldCount = 1;
+          finalCharacterWasNewline = true;
+          continue;
+        }
+        header += character;
+        finalCharacterWasNewline = false;
+        continue;
+      }
+
+      if (character === "\n" && !inQuotes) {
+        rowCount += 1;
+        if (fieldCount !== expectedColumns.length) malformedRows += 1;
+        fieldCount = 1;
+        finalCharacterWasNewline = true;
+      } else {
+        finalCharacterWasNewline = false;
+      }
+    }
+  }
+
+  if (quotePending) inQuotes = false;
+  if (inQuotes) throw new Error("CSV contains an unterminated quoted field");
+  if (!headerComplete) throw new Error("CSV is missing its header row");
+  if (!finalCharacterWasNewline) {
+    rowCount += 1;
+    if (fieldCount !== expectedColumns.length) malformedRows += 1;
+  }
+
+  const actualColumns = header.split(",");
+  const headerMatches = actualColumns.length === expectedColumns.length &&
+    actualColumns.every((column, index) => column === expectedColumns[index]);
+  return {
+    headerMatches,
+    expectedColumnCount: expectedColumns.length,
+    actualColumnCount: actualColumns.length,
+    rowCount,
+    malformedRows
+  };
+}
+
+export async function auditSyntheticCriticalCarePackage(outputDir) {
+  const root = resolve(outputDir);
+  const errors = [];
+  const auditedProfiles = {};
+  let fileCount = 0;
+  let totalRows = 0;
+
+  async function exists(path) {
+    try {
+      return await lstat(path);
+    } catch (error) {
+      if (error.code === "ENOENT") return null;
+      throw error;
+    }
+  }
+
+  for (const [profileName, moduleDefinitions] of Object.entries(SYNTHETIC_PACKAGE_LAYOUTS)) {
+    const profileRoot = join(root, profileName);
+    const profileStat = await exists(profileRoot);
+    if (!profileStat) continue;
+    if (profileStat.isSymbolicLink() || !profileStat.isDirectory()) {
+      errors.push({ profile: profileName, code: "PROFILE_DIRECTORY_NOT_REGULAR" });
+      continue;
+    }
+
+    const manifestPath = join(profileRoot, "synthetic-manifest.json");
+    let manifest;
+    try {
+      manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+    } catch (error) {
+      errors.push({ profile: profileName, code: "MANIFEST_READ_FAILED", detail: error.message });
+      continue;
+    }
+
+    if (manifest.schemaVersion !== "medflow.synthetic-critical-care-dataset.v1" ||
+        manifest.datasetName !== profileName ||
+        manifest.classification !== "SYNTHETIC_ONLY" ||
+        manifest.containsRealPatientData !== false ||
+        manifest.derivedFromRestrictedRows !== false) {
+      errors.push({ profile: profileName, code: "MANIFEST_GOVERNANCE_FLAGS_INVALID" });
+    }
+
+    const expectedFiles = new Map();
+    for (const [moduleName, tables] of Object.entries(moduleDefinitions)) {
+      for (const [tableName, definition] of Object.entries(tables)) {
+        expectedFiles.set(moduleName + "/" + tableName + ".csv.gz", definition.columns);
+      }
+    }
+    const manifestFiles = Array.isArray(manifest.files) ? manifest.files : [];
+    const manifestPaths = manifestFiles.map(file => file.path);
+    if (new Set(manifestPaths).size !== manifestPaths.length) {
+      errors.push({ profile: profileName, code: "DUPLICATE_MANIFEST_PATH" });
+    }
+    for (const expectedPath of expectedFiles.keys()) {
+      if (!manifestPaths.includes(expectedPath)) {
+        errors.push({ profile: profileName, file: expectedPath, code: "EXPECTED_TABLE_MISSING_FROM_MANIFEST" });
+      }
+    }
+    for (const entry of manifestFiles) {
+      const expectedColumns = expectedFiles.get(entry.path);
+      if (!expectedColumns) {
+        errors.push({ profile: profileName, file: entry.path, code: "UNEXPECTED_TABLE_PATH" });
+        continue;
+      }
+      const absolutePath = resolve(profileRoot, entry.path);
+      const relativePath = relative(profileRoot, absolutePath);
+      if (relativePath === ".." || relativePath.startsWith(".." + sep) || absolutePath === profileRoot) {
+        errors.push({ profile: profileName, file: entry.path, code: "PACKAGE_PATH_ESCAPE" });
+        continue;
+      }
+
+      try {
+        const fileStat = await lstat(absolutePath);
+        if (fileStat.isSymbolicLink() || !fileStat.isFile()) {
+          errors.push({ profile: profileName, file: entry.path, code: "PACKAGE_FILE_NOT_REGULAR" });
+          continue;
+        }
+        if (fileStat.size !== entry.bytes) {
+          errors.push({ profile: profileName, file: entry.path, code: "PACKAGE_FILE_SIZE_MISMATCH" });
+        }
+        const digest = await sha256File(absolutePath);
+        if (digest !== entry.sha256) {
+          errors.push({ profile: profileName, file: entry.path, code: "PACKAGE_FILE_SHA256_MISMATCH" });
+          continue;
+        }
+        const csv = await inspectCsvGzip(absolutePath, expectedColumns);
+        if (!csv.headerMatches) errors.push({ profile: profileName, file: entry.path, code: "CSV_HEADER_MISMATCH" });
+        if (csv.rowCount !== entry.rows) errors.push({ profile: profileName, file: entry.path, code: "CSV_ROW_COUNT_MISMATCH", expected: entry.rows, actual: csv.rowCount });
+        if (csv.malformedRows > 0) errors.push({ profile: profileName, file: entry.path, code: "CSV_FIELD_COUNT_MISMATCH", malformedRows: csv.malformedRows });
+        fileCount += 1;
+        totalRows += csv.rowCount;
+      } catch (error) {
+        errors.push({ profile: profileName, file: entry.path, code: "PACKAGE_FILE_AUDIT_FAILED", detail: error.message });
+      }
+    }
+    auditedProfiles[profileName] = {
+      fileCount: manifestFiles.length,
+      expectedFileCount: expectedFiles.size,
+      packageRows: manifestFiles.reduce((sum, file) => sum + (Number.isSafeInteger(file.rows) ? file.rows : 0), 0)
+    };
+  }
+
+  if (Object.keys(auditedProfiles).length === 0) errors.push({ code: "NO_SYNTHETIC_PROFILE_FOUND" });
+  return {
+    schemaVersion: "medflow.synthetic-critical-care-package-audit.v1",
+    auditedAt: new Date().toISOString(),
+    outputDir: root,
+    valid: errors.length === 0,
+    profileCount: Object.keys(auditedProfiles).length,
+    fileCount,
+    totalRows,
+    profiles: auditedProfiles,
+    errors
+  };
+}
+
 export async function generateSyntheticCriticalCare(options = {}) {
   const seed = options.seed ?? 20261225;
   const patients = options.patients ?? 500;
@@ -1681,6 +1889,11 @@ export async function generateSyntheticCriticalCare(options = {}) {
       "Do not load these fixtures into the institutional clinical Core."
     ]
   };
+  const packageAudit = await auditSyntheticCriticalCarePackage(outputDir);
+  if (!packageAudit.valid) {
+    throw new Error("Synthetic package post-write audit failed: " + JSON.stringify(packageAudit.errors));
+  }
+  summary.packageAudit = packageAudit;
   await writeFile(join(outputDir, "generation-report.json"), JSON.stringify(summary, null, 2) + "\n", "utf8");
   return summary;
 }
