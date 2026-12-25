@@ -74,7 +74,7 @@ Hospital-level interface coverage is modelled explicitly. When an interface is a
 
 `apacheApsVar` contains synthetic physiologic inputs only. `apachePatientResult` and `apachePredVar` headers are emitted, but no rows are generated: MEDFLOW does not fabricate APACHE scores, risk predictions, or outcome probabilities.
 
-The current eICU fixture models a repeated `uniquePid` encounter as a separate hospital-system stay. It does not yet model multiple ICU unit transfers within the same hospital-system stay; this is a deliberate mapping gap to resolve against the authorized release schema and data once access is granted.
+Repeated encounters for the same `uniquePid` remain separate hospital-system stays with distinct `patientHealthSystemStayID` values. Within one hospital-system stay, the fixture now supports sequential ICU unit stays with distinct `patientUnitStayID` values and explicit `unitVisitNumber` / `unitStayType=transfer` semantics. The exact frequency and edge cases must still be reconciled against the credentialed eICU release; the configured 0.15 transfer probability is only a software stress parameter.
 
 ## Static DDL column-parity audit
 
@@ -101,8 +101,10 @@ This is a **column-name-only static comparison**. It does not yet prove full typ
 | eICU monitor interval | 5 minutes | Official `vitalPeriodic` table documentation |
 | eICU repeat encounter probability | one Bernoulli readmission opportunity; adjusted for the independent 5.4% synthetic mortality parameter to approximate the cohort mean encounters/person | Derived approximation from 200,859 / 139,367; does not reproduce the empirical repeat-count distribution |
 | eICU multiple ICU-unit stays within one hospital-system stay | 0.15 transfer probability per eligible synthetic unit stay by default | **MEDFLOW engineering stress parameter; not a published eICU transfer prevalence** |
-| eICU interface coverage | source-default: 88% lab, 92% periodic vitals, 78% medication, 80% intake/output | **MEDFLOW engineering stress knobs; not measured paper prevalence** |\n| eICU interface stress presets | complete: 100% each; sparse: 25% / 40% / 30% / 35%; offline: 0% each | **MEDFLOW engineering scenarios, not source prevalence estimates** |
-| eICU hospital size categories | `<100`, `100 - 249`, `250 - 499`, `>= 500` | Official eICU hospital table/demo value labels; the synthetic profile uses these exact category strings |\n| eICU hospital size weights and unit allocation | right-skewed synthetic distribution with minimum one unit per hospital | **MEDFLOW engineering assumption**; paper describes the multicentre cohort, but these exact weights are not published cohort proportions |
+| eICU interface coverage | source-default: 88% lab, 92% periodic vitals, 78% medication, 80% intake/output | **MEDFLOW engineering stress knobs; not measured paper prevalence** |
+| eICU interface stress presets | complete: 100% each; sparse: 25% / 40% / 30% / 35%; offline: 0% each | **MEDFLOW engineering scenarios, not source prevalence estimates** |
+| eICU hospital size categories | `<100`, `100 - 249`, `250 - 499`, `>= 500` | Official eICU hospital table/demo value labels; the synthetic profile uses these exact category strings |
+| eICU hospital size weights and unit allocation | right-skewed synthetic distribution with minimum one unit per hospital | **MEDFLOW engineering assumption**; paper describes the multicentre cohort, but these exact weights are not published cohort proportions |
 | eICU note/nursing/care-plan/respiratory row probabilities | configurable Bernoulli generation probabilities in the method profile | **MEDFLOW engineering assumptions**; not source prevalence estimates |
 | MIMIC age range, admission LOS, event density and medication mix | seeded synthetic distributions | **MEDFLOW test assumptions**, not published marginal distributions |
 | MIMIC ED-linked admission share | approximate derived ratio `(425087 - 141175) / 546028` | **MEDFLOW hierarchy approximation**, not a published conditional probability |
