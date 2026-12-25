@@ -7,6 +7,7 @@ import {
   assertClinicalDocumentDraft, assertClinicalReasonCode, assertExpectedVersion,
   assertAttestationReferences
 } from "./clinical-document-contract.js";
+import { assertClinicalEvolutionContext } from "./clinical-evolution-contract.js";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const IDEMPOTENCY_PATTERN = /^[A-Za-z0-9._~-]{8,128}$/;
@@ -329,12 +330,19 @@ export async function createClinicalDocument(pool, context, {
     if (idempotency.replayed) return { ...idempotency.response, replayed: true };
 
     const encounter = await client.query(
-      `SELECT patient_id, status
+      `SELECT patient_id, status, record_version
          FROM patient_administration.encounters
         WHERE tenant_id=$1 AND facility_id=$2 AND id=$3 AND purpose_code=$4`,
       [context.tenantId, context.facilityId, encounterId, context.purposeCode]
     );
     if (encounter.rowCount !== 1) fail(404, "ENCOUNTER_NOT_FOUND", "Encounter was not found in this authorized scope");
+    if (draft.clinicalEvolution) {
+      assertClinicalEvolutionContext(draft.clinicalEvolution, {
+        patientId: encounter.rows[0].patient_id,
+        encounterId,
+        encounterVersion: encounter.rows[0].record_version
+      });
+    }
     if (!["registered", "in_progress", "on_hold"].includes(encounter.rows[0].status)) {
       fail(409, "ENCOUNTER_NOT_ACTIVE", "A new clinical document cannot be created for a terminal encounter");
     }
@@ -410,6 +418,37 @@ async function changeDocumentRevision(pool, context, {
     if (idempotency.replayed) return { ...idempotency.response, replayed: true };
     const document = await loadDocument(client, context, documentId, { lock: true });
     if (document.record_version !== expectedVersion) fail(409, "VERSION_CONFLICT", "Clinical document version is stale");
+    const previousRevision = await client.query(
+      `SELECT content
+         FROM clinical.document_revisions
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3
+          AND document_id=$4 AND revision_number=$5`,
+      [context.tenantId, context.facilityId, context.purposeCode, documentId, document.current_revision_number]
+    );
+    if (previousRevision.rowCount !== 1) throw new Error("Current clinical-document revision is missing");
+    const previousClinicalEvolution = previousRevision.rows[0].content?.clinical_evolution;
+    if (previousClinicalEvolution && !draft.clinicalEvolution) {
+      fail(409, "CLINICAL_EVOLUTION_SNAPSHOT_REQUIRED",
+        "A revision must preserve the existing clinical-evolution contract snapshot");
+    }
+    if (draft.clinicalEvolution) {
+      const encounter = await client.query(
+        `SELECT record_version
+           FROM patient_administration.encounters
+          WHERE tenant_id=$1 AND facility_id=$2 AND id=$3 AND purpose_code=$4`,
+        [context.tenantId, context.facilityId, document.encounter_id, context.purposeCode]
+      );
+      if (encounter.rowCount !== 1) fail(404, "ENCOUNTER_NOT_FOUND", "Document encounter is no longer available in this authorized scope");
+      assertClinicalEvolutionContext(draft.clinicalEvolution, {
+        patientId: document.patient_id,
+        encounterId: document.encounter_id,
+        encounterVersion: encounter.rows[0].record_version
+      });
+      if (draft.noteDocumentType !== document.document_type) {
+        fail(409, "CLINICAL_DOCUMENT_TYPE_MISMATCH",
+          "The revised clinical-evolution note type does not match the persisted document type");
+      }
+    }
     if (mode === "revise" && !["draft", "changes_requested"].includes(document.status)) {
       fail(409, "DOCUMENT_NOT_EDITABLE", "Only draft or changes-requested documents may be revised");
     }
