@@ -167,7 +167,7 @@ export function expandSyntheticEicuUnitTransfers(dataset, options = {}) {
 
     // AdmissionDrug is a pre-ICU history table: keep it attached to the first
     // unit stay rather than manufacturing a second pre-admission history.
-    for (const row of result.tables.apacheapsvar?.rows ?? []) {
+    for (const row of [...(result.tables.apacheapsvar?.rows ?? [])]) {
       if (row.patientUnitStayID !== sourceStayID) continue;
       result.tables.apacheapsvar.rows.push({
         ...row,
