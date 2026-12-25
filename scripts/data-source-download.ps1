@@ -407,3 +407,7 @@ Write-Host "Reporte: $reportPath" -ForegroundColor Cyan
 Write-Host "Datos descargados: $Root" -ForegroundColor Cyan
 Write-Host "Manifiestos locales: $ManifestRoot" -ForegroundColor Cyan
 Write-Host "Importación PostgreSQL/PISET/Core: NO REALIZADA (requiere parsers y aprobación por fuente)." -ForegroundColor Yellow
+
+if (@($Results | Where-Object { $_.source -eq "synthetic_critical_care" -and $_.status -eq "GENERATION_FAILED" }).Count -gt 0) {
+    exit 1
+}
