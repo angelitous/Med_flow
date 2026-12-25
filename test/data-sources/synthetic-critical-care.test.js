@@ -36,6 +36,7 @@ test("MIMIC-IV synthetic profile preserves person-admission-ICU hierarchy and ev
   assert.ok(admissions.every(row => subjects.has(row.subject_id)));
   assert.ok(admissions.every(row => row.admit_provider_id.length <= 10));
   assert.ok(dataset.tables.hosp.prescriptions.rows.every(row => row.order_provider_id.length <= 10));
+  assert.ok(dataset.tables.hosp.labevents.rows.every(row => row.order_provider_id.length <= 10));
   assert.ok(stays.every(row => admissions.some(admission => admission.hadm_id === row.hadm_id && admission.subject_id === row.subject_id)));
   assert.ok(dataset.tables.icu.chartevents.rows.every(row =>
     stays.some(stay => stay.stay_id === row.stay_id && stay.subject_id === row.subject_id && stay.hadm_id === row.hadm_id)
@@ -91,6 +92,14 @@ test("eICU synthetic profile preserves multi-hospital keys, offsets, order-vs-in
       : row.unitDischargeStatus === "Alive" && row.hospitalDischargeOffset > row.unitDischargeOffset
   ));
   assert.ok(dataset.tables.vitalperiodic.rows.length > 0);
+  assert.ok(dataset.tables.nursecharting.rows.length > 0);
+  assert.ok(dataset.tables.respiratorycare.rows.length >= 0);
+  assert.equal(dataset.tables.apachepatientresult.rows.length, 0, "do not fabricate APACHE prediction results");
+  assert.equal(dataset.tables.apachepredvar.rows.length, 0, "do not invent APACHE prediction covariates");
+  assert.ok(dataset.tables.nursecharting.rows.every(row => row.patientUnitStayID > 0));
+  assert.ok(dataset.tables.respiratorycharting.rows.every(row =>
+    dataset.tables.patient.rows.some(patient => patient.patientUnitStayID === row.patientUnitStayID)
+  ));
 
   const patientIds = new Set(dataset.tables.patient.rows.map(row => row.patientUnitStayID));
   assert.ok(dataset.tables.lab.rows.every(row => patientIds.has(row.patientUnitStayID)));
