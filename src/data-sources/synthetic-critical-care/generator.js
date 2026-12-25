@@ -1802,7 +1802,7 @@ export async function auditSyntheticCriticalCarePackage(outputDir) {
     auditedProfiles[profileName] = {
       fileCount: manifestFiles.length,
       expectedFileCount: expectedFiles.size,
-      packageRows: manifestFiles.reduce((sum, file) => sum + (Number.isSafeInteger(file.rows) ? file.rows : 0), 0)
+      packageRows: manifestFiles.reduce((sum, file) => sum + (file && Number.isSafeInteger(file.rows) ? file.rows : 0), 0)
     };
   }
 
