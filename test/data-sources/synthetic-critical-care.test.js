@@ -58,7 +58,7 @@ test("eICU synthetic profile preserves multi-hospital keys, offsets, order-vs-in
   assert.equal(dataset.tables.hospital.rows.length, 8);
   assert.equal(dataset.generated.units, 12);
   assert.equal(dataset.tables.patient.rows.length, dataset.generated.patientUnitStays);
-  assert.ok(dataset.tables.patient.rows.every(row => row.uniquePid.startsWith("SYN-EICU-")));
+  assert.ok(dataset.tables.patient.rows.every(row => /^SYN\d{7}$/.test(row.uniquePid)));
   assert.ok(dataset.tables.patient.rows.every(row => row.hospitalAdmitOffset <= 0 && row.unitDischargeOffset > 0));
   assert.ok(dataset.tables.vitalperiodic.rows.length > 0);
 
