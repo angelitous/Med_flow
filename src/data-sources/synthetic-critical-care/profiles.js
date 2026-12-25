@@ -99,7 +99,8 @@ export const DATASET_METHOD_PROFILES = {
       intakeOutput: 0.8
     },
     engineeringAssumptions: {
-      repeatPatientReadmissionProbability: 0.1,
+      repeatPatientReadmissionProbability: (200859 / 139367) - 1,
+      repeatPatientReadmissionMethod: "One Bernoulli readmission per unique person; matches cohort mean encounters-per-person approximately but not the empirical repeat-count distribution.",
       hospitalSizeCategoryProbabilities: { under100Beds: 0.25, beds100to249: 0.45, beds250to499: 0.22, beds500Plus: 0.08 },
       unitAllocationWeightsByHospitalSize: { under100Beds: 1, beds100to249: 1.3, beds250to499: 2, beds500Plus: 3.2 },
       interfaceCoverageSource: "ENGINEERING_STRESS_PARAMETER_NOT_AN_EICU_PAPER_ESTIMATE",
