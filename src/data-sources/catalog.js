@@ -106,7 +106,7 @@ const DATA_SOURCES = [
     documentationUrl: "https://physionet.org/content/mimiciv/3.1/",
     versionPolicy: "Pin the PhysioNet version and DOI; never silently follow latest.",
     supportedFormats: ["CSV.GZ", "CSV", "ZIP"],
-    allowedFileSuffixes: [".csv.gz", ".csv", ".zip", ".gz"],
+    allowedFileSuffixes: [".csv.gz", ".csv", ".zip", ".gz", ".txt", ".md"],
     maxPackageBytes: 128849018880,
     intendedUse: "Restricted secondary research and local validation of relational clinical-data pipelines.",
     limitations: [
@@ -156,7 +156,7 @@ const DATA_SOURCES = [
     documentationUrl: "https://physionet.org/content/eicu-crd-demo/2.0.1/",
     versionPolicy: "Pin demo version 2.0.1 and cite DOI 10.13026/4mxk-na84.",
     supportedFormats: ["CSV.GZ", "CSV", "SQLITE3.GZ", "ZIP"],
-    allowedFileSuffixes: [".csv.gz", ".csv", ".sqlite3.gz", ".zip", ".gz"],
+    allowedFileSuffixes: [".csv.gz", ".csv", ".sqlite3.gz", ".zip", ".gz", ".txt", ".md"],
     maxPackageBytes: 1073741824,
     intendedUse: "Public structural sample for importer, schema and query tests before restricted eICU access.",
     limitations: [
