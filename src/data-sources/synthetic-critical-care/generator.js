@@ -46,7 +46,25 @@ const EICU_COLUMNS = {
   vitalaperiodic: ["vitalAperiodicID","patientUnitStayID","observationOffset","noninvasiveSystolic","noninvasiveDiastolic","noninvasiveMean","paop","cardiacOutput","cardiacInput","svr","svri","pvr","pvri"],
   apacheapsvar: ["apacheApsVarID","patientUnitStayID","intubated","vent","dialysis","eyes","motor","verbal","meds","urine","wbc","temperature","respiratoryRate","sodium","heartRate","meanbp","ph","hematocrit","creatinine","albumin","pao2","pco2","bun","glucose","bilirubin","fio2"],
   treatment: ["treatmentID","patientUnitStayID","treatmentOffset","treatmentString","activeUponDischarge"],
-  microlab: ["microLabID","patientUnitStayID","cultureTakenOffset","cultureSite","organism","antibiotic","sensitivityLevel"]
+  microlab: ["microLabID","patientUnitStayID","cultureTakenOffset","cultureSite","organism","antibiotic","sensitivityLevel"],
+  admissiondrug: ["admissionDrugID","patientUnitStayID","drugOffset","drugEnteredOffset","drugNoteType","specialtyType","userType","rxIncluded","writtenInEICU","drugName","drugDosage","drugUnit","drugAdmitFrequency","drugHiclSeqno"],
+  allergy: ["allergyID","patientUnitStayID","allergyOffset","allergyEnteredOffset","allergyNoteType","specialtyType","userType","rxIncluded","writtenInEICU","drugName","allergyType","allergyName","drugHiclSeqno"],
+  apachepatientresult: ["apachePatientsResultsID","patientUnitStayID","physicianSpeciality","physicianInterventionCategory","acutePhysiologyScore","apacheScore","apacheVersion","predictedICUMortality","actualICUMortality","predictedICULOS","actualICULOS","predictedHospitalMortality","actualHospitalMortality","predictedHospitalLOS","actualHospitalLOS","preopMI","preopCardiacCath","ptcaWithin24h","unabridgedUnitLOS","unabridgedHospLOS","actualVentDays","predVentDays","unabridgedActualVentDays"],
+  apachepredvar: ["apachePredVarID","patientUnitStayID","sicuDay","saps3day1","saps3today","saps3yesterday","gender","teachType","region","bedCount","admitSource","graftCount","meds","verbal","motor","eyes","age","admitDiagnosis","thrombolytics","diedInHospital","aids","hepaticFailure","lymphoma","metastaticCancer","leukemia","immunosuppression","cirrhosis","electiveSurgery","activeTx","readmit","ima","midur","ventDay1","oobVentDay1","oobIntubDay1","diabetes","managementSystem","var03hspxlos","pao2","fio2","ejectFx","creatinine","dischargeLocation","visitNumber","amiLocation","day1Meds","day1Verbal","day1Motor","day1Eyes","day1Pao2","day1Fio2"],
+  careplancareprovider: ["cplCareProviderID","patientUnitStayID","careProviderSaveOffset","providerType","specialty","interventionCategory","managingPhysician","activeUponDischarge"],
+  careplaneol: ["cplEolID","patientUnitStayID","cplEolSaveOffset","cplEolDiscussionOffset","activeUponDischarge"],
+  careplangeneral: ["cplGeneralID","patientUnitStayID","activeUponDischarge","cplItemOffset","cplGroup","cplItemValue"],
+  careplangoal: ["cplGoalID","patientUnitStayID","cplGoalOffset","cplGoalCategory","cplGoalValue","cplGoalStatus","activeUponDischarge"],
+  careplaninfectiousdisease: ["cplInfectID","patientUnitStayID","activeUponDischarge","cplInfectDiseaseOffset","infectDiseaseSite","infectDiseaseAssessment","responseToTherapy","treatment"],
+  customlab: ["customLabID","patientUnitStayID","labOtherOffset","labOtherTypeID","labOtherName","labOtherResult","labOtherValueText"],
+  note: ["noteID","patientUnitStayID","noteOffset","noteEnteredOffset","noteType","notePath","noteValue","noteText"],
+  nurseassessment: ["nurseAssessID","patientUnitStayID","nurseAssessOffset","nurseAssessEntryOffset","cellAttributePath","cellLabel","cellAttribute","cellAttributeValue"],
+  nursecare: ["nurseCareID","patientUnitStayID","cellLabel","nurseCareOffset","nurseCareEntryOffset","cellAttributePath","cellAttribute","cellAttributeValue"],
+  nursecharting: ["nursingChartID","patientUnitStayID","nursingChartOffset","nursingChartEntryOffset","nursingChartCellTypeCat","nursingChartCellTypeValLabel","nursingChartCellTypeValName","nursingChartValue"],
+  pasthistory: ["pastHistoryID","patientUnitStayID","pastHistoryOffset","pastHistoryEnteredOffset","pastHistoryNoteType","pastHistoryPath","pastHistoryValue","pastHistoryValueText"],
+  physicalexam: ["physicalExamID","patientUnitStayID","physicalExamOffset","physicalExamPath","physicalExamValue","physicalExamText"],
+  respiratorycare: ["respCareID","patientUnitStayID","respCareStatusOffset","currentHistorySeqNum","airwayType","airwaySize","airwayPosition","cuffPressure","ventStartOffset","ventEndOffset","priorVentStartOffset","priorVentEndOffset","apneaParams","lowExhMVLimit","hiExhMVLimit","lowExhTVLimit","hiPeakPresLimit","lowPeakPresLimit","hiRespRateLimit","lowRespRateLimit","sighPresLimit","lowIronOxLimit","highIronOxLimit","meanAirwayPresLimit","peepLimit","cpapLimit","setApneaInterval","setApneaTV","setApneaIPPEEPHigh","setApneaRR","setApneaPeakFlow","setApneaInspTime","setApneaIE","setApneaFIO2"],
+  respiratorycharting: ["respChartID","patientUnitStayID","respChartOffset","respChartEntryOffset","respChartTypeCat","respChartValueLabel","respChartValue"]
 };
 
 const SYNTHETIC_DIAGNOSES = [
@@ -747,7 +765,23 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
     vitalAperiodic: 760000000,
     apacheApsVar: 750000000,
     treatment: 740000000,
-    microLab: 730000000
+    microLab: 730000000,
+    admissionDrug: 720000000,
+    allergy: 710000000,
+    carePlanCareProvider: 700000000,
+    carePlanEol: 690000000,
+    carePlanGeneral: 680000000,
+    carePlanGoal: 670000000,
+    carePlanInfectiousDisease: 660000000,
+    customLab: 650000000,
+    note: 640000000,
+    nurseAssessment: 630000000,
+    nurseCare: 620000000,
+    nurseCharting: 610000000000,
+    pastHistory: 600000000,
+    physicalExam: 590000000,
+    respiratoryCare: 580000000,
+    respiratoryCharting: 570000000
   };
   const paper = DATASET_METHOD_PROFILES.eicu.paperParameters;
   const stays = [];
