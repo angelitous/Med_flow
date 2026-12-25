@@ -24,8 +24,10 @@ test("paper parameter profiles distinguish release facts from synthetic assumpti
 
 test("MIMIC-IV synthetic profile preserves person-admission-ICU hierarchy and event joins", () => {
   const dataset = buildMimicSyntheticForTests({ seed: 20261225, patients: 160 });
-  const validation = dataset.tables.hosp && dataset.generated ? true : false;
-  assert.equal(validation, true);
+  assert.equal(dataset.generated.patientsRequested, 160);
+  assert.ok(dataset.generated.emergencyDepartmentStays > 0);
+  assert.ok(dataset.generated.emergencyOnlyPatients > 0);
+  assert.equal(dataset.tables.ed.edstays.rows.length, dataset.generated.emergencyDepartmentStays);
   const subjects = new Set(dataset.tables.hosp.patients.rows.map(row => row.subject_id));
   const admissions = dataset.tables.hosp.admissions.rows;
   const stays = dataset.tables.icu.icustays.rows;
@@ -41,6 +43,20 @@ test("MIMIC-IV synthetic profile preserves person-admission-ICU hierarchy and ev
   assert.ok(dataset.tables.icu.chartevents.rows.every(row => dataset.tables.icu.d_items.rows.some(item => item.itemid === row.itemid)));
   assert.ok(dataset.tables.hosp.diagnoses_icd.rows.every(row => row.icd_code.startsWith("SYN")));
   assert.ok(dataset.tables.hosp.d_icd_diagnoses.rows.every(row => row.long_title.startsWith("Synthetic ")));
+  assert.ok(dataset.tables.ed.edstays.rows.every(row => subjects.has(row.subject_id)));
+  assert.ok(dataset.tables.ed.edstays.rows.every(row => row.outtime > row.intime));
+  assert.ok(dataset.tables.ed.edstays.rows.some(row => row.hadm_id === null), "MIMIC patient cohort includes ED-only subjects");
+  assert.ok(dataset.tables.ed.edstays.rows.every(row =>
+    dataset.tables.hosp.transfers.rows.some(transfer =>
+      transfer.transfer_id === row.stay_id && transfer.eventtype === "ed" &&
+      transfer.subject_id === row.subject_id && transfer.hadm_id === row.hadm_id
+    )
+  ));
+  assert.ok(dataset.tables.ed.triage.rows.every(row => row.acuity === null || (row.acuity >= 1 && row.acuity <= 5)));
+  assert.ok(dataset.tables.ed.vitalsign.rows.every(row => {
+    const stay = dataset.tables.ed.edstays.rows.find(item => item.stay_id === row.stay_id);
+    return stay && row.charttime >= stay.intime && row.charttime <= stay.outtime;
+  }));
 });
 
 test("MIMIC synthetic profile is deterministic for a fixed seed", () => {
@@ -61,7 +77,19 @@ test("eICU synthetic profile preserves multi-hospital keys, offsets, order-vs-in
   assert.equal(dataset.generated.units, 12);
   assert.equal(dataset.tables.patient.rows.length, dataset.generated.patientUnitStays);
   assert.ok(dataset.tables.patient.rows.every(row => /^SYN\d{7}$/.test(row.uniquePid)));
-  assert.ok(dataset.tables.patient.rows.every(row => row.hospitalAdmitOffset <= 0 && row.unitDischargeOffset > 0));
+  assert.ok(dataset.tables.patient.rows.every(row => row.hospitalAdmitOffset < 0 && row.unitDischargeOffset > 0));
+  assert.equal(new Set(dataset.tables.patient.rows.map(row => row.patientHealthSystemStayID)).size, dataset.tables.patient.rows.length);
+  assert.ok(dataset.tables.patient.rows.every(row => row.hospitalDischargeYear >= 2014 && row.hospitalDischargeYear <= 2015));
+  assert.ok(dataset.tables.patient.rows.some(row => row.unitStayType === "readmit"), "the synthetic cohort should include repeated admissions");
+  assert.ok(dataset.tables.patient.rows.every(row => {
+    const ward = dataset.generated.unitHospitalAssignments.find(item => item.wardID === row.wardID);
+    return ward && ward.hospitalID === row.hospitalID;
+  }));
+  assert.ok(dataset.tables.patient.rows.every(row =>
+    row.hospitalDischargeStatus === "Expired"
+      ? row.unitDischargeStatus === "Expired" && row.hospitalDischargeOffset === row.unitDischargeOffset
+      : row.unitDischargeStatus === "Alive" && row.hospitalDischargeOffset > row.unitDischargeOffset
+  ));
   assert.ok(dataset.tables.vitalperiodic.rows.length > 0);
 
   const patientIds = new Set(dataset.tables.patient.rows.map(row => row.patientUnitStayID));
@@ -131,6 +159,9 @@ test("generator writes gzip CSV table subsets and a synthetic-only provenance ma
   assert.equal(eicuManifest.classification, "SYNTHETIC_ONLY");
   assert.ok(mimicManifest.files.every(file => file.path.endsWith(".csv.gz") && /^[a-f0-9]{64}$/.test(file.sha256)));
 
+  const mimicEdFiles = await readdir(join(root, "mimic-iv-3.1-synthetic", "ed"));
+  assert.ok(mimicEdFiles.includes("edstays.csv.gz"));
+  assert.ok(mimicEdFiles.includes("triage.csv.gz"));
   const patientFile = join(root, "eicu-crd-2.0-synthetic", "eicu", "patient.csv.gz");
   const patientCsv = gunzipSync(await readFile(patientFile)).toString("utf8");
   assert.match(patientCsv.split("\n")[0], /^patientUnitStayID,patientHealthSystemStayID/);
