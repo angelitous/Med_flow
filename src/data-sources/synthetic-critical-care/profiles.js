@@ -59,7 +59,8 @@ export const DATASET_METHOD_PROFILES = {
       icuLosLogStandardDeviation: eicuLogStandardDeviation,
       ventilationRateRange: [0.20, 0.33],
       intubationRateRange: [0.15, 0.24],
-      dialysisRateRange: [0.03, 0.05]
+      dialysisRateRange: [0.03, 0.05],
+      observedHospitalMortalityShare: 0.054
     },
     ventilationProbability: (0.20 + 0.33) / 2,
     intubationProbability: (0.15 + 0.24) / 2,
