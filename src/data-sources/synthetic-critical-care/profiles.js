@@ -25,6 +25,7 @@ export const DATASET_METHOD_PROFILES = {
     additionalAdmissionsPoissonMean: (546028 / 223452) - 1,
     icuStayPerAdmission: 94458 / 546028,
     syntheticVentilationProbability: 0.25,
+    syntheticEmergencyDepartmentShare: 0.72,
     structuralRules: [
       "subject_id identifies a person; hadm_id identifies one hospitalization.",
       "stay_id identifies an ICU stay and is linked to subject_id and hadm_id.",
@@ -76,8 +77,11 @@ export const DATASET_METHOD_PROFILES = {
       intakeOutput: 0.8
     },
     engineeringAssumptions: {
-      repeatUnitStayProbability: 0.1,
+      repeatPatientReadmissionProbability: 0.1,
+      hospitalSizeCategoryProbabilities: { under100Beds: 0.25, beds100to249: 0.45, beds250to499: 0.22, beds500Plus: 0.08 },
+      unitAllocationWeightsByHospitalSize: { under100Beds: 1, beds100to249: 1.3, beds250to499: 2, beds500Plus: 3.2 },
       interfaceCoverageSource: "ENGINEERING_STRESS_PARAMETER_NOT_AN_EICU_PAPER_ESTIMATE",
+      hospitalSizeCategorySource: "ENGINEERING_SHAPE_ONLY; THE PAPER STATES MOST ENCOUNTERS COME FROM SMALL_AND_MEDIUM_HOSPITALS_BUT_DOES_NOT_PROVIDE_THESE_CATEGORICAL_WEIGHTS_HERE",
       periodicObservationIntervalMinutes: 5,
       periodicValuesInterpretation: "Synthetic 5-minute monitor-summary rows; source documentation describes 1-minute averages archived as 5-minute medians.",
       missingInterfaceSemantics: "No row may mean the hospital/unit interface was unavailable; it must not be interpreted as proof that an event did not occur.",
