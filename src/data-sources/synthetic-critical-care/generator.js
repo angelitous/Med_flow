@@ -321,7 +321,7 @@ function buildMimicSyntheticDataset({ seed, patients }) {
   for (let patientIndex = 0; patientIndex < patients; patientIndex += 1) {
     const subjectId = 990000000 + patientIndex + 1;
     const gender = random.bool(0.51) ? "M" : "F";
-    const age = random.int(18, 89);
+    const age = random.int(...DATASET_METHOD_PROFILES.mimic.syntheticAgeSamplingYears);
     addTableRow(hosp, "patients", {
       subject_id: subjectId,
       gender,
@@ -793,7 +793,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
     ethnicity: "Synthetic distribution — not a population estimate"
   }));
   for (const person of patientsUnique) {
-    const visitCount = 1 + (random.bool(DATASET_METHOD_PROFILES.eicu.repeatPatientReadmissionProbability) ? 1 : 0);
+    const visitCount = 1 + (random.bool(DATASET_METHOD_PROFILES.eicu.engineeringAssumptions.repeatPatientReadmissionProbability) ? 1 : 0);
     let lastHospitalDischarge = null;
     for (let visit = 0; visit < visitCount; visit += 1) {
       const unit = random.pick(network.units);
@@ -893,7 +893,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
       }
 
       // Admission medication history is intentionally sparse: the source describes this table as infrequently used.
-      if (random.bool(0.04)) {
+      if (random.bool(DATASET_METHOD_PROFILES.eicu.engineeringAssumptions.admissionDrugRecordProbability)) {
         const admissionDrugOffset = -random.int(1, 24 * 60);
         addTableRow(tables, "admissiondrug", {
           admissionDrugID: ++ids.admissionDrug,
@@ -912,7 +912,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
           drugHiclSeqno: null
         });
       }
-      if (random.bool(0.08)) {
+      if (random.bool(DATASET_METHOD_PROFILES.eicu.engineeringAssumptions.eventGenerationProbabilities.allergy)) {
         const offset = random.int(0, Math.max(1, unitDischargeOffset - 1));
         addTableRow(tables, "allergy", {
           allergyID: ++ids.allergy,
@@ -930,7 +930,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
           drugHiclSeqno: null
         });
       }
-      if (random.bool(0.25)) {
+      if (random.bool(DATASET_METHOD_PROFILES.eicu.engineeringAssumptions.eventGenerationProbabilities.carePlanCareProvider)) {
         const offset = random.int(0, Math.max(1, unitDischargeOffset - 1));
         addTableRow(tables, "careplancareprovider", {
           cplCareProviderID: ++ids.carePlanCareProvider,
@@ -943,7 +943,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
           activeUponDischarge: "False"
         });
       }
-      if (random.bool(0.03)) {
+      if (random.bool(DATASET_METHOD_PROFILES.eicu.engineeringAssumptions.eventGenerationProbabilities.carePlanEol)) {
         const offset = random.int(0, Math.max(1, unitDischargeOffset - 1));
         addTableRow(tables, "careplaneol", {
           cplEolID: ++ids.carePlanEol,
@@ -953,7 +953,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
           activeUponDischarge: "False"
         });
       }
-      if (random.bool(0.35)) {
+      if (random.bool(DATASET_METHOD_PROFILES.eicu.engineeringAssumptions.eventGenerationProbabilities.carePlanGeneral)) {
         const offset = random.int(0, Math.max(1, unitDischargeOffset - 1));
         addTableRow(tables, "careplangeneral", {
           cplGeneralID: ++ids.carePlanGeneral,
@@ -964,7 +964,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
           cplItemValue: "SYNTHETIC_TEST_VALUE"
         });
       }
-      if (random.bool(0.25)) {
+      if (random.bool(DATASET_METHOD_PROFILES.eicu.engineeringAssumptions.eventGenerationProbabilities.carePlanGoal)) {
         const offset = random.int(0, Math.max(1, unitDischargeOffset - 1));
         addTableRow(tables, "careplangoal", {
           cplGoalID: ++ids.carePlanGoal,
@@ -976,7 +976,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
           activeUponDischarge: "False"
         });
       }
-      if (random.bool(0.08)) {
+      if (random.bool(DATASET_METHOD_PROFILES.eicu.engineeringAssumptions.eventGenerationProbabilities.carePlanInfectiousDisease)) {
         const offset = random.int(0, Math.max(1, unitDischargeOffset - 1));
         addTableRow(tables, "careplaninfectiousdisease", {
           cplInfectID: ++ids.carePlanInfectiousDisease,
@@ -989,7 +989,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
           treatment: "SYNTHETIC_TEST_ONLY"
         });
       }
-      if (interfaceFlags.lab && random.bool(0.15)) {
+      if (interfaceFlags.lab && random.bool(DATASET_METHOD_PROFILES.eicu.engineeringAssumptions.eventGenerationProbabilities.customLabConditionalOnLabInterface)) {
         const offset = random.int(0, Math.max(1, unitDischargeOffset - 1));
         addTableRow(tables, "customlab", {
           customLabID: ++ids.customLab,
@@ -1001,7 +1001,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
           labOtherValueText: "SYNTHETIC_TEST_RESULT"
         });
       }
-      if (random.bool(0.4)) {
+      if (random.bool(DATASET_METHOD_PROFILES.eicu.engineeringAssumptions.eventGenerationProbabilities.note)) {
         const offset = random.int(0, Math.max(1, unitDischargeOffset - 1));
         addTableRow(tables, "note", {
           noteID: ++ids.note,
@@ -1014,7 +1014,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
           noteText: "SYNTHETIC TEST NOTE — NO PATIENT INFORMATION OR CLINICAL ADVICE"
         });
       }
-      if (random.bool(0.6)) {
+      if (random.bool(DATASET_METHOD_PROFILES.eicu.engineeringAssumptions.eventGenerationProbabilities.nurseAssessment)) {
         const offset = random.int(0, Math.max(1, unitDischargeOffset - 1));
         addTableRow(tables, "nurseassessment", {
           nurseAssessID: ++ids.nurseAssessment,
@@ -1027,7 +1027,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
           cellAttributeValue: "SYNTHETIC_TEST_VALUE"
         });
       }
-      if (random.bool(0.6)) {
+      if (random.bool(DATASET_METHOD_PROFILES.eicu.engineeringAssumptions.eventGenerationProbabilities.nurseCare)) {
         const offset = random.int(0, Math.max(1, unitDischargeOffset - 1));
         addTableRow(tables, "nursecare", {
           nurseCareID: ++ids.nurseCare,
@@ -1067,7 +1067,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
           pastHistoryValueText: "SYNTHETIC TEST HISTORY"
         });
       }
-      if (random.bool(0.75)) {
+      if (random.bool(DATASET_METHOD_PROFILES.eicu.engineeringAssumptions.eventGenerationProbabilities.physicalExam)) {
         const offset = random.int(0, Math.max(1, unitDischargeOffset - 1));
         addTableRow(tables, "physicalexam", {
           physicalExamID: ++ids.physicalExam,
@@ -1279,7 +1279,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
           activeUponDischarge: "False"
         });
       }
-      if (random.bool(0.08)) {
+      if (random.bool(DATASET_METHOD_PROFILES.eicu.engineeringAssumptions.eventGenerationProbabilities.microLab)) {
         addTableRow(tables, "microlab", {
           microLabID: ++ids.microLab,
           patientUnitStayID,
