@@ -38,11 +38,12 @@ const DATA_SOURCES = [
     maxPackageBytes: 5368709120,
     intendedUse: "Aggregate morbidity, discharge and length-of-stay calibration by published geography and period.",
     limitations: [
-      "SSA and OPD IMSS-Bienestar series have different institutional and temporal scopes.",
-      "Retain preliminary versus definitive status; do not splice non-comparable series without a documented method.",
-      "Aggregate discharges are not patient-level encounter histories or a specific hospital census unless the cube supports that level."
+      "This is an INSP/UISP standardized compilation sourced from DGIS annual releases, not a direct raw DGIS portal export.",
+      "The cataloged sector series covers 2004–2024; it must not be mixed with SSA-only or later preliminary series without a documented reconciliation.",
+      "The dataset is not a current hospital census, an exact local facility feed or a clinical EHR.",
+      "Use requires the RIISP source citation and review of the displayed reuse conditions."
     ],
-    publishedLicense: "Confirm terms attached to the exact DGIS product/export before downstream reuse.",
+    publishedLicense: "RIISP states that the microdata are available for free access and reuse with the required INSP/UISP citation; review the displayed conditions for the pinned release.",
     licenseReviewStatus: "REVIEW_REQUIRED",
     authorizationDatasetKey: null,
     requiredAuthorizationChecks: []
@@ -78,7 +79,7 @@ const DATA_SOURCES = [
     accessClass: "PUBLIC_RESEARCH_MICRODATA",
     dataPlane: "RESEARCH_STAGING",
     connectionMode: "SURVEY_RELEASE_DOWNLOAD",
-    sourceUrl: "https://ensanut.insp.mx/",
+    sourceUrl: "https://ensanut.insp.mx/encuestas/ensanutcontinua2024/descargas.php",
     documentationUrl: "https://ensanut.insp.mx/preguntas_frecuentes.php",
     versionPolicy: "Pin survey cycle, component, dataset release, questionnaire, codebook and weighting documentation.",
     supportedFormats: ["CSV", "DTA", "SAV", "SAS7BDAT", "XPT", "XLSX", "ZIP"],
