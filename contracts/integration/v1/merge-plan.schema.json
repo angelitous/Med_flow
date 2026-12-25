@@ -119,9 +119,17 @@
             "minimum": 0
           },
           "mergeStatus": {
-            "enum": [
-              "needs_rebase",
-              "stacked_on_pr_77"
+            "anyOf": [
+              {
+                "const": "needs_rebase"
+              },
+              {
+                "const": "staged_on_integration"
+              },
+              {
+                "type": "string",
+                "pattern": "^stacked_on_pr_[1-9][0-9]*$"
+              }
             ]
           }
         }
