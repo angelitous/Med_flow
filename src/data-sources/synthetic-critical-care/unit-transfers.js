@@ -165,8 +165,9 @@ export function expandSyntheticEicuUnitTransfers(dataset, options = {}) {
       }
     }
 
-    // AdmissionDrug is a pre-ICU history table: keep it attached to the first
-    // unit stay rather than manufacturing a second pre-admission history.
+    // APACHE APS input variables are keyed per ICU unit stay. Clone the
+    // synthetic physiology inputs for the new unit; never fabricate APACHE
+    // result or prediction rows.
     for (const row of [...(result.tables.apacheapsvar?.rows ?? [])]) {
       if (row.patientUnitStayID !== sourceStayID) continue;
       result.tables.apacheapsvar.rows.push({
