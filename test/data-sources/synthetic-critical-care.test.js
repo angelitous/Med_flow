@@ -78,6 +78,9 @@ test("eICU synthetic profile preserves multi-hospital keys, offsets, order-vs-in
     periodicIntervalMinutes: 5
   });
   assert.equal(dataset.tables.hospital.rows.length, 8);
+  assert.ok(dataset.tables.hospital.rows.every(row =>
+    ["<100", "100 - 249", "250 - 499", ">= 500"].includes(row.numbedscategory)
+  ));
   assert.equal(dataset.generated.units, 12);
   assert.equal(dataset.tables.patient.rows.length, dataset.generated.patientUnitStays);
   assert.ok(dataset.tables.patient.rows.every(row => /^SYN\d{7}$/.test(row.uniquePid)));
