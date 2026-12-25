@@ -8,6 +8,8 @@ import {
   buildEicuSyntheticForTests,
   buildMimicSyntheticForTests,
   generateSyntheticCriticalCare,
+  validateEicuSyntheticDataset,
+  validateMimicSyntheticDataset,
   SYNTHETIC_CRITICAL_CARE_PROFILES
 } from "../../src/data-sources/synthetic-critical-care/generator.js";
 
@@ -93,13 +95,15 @@ test("eICU synthetic profile preserves multi-hospital keys, offsets, order-vs-in
   ));
   assert.ok(dataset.tables.vitalperiodic.rows.length > 0);
   assert.ok(dataset.tables.nursecharting.rows.length > 0);
-  assert.ok(dataset.tables.respiratorycare.rows.length >= 0);
+  assert.ok(dataset.tables.respiratorycare.rows.length > 0);
+  assert.ok(dataset.tables.respiratorycharting.rows.length > 0);
   assert.equal(dataset.tables.apachepatientresult.rows.length, 0, "do not fabricate APACHE prediction results");
   assert.equal(dataset.tables.apachepredvar.rows.length, 0, "do not invent APACHE prediction covariates");
   assert.ok(dataset.tables.nursecharting.rows.every(row => row.patientUnitStayID > 0));
-  assert.ok(dataset.tables.respiratorycharting.rows.every(row =>
+  assert.ok(dataset.tables.respiratorycare.rows.every(row =>
     dataset.tables.patient.rows.some(patient => patient.patientUnitStayID === row.patientUnitStayID)
   ));
+  assert.ok(dataset.tables.admissiondrug.rows.every(row => row.drugOffset < 0 && row.drugEnteredOffset <= 0));
 
   const patientIds = new Set(dataset.tables.patient.rows.map(row => row.patientUnitStayID));
   assert.ok(dataset.tables.lab.rows.every(row => patientIds.has(row.patientUnitStayID)));
@@ -142,6 +146,29 @@ test("eICU synthetic profile is deterministic for a fixed seed", () => {
   const first = buildEicuSyntheticForTests(options);
   const second = buildEicuSyntheticForTests(options);
   assert.deepEqual(first.tables, second.tables);
+});
+
+
+test("independent validators detect broken MIMIC ED and eICU temporal/source-scope invariants", () => {
+  const mimic = buildMimicSyntheticForTests({ seed: 31337, patients: 80 });
+  const brokenMimic = structuredClone(mimic);
+  brokenMimic.tables.ed.edstays.rows[0].subject_id = -1;
+  const mimicReport = validateMimicSyntheticDataset(brokenMimic);
+  assert.equal(mimicReport.valid, false);
+  assert.ok(mimicReport.errors.includes("edstay_subject_fk"));
+
+  const eicu = buildEicuSyntheticForTests({
+    seed: 20261225,
+    patients: 32,
+    hospitalCount: 6,
+    unitCount: 10,
+    periodicIntervalMinutes: 5
+  });
+  const brokenEicu = structuredClone(eicu);
+  brokenEicu.tables.vitalperiodic.rows[1].observationOffset += 1;
+  const eicuReport = validateEicuSyntheticDataset(brokenEicu);
+  assert.equal(eicuReport.valid, false);
+  assert.ok(eicuReport.errors.includes("vital_periodic_interval"));
 });
 
 test("generator writes gzip CSV table subsets and a synthetic-only provenance manifest", async t => {
