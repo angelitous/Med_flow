@@ -1,6 +1,6 @@
 # ADR-058 — Contract-driven clinical capture and mobile client boundary
 
-- **Status:** proposed; implementation authorization is limited to a synthetic, non-production vertical slice until the open gates below pass.
+- **Status:** proposed; a synthetic-only backend document lifecycle has been implemented on PR #108, with CI validation pending. Clinical-evolution binding, approved/effective contract resolution, mobile and offline clients remain open gates.
 - **Date:** 2026-12-25
 - **Related:** ADR-002 modular monolith; ADR-010 schema validation; ADR-020 supervised voice-first capture; ADR-021 clinical evolution and contextual intelligence; ADR-035 module integration governance; ADR-057 integration readiness.
 - **Evidence:** `docs/research/clinical-contract-mobile-first-audit-20261225.md`.
@@ -177,6 +177,18 @@ Emergency care must not be delayed by noncritical completeness checks. Missing c
 6. Select native/PWA strategy based on reproducible POC, then implement secure offline queue only after the security gate.
 7. Run synthetic multi-user, interruption, concurrency, version-change and access-control testing; report exact PASS/FAIL/BLOCKED.
 8. Obtain independent clinical, institutional, privacy/security and regulatory review before any real-patient activation.
+
+
+## Implementation status update — 2026-12-25
+
+A first synthetic-only clinical-documentation backend slice is now present on PR #108:
+- Durable create/read/revise/submit/review/sign/amend repository operations were ported selectively from the historical PR.
+- API routes use the current authorization-context and transaction permission registries.
+- A forward migration `0051` extends current permission/action/resource/aggregate allowlists and adds a dedicated permissive outbox policy instead of replacing shared domain policies.
+- Workflow task patient/encounter scope projection is performed before the new document RLS policies consume it.
+- The runtime is registered in the integration module catalog and has contract unit plus PostgreSQL integration tests.
+
+**Not yet delivered:** direct binding to `clinical-evolution-draft-create` and `voice-extraction-candidate`, approved/effective template and policy resolution, Android/iOS client, encrypted offline persistence/synchronization, and real clinical activation. The inherited document validator still rejects non-synthetic content. The attestation provider remains unconfigured and therefore signature requests fail closed. PR #108 CI is pending; no database migration or integration test is claimed as passing until its jobs complete.
 
 ## Primary references
 
