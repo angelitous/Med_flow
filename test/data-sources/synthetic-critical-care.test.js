@@ -26,7 +26,7 @@ test("paper parameter profiles distinguish release facts from synthetic assumpti
 
 test("MIMIC-IV synthetic profile preserves person-admission-ICU hierarchy and event joins", () => {
   const dataset = buildMimicSyntheticForTests({ seed: 20261225, patients: 160 });
-  assert.equal(dataset.generated.patientsRequested, 160);
+  assert.equal(dataset.patientsRequested, 160);
   assert.ok(dataset.generated.emergencyDepartmentStays > 0);
   assert.ok(dataset.generated.emergencyOnlyPatients > 0);
   assert.equal(dataset.tables.ed.edstays.rows.length, dataset.generated.emergencyDepartmentStays);
