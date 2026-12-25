@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { DATASET_METHOD_PROFILES } from "./profiles.js";
@@ -139,10 +139,6 @@ function clockTime(date) {
   return date.toISOString().slice(11, 19);
 }
 
-function isoDay(date) {
-  return date.toISOString().slice(0, 10);
-}
-
 function buildTables(definition) {
   return Object.fromEntries(Object.entries(definition).map(([name, columns]) => [name, table(columns)]));
 }
@@ -217,8 +213,9 @@ function buildMimicSyntheticDataset({ seed, patients }) {
       const discharge = plusMinutes(admissionStart, hospitalLosHours * 60);
       const isEmergency = random.bool(0.72);
       const hasIcu = random.bool(DATASET_METHOD_PROFILES.mimic.icuStayPerAdmission);
-      const preIcuHours = hasIcu ? random.int(2, Math.max(3, Math.min(48, hospitalLosHours - 4))) : 0;
-      const icuHours = hasIcu ? random.int(12, Math.max(13, Math.min(96, hospitalLosHours - preIcuHours))) : 0;
+      const preIcuHours = hasIcu ? random.int(2, Math.max(2, Math.min(24, Math.floor(hospitalLosHours * 0.35)))) : 0;
+      const maxIcuHours = Math.max(12, Math.min(96, hospitalLosHours - preIcuHours - 2));
+      const icuHours = hasIcu ? random.int(12, maxIcuHours) : 0;
       const icuIn = plusMinutes(admissionStart, preIcuHours * 60);
       const icuOut = plusMinutes(icuIn, icuHours * 60);
       const diagnosis = random.pick(SYNTHETIC_DIAGNOSES);
@@ -448,8 +445,11 @@ function buildMimicSyntheticDataset({ seed, patients }) {
         });
       }
       if (random.bool(DATASET_METHOD_PROFILES.mimic.syntheticVentilationProbability)) {
-        const start = plusMinutes(icuIn, random.int(0, Math.max(1, stayLosHours * 60 - 60)));
-        const end = plusMinutes(start, random.int(30, Math.max(31, stayLosHours * 60)));
+        const durationMinutes = Math.floor(stayLosHours * 60);
+        const startOffset = random.int(0, Math.max(0, durationMinutes - 30));
+        const procedureDuration = random.int(30, Math.max(30, durationMinutes - startOffset));
+        const start = plusMinutes(icuIn, startOffset);
+        const end = plusMinutes(start, procedureDuration);
         addTableRow(icu, "procedureevents", {
           subject_id: subjectId,
           hadm_id: hadmId,
@@ -572,7 +572,6 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
   const tables = buildTables(EICU_COLUMNS);
   const network = createEicuHospitals(random, hospitalCount, unitCount, interfaceCoverage);
   network.hospitals.forEach(row => addTableRow(tables, "hospital", row));
-  const unitByWard = new Map(network.units.map(unit => [unit.wardID, unit]));
   const interfaceByHospital = new Map(network.interfaces.map(item => [item.hospitalID, item]));
   const baseDate = new Date("2014-01-01T00:00:00.000Z");
   const ids = {
@@ -595,8 +594,8 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
   const patientsUnique = Array.from({ length: patients }, (_, index) => ({
     index,
     uniquePid: "SYN-EICU-" + String(index + 1).padStart(9, "0"),
-    gender: random.next() < paper.genderMaleShare ? "Male" : random.bool(0.999) ? "Female" : "Other",
-    age: Math.round(clamp(random.normal(paper.ageMeanYears, paper.ageStandardDeviationYears), 18, 89)),
+    gender: (() => { const value = random.next(); return value < paper.genderMaleShare ? "Male" : value < paper.genderMaleShare + paper.genderFemaleShare ? "Female" : "Other"; })(),
+    ageNumber: Math.round(clamp(random.normal(paper.ageMeanYears, paper.ageStandardDeviationYears), 18, 110)),
     ethnicity: "Synthetic distribution — not a population estimate"
   }));
   let stayNumber = 0;
@@ -606,7 +605,9 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
     let sharedHospitalId = null;
     for (let visit = 0; visit < visitCount; visit += 1) {
       stayNumber += 1;
-      const unit = random.pick(network.units);
+      const unit = visit > 0 && sharedHospitalId
+        ? random.pick(network.units.filter(candidate => candidate.hospitalID === sharedHospitalId))
+        : random.pick(network.units);
       const unitDurationDays = clamp(
         Math.exp(random.normal(paper.icuLosLogMean, paper.icuLosLogStandardDeviation)),
         0.25,
@@ -624,12 +625,12 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
         sharedHospitalStayId = patientHealthSystemStayID;
         sharedHospitalId = unit.hospitalID;
       }
-      const hospitalID = visit > 0 && random.bool(0.7) ? sharedHospitalId : unit.hospitalID;
-      const assignedUnit = visit > 0 && hospitalID === sharedHospitalId ? network.units.find(candidate => candidate.hospitalID === hospitalID) || unit : unit;
+      const hospitalID = visit > 0 && sharedHospitalId ? sharedHospitalId : unit.hospitalID;
+      const assignedUnit = unit;
       const interfaceFlags = interfaceByHospital.get(hospitalID) || interfaceByHospital.get(unit.hospitalID);
       const hospitalAdmitDate = plusMinutes(unitAdmitDate, hospitalAdmitOffset);
       const hospitalDischargeDate = plusMinutes(unitAdmitDate, hospitalDischargeOffset);
-      const year = random.pick([2014, 2015]);
+      const year = unitAdmitDate.getUTCFullYear();
       const severity = random.next();
       const ventilated = random.bool(DATASET_METHOD_PROFILES.eicu.ventilationProbability);
       const intubated = ventilated && random.bool(DATASET_METHOD_PROFILES.eicu.intubationConditionalOnVentilation);
@@ -653,7 +654,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
         patientUnitStayID,
         patientHealthSystemStayID,
         gender: person.gender,
-        age: String(person.age),
+        age: person.ageNumber > 89 ? ">89" : String(person.ageNumber),
         ethnicity: person.ethnicity,
         hospitalID,
         wardID: assignedUnit.wardID,
