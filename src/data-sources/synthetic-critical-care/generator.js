@@ -1870,8 +1870,8 @@ export async function generateSyntheticCriticalCare(options = {}) {
     const validation = validateMimicSyntheticDataset(mimic);
     if (!validation.valid) throw new Error("MIMIC synthetic fixture validation failed: " + validation.errors.join(", "));
     const files = await writeDatasetProfile(outputDir, "mimic-iv-3.1-synthetic", mimic.tables, {
-      sourceSchemaTarget: "MIMIC-IV v3.1 structural subset",
-      structuralCompatibility: "SELECTED_CANONICAL_TABLES_AND_COLUMN_NAMES",
+      sourceSchemaTarget: "MIMIC-IV v3.1 core hosp/icu headers plus MIMIC-IV-ED v2.2 companion module headers",
+      structuralCompatibility: "ALL_CORE_MIMIC_TABLE_HEADERS_EXACT_COLUMN_NAME_PARITY; ED_COMPANION_FIELDS_FROM_V2_2_DOCUMENTATION; SELECTED_SYNTHETIC_ROWS_ONLY",
       sourceReference: DATASET_METHOD_PROFILES.mimic.referenceCohort,
       generatorParameters: { seed, patients, admissionHierarchy: DATASET_METHOD_PROFILES.mimic },
       validation
@@ -1883,8 +1883,8 @@ export async function generateSyntheticCriticalCare(options = {}) {
     const validation = validateEicuSyntheticDataset(eicu);
     if (!validation.valid) throw new Error("eICU synthetic fixture validation failed: " + validation.errors.join(", "));
     const files = await writeDatasetProfile(outputDir, "eicu-crd-2.0-synthetic", { eicu: eicu.tables }, {
-      sourceSchemaTarget: "eICU-CRD v2.0 structural subset",
-      structuralCompatibility: "SELECTED_CANONICAL_TABLES_AND_COLUMN_NAMES",
+      sourceSchemaTarget: "eICU-CRD v2.0 complete core table-header set",
+      structuralCompatibility: "ALL_31_TABLE_HEADERS_EXACT_COLUMN_NAME_PARITY; SELECTED_SYNTHETIC_ROWS_ONLY",
       sourceReference: DATASET_METHOD_PROFILES.eicu.referenceCohort,
       generatorParameters: {
         seed: seed ^ 0x45494355,
