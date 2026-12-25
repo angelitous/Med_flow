@@ -60,6 +60,7 @@ test("merge readiness permits only explicitly planned stacked feature PRs with v
   };
   const ancestors = new Set([
     baseline.commit + ":" + parentBase,
+    baseline.commit + ":" + parentHead,
     parentBase + ":" + parentHead,
     parentHead + ":" + childHead
   ]);
