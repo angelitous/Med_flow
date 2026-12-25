@@ -411,7 +411,7 @@ function buildMimicSyntheticDataset({ seed, patients }) {
         "Medical Intensive Care Unit (MICU)",
         "Surgical Intensive Care Unit (SICU)",
         "Cardiac Vascular Intensive Care Unit (CVICU)",
-        "Neuro Intermediate"
+        "Neuro Intensive Care Unit (NICU)"
       ]);
       if (hasIcu) {
         transferRows.push({
