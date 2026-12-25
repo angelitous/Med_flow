@@ -359,16 +359,22 @@ function buildMimicSyntheticDataset({ seed, patients }) {
       }
 
       const transferRows = [];
+      const assignedIcuCareUnit = random.pick([
+        "Medical Intensive Care Unit (MICU)",
+        "Surgical Intensive Care Unit (SICU)",
+        "Cardiac Vascular Intensive Care Unit (CVICU)",
+        "Neuro Intermediate"
+      ]);
       if (hasIcu) {
         transferRows.push({
-          eventtype: "transfer",
+          eventtype: "admit",
           careunit: "Medical Ward",
           intime: admissionStart,
           outtime: icuIn
         });
         transferRows.push({
           eventtype: "transfer",
-          careunit: "Medical Intensive Care Unit (MICU)",
+          careunit: assignedIcuCareUnit,
           intime: icuIn,
           outtime: icuOut
         });
@@ -459,7 +465,7 @@ function buildMimicSyntheticDataset({ seed, patients }) {
       if (!hasIcu) continue;
       icuStayCount += 1;
       const stayLosHours = (icuOut.getTime() - icuIn.getTime()) / 3600000;
-      const careUnit = random.pick(["Medical Intensive Care Unit (MICU)", "Surgical Intensive Care Unit (SICU)", "Cardiac Vascular Intensive Care Unit (CVICU)", "Neuro Intermediate"]);
+      const careUnit = assignedIcuCareUnit;
       addTableRow(icu, "icustays", {
         subject_id: subjectId,
         hadm_id: hadmId,
@@ -1016,14 +1022,40 @@ function validateMimicSyntheticDataset(dataset) {
   const labItems = new Set(hosp.d_labitems.rows.map(row => row.itemid));
   const errors = [];
   for (const row of hosp.admissions.rows) if (!subjects.has(row.subject_id)) errors.push("admission_subject_fk");
+  const transferIds = new Set();
   for (const row of hosp.transfers.rows) {
-    if (!subjects.has(row.subject_id) || !admissions.has(row.hadm_id)) errors.push("transfer_fk");
+    if (!subjects.has(row.subject_id)) errors.push("transfer_subject_fk");
+    if (row.hadm_id !== null && (!admissions.has(row.hadm_id) || admissions.get(row.hadm_id).subject_id !== row.subject_id)) errors.push("transfer_admission_fk");
+    if (row.hadm_id === null && row.eventtype !== "ed") errors.push("orphan_transfer_must_be_ed");
+    if (transferIds.has(row.transfer_id)) errors.push("duplicate_transfer_id");
+    transferIds.add(row.transfer_id);
     if (row.outtime < row.intime) errors.push("transfer_time_order");
   }
   for (const row of icu.icustays.rows) {
     const admission = admissions.get(row.hadm_id);
     if (!admission || admission.subject_id !== row.subject_id) errors.push("icustay_admission_fk");
     if (row.outtime <= row.intime || row.los <= 0) errors.push("icustay_time_order");
+    const transfer = hosp.transfers.rows.find(item => item.transfer_id === row.stay_id);
+    if (!transfer || transfer.subject_id !== row.subject_id || transfer.hadm_id !== row.hadm_id || !transfer.careunit.includes("Intensive Care")) errors.push("icustay_transfer_origin");
+  }
+  const edStays = new Map(ed.edstays.rows.map(row => [row.stay_id, row]));
+  if (edStays.size !== ed.edstays.rows.length) errors.push("duplicate_ed_stay_id");
+  for (const row of ed.edstays.rows) {
+    if (!subjects.has(row.subject_id)) errors.push("edstay_subject_fk");
+    if (row.hadm_id !== null && (!admissions.has(row.hadm_id) || admissions.get(row.hadm_id).subject_id !== row.subject_id)) errors.push("edstay_admission_fk");
+    if (row.outtime <= row.intime) errors.push("edstay_time_order");
+    const transfer = hosp.transfers.rows.find(item => item.transfer_id === row.stay_id);
+    if (!transfer || transfer.eventtype !== "ed" || transfer.subject_id !== row.subject_id || transfer.hadm_id !== row.hadm_id) errors.push("edstay_transfer_link");
+  }
+  for (const tableName of ["triage", "vitalsign", "diagnosis"]) {
+    for (const row of ed[tableName].rows) {
+      const stay = edStays.get(row.stay_id);
+      if (!stay || stay.subject_id !== row.subject_id) errors.push(tableName + "_edstay_fk");
+      if (tableName === "triage" && row.acuity !== null && (row.acuity < 1 || row.acuity > 5)) errors.push("triage_esi_bounds");
+      if (tableName === "vitalsign" && stay) {
+        if (row.charttime < stay.intime || row.charttime > stay.outtime) errors.push("ed_vitalsign_time_bounds");
+      }
+    }
   }
   for (const tableName of ["chartevents", "inputevents", "outputevents", "procedureevents"]) {
     for (const row of icu[tableName].rows) {
@@ -1042,6 +1074,8 @@ function validateMimicSyntheticDataset(dataset) {
   return { valid: errors.length === 0, errors, checked: {
     patientRows: hosp.patients.rows.length,
     admissionRows: hosp.admissions.rows.length,
+    emergencyStayRows: ed.edstays.rows.length,
+    emergencyOnlyPatients: ed.edstays.rows.filter(row => row.hadm_id === null).length,
     icuStayRows: icu.icustays.rows.length,
     icuEventRows: ["chartevents","inputevents","outputevents","procedureevents"].reduce((sum, name) => sum + icu[name].rows.length, 0),
     labRows: hosp.labevents.rows.length
