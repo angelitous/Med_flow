@@ -1747,7 +1747,12 @@ export async function auditSyntheticCriticalCarePackage(outputDir) {
       }
     }
     const manifestFiles = Array.isArray(manifest.files) ? manifest.files : [];
-    const manifestPaths = manifestFiles.map(file => file.path);
+    const manifestPaths = manifestFiles
+      .filter(file => file && typeof file.path === "string")
+      .map(file => file.path);
+    if (manifestPaths.length !== manifestFiles.length) {
+      errors.push({ profile: profileName, code: "INVALID_MANIFEST_FILE_ENTRY" });
+    }
     if (new Set(manifestPaths).size !== manifestPaths.length) {
       errors.push({ profile: profileName, code: "DUPLICATE_MANIFEST_PATH" });
     }
@@ -1757,6 +1762,7 @@ export async function auditSyntheticCriticalCarePackage(outputDir) {
       }
     }
     for (const entry of manifestFiles) {
+      if (!entry || typeof entry.path !== "string") continue;
       const expectedColumns = expectedFiles.get(entry.path);
       if (!expectedColumns) {
         errors.push({ profile: profileName, file: entry.path, code: "UNEXPECTED_TABLE_PATH" });
