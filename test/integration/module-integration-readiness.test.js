@@ -33,6 +33,66 @@ test("merge readiness accepts a current base that descends from the pinned integ
 });
 
 
+test("merge readiness permits only explicitly planned stacked feature PRs with verified ancestry", () => {
+  const baseline = { branch: "integration", commit: "a".repeat(40) };
+  const parentBase = "b".repeat(40);
+  const parentHead = "c".repeat(40);
+  const childHead = "d".repeat(40);
+  const planSnapshot = {
+    baseline,
+    sequence: [
+      {
+        pullRequest: 107,
+        branch: "feature-parent",
+        baseBranch: "integration",
+        baseSha: parentBase,
+        headSha: parentHead
+      },
+      {
+        pullRequest: 109,
+        branch: "feature-child",
+        baseBranch: "feature-parent",
+        baseSha: parentHead,
+        headSha: childHead
+      }
+    ]
+  };
+  const ancestors = new Set([
+    baseline.commit + ":" + parentBase,
+    parentBase + ":" + parentHead,
+    parentHead + ":" + childHead
+  ]);
+  const isAncestor = (ancestor, descendant) =>
+    ancestor === descendant || ancestors.has(ancestor + ":" + descendant);
+
+  const stacked = validateCurrentBase(planSnapshot, {
+    baseRef: "feature-parent",
+    baseSha: parentHead,
+    headRef: "feature-child",
+    headSha: childHead,
+    isAncestor
+  });
+  assert.equal(stacked.valid, true, stacked.errors.join(","));
+
+  const undeclaredStack = validateCurrentBase(planSnapshot, {
+    baseRef: "unlisted-parent",
+    baseSha: parentHead,
+    headRef: "feature-child",
+    headSha: childHead,
+    isAncestor
+  });
+  assert.ok(undeclaredStack.errors.includes("merge_plan_base_branch_mismatch"));
+
+  const childMissingParent = validateCurrentBase(planSnapshot, {
+    baseRef: "feature-parent",
+    baseSha: parentHead,
+    headRef: "feature-child",
+    headSha: "e".repeat(40),
+    isAncestor
+  });
+  assert.ok(childMissingParent.errors.includes("staged_pr_head_sha_stale"));
+});
+
 test("merge readiness validates integration promotion against PR head, not main history", () => {
   const baseline = { branch: "integration/medflow-platform-train-20261223", commit: "a".repeat(40) };
   const planSnapshot = { baseline };
@@ -251,6 +311,10 @@ test("merge plan JSON Schema pins each PR head, base and rebase status", async (
   const invalidStatus = structuredClone(plan);
   invalidStatus.sequence[0].mergeStatus = "ready";
   assert.equal(validate(invalidStatus), false);
+  const genericStackedStatus = structuredClone(plan);
+  const childPr = genericStackedStatus.sequence.find(item => item.pullRequest === 109);
+  childPr.mergeStatus = "stacked_on_pr_107";
+  assert.equal(validate(genericStackedStatus), true, JSON.stringify(validate.errors));
 });
 
 test("merge plan captures PR dependencies, shared paths and mandatory merge gates", () => {
@@ -262,6 +326,10 @@ test("merge plan captures PR dependencies, shared paths and mandatory merge gate
   invalid.sequence.find(item => item.pullRequest === 78).after = [79];
   invalid.sequence.find(item => item.pullRequest === 79).after = [78];
   assert.equal(validateMergePlan(invalid, catalog).valid, false);
+
+  const missingStackDependency = structuredClone(plan);
+  missingStackDependency.sequence.find(item => item.pullRequest === 109).after = [];
+  assert.ok(validateMergePlan(missingStackDependency, catalog).errors.includes("stacked_pr_missing_parent_dependency:109"));
 
   const wrongSharedOrder = structuredClone(plan);
   wrongSharedOrder.sharedPathOwners["src/piset/repository.js"] = [77, 78, 79];
