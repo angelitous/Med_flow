@@ -4,6 +4,7 @@ import { lstat, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { createGunzip, gzipSync } from "node:zlib";
 import { DATASET_METHOD_PROFILES } from "./profiles.js";
+import { expandSyntheticEicuUnitTransfers } from "./unit-transfers.js";
 
 const MIMIC_HOSP_COLUMNS = {
   patients: ["subject_id","gender","anchor_age","anchor_year","anchor_year_group","dod"],
@@ -776,7 +777,7 @@ function generateEicuVitals(random, stay, severity, intervalMinutes, tables, ids
   }
 }
 
-function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, periodicIntervalMinutes, interfaceCoverage }) {
+function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, periodicIntervalMinutes, interfaceCoverage, unitTransferProbability = DATASET_METHOD_PROFILES.eicu.engineeringAssumptions.unitTransferProbability }) {
   const random = makeRandom(seed ^ 0x45494355);
   const tables = buildTables(EICU_COLUMNS);
   const network = createEicuHospitals(random, hospitalCount, unitCount, interfaceCoverage);
@@ -1337,18 +1338,26 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
       patientUnitStays: stays.length,
       hospitals: network.hospitals.length,
       units: network.units.length,
-      unitHospitalAssignments: network.units.map(unit => ({ wardID: unit.wardID, hospitalID: unit.hospitalID })),
+      unitHospitalAssignments: network.units.map(unit => ({ wardID: unit.wardID, hospitalID: unit.hospitalID, unitType: unit.unitType })),
       interfaceAvailability: network.interfaces
     },
     assumptions: {
       interfaceCoverage,
       intervalMinutes: periodicIntervalMinutes,
+      unitTransferProbability,
       ...DATASET_METHOD_PROFILES.eicu.engineeringAssumptions
     },
     tables
   };
-  validateEicuSyntheticDataset(dataset);
-  return dataset;
+  const transferExpansion = expandSyntheticEicuUnitTransfers(dataset, {
+    probability: unitTransferProbability,
+    seed: seed ^ 0x5452414e
+  });
+  const expandedDataset = transferExpansion.dataset;
+  expandedDataset.generated.unitTransfers = transferExpansion.summary;
+  expandedDataset.generated.patientUnitStays = expandedDataset.tables.patient.rows.length;
+  validateEicuSyntheticDataset(expandedDataset);
+  return expandedDataset;
 }
 
 export function validateMimicSyntheticDataset(dataset) {
@@ -1439,31 +1448,65 @@ export function validateEicuSyntheticDataset(dataset) {
   const hospitalIds = new Set(tables.hospital.rows.map(row => row.hospitalID));
   const wardToHospital = new Map((dataset.generated.unitHospitalAssignments || []).map(unit => [unit.wardID, unit.hospitalID]));
   const patientByStay = new Map(tables.patient.rows.map(row => [row.patientUnitStayID, row]));
-  const healthSystemStayIds = new Set(tables.patient.rows.map(row => row.patientHealthSystemStayID));
+  const hospitalSystemStayRows = new Map();
   const errors = [];
   if (patientByStay.size !== tables.patient.rows.length) errors.push("duplicate_patient_unit_stay");
-  if (healthSystemStayIds.size !== tables.patient.rows.length) errors.push("duplicate_patient_healthsystem_stay");
 
   const uniquePidRows = new Map();
   for (const row of tables.patient.rows) {
+    const hospitalRows = hospitalSystemStayRows.get(row.patientHealthSystemStayID) || [];
+    hospitalRows.push(row);
+    hospitalSystemStayRows.set(row.patientHealthSystemStayID, hospitalRows);
     if (!hospitalIds.has(row.hospitalID)) errors.push("patient_hospital_fk");
     const unitHospitalId = wardToHospital.get(row.wardID);
     if (unitHospitalId !== row.hospitalID) errors.push("patient_ward_hospital_scope");
     if (row.unitDischargeOffset <= 0 || row.hospitalAdmitOffset >= 0) errors.push("patient_offset_bounds");
     if (row.hospitalDischargeOffset < row.unitDischargeOffset) errors.push("hospital_after_unit_discharge");
     if (row.hospitalDischargeYear < 2014 || row.hospitalDischargeYear > 2015) errors.push("patient_date_outside_eicu_period");
-    const expired = row.hospitalDischargeStatus === "Expired";
-    if (expired && (row.unitDischargeStatus !== "Expired" || row.hospitalDischargeOffset !== row.unitDischargeOffset)) errors.push("death_discharge_time_semantics");
-    if (!expired && (row.unitDischargeStatus === "Expired" || row.hospitalDischargeOffset <= row.unitDischargeOffset)) errors.push("alive_discharge_time_semantics");
+    const hospitalExpired = row.hospitalDischargeStatus === "Expired";
+    const unitExpired = row.unitDischargeStatus === "Expired";
+    if (unitExpired && (!hospitalExpired || row.hospitalDischargeOffset !== row.unitDischargeOffset)) errors.push("death_discharge_time_semantics");
+    if (!unitExpired && row.hospitalDischargeOffset <= row.unitDischargeOffset) errors.push("alive_discharge_time_semantics");
     if (!/^SYN\d{7}$/.test(row.uniquePid)) errors.push("synthetic_unique_pid_width");
     const rowsForPerson = uniquePidRows.get(row.uniquePid) || [];
     rowsForPerson.push(row);
     uniquePidRows.set(row.uniquePid, rowsForPerson);
   }
+  // A hospital-system stay may contain multiple unit stays. Each unit has
+  // its own offset origin, while hospital-level offsets preserve one common
+  // hospital admission/discharge interval across all rows in the group.
+  for (const [healthSystemStayID, rows] of hospitalSystemStayRows) {
+    if (rows.length < 2) {
+      if (rows[0]?.unitVisitNumber !== 1) errors.push("unit_visit_number_sequence");
+      continue;
+    }
+    const ordered = [...rows].sort((left, right) => right.hospitalAdmitOffset - left.hospitalAdmitOffset);
+    const first = ordered[0];
+    const hospitalLength = first.hospitalDischargeOffset - first.hospitalAdmitOffset;
+    for (let index = 0; index < ordered.length; index += 1) {
+      const row = ordered[index];
+      if (row.uniquePid !== first.uniquePid || row.hospitalID !== first.hospitalID) errors.push("healthsystem_stay_identity_scope");
+      if (row.hospitalDischargeStatus !== first.hospitalDischargeStatus || row.hospitalDischargeOffset - row.hospitalAdmitOffset !== hospitalLength) errors.push("healthsystem_hospital_timeline_consistency");
+      if (row.unitVisitNumber !== index + 1) errors.push("unit_visit_number_sequence");
+      if (index === 0) {
+        if (!["admit", "readmit"].includes(row.unitStayType)) errors.push("healthsystem_first_unit_stay_type");
+        continue;
+      }
+      if (row.unitStayType !== "transfer") errors.push("healthsystem_subsequent_unit_stay_type");
+      const previous = ordered[index - 1];
+      const previousUnitDischarge = -previous.hospitalAdmitOffset + previous.unitDischargeOffset;
+      const nextUnitAdmission = -row.hospitalAdmitOffset;
+      if (nextUnitAdmission < previousUnitDischarge) errors.push("healthsystem_unit_transfer_overlap");
+    }
+    if (new Set(ordered.map(row => row.patientUnitStayID)).size !== ordered.length) errors.push("healthsystem_duplicate_unit_stay");
+  }
+
   for (const rows of uniquePidRows.values()) {
-    if (rows.length > 1) {
-      if (!rows.some(row => row.unitStayType === "admit") || !rows.some(row => row.unitStayType === "readmit")) errors.push("repeat_patient_readmission_type");
-      if (new Set(rows.map(row => row.patientHealthSystemStayID)).size !== rows.length) errors.push("repeat_patient_healthsystem_stay_reuse");
+    const episodeStarts = rows.filter(row => row.unitVisitNumber === 1);
+    if (episodeStarts.length > 1) {
+      const episodeTypes = new Set(episodeStarts.map(row => row.unitStayType));
+      if (!episodeTypes.has("admit") || !episodeTypes.has("readmit")) errors.push("repeat_patient_readmission_type");
+      if (new Set(episodeStarts.map(row => row.patientHealthSystemStayID)).size !== episodeStarts.length) errors.push("repeat_patient_healthsystem_stay_reuse");
     }
   }
 
@@ -1936,7 +1979,8 @@ export function buildEicuSyntheticForTests(options = {}) {
     hospitalCount: options.hospitalCount ?? 4,
     unitCount: options.unitCount ?? 8,
     periodicIntervalMinutes: options.periodicIntervalMinutes ?? 5,
-    interfaceCoverage: options.interfaceCoverage ?? DATASET_METHOD_PROFILES.eicu.interfaceCoverage
+    interfaceCoverage: options.interfaceCoverage ?? DATASET_METHOD_PROFILES.eicu.interfaceCoverage,
+    unitTransferProbability: options.unitTransferProbability
   });
 }
 
