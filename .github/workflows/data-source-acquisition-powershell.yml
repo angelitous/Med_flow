@@ -1,0 +1,43 @@
+name: data-source-acquisition-powershell
+
+on:
+  pull_request:
+    branches:
+      - integration/medflow-platform-train-20261223
+    paths:
+      - "scripts/data-source-download.ps1"
+      - ".github/workflows/data-source-acquisition-powershell.yml"
+  push:
+    branches:
+      - feat/data-source-automated-acquisition-20261225
+    paths:
+      - "scripts/data-source-download.ps1"
+      - ".github/workflows/data-source-acquisition-powershell.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  powershell-syntax:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Parse PowerShell script
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path $PWD "scripts/data-source-download.ps1"),
+            [ref]$tokens,
+            [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
+          Write-Host "PowerShell parser accepted scripts/data-source-download.ps1"
+      - name: Verify Node connector syntax
+        shell: pwsh
+        run: node --check scripts/data-source-connect.js
