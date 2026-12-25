@@ -51,22 +51,22 @@ export function validateCurrentBase(plan, {
       }
     }
   } else {
-    const stagedEntry = plan?.sequence?.find(item =>
+    const approvedStack = plan?.approvedStacks?.find(item =>
       item.branch === headRef && item.baseBranch === baseRef
     );
-    if (!stagedEntry) {
+    if (!approvedStack) {
       errors.push("merge_plan_base_branch_mismatch");
     } else if (typeof isAncestor !== "function" || !baseSha || !headSha) {
       errors.push("staged_pr_ancestry_unavailable");
     } else {
-      if (!isAncestor(stagedEntry.baseSha, baseSha)) {
-        errors.push("staged_pr_pinned_base_not_in_current_target_history");
+      if (baseSha !== approvedStack.baseSha) {
+        errors.push("staged_pr_base_sha_stale");
+      }
+      if (!isAncestor(plan?.baseline?.commit, baseSha)) {
+        errors.push("staged_pr_target_base_missing_integration_snapshot");
       }
       if (!isAncestor(baseSha, headSha)) {
         errors.push("staged_pr_head_does_not_contain_current_base");
-      }
-      if (headSha !== stagedEntry.headSha) {
-        errors.push("staged_pr_head_sha_stale");
       }
     }
   }
@@ -136,7 +136,7 @@ export function validateStagedBranchRefs(plan, {
 export function validateMergePlan(plan, catalog) {
   const errors = [];
   if (!plan || plan.schemaVersion !== "medflow.merge-plan.v1" ||
-      !Array.isArray(plan.sequence) || !plan.baseline?.branch ||
+      !Array.isArray(plan.sequence) || !Array.isArray(plan.approvedStacks) || !plan.baseline?.branch ||
       !/^[a-f0-9]{40}$/.test(plan.baseline.commit || "")) {
     return { valid: false, errors: ["invalid_merge_plan_root"] };
   }
@@ -173,6 +173,18 @@ export function validateMergePlan(plan, catalog) {
       } else if (positions.get(dependency) >= positions.get(item.pullRequest)) {
         errors.push("invalid_pr_merge_order:" + dependency + "->" + item.pullRequest);
       }
+    }
+  }
+  for (const stack of plan.approvedStacks || []) {
+    if (!Number.isInteger(stack.parentPullRequest) || typeof stack.branch !== "string" ||
+        typeof stack.baseBranch !== "string" || !/^[a-f0-9]{40}$/.test(stack.baseSha || "") ||
+        !Array.isArray(stack.sharedFiles) || typeof stack.notes !== "string") {
+      errors.push("invalid_approved_stacked_pr");
+      continue;
+    }
+    const parent = entries.get(stack.parentPullRequest);
+    if (!parent || parent.branch !== stack.baseBranch || parent.headSha !== stack.baseSha) {
+      errors.push("approved_stacked_pr_parent_pin_mismatch:" + stack.parentPullRequest);
     }
   }
   const pendingById = new Map((catalog?.modules || [])
