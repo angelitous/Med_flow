@@ -58,14 +58,14 @@ The fixture preserves these source distinctions:
 | eICU age | mean 62.1 years, SD 16.7; truncated to an adult synthetic range with a \`>89\` top-code | published eICU cohort description |
 | eICU male/female/other shares | 53.96% / 45.95% / 0.09% | published eICU cohort description |
 | eICU ICU LOS | median 1.57 days, IQR 0.82–2.97; approximated with a log-normal generator whose parameters are derived from these three quantiles | cross-dataset ICU summary |
-| Ventilation / intubation / dialysis | generator uses midpoints of published reported ranges 20–33%, 15–24%, and 3–5% | eICU data-quality characterization; authors report query-method variation |
+| Ventilation / intubation / dialysis | generator uses midpoints of published reported ranges 20–33%, 15–24%, and 3–5% | eICU data-quality characterization; authors report query-method variation |\n| Observed hospital mortality | 5.4% synthetic discharge-status parameter | eICU data-quality characterization; used only as an outcome-field stress parameter, not to generate clinical truth or model labels |
 | eICU monitor interval | 5 minutes | eICU table documentation |
 | Per-hospital interface coverage | 88% lab, 92% periodic vitals, 78% medication, 80% intake/output by default | **MEDFLOW engineering stress knobs, not measured source prevalence** |
 | Repeat synthetic eICU unit stay | 10% by default | **MEDFLOW engineering assumption** |
 | Lab frequency, event density, medication names, physiologic noise and synthetic diagnosis mix | deterministic seeded distributions | **MEDFLOW test assumptions, not paper estimates** |
 | MIMIC age mix, LOS, event density and ventilation rate | seeded values/assumptions | **MEDFLOW test assumptions unless explicitly named as a release-scale ratio above** |
 
-The eICU cohort age and ICU length-of-stay parameters are distribution anchors, not a claim that a normal/log-normal random generator reproduces the real source distribution. Intervention ranges vary with query definitions in the source paper; the midpoint only creates repeatable software test cases.
+The 5.4% observed-hospital-mortality figure is a source-cohort characterization anchor only. It is not used to label disease phenotypes, establish a validated outcome model, or estimate mortality for an actual hospital. The eICU cohort age and ICU length-of-stay parameters are distribution anchors, not a claim that a normal/log-normal random generator reproduces the real source distribution. Intervention ranges vary with query definitions in the source paper; the midpoint only creates repeatable software test cases.
 
 ## Output
 
