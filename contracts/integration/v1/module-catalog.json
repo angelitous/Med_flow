@@ -396,7 +396,9 @@
         "src/clinical-documentation/clinical-document-repository.js",
         "db/migrations/0051_clinical_documentation_runtime.sql",
         "test/clinical-documentation/clinical-document-contract.test.js",
-        "test/infrastructure/clinical-document.integration.test.js"
+        "test/infrastructure/clinical-document.integration.test.js",
+        "src/clinical-documentation/clinical-evolution-contract.js",
+        "test/clinical-documentation/clinical-evolution-contract.test.js"
       ],
       "dependsOn": [
         {
