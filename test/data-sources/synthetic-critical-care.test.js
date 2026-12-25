@@ -13,6 +13,7 @@ import {
   validateMimicSyntheticDataset,
   SYNTHETIC_CRITICAL_CARE_PROFILES
 } from "../../src/data-sources/synthetic-critical-care/generator.js";
+import { expandSyntheticEicuUnitTransfers } from "../../src/data-sources/synthetic-critical-care/unit-transfers.js";
 
 test("paper parameter profiles distinguish release facts from synthetic assumptions", () => {
   assert.equal(SYNTHETIC_CRITICAL_CARE_PROFILES.eicu.referenceCohort.hospitals, 208);
@@ -151,6 +152,108 @@ test("eICU synthetic profile preserves multi-hospital keys, offsets, order-vs-in
       assert.equal(offsets[index] - offsets[index - 1], 5);
     }
   }
+});
+
+test("eICU unit transfer re-keys later observations and splits cross-unit medication and ventilation intervals", () => {
+  const source = {
+    seed: 42,
+    tables: {
+      hospital: { rows: [{ hospitalID: 1 }] },
+      patient: {
+        rows: [{
+          patientUnitStayID: 10,
+          patientHealthSystemStayID: 100,
+          uniquePid: "SYN0000001",
+          hospitalID: 1,
+          wardID: 11,
+          unitType: "MICU",
+          unitVisitNumber: 1,
+          unitStayType: "admit",
+          unitAdmitTime24: "00:00:00",
+          unitDischargeTime24: "10:00:00",
+          unitDischargeOffset: 600,
+          unitDischargeLocation: "Home",
+          unitDischargeStatus: "Alive",
+          hospitalAdmitOffset: -1200,
+          hospitalDischargeOffset: 1800,
+          hospitalDischargeStatus: "Alive",
+          admissionWeight: 80,
+          dischargeWeight: 79
+        }]
+      },
+      lab: { rows: [{ labID: 1, patientUnitStayID: 10, labResultOffset: 500, labResultRevisedOffset: 550 }] },
+      vitalperiodic: { rows: [{ vitalPeriodicID: 1, patientUnitStayID: 10, observationOffset: 500 }] },
+      medication: {
+        rows: [{
+          medicationID: 1, patientUnitStayID: 10,
+          drugOrderOffset: 0, drugStartOffset: 0, drugStopOffset: 600
+        }]
+      },
+      respiratorycare: {
+        rows: [{
+          respCareID: 1, patientUnitStayID: 10, respCareStatusOffset: 0,
+          ventStartOffset: 0, ventEndOffset: 600,
+          priorVentStartOffset: null, priorVentEndOffset: null
+        }]
+      },
+      apacheapsvar: { rows: [{ apacheApsVarID: 1, patientUnitStayID: 10, heartRate: 90 }] },
+      admissiondrug: { rows: [{ admissionDrugID: 1, patientUnitStayID: 10, drugOffset: -60, drugEnteredOffset: -30 }] }
+    },
+    generated: {
+      unitHospitalAssignments: [
+        { wardID: 11, hospitalID: 1, unitType: "MICU" },
+        { wardID: 12, hospitalID: 1, unitType: "SICU" }
+      ]
+    },
+    assumptions: { intervalMinutes: 5 }
+  };
+  const originalSnapshot = structuredClone(source);
+  const { dataset, summary } = expandSyntheticEicuUnitTransfers(source, { probability: 1, seed: 42 });
+  assert.deepEqual(source, originalSnapshot, "transfer expansion must not mutate its input");
+  assert.equal(summary.additionalUnitStays, 1);
+
+  const transfer = summary.transfers[0];
+  const split = transfer.transferOffsetFromFirstUnit;
+  const first = dataset.tables.patient.rows.find(row => row.patientUnitStayID === transfer.patientUnitStayIDFrom);
+  const second = dataset.tables.patient.rows.find(row => row.patientUnitStayID === transfer.patientUnitStayIDTo);
+  assert.ok(split >= 120 && split <= 480 && split % 5 === 0);
+  assert.equal(first.unitDischargeOffset, split);
+  assert.equal(first.unitDischargeLocation, "Other ICU");
+  assert.equal(second.unitVisitNumber, 2);
+  assert.equal(second.unitStayType, "transfer");
+  assert.equal(second.unitAdmitSource, "Other ICU");
+  assert.equal(second.unitDischargeOffset, 600 - split);
+  assert.equal(second.hospitalDischargeOffset - second.hospitalAdmitOffset, 3000);
+
+  const lab = dataset.tables.lab.rows[0];
+  assert.equal(lab.patientUnitStayID, second.patientUnitStayID);
+  assert.equal(lab.labResultOffset, 500 - split);
+  assert.equal(lab.labResultRevisedOffset, 550 - split);
+  const vital = dataset.tables.vitalperiodic.rows[0];
+  assert.equal(vital.patientUnitStayID, second.patientUnitStayID);
+  assert.equal(vital.observationOffset, 500 - split);
+
+  assert.equal(dataset.tables.medication.rows.length, 2);
+  const medicationSegments = [...dataset.tables.medication.rows].sort((left, right) => left.patientUnitStayID - right.patientUnitStayID);
+  assert.equal(medicationSegments[0].drugStopOffset, split);
+  assert.equal(medicationSegments[1].patientUnitStayID, second.patientUnitStayID);
+  assert.equal(medicationSegments[1].drugStartOffset, 0);
+  assert.equal(medicationSegments[1].drugStopOffset, 600 - split);
+
+  assert.equal(dataset.tables.respiratorycare.rows.length, 2);
+  const respiratorySegments = [...dataset.tables.respiratorycare.rows].sort((left, right) => left.patientUnitStayID - right.patientUnitStayID);
+  assert.equal(respiratorySegments[0].ventEndOffset, split);
+  assert.equal(respiratorySegments[1].patientUnitStayID, second.patientUnitStayID);
+  assert.equal(respiratorySegments[1].ventStartOffset, 0);
+  assert.equal(respiratorySegments[1].ventEndOffset, 600 - split);
+
+  assert.equal(dataset.tables.apacheapsvar.rows.length, 2);
+  assert.ok(dataset.tables.apacheapsvar.rows.some(row => row.patientUnitStayID === second.patientUnitStayID));
+  assert.equal(dataset.tables.admissiondrug.rows[0].patientUnitStayID, first.patientUnitStayID);
+
+  const disabled = expandSyntheticEicuUnitTransfers(source, { probability: 0, seed: 42 });
+  assert.equal(disabled.summary.additionalUnitStays, 0);
+  assert.equal(disabled.dataset.tables.patient.rows.length, 1);
 });
 
 test("eICU interface absence generates source missingness without inventing rows", () => {
