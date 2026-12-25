@@ -134,7 +134,7 @@ test("generator writes gzip CSV table subsets and a synthetic-only provenance ma
   const patientFile = join(root, "eicu-crd-2.0-synthetic", "eicu", "patient.csv.gz");
   const patientCsv = gunzipSync(await readFile(patientFile)).toString("utf8");
   assert.match(patientCsv.split("\n")[0], /^patientUnitStayID,patientHealthSystemStayID/);
-  assert.match(patientCsv, /SYN\\d{7}/);
+  assert.match(patientCsv, /SYN\d{7}/);
 
   const outputFiles = await readdir(join(root, "mimic-iv-3.1-synthetic", "hosp"));
   assert.ok(outputFiles.includes("patients.csv.gz"));
