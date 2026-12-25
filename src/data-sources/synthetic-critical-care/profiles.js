@@ -104,6 +104,8 @@ export const DATASET_METHOD_PROFILES = {
       repeatPatientReadmissionProbability: ((200859 / 139367) - 1) / (1 - 0.054),
       repeatPatientReadmissionMethod: "One Bernoulli readmission opportunity per unique person; probability is adjusted for the independent 5.4% synthetic mortality setting to approximate the source cohort mean encounters-per-person, not the empirical repeat-count distribution.",
       admissionDrugRecordProbability: 0.04,
+      unitTransferProbability: 0.15,
+      unitTransferProbabilitySource: "ENGINEERING_STRESS_PARAMETER_NOT_AN_EICU_PAPER_PREVALENCE",
       eventGenerationProbabilities: {
         allergy: 0.08,
         carePlanCareProvider: 0.25,
@@ -136,10 +138,10 @@ export const DATASET_METHOD_PROFILES = {
       "medication contains active medication orders and does not prove administration; infusionDrug holds continuous-infusion details.",
       "vitalPeriodic represents monitor-derived 5-minute median values and is not bedside-provider-validated.",
       "vitalPeriodic.saO2 represents monitor SpO2, not arterial blood-gas oxygen saturation.",
-      "The current synthetic subset models each repeated uniquePid encounter as a separate hospital-system stay; it does not yet model multiple unit transfers within one hospital-system stay."
+      "A patientHealthSystemStayID may group multiple patientUnitStayID unit stays; unitVisitNumber and unitStayType distinguish the sequence, and each unit stay has its own minute-offset origin."
     ],
     nonPaperAssumptions: [
-      "Synthetic hospital-specific interface availability, visit recurrence, non-clinical missingness, lab frequency, drug lists, measurement noise and event density are configurable stress assumptions.",
+      "Synthetic hospital-specific interface availability, visit recurrence, unit-transfer frequency, non-clinical missingness, lab frequency, drug lists, measurement noise and event density are configurable stress assumptions.",
       "The generator creates a selected table subset, not every table in eICU-CRD v2.0."
     ]
   }
