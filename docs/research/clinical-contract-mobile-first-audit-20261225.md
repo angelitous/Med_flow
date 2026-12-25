@@ -173,20 +173,40 @@ Rules:
 
 The two NOM pages report the standards as vigente at audit time. This report is an engineering assessment, not a legal conformity opinion.
 
-## 8. Completion status
+## 8. Completion status — implementation update 2026-12-25
+
+The initial audit-only snapshot has been superseded by the implementation commits now present on the PR #108 branch.
 
 | Work item | Status |
 |---|---|
 | Repository and contract inventory | **VERIFIED** |
 | Existing flow and gaps | **VERIFIED** |
-| Historical PR #35 defect | **VERIFIED from failing CI log and SQL order** |
+| Historical PR #35 migration-order defect | **VERIFIED from CI logs and SQL order** |
 | FHIR R4 / SDC / SMART / openEHR research | **RESEARCHED** |
 | Architecture decision | **PROPOSED in ADR-058** |
-| Durable clinical-document runtime on current platform base | **NOT IMPLEMENTED** |
-| Contextual template resolver | **NOT IMPLEMENTED** |
-| Android/iOS mobile client | **NOT IMPLEMENTED** |
-| Encrypted offline queue and conflict resolution | **NOT IMPLEMENTED** |
-| Full current-base PostgreSQL migration test | **BLOCKED until runtime port exists** |
-| Real clinical validation | **NOT PERFORMED** |
+| Synthetic clinical-document lifecycle module | **IMPLEMENTED on branch** |
+| Forward migration 0051 and current permission/event allowlists | **IMPLEMENTED on branch; CI validation pending** |
+| Core API routes for create/read/revise/submit/review/sign/amend | **IMPLEMENTED on branch; CI validation pending** |
+| Independent review and fail-closed attestation behavior | **IMPLEMENTED in the synthetic runtime; integration test pending** |
+| Clinical-evolution contract binding (template_ref/version, policy_ref, section-state provenance) | **NOT YET IMPLEMENTED** |
+| Approved/effective contextual template resolver | **NOT YET IMPLEMENTED** |
+| Direct voice-extraction candidate → clinical document workflow | **NOT YET IMPLEMENTED** |
+| Android/iOS installed client | **NOT IMPLEMENTED** |
+| Encrypted offline queue, device key lifecycle and conflict resolution | **NOT IMPLEMENTED** |
+| Clean PostgreSQL 17 migration and integration test result | **PENDING CI; not yet verified** |
+| Real clinical validation or authorization | **NOT PERFORMED / NOT AUTHORIZED** |
 
-This audit intentionally stops before a risky merge. The next code change must be a tested forward port on this branch, not a merge of the stale PR.
+### Implementation detail
+
+The branch now contains:
+- `src/clinical-documentation/clinical-document-contract.js` and `clinical-document-repository.js`, ported from historical work.
+- `db/migrations/0051_clinical_documentation_runtime.sql`, created as a forward migration on the current platform base. It carries forward the current permission, audit-resource, audit-action and event-aggregate registries; adds a document-specific outbox policy; and moves workflow task patient/encounter scope materialization before document RLS policies that query it.
+- Core API routes for document create/read/revise/submit/review/sign/amend, wired to the existing authorization context and event catalog.
+- Contract unit and PostgreSQL integration tests, plus package syntax-check integration and module-catalog entries.
+
+### Explicit limitation
+
+This port retains the source runtime's **synthetic-only** guard. It is a backend engineering/test slice, not a production clinical documentation feature. The current clinical-evolution and voice-extraction contracts have **not yet been bound** to the persisted document revision; template/policy reference resolution and mobile/offline behavior remain the next work. No production patient data may be sent to these routes.
+
+CI status must be read from PR #108 at the current head commit. Do not report PASS until GitHub checks complete successfully.
+
