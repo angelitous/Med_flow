@@ -210,14 +210,18 @@ async function verifyPersistedEncounter(encounterId) {
 
 async function main() {
   let healthy = false;
+  let lastHealthError = "no response";
   for (let attempt = 0; attempt < 60; attempt++) {
     try {
       const health = await request("/healthz");
       if (health?.status === "ok") { healthy = true; break; }
-    } catch {}
+      lastHealthError = "health endpoint returned an unexpected payload";
+    } catch (error) {
+      lastHealthError = error.message;
+    }
     await delay(1000);
   }
-  assert(healthy, "MEDFLOW did not become healthy within 60 seconds");
+  assert(healthy, "MEDFLOW did not become healthy within 60 seconds. Last error: " + lastHealthError);
   const system = await smoke();
   let journey = null;
   let persistence = null;
