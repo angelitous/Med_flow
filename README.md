@@ -493,3 +493,14 @@ Commands:
 
 Restricted PhysioNet packages additionally require a local operator attestation after the individual user has completed credentialing, CITI training and the DUA. Staging creates only a SHA-256 manifest; it does not parse or import raw rows, grant clinical Core write access, or authorize model training.
 
+
+
+## Automated research data-source acquisition (local staging)
+
+The Windows acquisition runner downloads supported public source packages, calculates local SHA-256 digests, and creates local source-versioned staging manifests. Raw files remain outside Git and are not uploaded to GitHub or external services.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\data-source-download.ps1 -Root "C:\MEDFLOW\data\raw"
+```
+
+After individual PhysioNet credentialing, CITI training and acceptance of the relevant DUA, add `-IncludeRestricted` to acquire MIMIC-IV 3.1 and full eICU-CRD 2.0 using the official resumable/checksum-verifying client. This runner does not load rows into PostgreSQL, PISET or the clinical Core; source-specific parsers, QA and governance approval remain separate gates. See [Automated Acquisition Runbook](docs/runbooks/data-source-automated-acquisition.md).

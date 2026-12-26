@@ -38,11 +38,12 @@ const DATA_SOURCES = [
     maxPackageBytes: 5368709120,
     intendedUse: "Aggregate morbidity, discharge and length-of-stay calibration by published geography and period.",
     limitations: [
-      "SSA and OPD IMSS-Bienestar series have different institutional and temporal scopes.",
-      "Retain preliminary versus definitive status; do not splice non-comparable series without a documented method.",
-      "Aggregate discharges are not patient-level encounter histories or a specific hospital census unless the cube supports that level."
+      "This is an INSP/UISP standardized compilation sourced from DGIS annual releases, not a direct raw DGIS portal export.",
+      "The cataloged sector series covers 2004–2024; it must not be mixed with SSA-only or later preliminary series without a documented reconciliation.",
+      "The dataset is not a current hospital census, an exact local facility feed or a clinical EHR.",
+      "Use requires the RIISP source citation and review of the displayed reuse conditions."
     ],
-    publishedLicense: "Confirm terms attached to the exact DGIS product/export before downstream reuse.",
+    publishedLicense: "RIISP states that the microdata are available for free access and reuse with the required INSP/UISP citation; review the displayed conditions for the pinned release.",
     licenseReviewStatus: "REVIEW_REQUIRED",
     authorizationDatasetKey: null,
     requiredAuthorizationChecks: []
@@ -78,11 +79,11 @@ const DATA_SOURCES = [
     accessClass: "PUBLIC_RESEARCH_MICRODATA",
     dataPlane: "RESEARCH_STAGING",
     connectionMode: "SURVEY_RELEASE_DOWNLOAD",
-    sourceUrl: "https://ensanut.insp.mx/",
+    sourceUrl: "https://ensanut.insp.mx/encuestas/ensanutcontinua2024/descargas.php",
     documentationUrl: "https://ensanut.insp.mx/preguntas_frecuentes.php",
     versionPolicy: "Pin survey cycle, component, dataset release, questionnaire, codebook and weighting documentation.",
     supportedFormats: ["CSV", "DTA", "SAV", "SAS7BDAT", "XPT", "XLSX", "ZIP"],
-    allowedFileSuffixes: [".csv", ".dta", ".sav", ".sas7bdat", ".xpt", ".xlsx", ".zip", ".txt"],
+    allowedFileSuffixes: [".csv", ".dta", ".sav", ".sas7bdat", ".xpt", ".xlsx", ".zip", ".txt", ".pdf", ".docx"],
     maxPackageBytes: 21474836480,
     intendedUse: "Population-health epidemiology and survey-weighted estimates, not hospital encounter simulation.",
     limitations: [
@@ -106,7 +107,7 @@ const DATA_SOURCES = [
     documentationUrl: "https://physionet.org/content/mimiciv/3.1/",
     versionPolicy: "Pin the PhysioNet version and DOI; never silently follow latest.",
     supportedFormats: ["CSV.GZ", "CSV", "ZIP"],
-    allowedFileSuffixes: [".csv.gz", ".csv", ".zip", ".gz"],
+    allowedFileSuffixes: [".csv.gz", ".csv", ".zip", ".gz", ".txt", ".md"],
     maxPackageBytes: 128849018880,
     intendedUse: "Restricted secondary research and local validation of relational clinical-data pipelines.",
     limitations: [
@@ -156,7 +157,7 @@ const DATA_SOURCES = [
     documentationUrl: "https://physionet.org/content/eicu-crd-demo/2.0.1/",
     versionPolicy: "Pin demo version 2.0.1 and cite DOI 10.13026/4mxk-na84.",
     supportedFormats: ["CSV.GZ", "CSV", "SQLITE3.GZ", "ZIP"],
-    allowedFileSuffixes: [".csv.gz", ".csv", ".sqlite3.gz", ".zip", ".gz"],
+    allowedFileSuffixes: [".csv.gz", ".csv", ".sqlite3.gz", ".zip", ".gz", ".txt", ".md"],
     maxPackageBytes: 1073741824,
     intendedUse: "Public structural sample for importer, schema and query tests before restricted eICU access.",
     limitations: [
