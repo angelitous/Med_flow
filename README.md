@@ -34,6 +34,32 @@ Open http://localhost:4173.
 
 **Demo boundary:** role switching is a presentation feature, not institutional authentication. Data is synthetic and stored in process memory; it resets when the server stops. No real patient data, clinical decisions, external write-back or production integrations are supported.
 
+### Recommended hospital-presentation environment
+
+For a repeatable presentation, use the isolated Docker Compose environment rather than `npm start` alone. It starts MEDFLOW in explicit DEMO mode with a dedicated PostgreSQL database for synthetic encounters, beds, transfers and Workforce records.
+
+**Windows (PowerShell):**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deployment\start-demo.ps1
+```
+
+**Stop without deleting synthetic records:**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deployment\stop-demo.ps1
+```
+
+The launcher creates `deployment/demo.env` with local-only random credentials when it does not exist, starts the isolated stack, checks the main pages and APIs, and opens `http://127.0.0.1:4173/`. The stop script preserves the PostgreSQL volume. Do not expose this loopback-only DEMO stack to a hospital network or enter patient information.
+
+Presentation workspaces:
+- [Hospital command center](http://127.0.0.1:4173/)
+- [Persisted synthetic operations](http://127.0.0.1:4173/synthetic-operations.html)
+- [Synthetic hospital and scenario laboratory](http://127.0.0.1:4173/synthetic-hospital.html)
+
+For a read-only runtime check run `npm run medflow:demo:smoke` while the stack is running. CI additionally creates a synthetic encounter, transfers it, discharges it, restarts the application container and verifies PostgreSQL persistence.
+
+
 ## First persisted core slice — institutional IAM and PostgreSQL
 
 The branch now contains a separate core API boundary at /core/v1/*, distinct from the synthetic /api/* demo. This first persisted vertical slice includes:
