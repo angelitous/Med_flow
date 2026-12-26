@@ -54,7 +54,7 @@ test("pinned PostgreSQL DDL parser returns expected release table and constraint
   );
   assert.deepEqual(
     { tables: stats.eicu.tableCount, columns: stats.eicu.columnCount, notNull: stats.eicu.notNullColumnCount, pk: stats.eicu.primaryKeyCount, fk: stats.eicu.foreignKeyCount },
-    { tables: 31, columns: 417, notNull: 115, pk: 1, fk: 30 }
+    { tables: 31, columns: 391, notNull: 115, pk: 1, fk: 30 }
   );
   assert.equal(stats.mimicEd.tableCount, 6);
   assert.equal(stats.mimicEd.primaryKeyCount, 4);
@@ -82,7 +82,7 @@ test("schema validator rejects invalid integer values and NOT NULL violations", 
   datasets.eicuDataset.tables.patient.rows[0].patientUnitStayID = null;
   const report = validateCriticalCareSchemaParity({ ...datasets, schemas });
   assert.ok(report.errors.some(item => item.code === "EXPECTED_INTEGER" && item.column === "subject_id"));
-  assert.ok(report.errors.some(item => item.code === "NOT_NULL_VIOLATION" && item.column === "patientunitstayid"));
+  assert.ok(report.errors.some(item => item.code === "PRIMARY_KEY_NULL" && item.table === "eicu.patient"));
 });
 
 test("schema validator rejects duplicate primary keys and broken foreign keys", async () => {

@@ -44,7 +44,7 @@ const MIMIC_ICU_COLUMNS = {
 };
 
 const MIMIC_ED_COLUMNS = {
-  edstays: ["subject_id","stay_id","hadm_id","intime","outtime","gender","race","arrival_transport","disposition"],
+  edstays: ["subject_id","hadm_id","stay_id","intime","outtime","gender","race","arrival_transport","disposition"],
   triage: ["subject_id","stay_id","temperature","heartrate","resprate","o2sat","sbp","dbp","pain","acuity","chiefcomplaint"],
   vitalsign: ["subject_id","stay_id","charttime","temperature","heartrate","resprate","o2sat","sbp","dbp","rhythm","pain"],
   diagnosis: ["subject_id","stay_id","seq_num","icd_code","icd_version","icd_title"]
@@ -1184,7 +1184,7 @@ function buildEicuSyntheticDataset({ seed, patients, hospitalCount, unitCount, p
             loadingDose: "0 synthetic units",
             PRN: random.bool(0.2) ? "Yes" : "No",
             drugStopOffset: stopOffset,
-            GTC: null
+            GTC: 0
           });
         }
         if (random.bool(0.1 + severity * 0.15)) {
