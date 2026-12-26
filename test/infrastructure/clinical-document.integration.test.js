@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { Pool } from "pg";
 import { createPostgresPool } from "../../src/infrastructure/postgres/pool.js";
 import { resolveAuthorizationContext } from "../../src/infrastructure/identity/resolve-authorization-context.js";
+import { sha256Canonical } from "../../src/integration/domain-events.js";
 import { createPatient, createEncounter } from "../../src/patient-administration/repository.js";
 import {
   createClinicalDocument, getClinicalDocument, submitClinicalDocument,
@@ -304,4 +305,78 @@ test("clinical document draft, independent review, verified signature and amendm
   assert.deepEqual(persistedEvolution.rows[0].content.clinical_evolution.snapshot, clinicalEvolution);
   assert.equal(persistedEvolution.rows[0].content.clinical_evolution.template_policy_resolution, "unresolved");
   assert.match(persistedEvolution.rows[0].content_sha256, /^[a-f0-9]{64}$/);
+
+  const authoredEvolution = {
+    contract_version: 2,
+    patient_ref: patient.id,
+    encounter_ref: encounter.id,
+    note_type: "daily_inpatient_evolution",
+    template_ref: "template:synthetic-progress-note",
+    template_version: 2,
+    input_modes: ["free_text"],
+    policy_ref: "policy:synthetic-documentation-v2",
+    expected_encounter_version: encounter.record_version,
+    source_refs: ["capture-session:synthetic-authored-source-001"],
+    sections: [{
+      section_code: "subjective",
+      state: "present",
+      content: "Synthetic manually authored observation; not independently verified.",
+      evidence_refs: [],
+      authored_input_mode: "free_text"
+    }],
+    review_state: "draft",
+    idempotency_key: "clinical-evolution-v2-authored-0001",
+    human_review_required: true
+  };
+  const authoredDocument = await createClinicalDocument(app, authorCreateContext, {
+    encounterId: encounter.id,
+    command: {
+      document_type: "progress_note",
+      title: "Synthetic authored-source provenance fixture",
+      synthetic: true,
+      clinical_evolution: authoredEvolution
+    },
+    idempotencyKey: "clinical-evolution-v2-authored-doc-0001",
+    correlationId: randomUUID()
+  });
+  assert.equal(authoredDocument.status, "draft");
+  assert.equal(authoredDocument.revision.evidence_count, 0);
+
+  const authoredRevision = await admin.query(
+    `SELECT content, content_sha256
+       FROM clinical.document_revisions
+      WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='treatment'
+        AND document_id=$3 AND revision_number=1`,
+    [tenantId, facilityId, authoredDocument.document_id]
+  );
+  assert.equal(authoredRevision.rowCount, 1);
+  const authoredContent = authoredRevision.rows[0].content;
+  assert.deepEqual(authoredContent.clinical_evolution.snapshot, authoredEvolution);
+  assert.equal(sha256Canonical(authoredContent), authoredRevision.rows[0].content_sha256);
+  assert.equal(authoredContent.clinical_evolution.authored_sources.length, 1);
+
+  const authoredSourceRows = await admin.query(
+    `SELECT section_code, input_mode, assertion_kind, source_ref, assertion_sha256,
+        contract_version, authored_by_issuer, authored_by_subject, client_id, captured_at
+       FROM clinical.document_authored_sources
+      WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='treatment'
+        AND document_id=$3 AND revision_number=1`,
+    [tenantId, facilityId, authoredDocument.document_id]
+  );
+  assert.equal(authoredSourceRows.rowCount, 1);
+  assert.equal(authoredSourceRows.rows[0].section_code, "subjective");
+  assert.equal(authoredSourceRows.rows[0].input_mode, "free_text");
+  assert.equal(authoredSourceRows.rows[0].assertion_kind, "clinician_authored_assertion");
+  assert.equal(authoredSourceRows.rows[0].contract_version, 2);
+  assert.equal(authoredSourceRows.rows[0].authored_by_issuer, issuer);
+  assert.equal(authoredSourceRows.rows[0].authored_by_subject, authorSubject);
+  assert.match(authoredSourceRows.rows[0].assertion_sha256, /^[a-f0-9]{64}$/);
+  assert.match(
+    authoredSourceRows.rows[0].source_ref,
+    /^urn:medflow:clinical-document-authored:[0-9a-f-]{36}:[a-f0-9]{64}$/
+  );
+  assert.deepEqual(
+    authoredContent.clinical_evolution.authored_sources[0].source_ref,
+    authoredSourceRows.rows[0].source_ref
+  );
 });
