@@ -1,6 +1,5 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -13,8 +12,6 @@ import {
   runDatasetBatchAudit
 } from "../../src/data-sources/versioned-dataset.js";
 import { generateSyntheticCriticalCare } from "../../src/data-sources/synthetic-critical-care/generator.js";
-
-const sha256 = value => createHash("sha256").update(value).digest("hex");
 
 async function generatedRoot(t, { patients = 24, seed = 20261226 } = {}) {
   const root = await mkdtemp(join(tmpdir(), "medflow-versioned-dataset-"));
