@@ -1,0 +1,78 @@
+name: data-acquisition-ingestion-resilience
+
+on:
+  pull_request:
+    branches:
+      - integration/medflow-platform-train-20261223
+    paths:
+      - "src/data-sources/acquisition-resilience.js"
+      - "scripts/data-source-download-resumable.js"
+      - "scripts/data-source-connect.js"
+      - "scripts/run-data-acquisition-resilience.js"
+      - "test/data-sources/acquisition-resilience*.test.js"
+      - "test/data-sources/data-source-staging-integrity.test.js"
+      - "docs/runbooks/data-acquisition-ingestion-resilience.md"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/data-acquisition-ingestion-resilience.yml"
+  push:
+    branches:
+      - feat/data-acquisition-ingestion-resilience-20261226
+    paths:
+      - "src/data-sources/acquisition-resilience.js"
+      - "scripts/data-source-download-resumable.js"
+      - "scripts/data-source-connect.js"
+      - "scripts/run-data-acquisition-resilience.js"
+      - "test/data-sources/acquisition-resilience*.test.js"
+      - "test/data-sources/data-source-staging-integrity.test.js"
+      - "docs/runbooks/data-acquisition-ingestion-resilience.md"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/data-acquisition-ingestion-resilience.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  acquisition-and-postgres-recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: medflow_test
+          POSTGRES_PASSWORD: medflow_test
+          POSTGRES_DB: medflow
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U medflow_test -d medflow"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Run local-only acquisition resilience campaign
+        run: npm run medflow:data-acquisition-resilience
+
+      - name: Run acquisition, staging and PostgreSQL integration tests
+        env:
+          MEDFLOW_TEST_ADMIN_DATABASE_URL: postgresql://medflow_test:medflow_test@127.0.0.1:5432/medflow
+          MEDFLOW_TEST_RESTART_POSTGRES: "1"
+        run: |
+          node --test \
+            test/data-sources/acquisition-resilience.test.js \
+            test/data-sources/data-source-staging-integrity.test.js \
+            test/data-sources/acquisition-resilience-postgres.integration.test.js
