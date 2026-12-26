@@ -42,7 +42,7 @@ This lab does not modify production migrations or any clinical database. Do not 
 
 ## 6. Provenance, original file to each transformation
 
-`buildProvenanceChain` starts at the original artifact SHA-256 and appends a content-addressed record for each transformation. A transformation records output SHA-256, name/version (preferably immutable Git commit or container digest), row count, execution time and a parent node ID/hash. `verifyProvenanceChain` recomputes node IDs, parent links and record hashes, detecting tampering or detached steps. Preserve the exact acquisition timestamp and chain input across retries so a restart reconstructs the same immutable lineage.
+`buildProvenanceChain` starts at the original artifact SHA-256 and appends a record for each transformation. The source root binds the file digest to the staging acquisition timestamp; pass that exact value back as `sourceExecutedAt` when extending the chain. Each transformation records output SHA-256, name/version (preferably immutable Git commit or container digest), row count, execution time and a parent node ID/hash. `verifyProvenanceChain` recomputes node IDs, parent links and record hashes, detecting tampering or detached steps. The staging manifest now carries one verifiable source root per original file. Preserve the exact acquisition timestamp and chain input across retries so a restart continues the same immutable lineage.
 
 For multi-file packages, maintain lineage per original file or a membership-verified package manifest, and link each parser, normalizer and derived output to its actual input node(s). A valid chain proves identity and linkage, not clinical correctness.
 
