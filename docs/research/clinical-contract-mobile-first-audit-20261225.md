@@ -212,7 +212,12 @@ Current verified GitHub Actions runs:
 - Code quality: https://github.com/angelitous/Med_flow/actions/runs/51981352801
 - PR: https://github.com/angelitous/Med_flow/pull/108
 
-The work branch is reconciled with `integration/medflow-platform-train-20261223`: **47 commits ahead, 0 behind**. The merge commit preserves the latest integration base and the feature history as its two parents. PR #108 remains draft and is mergeable; no merge to `main` has been performed.
+The work branch is reconciled with `integration/medflow-platform-train-20261223`: **50 commits ahead, 0 behind**. The merge commit preserves the latest integration base and the feature history as its two parents. PR #108 remains draft and is mergeable; no merge to `main` has been performed.
+
+Current latest-head CI results (commit `61fb7409e90effa287cfc0213812b5bd3b8f9284`):
+- MEDFLOW test + migrations + simulations: **PASS**, run https://github.com/angelitous/Med_flow/actions/runs/51981768994
+- MEDFLOW quality (actionlint, Biome, shell, Dockerfile, required gate): **PASS**, run https://github.com/angelitous/Med_flow/actions/runs/51981769017
+- Data acquisition resilience campaign and PostgreSQL restart/recovery: **PASS**, run https://github.com/angelitous/Med_flow/actions/runs/51981768964
 
 ### 8.2 Clinical contract and provenance behavior
 
