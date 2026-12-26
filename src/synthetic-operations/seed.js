@@ -100,6 +100,66 @@ async function seedSyntheticWorkforce(client, profile) {
   }
 }
 
+
+async function seedSyntheticTasks(client, profile) {
+  const service = (profile.departmentModel || []).find(item => item.id === "IM")
+    || (profile.departmentModel || []).find(item => (item.fixedBeds || 0) === 0)
+    || (profile.departmentModel || [])[0];
+  if (!service) throw new Error("Synthetic task seed requires at least one service.");
+  const serviceId = profile.id + ":" + service.id;
+  const templates = [
+    {
+      key: "TASK-" + profile.providerCode + "-ADM-001",
+      category: "admissions",
+      title: "Completar verificación administrativa del encuentro sintético",
+      reference: "SYN-ADM-" + profile.providerCode + "-001",
+      assignedRole: "admissions",
+      priority: "high",
+      dueHours: 2
+    },
+    {
+      key: "TASK-" + profile.providerCode + "-BED-001",
+      category: "bed_management",
+      title: "Confirmar disponibilidad operativa de cama sintética",
+      reference: "SYN-BED-" + profile.providerCode + "-001",
+      assignedRole: "nurse",
+      priority: "normal",
+      dueHours: 4
+    },
+    {
+      key: "TASK-" + profile.providerCode + "-QLT-001",
+      category: "quality",
+      title: "Revisar consistencia del registro sintético",
+      reference: "SYN-QLT-" + profile.providerCode + "-001",
+      assignedRole: "quality",
+      priority: "normal",
+      dueHours: 8
+    }
+  ];
+  for (const task of templates) {
+    const inserted = await client.query(
+      "INSERT INTO synthetic_demo.tasks " +
+      "(task_id,task_key,hospital_id,service_id,category,title,related_reference,assigned_role,priority,status,due_at,created_by_role) " +
+      "VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'open',now()+($10::text || ' hours')::interval,'system') " +
+      "ON CONFLICT (task_key) DO NOTHING RETURNING task_id",
+      [randomUUID(),task.key,profile.id,serviceId,task.category,task.title,task.reference,task.assignedRole,task.priority,task.dueHours]
+    );
+    if (inserted.rowCount === 1) {
+      await client.query(
+        "INSERT INTO synthetic_demo.task_events " +
+        "(event_id,task_id,event_version,event_type,actor_role,payload) " +
+        "VALUES ($1,$2,1,'task.created','system',$3::jsonb)",
+        [randomUUID(),inserted.rows[0].task_id,JSON.stringify({
+          category: task.category,
+          assignedRole: task.assignedRole,
+          priority: task.priority,
+          classification: "SYNTHETIC_ONLY"
+        })]
+      );
+    }
+  }
+}
+
 export async function seedSyntheticOperations(pool) {
   const client=await pool.connect();
   try {
@@ -131,11 +191,18 @@ export async function seedSyntheticOperations(pool) {
         }
       }
       await seedSyntheticWorkforce(client, profile);
+      await seedSyntheticTasks(client, profile);
     }
     const result=await client.query("SELECT (SELECT count(*)::int FROM synthetic_demo.hospitals) AS hospitals,(SELECT count(*)::int FROM synthetic_demo.beds) AS beds");
     const actual=result.rows[0];
     if(actual.hospitals!==QUERETARO_HOSPITAL_PROFILES.length||actual.beds!==expectedBeds) {
       throw new Error("Synthetic seed reconciliation failed: expected 3 hospitals / "+expectedBeds+" beds, found "+actual.hospitals+" / "+actual.beds);
+    }
+    const taskCounts = await client.query(
+      "SELECT COUNT(*)::int AS total,COUNT(*) FILTER (WHERE status='open')::int AS open FROM synthetic_demo.tasks"
+    );
+    if (taskCounts.rows[0].total !== QUERETARO_HOSPITAL_PROFILES.length * 3) {
+      throw new Error("Synthetic task seed reconciliation failed: expected nine task templates, found " + taskCounts.rows[0].total);
     }
     const workforceCounts = await client.query(
       "SELECT (SELECT COUNT(*)::int FROM synthetic_demo.workforce_members) AS members," +
@@ -147,6 +214,8 @@ export async function seedSyntheticOperations(pool) {
       bedCount: actual.beds,
       workforceMemberCount: workforceCounts.rows[0].members,
       workforceAssignmentCount: workforceCounts.rows[0].assignments,
+      taskCount: taskCounts.rows[0].total,
+      openTaskCount: taskCounts.rows[0].open,
       classification: "SYNTHETIC_ONLY"
     };
   } catch(error) {
