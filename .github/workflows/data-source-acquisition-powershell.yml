@@ -19,6 +19,8 @@ on:
       - feat/data-acquisition-ingestion-resilience-20261226
     paths:
       - "scripts/data-source-download.ps1"
+      - "scripts/data-source-download-resumable.js"
+      - "src/data-sources/acquisition-resilience.js"
       - ".github/workflows/data-source-acquisition-powershell.yml"
 
 permissions:
