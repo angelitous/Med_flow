@@ -219,7 +219,7 @@ test("DataLoader rejects altered original bytes after dataset versioning", async
   const entry = result.manifest.tables.find(item => item.key === "hosp.admissions");
   const path = join(sourceRoot, entry.relativePath);
   const original = await readFile(path);
-  const changed = gzipSync(Buffer.from("hadm_id,subject_id,admittime,dischtime,deathtime,admission_type,admit_provider_id,admission_location,discharge_location,insurance,language,marital_status,race,edregtime,edouttime,hospital_expire_flag\n999999,999999,2026-01-01 00:00:00,2026-01-01 01:00:00,,,," + ",".repeat(9)));
+  const changed = gzipSync(Buffer.from("hadm_id,subject_id,admittime,dischtime,deathtime,admission_type,admit_provider_id,admission_location,discharge_location,insurance,language,marital_status,race,edregtime,edouttime,hospital_expire_flag\n999999,999999,2026-01-01 00:00:00,2026-01-01 01:00:00,,,," + ",".repeat(12)));
   await writeFile(path, changed);
   await assert.rejects(async () => {
     for await (const _item of iterateMiniBatches({
