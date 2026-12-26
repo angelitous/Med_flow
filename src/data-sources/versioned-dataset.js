@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
 import {
-  lstat, mkdir, readFile, readdir, rename, rm, stat, writeFile
+  lstat, mkdir, readFile, rename, rm, stat, writeFile
 } from "node:fs/promises";
-import { dirname, extname, join, relative, resolve, sep } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createGunzip, createGzip } from "node:zlib";
 import { Readable, Transform } from "node:stream";
