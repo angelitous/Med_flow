@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { runDataSourceCommand } from "../../scripts/data-source-connect.js";
+import { verifyProvenanceChain } from "../../src/data-sources/acquisition-resilience.js";
 
 async function withCapturedStdout(operation) {
   const originalWrite = process.stdout.write;
@@ -38,6 +39,13 @@ test("data-source stage records duplicate-content audit without deleting source 
   assert.equal(manifest.package.integrityAudit.corruptFiles, 0);
   assert.equal(manifest.package.integrityAudit.duplicateContentGroups.length, 1);
   assert.equal(manifest.package.integrityAudit.duplicateContentGroups[0].count, 2);
+  assert.equal(manifest.provenance.artifactLineage.length, 2);
+  for (const lineage of manifest.provenance.artifactLineage) {
+    assert.equal(lineage.nodes.length, 1);
+    assert.equal(lineage.nodes[0].nodeType, "SOURCE_FILE");
+    assert.equal(lineage.nodes[0].contentSha256, lineage.sourceFileSha256);
+    assert.equal(verifyProvenanceChain(lineage.nodes).valid, true);
+  }
 });
 
 test("data-source stage blocks corrupt compressed content before publishing any manifest", async t => {
