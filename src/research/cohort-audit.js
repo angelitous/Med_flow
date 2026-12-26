@@ -67,7 +67,7 @@ export function createSyntheticCohortAuditExperiment(datasetManifest) {
         keyField: "patientunitstayid",
         groupingKeyField: "uniquepid"
       },
-      indexField: "patientunitstayid",
+      indexField: "hospitaladmitoffset",
       outcome: {
         name: "Synthetic hospital discharge status",
         field: "hospitaldischargestatus",
@@ -83,7 +83,6 @@ export function createSyntheticCohortAuditExperiment(datasetManifest) {
         ["gender", "CATEGORICAL", "Synthetic fixture attribute available at generated unit-stay admission."],
         ["admissionheight", "NUMERIC", "Synthetic fixture measurement recorded at generated admission."],
         ["admissionweight", "NUMERIC", "Synthetic fixture measurement recorded at generated admission."],
-        ["hospitaladmitoffset", "NUMERIC", "Synthetic fixture offset retained in the source-relative minute basis."],
         ["unittype", "CATEGORICAL", "Synthetic fixture unit descriptor available at generated unit-stay admission."],
         ["unitadmitsource", "CATEGORICAL", "Synthetic fixture admission-source category."]
       ]
@@ -272,6 +271,7 @@ export async function runResearchCohortAudit({
 
   const personAssignments = new Map();
   const recordKeys = new Set();
+  const analysisUnitKeys = new Set();
   const splitSummaries = {};
   let totalRows = 0;
   let totalOutcomeObserved = 0;
@@ -334,6 +334,11 @@ export async function runResearchCohortAudit({
             expected: expectedBasis, actual: record.temporal?.basis
           });
         }
+        const indexField = String(effectiveExperiment.index.field).toLowerCase();
+        if (record.temporal?.eventTimeField !== indexField ||
+            String(record.temporal?.eventTimeValue ?? "") !== String(record.values?.[indexField] ?? "")) {
+          fail("COHORT_INDEX_TEMPORAL_FIELD_MISMATCH", "The declared index field must match the DataLoader's source-native temporal projection");
+        }
 
         const personId = record.entity?.id;
         if (record.entity?.type !== "PERSON" || personId === null ||
@@ -357,9 +362,14 @@ export async function runResearchCohortAudit({
         if (isMissing(sourceGroupingValue) || String(sourceGroupingValue) !== String(personId)) {
           fail("COHORT_GROUPING_KEY_MISMATCH", "Row-level source grouping key does not match the DataLoader's person identity");
         }
-        if (isMissing(values[String(analysisUnit.keyField).toLowerCase()])) {
+        const analysisUnitKey = String(values[String(analysisUnit.keyField).toLowerCase()] ?? "");
+        if (isMissing(analysisUnitKey)) {
           fail("COHORT_ANALYSIS_UNIT_KEY_MISSING", "An analysis-unit source key is missing");
         }
+        if (analysisUnitKeys.has(analysisUnitKey)) {
+          fail("COHORT_ANALYSIS_UNIT_KEY_DUPLICATE", "Analysis unit key is duplicated across the audited source table");
+        }
+        analysisUnitKeys.add(analysisUnitKey);
         const sourceRecordKey = String(record.source?.recordKey ?? "");
         if (!sourceRecordKey || recordKeys.has(sourceRecordKey)) {
           fail("COHORT_SOURCE_RECORD_KEY_DUPLICATE", "Source record key is empty or duplicated across audited splits");
