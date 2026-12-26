@@ -42,3 +42,77 @@ test("binds snapshot to authenticated patient, encounter and encounter version",
   assert.throws(() => assertClinicalEvolutionContext(snapshot, { patientId: "44444444-4444-4444-8444-444444444444", encounterId, encounterVersion: 7 }), error => error.code === "CLINICAL_EVOLUTION_PATIENT_MISMATCH");
   assert.throws(() => assertClinicalEvolutionContext(snapshot, { patientId, encounterId, encounterVersion: 8 }), error => error.code === "CLINICAL_EVOLUTION_ENCOUNTER_VERSION_CONFLICT");
 });
+
+test("v2 permits a present section attributed to free text without mislabeling it as verified evidence", () => {
+  const draft = {
+    contract_version: 2,
+    ...validDraft(),
+    input_modes: ["free_text"],
+    sections: [{
+      section_code: "subjective",
+      state: "present",
+      content: "Synthetic authored statement.",
+      evidence_refs: [],
+      authored_input_mode: "free_text"
+    }]
+  };
+  const result = assertClinicalEvolutionDraft(draft);
+  assert.equal(result.contract_version, 2);
+  assert.equal(result.contract_ref, "contracts/v2/clinical-evolution-draft-create.schema.json");
+  assert.deepEqual(result.evidence_refs, []);
+  assert.deepEqual(result.authored_sections, [{
+    section_code: "subjective",
+    input_mode: "free_text",
+    content: "Synthetic authored statement."
+  }]);
+});
+
+test("v2 rejects a present section that has neither resolvable evidence nor authored-input provenance", () => {
+  const draft = {
+    contract_version: 2,
+    ...validDraft(),
+    sections: [{
+      section_code: "objective",
+      state: "present",
+      content: "Synthetic statement without provenance.",
+      evidence_refs: []
+    }]
+  };
+  assert.throws(() => assertClinicalEvolutionDraft(draft),
+    error => error.code === "CLINICAL_EVOLUTION_CONTRACT_INVALID");
+});
+
+test("v2 rejects a declared authored mode that was not declared in input_modes", () => {
+  const draft = {
+    contract_version: 2,
+    ...validDraft(),
+    input_modes: ["structured_form"],
+    sections: [{
+      section_code: "objective",
+      state: "present",
+      content: "Synthetic structured statement.",
+      evidence_refs: [],
+      authored_input_mode: "free_text"
+    }]
+  };
+  assert.throws(() => assertClinicalEvolutionDraft(draft),
+    error => error.code === "AUTHORED_INPUT_MODE_NOT_DECLARED");
+});
+
+test("voice cannot bypass persisted candidate review and confirmation", () => {
+  const draft = {
+    contract_version: 2,
+    ...validDraft(),
+    input_modes: ["voice"],
+    sections: [{
+      section_code: "subjective",
+      state: "present",
+      content: "Unreviewed synthetic transcript.",
+      evidence_refs: [],
+      authored_input_mode: "free_text"
+    }]
+  };
+  assert.throws(() => assertClinicalEvolutionDraft(draft),
+    error => error.code === "CLINICAL_EVOLUTION_CONTRACT_INVALID" ||
+      error.code === "VOICE_CANDIDATE_REVIEW_REQUIRED");
+});
