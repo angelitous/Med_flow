@@ -15,7 +15,7 @@ const validDraft = () => ({
 test("validates and preserves the MEDFLOW clinical-evolution v1 snapshot", () => {
   const draft = validDraft(); const result = assertClinicalEvolutionDraft(draft);
   assert.equal(result.contract_ref, "contracts/v1/clinical-evolution-draft-create.schema.json");
-  assert.equal(result.contract_version, "v1"); assert.equal(result.note_document_type, "progress_note");
+  assert.equal(result.contract_version, 1); assert.equal(result.note_document_type, "progress_note");
   assert.deepEqual(result.snapshot, draft); assert.deepEqual(result.evidence_refs, []);
 });
 test("preserves unknown as unknown and does not coerce it into a negative finding", () => {
