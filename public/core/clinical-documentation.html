@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101c2c">
+  <meta name="description" content="Captura clínica móvil de MEDFLOW. Prototipo institucional con datos sintéticos.">
+  <title>MEDFLOW · Captura clínica móvil</title>
+  <link rel="manifest" href="/core/clinical-documentation.webmanifest">
+  <link rel="icon" href="/core/clinical-documentation-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/core/clinical-documentation.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <a class="brand" href="/"><span class="brand-mark">M</span><span><strong>MEDFLOW</strong><small>CLINICAL CAPTURE · MOBILE POC</small></span></a>
+      <div class="header-actions">
+        <span class="environment"><i></i> SOLO DATOS SINTÉTICOS</span>
+        <button id="install-app" class="button button-quiet" type="button" hidden>Instalar</button>
+        <button id="logout" class="button button-quiet" type="button" hidden>Cerrar sesión</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="eyebrow">CAPTURA CLÍNICA · ONLINE</div>
+        <h1>Documenta en el punto de atención.</h1>
+        <p>Una sola revisión clínica, el mismo contrato de datos en móvil y escritorio y trazabilidad por sección.</p>
+        <div class="hero-meta"><span>OIDC + PKCE</span><span>FHIR boundary ready</span><span>Sin almacenamiento local de expedientes</span></div>
+      </section>
+
+      <section id="auth-panel" class="panel auth-panel">
+        <div class="panel-heading">
+          <div><div class="step">01 · AUTENTICACIÓN Y ÁMBITO</div><h2>Conecta tu sesión institucional</h2></div>
+          <span class="pill pill-muted">Servicio real · Sandbox sintético</span>
+        </div>
+        <p class="helper">El tenant, facility y service funcionan como selectores de contexto no confiables. El servidor comprueba los permisos y la adscripción laboral en cada operación.</p>
+        <div class="form-grid">
+          <label>Tenant ID<input id="tenant-id" autocomplete="off" spellcheck="false" placeholder="UUID institucional"></label>
+          <label>Facility ID<input id="facility-id" autocomplete="off" spellcheck="false" placeholder="UUID de unidad hospitalaria"></label>
+          <label class="field-full">Service ID<input id="service-id" autocomplete="off" spellcheck="false" placeholder="UUID del servicio clínico"></label>
+        </div>
+        <div class="auth-footer">
+          <p id="config-status" class="status-text" role="status">Comprobando configuración OIDC…</p>
+          <button id="login" class="button button-primary" type="button" disabled>Iniciar sesión institucional</button>
+        </div>
+        <p id="auth-error" class="feedback" role="alert"></p>
+      </section>
+
+      <section id="workspace" hidden>
+        <div class="workspace-heading">
+          <div><div class="eyebrow">ESPACIO DE TRABAJO</div><h2>Encuentros y evolución clínica</h2></div>
+          <button id="refresh-encounters" class="button button-secondary" type="button">Actualizar encuentros</button>
+        </div>
+        <div class="context-strip"><span class="context-dot"></span><span id="session-context">Sesión institucional activa</span><span id="session-expiry"></span></div>
+
+        <section class="panel encounter-panel">
+          <div class="panel-heading">
+            <div><div class="step">02 · CONTEXTO ASISTENCIAL</div><h3>Selecciona el encuentro</h3></div>
+            <span class="pill pill-muted">Acceso verificado por servidor</span>
+          </div>
+          <label>Encuentro activo<select id="encounter-select"><option value="">Cargando encuentros autorizados…</option></select></label>
+          <div id="encounter-summary" class="encounter-summary" aria-live="polite">Selecciona un encuentro para continuar.</div>
+          <p id="encounter-feedback" class="feedback" role="alert"></p>
+        </section>
+
+        <form id="clinical-form" class="panel capture-panel" hidden>
+          <div class="panel-heading capture-heading">
+            <div><div class="step">03 · NOTA CLÍNICA</div><h3>Evolución clínica sintética</h3></div>
+            <span class="pill pill-warning">Borrador · no firmado</span>
+          </div>
+          <div class="contract-notice">
+            <strong>Contrato v2 · captura atribuida</strong>
+            <span>El texto escrito se registra como afirmación del profesional que lo captura. No se etiqueta como evidencia externa verificada ni como diagnóstico validado. La plantilla/política institucional aún no se resuelve en este POC.</span>
+          </div>
+          <div class="capture-meta">
+            <label>Tipo de nota<select id="note-type" disabled><option value="daily_inpatient_evolution">Evolución intrahospitalaria</option></select></label>
+            <label>Plantilla de prueba<input value="template:synthetic-inpatient-evolution-v2" readonly></label>
+          </div>
+          <div class="section-list" id="section-list"></div>
+          <div class="review-requirement">
+            <span class="review-icon">✓</span>
+            <div><strong>Revisión humana obligatoria</strong><p>Las secciones ausentes permanecen como desconocidas/no valoradas; nunca se convierten automáticamente en hallazgos negativos.</p></div>
+          </div>
+          <div class="form-actions">
+            <span id="draft-validation" class="status-text">Completa solo los apartados que hayas valorado.</span>
+            <button id="save-draft" class="button button-primary" type="submit">Guardar borrador sintético</button>
+          </div>
+          <p id="save-feedback" class="feedback" role="alert"></p>
+        </form>
+
+        <section id="document-panel" class="panel document-panel" hidden>
+          <div class="panel-heading"><div><div class="step">04 · TRAZABILIDAD</div><h3>Documento persistido</h3></div><span class="pill pill-success">Guardado en PostgreSQL</span></div>
+          <div id="document-summary" class="document-summary"></div>
+          <div id="source-summary" class="source-summary"></div>
+          <p class="small-print">La firma clínica está deshabilitada mientras no exista un proveedor de atestación institucional configurado. La captura offline no está habilitada.</p>
+        </section>
+      </section>
+    </main>
+    <footer><span>MEDFLOW · Hospital Operating System</span><span>Prototipo móvil online · No usar para atención clínica real</span></footer>
+  </div>
+  <script type="module" src="/core/clinical-documentation.js"></script>
+</body>
+</html>

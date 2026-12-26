@@ -360,6 +360,122 @@
         "synthetic-hospital"
       ],
       "migrationPolicy": "none"
+    },
+    {
+      "moduleId": "workflow-runtime",
+      "owner": "workflow",
+      "contractVersion": "1.0.0",
+      "status": "implemented",
+      "requiredPaths": [
+        "src/workflow/workflow-repository.js",
+        "src/workflow/evidence-resolver.js",
+        "db/migrations/0012_durable_workflow_task_runtime.sql"
+      ],
+      "dependsOn": [
+        {
+          "moduleId": "integration-events",
+          "contractRange": "^1.0.0"
+        }
+      ],
+      "domainId": "workflow",
+      "readsFrom": [
+        "integration-events"
+      ],
+      "writesTo": [
+        "workflow"
+      ],
+      "migrationPolicy": "owned_domain_only"
+    },
+    {
+      "moduleId": "clinical-documentation-runtime",
+      "owner": "clinical-documentation",
+      "contractVersion": "1.0.0",
+      "status": "implemented",
+      "requiredPaths": [
+        "src/clinical-documentation/clinical-document-contract.js",
+        "src/clinical-documentation/clinical-document-repository.js",
+        "db/migrations/0051_clinical_documentation_runtime.sql",
+        "test/clinical-documentation/clinical-document-contract.test.js",
+        "test/infrastructure/clinical-document.integration.test.js",
+        "src/clinical-documentation/clinical-evolution-contract.js",
+        "test/clinical-documentation/clinical-evolution-contract.test.js",
+        "contracts/v2/clinical-evolution-draft-create.schema.json",
+        "db/migrations/0052_clinical_document_authored_source_provenance.sql",
+        "src/server.js",
+        "public/core/clinical-documentation.html",
+        "public/core/clinical-documentation.css",
+        "public/core/clinical-documentation.js",
+        "public/core/clinical-documentation.webmanifest",
+        "public/core/clinical-documentation-icon.svg",
+        "public/core/clinical-documentation-sw.js",
+        "public/core/oidc-pkce-client.js",
+        "test/infrastructure/oidc-browser-config.test.js",
+        "test/clinical-documentation/clinical-documentation-pwa.test.js"
+      ],
+      "dependsOn": [
+        {
+          "moduleId": "patient-administration",
+          "contractRange": "^1.0.0"
+        },
+        {
+          "moduleId": "integration-events",
+          "contractRange": "^1.0.0"
+        },
+        {
+          "moduleId": "workflow-runtime",
+          "contractRange": "^1.0.0"
+        }
+      ],
+      "domainId": "clinical-documentation",
+      "readsFrom": [
+        "patient-administration",
+        "integration-events",
+        "workflow"
+      ],
+      "writesTo": [
+        "clinical-documentation"
+      ],
+      "migrationPolicy": "owned_domain_only"
+    },
+    {
+      "moduleId": "clinical-document-configuration-governance",
+      "owner": "clinical-documentation",
+      "contractVersion": "1.0.0",
+      "status": "implemented",
+      "requiredPaths": [
+        "contracts/v1/clinical-document-configuration.schema.json",
+        "src/clinical-documentation/clinical-configuration-contract.js",
+        "src/clinical-documentation/clinical-configuration-repository.js",
+        "db/migrations/0053_clinical_document_configuration_governance.sql",
+        "test/clinical-documentation/clinical-configuration-contract.test.js",
+        "test/infrastructure/clinical-document.integration.test.js",
+        "src/http/core-v1-router.js",
+        "src/clinical-documentation/clinical-document-repository.js"
+      ],
+      "dependsOn": [
+        {
+          "moduleId": "clinical-documentation-runtime",
+          "contractRange": "^1.0.0"
+        },
+        {
+          "moduleId": "patient-administration",
+          "contractRange": "^1.0.0"
+        },
+        {
+          "moduleId": "workforce",
+          "contractRange": "^1.0.0"
+        }
+      ],
+      "domainId": "clinical-documentation",
+      "readsFrom": [
+        "clinical-documentation",
+        "patient-administration",
+        "workforce"
+      ],
+      "writesTo": [
+        "clinical-documentation"
+      ],
+      "migrationPolicy": "owned_domain_only"
     }
   ]
 }
