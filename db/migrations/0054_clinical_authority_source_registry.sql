@@ -637,8 +637,8 @@ CREATE POLICY clinical_authority_source_update ON clinical.document_authority_so
     AND facility_id=NULLIF(current_setting('medflow.facility_id',true),'')::uuid
     AND purpose_code=current_setting('medflow.purpose_code',true)
     AND current_setting('medflow.permission_code',true) IN (
-      'clinical.configuration.source.revise','clinical.configuration.source.activate',
-      'clinical.configuration.source.suspend'
+      'clinical.configuration.source.revise','clinical.configuration.source.verify',
+      'clinical.configuration.source.activate','clinical.configuration.source.suspend'
     )
   )
   WITH CHECK (
