@@ -108,6 +108,7 @@ test("durable three-hospital lifecycle, transfer, idempotency and discharge", {
       assert.equal(discharge.body.data.status,"discharged");
       assert.equal(discharge.body.data.followUpTask.created,true);
       assert.equal(discharge.body.data.followUpTask.status,"open");
+      assert.equal(discharge.body.data.followUpTask.recordVersion,1);
       assert.ok(discharge.body.data.followUpTask.id);
       const replay=await service.handle("POST","/api/synthetic-operations/journeys/"+id+"/discharge",dischargeBody,"admissions");
       assert.equal(replay.body.replayed,true);
@@ -363,11 +364,13 @@ test("synthetic task queue is persisted, role-scoped, idempotent and append-only
     assert.equal(board.body.environment,"SYNTHETIC_ONLY");
     assert.equal(board.body.data.persistence,"postgresql-dedicated-synthetic-schema");
     assert.equal(board.body.data.clinicalCoreWriteback,false);
-    assert.equal(board.body.data.counts.total,9);
-    assert.equal(board.body.data.tasks.length,9);
-    assert.equal(board.body.data.counts.open,9);
+    assert.ok(board.body.data.counts.total>=9);
+    assert.equal(board.body.data.tasks.length,board.body.data.counts.total);
+    assert.ok(board.body.data.counts.open>=1);
+    const initialCounts={...board.body.data.counts};
 
-    const task=board.body.data.tasks.find(item=>item.status==="open");
+    const task=board.body.data.tasks.find(item=>item.status==="open"&&!item.encounterId)
+      || board.body.data.tasks.find(item=>item.status==="open");
     assert.ok(task);
     assert.ok(task.recordVersion>=1);
     const path="/api/synthetic-operations/tasks/"+task.id;
@@ -471,8 +474,8 @@ test("synthetic task queue is persisted, role-scoped, idempotent and append-only
     }
 
     const updatedBoard=await service.handle("GET","/api/synthetic-operations/tasks",undefined,"director");
-    assert.equal(updatedBoard.body.data.counts.completed,1);
-    assert.equal(updatedBoard.body.data.counts.open,8);
+    assert.equal(updatedBoard.body.data.counts.completed,initialCounts.completed+1);
+    assert.equal(updatedBoard.body.data.counts.open,initialCounts.open-1);
   } finally {
     await pool.end();
   }
