@@ -335,3 +335,113 @@ test("concurrent Workforce assignments for overlapping shifts serialize on the m
     await pool.end();
   }
 });
+
+
+test("synthetic task queue is persisted, role-scoped, idempotent and append-only", {
+  skip:!runtimeUrl ? "requires MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL" : false
+}, async()=>{
+  const pool=new Pool({connectionString:runtimeUrl,max:6,application_name:"medflow-synthetic-task-workflow-it"});
+  const service=createSyntheticOperationsService({pool});
+  try {
+    const board=await service.handle("GET","/api/synthetic-operations/tasks",undefined,"director");
+    assert.equal(board.status,200);
+    assert.equal(board.body.environment,"SYNTHETIC_ONLY");
+    assert.equal(board.body.data.persistence,"postgresql-dedicated-synthetic-schema");
+    assert.equal(board.body.data.clinicalCoreWriteback,false);
+    assert.equal(board.body.data.counts.total,9);
+    assert.equal(board.body.data.tasks.length,9);
+    assert.equal(board.body.data.counts.open,9);
+
+    const task=board.body.data.tasks.find(item=>item.status==="open");
+    assert.ok(task);
+    assert.ok(task.recordVersion>=1);
+    const path="/api/synthetic-operations/tasks/"+task.id;
+    const wrongRole=task.assignedRole==="doctor"?"nurse":"doctor";
+    await assert.rejects(
+      service.handle("PATCH",path,{
+        expectedVersion:task.recordVersion,
+        status:"in_progress",
+        reasonCode:"demo_user_action",
+        idempotencyKey:"task-wrong-role-"+randomUUID()
+      },wrongRole),
+      error=>error.code==="TASK_NOT_ASSIGNED_TO_ROLE"&&error.status===403
+    );
+
+    const transitionBody={
+      expectedVersion:task.recordVersion,
+      status:"in_progress",
+      reasonCode:"demo_user_action",
+      idempotencyKey:"task-transition-"+randomUUID()
+    };
+    const transitioned=await service.handle("PATCH",path,transitionBody,task.assignedRole);
+    assert.equal(transitioned.status,200);
+    assert.equal(transitioned.body.environment,"SYNTHETIC_ONLY");
+    assert.equal(transitioned.body.data.task.status,"in_progress");
+    assert.equal(transitioned.body.data.task.recordVersion,task.recordVersion+1);
+    assert.equal(transitioned.body.data.events.length,1);
+    assert.equal(transitioned.body.data.events[0].eventType,"task.status_changed");
+
+    const replay=await service.handle("PATCH",path,transitionBody,task.assignedRole);
+    assert.equal(replay.status,200);
+    assert.equal(replay.body.replayed,true);
+    assert.equal(replay.body.data.task.status,"in_progress");
+
+    await assert.rejects(
+      service.handle("PATCH",path,{
+        expectedVersion:task.recordVersion,
+        status:"completed",
+        reasonCode:"resolution",
+        idempotencyKey:"task-stale-"+randomUUID()
+      },task.assignedRole),
+      error=>error.code==="STALE_TASK_VERSION"&&error.status===409
+    );
+
+    const detail=await service.handle("GET",path,undefined,"director");
+    assert.equal(detail.body.data.task.recordVersion,task.recordVersion+1);
+    assert.deepEqual(detail.body.data.events.map(item=>item.event_type),[
+      "task.created","task.status_changed"
+    ]);
+    assert.deepEqual(detail.body.data.events.map(item=>item.event_version),[1,2]);
+
+    const completed=await service.handle("PATCH",path,{
+      expectedVersion:task.recordVersion+1,
+      status:"completed",
+      reasonCode:"resolution",
+      idempotencyKey:"task-complete-"+randomUUID()
+    },task.assignedRole);
+    assert.equal(completed.status,200);
+    assert.equal(completed.body.data.task.status,"completed");
+    assert.equal(completed.body.data.task.recordVersion,task.recordVersion+2);
+
+    const finalDetail=await service.handle("GET",path,undefined,"director");
+    assert.equal(finalDetail.body.data.task.status,"completed");
+    assert.deepEqual(finalDetail.body.data.events.map(item=>item.event_type),[
+      "task.created","task.status_changed","task.status_changed"
+    ]);
+    assert.deepEqual(finalDetail.body.data.events.map(item=>item.event_version),[1,2,3]);
+
+    await assert.rejects(
+      service.handle("PATCH",path,{
+        expectedVersion:task.recordVersion+2,
+        status:"open",
+        reasonCode:"demo_user_action",
+        idempotencyKey:"task-reopen-terminal-"+randomUUID()
+      },task.assignedRole),
+      error=>error.code==="INVALID_TASK_TRANSITION"&&error.status===409
+    );
+
+    const privileges=await pool.query(
+      "SELECT has_column_privilege(current_user,'synthetic_demo.tasks','status','UPDATE') AS can_update_status,"+
+      "has_column_privilege(current_user,'synthetic_demo.tasks','title','UPDATE') AS can_update_title,"+
+      "has_table_privilege(current_user,'synthetic_demo.task_events','UPDATE') AS can_update_events"
+    );
+    assert.equal(privileges.rows[0].can_update_status,true);
+    assert.equal(privileges.rows[0].can_update_title,false);
+    assert.equal(privileges.rows[0].can_update_events,false);
+    const updatedBoard=await service.handle("GET","/api/synthetic-operations/tasks",undefined,"director");
+    assert.equal(updatedBoard.body.data.counts.completed,1);
+    assert.equal(updatedBoard.body.data.counts.open,8);
+  } finally {
+    await pool.end();
+  }
+});
