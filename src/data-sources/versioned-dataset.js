@@ -726,7 +726,6 @@ export async function buildVersionedDataset({
     });
     const after = await stat(file.path);
     if (after.size !== scan.sizeBytes) fail("SOURCE_FILE_CHANGED_DURING_BUILD", "Source table size changed while the streaming dataset was being built");
-    if (primaryKeyColumns.length === 0) quality.issueCounts.PRIMARY_KEY_NOT_DECLARED_IN_SOURCE_DDL = 1;
     const fileEntry = {
       module: selected.module,
       table: selected.table,
@@ -741,6 +740,7 @@ export async function buildVersionedDataset({
       ...fileEntry,
       columnCount: scan.header.length,
       primaryKeyColumns,
+      sourcePrimaryKeyDeclared: primaryKeyColumns.length > 0,
       identityMethod: primaryKeyColumns.length ? "SOURCE_DDL_PRIMARY_KEY" : "SOURCE_FILE_ROW_ORDINAL",
       groupKeyPolicy: sourceId === "mimic_iv"
         ? "subject_id; fallback hadm_id/stay_id lookup; unlinked dimension rows=CONTEXT"
