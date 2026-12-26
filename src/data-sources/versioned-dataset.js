@@ -242,19 +242,29 @@ function schemaTable(schemas, sourceId, moduleName, tableName) {
 
 function normalizeTableSelection(sourceId, tables) {
   if (!Array.isArray(tables) || tables.length === 0) fail("DATASET_TABLES_REQUIRED", "Select at least one table explicitly; the pipeline never guesses the modeling cohort");
-  const normalized = tables.map(value => {
-    if (typeof value !== "string" || !value.trim()) fail("INVALID_DATASET_TABLE", "Table selections must be non-empty module.table strings");
+  const normalized = [];
+  for (const value of tables) {
+    if (typeof value !== "string" || !value.trim()) {
+      fail("INVALID_DATASET_TABLE", "Table selections must be non-empty module.table strings");
+    }
     const parts = value.toLowerCase().split(".");
     if (sourceId === "mimic_iv") {
       if (parts.length !== 2 || !["hosp", "icu"].includes(parts[0])) {
         fail("INVALID_DATASET_TABLE", "MIMIC-IV selections must use hosp.table or icu.table");
       }
-      return { key: parts.join("."), module: parts[0], table: parts[1] };
+      normalized.push({ key: parts.join("."), module: parts[0], table: parts[1] });
+      continue;
     }
-    if (parts.length === 1) return { key: "eicu." + parts[0], module: "eicu", table: parts[0] };
-    if (parts.length === 2 && parts[0] === "eicu") return { key: parts.join("."), module: "eicu", table: parts[1] };
+    if (parts.length === 1) {
+      normalized.push({ key: "eicu." + parts[0], module: "eicu", table: parts[0] });
+      continue;
+    }
+    if (parts.length === 2 && parts[0] === "eicu") {
+      normalized.push({ key: parts.join("."), module: "eicu", table: parts[1] });
+      continue;
+    }
     fail("INVALID_DATASET_TABLE", "eICU selections must use eicu.table or table");
-  });
+  }
   const seen = new Set();
   for (const item of normalized) {
     if (seen.has(item.key)) fail("DUPLICATE_DATASET_TABLE", "A source table was selected more than once: " + item.key);
@@ -501,8 +511,9 @@ async function loadIdentityIndex(path, expectedSha256, maxEntries = MAX_IDENTITY
   };
   for await (const chunk of stream) {
     pending += decoder.write(chunk);
-    let newline;
-    while ((newline = pending.indexOf("\n")) >= 0) {
+    while (true) {
+      const newline = pending.indexOf("\n");
+      if (newline < 0) break;
       consume(pending.slice(0, newline));
       pending = pending.slice(newline + 1);
     }
