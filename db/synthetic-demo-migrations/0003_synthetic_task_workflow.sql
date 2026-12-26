@@ -38,6 +38,63 @@ CREATE INDEX synthetic_task_events_timeline ON synthetic_demo.task_events(task_i
 CREATE TRIGGER synthetic_task_events_append_only BEFORE UPDATE OR DELETE ON synthetic_demo.task_events
   FOR EACH ROW EXECUTE FUNCTION synthetic_demo.reject_immutable_mutation();
 
+CREATE FUNCTION synthetic_demo.require_task_event_for_mutation() RETURNS trigger LANGUAGE plpgsql AS $
+DECLARE
+  event_exists boolean;
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    SELECT EXISTS (
+      SELECT 1 FROM synthetic_demo.task_events
+      WHERE task_id=NEW.task_id AND event_version=1 AND event_type='task.created'
+        AND payload->>'recordVersion'='1'
+    ) INTO event_exists;
+    IF NOT event_exists THEN
+      RAISE EXCEPTION 'Synthetic task creation requires its task.created event in the same transaction';
+    END IF;
+    RETURN NEW;
+  END IF;
+
+  IF NEW.record_version <> OLD.record_version + 1 THEN
+    RAISE EXCEPTION 'Synthetic task record_version must advance exactly once';
+  END IF;
+
+  IF NEW.status IS DISTINCT FROM OLD.status THEN
+    SELECT EXISTS (
+      SELECT 1 FROM synthetic_demo.task_events
+      WHERE task_id=NEW.task_id AND event_type='task.status_changed'
+        AND payload->>'to'=NEW.status
+        AND payload->>'recordVersion'=NEW.record_version::text
+    ) INTO event_exists;
+    IF NOT event_exists THEN
+      RAISE EXCEPTION 'Synthetic task status changes require a matching task.status_changed event';
+    END IF;
+  END IF;
+
+  IF NEW.assigned_role IS DISTINCT FROM OLD.assigned_role THEN
+    SELECT EXISTS (
+      SELECT 1 FROM synthetic_demo.task_events
+      WHERE task_id=NEW.task_id AND event_type='task.reassigned'
+        AND payload->>'toRole'=NEW.assigned_role
+        AND payload->>'recordVersion'=NEW.record_version::text
+    ) INTO event_exists;
+    IF NOT event_exists THEN
+      RAISE EXCEPTION 'Synthetic task reassignment requires a matching task.reassigned event';
+    END IF;
+  END IF;
+
+  IF NEW.status IS NOT DISTINCT FROM OLD.status
+     AND NEW.assigned_role IS NOT DISTINCT FROM OLD.assigned_role THEN
+    RAISE EXCEPTION 'Synthetic task updates must change status or assigned_role';
+  END IF;
+  RETURN NEW;
+END;
+$;
+
+CREATE CONSTRAINT TRIGGER synthetic_task_mutation_requires_event
+  AFTER INSERT OR UPDATE ON synthetic_demo.tasks
+  DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW EXECUTE FUNCTION synthetic_demo.require_task_event_for_mutation();
+
 GRANT SELECT ON synthetic_demo.tasks,synthetic_demo.task_events TO medflow_synthetic_demo_runtime;
 GRANT INSERT ON synthetic_demo.tasks,synthetic_demo.task_events TO medflow_synthetic_demo_runtime;
 GRANT UPDATE (status,assigned_role,record_version,updated_at)
