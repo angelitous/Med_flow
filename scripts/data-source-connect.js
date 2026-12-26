@@ -3,7 +3,7 @@ import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { buildDataSourceRegistry, getDataSourceDefinition } from "../src/data-sources/catalog.js";
 import { buildStagingManifest, inventoryDataDirectory } from "../src/data-sources/manifest.js";
-import { auditPackageFiles } from "../src/data-sources/acquisition-resilience.js";
+import { auditPackageFiles, buildProvenanceChain } from "../src/data-sources/acquisition-resilience.js";
 
 function parseArgs(argv) {
   const result = new Map();
@@ -65,6 +65,18 @@ async function stage(args) {
     duplicateContentGroups: integrity.duplicateContentGroups.map(item => ({ sha256: item.sha256, count: item.fileIndices.length,
       classification: item.classification }))
   };
+  // Persist one immutable provenance root per original file. Future parsers and
+  // normalizers append output nodes whose parentNodeId points to this root.
+  manifest.provenance.artifactLineage = integrity.files.map(file => ({
+    fileIndex: file.fileIndex,
+    sourceFileSha256: file.sha256,
+    nodes: buildProvenanceChain({
+      sourceId,
+      sourceVersion,
+      sourceFileSha256: file.sha256,
+      transformations: []
+    })
+  }));
   const outputPath = resolve(args.get("output") || ".local/medflow-data-sources/" + sourceId + ".manifest.json");
   await mkdir(dirname(outputPath), { recursive: true });
   await writeFile(outputPath, JSON.stringify(manifest, null, 2) + "\n", { encoding: "utf8", flag: "wx" });
