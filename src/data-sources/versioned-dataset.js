@@ -909,7 +909,10 @@ export async function* iterateMiniBatches({
   const loaded = await readVersionedDatasetManifest(manifestPath);
   const manifest = loaded.manifest;
   if (manifest.quality.status === "REQUIRES_REVIEW" && !allowQualityFailures) {
-    fail("DATASET_QUALITY_GATE_BLOCKED", "Dataset contains DDL/type/nullability issues; use allowQualityFailures only for a controlled QA investigation", manifest.tables.filter(item => item.quality?.gate === "REQUIRES_REVIEW").map(item => ({ table: item.key, issueCounts: item.quality.issueCounts, samples: item.quality.samples })));
+    const issues = manifest.tables.filter(item => item.quality?.gate === "REQUIRES_REVIEW").map(item => ({
+      table: item.key, issueCounts: item.quality.issueCounts, samples: item.quality.samples
+    }));
+    fail("DATASET_QUALITY_GATE_BLOCKED", "Dataset contains DDL/type/nullability issues: " + JSON.stringify(issues), issues);
   }
   const tableEntry = manifest.tables.find(item => item.key === String(table).toLowerCase());
   if (!tableEntry) fail("DATASET_TABLE_NOT_SELECTED", "Requested table is not part of this immutable dataset version");
