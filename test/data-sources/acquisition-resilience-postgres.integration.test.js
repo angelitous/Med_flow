@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { Pool } from "pg";
 import {
   buildIngestionPlan,
@@ -52,6 +53,42 @@ test("PostgreSQL ingestion is atomic, restart-idempotent, correction-safe and pr
   assert.equal(first.status, "COMMITTED");
   assert.equal(first.eventRowsInserted, 2);
   assert.equal(first.provenanceRowsInserted, 2);
+
+  // CI opts into a real PostgreSQL container restart. Local runs can still
+  // exercise application-client reconnection without controlling Docker.
+  if (process.env.MEDFLOW_TEST_RESTART_POSTGRES === "1") {
+    const containerId = execFileSync("docker", [
+      "ps", "--filter", "ancestor=postgres:17", "--format", "{{.ID}}"
+    ], { encoding: "utf8" }).trim().split(/\s+/)[0];
+    if (!containerId || !/^[a-f0-9]{12,64}$/i.test(containerId)) {
+      throw new Error("Could not identify the disposable postgres:17 CI service container");
+    }
+    client.release(true);
+    client = null;
+    execFileSync("docker", ["restart", containerId], { stdio: "pipe" });
+    let restarted = false;
+    let lastRestartError = null;
+    for (let attempt = 0; attempt < 40; attempt += 1) {
+      try {
+        const candidate = await pool.connect();
+        await candidate.query("SELECT 1");
+        client = candidate;
+        restarted = true;
+        break;
+      } catch (error) {
+        lastRestartError = error;
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
+    }
+    assert.equal(restarted, true, "PostgreSQL must accept connections after container restart: " + (lastRestartError?.message || ""));
+    const durableRows = await client.query(
+      'SELECT (SELECT count(*)::int FROM "' + schema + '".ingest_batches) AS batches, ' +
+      '(SELECT count(*)::int FROM "' + schema + '".ingest_events) AS events, ' +
+      '(SELECT count(*)::int FROM "' + schema + '".provenance_nodes) AS provenance'
+    );
+    assert.deepEqual(durableRows.rows[0], { batches: 1, events: 2, provenance: 2 },
+      "committed rows and provenance must survive PostgreSQL container restart");
+  }
 
   const correctionPlan = buildIngestionPlan({
     batchId: "mimic-import-20261226-001-late-01", sourceId: "mimic_iv", sourceVersion: "3.1",
