@@ -38,6 +38,8 @@ const PERMISSION_CODES = new Set([
   "clinical.outcome.adjudicate", "clinical.learning.authorization.read",
   "clinical.learning.authorization.manage", "clinical.learning.eligibility.read",
   "clinical.learning.eligibility.evaluate",
+  "clinical.document.create", "clinical.document.read", "clinical.document.revise",
+  "clinical.document.submit", "clinical.document.review", "clinical.document.sign", "clinical.document.amend",
 ]);
 
 export async function resolveAuthorizationContext({
