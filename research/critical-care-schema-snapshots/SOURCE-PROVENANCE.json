@@ -56,6 +56,11 @@
           "path": "build-db/postgres/postgres_add_constraints.sql",
           "blobSha": "568ea11b120ea631affae8008166781ae7854962",
           "destination": "eicu-crd-2.0/postgres_add_constraints.sql"
+        },
+        {
+          "path": "build-db/postgres/postgres_add_indexes.sql",
+          "blobSha": "e6414a5ed673c0333db670ae84a2a9d0cd1dba5b",
+          "destination": "eicu-crd-2.0/postgres_add_indexes.sql"
         }
       ]
     }
@@ -63,6 +68,7 @@
   "notes": [
     "Upstream repository commits and file blob SHAs are pinned for reproducibility; runtime validation does not access the network.",
     "eICU postgres_checks.sql in the pinned upstream repository explicitly documents row-count checks for eICU-CRD v1.2; it is deliberately not used as a v2.0 row-count oracle.",
-    "The pinned eICU code DDL is a schema reference. Actual credentialed eICU-CRD 2.0 import must still verify the exact authorized package's headers and release-specific schema before loading."
+    "The pinned eICU code DDL is a schema reference. Actual credentialed eICU-CRD 2.0 import must still verify the exact authorized package's headers and release-specific schema before loading.",
+    "The eICU staging harness follows create -> load -> add-indexes. Its optional FK script redeclares the patient primary key under another name; the staging harness replaces that same-column key before applying the complete FK script."
   ]
 }
