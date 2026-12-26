@@ -102,7 +102,7 @@ Before the dataset manifest is published, every selected source table is checked
 - original selected-file byte count and SHA-256;
 - patient grouping/split counts.
 
-The quality gate is deliberately named STRUCTURAL_PASS_RELATIONAL_VALIDATION_REQUIRED when those checks pass. V0.1 does not claim a full primary-key duplicate sweep or cross-table foreign-key verification in the streaming build. Use the already integrated Clinical Data Validation Lab / disposable PostgreSQL DDL import before promoting data into any downstream cohort. Clinical correctness, target validity, missingness interpretation, outcome leakage and label definition require separate domain-specific review.
+The quality gate is deliberately named STRUCTURAL_PASS_RELATIONAL_VALIDATION_REQUIRED when those checks pass. A table without a source-declared primary key (for example, MIMIC-IV icu.chartevents in the pinned DDL) is reported as such and uses a stable source-file row ordinal bound to the original file SHA-256; MEDFLOW does not invent a clinical/source PK. V0.1 does not claim a full primary-key duplicate sweep or cross-table foreign-key verification in the streaming build. Use the already integrated Clinical Data Validation Lab / disposable PostgreSQL DDL import before promoting data into any downstream cohort. Clinical correctness, target validity, missingness interpretation, outcome leakage and label definition require separate domain-specific review.
 
 The existing source DDL snapshots are pinned in research/critical-care-schema-snapshots/; their hashes are incorporated into the dataset version. Do not replace those schemas with handwritten approximations.
 
