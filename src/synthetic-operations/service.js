@@ -880,9 +880,260 @@ export function createSyntheticOperationsService({pool}) {
     }
   }
 
+
+  const TASK_PRIORITY_LABELS = Object.freeze({
+    critical: "Crítica",
+    high: "Alta",
+    normal: "Normal",
+    low: "Baja"
+  });
+  const TASK_ROLE_LABELS = Object.freeze({
+    director: "Dirección",
+    doctor: "Médico",
+    nurse: "Enfermería",
+    admissions: "Admisión",
+    medical_records: "Archivo clínico",
+    quality: "Calidad",
+    pharmacy: "Farmacia",
+    it_admin: "Administración TI",
+    social_work: "Trabajo social",
+    specialist: "Especialista"
+  });
+  const TASK_TRANSITIONS = Object.freeze({
+    open: new Set(["in_progress", "blocked", "cancelled"]),
+    in_progress: new Set(["open", "blocked", "completed", "cancelled"]),
+    blocked: new Set(["open", "in_progress", "cancelled"]),
+    completed: new Set(),
+    cancelled: new Set()
+  });
+  const TASK_REASON_CODES = new Set(["demo_user_action", "supervisor_reassignment", "operational_review", "resolution"]);
+
+  async function listTasks() {
+    const result = await pool.query(
+      "SELECT t.task_id,t.task_key,t.hospital_id,h.short_name AS hospital_short_name,t.service_id,s.name AS service_name," +
+      "t.category,t.title,t.related_reference,t.assigned_role,t.priority,t.status,t.due_at,t.record_version," +
+      "t.classification,t.created_at,t.updated_at " +
+      "FROM synthetic_demo.tasks t " +
+      "JOIN synthetic_demo.hospitals h ON h.hospital_id=t.hospital_id " +
+      "LEFT JOIN synthetic_demo.services s ON s.hospital_id=t.hospital_id AND s.service_id=t.service_id " +
+      "ORDER BY CASE t.status WHEN 'open' THEN 1 WHEN 'in_progress' THEN 2 WHEN 'blocked' THEN 3 WHEN 'completed' THEN 4 ELSE 5 END," +
+      "CASE t.priority WHEN 'critical' THEN 1 WHEN 'high' THEN 2 WHEN 'normal' THEN 3 ELSE 4 END," +
+      "t.due_at NULLS LAST,t.created_at,t.task_key"
+    );
+    const tasks = result.rows.map(row => ({
+      id: row.task_id,
+      taskKey: row.task_key,
+      title: row.title,
+      kind: row.category,
+      category: row.category,
+      patient: row.related_reference,
+      relatedReference: row.related_reference,
+      owner: TASK_ROLE_LABELS[row.assigned_role] || row.assigned_role,
+      assignedRole: row.assigned_role,
+      priority: TASK_PRIORITY_LABELS[row.priority] || row.priority,
+      priorityCode: row.priority,
+      status: row.status,
+      hospitalId: row.hospital_id,
+      hospitalShortName: row.hospital_short_name,
+      serviceId: row.service_id,
+      serviceName: row.service_name,
+      dueAt: row.due_at,
+      recordVersion: row.record_version,
+      classification: row.classification,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at
+    }));
+    const counts = {
+      total: tasks.length,
+      open: tasks.filter(task => task.status === "open").length,
+      inProgress: tasks.filter(task => task.status === "in_progress").length,
+      blocked: tasks.filter(task => task.status === "blocked").length,
+      completed: tasks.filter(task => task.status === "completed").length,
+      cancelled: tasks.filter(task => task.status === "cancelled").length,
+      critical: tasks.filter(task => task.priorityCode === "critical").length,
+      high: tasks.filter(task => task.priorityCode === "high").length
+    };
+    return {
+      environment: "SYNTHETIC_ONLY",
+      persistence: "postgresql-dedicated-synthetic-schema",
+      clinicalCoreWriteback: false,
+      projectionVersion: "medflow.synthetic-task-queue.v1",
+      sourceSchema: "synthetic_demo",
+      sourceTables: ["tasks", "task_events", "hospitals", "services"],
+      snapshotAt: new Date().toISOString(),
+      counts,
+      tasks,
+      limitations: [
+        "Las tareas son escenarios de demostración y no órdenes clínicas reales.",
+        "El selector de rol DEMO no constituye autenticación institucional.",
+        "No se envían órdenes, tratamientos ni comunicaciones a sistemas hospitalarios externos."
+      ]
+    };
+  }
+
+  async function taskDetail(taskId) {
+    const result = await pool.query(
+      "SELECT t.task_id,t.task_key,t.hospital_id,h.short_name AS hospital_short_name,t.service_id,s.name AS service_name," +
+      "t.category,t.title,t.related_reference,t.assigned_role,t.priority,t.status,t.due_at,t.record_version," +
+      "t.classification,t.created_by_role,t.created_at,t.updated_at " +
+      "FROM synthetic_demo.tasks t JOIN synthetic_demo.hospitals h ON h.hospital_id=t.hospital_id " +
+      "LEFT JOIN synthetic_demo.services s ON s.hospital_id=t.hospital_id AND s.service_id=t.service_id " +
+      "WHERE t.task_id=$1",
+      [taskId]
+    );
+    if (result.rowCount !== 1) throw fail(404, "TASK_NOT_FOUND", "La tarea sintética no existe.");
+    const events = await pool.query(
+      "SELECT event_version,event_type,actor_role,payload,classification,recorded_at " +
+      "FROM synthetic_demo.task_events WHERE task_id=$1 ORDER BY event_version",
+      [taskId]
+    );
+    const row = result.rows[0];
+    return {
+      task: {
+        id: row.task_id,
+        taskKey: row.task_key,
+        title: row.title,
+        category: row.category,
+        relatedReference: row.related_reference,
+        assignedRole: row.assigned_role,
+        owner: TASK_ROLE_LABELS[row.assigned_role] || row.assigned_role,
+        priority: row.priority,
+        status: row.status,
+        hospitalId: row.hospital_id,
+        hospitalShortName: row.hospital_short_name,
+        serviceId: row.service_id,
+        serviceName: row.service_name,
+        dueAt: row.due_at,
+        recordVersion: row.record_version,
+        classification: row.classification,
+        createdByRole: row.created_by_role,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at
+      },
+      events: events.rows
+    };
+  }
+
+  async function appendTaskEvent(client, taskId, eventType, actorRole, payload) {
+    const versionResult = await client.query(
+      "SELECT COALESCE(MAX(event_version),0)::int+1 AS next_version FROM synthetic_demo.task_events WHERE task_id=$1",
+      [taskId]
+    );
+    const version = versionResult.rows[0].next_version;
+    await client.query(
+      "INSERT INTO synthetic_demo.task_events(event_id,task_id,event_version,event_type,actor_role,payload) " +
+      "VALUES($1,$2,$3,$4,$5,$6::jsonb)",
+      [randomUUID(), taskId, version, eventType, actorRole, JSON.stringify(payload)]
+    );
+    return { eventVersion: version, eventType, actorRole, classification: "SYNTHETIC_ONLY" };
+  }
+
+  async function updateTask(taskId, body, role) {
+    if (!["director", "it_admin", "doctor", "nurse", "admissions", "medical_records", "quality", "pharmacy", "social_work", "specialist"].includes(role)) {
+      throw fail(403, "TASK_ROLE_FORBIDDEN", "El perfil DEMO no puede gestionar esta bandeja.");
+    }
+    assertFields(body, new Set(["expectedVersion", "status", "assignedRole", "reasonCode", "idempotencyKey"]));
+    const expectedVersion = body.expectedVersion;
+    if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) {
+      throw fail(400, "INVALID_TASK_VERSION", "expectedVersion debe ser un entero positivo.");
+    }
+    const nextStatus = body.status === undefined ? null : body.status;
+    if (nextStatus !== null && !["open", "in_progress", "blocked", "completed", "cancelled"].includes(nextStatus)) {
+      throw fail(400, "INVALID_TASK_STATUS", "El estado de tarea no está permitido.");
+    }
+    const nextRole = body.assignedRole === undefined ? null : body.assignedRole;
+    if (nextRole !== null && !Object.hasOwn(TASK_ROLE_LABELS, nextRole)) {
+      throw fail(400, "INVALID_TASK_ROLE", "El rol responsable no está permitido.");
+    }
+    if (nextRole !== null && !["director", "it_admin"].includes(role)) {
+      throw fail(403, "TASK_REASSIGNMENT_FORBIDDEN", "Solo Dirección o Administración TI puede reasignar tareas en DEMO.");
+    }
+    const reasonCode = body.reasonCode === undefined ? "demo_user_action" : body.reasonCode;
+    if (!TASK_REASON_CODES.has(reasonCode)) {
+      throw fail(400, "INVALID_TASK_REASON", "El motivo de transición no está permitido.");
+    }
+    if (nextStatus === null && nextRole === null) {
+      throw fail(400, "EMPTY_TASK_COMMAND", "El comando debe cambiar estado o responsable.");
+    }
+    if (nextStatus === null && nextRole === null) throw fail(400, "EMPTY_TASK_COMMAND", "No hay cambios para aplicar.");
+    const idempotencyKey = idempotency(body.idempotencyKey);
+    const request = { taskId, expectedVersion, nextStatus, nextRole, reasonCode };
+    const requestDigest = digest(request);
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const command = await startCommand(client, idempotencyKey, "task.update", requestDigest);
+      if (command.replayed) {
+        await client.query("COMMIT");
+        return { status: 200, body: { environment: "SYNTHETIC_ONLY", replayed: true, data: command.response } };
+      }
+      const currentResult = await client.query(
+        "SELECT task_id,task_key,assigned_role,status,record_version FROM synthetic_demo.tasks WHERE task_id=$1 FOR UPDATE",
+        [taskId]
+      );
+      if (currentResult.rowCount !== 1) throw fail(404, "TASK_NOT_FOUND", "La tarea sintética no existe.");
+      const current = currentResult.rows[0];
+      if (!["director", "it_admin"].includes(role) && current.assigned_role !== role) {
+        throw fail(403, "TASK_NOT_ASSIGNED_TO_ROLE", "El perfil DEMO no es el responsable actual de esta tarea.");
+      }
+      if (current.record_version !== expectedVersion) {
+        throw fail(409, "STALE_TASK_VERSION", "La tarea cambió desde la última lectura. Actualiza la bandeja antes de volver a intentar.");
+      }
+      if (nextStatus !== null && nextStatus !== current.status && !TASK_TRANSITIONS[current.status]?.has(nextStatus)) {
+        throw fail(409, "INVALID_TASK_TRANSITION", "La transición de estado no está permitida.");
+      }
+      if (nextRole !== null && nextRole === current.assigned_role) {
+        throw fail(409, "TASK_ROLE_UNCHANGED", "La tarea ya está asignada a ese rol.");
+      }
+      const updated = await client.query(
+        "UPDATE synthetic_demo.tasks SET status=COALESCE($2,status),assigned_role=COALESCE($3,assigned_role)," +
+        "record_version=record_version+1,updated_at=now() WHERE task_id=$1 AND record_version=$4 " +
+        "RETURNING record_version,status,assigned_role",
+        [taskId, nextStatus, nextRole, expectedVersion]
+      );
+      if (updated.rowCount !== 1) throw fail(409, "STALE_TASK_VERSION", "La tarea cambió durante la actualización.");
+      const events = [];
+      if (nextStatus !== null && nextStatus !== current.status) {
+        events.push(await appendTaskEvent(client, taskId, "task.status_changed", role, {
+          from: current.status, to: updated.rows[0].status, reasonCode, recordVersion: updated.rows[0].record_version
+        }));
+      }
+      if (nextRole !== null) {
+        events.push(await appendTaskEvent(client, taskId, "task.reassigned", role, {
+          fromRole: current.assigned_role, toRole: updated.rows[0].assigned_role,
+          reasonCode, recordVersion: updated.rows[0].record_version
+        }));
+      }
+      const response = {
+        task: {
+          id: taskId,
+          taskKey: current.task_key,
+          status: updated.rows[0].status,
+          assignedRole: updated.rows[0].assigned_role,
+          recordVersion: updated.rows[0].record_version
+        },
+        events,
+        classification: "SYNTHETIC_ONLY"
+      };
+      await finishCommand(client, idempotencyKey, response);
+      await client.query("COMMIT");
+      return { status: 200, body: { environment: "SYNTHETIC_ONLY", replayed: false, data: response } };
+    } catch (error) {
+      try { await client.query("ROLLBACK"); } catch {}
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
   async function handle(method,path,body,role) {
     if(!ROLE_SET.has(role)) throw fail(403,"INVALID_DEMO_ROLE","Rol DEMO no reconocido.");
     if(method==="GET"&&path==="/api/synthetic-operations/workforce") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await workforceProjection()}};
+    if(method==="GET"&&path==="/api/synthetic-operations/tasks") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await listTasks()}};
+    const taskDetailMatch=path.match(/^\\/api\\/synthetic-operations\\/tasks\\/([0-9a-f-]{36})$/i);
+    if(method==="GET"&&taskDetailMatch) return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await taskDetail(taskDetailMatch[1])}};
+    const taskUpdateMatch=path.match(/^\\/api\\/synthetic-operations\\/tasks\\/([0-9a-f-]{36})$/i);
+    if(method==="PATCH"&&taskUpdateMatch) return updateTask(taskUpdateMatch[1],body,role);
     if(method==="POST"&&path==="/api/synthetic-operations/workforce/assignments") return assignWorkforceMember(body,role);
     const workforceReassign=path.match(new RegExp("^/api/synthetic-operations/workforce/assignments/([0-9a-f-]{36})/reassign$","i"));
     if(method==="POST"&&workforceReassign) return reassignWorkforceMember(workforceReassign[1],body,role);
@@ -902,9 +1153,9 @@ export function createSyntheticOperationsService({pool}) {
     if(method==="POST"&&transfer) return transferJourney(transfer[1],body,role);
     const discharge=path.match(/^\/api\/synthetic-operations\/journeys\/([0-9a-f-]{36})\/discharge$/i);
     if(method==="POST"&&discharge) return dischargeJourney(discharge[1],body,role);
-    if(method!=="GET"&&method!=="POST") throw fail(405,"METHOD_NOT_ALLOWED","Método no permitido.");
+    if(method!=="GET"&&method!=="POST"&&method!=="PATCH") throw fail(405,"METHOD_NOT_ALLOWED","Método no permitido.");
     throw fail(404,"NOT_FOUND","Ruta de operaciones sintéticas no encontrada.");
   }
 
-  return Object.freeze({handle,overview,hospitals,pisetProjection,patientCensus,bedInventory,listJourneys,workforceProjection});
+  return Object.freeze({handle,overview,hospitals,pisetProjection,patientCensus,bedInventory,listJourneys,workforceProjection,listTasks,taskDetail});
 }
