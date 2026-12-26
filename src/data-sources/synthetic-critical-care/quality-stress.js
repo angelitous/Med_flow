@@ -254,8 +254,8 @@ export function runCriticalCareQualityStressCampaign(options = {}) {
   if (!Number.isSafeInteger(hospitalCount) || hospitalCount < 2 || hospitalCount > patients) throw new RangeError("hospitalCount must be between 2 and patients");
   if (!Number.isSafeInteger(unitCount) || unitCount < hospitalCount || unitCount > 2000) throw new RangeError("unitCount must be between hospitalCount and 2000");
   if (!Number.isSafeInteger(periodicIntervalMinutes) || periodicIntervalMinutes < 1 || periodicIntervalMinutes > 60) throw new RangeError("periodicIntervalMinutes must be between 1 and 60");
-  if (!Array.isArray(patientScales) || patientScales.some(value => !Number.isSafeInteger(value) || value < 1 || value > 1000)) {
-    throw new TypeError("patientScales must contain integers between 1 and 1000");
+  if (!Array.isArray(patientScales) || patientScales.some(value => !Number.isSafeInteger(value) || value < hospitalCount || value > 1000)) {
+    throw new TypeError("patientScales must contain integers between hospitalCount and 1000");
   }
 
   const mimic = buildMimicSyntheticForTests({ seed, patients });
