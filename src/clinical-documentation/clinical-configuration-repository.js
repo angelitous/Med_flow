@@ -129,6 +129,12 @@ async function getRevision(client, context, configurationId, version) {
   );
   return result.rows[0] || null;
 }
+function isoTimestamp(value) {
+  if (value === null || value === undefined) return null;
+  const date = value instanceof Date ? value : new Date(value);
+  if (!Number.isFinite(date.getTime())) throw new TypeError("Invalid persisted clinical configuration timestamp");
+  return date.toISOString();
+}
 function normalizedConfiguration(input) {
   const config = assertClinicalConfigurationDraft(input);
   return {
@@ -528,10 +534,10 @@ export async function resolveClinicalDocumentConfiguration(client,context,{
     template:{
       id:template.id,ref:template.artifact_code,version:template.version,
       schema_version:template.schema_version,content_sha256:template.content_sha256,
-      content:template.content,effective_from:template.effective_from,effective_until:template.effective_until,
+      content:template.content,effective_from:isoTimestamp(template.effective_from),effective_until:isoTimestamp(template.effective_until),
       approved_by_issuer:template.approved_by_issuer,approved_by_subject:template.approved_by_subject,
-      approved_at:template.approved_at,activated_by_issuer:template.activated_by_issuer,
-      activated_by_subject:template.activated_by_subject,activated_at:template.activated_at
+      approved_at:isoTimestamp(template.approved_at),activated_by_issuer:template.activated_by_issuer,
+      activated_by_subject:template.activated_by_subject,activated_at:isoTimestamp(template.activated_at)
     },
     policy:{
       id:policy.id,ref:policy.artifact_code,version:policy.version,
@@ -539,10 +545,10 @@ export async function resolveClinicalDocumentConfiguration(client,context,{
       authority_reference:policy.authority_reference,source_title:policy.source_title,
       issuing_body:policy.issuing_body,source_uri:policy.source_uri,
       content_sha256:policy.content_sha256,content:policy.content,
-      effective_from:policy.effective_from,effective_until:policy.effective_until,
+      effective_from:isoTimestamp(policy.effective_from),effective_until:isoTimestamp(policy.effective_until),
       approved_by_issuer:policy.approved_by_issuer,approved_by_subject:policy.approved_by_subject,
-      approved_at:policy.approved_at,activated_by_issuer:policy.activated_by_issuer,
-      activated_by_subject:policy.activated_by_subject,activated_at:policy.activated_at
+      approved_at:isoTimestamp(policy.approved_at),activated_by_issuer:policy.activated_by_issuer,
+      activated_by_subject:policy.activated_by_subject,activated_at:isoTimestamp(policy.activated_at)
     },
     policy_execution:"not_executed_authority_reference_only"
   };
