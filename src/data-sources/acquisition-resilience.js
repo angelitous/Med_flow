@@ -531,6 +531,14 @@ function quoteIdentifier(value) {
   return '"' + value + '"';
 }
 
+const ALLOWED_INGESTION_TABLES = new Set(["ingest_batches", "provenance_nodes", "ingest_events"]);
+function quoteIngestionTable(value) {
+  if (!ALLOWED_INGESTION_TABLES.has(value)) {
+    fail("INVALID_DATABASE_TABLE", "Only the explicit acquisition staging tables may be written");
+  }
+  return '"' + value + '"';
+}
+
 /**
  * Transactional idempotent ingest repository. The caller supplies a PostgreSQL
  * client; this function never chooses a database and rejects clinical schemas.
@@ -540,7 +548,7 @@ export async function persistIngestionBatch(client, { schema, plan, provenanceCh
     fail("INVALID_INGESTION_REPOSITORY", "A PostgreSQL client and validated ingestion plan are required");
   }
   const qSchema = quoteIdentifier(schema);
-  const table = name => qSchema + "." + quoteIdentifier(name);
+  const table = name => qSchema + "." + quoteIngestionTable(name);
   await client.query("BEGIN");
   try {
     await client.query("CREATE SCHEMA IF NOT EXISTS " + qSchema);
