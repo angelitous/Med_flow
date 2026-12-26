@@ -1130,9 +1130,9 @@ export function createSyntheticOperationsService({pool}) {
     if(!ROLE_SET.has(role)) throw fail(403,"INVALID_DEMO_ROLE","Rol DEMO no reconocido.");
     if(method==="GET"&&path==="/api/synthetic-operations/workforce") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await workforceProjection()}};
     if(method==="GET"&&path==="/api/synthetic-operations/tasks") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await listTasks()}};
-    const taskDetailMatch=path.match(/^\\/api\\/synthetic-operations\\/tasks\\/([0-9a-f-]{36})$/i);
+    const taskDetailMatch=path.match(new RegExp("^/api/synthetic-operations/tasks/([0-9a-f-]{36})$","i"));
     if(method==="GET"&&taskDetailMatch) return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await taskDetail(taskDetailMatch[1])}};
-    const taskUpdateMatch=path.match(/^\\/api\\/synthetic-operations\\/tasks\\/([0-9a-f-]{36})$/i);
+    const taskUpdateMatch=path.match(new RegExp("^/api/synthetic-operations/tasks/([0-9a-f-]{36})$","i"));
     if(method==="PATCH"&&taskUpdateMatch) return updateTask(taskUpdateMatch[1],body,role);
     if(method==="POST"&&path==="/api/synthetic-operations/workforce/assignments") return assignWorkforceMember(body,role);
     const workforceReassign=path.match(new RegExp("^/api/synthetic-operations/workforce/assignments/([0-9a-f-]{36})/reassign$","i"));
