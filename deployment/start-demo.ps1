@@ -52,20 +52,20 @@ try {
   Invoke-Compose @("up", "--build", "--detach")
 
   $ready = $false
-  for ($attempt = 1; $attempt -le 60; $attempt++) {
+  for ($attempt = 1; $attempt -le 30; $attempt++) {
     try {
-      $health = Get-Json "/healthz"
+      $health = Invoke-RestMethod -Method Get -Uri ($BaseUrl + "/healthz") -TimeoutSec 2
       if ($health.status -eq "ok") {
         $ready = $true
         break
       }
     } catch {
-      Start-Sleep -Seconds 2
+      Start-Sleep -Milliseconds 500
     }
   }
   if (-not $ready) {
     Invoke-Compose @("ps")
-    throw "MEDFLOW did not become healthy at $BaseUrl. Inspect Docker Desktop logs for medflow-demo and synthetic-demo-db."
+    throw "MEDFLOW did not become healthy within approximately 75 seconds at $BaseUrl. Inspect Docker Desktop logs for medflow-demo and synthetic-demo-db."
   }
 
   $apiHealth = Get-Json "/api/health"
