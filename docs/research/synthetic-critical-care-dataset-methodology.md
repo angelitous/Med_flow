@@ -182,3 +182,15 @@ Tests cover deterministic output for fixed seeds, ED-only MIMIC encounters, eICU
 6. **No clinical Core write:** these fixtures are not imported into production or institutional patient tables.
 
 When PhysioNet access is granted, perform a release-specific schema and field-width comparison against MIMIC-IV 3.1 and eICU-CRD 2.0. Then run the same integrity and temporal QA suite against the authorized local data. Do not copy restricted raw rows to GitHub, CI, this chat, or external services.
+
+
+## SQL nullability reconciliation (DDL v0.1)
+
+The pinned PostgreSQL DDL inventory is now checked at the column and relational level. A generated eICU medication fixture must supply a non-null integer for `GTC`; the synthetic generator uses `0` only as a structural test sentinel so the source table's `NOT NULL` contract can be exercised. This value is not asserted to be a valid Generic Therapeutic Class, is not a medication dictionary mapping, and must never be interpreted as a source-derived clinical class. It is synthetic software-test data only.
+
+The eICU table inventory contains 31 tables and 391 SQL columns. The earlier 417-column estimate double-counted commas inside `NUMERIC(precision, scale)` declarations; the top-level SQL parser now treats these as one type declaration and records the corrected count. MIMIC-IV ED `edstays` is emitted in the exact column order of its pinned DDL (`subject_id, hadm_id, stay_id, ...`). The ED `medrecon` and `pyxis` tables remain source-only and are not claimed as generated.
+
+
+## eICU PostgreSQL key and foreign-key execution order
+
+The exact eICU source snapshot includes `postgres_create_tables.sql`, `postgres_add_indexes.sql`, and `postgres_add_constraints.sql`. The upstream build sequence adds the index script after loading. It creates primary keys on `hospital` and `patient` needed by the optional FK graph. The staging harness therefore runs indexes before foreign keys. The optional FK script redeclares the patient primary key under a different name; immediately before applying that source script, the harness drops the just-created `patient_pk`, allowing the FK script to recreate the same `patientunitstayid` key as `patient_pk_ptunit_id`. No foreign-key statement is removed or weakened. All original SQL snapshots remain unchanged and their blob hashes are pinned.

@@ -1,0 +1,74 @@
+{
+  "schemaSnapshotVersion": "medflow.critical-care-ddl-snapshots.v1",
+  "generatedAt": "2026-12-26",
+  "sources": [
+    {
+      "dataset": "MIMIC-IV",
+      "release": "3.1",
+      "repository": "https://github.com/MIT-LCP/mimic-code",
+      "commit": "ce13daa43868abe47202168072c609c1c93960e7",
+      "license": "MIT",
+      "files": [
+        {
+          "path": "mimic-iv/buildmimic/postgres/create.sql",
+          "blobSha": "68ac54f5ad2b9cc723ce4ad57ef907febc18d1fc",
+          "destination": "mimiciv-3.1/create.sql"
+        },
+        {
+          "path": "mimic-iv/buildmimic/postgres/constraint.sql",
+          "blobSha": "6c63c2efd4f3791166323bb09af5fb25f5170f3b",
+          "destination": "mimiciv-3.1/constraint.sql"
+        }
+      ]
+    },
+    {
+      "dataset": "MIMIC-IV-ED",
+      "release": "2.2",
+      "repository": "https://github.com/MIT-LCP/mimic-code",
+      "commit": "ce13daa43868abe47202168072c609c1c93960e7",
+      "license": "MIT",
+      "files": [
+        {
+          "path": "mimic-iv-ed/buildmimic/postgres/create.sql",
+          "blobSha": "2a5208d5fac858c77070dce071418809d74245a8",
+          "destination": "mimiciv-ed-2.2/create.sql"
+        },
+        {
+          "path": "mimic-iv-ed/buildmimic/postgres/constraint.sql",
+          "blobSha": "058e0a0c2ed2fb81b1c5395c7a6ce1d648f3dc0b",
+          "destination": "mimiciv-ed-2.2/constraint.sql"
+        }
+      ]
+    },
+    {
+      "dataset": "eICU-CRD",
+      "release": "2.0",
+      "repository": "https://github.com/MIT-LCP/eicu-code",
+      "commit": "34cece8c70771a3fab48da84d4c47f0e133ca021",
+      "license": "MIT",
+      "files": [
+        {
+          "path": "build-db/postgres/postgres_create_tables.sql",
+          "blobSha": "3a1b96fbfd7cfefb6b84c46941e236cc235a18ab",
+          "destination": "eicu-crd-2.0/postgres_create_tables.sql"
+        },
+        {
+          "path": "build-db/postgres/postgres_add_constraints.sql",
+          "blobSha": "568ea11b120ea631affae8008166781ae7854962",
+          "destination": "eicu-crd-2.0/postgres_add_constraints.sql"
+        },
+        {
+          "path": "build-db/postgres/postgres_add_indexes.sql",
+          "blobSha": "e6414a5ed673c0333db670ae84a2a9d0cd1dba5b",
+          "destination": "eicu-crd-2.0/postgres_add_indexes.sql"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Upstream repository commits and file blob SHAs are pinned for reproducibility; runtime validation does not access the network.",
+    "eICU postgres_checks.sql in the pinned upstream repository explicitly documents row-count checks for eICU-CRD v1.2; it is deliberately not used as a v2.0 row-count oracle.",
+    "The pinned eICU code DDL is a schema reference. Actual credentialed eICU-CRD 2.0 import must still verify the exact authorized package's headers and release-specific schema before loading.",
+    "The eICU staging harness follows create -> load -> add-indexes. Its optional FK script redeclares the patient primary key under another name; the staging harness replaces that same-column key before applying the complete FK script."
+  ]
+}
