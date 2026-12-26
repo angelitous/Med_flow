@@ -521,3 +521,8 @@ npm run medflow:data-synthetic-critical-care -- --audit-only
 ```
 
 Output is written to the ignored local path `.local/medflow-data-sources/synthetic-critical-care/`. The methodology and parameter provenance are recorded in [Synthetic Critical-Care Dataset Methodology](docs/research/synthetic-critical-care-dataset-methodology.md). Synthetic packages are not imported into the institutional clinical Core and must not be used to claim clinical model performance. APACHE result/prediction tables are emitted as headers only, without fabricated scores or predictions.
+
+
+## Data acquisition and ingestion resilience
+
+The resumable downloader, archive-integrity gates, idempotent batch contract, late-arrival handling, PostgreSQL rollback/restart test and SHA-256 provenance chain are documented in [`docs/runbooks/data-acquisition-ingestion-resilience.md`](docs/runbooks/data-acquisition-ingestion-resilience.md). Run the local synthetic campaign with `npm run medflow:data-acquisition-resilience`.
