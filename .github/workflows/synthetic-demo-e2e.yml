@@ -21,6 +21,8 @@ on:
       - integration/medflow-platform-train-20261223
     paths:
       - ".github/workflows/synthetic-demo-e2e.yml"
+      - "db/**"
+      - "test/**"
       - "deployment/**"
       - "scripts/demo-smoke.mjs"
       - "src/**"
