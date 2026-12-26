@@ -341,7 +341,14 @@ test("merge plan captures PR dependencies, shared paths and mandatory merge gate
   assert.equal(validateMergePlan(invalid, catalog).valid, false);
 
   const missingStackParent = structuredClone(plan);
-  missingStackParent.approvedStacks[0].parentPullRequest = 999;
+  missingStackParent.approvedStacks = [{
+    parentPullRequest: 999,
+    branch: "feature-child",
+    baseBranch: "feature-parent",
+    baseSha: "c".repeat(40),
+    sharedFiles: ["README.md"],
+    notes: "Invalid synthetic fixture: parent PR is deliberately absent"
+  }];
   assert.ok(validateMergePlan(missingStackParent, catalog).errors.includes("approved_stacked_pr_parent_pin_mismatch:999"));
 
   const wrongSharedOrder = structuredClone(plan);
