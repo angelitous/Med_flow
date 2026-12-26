@@ -5,14 +5,14 @@
 - **Audited integration base:** `integration/medflow-platform-train-20261223`
 - **Audited base commit:** `78bcf24ac8c7b0d16e6771f8e531efa29bd0afc4`
 - **Main snapshot:** `890a4ae118d10ae306ed5b0057cc3a8b0f9c9bf5`
-- **New isolated branch:** `integration/clinical-contract-mobile-first-20261225`
-- **Status:** repository audit completed; architecture direction proposed; runtime/mobile implementation not yet complete.
+- **Work branch:** `integration/clinical-contract-mobile-first-20261225` (reconciled with the current integration base; 47 ahead, 0 behind)
+- **Status as of 2026-12-26:** audit and ADR completed; synthetic-only clinical-documentation runtime, v1/v2 clinical-evolution adapter, append-only authored-source provenance, and online installable PWA implemented on PR #108; latest GitHub CI passed.
 
 ## 1. Executive finding
 
-MEDFLOW does not need a replacement clinical data model. The current integration branch already contains a substantial contract-first modular platform, but it does **not** yet contain an integrated mobile clinical-documentation runtime or an implemented offline mobile client.
+MEDFLOW does not need a replacement clinical data model. The audited base snapshot did not contain an integrated clinical-documentation runtime or mobile capture client. This PR subsequently adds a synthetic-only document lifecycle and an online installable PWA; it does not add offline clinical storage or native Android/iOS packages.
 
-The next safe increment is to connect the existing capture/evidence/clinical-evolution contracts to a durable clinical-document lifecycle and then project that workflow into mobile clients. A second, competing EHR persistence model or an ungoverned global template catalogue would create unnecessary duplication.
+The first implementation increment now connects the clinical-evolution v1/v2 contracts to a durable document lifecycle and projects the workflow into an online PWA. The next safe increments are governed template/policy resolution, supervised voice-candidate integration, and device-security work before any offline capability. A second, competing EHR persistence model or an ungoverned global template catalogue would create unnecessary duplication.
 
 Do not merge the historical clinical-documentation runtime PR as-is. It is a useful source of design and code, but the PR's CI has a reproducible SQL migration failure and its migration history conflicts with the current platform train.
 
@@ -173,47 +173,76 @@ Rules:
 
 The two NOM pages report the standards as vigente at audit time. This report is an engineering assessment, not a legal conformity opinion.
 
-## 8. Completion status — implementation update 2026-12-25
+## 8. Completion status — verified 2026-12-26
 
-The initial read-only audit was followed by a synthetic-only backend integration on PR #108.
+The initial repository audit was followed by implementation on PR #108 and a forward merge with the current integration base.
+
+### 8.1 Implemented on the branch
 
 | Work item | Status |
 |---|---|
 | Repository and contract inventory | **VERIFIED** |
-| Existing flow and architectural gaps | **VERIFIED** |
-| Historical PR #35 migration-order and compatibility defects | **VERIFIED from source/CI logs** |
+| Historical PR #35 migration-order and compatibility defects | **VERIFIED; wholesale merge rejected** |
 | FHIR R4 / SDC / SMART / openEHR compatibility research | **RESEARCHED** |
-| ADR-058 architecture direction | **PROPOSED** |
-| Synthetic clinical-document create/read/revise/submit/review/sign/amend lifecycle | **IMPLEMENTED on branch** |
-| Forward migration 0051 and current permission/event registries | **IMPLEMENTED on branch** |
-| Core API routes, authz and domain event integration | **IMPLEMENTED on branch** |
-| Clinical-evolution v1 schema validation via AJV | **IMPLEMENTED on branch** |
-| Full clinical-evolution snapshot, template/policy references and section states retained inside content-hashed revision | **IMPLEMENTED on branch** |
-| Patient, encounter and encounter-version binding | **IMPLEMENTED on branch** |
-| Canonical external evidence validation and manifest revalidation | **IMPLEMENTED on branch** |
-| PostgreSQL 17 clean migration for institutional and synthetic-demo databases | **PASS in current GitHub CI run** |
-| Container build/smoke test and static quality checks | **PASS in current GitHub CI run** |
-| Full `npm test` suite | **IN PROGRESS at audit update** |
-| Remaining full simulation/stress steps | **PENDING current CI** |
-| First-class clinician-authored manual text provenance source | **NOT IMPLEMENTED** |
-| Direct integration of voice-extraction-candidate runtime | **NOT IMPLEMENTED** |
-| Approved/effective context-based template and policy resolver | **NOT IMPLEMENTED** |
-| Installed Android/iOS client | **NOT IMPLEMENTED** |
-| Encrypted offline drafts, key lifecycle, device revocation and conflict reconciliation | **NOT IMPLEMENTED** |
-| Verified institutional attestation provider | **NOT CONFIGURED; signing fails closed** |
-| Real-patient clinical validation or production activation | **NOT PERFORMED / NOT AUTHORIZED** |
+| ADR-058 architecture decision proposal | **DOCUMENTED** |
+| Synthetic-only clinical-document create/read/revise/submit/review/sign/amend lifecycle | **IMPLEMENTED** |
+| Forward migration 0051; current permission, audit and event registries | **IMPLEMENTED** |
+| Append-only authored-source provenance migration 0052 | **IMPLEMENTED** |
+| Core API routes and authz/event integration | **IMPLEMENTED** |
+| Clinical-evolution contract v1/v2 validation via AJV 2020 | **IMPLEMENTED** |
+| Full clinical-evolution snapshot inside content-hashed revisions | **IMPLEMENTED** |
+| Patient, encounter and encounter-version binding | **IMPLEMENTED** |
+| External evidence resolution kept distinct from authored assertions | **IMPLEMENTED** |
+| Responsive installable online PWA shell and capture workflow | **IMPLEMENTED as a proof of concept** |
+| OIDC Authorization Code + PKCE callback/configuration surface | **IMPLEMENTED; institution IdP registration still required** |
+| Service worker static-only cache; Core clinical APIs network-only | **IMPLEMENTED** |
+| Clean PostgreSQL 17 institutional and synthetic-demo migrations | **PASS** |
+| Institutional/synthetic Compose validation | **PASS** |
+| Distroless container build and synthetic smoke test | **PASS** |
+| JavaScript parsing, module integration readiness, npm audit and Nginx/shell checks | **PASS** |
+| Full `npm test` suite | **PASS** |
+| Core simulation | **PASS** |
+| Interoperability simulation | **PASS** |
+| Private-market bed-turnover simulation (10,000 synthetic cases) | **PASS** |
+| Pairwise synthetic intervention stress campaign | **PASS** |
+| Biome lint, Dockerfile static analysis and required quality gate | **PASS** |
 
-### What the implemented adapter does
+Current verified GitHub Actions runs:
+- Tests: https://github.com/angelitous/Med_flow/actions/runs/51981352818
+- Code quality: https://github.com/angelitous/Med_flow/actions/runs/51981352801
+- PR: https://github.com/angelitous/Med_flow/pull/108
 
-`src/clinical-documentation/clinical-evolution-contract.js` validates incoming data against the repository's actual `contracts/v1/clinical-evolution-draft-create.schema.json` using AJV 2020 and `ajv-formats`. It preserves the complete snapshot, including `template_ref`, `template_version`, `policy_ref`, `input_modes`, `source_refs`, section states and exception reason codes. It checks patient, encounter and `expected_encounter_version` against the server-authorized encounter.
+The work branch is reconciled with `integration/medflow-platform-train-20261223`: **47 commits ahead, 0 behind**. The merge commit preserves the latest integration base and the feature history as its two parents. PR #108 remains draft and is mergeable; no merge to `main` has been performed.
 
-The snapshot is stored inside `clinical.document_revisions.content`, which is protected by the revision content hash. The system explicitly sets `template_policy_resolution: "unresolved"`: retaining template/policy identifiers is not proof that they correspond to an institution-approved and currently effective contract.
+### 8.2 Clinical contract and provenance behavior
 
-The current validator still requires canonical evidence references for a section in state `present`. Generic `source_refs` are retained as provenance and are not upgraded to verified clinical evidence. Existing resolver types include reviewed capture media, human-reviewed intake candidates and independently reviewed identity decisions. A plain typed sentence cannot yet mint a valid evidence reference. This is a real product gap and must be solved by a dedicated clinician-authored capture-provenance source, separately classified as an authored assertion rather than independently verified clinical evidence.
+`src/clinical-documentation/clinical-evolution-contract.js` validates the repository's actual clinical-evolution v1 and v2 JSON Schemas using AJV 2020 and `ajv-formats`. The full snapshot retains `template_ref`, `template_version`, `policy_ref`, `input_modes`, `source_refs`, section state and exception reason codes. Patient, encounter and `expected_encounter_version` are checked against the server-authorized encounter.
 
-### Current scope and safety limitations
+Contract v2 adds `authored_input_mode` for `free_text` and `structured_form`. For an authored section, the runtime creates an immutable `clinical.document_authored_sources` row with the authenticated author, section, mode, server capture time, client ID when available, source reference and assertion digest. The provenance row references the exact document revision; the authored source metadata is also included in the content-hashed revision.
 
-The document lifecycle remains synthetic-only. This branch does not enable real-patient documentation. It does not yet deliver mobile UI, voice candidate persistence, an approved/effective template registry, or offline synchronization. The current signature path requires a configured attestation verifier and fails closed otherwise.
+Authored assertions are **not** counted as independently verified evidence. Canonical source evidence still goes through the external evidence resolver. Generic `source_refs` remain provenance references and are never silently promoted to evidence. A section in state `unknown`, `not_assessed`, `not_applicable`, `patient_declined`, `unavailable` or `needs_clarification` is not converted to a normal or negative finding.
 
-The latest successful CI steps include clean PostgreSQL 17 migration for institutional and synthetic demo databases, container build/smoke checks, npm audit, JS parsing, module-integration readiness and static code-quality checks. The full npm test and subsequent simulation/stress steps must be checked on the current PR head before declaring the implementation fully green.
+The template and policy identifiers are retained, but `template_policy_resolution: "unresolved"` remains explicit until a persisted approved/effective institutional resolver exists. This is deliberate: carrying a template reference does not prove institutional approval or applicability.
 
+Voice input is rejected with a review-required result until a persisted extraction-candidate workflow and explicit human confirmation are implemented.
+
+### 8.3 Mobile PWA scope
+
+The new `public/core/clinical-documentation.html` client uses the existing Core API and OIDC Authorization Code + PKCE library. It supports authorized encounter selection, clinical-evolution v2 entry and online draft persistence. The OIDC configuration endpoint is optional and uses `MEDFLOW_OIDC_CLINICAL_DOCUMENTATION_REDIRECT_URI` and optionally `MEDFLOW_OIDC_CLINICAL_DOCUMENTATION_CLIENT_ID`; the institution must register the exact callback with its identity provider.
+
+The PWA service worker caches only the static shell (HTML, CSS, JS, manifest, icon and PKCE client). Authenticated `/core/v1/` requests and OIDC configuration remain network-only. There is no local clinical-data cache or offline draft queue. CI validates syntax, configuration policy and integration readiness; a real institution IdP and device-level end-to-end acceptance test have not yet been performed.
+
+### 8.4 Remaining gates and explicit non-deliverables
+
+| Work item | Status |
+|---|---|
+| Persisted approved/effective context-based clinical template and policy resolver | **NOT IMPLEMENTED** |
+| Direct voice-extraction candidate persistence and human confirmation | **NOT IMPLEMENTED** |
+| Native Android/iOS application packages | **NOT IMPLEMENTED** (PWA only) |
+| Encrypted offline clinical drafts, secure key lifecycle, device revocation and conflict reconciliation | **NOT IMPLEMENTED** |
+| Institution-specific OIDC client registration and live IdP/browser/device acceptance | **NOT PERFORMED** |
+| Production attestation provider | **NOT CONFIGURED; production signing fails closed** |
+| Real-patient clinical validation, usability evaluation or clinical effectiveness study | **NOT PERFORMED** |
+| Legal/regulatory conformity determination or institutional clinical approval | **NOT PERFORMED** |
+
+The runtime remains **synthetic-only**. It is an engineering and integration proof of concept, not an authorization to document real patients. No real clinical workflow, diagnostic authority, offline PHI storage or production signature has been enabled by this work.
