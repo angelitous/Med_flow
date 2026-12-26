@@ -551,6 +551,9 @@ export async function persistIngestionBatch(client, { schema, plan, provenanceCh
   const table = name => qSchema + "." + quoteIngestionTable(name);
   await client.query("BEGIN");
   try {
+    // Serialize writers within a staging schema. This also makes concurrent
+    // create/replay attempts deterministic across workers and DB connections.
+    await client.query("SELECT pg_advisory_xact_lock(hashtext($1)::bigint)", ["medflow-acquisition:" + schema]);
     await client.query("CREATE SCHEMA IF NOT EXISTS " + qSchema);
     await client.query("CREATE TABLE IF NOT EXISTS " + table("ingest_batches") + " (" +
       "batch_id text PRIMARY KEY, source_id text NOT NULL, source_version text NOT NULL, " +
@@ -589,14 +592,25 @@ export async function persistIngestionBatch(client, { schema, plan, provenanceCh
       return { status: "IDEMPOTENT_REPLAY", batchId: plan.batchId, statusValue: existing.rows[0].status, eventRowsInserted: 0, provenanceRowsInserted: 0 };
     }
 
-    await client.query(
+    const batchInsert = await client.query(
       "INSERT INTO " + table("ingest_batches") +
       " (batch_id,source_id,source_version,source_file_sha256,content_sha256,correction_of,status,received_at,max_event_time,max_source_event_time,event_count,closed_at) " +
-      "VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11,$12)",
+      "VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11,$12) ON CONFLICT (batch_id) DO NOTHING RETURNING batch_id",
       [plan.batchId, plan.sourceId, plan.sourceVersion, plan.sourceFileSha256, plan.contentSha256, plan.correctionOf,
         plan.status, plan.receivedAt, plan.maxEventTime, plan.sourceTimeSummary ? JSON.stringify(plan.sourceTimeSummary) : null,
         plan.events.length, plan.status === "CLOSED" ? plan.receivedAt : null]
     );
+    if (batchInsert.rowCount === 0) {
+      const concurrentReplay = await client.query(
+        "SELECT content_sha256, status FROM " + table("ingest_batches") + " WHERE batch_id = $1",
+        [plan.batchId]
+      );
+      if (concurrentReplay.rowCount !== 1 || concurrentReplay.rows[0].content_sha256.trim() !== plan.contentSha256) {
+        fail("BATCH_ID_CONTENT_CONFLICT", "A concurrent writer created this batch ID with different immutable content");
+      }
+      await client.query("COMMIT");
+      return { status: "IDEMPOTENT_REPLAY", batchId: plan.batchId, statusValue: concurrentReplay.rows[0].status, eventRowsInserted: 0, provenanceRowsInserted: 0 };
+    }
 
     const verified = verifyProvenanceChain(provenanceChain);
     if (provenanceChain.length && !verified.valid) fail("INVALID_PROVENANCE_CHAIN", verified.errors.join(","));
