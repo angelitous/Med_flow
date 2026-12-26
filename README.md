@@ -500,7 +500,24 @@ Restricted PhysioNet packages additionally require a local operator attestation 
 The Windows acquisition runner downloads supported public source packages, calculates local SHA-256 digests, and creates local source-versioned staging manifests. Raw files remain outside Git and are not uploaded to GitHub or external services.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\data-source-download.ps1 -Root "C:\MEDFLOW\data\raw"
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\data-source-download.ps1 -Root "C:\MEDFLOW\data\raw" -SyntheticPatients 500
 ```
 
-After individual PhysioNet credentialing, CITI training and acceptance of the relevant DUA, add `-IncludeRestricted` to acquire MIMIC-IV 3.1 and full eICU-CRD 2.0 using the official resumable/checksum-verifying client. This runner does not load rows into PostgreSQL, PISET or the clinical Core; source-specific parsers, QA and governance approval remain separate gates. See [Automated Acquisition Runbook](docs/runbooks/data-source-automated-acquisition.md).
+The same PowerShell run also generates and audits synthetic MIMIC-IV/eICU packages (500 persons by default). Change the count with `-SyntheticPatients 1000`; use `-SkipSyntheticCriticalCare` only when you explicitly do not need the synthetic stand-in. After individual PhysioNet credentialing, CITI training and acceptance of the relevant DUA, add `-IncludeRestricted` to acquire MIMIC-IV 3.1 and full eICU-CRD 2.0 using the official resumable/checksum-verifying client. This runner does not load rows into PostgreSQL, PISET or the clinical Core; source-specific parsers, QA and governance approval remain separate gates. See [Automated Acquisition Runbook](docs/runbooks/data-source-automated-acquisition.md).
+
+
+## Synthetic MIMIC-IV and eICU critical-care packages (credentialing pending)
+
+While individual PhysioNet access is pending, MEDFLOW can generate deterministic, source-shaped synthetic packages for the selected MIMIC-IV 3.1 and eICU-CRD 2.0 table subsets. This exercises file layouts, identifier relationships, offsets, interface missingness, data-quality checks and ETL/load tooling; it does not create clinical ground truth or reproduce restricted records.
+
+```powershell
+npm run medflow:data-synthetic-critical-care -- --profile=both --patients=500 --seed=20261225 --hospitals=208 --units=335 --periodic-minutes=5 --interface-profile=source-default
+```
+
+The generator supports `--interface-profile=complete|sparse|offline` for controlled missing-interface stress. Each generation performs a streaming post-write package audit. Recheck an existing package without regenerating it:
+
+```powershell
+npm run medflow:data-synthetic-critical-care -- --audit-only
+```
+
+Output is written to the ignored local path `.local/medflow-data-sources/synthetic-critical-care/`. The methodology and parameter provenance are recorded in [Synthetic Critical-Care Dataset Methodology](docs/research/synthetic-critical-care-dataset-methodology.md). Synthetic packages are not imported into the institutional clinical Core and must not be used to claim clinical model performance. APACHE result/prediction tables are emitted as headers only, without fabricated scores or predictions.

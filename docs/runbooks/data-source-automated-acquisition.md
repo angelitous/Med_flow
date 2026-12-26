@@ -7,7 +7,7 @@
 From the MEDFLOW repository root:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\data-source-download.ps1 -Root "C:\MEDFLOW\data\raw"
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\data-source-download.ps1 -Root "C:\MEDFLOW\data\raw" -SyntheticPatients 500
 ```
 
 The script stores raw packages outside the Git working tree, under the selected root. It creates timestamped SHA-256 staging manifests and a JSON acquisition report in `.local/medflow-data-sources/`. Existing files are retained unless `-Force` is supplied. A repeated run can resume by retaining completed files; PhysioNet's CLI has native resume and published-checksum verification.
@@ -18,6 +18,7 @@ The script stores raw packages outside the Git working tree, under the selected 
 - **eICU Demo 2.0.1:** uses the official PhysioNet Python client; the CLI resumes downloads and verifies published checksums.
 - **CMS DE-SynPUF Sample 1:** discovers and downloads the eight ZIP links from the CMS Sample 1 page. It stops rather than staging if fewer than eight files are discovered.
 - **OHDSI Eunomia:** pinned public GiBleed OMOP CDM 5.3 archive from the official OHDSI/EunomiaDatasets repository.
+- **Synthetic critical-care stand-in:** by default, the same PowerShell run calls the local generator for source-shaped MIMIC-IV 3.1 and eICU-CRD 2.0 subsets, then validates the written CSV.GZ package headers, row counts, byte sizes and SHA-256. Default is 500 unique synthetic persons, 208 eICU hospitals and 335 units. Change the sample size with `-SyntheticPatients N`; use `-SkipSyntheticCriticalCare` to omit it.
 - **ENSANUT 2024:** attempts to discover direct downloadable files from the INSP download page. If the page exposes only client-side/interactive controls, it reports `PORTAL_ADAPTER_PENDING` and does not claim the survey was downloaded.
 - **DGIS/SINBA and RIISP:** attempts to discover direct data-file URLs from the official/INSP portal pages. Interactive cubes or pages without a stable direct file URL are reported as `PORTAL_EXPORT_REQUIRED`; no fabricated download is recorded.
 
@@ -28,7 +29,7 @@ Official sources: [Synthea downloads](https://synthetichealth.github.io/download
 After personally completing PhysioNet credentialing, the required CITI course and the dataset-specific DUA, run:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\data-source-download.ps1 -Root "C:\MEDFLOW\data\raw" -IncludeRestricted
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\data-source-download.ps1 -Root "C:\MEDFLOW\data\raw" -SyntheticPatients 1000 -IncludeRestricted
 ```
 
 The official PhysioNet client is installed/upgraded with pip when absent. Its sign-in flow uses a browser authorization code; passwords/tokens are not written to script arguments or repository files. The script downloads only the user's individually authorized MIMIC-IV 3.1 and eICU-CRD 2.0 copies and runs `physionet verify` before staging. If approval is missing, the report records a blocked access status and the script does not bypass it.

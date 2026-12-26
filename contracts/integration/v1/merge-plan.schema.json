@@ -13,7 +13,8 @@
     "sharedPathOwners",
     "sharedPathResolution",
     "validationRules",
-    "mergeGate"
+    "mergeGate",
+    "approvedStacks"
   ],
   "properties": {
     "schemaVersion": {
@@ -119,9 +120,17 @@
             "minimum": 0
           },
           "mergeStatus": {
-            "enum": [
-              "needs_rebase",
-              "stacked_on_pr_77"
+            "anyOf": [
+              {
+                "const": "needs_rebase"
+              },
+              {
+                "const": "staged_on_integration"
+              },
+              {
+                "type": "string",
+                "pattern": "^stacked_on_pr_[1-9][0-9]*$"
+              }
             ]
           }
         }
@@ -161,6 +170,52 @@
       "items": {
         "type": "string",
         "minLength": 1
+      }
+    },
+    "approvedStacks": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "parentPullRequest",
+          "branch",
+          "baseBranch",
+          "baseSha",
+          "sharedFiles",
+          "notes"
+        ],
+        "properties": {
+          "parentPullRequest": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "branch": {
+            "type": "string",
+            "minLength": 1
+          },
+          "baseBranch": {
+            "type": "string",
+            "minLength": 1
+          },
+          "baseSha": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "sharedFiles": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
       }
     }
   }

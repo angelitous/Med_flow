@@ -4,6 +4,8 @@ param(
     [switch]$IncludeRestricted,
     [switch]$Force,
     [switch]$SkipPortalSources,
+    [ValidateRange(1, 5000)][int]$SyntheticPatients = 500,
+    [switch]$SkipSyntheticCriticalCare,
     [string]$PhysioNetUsername
 )
 
@@ -353,6 +355,32 @@ if (-not $SkipPortalSources) {
     Add-Result "dgis_portals" "SKIPPED" "Se usó -SkipPortalSources."
 }
 
+# 10. Always build a synthetic critical-care stand-in while restricted credentials are pending.
+if (-not $SkipSyntheticCriticalCare) {
+    try {
+        if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
+            throw "npm no está disponible en PATH; instala Node.js 22+ o agrega npm al PATH."
+        }
+        Write-Status "Generando paquetes sintéticos MIMIC-IV/eICU para $SyntheticPatients personas; el generador audita los archivos después de escribirlos."
+        Push-Location $RepoRoot
+        try {
+            & npm run medflow:data-synthetic-critical-care -- --profile=both "--patients=$SyntheticPatients" --seed=20261225 --hospitals=208 --units=335 --periodic-minutes=5 --interface-profile=source-default
+            if ($LASTEXITCODE -ne 0) {
+                throw "El generador sintético terminó con exit code $LASTEXITCODE."
+            }
+        } finally {
+            Pop-Location
+        }
+        Add-Result "synthetic_critical_care" "GENERATED_AND_AUDITED_LOCAL" "$SyntheticPatients personas; 208 hospitales eICU/335 unidades; paquetes en .local\medflow-data-sources\synthetic-critical-care."
+        Write-Status "Paquetes MIMIC-IV/eICU sintéticos generados y auditados localmente." "OK"
+    } catch {
+        Add-Result "synthetic_critical_care" "GENERATION_FAILED" $_.Exception.Message
+        Write-Status "Generación sintética: $($_.Exception.Message)" "ERROR"
+    }
+} else {
+    Add-Result "synthetic_critical_care" "SKIPPED" "Se usó -SkipSyntheticCriticalCare."
+}
+
 $reportPath = Join-Path $ManifestRoot "acquisition.$RunId.report.json"
 $report = [pscustomobject]@{
     schemaVersion = "medflow.data-source-acquisition-report.v1"
@@ -365,7 +393,8 @@ $report = [pscustomobject]@{
         "Los archivos crudos permanecen en almacenamiento local bajo control del operador.",
         "El staging genera manifiestos SHA-256; no carga filas a PostgreSQL, PISET ni al Core clínico.",
         "No se suben datasets a GitHub, CI ni servicios externos.",
-        "Las fuentes restringidas requieren permisos individuales; la sesión PhysioNet nunca se exporta."
+        "Las fuentes restringidas requieren permisos individuales; la sesión PhysioNet nunca se exporta.",
+        "La generación MIMIC/eICU sintética local no utiliza registros PhysioNet y no es una réplica clínica de las fuentes."
     )
     results = @($Results)
 }
@@ -378,3 +407,7 @@ Write-Host "Reporte: $reportPath" -ForegroundColor Cyan
 Write-Host "Datos descargados: $Root" -ForegroundColor Cyan
 Write-Host "Manifiestos locales: $ManifestRoot" -ForegroundColor Cyan
 Write-Host "Importación PostgreSQL/PISET/Core: NO REALIZADA (requiere parsers y aprobación por fuente)." -ForegroundColor Yellow
+
+if (@($Results | Where-Object { $_.source -eq "synthetic_critical_care" -and $_.status -eq "GENERATION_FAILED" }).Count -gt 0) {
+    exit 1
+}
