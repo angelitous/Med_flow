@@ -1,0 +1,76 @@
+name: research-cohort-audit
+
+on:
+  pull_request:
+    branches:
+      - integration/medflow-platform-train-20261223
+    paths:
+      - "src/research/cohort-audit.js"
+      - "src/research/experiment-contract.js"
+      - "scripts/research-cohort-audit.js"
+      - "test/research/cohort-audit.test.js"
+      - "test/research/experiment-contract.test.js"
+      - "docs/research/synthetic-cohort-audit.md"
+      - ".github/workflows/research-cohort-audit.yml"
+      - "package.json"
+  push:
+    branches:
+      - feat/synthetic-research-training-runner-20261226
+    paths:
+      - "src/research/cohort-audit.js"
+      - "src/research/experiment-contract.js"
+      - "scripts/research-cohort-audit.js"
+      - "test/research/cohort-audit.test.js"
+      - "test/research/experiment-contract.test.js"
+      - "docs/research/synthetic-cohort-audit.md"
+      - ".github/workflows/research-cohort-audit.yml"
+      - "package.json"
+
+permissions:
+  contents: read
+
+jobs:
+  cohort-audit-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6.3.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Verify cohort audit syntax and CLI
+        run: |
+          node --check src/research/cohort-audit.js
+          node --check scripts/research-cohort-audit.js
+          node --check test/research/cohort-audit.test.js
+          node scripts/research-cohort-audit.js --help
+
+      - name: Generate eICU-shaped synthetic fixture
+        run: |
+          node scripts/generate-synthetic-critical-care.js --profile=eicu --patients=96 --seed=20261226 --hospitals=4 --units=8 --output="$RUNNER_TEMP/medflow-synthetic"
+
+      - name: Build immutable patient table dataset
+        run: |
+          node scripts/versioned-dataset.js build --source=eicu_crd --version=2.0 --path="$RUNNER_TEMP/medflow-synthetic/eicu-crd-2.0-synthetic" --tables=eicu.patient --seed=20261226 --synthetic-only --output-dir="$RUNNER_TEMP/medflow-datasets"
+
+      - name: Run aggregate-only cohort audit
+        run: |
+          MANIFEST="$(find "$RUNNER_TEMP/medflow-datasets" -name dataset-manifest.json -type f -print -quit)"
+          test -n "$MANIFEST"
+          node scripts/research-cohort-audit.js --manifest="$MANIFEST" --path="$RUNNER_TEMP/medflow-synthetic/eicu-crd-2.0-synthetic" --output="$RUNNER_TEMP/cohort-audit.json"
+
+      - name: Upload aggregate audit only
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4.6.2
+        with:
+          name: medflow-synthetic-cohort-audit
+          path: ${{ runner.temp }}/cohort-audit.json
+          if-no-files-found: error
+          retention-days: 7
