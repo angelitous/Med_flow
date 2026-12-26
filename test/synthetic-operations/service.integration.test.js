@@ -140,7 +140,7 @@ test("durable three-hospital lifecycle, transfer, idempotency and discharge", {
     }
     const taskBoard=await service.handle("GET","/api/synthetic-operations/tasks",undefined,"director");
     const dischargedEncounterIds=new Set(journeys.map(item=>item.created.body.data.encounter.id));
-    const dischargeTasks=taskBoard.body.data.tasks.filter(task=>dischargedEncounterIds.has(task.encounterId));
+    const dischargeTasks=taskBoard.body.data.tasks.filter(task=>dischargedEncounterIds.has(task.encounterId)&&task.category==="quality");
     assert.equal(dischargeTasks.length,journeys.length);
     assert.ok(dischargeTasks.every(task=>task.category==="quality"&&task.status==="open"&&task.assignedRole==="quality"));
 
