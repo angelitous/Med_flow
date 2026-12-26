@@ -129,6 +129,17 @@ async function createAndCompleteJourney(hospitals) {
   const created = createdResponse?.data;
   assert(created?.encounter?.id && created?.patient?.reference, "Synthetic encounter creation failed");
   const encounterId = created.encounter.id;
+  const intakeTaskBoard = await request("/api/synthetic-operations/tasks");
+  const consultationTask = (intakeTaskBoard?.data?.tasks || []).find(task =>
+    task.encounterId === encounterId && task.category === "consultation"
+  );
+  assert(consultationTask?.id && consultationTask.status === "open" &&
+    consultationTask.assignedRole === "specialist",
+    "Consultation request did not create its linked specialist task");
+  const consultationTaskDetail = await request("/api/synthetic-operations/tasks/" + consultationTask.id);
+  assert(consultationTaskDetail?.data?.task?.encounterId === encounterId &&
+    consultationTaskDetail?.data?.events?.[0]?.payload?.sourceEvent === "consultation.requested",
+    "Consultation task provenance was not persisted");
 
   const initialDetail = await request("/api/synthetic-operations/journeys/" + encounterId);
   const initialEvents = new Set((initialDetail?.data?.events || []).map((event) => event.event_type));
@@ -169,6 +180,10 @@ async function createAndCompleteJourney(hospitals) {
     })
   });
   assert(dischargeResponse?.data?.status === "discharged", "Synthetic discharge failed");
+  const dischargeFollowUp = dischargeResponse?.data?.followUpTask;
+  assert(dischargeFollowUp?.id && dischargeFollowUp.status === "open",
+    "Discharge response did not include its committed quality follow-up task: " +
+    JSON.stringify(dischargeFollowUp ?? null));
 
   const finalDetail = await request("/api/synthetic-operations/journeys/" + encounterId);
   assert(finalDetail?.data?.encounter?.status === "discharged", "The final encounter state is not discharged");
@@ -190,9 +205,14 @@ async function createAndCompleteJourney(hospitals) {
     "Bed inventory reconciliation failed after the workflow");
   assert((journeysResponse?.data || []).some((journey) => journey.encounter_id === encounterId),
     "The discharged encounter is missing from the persisted journey list");
-  const followUpTask = (taskBoardResponse?.data?.tasks || []).find(task => task.encounterId === encounterId);
-  assert(followUpTask?.id && followUpTask.category === "quality" && followUpTask.status === "open",
-    "Discharge did not create its linked quality follow-up task");
+  const followUpTask = (taskBoardResponse?.data?.tasks || []).find(task => task.id === dischargeFollowUp.id);
+  assert(followUpTask?.id && followUpTask.encounterId === encounterId &&
+    followUpTask.category === "quality" && followUpTask.status === "open",
+    "Committed discharge task was not present in the persisted queue. " +
+    "Response=" + JSON.stringify(dischargeFollowUp) +
+    " QueueMatches=" + JSON.stringify((taskBoardResponse?.data?.tasks || [])
+      .filter(task => task.encounterId === encounterId)
+      .map(task => ({id:task.id,category:task.category,status:task.status}))));
   const followUpDetail = await request("/api/synthetic-operations/tasks/" + followUpTask.id);
   assert(followUpDetail?.data?.task?.encounterId === encounterId,
     "Discharge follow-up task does not retain its encounter link");
@@ -203,6 +223,7 @@ async function createAndCompleteJourney(hospitals) {
 
   return {
     encounterId,
+    consultationTaskId: consultationTask.id,
     followUpTaskId: followUpTask.id,
     patientReference: created.patient.reference,
     sourceHospital: source.shortName,
@@ -304,17 +325,26 @@ async function verifyPersistedEncounter(encounterId) {
     "Persisted encounter is not present in the journey census after restart");
   assert(overviewResponse?.data?.reconciliation?.bedStatusDiscrepancies === 0,
     "Bed reconciliation failed after application restart");
-  const followUpTask = (taskBoardResponse?.data?.tasks || []).find(task => task.encounterId === encounterId);
-  assert(followUpTask?.id && followUpTask.category === "quality" && followUpTask.status === "open",
+  const followUpTask = (taskBoardResponse?.data?.tasks || []).find(task => task.encounterId === encounterId && task.category === "quality");
+  assert(followUpTask?.id && followUpTask.status === "open",
     "Encounter-linked discharge follow-up task did not survive application restart");
   const taskDetail = await request("/api/synthetic-operations/tasks/" + followUpTask.id);
   assert(taskDetail?.data?.task?.encounterId === encounterId &&
     taskDetail?.data?.events?.[0]?.payload?.sourceEvent === "encounter.discharged",
     "Discharge follow-up task provenance did not survive application restart");
+  const consultationTask = (taskBoardResponse?.data?.tasks || []).find(task => task.encounterId === encounterId && task.category === "consultation");
+  assert(consultationTask?.id && consultationTask.status === "open" && consultationTask.assignedRole === "specialist",
+    "Consultation specialist task did not survive application restart");
+  const consultationDetail = await request("/api/synthetic-operations/tasks/" + consultationTask.id);
+  assert(consultationDetail?.data?.task?.encounterId === encounterId &&
+    consultationDetail?.data?.events?.[0]?.payload?.sourceEvent === "consultation.requested",
+    "Consultation task provenance did not survive application restart");
   return {
     encounterId,
     finalStatus: detail.encounter.status,
     persistedEvents: detail.events.length,
+    consultationTaskId: consultationTask.id,
+    consultationTaskStatus: consultationTask.status,
     followUpTaskId: followUpTask.id,
     followUpTaskStatus: followUpTask.status
   };
