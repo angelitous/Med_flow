@@ -40,11 +40,22 @@ test("durable three-hospital lifecycle, transfer, idempotency and discharge", {
       assert.equal(created.body.data.review.clinicalAttestation,false);
       assert.equal(created.body.data.review.reviewType,"SIMULATED_DEMO_ROLE_REVIEW");
       assert.ok(created.body.data.events.length>=8);
+      assert.equal(created.body.data.consultationTask.created,true);
+      assert.equal(created.body.data.consultationTask.status,"open");
+      assert.equal(created.body.data.consultationTask.recordVersion,1);
 
       const replay=await service.handle("POST","/api/synthetic-operations/journeys",body,"admissions");
       assert.equal(replay.status,200);
       assert.equal(replay.body.replayed,true);
       assert.equal(replay.body.data.encounter.id,created.body.data.encounter.id);
+      assert.equal(replay.body.data.consultationTask.id,created.body.data.consultationTask.id);
+      const consultationTask=await service.handle("GET","/api/synthetic-operations/tasks/"+created.body.data.consultationTask.id,undefined,"director");
+      assert.equal(consultationTask.body.data.task.encounterId,created.body.data.encounter.id);
+      assert.equal(consultationTask.body.data.task.category,"consultation");
+      assert.equal(consultationTask.body.data.task.assignedRole,"specialist");
+      assert.deepEqual(consultationTask.body.data.events.map(event=>event.event_type),["task.created"]);
+      assert.equal(consultationTask.body.data.events[0].payload.sourceEvent,"consultation.requested");
+      assert.equal(consultationTask.body.data.events[0].payload.specialtyCode,"MEDICINA_INTERNA");
 
       const detail=await service.handle("GET","/api/synthetic-operations/journeys/"+created.body.data.encounter.id,undefined,"admissions");
       assert.equal(detail.body.data.encounter.status,"reviewed");
@@ -54,6 +65,12 @@ test("durable three-hospital lifecycle, transfer, idempotency and discharge", {
       assert.equal(detail.body.data.reviews[0].clinical_attestation,false);
       journeys.push({created,hospital,service:targetService});
     }
+
+    const taskBoardAfterIntake=await service.handle("GET","/api/synthetic-operations/tasks",undefined,"director");
+    const createdEncounterIds=new Set(journeys.map(item=>item.created.body.data.encounter.id));
+    const consultationTasks=taskBoardAfterIntake.body.data.tasks.filter(task=>createdEncounterIds.has(task.encounterId)&&task.category==="consultation");
+    assert.equal(consultationTasks.length,journeys.length);
+    assert.ok(consultationTasks.every(task=>task.status==="open"&&task.assignedRole==="specialist"));
 
     const pisetProjection=await service.pisetProjection();
     assert.equal(pisetProjection.classification,"SYNTHETIC_ONLY");
