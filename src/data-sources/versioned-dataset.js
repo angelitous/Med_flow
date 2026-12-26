@@ -374,7 +374,7 @@ function resolvePersonEntity(sourceId, row, indexes) {
   return { id: null, method: "NO_PATIENT_GROUP_KEY" };
 }
 
-async function buildIdentityIndexes(sourceId, root, maxEntries) {
+async function buildIdentityIndexes(sourceId, root, maxEntries, selectedTables, schemas) {
   const indexes = {
     hadmToPerson: new Map(),
     stayToPerson: new Map(),
@@ -406,30 +406,49 @@ async function buildIdentityIndexes(sourceId, root, maxEntries) {
   }
 
   if (sourceId === "mimic_iv") {
-    await readIndexTable("hosp", "admissions", row => {
-      const key = String(row.hadm_id);
-      if (key && row.subject_id != null) indexes.hadmToPerson.set(key, String(row.subject_id));
+    const needsHadm = selectedTables.some(item => {
+      const definition = schemaTable(schemas, sourceId, item.module, item.table);
+      const columns = new Set(definition.columns.map(column => column.name));
+      return !columns.has("subject_id") && columns.has("hadm_id");
     });
-    await readIndexTable("icu", "icustays", row => {
-      const key = String(row.stay_id);
-      if (key && row.subject_id != null) indexes.stayToPerson.set(key, String(row.subject_id));
+    const needsStay = selectedTables.some(item => {
+      const definition = schemaTable(schemas, sourceId, item.module, item.table);
+      const columns = new Set(definition.columns.map(column => column.name));
+      return !columns.has("subject_id") && columns.has("stay_id");
     });
+    if (needsHadm) {
+      const present = await readIndexTable("hosp", "admissions", row => {
+        if (row.hadm_id != null && row.subject_id != null) indexes.hadmToPerson.set(String(row.hadm_id), String(row.subject_id));
+      });
+      if (!present) fail("MIMIC_ADMISSIONS_IDENTITY_TABLE_REQUIRED", "admissions.csv[.gz] is required to resolve patient grouping for hadm_id-only tables");
+    }
+    if (needsStay) {
+      const present = await readIndexTable("icu", "icustays", row => {
+        if (row.stay_id != null && row.subject_id != null) indexes.stayToPerson.set(String(row.stay_id), String(row.subject_id));
+      });
+      if (!present) fail("MIMIC_ICUSTAYS_IDENTITY_TABLE_REQUIRED", "icustays.csv[.gz] is required to resolve patient grouping for stay_id-only tables");
+    }
     indexStats.entries = indexes.hadmToPerson.size + indexes.stayToPerson.size;
   } else {
-    const present = await readIndexTable("eicu", "patient", row => {
-      const key = String(row.patientunitstayid);
-      if (key && key !== "null" && row.uniquepid != null) indexes.unitStayToPerson.set(key, String(row.uniquepid));
+    const needsMap = selectedTables.some(item => {
+      const definition = schemaTable(schemas, sourceId, item.module, item.table);
+      const columns = new Set(definition.columns.map(column => column.name));
+      return !columns.has("uniquepid") && columns.has("patientunitstayid");
     });
-    if (!present) fail("EICU_PATIENT_IDENTITY_TABLE_REQUIRED", "eICU patient.csv[.gz] is required to group unit stays by uniquePid and prevent patient leakage across splits");
+    if (needsMap) {
+      const present = await readIndexTable("eicu", "patient", row => {
+        if (row.patientunitstayid != null && row.uniquepid != null) {
+          indexes.unitStayToPerson.set(String(row.patientunitstayid), String(row.uniquepid));
+        }
+      });
+      if (!present) fail("EICU_PATIENT_IDENTITY_TABLE_REQUIRED", "eICU patient.csv[.gz] is required to group unit stays by uniquePid and prevent patient leakage across splits");
+    }
     indexStats.entries = indexes.unitStayToPerson.size;
   }
   if (indexStats.entries > maxEntries) {
     fail("IDENTITY_INDEX_LIMIT_EXCEEDED", "Patient grouping index exceeds the configured bounded entry limit", {
       entries: indexStats.entries, maxEntries
     });
-  }
-  if (sourceId === "mimic_iv" && indexes.hadmToPerson.size === 0 && indexes.stayToPerson.size === 0) {
-    fail("MIMIC_PATIENT_IDENTITY_TABLES_MISSING", "MIMIC admissions.csv and/or icustays.csv are needed to group tables lacking subject_id");
   }
   return { indexes, inputFiles, indexStats };
 }
@@ -679,7 +698,7 @@ export async function buildVersionedDataset({
     governance = sourceProfileGovernance(sourceId, false, stagingManifest);
   }
 
-  const indexBuild = await buildIdentityIndexes(sourceId, effectiveRoot, maxIdentityIndexEntries);
+  const indexBuild = await buildIdentityIndexes(sourceId, effectiveRoot, maxIdentityIndexEntries, selectedTables, sourceSchema.schemas);
   const tableStats = [];
   const selectedFileInputs = [];
   for (const selected of selectedTables) {
@@ -739,7 +758,7 @@ export async function buildVersionedDataset({
         : "SOURCE_RELATIVE_MINUTES_FROM_PATIENT_UNIT_STAY_ADMISSION"
     });
   }
-  await validateSourceManifestFiles(syntheticOnly ? null : stagingManifest, selectedFileInputs);
+  await validateSourceManifestFiles(syntheticOnly ? null : stagingManifest, [...selectedFileInputs, ...indexBuild.inputFiles]);
 
   const identityInputFiles = indexBuild.inputFiles.map(({ module, table, relativePath, sha256: digest, sizeBytes }) => ({
     module, table, relativePath, sha256: digest, sizeBytes
@@ -909,79 +928,74 @@ export async function* iterateMiniBatches({
   let batchNumber = 0;
   let sourceRows = 0;
   let selectedRows = 0;
-  let qualityIssueRows = 0;
   const quality = { issueCounts: {}, samples: [] };
-  const scan = await (async () => {
-    const file = createHashedCsvStream(sourcePath);
-    let header = null;
-    const sourceFileRecords = [];
-    for await (const cells of parseCsvRecords(file.readable)) {
-      if (header === null) {
-        header = cells.map((value, index) => index === 0 ? value.replace(/^\uFEFF/, "").trim().toLowerCase() : value.trim().toLowerCase());
-        const expected = tableDef.columns.map(column => column.name);
-        if (header.length !== expected.length || expected.some((value, index) => value !== header[index])) {
-          fail("SOURCE_HEADER_DDL_MISMATCH", "Source header does not match the versioned dataset's pinned DDL order");
-        }
-        continue;
+  const file = createHashedCsvStream(sourcePath);
+  let header = null;
+  for await (const cells of parseCsvRecords(file.readable)) {
+    if (header === null) {
+      header = cells.map((value, index) => index === 0 ? value.replace(/^\uFEFF/, "").trim().toLowerCase() : value.trim().toLowerCase());
+      const expected = tableDef.columns.map(column => column.name);
+      if (header.length !== expected.length || expected.some((value, index) => value !== header[index])) {
+        fail("SOURCE_HEADER_DDL_MISMATCH", "Source header does not match the versioned dataset's pinned DDL order");
       }
-      sourceRows += 1;
-      if (cells.length !== header.length) fail("CSV_ROW_WIDTH_MISMATCH", "Source row width changed after dataset versioning", { rowNumber: sourceRows });
-      const row = lowerObject(header, cells);
-      const identity = sourceRecordIdentity(row, tableDef, sourceRows);
-      const person = resolvePersonEntity(manifest.source.id, row, loadedIndex.indexes);
-      const rowSplit = splitForEntity(person.id, manifest.split.seed, manifest.split.ratios);
-      validateRow(row, tableDef, sourceRows, quality);
-      if (rowSplit !== split) continue;
-      selectedRows += 1;
-      const temporal = temporalProjection(manifest.source.id, tableEntry.table, row);
-      const recordId = sha256([
-        manifest.datasetVersion, tableEntry.key, tableEntry.sha256,
-        identity.sourceRecordKey, String(sourceRows)
-      ].join("\u001f"));
-      batch.push({
-        schemaVersion: CANONICAL_ROW_SCHEMA,
-        recordId,
-        datasetVersion: manifest.datasetVersion,
-        source: {
-          id: manifest.source.id,
-          version: manifest.source.version,
-          module: tableEntry.module,
-          table: tableEntry.table,
-          recordKey: identity.sourceRecordKey,
-          primaryKeyColumns: identity.primaryKeyColumns,
-          identityMethod: identity.identityMethod
-        },
-        entity: { type: person.id === null ? "UNASSIGNED" : "PERSON", id: person.id, resolution: person.method },
-        split: rowSplit,
-        temporal,
-        values: row,
-        supervision: { status: "NOT_CONFIGURED", targetFields: [] },
-        provenance: {
-          sourceFileRelativePath: tableEntry.relativePath,
-          sourceFileSha256: tableEntry.sha256,
-          sourceRowNumber: sourceRows
-        }
-      });
-      if (batch.length === batchSize) {
-        batchNumber += 1;
-        yield {
-          kind: "batch",
-          datasetVersion: manifest.datasetVersion,
-          sourceTable: tableEntry.key,
-          split,
-          batchNumber,
-          recordCount: batch.length,
-          records: batch,
-          sourceHashVerified: false
-        };
-        batch = [];
-      }
+      continue;
     }
-    const digest = file.sha256;
-    const bytes = file.bytes;
-    return { header, sha256: digest, sizeBytes: bytes };
-  })();
-  if (scan.sha256 !== tableEntry.sha256 || scan.sizeBytes !== tableEntry.sizeBytes) {
+    sourceRows += 1;
+    if (cells.length !== header.length) fail("CSV_ROW_WIDTH_MISMATCH", "Source row width changed after dataset versioning", { rowNumber: sourceRows });
+    const row = lowerObject(header, cells);
+    const identity = sourceRecordIdentity(row, tableDef, sourceRows);
+    const person = resolvePersonEntity(manifest.source.id, row, loadedIndex.indexes);
+    const rowSplit = splitForEntity(person.id, manifest.split.seed, manifest.split.ratios);
+    validateRow(row, tableDef, sourceRows, quality);
+    if (rowSplit !== split) continue;
+    selectedRows += 1;
+    const temporal = temporalProjection(manifest.source.id, tableEntry.table, row);
+    const recordId = sha256([
+      manifest.datasetVersion, tableEntry.key, tableEntry.sha256,
+      identity.sourceRecordKey, String(sourceRows)
+    ].join("\u001f"));
+    batch.push({
+      schemaVersion: CANONICAL_ROW_SCHEMA,
+      recordId,
+      datasetVersion: manifest.datasetVersion,
+      source: {
+        id: manifest.source.id,
+        version: manifest.source.version,
+        module: tableEntry.module,
+        table: tableEntry.table,
+        recordKey: identity.sourceRecordKey,
+        primaryKeyColumns: identity.primaryKeyColumns,
+        identityMethod: identity.identityMethod
+      },
+      entity: { type: person.id === null ? "UNASSIGNED" : "PERSON", id: person.id, resolution: person.method },
+      split: rowSplit,
+      temporal,
+      values: row,
+      supervision: { status: "NOT_CONFIGURED", targetFields: [] },
+      provenance: {
+        sourceFileRelativePath: tableEntry.relativePath,
+        sourceFileSha256: tableEntry.sha256,
+        sourceRowNumber: sourceRows
+      }
+    });
+    if (batch.length === batchSize) {
+      batchNumber += 1;
+      yield {
+        kind: "batch",
+        datasetVersion: manifest.datasetVersion,
+        sourceTable: tableEntry.key,
+        split,
+        batchNumber,
+        recordCount: batch.length,
+        records: batch,
+        sourceHashVerified: false
+      };
+      batch = [];
+    }
+  }
+  const finalDigest = file.sha256;
+  const finalBytes = file.bytes;
+  if (finalDigest !== tableEntry.sha256 || finalBytes !== tableEntry.sizeBytes) {
     fail("SOURCE_FILE_SHA256_MISMATCH", "Source table bytes no longer match the immutable dataset version");
   }
   if (batch.length) {
@@ -996,33 +1010,19 @@ export async function* iterateMiniBatches({
       records: batch,
       sourceHashVerified: true
     };
-  } else {
-    yield {
-      kind: "complete",
-      datasetVersion: manifest.datasetVersion,
-      sourceTable: tableEntry.key,
-      split,
-      batches: batchNumber,
-      selectedRows,
-      sourceRows,
-      sourceHashVerified: true
-    };
   }
-  if (Object.keys(quality.issueCounts).length > 0) qualityIssueRows = Object.values(quality.issueCounts).reduce((sum, count) => sum + count, 0);
-  // The completion event is emitted after a full file scan and checksum comparison.
-  if (batchNumber > 0) {
-    yield {
-      kind: "complete",
-      datasetVersion: manifest.datasetVersion,
-      sourceTable: tableEntry.key,
-      split,
-      batches: batchNumber,
-      selectedRows,
-      sourceRows,
-      qualityIssueCount: qualityIssueRows,
-      sourceHashVerified: true
-    };
-  }
+  const qualityIssueCount = Object.values(quality.issueCounts).reduce((sum, count) => sum + count, 0);
+  yield {
+    kind: "complete",
+    datasetVersion: manifest.datasetVersion,
+    sourceTable: tableEntry.key,
+    split,
+    batches: batchNumber,
+    selectedRows,
+    sourceRows,
+    qualityIssueCount,
+    sourceHashVerified: true
+  };
 }
 
 export async function runDatasetBatchAudit(options) {
