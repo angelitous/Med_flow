@@ -86,6 +86,12 @@ try {
   $hospitals = (Get-Json "/api/synthetic-operations/hospitals").data
   if (@($hospitals).Count -lt 3) { throw "The synthetic hospital network did not load at least three hospitals." }
   $null = Get-Json "/api/synthetic-operations/workforce"
+  $taskBoard = Get-Json "/api/synthetic-operations/tasks"
+  if ($taskBoard.environment -ne "SYNTHETIC_ONLY" -or
+      $taskBoard.data.persistence -ne "postgresql-dedicated-synthetic-schema" -or
+      @($taskBoard.data.tasks).Count -lt 9) {
+    throw "The persisted synthetic task queue is not ready."
+  }
   $null = Get-Json "/api/synthetic-hospital/overview"
   $null = Get-Json "/api/synthetic-hospital/scenarios"
   $null = Get-Json "/api/demo/manifest"
@@ -99,7 +105,7 @@ try {
 
   Write-Host ""
   Write-Host "MEDFLOW synthetic presentation environment is ready." -ForegroundColor Green
-  Write-Host ("Hospitals: {0} | Beds in inventory: {1}" -f @($hospitals).Count, $overview.totals.inventoryBeds)
+  Write-Host ("Hospitals: {0} | Beds in inventory: {1} | Persisted tasks: {2}" -f @($hospitals).Count, $overview.totals.inventoryBeds, @($taskBoard.data.tasks).Count)
   Write-Host "  Command center:       $BaseUrl/"
   Write-Host "  Persisted operations: $BaseUrl/synthetic-operations.html"
   Write-Host "  Hospital simulator:   $BaseUrl/synthetic-hospital.html"
