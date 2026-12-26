@@ -373,7 +373,7 @@ CREATE OR REPLACE FUNCTION clinical.guard_authority_source_parent()
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = pg_catalog, clinical
-AS $
+AS $$
 BEGIN
   IF TG_OP='DELETE' THEN
     RAISE EXCEPTION 'clinical authority source identity cannot be deleted';
@@ -427,7 +427,7 @@ BEGIN
   END IF;
   RAISE EXCEPTION 'invalid clinical authority source pointer transition';
 END;
-$;
+$$;
 
 CREATE TRIGGER clinical_authority_source_parent_guard
   BEFORE UPDATE OR DELETE ON clinical.document_authority_sources
