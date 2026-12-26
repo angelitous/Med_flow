@@ -199,7 +199,7 @@ export async function seedSyntheticOperations(pool) {
       throw new Error("Synthetic seed reconciliation failed: expected 3 hospitals / "+expectedBeds+" beds, found "+actual.hospitals+" / "+actual.beds);
     }
     const taskCounts = await client.query(
-      "SELECT COUNT(*)::int AS total,COUNT(*) FILTER (WHERE status='open')::int AS open FROM synthetic_demo.tasks"
+      "SELECT COUNT(*)::int AS total,COUNT(*) FILTER (WHERE status='open')::int AS open FROM synthetic_demo.tasks WHERE task_key LIKE 'TASK-%'"
     );
     if (taskCounts.rows[0].total !== QUERETARO_HOSPITAL_PROFILES.length * 3) {
       throw new Error("Synthetic task seed reconciliation failed: expected nine task templates, found " + taskCounts.rows[0].total);
