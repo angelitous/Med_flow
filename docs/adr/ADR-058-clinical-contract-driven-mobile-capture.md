@@ -199,7 +199,7 @@ PR #108 now includes:
 - AJV v1/v2 clinical-evolution validation, full snapshot/content hashing, patient/encounter/version binding and explicit authored-versus-verified evidence distinction.
 - An online installable PWA using OIDC Authorization Code + PKCE, the current Core API and static-only service-worker caching. Authenticated clinical requests remain network-only.
 
-The latest integrated run passed the clean PostgreSQL 17 institutional and synthetic-demo migration paths, npm test, container build/smoke, quality checks, core/interop simulations, 10,000-case bed-turnover simulation and pairwise synthetic intervention stress. The branch is reconciled with the current integration base (47 ahead, 0 behind); PR #108 remains draft and mergeable.
+The latest integrated head `61fb7409e90effa287cfc0213812b5bd3b8f9284` passed the clean PostgreSQL 17 institutional and synthetic-demo migration paths, npm test, container build/smoke, quality checks, core/interop simulations, 10,000-case bed-turnover simulation and pairwise synthetic intervention stress. The separate data-acquisition resilience campaign and PostgreSQL restart/recovery test also passed. The branch is reconciled with the current integration base (50 ahead, 0 behind); PR #108 remains draft and mergeable.
 
 Still not delivered: approved/effective clinical template/policy resolver; voice extraction persistence and human confirmation; native Android/iOS packages; encrypted offline drafts and device-key/conflict management; institution IdP and device-level end-to-end validation; production attestation provider; real-patient validation or activation. The runtime remains synthetic-only. No clinical/legal/regulatory approval is inferred.
 
