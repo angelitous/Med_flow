@@ -774,8 +774,6 @@ export async function buildVersionedDataset({
     sourceId,
     sourceVersion,
     sourcePackageSha256: stagingManifest.package?.packageSha256 ?? null,
-    stagingManifestSha256: sourceManifestDigest,
-    syntheticManifestSha256: syntheticManifestDigest,
     sourceSchemaVersion: sourceSchema.sourceSchemaVersion,
     schemaSnapshots: sourceSchema.snapshots,
     sourceFiles: sourceFileInputs,
