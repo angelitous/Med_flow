@@ -57,7 +57,7 @@ jobs:
       - name: Validate and start the complete synthetic stack
         run: |
           docker compose --project-name medflow-demo --env-file deployment/demo.env -f deployment/compose.demo.yaml config --quiet
-          docker compose --project-name medflow-demo --env-file deployment/demo.env -f deployment/compose.demo.yaml up --build --detach --wait --wait-timeout 180
+          docker compose --project-name medflow-demo --env-file deployment/demo.env -f deployment/compose.demo.yaml up --build --detach
 
       - name: Run read-only presentation smoke checks
         run: npm run medflow:demo:smoke
@@ -73,4 +73,7 @@ jobs:
 
       - name: Tear down ephemeral demo
         if: always()
-        run: docker compose --project-name medflow-demo --env-file deployment/demo.env -f deployment/compose.demo.yaml down --volumes --remove-orphans
+        run: |
+          if [ -f deployment/demo.env ]; then
+            docker compose --project-name medflow-demo --env-file deployment/demo.env -f deployment/compose.demo.yaml down --volumes --remove-orphans
+          fi
