@@ -14,18 +14,19 @@ import {
 
 async function loadSchemas() {
   const root = resolve("research/critical-care-schema-snapshots");
-  const [mimicCreate, mimicConstraints, mimicEdCreate, mimicEdConstraints, eicuCreate, eicuConstraints] = await Promise.all([
+  const [mimicCreate, mimicConstraints, mimicEdCreate, mimicEdConstraints, eicuCreate, eicuIndexes, eicuConstraints] = await Promise.all([
     readFile(resolve(root, "mimiciv-3.1/create.sql"), "utf8"),
     readFile(resolve(root, "mimiciv-3.1/constraint.sql"), "utf8"),
     readFile(resolve(root, "mimiciv-ed-2.2/create.sql"), "utf8"),
     readFile(resolve(root, "mimiciv-ed-2.2/constraint.sql"), "utf8"),
     readFile(resolve(root, "eicu-crd-2.0/postgres_create_tables.sql"), "utf8"),
+    readFile(resolve(root, "eicu-crd-2.0/postgres_add_indexes.sql"), "utf8"),
     readFile(resolve(root, "eicu-crd-2.0/postgres_add_constraints.sql"), "utf8")
   ]);
   return {
     mimic: parseCriticalCareDdl({ createSql: mimicCreate, constraintSql: mimicConstraints, sourceName: "MIMIC-IV 3.1" }),
     mimicEd: parseCriticalCareDdl({ createSql: mimicEdCreate, constraintSql: mimicEdConstraints, sourceName: "MIMIC-IV-ED 2.2" }),
-    eicu: parseCriticalCareDdl({ createSql: eicuCreate, constraintSql: eicuConstraints, defaultSchema: "eicu", sourceName: "eICU-CRD 2.0" })
+    eicu: parseCriticalCareDdl({ createSql: eicuCreate, constraintSql: eicuIndexes + "\nALTER TABLE patient DROP CONSTRAINT IF EXISTS patient_pk;\n" + eicuConstraints, defaultSchema: "eicu", sourceName: "eICU-CRD 2.0" })
   };
 }
 
@@ -54,7 +55,7 @@ test("pinned PostgreSQL DDL parser returns expected release table and constraint
   );
   assert.deepEqual(
     { tables: stats.eicu.tableCount, columns: stats.eicu.columnCount, notNull: stats.eicu.notNullColumnCount, pk: stats.eicu.primaryKeyCount, fk: stats.eicu.foreignKeyCount },
-    { tables: 31, columns: 391, notNull: 115, pk: 1, fk: 30 }
+    { tables: 31, columns: 391, notNull: 115, pk: 17, fk: 30 }
   );
   assert.equal(stats.mimicEd.tableCount, 6);
   assert.equal(stats.mimicEd.primaryKeyCount, 4);

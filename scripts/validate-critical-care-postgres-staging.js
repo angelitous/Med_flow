@@ -128,12 +128,13 @@ export async function runCriticalCarePostgresStaging({ connectionString = proces
   if (!Number.isSafeInteger(patients) || patients < 1 || patients > 250) throw new RangeError("patients must be 1..250 for bounded disposable staging integration");
 
   const snapshots = resolve("research/critical-care-schema-snapshots");
-  const [mimicCreate, mimicConstraints, mimicEdCreate, mimicEdConstraints, eicuCreate, eicuConstraints] = await Promise.all([
+  const [mimicCreate, mimicConstraints, mimicEdCreate, mimicEdConstraints, eicuCreate, eicuIndexes, eicuConstraints] = await Promise.all([
     readFile(join(snapshots, "mimiciv-3.1/create.sql"), "utf8"),
     readFile(join(snapshots, "mimiciv-3.1/constraint.sql"), "utf8"),
     readFile(join(snapshots, "mimiciv-ed-2.2/create.sql"), "utf8"),
     readFile(join(snapshots, "mimiciv-ed-2.2/constraint.sql"), "utf8"),
     readFile(join(snapshots, "eicu-crd-2.0/postgres_create_tables.sql"), "utf8"),
+    readFile(join(snapshots, "eicu-crd-2.0/postgres_add_indexes.sql"), "utf8"),
     readFile(join(snapshots, "eicu-crd-2.0/postgres_add_constraints.sql"), "utf8")
   ]);
 
@@ -194,6 +195,10 @@ export async function runCriticalCarePostgresStaging({ connectionString = proces
     await client.query(coreConstraintSql);
     await client.query(edConstraintSql);
     await client.query("SET LOCAL search_path TO " + quoteIdentifier(stage.eicu) + ", public");
+    // Follow the pinned eICU build sequence: indexes and primary keys precede foreign keys.
+    await client.query(eicuIndexes);
+    // The optional FK script redeclares patient PK under a different name; replace the equivalent same-column key.
+    await client.query("ALTER TABLE patient DROP CONSTRAINT IF EXISTS patient_pk");
     await client.query(eicuConstraints);
 
     await verifyRows(client, stage.mimicHosp, imported.mimicHosp);

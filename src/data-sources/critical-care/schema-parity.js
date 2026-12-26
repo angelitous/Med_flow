@@ -133,16 +133,33 @@ function parseColumnList(value) {
   return splitTopLevel(value).map(unquoteIdentifier);
 }
 
+function removeNamedConstraint(table, name) {
+  table.primaryKeys = table.primaryKeys.filter(item => item.name !== name);
+  table.foreignKeys = table.foreignKeys.filter(item => item.name !== name);
+  table.uniqueKeys = table.uniqueKeys.filter(item => item.name !== name);
+  table.checks = table.checks.filter(item => item.name !== name);
+}
+
 function parseConstraints(sql, tables, defaultSchema) {
   const source = stripSqlComments(sql);
   for (const statement of source.split(";")) {
-    const alter = statement.match(/\bALTER\s+TABLE\s+(?:ONLY\s+)?([^\s]+)[\s\S]*?\bADD\s+CONSTRAINT\s+([^\s]+)\s+([\s\S]+)$/i);
-    if (!alter) continue;
-    const qualified = parseTableIdentifier(alter[1], defaultSchema);
+    const tableMatch = statement.match(/\bALTER\s+TABLE\s+(?:ONLY\s+)?([^\s]+)/i);
+    if (!tableMatch) continue;
+    const qualified = parseTableIdentifier(tableMatch[1], defaultSchema);
     const table = tables.get(qualified.schema + "." + qualified.table);
     if (!table) continue;
-    const constraintName = unquoteIdentifier(alter[2]);
-    const body = alter[3].trim();
+
+    const drop = statement.match(/\bDROP\s+CONSTRAINT\s+(?:IF\s+EXISTS\s+)?([^\s;]+)/i);
+    if (drop) {
+      removeNamedConstraint(table, unquoteIdentifier(drop[1]));
+      continue;
+    }
+
+    const alter = statement.match(/\bADD\s+CONSTRAINT\s+([^\s]+)\s+([\s\S]+)$/i);
+    if (!alter) continue;
+    const constraintName = unquoteIdentifier(alter[1]);
+    const body = alter[2].trim();
+    removeNamedConstraint(table, constraintName);
     let match = body.match(/^PRIMARY\s+KEY\s*\(([^)]*)\)/i);
     if (match) {
       table.primaryKeys.push({ name: constraintName, columns: parseColumnList(match[1]) });
