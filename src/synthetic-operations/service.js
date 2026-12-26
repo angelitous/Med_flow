@@ -249,6 +249,70 @@ export function createSyntheticOperationsService({pool}) {
     return {encounter:result.rows[0],events:events.rows,observations:observations.rows,evolutions:evolutions.rows,consultations:consultations.rows,reviews:reviews.rows,environment:"SYNTHETIC_ONLY"};
   }
 
+  async function createConsultationFollowUpTask(client, encounter, specialtyCode, actorRole) {
+    const taskKey = "TASK-ENCOUNTER-CONSULT-" + encounter.encounter_id;
+    const inserted = await client.query(
+      "INSERT INTO synthetic_demo.tasks " +
+      "(task_id,task_key,hospital_id,service_id,encounter_id,category,title,related_reference,assigned_role,priority,status,due_at,record_version,classification,created_by_role) " +
+      "VALUES ($1,$2,$3,$4,$5,'consultation',$6,$7,'specialist','high','open',now()+INTERVAL '2 hours',1,'SYNTHETIC_ONLY',$8) " +
+      "ON CONFLICT (task_key) DO NOTHING RETURNING task_id",
+      [
+        randomUUID(),
+        taskKey,
+        encounter.hospitalId,
+        encounter.serviceId,
+        encounter.encounterId,
+        "Coordinar seguimiento de interconsulta sintética: " + specialtyCode,
+        encounter.patientReference,
+        actorRole
+      ]
+    );
+    if (inserted.rowCount === 0) {
+      const existing = await client.query(
+        "SELECT task_id,task_key,status,record_version FROM synthetic_demo.tasks WHERE task_key=$1",
+        [taskKey]
+      );
+      if (existing.rowCount !== 1) {
+        throw fail(500,"CONSULTATION_FOLLOW_UP_TASK_MISSING","No se pudo reconciliar la tarea de interconsulta.");
+      }
+      return {
+        id: existing.rows[0].task_id,
+        taskKey: existing.rows[0].task_key,
+        status: existing.rows[0].status,
+        recordVersion: existing.rows[0].record_version,
+        created: false
+      };
+    }
+
+    const taskId = inserted.rows[0].task_id;
+    await client.query(
+      "INSERT INTO synthetic_demo.task_events " +
+      "(event_id,task_id,event_version,event_type,actor_role,payload) " +
+      "VALUES ($1,$2,1,'task.created','system',$3::jsonb)",
+      [
+        randomUUID(),
+        taskId,
+        JSON.stringify({
+          category:"consultation",
+          assignedRole:"specialist",
+          priority:"high",
+          recordVersion:1,
+          specialtyCode,
+          sourceEvent:"consultation.requested",
+          sourceEncounterId:encounter.encounterId,
+          classification:"SYNTHETIC_ONLY"
+        })
+      ]
+    );
+    return {
+      id: taskId,
+      taskKey,
+      status:"open",
+      recordVersion:1,
+      created:true
+    };
+  }
+
   async function createJourney(body,role) {
     if(!ADMISSION_ROLES.has(role)) throw fail(403,"DEMO_ROLE_FORBIDDEN","El perfil DEMO seleccionado no puede ejecutar este flujo sintético.");
     assertFields(body,new Set(["hospitalId","serviceId","triageAcuity","idempotencyKey","ageYears","sexAtRegistration","observations","evolutionNote","consultationSpecialty","requestedBedId"]));
@@ -319,12 +383,19 @@ export function createSyntheticOperationsService({pool}) {
         [randomUUID(),encounterId,evolutionNote,role]
       );
       events.push(await appendEvent(client,encounterId,"evolution.recorded",role,{classification:"SYNTHETIC_ONLY"}));
+      let consultationTask=null;
       if(consultation) {
         await client.query(
           "INSERT INTO synthetic_demo.consultations(consultation_id,encounter_id,specialty_code,status,requested_by_role) VALUES($1,$2,$3,'requested',$4)",
           [randomUUID(),encounterId,consultation,role]
         );
         events.push(await appendEvent(client,encounterId,"consultation.requested",role,{specialtyCode:consultation}));
+        consultationTask=await createConsultationFollowUpTask(client,{
+          encounterId,
+          patientReference,
+          hospitalId,
+          serviceId
+        },consultation,role);
       }
       const reviewerRole=REVIEW_ROLES.has(role)?role:"director";
       const reviewNote="Checkpoint de revisión de demostración. No constituye interpretación ni atestación clínica.";
@@ -344,6 +415,7 @@ export function createSyntheticOperationsService({pool}) {
         eventCount:events.length,
         events,
         review:{decision:"deferred",reviewType:"SIMULATED_DEMO_ROLE_REVIEW",clinicalAttestation:false},
+        consultationTask,
         classification:"SYNTHETIC_ONLY"
       };
       await finishCommand(client,key,response);
