@@ -112,3 +112,27 @@ test("OIDC workforce config uses a dedicated callback on the MEDFLOW origin", ()
     redirectUriEnv: "MEDFLOW_OIDC_WORKFORCE_REDIRECT_URI"
   }), /same MEDFLOW origin/);
 });
+
+
+test("clinical-documentation mobile OIDC config uses its own registered callback on the MEDFLOW origin", () => {
+  const config = loadOidcBrowserConfig({
+    ...valid,
+    MEDFLOW_OIDC_CLINICAL_DOCUMENTATION_REDIRECT_URI: "https://medflow.example.org/core/clinical-documentation.html",
+    MEDFLOW_OIDC_CLINICAL_DOCUMENTATION_CLIENT_ID: "medflow-clinical-documentation-client"
+  }, {
+    redirectPath: "/core/clinical-documentation.html",
+    redirectUriEnv: "MEDFLOW_OIDC_CLINICAL_DOCUMENTATION_REDIRECT_URI",
+    clientIdEnv: "MEDFLOW_OIDC_CLINICAL_DOCUMENTATION_CLIENT_ID"
+  });
+  assert.equal(config.redirect_uri, "https://medflow.example.org/core/clinical-documentation.html");
+  assert.equal(config.client_id, "medflow-clinical-documentation-client");
+  assert.equal(config.audience, valid.MEDFLOW_OIDC_AUDIENCE);
+  assert.throws(() => loadOidcBrowserConfig({
+    ...valid,
+    MEDFLOW_OIDC_CLINICAL_DOCUMENTATION_REDIRECT_URI: "https://attacker.example.org/core/clinical-documentation.html"
+  }, {
+    redirectPath: "/core/clinical-documentation.html",
+    redirectUriEnv: "MEDFLOW_OIDC_CLINICAL_DOCUMENTATION_REDIRECT_URI",
+    clientIdEnv: "MEDFLOW_OIDC_CLINICAL_DOCUMENTATION_CLIENT_ID"
+  }), /same MEDFLOW origin/);
+});

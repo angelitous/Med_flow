@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/contracts/v1/clinical-document-configuration.schema.json",
+  "title": "MEDFLOW governed clinical document configuration v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_type",
+    "artifact_code",
+    "document_type",
+    "service_id",
+    "target_role_code",
+    "schema_version",
+    "content",
+    "effective_from",
+    "effective_until"
+  ],
+  "properties": {
+    "artifact_type": {
+      "enum": [
+        "template",
+        "policy"
+      ]
+    },
+    "artifact_code": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,95}$"
+    },
+    "document_type": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "progress_note",
+        "assessment_note",
+        "procedure_note",
+        "handoff_summary",
+        "discharge_summary",
+        "administrative_note",
+        null
+      ]
+    },
+    "service_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-fA-F-]{36}$"
+    },
+    "target_role_code": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z][a-z0-9_-]{1,63}$"
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "effective_from": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "effective_until": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "authority_class": {
+      "enum": [
+        "law_regulation",
+        "institution_policy",
+        "clinical_guideline",
+        "quality_recommendation"
+      ]
+    },
+    "authority_reference": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 240
+    },
+    "source_title": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 240
+    },
+    "issuing_body": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 180
+    },
+    "source_uri": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uri",
+      "maxLength": 2048
+    },
+    "content": {
+      "type": "object"
+    },
+    "authority_source_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "authority_source_version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "authority_locator": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "artifact_type": {
+          "const": "template"
+        },
+        "document_type": {
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "medflow.clinical-document-template.v1"
+        },
+        "content": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "sections"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 160
+            },
+            "sections": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 30,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "section_code",
+                  "label",
+                  "required",
+                  "allowed_states",
+                  "input_modes"
+                ],
+                "properties": {
+                  "section_code": {
+                    "enum": [
+                      "interval_history",
+                      "subjective",
+                      "objective",
+                      "vitals",
+                      "relevant_results",
+                      "problem_assessment",
+                      "differential",
+                      "reasoning",
+                      "plan",
+                      "treatment_response",
+                      "prognosis",
+                      "follow_up",
+                      "precautions",
+                      "other_approved"
+                    ]
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "required": {
+                    "type": "boolean"
+                  },
+                  "allowed_states": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "enum": [
+                        "present",
+                        "unknown",
+                        "not_assessed",
+                        "not_applicable",
+                        "patient_declined",
+                        "unavailable",
+                        "needs_clarification"
+                      ]
+                    }
+                  },
+                  "input_modes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "enum": [
+                        "free_text",
+                        "structured_form",
+                        "imported_source"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "authority_class"
+            ]
+          },
+          {
+            "required": [
+              "authority_reference"
+            ]
+          },
+          {
+            "required": [
+              "source_title"
+            ]
+          },
+          {
+            "required": [
+              "issuing_body"
+            ]
+          },
+          {
+            "required": [
+              "source_uri"
+            ]
+          },
+          {
+            "required": [
+              "authority_source_id"
+            ]
+          },
+          {
+            "required": [
+              "authority_source_version"
+            ]
+          },
+          {
+            "required": [
+              "authority_locator"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "required": [
+        "authority_class",
+        "authority_reference",
+        "source_title",
+        "issuing_body",
+        "authority_source_id",
+        "authority_source_version",
+        "authority_locator"
+      ],
+      "properties": {
+        "artifact_type": {
+          "const": "policy"
+        },
+        "schema_version": {
+          "const": "medflow.clinical-document-policy.v1"
+        },
+        "content": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "statement",
+            "policy_points"
+          ],
+          "properties": {
+            "statement": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 4000
+            },
+            "policy_points": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 1000
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
