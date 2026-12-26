@@ -38,7 +38,7 @@ CREATE INDEX synthetic_task_events_timeline ON synthetic_demo.task_events(task_i
 CREATE TRIGGER synthetic_task_events_append_only BEFORE UPDATE OR DELETE ON synthetic_demo.task_events
   FOR EACH ROW EXECUTE FUNCTION synthetic_demo.reject_immutable_mutation();
 
-CREATE FUNCTION synthetic_demo.require_task_event_for_mutation() RETURNS trigger LANGUAGE plpgsql AS $
+CREATE FUNCTION synthetic_demo.require_task_event_for_mutation() RETURNS trigger LANGUAGE plpgsql AS $task_check$
 DECLARE
   event_exists boolean;
 BEGIN
@@ -88,7 +88,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$task_check$;
 
 CREATE CONSTRAINT TRIGGER synthetic_task_mutation_requires_event
   AFTER INSERT OR UPDATE ON synthetic_demo.tasks
