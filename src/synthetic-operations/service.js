@@ -397,6 +397,69 @@ export function createSyntheticOperationsService({pool}) {
     } finally {client.release();}
   }
 
+  async function createDischargeFollowUpTask(client, encounter, actorRole) {
+    const taskKey = "TASK-ENCOUNTER-DISCHARGE-" + encounter.encounter_id;
+    const inserted = await client.query(
+      "INSERT INTO synthetic_demo.tasks " +
+      "(task_id,task_key,hospital_id,service_id,encounter_id,category,title,related_reference,assigned_role,priority,status,due_at,record_version,classification,created_by_role) " +
+      "VALUES ($1,$2,$3,$4,$5,'quality',$6,$7,'quality','normal','open',now()+INTERVAL '24 hours',1,'SYNTHETIC_ONLY',$8) " +
+      "ON CONFLICT (task_key) DO NOTHING RETURNING task_id",
+      [
+        randomUUID(),
+        taskKey,
+        encounter.hospital_id,
+        encounter.service_id,
+        encounter.encounter_id,
+        "Verificar consistencia administrativa posterior al egreso",
+        encounter.patient_reference,
+        actorRole
+      ]
+    );
+    if (inserted.rowCount === 0) {
+      const existing = await client.query(
+        "SELECT task_id,task_key,status,record_version FROM synthetic_demo.tasks WHERE task_key=$1",
+        [taskKey]
+      );
+      if (existing.rowCount !== 1) {
+        throw fail(500,"DISCHARGE_FOLLOW_UP_TASK_MISSING","No se pudo reconciliar la tarea posterior al egreso.");
+      }
+      return {
+        id: existing.rows[0].task_id,
+        taskKey: existing.rows[0].task_key,
+        status: existing.rows[0].status,
+        recordVersion: existing.rows[0].record_version,
+        created: false
+      };
+    }
+
+    const taskId = inserted.rows[0].task_id;
+    await client.query(
+      "INSERT INTO synthetic_demo.task_events " +
+      "(event_id,task_id,event_version,event_type,actor_role,payload) " +
+      "VALUES ($1,$2,1,'task.created','system',$3::jsonb)",
+      [
+        randomUUID(),
+        taskId,
+        JSON.stringify({
+          category:"quality",
+          assignedRole:"quality",
+          priority:"normal",
+          recordVersion:1,
+          sourceEvent:"encounter.discharged",
+          sourceEncounterId:encounter.encounter_id,
+          classification:"SYNTHETIC_ONLY"
+        })
+      ]
+    );
+    return {
+      id: taskId,
+      taskKey,
+      status:"open",
+      recordVersion:1,
+      created:true
+    };
+  }
+
   async function dischargeJourney(encounterId,body,role) {
     if(!ADMISSION_ROLES.has(role)) throw fail(403,"DEMO_ROLE_FORBIDDEN","El perfil DEMO seleccionado no puede ejecutar egresos sintéticos.");
     assertFields(body,new Set(["idempotencyKey","dischargeSummary"]));
@@ -415,7 +478,15 @@ export function createSyntheticOperationsService({pool}) {
       await client.query("UPDATE synthetic_demo.beds SET status='available',updated_at=now() WHERE bed_id=$1",[active.bed_id]);
       await updateEncounter(client,encounterId,{status:"discharged",dischargedAt:new Date().toISOString()});
       const event=await appendEvent(client,encounterId,"encounter.discharged",role,{summary,bedReleased:active.bed_code});
-      const response={encounterId,status:"discharged",releasedBed:{id:active.bed_id,code:active.bed_code},event,classification:"SYNTHETIC_ONLY"};
+      const followUpTask=await createDischargeFollowUpTask(client,encounter,role);
+      const response={
+        encounterId,
+        status:"discharged",
+        releasedBed:{id:active.bed_id,code:active.bed_code},
+        event,
+        followUpTask,
+        classification:"SYNTHETIC_ONLY"
+      };
       await finishCommand(client,key,response);
       await client.query("COMMIT");
       return {status:201,body:{environment:"SYNTHETIC_ONLY",replayed:false,data:response}};
@@ -911,7 +982,7 @@ export function createSyntheticOperationsService({pool}) {
   async function listTasks() {
     const result = await pool.query(
       "SELECT t.task_id,t.task_key,t.hospital_id,h.short_name AS hospital_short_name,t.service_id,s.name AS service_name," +
-      "t.category,t.title,t.related_reference,t.assigned_role,t.priority,t.status,t.due_at,t.record_version," +
+      "t.category,t.title,t.related_reference,t.encounter_id,t.assigned_role,t.priority,t.status,t.due_at,t.record_version," +
       "t.classification,t.created_at,t.updated_at " +
       "FROM synthetic_demo.tasks t " +
       "JOIN synthetic_demo.hospitals h ON h.hospital_id=t.hospital_id " +
@@ -928,6 +999,7 @@ export function createSyntheticOperationsService({pool}) {
       category: row.category,
       patient: row.related_reference,
       relatedReference: row.related_reference,
+      encounterId: row.encounter_id,
       owner: TASK_ROLE_LABELS[row.assigned_role] || row.assigned_role,
       assignedRole: row.assigned_role,
       priority: TASK_PRIORITY_LABELS[row.priority] || row.priority,
@@ -975,7 +1047,7 @@ export function createSyntheticOperationsService({pool}) {
     const result = await pool.query(
       "SELECT t.task_id,t.task_key,t.hospital_id,h.short_name AS hospital_short_name,t.service_id,s.name AS service_name," +
       "t.category,t.title,t.related_reference,t.assigned_role,t.priority,t.status,t.due_at,t.record_version," +
-      "t.classification,t.created_by_role,t.created_at,t.updated_at " +
+      "t.classification,t.created_by_role,t.encounter_id,t.created_at,t.updated_at " +
       "FROM synthetic_demo.tasks t JOIN synthetic_demo.hospitals h ON h.hospital_id=t.hospital_id " +
       "LEFT JOIN synthetic_demo.services s ON s.hospital_id=t.hospital_id AND s.service_id=t.service_id " +
       "WHERE t.task_id=$1",
@@ -995,6 +1067,7 @@ export function createSyntheticOperationsService({pool}) {
         title: row.title,
         category: row.category,
         relatedReference: row.related_reference,
+        encounterId: row.encounter_id,
         assignedRole: row.assigned_role,
         owner: TASK_ROLE_LABELS[row.assigned_role] || row.assigned_role,
         priority: row.priority,

@@ -15,6 +15,8 @@ For Linux/macOS use the equivalent commands in `deployment/README.md`. Do not us
 
 With the stack running, execute `npm run medflow:demo:smoke`. The check verifies the health endpoint, the three user-facing workspaces, PostgreSQL-backed synthetic operations, the three-hospital catalogue, Workforce read model, persisted task queue and synthetic campus routes. It performs no writes.
 
+Discharging a synthetic encounter also creates one quality follow-up task linked by the opaque synthetic encounter UUID. Task creation, its `task.created` event and encounter discharge share a PostgreSQL transaction; an idempotent replay returns the existing task rather than creating another.
+
 CI also runs a disposable end-to-end path: it creates and completes a persisted task using optimistic version checks, validates its append-only history, creates a synthetic encounter, checks its event chain, transfers it to another modeled hospital, discharges it, verifies that the bed is released, restarts the application container and confirms that both the completed task and discharged encounter remain queryable from PostgreSQL.
 
 
