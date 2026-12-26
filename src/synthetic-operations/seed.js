@@ -153,6 +153,7 @@ async function seedSyntheticTasks(client, profile) {
           category: task.category,
           assignedRole: task.assignedRole,
           priority: task.priority,
+          recordVersion: 1,
           classification: "SYNTHETIC_ONLY"
         })]
       );
