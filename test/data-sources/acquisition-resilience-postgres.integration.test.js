@@ -6,7 +6,8 @@ import { Pool } from "pg";
 import {
   buildIngestionPlan,
   buildProvenanceChain,
-  persistIngestionBatch
+  persistIngestionBatch,
+  persistIngestionBatchWithRetry
 } from "../../src/data-sources/acquisition-resilience.js";
 
 function assertDisposableDatabase(connectionString) {
@@ -210,4 +211,30 @@ test("PostgreSQL ingestion is atomic, restart-idempotent, correction-safe and pr
     '(SELECT count(*)::int FROM "' + schema + '".provenance_nodes) AS provenance'
   );
   assert.deepEqual(counts.rows[0], { batches: 3, events: 4, provenance: 6 });
+
+  const concurrentPlan = buildIngestionPlan({
+    batchId: "concurrent-replay-20261226-001", sourceId: "mimic_iv", sourceVersion: "3.1",
+    sourceFileSha256: "7".repeat(64), receivedAt: "2026-12-26T20:00:00.000Z",
+    events: [{ sourceEntity: "labevents", sourceEventId: "concurrent-lab-row-1",
+      eventTime: "2026-12-26T19:55:00.000Z", payload: { itemid: 50809, valuenum: 7.4 } }]
+  });
+  const concurrentProvenance = buildProvenanceChain({
+    sourceId: "mimic_iv", sourceVersion: "3.1", sourceFileSha256: "7".repeat(64),
+    transformations: [{ name: "parse-labevents", version: "git:ingest-a1",
+      outputSha256: "8".repeat(64), rowCount: 1, executedAt: "2026-12-26T20:01:00.000Z" }]
+  });
+  client.release();
+  client = null;
+  const concurrentResults = await Promise.all([1, 2].map(() =>
+    persistIngestionBatchWithRetry({ clientFactory: () => pool.connect(), schema,
+      plan: concurrentPlan, provenanceChain: concurrentProvenance })
+  ));
+  assert.deepEqual(concurrentResults.map(item => item.status).sort(), ["COMMITTED", "IDEMPOTENT_REPLAY"]);
+  client = await pool.connect();
+  counts = await client.query(
+    'SELECT (SELECT count(*)::int FROM "' + schema + '".ingest_batches) AS batches, ' +
+    '(SELECT count(*)::int FROM "' + schema + '".ingest_events) AS events, ' +
+    '(SELECT count(*)::int FROM "' + schema + '".provenance_nodes) AS provenance'
+  );
+  assert.deepEqual(counts.rows[0], { batches: 4, events: 5, provenance: 8 });
 });
