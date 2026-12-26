@@ -8,6 +8,7 @@ const PURPOSES = new Set([
 ]);
 const OUTCOME_TYPES = new Set(["BINARY", "CONTINUOUS", "TIME_TO_EVENT"]);
 const PREDICTOR_KINDS = new Set(["NUMERIC", "CATEGORICAL", "ORDINAL"]);
+const ANALYSIS_UNITS = new Set(["PATIENT", "HOSPITAL_ADMISSION", "ICU_STAY", "PATIENT_UNIT_STAY", "EMERGENCY_VISIT"]);
 const FORBIDDEN_PREDICTOR_FIELDS = new Set([
   "hospital_expire_flag",
   "deathtime",
@@ -133,8 +134,19 @@ export function validateResearchExperiment({ experiment, datasetManifest } = {})
   if (!isObject(outcome)) {
     addIssue(issues, "OUTCOME_REQUIRED", "outcome", "A source-defined outcome contract is required");
   } else {
-    for (const field of ["name", "table", "field", "definition", "ascertainment"]) {
+    for (const field of ["name", "table", "field", "definition", "ascertainment", "missingPolicy"]) {
       requireText(outcome[field], "outcome." + field, issues);
+    }
+    if (!["EXCLUDE_FROM_COHORT", "BLOCK"].includes(outcome.missingPolicy)) {
+      addIssue(issues, "OUTCOME_MISSING_POLICY_INVALID", "outcome.missingPolicy", "Missing outcome policy must be EXCLUDE_FROM_COHORT or BLOCK");
+    }
+    if (outcome.type === "BINARY") {
+      requireText(outcome.positiveLabel, "outcome.positiveLabel", issues);
+      requireText(outcome.negativeLabel, "outcome.negativeLabel", issues);
+      if (typeof outcome.positiveLabel === "string" && typeof outcome.negativeLabel === "string" &&
+          outcome.positiveLabel.trim() === outcome.negativeLabel.trim()) {
+        addIssue(issues, "BINARY_LABELS_NOT_DISTINCT", "outcome", "Positive and negative labels must be distinct source values");
+      }
     }
     if (!OUTCOME_TYPES.has(outcome.type)) {
       addIssue(issues, "OUTCOME_TYPE_UNSUPPORTED", "outcome.type", "Outcome type must be BINARY, CONTINUOUS or TIME_TO_EVENT");
@@ -161,6 +173,19 @@ export function validateResearchExperiment({ experiment, datasetManifest } = {})
       );
     }
     validateWindow(index.featureLookback, "index.featureLookback", issues, { allowZero: true });
+  }
+
+  const analysisUnit = experiment.analysisUnit;
+  if (!isObject(analysisUnit)) {
+    addIssue(issues, "ANALYSIS_UNIT_REQUIRED", "analysisUnit", "The observational unit and its source keys must be explicit");
+  } else {
+    for (const field of ["type", "table", "keyField", "groupingKeyField"]) {
+      requireText(analysisUnit[field], "analysisUnit." + field, issues);
+    }
+    if (!ANALYSIS_UNITS.has(analysisUnit.type)) {
+      addIssue(issues, "ANALYSIS_UNIT_UNSUPPORTED", "analysisUnit.type", "Unsupported analysis unit");
+    }
+    tableFor(analysisUnit.table, "analysisUnit.table");
   }
 
   if (!Array.isArray(experiment.predictors) || experiment.predictors.length === 0) {
@@ -220,6 +245,9 @@ export function validateResearchExperiment({ experiment, datasetManifest } = {})
     if (!isObject(split.ratios) || !isObject(manifestSplit?.ratios) ||
         ["train", "validation", "test"].some(key => split.ratios[key] !== manifestSplit.ratios[key])) {
       addIssue(issues, "SPLIT_RATIOS_MISMATCH", "splitPolicy.ratios", "Experiment ratios must exactly match the dataset manifest");
+    }
+    if (analysisUnit && String(analysisUnit.groupingKeyField ?? "").toLowerCase() !== String(manifestSplit?.grouping ?? "").toLowerCase()) {
+      addIssue(issues, "ANALYSIS_GROUPING_FIELD_MISMATCH", "analysisUnit.groupingKeyField", "Analysis-unit person grouping key must match the immutable patient split key");
     }
   }
 
