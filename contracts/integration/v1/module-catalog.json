@@ -409,7 +409,8 @@
         "public/core/clinical-documentation-icon.svg",
         "public/core/clinical-documentation-sw.js",
         "public/core/oidc-pkce-client.js",
-        "test/infrastructure/oidc-browser-config.test.js"
+        "test/infrastructure/oidc-browser-config.test.js",
+        "test/clinical-documentation/clinical-documentation-pwa.test.js"
       ],
       "dependsOn": [
         {
