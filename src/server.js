@@ -197,8 +197,8 @@ const server=http.createServer(async(req,res)=>{
     }
     if(runtimeMode==="demo"&&url.pathname.startsWith("/api/synthetic-operations/")){
       if(!syntheticOperations)return json(res,503,{error:{code:"SYNTHETIC_DATABASE_NOT_CONFIGURED",message:"La base de operaciones sintéticas no está configurada. El padrón DEMO original permanece separado."}});
-      if(!["GET","POST"].includes(req.method))return json(res,405,{error:{code:"METHOD_NOT_ALLOWED",message:"Método no permitido."}});
-      const body=req.method==="POST"?await readBody(req,65536):undefined;
+      if(!["GET","POST","PATCH"].includes(req.method))return json(res,405,{error:{code:"METHOD_NOT_ALLOWED",message:"Método no permitido."}});
+      const body=["POST","PATCH"].includes(req.method)?await readBody(req,65536):undefined;
       const result=await syntheticOperations.handle(req.method,url.pathname,body,roleOf(req));
       return json(res,result.status,result.body);
     }
