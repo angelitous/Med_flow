@@ -126,7 +126,8 @@ export async function downloadResumableArtifact({
       return { status: "ALREADY_PRESENT", path: finalPath, sizeBytes: existing.size, sha256: digest, verificationMode: expectedSha256 ? "PROVIDER_SHA256_MATCHED" : "LOCAL_SHA256_ONLY", archive };
     }
     if (!existing.isFile()) fail("DESTINATION_NOT_REGULAR_FILE", "The destination exists and is not a regular file");
-    if (force) await rm(finalPath, { force: true });
+    // Keep the last known-good artifact until the replacement has been fully
+    // downloaded, checksummed and archive-verified. --force is not destructive.
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
   }
@@ -198,8 +199,14 @@ export async function downloadResumableArtifact({
       const handle = await open(partialPath, "r");
       try { await handle.sync(); } finally { await handle.close(); }
       try {
-        await link(partialPath, finalPath);
-        await unlink(partialPath);
+        if (force) {
+          // Same-directory rename atomically replaces the prior file on supported
+          // filesystems; on failure the last known-good destination remains intact.
+          await rename(partialPath, finalPath);
+        } else {
+          await link(partialPath, finalPath);
+          await unlink(partialPath);
+        }
       } catch (error) {
         if (error.code === "EEXIST") fail("DESTINATION_EXISTS", "Another process published the destination during download");
         throw error;
@@ -639,4 +646,77 @@ export async function persistIngestionBatch(client, { schema, plan, provenanceCh
     await client.query("ROLLBACK").catch(() => {});
     throw error;
   }
+}
+
+
+const TRANSIENT_POSTGRES_CODES = new Set([
+  "40001", // serialization_failure
+  "40P01", // deadlock_detected
+  "55P03", // lock_not_available
+  "57P01", // admin_shutdown
+  "57P02", // crash_shutdown
+  "57P03"  // cannot_connect_now
+]);
+const TRANSIENT_CONNECTION_CODES = new Set([
+  "ECONNRESET", "ECONNREFUSED", "ETIMEDOUT", "EPIPE",
+  "EHOSTUNREACH", "ENETUNREACH", "ECONNABORTED"
+]);
+
+export function isRetryablePostgresFailure(error) {
+  const code = String(error?.code || "");
+  return TRANSIENT_POSTGRES_CODES.has(code) ||
+    TRANSIENT_CONNECTION_CODES.has(code) ||
+    code.startsWith("08");
+}
+
+/**
+ * Reconnect-safe transactional ingestion retry. The exact same immutable plan,
+ * batch ID, source file digest and provenance chain are replayed on every try.
+ * The caller supplies a pool/client factory; this function never selects a DB.
+ */
+export async function persistIngestionBatchWithRetry({
+  clientFactory,
+  schema,
+  plan,
+  provenanceChain = [],
+  maxRetries = 4,
+  baseDelayMs = 100,
+  maxDelayMs = 4000,
+  sleep = milliseconds => new Promise(resolveSleep => setTimeout(resolveSleep, milliseconds)),
+  random = Math.random,
+  onRetry = noop,
+  faultAt = null
+} = {}) {
+  if (typeof clientFactory !== "function" ||
+      !Number.isSafeInteger(maxRetries) || maxRetries < 0 || maxRetries > 12 ||
+      !Number.isFinite(baseDelayMs) || baseDelayMs < 0 ||
+      !Number.isFinite(maxDelayMs) || maxDelayMs < baseDelayMs ||
+      typeof sleep !== "function" || typeof random !== "function" || typeof onRetry !== "function") {
+    fail("INVALID_INGESTION_RETRY_CONFIGURATION", "Ingestion retry configuration or clientFactory is invalid");
+  }
+  let lastError;
+  for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+    let client = null;
+    let attemptError = null;
+    try {
+      client = await clientFactory();
+      const result = await persistIngestionBatch(client, { schema, plan, provenanceChain, faultAt });
+      return { ...result, attempts: attempt + 1 };
+    } catch (error) {
+      attemptError = error;
+      lastError = error;
+    } finally {
+      if (client && typeof client.release === "function") {
+        if (attemptError && isRetryablePostgresFailure(attemptError)) client.release(attemptError);
+        else client.release();
+      }
+    }
+    if (!isRetryablePostgresFailure(lastError) || attempt >= maxRetries) throw lastError;
+    const exponential = Math.min(maxDelayMs, baseDelayMs * (2 ** attempt));
+    const jitter = 0.75 + Math.max(0, Math.min(1, random())) * 0.5;
+    const delayMs = Math.min(maxDelayMs, Math.round(exponential * jitter));
+    onRetry({ attempt: attempt + 1, nextAttempt: attempt + 2, delayMs, code: lastError.code || "DATABASE_CONNECTION_FAILURE" });
+    await sleep(delayMs);
+  }
+  throw lastError || new Error("PostgreSQL ingestion failed without a recorded error");
 }
