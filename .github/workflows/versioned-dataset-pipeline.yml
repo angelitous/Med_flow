@@ -1,0 +1,53 @@
+name: versioned-dataset-pipeline
+
+on:
+  pull_request:
+    branches:
+      - integration/medflow-platform-train-20261223
+    paths:
+      - "src/data-sources/versioned-dataset.js"
+      - "scripts/versioned-dataset.js"
+      - "test/data-sources/versioned-dataset.test.js"
+      - "research/critical-care-schema-snapshots/**"
+      - "src/data-sources/critical-care/schema-parity.js"
+      - "docs/research/versioned-dataset-and-streaming-dataloader.md"
+      - "package.json"
+      - ".github/workflows/versioned-dataset-pipeline.yml"
+  push:
+    branches:
+      - feat/reproducible-versioned-datasets-dataloader-20261226
+    paths:
+      - "src/data-sources/versioned-dataset.js"
+      - "scripts/versioned-dataset.js"
+      - "test/data-sources/versioned-dataset.test.js"
+      - "research/critical-care-schema-snapshots/**"
+      - "src/data-sources/critical-care/schema-parity.js"
+      - "docs/research/versioned-dataset-and-streaming-dataloader.md"
+      - "package.json"
+      - ".github/workflows/versioned-dataset-pipeline.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  reproducible-dataset-and-streaming-loader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6.3.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Verify dataset CLI contract
+        run: npm run medflow:dataset -- help
+
+      - name: Build synthetic MIMIC/eICU datasets and exercise streaming DataLoader
+        run: node --test test/data-sources/versioned-dataset.test.js
