@@ -44,6 +44,7 @@ test("data-source stage records duplicate-content audit without deleting source 
     assert.equal(lineage.nodes.length, 1);
     assert.equal(lineage.nodes[0].nodeType, "SOURCE_FILE");
     assert.equal(lineage.nodes[0].contentSha256, lineage.sourceFileSha256);
+    assert.equal(manifest.package.files.find(file => file.fileIndex === lineage.fileIndex).sha256, lineage.sourceFileSha256);
     assert.equal(verifyProvenanceChain(lineage.nodes).valid, true);
   }
 });
