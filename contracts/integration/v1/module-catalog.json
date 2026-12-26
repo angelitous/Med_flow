@@ -398,7 +398,9 @@
         "test/clinical-documentation/clinical-document-contract.test.js",
         "test/infrastructure/clinical-document.integration.test.js",
         "src/clinical-documentation/clinical-evolution-contract.js",
-        "test/clinical-documentation/clinical-evolution-contract.test.js"
+        "test/clinical-documentation/clinical-evolution-contract.test.js",
+        "contracts/v2/clinical-evolution-draft-create.schema.json",
+        "db/migrations/0052_clinical_document_authored_source_provenance.sql"
       ],
       "dependsOn": [
         {
