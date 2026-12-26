@@ -180,6 +180,10 @@ async function createAndCompleteJourney(hospitals) {
     })
   });
   assert(dischargeResponse?.data?.status === "discharged", "Synthetic discharge failed");
+  const dischargeFollowUp = dischargeResponse?.data?.followUpTask;
+  assert(dischargeFollowUp?.id && dischargeFollowUp.status === "open",
+    "Discharge response did not include its committed quality follow-up task: " +
+    JSON.stringify(dischargeFollowUp ?? null));
 
   const finalDetail = await request("/api/synthetic-operations/journeys/" + encounterId);
   assert(finalDetail?.data?.encounter?.status === "discharged", "The final encounter state is not discharged");
@@ -201,9 +205,14 @@ async function createAndCompleteJourney(hospitals) {
     "Bed inventory reconciliation failed after the workflow");
   assert((journeysResponse?.data || []).some((journey) => journey.encounter_id === encounterId),
     "The discharged encounter is missing from the persisted journey list");
-  const followUpTask = (taskBoardResponse?.data?.tasks || []).find(task => task.encounterId === encounterId);
-  assert(followUpTask?.id && followUpTask.category === "quality" && followUpTask.status === "open",
-    "Discharge did not create its linked quality follow-up task");
+  const followUpTask = (taskBoardResponse?.data?.tasks || []).find(task => task.id === dischargeFollowUp.id);
+  assert(followUpTask?.id && followUpTask.encounterId === encounterId &&
+    followUpTask.category === "quality" && followUpTask.status === "open",
+    "Committed discharge task was not present in the persisted queue. " +
+    "Response=" + JSON.stringify(dischargeFollowUp) +
+    " QueueMatches=" + JSON.stringify((taskBoardResponse?.data?.tasks || [])
+      .filter(task => task.encounterId === encounterId)
+      .map(task => ({id:task.id,category:task.category,status:task.status}))));
   const followUpDetail = await request("/api/synthetic-operations/tasks/" + followUpTask.id);
   assert(followUpDetail?.data?.task?.encounterId === encounterId,
     "Discharge follow-up task does not retain its encounter link");
