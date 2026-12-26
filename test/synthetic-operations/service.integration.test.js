@@ -438,6 +438,23 @@ test("synthetic task queue is persisted, role-scoped, idempotent and append-only
     assert.equal(privileges.rows[0].can_update_status,true);
     assert.equal(privileges.rows[0].can_update_title,false);
     assert.equal(privileges.rows[0].can_update_events,false);
+
+    const client=await pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query(
+        "UPDATE synthetic_demo.tasks SET status='blocked',record_version=record_version+1,updated_at=now() WHERE task_id=$1",
+        [task.id]
+      );
+      await assert.rejects(
+        client.query("COMMIT"),
+        error=>String(error.message).includes("matching task.status_changed event")
+      );
+      await client.query("ROLLBACK");
+    } finally {
+      client.release();
+    }
+
     const updatedBoard=await service.handle("GET","/api/synthetic-operations/tasks",undefined,"director");
     assert.equal(updatedBoard.body.data.counts.completed,1);
     assert.equal(updatedBoard.body.data.counts.open,8);
