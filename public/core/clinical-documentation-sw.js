@@ -36,6 +36,9 @@ self.addEventListener("fetch", event => {
     return;
   }
 
+  // Never persist OIDC authorization codes/state or arbitrary query-bearing URLs.
+  if (url.search) return;
+
   if (!STATIC_ASSETS.includes(url.pathname)) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
