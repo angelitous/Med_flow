@@ -59,6 +59,20 @@ jobs:
           docker compose --project-name medflow-demo --env-file deployment/demo.env -f deployment/compose.demo.yaml config --quiet
           docker compose --project-name medflow-demo --env-file deployment/demo.env -f deployment/compose.demo.yaml up --build --detach
 
+      - name: Assert loopback-only app publishing and private PostgreSQL
+        shell: bash
+        run: |
+          app_ports="$(docker inspect --format '{{json .NetworkSettings.Ports}}' medflow-synthetic-demo)"
+          db_ports="$(docker inspect --format '{{json .NetworkSettings.Ports}}' medflow-synthetic-demo-db)"
+          edge_options="$(docker network inspect --format '{{json .Options}}' medflow-demo_demo-edge)"
+          printf 'App published ports: %s\n' "$app_ports"
+          printf 'PostgreSQL published ports: %s\n' "$db_ports"
+          printf 'Demo edge options: %s\n' "$edge_options"
+          [[ "$app_ports" == *'"HostIp":"127.0.0.1"'* && "$app_ports" == *'"HostPort":"4173"'* ]]
+          [[ "$db_ports" != *'"HostPort"'* ]]
+          [[ "$edge_options" == *'"com.docker.network.bridge.enable_ip_masquerade":"false"'* ]]
+          [[ "$edge_options" == *'"com.docker.network.bridge.enable_icc":"false"'* ]]
+
       - name: Run read-only presentation smoke checks
         run: npm run medflow:demo:smoke
 
@@ -66,6 +80,8 @@ jobs:
         if: failure()
         run: |
           docker compose --project-name medflow-demo --env-file deployment/demo.env -f deployment/compose.demo.yaml ps --all
+          docker inspect --format '{{json .NetworkSettings.Ports}}' medflow-synthetic-demo || true
+          docker inspect --format '{{json .NetworkSettings.Ports}}' medflow-synthetic-demo-db || true
           docker compose --project-name medflow-demo --env-file deployment/demo.env -f deployment/compose.demo.yaml logs --no-color --tail=160 medflow-demo medflow-demo-migrate synthetic-demo-db
 
       - name: Exercise the persisted synthetic hospital journey
