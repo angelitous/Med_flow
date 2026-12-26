@@ -239,6 +239,7 @@ CREATE TRIGGER clinical_document_configuration_revision_immutable
 CREATE TABLE clinical.document_configuration_transitions (
   tenant_id uuid NOT NULL,
   facility_id uuid NOT NULL,
+  purpose_code text NOT NULL CHECK (purpose_code IN ('treatment','quality','research')),
   id uuid NOT NULL DEFAULT gen_random_uuid(),
   configuration_id uuid NOT NULL,
   version integer NOT NULL,
