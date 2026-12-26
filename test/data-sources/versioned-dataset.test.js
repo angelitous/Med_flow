@@ -104,6 +104,8 @@ test("MIMIC-IV streaming dataset is content-addressed, patient-split and preserv
 
   const mimicTable = first.manifest.tables.find(item => item.key === "icu.chartevents");
   assert.equal(mimicTable.timeModel, "SOURCE_TIMESTAMP_WITHOUT_TIME_ZONE");
+  assert.equal(mimicTable.sourcePrimaryKeyDeclared, false);
+  assert.equal(mimicTable.identityMethod, "SOURCE_FILE_ROW_ORDINAL");
   const assignments = await collectSplitAssignments({
     manifestPath: join(first.datasetDirectory, "dataset-manifest.json"),
     sourceRoot
