@@ -10,6 +10,10 @@ import {
   createClinicalDocument, getClinicalDocument, submitClinicalDocument,
   reviewClinicalDocument, signClinicalDocument, amendClinicalDocument
 } from "../../src/clinical-documentation/clinical-document-repository.js";
+import {
+  createClinicalDocumentConfiguration, reviseClinicalDocumentConfiguration,
+  approveClinicalDocumentConfiguration, activateClinicalDocumentConfiguration
+} from "../../src/clinical-documentation/clinical-configuration-repository.js";
 
 const adminUrl = process.env.MEDFLOW_TEST_ADMIN_DATABASE_URL;
 const runtimeUrl = process.env.MEDFLOW_DATABASE_URL;
@@ -86,13 +90,15 @@ test("clinical document draft, independent review, verified signature and amendm
       permissions: [
         "patient.create", "encounter.create", "patient.care_team.initial_intake",
         "clinical.document.create", "clinical.document.read",
-        "clinical.document.revise", "clinical.document.submit", "clinical.document.review", "clinical.document.amend"
+        "clinical.document.revise", "clinical.document.submit", "clinical.document.review", "clinical.document.amend",
+        "clinical.configuration.create", "clinical.configuration.read", "clinical.configuration.revise"
       ]
     },
     {
       subject: reviewerSubject,
       role: "document_reviewer",
-      permissions: ["clinical.document.read", "clinical.document.review"]
+      permissions: ["clinical.document.read", "clinical.document.review",
+        "clinical.configuration.read", "clinical.configuration.approve", "clinical.configuration.activate"]
     },
     {
       subject: signerSubject,
@@ -140,6 +146,10 @@ test("clinical document draft, independent review, verified signature and amendm
   const authorReviewContext = await resolve(authorToken, "clinical.document.review", true);
   const authorAmendContext = await resolve(authorToken, "clinical.document.amend", true);
   const reviewerContext = await resolve(reviewerToken, "clinical.document.review");
+  const authorConfigurationCreateContext = await resolve(authorToken, "clinical.configuration.create");
+  const authorConfigurationReviseContext = await resolve(authorToken, "clinical.configuration.revise");
+  const reviewerConfigurationApproveContext = await resolve(reviewerToken, "clinical.configuration.approve");
+  const reviewerConfigurationActivateContext = await resolve(reviewerToken, "clinical.configuration.activate");
   const signerContext = await resolve(signerToken, "clinical.document.sign");
 
   const patient = await createPatient(app, patientCreateContext, {
@@ -261,6 +271,67 @@ test("clinical document draft, independent review, verified signature and amendm
   assert.equal(snapshot.signatures[0].revision_number, 1);
   assert.equal(snapshot.signatures[0].verification_status, "verified");
 
+  const configurationEffectiveFrom = new Date(Date.now() - 60_000).toISOString();
+  const templateConfiguration = version => ({
+    artifact_type: "template",
+    artifact_code: "synthetic-progress-note",
+    document_type: "progress_note",
+    service_id: null,
+    target_role_code: null,
+    schema_version: "medflow.clinical-document-template.v1",
+    effective_from: configurationEffectiveFrom,
+    effective_until: null,
+    content: {
+      title: "Synthetic institutional progress note v" + version,
+      sections: [{
+        section_code: "subjective",
+        label: "Subjective",
+        required: true,
+        allowed_states: ["present", "unknown", "not_assessed", "not_applicable", "patient_declined", "unavailable", "needs_clarification"],
+        input_modes: ["free_text", "structured_form", "imported_source"]
+      }]
+    }
+  });
+  const policyConfiguration = artifactCode => ({
+    artifact_type: "policy",
+    artifact_code: artifactCode,
+    document_type: "progress_note",
+    service_id: null,
+    target_role_code: null,
+    schema_version: "medflow.clinical-document-policy.v1",
+    authority_class: "institution_policy",
+    authority_reference: "SYN-DOC-" + artifactCode.toUpperCase(),
+    source_title: "Synthetic institutional documentation policy",
+    issuing_body: "Synthetic governance committee",
+    source_uri: "https://example.invalid/policies/" + artifactCode,
+    effective_from: configurationEffectiveFrom,
+    effective_until: null,
+    content: {
+      statement: "Synthetic policy content for automated tests only; it is not clinical guidance.",
+      policy_points: ["Require an independent human review before signing."]
+    }
+  });
+  const initialTemplate = await createClinicalDocumentConfiguration(
+    app, authorConfigurationCreateContext, templateConfiguration(1),
+    { idempotencyKey: "clinical-template-create-v1", correlationId: randomUUID() }
+  );
+  const initialPolicy = await createClinicalDocumentConfiguration(
+    app, authorConfigurationCreateContext, policyConfiguration("synthetic-documentation-v1"),
+    { idempotencyKey: "clinical-policy-create-v1", correlationId: randomUUID() }
+  );
+  for (const configuration of [initialTemplate, initialPolicy]) {
+    const approvedConfiguration = await approveClinicalDocumentConfiguration(
+      app, reviewerConfigurationApproveContext, configuration.id,
+      { expectedVersion: 1, idempotencyKey: randomUUID(), correlationId: randomUUID() }
+    );
+    assert.equal(approvedConfiguration.status, "approved");
+    const activeConfiguration = await activateClinicalDocumentConfiguration(
+      app, reviewerConfigurationActivateContext, configuration.id,
+      { expectedVersion: 1, idempotencyKey: randomUUID(), correlationId: randomUUID() }
+    );
+    assert.equal(activeConfiguration.status, "active");
+  }
+
   const clinicalEvolution = {
     patient_ref: patient.id,
     encounter_ref: encounter.id,
@@ -303,8 +374,45 @@ test("clinical document draft, independent review, verified signature and amendm
   );
   assert.equal(persistedEvolution.rowCount, 1);
   assert.deepEqual(persistedEvolution.rows[0].content.clinical_evolution.snapshot, clinicalEvolution);
-  assert.equal(persistedEvolution.rows[0].content.clinical_evolution.template_policy_resolution, "unresolved");
+  const v1Resolution = persistedEvolution.rows[0].content.clinical_evolution.configuration_resolution;
+  assert.equal(persistedEvolution.rows[0].content.clinical_evolution.template_policy_resolution, "resolved");
+  assert.equal(v1Resolution.template.version, 1);
+  assert.equal(v1Resolution.template.ref, "synthetic-progress-note");
+  assert.equal(v1Resolution.policy.version, 1);
+  assert.equal(v1Resolution.policy.authority_class, "institution_policy");
+  assert.equal(v1Resolution.policy_execution, "not_executed_authority_reference_only");
+  assert.match(v1Resolution.template.content_sha256, /^[a-f0-9]{64}$/);
+  assert.match(v1Resolution.policy.content_sha256, /^[a-f0-9]{64}$/);
   assert.match(persistedEvolution.rows[0].content_sha256, /^[a-f0-9]{64}$/);
+
+  const revisedTemplate = await reviseClinicalDocumentConfiguration(
+    app, authorConfigurationReviseContext, initialTemplate.id, templateConfiguration(2),
+    { expectedVersion: 1, idempotencyKey: "clinical-template-revise-v2", correlationId: randomUUID() }
+  );
+  assert.equal(revisedTemplate.version, 2);
+  const secondPolicy = await createClinicalDocumentConfiguration(
+    app, authorConfigurationCreateContext, policyConfiguration("synthetic-documentation-v2"),
+    { idempotencyKey: "clinical-policy-create-v2", correlationId: randomUUID() }
+  );
+  const secondPolicyApproved = await approveClinicalDocumentConfiguration(
+    app, reviewerConfigurationApproveContext, secondPolicy.id,
+    { expectedVersion: 1, idempotencyKey: randomUUID(), correlationId: randomUUID() }
+  );
+  assert.equal(secondPolicyApproved.status, "approved");
+  await activateClinicalDocumentConfiguration(
+    app, reviewerConfigurationActivateContext, secondPolicy.id,
+    { expectedVersion: 1, idempotencyKey: randomUUID(), correlationId: randomUUID() }
+  );
+  const revisedTemplateApproved = await approveClinicalDocumentConfiguration(
+    app, reviewerConfigurationApproveContext, initialTemplate.id,
+    { expectedVersion: 2, idempotencyKey: randomUUID(), correlationId: randomUUID() }
+  );
+  assert.equal(revisedTemplateApproved.status, "approved");
+  const revisedTemplateActivated = await activateClinicalDocumentConfiguration(
+    app, reviewerConfigurationActivateContext, initialTemplate.id,
+    { expectedVersion: 2, idempotencyKey: randomUUID(), correlationId: randomUUID() }
+  );
+  assert.equal(revisedTemplateActivated.status, "active");
 
   const authoredEvolution = {
     contract_version: 2,
@@ -341,6 +449,20 @@ test("clinical document draft, independent review, verified signature and amendm
   });
   assert.equal(authoredDocument.status, "draft");
   assert.equal(authoredDocument.revision.evidence_count, 0);
+  const authoredConfigurationSnapshot = await admin.query(
+    `SELECT content, content_sha256
+       FROM clinical.document_revisions
+      WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code='treatment'
+        AND document_id=$3 AND revision_number=1`,
+    [tenantId, facilityId, authoredDocument.document_id]
+  );
+  assert.equal(authoredConfigurationSnapshot.rowCount, 1);
+  const authoredConfiguration = authoredConfigurationSnapshot.rows[0].content.clinical_evolution.configuration_resolution;
+  assert.equal(authoredConfiguration.template.version, 2);
+  assert.equal(authoredConfiguration.policy.ref, "synthetic-documentation-v2");
+  assert.equal(authoredConfiguration.policy.authority_class, "institution_policy");
+  assert.equal(sha256Canonical(authoredConfigurationSnapshot.rows[0].content),
+    authoredConfigurationSnapshot.rows[0].content_sha256);
 
   const authoredRevision = await admin.query(
     `SELECT content, content_sha256

@@ -27,6 +27,11 @@ import {
   amendClinicalDocument
 } from "../clinical-documentation/clinical-document-repository.js";
 import {
+  listClinicalDocumentConfigurations, getClinicalDocumentConfiguration,
+  createClinicalDocumentConfiguration, reviseClinicalDocumentConfiguration,
+  approveClinicalDocumentConfiguration, activateClinicalDocumentConfiguration
+} from "../clinical-documentation/clinical-configuration-repository.js";
+import {
   validateInstitutionProfileCommand, listInstitutionProfiles, getInstitutionProfile,
   createInstitutionProfile, createInstitutionProfileRevision,
   approveInstitutionProfile, activateInstitutionProfile
@@ -229,6 +234,18 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
     const institutionProfileActivateMatch = req.method === "POST"
       ? url.pathname.match(/^\/core\/v1\/institution-profiles\/([0-9a-f-]{36})\/activate$/i)
       : null;
+    const clinicalConfigurationDetailMatch = req.method === "GET"
+      ? url.pathname.match(/^\/core\/v1\/clinical-document-configurations\/([0-9a-f-]{36})$/i)
+      : null;
+    const clinicalConfigurationRevisionMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/clinical-document-configurations\/([0-9a-f-]{36})\/revisions$/i)
+      : null;
+    const clinicalConfigurationApproveMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/clinical-document-configurations\/([0-9a-f-]{36})\/approve$/i)
+      : null;
+    const clinicalConfigurationActivateMatch = req.method === "POST"
+      ? url.pathname.match(/^\/core\/v1\/clinical-document-configurations\/([0-9a-f-]{36})\/activate$/i)
+      : null;
     const clinicalDocumentMatch = req.method === "GET"
       ? url.pathname.match(/^\/core\/v1\/clinical-documents\/([0-9a-f-]{36})$/i)
       : null;
@@ -332,6 +349,12 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
       : institutionProfileRevisionMatch ? "organization.profile.revise"
       : institutionProfileApproveMatch ? "organization.profile.approve"
       : institutionProfileActivateMatch ? "organization.profile.activate"
+      : req.method === "GET" && url.pathname === "/core/v1/clinical-document-configurations" ? "clinical.configuration.read"
+      : clinicalConfigurationDetailMatch ? "clinical.configuration.read"
+      : req.method === "POST" && url.pathname === "/core/v1/clinical-document-configurations" ? "clinical.configuration.create"
+      : clinicalConfigurationRevisionMatch ? "clinical.configuration.revise"
+      : clinicalConfigurationApproveMatch ? "clinical.configuration.approve"
+      : clinicalConfigurationActivateMatch ? "clinical.configuration.activate"
       : clinicalDocumentCreateMatch ? "clinical.document.create"
       : clinicalDocumentMatch ? "clinical.document.read"
       : clinicalDocumentRevisionMatch ? "clinical.document.revise"
@@ -370,6 +393,13 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
 
       if (route.startsWith("piset.") && !["operations", "quality", "research"].includes(context.purposeCode)) {
         throw Object.assign(new Error("PISET requires operations, quality or research purpose"), { status: 403, code: "AUTHORIZATION_DENIED" });
+      }
+
+      if (route.startsWith("clinical.configuration.") &&
+          !["treatment", "quality", "research"].includes(context.purposeCode)) {
+        throw Object.assign(new Error("Clinical configuration governance requires treatment, quality or research purpose"), {
+          status: 403, code: "AUTHORIZATION_DENIED"
+        });
       }
 
       if ((route.startsWith("organization.profile.") || route === "organization.commissioning.read") && context.purposeCode !== "operations") {
@@ -481,6 +511,61 @@ export function createCoreV1Handler({ pool, verifyAccessToken, identityKeyring =
         const limit = rawLimit === null ? 100 : Number(rawLimit);
         const handoffs = await listWorkflowHandoffs(pool, context, { limit, correlationId: traceId });
         sendJson(res, 200, traceId, handoffs);
+        return true;
+      }
+
+      if (route === "clinical.configuration.read" && req.method === "GET" &&
+          url.pathname === "/core/v1/clinical-document-configurations") {
+        const rawLimit = url.searchParams.get("limit");
+        const limit = rawLimit === null ? 100 : Number(rawLimit);
+        const result = await listClinicalDocumentConfigurations(pool, context, { limit, correlationId: traceId });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+      if (route === "clinical.configuration.read" && clinicalConfigurationDetailMatch) {
+        const result = await getClinicalDocumentConfiguration(pool, context, clinicalConfigurationDetailMatch[1], {
+          correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+      if (route === "clinical.configuration.create") {
+        const body = await readJsonBody(req, { maxBytes: 131072 });
+        assertExactKeys(body, ["configuration"]);
+        const result = await createClinicalDocumentConfiguration(pool, context, body.configuration, {
+          idempotencyKey: req.headers["idempotency-key"], correlationId: traceId
+        });
+        sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
+      if (route === "clinical.configuration.revise") {
+        const body = await readJsonBody(req, { maxBytes: 131072 });
+        assertExactKeys(body, ["configuration", "expected_version"]);
+        const result = await reviseClinicalDocumentConfiguration(pool, context, clinicalConfigurationRevisionMatch[1], body.configuration, {
+          expectedVersion: body.expected_version,
+          idempotencyKey: req.headers["idempotency-key"], correlationId: traceId
+        });
+        sendJson(res, result.replayed ? 200 : 201, traceId, result);
+        return true;
+      }
+      if (route === "clinical.configuration.approve") {
+        const body = await readJsonBody(req, { maxBytes: 8192 });
+        assertExactKeys(body, ["expected_version"]);
+        const result = await approveClinicalDocumentConfiguration(pool, context, clinicalConfigurationApproveMatch[1], {
+          expectedVersion: body.expected_version,
+          idempotencyKey: req.headers["idempotency-key"], correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
+        return true;
+      }
+      if (route === "clinical.configuration.activate") {
+        const body = await readJsonBody(req, { maxBytes: 8192 });
+        assertExactKeys(body, ["expected_version"]);
+        const result = await activateClinicalDocumentConfiguration(pool, context, clinicalConfigurationActivateMatch[1], {
+          expectedVersion: body.expected_version,
+          idempotencyKey: req.headers["idempotency-key"], correlationId: traceId
+        });
+        sendJson(res, 200, traceId, result);
         return true;
       }
 

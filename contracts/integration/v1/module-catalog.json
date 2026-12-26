@@ -436,6 +436,46 @@
         "clinical-documentation"
       ],
       "migrationPolicy": "owned_domain_only"
+    },
+    {
+      "moduleId": "clinical-document-configuration-governance",
+      "owner": "clinical-documentation",
+      "contractVersion": "1.0.0",
+      "status": "implemented",
+      "requiredPaths": [
+        "contracts/v1/clinical-document-configuration.schema.json",
+        "src/clinical-documentation/clinical-configuration-contract.js",
+        "src/clinical-documentation/clinical-configuration-repository.js",
+        "db/migrations/0053_clinical_document_configuration_governance.sql",
+        "test/clinical-documentation/clinical-configuration-contract.test.js",
+        "test/infrastructure/clinical-document.integration.test.js",
+        "src/http/core-v1-router.js",
+        "src/clinical-documentation/clinical-document-repository.js"
+      ],
+      "dependsOn": [
+        {
+          "moduleId": "clinical-documentation-runtime",
+          "contractRange": "^1.0.0"
+        },
+        {
+          "moduleId": "patient-administration",
+          "contractRange": "^1.0.0"
+        },
+        {
+          "moduleId": "workforce",
+          "contractRange": "^1.0.0"
+        }
+      ],
+      "domainId": "clinical-documentation",
+      "readsFrom": [
+        "clinical-documentation",
+        "patient-administration",
+        "workforce"
+      ],
+      "writesTo": [
+        "clinical-documentation"
+      ],
+      "migrationPolicy": "owned_domain_only"
     }
   ]
 }

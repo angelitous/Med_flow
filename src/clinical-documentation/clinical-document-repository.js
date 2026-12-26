@@ -8,6 +8,7 @@ import {
   assertAttestationReferences
 } from "./clinical-document-contract.js";
 import { assertClinicalEvolutionContext } from "./clinical-evolution-contract.js";
+import { resolveClinicalDocumentConfiguration } from "./clinical-configuration-repository.js";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const IDEMPOTENCY_PATTERN = /^[A-Za-z0-9._~-]{8,128}$/;
@@ -247,6 +248,18 @@ async function writeRevision(client, context, {
     };
   });
   const revisionContent = structuredClone(normalizedDraft.content);
+  if (normalizedDraft.clinicalEvolution) {
+    const evolution = normalizedDraft.clinicalEvolution.snapshot;
+    const configurationResolution = await resolveClinicalDocumentConfiguration(client, context, {
+      templateRef: evolution.template_ref,
+      templateVersion: evolution.template_version,
+      policyRef: evolution.policy_ref,
+      documentType: normalizedDraft.noteDocumentType,
+      clinicalEvolution: normalizedDraft.clinicalEvolution
+    });
+    revisionContent.clinical_evolution.template_policy_resolution = "resolved";
+    revisionContent.clinical_evolution.configuration_resolution = configurationResolution;
+  }
   if (authoredSources.length > 0) {
     revisionContent.clinical_evolution.authored_sources = authoredSources.map(source => ({
       source_ref: source.sourceRef,
