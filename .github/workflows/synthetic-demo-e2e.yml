@@ -62,6 +62,12 @@ jobs:
       - name: Run read-only presentation smoke checks
         run: npm run medflow:demo:smoke
 
+      - name: Diagnose failed synthetic stack startup
+        if: failure()
+        run: |
+          docker compose --project-name medflow-demo --env-file deployment/demo.env -f deployment/compose.demo.yaml ps --all
+          docker compose --project-name medflow-demo --env-file deployment/demo.env -f deployment/compose.demo.yaml logs --no-color --tail=160 medflow-demo medflow-demo-migrate synthetic-demo-db
+
       - name: Exercise the persisted synthetic hospital journey
         run: node scripts/demo-smoke.mjs --exercise --result-path=/tmp/medflow-demo-e2e.json
 
