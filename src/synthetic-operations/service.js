@@ -250,7 +250,7 @@ export function createSyntheticOperationsService({pool}) {
   }
 
   async function createConsultationFollowUpTask(client, encounter, specialtyCode, actorRole) {
-    const taskKey = "TASK-ENCOUNTER-CONSULT-" + encounter.encounter_id;
+    const taskKey = "TASK-ENCOUNTER-CONSULT-" + encounter.encounterId;
     const inserted = await client.query(
       "INSERT INTO synthetic_demo.tasks " +
       "(task_id,task_key,hospital_id,service_id,encounter_id,category,title,related_reference,assigned_role,priority,status,due_at,record_version,classification,created_by_role) " +
