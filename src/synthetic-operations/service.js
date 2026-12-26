@@ -1055,7 +1055,6 @@ export function createSyntheticOperationsService({pool}) {
     if (nextStatus === null && nextRole === null) {
       throw fail(400, "EMPTY_TASK_COMMAND", "El comando debe cambiar estado o responsable.");
     }
-    if (nextStatus === null && nextRole === null) throw fail(400, "EMPTY_TASK_COMMAND", "No hay cambios para aplicar.");
     const idempotencyKey = idempotency(body.idempotencyKey);
     const request = { taskId, expectedVersion, nextStatus, nextRole, reasonCode };
     const requestDigest = digest(request);
