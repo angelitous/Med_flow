@@ -176,10 +176,11 @@ async function createAndCompleteJourney(hospitals) {
   assert(finalEvents.has("encounter.transferred"), "Transfer event was not persisted");
   assert(finalEvents.has("encounter.discharged"), "Discharge event was not persisted");
 
-  const [bedsResponse, overviewResponse, journeysResponse] = await Promise.all([
+  const [bedsResponse, overviewResponse, journeysResponse, taskBoardResponse] = await Promise.all([
     request("/api/synthetic-operations/beds"),
     request("/api/synthetic-operations/overview"),
-    request("/api/synthetic-operations/journeys")
+    request("/api/synthetic-operations/journeys"),
+    request("/api/synthetic-operations/tasks")
   ]);
   const releasedBed = (bedsResponse?.data || []).find((bed) =>
     bed.bed_code === transfer.destinationBed.code && bed.hospital_id === destination.id
@@ -189,9 +190,20 @@ async function createAndCompleteJourney(hospitals) {
     "Bed inventory reconciliation failed after the workflow");
   assert((journeysResponse?.data || []).some((journey) => journey.encounter_id === encounterId),
     "The discharged encounter is missing from the persisted journey list");
+  const followUpTask = (taskBoardResponse?.data?.tasks || []).find(task => task.encounterId === encounterId);
+  assert(followUpTask?.id && followUpTask.category === "quality" && followUpTask.status === "open",
+    "Discharge did not create its linked quality follow-up task");
+  const followUpDetail = await request("/api/synthetic-operations/tasks/" + followUpTask.id);
+  assert(followUpDetail?.data?.task?.encounterId === encounterId,
+    "Discharge follow-up task does not retain its encounter link");
+  assert((followUpDetail?.data?.events || []).length === 1 &&
+    followUpDetail.data.events[0].event_type === "task.created" &&
+    followUpDetail.data.events[0].payload.sourceEvent === "encounter.discharged",
+    "Discharge follow-up task provenance was not persisted");
 
   return {
     encounterId,
+    followUpTaskId: followUpTask.id,
     patientReference: created.patient.reference,
     sourceHospital: source.shortName,
     destinationHospital: destination.shortName,
@@ -276,10 +288,11 @@ async function verifyPersistedTask(taskId) {
 
 async function verifyPersistedEncounter(encounterId) {
   assert(/^[0-9a-f-]{36}$/i.test(encounterId), "Invalid encounter UUID supplied for persistence verification");
-  const [detailResponse, journeysResponse, overviewResponse] = await Promise.all([
+  const [detailResponse, journeysResponse, overviewResponse, taskBoardResponse] = await Promise.all([
     request("/api/synthetic-operations/journeys/" + encounterId),
     request("/api/synthetic-operations/journeys"),
-    request("/api/synthetic-operations/overview")
+    request("/api/synthetic-operations/overview"),
+    request("/api/synthetic-operations/tasks")
   ]);
   const detail = detailResponse?.data;
   assert(detail?.encounter?.status === "discharged", "Encounter did not survive application restart in discharged state");
@@ -291,7 +304,20 @@ async function verifyPersistedEncounter(encounterId) {
     "Persisted encounter is not present in the journey census after restart");
   assert(overviewResponse?.data?.reconciliation?.bedStatusDiscrepancies === 0,
     "Bed reconciliation failed after application restart");
-  return { encounterId, finalStatus: detail.encounter.status, persistedEvents: detail.events.length };
+  const followUpTask = (taskBoardResponse?.data?.tasks || []).find(task => task.encounterId === encounterId);
+  assert(followUpTask?.id && followUpTask.category === "quality" && followUpTask.status === "open",
+    "Encounter-linked discharge follow-up task did not survive application restart");
+  const taskDetail = await request("/api/synthetic-operations/tasks/" + followUpTask.id);
+  assert(taskDetail?.data?.task?.encounterId === encounterId &&
+    taskDetail?.data?.events?.[0]?.payload?.sourceEvent === "encounter.discharged",
+    "Discharge follow-up task provenance did not survive application restart");
+  return {
+    encounterId,
+    finalStatus: detail.encounter.status,
+    persistedEvents: detail.events.length,
+    followUpTaskId: followUpTask.id,
+    followUpTaskStatus: followUpTask.status
+  };
 }
 
 async function main() {
