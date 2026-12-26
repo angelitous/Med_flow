@@ -156,7 +156,7 @@
     "security_quality_gates_pass",
     "independent_clinical_or_epidemiology_review_when_applicable"
   ],
-  "snapshotAt": "2026-12-26T01:22:56.445Z",
+  "snapshotAt": "2026-12-26T01:24:14.191Z",
   "sharedPathResolution": {
     "package.json": "Keep every valid package script from #76, #77 and #78; reconcile dependencies and keep package-lock.json consistent.",
     ".github/workflows/test.yml": "Retain existing CI jobs; add the integration readiness check exactly once; verify workflow order and actionlint.",
@@ -175,19 +175,5 @@
     "PR #98 is deferred from the staged merge sequence until its upstream branch is stable and its aggregate authorization, source/denominator provenance and small-cell suppression contract has been revalidated.",
     "A stacked feature PR may target a staged parent PR only when the exact branch/base pair and pinned SHA ancestry are represented in this merge plan; retarget it to the integration branch before final merge."
   ],
-  "approvedStacks": [
-    {
-      "parentPullRequest": 107,
-      "branch": "feat/synthetic-mimic-eicu-validation-20261225",
-      "baseBranch": "feat/data-source-automated-acquisition-20261225",
-      "baseSha": "141996a7a6401b8390d1b201775f91fe14c6989b",
-      "sharedFiles": [
-        ".github/workflows/data-source-acquisition-powershell.yml",
-        "README.md",
-        "docs/runbooks/data-source-automated-acquisition.md",
-        "scripts/data-source-download.ps1"
-      ],
-      "notes": "PR #109 is intentionally stacked on PR #107. Pin the immutable parent head and exact branch pair; validate the child head by ancestry rather than storing its own self-referential SHA in this plan."
-    }
-  ]
+  "approvedStacks": []
 }
