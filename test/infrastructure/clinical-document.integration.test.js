@@ -125,18 +125,19 @@ test("clinical document draft, independent review, verified signature and amendm
     [tenantId, facilityId, randomUUID(), issuer, authorSubject, serviceId]
   );
 
-  const resolve = (verifiedToken, permissionCode) => resolveAuthorizationContext({
+  const resolve = (verifiedToken, permissionCode, useClinicalService = false) => resolveAuthorizationContext({
     pool: app, verifiedToken, tenantId, facilityId,
     purposeCode: "treatment", permissionCode,
-    serviceId: ["patient.create", "encounter.create"].includes(permissionCode) ? serviceId : null
+    serviceId: ["patient.create", "encounter.create"].includes(permissionCode) ||
+      (useClinicalService && permissionCode.startsWith("clinical.document.")) ? serviceId : null
   });
   const patientCreateContext = await resolve(authorToken, "patient.create");
   const encounterCreateContext = await resolve(authorToken, "encounter.create");
-  const authorCreateContext = await resolve(authorToken, "clinical.document.create");
-  const authorReadContext = await resolve(authorToken, "clinical.document.read");
-  const authorSubmitContext = await resolve(authorToken, "clinical.document.submit");
-  const authorReviewContext = await resolve(authorToken, "clinical.document.review");
-  const authorAmendContext = await resolve(authorToken, "clinical.document.amend");
+  const authorCreateContext = await resolve(authorToken, "clinical.document.create", true);
+  const authorReadContext = await resolve(authorToken, "clinical.document.read", true);
+  const authorSubmitContext = await resolve(authorToken, "clinical.document.submit", true);
+  const authorReviewContext = await resolve(authorToken, "clinical.document.review", true);
+  const authorAmendContext = await resolve(authorToken, "clinical.document.amend", true);
   const reviewerContext = await resolve(reviewerToken, "clinical.document.review");
   const signerContext = await resolve(signerToken, "clinical.document.sign");
 
