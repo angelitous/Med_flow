@@ -99,7 +99,8 @@ test("audits source hashes, source fields and patient splits without persisting 
   assert.ok(report.totals.rowsAudited > 0);
   assert.ok(report.totals.uniquePatients > 0);
   assert.ok(report.outcome.observedRows > 0);
-  assert.equal(report.predictors.length, 7);
+  assert.equal(report.predictors.length, 6);
+  assert.equal(report.temporal.indexField, "hospitaladmitoffset");
   assert.equal(report.source.classification, "SYNTHETIC_ONLY");
 
   const outputPath = join(fixture.root, "output", "cohort-audit.json");
