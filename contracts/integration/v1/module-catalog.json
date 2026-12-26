@@ -400,7 +400,16 @@
         "src/clinical-documentation/clinical-evolution-contract.js",
         "test/clinical-documentation/clinical-evolution-contract.test.js",
         "contracts/v2/clinical-evolution-draft-create.schema.json",
-        "db/migrations/0052_clinical_document_authored_source_provenance.sql"
+        "db/migrations/0052_clinical_document_authored_source_provenance.sql",
+        "src/server.js",
+        "public/core/clinical-documentation.html",
+        "public/core/clinical-documentation.css",
+        "public/core/clinical-documentation.js",
+        "public/core/clinical-documentation.webmanifest",
+        "public/core/clinical-documentation-icon.svg",
+        "public/core/clinical-documentation-sw.js",
+        "public/core/oidc-pkce-client.js",
+        "test/infrastructure/oidc-browser-config.test.js"
       ],
       "dependsOn": [
         {
