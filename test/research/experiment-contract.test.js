@@ -301,3 +301,72 @@ test("rejects malformed input without throwing", () => {
   assert.equal(result.trainingAllowed, false);
   assert.equal(result.clinicalDeploymentAllowed, false);
 });
+
+
+test("accepts eICU offset semantics without coercing unit-relative minutes to UTC", () => {
+  const manifest = makeManifest({
+    classification: "SYNTHETIC_ONLY",
+    source: { id: "eicu_crd", version: "2.0" },
+    split: {
+      algorithm: "SHA256_GROUPED_PATIENT_V1",
+      seed: 9917,
+      ratios: { train: 0.8, validation: 0.1, test: 0.1 },
+      grouping: "uniquePid"
+    },
+    schema: {
+      snapshotSha256: { eicu_crd: "e".repeat(64) }
+    },
+    tables: [
+      {
+        key: "eicu.vitalperiodic",
+        timeModel: "SOURCE_RELATIVE_MINUTES_FROM_PATIENT_UNIT_STAY_ADMISSION",
+        splitCounts: { train: 80, validation: 10, test: 10, context: 0 },
+        quality: { gate: "STRUCTURAL_PASS_RELATIONAL_VALIDATION_REQUIRED" }
+      },
+      {
+        key: "eicu.apachepatientresult",
+        timeModel: "SOURCE_RELATIVE_MINUTES_FROM_PATIENT_UNIT_STAY_ADMISSION",
+        splitCounts: { train: 80, validation: 10, test: 10, context: 0 },
+        quality: { gate: "STRUCTURAL_PASS_RELATIONAL_VALIDATION_REQUIRED" }
+      }
+    ]
+  });
+  const experiment = makeExperiment(manifest, {
+    experimentId: "synthetic-eicu-offset-pipeline-smoke-v1",
+    sourceId: "eicu_crd",
+    outcome: {
+      name: "Synthetic fixture endpoint",
+      type: "BINARY",
+      table: "eicu.apachepatientresult",
+      field: "actualICUMortality",
+      definition: "Generator-created binary marker used only to exercise software mechanics; not clinical evidence.",
+      ascertainment: "Synthetic generator output only.",
+      horizon: { value: 24, unit: "hours" }
+    },
+    index: {
+      table: "eicu.vitalperiodic",
+      field: "observationOffset",
+      temporalBasis: "SOURCE_RELATIVE_MINUTES_FROM_PATIENT_UNIT_STAY_ADMISSION",
+      featureLookback: { value: 360, unit: "minutes" }
+    },
+    predictors: [{
+      table: "eicu.vitalperiodic",
+      field: "heartRate",
+      kind: "NUMERIC",
+      availability: "AT_OR_BEFORE_INDEX_TIME",
+      availabilityEvidenceRef: "synthetic-generator-profile:v1",
+      rationale: "Synthetic monitor field used only to verify source-relative time handling."
+    }],
+    splitPolicy: {
+      unit: "PATIENT",
+      algorithm: manifest.split.algorithm,
+      seed: manifest.split.seed,
+      groupingField: "uniquePid",
+      ratios: manifest.split.ratios
+    }
+  });
+  const result = validateResearchExperiment({ experiment, datasetManifest: manifest });
+  assert.equal(result.status, "READY_FOR_SYNTHETIC_SOFTWARE_VALIDATION");
+  assert.equal(result.trainingAllowed, true);
+  assert.equal(result.clinicalPredictionTrainingAllowed, false);
+});
