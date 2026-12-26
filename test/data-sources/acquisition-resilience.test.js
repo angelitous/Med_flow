@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import {
   auditPackageFiles, buildIngestionPlan, buildProvenanceChain,
-  downloadResumableArtifact, persistIngestionBatch, sha256File,
+  downloadResumableArtifact, persistIngestionBatch, persistIngestionBatchWithRetry, sha256File,
   verifyArchiveIntegrity, verifyProvenanceChain
 } from "../../src/data-sources/acquisition-resilience.js";
 
@@ -291,4 +291,119 @@ test("database writer rejects public/clinical schema names before using the supp
   };
   await assert.rejects(persistIngestionBatch(fakeClient, { schema: "public", plan }), error => error.code === "INVALID_DATABASE_SCHEMA");
   assert.equal(queries, 0);
+});
+
+
+test("forced download preserves the last known-good file until replacement is verified", async t => {
+  const root = await mkdtemp(join(tmpdir(), "medflow-force-replace-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const destination = join(root, "dataset.bin");
+  const previous = Buffer.from("last-known-good");
+  const replacement = Buffer.from("verified-replacement-content");
+  await writeFile(destination, previous);
+  let calls = 0;
+  const report = await downloadResumableArtifact({
+    url: "https://example.invalid/replace.bin", destination, force: true,
+    expectedSha256: sha256(replacement), maxRetries: 1,
+    baseDelayMs: 0, maxDelayMs: 0, sleep: async () => {},
+    fetchImpl: async (_url, options) => {
+      calls += 1;
+      if (calls === 1) {
+        return responseWithBrokenFirstBody(replacement);
+      }
+      assert.equal(options.headers.Range, "bytes=5-");
+      assert.deepEqual(await readFile(destination), previous,
+        "the current artifact must remain available while a replacement is incomplete");
+      return new Response(replacement.subarray(5), {
+        status: 206,
+        headers: {
+          etag: '"fixture-v1"',
+          "content-range": "bytes 5-" + (replacement.length - 1) + "/" + replacement.length,
+          "content-length": String(replacement.length - 5)
+        }
+      });
+    }
+  });
+  assert.equal(report.status, "DOWNLOADED_AND_VERIFIED");
+  assert.deepEqual(await readFile(destination), replacement);
+});
+
+test("PostgreSQL ingestion retries only transient errors with bounded backoff and reuses the immutable plan", async () => {
+  const plan = buildIngestionPlan({
+    batchId: "retryable-db-batch-01", sourceId: "mimic_iv", sourceVersion: "3.1",
+    sourceFileSha256: "a".repeat(64), receivedAt: "2026-12-26T18:00:00.000Z",
+    events: [{ sourceEntity: "chartevents", sourceEventId: "retry-row-1", eventTime: "2026-12-26T17:00:00.000Z", payload: { value: 80 } }]
+  });
+  const factoryErrors = [
+    Object.assign(new Error("PostgreSQL is restarting"), { code: "57P01" }),
+    Object.assign(new Error("Connection reset"), { code: "ECONNRESET" })
+  ];
+  const delays = [];
+  const retryEvents = [];
+  const client = {
+    releaseCount: 0,
+    release() { this.releaseCount += 1; },
+    async query(sql) {
+      if (sql.startsWith("SELECT content_sha256")) return { rows: [], rowCount: 0 };
+      if (sql.startsWith("INSERT")) return { rows: [], rowCount: 1 };
+      return { rows: [], rowCount: 0 };
+    }
+  };
+  let factoryCalls = 0;
+  const result = await persistIngestionBatchWithRetry({
+    clientFactory: async () => {
+      factoryCalls += 1;
+      if (factoryErrors.length) throw factoryErrors.shift();
+      return client;
+    },
+    schema: "mf_acq_retry_test",
+    plan,
+    maxRetries: 3,
+    baseDelayMs: 100,
+    maxDelayMs: 150,
+    random: () => 0.5,
+    sleep: async delay => delays.push(delay),
+    onRetry: info => retryEvents.push(info)
+  });
+  assert.equal(result.status, "COMMITTED");
+  assert.equal(result.attempts, 3);
+  assert.equal(factoryCalls, 3);
+  assert.equal(client.releaseCount, 1);
+  assert.deepEqual(delays, [100, 150]);
+  assert.deepEqual(retryEvents.map(item => item.code), ["57P01", "ECONNRESET"]);
+  assert.equal(plan.contentSha256, buildIngestionPlan({
+    batchId: "retryable-db-batch-01", sourceId: "mimic_iv", sourceVersion: "3.1",
+    sourceFileSha256: "a".repeat(64), receivedAt: "2026-12-27T18:00:00.000Z",
+    events: [{ sourceEntity: "chartevents", sourceEventId: "retry-row-1", eventTime: "2026-12-26T17:00:00.000Z", payload: { value: 80 } }]
+  }).contentSha256);
+});
+
+test("PostgreSQL ingestion does not retry permanent integrity or constraint failures", async () => {
+  const permanent = Object.assign(new Error("Unique constraint violation"), { code: "23505" });
+  let calls = 0;
+  const client = {
+    release() {},
+    async query(sql) {
+      if (sql === "BEGIN") return { rows: [], rowCount: 0 };
+      if (sql.startsWith("SELECT content_sha256")) return { rows: [], rowCount: 0 };
+      if (sql.startsWith("INSERT")) throw permanent;
+      return { rows: [], rowCount: 0 };
+    }
+  };
+  await assert.rejects(persistIngestionBatchWithRetry({
+    clientFactory: async () => { calls += 1; return client; },
+    schema: "mf_acq_permanent_error",
+    plan: {
+      batchId: "permanent-error-01", sourceId: "mimic_iv", sourceVersion: "3.1",
+      sourceFileSha256: "a".repeat(64), contentSha256: "b".repeat(64),
+      status: "CLOSED", receivedAt: "2026-12-26T18:00:00.000Z",
+      maxEventTime: null, sourceTimeSummary: null, correctionOf: null,
+      events: [{ eventKey: "c".repeat(64), sourceEntity: "chartevents", sourceEventId: "x",
+        eventTime: "2026-12-26T17:00:00.000Z", sourceEventTime: null,
+        eventTimeBasis: "UTC_TIMESTAMP", receivedAt: "2026-12-26T18:00:00.000Z",
+        isLate: false, payload: { value: 80 } }]
+    },
+    maxRetries: 4, sleep: async () => { throw new Error("permanent failure must not sleep/retry"); }
+  }), error => error.code === "23505");
+  assert.equal(calls, 1);
 });
