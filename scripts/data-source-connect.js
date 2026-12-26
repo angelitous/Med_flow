@@ -67,7 +67,7 @@ async function stage(args) {
   };
   // Persist one immutable provenance root per original file. Future parsers and
   // normalizers append output nodes whose parentNodeId points to this root.
-  manifest.provenance.artifactLineage = integrity.files.map(file => ({
+  manifest.provenance.artifactLineage = manifest.package.files.map(file => ({
     fileIndex: file.fileIndex,
     sourceFileSha256: file.sha256,
     nodes: buildProvenanceChain({
