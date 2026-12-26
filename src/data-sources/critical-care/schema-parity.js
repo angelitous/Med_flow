@@ -83,7 +83,7 @@ function parseSqlType(declaration) {
   if (type === "int" || type === "int4" || type === "serial") type = "integer";
   if (type === "int2" || type === "smallserial") type = "smallint";
   if (type === "int8" || type === "bigserial") type = "bigint";
-  if (type === "float8" || type === "double precision") type = "double precision";
+  if (type === "float8" || type === "double precision" || type === "float") type = "double precision";
   if (type === "float4" || type === "real") type = "real";
   if (type === "character varying") type = "varchar";
   if (type === "decimal") type = "numeric";
@@ -287,7 +287,7 @@ function validateOneDataset({ ddl, moduleMap, profileName, errors, statistics })
           if (column.notNull && isNull(value)) {
             errors.push({ profile: profileName, table: key, row: rowIndex + 1, column: column.name, code: "NOT_NULL_VIOLATION" });
           }
-          tableStats.notNullChecks += 1;
+          if (column.notNull) tableStats.notNullChecks += 1;
           if (!isNull(value)) {
             const problem = validateValue(value, column);
             if (problem) errors.push({ profile: profileName, table: key, row: rowIndex + 1, column: column.name, type: column.type, code: problem });
@@ -375,8 +375,8 @@ export function validateCriticalCareSchemaParity({ mimicDataset, eicuDataset, sc
   const mimicMap = mimicDataset ? mimicDataset.tables : {};
   const eicuMap = eicuDataset ? { eicu: eicuDataset.tables } : {};
   if (mimicDataset) {
-    validateOneDataset({ ddl: schemas.mimic, moduleMap: mimicMap, profileName: "mimic-iv-3.1-synthetic", errors, statistics });
-    validateOneDataset({ ddl: schemas.mimicEd, moduleMap: mimicMap, profileName: "mimic-iv-ed-2.2-synthetic", errors, statistics });
+    validateOneDataset({ ddl: schemas.mimic, moduleMap: { hosp: mimicMap.hosp, icu: mimicMap.icu }, profileName: "mimic-iv-3.1-synthetic", errors, statistics });
+    validateOneDataset({ ddl: schemas.mimicEd, moduleMap: { ed: mimicMap.ed }, profileName: "mimic-iv-ed-2.2-synthetic", errors, statistics });
   }
   if (eicuDataset) {
     validateOneDataset({ ddl: schemas.eicu, moduleMap: eicuMap, profileName: "eicu-crd-2.0-synthetic", errors, statistics });
