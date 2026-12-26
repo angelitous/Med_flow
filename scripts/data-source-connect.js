@@ -74,6 +74,7 @@ async function stage(args) {
       sourceId,
       sourceVersion,
       sourceFileSha256: file.sha256,
+      sourceExecutedAt: manifest.provenance.extractedAt,
       transformations: []
     })
   }));
