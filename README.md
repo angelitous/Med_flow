@@ -36,7 +36,7 @@ Open http://localhost:4173.
 
 ### Recommended hospital-presentation environment
 
-For a repeatable presentation, use the isolated Docker Compose environment rather than `npm start` alone. It starts MEDFLOW in explicit DEMO mode with a dedicated PostgreSQL database for synthetic encounters, beds, transfers and Workforce records.
+For a repeatable presentation, use the isolated Docker Compose environment rather than `npm start` alone. It starts MEDFLOW in explicit DEMO mode with a dedicated PostgreSQL database for synthetic encounters, beds, transfers, Workforce records and the task queue with append-only task history.
 
 **Windows (PowerShell):**
 
@@ -57,7 +57,7 @@ Presentation workspaces:
 - [Persisted synthetic operations](http://127.0.0.1:4173/synthetic-operations.html)
 - [Synthetic hospital and scenario laboratory](http://127.0.0.1:4173/synthetic-hospital.html)
 
-For a read-only runtime check run `npm run medflow:demo:smoke` while the stack is running. CI additionally creates a synthetic encounter, transfers it, discharges it, restarts the application container and verifies PostgreSQL persistence.
+The command center task board reads the PostgreSQL-backed synthetic queue. DEMO users can advance tasks assigned to their selected role; Direction / IT can reassign or supervise. Each state change uses optimistic versioning, idempotency and append-only task events. For a read-only runtime check run `npm run medflow:demo:smoke` while the stack is running. CI creates and completes a task, runs a synthetic encounter through transfer and discharge, restarts the application container and verifies that both histories remain queryable from PostgreSQL.
 
 
 ## First persisted core slice — institutional IAM and PostgreSQL
