@@ -25,6 +25,8 @@ Open:
 
 Check the running stack with `npm run medflow:demo:smoke`. Stop it with `powershell -ExecutionPolicy Bypass -File .\deployment\stop-demo.ps1` on Windows or `docker compose --project-name medflow-demo --env-file deployment/demo.env -f deployment/compose.demo.yaml down` elsewhere. `down` intentionally preserves the named PostgreSQL volume; do not add `--volumes` unless you intentionally want to erase the synthetic demo database.
 
+The application attaches to a private internal network for PostgreSQL access and a separate loopback-published bridge for the browser. The bridge disables IP masquerading and inter-container communication; only `127.0.0.1:4173` is published. PostgreSQL and the migration job are never attached to the published bridge. This preserves the host presentation path without granting the demo containers general Internet egress.
+
 The main command center and spatial simulator include volatile demo state; the synthetic operations module is persisted in the isolated `synthetic_demo` PostgreSQL schema. The synthetic/Core and institutional boundaries remain separate.
 
 ## Institutional on-premises reference deployment
