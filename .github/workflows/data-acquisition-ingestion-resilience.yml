@@ -67,12 +67,11 @@ jobs:
       - name: Run local-only acquisition resilience campaign
         run: npm run medflow:data-acquisition-resilience
 
-      - name: Run acquisition, staging and PostgreSQL integration tests
+      - name: Run the complete MEDFLOW test and quality gate
+        run: npm test
+
+      - name: Restart disposable PostgreSQL and verify durable recovery
         env:
           MEDFLOW_TEST_ADMIN_DATABASE_URL: postgresql://medflow_test:medflow_test@127.0.0.1:5432/medflow
           MEDFLOW_TEST_RESTART_POSTGRES: "1"
-        run: |
-          node --test \
-            test/data-sources/acquisition-resilience.test.js \
-            test/data-sources/data-source-staging-integrity.test.js \
-            test/data-sources/acquisition-resilience-postgres.integration.test.js
+        run: node --test test/data-sources/acquisition-resilience-postgres.integration.test.js
