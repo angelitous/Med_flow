@@ -51,6 +51,7 @@ test("durable three-hospital lifecycle, transfer, idempotency and discharge", {
       assert.equal(replay.body.data.consultationTask.id,created.body.data.consultationTask.id);
       const consultationTask=await service.handle("GET","/api/synthetic-operations/tasks/"+created.body.data.consultationTask.id,undefined,"director");
       assert.equal(consultationTask.body.data.task.encounterId,created.body.data.encounter.id);
+      assert.ok(consultationTask.body.data.task.taskKey.endsWith(created.body.data.encounter.id));
       assert.equal(consultationTask.body.data.task.category,"consultation");
       assert.equal(consultationTask.body.data.task.assignedRole,"specialist");
       assert.deepEqual(consultationTask.body.data.events.map(event=>event.event_type),["task.created"]);
