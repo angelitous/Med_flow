@@ -43,6 +43,18 @@ try {
     }
   }
 
+  await pool.query(
+    "DO $$ BEGIN " +
+    "IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='medflow_synthetic_demo_owner') THEN CREATE ROLE medflow_synthetic_demo_owner NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS; END IF; " +
+    "IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='medflow_synthetic_demo_runtime') THEN CREATE ROLE medflow_synthetic_demo_runtime LOGIN PASSWORD 'medflow_synthetic_demo_password' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS; END IF; " +
+    "END $$"
+  );
+  await pool.query("GRANT CREATE ON DATABASE medflow TO medflow_synthetic_demo_owner");
+  const syntheticRole = await pool.query("SELECT rolsuper,rolbypassrls,rolcanlogin FROM pg_roles WHERE rolname='medflow_synthetic_demo_runtime'");
+  if (syntheticRole.rowCount !== 1 || syntheticRole.rows[0].rolsuper || syntheticRole.rows[0].rolbypassrls || !syntheticRole.rows[0].rolcanlogin) {
+    throw new Error("Synthetic demo runtime role has unsafe attributes");
+  }
+
   process.stdout.write("Disposable application, relay, consumer and PISET aggregate roles created and privilege-checked.\n");
 } finally {
   await pool.end();

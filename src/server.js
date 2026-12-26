@@ -11,10 +11,13 @@ import {assertStructuredIntakeImport,buildStructuredIntakePreview} from "./intak
 import {loadIdentifierKeyring} from "./patient-administration/identifier-tokenization.js";
 import {loadOidcBrowserConfig} from "./infrastructure/identity/oidc-browser-config.js";
 import {createSyntheticHospitalService} from "./synthetic-hospital/service.js";
+import {createSyntheticDemoPool} from "./infrastructure/postgres/pool.js";
+import {createSyntheticOperationsService} from "./synthetic-operations/service.js";
 import {createPisetDemoService} from "./piset/demo-service.js";
 import {loadFileSecrets} from "./infrastructure/config/load-file-secrets.js";
 import {loadScimConnectorConfig} from "./workforce/scim-config.js";
 import {createScimV2Handler} from "./workforce/scim-http-handler.js";
+import {createDataSourceService} from "./data-sources/service.js";
 import {resolveRuntimeMode,isInstitutionalStaticAsset,securityHeadersFor,statusForError} from "./infrastructure/security/runtime-policy.js";
 await loadFileSecrets(process.env);
 const runtimeMode=resolveRuntimeMode(process.env);
@@ -69,26 +72,38 @@ if(runtimeMode==="institutional"&&(!oidcBrowserConfig||!oidcSetupBrowserConfig||
 }
 const handleCoreV1 = createCoreV1Handler({pool:corePool,verifyAccessToken,identityKeyring});
 const syntheticHospital = runtimeMode==="demo" ? createSyntheticHospitalService() : null;
+const syntheticDemoPool = runtimeMode==="demo" && Boolean(process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL) ? createSyntheticDemoPool() : null;
+const syntheticOperations = syntheticDemoPool ? createSyntheticOperationsService({pool:syntheticDemoPool}) : null;
 const pisetDemo = runtimeMode==="demo" ? createPisetDemoService() : null;
+const dataSourceService = createDataSourceService();
 
 function buildDemoManifest() {
   const campus = syntheticHospital.getOverview();
+  const persistent = Boolean(syntheticOperations);
   return {
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.2.0",
     environment: "DEMO",
     deployment: {
-      name: "MEDFLOW First Institutional Demo",
+      name: "MEDFLOW Prototype 0.1 synthetic hospital network",
       mode: "single-process",
       sharedLocalServer: true
     },
     workspaces: {
       hospitalOperations: {
         route: "/",
-        institution: state.institution.facility,
-        patientRecords: state.patients.length,
-        bedRecordsInSample: state.beds.length,
-        activeTasks: state.tasks.filter(task => task.status !== "completed").length,
-        persistence: "volatile-memory"
+        institution: "Three-hospital synthetic operations network",
+        sourceOfTruth: persistent ? "synthetic_demo" : "not_configured",
+        patientCensusEndpoint: persistent ? "/api/synthetic-operations/patients" : null,
+        bedInventoryEndpoint: persistent ? "/api/synthetic-operations/beds" : null,
+        overviewEndpoint: persistent ? "/api/synthetic-operations/overview" : null,
+        persistence: persistent ? "postgresql-dedicated-synthetic-schema" : "not_configured",
+        legacyVolatileData: {
+          patientRecords: state.patients.length,
+          bedRecordsInSample: state.beds.length,
+          activeTasks: state.tasks.filter(task => task.status !== "completed").length,
+          persistence: "volatile-memory",
+          consumedByCanonicalCensus: false
+        }
       },
       syntheticHospital: {
         route: "/synthetic-hospital.html",
@@ -97,22 +112,48 @@ function buildDemoManifest() {
         trackedSyntheticPatients: campus.metrics.trackedSyntheticPatients,
         buildings: campus.metrics.buildingCount,
         networkSites: campus.metrics.networkSiteCount,
-        persistence: "volatile-memory"
+        persistence: "volatile-memory",
+        sharedWithCanonicalCensus: false
+      },
+      workforce: {
+        route: "/",
+        sourceOfTruth: persistent ? "synthetic_demo" : "not_configured",
+        rosterEndpoint: persistent ? "/api/synthetic-operations/workforce" : null,
+        persistence: persistent ? "postgresql-dedicated-synthetic-schema" : "not_configured",
+        classification: "SYNTHETIC_ONLY",
+        institutionalIdentityRegistry: "not_accessed"
+      },
+      piset: {
+        route: "/",
+        operationalProjection: persistent ? "/api/piset/overview" : "not_connected",
+        projectionVersion: "medflow.synthetic-operations.piset-capacity.v1",
+        mode: "read_only_aggregate",
+        patientLevelDataExposed: false
       }
     },
     integration: {
       sharedLocalServer: true,
       sharedPatientRegistry: false,
       sharedOperationalState: false,
+      dashboardPatientCensusSource: persistent ? "synthetic_demo" : "not_configured",
+      dashboardBedInventorySource: persistent ? "synthetic_demo" : "not_configured",
+      dashboardWorkforceSource: persistent ? "synthetic_demo" : "not_configured",
+      pisetOperationalProjection: persistent ? "versioned_governed_aggregate" : "not_connected",
+      legacyVolatileEndpointsRemain: ["/api/patients", "/api/beds", "/api/overview", "/api/tasks", "/api/synthetic-hospital/*"],
       clinicalCoreWriteback: false,
-      coordinatedDemoReset: true
+      coordinatedDemoReset: false,
+      persistentOperationsReset: "not_included_in_legacy-demo-reset"
     },
     boundaries: [
-      "The hospital operations workspace and the 2.5D simulation use separate synthetic datasets.",
-      "The two datasets are not a shared patient registry and do not synchronize patient, bed or task records.",
-      "The workspaces run in the same local Node.js process and share a coordinated demonstration reset.",
-      "Neither workspace writes to the authenticated PostgreSQL clinical Core or to external hospital systems.",
-      "All records and simulation parameters are hypothetical; no PHI or clinical decision support is enabled."
+      "The main patient census, bed inventory and operational overview read from the dedicated synthetic_demo PostgreSQL schema when configured.",
+      "Legacy /api/patients, /api/beds, /api/overview and /api/tasks endpoints remain volatile demonstration data and are not consumed by the canonical census views.",
+      "The 2.5D synthetic hospital campus remains an independent in-memory simulation and is not added to the persisted operational census.",
+      "The demo Workforce roster, planning targets, assignments and append-only events are persisted only in synthetic_demo; they never query or reuse institutional identity.workforce_assignments.",
+      "Demo staffing targets are scenario parameters and do not represent actual employees, professional credentials, legal staffing ratios or evidence of care adequacy.",
+      "PISET receives only versioned read-only facility aggregates; small cells are suppressed and patient-level identifiers or encounter rows are not exported.",
+      "The legacy demonstration reset does not delete or reset durable synthetic_demo operations.",
+      "Neither the synthetic operations schema nor the demo endpoints read or write the authenticated PostgreSQL clinical Core or external hospital systems.",
+      "DEMO role headers are simulation controls, not institutional authentication or authorization."
     ]
   };
 }
@@ -130,7 +171,7 @@ function resetDemoState() {
     workspaces: ["hospitalOperations", "syntheticHospital"]
   };
 }
-const workspaceData = {"diagnostics":{"title":"Diagnóstico y laboratorio","description":"Seguimiento de solicitudes y resultados sintéticos.","columns":["Solicitud","Paciente","Servicio","Estado","Responsable"],"rows":[["LAB-DEMO-201","DEMO-002","Laboratorio","Pendiente de reconocimiento","Equipo médico"],["IMG-DEMO-114","DEMO-004","Imagenología","Estudio realizado · informe pendiente","Radiología"],["LAB-DEMO-202","DEMO-001","Laboratorio","En proceso","Laboratorio"]]},"pharmacy":{"title":"Farmacia y medicamentos","description":"Vista operativa de conciliación, dispensación e inventario ficticio. No permite prescribir.","columns":["Elemento","Referencia","Existencia","Estado"],"rows":[["Medicamento DEMO A","MED-001","120 unidades","Disponible"],["Medicamento DEMO B","MED-002","18 unidades","Reposición sugerida"],["Conciliación DEMO-001","ENC-DEMO-1001","Pendiente","Revisión profesional"]]},"workforce":{"title":"Personal y cobertura","description":"Cobertura de turnos y asignaciones de demostración.","columns":["Servicio","Turno","Cobertura","Estado"],"rows":[["Urgencias","Vespertino","12 / 14","2 vacantes"],["Medicina Interna","Vespertino","8 / 8","Completo"],["Enfermería","Nocturno","10 / 12","Cobertura parcial"]]},"supply":{"title":"Abasto y suministros","description":"Existencias y solicitudes de reposición de ejemplo.","columns":["Insumo","Almacén","Existencia","Estado"],"rows":[["Material de curación","Central","64 cajas","Disponible"],["Equipo de protección","Central","12 cajas","Reposición sugerida"],["Solución DEMO","Farmacia","31 unidades","Disponible"]]},"finance":{"title":"Finanzas y ciclo de ingresos","description":"Indicadores administrativos sintéticos; no representan contabilidad oficial.","columns":["Proceso","Referencia","Estado","Área responsable"],"rows":[["Cuenta hospitalaria","FIN-DEMO-01","En conciliación","Finanzas"],["Autorización","FIN-DEMO-02","Pendiente","Trabajo social"],["Corte operativo","FIN-DEMO-03","Preparado","Administración"]]},"facilities":{"title":"Infraestructura y biomédica","description":"Disponibilidad de equipo e incidencias de mantenimiento ficticias.","columns":["Activo","Ubicación","Orden","Estado"],"rows":[["Monitor DEMO-01","Urgencias","MTTO-101","Operativo"],["Bomba DEMO-04","Medicina Interna","MTTO-102","Mantenimiento programado"],["Elevador DEMO-02","Edificio A","MTTO-103","Operativo"]]},"intelligence":{"title":"Inteligencia institucional","description":"Indicadores descriptivos de ejemplo; requieren definición y validación institucional.","columns":["Indicador","Valor DEMO","Ventana","Nota"],"rows":[["Ocupación hospitalaria","78.9%","Corte diario","Denominador sintético"],["Tiempo de asignación de cama","42 min","Últimos 7 días","No validado"],["Tareas con responsable","94%","Corte diario","Indicador de workflow"]]}};
+const workspaceData = {"diagnostics":{"title":"Diagnóstico y laboratorio","description":"Seguimiento de solicitudes y resultados sintéticos.","columns":["Solicitud","Paciente","Servicio","Estado","Responsable"],"rows":[["LAB-DEMO-201","DEMO-002","Laboratorio","Pendiente de reconocimiento","Equipo médico"],["IMG-DEMO-114","DEMO-004","Imagenología","Estudio realizado · informe pendiente","Radiología"],["LAB-DEMO-202","DEMO-001","Laboratorio","En proceso","Laboratorio"]]},"pharmacy":{"title":"Farmacia y medicamentos","description":"Vista operativa de conciliación, dispensación e inventario ficticio. No permite prescribir.","columns":["Elemento","Referencia","Existencia","Estado"],"rows":[["Medicamento DEMO A","MED-001","120 unidades","Disponible"],["Medicamento DEMO B","MED-002","18 unidades","Reposición sugerida"],["Conciliación DEMO-001","ENC-DEMO-1001","Pendiente","Revisión profesional"]]},"supply":{"title":"Abasto y suministros","description":"Existencias y solicitudes de reposición de ejemplo.","columns":["Insumo","Almacén","Existencia","Estado"],"rows":[["Material de curación","Central","64 cajas","Disponible"],["Equipo de protección","Central","12 cajas","Reposición sugerida"],["Solución DEMO","Farmacia","31 unidades","Disponible"]]},"finance":{"title":"Finanzas y ciclo de ingresos","description":"Indicadores administrativos sintéticos; no representan contabilidad oficial.","columns":["Proceso","Referencia","Estado","Área responsable"],"rows":[["Cuenta hospitalaria","FIN-DEMO-01","En conciliación","Finanzas"],["Autorización","FIN-DEMO-02","Pendiente","Trabajo social"],["Corte operativo","FIN-DEMO-03","Preparado","Administración"]]},"facilities":{"title":"Infraestructura y biomédica","description":"Disponibilidad de equipo e incidencias de mantenimiento ficticias.","columns":["Activo","Ubicación","Orden","Estado"],"rows":[["Monitor DEMO-01","Urgencias","MTTO-101","Operativo"],["Bomba DEMO-04","Medicina Interna","MTTO-102","Mantenimiento programado"],["Elevador DEMO-02","Edificio A","MTTO-103","Operativo"]]},"intelligence":{"title":"Inteligencia institucional","description":"Indicadores descriptivos de ejemplo; requieren definición y validación institucional.","columns":["Indicador","Valor DEMO","Ventana","Nota"],"rows":[["Ocupación hospitalaria","78.9%","Corte diario","Denominador sintético"],["Tiempo de asignación de cama","42 min","Últimos 7 días","No validado"],["Tareas con responsable","94%","Corte diario","Indicador de workflow"]]}};
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".svg":"image/svg+xml"};
 const json=(res,status,payload)=>{res.writeHead(status,{"content-type":"application/json; charset=utf-8","cache-control":"no-store"});res.end(JSON.stringify(payload));};
 const readBody=async(req,maxBytes=8192)=>{let raw="";for await(const chunk of req){raw+=chunk;if(Buffer.byteLength(raw)>maxBytes)throw Object.assign(new Error("Payload demasiado grande"),{status:413,code:"PAYLOAD_TOO_LARGE"});}try{return JSON.parse(raw||"{}");}catch{throw Object.assign(new Error("JSON inválido"),{status:400,code:"INVALID_JSON"});}};
@@ -140,6 +181,10 @@ const server=http.createServer(async(req,res)=>{
   for(const [name,value] of Object.entries(securityHeaders))res.setHeader(name,value);
   const url=new URL(req.url,"http://localhost");
   try{
+    if (runtimeMode === "demo" && url.pathname.startsWith("/api/data-sources")) {
+      const result = dataSourceService.handle(req.method, url.pathname);
+      if (result) return json(res, result.status, envelope("data-source-registry", result.data));
+    }
     if (url.pathname === "/api/demo/manifest") {
       if (req.method !== "GET") return json(res, 405, { error: { code: "METHOD_NOT_ALLOWED", message: "Método no permitido." } });
       return json(res, 200, envelope("demo-manifest", buildDemoManifest()));
@@ -150,7 +195,20 @@ const server=http.createServer(async(req,res)=>{
       if (Object.keys(command).length) return json(res, 400, { error: { code: "UNKNOWN_FIELD", message: "El reinicio no acepta parámetros." } });
       return json(res, 200, envelope("demo-reset", resetDemoState()));
     }
+    if(runtimeMode==="demo"&&url.pathname.startsWith("/api/synthetic-operations/")){
+      if(!syntheticOperations)return json(res,503,{error:{code:"SYNTHETIC_DATABASE_NOT_CONFIGURED",message:"La base de operaciones sintéticas no está configurada. El padrón DEMO original permanece separado."}});
+      if(!["GET","POST","PATCH"].includes(req.method))return json(res,405,{error:{code:"METHOD_NOT_ALLOWED",message:"Método no permitido."}});
+      const body=["POST","PATCH"].includes(req.method)?await readBody(req,65536):undefined;
+      const result=await syntheticOperations.handle(req.method,url.pathname,body,roleOf(req));
+      return json(res,result.status,result.body);
+    }
     if(req.method==="GET"&&url.pathname==="/healthz")return json(res,200,{status:"ok"});
+    if(runtimeMode==="demo"&&url.pathname.startsWith("/api/health-system/")){
+      if(req.method!=="GET")return json(res,405,{error:{code:"METHOD_NOT_ALLOWED",message:"El registro sanitario de referencia es de solo lectura en DEMO."}});
+      const result=syntheticHospital.handle("GET",url.pathname+url.search);
+      if(result)return json(res,result.status,result.body);
+      return json(res,404,{error:{code:"NOT_FOUND",message:"Ruta del registro sanitario no encontrada."}});
+    }
     if(runtimeMode==="demo"&&url.pathname.startsWith("/api/synthetic-hospital/")){
       if(!["GET","POST"].includes(req.method))return json(res,405,{error:{code:"METHOD_NOT_ALLOWED",message:"Método no permitido."}});
       const body=req.method==="POST"?await readBody(req):undefined;
@@ -181,12 +239,13 @@ const server=http.createServer(async(req,res)=>{
       if(runtimeMode!=="institutional")return json(res,404,{error:{code:"NOT_FOUND",message:"Endpoint no encontrado."}});
       return await handleCoreV1(req,res,url);
     }
-    if(runtimeMode==="demo"&&req.method==="GET"&&url.pathname==="/api/health")return json(res,200,envelope("health",{status:"ok",mode:"synthetic-demo",persistence:"volatile-memory",database:"not-configured"}));
+    if(runtimeMode==="demo"&&req.method==="GET"&&url.pathname==="/api/health")return json(res,200,envelope("health",{status:"ok",mode:"synthetic-demo",persistence:syntheticDemoPool?"mixed-volatile-and-postgresql-demo":"volatile-memory",syntheticOperationsPersistence:syntheticDemoPool?"dedicated-postgresql-schema":"not-configured",database:"clinical-core-not-configured"}));
     if(runtimeMode==="demo"&&url.pathname.startsWith("/api/")){
       const role=roleOf(req);
       if(url.pathname==="/api/piset/overview"&&req.method==="GET"){
         if(!["director","quality","it_admin"].includes(role))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no tiene acceso a inteligencia institucional PISET."}});
-        return json(res,200,envelope("piset-overview",pisetDemo.overview()));
+        const operationalProjection=syntheticOperations?await syntheticOperations.pisetProjection():null;
+        return json(res,200,envelope("piset-overview",pisetDemo.overview({operationalProjection})));
       }
       if(url.pathname==="/api/piset/alerts"&&req.method==="GET"){
         if(!["director","quality","it_admin"].includes(role))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no tiene acceso a alertas PISET."}});
@@ -253,6 +312,10 @@ const server=http.createServer(async(req,res)=>{
       if(req.method==="GET"&&workspaceMatch){
         const name=workspaceMatch;
         if(!MODULES[role].includes(name))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no tiene acceso a este módulo."}});
+        if(name==="workforce"){
+          if(!syntheticOperations)return json(res,503,{error:{code:"SYNTHETIC_DATABASE_NOT_CONFIGURED",message:"Workforce DEMO requiere el roster persistido en synthetic_demo."}});
+          return json(res,410,{error:{code:"WORKFORCE_SOURCE_MOVED",message:"El módulo Workforce DEMO ahora consume la proyección persistida de synthetic_demo.",canonicalEndpoint:"/api/synthetic-operations/workforce"}});
+        }
         if(!workspaceData[name])return json(res,404,{error:{code:"NOT_FOUND",message:"Módulo no disponible."}});
         return json(res,200,envelope("workspace",workspaceData[name]));
       }
@@ -292,7 +355,7 @@ server.maxHeadersCount=64;
 server.headersTimeout=15000;
 server.requestTimeout=30000;
 server.keepAliveTimeout=5000;
-server.on("close",()=>{if(corePool)void corePool.end();});
+server.on("close",()=>{if(corePool)void corePool.end();if(syntheticDemoPool)void syntheticDemoPool.end();});
 server.listen(port,"0.0.0.0",()=>console.log("MEDFLOW "+runtimeMode+" runtime listening on port "+port));
 let shuttingDown=false;
 function shutdown(){

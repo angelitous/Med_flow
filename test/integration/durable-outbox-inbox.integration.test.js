@@ -12,6 +12,9 @@ import {
 } from "../../src/infrastructure/postgres/pool.js";
 import { resolveAuthorizationContext } from "../../src/infrastructure/identity/resolve-authorization-context.js";
 import { createPatient, createEncounter } from "../../src/patient-administration/repository.js";
+import { createWorkforceAssignment, approveWorkforceAssignment, suspendWorkforceAssignment, listWorkforceAssignments } from "../../src/workforce/repository.js";
+import { getWorkforceOperationalProjection } from "../../src/workforce/projection-repository.js";
+import { consumeWorkforceAssignmentEvent, WORKFORCE_PROJECTION_CONSUMER_ID } from "../../src/workforce/event-consumer.js";
 import { createDomainEvent, sha256Canonical } from "../../src/integration/domain-events.js";
 import { runOutboxBatch } from "../../src/integration/outbox-relay.js";
 import { processInboxEvent } from "../../src/integration/inbox-consumer.js";
@@ -40,11 +43,13 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
   const issuer = "https://issuer.medflow.test/";
   const subject = "outbox-test-" + randomUUID();
   const token = Object.freeze({
-    issuer,
-    subject,
-    tokenJti: randomUUID(),
-    clientId: "medflow-outbox-test",
+    issuer, subject, tokenJti: randomUUID(), clientId: "medflow-outbox-test",
     expiresAt: Math.floor(Date.now() / 1000) + 300
+  });
+  const approverSubject = "outbox-approver-" + randomUUID();
+  const approverToken = Object.freeze({
+    issuer, subject: approverSubject, tokenJti: randomUUID(),
+    clientId: "medflow-outbox-approver-test", expiresAt: Math.floor(Date.now() / 1000) + 300
   });
   const effectTable = "integration.test_consumer_effects_" + randomUUID().replaceAll("-", "");
   let effectTableCreated = false;
@@ -73,6 +78,22 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
     await admin.query(
       "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, 'outbox_clinician')",
       [tenantId, facilityId, issuer, subject]
+    );
+    await admin.query(
+      "INSERT INTO identity.principals (issuer, subject, display_name) VALUES ($1, $2, 'Synthetic Workforce Approver')",
+      [issuer, approverSubject]
+    );
+    await admin.query(
+      "INSERT INTO identity.tenant_memberships (tenant_id, issuer, subject) VALUES ($1, $2, $3)",
+      [tenantId, issuer, approverSubject]
+    );
+    await admin.query(
+      "INSERT INTO identity.facility_memberships (tenant_id, facility_id, issuer, subject) VALUES ($1, $2, $3, $4)",
+      [tenantId, facilityId, issuer, approverSubject]
+    );
+    await admin.query(
+      "INSERT INTO identity.role_bindings (tenant_id, facility_id, issuer, subject, role_code) VALUES ($1, $2, $3, $4, 'outbox_approver')",
+      [tenantId, facilityId, issuer, approverSubject]
     );
     const serviceId = randomUUID();
     const workforceAssignmentId = randomUUID();
@@ -103,18 +124,35 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
         [tenantId, permissionCode, issuer, subject]
       );
     }
+    for (const permissionCode of ["workforce.assignment.create","workforce.assignment.read"]) {
+      await admin.query(
+        "INSERT INTO identity.role_permission_grants (tenant_id,role_code,permission_code,purpose_code,policy_version,approved_by_issuer,approved_by_subject,approved_at) " +
+        "VALUES ($1,'outbox_clinician',$2,'operations','outbox-test-policy-v1',$3,$4,now())",
+        [tenantId,permissionCode,issuer,subject]
+      );
+    }
+    for (const permissionCode of ["workforce.assignment.approve","workforce.assignment.suspend","workforce.assignment.read"]) {
+      await admin.query(
+        "INSERT INTO identity.role_permission_grants (tenant_id,role_code,permission_code,purpose_code,policy_version,approved_by_issuer,approved_by_subject,approved_at) " +
+        "VALUES ($1,'outbox_approver',$2,'operations','outbox-test-policy-v1',$3,$4,now())",
+        [tenantId,permissionCode,issuer,subject]
+      );
+    }
 
     const resolve = permissionCode => resolveAuthorizationContext({
-      pool: app,
-      verifiedToken: token,
-      tenantId,
-      facilityId,
-      purposeCode: "treatment",
-      permissionCode,
-      serviceId
+      pool: app, verifiedToken: token, tenantId, facilityId,
+      purposeCode: "treatment", permissionCode, serviceId
+    });
+    const resolveWorkforce = (permissionCode, verifiedToken = token, scopedServiceId = serviceId) => resolveAuthorizationContext({
+      pool: app, verifiedToken, tenantId, facilityId,
+      purposeCode: "operations", permissionCode, serviceId: scopedServiceId
     });
     const patientContext = await resolve("patient.create");
     const encounterContext = await resolve("encounter.create");
+    const workforceContext = await resolveWorkforce("workforce.assignment.create");
+    const workforceApproveContext = await resolveWorkforce("workforce.assignment.approve", approverToken, null);
+    const workforceSuspendContext = await resolveWorkforce("workforce.assignment.suspend", approverToken, null);
+    const workforceReadContext = await resolveWorkforce("workforce.assignment.read", token, serviceId);
 
     const patientIdempotencyKey = randomUUID();
     const [patient, patientRetry] = await Promise.all([
@@ -246,11 +284,13 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
       workerId: "outbox-test-deadletter",
       tenantId,
       batchSize: 10,
-      maxAttempts: 1,
+      maxAttempts: 8,
       baseBackoffMs: 0,
       maxBackoffMs: 0,
       publish: async () => {
-        throw Object.assign(new Error("simulated permanent delivery failure"), { code: "UPSTREAM_REJECTED" });
+        throw Object.assign(new Error("simulated permanent delivery failure"), {
+          code: "UPSTREAM_REJECTED", permanent: true
+        });
       }
     });
     assert.equal(deadLetterRun.claimed, 1);
@@ -456,6 +496,206 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
 
     const finalEffects = await admin.query("SELECT count(*)::int AS count FROM " + effectTable);
     assert.equal(finalEffects.rows[0].count, 3);
+
+    const workforceCommand = {
+      issuer, subject, serviceId,
+      displayName: "Synthetic Workforce Outbox Member",
+      workforceRoleCode: "attending_physician", authorizationRoleCode: "outbox_clinician",
+      jobTitle: "Attending physician", validFrom: new Date(Date.now() - 60000).toISOString(),
+      validUntil: null, supervisorIssuer: null, supervisorSubject: null,
+      credentialRefs: [], sourceCode: "manual"
+    };
+    const workforceIdempotencyKey = randomUUID();
+    const workforceAssignment = await createWorkforceAssignment(app, workforceContext, workforceCommand, {
+      idempotencyKey: workforceIdempotencyKey, correlationId: randomUUID()
+    });
+    const workforceReplay = await createWorkforceAssignment(app, workforceContext, workforceCommand, {
+      idempotencyKey: workforceIdempotencyKey, correlationId: randomUUID()
+    });
+    assert.equal(workforceAssignment.replayed, false);
+    assert.equal(workforceReplay.replayed, true);
+    assert.equal(workforceReplay.id, workforceAssignment.id);
+    assert.equal(workforceReplay.event_id, workforceAssignment.event_id);
+    assert.equal(workforceAssignment.status, "pending_approval");
+    const workforceReadRowsAfterCreate = await listWorkforceAssignments(app, workforceReadContext, {limit:20});
+    const visiblePendingAssignment = workforceReadRowsAfterCreate.find(row => row.id === workforceAssignment.id);
+    assert.ok(visiblePendingAssignment, "service-scoped workforce reader must see the newly created assignment");
+    assert.equal(visiblePendingAssignment.status, "pending_approval");
+
+    const workforceOutboxResult = await admin.query(
+      "SELECT aggregate_type,aggregate_id,aggregate_version,event_type,envelope,envelope_sha256,status " +
+      "FROM integration.outbox_events WHERE id=$1", [workforceAssignment.event_id]
+    );
+    assert.equal(workforceOutboxResult.rowCount, 1);
+    const workforceOutbox = workforceOutboxResult.rows[0];
+    assert.equal(workforceOutbox.aggregate_type, "workforce_assignment");
+    assert.equal(workforceOutbox.aggregate_id, workforceAssignment.id);
+    assert.equal(workforceOutbox.aggregate_version, 1);
+    assert.equal(workforceOutbox.event_type, "com.medflow.workforce.assignment-created.v1");
+    assert.equal(workforceOutbox.status, "pending");
+    assert.equal(workforceOutbox.envelope.source, "urn:medflow:core:workforce");
+    assert.equal(workforceOutbox.envelope.classification, "operational");
+    assert.equal(validateEvent(workforceOutbox.envelope), true, JSON.stringify(validateEvent.errors));
+    assert.equal(sha256Canonical(workforceOutbox.envelope), workforceOutbox.envelope_sha256);
+    assert.equal(JSON.stringify(workforceOutbox.envelope).includes(subject), false);
+    assert.equal(JSON.stringify(workforceOutbox.envelope).includes(workforceCommand.displayName), false);
+
+    assert.equal(workforceOutbox.envelope.data.workforce_assignment.status, "pending_approval");
+    assert.equal(workforceOutbox.envelope.data.workforce_assignment.service_id, serviceId);
+    assert.equal(JSON.stringify(workforceOutbox.envelope).includes(issuer), false);
+    assert.equal(JSON.stringify(workforceOutbox.envelope).includes(workforceCommand.displayName), false);
+
+    const workforcePublished = [];
+    const workforceRelayBatches = [];
+    const workforceConsumes = [];
+    const lifecycleSnapshots = [];
+    async function relayAndConsumeExpectedVersion(expectedVersion) {
+      const delivered = [];
+      const result = await runOutboxBatch(relay, {
+        workerId: "workforce-outbox-test-relay", tenantId, batchSize: 10,
+        aggregateTypes: ["workforce_assignment"],
+        publish: async event => { delivered.push(event); }
+      });
+      workforceRelayBatches.push(result);
+      assert.deepEqual(result, {claimed:1,published:1,retryable:0,deadLettered:0,rejected:0});
+      assert.equal(delivered.length, 1);
+      assert.equal(delivered[0].aggregateversion, expectedVersion);
+      workforcePublished.push(delivered[0]);
+      const consumed = await consumeWorkforceAssignmentEvent(consumer, delivered[0]);
+      workforceConsumes.push(consumed);
+      assert.equal(consumed.status, "processed");
+      lifecycleSnapshots.push(await getWorkforceOperationalProjection(app, workforceReadContext));
+    }
+
+    await relayAndConsumeExpectedVersion(1);
+    assert.equal(lifecycleSnapshots[0].totals.pending_approval_count, 1);
+    assert.equal(lifecycleSnapshots[0].totals.eligible_active_count, 0);
+    assert.equal(lifecycleSnapshots[0].totals.event_pending_count, 1);
+
+    await assert.rejects(
+      () => approveWorkforceAssignment(app, workforceApproveContext, {
+        assignmentId: workforceAssignment.id, expectedVersion: 2,
+        idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      error => error.code === "VERSION_CONFLICT"
+    );
+    const approvalKey = randomUUID();
+    const approved = await approveWorkforceAssignment(app, workforceApproveContext, {
+      assignmentId: workforceAssignment.id, expectedVersion: 1,
+      idempotencyKey: approvalKey, correlationId: randomUUID()
+    });
+    const approvedReplay = await approveWorkforceAssignment(app, workforceApproveContext, {
+      assignmentId: workforceAssignment.id, expectedVersion: 1,
+      idempotencyKey: approvalKey, correlationId: randomUUID()
+    });
+    assert.equal(approved.status, "active");
+    assert.equal(approved.record_version, 2);
+    assert.equal(approvedReplay.replayed, true);
+    assert.equal(approvedReplay.event_id, approved.event_id);
+
+    await relayAndConsumeExpectedVersion(2);
+    assert.equal(lifecycleSnapshots[1].totals.eligible_active_count, 1);
+    assert.equal(lifecycleSnapshots[1].totals.pending_approval_count, 0);
+    assert.equal(lifecycleSnapshots[1].totals.event_pending_count, 1);
+
+    const suspensionKey = randomUUID();
+    const suspended = await suspendWorkforceAssignment(app, workforceSuspendContext, {
+      assignmentId: workforceAssignment.id, expectedVersion: 2, reasonCode: "reassignment",
+      idempotencyKey: suspensionKey, correlationId: randomUUID()
+    });
+    const suspendedReplay = await suspendWorkforceAssignment(app, workforceSuspendContext, {
+      assignmentId: workforceAssignment.id, expectedVersion: 2, reasonCode: "reassignment",
+      idempotencyKey: suspensionKey, correlationId: randomUUID()
+    });
+    assert.equal(suspended.status, "suspended");
+    assert.equal(suspended.record_version, 3);
+    assert.equal(suspendedReplay.replayed, true);
+    assert.equal(suspendedReplay.event_id, suspended.event_id);
+    await assert.rejects(
+      () => suspendWorkforceAssignment(app, workforceSuspendContext, {
+        assignmentId: workforceAssignment.id, expectedVersion: 3, reasonCode: "reassignment",
+        idempotencyKey: randomUUID(), correlationId: randomUUID()
+      }),
+      // RLS conceals a suspended assignment from this command instead of disclosing its state.
+      error => error.code === "WORKFORCE_ASSIGNMENT_NOT_FOUND"
+    );
+
+    await relayAndConsumeExpectedVersion(3);
+    assert.deepEqual(workforceConsumes.map(result => result.status), ["processed","processed","processed"]);
+    assert.deepEqual(workforcePublished.map(event => event.aggregateversion), [1,2,3]);
+    const workforceEvents = await admin.query(
+      "SELECT aggregate_version,event_type,envelope,envelope_sha256,status FROM integration.outbox_events " +
+      "WHERE tenant_id=$1 AND facility_id=$2 AND aggregate_type='workforce_assignment' AND aggregate_id=$3 ORDER BY aggregate_version",
+      [tenantId, facilityId, workforceAssignment.id]
+    );
+    assert.deepEqual(workforceEvents.rows.map(row => row.aggregate_version), [1,2,3]);
+    assert.deepEqual(workforceEvents.rows.map(row => row.event_type), [
+      "com.medflow.workforce.assignment-created.v1",
+      "com.medflow.workforce.assignment-approved.v1",
+      "com.medflow.workforce.assignment-suspended.v1"
+    ]);
+    for (const row of workforceEvents.rows) {
+      assert.equal(sha256Canonical(row.envelope), row.envelope_sha256);
+      assert.equal(row.envelope.aggregateversion, row.aggregate_version);
+      assert.equal(row.status, "published");
+    }
+
+    assert.equal((await consumeWorkforceAssignmentEvent(consumer, workforcePublished[0])).status, "duplicate_suppressed");
+    const invalidWorkforceEvent = {
+      ...workforcePublished[0],
+      data: {
+        ...workforcePublished[0].data,
+        workforce_assignment: {
+          ...workforcePublished[0].data.workforce_assignment,
+          status: "unrecognized_status"
+        }
+      }
+    };
+    await assert.rejects(
+      () => consumeWorkforceAssignmentEvent(consumer, invalidWorkforceEvent),
+      error => error.code === "INVALID_WORKFORCE_EVENT" && error.permanent === true
+    );
+
+    const versionGapEvent = createDomainEvent(
+      {tenantId,facilityId,actorIssuer:issuer,actorSubject:subject},
+      {
+        aggregateType:"workforce_assignment",aggregateId:workforceAssignment.id,aggregateVersion:5,
+        eventType:"com.medflow.workforce.assignment-approved.v1",correlationId:randomUUID(),
+        workforceAssignment:{
+          service_id:serviceId,workforce_role_code:"attending_physician",status:"active",
+          valid_from:workforceCommand.validFrom,valid_until:null
+        }
+      }
+    );
+    const workforceVersionGap = await consumeWorkforceAssignmentEvent(consumer, versionGapEvent);
+    assert.equal(workforceVersionGap.status, "deferred_version_gap");
+    const workforcePosition = await admin.query(
+      "SELECT aggregate_type,aggregate_version,facility_id FROM integration.consumer_aggregate_positions " +
+      "WHERE tenant_id=$1 AND consumer_id=$2 AND aggregate_id=$3",
+      [tenantId,WORKFORCE_PROJECTION_CONSUMER_ID,workforceAssignment.id]
+    );
+    assert.equal(workforcePosition.rowCount, 1);
+    assert.equal(workforcePosition.rows[0].aggregate_type, "workforce_assignment");
+    assert.equal(workforcePosition.rows[0].aggregate_version, 3);
+    assert.equal(workforcePosition.rows[0].facility_id, facilityId);
+    const workforceProjectionRow = await admin.query(
+      "SELECT assignment_status,aggregate_version,service_id,workforce_role_code FROM workforce.assignment_event_projection " +
+      "WHERE tenant_id=$1 AND facility_id=$2 AND assignment_id=$3",
+      [tenantId,facilityId,workforceAssignment.id]
+    );
+    assert.deepEqual(workforceProjectionRow.rows[0], {
+      assignment_status:"suspended",aggregate_version:3,service_id:serviceId,workforce_role_code:"attending_physician"
+    });
+
+    const workforceProjection = await getWorkforceOperationalProjection(app, workforceReadContext);
+    assert.equal(workforceProjection.totals.assignment_count, 2);
+    assert.equal(workforceProjection.totals.eligible_active_count, 0);
+    assert.equal(workforceProjection.totals.suspended_count, 1);
+    assert.equal(workforceProjection.totals.event_pending_count, 1);
+    assert.equal(workforceProjection.reconciliation.state, "pending");
+    assert.equal(workforceProjection.reconciliation.pending_assignment_count, 1);
+    assert.equal(workforceProjection.indicators.staffing_coverage.state, "unavailable");
+    assert.equal(workforceProjection.indicators.staffing_coverage.denominator, null);
   } finally {
     if (effectTableCreated) await admin.query("DROP TABLE IF EXISTS " + effectTable);
     await consumer.end();

@@ -1,0 +1,55 @@
+name: research-experiment-contract
+
+on:
+  pull_request:
+    branches:
+      - integration/medflow-platform-train-20261223
+    paths:
+      - "src/research/experiment-contract.js"
+      - "scripts/validate-research-experiment.js"
+      - "test/research/experiment-contract.test.js"
+      - "docs/research/model-experiment-governance-and-preflight.md"
+      - ".github/workflows/research-experiment-contract.yml"
+      - "package.json"
+  push:
+    branches:
+      - feat/research-experiment-governance-20261226
+    paths:
+      - "src/research/experiment-contract.js"
+      - "scripts/validate-research-experiment.js"
+      - "test/research/experiment-contract.test.js"
+      - "docs/research/model-experiment-governance-and-preflight.md"
+      - ".github/workflows/research-experiment-contract.yml"
+      - "package.json"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-research-experiment-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6.3.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Verify JavaScript syntax
+        run: |
+          node --check src/research/experiment-contract.js
+          node --check scripts/validate-research-experiment.js
+          node --check test/research/experiment-contract.test.js
+
+      - name: Verify CLI contract
+        run: npm run medflow:experiment -- --help
+
+      - name: Run governance and leakage tests
+        run: node --test test/research/experiment-contract.test.js

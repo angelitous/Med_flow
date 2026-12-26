@@ -34,6 +34,32 @@ Open http://localhost:4173.
 
 **Demo boundary:** role switching is a presentation feature, not institutional authentication. Data is synthetic and stored in process memory; it resets when the server stops. No real patient data, clinical decisions, external write-back or production integrations are supported.
 
+### Recommended hospital-presentation environment
+
+For a repeatable presentation, use the isolated Docker Compose environment rather than `npm start` alone. It starts MEDFLOW in explicit DEMO mode with a dedicated PostgreSQL database for synthetic encounters, beds, transfers, Workforce records and the task queue with append-only task history.
+
+**Windows (PowerShell):**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deployment\start-demo.ps1
+```
+
+**Stop without deleting synthetic records:**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deployment\stop-demo.ps1
+```
+
+The launcher creates `deployment/demo.env` with local-only random credentials when it does not exist, starts the isolated stack, checks the main pages and APIs, and opens `http://127.0.0.1:4173/`. The stop script preserves the PostgreSQL volume. Do not expose this loopback-only DEMO stack to a hospital network or enter patient information.
+
+Presentation workspaces:
+- [Hospital command center](http://127.0.0.1:4173/)
+- [Persisted synthetic operations](http://127.0.0.1:4173/synthetic-operations.html)
+- [Synthetic hospital and scenario laboratory](http://127.0.0.1:4173/synthetic-hospital.html)
+
+The command center task board reads the PostgreSQL-backed synthetic queue. Nine stable seed tasks load across the three modeled hospitals, and a requested consultation automatically creates a specialist follow-up task, while synthetic encounter discharge creates a quality follow-up task; both are linked to the encounter in their originating database transaction. DEMO users can advance tasks assigned to their selected role; Direction / IT can reassign or supervise. Each state change uses optimistic versioning, idempotency and append-only task events. For a read-only runtime check run `npm run medflow:demo:smoke` while the stack is running. CI creates and completes a task, runs a synthetic encounter through transfer and discharge, restarts the application container and verifies that both histories remain queryable from PostgreSQL.
+
+
 ## First persisted core slice — institutional IAM and PostgreSQL
 
 The branch now contains a separate core API boundary at /core/v1/*, distinct from the synthetic /api/* demo. This first persisted vertical slice includes:
@@ -409,3 +435,120 @@ npm run medflow:engineering:loop -- --limit=1
 ```
 
 The planner does not write source code, merge pull requests, approve clinical/legal/institutional work or deploy systems. A separate supervised engineering process performs implementation, records stable evidence and requests the relevant independent approvals. See the [closed-loop engineering operating model](docs/engineering/closed-loop-development-system.md), [machine-readable backlog](docs/roadmap/closed-loop-engineering-backlog.json), [research basis](docs/research/closed-loop-engineering-evidence.md) and [current mainline integration snapshot](docs/architecture/integration-train-snapshot-20261223-mainline.json). The 2026-12-22 PR graph files are retained as historical snapshots, not current repository state.
+
+## Three-hospital Querétaro network simulation
+
+The synthetic-hospital bounded context now exposes a second, network-level model with three independently scoped public-hospital profiles: Hospital General de Querétaro (SESEQ), Hospital General Regional No. 1 (IMSS) and Hospital General Querétaro (ISSSTE). The reference capacity totals 501 censable bed slots, 117 consultorios and 22 operating rooms. Published figures retain field-level provenance; unreported staffing, department allocation, occupancy and throughput are marked as synthetic assumptions.
+
+The API is mounted in the existing demo process:
+
+- `GET /api/synthetic-hospital/network/manifest` — model versions, source provenance, limits and scenarios.
+- `GET /api/synthetic-hospital/network/overview` — consolidated network capacity and activity.
+- `GET /api/synthetic-hospital/network/hospitals` — institution-separated summaries.
+- `GET /api/synthetic-hospital/network/hospitals/{hospitalId}/state` — hospital-specific operational projection.
+- `GET /api/synthetic-hospital/network/hospitals/{hospitalId}/beds`, `/patients`, `/staff`, `/departments`, `/events` — synthetic resource inventories and projections.
+- `POST /api/synthetic-hospital/network/run` — execute the same scenario over all three hospitals with a deterministic seed, 1–50 replications and a 1–168 hour horizon.
+- `POST /api/synthetic-hospital/network/reset` — restore the initial synthetic baseline.
+
+Example:
+
+```bash
+curl -s http://localhost:4173/api/synthetic-hospital/network/overview
+curl -s -X POST http://localhost:4173/api/synthetic-hospital/network/run \
+  -H "content-type: application/json" \
+  -d '{"scenarioId":"demand-surge","seed":20261223,"replications":10,"horizonHours":24}'
+```
+
+All generated patients, encounters, staff and events are synthetic. The network is in-memory, does not write to the authenticated clinical Core or external hospital systems, and is not a calibrated digital twin or operational forecast. The three institutions are representative profiles, not an exhaustive list of all public hospitals in the state. See [Querétaro three-hospital simulation](docs/engineering/queretaro-three-hospital-simulation.md) for source lineage, assumption boundaries and calibration gates.
+
+## State resident population frame — Querétaro (EIC 2025)
+
+The synthetic environment now includes a statewide aggregate population frame anchored to INEGI's 2025 Encuesta Intercensal: 2,599,947 residents in private dwellings and approximately 6,900 in collective dwellings (approximately 2,606,847 residents total). The frame preserves the 18 age bands and sex margins as 36 weighted demographic cells. The 6.9-thousand collective-dwelling component remains an approximate, unstratified bucket.
+
+The hospital's operational demo cohort is 144 synthetic patient/encounter references, three times the previous 48-record sample. These records are not the statewide population and are not clinical records. Population totals do not imply hospital occupancy, demand or utilization. See [Querétaro state population-frame methodology](docs/engineering/hospital-population-frame.md) and [evidence E-020](docs/research/evidence-register.md).
+
+## Querétaro statewide health-system registry
+
+The demo now exposes a read-only, source-backed registry for the 18 municipalities, four SESEQ sanitary jurisdictions, CLUES establishment identities, service/schedule metadata, census localities, documented referral edges, facility-specific capacity evidence and institutional resource scopes.
+
+- `GET /api/health-system/overview` — registry coverage and evidence completeness.
+- `GET /api/health-system/municipalities` and `/jurisdictions` — official geographic summaries.
+- `GET /api/health-system/facilities` and `/facilities/{CLUES}` — provider-separated establishment records.
+- `GET /api/health-system/localities` and `/catchments` — census geography and explicitly sourced service-area assignments.
+- `GET /api/health-system/infrastructure-observations`, `/referrals` and `/resources` — dated evidence, directed referral relationships and institution-level aggregates.
+- `node scripts/health-system-import.js --help` — offline import of CLUES, SESEQ, ITER, capacity and referral exports with SHA-256 input manifests.
+
+**Evidence boundary:** the current seed contains 17 selected facility records, not the complete statewide CLUES catalogue. No full CLUES or ITER export has yet been imported; no official facility catchments are asserted; unverified facility capacity remains `null`. Institutional populations are not summed as unique people, service flags are not converted into capacity, and SESEQ jurisdiction is not treated as an exclusive catchment. See [Querétaro health-system registry](docs/engineering/queretaro-health-system-registry.md) and [source manifest](data/health-system/source-manifest.json).
+
+## Governed diagnostic evidence maturation
+
+The Clinical Intelligence bounded context includes a deterministic, pure evidence-maturation component. It distinguishes source-linked observations from clinician-owned diagnostic hypotheses and clinician-adjudicated outcomes. It evaluates provenance, verification state, chronology, corrections, evidence recency, independent source groups, required domains and institution-defined thresholds.
+
+The only outputs are review states: `not_assessable`, `evidence_gathering`, `discordant` and `review_ready`. The component does not produce a diagnosis or disease probability, mutate a patient diagnosis, issue an order, trigger treatment, or authorize model-training eligibility. It has no HTTP route, database migration, external connector, model-inference endpoint or clinical activation.
+
+Any future workflow must obtain an authenticated, versioned institutional policy and undergo separate authorization, RLS, audit, clinical-safety and local validation review. A clinician's acceptance of a suggestion is not an independent reference standard. See [ADR-054](docs/adr/ADR-054-governed-diagnostic-evidence-maturation.md) and [Diagnostic Evidence Maturation](docs/architecture/diagnostic-evidence-maturation.md).
+
+## Integration validation for contributors
+
+Run `npm test` for the unit, API and PostgreSQL integration suites, and `npm run integration:check` to validate the module catalog, dependency order, cross-domain ownership, merge-plan baseline and staged branch references. The health-system importer is an offline operation: `npm run health-system:import -- --help` shows accepted source-file inputs and output options. Do not treat a passing synthetic simulation or a partial public-source registry as an operational hospital capacity assessment.
+
+
+## Synthetic intervention and hospital stress laboratory
+
+MEDFLOW includes a reproducible intervention and stress-testing harness for the synthetic hospital prototype. It covers demand surges, workforce shortage/reinforcement, bed saturation, diagnostic delays/outage, centre shifts and data-quality faults. Scenario design combines baseline, one-factor-at-a-time, pairwise covering arrays and a compound extreme case.
+
+- Run a fast check: `npm run simulation:interventions:smoke`
+- Run the stress campaign: `npm run simulation:interventions:stress`
+- Read the protocol: [Synthetic Intervention Validation Protocol](docs/research/synthetic-intervention-validation-protocol.md)
+- Read the simulation model: [Synthetic Hospital Simulation Methodology](docs/research/synthetic-hospital-simulation-methodology.md)
+- Demo API: `GET /api/synthetic-hospital/intervention-lab/scenarios` and `POST /api/synthetic-hospital/intervention-lab/run`.
+
+The current laboratory generates only synthetic operational/workflow cases and data-quality perturbations. It does **not** simulate treatment effects, diagnoses or independent clinical outcomes. Its cases are evaluation-only (`trainingEligible=false`, `clinicalUseEligible=false`); passing the stress suite is not clinical validation or authorization for patient-care use.
+
+## External data-source onboarding
+
+The branch includes a governed, read-only registry for nine external research/simulation sources and a local metadata-staging CLI. The registry is available in DEMO at GET /api/data-sources; it does not imply an upstream connection.
+
+See docs/runbooks/data-source-access-and-staging.md for Synthea, DGIS/SINBA, ENSANUT, MIMIC-IV, eICU-CRD, eICU Demo, CMS SynPUFs and OHDSI Eunomia access boundaries and staging instructions.
+
+Commands:
+
+    npm run medflow:data-sources -- list
+    npm run medflow:data-sources -- check --source=eicu_demo
+    npm run medflow:data-sources -- stage --source=synthea --path=/absolute/path/to/package --version=<pinned-release>
+
+Restricted PhysioNet packages additionally require a local operator attestation after the individual user has completed credentialing, CITI training and the DUA. Staging creates only a SHA-256 manifest; it does not parse or import raw rows, grant clinical Core write access, or authorize model training.
+
+
+
+## Automated research data-source acquisition (local staging)
+
+The Windows acquisition runner downloads supported public source packages, calculates local SHA-256 digests, and creates local source-versioned staging manifests. Raw files remain outside Git and are not uploaded to GitHub or external services.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\data-source-download.ps1 -Root "C:\MEDFLOW\data\raw" -SyntheticPatients 500
+```
+
+The same PowerShell run also generates and audits synthetic MIMIC-IV/eICU packages (500 persons by default). Change the count with `-SyntheticPatients 1000`; use `-SkipSyntheticCriticalCare` only when you explicitly do not need the synthetic stand-in. After individual PhysioNet credentialing, CITI training and acceptance of the relevant DUA, add `-IncludeRestricted` to acquire MIMIC-IV 3.1 and full eICU-CRD 2.0 using the official resumable/checksum-verifying client. This runner does not load rows into PostgreSQL, PISET or the clinical Core; source-specific parsers, QA and governance approval remain separate gates. See [Automated Acquisition Runbook](docs/runbooks/data-source-automated-acquisition.md).
+
+
+## Synthetic MIMIC-IV and eICU critical-care packages (credentialing pending)
+
+While individual PhysioNet access is pending, MEDFLOW can generate deterministic, source-shaped synthetic packages for the selected MIMIC-IV 3.1 and eICU-CRD 2.0 table subsets. This exercises file layouts, identifier relationships, offsets, interface missingness, data-quality checks and ETL/load tooling; it does not create clinical ground truth or reproduce restricted records.
+
+```powershell
+npm run medflow:data-synthetic-critical-care -- --profile=both --patients=500 --seed=20261225 --hospitals=208 --units=335 --periodic-minutes=5 --interface-profile=source-default
+```
+
+The generator supports `--interface-profile=complete|sparse|offline` for controlled missing-interface stress. Each generation performs a streaming post-write package audit. Recheck an existing package without regenerating it:
+
+```powershell
+npm run medflow:data-synthetic-critical-care -- --audit-only
+```
+
+Output is written to the ignored local path `.local/medflow-data-sources/synthetic-critical-care/`. The methodology and parameter provenance are recorded in [Synthetic Critical-Care Dataset Methodology](docs/research/synthetic-critical-care-dataset-methodology.md). Synthetic packages are not imported into the institutional clinical Core and must not be used to claim clinical model performance. APACHE result/prediction tables are emitted as headers only, without fabricated scores or predictions.
+
+
+## Data acquisition and ingestion resilience
+
+The resumable downloader, archive-integrity gates, idempotent batch contract, late-arrival handling, PostgreSQL rollback/restart test and SHA-256 provenance chain are documented in [`docs/runbooks/data-acquisition-ingestion-resilience.md`](docs/runbooks/data-acquisition-ingestion-resilience.md). Run the local synthetic campaign with `npm run medflow:data-acquisition-resilience`.

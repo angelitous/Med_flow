@@ -58,6 +58,26 @@ await check("synthetic hospital endpoint explicitly identifies synthetic data", 
   assert.match(response.body, /SYNTHETIC_ONLY/);
 });
 
+await check("synthetic-operation query parameters cannot reflect into HTML attributes or elements", async () => {
+  const baseline = await request("/synthetic-operations.html");
+  assert.equal(baseline.status, 200);
+  const marker = "MEDFLOW_ZAP_REFLECTION_PROBE_7f9d2c";
+  const attributeBreakout = '42" autofocus onfocus="alert(1)" data-zap="' + marker;
+  const elementBreakout = '</option><img src=x onerror=alert(1) data-zap="' + marker + '">';
+  const response = await request(
+    "/synthetic-operations.html?ageYears=" + encodeURIComponent(attributeBreakout) +
+    "&consultationSpecialty=" + encodeURIComponent(elementBreakout)
+  );
+  assert.equal(response.status, 200);
+  assert.match(response.headers["content-type"] || "", /text\/html/i);
+  assert.equal(response.body, baseline.body, "query parameters must not change the static HTML response");
+  assert.doesNotMatch(response.body, new RegExp(marker));
+  assert.doesNotMatch(response.body, /<img\b[^>]*onerror\s*=/i);
+  assert.doesNotMatch(response.body, /autofocus\s+onfocus\s*=/i);
+  assert.match(response.body, /<input name="ageYears" type="number" min="0" max="120" value="42">/);
+  assert.match(response.body, /<option value="MEDICINA_INTERNA" selected>/);
+});
+
 await check("oversized request body is rejected", async () => {
   const response = await request("/api/synthetic-hospital/run", {
     method: "POST",

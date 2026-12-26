@@ -1,0 +1,106 @@
+name: MEDFLOW synthetic demonstration E2E
+
+on:
+  pull_request:
+    branches:
+      - main
+      - integration/medflow-platform-train-20261223
+    paths:
+      - ".github/workflows/synthetic-demo-e2e.yml"
+      - "db/**"
+      - "test/**"
+      - "deployment/**"
+      - "scripts/demo-smoke.mjs"
+      - "src/**"
+      - "public/**"
+      - "package.json"
+      - "package-lock.json"
+  push:
+    branches:
+      - main
+      - integration/medflow-platform-train-20261223
+    paths:
+      - ".github/workflows/synthetic-demo-e2e.yml"
+      - "db/**"
+      - "test/**"
+      - "deployment/**"
+      - "scripts/demo-smoke.mjs"
+      - "src/**"
+      - "public/**"
+      - "package.json"
+      - "package-lock.json"
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-demo-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Create ephemeral synthetic-only credentials
+        shell: bash
+        run: |
+          umask 077
+          printf 'MEDFLOW_DEMO_POSTGRES_ADMIN_PASSWORD=%s\n' "$(openssl rand -hex 32)" > deployment/demo.env
+          printf 'MEDFLOW_SYNTHETIC_DEMO_PASSWORD=%s\n' "$(openssl rand -hex 32)" >> deployment/demo.env
+          chmod 600 deployment/demo.env
+
+      - name: Validate and start the complete synthetic stack
+        run: |
+          docker compose --project-name medflow-demo --env-file deployment/demo.env -f deployment/compose.demo.yaml config --quiet
+          docker compose --project-name medflow-demo --env-file deployment/demo.env -f deployment/compose.demo.yaml up --build --detach
+
+      - name: Assert loopback-only app publishing and private PostgreSQL
+        shell: bash
+        run: |
+          app_ports="$(docker inspect --format '{{json .NetworkSettings.Ports}}' medflow-synthetic-demo)"
+          db_ports="$(docker inspect --format '{{json .NetworkSettings.Ports}}' medflow-synthetic-demo-db)"
+          edge_options="$(docker network inspect --format '{{json .Options}}' medflow-demo_demo-edge)"
+          printf 'App published ports: %s\n' "$app_ports"
+          printf 'PostgreSQL published ports: %s\n' "$db_ports"
+          printf 'Demo edge options: %s\n' "$edge_options"
+          [[ "$app_ports" == *'"HostIp":"127.0.0.1"'* && "$app_ports" == *'"HostPort":"4173"'* ]]
+          [[ "$db_ports" != *'"HostPort"'* ]]
+          [[ "$edge_options" == *'"com.docker.network.bridge.enable_ip_masquerade":"false"'* ]]
+          [[ "$edge_options" == *'"com.docker.network.bridge.enable_icc":"false"'* ]]
+
+      - name: Run read-only presentation smoke checks
+        run: npm run medflow:demo:smoke
+
+      - name: Diagnose failed synthetic stack startup
+        if: failure()
+        run: |
+          docker compose --project-name medflow-demo --env-file deployment/demo.env -f deployment/compose.demo.yaml ps --all
+          docker inspect --format '{{json .NetworkSettings.Ports}}' medflow-synthetic-demo || true
+          docker inspect --format '{{json .NetworkSettings.Ports}}' medflow-synthetic-demo-db || true
+          docker compose --project-name medflow-demo --env-file deployment/demo.env -f deployment/compose.demo.yaml logs --no-color --tail=160 medflow-demo medflow-demo-migrate synthetic-demo-db
+
+      - name: Exercise the persisted synthetic hospital journey
+        run: node scripts/demo-smoke.mjs --exercise --result-path=/tmp/medflow-demo-e2e.json
+
+      - name: Restart the application and verify durable state
+        run: |
+          docker compose --project-name medflow-demo --env-file deployment/demo.env -f deployment/compose.demo.yaml restart medflow-demo
+          encounter_id="$(node -e "process.stdout.write(JSON.parse(require('node:fs').readFileSync(process.argv[1], 'utf8')).journey.encounterId)" /tmp/medflow-demo-e2e.json)"
+          task_id="$(node -e "process.stdout.write(JSON.parse(require('node:fs').readFileSync(process.argv[1], 'utf8')).task.taskId)" /tmp/medflow-demo-e2e.json)"
+          node scripts/demo-smoke.mjs "--verify-encounter=$encounter_id" "--verify-task=$task_id"
+
+      - name: Tear down ephemeral demo
+        if: always()
+        run: |
+          if [ -f deployment/demo.env ]; then
+            docker compose --project-name medflow-demo --env-file deployment/demo.env -f deployment/compose.demo.yaml down --volumes --remove-orphans
+          fi

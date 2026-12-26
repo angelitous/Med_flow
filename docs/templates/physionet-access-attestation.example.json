@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "medflow.physionet-access-attestation.v1",
+  "provider": "physionet",
+  "dataset": "mimiciv",
+  "accessGranted": false,
+  "credentialedUser": false,
+  "citiTrainingCompleted": false,
+  "dataUseAgreementAccepted": false,
+  "nonRedistributionAcknowledged": false,
+  "attestedAt": "2026-12-24T00:00:00.000Z"
+}

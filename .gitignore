@@ -4,6 +4,7 @@ coverage/
 .env.*
 !.env.example
 deployment/onprem.env
+deployment/demo.env
 deployment/secrets/
 artifacts/
 *.log
@@ -13,3 +14,6 @@ artifacts/
 *.manifest
 *.pgpass
 pg_service.conf
+.local/
+data/raw/
+data/restricted/

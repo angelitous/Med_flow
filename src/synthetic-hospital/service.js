@@ -2,6 +2,10 @@ import { HOSPITAL_MODEL } from "./catalog.js";
 import { createSyntheticHospitalDataset } from "./generator.js";
 import { HOSPITAL_SCENARIOS, compareScenarios, runScenarioSimulation } from "./simulation.js";
 import { createSyntheticHospitalRuntime } from "./runtime.js";
+import { createSyntheticHospitalNetworkService } from "./network-service.js";
+import { createSyntheticResidentSample, getQueretaroPopulationFrame } from "./population.js";
+import { createHealthSystemService } from "../health-system/service.js";
+import { getSyntheticInterventionScenarioCatalogue, runSyntheticInterventionSuite } from "./intervention-lab.js";
 
 const clone = value => structuredClone(value);
 const success = (kind, data, status = 200) => ({
@@ -54,8 +58,10 @@ function createRuntime(dataset, options = {}) {
 }
 
 export function createSyntheticHospitalService({ seed = 20261218 } = {}) {
-  const dataset = createSyntheticHospitalDataset({ seed });
+  const dataset = createSyntheticHospitalDataset({ seed, patientCount: 144 });
   let runtime = createRuntime(dataset);
+  const network = createSyntheticHospitalNetworkService({ seed });
+  const healthSystem = createHealthSystemService();
   let runSequence = 0;
   let lastSimulation = null;
   let history = [];
@@ -101,6 +107,8 @@ export function createSyntheticHospitalService({ seed = 20261218 } = {}) {
         departmentCount: HOSPITAL_MODEL.departments.length,
         networkSiteCount: HOSPITAL_MODEL.network.length,
         trackedSyntheticPatients: snapshot.totals.patients,
+        stateResidentPopulationApprox: getQueretaroPopulationFrame().population.totalResidentsApprox,
+        populationFrameVersion: getQueretaroPopulationFrame().modelVersion,
         activeSyntheticEpisodes: snapshot.totals.patients - (patientStatuses.discharged || 0),
         patientStatuses,
         operationalCounters: snapshot.counters,
@@ -183,6 +191,10 @@ export function createSyntheticHospitalService({ seed = 20261218 } = {}) {
     runSequence = 0;
     lastSimulation = null;
     history = [];
+    const networkReset = network.handle("POST", "/api/synthetic-hospital/network/reset", {});
+    if (!networkReset || networkReset.status !== 200) {
+      throw new Error("No fue posible reiniciar la red hospitalaria sintética.");
+    }
     return success("synthetic-hospital-reset", {
       reset: true,
       state: runtime.getSnapshot(),
@@ -191,6 +203,30 @@ export function createSyntheticHospitalService({ seed = 20261218 } = {}) {
   }
 
   function handle(method, pathname, body) {
+    if (pathname.startsWith("/api/health-system/")) {
+      const healthSystemResponse = healthSystem.handle(method, pathname, body);
+      if (healthSystemResponse) return healthSystemResponse;
+    }
+    if (pathname.startsWith("/api/synthetic-hospital/network/")) {
+      const networkResponse = network.handle(method, pathname, body);
+      if (networkResponse) return networkResponse;
+    }
+    if (method === "GET" && pathname === "/api/synthetic-hospital/population") {
+      return success("synthetic-hospital-population", getQueretaroPopulationFrame());
+    }
+    if (method === "POST" && pathname === "/api/synthetic-hospital/population/sample") {
+      assertAllowedKeys(body || {}, ["size", "seed"], "populationSample");
+      const size = body?.size === undefined ? 144 : body.size;
+      const sampleSeed = body?.seed === undefined ? dataset.seed : body.seed;
+      let sample;
+      try {
+        sample = createSyntheticResidentSample({ size, seed: sampleSeed });
+      } catch (error) {
+        throw domainError(error.message, 400, "INVALID_POPULATION_SAMPLE");
+      }
+      return success("synthetic-hospital-population-sample", sample, 201);
+    }
+
     if (method === "GET" && pathname === "/api/synthetic-hospital/overview") {
       return success("synthetic-hospital-overview", overview());
     }
@@ -209,6 +245,28 @@ export function createSyntheticHospitalService({ seed = 20261218 } = {}) {
         samplePatients: runtime.getPatients().slice(0, 100)
       });
     }
+    if (method === "GET" && pathname === "/api/synthetic-hospital/intervention-lab/scenarios") {
+      return success("synthetic-intervention-lab-catalogue", getSyntheticInterventionScenarioCatalogue());
+    }
+    if (method === "POST" && pathname === "/api/synthetic-hospital/intervention-lab/run") {
+      assertAllowedKeys(body || {}, ["seed", "casesPerScenario", "replications"], "interventionLab");
+      const seed = body?.seed === undefined ? dataset.seed : body.seed;
+      const casesPerScenario = body?.casesPerScenario === undefined ? 100 : body.casesPerScenario;
+      const replications = body?.replications === undefined ? 5 : body.replications;
+      if (!Number.isSafeInteger(seed) || seed < 0 || seed > 4294967295) {
+        throw domainError("Semilla fuera de rango.", 400, "INVALID_SEED");
+      }
+      if (!Number.isInteger(casesPerScenario) || casesPerScenario < 1 || casesPerScenario > 500) {
+        throw domainError("Los casos por escenario deben estar entre 1 y 500.", 400, "INVALID_CASE_COUNT");
+      }
+      if (!Number.isInteger(replications) || replications < 1 || replications > 20) {
+        throw domainError("Las réplicas deben estar entre 1 y 20.", 400, "INVALID_REPLICATIONS");
+      }
+      const result = runSyntheticInterventionSuite({ seed, casesPerScenario, replications });
+      const record = recordRun("intervention-lab", "Laboratorio de intervenciones sintéticas", result);
+      return success("synthetic-intervention-lab-run", record, 201);
+    }
+
     if (method === "GET" && pathname === "/api/synthetic-hospital/scenarios") {
       return success("synthetic-hospital-scenarios", clone(HOSPITAL_SCENARIOS));
     }
@@ -218,7 +276,8 @@ export function createSyntheticHospitalService({ seed = 20261218 } = {}) {
         type: item.type,
         label: item.label,
         createdAt: item.createdAt,
-        scenarioCount: item.type === "comparison" ? item.result.scenarios.length : 1,
+        scenarioCount: item.type === "comparison" ? item.result.scenarios.length :
+        item.type === "intervention-lab" ? item.result.scenarioCount : 1,
         operationalStateVersion: item.result.operationalState?.stateVersion ?? null
       })));
     }

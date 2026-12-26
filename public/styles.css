@@ -104,3 +104,30 @@
 .sidebar-deep-link{display:flex;align-items:center;gap:10px;margin:14px 6px 0;padding:11px 12px;border:1px solid #31565e;border-radius:8px;background:#17313d;color:#93e1d5;text-decoration:none;font-size:11px;font-weight:700}
 .sidebar-deep-link-icon{font-size:16px}
 .sidebar-deep-link-arrow{margin-left:auto}
+
+
+/* Read-only network summary; deliberately distinct from command-center demo census. */
+.network-overview-panel{padding-bottom:17px}
+.network-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:15px 18px}
+.network-summary>div{padding:11px 13px;border:1px solid #2b4055;border-radius:8px;background:#142638}
+.network-summary small,.network-summary strong{display:block}
+.network-summary small{font-size:8px;color:#8fa4b8;line-height:1.45}
+.network-summary strong{font:700 20px Manrope;color:#e5f0f5;margin-top:5px}
+.network-hospital-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 18px}
+.network-hospital-card{min-width:0;padding:13px;border:1px solid #30485d;border-radius:8px;background:#132638}
+.network-hospital-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.network-hospital-heading b,.network-hospital-heading small{display:block}
+.network-hospital-heading b{font-size:10px;color:#e5eef5;line-height:1.4}
+.network-hospital-heading small{font-size:8px;color:#8ba1b5;margin-top:4px}
+.network-state-tag{flex:none;border:1px solid #3b625b;border-radius:20px;padding:5px 7px;background:#19372f;color:#91d6bc;font-size:7px;font-weight:700;letter-spacing:.4px}
+.network-card-capacity{display:flex;align-items:baseline;gap:7px;border-bottom:1px solid #293f53;padding:12px 0 10px}
+.network-card-capacity strong{font:700 21px Manrope;color:#a6ded6}
+.network-card-capacity span{font-size:8px;color:#8298ac}
+.network-card-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-top:10px}
+.network-card-stats small,.network-card-stats b{display:block}
+.network-card-stats small{font-size:7px;line-height:1.4;color:#8197ab;min-height:20px}
+.network-card-stats b{font:700 13px Manrope;color:#dbe7ef;margin-top:3px}
+.network-boundary-note{margin:13px 18px 0;padding:11px 13px;border-left:2px solid #b89558;background:#222b32;color:#9fb1bf;font-size:8px;line-height:1.65}
+.network-boundary-note b{color:#e3c78f}
+@media(max-width:900px){.network-hospital-grid{grid-template-columns:1fr}.network-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.network-summary{grid-template-columns:1fr}.network-hospital-grid{padding:0 12px}.network-boundary-note{margin-left:12px;margin-right:12px}}

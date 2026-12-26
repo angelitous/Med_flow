@@ -1,0 +1,68 @@
+const EXPECTED_THRESHOLDS = [
+  {metric:"http_req_failed",expression:"rate<0.01",key:"value",operator:"<",limit:0.01,consoleKey:"rate",scale:0.01},
+  {metric:"checks",expression:"rate>0.99",key:"value",operator:">",limit:0.99,consoleKey:"rate",scale:0.01},
+  {metric:"http_req_duration",expression:"p(95)<1500",key:"p(95)",operator:"<",limit:1500,consoleKey:"p(95)",scale:1},
+  {metric:"http_req_duration",expression:"p(99)<3000",key:"p(99)",operator:"<",limit:3000,consoleKey:"p(99)",scale:1},
+  {metric:"synthetic_journey_duration",expression:"p(95)<1000",key:"p(95)",operator:"<",limit:1000,consoleKey:"p(95)",scale:1}
+];
+
+function compare(value,operator,limit) {
+  if(!Number.isFinite(value))return false;
+  return operator==="<"?value<limit:value>limit;
+}
+
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+}
+
+export function verifyK6Summary(summary,consoleOutput) {
+  if(!summary || typeof summary!=="object" || !summary.metrics || typeof consoleOutput!=="string") {
+    throw new TypeError("A k6 summary object and its console output are required.");
+  }
+  const lines=consoleOutput.split(/\r?\n/);
+  const checks=[];
+  for(const expected of EXPECTED_THRESHOLDS) {
+    const metric=summary.metrics[expected.metric];
+    if(!metric || typeof metric!=="object")throw new Error("Missing k6 metric: "+expected.metric);
+    const observed=metric[expected.key];
+    const passed=compare(observed,expected.operator,expected.limit);
+    const exceeded=metric.thresholds?.[expected.expression];
+    if(typeof exceeded!=="boolean") {
+      throw new Error("Missing summary-export threshold flag: "+expected.metric+" "+expected.expression);
+    }
+    // In k6's legacy --summary-export format, true means a threshold was exceeded (failed).
+    if(exceeded===passed) {
+      throw new Error("The summary-export threshold flag contradicts its measured value: "+expected.metric+" "+expected.expression);
+    }
+    const outputLine=lines.find(line=>line.includes("'"+expected.expression+"'"));
+    if(!outputLine)throw new Error("The k6 console output does not contain threshold "+expected.expression);
+    if(!outputLine.includes(passed?"✓":"✗")) {
+      throw new Error("The k6 console threshold status contradicts the measured value: "+expected.expression);
+    }
+    const consoleMatch=outputLine.match(new RegExp(escapeRegex(expected.consoleKey)+"=([0-9]+(?:\\.[0-9]+)?)(%|ms)?"));
+    if(!consoleMatch)throw new Error("Cannot parse the console observation for "+expected.expression);
+    const consoleValue=Number(consoleMatch[1])*expected.scale;
+    const tolerance=Math.max(0.02,Math.abs(observed)*0.002);
+    if(Math.abs(consoleValue-observed)>tolerance) {
+      throw new Error("The k6 console and JSON metric values disagree for "+expected.metric+" "+expected.expression);
+    }
+    checks.push({
+      metric:expected.metric,
+      expression:expected.expression,
+      observed,
+      threshold_result:passed?"PASS":"FAIL",
+      summary_export_threshold_boolean:exceeded,
+      summary_export_semantics:"true_means_threshold_exceeded",
+      console_result:passed?"PASS":"FAIL"
+    });
+  }
+  const failed=checks.filter(item=>item.threshold_result!=="PASS"||item.console_result!=="PASS");
+  if(failed.length)throw new Error("One or more k6 thresholds failed.");
+  return {
+    schema_version:"medflow.k6-threshold-verification.v1",
+    result:"PASS",
+    source:"k6 --summary-export JSON cross-checked against k6 CLI threshold output",
+    verified_thresholds:checks,
+    note:"Legacy k6 summary-export booleans are inverted from pass/fail labels: false means not exceeded; true means exceeded."
+  };
+}

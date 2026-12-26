@@ -36,7 +36,9 @@ jobs:
           set -Eeuo pipefail
           mkdir -p security/reports
           chmod 777 security/reports
-          docker compose -p medflow-security -f deployment/compose.demo.yaml up --build -d
+          MEDFLOW_DEMO_POSTGRES_ADMIN_PASSWORD=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \
+          MEDFLOW_SYNTHETIC_DEMO_PASSWORD=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb \
+            docker compose -p medflow-security -f deployment/compose.demo.yaml up --build -d
 
       - name: Verify synthetic app and isolated network
         shell: bash
@@ -87,7 +89,14 @@ jobs:
             -v "${GITHUB_WORKSPACE}/security/k6:/scripts:ro" \
             -v "${GITHUB_WORKSPACE}/security/reports:/reports:rw" \
             grafana/k6:1.8.2 \
-            run --summary-export=/reports/k6-summary.json /scripts/medflow-synthetic-load.js
+            run --summary-export=/reports/k6-summary.json /scripts/medflow-synthetic-load.js 2>&1 | tee security/reports/k6-console-summary.txt
+
+      - name: Verify k6 threshold status and machine-readable summary
+        run: |
+          node scripts/verify-k6-summary.mjs \
+            security/reports/k6-summary.json \
+            security/reports/k6-console-summary.txt \
+            security/reports/k6-threshold-verification.json
 
       - name: Upload synthetic security reports
         if: always()
@@ -100,4 +109,7 @@ jobs:
 
       - name: Stop and remove ephemeral environment
         if: always()
-        run: docker compose -p medflow-security -f deployment/compose.demo.yaml down --volumes --remove-orphans
+        run: |
+          MEDFLOW_DEMO_POSTGRES_ADMIN_PASSWORD=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \
+          MEDFLOW_SYNTHETIC_DEMO_PASSWORD=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb \
+            docker compose -p medflow-security -f deployment/compose.demo.yaml down --volumes --remove-orphans

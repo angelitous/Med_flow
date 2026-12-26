@@ -1,0 +1,179 @@
+{
+  "schemaVersion": "medflow.merge-plan.v1",
+  "baseline": {
+    "branch": "integration/medflow-platform-train-20261223",
+    "commit": "ae6cc428e93a5c39df84ce6dddb2b2629168a25b",
+    "recordedAt": "2026-12-23T20:41:05.979Z"
+  },
+  "mergePolicy": "rebase-to-current-base-resolve-shared-files-run-contract-and-full-ci-before-merge",
+  "sequence": [
+    {
+      "pullRequest": 76,
+      "branch": "adaptive-clinical-learning-runtime-20261223",
+      "after": [],
+      "sharedFiles": [
+        "package.json",
+        ".github/workflows/test.yml"
+      ],
+      "notes": "Independent clinical-learning runtime; base already contains clinical learning persistence contracts, so reconcile those interfaces rather than create a second persistence layer.",
+      "baseBranch": "integration/medflow-platform-train-20261223",
+      "baseSha": "7956f49aeffb8cf75b4050a6c73e7e9ade257aae",
+      "headSha": "13b1d9d6df9fe400681dbed5f6bc6d1512347e90",
+      "commitsBehindTargetBase": 17,
+      "commitsBehindIntegrationSnapshot": 17,
+      "mergeStatus": "needs_rebase"
+    },
+    {
+      "pullRequest": 77,
+      "branch": "feat/population-health-signals-20261223",
+      "after": [],
+      "sharedFiles": [
+        "package.json",
+        "README.md",
+        "src/piset/engine.js",
+        "src/piset/repository.js",
+        "src/piset/population-health-signals.js",
+        "test/piset/population-health-signals.test.js"
+      ],
+      "notes": "Introduces PISET-owned robust aggregate screening; must be rebased onto the latest platform train.",
+      "baseBranch": "integration/medflow-platform-train-20261223",
+      "baseSha": "46a22f9ba7ffc897fe8ab8b7143155db95b30582",
+      "headSha": "63f5b705e421923a8c073ee20e82e941dd1821f0",
+      "commitsBehindTargetBase": 11,
+      "commitsBehindIntegrationSnapshot": 11,
+      "mergeStatus": "needs_rebase"
+    },
+    {
+      "pullRequest": 79,
+      "branch": "fix/piset-alert-provenance-fingerprint-20261223",
+      "after": [
+        77
+      ],
+      "sharedFiles": [
+        "src/piset/population-health-signals.js",
+        "src/piset/repository.js",
+        "test/piset/population-health-signals.test.js"
+      ],
+      "notes": "Must follow PR 77 because it hardens its signal engine and alert persistence fingerprint.",
+      "baseBranch": "feat/population-health-signals-20261223",
+      "baseSha": "63f5b705e421923a8c073ee20e82e941dd1821f0",
+      "headSha": "d091cf50cbd4d031ffc787fce28cb74fd6de5f19",
+      "commitsBehindTargetBase": 0,
+      "commitsBehindIntegrationSnapshot": 11,
+      "mergeStatus": "stacked_on_pr_77"
+    },
+    {
+      "pullRequest": 78,
+      "branch": "feat/piset-live-workforce-snapshot-20261223",
+      "after": [
+        77,
+        79
+      ],
+      "sharedFiles": [
+        "package.json",
+        "README.md",
+        "src/piset/repository.js"
+      ],
+      "notes": "Integrate after PISET signal/provenance changes; resolve repository.js as one PISET composition rather than choosing either branch wholesale.",
+      "baseBranch": "integration/medflow-platform-train-20261223",
+      "baseSha": "46a22f9ba7ffc897fe8ab8b7143155db95b30582",
+      "headSha": "17c7abff6aca930133dc2398bea78a6ea4d03301",
+      "commitsBehindTargetBase": 11,
+      "commitsBehindIntegrationSnapshot": 11,
+      "mergeStatus": "needs_rebase"
+    },
+    {
+      "pullRequest": 95,
+      "branch": "feat/clinical-diagnostic-learning-gate-20261223",
+      "after": [
+        76
+      ],
+      "sharedFiles": [
+        "README.md"
+      ],
+      "notes": "Stacked on PR #76. Reconcile the diagnostic-maturity contract, label/reference agreement, pseudonymous record handling and identifier-feature exclusions before integration.",
+      "baseBranch": "adaptive-clinical-learning-runtime-20261223",
+      "baseSha": "13b1d9d6df9fe400681dbed5f6bc6d1512347e90",
+      "headSha": "e624e1cdeacd9849a83b82ca3c0740b1ae833710",
+      "commitsBehindTargetBase": 0,
+      "commitsBehindIntegrationSnapshot": 17,
+      "mergeStatus": "needs_rebase"
+    },
+    {
+      "pullRequest": 107,
+      "branch": "feat/data-source-automated-acquisition-20261225",
+      "after": [],
+      "sharedFiles": [
+        ".github/workflows/data-source-acquisition-powershell.yml",
+        "README.md",
+        "docs/runbooks/data-source-automated-acquisition.md",
+        "scripts/data-source-download.ps1"
+      ],
+      "notes": "Parent data-source acquisition runner. Targets the pinned MEDFLOW integration train and supplies the automated authorized-download boundary used by the synthetic critical-care extension.",
+      "baseBranch": "integration/medflow-platform-train-20261223",
+      "baseSha": "78bcf24ac8c7b0d16e6771f8e531efa29bd0afc4",
+      "headSha": "141996a7a6401b8390d1b201775f91fe14c6989b",
+      "commitsBehindTargetBase": 0,
+      "commitsBehindIntegrationSnapshot": 0,
+      "mergeStatus": "staged_on_integration"
+    }
+  ],
+  "sharedPathOwners": {
+    "package.json": [
+      76,
+      77,
+      78
+    ],
+    "src/piset/population-health-signals.js": [
+      77,
+      79
+    ],
+    "src/piset/repository.js": [
+      77,
+      79,
+      78
+    ],
+    "test/piset/population-health-signals.test.js": [
+      77,
+      79
+    ],
+    "README.md": [
+      77,
+      78,
+      95,
+      107
+    ]
+  },
+  "mergeGate": [
+    "current_base_verified",
+    "pull_request_dependencies_satisfied",
+    "module_contracts_valid",
+    "event_envelope_schema_matches_producer_and_consumer",
+    "migration_registry_passes",
+    "targeted_module_tests_pass",
+    "cross_module_integration_tests_pass",
+    "full_repository_ci_passes",
+    "security_quality_gates_pass",
+    "independent_clinical_or_epidemiology_review_when_applicable"
+  ],
+  "snapshotAt": "2026-12-26T01:24:14.191Z",
+  "sharedPathResolution": {
+    "package.json": "Keep every valid package script from #76, #77 and #78; reconcile dependencies and keep package-lock.json consistent.",
+    ".github/workflows/test.yml": "Retain existing CI jobs; add the integration readiness check exactly once; verify workflow order and actionlint.",
+    "README.md": "Append links and descriptions from #77, #78 and #95; preserve the current integration, Querétaro and diagnostic evidence content.",
+    "src/piset/population-health-signals.js": "Compose #77 robust median/MAD screening, #79 source-version/denominator provenance and #98 authorized case-rate projection; preserve source, denominator, case-definition and geography isolation.",
+    "src/piset/repository.js": "Three-way semantic composition of #77 signal persistence, #79 provenance fingerprinting, and #78 read-only workforce aggregate; retain tenant/facility/purpose scoping and audit.",
+    "test/piset/population-health-signals.test.js": "Combine #77, #79 and #98 signal fixtures; retain source-version, denominator, duplicate-period, privacy and small-cell suppression regression cases.",
+    "public/core/piset.js": "Integrate workforce snapshot display without removing current PISET resource, signal or review surfaces."
+  },
+  "validationRules": [
+    "PR head SHA and base SHA must be refreshed after every rebase or new commit.",
+    "PR #79 must remain stacked on #77 until #77 is merged; then retarget #79 to the integration base and revalidate.",
+    "No shared file is resolved by taking an entire stale branch file; use semantic composition and review the complete result.",
+    "All feature PRs must be retargeted to the same current integration branch before final merge.",
+    "The exact candidate merge commit must pass all mandatory checks.",
+    "PR #98 is deferred from the staged merge sequence until its upstream branch is stable and its aggregate authorization, source/denominator provenance and small-cell suppression contract has been revalidated.",
+    "A stacked feature PR may target a staged parent PR only when the exact branch/base pair and pinned SHA ancestry are represented in this merge plan; retarget it to the integration branch before final merge."
+  ],
+  "approvedStacks": []
+}

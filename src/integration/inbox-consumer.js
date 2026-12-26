@@ -1,36 +1,9 @@
 import { sha256Canonical } from "./domain-events.js";
+import { assertMedflowEventEnvelope } from "./event-catalog.js";
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const CONSUMER_ID_PATTERN = /^[a-z][a-z0-9._-]{1,63}$/;
 
-function assertEventEnvelope(event) {
-  if (
-    !event ||
-    event.specversion !== "1.0" ||
-    typeof event.id !== "string" ||
-    !event.id || event.id.length > 256 ||
-    typeof event.source !== "string" ||
-    !event.source || event.source.length > 512 ||
-    typeof event.type !== "string" ||
-    !/^com\.medflow(?:\.[a-z0-9-]+)+\.v[1-9][0-9]*$/.test(event.type) ||
-    !UUID_PATTERN.test(event.tenantid || "") ||
-    !UUID_PATTERN.test(event.facilityid || "") ||
-    !["patient", "encounter", "capture_import", "capture_media_object", "workflow"].includes(event.aggregatetype) ||
-    !UUID_PATTERN.test(event.aggregateid || "") ||
-    !Number.isInteger(event.aggregateversion) ||
-    event.aggregateversion < 1 ||
-    !event.data ||
-    typeof event.data.payload_ref !== "string" ||
-    !/^[a-f0-9]{64}$/.test(event.data.sha256 || "")
-  ) {
-    const error = new TypeError("Invalid or unsupported MEDFLOW event envelope");
-    error.code = "INVALID_EVENT_ENVELOPE";
-    error.status = 400;
-    throw error;
-  }
-}
-
-async function withConsumerTransaction(pool, tenantId, consumerId, callback) {
+async function withConsumerTransaction(pool, tenantId, facilityId, purposeCode, consumerId, callback) {
   const client = await pool.connect();
   let destroy = false;
   try {
@@ -38,8 +11,10 @@ async function withConsumerTransaction(pool, tenantId, consumerId, callback) {
     await client.query("SET LOCAL ROLE medflow_consumer");
     await client.query(
       "SELECT set_config('medflow.tenant_id', $1, true), " +
-      "set_config('medflow.consumer_id', $2, true)",
-      [tenantId, consumerId]
+      "set_config('medflow.facility_id', $2, true), " +
+      "set_config('medflow.purpose_code', $3, true), " +
+      "set_config('medflow.consumer_id', $4, true)",
+      [tenantId, facilityId || "", purposeCode, consumerId]
     );
     const result = await callback(client);
     await client.query("COMMIT");
@@ -56,17 +31,21 @@ export async function processInboxEvent(pool, {
   consumerId,
   event,
   authorizeEvent,
-  applyEffect
+  applyEffect,
+  purposeCode = "operations"
 }) {
   if (typeof consumerId !== "string" || !CONSUMER_ID_PATTERN.test(consumerId)) {
     throw new TypeError("consumerId must be a stable consumer identifier");
   }
+  if (!["treatment", "payment", "operations", "quality", "research"].includes(purposeCode)) {
+    throw new TypeError("purposeCode must be an approved MEDFLOW purpose");
+  }
   if (typeof authorizeEvent !== "function") throw new TypeError("A trusted event-authorization port is required");
   if (typeof applyEffect !== "function") throw new TypeError("A domain-owned consumer effect is required");
-  assertEventEnvelope(event);
+  assertMedflowEventEnvelope(event);
   const eventSha256 = sha256Canonical(event);
 
-  return withConsumerTransaction(pool, event.tenantid, consumerId, async client => {
+  return withConsumerTransaction(pool, event.tenantid, event.facilityid, purposeCode, consumerId, async client => {
     const authorized = await authorizeEvent(client, event, { consumerId });
     if (authorized !== true) {
       const error = new Error("The event producer or event scope is not authorized for this consumer");
@@ -76,7 +55,7 @@ export async function processInboxEvent(pool, {
     }
 
     const lockKey = [
-      consumerId, event.tenantid, event.aggregatetype, event.aggregateid
+      consumerId, event.tenantid, event.facilityid || "global", event.aggregatetype, event.aggregateid
     ].join(":");
     await client.query(
       "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))",
@@ -101,8 +80,9 @@ export async function processInboxEvent(pool, {
     const position = await client.query(
       "SELECT aggregate_version FROM integration.consumer_aggregate_positions " +
       "WHERE consumer_id = $1 AND tenant_id = $2 " +
-      "AND aggregate_type = $3 AND aggregate_id = $4 FOR UPDATE",
-      [consumerId, event.tenantid, event.aggregatetype, event.aggregateid]
+      "AND facility_id IS NOT DISTINCT FROM $3::uuid " +
+      "AND aggregate_type = $4 AND aggregate_id = $5 FOR UPDATE",
+      [consumerId, event.tenantid, event.facilityid, event.aggregatetype, event.aggregateid]
     );
     const lastVersion = position.rowCount === 1 ? position.rows[0].aggregate_version : 0;
 
@@ -146,11 +126,11 @@ export async function processInboxEvent(pool, {
 
     await client.query(
       "INSERT INTO integration.consumer_aggregate_positions (" +
-      "consumer_id, tenant_id, aggregate_type, aggregate_id, aggregate_version" +
-      ") VALUES ($1, $2, $3, $4, $5) " +
-      "ON CONFLICT (consumer_id, tenant_id, aggregate_type, aggregate_id) " +
+      "consumer_id, tenant_id, facility_id, aggregate_type, aggregate_id, aggregate_version" +
+      ") VALUES ($1, $2, $3, $4, $5, $6) " +
+      "ON CONFLICT (consumer_id, tenant_id, facility_scope, aggregate_type, aggregate_id) " +
       "DO UPDATE SET aggregate_version = EXCLUDED.aggregate_version, updated_at = now()",
-      [consumerId, event.tenantid, event.aggregatetype, event.aggregateid, event.aggregateversion]
+      [consumerId, event.tenantid, event.facilityid, event.aggregatetype, event.aggregateid, event.aggregateversion]
     );
 
     return {

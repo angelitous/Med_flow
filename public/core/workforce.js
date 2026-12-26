@@ -3,10 +3,10 @@ import { createPkceAuthorizationUrl, redeemPkceAuthorizationCode } from "./oidc-
 "use strict";
 const $=selector=>document.querySelector(selector);
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const state={config:null,token:null,expiresAt:0,mine:[],services:[],directory:[],lifecycleProfiles:[],accessBlocks:[]};
+const state={config:null,token:null,expiresAt:0,mine:[],services:[],directory:[],lifecycleProfiles:[],accessBlocks:[],projection:null};
 function feedback(message,kind=""){const n=$("#feedback");n.textContent=message||"";n.className="feedback"+(kind?" "+kind:"");}
 function panelStatus(selector,message,kind=""){const n=$(selector);n.textContent=message||"";n.className="panel-status"+(kind?" "+kind:"");}
-function logout(){state.token=null;state.expiresAt=0;state.mine=[];state.services=[];state.directory=[];state.lifecycleProfiles=[];state.accessBlocks=[];$("#workspace").hidden=true;$("#auth-panel").hidden=false;$("#logout").hidden=true;}
+function logout(){state.token=null;state.expiresAt=0;state.mine=[];state.services=[];state.directory=[];state.lifecycleProfiles=[];state.accessBlocks=[];state.projection=null;$("#workspace").hidden=true;$("#auth-panel").hidden=false;$("#logout").hidden=true;}
 async function loadConfig(){const r=await fetch("/core/workforce/config",{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});const p=await r.json().catch(()=>({}));if(!r.ok)throw new Error(p.error?.message||"Inicio institucional no configurado.");state.config=p.oidc;const u=new URL(state.config.redirect_uri);if(u.origin!==location.origin||u.pathname!==location.pathname||u.search||u.hash)throw new Error("El URI de retorno OIDC no coincide con esta pantalla.");$("#config-status").textContent="Proveedor institucional configurado. Se usará Authorization Code + PKCE S256.";$("#login").disabled=false;}
 async function beginLogin(){if(!state.config)throw new Error("Configuración OIDC no disponible.");const url=await createPkceAuthorizationUrl(state.config,{storage:sessionStorage,cryptoApi:crypto});location.assign(url);}
 async function completeLogin(){const callback=new URL(location.href);if(!callback.searchParams.has("code")&&!callback.searchParams.has("error"))return;history.replaceState({},document.title,location.pathname);const s=await redeemPkceAuthorizationCode({callbackUrl:callback.toString(),config:state.config,storage:sessionStorage,fetchImpl:fetch.bind(window)});state.token=s.accessToken;state.expiresAt=s.expiresAt;$("#auth-panel").hidden=true;$("#workspace").hidden=false;$("#logout").hidden=false;feedback("Sesión OIDC obtenida. Cada operación será reautorizada por el servidor.","success");}
@@ -25,6 +25,51 @@ function renderServices(){const root=$("#services-list"),filter=$("#service-filt
 async function assignmentAction(x,actionName){try{const body=actionName==="approve"?{expected_version:x.record_version}:{expected_version:x.record_version,reason_code:$("#suspension-reason").value};await request("/core/v1/workforce/assignments/"+encodeURIComponent(x.id)+"/"+actionName,{method:"POST",body});feedback(actionName==="approve"?"Adscripción aprobada.":"Adscripción suspendida.","success");await refresh();}catch(e){feedback((e.code?e.code+": ":"")+e.message,"error");}}
 function renderDirectory(){const root=$("#assignments-list");root.replaceChildren();if(!state.directory.length){root.append(el("div","empty-state","No hay asignaciones visibles con los permisos y filtros actuales."));return;}for(const x of state.directory){const v=card(x.display_name||x.subject||x.id,x.status);meta(v.meta,"Servicio",x.service_name||x.service_code);meta(v.meta,"Función",x.workforce_role_code);meta(v.meta,"Rol autorizado",x.authorization_role_code);meta(v.meta,"Issuer",x.issuer);meta(v.meta,"Subject",x.subject);meta(v.meta,"Desde",dateLabel(x.valid_from));meta(v.meta,"Hasta",dateLabel(x.valid_until));meta(v.meta,"Versión",x.record_version);const actions=el("div","record-actions");if(x.status==="pending_approval")actions.append(action("Aprobar",()=>assignmentAction(x,"approve")));if(x.status==="active")actions.append(action("Suspender",()=>assignmentAction(x,"suspend")));if(actions.childElementCount)v.root.append(actions);root.append(v.root);}}
 async function load(path,key,selector,serviceScoped=false){try{const rows=await request(path+"?limit=500",{serviceScoped});if(!Array.isArray(rows))throw new Error("Contrato de lista inválido.");state[key]=rows;panelStatus(selector,rows.length+" registro(s) recibidos del Core.","success");return rows;}catch(e){state[key]=[];panelStatus(selector,(e.code?e.code+": ":"")+e.message,"error");return[];}}
+async function loadProjection(){
+ try{
+  const projection=await request("/core/v1/workforce/projection",{serviceScoped:true});
+  if(!projection||!projection.totals||!Array.isArray(projection.by_service))throw new Error("Contrato de proyección institucional inválido.");
+  state.projection=projection;
+  const pending=projection.reconciliation?.pending_assignment_count||0;
+  panelStatus("#projection-status",
+    pending>0?pending+" asignación(es) pendiente(s) de conciliación por evento.": "Proyección conciliada con las fuentes canónicas.",
+    pending>0?"warning":"success");
+ }catch(error){
+  state.projection=null;
+  panelStatus("#projection-status",(error.code?error.code+": ":"")+error.message,"error");
+ }
+}
+function renderProjection(){
+ const root=$("#projection-list");root.replaceChildren();
+ const projection=state.projection;
+ if(!projection){
+  $("#projection-active").textContent="—";$("#projection-pending").textContent="—";
+  $("#projection-suspended").textContent="—";$("#projection-event-pending").textContent="—";
+  root.append(el("div","empty-state","Proyección institucional no disponible para el permiso o contexto actual."));
+  return;
+ }
+ const totals=projection.totals;
+ $("#projection-active").textContent=String(totals.eligible_active_count);
+ $("#projection-pending").textContent=String(totals.pending_approval_count);
+ $("#projection-suspended").textContent=String(totals.suspended_count);
+ $("#projection-event-pending").textContent=String(totals.event_pending_count);
+ if(!projection.by_service.length)root.append(el("div","empty-state","No hay asignaciones institucionales persistidas en el contexto seleccionado."));
+ for(const item of projection.by_service){
+  const view=card(item.service_code+" · "+item.service_name,item.event_pending_count>0?"pending_review":item.service_status);
+  meta(view.meta,"Adscripciones",item.assignment_count);
+  meta(view.meta,"Elegibles activas",item.eligible_active_count);
+  meta(view.meta,"Pendientes de aprobación",item.pending_approval_count);
+  meta(view.meta,"Suspendidas",item.suspended_count);
+  meta(view.meta,"Eventos por conciliar",item.event_pending_count);
+  meta(view.meta,"Última proyección",dateLabel(item.last_projected_at));
+  root.append(view.root);
+ }
+ $("#projection-metadata").textContent="Actualizado: "+dateLabel(projection.generated_at)+" · Conciliación: "+projection.reconciliation.state+" · Fuente: "+projection.provenance.canonical_source+".";
+ const coverage=projection.indicators?.staffing_coverage;
+ $("#projection-coverage-note").textContent=coverage?.state==="unavailable"
+  ?"Cobertura porcentual bloqueada: faltan objetivos de dotación aprobados y versionados. No se inventan turnos ni ausencias."
+  :"Cobertura porcentual calculada únicamente con denominador institucional aprobado.";
+}
 async function refresh(){
  feedback("");context();
  $("#lifecycle-profile-id").value="";$("#lifecycle-expected-version").value="";$("#lifecycle-review-submit").disabled=true;
@@ -35,7 +80,8 @@ async function refresh(){
   load("/core/v1/workforce/lifecycle-profiles","lifecycleProfiles","#lifecycle-status"),
   load("/core/v1/workforce/access-blocks","accessBlocks","#blocks-status")
  ]);
- renderMine();renderServices();renderDirectory();renderLifecycleProfiles();renderAccessBlocks();
+ await loadProjection();
+ renderMine();renderServices();renderDirectory();renderLifecycleProfiles();renderAccessBlocks();renderProjection();
  $("#metric-mine").textContent=String(mine.length);
  $("#metric-pending").textContent=String(directory.filter(x=>x.status==="pending_approval").length);
  $("#metric-directory").textContent=String(directory.length);
@@ -116,7 +162,7 @@ $("#login").addEventListener("click",()=>void beginLogin().catch(e=>feedback(e.m
 $("#logout").addEventListener("click",()=>{logout();feedback("Sesión local descartada. El SSO del proveedor debe cerrarse por separado.","success");});
 $("#scope-form").addEventListener("submit",e=>{e.preventDefault();void refresh().catch(x=>feedback(x.message,"error"));});
 $("#refresh").addEventListener("click",()=>void refresh().catch(e=>feedback(e.message,"error")));
-$("#service-filter").addEventListener("change",()=>void load("/core/v1/workforce/assignments","directory","#directory-status",true).then(rows=>{renderDirectory();$("#metric-pending").textContent=String(rows.filter(x=>x.status==="pending_approval").length);$("#metric-directory").textContent=String(rows.length);}));
+$("#service-filter").addEventListener("change",()=>void load("/core/v1/workforce/assignments","directory","#directory-status",true).then(async rows=>{renderDirectory();$("#metric-pending").textContent=String(rows.filter(x=>x.status==="pending_approval").length);$("#metric-directory").textContent=String(rows.length);await loadProjection();renderProjection();}));
 $("#service-form").addEventListener("submit",e=>void createService(e));
 $("#assignment-form").addEventListener("submit",e=>void createAssignment(e));
 $("#lifecycle-review-form").addEventListener("submit",e=>void reviewLifecycleProfile(e));
