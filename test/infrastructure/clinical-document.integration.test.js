@@ -128,7 +128,7 @@ test("clinical document draft, independent review, verified signature and amendm
   const resolve = (verifiedToken, permissionCode) => resolveAuthorizationContext({
     pool: app, verifiedToken, tenantId, facilityId,
     purposeCode: "treatment", permissionCode,
-    serviceId: ["patient.create", "encounter.create"].includes(permissionCode) || permissionCode.startsWith("clinical.document.") ? serviceId : null
+    serviceId: ["patient.create", "encounter.create"].includes(permissionCode) ? serviceId : null
   });
   const patientCreateContext = await resolve(authorToken, "patient.create");
   const encounterCreateContext = await resolve(authorToken, "encounter.create");
