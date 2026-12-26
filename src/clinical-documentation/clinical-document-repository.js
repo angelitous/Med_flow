@@ -215,7 +215,52 @@ async function writeRevision(client, context, {
     patientId: document.patient_id,
     encounterId: document.encounter_id
   });
-  const contentSha256 = sha256Canonical(normalizedDraft.content);
+  const authoredSources = (normalizedDraft.clinicalEvolution?.authored_sections ?? []).map(section => {
+    const id = randomUUID();
+    const capturedAt = new Date();
+    const clientId = typeof context.clientId === "string" && context.clientId.length > 0
+      ? context.clientId.slice(0, 256)
+      : null;
+    const assertionSha256 = sha256Canonical({
+      document_id: document.id,
+      revision_number: revisionNumber,
+      section_code: section.section_code,
+      input_mode: section.input_mode,
+      content: section.content,
+      authored_by_issuer: context.actorIssuer,
+      authored_by_subject: context.actorSubject,
+      client_id: clientId,
+      captured_at: capturedAt.toISOString()
+    });
+    return {
+      id,
+      documentId: document.id,
+      revisionNumber,
+      sectionCode: section.section_code,
+      inputMode: section.input_mode,
+      assertionSha256,
+      sourceRef: `urn:medflow:clinical-document-authored:${id}:${assertionSha256}`,
+      authoredByIssuer: context.actorIssuer,
+      authoredBySubject: context.actorSubject,
+      clientId,
+      capturedAt
+    };
+  });
+  const revisionContent = structuredClone(normalizedDraft.content);
+  if (authoredSources.length > 0) {
+    revisionContent.clinical_evolution.authored_sources = authoredSources.map(source => ({
+      source_ref: source.sourceRef,
+      section_code: source.sectionCode,
+      input_mode: source.inputMode,
+      assertion_kind: "clinician_authored_assertion",
+      assertion_sha256: source.assertionSha256,
+      authored_by_issuer: source.authoredByIssuer,
+      authored_by_subject: source.authoredBySubject,
+      client_id: source.clientId,
+      captured_at: source.capturedAt.toISOString()
+    }));
+  }
+  const contentSha256 = sha256Canonical(revisionContent);
   await client.query(
     `INSERT INTO clinical.document_revisions (
        tenant_id, facility_id, purpose_code, document_id, revision_number,
@@ -224,10 +269,26 @@ async function writeRevision(client, context, {
      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9,$10,$11,$12,true)`,
     [
       context.tenantId, context.facilityId, context.purposeCode, document.id,
-      revisionNumber, supersedesRevisionNumber, revisionReasonCode, JSON.stringify(normalizedDraft.content),
+      revisionNumber, supersedesRevisionNumber, revisionReasonCode, JSON.stringify(revisionContent),
       contentSha256, resolved.manifestSha256, context.actorIssuer, context.actorSubject
     ]
   );
+
+  for (const source of authoredSources) {
+    await client.query(
+      `INSERT INTO clinical.document_authored_sources (
+         tenant_id, facility_id, purpose_code, id, document_id, revision_number,
+         section_code, input_mode, assertion_kind, source_ref, assertion_sha256,
+         contract_version, authored_by_issuer, authored_by_subject, client_id, captured_at
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'clinician_authored_assertion',$9,$10,2,$11,$12,$13,$14)`,
+      [
+        context.tenantId, context.facilityId, context.purposeCode, source.id,
+        source.documentId, source.revisionNumber, source.sectionCode, source.inputMode,
+        source.sourceRef, source.assertionSha256, source.authoredByIssuer,
+        source.authoredBySubject, source.clientId, source.capturedAt
+      ]
+    );
+  }
 
   for (const item of resolved.evidence) {
     await client.query(
@@ -286,6 +347,15 @@ async function getDocumentSnapshot(client, context, documentId) {
       ORDER BY revision_number, evidence_ref`,
     [context.tenantId, context.facilityId, context.purposeCode, documentId]
   );
+  const authoredSources = await client.query(
+    `SELECT revision_number, section_code, input_mode, assertion_kind, source_ref,
+        assertion_sha256, contract_version, authored_by_issuer, authored_by_subject,
+        client_id, captured_at
+       FROM clinical.document_authored_sources
+      WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND document_id=$4
+      ORDER BY revision_number, section_code`,
+    [context.tenantId, context.facilityId, context.purposeCode, documentId]
+  );
   const reviews = await client.query(
     `SELECT revision_number, decision, reason_code, reviewed_content_sha256,
         reviewer_issuer, reviewer_subject, reviewed_at
@@ -307,6 +377,7 @@ async function getDocumentSnapshot(client, context, documentId) {
     document,
     revisions: revisions.rows,
     evidence: evidence.rows,
+    authored_sources: authoredSources.rows,
     reviews: reviews.rows,
     signatures: signatures.rows
   };
