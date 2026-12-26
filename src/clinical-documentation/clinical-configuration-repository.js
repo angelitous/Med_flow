@@ -63,19 +63,19 @@ function revisionConflict(message = "Clinical configuration revision changed; re
 }
 async function beginCommand(client, context, commandType, key, digest) {
   const inserted = await client.query(
-    \`INSERT INTO identity.command_idempotency (
+    `INSERT INTO identity.command_idempotency (
        tenant_id, actor_issuer, actor_subject, command_type, idempotency_key, request_sha256
      ) VALUES ($1,$2,$3,$4,$5,$6)
-     ON CONFLICT DO NOTHING RETURNING idempotency_key\`,
+     ON CONFLICT DO NOTHING RETURNING idempotency_key`,
     [context.tenantId, context.actorIssuer, context.actorSubject, commandType, key, digest]
   );
   if (inserted.rowCount === 1) return { replayed: false };
   const existing = await client.query(
-    \`SELECT request_sha256, response_payload
+    `SELECT request_sha256, response_payload
        FROM identity.command_idempotency
       WHERE tenant_id=$1 AND actor_issuer=$2 AND actor_subject=$3
         AND command_type=$4 AND idempotency_key=$5
-      FOR UPDATE\`,
+      FOR UPDATE`,
     [context.tenantId, context.actorIssuer, context.actorSubject, commandType, key]
   );
   if (existing.rowCount !== 1) throw new Error("Clinical configuration idempotency state could not be reconciled");
@@ -87,19 +87,19 @@ async function beginCommand(client, context, commandType, key, digest) {
 }
 async function finishCommand(client, context, commandType, key, response) {
   const result = await client.query(
-    \`UPDATE identity.command_idempotency SET response_payload=$6::jsonb
+    `UPDATE identity.command_idempotency SET response_payload=$6::jsonb
       WHERE tenant_id=$1 AND actor_issuer=$2 AND actor_subject=$3
-        AND command_type=$4 AND idempotency_key=$5\`,
+        AND command_type=$4 AND idempotency_key=$5`,
     [context.tenantId, context.actorIssuer, context.actorSubject, commandType, key, JSON.stringify(response)]
   );
   if (result.rowCount !== 1) throw new Error("Clinical configuration idempotency response could not be persisted");
 }
 async function writeAudit(client, context, { action, resourceId, correlationId }) {
   await client.query(
-    \`INSERT INTO audit.access_events (
+    `INSERT INTO audit.access_events (
        tenant_id,facility_id,actor_issuer,actor_subject,purpose_code,permission_code,
        action,resource_type,resource_id,outcome,policy_version,correlation_id
-     ) VALUES ($1,$2,$3,$4,$5,$6,$7,'clinical_document_configuration',$8,'allowed',$9,$10)\`,
+     ) VALUES ($1,$2,$3,$4,$5,$6,$7,'clinical_document_configuration',$8,'allowed',$9,$10)`,
     [context.tenantId,context.facilityId,context.actorIssuer,context.actorSubject,
       context.purposeCode,context.permissionCode,action,resourceId,context.policyVersion,correlationId]
   );
@@ -108,23 +108,23 @@ async function writeTransition(client, context, {
   configurationId, version, fromStatus, toStatus, reasonCode, correlationId
 }) {
   await client.query(
-    \`INSERT INTO clinical.document_configuration_transitions (
+    `INSERT INTO clinical.document_configuration_transitions (
        tenant_id,facility_id,purpose_code,configuration_id,version,from_status,to_status,
        actor_issuer,actor_subject,reason_code,correlation_id
-     ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)\`,
+     ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
     [context.tenantId,context.facilityId,context.purposeCode,configurationId,version,
       fromStatus,toStatus,context.actorIssuer,context.actorSubject,reasonCode,correlationId]
   );
 }
 async function getRevision(client, context, configurationId, version) {
   const result = await client.query(
-    \`SELECT configuration_id,version,schema_version,content,content_sha256,authority_class,
+    `SELECT configuration_id,version,schema_version,content,content_sha256,authority_class,
             authority_reference,source_title,issuing_body,source_uri,effective_from,effective_until,
             status,created_by_issuer,created_by_subject,approved_by_issuer,approved_by_subject,
             approved_at,activated_by_issuer,activated_by_subject,activated_at,record_version
        FROM clinical.document_configuration_revisions
       WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3
-        AND configuration_id=$4 AND version=$5\`,
+        AND configuration_id=$4 AND version=$5`,
     [context.tenantId,context.facilityId,context.purposeCode,configurationId,version]
   );
   return result.rows[0] || null;
@@ -151,7 +151,7 @@ export async function listClinicalDocumentConfigurations(pool, context, {
   assertCorrelationId(correlationId);
   return withAuthorizedTransaction(pool, context, async client => {
     const rows = await client.query(
-      \`SELECT c.id,c.artifact_type,c.artifact_code,c.document_type,c.service_id,c.target_role_code,
+      `SELECT c.id,c.artifact_type,c.artifact_code,c.document_type,c.service_id,c.target_role_code,
               c.current_version,c.active_version,c.created_by_issuer,c.created_by_subject,
               c.created_at,c.updated_at,r.status AS latest_status,r.content_sha256
          FROM clinical.document_configurations c
@@ -161,7 +161,7 @@ export async function listClinicalDocumentConfigurations(pool, context, {
           AND r.version=c.current_version
         WHERE c.tenant_id=$1 AND c.facility_id=$2 AND c.purpose_code=$3
         ORDER BY c.updated_at DESC,c.artifact_type,c.artifact_code
-        LIMIT $4\`,
+        LIMIT $4`,
       [context.tenantId,context.facilityId,context.purposeCode,limit]
     );
     await writeAudit(client, context, { action: "read", resourceId: null, correlationId });
@@ -177,29 +177,29 @@ export async function getClinicalDocumentConfiguration(pool, context, configurat
   assertCorrelationId(correlationId);
   return withAuthorizedTransaction(pool, context, async client => {
     const parent = await client.query(
-      \`SELECT id,artifact_type,artifact_code,document_type,service_id,target_role_code,
+      `SELECT id,artifact_type,artifact_code,document_type,service_id,target_role_code,
               current_version,active_version,created_by_issuer,created_by_subject,created_at,updated_at
          FROM clinical.document_configurations
-        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4\`,
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4`,
       [context.tenantId,context.facilityId,context.purposeCode,configurationId]
     );
     if (parent.rowCount !== 1) fail(404, "CLINICAL_CONFIGURATION_NOT_FOUND", "Clinical configuration was not found in the authorized scope");
     const revisions = await client.query(
-      \`SELECT configuration_id,version,schema_version,content,content_sha256,authority_class,
+      `SELECT configuration_id,version,schema_version,content,content_sha256,authority_class,
               authority_reference,source_title,issuing_body,source_uri,effective_from,effective_until,
               status,created_by_issuer,created_by_subject,created_at,approved_by_issuer,
               approved_by_subject,approved_at,activated_by_issuer,activated_by_subject,
               activated_at,record_version,updated_at
          FROM clinical.document_configuration_revisions
         WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND configuration_id=$4
-        ORDER BY version DESC\`,
+        ORDER BY version DESC`,
       [context.tenantId,context.facilityId,context.purposeCode,configurationId]
     );
     const history = await client.query(
-      \`SELECT version,from_status,to_status,actor_issuer,actor_subject,reason_code,correlation_id,occurred_at
+      `SELECT version,from_status,to_status,actor_issuer,actor_subject,reason_code,correlation_id,occurred_at
          FROM clinical.document_configuration_transitions
         WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND configuration_id=$4
-        ORDER BY occurred_at DESC,id DESC\`,
+        ORDER BY occurred_at DESC,id DESC`,
       [context.tenantId,context.facilityId,context.purposeCode,configurationId]
     );
     await writeAudit(client, context, { action: "read", resourceId: configurationId, correlationId });
@@ -220,21 +220,21 @@ export async function createClinicalDocumentConfiguration(pool, context, input, 
     if (prior.replayed) return { ...prior.response, replayed: true };
     const id = randomUUID();
     const inserted = await client.query(
-      \`INSERT INTO clinical.document_configurations (
+      `INSERT INTO clinical.document_configurations (
          tenant_id,facility_id,id,purpose_code,artifact_type,artifact_code,document_type,
          service_id,target_role_code,current_version,active_version,created_by_issuer,created_by_subject
        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,1,NULL,$10,$11)
-       RETURNING id,artifact_type,artifact_code,document_type,service_id,target_role_code,current_version,active_version,created_at\`,
+       RETURNING id,artifact_type,artifact_code,document_type,service_id,target_role_code,current_version,active_version,created_at`,
       [context.tenantId,context.facilityId,id,context.purposeCode,config.artifact_type,
         config.artifact_code,config.document_type,config.service_id,config.target_role_code,
         context.actorIssuer,context.actorSubject]
     );
     await client.query(
-      \`INSERT INTO clinical.document_configuration_revisions (
+      `INSERT INTO clinical.document_configuration_revisions (
          tenant_id,facility_id,purpose_code,configuration_id,version,schema_version,content,
          content_sha256,authority_class,authority_reference,source_title,issuing_body,source_uri,
          effective_from,effective_until,status,created_by_issuer,created_by_subject
-       ) VALUES ($1,$2,$3,$4,1,$5,$6::jsonb,$7,$8,$9,$10,$11,$12,$13,$14,'draft',$15,$16)\`,
+       ) VALUES ($1,$2,$3,$4,1,$5,$6::jsonb,$7,$8,$9,$10,$11,$12,$13,$14,'draft',$15,$16)`,
       [context.tenantId,context.facilityId,context.purposeCode,id,config.schema_version,
         JSON.stringify(config.content),digest,config.authority_class ?? null,
         config.authority_reference ?? null,config.source_title ?? null,
@@ -267,10 +267,10 @@ export async function reviseClinicalDocumentConfiguration(pool, context, configu
     const prior=await beginCommand(client,context,"clinical.configuration.revise",idempotencyKey,commandDigest);
     if(prior.replayed) return {...prior.response,replayed:true};
     const parent=await client.query(
-      \`SELECT artifact_type,artifact_code,document_type,service_id,target_role_code,current_version
+      `SELECT artifact_type,artifact_code,document_type,service_id,target_role_code,current_version
          FROM clinical.document_configurations
         WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4
-        FOR UPDATE\`,
+        FOR UPDATE`,
       [context.tenantId,context.facilityId,context.purposeCode,configurationId]
     );
     if(parent.rowCount!==1) fail(404,"CLINICAL_CONFIGURATION_NOT_FOUND","Clinical configuration was not found");
@@ -286,11 +286,11 @@ export async function reviseClinicalDocumentConfiguration(pool, context, configu
     }
     const version=expectedVersion+1;
     await client.query(
-      \`INSERT INTO clinical.document_configuration_revisions (
+      `INSERT INTO clinical.document_configuration_revisions (
          tenant_id,facility_id,purpose_code,configuration_id,version,schema_version,content,
          content_sha256,authority_class,authority_reference,source_title,issuing_body,source_uri,
          effective_from,effective_until,status,created_by_issuer,created_by_subject
-       ) VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb,$8,$9,$10,$11,$12,$13,$14,$15,'draft',$16,$17)\`,
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb,$8,$9,$10,$11,$12,$13,$14,$15,'draft',$16,$17)`,
       [context.tenantId,context.facilityId,context.purposeCode,configurationId,version,
         config.schema_version,JSON.stringify(config.content),digest,config.authority_class??null,
         config.authority_reference??null,config.source_title??null,config.issuing_body??null,
@@ -298,8 +298,8 @@ export async function reviseClinicalDocumentConfiguration(pool, context, configu
         context.actorIssuer,context.actorSubject]
     );
     await client.query(
-      \`UPDATE clinical.document_configurations SET current_version=$5,updated_at=now()
-        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4\`,
+      `UPDATE clinical.document_configurations SET current_version=$5,updated_at=now()
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4`,
       [context.tenantId,context.facilityId,context.purposeCode,configurationId,version]
     );
     await writeTransition(client,context,{
@@ -326,8 +326,8 @@ export async function approveClinicalDocumentConfiguration(pool, context, config
     const prior=await beginCommand(client,context,"clinical.configuration.approve",idempotencyKey,digest);
     if(prior.replayed) return {...prior.response,replayed:true};
     const parent=await client.query(
-      \`SELECT current_version FROM clinical.document_configurations
-        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4 FOR UPDATE\`,
+      `SELECT current_version FROM clinical.document_configurations
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4 FOR UPDATE`,
       [context.tenantId,context.facilityId,context.purposeCode,configurationId]
     );
     if(parent.rowCount!==1) fail(404,"CLINICAL_CONFIGURATION_NOT_FOUND","Clinical configuration was not found");
@@ -338,12 +338,12 @@ export async function approveClinicalDocumentConfiguration(pool, context, config
       fail(403,"INDEPENDENT_APPROVAL_REQUIRED","The author cannot approve their own clinical configuration");
     }
     const updated=await client.query(
-      \`UPDATE clinical.document_configuration_revisions
+      `UPDATE clinical.document_configuration_revisions
           SET status='approved',approved_by_issuer=$6,approved_by_subject=$7,approved_at=now(),
               record_version=record_version+1,updated_at=now()
         WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3
           AND configuration_id=$4 AND version=$5 AND status='draft'
-        RETURNING version,status,content_sha256,approved_at,record_version\`,
+        RETURNING version,status,content_sha256,approved_at,record_version`,
       [context.tenantId,context.facilityId,context.purposeCode,configurationId,expectedVersion,
         context.actorIssuer,context.actorSubject]
     );
@@ -372,8 +372,8 @@ export async function activateClinicalDocumentConfiguration(pool, context, confi
     const prior=await beginCommand(client,context,"clinical.configuration.activate",idempotencyKey,digest);
     if(prior.replayed) return {...prior.response,replayed:true};
     const parent=await client.query(
-      \`SELECT current_version,active_version FROM clinical.document_configurations
-        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4 FOR UPDATE\`,
+      `SELECT current_version,active_version FROM clinical.document_configurations
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4 FOR UPDATE`,
       [context.tenantId,context.facilityId,context.purposeCode,configurationId]
     );
     if(parent.rowCount!==1) fail(404,"CLINICAL_CONFIGURATION_NOT_FOUND","Clinical configuration was not found");
@@ -388,10 +388,10 @@ export async function activateClinicalDocumentConfiguration(pool, context, confi
     const previousVersion=parent.rows[0].active_version;
     if(previousVersion!==null) {
       const priorRevision=await client.query(
-        \`UPDATE clinical.document_configuration_revisions
+        `UPDATE clinical.document_configuration_revisions
             SET status='superseded',record_version=record_version+1,updated_at=now()
           WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3
-            AND configuration_id=$4 AND version=$5 AND status='active'\`,
+            AND configuration_id=$4 AND version=$5 AND status='active'`,
         [context.tenantId,context.facilityId,context.purposeCode,configurationId,previousVersion]
       );
       if(priorRevision.rowCount!==1) throw revisionConflict("Active version pointer does not match revision history");
@@ -401,19 +401,19 @@ export async function activateClinicalDocumentConfiguration(pool, context, confi
       });
     }
     const activated=await client.query(
-      \`UPDATE clinical.document_configuration_revisions
+      `UPDATE clinical.document_configuration_revisions
           SET status='active',activated_by_issuer=$6,activated_by_subject=$7,activated_at=now(),
               record_version=record_version+1,updated_at=now()
         WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3
           AND configuration_id=$4 AND version=$5 AND status='approved'
-        RETURNING version,status,content_sha256,activated_at,record_version\`,
+        RETURNING version,status,content_sha256,activated_at,record_version`,
       [context.tenantId,context.facilityId,context.purposeCode,configurationId,expectedVersion,
         context.actorIssuer,context.actorSubject]
     );
     if(activated.rowCount!==1) throw revisionConflict();
     await client.query(
-      \`UPDATE clinical.document_configurations SET active_version=$5,updated_at=now()
-        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4\`,
+      `UPDATE clinical.document_configurations SET active_version=$5,updated_at=now()
+        WHERE tenant_id=$1 AND facility_id=$2 AND purpose_code=$3 AND id=$4`,
       [context.tenantId,context.facilityId,context.purposeCode,configurationId,expectedVersion]
     );
     await writeTransition(client,context,{
@@ -429,7 +429,7 @@ export async function activateClinicalDocumentConfiguration(pool, context, confi
 
 async function resolveOne(client,context,{artifactType,artifactCode,documentType}) {
   const result=await client.query(
-    \`SELECT c.id,c.artifact_type,c.artifact_code,c.document_type,c.service_id,c.target_role_code,
+    `SELECT c.id,c.artifact_type,c.artifact_code,c.document_type,c.service_id,c.target_role_code,
             r.version,r.schema_version,r.content,r.content_sha256,r.authority_class,r.authority_reference,
             r.source_title,r.issuing_body,r.source_uri,r.effective_from,r.effective_until,
             r.approved_by_issuer,r.approved_by_subject,r.approved_at,
@@ -450,7 +450,7 @@ async function resolveOne(client,context,{artifactType,artifactCode,documentType
         AND c.active_version IS NOT NULL AND r.status='active'
         AND r.effective_from<=now() AND (r.effective_until IS NULL OR r.effective_until>now())
       ORDER BY specificity DESC,c.id
-      LIMIT 3\`,
+      LIMIT 3`,
     [context.tenantId,context.facilityId,context.purposeCode,artifactType,documentType,
       artifactCode,context.serviceId??null,context.roleCode]
   );
