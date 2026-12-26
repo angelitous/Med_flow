@@ -56,11 +56,20 @@ function makeExperiment(manifest = makeManifest(), overrides = {}) {
     sourceId: "mimic_iv",
     datasetVersion: manifest.datasetVersion,
     schemaSnapshotSha256: manifest.schema.snapshotSha256,
+    analysisUnit: {
+      type: "HOSPITAL_ADMISSION",
+      table: "hosp.admissions",
+      keyField: "hadm_id",
+      groupingKeyField: "subject_id"
+    },
     outcome: {
       name: "Synthetic fixture endpoint",
       type: "BINARY",
       table: "hosp.admissions",
       field: "hospital_expire_flag",
+      positiveLabel: "1",
+      negativeLabel: "0",
+      missingPolicy: "EXCLUDE_FROM_COHORT",
       definition: "Generator-created binary marker used only to exercise software mechanics; not a clinical endpoint.",
       ascertainment: "Synthetic generator output, not a source-derived clinical label.",
       horizon: { value: 24, unit: "hours" }
@@ -334,11 +343,20 @@ test("accepts eICU offset semantics without coercing unit-relative minutes to UT
   const experiment = makeExperiment(manifest, {
     experimentId: "synthetic-eicu-offset-pipeline-smoke-v1",
     sourceId: "eicu_crd",
+    analysisUnit: {
+      type: "PATIENT_UNIT_STAY",
+      table: "eicu.vitalperiodic",
+      keyField: "patientUnitStayID",
+      groupingKeyField: "uniquePid"
+    },
     outcome: {
       name: "Synthetic fixture endpoint",
       type: "BINARY",
       table: "eicu.apachepatientresult",
       field: "actualICUMortality",
+      positiveLabel: "1",
+      negativeLabel: "0",
+      missingPolicy: "EXCLUDE_FROM_COHORT",
       definition: "Generator-created binary marker used only to exercise software mechanics; not clinical evidence.",
       ascertainment: "Synthetic generator output only.",
       horizon: { value: 24, unit: "hours" }
@@ -369,4 +387,44 @@ test("accepts eICU offset semantics without coercing unit-relative minutes to UT
   assert.equal(result.status, "READY_FOR_SYNTHETIC_SOFTWARE_VALIDATION");
   assert.equal(result.trainingAllowed, true);
   assert.equal(result.clinicalPredictionTrainingAllowed, false);
+});
+
+
+test("blocks binary outcomes without distinct explicit positive and negative source labels", () => {
+  const manifest = makeManifest();
+  const experiment = makeExperiment(manifest, {
+    outcome: {
+      ...makeExperiment(manifest).outcome,
+      positiveLabel: "Expired",
+      negativeLabel: "Expired"
+    }
+  });
+  const result = validateResearchExperiment({ experiment, datasetManifest: manifest });
+  assert.equal(result.status, "BLOCKED");
+  assert.ok(result.issues.some(issue => issue.code === "BINARY_LABELS_NOT_DISTINCT"));
+});
+
+test("requires the analysis-unit grouping key to equal the immutable patient split key", () => {
+  const manifest = makeManifest();
+  const experiment = makeExperiment(manifest, {
+    analysisUnit: {
+      type: "HOSPITAL_ADMISSION",
+      table: "hosp.admissions",
+      keyField: "hadm_id",
+      groupingKeyField: "hadm_id"
+    }
+  });
+  const result = validateResearchExperiment({ experiment, datasetManifest: manifest });
+  assert.equal(result.status, "BLOCKED");
+  assert.ok(result.issues.some(issue => issue.code === "ANALYSIS_GROUPING_FIELD_MISMATCH"));
+});
+
+test("requires an explicit missing-outcome policy", () => {
+  const manifest = makeManifest();
+  const experiment = makeExperiment(manifest, {
+    outcome: { ...makeExperiment(manifest).outcome, missingPolicy: "IMPUTE_TARGET" }
+  });
+  const result = validateResearchExperiment({ experiment, datasetManifest: manifest });
+  assert.equal(result.status, "BLOCKED");
+  assert.ok(result.issues.some(issue => issue.code === "OUTCOME_MISSING_POLICY_INVALID"));
 });
