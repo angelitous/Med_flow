@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { writeFile } from "node:fs/promises";
+import { setTimeout as delay } from "node:timers/promises";
 import { resolve } from "node:path";
 
 const origin = (process.env.MEDFLOW_DEMO_ORIGIN || "http://127.0.0.1:4173").replace(/\/+$/, "");
@@ -208,6 +209,15 @@ async function verifyPersistedEncounter(encounterId) {
 }
 
 async function main() {
+  let healthy = false;
+  for (let attempt = 0; attempt < 60; attempt++) {
+    try {
+      const health = await request("/healthz");
+      if (health?.status === "ok") { healthy = true; break; }
+    } catch {}
+    await delay(1000);
+  }
+  assert(healthy, "MEDFLOW did not become healthy within 60 seconds");
   const system = await smoke();
   let journey = null;
   let persistence = null;
