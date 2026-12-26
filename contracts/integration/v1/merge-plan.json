@@ -112,7 +112,7 @@
       "notes": "Parent data-source acquisition runner. Targets the pinned MEDFLOW integration train and supplies the automated authorized-download boundary used by the synthetic critical-care extension.",
       "baseBranch": "integration/medflow-platform-train-20261223",
       "baseSha": "78bcf24ac8c7b0d16e6771f8e531efa29bd0afc4",
-      "headSha": "fd5090089394574af079e415fe211a61ad226674",
+      "headSha": "141996a7a6401b8390d1b201775f91fe14c6989b",
       "commitsBehindTargetBase": 0,
       "commitsBehindIntegrationSnapshot": 0,
       "mergeStatus": "staged_on_integration"
@@ -156,7 +156,7 @@
     "security_quality_gates_pass",
     "independent_clinical_or_epidemiology_review_when_applicable"
   ],
-  "snapshotAt": "2026-12-25T23:20:00.000Z",
+  "snapshotAt": "2026-12-26T01:22:56.445Z",
   "sharedPathResolution": {
     "package.json": "Keep every valid package script from #76, #77 and #78; reconcile dependencies and keep package-lock.json consistent.",
     ".github/workflows/test.yml": "Retain existing CI jobs; add the integration readiness check exactly once; verify workflow order and actionlint.",
@@ -180,7 +180,7 @@
       "parentPullRequest": 107,
       "branch": "feat/synthetic-mimic-eicu-validation-20261225",
       "baseBranch": "feat/data-source-automated-acquisition-20261225",
-      "baseSha": "fd5090089394574af079e415fe211a61ad226674",
+      "baseSha": "141996a7a6401b8390d1b201775f91fe14c6989b",
       "sharedFiles": [
         ".github/workflows/data-source-acquisition-powershell.yml",
         "README.md",
