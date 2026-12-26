@@ -106,9 +106,24 @@ test("durable three-hospital lifecycle, transfer, idempotency and discharge", {
       const discharge=await service.handle("POST","/api/synthetic-operations/journeys/"+id+"/discharge",dischargeBody,"admissions");
       assert.equal(discharge.status,201);
       assert.equal(discharge.body.data.status,"discharged");
+      assert.equal(discharge.body.data.followUpTask.created,true);
+      assert.equal(discharge.body.data.followUpTask.status,"open");
+      assert.ok(discharge.body.data.followUpTask.id);
       const replay=await service.handle("POST","/api/synthetic-operations/journeys/"+id+"/discharge",dischargeBody,"admissions");
       assert.equal(replay.body.replayed,true);
+      assert.equal(replay.body.data.followUpTask.id,discharge.body.data.followUpTask.id);
+      const followUp=await service.handle("GET","/api/synthetic-operations/tasks/"+discharge.body.data.followUpTask.id,undefined,"director");
+      assert.equal(followUp.body.data.task.encounterId,id);
+      assert.equal(followUp.body.data.task.category,"quality");
+      assert.deepEqual(followUp.body.data.events.map(event=>event.event_type),["task.created"]);
+      assert.equal(followUp.body.data.events[0].payload.sourceEvent,"encounter.discharged");
+      assert.equal(followUp.body.data.events[0].payload.sourceEncounterId,id);
     }
+    const taskBoard=await service.handle("GET","/api/synthetic-operations/tasks",undefined,"director");
+    const dischargeTasks=taskBoard.body.data.tasks.filter(task=>task.category==="quality"&&task.encounterId);
+    assert.equal(dischargeTasks.length,3);
+    assert.ok(dischargeTasks.every(task=>task.status==="open"&&task.assignedRole==="quality"));
+
     const overview=await service.overview();
     assert.equal(overview.totals.hospitals,3);
     assert.equal(overview.totals.referenceBeds,501);
