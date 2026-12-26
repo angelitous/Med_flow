@@ -14,6 +14,10 @@ import {
   createClinicalDocumentConfiguration, reviseClinicalDocumentConfiguration,
   approveClinicalDocumentConfiguration, activateClinicalDocumentConfiguration
 } from "../../src/clinical-documentation/clinical-configuration-repository.js";
+import {
+  createClinicalAuthoritySource, getClinicalAuthoritySource, reviseClinicalAuthoritySource,
+  verifyClinicalAuthoritySource, activateClinicalAuthoritySource, suspendClinicalAuthoritySource
+} from "../../src/clinical-documentation/clinical-authority-source-repository.js";
 
 const adminUrl = process.env.MEDFLOW_TEST_ADMIN_DATABASE_URL;
 const runtimeUrl = process.env.MEDFLOW_DATABASE_URL;
