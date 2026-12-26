@@ -132,6 +132,12 @@ async function getRevision(client, context, configurationId, version) {
   );
   return result.rows[0] || null;
 }
+function isoDate(value) {
+  if (value === null || value === undefined) return null;
+  const date = value instanceof Date ? value : new Date(String(value) + "T00:00:00.000Z");
+  if (!Number.isFinite(date.getTime())) throw new TypeError("Invalid persisted clinical authority publication date");
+  return date.toISOString().slice(0, 10);
+}
 function isoTimestamp(value) {
   if (value === null || value === undefined) return null;
   const date = value instanceof Date ? value : new Date(value);
@@ -616,7 +622,7 @@ export async function resolveClinicalDocumentConfiguration(client,context,{
         issuing_authority:policy.authority_source_issuer,official_uri:policy.authority_source_uri,
         document_register_ref:policy.authority_source_register_ref,
         source_document_sha256:policy.authority_source_sha256,
-        publication_date:policy.authority_source_publication_date,
+        publication_date:isoDate(policy.authority_source_publication_date),
         effective_from:isoTimestamp(policy.authority_source_effective_from),
         effective_until:isoTimestamp(policy.authority_source_effective_until),
         verification_method:policy.authority_source_verification_method,
