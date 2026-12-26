@@ -4,6 +4,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { gzipSync } from "node:zlib";
 import {
   auditPackageFiles, buildIngestionPlan, buildProvenanceChain,
   downloadResumableArtifact, sha256File, verifyProvenanceChain
@@ -54,7 +55,7 @@ export async function runDataAcquisitionResilienceCampaign() {
 
     const packageRoot = join(root, "package");
     await mkdir(packageRoot);
-    const csvGzip = Buffer.from("H4sIAAAAAAAC/0vOzy0oSi0u0S0uSSxJBAAA//8DAF1J1G8QAAAA", "base64");
+    const csvGzip = gzipSync(Buffer.from("source_event_id,value\nevent-1,42\n"));
     const corruptGzip = csvGzip.subarray(0, csvGzip.length - 4);
     await writeFile(join(packageRoot, "events.csv.gz"), csvGzip);
     await writeFile(join(packageRoot, "events-copy.csv.gz"), csvGzip);
