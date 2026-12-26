@@ -193,6 +193,7 @@ export async function runCriticalCarePostgresStaging({ connectionString = proces
 
     await client.query(coreConstraintSql);
     await client.query(edConstraintSql);
+    await client.query("SET LOCAL search_path TO " + quoteIdentifier(stage.eicu) + ", public");
     await client.query(eicuConstraints);
 
     await verifyRows(client, stage.mimicHosp, imported.mimicHosp);
