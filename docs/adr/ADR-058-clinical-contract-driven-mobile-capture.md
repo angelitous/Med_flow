@@ -1,6 +1,6 @@
 # ADR-058 — Contract-driven clinical capture and mobile client boundary
 
-- **Status:** proposed; a synthetic-only backend document lifecycle has been implemented on PR #108, with CI validation pending. Clinical-evolution binding, approved/effective contract resolution, mobile and offline clients remain open gates.
+- **Status:** proposed; a synthetic-only backend document lifecycle, v1/v2 clinical-evolution adapter, append-only authored-source provenance, and online installable PWA have been implemented on PR #108. Latest integrated GitHub CI passes. Approved/effective template resolution, voice and offline/native clients remain open gates.
 - **Date:** 2026-12-25
 - **Related:** ADR-002 modular monolith; ADR-010 schema validation; ADR-020 supervised voice-first capture; ADR-021 clinical evolution and contextual intelligence; ADR-035 module integration governance; ADR-057 integration readiness.
 - **Evidence:** `docs/research/clinical-contract-mobile-first-audit-20261225.md`.
@@ -9,7 +9,7 @@
 
 MEDFLOW already contains versioned JSON Schema contracts for clinical evolution, voice extraction and clinical documents; supervised capture/evidence custody; context-sensitive workflow safety policies; OIDC/RBAC and patient-access-scoped PostgreSQL RLS; durable outbox/inbox integration; and FHIR R4/HL7 v2 partner adapters.
 
-The current integration base does not contain a durable clinical-documentation runtime connected to those capture contracts, an installed Android/iOS app, or an implemented mobile offline synchronization client. A historical PR contains a document-lifecycle prototype, but it cannot be merged directly: it is based on a divergent branch, its migration prefix collides with the current platform's migration 0019, its migration references workflow task patient scope before that column is added, and its shared permission/audit/event allowlists predate current platform domains.
+The audited base snapshot did not contain a durable clinical-documentation runtime connected to those capture contracts or a mobile client. PR #108 now contains a synthetic-only lifecycle, an AJV adapter for clinical-evolution v1/v2, authored-source provenance and an online PWA proof of concept. It still does not provide native Android/iOS packages or offline synchronization. A historical PR contains a document-lifecycle prototype, but it cannot be merged directly: it is based on a divergent branch, its migration prefix collides with the current platform's migration 0019, its migration references workflow task patient scope before that column is added, and its shared permission/audit/event allowlists predate current platform domains.
 
 MEDFLOW must capture clinical information at the point of care, permit clinically meaningful data not represented by a fixed field, select applicable institutional contracts, validate continuously, preserve source and change lineage, and route review/signature according to role. It must not turn every international recommendation into a mandatory local rule, infer a negative from absent data, or use AI output as an attested clinical fact.
 
@@ -162,8 +162,8 @@ Emergency care must not be delayed by noncritical completeness checks. Missing c
 
 ### Costs and limitations
 - A real contract resolver and persisted versioned template catalogue still need to be implemented and tested.
-- A durable clinical-document lifecycle must be ported selectively from historical work and reconciled against current migrations, RLS and permission registries.
-- A native mobile capability and offline storage are not present in the audited branch.
+- The synthetic-only clinical-document lifecycle has been ported selectively and reconciled against the current migrations, RLS and permission registries; production clinical governance remains open.
+- An online installable PWA proof of concept is present; native Android/iOS packaging and offline storage are not implemented.
 - Institutional approval of clinical templates, guideline adoption, retention, signatures, SaMD classification and real clinical use cannot be inferred by engineering.
 - This ADR does not declare clinical effectiveness or regulatory conformity.
 
@@ -191,13 +191,17 @@ A first synthetic-only clinical-documentation backend slice is now present on PR
 **Not yet delivered:** direct binding to `clinical-evolution-draft-create` and `voice-extraction-candidate`, approved/effective template and policy resolution, Android/iOS client, encrypted offline persistence/synchronization, and real clinical activation. The inherited document validator still rejects non-synthetic content. The attestation provider remains unconfigured and therefore signature requests fail closed. PR #108 CI is pending; no database migration or integration test is claimed as passing until its jobs complete.
 
 
-## Implementation addendum — 2026-12-25
+## Implementation status — 2026-12-26
 
-The current PR branch now includes a synthetic-only clinical-document backend slice and a direct adapter to the repository's actual clinical-evolution v1 schema. The complete submitted snapshot is persisted inside a content-hashed revision and bound to the authorized patient, encounter and encounter record version. The template and policy references are retained but remain explicitly `unresolved` until an approved/effective institutional resolver exists.
+PR #108 now includes:
+- Synthetic-only clinical-document create/read/revise/submit/review/sign/amend API and persistence.
+- Forward migrations `0051` and `0052`, including current allowlist extensions and append-only authored-source provenance.
+- AJV v1/v2 clinical-evolution validation, full snapshot/content hashing, patient/encounter/version binding and explicit authored-versus-verified evidence distinction.
+- An online installable PWA using OIDC Authorization Code + PKCE, the current Core API and static-only service-worker caching. Authenticated clinical requests remain network-only.
 
-The clean PostgreSQL 17 migration, institutional/synthetic database migration, container smoke and static quality steps have passed in the latest CI run. The full test suite and stress simulations remain pending at the time of this update.
+The latest integrated run passed the clean PostgreSQL 17 institutional and synthetic-demo migration paths, npm test, container build/smoke, quality checks, core/interop simulations, 10,000-case bed-turnover simulation and pairwise synthetic intervention stress. The branch is reconciled with the current integration base (47 ahead, 0 behind); PR #108 remains draft and mergeable.
 
-A critical remaining design gap is manual typed capture provenance. Existing `evidence_refs` are resolved to reviewed source evidence. A typed statement from an intern is an authored clinical assertion, not independently verified evidence. Do not relax source validation or re-label text as external evidence. Implement a dedicated immutable capture-provenance source with author, encounter, time, content digest and an explicit `authored` state before treating ordinary typed/voice input as supported clinical-evolution evidence.
+Still not delivered: approved/effective clinical template/policy resolver; voice extraction persistence and human confirmation; native Android/iOS packages; encrypted offline drafts and device-key/conflict management; institution IdP and device-level end-to-end validation; production attestation provider; real-patient validation or activation. The runtime remains synthetic-only. No clinical/legal/regulatory approval is inferred.
 
 ## Primary references
 
