@@ -2,11 +2,32 @@
 
 ## Synthetic demonstration
 
-The synthetic demo stack is for local demonstration only:
+The presentation stack is local-only and uses a dedicated PostgreSQL volume for the synthetic operations workspace. It is not an institutional installation and must never receive real patient data.
 
-    docker compose -f deployment/compose.demo.yaml up --build -d
+**Windows (PowerShell):**
 
-The demo binds to host loopback, has no PostgreSQL or institutional identity provider and runs with explicit demo runtime mode. Do not expose it to a hospital network or enter patient data.
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deployment\start-demo.ps1
+```
+
+**Linux/macOS:**
+
+```bash
+cp deployment/demo.env.example deployment/demo.env
+# Replace both example values with different random 64-character hex secrets.
+docker compose --project-name medflow-demo --env-file deployment/demo.env -f deployment/compose.demo.yaml up --build -d
+```
+
+Open:
+- `http://127.0.0.1:4173/` — command center.
+- `http://127.0.0.1:4173/synthetic-operations.html` — PostgreSQL-backed patient journey, transfer, discharge, bed census and Workforce demo.
+- `http://127.0.0.1:4173/synthetic-hospital.html` — spatial campus explorer and discrete-event scenario simulator.
+
+Check the running stack with `npm run medflow:demo:smoke`. Stop it with `powershell -ExecutionPolicy Bypass -File .\deployment\stop-demo.ps1` on Windows or `docker compose --project-name medflow-demo --env-file deployment/demo.env -f deployment/compose.demo.yaml down` elsewhere. `down` intentionally preserves the named PostgreSQL volume; do not add `--volumes` unless you intentionally want to erase the synthetic demo database.
+
+The application attaches to a private internal network for PostgreSQL access and a separate loopback-published bridge for the browser. The bridge disables IP masquerading and inter-container communication; only `127.0.0.1:4173` is published. PostgreSQL and the migration job are never attached to the published bridge. This preserves the host presentation path without granting the demo containers general Internet egress.
+
+The main command center and spatial simulator include volatile demo state; the synthetic operations module is persisted in the isolated `synthetic_demo` PostgreSQL schema. The synthetic/Core and institutional boundaries remain separate.
 
 ## Institutional on-premises reference deployment
 

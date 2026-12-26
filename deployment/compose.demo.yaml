@@ -70,6 +70,7 @@ services:
     mem_limit: 512m
     cpus: 1.0
     networks:
+      - demo-edge
       - isolated-demo
 
 volumes:
@@ -78,3 +79,9 @@ volumes:
 networks:
   isolated-demo:
     internal: true
+  demo-edge:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.host_binding_ipv4: "127.0.0.1"
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+      com.docker.network.bridge.enable_icc: "false"

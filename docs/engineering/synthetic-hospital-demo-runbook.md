@@ -1,8 +1,26 @@
 # Synthetic Hospital Demo Runbook
 
+## Recommended presentation launch
+
+The repository has three distinct demo workspaces. Use the Compose launcher to avoid accidentally presenting the in-memory developer-only mode:
+
+1. On Windows, run `powershell -ExecutionPolicy Bypass -File .\deployment\start-demo.ps1` from the repository root.
+2. The launcher creates `deployment/demo.env` with two independent local-only random credentials if absent, validates Docker Compose configuration, builds and starts the demo stack, waits for `/healthz`, and checks the public pages, synthetic operations PostgreSQL endpoints, Workforce projection and campus API.
+3. Open `http://127.0.0.1:4173/` and navigate to the linked workspaces.
+4. Stop with `powershell -ExecutionPolicy Bypass -File .\deployment\stop-demo.ps1`. This stops containers but preserves the PostgreSQL volume and previously created synthetic encounters.
+
+For Linux/macOS use the equivalent commands in `deployment/README.md`. Do not use `docker compose down --volumes` unless the intention is to destroy the isolated synthetic demo database.
+
+## Read-only smoke check
+
+With the stack running, execute `npm run medflow:demo:smoke`. The check verifies the health endpoint, the three user-facing workspaces, PostgreSQL-backed synthetic operations, the three-hospital catalogue, Workforce read model and synthetic campus routes. It performs no writes.
+
+CI also runs a disposable end-to-end path: it creates a synthetic encounter, checks its event chain, transfers it to another modeled hospital, discharges it, verifies that the bed is released, restarts the application container and confirms that the discharged encounter remains queryable from PostgreSQL.
+
+
 ## Local execution
 
-Requirements: Node.js 20 or later.
+Requirements: Node.js 22 LTS or later for local development. Docker Desktop with Docker Compose v2 is required for the recommended full-stack presentation environment.
 
 1. Install the repository lockfile dependencies with npm ci --ignore-scripts --no-audit --no-fund.
 2. Run npm test.

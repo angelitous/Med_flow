@@ -7,6 +7,7 @@ simulation/core/output
 .env
 .env.*
 deployment/onprem.env
+deployment/demo.env
 deployment/secrets/
 **/*.pem
 **/*.key

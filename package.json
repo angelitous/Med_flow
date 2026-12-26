@@ -40,7 +40,9 @@
     "medflow:data-download": "node scripts/data-source-download-resumable.js",
     "medflow:dataset": "node scripts/versioned-dataset.js",
     "medflow:experiment": "node scripts/validate-research-experiment.js",
-    "medflow:cohort:audit": "node scripts/research-cohort-audit.js"
+    "medflow:cohort:audit": "node scripts/research-cohort-audit.js",
+    "medflow:demo:smoke": "node scripts/demo-smoke.mjs",
+    "medflow:demo:e2e": "node scripts/demo-smoke.mjs --exercise"
   },
   "dependencies": {
     "jose": "6.3.1",
