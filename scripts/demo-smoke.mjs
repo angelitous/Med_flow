@@ -16,14 +16,15 @@ function assert(condition, message) {
 }
 
 async function request(path, options = {}) {
+  const { timeoutMs = 10000, ...fetchOptions } = options;
   const response = await fetch(origin + path, {
-    ...options,
+    ...fetchOptions,
     headers: {
       accept: "application/json",
       "x-demo-role": "director",
       ...(options.headers || {})
     },
-    signal: AbortSignal.timeout(10000)
+    signal: AbortSignal.timeout(timeoutMs)
   });
   const text = await response.text();
   let payload = null;
@@ -211,17 +212,17 @@ async function verifyPersistedEncounter(encounterId) {
 async function main() {
   let healthy = false;
   let lastHealthError = "no response";
-  for (let attempt = 0; attempt < 60; attempt++) {
+  for (let attempt = 0; attempt < 30; attempt++) {
     try {
-      const health = await request("/healthz");
+      const health = await request("/healthz", { timeoutMs: 1000 });
       if (health?.status === "ok") { healthy = true; break; }
       lastHealthError = "health endpoint returned an unexpected payload";
     } catch (error) {
       lastHealthError = error.message;
     }
-    await delay(1000);
+    await delay(500);
   }
-  assert(healthy, "MEDFLOW did not become healthy within 60 seconds. Last error: " + lastHealthError);
+  assert(healthy, "MEDFLOW did not become healthy within 45 seconds. Last error: " + lastHealthError);
   const system = await smoke();
   let journey = null;
   let persistence = null;
