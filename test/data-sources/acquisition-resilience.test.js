@@ -407,3 +407,30 @@ test("PostgreSQL ingestion does not retry permanent integrity or constraint fail
   }), error => error.code === "23505");
   assert.equal(calls, 1);
 });
+
+
+test("transformation provenance resumes from the exact staged source root", () => {
+  const source = {
+    sourceId: "eicu_crd",
+    sourceVersion: "2.0",
+    sourceFileSha256: "a".repeat(64),
+    sourceExecutedAt: "2026-12-26T16:00:00.000Z"
+  };
+  const stagedRoot = buildProvenanceChain(source);
+  const continued = buildProvenanceChain({
+    ...source,
+    sourceExecutedAt: stagedRoot[0].executedAt,
+    transformations: [{
+      name: "parse-vitalperiodic",
+      version: "git:resume-provenance",
+      outputSha256: "b".repeat(64),
+      rowCount: 24,
+      executedAt: "2026-12-26T16:05:00.000Z"
+    }]
+  });
+  assert.equal(continued[0].nodeId, stagedRoot[0].nodeId);
+  assert.equal(continued[0].recordHash, stagedRoot[0].recordHash);
+  assert.equal(continued[1].parentNodeId, stagedRoot[0].nodeId);
+  assert.equal(continued[1].parentRecordHash, stagedRoot[0].recordHash);
+  assert.equal(verifyProvenanceChain(continued).valid, true);
+});
