@@ -15,13 +15,14 @@ $ProgressPreference = "SilentlyContinue"
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $Connector = Join-Path $RepoRoot "scripts\data-source-connect.js"
+$ResumableDownloader = Join-Path $RepoRoot "scripts\data-source-download-resumable.js"
 $ManifestRoot = Join-Path $RepoRoot ".local\medflow-data-sources"
 $RunId = (Get-Date).ToUniversalTime().ToString("yyyyMMddTHHmmssZ")
 $Root = [IO.Path]::GetFullPath($Root)
 
 New-Item -ItemType Directory -Force -Path $Root, $ManifestRoot | Out-Null
-if (-not (Test-Path $Connector)) {
-    throw "No se encontró scripts\data-source-connect.js. Ejecuta este script desde una copia completa de MEDFLOW."
+if (-not (Test-Path $Connector) -or -not (Test-Path $ResumableDownloader)) {
+    throw "No se encontraron los conectores de MEDFLOW. Ejecuta este script desde una copia completa y actualizada del repositorio."
 }
 
 $Results = [System.Collections.Generic.List[object]]::new()
@@ -61,39 +62,41 @@ function Invoke-FileDownload {
     $directory = Split-Path -Parent $destinationPath
     New-Item -ItemType Directory -Force -Path $directory | Out-Null
 
-    if ((Test-Path $destinationPath) -and -not $Force) {
-        $existing = Get-Item $destinationPath
-        if ($existing.Length -gt 0) {
-            Write-Status "Ya existe; se conserva: $destinationPath"
-            return $false
-        }
+    # Keep transfer limits aligned with the source catalog. Restricted PhysioNet
+    # downloads continue to use the official CLI and its publisher checksum verifier.
+    $sourceFolder = (Split-Path -Leaf (Split-Path -Parent $destinationPath)).ToLowerInvariant()
+    $maxBytesBySource = @{
+        "synthea" = 32212254720
+        "eicu_demo" = 1073741824
+        "cms_synpuf" = 10737418240
+        "ohdsi_eunomia" = 2147483648
+        "ensanut" = 21474836480
+        "dgis_hospital_discharges" = 5368709120
+        "dgis_resources" = 5368709120
+    }
+    $maxBytes = if ($maxBytesBySource.ContainsKey($sourceFolder)) { [long]$maxBytesBySource[$sourceFolder] } else { 21474836480 }
+
+    $arguments = @(
+        $ResumableDownloader,
+        "--url=$Uri",
+        "--destination=$destinationPath",
+        "--max-retries=4",
+        "--max-bytes=$maxBytes"
+    )
+    if ($Force) { $arguments += "--force" }
+
+    Write-Status "Descarga reanudable: $Uri"
+    $output = & node @arguments 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        throw "El downloader reanudable falló. Se conserva un parcial seguro cuando existe un validador HTTP estable. Detalle: $($output -join ([Environment]::NewLine))"
     }
 
-    $partial = "$destinationPath.partial"
-    if (Test-Path $partial) { Remove-Item -Force $partial }
-
-    Write-Status "Descargando $Uri"
-    try {
-        if (Get-Command Start-BitsTransfer -ErrorAction SilentlyContinue) {
-            Start-BitsTransfer -Source $Uri -Destination $partial -TransferType Download -RetryInterval 60 -RetryTimeout 900 -ErrorAction Stop
-        } else {
-            Invoke-WebRequest -Uri $Uri -OutFile $partial -MaximumRedirection 10 -ErrorAction Stop
-        }
-
-        if (-not (Test-Path $partial) -or (Get-Item $partial).Length -le 0) {
-            throw "El servidor devolvió un archivo vacío."
-        }
-
-        Move-Item -Force $partial $destinationPath
-        $digest = (Get-FileHash -Algorithm SHA256 -Path $destinationPath).Hash.ToLowerInvariant()
-        Write-Status "Descarga verificada localmente: $([IO.Path]::GetFileName($destinationPath)) ($digest)" "OK"
-        return $true
-    } catch {
-        if (Test-Path $partial) { Remove-Item -Force $partial -ErrorAction SilentlyContinue }
-        throw
-    }
+    $downloadResult = ($output -join ([Environment]::NewLine)) | ConvertFrom-Json
+    $digest = [string]$downloadResult.sha256
+    $status = [string]$downloadResult.status
+    Write-Status "$status — $([IO.Path]::GetFileName($destinationPath)); SHA-256 local: $digest; verificación: $($downloadResult.verificationMode)" "OK"
+    return ($status -eq "DOWNLOADED_AND_VERIFIED")
 }
-
 function Get-PageFileLinks {
     param(
         [Parameter(Mandatory)][string]$PageUrl,

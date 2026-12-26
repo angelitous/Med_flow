@@ -3,6 +3,7 @@ import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { buildDataSourceRegistry, getDataSourceDefinition } from "../src/data-sources/catalog.js";
 import { buildStagingManifest, inventoryDataDirectory } from "../src/data-sources/manifest.js";
+import { auditPackageFiles, buildProvenanceChain } from "../src/data-sources/acquisition-resilience.js";
 
 function parseArgs(argv) {
   const result = new Map();
@@ -51,7 +52,32 @@ async function stage(args) {
   if (typeof sourceVersion !== "string" || !sourceVersion.trim()) throw new Error("--version is required; pin the exact source release");
   const attestation = await readAttestation(args.get("authorization-attestation"));
   const inventory = await inventoryDataDirectory(inputPath, { maxBytes: source.maxPackageBytes });
+  const integrity = await auditPackageFiles(inputPath, inventory.files);
+  if (!integrity.valid) {
+    const error = new Error("Package integrity audit failed; no staging manifest was published: " + integrity.errors.map(item => item.code).join(", "));
+    error.code = "PACKAGE_INTEGRITY_REJECTED";
+    throw error;
+  }
   const manifest = buildStagingManifest({ sourceId, sourceVersion, inventory, authorizationAttestation: attestation });
+  manifest.package.integrityAudit = {
+    filesInspected: integrity.filesInspected,
+    corruptFiles: 0,
+    duplicateContentGroups: integrity.duplicateContentGroups.map(item => ({ sha256: item.sha256, count: item.fileIndices.length,
+      classification: item.classification }))
+  };
+  // Persist one immutable provenance root per original file. Future parsers and
+  // normalizers append output nodes whose parentNodeId points to this root.
+  manifest.provenance.artifactLineage = manifest.package.files.map(file => ({
+    fileIndex: file.fileIndex,
+    sourceFileSha256: file.sha256,
+    nodes: buildProvenanceChain({
+      sourceId,
+      sourceVersion,
+      sourceFileSha256: file.sha256,
+      sourceExecutedAt: manifest.provenance.extractedAt,
+      transformations: []
+    })
+  }));
   const outputPath = resolve(args.get("output") || ".local/medflow-data-sources/" + sourceId + ".manifest.json");
   await mkdir(dirname(outputPath), { recursive: true });
   await writeFile(outputPath, JSON.stringify(manifest, null, 2) + "\n", { encoding: "utf8", flag: "wx" });

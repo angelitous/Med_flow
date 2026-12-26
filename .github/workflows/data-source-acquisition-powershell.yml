@@ -6,15 +6,21 @@ on:
       - integration/medflow-platform-train-20261223
       - feat/data-source-automated-acquisition-20261225
       - feat/synthetic-mimic-eicu-validation-20261225
+      - feat/data-acquisition-ingestion-resilience-20261226
     paths:
       - "scripts/data-source-download.ps1"
+      - "scripts/data-source-download-resumable.js"
+      - "src/data-sources/acquisition-resilience.js"
       - ".github/workflows/data-source-acquisition-powershell.yml"
   push:
     branches:
       - feat/data-source-automated-acquisition-20261225
       - feat/synthetic-mimic-eicu-validation-20261225
+      - feat/data-acquisition-ingestion-resilience-20261226
     paths:
       - "scripts/data-source-download.ps1"
+      - "scripts/data-source-download-resumable.js"
+      - "src/data-sources/acquisition-resilience.js"
       - ".github/workflows/data-source-acquisition-powershell.yml"
 
 permissions:
@@ -43,4 +49,7 @@ jobs:
           Write-Host "PowerShell parser accepted scripts/data-source-download.ps1"
       - name: Verify Node connector syntax
         shell: pwsh
-        run: node --check scripts/data-source-connect.js
+        run: |
+          node --check scripts/data-source-connect.js
+          node --check scripts/data-source-download-resumable.js
+          node --check src/data-sources/acquisition-resilience.js
