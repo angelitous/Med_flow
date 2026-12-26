@@ -7,7 +7,8 @@ export const SUPPORTED_AGGREGATE_TYPES = Object.freeze([
   "workflow",
   "clinical_assessment",
   "clinical_outcome",
-  "clinical_learning_governance"
+  "clinical_learning_governance",
+  "clinical_document"
 ]);
 
 export const EVENT_TYPE_PATTERN = /^com\.medflow(?:\.[a-z0-9-]+)+\.v[1-9][0-9]*$/;

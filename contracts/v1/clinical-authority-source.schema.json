@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medflow.local/contracts/v1/clinical-authority-source.schema.json",
+  "title": "MEDFLOW clinical authority source v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_code", "source_type", "jurisdiction", "source_identifier",
+    "title", "issuing_authority", "official_uri", "document_register_ref",
+    "source_document_sha256", "publication_date", "effective_from", "effective_until"
+  ],
+  "properties": {
+    "source_code": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,95}$"},
+    "source_type": {"enum": ["law", "regulation", "official_standard", "institutional_policy", "clinical_guideline", "quality_recommendation", "technical_standard"]},
+    "jurisdiction": {"enum": ["federal", "state", "municipal", "institutional", "professional"]},
+    "source_identifier": {"type": "string", "minLength": 2, "maxLength": 180},
+    "title": {"type": "string", "minLength": 4, "maxLength": 300},
+    "issuing_authority": {"type": "string", "minLength": 2, "maxLength": 180},
+    "official_uri": {"type": "string", "format": "uri", "maxLength": 2048},
+    "document_register_ref": {"type": "string", "pattern": "^urn:medflow:[a-z0-9][a-z0-9:._/-]{2,190}$"},
+    "source_document_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "publication_date": {"type": "string", "format": "date"},
+    "effective_from": {"type": "string", "format": "date-time"},
+    "effective_until": {"type": ["string", "null"], "format": "date-time"},
+    "default_locator": {"type": ["string", "null"], "maxLength": 180}
+  }
+}
