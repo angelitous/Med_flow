@@ -8,6 +8,8 @@ const args = process.argv.slice(2);
 const exercise = args.includes("--exercise");
 const verifyArg = args.find((arg) => arg.startsWith("--verify-encounter="));
 const verifyEncounterId = verifyArg ? verifyArg.slice("--verify-encounter=".length) : null;
+const verifyTaskArg = args.find((arg) => arg.startsWith("--verify-task="));
+const verifyTaskId = verifyTaskArg ? verifyTaskArg.slice("--verify-task=".length) : null;
 const resultArg = args.find((arg) => arg.startsWith("--result-path="));
 const resultPath = resultArg ? resolve(resultArg.slice("--result-path=".length)) : null;
 
@@ -58,10 +60,11 @@ async function smoke() {
   assert(apiHealthData?.syntheticOperationsPersistence === "dedicated-postgresql-schema",
     "The synthetic operations PostgreSQL persistence is not configured");
 
-  const [overviewResponse, hospitalsResponse, workforceResponse] = await Promise.all([
+  const [overviewResponse, hospitalsResponse, workforceResponse, taskBoardResponse] = await Promise.all([
     request("/api/synthetic-operations/overview"),
     request("/api/synthetic-operations/hospitals"),
-    request("/api/synthetic-operations/workforce")
+    request("/api/synthetic-operations/workforce"),
+    request("/api/synthetic-operations/tasks")
   ]);
   const overview = overviewResponse?.data;
   const hospitals = hospitalsResponse?.data;
@@ -74,6 +77,11 @@ async function smoke() {
     "A modeled hospital has no service catalogue");
   assert(workforceResponse?.environment === "SYNTHETIC_ONLY" && workforceResponse?.data,
     "The synthetic Workforce projection is unavailable");
+  assert(taskBoardResponse?.environment === "SYNTHETIC_ONLY" &&
+    taskBoardResponse?.data?.persistence === "postgresql-dedicated-synthetic-schema" &&
+    taskBoardResponse?.data?.clinicalCoreWriteback === false &&
+    Array.isArray(taskBoardResponse?.data?.tasks) && taskBoardResponse.data.tasks.length >= 9,
+    "The persisted synthetic task queue is unavailable or incomplete");
 
   await request("/api/demo/manifest");
   await request("/api/synthetic-hospital/overview");
@@ -86,7 +94,11 @@ async function smoke() {
     page("/synthetic-hospital.html")
   ]);
 
-  return { hospitals: hospitals.length, inventoryBeds: overview.totals.inventoryBeds };
+  return {
+    hospitals: hospitals.length,
+    inventoryBeds: overview.totals.inventoryBeds,
+    persistedTasks: taskBoardResponse.data.tasks.length
+  };
 }
 
 async function createAndCompleteJourney(hospitals) {
@@ -189,6 +201,79 @@ async function createAndCompleteJourney(hospitals) {
   };
 }
 
+
+async function createAndCompleteTask() {
+  const boardResponse = await request("/api/synthetic-operations/tasks");
+  const task = (boardResponse?.data?.tasks || []).find(item => item.status === "open");
+  assert(task?.id && Number.isSafeInteger(task.recordVersion), "No open persisted synthetic task is available");
+  const path = "/api/synthetic-operations/tasks/" + task.id;
+
+  const startedResponse = await request(path, {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      expectedVersion: task.recordVersion,
+      status: "in_progress",
+      reasonCode: "demo_user_action",
+      idempotencyKey: "demo-e2e-task-start-" + randomUUID()
+    })
+  });
+  assert(startedResponse?.data?.task?.status === "in_progress", "Synthetic task could not enter in_progress");
+  assert(startedResponse.data.task.recordVersion === task.recordVersion + 1,
+    "Synthetic task version did not increase after the first transition");
+
+  const startedDetail = await request(path);
+  const startedTypes = (startedDetail?.data?.events || []).map(event => event.event_type);
+  assert(startedTypes.includes("task.created") && startedTypes.includes("task.status_changed"),
+    "Synthetic task lifecycle events were not persisted");
+
+  const completedResponse = await request(path, {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      expectedVersion: startedResponse.data.task.recordVersion,
+      status: "completed",
+      reasonCode: "resolution",
+      idempotencyKey: "demo-e2e-task-complete-" + randomUUID()
+    })
+  });
+  assert(completedResponse?.data?.task?.status === "completed", "Synthetic task could not be completed");
+
+  const completedDetail = await request(path);
+  assert(completedDetail?.data?.task?.status === "completed", "Completed synthetic task is not queryable");
+  assert((completedDetail?.data?.events || []).map(event => event.event_type).join(",") ===
+    "task.created,task.status_changed,task.status_changed",
+    "Synthetic task event history is incomplete or out of order");
+  assert((completedDetail?.data?.events || []).map(event => event.event_version).join(",") === "1,2,3",
+    "Synthetic task event versions are not consecutive");
+
+  return {
+    taskId: task.id,
+    taskKey: task.taskKey,
+    hospital: task.hospitalShortName,
+    initialStatus: task.status,
+    finalStatus: completedDetail.data.task.status,
+    persistedEvents: completedDetail.data.events.length
+  };
+}
+
+async function verifyPersistedTask(taskId) {
+  assert(/^[0-9a-f-]{36}$/i.test(taskId), "Invalid task UUID supplied for persistence verification");
+  const [detailResponse, boardResponse] = await Promise.all([
+    request("/api/synthetic-operations/tasks/" + taskId),
+    request("/api/synthetic-operations/tasks")
+  ]);
+  const detail = detailResponse?.data;
+  assert(detail?.task?.status === "completed", "Completed task did not survive application restart");
+  assert((detail.events || []).map(event => event.event_type).join(",") ===
+    "task.created,task.status_changed,task.status_changed",
+    "Persisted task event history is missing after application restart");
+  assert((boardResponse?.data?.tasks || []).some(task => task.id === taskId && task.status === "completed"),
+    "Completed task is missing from the persisted queue after restart");
+  return { taskId, finalStatus: detail.task.status, persistedEvents: detail.events.length };
+}
+
+
 async function verifyPersistedEncounter(encounterId) {
   assert(/^[0-9a-f-]{36}$/i.test(encounterId), "Invalid encounter UUID supplied for persistence verification");
   const [detailResponse, journeysResponse, overviewResponse] = await Promise.all([
@@ -225,20 +310,29 @@ async function main() {
   assert(healthy, "MEDFLOW did not become healthy within 45 seconds. Last error: " + lastHealthError);
   const system = await smoke();
   let journey = null;
+  let task = null;
   let persistence = null;
+  let taskPersistence = null;
   if (verifyEncounterId) {
     persistence = await verifyPersistedEncounter(verifyEncounterId);
-  } else if (exercise) {
+  }
+  if (verifyTaskId) {
+    taskPersistence = await verifyPersistedTask(verifyTaskId);
+  }
+  if (!verifyEncounterId && !verifyTaskId && exercise) {
     const hospitalsResponse = await request("/api/synthetic-operations/hospitals");
     journey = await createAndCompleteJourney(hospitalsResponse.data);
+    task = await createAndCompleteTask();
   }
   const result = {
     status: "passed",
     environment: "SYNTHETIC_ONLY",
-    checks: ["health", "presentation-pages", "synthetic-postgresql", "hospital-network", "workforce-projection", "campus-scenarios"],
+    checks: ["health", "presentation-pages", "synthetic-postgresql", "hospital-network", "workforce-projection", "persistent-task-queue", "campus-scenarios"],
     system,
     journey,
-    persistence
+    task,
+    persistence,
+    taskPersistence
   };
   if (resultPath) await writeFile(resultPath, JSON.stringify(result, null, 2) + "\n", { mode: 0o600 });
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");

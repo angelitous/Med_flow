@@ -19,7 +19,7 @@ docker compose --project-name medflow-demo --env-file deployment/demo.env -f dep
 ```
 
 Open:
-- `http://127.0.0.1:4173/` — command center.
+- `http://127.0.0.1:4173/` — command center with persisted task queue and PostgreSQL-backed operational census.
 - `http://127.0.0.1:4173/synthetic-operations.html` — PostgreSQL-backed patient journey, transfer, discharge, bed census and Workforce demo.
 - `http://127.0.0.1:4173/synthetic-hospital.html` — spatial campus explorer and discrete-event scenario simulator.
 
@@ -27,7 +27,7 @@ Check the running stack with `npm run medflow:demo:smoke`. Stop it with `powersh
 
 The application attaches to a private internal network for PostgreSQL access and a separate loopback-published bridge for the browser. The bridge disables IP masquerading and inter-container communication; only `127.0.0.1:4173` is published. PostgreSQL and the migration job are never attached to the published bridge. This preserves the host presentation path without granting the demo containers general Internet egress.
 
-The main command center and spatial simulator include volatile demo state; the synthetic operations module is persisted in the isolated `synthetic_demo` PostgreSQL schema. The synthetic/Core and institutional boundaries remain separate.
+The main command center and spatial simulator retain explicitly labeled volatile sample areas; the patient journey, bed census, Workforce projection and task workflow are persisted in the isolated `synthetic_demo` PostgreSQL schema. Task state transitions are versioned and idempotent, and task history is append-only. The synthetic/Core and institutional boundaries remain separate.
 
 ## Institutional on-premises reference deployment
 

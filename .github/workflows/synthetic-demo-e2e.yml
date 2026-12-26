@@ -7,6 +7,8 @@ on:
       - integration/medflow-platform-train-20261223
     paths:
       - ".github/workflows/synthetic-demo-e2e.yml"
+      - "db/**"
+      - "test/**"
       - "deployment/**"
       - "scripts/demo-smoke.mjs"
       - "src/**"
@@ -19,6 +21,8 @@ on:
       - integration/medflow-platform-train-20261223
     paths:
       - ".github/workflows/synthetic-demo-e2e.yml"
+      - "db/**"
+      - "test/**"
       - "deployment/**"
       - "scripts/demo-smoke.mjs"
       - "src/**"
@@ -91,7 +95,8 @@ jobs:
         run: |
           docker compose --project-name medflow-demo --env-file deployment/demo.env -f deployment/compose.demo.yaml restart medflow-demo
           encounter_id="$(node -e "process.stdout.write(JSON.parse(require('node:fs').readFileSync(process.argv[1], 'utf8')).journey.encounterId)" /tmp/medflow-demo-e2e.json)"
-          node scripts/demo-smoke.mjs "--verify-encounter=$encounter_id"
+          task_id="$(node -e "process.stdout.write(JSON.parse(require('node:fs').readFileSync(process.argv[1], 'utf8')).task.taskId)" /tmp/medflow-demo-e2e.json)"
+          node scripts/demo-smoke.mjs "--verify-encounter=$encounter_id" "--verify-task=$task_id"
 
       - name: Tear down ephemeral demo
         if: always()

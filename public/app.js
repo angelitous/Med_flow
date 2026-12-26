@@ -22,7 +22,7 @@ function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt
 function widthClass(value){const number=Number(value);const bounded=Number.isFinite(number)?Math.min(100,Math.max(0,number)):0;return "width-"+Math.round(bounded);}
 function status(s){const map={open:["Pendiente","amber"],in_progress:["En proceso","blue"],blocked:["Bloqueada","red"],completed:["Completada","green"],occupied:["Ocupada","blue"],available:["Disponible","green"],cleaning:["Limpieza","amber"],reserved:["Reservada","purple"]};const x=map[s]||[s,"gray"];return `<span class="pill ${x[1]}">${x[0]}</span>`;}
 function metric(label,value,detail,icon){return `<article class="metric"><div class="metric-top"><span>${label}</span><i>${icon}</i></div><strong>${value}</strong><small>${detail}</small></article>`;}
-function taskRows(tasks){return tasks.map(t=>`<tr><td><b>${esc(t.title)}</b><small class="subline">${esc(t.id)} · ${esc(t.kind)}</small></td><td>${esc(t.patient)}</td><td>${esc(t.owner)}</td><td><span class="priority ${t.priority==="Crítica"?"critical":t.priority==="Alta"?"high":"normal"}">${esc(t.priority)}</span></td><td>${status(t.status)}</td><td><button class="mini-btn" data-task="${esc(t.id)}">Gestionar</button></td></tr>`).join("");}
+function taskRows(tasks){return tasks.map(t=>{const canManage=(["director","it_admin"].includes(role)||t.assignedRole===role)&&!["completed","cancelled"].includes(t.status);return `<tr><td><b>${esc(t.title)}</b><small class="subline">${esc(t.taskKey)} · ${esc(t.kind)}</small></td><td>${esc(t.patient)}<small class="subline">${esc(t.hospitalShortName)} · ${esc(t.serviceName||"Servicio no especificado")}</small></td><td>${esc(t.owner)}</td><td><span class="priority ${t.priority==="Crítica"?"critical":t.priority==="Alta"?"high":"normal"}">${esc(t.priority)}</span></td><td>${status(t.status)}</td><td><button class="mini-btn" data-task="${esc(t.id)}" ${canManage?"":"disabled"}>${["completed","cancelled"].includes(t.status)?"Cerrada":canManage?"Gestionar":"Sin permiso"}</button></td></tr>`;}).join("");}
 function patientRows(patients){return patients.map(p=>`<tr><td><b>${esc(p.patient_reference)}</b><small class="subline">${esc(p.encounter_id)}</small></td><td>${esc(p.hospital_short_name)}</td><td>${esc(p.service_name||"Sin servicio")}</td><td>${esc(p.bed_code||"—")}</td><td>${status(p.status)}</td><td>${esc(p.triage_acuity??"—")}</td></tr>`).join("");}
 function admissionWorkspace(patients,beds){
 const pending=patients.filter(p=>p.status==="Admisión pendiente"&&p.bed==="—");
@@ -187,10 +187,11 @@ return `<section class="panel"><div class="panel-head"><div><h2>Workforce DEMO</
 }
 
 async function render(){
-const [tasks,syntheticOperations]=await Promise.all([
-  api("/api/tasks"),
+const [taskBoard,syntheticOperations]=await Promise.all([
+  api("/api/synthetic-operations/tasks").catch(()=>null),
   api("/api/synthetic-operations/overview").catch(()=>null)
 ]);
+const tasks=Array.isArray(taskBoard?.tasks)?taskBoard.tasks:[];
 const needsPatients=syntheticOperations&&["patient-flow","clinical"].includes(page);
 const patients=needsPatients?await api("/api/synthetic-operations/patients"):[];
 let beds=[];
@@ -215,7 +216,14 @@ html+=table("Censo activo de encuentros","Una fila por encuentro activo · ident
 html+=`<section class="panel"><div class="callout"><b>Recorrido y transiciones</b><p>El registro, asignación de cama, observaciones, evolución, interconsulta simulada, revisión no profesional, traslado y egreso se ejecutan en el módulo persistido.</p><p><a class="mini-btn" href="/synthetic-operations.html">Abrir operación hospitalaria ↗</a></p></div></section>`;
 }
 }else if(page==="tasks"){
-html+=table("Bandeja de tareas de demostración","Muestra volátil heredada; no forma parte del censo PostgreSQL ni de una asignación institucional",["Actividad","Referencia","Responsable","Prioridad","Estado","Acción"],taskRows(tasks));
+if(!taskBoard){
+html+=`<section class="panel"><div class="panel-head"><div><h2>Bandeja de trabajo persistida</h2><p>La fuente PostgreSQL sintética no está disponible.</p></div><span class="pill amber">NO CONFIGURADO</span></div><div class="callout"><b>Sin tareas operativas disponibles</b><p>MEDFLOW no sustituye la bandeja persistida con tareas heredadas en memoria. Inicia el entorno DEMO con PostgreSQL para habilitar este módulo.</p></div></section>`;
+}else{
+const counts=taskBoard.counts||{};
+html+=`<div class="metric-grid compact">${metric("Tareas abiertas",counts.open??0,"Pendientes de iniciar","☷")}${metric("En proceso",counts.inProgress??0,"Trabajo activo","◷")}${metric("Bloqueadas",counts.blocked??0,"Requieren coordinación","!")}${metric("Cerradas",counts.completed??0,"Completadas en el historial","✓")}</div>`;
+html+=table("Bandeja de trabajo persistida","Fuente PostgreSQL synthetic_demo · acciones versionadas e idempotentes · roles DEMO sin autoridad institucional",["Actividad","Referencia / hospital","Responsable","Prioridad","Estado","Acción"],taskRows(tasks));
+html+=`<section class="panel"><div class="callout"><b>Procedencia y control</b><p>Proyección ${esc(taskBoard.projectionVersion||"medflow.synthetic-task-queue.v1")} · fuente ${esc(taskBoard.sourceSchema||"synthetic_demo")} · tareas ${tasks.length} · corte ${esc(taskBoard.snapshotAt?new Date(taskBoard.snapshotAt).toLocaleString("es-MX"):"No disponible")}.</p><p>Cada transición conserva actor DEMO, versión y evento append-only. Dirección y Administración TI pueden reasignar; los demás perfiles solo actualizan tareas asignadas a su rol.</p><p>Las tareas son escenarios sintéticos; no representan órdenes clínicas ni sustituyen workflows institucionales autorizados.</p></div></section>`;
+}
 }else if(page==="beds"){
 if(!syntheticOperations){html=syntheticOperationsPanel(null);}
 else{
@@ -324,7 +332,7 @@ submit.disabled=false;
 submit.innerHTML='Registrar admisión <span>→</span>';
 }
 }
-async function manageTask(id){const tasks=await api("/api/tasks");const task=tasks.find(t=>t.id===id);if(!task)return;const next=task.status==="completed"?"open":task.status==="open"?"in_progress":"completed";if(!confirm(`¿Cambiar "${task.title}" a "${next}"? (Demostración)`))return;try{await api("/api/tasks/"+id,{method:"PATCH",body:JSON.stringify({status:next,note:"Cambio desde interfaz DEMO"})});await render();}catch(e){alert(e.message);}}
+async function manageTask(id){const board=await api("/api/synthetic-operations/tasks");const task=board.tasks.find(item=>item.id===id);if(!task)return;const next=task.status==="open"?"in_progress":task.status==="blocked"?"in_progress":task.status==="in_progress"?"completed":null;if(!next)return;if(!confirm(`¿Cambiar "${task.title}" a "${next}"? Esta transición quedará registrada en PostgreSQL sintético.`))return;try{await api("/api/synthetic-operations/tasks/"+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({expectedVersion:task.recordVersion,status:next,reasonCode:"demo_user_action",idempotencyKey:"task-update-"+crypto.randomUUID()})});await render();}catch(e){alert(e.message);}}
 async function setRole(next){role=next;session=await api("/api/session");const select=$("#role-select");select.value=role;$("#avatar").textContent=roleLabels[role].split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase();drawNav();const allowed=session.modules;if(!allowed.includes(page))page="overview";await setPage(page);}
 function drawNav(){const allowed=session?.modules||["overview"];$("#navigation").innerHTML=navItems.filter(n=>allowed.includes(n[0])).map(n=>`<button class="nav-item ${page===n[0]?"active":""}" data-page="${n[0]}"><span>${n[1]}</span>${n[2]}</button>`).join("");$("#navigation").querySelectorAll("button").forEach(b=>{b.addEventListener("click",()=>setPage(b.dataset.page));});}
 async function setPage(next){page=next;const p=pages[page];$("#page-title").textContent=p[0];$("#page-crumb").textContent=p[0];$("#eyebrow").textContent=p[1];$("#page-description").textContent=p[2];drawNav();try{await render();}catch(e){$("#content").innerHTML=`<div class="notice error">${esc(e.message)}</div>`;}}
