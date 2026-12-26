@@ -452,17 +452,18 @@ export function buildIngestionPlan({ batchId, sourceId, sourceVersion, sourceFil
   };
 }
 
-export function buildProvenanceChain({ sourceId, sourceVersion, sourceFileSha256, transformations = [] }) {
+export function buildProvenanceChain({ sourceId, sourceVersion, sourceFileSha256, sourceExecutedAt = new Date().toISOString(), transformations = [] }) {
   if (typeof sourceId !== "string" || !sourceId || typeof sourceVersion !== "string" || !sourceVersion || !HASH_PATTERN.test(sourceFileSha256 || "")) {
     fail("INVALID_PROVENANCE_SOURCE", "Provenance requires source identity, pinned version and original file SHA-256");
   }
+  assertIsoTimestamp(sourceExecutedAt, "sourceExecutedAt");
   const chain = [];
   let parent = null;
   const append = input => {
     const nodeId = sha256(canonicalJson({
       sourceId, sourceVersion, nodeType: input.nodeType, contentSha256: input.contentSha256,
       parentNodeId: input.parentNodeId ?? null, transformName: input.transformName ?? null,
-      transformVersion: input.transformVersion ?? null
+      transformVersion: input.transformVersion ?? null, executedAt: input.executedAt
     }));
     const body = {
       nodeId, sourceId, sourceVersion, nodeType: input.nodeType,
@@ -476,7 +477,7 @@ export function buildProvenanceChain({ sourceId, sourceVersion, sourceFileSha256
     chain.push(record);
     parent = record;
   };
-  append({ nodeType: "SOURCE_FILE", contentSha256: sourceFileSha256, executedAt: new Date().toISOString() });
+  append({ nodeType: "SOURCE_FILE", contentSha256: sourceFileSha256, executedAt: sourceExecutedAt });
   for (const transformation of transformations) {
     if (!transformation || typeof transformation.name !== "string" || !transformation.name ||
         typeof transformation.version !== "string" || !transformation.version || !HASH_PATTERN.test(transformation.outputSha256 || "") ||
@@ -506,7 +507,8 @@ export function verifyProvenanceChain(chain) {
     const expectedNodeId = sha256(canonicalJson({
       sourceId: item.sourceId, sourceVersion: item.sourceVersion, nodeType: item.nodeType,
       contentSha256: item.contentSha256, parentNodeId: item.parentNodeId ?? null,
-      transformName: item.transformName ?? null, transformVersion: item.transformVersion ?? null
+      transformName: item.transformName ?? null, transformVersion: item.transformVersion ?? null,
+      executedAt: item.executedAt
     }));
     const expectedRecordHash = sha256(canonicalJson({
       nodeId: item.nodeId, sourceId: item.sourceId, sourceVersion: item.sourceVersion,
