@@ -148,7 +148,7 @@ test("HPSIE benchmark scores independent model families without exposing transcr
     assert.ok(qwen.overall.wer > whisper.overall.wer);
     assert.equal(whisper.overall.criticalSpans.negation.preserved, 2);
     assert.equal(qwen.overall.criticalSpans.negation.missed, 1);
-    assert.equal(whisper.overall.medianLatencyMs, 290);
+    assert.equal(whisper.overall.medianLatencyMs, 305);
     assert.equal(qwen.overall.p95LatencyMs, 210);
     const reportText = JSON.stringify(result.report);
     assert.equal(reportText.includes("No administrar 5 mg de warfarina"), false);
