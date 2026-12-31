@@ -37,3 +37,11 @@ test("Capture source availability is bound to the reviewed media manifest and re
   assert.match(adr, /synthetic_only = true/);
   assert.match(adr, /requires a separate ADR/);
 });
+
+test("Synthetic WAV custody respects the existing bounded media-store contract", () => {
+  assert.match(adr, /52,428,800 bytes/);
+  assert.match(adr, /configured adapter `maxBytes`/);
+  assert.match(adr, /must not raise that ceiling/);
+  assert.match(adr, /RIFF\/WAVE with uncompressed PCM format tag 1/);
+  assert.match(adr, /integer-overflow\/offset inconsistencies/);
+});
