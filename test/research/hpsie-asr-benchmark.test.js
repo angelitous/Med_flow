@@ -101,7 +101,7 @@ async function makeFixture() {
         split: "development",
         locale: "es-MX",
         taskClass: "synthetic_dialogue",
-        speakerGroupId: "speaker-group-a",
+        speakerGroupId: "sg_aaaaaaaaaaaaaaaa",
         audio: {
           path: "one.wav",
           mediaType: "audio/wav",
@@ -121,7 +121,7 @@ async function makeFixture() {
         split: "test",
         locale: "es-MX",
         taskClass: "synthetic_stress",
-        speakerGroupId: "speaker-group-b",
+        speakerGroupId: "sg_bbbbbbbbbbbbbbbb",
         audio: {
           path: "two.wav",
           mediaType: "audio/wav",
@@ -252,8 +252,8 @@ test("public non-patient datasets require package-specific verified licence evid
       { id: "qwen", family: "qwen3_asr", checkpoint: "q", revision: "1", runtime: "r", runtimeVersion: "1", checkpointSha256: "c".repeat(64), configurationSha256: "d".repeat(64), weightsLicense: { status: "VERIFIED", identifier: "Apache-2.0", termsUrl: "https://www.apache.org/licenses/LICENSE-2.0", evidenceUrl: "https://github.com/QwenLM/Qwen3-ASR" } }
     ],
     samples: [
-      { id: "one", split: "development", locale: "es-MX", taskClass: "public_read", speakerGroupId: "opaque-speaker-one", audio: { path: "one.wav", mediaType: "audio/wav", bytes: 1, sha256: "e".repeat(64) }, reference: "Hola." },
-      { id: "two", split: "test", locale: "es-MX", taskClass: "public_read", speakerGroupId: "opaque-speaker-two", audio: { path: "two.wav", mediaType: "audio/wav", bytes: 1, sha256: "f".repeat(64) }, reference: "Buenos días." }
+      { id: "one", split: "development", locale: "es-MX", taskClass: "public_read", speakerGroupId: "sg_1111111111111111", audio: { path: "one.wav", mediaType: "audio/wav", bytes: 1, sha256: "e".repeat(64) }, reference: "Hola." },
+      { id: "two", split: "test", locale: "es-MX", taskClass: "public_read", speakerGroupId: "sg_2222222222222222", audio: { path: "two.wav", mediaType: "audio/wav", bytes: 1, sha256: "f".repeat(64) }, reference: "Buenos días." }
     ]
   };
   assert.equal(validateHpsieAsrBenchmark(manifest).valid, true);
@@ -277,8 +277,8 @@ test("benchmark blocks patient data, online execution policy and cross-split spe
       { id: "q", family: "qwen3_asr", checkpoint: "q", revision: "1", runtime: "r", runtimeVersion: "1", checkpointSha256: "c".repeat(64), configurationSha256: "d".repeat(64), weightsLicense: { status: "VERIFIED", identifier: "Apache-2.0", termsUrl: "https://www.apache.org/licenses/LICENSE-2.0", evidenceUrl: "https://github.com/QwenLM/Qwen3-ASR" } }
     ],
     samples: [
-      { id: "one", split: "development", locale: "es-MX", taskClass: "synthetic_dialogue", speakerGroupId: "same-speaker", audio: { path: "one.wav", mediaType: "audio/wav", bytes: 1, sha256: "e".repeat(64) }, reference: "Hola." },
-      { id: "two", split: "test", locale: "es-MX", taskClass: "synthetic_dialogue", speakerGroupId: "same-speaker", audio: { path: "two.wav", mediaType: "audio/wav", bytes: 1, sha256: "f".repeat(64) }, reference: "Adiós." }
+      { id: "one", split: "development", locale: "es-MX", taskClass: "synthetic_dialogue", speakerGroupId: "sg_aaaaaaaaaaaaaaaa", audio: { path: "one.wav", mediaType: "audio/wav", bytes: 1, sha256: "e".repeat(64) }, reference: "Hola." },
+      { id: "two", split: "test", locale: "es-MX", taskClass: "synthetic_dialogue", speakerGroupId: "sg_aaaaaaaaaaaaaaaa", audio: { path: "two.wav", mediaType: "audio/wav", bytes: 1, sha256: "f".repeat(64) }, reference: "Adiós." }
     ]
   };
   const leakage = validateHpsieAsrBenchmark(base);
@@ -377,8 +377,8 @@ test("benchmark prohibits duplicate audio content across samples", () => {
       { id: "q", family: "qwen3_asr", checkpoint: "q", revision: "1", runtime: "r", runtimeVersion: "1", checkpointSha256: "c".repeat(64), configurationSha256: "d".repeat(64), weightsLicense: { status: "VERIFIED", identifier: "Apache-2.0", termsUrl: "https://www.apache.org/licenses/LICENSE-2.0", evidenceUrl: "https://github.com/QwenLM/Qwen3-ASR" } }
     ],
     samples: [
-      { id: "one", split: "development", locale: "es-MX", taskClass: "synthetic_dialogue", speakerGroupId: "a", audio: { path: "one.wav", mediaType: "audio/wav", bytes: 1, sha256: "e".repeat(64) }, reference: "Hola." },
-      { id: "two", split: "test", locale: "es-MX", taskClass: "synthetic_dialogue", speakerGroupId: "b", audio: { path: "two.wav", mediaType: "audio/wav", bytes: 1, sha256: "e".repeat(64) }, reference: "Adiós." }
+      { id: "one", split: "development", locale: "es-MX", taskClass: "synthetic_dialogue", speakerGroupId: "sg_aaaaaaaaaaaaaaaa", audio: { path: "one.wav", mediaType: "audio/wav", bytes: 1, sha256: "e".repeat(64) }, reference: "Hola." },
+      { id: "two", split: "test", locale: "es-MX", taskClass: "synthetic_dialogue", speakerGroupId: "sg_bbbbbbbbbbbbbbbb", audio: { path: "two.wav", mediaType: "audio/wav", bytes: 1, sha256: "e".repeat(64) }, reference: "Adiós." }
     ]
   };
   const result = validateHpsieAsrBenchmark(manifest);
@@ -396,6 +396,44 @@ test("benchmark rejects declared audio media type that does not match local byte
     });
     assert.equal(result.status, "BLOCKED");
     assert.ok(result.issues.some(issue => issue.code === "AUDIO_MEDIA_SIGNATURE_MISMATCH"));
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
+test("benchmark rejects arbitrary prediction or sample fields that could carry PHI", async () => {
+  const fixture = await makeFixture();
+  try {
+    const predictionWithExtra = [...fixture.predictions];
+    predictionWithExtra[0] = { ...predictionWithExtra[0], patientName: "Synthetic Person" };
+    let result = await scoreHpsieAsrBenchmark({
+      manifest: fixture.manifest,
+      predictions: predictionWithExtra,
+      audioRoot: fixture.audioRoot
+    });
+    assert.equal(result.status, "BLOCKED");
+    assert.ok(result.issues.some(issue => issue.code === "UNSUPPORTED_PROPERTY" && issue.path.includes("patientName")));
+
+    const sampleWithExtra = structuredClone(fixture.manifest);
+    sampleWithExtra.samples[0].patientId = "SYN-001";
+    result = await scoreHpsieAsrBenchmark({
+      manifest: sampleWithExtra,
+      predictions: fixture.predictions,
+      audioRoot: fixture.audioRoot
+    });
+    assert.equal(result.status, "BLOCKED");
+    assert.ok(result.issues.some(issue => issue.code === "UNSUPPORTED_PROPERTY" && issue.path.includes("patientId")));
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
+test("benchmark requires opaque speaker group tokens", async () => {
+  const fixture = await makeFixture();
+  try {
+    fixture.manifest.samples[0].speakerGroupId = "John Doe";
+    const result = validateHpsieAsrBenchmark(fixture.manifest);
+    assert.ok(result.issues.some(issue => issue.code === "OPAQUE_SPEAKER_GROUP_REQUIRED"));
   } finally {
     await fixture.cleanup();
   }
