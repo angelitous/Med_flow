@@ -224,6 +224,12 @@ test("benchmark manifest and prediction JSON Schemas accept the synthetic protoc
     const invalid = structuredClone(fixture.manifest);
     invalid.patientDataIncluded = true;
     assert.equal(validateManifest(invalid), false);
+    const syntheticLicenceLeak = structuredClone(fixture.manifest);
+    syntheticLicenceLeak.dataset.license.identifier = "CC0-1.0";
+    assert.equal(validateManifest(syntheticLicenceLeak), false);
+    const syntheticWeightLicenceLeak = structuredClone(fixture.manifest);
+    syntheticWeightLicenceLeak.models[0].weightsLicense.identifier = "MIT";
+    assert.equal(validateManifest(syntheticWeightLicenceLeak), false);
   } finally {
     await fixture.cleanup();
   }
@@ -565,6 +571,22 @@ test("benchmark rejects local filesystem paths disguised as model checkpoint ide
     fixture.manifest.models[0].checkpoint = "/home/user/model.bin";
     const result = validateHpsieAsrBenchmark(fixture.manifest);
     assert.ok(result.issues.some(issue => issue.code === "UNSAFE_IDENTIFIER" && issue.path === "models[0].checkpoint"));
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
+test("synthetic manifests cannot carry third-party dataset or checkpoint licence evidence", async () => {
+  const fixture = await makeFixture();
+  try {
+    fixture.manifest.dataset.license.identifier = "CC0-1.0";
+    let result = validateHpsieAsrBenchmark(fixture.manifest);
+    assert.ok(result.issues.some(issue => issue.code === "SYNTHETIC_LICENSE_STATUS_INVALID"));
+    delete fixture.manifest.dataset.license.identifier;
+
+    fixture.manifest.models[0].weightsLicense.identifier = "MIT";
+    result = validateHpsieAsrBenchmark(fixture.manifest);
+    assert.ok(result.issues.some(issue => issue.code === "SYNTHETIC_WEIGHTS_LICENSE_MUST_BE_NOT_APPLICABLE"));
   } finally {
     await fixture.cleanup();
   }
