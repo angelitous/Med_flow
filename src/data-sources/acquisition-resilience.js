@@ -215,19 +215,33 @@ async function writeResponseBody(response, partialPath, append, maxBytes, expect
         else callback(null, chunk);
       }
     });
-    const output = handle.createWriteStream({ autoClose: false });
-    try {
-      await pipeline(
-        Readable.fromWeb(response.body),
-        limiter,
-        output,
-        { signal }
-      );
-    } finally {
-      // pipeline() ends the stream but, with autoClose:false, leaves it attached
-      // to the FileHandle. Destroy the stream before syncing/verifying/closing it.
-      output.destroy();
-    }
+    // A FileHandle-backed WriteStream with autoClose:false can keep the
+    // descriptor attached after pipeline() finishes. Write sequentially through
+    // FileHandle.write() instead, so the descriptor remains usable for sync,
+    // stable-inode verification, hashing and the explicit close below.
+    const output = new Writable({
+      write(chunk, _encoding, callback) {
+        (async () => {
+          let offset = 0;
+          while (offset < chunk.length) {
+            if (signal?.aborted) throw signal.reason || new Error("Download write was aborted");
+            const result = await handle.write(chunk, offset, chunk.length - offset, null);
+            if (result.bytesWritten <= 0) {
+              const error = new Error("Partial artifact write made no progress");
+              error.code = "PARTIAL_FILE_WRITE_STALLED";
+              throw error;
+            }
+            offset += result.bytesWritten;
+          }
+        })().then(() => callback(), callback);
+      }
+    });
+    await pipeline(
+      Readable.fromWeb(response.body),
+      limiter,
+      output,
+      { signal }
+    );
     await handle.sync();
     const finalStats = await handle.stat({ bigint: true });
     if (!finalStats.isFile() || Number(finalStats.size) !== total) {
