@@ -203,6 +203,24 @@ test("benchmark manifest and prediction JSON Schemas accept the synthetic protoc
     const validatePrediction = ajv.compile(predictionSchema);
     assert.equal(validateManifest(fixture.manifest), true, JSON.stringify(validateManifest.errors));
     assert.equal(validatePrediction(fixture.predictions[0]), true, JSON.stringify(validatePrediction.errors));
+    const publicManifest = structuredClone(fixture.manifest);
+    publicManifest.classification = "PUBLIC_NON_PATIENT";
+    publicManifest.dataset.sourceUrl = "https://example.org/corpus";
+    publicManifest.dataset.releaseManifestSha256 = "9".repeat(64);
+    publicManifest.dataset.license = {
+      status: "VERIFIED",
+      identifier: "CC0-1.0",
+      termsUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+      evidenceUrl: "https://example.org/licence-evidence",
+      verifiedAt: "2026-12-30T00:00:00.000Z"
+    };
+    for (const sample of publicManifest.samples) {
+      sample.taskClass = "public_read";
+      delete sample.riskTags;
+      delete sample.criticalSpans;
+    }
+    // Synthetic model fixtures have no real weight licence and must fail the public-checkpoint gate.
+    assert.equal(validateManifest(publicManifest), false);
     const invalid = structuredClone(fixture.manifest);
     invalid.patientDataIncluded = true;
     assert.equal(validateManifest(invalid), false);
@@ -271,11 +289,14 @@ test("public non-patient datasets require package-specific verified licence evid
       { id: "two", split: "test", locale: "es-MX", taskClass: "public_read", speakerGroupId: "sg_2222222222222222", audio: { path: "two.wav", mediaType: "audio/wav", bytes: 1, sha256: "f".repeat(64) }, reference: "Buenos días." }
     ]
   };
-  assert.equal(validateHpsieAsrBenchmark(manifest).valid, true);
-  manifest.dataset.license.status = "UNVERIFIED";
+  // These are schema fixtures only; no real checkpoint weights or licence claims are used.
   const blocked = validateHpsieAsrBenchmark(manifest);
   assert.equal(blocked.valid, false);
-  assert.ok(blocked.issues.some(issue => issue.code === "DATASET_LICENSE_UNVERIFIED"));
+  assert.ok(blocked.issues.some(issue => issue.code === "MODEL_WEIGHTS_LICENSE_UNVERIFIED"));
+  manifest.dataset.license.status = "UNVERIFIED";
+  const datasetBlocked = validateHpsieAsrBenchmark(manifest);
+  assert.equal(datasetBlocked.valid, false);
+  assert.ok(datasetBlocked.issues.some(issue => issue.code === "DATASET_LICENSE_UNVERIFIED"));
 });
 
 test("benchmark blocks patient data, online execution policy and cross-split speaker leakage", () => {
