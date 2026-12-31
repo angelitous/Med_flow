@@ -46,6 +46,26 @@ function isObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+function rejectUnknownProperties(value, allowed, path, issues) {
+  if (!isObject(value)) return;
+  for (const key of Object.keys(value)) {
+    if (!allowed.has(key)) {
+      addIssue(issues, "UNSUPPORTED_PROPERTY", path + "." + key, "Property is not allowed by the benchmark contract");
+    }
+  }
+}
+
+const TOP_LEVEL_KEYS = new Set(["schemaVersion", "benchmarkId", "classification", "patientDataIncluded", "networkAccessAllowed", "dataset", "splitPolicy", "models", "samples"]);
+const DATASET_KEYS = new Set(["id", "version", "sourceUrl", "releaseManifestSha256", "license"]);
+const LICENSE_KEYS = new Set(["status", "identifier", "termsUrl", "evidenceUrl", "verifiedAt"]);
+const SPLIT_KEYS = new Set(["kind", "seed"]);
+const MODEL_KEYS = new Set(["id", "family", "checkpoint", "revision", "runtime", "runtimeVersion", "checkpointSha256", "configurationSha256", "weightsLicense"]);
+const WEIGHTS_LICENSE_KEYS = new Set(["status", "identifier", "termsUrl", "evidenceUrl"]);
+const SAMPLE_KEYS = new Set(["id", "split", "locale", "taskClass", "speakerGroupId", "audio", "reference", "riskTags", "criticalSpans"]);
+const AUDIO_KEYS = new Set(["path", "mediaType", "bytes", "sha256"]);
+const CRITICAL_SPAN_KEYS = new Set(["tag", "text"]);
+const PREDICTION_KEYS = new Set(["modelId", "sampleId", "hypothesis", "latencyMs", "peakMemoryMb"]);
+
 function addIssue(issues, code, path, message) {
   issues.push({ code, path, message });
 }
@@ -200,6 +220,7 @@ export function validateHpsieAsrBenchmark(manifest) {
     addIssue(issues, "MANIFEST_REQUIRED", "manifest", "A benchmark manifest object is required");
     return { valid: false, issues };
   }
+  rejectUnknownProperties(manifest, TOP_LEVEL_KEYS, "manifest", issues);
   if (manifest.schemaVersion !== HPSIE_ASR_BENCHMARK_SCHEMA) {
     addIssue(issues, "SCHEMA_VERSION_UNSUPPORTED", "schemaVersion", "Unsupported HPSIE ASR benchmark schema");
   }
@@ -216,6 +237,7 @@ export function validateHpsieAsrBenchmark(manifest) {
   if (!isObject(manifest.dataset)) {
     addIssue(issues, "DATASET_REQUIRED", "dataset", "Dataset provenance is required");
   } else {
+    rejectUnknownProperties(manifest.dataset, DATASET_KEYS, "dataset", issues);
     for (const field of ["id", "version", "sourceUrl"]) {
       requireText(manifest.dataset[field], "dataset." + field, issues);
     }
@@ -223,12 +245,14 @@ export function validateHpsieAsrBenchmark(manifest) {
       requireHttpsUrl(manifest.dataset.sourceUrl, "dataset.sourceUrl", issues);
       requireHash(manifest.dataset.releaseManifestSha256, "dataset.releaseManifestSha256", issues);
     }
+    rejectUnknownProperties(manifest.dataset.license, LICENSE_KEYS, "dataset.license", issues);
     validateLicense(manifest.dataset.license, manifest.classification, "dataset.license", issues);
     if (manifest.dataset.releaseManifestSha256 !== undefined) requireHash(manifest.dataset.releaseManifestSha256, "dataset.releaseManifestSha256", issues);
   }
   if (!isObject(manifest.splitPolicy) || manifest.splitPolicy.kind !== "SPEAKER_DISJOINT") {
     addIssue(issues, "SPEAKER_DISJOINT_SPLIT_REQUIRED", "splitPolicy", "Evaluation requires speaker-disjoint development/test partitions");
   } else {
+    rejectUnknownProperties(manifest.splitPolicy, SPLIT_KEYS, "splitPolicy", issues);
     requireText(manifest.splitPolicy.seed, "splitPolicy.seed", issues);
   }
   if (!Array.isArray(manifest.models) || manifest.models.length < 2 || manifest.models.length > MAX_MODELS) {
@@ -243,6 +267,8 @@ export function validateHpsieAsrBenchmark(manifest) {
         addIssue(issues, "MODEL_INVALID", path, "Model configuration must be an object");
         continue;
       }
+      rejectUnknownProperties(model, MODEL_KEYS, path, issues);
+      rejectUnknownProperties(model.weightsLicense, WEIGHTS_LICENSE_KEYS, path + ".weightsLicense", issues);
       if (typeof model.id !== "string" || !MODEL_ID_PATTERN.test(model.id)) {
         addIssue(issues, "MODEL_ID_INVALID", path + ".id", "Model id must be a stable lowercase slug");
       }
@@ -283,6 +309,8 @@ export function validateHpsieAsrBenchmark(manifest) {
       addIssue(issues, "SAMPLE_INVALID", path, "Sample must be an object");
       continue;
     }
+    rejectUnknownProperties(sample, SAMPLE_KEYS, path, issues);
+    rejectUnknownProperties(sample.audio, AUDIO_KEYS, path + ".audio", issues);
     requireText(sample.id, path + ".id", issues);
     if (sampleIds.has(sample.id)) addIssue(issues, "SAMPLE_ID_DUPLICATE", path + ".id", "Sample ids must be unique");
     sampleIds.add(sample.id);
@@ -295,7 +323,9 @@ export function validateHpsieAsrBenchmark(manifest) {
     if (manifest.classification === "PUBLIC_NON_PATIENT" && sample.taskClass?.startsWith("synthetic_")) {
       addIssue(issues, "PUBLIC_TASK_CLASS_MISMATCH", path + ".taskClass", "Public datasets cannot claim synthetic task classes");
     }
-    requireText(sample.speakerGroupId, path + ".speakerGroupId", issues);
+    if (typeof sample.speakerGroupId !== "string" || !/^sg_[a-f0-9]{16,64}$/.test(sample.speakerGroupId)) {
+      addIssue(issues, "OPAQUE_SPEAKER_GROUP_REQUIRED", path + ".speakerGroupId", "speakerGroupId must be an opaque sg_ token with 16-64 hexadecimal characters");
+    }
     if (sample.speakerGroupId && SPLITS.has(sample.split)) {
       const previousSplit = speakerSplits.get(sample.speakerGroupId);
       if (previousSplit && previousSplit !== sample.split) {
@@ -353,6 +383,7 @@ export function validateHpsieAsrBenchmark(manifest) {
             addIssue(issues, "CRITICAL_SPAN_INVALID", spanPath, "Critical span requires a supported risk tag");
             continue;
           }
+          rejectUnknownProperties(span, CRITICAL_SPAN_KEYS, spanPath, issues);
           requireText(span.text, spanPath + ".text", issues);
           if (typeof span.text === "string" && !tokenSequenceContains(sample.reference, span.text)) {
             addIssue(issues, "CRITICAL_SPAN_NOT_IN_REFERENCE", spanPath + ".text", "Critical spans must exactly occur in the reference transcript");
@@ -615,6 +646,7 @@ export async function scoreHpsieAsrBenchmark({
       addIssue(predictionIssues, "PREDICTION_INVALID", path, "Prediction must be an object");
       continue;
     }
+    rejectUnknownProperties(prediction, PREDICTION_KEYS, path, predictionIssues);
     const model = modelById.get(prediction.modelId);
     const sample = sampleById.get(prediction.sampleId);
     if (!model) addIssue(predictionIssues, "PREDICTION_MODEL_UNKNOWN", path + ".modelId", "Prediction references an unknown model id");
