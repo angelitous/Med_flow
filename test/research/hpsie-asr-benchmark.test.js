@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
@@ -154,7 +154,8 @@ test("HPSIE benchmark scores independent model families without exposing transcr
     assert.equal(reportText.includes("No administrar 5 mg de warfarina"), false);
     assert.equal(reportText.includes("Paciente niega tos nocturna"), false);
     assert.equal(result.report.patientDataIncluded, false);
-    assert.equal(result.report.networkAccessUsed, false);
+    assert.equal(result.report.networkAccessUsedByScorer, false);
+    assert.equal(result.report.inferenceNetworkUse, "NOT_ATTESTED_BY_SCORER");
   } finally {
     await fixture.cleanup();
   }
