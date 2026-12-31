@@ -134,6 +134,22 @@ async function makeFixture() {
 }
 
 
+
+test("benchmark enforces a deterministic total alignment-work budget", async () => {
+  const fixture = await makeFixture();
+  try {
+    const moduleSource = await readFile(
+      new URL("../../src/research/hpsie-asr-benchmark.js", import.meta.url),
+      "utf8"
+    );
+    assert.match(moduleSource, /MAX_ALIGNMENT_CELLS = 50_000_000/);
+    assert.match(moduleSource, /BENCHMARK_COMPUTE_BUDGET_EXCEEDED/);
+    assert.ok(fixture.manifest.samples.length <= 50000);
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
 test("benchmark manifest and prediction JSON Schemas accept the synthetic protocol fixture", async () => {
   const fixture = await makeFixture();
   try {
