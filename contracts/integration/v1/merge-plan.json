@@ -129,6 +129,23 @@
       "commitsBehindTargetBase": 0,
       "commitsBehindIntegrationSnapshot": 0,
       "mergeStatus": "staged_on_integration"
+    },
+    {
+      "pullRequest": 123,
+      "branch": "feat/hpsie-foundation-current-train-20261231",
+      "after": [
+        108
+      ],
+      "sharedFiles": [
+        "contracts/integration/v1/merge-plan.json"
+      ],
+      "notes": "HPSIE Stage 1/2 current-train foundation. Parent is PR #108 at exact head 358e75c6cad8379ab3600f656b3c311c5869f9f8. Current branch HEAD 34dbb035081a43850052da975468ea1178400ebe passed 9/9 required workflows. Remains draft.",
+      "baseBranch": "integration/clinical-contract-mobile-first-20261225",
+      "baseSha": "358e75c6cad8379ab3600f656b3c311c5869f9f8",
+      "headSha": "34dbb035081a43850052da975468ea1178400ebe",
+      "commitsBehindTargetBase": 0,
+      "commitsBehindIntegrationSnapshot": 0,
+      "mergeStatus": "stacked_on_pr_108"
     }
   ],
   "sharedPathOwners": {
@@ -187,7 +204,8 @@
     "The exact candidate merge commit must pass all mandatory checks.",
     "PR #98 is deferred from the staged merge sequence until its upstream branch is stable and its aggregate authorization, source/denominator provenance and small-cell suppression contract has been revalidated.",
     "A stacked feature PR may target a staged parent PR only when the exact branch/base pair and pinned SHA ancestry are represented in this merge plan; retarget it to the integration branch before final merge.",
-    "PR #123 (HPSIE Stage 1/2 current-train reconciliation) remains stacked on PR #108 at exact head 358e75c6cad8379ab3600f656b3c311c5869f9f8; update the approvedStack pin and retest if either branch head changes."
+    "PR #123 (HPSIE Stage 1/2 current-train reconciliation) remains stacked on PR #108 at exact head 358e75c6cad8379ab3600f656b3c311c5869f9f8; update the approvedStack pin and retest if either branch head changes.",
+    "PR #124 (ADR-060 Capture voice-session/audio-custody compatibility proposal) is stacked on PR #123 at exact head 34dbb035081a43850052da975468ea1178400ebe; re-pin after any parent rebase or new commit. ADR acceptance is a human architecture/security/privacy/clinical-governance decision."
   ],
   "approvedStacks": [
     {
@@ -197,6 +215,16 @@
       "baseSha": "358e75c6cad8379ab3600f656b3c311c5869f9f8",
       "sharedFiles": [],
       "notes": "PR #123 remains a draft HPSIE Stage 1/2 reconciliation stacked on the exact PR #108 head. Its files are disjoint from PR #108 (0 shared paths). Stack metadata establishes branch ancestry only; it does not authorize merge or Stage 3 audio changes."
+    },
+    {
+      "parentPullRequest": 123,
+      "branch": "feat/hpsie-capture-stage3-adr-20261230",
+      "baseBranch": "feat/hpsie-foundation-current-train-20261231",
+      "baseSha": "34dbb035081a43850052da975468ea1178400ebe",
+      "sharedFiles": [
+        "contracts/integration/v1/merge-plan.json"
+      ],
+      "notes": "PR #124 contains only the proposed ADR-060 backward-compatibility analysis for HPSIE Stage 3. It is stacked on the exact green PR #123 head. It changes this merge-plan file only to register its own approved stack; no implementation, migration, media type or route changes are included."
     }
   ]
 }
