@@ -23,7 +23,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 128,
-      "pattern": "^[a-z0-9][a-z0-9._-]+$"
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
     },
     "classification": {
       "enum": [
@@ -49,11 +49,13 @@
       "properties": {
         "id": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
         },
         "version": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
         },
         "sourceUrl": {
           "type": "string",
@@ -139,23 +141,28 @@
           },
           "family": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
           },
           "checkpoint": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$"
           },
           "revision": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
           },
           "runtime": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
           },
           "runtimeVersion": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
           },
           "checkpointSha256": {
             "type": "string",
@@ -215,7 +222,8 @@
           "id": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 128
+            "maxLength": 128,
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
           },
           "split": {
             "enum": [
@@ -237,7 +245,8 @@
           "speakerGroupId": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 128
+            "maxLength": 128,
+            "pattern": "^sg_[a-f0-9]{16,64}$"
           },
           "audio": {
             "type": "object",
