@@ -149,7 +149,7 @@ async function main() {
   const reportSha256 = createHash("sha256").update(reportText).digest("hex");
   printSafe({
     status: "PASSED",
-    reportFileName: path.basename(outputPath),
+    reportWritten: true,
     reportSha256,
     benchmarkId: result.report.benchmarkId,
     sampleCount: result.report.sampleCount,
