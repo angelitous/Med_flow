@@ -45,3 +45,14 @@ test("Synthetic WAV custody respects the existing bounded media-store contract",
   assert.match(adr, /RIFF\/WAVE with uncompressed PCM format tag 1/);
   assert.match(adr, /integer-overflow\/offset inconsistencies/);
 });
+
+test("ADR-060 exposes unresolved independent review questions instead of implying CI approval", () => {
+  assert.match(adr, /Independent review decision register/);
+  assert.match(adr, /recursive-policy failure/);
+  assert.match(adr, /Retention consistency/);
+  assert.match(adr, /Notice and legal basis/);
+  assert.match(adr, /Bounded ingestion \/ parser/);
+  assert.match(adr, /ASR access boundary/);
+  assert.match(adr, /lawful basis, notice\/consent requirements/);
+  assert.match(adr, /CI and author-side inspection do not close them/);
+});
