@@ -1,0 +1,319 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import {
+  parseHpsiePredictionJsonl,
+  scoreHpsieAsrBenchmark,
+  validateHpsieAsrBenchmark
+} from "../../src/research/hpsie-asr-benchmark.js";
+
+const sha256 = value => createHash("sha256").update(value).digest("hex");
+
+async function makeFixture() {
+  const root = await mkdtemp(path.join(os.tmpdir(), "medflow-hpsie-benchmark-"));
+  const audioRoot = path.join(root, "audio");
+  await mkdir(audioRoot, { recursive: true });
+
+  const firstAudio = Buffer.from("SYNTHETIC AUDIO FIXTURE ONE", "utf8");
+  const secondAudio = Buffer.from("SYNTHETIC AUDIO FIXTURE TWO", "utf8");
+  await writeFile(path.join(audioRoot, "one.wav"), firstAudio);
+  await writeFile(path.join(audioRoot, "two.wav"), secondAudio);
+
+  const manifest = {
+    schemaVersion: "medflow.hpsie-asr-benchmark.v1",
+    benchmarkId: "es-mx-synthetic-regression-v1",
+    classification: "SYNTHETIC_ONLY",
+    patientDataIncluded: false,
+    networkAccessAllowed: false,
+    dataset: {
+      id: "medflow-synthetic-roleplay-fixtures",
+      version: "1.0.0",
+      sourceUrl: "urn:medflow:synthetic-fixture",
+      license: { status: "NOT_APPLICABLE" }
+    },
+    splitPolicy: {
+      kind: "SPEAKER_DISJOINT",
+      seed: "synthetic-speaker-split-v1"
+    },
+    models: [
+      {
+        id: "whisper-local",
+        family: "whisper",
+        checkpoint: "whisper-multilingual-fixture",
+        revision: "sha-pinned-fixture-1",
+        runtime: "faster-whisper",
+        runtimeVersion: "fixture-1",
+        checkpointSha256: "a".repeat(64),
+        configurationSha256: "b".repeat(64),
+        weightsLicense: {
+          status: "VERIFIED",
+          identifier: "MIT",
+          termsUrl: "https://opensource.org/license/mit/",
+          evidenceUrl: "https://github.com/openai/whisper/blob/main/LICENSE"
+        }
+      },
+      {
+        id: "qwen-local",
+        family: "qwen3_asr",
+        checkpoint: "qwen3-asr-0.6b-fixture",
+        revision: "sha-pinned-fixture-1",
+        runtime: "local-qwen-adapter",
+        runtimeVersion: "fixture-1",
+        checkpointSha256: "c".repeat(64),
+        configurationSha256: "d".repeat(64),
+        weightsLicense: {
+          status: "VERIFIED",
+          identifier: "Apache-2.0",
+          termsUrl: "https://www.apache.org/licenses/LICENSE-2.0",
+          evidenceUrl: "https://github.com/QwenLM/Qwen3-ASR"
+        }
+      }
+    ],
+    samples: [
+      {
+        id: "sample-one",
+        split: "development",
+        locale: "es-MX",
+        taskClass: "synthetic_dialogue",
+        speakerGroupId: "speaker-group-a",
+        audio: {
+          path: "one.wav",
+          mediaType: "audio/wav",
+          bytes: firstAudio.length,
+          sha256: sha256(firstAudio)
+        },
+        reference: "No administrar 5 mg de warfarina.",
+        riskTags: ["negation", "dose", "medication"],
+        criticalSpans: [
+          { tag: "negation", text: "No administrar" },
+          { tag: "dose", text: "5 mg" },
+          { tag: "medication", text: "warfarina" }
+        ]
+      },
+      {
+        id: "sample-two",
+        split: "test",
+        locale: "es-MX",
+        taskClass: "synthetic_stress",
+        speakerGroupId: "speaker-group-b",
+        audio: {
+          path: "two.wav",
+          mediaType: "audio/wav",
+          bytes: secondAudio.length,
+          sha256: sha256(secondAudio)
+        },
+        reference: "Paciente niega tos nocturna.",
+        riskTags: ["negation", "temporality"],
+        criticalSpans: [
+          { tag: "negation", text: "niega" },
+          { tag: "temporality", text: "nocturna" }
+        ]
+      }
+    ]
+  };
+
+  const predictions = [
+    { modelId: "whisper-local", sampleId: "sample-one", hypothesis: "No administrar 5 mg de warfarina.", latencyMs: 320, peakMemoryMb: 850 },
+    { modelId: "whisper-local", sampleId: "sample-two", hypothesis: "Paciente niega tos nocturna.", latencyMs: 290, peakMemoryMb: 840 },
+    { modelId: "qwen-local", sampleId: "sample-one", hypothesis: "Administrar 5 mg de warfarina.", latencyMs: 210, peakMemoryMb: 610 },
+    { modelId: "qwen-local", sampleId: "sample-two", hypothesis: "Paciente niega tos nocturna.", latencyMs: 205, peakMemoryMb: 615 }
+  ];
+
+  return {
+    root,
+    audioRoot,
+    manifest,
+    predictions,
+    cleanup: () => rm(root, { recursive: true, force: true })
+  };
+}
+
+test("HPSIE benchmark scores independent model families without exposing transcript text", async () => {
+  const fixture = await makeFixture();
+  try {
+    const result = await scoreHpsieAsrBenchmark({
+      manifest: fixture.manifest,
+      predictions: fixture.predictions,
+      audioRoot: fixture.audioRoot
+    });
+    assert.equal(result.status, "PASSED");
+    assert.equal(result.report.sampleCount, 2);
+    assert.equal(result.report.modelCount, 2);
+    const whisper = result.report.models.find(model => model.id === "whisper-local");
+    const qwen = result.report.models.find(model => model.id === "qwen-local");
+    assert.equal(whisper.overall.wer, 0);
+    assert.ok(qwen.overall.wer > whisper.overall.wer);
+    assert.equal(whisper.overall.criticalSpans.negation.preserved, 2);
+    assert.equal(qwen.overall.criticalSpans.negation.missed, 1);
+    assert.equal(whisper.overall.medianLatencyMs, 290);
+    assert.equal(qwen.overall.p95LatencyMs, 210);
+    const reportText = JSON.stringify(result.report);
+    assert.equal(reportText.includes("No administrar 5 mg de warfarina"), false);
+    assert.equal(reportText.includes("Paciente niega tos nocturna"), false);
+    assert.equal(result.report.patientDataIncluded, false);
+    assert.equal(result.report.networkAccessUsed, false);
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
+test("public non-patient datasets require package-specific verified licence evidence", () => {
+  const manifest = {
+    schemaVersion: "medflow.hpsie-asr-benchmark.v1",
+    benchmarkId: "public-esmx",
+    classification: "PUBLIC_NON_PATIENT",
+    patientDataIncluded: false,
+    networkAccessAllowed: false,
+    dataset: {
+      id: "common-voice-es-mx",
+      version: "26.0",
+      sourceUrl: "https://commonvoice.mozilla.org/",
+      license: {
+        status: "VERIFIED",
+        identifier: "CC0-1.0",
+        termsUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+        evidenceUrl: "https://mozilladatacollective.com/",
+        verifiedAt: "2026-12-30T00:00:00.000Z"
+      }
+    },
+    splitPolicy: { kind: "SPEAKER_DISJOINT", seed: "seed-v1" },
+    models: [
+      { id: "whisper", family: "whisper", checkpoint: "w", revision: "1", runtime: "r", runtimeVersion: "1", checkpointSha256: "a".repeat(64), configurationSha256: "b".repeat(64), weightsLicense: { status: "VERIFIED", identifier: "MIT", termsUrl: "https://opensource.org/license/mit/", evidenceUrl: "https://github.com/openai/whisper" } },
+      { id: "qwen", family: "qwen3_asr", checkpoint: "q", revision: "1", runtime: "r", runtimeVersion: "1", checkpointSha256: "c".repeat(64), configurationSha256: "d".repeat(64), weightsLicense: { status: "VERIFIED", identifier: "Apache-2.0", termsUrl: "https://www.apache.org/licenses/LICENSE-2.0", evidenceUrl: "https://github.com/QwenLM/Qwen3-ASR" } }
+    ],
+    samples: [
+      { id: "one", split: "development", locale: "es-MX", taskClass: "public_read", speakerGroupId: "opaque-speaker-one", audio: { path: "one.wav", mediaType: "audio/wav", bytes: 1, sha256: "e".repeat(64) }, reference: "Hola." },
+      { id: "two", split: "test", locale: "es-MX", taskClass: "public_read", speakerGroupId: "opaque-speaker-two", audio: { path: "two.wav", mediaType: "audio/wav", bytes: 1, sha256: "f".repeat(64) }, reference: "Buenos días." }
+    ]
+  };
+  assert.equal(validateHpsieAsrBenchmark(manifest).valid, true);
+  manifest.dataset.license.status = "UNVERIFIED";
+  const blocked = validateHpsieAsrBenchmark(manifest);
+  assert.equal(blocked.valid, false);
+  assert.ok(blocked.issues.some(issue => issue.code === "DATASET_LICENSE_UNVERIFIED"));
+});
+
+test("benchmark blocks patient data, online execution policy and cross-split speaker leakage", () => {
+  const base = {
+    schemaVersion: "medflow.hpsie-asr-benchmark.v1",
+    benchmarkId: "synthetic-v1",
+    classification: "SYNTHETIC_ONLY",
+    patientDataIncluded: false,
+    networkAccessAllowed: false,
+    dataset: { id: "synthetic", version: "1", sourceUrl: "urn:medflow:synthetic", license: { status: "NOT_APPLICABLE" } },
+    splitPolicy: { kind: "SPEAKER_DISJOINT", seed: "v1" },
+    models: [
+      { id: "w", family: "whisper", checkpoint: "w", revision: "1", runtime: "r", runtimeVersion: "1", checkpointSha256: "a".repeat(64), configurationSha256: "b".repeat(64), weightsLicense: { status: "VERIFIED", identifier: "MIT", termsUrl: "https://opensource.org/license/mit/", evidenceUrl: "https://github.com/openai/whisper" } },
+      { id: "q", family: "qwen3_asr", checkpoint: "q", revision: "1", runtime: "r", runtimeVersion: "1", checkpointSha256: "c".repeat(64), configurationSha256: "d".repeat(64), weightsLicense: { status: "VERIFIED", identifier: "Apache-2.0", termsUrl: "https://www.apache.org/licenses/LICENSE-2.0", evidenceUrl: "https://github.com/QwenLM/Qwen3-ASR" } }
+    ],
+    samples: [
+      { id: "one", split: "development", locale: "es-MX", taskClass: "synthetic_dialogue", speakerGroupId: "same-speaker", audio: { path: "one.wav", mediaType: "audio/wav", bytes: 1, sha256: "e".repeat(64) }, reference: "Hola." },
+      { id: "two", split: "test", locale: "es-MX", taskClass: "synthetic_dialogue", speakerGroupId: "same-speaker", audio: { path: "two.wav", mediaType: "audio/wav", bytes: 1, sha256: "f".repeat(64) }, reference: "Adiós." }
+    ]
+  };
+  const leakage = validateHpsieAsrBenchmark(base);
+  assert.ok(leakage.issues.some(issue => issue.code === "SPEAKER_SPLIT_LEAKAGE"));
+
+  base.samples[1].speakerGroupId = "speaker-two";
+  base.patientDataIncluded = true;
+  base.networkAccessAllowed = true;
+  const prohibited = validateHpsieAsrBenchmark(base);
+  assert.ok(prohibited.issues.some(issue => issue.code === "PATIENT_DATA_PROHIBITED"));
+  assert.ok(prohibited.issues.some(issue => issue.code === "NETWORK_ACCESS_PROHIBITED"));
+});
+
+test("benchmark rejects same-family runtime variants as false model independence", () => {
+  const fixture = await makeFixture();
+  try {
+    fixture.manifest.models[1].family = "whisper";
+    const result = validateHpsieAsrBenchmark(fixture.manifest);
+    assert.ok(result.issues.some(issue => issue.code === "INDEPENDENT_MODEL_FAMILIES_REQUIRED"));
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
+test("benchmark blocks audio hash mismatch and path traversal", async () => {
+  const fixture = await makeFixture();
+  try {
+    fixture.manifest.samples[0].audio.sha256 = "0".repeat(64);
+    let result = await scoreHpsieAsrBenchmark({
+      manifest: fixture.manifest,
+      predictions: fixture.predictions,
+      audioRoot: fixture.audioRoot
+    });
+    assert.equal(result.status, "BLOCKED");
+    assert.ok(result.issues.some(issue => issue.code === "AUDIO_HASH_MISMATCH"));
+
+    fixture.manifest.samples[0].audio.path = "../outside.wav";
+    result = await scoreHpsieAsrBenchmark({
+      manifest: fixture.manifest,
+      predictions: fixture.predictions,
+      audioRoot: fixture.audioRoot
+    });
+    assert.equal(result.status, "BLOCKED");
+    assert.ok(result.issues.some(issue => issue.code === "AUDIO_PATH_TRAVERSAL"));
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
+test("benchmark requires exact prediction coverage and rejects duplicates", async () => {
+  const fixture = await makeFixture();
+  try {
+    const missing = fixture.predictions.slice(0, -1);
+    let result = await scoreHpsieAsrBenchmark({
+      manifest: fixture.manifest,
+      predictions: missing,
+      audioRoot: fixture.audioRoot
+    });
+    assert.equal(result.status, "BLOCKED");
+    assert.ok(result.issues.some(issue => issue.code === "PREDICTION_COVERAGE_INCOMPLETE"));
+
+    const duplicated = [...fixture.predictions, fixture.predictions[0]];
+    result = await scoreHpsieAsrBenchmark({
+      manifest: fixture.manifest,
+      predictions: duplicated,
+      audioRoot: fixture.audioRoot
+    });
+    assert.equal(result.status, "BLOCKED");
+    assert.ok(result.issues.some(issue => issue.code === "PREDICTION_DUPLICATE"));
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
+test("JSONL prediction parser blocks malformed rows without echoing transcript data", () => {
+  const parsed = parseHpsiePredictionJsonl(
+    '{"modelId":"w","sampleId":"s1","hypothesis":"texto de prueba"}\n{malformed'
+  );
+  assert.equal(parsed.predictions.length, 1);
+  assert.equal(parsed.issues.length, 1);
+  assert.equal(parsed.issues[0].code, "PREDICTION_JSON_INVALID");
+  assert.equal(JSON.stringify(parsed.issues).includes("texto de prueba"), false);
+});
+
+test("benchmark prohibits duplicate audio content across samples", () => {
+  const manifest = {
+    schemaVersion: "medflow.hpsie-asr-benchmark.v1",
+    benchmarkId: "synthetic-v1",
+    classification: "SYNTHETIC_ONLY",
+    patientDataIncluded: false,
+    networkAccessAllowed: false,
+    dataset: { id: "synthetic", version: "1", sourceUrl: "urn:medflow:synthetic", license: { status: "NOT_APPLICABLE" } },
+    splitPolicy: { kind: "SPEAKER_DISJOINT", seed: "v1" },
+    models: [
+      { id: "w", family: "whisper", checkpoint: "w", revision: "1", runtime: "r", runtimeVersion: "1", checkpointSha256: "a".repeat(64), configurationSha256: "b".repeat(64), weightsLicense: { status: "VERIFIED", identifier: "MIT", termsUrl: "https://opensource.org/license/mit/", evidenceUrl: "https://github.com/openai/whisper" } },
+      { id: "q", family: "qwen3_asr", checkpoint: "q", revision: "1", runtime: "r", runtimeVersion: "1", checkpointSha256: "c".repeat(64), configurationSha256: "d".repeat(64), weightsLicense: { status: "VERIFIED", identifier: "Apache-2.0", termsUrl: "https://www.apache.org/licenses/LICENSE-2.0", evidenceUrl: "https://github.com/QwenLM/Qwen3-ASR" } }
+    ],
+    samples: [
+      { id: "one", split: "development", locale: "es-MX", taskClass: "synthetic_dialogue", speakerGroupId: "a", audio: { path: "one.wav", mediaType: "audio/wav", bytes: 1, sha256: "e".repeat(64) }, reference: "Hola." },
+      { id: "two", split: "test", locale: "es-MX", taskClass: "synthetic_dialogue", speakerGroupId: "b", audio: { path: "two.wav", mediaType: "audio/wav", bytes: 1, sha256: "e".repeat(64) }, reference: "Adiós." }
+    ]
+  };
+  const result = validateHpsieAsrBenchmark(manifest);
+  assert.ok(result.issues.some(issue => issue.code === "AUDIO_DUPLICATE_HASH"));
+});
