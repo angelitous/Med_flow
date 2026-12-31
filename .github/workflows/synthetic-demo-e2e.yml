@@ -92,7 +92,7 @@ jobs:
         shell: bash
         run: |
           result="$(node scripts/demo-smoke.mjs --exercise)"
-          printf '%s\\n' "$result"
+          printf '%s\n' "$result"
           encounter_id="$(printf '%s' "$result" | node -e 'const r=JSON.parse(require("node:fs").readFileSync(0,"utf8")); if (!r.journey?.encounterId) process.exit(2); process.stdout.write(r.journey.encounterId)')"
           task_id="$(printf '%s' "$result" | node -e 'const r=JSON.parse(require("node:fs").readFileSync(0,"utf8")); if (!r.task?.taskId) process.exit(2); process.stdout.write(r.task.taskId)')"
           docker compose --project-name medflow-demo --env-file deployment/demo.env -f deployment/compose.demo.yaml restart medflow-demo
