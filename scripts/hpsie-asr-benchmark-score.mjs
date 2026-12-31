@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
   parseHpsiePredictionJsonl,
@@ -8,14 +8,18 @@ import {
 
 function parseArgs(argv) {
   const args = new Map();
+  const allowed = new Set(["help", "manifest", "predictions", "audio-root", "output"]);
   for (let index = 0; index < argv.length; index += 1) {
     const token = argv[index];
     if (!token.startsWith("--")) throw new TypeError("Unexpected argument");
     const separator = token.indexOf("=");
     if (separator >= 0) {
-      args.set(token.slice(2, separator), token.slice(separator + 1));
+      const key = token.slice(2, separator);
+      if (!allowed.has(key) || args.has(key)) throw new TypeError("Unsupported or duplicate argument");
+      args.set(key, token.slice(separator + 1));
     } else {
       const key = token.slice(2);
+      if (!allowed.has(key) || args.has(key)) throw new TypeError("Unsupported or duplicate argument");
       const value = argv[index + 1];
       if (value && !value.startsWith("--")) {
         args.set(key, value);
@@ -86,6 +90,23 @@ async function main() {
   const predictionsPath = path.resolve(args.get("predictions"));
   const audioRoot = path.resolve(args.get("audio-root"));
   const outputPath = path.resolve(args.get("output"));
+  const [manifestStat, predictionsStat] = await Promise.all([lstat(manifestPath), lstat(predictionsPath)]);
+  if (manifestStat.isSymbolicLink() || predictionsStat.isSymbolicLink() ||
+      !manifestStat.isFile() || !predictionsStat.isFile()) {
+    printSafe({ status: "BLOCKED", issues: [{ code: "INPUT_REGULAR_FILES_REQUIRED", path: "inputs", message: "Manifest and predictions must be regular non-symlink files" }] });
+    process.exitCode = 2;
+    return;
+  }
+  if (manifestStat.size > 10_485_760 || predictionsStat.size > 104_857_600) {
+    printSafe({ status: "BLOCKED", issues: [{ code: "INPUT_SIZE_LIMIT", path: "inputs", message: "Manifest exceeds 10 MiB or predictions exceed 100 MiB" }] });
+    process.exitCode = 2;
+    return;
+  }
+  if (outputPath === manifestPath || outputPath === predictionsPath) {
+    printSafe({ status: "BLOCKED", issues: [{ code: "OUTPUT_OVERWRITES_INPUT", path: "output", message: "Report output cannot overwrite manifest or predictions input" }] });
+    process.exitCode = 2;
+    return;
+  }
   const manifestBytes = await readFile(manifestPath);
   const predictionsBytes = await readFile(predictionsPath);
   const manifest = JSON.parse(manifestBytes.toString("utf8"));
@@ -128,7 +149,7 @@ async function main() {
   const reportSha256 = createHash("sha256").update(reportText).digest("hex");
   printSafe({
     status: "PASSED",
-    reportPath: outputPath,
+    reportFileName: path.basename(outputPath),
     reportSha256,
     benchmarkId: result.report.benchmarkId,
     sampleCount: result.report.sampleCount,
