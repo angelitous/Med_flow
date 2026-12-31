@@ -1,17 +1,27 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import {
   auditPackageFiles, buildIngestionPlan, buildProvenanceChain,
-  downloadResumableArtifact, persistIngestionBatch, persistIngestionBatchWithRetry, sha256File,
+  downloadResumableArtifact as downloadResumableArtifactImpl, persistIngestionBatch, persistIngestionBatchWithRetry, sha256File,
   verifyArchiveIntegrity, verifyProvenanceChain
 } from "../../src/data-sources/acquisition-resilience.js";
 
 const sha256 = value => createHash("sha256").update(value).digest("hex");
+
+function downloadResumableArtifact(options) {
+  const target = new URL(options.url);
+  const hostname = target.hostname.replace(/^\\[|\\]$/g, "");
+  return downloadResumableArtifactImpl({
+    ...options,
+    allowedHosts: options.allowedHosts || [hostname],
+    allowLoopbackHttp: options.allowLoopbackHttp === true
+  });
+}
 
 function responseWithBrokenFirstBody(buffer) {
   return new Response(new ReadableStream({
@@ -55,6 +65,50 @@ test("interrupted HTTP download resumes with Range/If-Range and verifies indepen
   assert.equal(requests.length, 2);
 });
 
+test("unapproved download hosts and unsafe redirect targets fail before a second request", async t => {
+  const root = await mkdtemp(join(tmpdir(), "medflow-egress-policy-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  let unapprovedCalls = 0;
+  await assert.rejects(downloadResumableArtifactImpl({
+    url: "https://attacker.invalid/package.zip",
+    destination: join(root, "unapproved.zip"),
+    fetchImpl: async () => {
+      unapprovedCalls += 1;
+      return new Response(Buffer.from("never-requested"));
+    }
+  }), error => error.code === "DOWNLOAD_HOST_NOT_ALLOWED");
+  assert.equal(unapprovedCalls, 0);
+
+  let redirectCalls = 0;
+  await assert.rejects(downloadResumableArtifact({
+    url: "https://example.invalid/package.zip",
+    destination: join(root, "redirect.zip"),
+    fetchImpl: async () => {
+      redirectCalls += 1;
+      return new Response(null, {
+        status: 302,
+        headers: { location: "http://127.0.0.1:5432/private" }
+      });
+    }
+  }), error => error.code === "DOWNLOAD_PROTOCOL_FORBIDDEN");
+  assert.equal(redirectCalls, 1);
+});
+
+test("artifact verification rejects symbolic links and does not follow them", async t => {
+  const root = await mkdtemp(join(tmpdir(), "medflow-artifact-symlink-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const target = join(root, "actual.bin");
+  const alias = join(root, "alias.bin");
+  await writeFile(target, Buffer.from("verified-target"));
+  await symlink(target, alias);
+  await assert.rejects(sha256File(alias), error =>
+    error.code === "UNSAFE_ARTIFACT_PATH" || error.code === "ELOOP"
+  );
+  await assert.rejects(verifyArchiveIntegrity(alias), error =>
+    error.code === "UNSAFE_ARTIFACT_PATH" || error.code === "ELOOP"
+  );
+});
+
 test("without a stable validator the downloader restarts from byte zero", async t => {
   const root = await mkdtemp(join(tmpdir(), "medflow-no-validator-"));
   t.after(() => rm(root, { recursive: true, force: true }));
@@ -92,7 +146,8 @@ test("stale HTTP 416 partial is discarded and the file is restarted safely", asy
   const bytes = Buffer.from("fresh-object-after-server-rotation");
   await writeFile(partialPath, stale);
   await writeFile(partialPath + ".json", JSON.stringify({
-    url: "https://example.invalid/rotated.bin", validator: '"old-version"',
+    sourceKey: sha256(Buffer.from(new URL("https://example.invalid/rotated.bin").href)),
+    validator: '"old-version"',
     validatorType: "etag", partialBytes: stale.length, partialSha256: sha256(stale)
   }));
   let calls = 0;
