@@ -60,7 +60,9 @@ Suggested lifecycle:
 
 `authorized -> capturing -> stopped -> custody_pending -> source_available`
 
-Alternative terminal/review states are `source_not_retained`, `denied`, `interrupted`, `custody_failed` and `cancelled`. No failure state may be interpreted as a successfully retained source.
+`source_available` is permitted only when the linked `capture.media_objects` row has `storage_state = 'available'`, `scan_status = 'clean'`, `review_status = 'approved'`, and its immutable `sha256` equals both the stored-byte digest and scanner-attested digest. The session status must be advanced in the same version-checked database transaction that verifies this manifest state and appends the corresponding audit/outbox event; it must not become a second, independently writable source of truth. A row in `quarantined`, `rejected`, `delete_pending` or `deleted` can never satisfy `source_available`. When retention later deletes an object, the session must be marked `source_disposed` in the same transaction or current availability must be derived from the deleted manifest row; historical custody events remain append-only.
+
+Alternative terminal/review states are `source_not_retained`, `source_disposed`, `denied`, `interrupted`, `custody_failed` and `cancelled`. `record_audio=false` resolves to `source_not_retained` and creates no media object. No failure state may be interpreted as a successfully retained source.
 
 ### 3.2 One existing media manifest, two mutually exclusive source owners
 
@@ -74,7 +76,7 @@ CHECK (
 )
 ```
 
-Add the composite foreign key from `(tenant_id, facility_id, voice_session_id)` to the new Capture voice-session table and an index/unique source association appropriate to the approved one-original-source-per-session rule.
+Add the composite foreign key from `(tenant_id, facility_id, voice_session_id)` to the new Capture voice-session table. Under this proposal, each voice session owns exactly one original media object; enforce that invariant with a partial unique index on `(tenant_id, facility_id, voice_session_id)` where `voice_session_id IS NOT NULL`. Upload chunks/retries are transport mechanics, not additional original media objects. Any future multi-object/segmented-source model requires a separate compatibility decision.
 
 This is an extension, not a reinterpretation, of the legacy import path. Existing rows remain `import_id IS NOT NULL AND voice_session_id IS NULL`; their source ownership, immutability, review and retention semantics do not change. Historical migrations `0008` and `0009` must remain untouched. The new migration must not backfill fake imports or reassign any historical media object.
 
@@ -91,7 +93,7 @@ RLS policies must be reviewed as a full set. A nullable `import_id` without the 
 
 ### 3.3 Audio-specific metadata
 
-Add a metadata-only one-to-one extension (proposed name: `capture.voice_source_metadata`) for fields that do not belong in the generic media manifest:
+Add a metadata-only one-to-one extension (proposed name: `capture.voice_source_metadata`) keyed by `(tenant_id, facility_id, media_object_id)`, with a composite foreign key to `capture.media_objects` and a primary/unique key that permits at most one metadata row per media object. It may exist only for a voice-session-owned media object; it must not become a second custody manifest. The metadata is immutable after parser acceptance and contains fields that do not belong in the generic media manifest:
 
 - parsed container and codec identifier;
 - duration in milliseconds;
@@ -174,6 +176,9 @@ The implementation PR must demonstrate all of the following:
 10. Human reviewer denial, retention expiry, legal hold and interrupted deletion preserve current custody semantics.
 11. No production HTTP media endpoint, microphone capture route or PHI pathway appears in the implementation.
 12. All audio fixtures are deterministic synthetic fixtures, explicitly marked and verified by tests; a marker is a test guard, not proof that arbitrary content is non-PHI.
+13. The Stage 3 implementation preserves the existing `synthetic_only = true` database guard and synthetic-only application boundary. Migration 0055 must not relax that invariant. Any future non-synthetic/production media path requires a separate ADR, institutional authorization and production security/privacy gates.
+14. The session cannot report `source_available` unless the linked manifest is hash-matched, scanner-clean and human-approved; retention deletion cannot leave a currently available session state.
+15. The partial unique source-owner index and metadata-to-manifest composite foreign key prevent duplicate original objects or orphaned audio metadata.
 
 Required negative tests include missing/expired policy, missing notice evidence, unregistered device, unauthorized actor/assignment, expired patient-access scope, encounter/patient mismatch, `record_audio=true` without an active retention policy, unsupported media/container, cross-session object substitution, idempotency conflict, malformed metadata, duplicate source ownership and attempts to read quarantined/rejected/deleted media.
 
@@ -193,7 +198,7 @@ Required negative tests include missing/expired policy, missing notice evidence,
 
 **Costs:** the existing media RLS and repository source-association logic need a carefully reviewed additive extension; audio requires bounded format parsers and metadata checks; session and media lifecycles must reconcile across PostgreSQL and filesystem operations; event catalogue/check constraints must evolve additively.
 
-**Production blockers remain:** institution-approved recording and notice policy, privacy/legal basis, production KMS/HSM or equivalent key custody, historical-key recovery, encrypted backup/restore, production scanner/signature operations, scheduled reconciliation/leases/backoff/dead-lettering, retention/disposition rules, security review, clinically adjudicated Spanish-Mexico evaluation data, human-factors review and explicit institutional pilot acceptance.
+**Production blockers remain:** institution-approved recording and notice policy, privacy/legal basis, production KMS/HSM or equivalent key custody, historical-key recovery, encrypted backup/restore, production scanner/signature operations, scheduled reconciliation/leases/backoff/dead-lettering, retention/disposition rules, security review, clinically adjudicated Spanish-Mexico evaluation data, human-factors review and explicit institutional pilot acceptance. The current `synthetic_only = true` guard also remains in force; changing it is outside this ADR and cannot be bundled into migration 0055.
 
 Software CI, synthetic fixture tests or acceptance of this ADR cannot satisfy those gates.
 
