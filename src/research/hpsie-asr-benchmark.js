@@ -219,9 +219,12 @@ export function validateHpsieAsrBenchmark(manifest) {
       requireText(manifest.dataset[field], "dataset." + field, issues);
     }
     validateLicense(manifest.dataset.license, manifest.classification, "dataset.license", issues);
+    if (manifest.dataset.releaseManifestSha256 !== undefined) requireHash(manifest.dataset.releaseManifestSha256, "dataset.releaseManifestSha256", issues);
   }
   if (!isObject(manifest.splitPolicy) || manifest.splitPolicy.kind !== "SPEAKER_DISJOINT") {
     addIssue(issues, "SPEAKER_DISJOINT_SPLIT_REQUIRED", "splitPolicy", "Evaluation requires speaker-disjoint development/test partitions");
+  } else {
+    requireText(manifest.splitPolicy.seed, "splitPolicy.seed", issues);
   }
   if (!Array.isArray(manifest.models) || manifest.models.length < 2 || manifest.models.length > MAX_MODELS) {
     addIssue(issues, "MODEL_COUNT_INVALID", "models", "Provide between two and eight frozen model configurations");
@@ -327,7 +330,7 @@ export function validateHpsieAsrBenchmark(manifest) {
       addIssue(issues, "EMPTY_REFERENCE_PROHIBITED", path + ".reference", "Empty references are allowed only for explicit synthetic stress samples");
     }
     if (sample.riskTags !== undefined) {
-      if (!Array.isArray(sample.riskTags) || sample.riskTags.some(tag => !RISK_TAGS.has(tag))) {
+      if (!Array.isArray(sample.riskTags) || sample.riskTags.some(tag => !RISK_TAGS.has(tag)) || new Set(sample.riskTags).size !== sample.riskTags.length) {
         addIssue(issues, "RISK_TAG_INVALID", path + ".riskTags", "riskTags contains an unsupported error category");
       }
       if (manifest.classification !== "SYNTHETIC_ONLY" && sample.riskTags?.length) {
