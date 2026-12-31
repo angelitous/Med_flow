@@ -71,12 +71,7 @@ async function makeFixture() {
         runtimeVersion: "fixture-1",
         checkpointSha256: "a".repeat(64),
         configurationSha256: "b".repeat(64),
-        weightsLicense: {
-          status: "VERIFIED",
-          identifier: "MIT",
-          termsUrl: "https://opensource.org/license/mit/",
-          evidenceUrl: "https://github.com/openai/whisper/blob/main/LICENSE"
-        }
+        weightsLicense: { status: "NOT_APPLICABLE" }
       },
       {
         id: "qwen-local",
@@ -87,12 +82,7 @@ async function makeFixture() {
         runtimeVersion: "fixture-1",
         checkpointSha256: "c".repeat(64),
         configurationSha256: "d".repeat(64),
-        weightsLicense: {
-          status: "VERIFIED",
-          identifier: "Apache-2.0",
-          termsUrl: "https://www.apache.org/licenses/LICENSE-2.0",
-          evidenceUrl: "https://github.com/QwenLM/Qwen3-ASR"
-        }
+        weightsLicense: { status: "NOT_APPLICABLE" }
       }
     ],
     samples: [
@@ -486,6 +476,34 @@ test("benchmark rejects personal-looking identifiers and signed source URLs", as
     const result = validateHpsieAsrBenchmark(fixture.manifest);
     assert.ok(result.issues.some(issue => issue.code === "UNSAFE_IDENTIFIER" && issue.path === "dataset.id"));
     assert.ok(result.issues.some(issue => issue.code === "HTTPS_URL_REQUIRED" && issue.path === "dataset.sourceUrl"));
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
+test("synthetic fixture manifests do not claim real checkpoint weight licences", async () => {
+  const fixture = await makeFixture();
+  try {
+    assert.equal(validateHpsieAsrBenchmark(fixture.manifest).valid, true);
+    fixture.manifest.models[0].weightsLicense = {
+      status: "VERIFIED",
+      identifier: "MIT",
+      termsUrl: "https://opensource.org/license/mit/",
+      evidenceUrl: "https://github.com/openai/whisper"
+    };
+    const result = validateHpsieAsrBenchmark(fixture.manifest);
+    assert.ok(result.issues.some(issue => issue.code === "SYNTHETIC_WEIGHTS_LICENSE_MUST_BE_NOT_APPLICABLE"));
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
+test("first-phase benchmark rejects unregistered family aliases that could hide runtime variants", async () => {
+  const fixture = await makeFixture();
+  try {
+    fixture.manifest.models[0].family = "faster_whisper";
+    const result = validateHpsieAsrBenchmark(fixture.manifest);
+    assert.ok(result.issues.some(issue => issue.code === "MODEL_FAMILY_NOT_REGISTERED"));
   } finally {
     await fixture.cleanup();
   }
