@@ -163,9 +163,32 @@ test("benchmark enforces a deterministic total alignment-work budget", async () 
       new URL("../../src/research/hpsie-asr-benchmark.js", import.meta.url),
       "utf8"
     );
-    assert.match(moduleSource, /MAX_ALIGNMENT_CELLS = 50_000_000/);
+    assert.match(moduleSource, /MAX_ALIGNMENT_CELLS = 10_000_000/);
     assert.match(moduleSource, /BENCHMARK_COMPUTE_BUDGET_EXCEEDED/);
     assert.ok(fixture.manifest.samples.length <= 50000);
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
+
+test("benchmark blocks total word-plus-character alignment work above the fixed budget", async () => {
+  const fixture = await makeFixture();
+  try {
+    const longReference = Array(2048).fill("a").join(" ");
+    fixture.manifest.samples[0].reference = longReference;
+    fixture.manifest.samples[1].reference = longReference;
+    const predictions = fixture.predictions.map(prediction => ({
+      ...prediction,
+      hypothesis: longReference
+    }));
+    const result = await scoreHpsieAsrBenchmark({
+      manifest: fixture.manifest,
+      predictions,
+      audioRoot: fixture.audioRoot
+    });
+    assert.equal(result.status, "BLOCKED");
+    assert.ok(result.issues.some(issue => issue.code === "BENCHMARK_COMPUTE_BUDGET_EXCEEDED"));
   } finally {
     await fixture.cleanup();
   }
