@@ -3,21 +3,23 @@
 - **Plan version:** 0.1.0
 - **Status:** proposed
 - **Date:** 2026-12-18
-- **Implementation branch:** feat/hpsie-voice-intelligence-foundation-20261218
-- **Parent integration branch:** feat/clinical-intelligence-census-governance-current-20261219
-- **Parent PR:** #27; PR #24 on-prem lifecycle remains an inherited dependency
+- **Current reconciliation branch:** `feat/hpsie-foundation-current-train-20261231`
+- **Parent integration branch:** `integration/clinical-contract-mobile-first-20261225`
+- **Parent validated head:** `358e75c6cad8379ab3600f656b3c311c5869f9f8` (PR #108)
+- **Source HPSIE heads ported:** Stage 1 `e1135c1a30a7f5f39cbaeda5a1892040eedfbe0f`; Stage 2 `c476d3fb50fecb3550d3dca5706d8de828bc0541`
+- **Reconciliation:** Stage 1 and Stage 2 artifacts are being re-applied as additive files on the current validated integration train. The original stacked PRs #32/#34 remain separate historical drafts until this current-train port is validated and reviewed.
 
 ## 1. Stage 0 — repository and PR reconciliation
 
-**Status: complete as an audit, not a merge or production acceptance.**
+**Status: complete as a historical audit; current-train branch reconciliation is now explicit.**
 
 - Verified target repository angelitous/Med_flow and default branch main.
 - Reconciled open/closed stacked PRs and branch heads.
-- Selected PR #27 head as the HPSIE parent because it contains the current voice architecture/contracts and is 51 commits ahead, 0 behind the current PR #24 on-prem base.
-- Rejected PR #26 as an implementation base: closed/unmerged and divergent from the current active line.
-- Retrieved the required architecture, ADR, evidence, roadmap and contract documents.
-- Verified PR #27 head's six relevant workflows completed successfully: code quality, secret protection, tests, security, supply-chain security and isolated adversarial testing.
-- Verified existing voice contract blob revisions and captured their compatibility fingerprints.
+- The historical HPSIE foundation (PR #32) and Stage 2 agent-governance PR (#34) were based on an older PR #27 / PR #24 stack that is now divergent from the current platform train.
+- The current parent for new HPSIE work is the validated clinical integration PR #108 branch; no parent changes are merged to `main`.
+- Port the 10 Stage 1 files and 21 Stage 2 files as additive artifacts. Preserve the existing Capture v1 voice contracts and verify their exact blob fingerprints in CI.
+- Reconcile workflow branch filters to push on this current HPSIE branch and run on pull requests targeting `integration/clinical-contract-mobile-first-20261225`.
+- Keep the original PRs #32/#34 as historical drafts until the ported branch passes current-train CI and is independently reviewed.
 
 Stage 0 does not mean the stacked PR chain is merged or that PR #24/#27 is production-ready.
 
@@ -34,7 +36,8 @@ Stage 0 does not mean the stacked PR chain is merged or that PR #24/#27 is produ
 **Exit criteria**
 - Every claim has a primary-source or authoritative-record reference, evidence class and explicit transferability assessment.
 - Every requirement maps to ADR and contract; later implementation/test/experiment/validation links remain explicitly pending.
-- Existing v1 contract fingerprints match the parent branch.
+- Existing v1 contract fingerprints match the current integration parent.
+- The ported evidence/research/traceability workflows pass on the current-train branch.
 - Independent research/architecture review requested.
 
 ## 3. Stage 2 — development agents and GitHub governance
@@ -177,11 +180,12 @@ Stage 0 does not mean the stacked PR chain is merged or that PR #24/#27 is produ
 
 ## 12. Release and branch strategy
 
-- HPSIE work remains stacked on the current PR #27 line while PR #27 and PR #24 remain open.
-- HPSIE PR base is the exact parent integration branch; do not target main until all parent stack dependencies are reconciled and merged.
-- Each stage receives its own issue/branch/PR and evidence report.
-- The current foundation branch must not absorb model runtime, UI, schema changes or clinical auto-write prematurely.
-- No implementing worker merges its own PR; independent reviewer approval and deterministic CI are required.
+- HPSIE work is stacked on the current MEDFLOW integration train, with PR #108 as the parent integration branch until it is merged or superseded.
+- The current HPSIE foundation port targets `integration/clinical-contract-mobile-first-20261225`; it must not target `main`.
+- Each subsequent HPSIE runtime stage receives its own issue/branch/PR and evidence report, stacked on the reviewed current-train foundation.
+- Stage 3 remains architecture-only until its compatibility ADR is independently reviewed and accepted. No audio storage schema, adapter or route changes are authorized before that gate.
+- The current foundation branch must not absorb model runtime, UI, audio schema changes or clinical auto-write prematurely.
+- No implementing author reviews their own PR as the sole reviewer; independent review and deterministic CI are required.
 
 ## 13. Current blockers inherited from MEDFLOW
 
@@ -199,4 +203,4 @@ Stage 0 does not mean the stacked PR chain is merged or that PR #24/#27 is produ
 - The two voice v1 contracts are protected from silent modification.
 - Eleven worker profiles and central instructions are committed.
 - CI deterministically checks the above without expensive model inference.
-- A draft PR is opened against PR #27's current head, with no merge.
+- A draft PR is opened against `integration/clinical-contract-mobile-first-20261225` (PR #108's branch), with no merge.
