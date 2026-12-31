@@ -170,7 +170,8 @@ async function writeResponseBody(response, partialPath, append, maxBytes, expect
   try {
     handle = await open(
       partialPath,
-      fsConstants.O_RDWR | (fsConstants.O_NOFOLLOW ?? 0) | (fsConstants.O_NONBLOCK ?? 0),
+      fsConstants.O_RDWR | (append ? fsConstants.O_APPEND : 0) |
+        (fsConstants.O_NOFOLLOW ?? 0) | (fsConstants.O_NONBLOCK ?? 0),
       0o600
     );
   } catch (error) {
@@ -213,7 +214,7 @@ async function writeResponseBody(response, partialPath, append, maxBytes, expect
     await pipeline(
       Readable.fromWeb(response.body),
       limiter,
-      handle.createWriteStream({ autoClose: false, start: append ? Number(opened.size) : 0 })
+      handle.createWriteStream({ autoClose: false })
     );
     await handle.sync();
     const finalStats = await handle.stat({ bigint: true });
