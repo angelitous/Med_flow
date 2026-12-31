@@ -14,7 +14,7 @@ export const MAX_SAMPLES = 50_000;
 export const MAX_MODELS = 8;
 export const MAX_TEXT_LENGTH = 20_000;
 export const MAX_TOKENS_PER_UTTERANCE = 2_048;
-export const MAX_ALIGNMENT_CELLS = 50_000_000;
+export const MAX_ALIGNMENT_CELLS = 10_000_000;
 
 const HASH_PATTERN = /^[a-f0-9]{64}$/;
 const MODEL_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}$/;
@@ -685,14 +685,16 @@ export async function scoreHpsieAsrBenchmark({
       addIssue(predictionIssues, "HYPOTHESIS_TOO_LONG", path + ".hypothesis", "Normalized utterance exceeds the token limit");
       continue;
     }
-    totalAlignmentCells += (referenceTokens.length + 1) * (hypothesisTokens.length + 1);
+    const referenceCharacters = [...normalizeText(sample.reference).replace(/\s/gu, "")];
+    const hypothesisCharacters = [...normalizeText(prediction.hypothesis).replace(/\s/gu, "")];
+    totalAlignmentCells +=
+      (referenceTokens.length + 1) * (hypothesisTokens.length + 1) +
+      (referenceCharacters.length + 1) * (hypothesisCharacters.length + 1);
     if (totalAlignmentCells > MAX_ALIGNMENT_CELLS) {
-      addIssue(predictionIssues, "BENCHMARK_COMPUTE_BUDGET_EXCEEDED", path, "Total alignment work exceeds the configured 50-million-cell budget; split the corpus into reproducible shards");
+      addIssue(predictionIssues, "BENCHMARK_COMPUTE_BUDGET_EXCEEDED", path, "Total word/character alignment work exceeds the configured 10-million-cell budget; split the corpus into reproducible shards");
       break;
     }
     const word = editCounts(referenceTokens, hypothesisTokens);
-    const referenceCharacters = [...normalizeText(sample.reference).replace(/\s/gu, "")];
-    const hypothesisCharacters = [...normalizeText(prediction.hypothesis).replace(/\s/gu, "")];
     const characterErrors = editDistance(referenceCharacters, hypothesisCharacters);
     const criticalSpans = (sample.criticalSpans ?? []).map(span => ({
       tag: span.tag,
