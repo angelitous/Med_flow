@@ -628,7 +628,8 @@ export async function scoreHpsieAsrBenchmark({
     createdAt: new Date().toISOString(),
     classification: manifest.classification,
     patientDataIncluded: false,
-    networkAccessUsed: false,
+    networkAccessUsedByScorer: false,
+    inferenceNetworkUse: "NOT_ATTESTED_BY_SCORER",
     dataset: {
       id: manifest.dataset.id,
       version: manifest.dataset.version,
