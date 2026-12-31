@@ -204,6 +204,9 @@ async function writeResponseBody(response, partialPath, append, maxBytes, expect
       await handle.truncate(0);
     }
     let total = append ? Number(opened.size) : 0;
+    if (!Number.isSafeInteger(total) || total > maxBytes) {
+      fail("DOWNLOAD_SIZE_LIMIT_EXCEEDED", "Saved partial download already exceeds the configured byte limit");
+    }
     const limiter = new Transform({
       transform(chunk, encoding, callback) {
         total += chunk.length;
