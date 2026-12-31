@@ -254,7 +254,7 @@ test("benchmark blocks patient data, online execution policy and cross-split spe
   assert.ok(prohibited.issues.some(issue => issue.code === "NETWORK_ACCESS_PROHIBITED"));
 });
 
-test("benchmark rejects same-family runtime variants as false model independence", () => {
+test("benchmark rejects same-family runtime variants as false model independence", async () => {
   const fixture = await makeFixture();
   try {
     fixture.manifest.models[1].family = "whisper";
