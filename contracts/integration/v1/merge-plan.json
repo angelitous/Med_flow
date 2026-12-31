@@ -129,6 +129,23 @@
       "commitsBehindTargetBase": 0,
       "commitsBehindIntegrationSnapshot": 0,
       "mergeStatus": "staged_on_integration"
+    },
+    {
+      "pullRequest": 123,
+      "branch": "feat/hpsie-foundation-current-train-20261231",
+      "after": [
+        108
+      ],
+      "sharedFiles": [
+        "contracts/integration/v1/merge-plan.json"
+      ],
+      "notes": "HPSIE Stage 1/2 current-train foundation. It reconciles 31 additive historical files onto the current branch and updates the integration plan. It remains draft and is not merged.",
+      "baseBranch": "integration/clinical-contract-mobile-first-20261225",
+      "baseSha": "358e75c6cad8379ab3600f656b3c311c5869f9f8",
+      "headSha": "34dbb035081a43850052da975468ea1178400ebe",
+      "commitsBehindTargetBase": 0,
+      "commitsBehindIntegrationSnapshot": 0,
+      "mergeStatus": "stacked_on_pr_108"
     }
   ],
   "sharedPathOwners": {
@@ -187,7 +204,10 @@
     "The exact candidate merge commit must pass all mandatory checks.",
     "PR #98 is deferred from the staged merge sequence until its upstream branch is stable and its aggregate authorization, source/denominator provenance and small-cell suppression contract has been revalidated.",
     "A stacked feature PR may target a staged parent PR only when the exact branch/base pair and pinned SHA ancestry are represented in this merge plan; retarget it to the integration branch before final merge.",
-    "PR #123 (HPSIE Stage 1/2 current-train reconciliation) remains stacked on PR #108 at exact head 358e75c6cad8379ab3600f656b3c311c5869f9f8; update the approvedStack pin and retest if either branch head changes."
+    "PR #123 (HPSIE Stage 1/2 current-train reconciliation) remains stacked on PR #108 at exact head 358e75c6cad8379ab3600f656b3c311c5869f9f8; update the approvedStack pin and retest if either branch head changes.",
+    "The HPSIE es-MX offline ASR benchmark branch is stacked on PR #123 at exact HEAD 34dbb035081a43850052da975468ea1178400ebe. It remains research-only, does not execute/download models and cannot change clinical claims, audio custody, synthetic-only gates or production capture.",
+    "PR #125 (HPSIE es-MX offline ASR benchmark) is stacked on PR #123 at exact HEAD 34dbb035081a43850052da975468ea1178400ebe; refresh the stack pin after any parent update.",
+    "A stacked draft PR that edits the merge plan is registered in approvedStacks, not as a sequence head pin, until it is ready for promotion; this avoids a self-referential head SHA."
   ],
   "approvedStacks": [
     {
@@ -197,6 +217,16 @@
       "baseSha": "358e75c6cad8379ab3600f656b3c311c5869f9f8",
       "sharedFiles": [],
       "notes": "PR #123 remains a draft HPSIE Stage 1/2 reconciliation stacked on the exact PR #108 head. Its files are disjoint from PR #108 (0 shared paths). Stack metadata establishes branch ancestry only; it does not authorize merge or Stage 3 audio changes."
+    },
+    {
+      "parentPullRequest": 123,
+      "branch": "research/hpsie-esmx-offline-benchmark-20261231",
+      "baseBranch": "feat/hpsie-foundation-current-train-20261231",
+      "baseSha": "34dbb035081a43850052da975468ea1178400ebe",
+      "sharedFiles": [
+        "contracts/integration/v1/merge-plan.json"
+      ],
+      "notes": "PR #125 is registered only as an approved child stack, not as a merge-sequence candidate. It shares the merge-plan file with parent PR #123; semantic composition must preserve the parent's pinned entry and this child-base pin. This avoids a self-referential head SHA in the staged sequence."
     }
   ]
 }
