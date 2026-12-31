@@ -98,7 +98,8 @@
         "workflow",
         "clinical_assessment",
         "clinical_outcome",
-        "clinical_learning_governance"
+        "clinical_learning_governance",
+        "clinical_document"
       ]
     },
     "aggregateid": {
