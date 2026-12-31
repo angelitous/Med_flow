@@ -15,7 +15,10 @@ const sha256 = value => createHash("sha256").update(value).digest("hex");
 
 function downloadResumableArtifact(options) {
   const target = new URL(options.url);
-  const hostname = target.hostname.replace(/^\\[|\\]$/g, "");
+  const rawHostname = target.hostname;
+  const hostname = rawHostname.startsWith("[") && rawHostname.endsWith("]")
+    ? rawHostname.slice(1, -1)
+    : rawHostname;
   return downloadResumableArtifactImpl({
     ...options,
     allowedHosts: options.allowedHosts || [hostname],
