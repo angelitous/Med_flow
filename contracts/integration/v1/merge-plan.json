@@ -146,23 +146,6 @@
       "commitsBehindTargetBase": 0,
       "commitsBehindIntegrationSnapshot": 0,
       "mergeStatus": "stacked_on_pr_108"
-    },
-    {
-      "pullRequest": 125,
-      "branch": "research/hpsie-esmx-offline-benchmark-20261231",
-      "after": [
-        123
-      ],
-      "sharedFiles": [
-        "contracts/integration/v1/merge-plan.json"
-      ],
-      "notes": "Research-only offline es-MX ASR scoring harness. Parent PR #123 is pinned at 34dbb035081a43850052da975468ea1178400ebe. No model inference/download, no data acquisition, no network use by scorer, no patient data/PHI, and no Capture/runtime clinical changes.",
-      "baseBranch": "feat/hpsie-foundation-current-train-20261231",
-      "baseSha": "34dbb035081a43850052da975468ea1178400ebe",
-      "headSha": "5499091b81adef12fc344c060ee74027c67a44a9",
-      "commitsBehindTargetBase": 0,
-      "commitsBehindIntegrationSnapshot": 0,
-      "mergeStatus": "stacked_on_pr_123"
     }
   ],
   "sharedPathOwners": {
@@ -189,10 +172,6 @@
       78,
       95,
       107
-    ],
-    "contracts/integration/v1/merge-plan.json": [
-      123,
-      125
     ]
   },
   "mergeGate": [
@@ -215,8 +194,7 @@
     "src/piset/population-health-signals.js": "Compose #77 robust median/MAD screening, #79 source-version/denominator provenance and #98 authorized case-rate projection; preserve source, denominator, case-definition and geography isolation.",
     "src/piset/repository.js": "Three-way semantic composition of #77 signal persistence, #79 provenance fingerprinting, and #78 read-only workforce aggregate; retain tenant/facility/purpose scoping and audit.",
     "test/piset/population-health-signals.test.js": "Combine #77, #79 and #98 signal fixtures; retain source-version, denominator, duplicate-period, privacy and small-cell suppression regression cases.",
-    "public/core/piset.js": "Integrate workforce snapshot display without removing current PISET resource, signal or review surfaces.",
-    "contracts/integration/v1/merge-plan.json": "PR #123 registers the HPSIE foundation stack; PR #125 appends the research-only ASR benchmark stack. Preserve both entries and exact SHA pins; do not replace the file from either branch wholesale."
+    "public/core/piset.js": "Integrate workforce snapshot display without removing current PISET resource, signal or review surfaces."
   },
   "validationRules": [
     "PR head SHA and base SHA must be refreshed after every rebase or new commit.",
@@ -228,7 +206,8 @@
     "A stacked feature PR may target a staged parent PR only when the exact branch/base pair and pinned SHA ancestry are represented in this merge plan; retarget it to the integration branch before final merge.",
     "PR #123 (HPSIE Stage 1/2 current-train reconciliation) remains stacked on PR #108 at exact head 358e75c6cad8379ab3600f656b3c311c5869f9f8; update the approvedStack pin and retest if either branch head changes.",
     "The HPSIE es-MX offline ASR benchmark branch is stacked on PR #123 at exact HEAD 34dbb035081a43850052da975468ea1178400ebe. It remains research-only, does not execute/download models and cannot change clinical claims, audio custody, synthetic-only gates or production capture.",
-    "PR #125 (HPSIE es-MX offline ASR benchmark) is stacked on PR #123 at exact HEAD 34dbb035081a43850052da975468ea1178400ebe; refresh the stack pin after any parent update."
+    "PR #125 (HPSIE es-MX offline ASR benchmark) is stacked on PR #123 at exact HEAD 34dbb035081a43850052da975468ea1178400ebe; refresh the stack pin after any parent update.",
+    "A stacked draft PR that edits the merge plan is registered in approvedStacks, not as a sequence head pin, until it is ready for promotion; this avoids a self-referential head SHA."
   ],
   "approvedStacks": [
     {
@@ -247,7 +226,7 @@
       "sharedFiles": [
         "contracts/integration/v1/merge-plan.json"
       ],
-      "notes": "Research-only HPSIE es-MX ASR benchmark. Child of PR #123 exact HEAD 34dbb035081a43850052da975468ea1178400ebe. Local file-hash verification and transcript-free scoring only; no model execution, download, network, PHI, patient audio, Capture migration or clinical use."
+      "notes": "PR #125 is registered only as an approved child stack, not as a merge-sequence candidate. It shares the merge-plan file with parent PR #123; semantic composition must preserve the parent's pinned entry and this child-base pin. This avoids a self-referential head SHA in the staged sequence."
     }
   ]
 }
