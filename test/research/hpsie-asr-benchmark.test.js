@@ -438,3 +438,16 @@ test("benchmark requires opaque speaker group tokens", async () => {
     await fixture.cleanup();
   }
 });
+
+test("benchmark rejects personal-looking identifiers and signed source URLs", async () => {
+  const fixture = await makeFixture();
+  try {
+    fixture.manifest.dataset.id = "John Doe";
+    fixture.manifest.dataset.sourceUrl = "https://example.org/corpus?access_token=secret";
+    const result = validateHpsieAsrBenchmark(fixture.manifest);
+    assert.ok(result.issues.some(issue => issue.code === "UNSAFE_IDENTIFIER" && issue.path === "dataset.id"));
+    assert.ok(result.issues.some(issue => issue.code === "HTTPS_URL_REQUIRED" && issue.path === "dataset.sourceUrl"));
+  } finally {
+    await fixture.cleanup();
+  }
+});
