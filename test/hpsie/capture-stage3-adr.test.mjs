@@ -56,3 +56,11 @@ test("ADR-060 exposes unresolved independent review questions instead of implyin
   assert.match(adr, /lawful basis, notice\/consent requirements/);
   assert.match(adr, /CI and author-side inspection do not close them/);
 });
+
+test("ADR-060 permits only research-only desk work while independent reviewers are unavailable", () => {
+  assert.match(adr, /Research-only review pathway while in-person reviewers are unavailable/);
+  assert.match(adr, /not an independent clinical, legal, security or institutional approval/);
+  assert.match(adr, /no patient\/staff recording, microphone activation, PHI/);
+  assert.match(adr, /does not authorize migration 0055/);
+  assert.match(adr, /literature\/hpsie-stage3-literature-and-open-source-landscape-20261230\.md/);
+});
