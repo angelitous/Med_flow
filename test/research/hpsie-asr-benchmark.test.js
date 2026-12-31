@@ -178,6 +178,8 @@ test("benchmark blocks total word-plus-character alignment work above the fixed 
     const longReference = Array(2048).fill("a").join(" ");
     fixture.manifest.samples[0].reference = longReference;
     fixture.manifest.samples[1].reference = longReference;
+    delete fixture.manifest.samples[0].criticalSpans;
+    delete fixture.manifest.samples[1].criticalSpans;
     const predictions = fixture.predictions.map(prediction => ({
       ...prediction,
       hypothesis: longReference
