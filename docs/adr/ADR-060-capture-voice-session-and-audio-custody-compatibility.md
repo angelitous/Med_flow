@@ -220,4 +220,36 @@ After acceptance, implementation proceeds as a separate PR:
 4. scanner/quarantine/review/retention/reconciliation regression suite;
 5. independent schema/security/privacy review and full PostgreSQL-backed CI.
 
+## 11. Independent review decision register
+
+The following are explicit acceptance questions for reviewers. CI and author-side inspection do not close them. Each reviewer must record a reasoned disposition (accept, reject or request changes) against this exact ADR revision.
+
+### Architecture / database reviewer
+
+1. **RLS policy composition:** prove that session visibility, media visibility and patient-access scope compose without a recursive-policy failure, policy widening or implicit owner bypass. Specify the exact session/media predicates, transaction-local context variables, grants and negative tests. Do not introduce a broad `SECURITY DEFINER` bypass as a shortcut.
+2. **Single source of truth:** confirm that `capture.media_objects` remains authoritative for object custody, while `capture.voice_capture_sessions` holds session authorization/provenance and a derived lifecycle projection. Define how the projection is advanced/reconciled and prevent a session row from asserting availability independently of the manifest.
+3. **Retention consistency:** resolve how the immutable session snapshot of policy/version/digest/disposition relates to the operational `retention_policy_code` and `retain_until` on the media manifest. Define the equality/derivation rule, authorized changes, audit evidence and legal-hold precedence so the two representations cannot drift silently.
+4. **Atomicity and recovery:** verify idempotent session creation, one-original-object uniqueness, concurrent stop/upload/retry behavior, partial object-write recovery, optimistic version checks, and transaction boundaries across manifest, session status, audit and outbox.
+5. **Schema evolution:** prove the XOR owner CHECK and composite FKs are valid for all historical rows, that no old import path changes, and that all current migration/permission/resource/aggregate/event allowlists are extended additively without replacing unrelated policies.
+
+### Security / privacy reviewer
+
+6. **Notice and legal basis:** distinguish patient/staff notice, acknowledgement, consent where legally required, and the institution's lawful basis. Verify that a client-provided notice string/reference is not treated as proof and that policy-specific evidence is resolved server-side.
+7. **Data exposure:** verify no audio, transcript, patient text, filename, device identifiers or credentials leak into event payloads, logs, SQL metadata, error messages, reports or generic telemetry.
+8. **Bounded ingestion / parser:** verify request-body limits are enforced before unbounded buffering; the effective ceiling is the minimum of policy, adapter and schema limits. Review RIFF/WAVE chunk parsing, chunk count/size bounds, integer arithmetic, padding, truncation and CPU/memory exhaustion behavior. The supported PCM bit depths/sample rates/channel counts/duration must be explicit in the implementation contract rather than inferred from the container label.
+9. **Key/scanner failures:** verify key unavailability, authentication failure, read-back mismatch, scanner timeout/error and scanner hash mismatch never promote a source; confirm existing quarantine/recovery behavior applies without a permissive fallback.
+10. **Synthetic-only boundary:** verify `synthetic_only = true` and the synthetic fixture guard remain enforced in both database and application paths. A fixture marker alone is not proof that arbitrary content contains no PHI.
+
+### Clinical governance reviewer
+
+11. **Capture workflow:** verify explicit push-to-talk, visible recording state, pause/stop, manual fallback and patient/encounter relationship checks are enforceable before microphone access for each proposed capture mode.
+12. **Clinical authority:** verify voice output remains source evidence or a pending candidate, never an attested fact; preserve negation, uncertainty, temporality, laterality and speaker attribution; no document/signature/order/clinical write is authorized by this stage.
+13. **ASR access boundary:** confirm that Stage 3 itself does not add an ASR quarantine-read path. A later ASR ADR must explicitly decide whether processing may read quarantined-but-scanned bytes through a narrowly scoped application port or must wait for human media approval; it may not bypass `readApprovedCaptureMediaObject`.
+
+### Institutional legal / privacy authority (required before deployment)
+
+14. Determine the lawful basis, notice/consent requirements, purpose limitation, retention schedule, access rights, legal-hold rules, data-subject handling and approved sites/workflows. No engineering proposal or synthetic CI run can substitute for this determination.
+
+Reviewers should also record unresolved items as blockers rather than treating absence of a negative test as evidence of safety.
+
 No implementation worker may self-approve or merge its own PR. Until then, session persistence, audio custody, MIME support, HTTP ingestion, microphone access and all production voice behavior remain unimplemented/disabled.
