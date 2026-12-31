@@ -94,8 +94,8 @@ if (workflow !== null) {
     }
   }
 
-  if (!/pull_request:\s*\r?\n\s+branches:\s*\r?\n\s+-\s+feat\/hpsie-voice-intelligence-foundation-20261218/m.test(workflow)) {
-    errors.push(`${workflowPath}: pull_request base must be the HPSIE foundation branch`);
+  if (!/pull_request:\s*\r?\n\s+branches:\s*\r?\n\s+-\s+integration\/clinical-contract-mobile-first-20261225/m.test(workflow)) {
+    errors.push(`${workflowPath}: pull_request base must be the current clinical integration branch`);
   }
 }
 
