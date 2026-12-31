@@ -68,6 +68,56 @@ test("interrupted HTTP download resumes with Range/If-Range and verifies indepen
   assert.equal(requests.length, 2);
 });
 
+test("stalled HTTP response bodies time out and resume from the last verified byte", async t => {
+  const root = await mkdtemp(join(tmpdir(), "medflow-resume-idle-timeout-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const destination = join(root, "fixture.bin");
+  const bytes = Buffer.from("MEDFLOW-IDLE-TIMEOUT-RESUME-FIXTURE");
+  let calls = 0;
+  const fetchImpl = async (_url, options) => {
+    calls += 1;
+    if (calls === 1) {
+      return new Response(new ReadableStream({
+        start(controller) {
+          controller.enqueue(bytes.subarray(0, 5));
+          // Deliberately leave the stream open to simulate a stalled remote peer.
+        }
+      }), {
+        status: 200,
+        headers: { etag: '"idle-timeout-fixture-v1"', "content-length": String(bytes.length) }
+      });
+    }
+    assert.equal(options.headers.Range, "bytes=5-");
+    assert.equal(options.headers["If-Range"], '"idle-timeout-fixture-v1"');
+    return new Response(bytes.subarray(5), {
+      status: 206,
+      headers: {
+        etag: '"idle-timeout-fixture-v1"',
+        "content-range": "bytes 5-" + (bytes.length - 1) + "/" + bytes.length,
+        "content-length": String(bytes.length - 5)
+      }
+    });
+  };
+
+  const report = await downloadResumableArtifact({
+    url: "https://example.invalid/stalled.bin",
+    destination,
+    expectedSha256: sha256(bytes),
+    fetchImpl,
+    idleTimeoutMs: 30,
+    maxRetries: 1,
+    baseDelayMs: 0,
+    maxDelayMs: 0,
+    sleep: async () => {}
+  });
+
+  assert.equal(report.status, "DOWNLOADED_AND_VERIFIED");
+  assert.equal(report.resumedFromBytes, 5);
+  assert.equal(report.attempts, 2);
+  assert.equal(calls, 2);
+  assert.deepEqual(await readFile(destination), bytes);
+});
+
 test("unapproved download hosts and unsafe redirect targets fail before a second request", async t => {
   const root = await mkdtemp(join(tmpdir(), "medflow-egress-policy-"));
   t.after(() => rm(root, { recursive: true, force: true }));
