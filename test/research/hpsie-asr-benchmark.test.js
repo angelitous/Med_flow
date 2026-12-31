@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import Ajv2020 from "ajv/dist/2020.js";
+import addFormats from "ajv-formats";
 import os from "node:os";
 import path from "node:path";
 import {
@@ -130,6 +132,32 @@ async function makeFixture() {
     cleanup: () => rm(root, { recursive: true, force: true })
   };
 }
+
+
+test("benchmark manifest and prediction JSON Schemas accept the synthetic protocol fixture", async () => {
+  const fixture = await makeFixture();
+  try {
+    const manifestSchema = JSON.parse(await readFile(
+      new URL("../../contracts/research/hpsie-asr-benchmark.v1.schema.json", import.meta.url),
+      "utf8"
+    ));
+    const predictionSchema = JSON.parse(await readFile(
+      new URL("../../contracts/research/hpsie-asr-prediction.v1.schema.json", import.meta.url),
+      "utf8"
+    ));
+    const ajv = new Ajv2020({ allErrors: true, strict: true });
+    addFormats(ajv);
+    const validateManifest = ajv.compile(manifestSchema);
+    const validatePrediction = ajv.compile(predictionSchema);
+    assert.equal(validateManifest(fixture.manifest), true, JSON.stringify(validateManifest.errors));
+    assert.equal(validatePrediction(fixture.predictions[0]), true, JSON.stringify(validatePrediction.errors));
+    const invalid = structuredClone(fixture.manifest);
+    invalid.patientDataIncluded = true;
+    assert.equal(validateManifest(invalid), false);
+  } finally {
+    await fixture.cleanup();
+  }
+});
 
 test("HPSIE benchmark scores independent model families without exposing transcript text", async () => {
   const fixture = await makeFixture();
