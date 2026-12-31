@@ -10,7 +10,7 @@ Transient failures use bounded exponential backoff with jitter. Retryable partia
 
 `--expected-sha256=<digest>` is compared to an independently published provider digest. Without it, a local SHA-256 still provides subsequent byte-integrity and lineage, but the report says `LOCAL_SHA256_ONLY`; this is not proof of publisher authenticity. Credentialled MIMIC-IV/eICU downloads continue to use the official PhysioNet CLI and `physionet verify`. No credentialing, CITI or DUA boundary is bypassed.
 
-## 2. Corrupt, incomplete and duplicate files### Acquisition egress and filesystem boundary
+### Acquisition egress and filesystem boundary
 
 External downloads are restricted to the reviewed host allowlist in `src/data-sources/acquisition-resilience.js` and require HTTPS on the standard port. Redirects are handled manually: every `Location` target is parsed and validated against the same allowlist and protocol policy before another request is made. Credentials, fragments, unapproved hosts, alternate HTTPS ports and external HTTP are rejected. The public CLI does not expose an option to override the allowlist.
 
@@ -19,8 +19,8 @@ The synthetic acquisition campaign is the only caller that explicitly enables HT
 The resumable sidecar stores a SHA-256 `sourceKey` derived from the normalized, policy-validated URL, not the raw URL. Resume acceptance requires that key, a supported validator, the expected partial byte count and a recomputed partial-file digest. A stale sidecar written by an older version is discarded and the download restarts.
 
 Artifact verification opens files without following symbolic links, checks that the opened descriptor and named path identify the same single-link regular file, and then hashes and inspects the archive through that descriptor. Package auditing reuses one descriptor for digest and archive checks. The partial download descriptor stays open through write, verification and publication; path identity is rechecked before and after publication. This is intended to prevent path replacement between a file check and a later reopen.
- 
 
+## 2. Corrupt, incomplete and duplicate files
 
 Before a staging manifest is written, MEDFLOW rehashes the inventoried files and checks:
 - GZIP/CSV.GZ by streaming the complete decompressed stream, verifying termination and CRC.
