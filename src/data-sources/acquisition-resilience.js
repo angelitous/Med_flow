@@ -164,7 +164,7 @@ async function persistResumeState(path, value) {
   }
 }
 
-async function writeResponseBody(response, partialPath, append, maxBytes, expectedPartialSha256 = null) {
+async function writeResponseBody(response, partialPath, append, maxBytes, expectedPartialSha256 = null, { signal, onActivity = noop } = {}) {
   if (!response.body) fail("EMPTY_HTTP_BODY", "The download response did not contain a body");
   let handle;
   try {
@@ -209,6 +209,7 @@ async function writeResponseBody(response, partialPath, append, maxBytes, expect
     }
     const limiter = new Transform({
       transform(chunk, encoding, callback) {
+        onActivity();
         total += chunk.length;
         if (total > maxBytes) callback(Object.assign(new Error("Download exceeds configured byte limit"), { code: "DOWNLOAD_SIZE_LIMIT_EXCEEDED" }));
         else callback(null, chunk);
@@ -217,7 +218,8 @@ async function writeResponseBody(response, partialPath, append, maxBytes, expect
     await pipeline(
       Readable.fromWeb(response.body),
       limiter,
-      handle.createWriteStream({ autoClose: false })
+      handle.createWriteStream({ autoClose: false }),
+      { signal }
     );
     await handle.sync();
     const finalStats = await handle.stat({ bigint: true });
@@ -281,6 +283,7 @@ export async function downloadResumableArtifact({
   baseDelayMs = 250,
   maxDelayMs = 4000,
   maxBytes = 120 * 1024 ** 3,
+  idleTimeoutMs = 120_000,
   sleep = milliseconds => new Promise(resolveSleep => setTimeout(resolveSleep, milliseconds)),
   random = Math.random,
   onRetry = noop,
@@ -296,8 +299,9 @@ export async function downloadResumableArtifact({
   const sourceKey = sha256(requestUrl);
   if (typeof fetchImpl !== "function" || !Number.isSafeInteger(maxRetries) || maxRetries < 0 || maxRetries > 12 ||
       !Number.isSafeInteger(maxBytes) || maxBytes < 1 || !Number.isFinite(baseDelayMs) || baseDelayMs < 0 ||
-      !Number.isFinite(maxDelayMs) || maxDelayMs < baseDelayMs) {
-    fail("INVALID_DOWNLOAD_CONFIGURATION", "Download retry and size limits are invalid");
+      !Number.isFinite(maxDelayMs) || maxDelayMs < baseDelayMs ||
+      !Number.isSafeInteger(idleTimeoutMs) || idleTimeoutMs < 10 || idleTimeoutMs > 600_000) {
+    fail("INVALID_DOWNLOAD_CONFIGURATION", "Download retry, idle timeout and size limits are invalid");
   }
   if (expectedSha256 !== null && (typeof expectedSha256 !== "string" || !HASH_PATTERN.test(expectedSha256))) {
     fail("INVALID_DOWNLOAD_CONFIGURATION", "expectedSha256 must be a lowercase 64-character SHA-256 digest");
@@ -357,11 +361,22 @@ export async function downloadResumableArtifact({
       headers.Range = "bytes=" + offset + "-";
       headers["If-Range"] = resume.validator;
     }
+    const abortController = new AbortController();
+    let idleTimer;
+    const refreshIdleTimer = () => {
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        const timeoutError = new Error("Download response made no progress before the idle timeout");
+        timeoutError.code = "DOWNLOAD_IDLE_TIMEOUT";
+        abortController.abort(timeoutError);
+      }, idleTimeoutMs);
+    };
+    refreshIdleTimer();
     try {
       const response = await fetchWithValidatedRedirects(
         fetchImpl,
         requestUrl,
-        { method: "GET", headers },
+        { method: "GET", headers, signal: abortController.signal },
         { allowedHosts, allowLoopbackHttp }
       );
       if (response.status === 416 && offset > 0) {
@@ -399,8 +414,11 @@ export async function downloadResumableArtifact({
       }
 
       const written = await writeResponseBody(
-        response, partialPath, append, maxBytes, append ? resume?.partialSha256 : null
+        response, partialPath, append, maxBytes, append ? resume?.partialSha256 : null,
+        { signal: abortController.signal, onActivity: refreshIdleTimer }
       );
+      clearTimeout(idleTimer);
+      idleTimer = null;
       const byteCount = written.total;
       try {
         if (expectedTotal !== null && byteCount !== expectedTotal) fail("INCOMPLETE_DOWNLOAD", "Downloaded byte count does not match the server's declared object length");
@@ -433,7 +451,12 @@ export async function downloadResumableArtifact({
         await written.handle.close();
       }
 
-    } catch (error) {
+    } catch (caughtError) {
+      clearTimeout(idleTimer);
+      const error = abortController.signal.aborted &&
+        abortController.signal.reason?.code === "DOWNLOAD_IDLE_TIMEOUT"
+        ? abortController.signal.reason
+        : caughtError;
       lastError = error;
       let partialBytes = 0;
       try {
