@@ -62,5 +62,5 @@ test("ADR-060 permits only research-only desk work while independent reviewers a
   assert.match(adr, /not an independent clinical, legal, security or institutional approval/);
   assert.match(adr, /no patient\/staff recording, microphone activation, PHI/);
   assert.match(adr, /does not authorize migration 0055/);
-  assert.match(adr, /literature\/hpsie-stage3-literature-and-open-source-landscape-20261230\.md/);
+  assert.match(adr, /\.\.\/research\/hpsie-stage3-literature-and-open-source-landscape-20261230\.md/);
 });
