@@ -252,4 +252,21 @@ The following are explicit acceptance questions for reviewers. CI and author-sid
 
 Reviewers should also record unresolved items as blockers rather than treating absence of a negative test as evidence of safety.
 
+## 12. Research-only review pathway while in-person reviewers are unavailable
+
+The targeted literature and open-source review is recorded in [HPSIE Stage 3 — literature and open-source landscape review](../research/hpsie-stage3-literature-and-open-source-landscape-20261230.md).
+
+This pathway is explicitly a **desk review by the implementation team**, not an independent clinical, legal, security or institutional approval. Until qualified reviewers become available:
+
+- permitted work is limited to literature updates, source/commit/licence inventory, reproducible non-patient benchmark harnesses, public-data licence verification, synthetic fixtures and offline research on non-patient audio;
+- no patient/staff recording, microphone activation, PHI, production audio, model endpoint, clinical transcript promotion or deployment is permitted;
+- public Spanish corpora may support engineering comparisons but cannot establish hospital-domain or clinical validity;
+- model/repository selection remains provisional until the exact model checkpoint, weights licence, dependencies, telemetry, provenance, resource budget and target-task benchmark have been audited;
+- any unresolved review-register question remains open. A paper, an automated check, or an author-written research appendix cannot close an independent-review decision.
+
+The research review recommends beginning with a frozen Whisper multilingual baseline and Qwen3-ASR-0.6B as a second model family, evaluated separately on licensed Mexican-Spanish public resources. Faster-Whisper, whisper.cpp and WhisperX are treated as runtime/segmentation/alignment variants around Whisper, not independent recognizer families. VAD and diarization remain optional components with their own error and licence review.
+
+This research-only lane does not change the Proposed status of this ADR, does not authorize migration 0055, and does not relax the existing synthetic-only guard.
+
+
 No implementation worker may self-approve or merge its own PR. Until then, session persistence, audio custody, MIME support, HTTP ingestion, microphone access and all production voice behavior remain unimplemented/disabled.
