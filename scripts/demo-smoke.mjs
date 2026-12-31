@@ -5,7 +5,10 @@ function resolveLocalDemoOrigin(value) {
   let url;
   try { url = new URL(value); }
   catch { throw new Error("MEDFLOW_DEMO_ORIGIN must be an absolute loopback URL"); }
-  const hostname = url.hostname.toLowerCase().replace(/^\\[|\\]$/g, "");
+  const rawHostname = url.hostname.toLowerCase();
+  const hostname = rawHostname.startsWith("[") && rawHostname.endsWith("]")
+    ? rawHostname.slice(1, -1)
+    : rawHostname;
   if (!["http:", "https:"].includes(url.protocol) ||
       !["127.0.0.1", "localhost", "::1"].includes(hostname) ||
       url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
