@@ -219,6 +219,10 @@ export function validateHpsieAsrBenchmark(manifest) {
     for (const field of ["id", "version", "sourceUrl"]) {
       requireText(manifest.dataset[field], "dataset." + field, issues);
     }
+    if (manifest.classification === "PUBLIC_NON_PATIENT") {
+      requireHttpsUrl(manifest.dataset.sourceUrl, "dataset.sourceUrl", issues);
+      requireHash(manifest.dataset.releaseManifestSha256, "dataset.releaseManifestSha256", issues);
+    }
     validateLicense(manifest.dataset.license, manifest.classification, "dataset.license", issues);
     if (manifest.dataset.releaseManifestSha256 !== undefined) requireHash(manifest.dataset.releaseManifestSha256, "dataset.releaseManifestSha256", issues);
   }
@@ -665,13 +669,16 @@ export async function scoreHpsieAsrBenchmark({
     patientDataIncluded: false,
     networkAccessUsedByScorer: false,
     inferenceNetworkUse: "NOT_ATTESTED_BY_SCORER",
+    modelCheckpointHashesVerifiedByScorer: false,
     dataset: {
       id: manifest.dataset.id,
       version: manifest.dataset.version,
       sourceUrl: manifest.dataset.sourceUrl,
       releaseManifestSha256: manifest.dataset.releaseManifestSha256 ?? null,
       licenceIdentifier: manifest.dataset.license.identifier ?? null,
-      licenceStatus: manifest.dataset.license.status
+      licenceStatus: manifest.dataset.license.status,
+      licenceTermsUrl: manifest.dataset.license.termsUrl ?? null,
+      licenceEvidenceUrl: manifest.dataset.license.evidenceUrl ?? null
     },
     manifestSha256: createHash("sha256").update(manifestBytes).digest("hex"),
     predictionsSha256: createHash("sha256").update(predictionBytes).digest("hex"),
