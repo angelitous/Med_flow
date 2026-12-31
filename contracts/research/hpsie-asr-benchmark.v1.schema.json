@@ -373,6 +373,22 @@
                 "properties": {
                   "status": {
                     "const": "VERIFIED"
+                  },
+                  "identifier": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "termsUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "evidenceUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "verifiedAt": {
+                    "type": "string",
+                    "format": "date-time"
                   }
                 },
                 "type": "object"
