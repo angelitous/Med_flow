@@ -56,6 +56,8 @@ Every model record pins:
 - exact checkpoint weights licence, terms URL and evidence URL.
 
 Repository source-code licence does not establish model-weight licence. Each checkpoint requires its own model-card/terms review. No weights are downloaded in CI.
+For `SYNTHETIC_ONLY` fixtures there are no actual model weights, so `weightsLicense.status` must be `NOT_APPLICABLE`; a source-code licence (e.g. the Whisper repository's MIT licence) must never be copied into a checkpoint-weight claim. For `PUBLIC_NON_PATIENT` benchmark runs, each exact model checkpoint must have its own `VERIFIED` weight-licence identifier and evidence. The first-phase model-family registry accepts only `whisper` and `qwen3_asr`; runtimes such as `faster-whisper` or `whisper.cpp` are not model families.
+
 
 ## 4. Dataset manifest
 
