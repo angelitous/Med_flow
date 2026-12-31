@@ -404,3 +404,38 @@ test("version 2 JSON schema permits the producer aggregate set and rejects unkno
   const schema = JSON.parse(await readFile(resolve("contracts/v2/event-envelope.schema.json"), "utf8"));
   assert.deepEqual(schema.properties.aggregatetype.enum, [...SUPPORTED_AGGREGATE_TYPES]);
 });
+
+
+test("current HPSIE PR #123 is pinned to the exact validated PR #108 integration head", () => {
+  const parent = plan.sequence.find(item => item.pullRequest === 108);
+  const stack = plan.approvedStacks.find(item =>
+    item.parentPullRequest === 108 &&
+    item.branch === "feat/hpsie-foundation-current-train-20261231"
+  );
+  assert.ok(parent, "current parent integration PR must be registered in the merge plan");
+  assert.ok(stack, "HPSIE PR #123 must be an explicit approved stack");
+  assert.equal(parent.branch, "integration/clinical-contract-mobile-first-20261225");
+  assert.equal(parent.headSha, "358e75c6cad8379ab3600f656b3c311c5869f9f8");
+  assert.equal(stack.baseBranch, parent.branch);
+  assert.equal(stack.baseSha, parent.headSha);
+  assert.deepEqual(stack.sharedFiles, []);
+
+  const candidateHead = "f".repeat(40);
+  const ancestry = new Set([
+    [plan.baseline.commit, parent.baseSha].join(":"),
+    [plan.baseline.commit, parent.headSha].join(":"),
+    [parent.baseSha, parent.headSha].join(":"),
+    [parent.headSha, candidateHead].join(":")
+  ]);
+  const isAncestor = (ancestor, descendant) =>
+    ancestor === descendant || ancestry.has(ancestor + ":" + descendant);
+  const result = validateCurrentBase(plan, {
+    baseRef: stack.baseBranch,
+    baseSha: stack.baseSha,
+    headRef: stack.branch,
+    headSha: candidateHead,
+    isAncestor
+  });
+  assert.equal(result.valid, true, result.errors.join(","));
+  assert.equal(validateMergePlan(plan, catalog).valid, true);
+});

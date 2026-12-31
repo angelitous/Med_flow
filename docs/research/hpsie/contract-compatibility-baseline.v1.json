@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0.0",
+  "baseline_branch": "feat/clinical-intelligence-census-governance-current-20261219",
+  "baseline_commit": "4b8f7d0168926342f51309b9c0e6e712f3d73a79",
+  "captured_at": "2026-12-18",
+  "policy": "Stage 1 and Stage 2 may not modify these files. A future contract change requires a new ADR, backward-compatibility analysis, migration/consumer plan and explicit reviewer approval before updating this fingerprint.",
+  "contracts": [
+    {
+      "path": "contracts/v1/voice-capture-session-create.schema.json",
+      "git_blob_sha": "fd254c81f62cb4c4aae4a55a7f6de705dc6a86b9",
+      "contract_title": "MEDFLOW Voice Capture Session Create v1",
+      "status": "frozen"
+    },
+    {
+      "path": "contracts/v1/voice-extraction-candidate.schema.json",
+      "git_blob_sha": "c832ea3e32683d5684a61dc6a2569bad95600436",
+      "contract_title": "MEDFLOW Voice Extraction Candidate v1",
+      "status": "frozen"
+    }
+  ]
+}
