@@ -16,7 +16,7 @@ The preferred compatibility model is to persist a voice capture session inside t
 - all bytes continue through the existing ADR-015 encrypted object-store, key-provider, malware-scanner, quarantine, retention, reconciliation and deletion ports;
 - PostgreSQL stores only scoped metadata, custody state, hashes and opaque object/session references.
 
-This proposal does **not** authorize a migration, MIME allowlist change, media adapter change, HTTP endpoint, microphone activation, ASR inference, transcript processing or PHI. Those require a later implementation PR after this ADR is independently reviewed and explicitly accepted.
+This proposal does **not** authorize a migration, MIME allowlist change, media adapter change, HTTP endpoint, microphone activation, ASR inference, transcript processing or PHI. No PHI is authorized or processed in this stage. Those require a later implementation PR after this ADR is independently reviewed and explicitly accepted.
 
 ## 2. Current repository facts and incompatibilities
 
