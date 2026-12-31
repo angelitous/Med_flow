@@ -8,6 +8,8 @@ export const HPSIE_ASR_PREDICTIONS_SCHEMA = "medflow.hpsie-asr-predictions.v1";
 export const HPSIE_ASR_REPORT_SCHEMA = "medflow.hpsie-asr-report.v1";
 
 export const MAX_AUDIO_BYTES = 52_428_800;
+export const MAX_MANIFEST_BYTES = 10_485_760;
+export const MAX_PREDICTION_FILE_BYTES = 104_857_600;
 export const MAX_SAMPLES = 50_000;
 export const MAX_MODELS = 8;
 export const MAX_TEXT_LENGTH = 20_000;
@@ -426,6 +428,9 @@ export function parseHpsiePredictionJsonl(content) {
   if (typeof content !== "string") {
     return { predictions: [], issues: [{ code: "PREDICTION_CONTENT_INVALID", path: "predictions", message: "Prediction content must be UTF-8 text" }] };
   }
+  if (Buffer.byteLength(content, "utf8") > MAX_PREDICTION_FILE_BYTES) {
+    return { predictions: [], issues: [{ code: "PREDICTION_FILE_TOO_LARGE", path: "predictions", message: "Prediction file exceeds the 100 MiB bound" }] };
+  }
   const lines = content.split(/\r?\n/u).filter(line => line.trim() !== "");
   if (lines.length > MAX_SAMPLES * MAX_MODELS) {
     return { predictions: [], issues: [{ code: "PREDICTION_FILE_TOO_LARGE", path: "predictions", message: "Prediction file exceeds the sample/model limit" }] };
@@ -520,6 +525,15 @@ export async function scoreHpsieAsrBenchmark({
   manifestBytes = Buffer.from(JSON.stringify(manifest)),
   predictionBytes = Buffer.from(JSON.stringify(predictions))
 } = {}) {
+  const manifestByteLength = Buffer.isBuffer(manifestBytes) ? manifestBytes.length : Buffer.byteLength(String(manifestBytes));
+  const predictionByteLength = Buffer.isBuffer(predictionBytes) ? predictionBytes.length : Buffer.byteLength(String(predictionBytes));
+  if (manifestByteLength > MAX_MANIFEST_BYTES || predictionByteLength > MAX_PREDICTION_FILE_BYTES) {
+    return {
+      status: "BLOCKED",
+      report: null,
+      issues: [{ code: "BENCHMARK_INPUT_SIZE_LIMIT", path: "inputs", message: "Manifest or predictions input exceeds configured size limits" }]
+    };
+  }
   const validation = validateHpsieAsrBenchmark(manifest);
   if (!validation.valid) {
     return { status: "BLOCKED", issues: validation.issues, report: null };
@@ -625,6 +639,8 @@ export async function scoreHpsieAsrBenchmark({
       runtimeVersion: model.runtimeVersion,
       checkpointSha256: model.checkpointSha256,
       configurationSha256: model.configurationSha256,
+      weightsLicenseIdentifier: model.weightsLicense.identifier,
+      weightsLicenseTermsUrl: model.weightsLicense.termsUrl,
       overall: aggregate(rows),
       bySplit: groupRows(rows, row => row.split),
       byTaskClass: groupRows(rows, row => row.taskClass)
@@ -643,6 +659,7 @@ export async function scoreHpsieAsrBenchmark({
       id: manifest.dataset.id,
       version: manifest.dataset.version,
       sourceUrl: manifest.dataset.sourceUrl,
+      releaseManifestSha256: manifest.dataset.releaseManifestSha256 ?? null,
       licenceIdentifier: manifest.dataset.license.identifier ?? null,
       licenceStatus: manifest.dataset.license.status
     },
