@@ -367,9 +367,37 @@ export function validateHpsieAsrBenchmark(manifest) {
   return { valid: issues.length === 0, issues };
 }
 
-async function sha256File(filePath) {
+function audioSignatureMatches(prefix, mediaType) {
+  if (mediaType === "audio/wav") {
+    return prefix.length >= 12 &&
+      prefix.toString("ascii", 0, 4) === "RIFF" &&
+      prefix.toString("ascii", 8, 12) === "WAVE";
+  }
+  if (mediaType === "audio/flac") return prefix.length >= 4 && prefix.toString("ascii", 0, 4) === "fLaC";
+  if (mediaType === "audio/ogg") return prefix.length >= 4 && prefix.toString("ascii", 0, 4) === "OggS";
+  if (mediaType === "audio/mpeg") {
+    return (prefix.length >= 3 && prefix.toString("ascii", 0, 3) === "ID3") ||
+      (prefix.length >= 2 && prefix[0] === 0xff && (prefix[1] & 0xe0) === 0xe0);
+  }
+  return false;
+}
+
+async function sha256File(filePath, mediaType, expectedBytes) {
   const hash = createHash("sha256");
-  for await (const chunk of createReadStream(filePath)) hash.update(chunk);
+  let totalBytes = 0;
+  let prefix = Buffer.alloc(0);
+  for await (const chunk of createReadStream(filePath)) {
+    totalBytes += chunk.length;
+    if (totalBytes > expectedBytes || totalBytes > MAX_AUDIO_BYTES) {
+      throw new Error("AUDIO_STREAM_SIZE_LIMIT");
+    }
+    if (prefix.length < 12) {
+      prefix = Buffer.concat([prefix, chunk.subarray(0, 12 - prefix.length)]);
+    }
+    hash.update(chunk);
+  }
+  if (totalBytes !== expectedBytes) throw new Error("AUDIO_STREAM_SIZE_MISMATCH");
+  if (!audioSignatureMatches(prefix, mediaType)) throw new Error("AUDIO_MEDIA_SIGNATURE_MISMATCH");
   return hash.digest("hex");
 }
 
@@ -420,12 +448,20 @@ async function verifyAudioSamples(manifest, audioRoot) {
         addIssue(issues, "AUDIO_SIZE_LIMIT_EXCEEDED", "samples[" + index + "].audio.bytes", "Audio exceeds the 50 MiB benchmark bound");
         continue;
       }
-      const actualHash = await sha256File(resolvedPath);
+      const actualHash = await sha256File(resolvedPath, sample.audio.mediaType, sample.audio.bytes);
       if (actualHash !== sample.audio.sha256) {
         addIssue(issues, "AUDIO_HASH_MISMATCH", "samples[" + index + "].audio.sha256", "Audio bytes do not match the pinned SHA-256");
       }
-    } catch {
-      addIssue(issues, "AUDIO_FILE_UNAVAILABLE", "samples[" + index + "].audio.path", "Audio file is missing or unreadable");
+    } catch (error) {
+      const code = error?.message === "AUDIO_MEDIA_SIGNATURE_MISMATCH" ? "AUDIO_MEDIA_SIGNATURE_MISMATCH"
+        : error?.message === "AUDIO_STREAM_SIZE_LIMIT" ? "AUDIO_SIZE_LIMIT_EXCEEDED"
+          : error?.message === "AUDIO_STREAM_SIZE_MISMATCH" ? "AUDIO_SIZE_MISMATCH"
+            : "AUDIO_FILE_UNAVAILABLE";
+      const message = code === "AUDIO_MEDIA_SIGNATURE_MISMATCH" ? "Audio bytes do not match the declared media type"
+        : code === "AUDIO_SIZE_LIMIT_EXCEEDED" ? "Audio stream exceeded the configured byte bound"
+          : code === "AUDIO_SIZE_MISMATCH" ? "Audio stream size differs from the pinned manifest"
+            : "Audio file is missing or unreadable";
+      addIssue(issues, code, "samples[" + index + "].audio", message);
     }
   }
   return issues;
