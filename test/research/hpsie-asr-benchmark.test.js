@@ -467,8 +467,22 @@ test("benchmark requires opaque speaker group tokens", async () => {
 test("benchmark rejects personal-looking identifiers and signed source URLs", async () => {
   const fixture = await makeFixture();
   try {
+    fixture.manifest.classification = "PUBLIC_NON_PATIENT";
     fixture.manifest.dataset.id = "John Doe";
     fixture.manifest.dataset.sourceUrl = "https://example.org/corpus?access_token=secret";
+    fixture.manifest.dataset.releaseManifestSha256 = "9".repeat(64);
+    fixture.manifest.dataset.license = {
+      status: "VERIFIED",
+      identifier: "CC0-1.0",
+      termsUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+      evidenceUrl: "https://example.org/licence-evidence",
+      verifiedAt: "2026-12-30T00:00:00.000Z"
+    };
+    for (const sample of fixture.manifest.samples) {
+      sample.taskClass = "public_read";
+      delete sample.riskTags;
+      delete sample.criticalSpans;
+    }
     const result = validateHpsieAsrBenchmark(fixture.manifest);
     assert.ok(result.issues.some(issue => issue.code === "UNSAFE_IDENTIFIER" && issue.path === "dataset.id"));
     assert.ok(result.issues.some(issue => issue.code === "HTTPS_URL_REQUIRED" && issue.path === "dataset.sourceUrl"));
