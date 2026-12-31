@@ -421,14 +421,16 @@ async function verifyAudioSamples(manifest, audioRoot) {
   return issues;
 }
 
-async function readPredictions(predictionsPath) {
-  const content = await (await import("node:fs/promises")).readFile(predictionsPath, "utf8");
-  const lines = content.split(/\r?\n/u).filter(line => line.trim() !== "");
-  const predictions = [];
+export function parseHpsiePredictionJsonl(content) {
   const issues = [];
+  if (typeof content !== "string") {
+    return { predictions: [], issues: [{ code: "PREDICTION_CONTENT_INVALID", path: "predictions", message: "Prediction content must be UTF-8 text" }] };
+  }
+  const lines = content.split(/\r?\n/u).filter(line => line.trim() !== "");
   if (lines.length > MAX_SAMPLES * MAX_MODELS) {
     return { predictions: [], issues: [{ code: "PREDICTION_FILE_TOO_LARGE", path: "predictions", message: "Prediction file exceeds the sample/model limit" }] };
   }
+  const predictions = [];
   for (let index = 0; index < lines.length; index += 1) {
     try {
       predictions.push(JSON.parse(lines[index]));
@@ -436,7 +438,7 @@ async function readPredictions(predictionsPath) {
       addIssue(issues, "PREDICTION_JSON_INVALID", "predictions[" + index + "]", "Prediction line is not valid JSON");
     }
   }
-  return { predictions, issues, bytes: Buffer.from(content, "utf8") };
+  return { predictions, issues };
 }
 
 function aggregate(rows) {
