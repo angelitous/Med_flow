@@ -44,8 +44,7 @@
         "id",
         "version",
         "sourceUrl",
-        "license",
-        "releaseManifestSha256"
+        "license"
       ],
       "properties": {
         "id": {
@@ -334,5 +333,59 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "classification": {
+            "const": "PUBLIC_NON_PATIENT"
+          }
+        },
+        "required": [
+          "classification"
+        ]
+      },
+      "then": {
+        "properties": {
+          "dataset": {
+            "required": [
+              "releaseManifestSha256"
+            ],
+            "properties": {
+              "license": {
+                "required": [
+                  "status",
+                  "identifier",
+                  "termsUrl",
+                  "evidenceUrl",
+                  "verifiedAt"
+                ],
+                "properties": {
+                  "status": {
+                    "const": "VERIFIED"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "dataset": {
+            "properties": {
+              "license": {
+                "properties": {
+                  "status": {
+                    "const": "NOT_APPLICABLE"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }
