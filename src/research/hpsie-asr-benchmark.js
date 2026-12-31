@@ -40,6 +40,7 @@ const TASK_CLASSES = new Set([
 ]);
 const SPLITS = new Set(["development", "test"]);
 const CLASSIFICATIONS = new Set(["PUBLIC_NON_PATIENT", "SYNTHETIC_ONLY"]);
+const ASR_MODEL_FAMILIES = new Set(["whisper", "qwen3_asr"]);
 const AUDIO_MEDIA_TYPES = new Set(["audio/wav", "audio/mpeg", "audio/flac", "audio/ogg"]);
 
 function isObject(value) {
@@ -285,6 +286,9 @@ export function validateHpsieAsrBenchmark(manifest) {
       if (modelIds.has(model.id)) addIssue(issues, "MODEL_ID_DUPLICATE", path + ".id", "Model ids must be unique");
       modelIds.add(model.id);
       requireSafeIdentifier(model.family, path + ".family", issues);
+      if (!ASR_MODEL_FAMILIES.has(model.family)) {
+        addIssue(issues, "MODEL_FAMILY_NOT_REGISTERED", path + ".family", "First benchmark phase permits only registered Whisper and Qwen3-ASR model families");
+      }
       if (model.family) families.add(model.family);
       requireSafeIdentifier(model.checkpoint, path + ".checkpoint", issues, /^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$/);
       requireSafeIdentifier(model.revision, path + ".revision", issues);
@@ -292,12 +296,19 @@ export function validateHpsieAsrBenchmark(manifest) {
       requireSafeIdentifier(model.runtimeVersion, path + ".runtimeVersion", issues);
       requireHash(model.checkpointSha256, path + ".checkpointSha256", issues);
       requireHash(model.configurationSha256, path + ".configurationSha256", issues);
-      if (model.weightsLicense?.status !== "VERIFIED") {
-        addIssue(issues, "MODEL_WEIGHTS_LICENSE_UNVERIFIED", path + ".weightsLicense.status", "Each exact checkpoint requires a verified weights licence");
+      if (manifest.classification === "PUBLIC_NON_PATIENT") {
+        if (model.weightsLicense?.status !== "VERIFIED") {
+          addIssue(issues, "MODEL_WEIGHTS_LICENSE_UNVERIFIED", path + ".weightsLicense.status", "Each exact public benchmark checkpoint requires a verified weights licence");
+        }
+        requireSafeIdentifier(model.weightsLicense?.identifier, path + ".weightsLicense.identifier", issues);
+        requireHttpsUrl(model.weightsLicense?.termsUrl, path + ".weightsLicense.termsUrl", issues);
+        requireHttpsUrl(model.weightsLicense?.evidenceUrl, path + ".weightsLicense.evidenceUrl", issues);
+      } else if (model.weightsLicense?.status !== "NOT_APPLICABLE" ||
+          model.weightsLicense.identifier !== undefined ||
+          model.weightsLicense.termsUrl !== undefined ||
+          model.weightsLicense.evidenceUrl !== undefined) {
+        addIssue(issues, "SYNTHETIC_WEIGHTS_LICENSE_MUST_BE_NOT_APPLICABLE", path + ".weightsLicense", "Synthetic fixtures do not contain model weights and must not claim a checkpoint licence");
       }
-      requireText(model.weightsLicense?.identifier, path + ".weightsLicense.identifier", issues);
-      requireHttpsUrl(model.weightsLicense?.termsUrl, path + ".weightsLicense.termsUrl", issues);
-      requireHttpsUrl(model.weightsLicense?.evidenceUrl, path + ".weightsLicense.evidenceUrl", issues);
     }
     if (families.size < 2) {
       addIssue(issues, "INDEPENDENT_MODEL_FAMILIES_REQUIRED", "models", "At least two distinct ASR model families are required; runtime variants do not count as independent models");
@@ -734,8 +745,9 @@ export async function scoreHpsieAsrBenchmark({
       runtimeVersion: model.runtimeVersion,
       checkpointSha256: model.checkpointSha256,
       configurationSha256: model.configurationSha256,
-      weightsLicenseIdentifier: model.weightsLicense.identifier,
-      weightsLicenseTermsUrl: model.weightsLicense.termsUrl,
+      weightsLicenseStatus: model.weightsLicense.status,
+      weightsLicenseIdentifier: model.weightsLicense.identifier ?? null,
+      weightsLicenseTermsUrl: model.weightsLicense.termsUrl ?? null,
       overall: aggregate(rows),
       bySplit: groupRows(rows, row => row.split),
       byTaskClass: groupRows(rows, row => row.taskClass)
