@@ -216,6 +216,7 @@ test("public non-patient datasets require package-specific verified licence evid
       id: "common-voice-es-mx",
       version: "26.0",
       sourceUrl: "https://commonvoice.mozilla.org/",
+      releaseManifestSha256: "9".repeat(64),
       license: {
         status: "VERIFIED",
         identifier: "CC0-1.0",
