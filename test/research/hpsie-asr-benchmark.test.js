@@ -263,8 +263,8 @@ test("public non-patient datasets require package-specific verified licence evid
     },
     splitPolicy: { kind: "SPEAKER_DISJOINT", seed: "seed-v1" },
     models: [
-      { id: "whisper", family: "whisper", checkpoint: "w", revision: "1", runtime: "r", runtimeVersion: "1", checkpointSha256: "a".repeat(64), configurationSha256: "b".repeat(64), weightsLicense: { status: "VERIFIED", identifier: "MIT", termsUrl: "https://opensource.org/license/mit/", evidenceUrl: "https://github.com/openai/whisper" } },
-      { id: "qwen", family: "qwen3_asr", checkpoint: "q", revision: "1", runtime: "r", runtimeVersion: "1", checkpointSha256: "c".repeat(64), configurationSha256: "d".repeat(64), weightsLicense: { status: "VERIFIED", identifier: "Apache-2.0", termsUrl: "https://www.apache.org/licenses/LICENSE-2.0", evidenceUrl: "https://github.com/QwenLM/Qwen3-ASR" } }
+      { id: "whisper", family: "whisper", checkpoint: "w", revision: "1", runtime: "r", runtimeVersion: "1", checkpointSha256: "a".repeat(64), configurationSha256: "b".repeat(64), weightsLicense: { status: "NOT_APPLICABLE" } },
+      { id: "qwen", family: "qwen3_asr", checkpoint: "q", revision: "1", runtime: "r", runtimeVersion: "1", checkpointSha256: "c".repeat(64), configurationSha256: "d".repeat(64), weightsLicense: { status: "NOT_APPLICABLE" } }
     ],
     samples: [
       { id: "one", split: "development", locale: "es-MX", taskClass: "public_read", speakerGroupId: "sg_1111111111111111", audio: { path: "one.wav", mediaType: "audio/wav", bytes: 1, sha256: "e".repeat(64) }, reference: "Hola." },
@@ -288,8 +288,8 @@ test("benchmark blocks patient data, online execution policy and cross-split spe
     dataset: { id: "synthetic", version: "1", sourceUrl: "urn:medflow:synthetic", license: { status: "NOT_APPLICABLE" } },
     splitPolicy: { kind: "SPEAKER_DISJOINT", seed: "v1" },
     models: [
-      { id: "w", family: "whisper", checkpoint: "w", revision: "1", runtime: "r", runtimeVersion: "1", checkpointSha256: "a".repeat(64), configurationSha256: "b".repeat(64), weightsLicense: { status: "VERIFIED", identifier: "MIT", termsUrl: "https://opensource.org/license/mit/", evidenceUrl: "https://github.com/openai/whisper" } },
-      { id: "q", family: "qwen3_asr", checkpoint: "q", revision: "1", runtime: "r", runtimeVersion: "1", checkpointSha256: "c".repeat(64), configurationSha256: "d".repeat(64), weightsLicense: { status: "VERIFIED", identifier: "Apache-2.0", termsUrl: "https://www.apache.org/licenses/LICENSE-2.0", evidenceUrl: "https://github.com/QwenLM/Qwen3-ASR" } }
+      { id: "w", family: "whisper", checkpoint: "w", revision: "1", runtime: "r", runtimeVersion: "1", checkpointSha256: "a".repeat(64), configurationSha256: "b".repeat(64), weightsLicense: { status: "NOT_APPLICABLE" } },
+      { id: "q", family: "qwen3_asr", checkpoint: "q", revision: "1", runtime: "r", runtimeVersion: "1", checkpointSha256: "c".repeat(64), configurationSha256: "d".repeat(64), weightsLicense: { status: "NOT_APPLICABLE" } }
     ],
     samples: [
       { id: "one", split: "development", locale: "es-MX", taskClass: "synthetic_dialogue", speakerGroupId: "sg_aaaaaaaaaaaaaaaa", audio: { path: "one.wav", mediaType: "audio/wav", bytes: 1, sha256: "e".repeat(64) }, reference: "Hola." },
@@ -388,8 +388,8 @@ test("benchmark prohibits duplicate audio content across samples", () => {
     dataset: { id: "synthetic", version: "1", sourceUrl: "urn:medflow:synthetic", license: { status: "NOT_APPLICABLE" } },
     splitPolicy: { kind: "SPEAKER_DISJOINT", seed: "v1" },
     models: [
-      { id: "w", family: "whisper", checkpoint: "w", revision: "1", runtime: "r", runtimeVersion: "1", checkpointSha256: "a".repeat(64), configurationSha256: "b".repeat(64), weightsLicense: { status: "VERIFIED", identifier: "MIT", termsUrl: "https://opensource.org/license/mit/", evidenceUrl: "https://github.com/openai/whisper" } },
-      { id: "q", family: "qwen3_asr", checkpoint: "q", revision: "1", runtime: "r", runtimeVersion: "1", checkpointSha256: "c".repeat(64), configurationSha256: "d".repeat(64), weightsLicense: { status: "VERIFIED", identifier: "Apache-2.0", termsUrl: "https://www.apache.org/licenses/LICENSE-2.0", evidenceUrl: "https://github.com/QwenLM/Qwen3-ASR" } }
+      { id: "w", family: "whisper", checkpoint: "w", revision: "1", runtime: "r", runtimeVersion: "1", checkpointSha256: "a".repeat(64), configurationSha256: "b".repeat(64), weightsLicense: { status: "NOT_APPLICABLE" } },
+      { id: "q", family: "qwen3_asr", checkpoint: "q", revision: "1", runtime: "r", runtimeVersion: "1", checkpointSha256: "c".repeat(64), configurationSha256: "d".repeat(64), weightsLicense: { status: "NOT_APPLICABLE" } }
     ],
     samples: [
       { id: "one", split: "development", locale: "es-MX", taskClass: "synthetic_dialogue", speakerGroupId: "sg_aaaaaaaaaaaaaaaa", audio: { path: "one.wav", mediaType: "audio/wav", bytes: 1, sha256: "e".repeat(64) }, reference: "Hola." },
