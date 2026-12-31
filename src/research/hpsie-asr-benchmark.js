@@ -220,8 +220,12 @@ function validateLicense(license, classification, path, issues) {
     if (license.verifiedAt && Number.isNaN(Date.parse(license.verifiedAt))) {
       addIssue(issues, "DATASET_LICENSE_TIMESTAMP_INVALID", path + ".verifiedAt", "verifiedAt must be an ISO-compatible timestamp");
     }
-  } else if (license.status !== "NOT_APPLICABLE") {
-    addIssue(issues, "SYNTHETIC_LICENSE_STATUS_INVALID", path + ".status", "Synthetic fixtures must use NOT_APPLICABLE and must not imply a third-party corpus licence");
+  } else if (license.status !== "NOT_APPLICABLE" ||
+      license.identifier !== undefined ||
+      license.termsUrl !== undefined ||
+      license.evidenceUrl !== undefined ||
+      license.verifiedAt !== undefined) {
+    addIssue(issues, "SYNTHETIC_LICENSE_STATUS_INVALID", path, "Synthetic fixtures must use NOT_APPLICABLE without third-party licence identifiers or evidence");
   }
 }
 
