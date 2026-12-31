@@ -34,6 +34,32 @@ Open http://localhost:4173.
 
 **Demo boundary:** role switching is a presentation feature, not institutional authentication. Data is synthetic and stored in process memory; it resets when the server stops. No real patient data, clinical decisions, external write-back or production integrations are supported.
 
+### Recommended hospital-presentation environment
+
+For a repeatable presentation, use the isolated Docker Compose environment rather than `npm start` alone. It starts MEDFLOW in explicit DEMO mode with a dedicated PostgreSQL database for synthetic encounters, beds, transfers, Workforce records and the task queue with append-only task history.
+
+**Windows (PowerShell):**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deployment\start-demo.ps1
+```
+
+**Stop without deleting synthetic records:**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deployment\stop-demo.ps1
+```
+
+The launcher creates `deployment/demo.env` with local-only random credentials when it does not exist, starts the isolated stack, checks the main pages and APIs, and opens `http://127.0.0.1:4173/`. The stop script preserves the PostgreSQL volume. Do not expose this loopback-only DEMO stack to a hospital network or enter patient information.
+
+Presentation workspaces:
+- [Hospital command center](http://127.0.0.1:4173/)
+- [Persisted synthetic operations](http://127.0.0.1:4173/synthetic-operations.html)
+- [Synthetic hospital and scenario laboratory](http://127.0.0.1:4173/synthetic-hospital.html)
+
+The command center task board reads the PostgreSQL-backed synthetic queue. Nine stable seed tasks load across the three modeled hospitals, and a requested consultation automatically creates a specialist follow-up task, while synthetic encounter discharge creates a quality follow-up task; both are linked to the encounter in their originating database transaction. DEMO users can advance tasks assigned to their selected role; Direction / IT can reassign or supervise. Each state change uses optimistic versioning, idempotency and append-only task events. For a read-only runtime check run `npm run medflow:demo:smoke` while the stack is running. CI creates and completes a task, runs a synthetic encounter through transfer and discharge, restarts the application container and verifies that both histories remain queryable from PostgreSQL.
+
+
 ## First persisted core slice — institutional IAM and PostgreSQL
 
 The branch now contains a separate core API boundary at /core/v1/*, distinct from the synthetic /api/* demo. This first persisted vertical slice includes:

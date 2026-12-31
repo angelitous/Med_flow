@@ -1,6 +1,6 @@
-import { createHash } from "node:crypto";
-import { createReadStream, createWriteStream } from "node:fs";
-import { lstat, link, mkdir, open, readFile, rename, rm, stat, unlink, writeFile } from "node:fs/promises";
+import { createHash, randomUUID } from "node:crypto";
+import { constants as fsConstants } from "node:fs";
+import { lstat, link, mkdir, open, rename, rm, unlink } from "node:fs/promises";
 import { dirname, extname, resolve } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { Readable, Transform, Writable } from "node:stream";
@@ -25,10 +25,117 @@ function sha256(value) {
   return createHash("sha256").update(value).digest("hex");
 }
 
-export async function sha256File(path) {
+const TRUSTED_DOWNLOAD_HOSTS = Object.freeze([
+  "physionet.org",
+  "dgis.salud.gob.mx",
+  "ensanut.insp.mx",
+  "cms.gov",
+  "ohdsi.github.io",
+  "synthetichealth.github.io",
+  "github.com",
+  "githubusercontent.com"
+]);
+const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "::1"]);
+
+function validateDownloadUrl(value, { allowedHosts = TRUSTED_DOWNLOAD_HOSTS, allowLoopbackHttp = false } = {}) {
+  let target;
+  try { target = new URL(value); }
+  catch { fail("INVALID_DOWNLOAD_URL", "Download URL must be an absolute HTTP(S) URL"); }
+  const hostname = target.hostname.toLowerCase().replace(/^\[|\]$/g, "").replace(/\.$/, "");
+  if (target.username || target.password || target.hash || !hostname) {
+    fail("INVALID_DOWNLOAD_URL", "Download URL cannot contain credentials, fragments or an empty host");
+  }
+  if (!Array.isArray(allowedHosts) || allowedHosts.length === 0 ||
+      !allowedHosts.every(host => typeof host === "string" && host.length > 0 && !host.includes("/") && !host.includes(":"))) {
+    fail("INVALID_DOWNLOAD_CONFIGURATION", "allowedHosts must be a non-empty list of DNS hostnames");
+  }
+  const normalizedAllowlist = allowedHosts.map(host => host.toLowerCase().replace(/^\./, "").replace(/\.$/, ""));
+  const hostAllowed = normalizedAllowlist.some(host => hostname === host || hostname.endsWith("." + host));
+  if (!hostAllowed) fail("DOWNLOAD_HOST_NOT_ALLOWED", "Download host is not in the reviewed source allowlist");
+  const loopbackHttp = allowLoopbackHttp && target.protocol === "http:" && LOOPBACK_HOSTS.has(hostname);
+  if (target.protocol !== "https:" && !loopbackHttp) {
+    fail("DOWNLOAD_PROTOCOL_FORBIDDEN", "External data-source downloads require HTTPS; HTTP is permitted only for explicit loopback tests");
+  }
+  if (target.protocol === "https:" && target.port && target.port !== "443") {
+    fail("DOWNLOAD_PORT_FORBIDDEN", "External data-source downloads must use the standard HTTPS port");
+  }
+  return target;
+}
+
+async function fetchWithValidatedRedirects(fetchImpl, initialUrl, options, urlPolicy) {
+  let current = validateDownloadUrl(initialUrl, urlPolicy);
+  for (let redirectCount = 0; redirectCount <= 5; redirectCount += 1) {
+    const response = await fetchImpl(current.href, { ...options, redirect: "manual" });
+    if (![301, 302, 303, 307, 308].includes(response.status)) return response;
+    const location = response.headers?.get("location");
+    await response.body?.cancel().catch(() => {});
+    if (!location) fail("INVALID_DOWNLOAD_REDIRECT", "Redirect response did not include a Location header");
+    if (redirectCount === 5) fail("TOO_MANY_DOWNLOAD_REDIRECTS", "Download exceeded the maximum of five validated redirects");
+    current = validateDownloadUrl(new URL(location, current).href, urlPolicy);
+  }
+  fail("TOO_MANY_DOWNLOAD_REDIRECTS", "Download exceeded the maximum of five validated redirects");
+}
+
+async function openVerifiedRegularFile(path) {
+  let handle;
+  try {
+    handle = await open(path, fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW ?? 0) | (fsConstants.O_NONBLOCK ?? 0));
+  } catch (error) {
+    if (error.code === "ELOOP") fail("UNSAFE_ARTIFACT_PATH", "Symbolic links are not accepted for artifact verification", error);
+    throw error;
+  }
+  try {
+    const [opened, named] = await Promise.all([
+      handle.stat({ bigint: true }),
+      lstat(path, { bigint: true })
+    ]);
+    if (!opened.isFile() || !named.isFile() || named.isSymbolicLink() ||
+        opened.nlink !== 1n || named.nlink !== 1n ||
+        opened.dev !== named.dev || opened.ino !== named.ino) {
+      fail("UNSAFE_ARTIFACT_PATH", "Artifact path must identify one regular file opened without following symbolic links");
+    }
+    if (opened.size === 0n) fail("EMPTY_OR_NONFILE_ARTIFACT", "Artifact is empty or is not a regular file");
+    return { handle, metadata: opened };
+  } catch (error) {
+    await handle.close().catch(() => {});
+    throw error;
+  }
+}
+
+async function assertFileUnchanged(handle, originalMetadata) {
+  const current = await handle.stat({ bigint: true });
+  if (!current.isFile() || current.dev !== originalMetadata.dev || current.ino !== originalMetadata.ino ||
+      current.size !== originalMetadata.size || current.mtimeNs !== originalMetadata.mtimeNs ||
+      current.ctimeNs !== originalMetadata.ctimeNs) {
+    fail("FILE_CHANGED_DURING_VERIFICATION", "Artifact changed while its bytes were being verified");
+  }
+}
+
+async function assertPathMatchesHandle(path, handle, originalMetadata) {
+  const [opened, named] = await Promise.all([
+    handle.stat({ bigint: true }),
+    lstat(path, { bigint: true })
+  ]);
+  if (!opened.isFile() || !named.isFile() || named.isSymbolicLink() ||
+      opened.nlink !== 1n || named.nlink !== 1n ||
+      opened.dev !== originalMetadata.dev || opened.ino !== originalMetadata.ino ||
+      named.dev !== originalMetadata.dev || named.ino !== originalMetadata.ino) {
+    fail("UNSAFE_ARTIFACT_PATH", "Artifact path changed identity before publication");
+  }
+}
+
+async function sha256OpenFile(handle, metadata) {
   const hash = createHash("sha256");
-  for await (const chunk of createReadStream(path)) hash.update(chunk);
+  const stream = handle.createReadStream({ autoClose: false, start: 0 });
+  for await (const chunk of stream) hash.update(chunk);
+  await assertFileUnchanged(handle, metadata);
   return hash.digest("hex");
+}
+
+export async function sha256File(path) {
+  const opened = await openVerifiedRegularFile(path);
+  try { return await sha256OpenFile(opened.handle, opened.metadata); }
+  finally { await opened.handle.close(); }
 }
 
 function parseContentRange(value) {
@@ -38,41 +145,120 @@ function parseContentRange(value) {
 }
 
 async function persistResumeState(path, value) {
-  const temporary = path + ".tmp";
-  await writeFile(temporary, JSON.stringify(value) + "\n", { encoding: "utf8" });
-  await rename(temporary, path);
+  const temporary = path + "." + randomUUID() + ".tmp";
+  const flags = fsConstants.O_WRONLY | fsConstants.O_CREAT | fsConstants.O_EXCL | (fsConstants.O_NOFOLLOW ?? 0);
+  const handle = await open(temporary, flags, 0o600);
+  try {
+    await handle.writeFile(JSON.stringify(value) + "\n", { encoding: "utf8" });
+    await handle.sync();
+  } catch (error) {
+    await handle.close().catch(() => {});
+    await rm(temporary, { force: true });
+    throw error;
+  }
+  await handle.close();
+  try { await rename(temporary, path); }
+  catch (error) {
+    await rm(temporary, { force: true });
+    throw error;
+  }
 }
 
-async function writeResponseBody(response, partialPath, append, maxBytes) {
+async function writeResponseBody(response, partialPath, append, maxBytes, expectedPartialSha256 = null) {
   if (!response.body) fail("EMPTY_HTTP_BODY", "The download response did not contain a body");
-  let total = append ? (await stat(partialPath)).size : 0;
-  const limiter = new Transform({
-    transform(chunk, encoding, callback) {
-      total += chunk.length;
-      if (total > maxBytes) callback(Object.assign(new Error("Download exceeds configured byte limit"), { code: "DOWNLOAD_SIZE_LIMIT_EXCEEDED" }));
-      else callback(null, chunk);
+  let handle;
+  try {
+    handle = await open(
+      partialPath,
+      fsConstants.O_RDWR | (append ? fsConstants.O_APPEND : 0) |
+        (fsConstants.O_NOFOLLOW ?? 0) | (fsConstants.O_NONBLOCK ?? 0),
+      0o600
+    );
+  } catch (error) {
+    if (error.code !== "ENOENT") {
+      if (error.code === "ELOOP") fail("UNSAFE_PARTIAL_PATH", "Symbolic links are not accepted for partial downloads", error);
+      throw error;
     }
-  });
-  await pipeline(
-    Readable.fromWeb(response.body),
-    limiter,
-    createWriteStream(partialPath, { flags: append ? "a" : "w", mode: 0o600 })
-  );
-  return total;
+    handle = await open(
+      partialPath,
+      fsConstants.O_RDWR | fsConstants.O_CREAT | fsConstants.O_EXCL |
+        (fsConstants.O_NOFOLLOW ?? 0) | (fsConstants.O_NONBLOCK ?? 0),
+      0o600
+    );
+  }
+  try {
+    const [opened, named] = await Promise.all([
+      handle.stat({ bigint: true }),
+      lstat(partialPath, { bigint: true })
+    ]);
+    if (!opened.isFile() || !named.isFile() || named.isSymbolicLink() ||
+        opened.nlink !== 1n || named.nlink !== 1n ||
+        opened.dev !== named.dev || opened.ino !== named.ino) {
+      fail("UNSAFE_PARTIAL_PATH", "Partial download must be a single regular file opened without following symbolic links");
+    }
+    if (append) {
+      if (!expectedPartialSha256 || await sha256OpenFile(handle, opened) !== expectedPartialSha256) {
+        fail("PARTIAL_FILE_CHANGED", "Saved partial file no longer matches its verified resume digest");
+      }
+    } else {
+      await handle.truncate(0);
+    }
+    let total = append ? Number(opened.size) : 0;
+    if (!Number.isSafeInteger(total) || total > maxBytes) {
+      fail("DOWNLOAD_SIZE_LIMIT_EXCEEDED", "Saved partial download already exceeds the configured byte limit");
+    }
+    const limiter = new Transform({
+      transform(chunk, encoding, callback) {
+        total += chunk.length;
+        if (total > maxBytes) callback(Object.assign(new Error("Download exceeds configured byte limit"), { code: "DOWNLOAD_SIZE_LIMIT_EXCEEDED" }));
+        else callback(null, chunk);
+      }
+    });
+    await pipeline(
+      Readable.fromWeb(response.body),
+      limiter,
+      handle.createWriteStream({ autoClose: false })
+    );
+    await handle.sync();
+    const finalStats = await handle.stat({ bigint: true });
+    if (!finalStats.isFile() || Number(finalStats.size) !== total) {
+      fail("PARTIAL_FILE_CHANGED", "Partial download size changed before the write completed");
+    }
+    await assertPathMatchesHandle(partialPath, handle, finalStats);
+    return { handle, metadata: finalStats, total };
+  } catch (error) {
+    await handle.close().catch(() => {});
+    throw error;
+  }
 }
 
 async function readResumeState(statePath) {
+  let opened;
   try {
-    const value = JSON.parse(await readFile(statePath, "utf8"));
-    if (!value || typeof value.url !== "string" || typeof value.partialBytes !== "number" || !HASH_PATTERN.test(value.partialSha256 || "")) return null;
+    opened = await openVerifiedRegularFile(statePath);
+    if (opened.metadata.size > 4096n) return null;
+    const raw = await opened.handle.readFile({ encoding: "utf8" });
+    await assertFileUnchanged(opened.handle, opened.metadata);
+    const value = JSON.parse(raw);
+    if (!value || !HASH_PATTERN.test(value.sourceKey || "") ||
+        typeof value.partialBytes !== "number" || !Number.isSafeInteger(value.partialBytes) ||
+        !HASH_PATTERN.test(value.partialSha256 || "")) return null;
     return value;
   } catch {
     return null;
+  } finally {
+    if (opened) await opened.handle.close().catch(() => {});
   }
 }
 
 function retryable(error) {
-  if (["EXPECTED_SHA256_MISMATCH", "ARCHIVE_INTEGRITY_FAILED", "DOWNLOAD_SIZE_LIMIT_EXCEEDED", "INVALID_DOWNLOAD_CONFIGURATION", "DESTINATION_EXISTS"].includes(error?.code) ||
+  if ([
+    "EXPECTED_SHA256_MISMATCH", "ARCHIVE_INTEGRITY_FAILED", "DOWNLOAD_SIZE_LIMIT_EXCEEDED",
+    "INVALID_DOWNLOAD_CONFIGURATION", "INVALID_DOWNLOAD_URL", "DOWNLOAD_HOST_NOT_ALLOWED",
+    "DOWNLOAD_PROTOCOL_FORBIDDEN", "DOWNLOAD_PORT_FORBIDDEN", "INVALID_DOWNLOAD_REDIRECT",
+    "TOO_MANY_DOWNLOAD_REDIRECTS", "UNSAFE_ARTIFACT_PATH", "UNSAFE_PARTIAL_PATH",
+    "FILE_CHANGED_DURING_VERIFICATION", "PARTIAL_FILE_CHANGED", "DESTINATION_EXISTS"
+  ].includes(error?.code) ||
       String(error?.code || "").startsWith("ZIP_") || error?.code === "MULTIDISK_ZIP_UNSUPPORTED") return false;
   if (error?.code && ["HTTP_400", "HTTP_401", "HTTP_403", "HTTP_404", "HTTP_410"].includes(error.code)) return false;
   return true;
@@ -98,11 +284,16 @@ export async function downloadResumableArtifact({
   sleep = milliseconds => new Promise(resolveSleep => setTimeout(resolveSleep, milliseconds)),
   random = Math.random,
   onRetry = noop,
-  force = false
+  force = false,
+  allowedHosts = TRUSTED_DOWNLOAD_HOSTS,
+  allowLoopbackHttp = false
 } = {}) {
-  if (typeof url !== "string" || !/^https?:\/\//i.test(url) || typeof destination !== "string" || !destination.trim()) {
-    fail("INVALID_DOWNLOAD_CONFIGURATION", "An HTTP(S) URL and destination path are required");
+  if (typeof url !== "string" || typeof destination !== "string" || !destination.trim()) {
+    fail("INVALID_DOWNLOAD_CONFIGURATION", "An approved HTTP(S) URL and destination path are required");
   }
+  const normalizedUrl = validateDownloadUrl(url, { allowedHosts, allowLoopbackHttp });
+  const requestUrl = normalizedUrl.href;
+  const sourceKey = sha256(requestUrl);
   if (typeof fetchImpl !== "function" || !Number.isSafeInteger(maxRetries) || maxRetries < 0 || maxRetries > 12 ||
       !Number.isSafeInteger(maxBytes) || maxBytes < 1 || !Number.isFinite(baseDelayMs) || baseDelayMs < 0 ||
       !Number.isFinite(maxDelayMs) || maxDelayMs < baseDelayMs) {
@@ -118,14 +309,20 @@ export async function downloadResumableArtifact({
   await mkdir(dirname(finalPath), { recursive: true });
 
   try {
-    const existing = await stat(finalPath);
-    if (existing.isFile() && !force) {
-      const digest = await sha256File(finalPath);
-      if (expectedSha256 && digest !== expectedSha256) fail("DESTINATION_EXISTS", "Destination exists but does not match the expected SHA-256 digest");
-      const archive = await verifyArchiveIntegrity(finalPath);
-      return { status: "ALREADY_PRESENT", path: finalPath, sizeBytes: existing.size, sha256: digest, verificationMode: expectedSha256 ? "PROVIDER_SHA256_MATCHED" : "LOCAL_SHA256_ONLY", archive };
+    const existing = await openVerifiedRegularFile(finalPath);
+    try {
+      if (!force) {
+        const digest = await sha256OpenFile(existing.handle, existing.metadata);
+        if (expectedSha256 && digest !== expectedSha256) fail("DESTINATION_EXISTS", "Destination exists but does not match the expected SHA-256 digest");
+        const archive = await verifyArchiveIntegrityHandle(existing.handle, finalPath, existing.metadata);
+        return {
+          status: "ALREADY_PRESENT", path: finalPath, sizeBytes: Number(existing.metadata.size), sha256: digest,
+          verificationMode: expectedSha256 ? "PROVIDER_SHA256_MATCHED" : "LOCAL_SHA256_ONLY", archive
+        };
+      }
+    } finally {
+      await existing.handle.close();
     }
-    if (!existing.isFile()) fail("DESTINATION_NOT_REGULAR_FILE", "The destination exists and is not a regular file");
     // Keep the last known-good artifact until the replacement has been fully
     // downloaded, checksummed and archive-verified. --force is not destructive.
   } catch (error) {
@@ -133,11 +330,16 @@ export async function downloadResumableArtifact({
   }
 
   let resume = await readResumeState(statePath);
-  if (resume && (resume.url !== url || !resume.validator || !["etag", "last-modified"].includes(resume.validatorType))) resume = null;
+  if (resume && (resume.sourceKey !== sourceKey || !resume.validator || !["etag", "last-modified"].includes(resume.validatorType))) resume = null;
   if (resume) {
     try {
-      if ((await stat(partialPath)).size !== resume.partialBytes || resume.partialBytes <= 0 ||
-          await sha256File(partialPath) !== resume.partialSha256) resume = null;
+      const partial = await openVerifiedRegularFile(partialPath);
+      try {
+        if (Number(partial.metadata.size) !== resume.partialBytes || resume.partialBytes <= 0 ||
+            await sha256OpenFile(partial.handle, partial.metadata) !== resume.partialSha256) resume = null;
+      } finally {
+        await partial.handle.close();
+      }
     } catch { resume = null; }
   }
   if (!resume) {
@@ -156,7 +358,12 @@ export async function downloadResumableArtifact({
       headers["If-Range"] = resume.validator;
     }
     try {
-      const response = await fetchImpl(url, { method: "GET", headers, redirect: "follow" });
+      const response = await fetchWithValidatedRedirects(
+        fetchImpl,
+        requestUrl,
+        { method: "GET", headers },
+        { allowedHosts, allowLoopbackHttp }
+      );
       if (response.status === 416 && offset > 0) {
         await response.body?.cancel().catch(() => {});
         await rm(partialPath, { force: true });
@@ -191,36 +398,49 @@ export async function downloadResumableArtifact({
         expectedTotal = Number(response.headers.get("content-length")) || null;
       }
 
-      const byteCount = await writeResponseBody(response, partialPath, append, maxBytes);
-      if (expectedTotal !== null && byteCount !== expectedTotal) fail("INCOMPLETE_DOWNLOAD", "Downloaded byte count does not match the server's declared object length");
-      const digest = await sha256File(partialPath);
-      if (expectedSha256 && digest !== expectedSha256) fail("EXPECTED_SHA256_MISMATCH", "Downloaded artifact does not match the independently supplied SHA-256 digest");
-      const archive = await verifyArchiveIntegrity(partialPath);
-      const handle = await open(partialPath, "r");
-      try { await handle.sync(); } finally { await handle.close(); }
+      const written = await writeResponseBody(
+        response, partialPath, append, maxBytes, append ? resume?.partialSha256 : null
+      );
+      const byteCount = written.total;
       try {
-        if (force) {
-          // Same-directory rename atomically replaces the prior file on supported
-          // filesystems; on failure the last known-good destination remains intact.
-          await rename(partialPath, finalPath);
-        } else {
-          await link(partialPath, finalPath);
-          await unlink(partialPath);
+        if (expectedTotal !== null && byteCount !== expectedTotal) fail("INCOMPLETE_DOWNLOAD", "Downloaded byte count does not match the server's declared object length");
+        const digest = await sha256OpenFile(written.handle, written.metadata);
+        if (expectedSha256 && digest !== expectedSha256) fail("EXPECTED_SHA256_MISMATCH", "Downloaded artifact does not match the independently supplied SHA-256 digest");
+        const archive = await verifyArchiveIntegrityHandle(written.handle, partialPath, written.metadata);
+        await written.handle.sync();
+        await assertPathMatchesHandle(partialPath, written.handle, written.metadata);
+        try {
+          if (force) {
+            // Same-directory rename atomically replaces the prior file on supported
+            // filesystems; on failure the last known-good destination remains intact.
+            await rename(partialPath, finalPath);
+          } else {
+            await link(partialPath, finalPath);
+            await unlink(partialPath);
+          }
+        } catch (error) {
+          if (error.code === "EEXIST") fail("DESTINATION_EXISTS", "Another process published the destination during download");
+          throw error;
         }
-      } catch (error) {
-        if (error.code === "EEXIST") fail("DESTINATION_EXISTS", "Another process published the destination during download");
-        throw error;
+        await assertPathMatchesHandle(finalPath, written.handle, written.metadata);
+        await rm(statePath, { force: true });
+        return {
+          status: "DOWNLOADED_AND_VERIFIED", path: finalPath, sizeBytes: byteCount, sha256: digest,
+          verificationMode: expectedSha256 ? "PROVIDER_SHA256_MATCHED" : "LOCAL_SHA256_ONLY",
+          resumedFromBytes: append ? offset : 0, attempts: attempt + 1, archive
+        };
+      } finally {
+        await written.handle.close();
       }
-      await rm(statePath, { force: true });
-      return {
-        status: "DOWNLOADED_AND_VERIFIED", path: finalPath, sizeBytes: byteCount, sha256: digest,
-        verificationMode: expectedSha256 ? "PROVIDER_SHA256_MATCHED" : "LOCAL_SHA256_ONLY",
-        resumedFromBytes: append ? offset : 0, attempts: attempt + 1, archive
-      };
+
     } catch (error) {
       lastError = error;
       let partialBytes = 0;
-      try { partialBytes = (await stat(partialPath)).size; } catch { /* no partial was written */ }
+      try {
+        const partial = await openVerifiedRegularFile(partialPath);
+        try { partialBytes = Number(partial.metadata.size); }
+        finally { await partial.handle.close(); }
+      } catch { /* no safe partial was written */ }
       const discardPartial = ["EXPECTED_SHA256_MISMATCH", "ARCHIVE_INTEGRITY_FAILED", "INVALID_CONTENT_RANGE", "RESOURCE_VALIDATOR_CHANGED", "HTTP_416_STALE_RESUME"].includes(error?.code) ||
         String(error?.code || "").startsWith("ZIP_") || error?.code === "MULTIDISK_ZIP_UNSUPPORTED";
       const retainedValidator = responseValidator && responseValidatorType
@@ -228,8 +448,8 @@ export async function downloadResumableArtifact({
         : resume ? { validator: resume.validator, validatorType: resume.validatorType } : null;
       if (!discardPartial && partialBytes > 0 && retainedValidator) {
         const partialSha256 = await sha256File(partialPath);
-        await persistResumeState(statePath, { url, ...retainedValidator, partialBytes, partialSha256 });
-        resume = { url, ...retainedValidator, partialBytes, partialSha256 };
+        await persistResumeState(statePath, { sourceKey, ...retainedValidator, partialBytes, partialSha256 });
+        resume = { sourceKey, ...retainedValidator, partialBytes, partialSha256 };
       } else {
         await rm(partialPath, { force: true });
         await rm(statePath, { force: true });
@@ -253,51 +473,62 @@ export async function downloadResumableArtifact({
   throw lastError || new Error("Download failed without a recorded error");
 }
 
-/** Verify the full GZIP stream/CRC or the ordinary ZIP end-of-central-directory record. */
-export async function verifyArchiveIntegrity(path) {
+/** Verify GZIP or ZIP content using the already-open file descriptor. */
+async function verifyArchiveIntegrityHandle(handle, path, metadata) {
   const artifactName = path.toLowerCase().endsWith(".partial") ? path.slice(0, -".partial".length) : path;
   const extension = extname(artifactName).toLowerCase();
-  const metadata = await stat(path);
-  if (!metadata.isFile() || metadata.size === 0) fail("EMPTY_OR_NONFILE_ARTIFACT", "Artifact is empty or is not a regular file");
+  const sizeBytes = Number(metadata.size);
+  if (!metadata.isFile() || sizeBytes <= 0 || !Number.isSafeInteger(sizeBytes)) {
+    fail("EMPTY_OR_NONFILE_ARTIFACT", "Artifact is empty, too large to inspect safely, or is not a regular file");
+  }
   try {
     if (artifactName.toLowerCase().endsWith(".gz")) {
-      await pipeline(createReadStream(path), createGunzip(), new Writable({ write(_chunk, _encoding, callback) { callback(); } }));
-      return { valid: true, format: "gzip", sizeBytes: metadata.size, checksum: "CRC_AND_STREAM_END_VERIFIED" };
+      const stream = handle.createReadStream({ autoClose: false, start: 0 });
+      await pipeline(stream, createGunzip(), new Writable({ write(_chunk, _encoding, callback) { callback(); } }));
+      await assertFileUnchanged(handle, metadata);
+      return { valid: true, format: "gzip", sizeBytes, checksum: "CRC_AND_STREAM_END_VERIFIED" };
     }
     if (extension === ".zip") {
-      const handle = await open(path, "r");
-      try {
-        const tailLength = Math.min(metadata.size, 22 + 65535);
-        const tail = Buffer.alloc(tailLength);
-        await handle.read(tail, 0, tailLength, metadata.size - tailLength);
-        let eocd = -1;
-        for (let index = tail.length - 22; index >= 0; index -= 1) {
-          if (tail.readUInt32LE(index) === 0x06054b50) {
-            const commentLength = tail.readUInt16LE(index + 20);
-            if (index + 22 + commentLength === tail.length) { eocd = index; break; }
-          }
+      const tailLength = Math.min(sizeBytes, 22 + 65535);
+      const tail = Buffer.alloc(tailLength);
+      await handle.read(tail, 0, tailLength, sizeBytes - tailLength);
+      let eocd = -1;
+      for (let index = tail.length - 22; index >= 0; index -= 1) {
+        if (tail.readUInt32LE(index) === 0x06054b50) {
+          const commentLength = tail.readUInt16LE(index + 20);
+          if (index + 22 + commentLength === tail.length) { eocd = index; break; }
         }
-        if (eocd < 0) fail("ZIP_CENTRAL_DIRECTORY_MISSING", "ZIP archive has no complete end-of-central-directory record");
-        const diskNumber = tail.readUInt16LE(eocd + 4);
-        const centralDisk = tail.readUInt16LE(eocd + 6);
-        const entriesOnDisk = tail.readUInt16LE(eocd + 8);
-        const entriesTotal = tail.readUInt16LE(eocd + 10);
-        const centralSize = tail.readUInt32LE(eocd + 12);
-        const centralOffset = tail.readUInt32LE(eocd + 16);
-        if (diskNumber !== 0 || centralDisk !== 0 || entriesOnDisk !== entriesTotal) fail("MULTIDISK_ZIP_UNSUPPORTED", "Multi-disk ZIP packages are not supported");
-        const absoluteEocd = metadata.size - tailLength + eocd;
-        if (centralOffset + centralSize > absoluteEocd) fail("ZIP_CENTRAL_DIRECTORY_BOUNDS", "ZIP central directory extends beyond the end record");
-        if (entriesTotal > 0 && centralSize === 0) fail("ZIP_CENTRAL_DIRECTORY_EMPTY", "ZIP reports entries but has an empty central directory");
-        return { valid: true, format: "zip", sizeBytes: metadata.size, entries: entriesTotal, checksum: "CENTRAL_DIRECTORY_STRUCTURE_VERIFIED_NOT_MEMBER_CRC" };
-      } finally { await handle.close(); }
+      }
+      if (eocd < 0) fail("ZIP_CENTRAL_DIRECTORY_MISSING", "ZIP archive has no complete end-of-central-directory record");
+      const diskNumber = tail.readUInt16LE(eocd + 4);
+      const centralDisk = tail.readUInt16LE(eocd + 6);
+      const entriesOnDisk = tail.readUInt16LE(eocd + 8);
+      const entriesTotal = tail.readUInt16LE(eocd + 10);
+      const centralSize = tail.readUInt32LE(eocd + 12);
+      const centralOffset = tail.readUInt32LE(eocd + 16);
+      if (diskNumber !== 0 || centralDisk !== 0 || entriesOnDisk !== entriesTotal) {
+        fail("MULTIDISK_ZIP_UNSUPPORTED", "Multi-disk ZIP packages are not supported");
+      }
+      const absoluteEocd = sizeBytes - tailLength + eocd;
+      if (centralOffset + centralSize > absoluteEocd) fail("ZIP_CENTRAL_DIRECTORY_BOUNDS", "ZIP central directory extends beyond the end record");
+      if (entriesTotal > 0 && centralSize === 0) fail("ZIP_CENTRAL_DIRECTORY_EMPTY", "ZIP reports entries but has an empty central directory");
+      await assertFileUnchanged(handle, metadata);
+      return { valid: true, format: "zip", sizeBytes, entries: entriesTotal, checksum: "CENTRAL_DIRECTORY_STRUCTURE_VERIFIED_NOT_MEMBER_CRC" };
     }
-    return { valid: true, format: "opaque", sizeBytes: metadata.size, checksum: "SIZE_AND_SHA256_ONLY" };
+    await assertFileUnchanged(handle, metadata);
+    return { valid: true, format: "opaque", sizeBytes, checksum: "SIZE_AND_SHA256_ONLY" };
   } catch (error) {
     if (error.code && error.code !== "Z_DATA_ERROR" && error.code !== "Z_BUF_ERROR" && error.code !== "ERR_STREAM_PREMATURE_CLOSE") throw error;
     const wrapped = new Error("Archive integrity check failed: " + error.message, { cause: error });
     wrapped.code = "ARCHIVE_INTEGRITY_FAILED";
     throw wrapped;
   }
+}
+
+export async function verifyArchiveIntegrity(path) {
+  const opened = await openVerifiedRegularFile(path);
+  try { return await verifyArchiveIntegrityHandle(opened.handle, path, opened.metadata); }
+  finally { await opened.handle.close(); }
 }
 
 export async function auditPackageFiles(root, files) {
@@ -316,16 +547,19 @@ export async function auditPackageFiles(root, files) {
       continue;
     }
     try {
-      const fileStat = await lstat(path);
-      if (fileStat.isSymbolicLink() || !fileStat.isFile()) fail("UNSAFE_PACKAGE_FILE", "Package audit accepts regular files only; symlinks and special files are rejected");
-      if (fileStat.size !== file.sizeBytes) fail("PACKAGE_FILE_SIZE_MISMATCH", "File size changed after inventory");
-      const digest = await sha256File(path);
-      if (digest !== file.sha256) fail("PACKAGE_FILE_SHA256_MISMATCH", "File content changed after inventory");
-      const archive = await verifyArchiveIntegrity(path);
-      inspected.push({ fileIndex: index + 1, sizeBytes: file.sizeBytes, sha256: digest, format: archive.format, integrity: archive.checksum });
-      const group = byDigest.get(digest) || [];
-      group.push(index + 1);
-      byDigest.set(digest, group);
+      const opened = await openVerifiedRegularFile(path);
+      try {
+        if (Number(opened.metadata.size) !== file.sizeBytes) fail("PACKAGE_FILE_SIZE_MISMATCH", "File size changed after inventory");
+        const digest = await sha256OpenFile(opened.handle, opened.metadata);
+        if (digest !== file.sha256) fail("PACKAGE_FILE_SHA256_MISMATCH", "File content changed after inventory");
+        const archive = await verifyArchiveIntegrityHandle(opened.handle, path, opened.metadata);
+        inspected.push({ fileIndex: index + 1, sizeBytes: file.sizeBytes, sha256: digest, format: archive.format, integrity: archive.checksum });
+        const group = byDigest.get(digest) || [];
+        group.push(index + 1);
+        byDigest.set(digest, group);
+      } finally {
+        await opened.handle.close();
+      }
     } catch (error) {
       errors.push({ fileIndex: index + 1, code: error.code || "FILE_AUDIT_FAILED", message: error.message });
     }

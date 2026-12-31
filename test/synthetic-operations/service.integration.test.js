@@ -40,11 +40,23 @@ test("durable three-hospital lifecycle, transfer, idempotency and discharge", {
       assert.equal(created.body.data.review.clinicalAttestation,false);
       assert.equal(created.body.data.review.reviewType,"SIMULATED_DEMO_ROLE_REVIEW");
       assert.ok(created.body.data.events.length>=8);
+      assert.equal(created.body.data.consultationTask.created,true);
+      assert.equal(created.body.data.consultationTask.status,"open");
+      assert.equal(created.body.data.consultationTask.recordVersion,1);
 
       const replay=await service.handle("POST","/api/synthetic-operations/journeys",body,"admissions");
       assert.equal(replay.status,200);
       assert.equal(replay.body.replayed,true);
       assert.equal(replay.body.data.encounter.id,created.body.data.encounter.id);
+      assert.equal(replay.body.data.consultationTask.id,created.body.data.consultationTask.id);
+      const consultationTask=await service.handle("GET","/api/synthetic-operations/tasks/"+created.body.data.consultationTask.id,undefined,"director");
+      assert.equal(consultationTask.body.data.task.encounterId,created.body.data.encounter.id);
+      assert.ok(consultationTask.body.data.task.taskKey.endsWith(created.body.data.encounter.id));
+      assert.equal(consultationTask.body.data.task.category,"consultation");
+      assert.equal(consultationTask.body.data.task.assignedRole,"specialist");
+      assert.deepEqual(consultationTask.body.data.events.map(event=>event.event_type),["task.created"]);
+      assert.equal(consultationTask.body.data.events[0].payload.sourceEvent,"consultation.requested");
+      assert.equal(consultationTask.body.data.events[0].payload.specialtyCode,"MEDICINA_INTERNA");
 
       const detail=await service.handle("GET","/api/synthetic-operations/journeys/"+created.body.data.encounter.id,undefined,"admissions");
       assert.equal(detail.body.data.encounter.status,"reviewed");
@@ -54,6 +66,12 @@ test("durable three-hospital lifecycle, transfer, idempotency and discharge", {
       assert.equal(detail.body.data.reviews[0].clinical_attestation,false);
       journeys.push({created,hospital,service:targetService});
     }
+
+    const taskBoardAfterIntake=await service.handle("GET","/api/synthetic-operations/tasks",undefined,"director");
+    const createdEncounterIds=new Set(journeys.map(item=>item.created.body.data.encounter.id));
+    const consultationTasks=taskBoardAfterIntake.body.data.tasks.filter(task=>createdEncounterIds.has(task.encounterId)&&task.category==="consultation");
+    assert.equal(consultationTasks.length,journeys.length);
+    assert.ok(consultationTasks.every(task=>task.status==="open"&&task.assignedRole==="specialist"));
 
     const pisetProjection=await service.pisetProjection();
     assert.equal(pisetProjection.classification,"SYNTHETIC_ONLY");
@@ -106,9 +124,26 @@ test("durable three-hospital lifecycle, transfer, idempotency and discharge", {
       const discharge=await service.handle("POST","/api/synthetic-operations/journeys/"+id+"/discharge",dischargeBody,"admissions");
       assert.equal(discharge.status,201);
       assert.equal(discharge.body.data.status,"discharged");
+      assert.equal(discharge.body.data.followUpTask.created,true);
+      assert.equal(discharge.body.data.followUpTask.status,"open");
+      assert.equal(discharge.body.data.followUpTask.recordVersion,1);
+      assert.ok(discharge.body.data.followUpTask.id);
       const replay=await service.handle("POST","/api/synthetic-operations/journeys/"+id+"/discharge",dischargeBody,"admissions");
       assert.equal(replay.body.replayed,true);
+      assert.equal(replay.body.data.followUpTask.id,discharge.body.data.followUpTask.id);
+      const followUp=await service.handle("GET","/api/synthetic-operations/tasks/"+discharge.body.data.followUpTask.id,undefined,"director");
+      assert.equal(followUp.body.data.task.encounterId,id);
+      assert.equal(followUp.body.data.task.category,"quality");
+      assert.deepEqual(followUp.body.data.events.map(event=>event.event_type),["task.created"]);
+      assert.equal(followUp.body.data.events[0].payload.sourceEvent,"encounter.discharged");
+      assert.equal(followUp.body.data.events[0].payload.sourceEncounterId,id);
     }
+    const taskBoard=await service.handle("GET","/api/synthetic-operations/tasks",undefined,"director");
+    const dischargedEncounterIds=new Set(journeys.map(item=>item.created.body.data.encounter.id));
+    const dischargeTasks=taskBoard.body.data.tasks.filter(task=>dischargedEncounterIds.has(task.encounterId)&&task.category==="quality");
+    assert.equal(dischargeTasks.length,journeys.length);
+    assert.ok(dischargeTasks.every(task=>task.category==="quality"&&task.status==="open"&&task.assignedRole==="quality"));
+
     const overview=await service.overview();
     assert.equal(overview.totals.hospitals,3);
     assert.equal(overview.totals.referenceBeds,501);
@@ -331,6 +366,135 @@ test("concurrent Workforce assignments for overlapping shifts serialize on the m
     await service.handle("POST","/api/synthetic-operations/workforce/assignments/"+assignmentId+"/release",{
       idempotencyKey:"wf-race-cleanup-"+randomUUID()
     },"director");
+  } finally {
+    await pool.end();
+  }
+});
+
+
+test("synthetic task queue is persisted, role-scoped, idempotent and append-only", {
+  skip:!runtimeUrl ? "requires MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL" : false
+}, async()=>{
+  const pool=new Pool({connectionString:runtimeUrl,max:6,application_name:"medflow-synthetic-task-workflow-it"});
+  const service=createSyntheticOperationsService({pool});
+  try {
+    const board=await service.handle("GET","/api/synthetic-operations/tasks",undefined,"director");
+    assert.equal(board.status,200);
+    assert.equal(board.body.environment,"SYNTHETIC_ONLY");
+    assert.equal(board.body.data.persistence,"postgresql-dedicated-synthetic-schema");
+    assert.equal(board.body.data.clinicalCoreWriteback,false);
+    assert.ok(board.body.data.counts.total>=9);
+    assert.equal(board.body.data.tasks.length,board.body.data.counts.total);
+    assert.ok(board.body.data.counts.open>=1);
+    const initialCounts={...board.body.data.counts};
+
+    const task=board.body.data.tasks.find(item=>item.status==="open"&&!item.encounterId)
+      || board.body.data.tasks.find(item=>item.status==="open");
+    assert.ok(task);
+    assert.ok(task.recordVersion>=1);
+    const path="/api/synthetic-operations/tasks/"+task.id;
+    const wrongRole=task.assignedRole==="doctor"?"nurse":"doctor";
+    await assert.rejects(
+      service.handle("PATCH",path,{
+        expectedVersion:task.recordVersion,
+        status:"in_progress",
+        reasonCode:"demo_user_action",
+        idempotencyKey:"task-wrong-role-"+randomUUID()
+      },wrongRole),
+      error=>error.code==="TASK_NOT_ASSIGNED_TO_ROLE"&&error.status===403
+    );
+
+    const transitionBody={
+      expectedVersion:task.recordVersion,
+      status:"in_progress",
+      reasonCode:"demo_user_action",
+      idempotencyKey:"task-transition-"+randomUUID()
+    };
+    const transitioned=await service.handle("PATCH",path,transitionBody,task.assignedRole);
+    assert.equal(transitioned.status,200);
+    assert.equal(transitioned.body.environment,"SYNTHETIC_ONLY");
+    assert.equal(transitioned.body.data.task.status,"in_progress");
+    assert.equal(transitioned.body.data.task.recordVersion,task.recordVersion+1);
+    assert.equal(transitioned.body.data.events.length,1);
+    assert.equal(transitioned.body.data.events[0].eventType,"task.status_changed");
+
+    const replay=await service.handle("PATCH",path,transitionBody,task.assignedRole);
+    assert.equal(replay.status,200);
+    assert.equal(replay.body.replayed,true);
+    assert.equal(replay.body.data.task.status,"in_progress");
+
+    await assert.rejects(
+      service.handle("PATCH",path,{
+        expectedVersion:task.recordVersion,
+        status:"completed",
+        reasonCode:"resolution",
+        idempotencyKey:"task-stale-"+randomUUID()
+      },task.assignedRole),
+      error=>error.code==="STALE_TASK_VERSION"&&error.status===409
+    );
+
+    const detail=await service.handle("GET",path,undefined,"director");
+    assert.equal(detail.body.data.task.recordVersion,task.recordVersion+1);
+    assert.deepEqual(detail.body.data.events.map(item=>item.event_type),[
+      "task.created","task.status_changed"
+    ]);
+    assert.deepEqual(detail.body.data.events.map(item=>item.event_version),[1,2]);
+
+    const completed=await service.handle("PATCH",path,{
+      expectedVersion:task.recordVersion+1,
+      status:"completed",
+      reasonCode:"resolution",
+      idempotencyKey:"task-complete-"+randomUUID()
+    },task.assignedRole);
+    assert.equal(completed.status,200);
+    assert.equal(completed.body.data.task.status,"completed");
+    assert.equal(completed.body.data.task.recordVersion,task.recordVersion+2);
+
+    const finalDetail=await service.handle("GET",path,undefined,"director");
+    assert.equal(finalDetail.body.data.task.status,"completed");
+    assert.deepEqual(finalDetail.body.data.events.map(item=>item.event_type),[
+      "task.created","task.status_changed","task.status_changed"
+    ]);
+    assert.deepEqual(finalDetail.body.data.events.map(item=>item.event_version),[1,2,3]);
+
+    await assert.rejects(
+      service.handle("PATCH",path,{
+        expectedVersion:task.recordVersion+2,
+        status:"open",
+        reasonCode:"demo_user_action",
+        idempotencyKey:"task-reopen-terminal-"+randomUUID()
+      },task.assignedRole),
+      error=>error.code==="INVALID_TASK_TRANSITION"&&error.status===409
+    );
+
+    const privileges=await pool.query(
+      "SELECT has_column_privilege(current_user,'synthetic_demo.tasks','status','UPDATE') AS can_update_status,"+
+      "has_column_privilege(current_user,'synthetic_demo.tasks','title','UPDATE') AS can_update_title,"+
+      "has_table_privilege(current_user,'synthetic_demo.task_events','UPDATE') AS can_update_events"
+    );
+    assert.equal(privileges.rows[0].can_update_status,true);
+    assert.equal(privileges.rows[0].can_update_title,false);
+    assert.equal(privileges.rows[0].can_update_events,false);
+
+    const client=await pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query(
+        "UPDATE synthetic_demo.tasks SET status='blocked',record_version=record_version+1,updated_at=now() WHERE task_id=$1",
+        [task.id]
+      );
+      await assert.rejects(
+        client.query("COMMIT"),
+        error=>String(error.message).includes("matching task.status_changed event")
+      );
+      await client.query("ROLLBACK");
+    } finally {
+      client.release();
+    }
+
+    const updatedBoard=await service.handle("GET","/api/synthetic-operations/tasks",undefined,"director");
+    assert.equal(updatedBoard.body.data.counts.completed,initialCounts.completed+1);
+    assert.equal(updatedBoard.body.data.counts.open,initialCounts.open-1);
   } finally {
     await pool.end();
   }
