@@ -19,8 +19,29 @@ async function makeFixture() {
   const audioRoot = path.join(root, "audio");
   await mkdir(audioRoot, { recursive: true });
 
-  const firstAudio = Buffer.from("SYNTHETIC AUDIO FIXTURE ONE", "utf8");
-  const secondAudio = Buffer.from("SYNTHETIC AUDIO FIXTURE TWO", "utf8");
+  const createSyntheticPcmWav = seed => {
+    const header = Buffer.alloc(48);
+    const sampleRate = 8000;
+    const dataBytes = 4;
+    header.write("RIFF", 0, "ascii");
+    header.writeUInt32LE(36 + dataBytes, 4);
+    header.write("WAVE", 8, "ascii");
+    header.write("fmt ", 12, "ascii");
+    header.writeUInt32LE(16, 16);
+    header.writeUInt16LE(1, 20);
+    header.writeUInt16LE(1, 22);
+    header.writeUInt32LE(sampleRate, 24);
+    header.writeUInt32LE(sampleRate * 2, 28);
+    header.writeUInt16LE(2, 32);
+    header.writeUInt16LE(16, 34);
+    header.write("data", 36, "ascii");
+    header.writeUInt32LE(dataBytes, 40);
+    header.writeInt16LE(seed, 44);
+    header.writeInt16LE(-seed, 46);
+    return header;
+  };
+  const firstAudio = createSyntheticPcmWav(120);
+  const secondAudio = createSyntheticPcmWav(240);
   await writeFile(path.join(audioRoot, "one.wav"), firstAudio);
   await writeFile(path.join(audioRoot, "two.wav"), secondAudio);
 
@@ -362,4 +383,20 @@ test("benchmark prohibits duplicate audio content across samples", () => {
   };
   const result = validateHpsieAsrBenchmark(manifest);
   assert.ok(result.issues.some(issue => issue.code === "AUDIO_DUPLICATE_HASH"));
+});
+
+test("benchmark rejects declared audio media type that does not match local bytes", async () => {
+  const fixture = await makeFixture();
+  try {
+    fixture.manifest.samples[0].audio.mediaType = "audio/flac";
+    const result = await scoreHpsieAsrBenchmark({
+      manifest: fixture.manifest,
+      predictions: fixture.predictions,
+      audioRoot: fixture.audioRoot
+    });
+    assert.equal(result.status, "BLOCKED");
+    assert.ok(result.issues.some(issue => issue.code === "AUDIO_MEDIA_SIGNATURE_MISMATCH"));
+  } finally {
+    await fixture.cleanup();
+  }
 });
