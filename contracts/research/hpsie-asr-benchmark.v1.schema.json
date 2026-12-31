@@ -374,9 +374,11 @@
                   "status": {
                     "const": "VERIFIED"
                   }
-                }
+                },
+                "type": "object"
               }
-            }
+            },
+            "type": "object"
           }
         }
       },
@@ -389,9 +391,11 @@
                   "status": {
                     "const": "NOT_APPLICABLE"
                   }
-                }
+                },
+                "type": "object"
               }
-            }
+            },
+            "type": "object"
           }
         }
       }
