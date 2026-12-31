@@ -141,8 +141,10 @@
           },
           "family": {
             "type": "string",
-            "minLength": 1,
-            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+            "enum": [
+              "whisper",
+              "qwen3_asr"
+            ]
           },
           "checkpoint": {
             "type": "string",
@@ -176,14 +178,14 @@
             "type": "object",
             "additionalProperties": false,
             "required": [
-              "status",
-              "identifier",
-              "termsUrl",
-              "evidenceUrl"
+              "status"
             ],
             "properties": {
               "status": {
-                "const": "VERIFIED"
+                "enum": [
+                  "VERIFIED",
+                  "NOT_APPLICABLE"
+                ]
               },
               "identifier": {
                 "type": "string",
@@ -416,6 +418,75 @@
               }
             },
             "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "classification": {
+            "const": "PUBLIC_NON_PATIENT"
+          }
+        },
+        "required": [
+          "classification"
+        ]
+      },
+      "then": {
+        "properties": {
+          "models": {
+            "items": {
+              "properties": {
+                "weightsLicense": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "identifier",
+                    "termsUrl",
+                    "evidenceUrl"
+                  ],
+                  "properties": {
+                    "status": {
+                      "const": "VERIFIED"
+                    },
+                    "identifier": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "termsUrl": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "evidenceUrl": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "models": {
+            "items": {
+              "properties": {
+                "weightsLicense": {
+                  "type": "object",
+                  "required": [
+                    "status"
+                  ],
+                  "properties": {
+                    "status": {
+                      "const": "NOT_APPLICABLE"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
