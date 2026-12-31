@@ -480,10 +480,19 @@ function aggregate(rows) {
   totals.cer = totals.referenceCharacters > 0 ? totals.characterErrors / totals.referenceCharacters : null;
   totals.exactMatchRate = totals.samples > 0 ? totals.exactMatches / totals.samples : null;
   totals.abstentionRate = totals.samples > 0 ? totals.abstentions / totals.samples : null;
-  totals.medianLatencyMs = percentile(totals.latencySamples, 0.5);
+  totals.medianLatencyMs = median(totals.latencySamples);
   totals.p95LatencyMs = percentile(totals.latencySamples, 0.95);
   delete totals.latencySamples;
   return totals;
+}
+
+function median(values) {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((left, right) => left - right);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 0
+    ? (sorted[middle - 1] + sorted[middle]) / 2
+    : sorted[middle];
 }
 
 function percentile(values, quantile) {
