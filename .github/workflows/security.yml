@@ -1,9 +1,9 @@
 name: MEDFLOW security
 on:
   push:
-    branches: [main, "feat/**"]
+    branches: [main, "feat/**", "security/**"]
   pull_request:
-    branches: [main, "feat/**"]
+    branches: [main, "feat/**", "integration/medflow-platform-train-20261223"]
   schedule:
     - cron: "23 4 * * 1"
 permissions:
