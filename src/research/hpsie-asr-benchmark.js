@@ -79,6 +79,14 @@ function requireText(value, path, issues, { allowEmpty = false, max = 512 } = {}
   return true;
 }
 
+function requireSafeIdentifier(value, path, issues, pattern = /^[a-z0-9][a-z0-9._-]{0,127}$/) {
+  if (typeof value !== "string" || !pattern.test(value) || value.includes("..")) {
+    addIssue(issues, "UNSAFE_IDENTIFIER", path, path + " must be a bounded technical identifier without personal data or path traversal");
+    return false;
+  }
+  return true;
+}
+
 function requireHash(value, path, issues) {
   if (typeof value !== "string" || !HASH_PATTERN.test(value)) {
     addIssue(issues, "INVALID_SHA256", path, path + " must be a lowercase SHA-256 hex digest");
@@ -90,7 +98,9 @@ function requireHash(value, path, issues) {
 function requireHttpsUrl(value, path, issues) {
   try {
     const parsed = new URL(value);
-    if (parsed.protocol !== "https:") throw new Error("https required");
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.search || parsed.hash) {
+      throw new Error("safe https URL required");
+    }
     return true;
   } catch {
     addIssue(issues, "HTTPS_URL_REQUIRED", path, path + " must be an HTTPS URL");
@@ -224,7 +234,7 @@ export function validateHpsieAsrBenchmark(manifest) {
   if (manifest.schemaVersion !== HPSIE_ASR_BENCHMARK_SCHEMA) {
     addIssue(issues, "SCHEMA_VERSION_UNSUPPORTED", "schemaVersion", "Unsupported HPSIE ASR benchmark schema");
   }
-  requireText(manifest.benchmarkId, "benchmarkId", issues);
+  requireSafeIdentifier(manifest.benchmarkId, "benchmarkId", issues);
   if (!CLASSIFICATIONS.has(manifest.classification)) {
     addIssue(issues, "CLASSIFICATION_UNSUPPORTED", "classification", "classification must be PUBLIC_NON_PATIENT or SYNTHETIC_ONLY");
   }
@@ -238,9 +248,9 @@ export function validateHpsieAsrBenchmark(manifest) {
     addIssue(issues, "DATASET_REQUIRED", "dataset", "Dataset provenance is required");
   } else {
     rejectUnknownProperties(manifest.dataset, DATASET_KEYS, "dataset", issues);
-    for (const field of ["id", "version", "sourceUrl"]) {
-      requireText(manifest.dataset[field], "dataset." + field, issues);
-    }
+    requireSafeIdentifier(manifest.dataset.id, "dataset.id", issues);
+    requireSafeIdentifier(manifest.dataset.version, "dataset.version", issues);
+    requireText(manifest.dataset.sourceUrl, "dataset.sourceUrl", issues);
     if (manifest.classification === "PUBLIC_NON_PATIENT") {
       requireHttpsUrl(manifest.dataset.sourceUrl, "dataset.sourceUrl", issues);
       requireHash(manifest.dataset.releaseManifestSha256, "dataset.releaseManifestSha256", issues);
@@ -274,11 +284,12 @@ export function validateHpsieAsrBenchmark(manifest) {
       }
       if (modelIds.has(model.id)) addIssue(issues, "MODEL_ID_DUPLICATE", path + ".id", "Model ids must be unique");
       modelIds.add(model.id);
-      requireText(model.family, path + ".family", issues);
+      requireSafeIdentifier(model.family, path + ".family", issues);
       if (model.family) families.add(model.family);
-      for (const field of ["checkpoint", "revision", "runtime", "runtimeVersion"]) {
-        requireText(model[field], path + "." + field, issues);
-      }
+      requireSafeIdentifier(model.checkpoint, path + ".checkpoint", issues, /^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$/);
+      requireSafeIdentifier(model.revision, path + ".revision", issues);
+      requireSafeIdentifier(model.runtime, path + ".runtime", issues);
+      requireSafeIdentifier(model.runtimeVersion, path + ".runtimeVersion", issues);
       requireHash(model.checkpointSha256, path + ".checkpointSha256", issues);
       requireHash(model.configurationSha256, path + ".configurationSha256", issues);
       if (model.weightsLicense?.status !== "VERIFIED") {
@@ -311,7 +322,7 @@ export function validateHpsieAsrBenchmark(manifest) {
     }
     rejectUnknownProperties(sample, SAMPLE_KEYS, path, issues);
     rejectUnknownProperties(sample.audio, AUDIO_KEYS, path + ".audio", issues);
-    requireText(sample.id, path + ".id", issues);
+    requireSafeIdentifier(sample.id, path + ".id", issues);
     if (sampleIds.has(sample.id)) addIssue(issues, "SAMPLE_ID_DUPLICATE", path + ".id", "Sample ids must be unique");
     sampleIds.add(sample.id);
     if (!SPLITS.has(sample.split)) addIssue(issues, "SPLIT_UNSUPPORTED", path + ".split", "split must be development or test");
