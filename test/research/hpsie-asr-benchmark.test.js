@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import os from "node:os";
@@ -504,6 +504,46 @@ test("first-phase benchmark rejects unregistered family aliases that could hide 
     fixture.manifest.models[0].family = "faster_whisper";
     const result = validateHpsieAsrBenchmark(fixture.manifest);
     assert.ok(result.issues.some(issue => issue.code === "MODEL_FAMILY_NOT_REGISTERED"));
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
+test("benchmark rejects symlinked audio path components and symlinked roots", async () => {
+  const fixture = await makeFixture();
+  try {
+    const linkedDirectory = path.join(fixture.audioRoot, "linked");
+    await symlink(fixture.audioRoot, linkedDirectory, "dir");
+    fixture.manifest.samples[0].audio.path = "linked/one.wav";
+    let result = await scoreHpsieAsrBenchmark({
+      manifest: fixture.manifest,
+      predictions: fixture.predictions,
+      audioRoot: fixture.audioRoot
+    });
+    assert.equal(result.status, "BLOCKED");
+    assert.ok(result.issues.some(issue => issue.code === "AUDIO_SYMLINK_PROHIBITED"));
+
+    const rootLink = path.join(fixture.root, "audio-link");
+    await symlink(fixture.audioRoot, rootLink, "dir");
+    fixture.manifest.samples[0].audio.path = "one.wav";
+    result = await scoreHpsieAsrBenchmark({
+      manifest: fixture.manifest,
+      predictions: fixture.predictions,
+      audioRoot: rootLink
+    });
+    assert.equal(result.status, "BLOCKED");
+    assert.ok(result.issues.some(issue => issue.code === "AUDIO_ROOT_SYMLINK_PROHIBITED"));
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
+test("benchmark rejects local filesystem paths disguised as model checkpoint identifiers", async () => {
+  const fixture = await makeFixture();
+  try {
+    fixture.manifest.models[0].checkpoint = "/home/user/model.bin";
+    const result = validateHpsieAsrBenchmark(fixture.manifest);
+    assert.ok(result.issues.some(issue => issue.code === "UNSAFE_IDENTIFIER" && issue.path === "models[0].checkpoint"));
   } finally {
     await fixture.cleanup();
   }
