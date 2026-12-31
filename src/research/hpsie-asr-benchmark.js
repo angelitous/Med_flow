@@ -290,7 +290,7 @@ export function validateHpsieAsrBenchmark(manifest) {
         addIssue(issues, "MODEL_FAMILY_NOT_REGISTERED", path + ".family", "First benchmark phase permits only registered Whisper and Qwen3-ASR model families");
       }
       if (model.family) families.add(model.family);
-      requireSafeIdentifier(model.checkpoint, path + ".checkpoint", issues, /^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$/);
+      requireSafeIdentifier(model.checkpoint, path + ".checkpoint", issues, /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}(\/[A-Za-z0-9][A-Za-z0-9._-]{0,63})?$/);
       requireSafeIdentifier(model.revision, path + ".revision", issues);
       requireSafeIdentifier(model.runtime, path + ".runtime", issues);
       requireSafeIdentifier(model.runtimeVersion, path + ".runtimeVersion", issues);
@@ -461,6 +461,10 @@ function isWithin(rootPath, childPath) {
 
 async function verifyAudioSamples(manifest, audioRoot) {
   const issues = [];
+  const suppliedRootStat = await lstat(audioRoot);
+  if (suppliedRootStat.isSymbolicLink()) {
+    return [{ code: "AUDIO_ROOT_SYMLINK_PROHIBITED", path: "audioRoot", message: "Audio root must not be a symbolic link" }];
+  }
   const root = await realpath(audioRoot);
   const rootStat = await stat(root);
   if (!rootStat.isDirectory()) {
@@ -478,9 +482,18 @@ async function verifyAudioSamples(manifest, audioRoot) {
       continue;
     }
     try {
-      const linkStat = await lstat(lexicalPath);
-      if (linkStat.isSymbolicLink()) {
-        addIssue(issues, "AUDIO_SYMLINK_PROHIBITED", "samples[" + index + "].audio.path", "Audio symlinks are prohibited");
+      let cursor = root;
+      let symlinkFound = false;
+      for (const segment of pathModule.relative(root, lexicalPath).split(pathModule.sep)) {
+        cursor = pathModule.join(cursor, segment);
+        const componentStat = await lstat(cursor);
+        if (componentStat.isSymbolicLink()) {
+          symlinkFound = true;
+          break;
+        }
+      }
+      if (symlinkFound) {
+        addIssue(issues, "AUDIO_SYMLINK_PROHIBITED", "samples[" + index + "].audio.path", "Audio paths containing any symbolic-link component are prohibited");
         continue;
       }
       const resolvedPath = await realpath(lexicalPath);
