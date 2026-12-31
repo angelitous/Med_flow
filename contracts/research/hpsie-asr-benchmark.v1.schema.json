@@ -414,7 +414,43 @@
                     "const": "NOT_APPLICABLE"
                   }
                 },
-                "type": "object"
+                "type": "object",
+                "not": {
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "identifier": {}
+                      },
+                      "required": [
+                        "identifier"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "termsUrl": {}
+                      },
+                      "required": [
+                        "termsUrl"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "evidenceUrl": {}
+                      },
+                      "required": [
+                        "evidenceUrl"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "verifiedAt": {}
+                      },
+                      "required": [
+                        "verifiedAt"
+                      ]
+                    }
+                  ]
+                }
               }
             },
             "type": "object"
@@ -485,6 +521,34 @@
                     "status": {
                       "const": "NOT_APPLICABLE"
                     }
+                  },
+                  "not": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "identifier": {}
+                        },
+                        "required": [
+                          "identifier"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "termsUrl": {}
+                        },
+                        "required": [
+                          "termsUrl"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "evidenceUrl": {}
+                        },
+                        "required": [
+                          "evidenceUrl"
+                        ]
+                      }
+                    ]
                   }
                 }
               },
