@@ -28,3 +28,12 @@ test("Stage 3 ADR keeps production audio and clinical inference explicitly disab
   assert.match(adr, /microphone access/);
   assert.match(adr, /record_audio=false/);
 });
+
+test("Capture source availability is bound to the reviewed media manifest and remains synthetic-only", () => {
+  assert.match(adr, /storage_state = 'available'.*scan_status = 'clean'.*review_status = 'approved'/s);
+  assert.match(adr, /source_disposed/);
+  assert.match(adr, /partial unique index/);
+  assert.match(adr, /metadata-to-manifest composite foreign key/);
+  assert.match(adr, /synthetic_only = true/);
+  assert.match(adr, /requires a separate ADR/);
+});
