@@ -215,12 +215,19 @@ async function writeResponseBody(response, partialPath, append, maxBytes, expect
         else callback(null, chunk);
       }
     });
-    await pipeline(
-      Readable.fromWeb(response.body),
-      limiter,
-      handle.createWriteStream({ autoClose: false }),
-      { signal }
-    );
+    const output = handle.createWriteStream({ autoClose: false });
+    try {
+      await pipeline(
+        Readable.fromWeb(response.body),
+        limiter,
+        output,
+        { signal }
+      );
+    } finally {
+      // pipeline() ends the stream but, with autoClose:false, leaves it attached
+      // to the FileHandle. Destroy the stream before syncing/verifying/closing it.
+      output.destroy();
+    }
     await handle.sync();
     const finalStats = await handle.stat({ bigint: true });
     if (!finalStats.isFile() || Number(finalStats.size) !== total) {
@@ -379,6 +386,7 @@ export async function downloadResumableArtifact({
         { method: "GET", headers, signal: abortController.signal },
         { allowedHosts, allowLoopbackHttp }
       );
+      refreshIdleTimer();
       if (response.status === 416 && offset > 0) {
         await response.body?.cancel().catch(() => {});
         await rm(partialPath, { force: true });
