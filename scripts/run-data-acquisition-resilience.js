@@ -51,7 +51,7 @@ export async function runDataAcquisitionResilienceCampaign() {
       url: "http://127.0.0.1:" + address.port + "/source.bin",
       destination: artifactPath, expectedSha256: digest(bytes),
       allowedHosts: ["127.0.0.1"], allowLoopbackHttp: true,
-      maxRetries: 2, baseDelayMs: 5, maxDelayMs: 10
+      maxRetries: 2, baseDelayMs: 5, maxDelayMs: 10, idleTimeoutMs: 3000
     });
 
     const packageRoot = join(root, "package");
